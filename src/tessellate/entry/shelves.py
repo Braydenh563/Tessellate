@@ -126,6 +126,10 @@ def _group(groups: dict[str, _Group], name: str) -> _Group:
     return groups[key]
 
 
+#: What a note needs before it is proposed for a category already there.
+_EXISTING_EVIDENCE = 2
+
+
 def _by_subject(session, pile, groups: dict[str, _Group], held: dict[str, str]) -> dict[int, str]:  # noqa: ANN001
     """Passes 1 and 2: note id -> group key."""
     placed: dict[int, str] = {}
@@ -133,7 +137,9 @@ def _by_subject(session, pile, groups: dict[str, _Group], held: dict[str, str]) 
         if held:
             decision = lexical_filing.decide(session, text, exclude_entry_id=entry.id)
             best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
-            if best is not None and best.name.casefold() in held:
+            #: Two reasons, not one: a single shared word ("instead", "test")
+            #: is how a freshly made category collects strangers in bulk.
+            if best is not None and best.evidence >= _EXISTING_EVIDENCE and best.name.casefold() in held:
                 group = _group(groups, held[best.name.casefold()])
                 group.existing = True
                 if decision.held:

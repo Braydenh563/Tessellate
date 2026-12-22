@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10345, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16170, test files 4964, tests 32615, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10334)
+## Frontend functions (10345)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8768,8 +8768,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `chatPaletteRows` | frontend/js/palette-notes.js:12 |
 | `notesPaletteCommands` | frontend/js/palette-notes.js:23 |
-| `paletteGoToCategory` | frontend/js/palette-notes.js:130 |
-| `paletteNotesInHand` | frontend/js/palette-notes.js:120 |
+| `paletteGoToCategory` | frontend/js/palette-notes.js:137 |
+| `paletteNotesInHand` | frontend/js/palette-notes.js:127 |
 
 ### frontend/js/palette-objects.js (2)
 
@@ -10609,33 +10609,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `taskMenu` | frontend/js/tasks-view.js:125 |
 | `taskRow` | frontend/js/tasks-view.js:230 |
 
+### frontend/js/tidy-shelves.js (11)
+
+| Name | File:line |
+|---|---|
+| `applyWords` | frontend/js/tidy-shelves.js:194 |
+| `dismissed` | frontend/js/tidy-shelves.js:259 |
+| `notesWord` | frontend/js/tidy-shelves.js:17 |
+| `openShelvesSheet` | frontend/js/tidy-shelves.js:26 |
+| `picked` | frontend/js/tidy-shelves.js:21 |
+| `shelfRow` | frontend/js/tidy-shelves.js:89 |
+| `shelvesAfter` | frontend/js/tidy-shelves.js:219 |
+| `shelvesApply` | frontend/js/tidy-shelves.js:225 |
+| `shelvesFoot` | frontend/js/tidy-shelves.js:202 |
+| `shelvesOffer` | frontend/js/tidy-shelves.js:269 |
+| `tickBox` | frontend/js/tidy-shelves.js:75 |
+
 ### frontend/js/tidy.js (23)
 
 | Name | File:line |
 |---|---|
-| `openTidySheet` | frontend/js/tidy.js:85 |
-| `tidyAfterChange` | frontend/js/tidy.js:671 |
-| `tidyApply` | frontend/js/tidy.js:632 |
-| `tidyApplyWords` | frontend/js/tidy.js:619 |
+| `openTidySheet` | frontend/js/tidy.js:89 |
+| `tidyAfterChange` | frontend/js/tidy.js:685 |
+| `tidyApply` | frontend/js/tidy.js:646 |
+| `tidyApplyWords` | frontend/js/tidy.js:633 |
 | `tidyBadge` | frontend/js/tidy.js:36 |
-| `tidyCounts` | frontend/js/tidy.js:294 |
-| `tidyDismiss` | frontend/js/tidy.js:545 |
-| `tidyFoot` | frontend/js/tidy.js:565 |
-| `tidyHead` | frontend/js/tidy.js:257 |
-| `tidyHistory` | frontend/js/tidy.js:689 |
-| `tidyOverview` | frontend/js/tidy.js:364 |
-| `tidyOverviewDraw` | frontend/js/tidy.js:313 |
-| `tidyOverviewRow` | frontend/js/tidy.js:322 |
-| `tidyPatternSettled` | frontend/js/tidy.js:190 |
-| `tidyPatternUndo` | frontend/js/tidy.js:170 |
-| `tidyPatterns` | frontend/js/tidy.js:208 |
-| `tidyRow` | frontend/js/tidy.js:491 |
-| `tidyRows` | frontend/js/tidy.js:478 |
-| `tidyRunLinkReasons` | frontend/js/tidy.js:680 |
-| `tidyShow` | frontend/js/tidy.js:376 |
-| `tidyTitle` | frontend/js/tidy.js:303 |
-| `tidyTools` | frontend/js/tidy.js:408 |
-| `tidyWatchList` | frontend/js/tidy.js:60 |
+| `tidyCounts` | frontend/js/tidy.js:300 |
+| `tidyDismiss` | frontend/js/tidy.js:559 |
+| `tidyFoot` | frontend/js/tidy.js:579 |
+| `tidyHead` | frontend/js/tidy.js:263 |
+| `tidyHistory` | frontend/js/tidy.js:703 |
+| `tidyOverview` | frontend/js/tidy.js:370 |
+| `tidyOverviewDraw` | frontend/js/tidy.js:319 |
+| `tidyOverviewRow` | frontend/js/tidy.js:328 |
+| `tidyPatternSettled` | frontend/js/tidy.js:196 |
+| `tidyPatternUndo` | frontend/js/tidy.js:176 |
+| `tidyPatterns` | frontend/js/tidy.js:214 |
+| `tidyRow` | frontend/js/tidy.js:505 |
+| `tidyRows` | frontend/js/tidy.js:492 |
+| `tidyRunLinkReasons` | frontend/js/tidy.js:694 |
+| `tidyShow` | frontend/js/tidy.js:382 |
+| `tidyTitle` | frontend/js/tidy.js:309 |
+| `tidyTools` | frontend/js/tidy.js:414 |
+| `tidyWatchList` | frontend/js/tidy.js:64 |
 
 ### frontend/js/timeline-cal-add.js (9)
 
@@ -17370,7 +17386,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/sketch-pad.css | 793 |
 | frontend/css/slash-args-lazy.css | 20 |
 | frontend/css/status-hide.css | 24 |
-| frontend/css/tidy-lazy.css | 334 |
+| frontend/css/tidy-lazy.css | 421 |
 | frontend/css/timeline-calendar-lazy.css | 333 |
 | frontend/css/timeline-ticks-lazy.css | 42 |
 | frontend/css/triage-lazy.css | 3 |
@@ -17382,7 +17398,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (876)
+## Backend routes (878)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17419,7 +17435,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `state` | src/tessellate/api/routes_bench.py:254 |
 |  | GET | `status` | src/tessellate/api/routes_llama_server.py:26 |
 |  | GET | `suggestions` | src/tessellate/api/routes_inbox.py:119 |
-|  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:59 |
+|  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:70 |
 |  | GET | `timeline` | src/tessellate/api/routes_timeline.py:448 |
 |  | GET | `today` | src/tessellate/api/routes_resurface.py:106 |
 |  | POST | `add_server` | src/tessellate/api/routes_mcp_servers.py:41 |
@@ -17457,7 +17473,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/audit` | DELETE | `clear_audit_log` | src/tessellate/api/routes_settings_audit.py:299 |
 | `/audit` | GET | `audit_log` | src/tessellate/api/routes_settings_audit.py:40 |
 | `/audit/export.csv` | GET | `audit_export_csv` | src/tessellate/api/routes_settings_audit.py:101 |
-| `/auto` | PUT | `tidy_auto` | src/tessellate/api/routes_tidy.py:89 |
+| `/auto` | PUT | `tidy_auto` | src/tessellate/api/routes_tidy.py:100 |
 | `/auto-session` | POST | `auto_session` | src/tessellate/api/routes_auth.py:1142 |
 | `/backups` | GET | `list_backups` | src/tessellate/api/routes_backups.py:126 |
 | `/backups` | POST | `backup_now` | src/tessellate/api/routes_backups.py:135 |
@@ -17693,7 +17709,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/hf-token` | PUT | `set_hf_token` | src/tessellate/api/routes_hf_token.py:34 |
 | `/hf-token/swap` | POST | `swap_hf_token` | src/tessellate/api/routes_hf_token.py:47 |
 | `/history` | GET | `board_history` | src/tessellate/api/routes_board_history.py:302 |
-| `/history` | GET | `tidy_history` | src/tessellate/api/routes_tidy.py:84 |
+| `/history` | GET | `tidy_history` | src/tessellate/api/routes_tidy.py:95 |
 | `/history/snapshots` | GET | `list_snapshots` | src/tessellate/api/routes_board_history.py:375 |
 | `/history/snapshots` | POST | `save_snapshot` | src/tessellate/api/routes_board_history.py:390 |
 | `/history/snapshots/{snapshot_id}` | DELETE | `delete_snapshot` | src/tessellate/api/routes_board_history.py:415 |
@@ -17750,7 +17766,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/latest` | GET | `latest` | src/tessellate/api/routes_night.py:84 |
 | `/library` | GET | `library` | src/tessellate/api/routes_library.py:810 |
 | `/link-offers` | POST | `document_link_offers` | src/tessellate/api/routes_documents.py:429 |
-| `/link-reasons/run` | POST | `tidy_link_reasons_run` | src/tessellate/api/routes_tidy.py:107 |
+| `/link-reasons/run` | POST | `tidy_link_reasons_run` | src/tessellate/api/routes_tidy.py:118 |
 | `/link-suggestions` | GET | `link_suggestions` | src/tessellate/api/routes_entries_relations.py:95 |
 | `/link-suggestions/reasons` | POST | `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:514 |
 | `/links/backfill-reasons` | POST | `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:568 |
@@ -17960,6 +17976,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sessions` | GET | `list_sessions` | src/tessellate/api/routes_auth_sessions.py:33 |
 | `/sessions/end` | POST | `end_session` | src/tessellate/api/routes_auth_sessions.py:69 |
 | `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:860 |
+| `/shelves` | GET | `tidy_shelves` | src/tessellate/api/routes_tidy.py:128 |
+| `/shelves/apply` | POST | `tidy_shelves_apply` | src/tessellate/api/routes_tidy.py:134 |
 | `/shutdown` | POST | `shutdown` | src/tessellate/api/routes_tasks.py:906 |
 | `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:162 |
 | `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:231 |
@@ -18058,7 +18076,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/types/accept` | POST | `accept_type` | src/tessellate/api/routes_inbox.py:151 |
 | `/undo` | POST | `undo` | src/tessellate/api/routes_learned_audit.py:52 |
 | `/undo/{token}` | POST | `undo_change` | src/tessellate/api/routes_adapt.py:59 |
-| `/undo/{undo_id}` | POST | `tidy_undo` | src/tessellate/api/routes_tidy.py:99 |
+| `/undo/{undo_id}` | POST | `tidy_undo` | src/tessellate/api/routes_tidy.py:110 |
 | `/unforget` | POST | `unforget_everything` | src/tessellate/api/routes_learned.py:325 |
 | `/unkeep` | POST | `unkeep` | src/tessellate/api/routes_learned_audit.py:73 |
 | `/unlock` | POST | `unlock` | src/tessellate/api/routes_auth.py:1025 |
@@ -18234,11 +18252,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{goal_id}/items/{item_id}` | DELETE | `delete_item` | src/tessellate/api/routes_goals.py:112 |
 | `/{goal_id}/items/{item_id}` | PATCH | `update_item` | src/tessellate/api/routes_goals.py:105 |
 | `/{key}` | DELETE | `delete_type` | src/tessellate/api/routes_relations.py:77 |
-| `/{key}` | GET | `tidy_rows` | src/tessellate/api/routes_tidy.py:117 |
+| `/{key}` | GET | `tidy_rows` | src/tessellate/api/routes_tidy.py:142 |
 | `/{key}` | PATCH | `patch_type` | src/tessellate/api/routes_relations.py:70 |
-| `/{key}/apply` | POST | `tidy_apply` | src/tessellate/api/routes_tidy.py:141 |
-| `/{key}/dismiss` | POST | `tidy_dismiss` | src/tessellate/api/routes_tidy.py:127 |
-| `/{key}/undismiss` | POST | `tidy_undismiss` | src/tessellate/api/routes_tidy.py:135 |
+| `/{key}/apply` | POST | `tidy_apply` | src/tessellate/api/routes_tidy.py:166 |
+| `/{key}/dismiss` | POST | `tidy_dismiss` | src/tessellate/api/routes_tidy.py:152 |
+| `/{key}/undismiss` | POST | `tidy_undismiss` | src/tessellate/api/routes_tidy.py:160 |
 | `/{name}` | DELETE | `remove_server` | src/tessellate/api/routes_mcp_servers.py:46 |
 | `/{name}/refresh` | POST | `refresh_server` | src/tessellate/api/routes_mcp_servers.py:52 |
 | `/{name}/tools` | PUT | `switch_tools` | src/tessellate/api/routes_mcp_servers.py:57 |
@@ -18265,7 +18283,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16148)
+## Backend modules (16170)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33165,26 +33183,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_process_soon` | src/tessellate/api/routes_tasks.py:934 |
 | `trigger_autonomous` | src/tessellate/api/routes_tasks.py:802 |
 
-### src/tessellate/api/routes_tidy.py (16)
+### src/tessellate/api/routes_tidy.py (20)
 
 | Name | File:line |
 |---|---|
-| `ApplyBody` | src/tessellate/api/routes_tidy.py:45 |
-| `AutoBody` | src/tessellate/api/routes_tidy.py:54 |
-| `DismissBody` | src/tessellate/api/routes_tidy.py:50 |
-| `_level` | src/tessellate/api/routes_tidy.py:41 |
-| `_review` | src/tessellate/api/routes_tidy.py:34 |
-| `_summary` | src/tessellate/api/routes_tidy.py:66 |
-| `tidy_apply` | src/tessellate/api/routes_tidy.py:142 |
-| `tidy_auto` | src/tessellate/api/routes_tidy.py:90 |
-| `tidy_dismiss` | src/tessellate/api/routes_tidy.py:128 |
-| `tidy_history` | src/tessellate/api/routes_tidy.py:85 |
-| `tidy_link_reasons_run` | src/tessellate/api/routes_tidy.py:108 |
-| `tidy_rows` | src/tessellate/api/routes_tidy.py:118 |
-| `tidy_summary` | src/tessellate/api/routes_tidy.py:60 |
-| `tidy_undismiss` | src/tessellate/api/routes_tidy.py:136 |
-| `tidy_undo` | src/tessellate/api/routes_tidy.py:100 |
-| `warm_summary` | src/tessellate/api/routes_tidy.py:75 |
+| `ApplyBody` | src/tessellate/api/routes_tidy.py:47 |
+| `AutoBody` | src/tessellate/api/routes_tidy.py:65 |
+| `DismissBody` | src/tessellate/api/routes_tidy.py:52 |
+| `ShelfBody` | src/tessellate/api/routes_tidy.py:56 |
+| `ShelvesBody` | src/tessellate/api/routes_tidy.py:61 |
+| `_level` | src/tessellate/api/routes_tidy.py:43 |
+| `_review` | src/tessellate/api/routes_tidy.py:36 |
+| `_summary` | src/tessellate/api/routes_tidy.py:77 |
+| `tidy_apply` | src/tessellate/api/routes_tidy.py:167 |
+| `tidy_auto` | src/tessellate/api/routes_tidy.py:101 |
+| `tidy_dismiss` | src/tessellate/api/routes_tidy.py:153 |
+| `tidy_history` | src/tessellate/api/routes_tidy.py:96 |
+| `tidy_link_reasons_run` | src/tessellate/api/routes_tidy.py:119 |
+| `tidy_rows` | src/tessellate/api/routes_tidy.py:143 |
+| `tidy_shelves` | src/tessellate/api/routes_tidy.py:129 |
+| `tidy_shelves_apply` | src/tessellate/api/routes_tidy.py:135 |
+| `tidy_summary` | src/tessellate/api/routes_tidy.py:71 |
+| `tidy_undismiss` | src/tessellate/api/routes_tidy.py:161 |
+| `tidy_undo` | src/tessellate/api/routes_tidy.py:111 |
+| `warm_summary` | src/tessellate/api/routes_tidy.py:86 |
 
 ### src/tessellate/api/routes_timeline.py (36)
 
@@ -38152,6 +38174,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_filing` | src/tessellate/entry/service.py:413 |
 | `stop_filing_one` | src/tessellate/entry/service.py:604 |
 
+### src/tessellate/entry/shelves.py (17)
+
+| Name | File:line |
+|---|---|
+| `_Group` | src/tessellate/entry/shelves.py:106 |
+| `_alone` | src/tessellate/entry/shelves.py:206 |
+| `_by_phrase` | src/tessellate/entry/shelves.py:178 |
+| `_by_subject` | src/tessellate/entry/shelves.py:133 |
+| `_by_word` | src/tessellate/entry/shelves.py:237 |
+| `_group` | src/tessellate/entry/shelves.py:122 |
+| `_label` | src/tessellate/entry/shelves.py:83 |
+| `_move` | src/tessellate/entry/shelves.py:217 |
+| `_opener` | src/tessellate/entry/shelves.py:228 |
+| `_phrases` | src/tessellate/entry/shelves.py:95 |
+| `_quoted` | src/tessellate/entry/shelves.py:174 |
+| `_sensitive` | src/tessellate/entry/shelves.py:87 |
+| `_unfiled` | src/tessellate/entry/shelves.py:114 |
+| `_words` | src/tessellate/entry/shelves.py:91 |
+| `apply` | src/tessellate/entry/shelves.py:309 |
+| `suggest` | src/tessellate/entry/shelves.py:277 |
+| `undo_made` | src/tessellate/entry/shelves.py:356 |
+
 ### src/tessellate/entry/staleness.py (1)
 
 | Name | File:line |
@@ -38333,7 +38377,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `shown` | src/tessellate/entry/task_lines.py:34 |
 | `tick` | src/tessellate/entry/task_lines.py:114 |
 
-### src/tessellate/entry/tidy.py (81)
+### src/tessellate/entry/tidy.py (82)
 
 | Name | File:line |
 |---|---|
@@ -38392,32 +38436,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_undo_binned` | src/tessellate/entry/tidy.py:1137 |
 | `_undo_done` | src/tessellate/entry/tidy.py:1162 |
 | `_undo_links` | src/tessellate/entry/tidy.py:1072 |
+| `_undo_made` | src/tessellate/entry/tidy.py:1179 |
 | `_undo_merged` | src/tessellate/entry/tidy.py:1125 |
 | `_undo_moved` | src/tessellate/entry/tidy.py:1104 |
-| `_undo_payload` | src/tessellate/entry/tidy.py:1179 |
+| `_undo_payload` | src/tessellate/entry/tidy.py:1187 |
 | `_undo_renamed` | src/tessellate/entry/tidy.py:1141 |
 | `_undo_tags` | src/tessellate/entry/tidy.py:1096 |
 | `_undo_unlinked` | src/tessellate/entry/tidy.py:1082 |
 | `apply` | src/tessellate/entry/tidy.py:1045 |
-| `auto_settings` | src/tessellate/entry/tidy.py:1227 |
-| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1356 |
+| `auto_settings` | src/tessellate/entry/tidy.py:1237 |
+| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1366 |
 | `dismiss` | src/tessellate/entry/tidy.py:776 |
 | `dismissed_ids` | src/tessellate/entry/tidy.py:770 |
-| `history` | src/tessellate/entry/tidy.py:1202 |
-| `is_running` | src/tessellate/entry/tidy.py:1310 |
+| `history` | src/tessellate/entry/tidy.py:1212 |
+| `is_running` | src/tessellate/entry/tidy.py:1320 |
 | `is_short` | src/tessellate/entry/tidy.py:189 |
 | `lookalike_groups` | src/tessellate/entry/tidy.py:175 |
 | `lookalike_key` | src/tessellate/entry/tidy.py:163 |
 | `merge_pair` | src/tessellate/entry/tidy.py:906 |
-| `request_stop` | src/tessellate/entry/tidy.py:1303 |
-| `respecify_all` | src/tessellate/entry/tidy.py:1314 |
+| `request_stop` | src/tessellate/entry/tidy.py:1313 |
+| `respecify_all` | src/tessellate/entry/tidy.py:1324 |
 | `rows` | src/tessellate/entry/tidy.py:757 |
-| `run_automatic` | src/tessellate/entry/tidy.py:1270 |
-| `set_auto` | src/tessellate/entry/tidy.py:1232 |
-| `summary` | src/tessellate/entry/tidy.py:1244 |
+| `run_automatic` | src/tessellate/entry/tidy.py:1280 |
+| `set_auto` | src/tessellate/entry/tidy.py:1242 |
+| `summary` | src/tessellate/entry/tidy.py:1254 |
 | `tag_fit` | src/tessellate/entry/tidy.py:198 |
 | `undismiss` | src/tessellate/entry/tidy.py:790 |
-| `undo` | src/tessellate/entry/tidy.py:1183 |
+| `undo` | src/tessellate/entry/tidy.py:1193 |
 
 ### src/tessellate/entry/timewords.py (18)
 
@@ -40087,7 +40132,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32615)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44461,6 +44506,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tidy_filing_agree.py | 3 |
 | tests/test_tidy_own_titles.py | 2 |
 | tests/test_tidy_peer_count.py | 1 |
+| tests/test_tidy_shelves.py | 8 |
 | tests/test_tidy_ui.py | 14 |
 | tests/test_tie_chip_b9.py | 5 |
 | tests/test_time_format.py | 4 |

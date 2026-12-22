@@ -166,6 +166,93 @@ button.ghost.quiet.tidy-back-link {
   margin-inline-start: auto;
 }
 
+/* "Sort into categories" (tidy-shelves.js): one block per proposed group. Its
+   head is the tick, the name and the count; under it the titles, pressed to
+   show each note with why it is there. */
+.shelves-list > .shelf {
+  padding-block: var(--space-3);
+}
+
+.shelves-list > .shelf + .shelf {
+  border-top: 1px solid var(--divider);
+}
+
+.shelf-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The group's check, in line with its notes' checks, on a full-size target. */
+.shelf-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  margin: 0;
+  cursor: pointer;
+}
+
+.shelf-tick:has(.note-picker-box:is(:checked, :indeterminate)) .note-picker-check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.shelf-tick:has(.note-picker-box:focus-visible) .note-picker-check {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shelf-head > .shelf-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.shelf-count {
+  flex: none;
+  font-size: var(--text-sm);
+}
+
+button.ghost.disclosure-row.shelf-peek {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-1);
+  text-align: start;
+}
+
+.shelf-titles {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-peek[aria-expanded="false"] .contents-caret {
+  transform: rotate(-90deg);
+}
+
+.shelf-notes[hidden] {
+  display: none;
+}
+
+.shelf-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf.is-off .shelf-titles {
+  opacity: 0.7;
+}
+
 /* The list is the sheet's one scroller (the managed-list recipe's rule). */
 .tidy-list {
   flex: 1 1 auto;

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: "Sort into categories" proposes named groups for notes with no category, with no AI model: rename or untick any, one Undo reverses it, and new notes like them then file themselves. Offered on the Notes tab (8 or more unfiled), in Tidy and in the command palette. On a six-week test notebook of 42 unfiled notes, where every Tidy row had read "No clear match", 24 fall into 5 groups in 0.1 s.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

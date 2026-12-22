@@ -127,3 +127,13 @@ def test_a_new_note_files_itself_once_the_categories_exist(client):
     later = _save(client, "Bread attempt four: crumb and crust both right.")
 
     assert later["category"] == "Food & cooking"
+
+
+def test_one_shared_word_does_not_put_a_note_in_an_existing_category(client):
+    for text in ("The usability test went well.", "Booked the room for the second test.", "Test notes are in the folder."):
+        _save(client, text, category="Booking app")
+    stranger = _save(client, "Burnt cheesecake test: 210C for 35 minutes.")
+
+    _body, groups = _groups(client)
+
+    assert stranger["id"] not in {n["id"] for n in groups.get("Booking app", {"notes": []})["notes"]}
