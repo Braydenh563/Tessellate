@@ -515,7 +515,7 @@ $("skip-to-list").addEventListener("click", (e) => {
   e.preventDefault();
   const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
   const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
-  const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
+  const first = [...rows].find((el) => el.tabIndex >= 0 && !el.closest("#sidebar") && el.checkVisibility?.() !== false);
   //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
   (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
 });

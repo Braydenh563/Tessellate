@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Skip to the list on Notes lands on the first note.
+- On a phone the floating button stays off the Appearance panel and leaves Goals and Tasks to their own buttons.
 - Back to top stays off an open note editor's Save.
 - Editing a long note keeps the formatting bar clear of Cancel and Save.
 - A message pop-up moves off an open note's Cancel and Save row.
