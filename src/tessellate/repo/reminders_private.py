@@ -188,7 +188,8 @@ def restore_orphans(session: Session) -> None:
     """Reminders whose private note was deleted while the vault was locked. Needs the key."""
     from tessellate.entry.bin import including_binned
 
-    waiting = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.text == PRIVATE_NOTE_REMINDER, Reminder.kept_words.is_not(None))
+    #: Not only the placeholder: a reminder in the person's own words may have had the note as its description.
+    waiting = select(Reminder).where(Reminder.entry_id.is_(None), Reminder.kept_words.is_not(None))
     with including_binned(session):
         _restored(session, list(session.scalars(waiting)))
 

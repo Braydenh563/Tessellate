@@ -84,6 +84,27 @@ def test_a_purge_while_locked_keeps_the_words_sealed_until_the_next_unlock(clien
     assert _row(session, made) == (NOTE, None)
 
 
+def test_a_purge_while_locked_gives_back_a_description_on_a_reminder_with_its_own_words(client, session):
+    from tessellate.entry import manager_purge, private_once
+
+    note = _note(client)
+    body = {"text": "ring the clinic", "description": NOTE, "entry_id": note["id"], "due_at": "2099-01-01T09:00:00Z"}
+    made = client.post("/reminders", json=body).json()["id"]
+    _privacy(client, note["id"], True)
+    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
+    vault.close()
+    session.expire_all()
+    manager_purge.purge_expired_deleted(session, days=-1, uploads_dir=deps.get_config().uploads_dir)
+    session.commit()
+    vault.open_with(session, "test-passphrase")
+    private_once.run(session)
+    session.commit()
+    session.expire_all()
+    row = session.get(Reminder, made)
+    assert (row.text, row.description, row.entry_id) == ("ring the clinic", NOTE, None)
+    assert row.kept_words is None
+
+
 def test_a_private_contacts_name_leaves_the_database_file(client, session):
     made = client.post("/contacts", json={"name": "Zephyrine Quillwort"})
     assert made.status_code in (200, 201), made.text
