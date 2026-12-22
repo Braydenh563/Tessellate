@@ -58,3 +58,50 @@ def test_a_page_has_no_more_sections_than_a_reader_can_hold():
     """Import & export was fourteen folds for four jobs; a new group there joins one of these."""
     folds = re.findall(r"<details[^>]*data-fold-key=", _pane("data"))
     assert len(folds) <= 9, len(folds)
+
+
+def test_the_embedding_models_are_their_own_section():
+    """Search engine held the pick, three models, a token and a rebuild; the models are a section with a tab now."""
+    pane = _pane("searchindex")
+    engine, models = (pane.index(f'data-fold-key="searchindex-{k}"', pane.index("</nav>")) for k in ("search-engine", "embedding-models"))
+    assert engine < pane.index('name="emb-backend"') < models < pane.index('id="embed-choices"')
+
+
+def test_a_missing_search_package_is_said_once():
+    body = _js("status-settings.js")
+    assert "packageSays" in body, "the notice and the error line named the same missing package"
+
+
+def test_adapt_names_the_empty_sources_in_one_line():
+    body = _js("settings-controls-adapt.js")
+    assert "Nothing yet from" in body and "none.join" in body
+
+
+def test_the_nightly_check_sits_with_the_other_things_that_may_run():
+    pane = _pane("learned")
+    group = pane.split('data-fold-key="learned-what-may-run"', 1)
+    assert 'id="pref-learned-audit"' in group[-1].split("</details>", 1)[0]
+
+
+def test_every_form_field_in_settings_has_a_name_you_can_still_see_once_it_is_filled():
+    """A placeholder was the only name of twelve fields, and it goes at the first letter typed."""
+    for name in ("persona-name", "persona-prompt", "skill-name", "skill-description", "skill-prompt", "guide-name",
+                 "guide-when", "guide-body", "guide-examples", "template-name", "template-description",
+                 "template-body", "memory-new", "llm-base-url", "custom-model-name", "hf-token-models",
+                 "mcp-client-name", "mcp-client-cats", "mcp-client-tags", "mcp-client-password", "mcp-use-name",
+                 "mcp-use-command"):
+        label = re.search(rf'<label([^>]*)for="{name}"', HTML)
+        assert label, name
+        assert "visually-hidden" not in label.group(1), name
+
+
+def test_a_form_ends_in_its_button():
+    """Make a link sat beside the first of five fields it reads."""
+    pane = _pane("tools")
+    assert pane.index('id="mcp-client-writes"') < pane.index('id="mcp-client-create"') < pane.index('id="mcp-client-made"')
+
+
+def test_the_backend_answers_under_connect():
+    pane = _pane("models")
+    assert pane.index('id="llm-provider-apply"') < pane.index('id="llm-provider-status"') < pane.index('id="local-only-ai"')
+    assert pane.index('data-fold-key="models-model-backend" open') < pane.index('id="xn-needle"')

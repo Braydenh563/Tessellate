@@ -4,6 +4,13 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, Search and index: the engine is two choice cards with its model, token and rebuild as rows under them; Embedding models has its own section and tab, and a package is said to be missing once.
+- Settings, Web search: the switches carry their hints, the pages kept so far are one row with Clear beside it, and the SearXNG card says once how it will run.
+- Settings, Adapt and What it learned: sources with nothing yet are one line, the nightly check sits with what may run, and each action is a row.
+- Settings, Models: Server and Address are rows with Connect's answer right under them; a missing package is said in the group it affects, not above the page.
+- Settings, Personas, Skills, Writing guides and Templates: every field in Add your own has a visible label, and the button comes last.
+- Settings, Tools: which tools are offered is two choice cards; a tool group's head has a caret and its count; an app's own link asks for its app, categories, tags and password as rows, then Make a link.
+- Settings, Memory: the instructions, their field and the empty line are one group.
 - Settings: every value, switch and action is one row (the name and its hint at the start, the control at the end); the boxed cards inside General, Background tasks, Import & export and the microphone group are gone.
 - Settings, General and Background tasks: groups follow what a person comes for; job kinds that never ran are one closing line instead of fifteen rows.
 - Settings, Import & export: fourteen folds became nine; every import sits in Import notes, and Back up now's word is not repeated by the schedule line.

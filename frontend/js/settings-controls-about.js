@@ -399,11 +399,10 @@
 
   function guideRow(guide) {
     const li = document.createElement("li");
-    const row = document.createElement("span");
-    row.className = "item-label-row";
-    const name = document.createElement("strong");
-    name.textContent = guide.name;
-    row.appendChild(name);
+    const row = document.createElement("div");
+    row.className = "entry-meta skill-row";
+    row.appendChild(chip(guide.name, "item-title"));
+    if (guide.builtin) row.appendChild(chip("Built-in", "item-label"));
     if (guide.use_examples && guide.examples) row.appendChild(chip("With examples", "item-fact"));
     const when = document.createElement("span");
     when.className = "muted skill-blurb";

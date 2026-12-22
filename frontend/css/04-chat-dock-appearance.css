@@ -2618,16 +2618,6 @@ label.setting-check,
   margin: 0 0 var(--space-3);
 }
 
-/* --- the web-search engine picker ------------------------------------------ */
-/* One row per engine, each with its own sentence: which engine answers is not
-   obvious from a three-word label, and "auto" in particular means something
-   specific (fall back) that a radio button alone cannot say. */
-.provider-picker {
-  display: grid;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-1);
-}
-
 .provider-option input {
   /* Same toggle-button treatment as .check-row's own radios (asked for
      directly, "change all radio buttons to toggle buttons"): the row's own

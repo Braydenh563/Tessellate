@@ -95,13 +95,6 @@
       }, true));
     }
     group.appendChild(head);
-    if (!source.items.length) {
-      const empty = document.createElement("p");
-      empty.className = "muted empty-line";
-      empty.textContent = "Nothing learned here yet.";
-      group.appendChild(empty);
-      return group;
-    }
     const list = document.createElement("ul");
     list.className = "entry-list";
     for (const item of source.items) list.appendChild(adaptItem(source, item, redraw));
@@ -118,7 +111,17 @@
     box.checked = Boolean(data.on);
     $("adapt-off-note").classList.toggle("hidden", data.on);
     $("adapt-status").classList.add("hidden");
-    host.replaceChildren(...data.sources.map((source) => adaptSection(source, renderAdapt)));
+    //: Five boxes each saying "nothing here yet" was the whole page on a new notebook (2026-12-22): a source
+    //: with rows is a group, and the ones without are one line that names them.
+    const some = data.sources.filter((source) => source.items.length);
+    const none = data.sources.filter((source) => !source.items.length).map((source) => source.label);
+    host.replaceChildren(...some.map((source) => adaptSection(source, renderAdapt)));
+    if (none.length) {
+      const line = document.createElement("p");
+      line.className = "muted empty-line";
+      line.textContent = `${some.length ? "Nothing yet from" : "Nothing learned yet. It fills in from"}: ${none.join(", ")}.`;
+      host.appendChild(line);
+    }
     if (!box.dataset.wired) {
       box.dataset.wired = "1";
       box.addEventListener("change", async () => {

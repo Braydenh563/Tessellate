@@ -421,6 +421,10 @@
   color: inherit;
   font: inherit;
 }
+#appearance-panel .settings-section > p:is(.status, #ollama-help),
+#appearance-panel .settings-section > div:not(.settings-group) > p.empty-line {
+  padding-inline-start: var(--space-6);
+}
 #appearance-panel #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
   font-size: var(--text-h3);
 }
@@ -464,6 +468,10 @@
 }
 #appearance-panel .settings-group > :is(h3, h4, .help-head) + .setting-check {
   background-image: none;
+}
+#appearance-panel .settings-group > .setting-check ~ .setting-row,
+#appearance-panel .settings-group > .setting-row ~ .row.help-head {
+  border-top: 1px solid var(--divider);
 }
 #appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
 #appearance-panel .settings-group > :is(summary, h3, h4, .help-head) + p + .setting-row,

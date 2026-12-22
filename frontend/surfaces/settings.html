@@ -32,8 +32,6 @@
             </p>
             <!-- The shape of what is coming while the first status is on its
                  way (`renderSettings`: showSkeletons / clearSkeletons). -->
-            <div id="xn-needle"></div>
-            <div id="xn-localllm"></div>
             <div id="models-skeleton" class="models-skeleton"></div>
 
             <!-- Which backend serves the model. Deliberately OUTSIDE
@@ -67,19 +65,27 @@
                   your own port.
                 </p>
               </div>
-              <div class="row" data-this-computer>
-                <select id="llm-provider-select" aria-label="Which AI backend to use" title="Which AI backend to use">
+              <div class="setting-row" data-this-computer>
+                <div class="setting-label">
+                  <span><label for="llm-provider-select">Server</label></span>
+                </div>
+                <select id="llm-provider-select" class="small-select setting-control">
                   <option value="ollama">Ollama</option>
                   <option value="openai">LM Studio / llama.cpp / Jan / vLLM</option>
                 </select>
-                <input id="llm-base-url" aria-label="Server address" type="text" spellcheck="false" placeholder="Default address">
-                <button id="llm-provider-apply" class="small">Connect</button>
               </div>
-              <!-- The long version moved into #backend-help above; one short
-                   line is what the rule allows to stay in the form itself. -->
-              <p class="muted" id="llm-provider-note">
-                Leave the address blank for the server's usual port.
-              </p>
+              <div class="setting-row" data-this-computer>
+                <div class="setting-label">
+                  <span><label for="llm-base-url">Address</label></span>
+                  <small class="muted" id="llm-provider-note">Blank for the server's usual port.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="llm-base-url" aria-describedby="llm-provider-note" type="text" spellcheck="false" placeholder="Default address">
+                  <button id="llm-provider-apply" class="small">Connect</button>
+                </div>
+              </div>
+              <!-- What pressing Connect said, under Connect (2026-12-22: it sat below two switches). -->
+              <p id="llm-provider-status" class="status"></p>
               <label class="setting-check" id="local-only-wrap" data-this-computer>
                 <input type="checkbox" id="local-only-ai" checked>
                 <span>
@@ -105,7 +111,10 @@
                   </small>
                 </span>
               </label>
-              <p id="llm-provider-status" class="status"></p>
+              <!-- The two packages a model here can use, with what they are for:
+                   above the page's first group they pushed it a screen down. -->
+              <div id="xn-needle"></div>
+              <div id="xn-localllm"></div>
               <!-- Everything else in this app is local by construction. A
                    backend address is the one setting that can change that, so
                    it is the one setting that warns. -->
@@ -522,24 +531,34 @@
               </label>
               <div id="suggested-list" class="model-groups"></div>
               <div id="custom-download" class="custom-download" data-this-computer>
-                <h4>Download another model</h4>
-                <p class="muted">An Ollama name such as qwen2.5:3b, or a Hugging Face GGUF link.</p>
-                <div class="row">
-                  <input id="custom-model-name" type="text" spellcheck="false" autocomplete="off"
-                    autocapitalize="off" aria-label="Model name or link" aria-describedby="custom-model-note"
-                    placeholder="qwen2.5:3b">
-                  <button id="custom-model-check" class="ghost small" type="button">Check name</button>
+                <h4 class="setting-subhead">Download another model</h4>
+                <div class="setting-row">
+                  <div class="setting-label">
+                    <span><label for="custom-model-name">Name or link</label></span>
+                    <small class="muted">An Ollama name such as qwen2.5:3b, or a Hugging Face GGUF link.</small>
+                  </div>
+                  <div class="row setting-control">
+                    <input id="custom-model-name" type="text" spellcheck="false" autocomplete="off"
+                      autocapitalize="off" aria-describedby="custom-model-note"
+                      placeholder="qwen2.5:3b">
+                    <button id="custom-model-check" class="ghost small" type="button">Check name</button>
+                  </div>
                 </div>
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
                 <div id="custom-model-cards" class="model-grid"></div>
-                <div class="row hf-token-row">
-                  <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
-                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-models"
-                    placeholder="hf_... (optional)">
-                  <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
-                  <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                <div class="setting-row">
+                  <div class="setting-label">
+                    <span><label for="hf-token-models">Hugging Face token</label></span>
+                    <small id="hf-token-note-models" class="muted hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</small>
+                  </div>
+                  <div class="row setting-control hf-token-row">
+                    <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                      autocapitalize="off" aria-describedby="hf-token-note-models"
+                      placeholder="hf_... (optional)">
+                    <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
+                    <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                  </div>
                 </div>
-                <p id="hf-token-note-models" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
               </div>
             </details>
             </div>
@@ -556,6 +575,7 @@
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="searchindex-tabs" aria-label="Search index sections">
               <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search engine</button>
+              <button type="button" data-target='[data-fold-key="searchindex-embedding-models"]'><i class="ph ph-cube pop-tab-glyph ph-lead" aria-hidden="true"></i>Embedding models</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Search index</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Search relevance</button>
               <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency rates</button>
@@ -604,23 +624,6 @@
                   tasks shows it, with Stop) and search keeps using the
                   current model until the new one has read every note.
                 </p>
-                <p>
-                  Embedding models lists the choices with their size,
-                  languages, how much text they read at once and their
-                  licence. Use switches in one press for an open licence;
-                  others link to their terms. Each row's menu installs,
-                  reinstalls or uninstalls it (never the one in use). A
-                  model with only some of its files says Files missing and
-                  offers Reinstall; the app also repairs the one search uses
-                  as a background task.
-                </p>
-                <p>
-                  Found on this computer lists embedding models already on
-                  disk (the Hugging Face cache, Ollama, LM Studio), read
-                  without going online. Pull a model by name checks a Hugging
-                  Face repo or an Ollama name online when you press Pull,
-                  then downloads it as a background task.
-                </p>
                 <!-- INBOX 266 (5), measured: 104MB before the built-in model
                      loads, 774MB after, with torch. fastembed, 2026-10-27:
                      244MB more once loaded, 315MB after long notes. The only
@@ -633,24 +636,43 @@
                   Tessellate itself stays near 100 MB.
                 </p>
               </div>
-              <!-- Same treatment as the tool-focus group in Settings, Tools:
-                   one control with one answer, rather than two loose dots
-                   (§35L). `.check-row` is where that lives. -->
-              <label class="check-row">
-                <input type="radio" name="emb-backend" value="fastembed">
-                <span>Built-in (recommended): <span id="builtin-model-name" class="muted">…</span></span>
-              </label>
+              <!-- Two answers to one question, so they are the option cards
+                   (DESIGN.md, "A choice that needs a sentence"), side by side
+                   in the source and never with a switch between them. -->
+              <div class="provider-picker" role="radiogroup" aria-label="Search engine">
+                <label class="provider-option">
+                  <input type="radio" name="emb-backend" value="fastembed">
+                  <span><strong>Built-in (recommended)</strong><br><span id="builtin-model-name" class="muted provider-detail">…</span></span>
+                </label>
+                <label class="provider-option">
+                  <input type="radio" name="emb-backend" value="ollama">
+                  <span><strong>Ollama embedding model</strong><br><span id="embedding-ollama-note" class="muted provider-detail">A dedicated embedding model; chat models can't create embeddings.</span><span id="embedding-offline-note" class="muted provider-detail hidden">Needs Ollama running. The built-in engine works either way.</span></span>
+                </label>
+              </div>
               <!-- The one-time install of fastembed, which the app
                    starts by itself the first time the built-in model is needed
                    (embeddings._maybe_auto_install_missing_package). -->
               <p id="builtin-embed-note" class="muted small hidden" role="status"></p>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="embedding-model-select">Ollama model</label></span>
+                </div>
+                <select id="embedding-model-select" class="small-select setting-control" title="Model used for semantic search"></select>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Use this engine</span>
+                  <small class="muted">Reads every note again in the background; search keeps working.</small>
+                </div>
+                <button id="embedding-apply" class="small setting-control" type="button">Apply &amp; re-index</button>
+              </div>
               <!-- The owner, 2026-10-27: nothing downloads without a yes. The
                    question is asked once, in a notice; this row turns
                    the download on later, or off again. Off, search stays on
                    keywords and Settings, Packages keeps its manual Install. -->
               <div class="row help-head">
                 <label class="setting-check">
-                  <input type="checkbox" id="pref-semantic-auto-install">
+                  <input type="checkbox" id="pref-semantic-auto-install" aria-describedby="semantic-auto-install-hint">
                   <span><span id="semantic-auto-install-label">Download search by meaning</span></span>
                 </label>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -659,7 +681,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <p class="muted small" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</p>
+              <small class="muted switch-hint" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
               <div class="help-body hidden" id="semantic-auto-install-help" role="dialog" aria-label="About downloading search by meaning">
                 <p>
                   Search by meaning needs one Python package, fastembed, which
@@ -710,26 +732,41 @@
                   running, search is unchanged. Re-ranked results say so in their reason.
                 </p>
               </div>
-              <label class="check-row">
-                <input type="radio" name="emb-backend" value="ollama">
-                <span>Ollama embedding model</span>
-              </label>
-              <div class="row">
-                <select id="embedding-model-select" aria-label="Model used for semantic search" title="Model used for semantic search"></select>
-                <button id="embedding-apply" class="small">Apply &amp; re-index</button>
+            </details>
+            </div>
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="embedding-models-help" aria-controls="embedding-models-help" aria-expanded="false"
+                  title="About embedding models" aria-label="About embedding models">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details id="embedding-models-group" class="settings-group settings-fold" data-this-computer data-fold-key="searchindex-embedding-models">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Embedding models</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <div class="help-body hidden" id="embedding-models-help" role="dialog" aria-label="About embedding models">
+                <p>
+                  The list shows each model's size,
+                  languages, how much text they read at once and their
+                  licence. Use switches in one press for an open licence;
+                  others link to their terms. Each row's menu installs,
+                  reinstalls or uninstalls it (never the one in use). A
+                  model with only some of its files says Files missing and
+                  offers Reinstall; the app also repairs the one search uses
+                  as a background task.
+                </p>
+                <p>
+                  Found on this computer lists embedding models already on
+                  disk (the Hugging Face cache, Ollama, LM Studio), read
+                  without going online. Pull a model by name checks a Hugging
+                  Face repo or an Ollama name online when you press Pull,
+                  then downloads it as a background task.
+                </p>
               </div>
-              <p class="muted" id="embedding-ollama-note">
-                Pick a dedicated <strong>embedding</strong> model, chat
-                models can't create embeddings.
-              </p>
-              <p class="muted hidden" id="embedding-offline-note">
-                The Ollama option needs Ollama running, start it and this list
-                fills in. The built-in engine works either way.
-              </p>
               <!-- INBOX 700: the curated choices, drawn by embed-choices.js
                    (lazy) from GET /embedding-models/choices. Use switches in
                    the background (core/embedswitch.py). -->
-              <h4 class="setting-subhead">Embedding models</h4>
               <p class="muted">Pick one; search keeps working on the current model while the new one reads your notes.</p>
               <ul id="embed-choices" class="extras-list" aria-label="Embedding models"></ul>
               <p id="embed-choices-status" class="muted small" role="status"></p>
@@ -758,14 +795,19 @@
                 <button id="embed-pull-go" type="button" class="small ghost">Pull</button>
               </div>
               <p id="embed-pull-status" class="muted small" role="status"></p>
-                <div class="row hf-token-row">
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="hf-token-search">Hugging Face token</label></span>
+                  <small id="hf-token-note-search" class="muted hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</small>
+                </div>
+                <div class="row setting-control hf-token-row">
                   <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
-                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-search"
+                    autocapitalize="off" aria-describedby="hf-token-note-search"
                     placeholder="hf_... (optional)">
                   <button id="hf-token-save-search" class="ghost small" type="button">Save token</button>
                   <button id="hf-token-clear-search" class="ghost small hidden" type="button">Remove</button>
                 </div>
-                <p id="hf-token-note-search" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
+              </div>
             </details>
             </div>
             <!-- Not `hidden` any more: this used to appear only *while* a
@@ -801,9 +843,12 @@
                    rebuild" notice is one nobody reads; one that appears the
                    day you import a vault is one that means something. -->
               <p id="reindex-stale" class="status notice notice-warn reindex-stale hidden" role="status"></p>
-              <div class="row space-between reindex-action">
-                <p id="reindex-blurb" class="muted text-sm">Rebuilds the word index and what semantic search matches on.</p>
-                <button id="reindex-start" class="ghost small" type="button">Rebuild search index</button>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Rebuild the index</span>
+                  <small id="reindex-blurb" class="muted">The word index, and what semantic search matches on.</small>
+                </div>
+                <button id="reindex-start" class="ghost small setting-control" type="button">Rebuild search index</button>
               </div>
               <!-- Last-run lines (INBOX 438): filled by refreshJobRuns() in
                    settings.js from GET /jobs/last-runs. The second is the
@@ -855,8 +900,11 @@
                 </div>
                 <input id="pref-search-z-margin" type="number" min="0" max="3" step="0.1" class="setting-control">
               </div>
-              <div class="row">
-                <button id="pref-search-reset" class="ghost small" type="button">Reset to default</button>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Both numbers</span>
+                </div>
+                <button id="pref-search-reset" class="ghost small setting-control" type="button">Reset to default</button>
               </div>
             </details>
             </div>
@@ -888,7 +936,7 @@
                 </div>
                 <input id="currency-rates-date" type="date" class="setting-control">
               </div>
-              <label for="currency-rates-text" class="muted">Per US dollar, one per line</label>
+              <label for="currency-rates-text" class="stacked-label">Per US dollar, one per line</label>
               <textarea id="currency-rates-text" rows="6" spellcheck="false"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
@@ -1073,25 +1121,31 @@
               Give the dashboard's welcome message its own persona, independent
               of whichever one is active in Chat and search.
             </p>
-            <!-- Beside the picker it belongs to, wrapping underneath when the
-                 row runs out of width - asked for directly. `flex-wrap` on
-                 the row rather than a media query: the breakpoint that
-                 matters is this row's own content, not the viewport, and the
-                 Settings modal is itself a resizable column. -->
-            <div class="row dashboard-persona-row">
-              <span class="persona-mark dashboard-persona-mark" id="dashboard-persona-mark" aria-hidden="true"></span>
-              <select id="dashboard-persona-select" class="small-select" aria-label="Dashboard greeting persona"></select>
-              <button id="dashboard-greeting-regenerate" class="ghost small" type="button" title="Pick another greeting line" aria-description="Picks another line. With no model running the composer writes it in this persona's voice from your day; a model would write it fresh.">
+            <div class="setting-row">
+              <div class="setting-label"><span><label for="dashboard-persona-select">Persona</label></span></div>
+              <div class="row setting-control">
+                <span class="persona-mark dashboard-persona-mark" id="dashboard-persona-mark" aria-hidden="true"></span>
+                <select id="dashboard-persona-select" class="small-select"></select>
+              </div>
+            </div>
+            <div class="setting-row is-act">
+              <div class="setting-label">
+                <span>Another line</span>
+                <small class="muted">Picks a new greeting in this persona's voice.</small>
+              </div>
+              <button id="dashboard-greeting-regenerate" class="ghost small setting-control" type="button" title="Pick another greeting line" aria-description="Picks another line. With no model running the composer writes it in this persona's voice from your day; a model would write it fresh.">
                 <i class="ph ph-arrows-clockwise ph-lead" aria-hidden="true"></i> Regenerate greeting
               </button>
-              <span id="dashboard-greeting-status" class="status"></span>
             </div>
+            <p id="dashboard-greeting-status" class="status"></p>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-add-your-own">
             <summary><h3 class="inline-h3">Add your own</h3></summary>
-            <input id="persona-name" aria-label="Persona name" type="text" maxlength="40" placeholder="Name (e.g. Pirate)">
-            <textarea id="persona-prompt" rows="2" maxlength="2000" aria-label="Persona system prompt"
-              placeholder="System prompt, e.g. You are a cheerful pirate captain."></textarea>
+            <label class="stacked-label" for="persona-name">Name</label>
+            <input id="persona-name" type="text" maxlength="40" placeholder="Pirate">
+            <label class="stacked-label" for="persona-prompt">How it talks</label>
+            <textarea id="persona-prompt" rows="2" maxlength="2000"
+              placeholder="You are a cheerful pirate captain."></textarea>
             <p class="muted text-sm" id="persona-placeholder-hint">Write <code>{ai_name}</code> where the name should go and it is replaced with Atlas. Optional.</p>
             <div class="row">
               <button id="persona-add" class="small">Add persona</button>
@@ -1165,17 +1219,20 @@
             </details>
             <details class="settings-group settings-fold" data-fold-key="skills-add" id="skill-add-fold">
             <summary><h3 class="inline-h3">Add your own</h3></summary>
-            <input id="skill-name" aria-label="Skill name" type="text" maxlength="40" placeholder="Name (e.g. Weekly review)">
-            <input id="skill-description" data-autocorrect aria-label="Skill description" type="text" maxlength="200"
-              placeholder="One line about what it does (optional)">
-            <textarea id="skill-prompt" aria-label="What the skill should do" rows="2" maxlength="2000"
-              placeholder="What it should do, e.g. Summarise everything I saved this week."></textarea>
-            <label class="muted" for="skill-steps">Steps: one per line, in order (optional)</label>
+            <label class="stacked-label" for="skill-name">Name</label>
+            <input id="skill-name" type="text" maxlength="40" placeholder="Weekly review">
+            <label class="stacked-label" for="skill-description">What it is for (optional)</label>
+            <input id="skill-description" data-autocorrect type="text" maxlength="200"
+              placeholder="A look back at the last seven days">
+            <label class="stacked-label" for="skill-prompt">What it should do</label>
+            <textarea id="skill-prompt" rows="2" maxlength="2000"
+              placeholder="Summarise everything I saved this week."></textarea>
+            <label class="stacked-label" for="skill-steps">Steps, one per line, in order (optional)</label>
             <!-- Four rows: the three-line example plus the "/" hint editor.js
                  appends as a fourth line; at three the hint was cut in half. -->
             <textarea id="skill-steps" rows="4"
               placeholder="Find my notes tagged {{tag}}&#10;Give each one a category&#10;Tell me what you filed"></textarea>
-            <label class="muted" for="skill-inputs">Ask me for: one per line, as <code>name</code> or <code>name: question</code> (optional)</label>
+            <label class="stacked-label" for="skill-inputs">Ask me for, one per line, as <code>name</code> or <code>name: question</code> (optional)</label>
             <textarea id="skill-inputs" rows="2"
               placeholder="tag: Which tag should I file?"></textarea>
             <div class="fold-help-wrap">
@@ -1275,13 +1332,16 @@
             <summary><h3 class="inline-h3">Writing guides</h3></summary>
             <p class="muted">A writing guide sets the form of one answer: attach it in Chat or in a document's AI panel.</p>
             <ul id="guide-list" class="entry-list"></ul>
-            <input id="guide-name" aria-label="Guide name" type="text" maxlength="40" placeholder="Name (e.g. Lab report)">
-            <input id="guide-when" aria-label="When it applies" type="text" maxlength="200"
-              placeholder="Words that suggest it, with commas: lab report, experiment">
-            <textarea id="guide-body" aria-label="What the guide asks for" rows="3" maxlength="2000"
-              placeholder="How the answer should be laid out"></textarea>
-            <textarea id="guide-examples" aria-label="Examples of the form" rows="2" maxlength="2000"
-              placeholder="Examples of the form (optional)"></textarea>
+            <h4 class="setting-subhead">Add your own</h4>
+            <label class="stacked-label" for="guide-name">Name</label>
+            <input id="guide-name" type="text" maxlength="40" placeholder="Lab report">
+            <label class="stacked-label" for="guide-when">Words that suggest it, with commas</label>
+            <input id="guide-when" type="text" maxlength="200" placeholder="lab report, experiment">
+            <label class="stacked-label" for="guide-body">How the answer should be laid out</label>
+            <textarea id="guide-body" rows="3" maxlength="2000"
+              placeholder="Aim, method, results, then what they mean."></textarea>
+            <label class="stacked-label" for="guide-examples">Examples of the form (optional)</label>
+            <textarea id="guide-examples" rows="2" maxlength="2000"></textarea>
             <label class="setting-check" for="guide-use-examples">
               <input id="guide-use-examples" type="checkbox">
               <span>Send the examples too
@@ -1345,10 +1405,12 @@
             <ul id="template-list" class="entry-list"></ul>
             <div class="settings-group">
             <h3>Add your own</h3>
-            <input id="template-name" type="text" maxlength="40" aria-label="Template name" placeholder="Name (e.g. Book notes)">
-            <input id="template-description" data-autocorrect type="text" maxlength="200" aria-label="Template description"
-              placeholder="What it's for (optional)">
-            <textarea id="template-body" rows="4" maxlength="2000" aria-label="Template text"
+            <label class="stacked-label" for="template-name">Name</label>
+            <input id="template-name" type="text" maxlength="40" placeholder="Book notes">
+            <label class="stacked-label" for="template-description">What it is for (optional)</label>
+            <input id="template-description" data-autocorrect type="text" maxlength="200" placeholder="The big idea and what you will use">
+            <label class="stacked-label" for="template-body">Text</label>
+            <textarea id="template-body" rows="4" maxlength="2000"
               placeholder="Book: &#10;Author: &#10;Started: &#10;Thoughts:"></textarea>
             <p class="muted">
               <code>{{date}}</code>, <code>{{weekday}}</code> and <code>{{time}}</code> fill in now,
@@ -1414,19 +1476,19 @@
             <p class="muted" id="memory-budget"></p>
             <!-- Adding one by hand. The tool covers "tell it in conversation";
                  this covers "I already know what I want it to always do". -->
-            <div class="row memory-add">
-              <label class="visually-hidden" for="memory-new"
+            <div class="settings-group" data-fold-exempt="the page's one list">
+              <h3>Your instructions</h3>
+              <label class="stacked-label" for="memory-new"
                 data-keys="memory remember standing instructions what it remembers always">Something to always do in answers</label>
-              <input id="memory-new" data-autocorrect type="text" maxlength="200"
-                placeholder="e.g. Always answer in British English">
-              <button id="memory-add" class="small">Remember this</button>
+              <div class="row memory-add">
+                <input id="memory-new" data-autocorrect type="text" maxlength="200"
+                  placeholder="Always answer in British English">
+                <button id="memory-add" class="small">Remember this</button>
+              </div>
+              <p class="status hidden" id="memory-status" role="status"></p>
+              <div id="memory-list" class="memory-list"></div>
+              <p class="muted empty-line hidden" id="memory-empty">Nothing saved yet. You can also tell Atlas a preference in chat and ask it to remember.</p>
             </div>
-            <p class="status hidden" id="memory-status" role="status"></p>
-            <div id="memory-list" class="memory-list"></div>
-            <p class="muted empty-line hidden" id="memory-empty">
-              Nothing saved yet. Tell Atlas a preference in chat and ask it to
-              remember, and it will appear here.
-            </p>
             <!-- Confirmed patterns (CHAT_PLAN B9) are built on first draw
                  (settings-controls.js `confirmedHost`), not shipped in the page. -->
           </template>
@@ -1456,11 +1518,15 @@
                 </button></div>
             </div>
             <p class="muted">Everything it learned about you, with why, yours to change or forget.</p>
-            <label class="setting-check" title="Learn from what you do" aria-description="Off: it stops learning and ignores what it learned. What it learned is kept, and comes back when you switch this on.">
-              <input type="checkbox" id="pref-adapt-on" checked>
-              <span>Adapt to me</span>
-            </label>
-            <p class="status hidden" id="adapt-off-note" role="status">Adapting is off. Nothing new is learned and what it learned is ignored, not deleted.</p>
+            <div class="settings-group" data-fold-exempt="the page's one switch, always in view">
+              <label class="setting-check">
+                <input type="checkbox" id="pref-adapt-on" checked>
+                <span>Learn from what I do
+                  <small class="muted">Off, nothing new is learned and what it learned is ignored, not deleted.</small>
+                </span>
+              </label>
+              <p class="status hidden" id="adapt-off-note" role="status">Off now: the rows below are kept and not used.</p>
+            </div>
             <p class="status hidden" id="adapt-status" role="status"></p>
             <div id="adapt-sources"></div>
             <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
@@ -1491,10 +1557,6 @@
               <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>What it worked out</button>
               <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All of it at once</button>
             </nav>
-            <label class="setting-check" title="Check what it learned each night" aria-description="Each night, after Atlas has read your notes, it re-reads what it learned against them. Off: only the button runs it.">
-              <input type="checkbox" id="pref-learned-audit">
-              <span>Check what it learned on its own schedule</span>
-            </label>
             <p class="muted hidden" id="learned-from-you" role="status"></p>
             <!-- Decision 68: what the last check retired (with its Undo) and the
                  count it flagged; the lines of a running check come up in the
@@ -1546,14 +1608,23 @@
               <p class="muted">Each of these reads your notes in the background. Off means it computes nothing and shows nothing.</p>
               <p class="status hidden" id="learned-paused-banner" role="status"></p>
               <div id="learned-switches"></div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-learned-audit">
+                <span>Check what it learned each night
+                  <small class="muted">Re-reads it against your notes as they are now. Off, only Check what it learned does.</small>
+                </span>
+              </label>
               <!-- `POST /night/run` had no caller either: the pass ran on its
                    own schedule and there was no way to say "do it now". It is
                    here rather than in Background tasks because the switch it
                    obeys is the first row above it, and "why did nothing
                    happen" is answered by the two being in one place. -->
-              <div class="row align-center stack-top-gap">
-                <button type="button" id="learned-run-now" class="small">Read my notes now</button>
-                <span class="muted" id="learned-run-note"></span>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Run it once, now</span>
+                  <small class="muted" id="learned-run-note"></small>
+                </div>
+                <button type="button" id="learned-run-now" class="small setting-control">Read my notes now</button>
               </div>
               <p class="status job-line" role="status" data-job-line="night-shift"></p>
             </details>
@@ -1597,10 +1668,20 @@
 
             <details class="settings-group settings-fold" data-fold-key="learned-all-of-it-at-once">
               <summary><h3 class="inline-h3">All of it at once</h3></summary>
-              <p class="muted">Read it outside the app, or throw it away. Your notes are never touched by either.</p>
-              <div class="row">
-                <button type="button" id="learned-export" class="ghost small">Export what it learned</button>
-                <button type="button" id="learned-forget" class="ghost small danger">Forget everything learned</button>
+              <p class="muted">Your notes are never touched by either.</p>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Read it outside the app</span>
+                  <small class="muted">One file with every claim and question, and its note.</small>
+                </div>
+                <button type="button" id="learned-export" class="ghost small setting-control">Export what it learned</button>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Start again</span>
+                  <small class="muted">Deletes all of it from this computer.</small>
+                </div>
+                <button type="button" id="learned-forget" class="ghost small danger setting-control">Forget everything learned</button>
               </div>
             </details>
           </template>
@@ -1641,16 +1722,18 @@
                   far more room for your notes.
                 </p>
               </div>
-              <label class="check-row">
-                <input type="radio" name="tool-focus" value="auto" id="tool-focus-auto">
-                <span><strong>Only what the message needs</strong>, the whole set
-                  is still sent when a request is broad ("tidy up my notes")</span>
-              </label>
-              <label class="check-row">
-                <input type="radio" name="tool-focus" value="all">
-                <span><strong>Always send all of them</strong>, pick this if
-                  Atlas ever misses a tool you asked for</span>
-              </label>
+              <div class="provider-picker" role="radiogroup" aria-label="How many tools are offered at once">
+                <label class="provider-option">
+                  <input type="radio" name="tool-focus" value="auto" id="tool-focus-auto">
+                  <span><strong>Only what the message needs</strong><br>
+                    <span class="muted provider-detail">A broad request, such as "tidy up my notes", still gets them all.</span></span>
+                </label>
+                <label class="provider-option">
+                  <input type="radio" name="tool-focus" value="all">
+                  <span><strong>Always send all of them</strong><br>
+                    <span class="muted provider-detail">For when Atlas misses a tool you asked for.</span></span>
+                </label>
+              </div>
               <p id="tool-focus-status" class="status" role="status"></p>
             </details>
             </div>
@@ -1765,8 +1848,7 @@
                    The count beside it answers the other question this list
                    raises and could not: how many are actually on. -->
               <div class="row field-row tool-filter-row">
-                <label for="tool-filter" class="muted">Filter</label>
-                <div class="search-field tool-filter">
+                                <div class="search-field tool-filter">
                   <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
                   <input id="tool-filter" type="search" class="search-field-input" placeholder="Search tools"
                     aria-label="Filter the list of tools" aria-controls="tool-list">
@@ -1859,25 +1941,34 @@
               </div>
               <!-- INBOX 1860: a link and a token per app, for a client that connects
                    over HTTP instead of starting the server itself. -->
-              <p class="muted">Or give an app a link: each one gets its own token, which you can revoke.</p>
-              <div class="row field-row">
-                <label for="mcp-client-name" class="muted">App</label>
-                <input id="mcp-client-name" type="text" maxlength="60" placeholder="Claude Desktop">
-                <button type="button" id="mcp-client-create" class="ghost small"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Make a link</button>
-              </div>
-              <div class="row field-row">
-                <label for="mcp-client-password" class="muted">Your password</label>
-                <input id="mcp-client-password" type="password" autocomplete="current-password" maxlength="1024" placeholder="If you set one">
+              <h4 class="setting-subhead">Give an app its own link</h4>
+              <p class="muted">Each link has its own token, which you can revoke.</p>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="mcp-client-name">App</label></span>
+                </div>
+                <input id="mcp-client-name" class="setting-control" type="text" maxlength="60" placeholder="Claude Desktop">
               </div>
               <!-- L-world-class-560: a link reaches only these notes (core/mcp_scope.py). -->
-              <p class="muted">Only these notes, or leave both empty for the whole notebook.</p>
-              <div class="row field-row">
-                <label for="mcp-client-cats" class="muted">Categories</label>
-                <input id="mcp-client-cats" type="text" maxlength="400" placeholder="Work, Reading">
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="mcp-client-cats">Categories</label></span>
+                  <small class="muted" id="mcp-client-scope">Leave these and Tags empty for the whole notebook.</small>
+                </div>
+                <input id="mcp-client-cats" class="setting-control" type="text" maxlength="400" placeholder="Work, Reading" aria-describedby="mcp-client-scope">
               </div>
-              <div class="row field-row">
-                <label for="mcp-client-tags" class="muted">Tags</label>
-                <input id="mcp-client-tags" type="text" maxlength="400" placeholder="travel">
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="mcp-client-tags">Tags</label></span>
+                </div>
+                <input id="mcp-client-tags" class="setting-control" type="text" maxlength="400" placeholder="travel">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="mcp-client-password">Your password</label></span>
+                  <small class="muted">If you set one.</small>
+                </div>
+                <input id="mcp-client-password" class="setting-control" type="password" autocomplete="current-password" maxlength="1024">
               </div>
               <label class="setting-check">
                 <input type="checkbox" id="mcp-client-writes">
@@ -1885,6 +1976,9 @@
                   <small class="muted">Off: it can only read.</small>
                 </span>
               </label>
+              <div class="row">
+                <button type="button" id="mcp-client-create" class="small"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Make a link</button>
+              </div>
               <div id="mcp-client-made" class="hidden">
                 <p class="muted">Copy this now. The token is shown only once.</p>
                 <pre id="mcp-client-snippet" class="code-block"></pre>
@@ -1922,14 +2016,21 @@
                 </p>
               </div>
               <p id="mcp-use-lock" class="muted hidden">The Offline lock is on, so these do not run.</p>
-              <div class="row field-row">
-                <label for="mcp-use-name" class="muted">Name</label>
-                <input id="mcp-use-name" type="text" maxlength="24" placeholder="files">
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="mcp-use-name">Name</label></span>
+                </div>
+                <input id="mcp-use-name" class="setting-control" type="text" maxlength="24" placeholder="files">
               </div>
-              <div class="row field-row">
-                <label for="mcp-use-command" class="muted">Command</label>
-                <input id="mcp-use-command" type="text" maxlength="400" placeholder="npx some-mcp-server /path">
-                <button type="button" id="mcp-use-add" class="ghost small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="mcp-use-command">Command</label></span>
+                  <small class="muted">What starts the program.</small>
+                </div>
+                <input id="mcp-use-command" class="setting-control" type="text" maxlength="400" placeholder="npx some-mcp-server /path">
+              </div>
+              <div class="row">
+                <button type="button" id="mcp-use-add" class="ghost small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add program</button>
               </div>
               <ul id="mcp-use-list" class="entry-list" aria-label="Programs whose tools Atlas may use"></ul>
             </details>
@@ -3799,14 +3900,16 @@
             <summary><h3 class="inline-h3">Let Atlas search the web</h3></summary>
             <label class="setting-check">
               <input type="checkbox" id="pref-web-search">
-              <span>Allow web search when I ask for it</span>
+              <span>Allow web search when I ask for it
+                <small class="muted">Only your search words leave, never your notes.</small>
+              </span>
             </label>
             <label class="setting-check">
               <input type="checkbox" id="pref-web-store">
-              <span>Keep pages I read for 7 days</span>
+              <span>Keep pages I read for 7 days
+                <small class="muted">Kept on this computer only, never sent anywhere.</small>
+              </span>
             </label>
-            <p class="muted">Kept on this computer only, never sent anywhere.
-              <button type="button" class="ghost small" id="web-store-clear">Clear kept pages</button></p>
             <label class="setting-check">
               <input type="checkbox" id="pref-web-browser-reads">
               <span>Read walled sites like a browser (needs the Browser-like reads package)
@@ -3819,10 +3922,18 @@
                 <small class="muted">Off, each search sends your words once. On, up to two rewrites (the filler words cut, or a close word swapped in) go to the engine too, and the answers are merged by page. More requests, so a rate-limited engine blocks sooner.</small>
               </span>
             </label>
+            <div class="setting-row is-act">
+              <div class="setting-label">
+                <span>Pages kept so far</span>
+                <small class="muted">Forgets every page it has read and kept.</small>
+              </div>
+              <button type="button" class="ghost small setting-control" id="web-store-clear">Clear kept pages</button>
+            </div>
             </details>
 
             <details class="settings-group settings-fold" data-fold-key="websearch-which-engine-answers">
             <summary><h3 class="inline-h3">Which engine answers</h3></summary>
+            <div id="xn-searxng"></div>
             <div id="search-provider-picker" class="provider-picker"
               role="radiogroup" aria-label="Web search engine"></div>
             <p id="search-provider-status" class="status" role="status"></p>
@@ -3839,19 +3950,7 @@
                 <h3 class="inline-h3">Your SearXNG instance</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-            <div class="setting-row">
-              <div class="setting-label">
-                <span><label for="pref-searxng">Address</label></span>
-              </div>
-              <div class="row setting-control">
-                <input id="pref-searxng" type="text" maxlength="200"
-                  placeholder="http://localhost:8888">
-                <button id="searxng-detect" class="ghost small"
-                  title="Look for a local SearXNG" aria-description="Look for a SearXNG on the usual local ports"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Auto-detect</button>
-              </div>
-            </div>
-            <p id="searxng-status" class="status" role="status"></p>
-            <p class="muted"><strong>SearXNG is the recommended way to search.</strong> It gives better results, and the query never leaves your own network.</p>
+            <p class="muted">The recommended way to search: better results, and the query never leaves your own network.</p>
             <div class="help-body hidden" id="searxng-help" role="dialog" aria-label="About SearXNG">
               <p>
                 <strong>SearXNG is the recommended way to search.</strong> It
@@ -3877,7 +3976,6 @@
                 </span>
                 <span id="searxng-host-state" class="chip item-label">Checking…</span>
               </div>
-              <p class="muted">SearXNG is set up for you, so there is nothing to edit.</p>
               <div class="help-body hidden" id="searxng-host-help" role="dialog" aria-label="About running SearXNG">
                 <p>
                   Tessellate can start and stop SearXNG for you and sets it up
@@ -3887,11 +3985,12 @@
                   the foot of this card.
                 </p>
               </div>
+              <p id="searxng-host-status" class="status" role="status"></p>
               <p class="muted" id="searxng-backend"></p>
               <!-- Answers "is the port free?" instead of telling people to go
                    and check, which was the only advice a failed start had. -->
               <p class="muted" id="searxng-port"></p>
-              <!-- Buttons on their own row, status underneath. They shared one
+              <!-- Buttons on their own row, the lines above them. They shared one
                    flex row before, and the status text ("Installed and ready: 
                    press Start SearXNG.") is long, does not shrink and took
                    339px of it: the three buttons were squeezed until their
@@ -3907,7 +4006,6 @@
                 <button id="searxng-reinstall" class="ghost small"
                   title="Reinstall SearXNG from scratch" aria-description="Delete the SearXNG install and set it up again from scratch"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reinstall</button>
               </div>
-              <p id="searxng-host-status" class="status" role="status"></p>
               <!-- Reported as web search "disabling itself". It was not the
                    setting: SearXNG is a container this app starts on demand,
                    and nothing brought it back after a reboot, so searches
@@ -3920,7 +4018,9 @@
                    thing you turn on once and then stop thinking about. -->
               <label class="setting-check searxng-autostart-row">
                 <input type="checkbox" id="searxng-autostart">
-                <span>Start SearXNG automatically when Tessellate opens</span>
+                <span>Start SearXNG automatically when Tessellate opens
+                  <small class="muted">Off, a restart of this computer leaves it stopped until you press Start.</small>
+                </span>
               </label>
               <!-- An install runs for minutes. Without a bar and a live line
                    from the tool itself, slow and stuck look identical. -->
@@ -3933,6 +4033,19 @@
                 <summary>What SearXNG reported</summary>
                 <pre id="searxng-output" class="setup-snippet"></pre>
               </details>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="pref-searxng">Address</label></span>
+                  <small class="muted">Filled in when Tessellate runs it; type your own to use one you run.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="pref-searxng" type="text" maxlength="200"
+                    placeholder="http://localhost:8888">
+                  <button id="searxng-detect" class="ghost small"
+                    title="Look for a local SearXNG" aria-description="Look for a SearXNG on the usual local ports"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Auto-detect</button>
+                </div>
+              </div>
+              <p id="searxng-status" class="status" role="status"></p>
             <details class="help-accordion searxng-diy">
               <summary>Prefer to run it yourself?</summary>
               <p class="muted">
@@ -5869,7 +5982,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted" id="privacy-your-data">Every connection this app made, recorded as it happened. Notes stay on this computer. Copy them with <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button>, or remove them in <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button>.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> removes them.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
               <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>
               <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Who can open this app</button>
@@ -5877,6 +5990,7 @@
             </nav>
             <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded">
               <p id="privacy-covers">
+                Every connection this app made is recorded as it happened.
                 The interpreter itself reports every connection and every name
                 lookup this app makes, whatever part of it asks, so nothing can
                 leave without appearing here.

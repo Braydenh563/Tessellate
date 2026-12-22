@@ -4907,16 +4907,6 @@ button.answer-figure-open {
   gap: var(--space-1) calc(var(--space-5) + 2 * (var(--space-3) + 1px));
 }
 
-/* A group's head (INBOX 71) spans both columns; the space above it is what
-   separates one group from the last, so the first has none. */
-#tool-list > li.tool-group-head {
-  grid-column: 1 / -1;
-  margin-top: var(--space-3);
-  display: flex;
-  justify-content: space-between;
-}
-
-
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */
 #entry-list > li > .entry-meta {
@@ -4931,16 +4921,6 @@ button.answer-figure-open {
   margin-bottom: var(--space-3);
 }
 
-#tool-list > li.tool-group-head:first-child {
-  margin-top: 0;
-}
-
-#tool-list .tool-group-fold {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  min-height: var(--target-min);
-}
 #tool-list:not(.is-filtering) > li.is-folded {
   display: none;
 }

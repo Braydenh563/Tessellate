@@ -851,7 +851,7 @@ def test_the_mcp_scope_and_oauth_sign_in_are_in_the_guide_and_the_help():
     for words in ("Categories and Tags", "OAuth", "Waiting to sign in", "Approve", "on this computer"):
         assert words in topic["body"], words
         assert words in help_body, words
-    assert 'for="mcp-client-cats" class="muted">Categories<' in html and 'for="mcp-client-tags" class="muted">Tags<' in html
+    assert 'for="mcp-client-cats">Categories<' in html and 'for="mcp-client-tags">Tags<' in html
     assert 'aria-label="Waiting to sign in"' in html
 
 

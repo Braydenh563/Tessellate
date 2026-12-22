@@ -229,6 +229,61 @@
   text-overflow: clip;
 }
 
+/* The hint of a switch that has its own "?": the line under both, on the switch's words. */
+#settings-modal .switch-hint {
+  display: block;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  padding-inline-start: calc(2rem + var(--space-4));
+  font-size: var(--text-base);
+}
+/* A folded hint keeps its height of nothing, and now its width too: the label's track is as wide as its widest
+   line, and a hidden sentence sent every folded "?" to the row's far end (the owner, 2026-12-13: after the words). */
+.setting-check .setting-hint.is-collapsed {
+  width: 0;
+  min-width: 100%;
+}
+
+/* Tools: a group's head (INBOX 71) spans both columns and folds its rows, so it reads as a fold: a caret, its words
+   and how many (2026-12-22: it was an underlined "Reads your notebook, 50" in an inch of space). */
+#tool-list > li.tool-group-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+#settings-modal #tool-list .tool-group-head > .setting-subhead {
+  margin: 0;
+}
+#tool-list .tool-group-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+#tool-list .tool-group-head .linklike {
+  text-decoration: none;
+}
+#tool-list .tool-group-fold[aria-expanded="true"] > .ph {
+  rotate: 90deg;
+}
+
+/* A pick between two or three ways of working, one under the other, each a card with its own sentence: which
+   search engine answers, which one makes the vectors, how many tools a message is offered. */
+.provider-picker {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
+}
+/* An address or a command is long: its box takes what the label leaves, to a readable width. */
+#settings-modal #mcp-use-command,
+#settings-modal #llm-base-url {
+  width: 24rem;
+}
+
 /* The web search engine picker (Settings, Web search): moved out of the boot
    styles, which it only cost bytes in. */
 .provider-option {
@@ -685,11 +740,6 @@
 /* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
    boot CSS stays under its cap (tests/test_boot_budget.py); Settings opens only
    after this sheet loads (settings-controls.js). */
-.searxng-host {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  margin-bottom: var(--space-4);
-}
 .searxng-host .row {
   align-items: center;
 }
@@ -706,15 +756,12 @@
 #settings-modal .memory-add button:not(#_) {
   white-space: normal;
 }
-/* The panel's own vertical rhythm. "Everything is squashed together" was
-   also literally true: the card's children sat on 0.4rem margins, so a
-   heading, three paragraphs, a button strip, a checkbox and a progress bar
-   all ran together as one block with no grouping. */
+/* The panel's own vertical rhythm, flat inside its group (2026-12-22): it was a
+   grey card in a grey group, with a card in it again for the run-it-yourself steps. */
 .searxng-host {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: var(--space-3);
 }
 /* One `:where()` per tag the panel holds: a `> *` is tried on every element (tests/test_css_rule_buckets.py). */
 .searxng-host > :where(div),
@@ -730,12 +777,7 @@
       14.7px/650 inside a `.settings-group`, and 10 at 12px/600 loose on the
       pane (Personas' four, Templates' and Skills' last, Web search's two),
       plus Web search's "Your SearXNG instance" at the pane title's 18.4px.
-      The markup now wraps each in a group. The SearXNG panel inside its
-      group is a row tier: a tone, not a third hairline. */
-#settings-modal .settings-group .searxng-host {
-  border-color: transparent;
-  background: var(--surface-3);
-}
+      The markup now wraps each in a group. */
 /* The shortcut rows are ruled rows, so the divider is their separation: the
    6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
    for the unruled overlay list) stacked on the rule and the row's own
@@ -794,20 +836,6 @@
 .account-idle-ttl-select {
   margin-bottom: var(--space-8);
   max-width: 14rem;
-}
-.reindex-action {
-  align-items: center;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
-}
-.reindex-action > #reindex-blurb {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-.reindex-action > #reindex-start {
-  flex: 0 0 auto;
-  white-space: nowrap;
 }
 .model-groups {
   display: flex;
@@ -926,6 +954,26 @@
   margin: 0;
   color: inherit;
   font: inherit;
+}
+/* A status line or an empty one loose on the page starts on the same edge as the page's name. */
+#settings-modal .settings-section > p:is(.status, #ollama-help),
+#settings-modal .settings-section > div:not(.settings-group) > p.empty-line {
+  padding-inline-start: var(--space-6);
+}
+/* A model or package row: name, one line, facts. The flex gap is the space between them; the lines' own margins
+   came on top and made a 114px row of three short lines (2026-12-22). */
+#settings-modal .extras-row {
+  padding-block: var(--space-4);
+  row-gap: var(--space-1);
+}
+#settings-modal .extras-row > p {
+  margin-block: 0;
+}
+/* A disclosure that closes a card is a row of it, not a filled bar of its own. */
+#settings-modal .settings-section .searxng-diy > summary {
+  padding-inline: 0;
+  border: 0;
+  background: none;
 }
 /* The one line under the page's name keeps its text edge, and sits closer to the name than to what follows. */
 #settings-modal .settings-section > .dock + p.muted {
@@ -1091,6 +1139,10 @@
 }
 #settings-modal .settings-group > :is(h3, h4, .help-head) + .setting-check {
   background-image: none;
+}
+#settings-modal .settings-group > .setting-check ~ .setting-row,
+#settings-modal .settings-group > .setting-row ~ .row.help-head {
+  border-top: 1px solid var(--divider);
 }
 #settings-modal .settings-group > :is(summary, h3, h4, .help-head) + .setting-row,
 #settings-modal .settings-group > :is(summary, h3, h4, .help-head) + p + .setting-row,
