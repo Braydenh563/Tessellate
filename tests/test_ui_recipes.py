@@ -7622,7 +7622,7 @@ def test_a_doubt_is_one_check_this_chip() -> None:
     the reason, the runner-up, Keep and the full choice (the owner, 2026-12-22: no percentages on cards)."""
     late = frontend_text("note-cards-late.js")
     make = late[late.index("function filingCheckChip(") :]
-    make = make[: make.index("\n}\n")]
+    make = make[: make.index("\n};\n")]
     assert "entry.filing_check" in make and "ai_confidence" not in make
     assert '"review"' in make and 'setAttribute("aria-haspopup", "menu")' in make
     menus = frontend_text("chip-menus.js")

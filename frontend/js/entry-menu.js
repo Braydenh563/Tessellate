@@ -306,7 +306,7 @@
         ? [{
           label: "ph:check-circle Accept the filing",
           title: `Keep it in ${entry.category}; it leaves the review queue`,
-          run: () => keepFiling(entry),
+          run: () => filingChoiceChips.keep(entry),
         }]
         : []),
       {

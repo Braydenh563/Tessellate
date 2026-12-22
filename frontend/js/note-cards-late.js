@@ -168,7 +168,7 @@ answerFilingOffer.late = (entry, meta, rowOn, options) => {
 //: **The app asks about a filing it is not sure of** (L-general-3201): one "Check this" beside the category, its menu the
 //: reason, the runner-up, keep it or choose another. The verdict is the server's (`manager.needs_check`), so no line is
 //: typed here; a row that only shows a note asks nothing, since nothing could be answered there.
-function filingCheckChip(entry, options) {
+filingChoiceChips.check = function filingCheckChip(entry, options) {
   if (!options.actions || !entry.filing_check) return null;
   const mark = chip("ph:warning Check this", "review", (event) => {
     event.stopPropagation();
@@ -178,10 +178,10 @@ function filingCheckChip(entry, options) {
   mark.setAttribute("aria-label", `Check this: not sure ${entry.category} is right`);
   mark.title = `Not sure ${entry.category} is right`;
   return mark;
-}
+};
 
 //: Keep the category a note is in: it becomes the person's, and the note is not asked about again.
-async function keepFiling(entry) {
+filingChoiceChips.keep = async function keepFiling(entry) {
   const where = entry.category || "Uncategorised";
   const set = async (accepted) => {
     await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted }) });
@@ -200,7 +200,7 @@ async function keepFiling(entry) {
     await set(false).catch((error) => toast(error.message, true));
   });
   return true;
-}
+};
 
 //: **A card that waits for a category offers it in one press** (owner, 2026-12-22): up to two categories the
 //: note's words point to, and a new one where they point to none, right after "Needs a category"; a filing the app is

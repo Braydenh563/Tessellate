@@ -918,7 +918,7 @@
     //: A sure filing says nothing; an unsure one asks, beside the category (L-general-3201). The number is in the
     //: category's own menu and History, for who wants it.
     const categoryChip = meta.querySelector(".chip.category");
-    const checkChip = filingCheckChip(entry, options);
+    const checkChip = filingChoiceChips.check(entry, options);
     if (checkChip) categoryChip ? categoryChip.after(checkChip) : meta.appendChild(checkChip);
     // Flash once when a re-read moved this note or changed its verdict (user request).
     const flashed = checkChip || categoryChip;
@@ -1331,7 +1331,7 @@
     //: `.night-questions-row` is the wrapping line of small buttons this is.
     row.className = "row night-questions-row entry-review";
     const where = entry.category || "Uncategorised";
-    const accept = smallButton("ph:check Accept", `Keep it in ${where}`, () => keepFiling(entry));
+    const accept = smallButton("ph:check Accept", `Keep it in ${where}`, () => filingChoiceChips.keep(entry));
     const refile = smallButton("ph:folder-open Refile…", `Now in ${where}; choose another`, () => chooseNoteCategory([entry.id], entry.category));
     const split = smallButton(
       "ph:scissors Split…",

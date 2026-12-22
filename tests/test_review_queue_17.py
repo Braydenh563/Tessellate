@@ -71,10 +71,10 @@ def test_a_card_in_the_queue_offers_accept_refile_and_split():
     for label in ("ph:check Accept", "ph:folder-open Refile", "ph:scissors Split"):
         assert label in block
     #: Accept, the note menu's item and "Check this" keep a filing through one function, with its Undo.
-    assert "keepFiling(entry)" in block
-    keep = frontend_text("note-cards-late.js").split("async function keepFiling(entry)", 1)[1].split("\n}\n", 1)[0]
+    assert "filingChoiceChips.keep(entry)" in block
+    keep = frontend_text("note-cards-late.js").split("async function keepFiling(entry)", 1)[1].split("\n};\n", 1)[0]
     assert "/filing" in keep and "toastAction(" in keep and "pushUndo(" in keep
-    assert "run: () => keepFiling(entry)" in frontend_text("entry-menu.js")
+    assert "run: () => filingChoiceChips.keep(entry)" in frontend_text("entry-menu.js")
 
 
 def test_the_dashboard_says_how_many_wait():

@@ -93,7 +93,7 @@
       [
         { label: `ph:info ${check}`, title: categories[0]?.why || categoryWhyHere(entry), run: choose },
         ...categories.map((c) => ({ label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}`, description: c.why, run: answer(() => moveNotesToCategory([entry.id], c.name)) })),
-        { label: `ph:check Keep in ${entry.category}`, title: "It is right: do not ask again", run: answer(() => keepFiling(entry)) },
+        { label: `ph:check Keep in ${entry.category}`, title: "It is right: do not ask again", run: answer(() => filingChoiceChips.keep(entry)) },
         { label: "ph:folder-open Choose another category…", title: "Move this note to a different category", run: choose },
       ],
       "Check this filing"
