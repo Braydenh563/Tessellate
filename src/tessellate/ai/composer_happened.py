@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_subject, realise, recognise
+from tessellate.ai import composer_subject, composer_verbuse, factgraph, realise, recognise
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.core.lazyre import lazy_compile
@@ -49,11 +49,40 @@ def _sentences(content: str) -> list[str]:
     return out
 
 
+#: A verb with its subject before it, whatever the word after says.
+_FINITE = frozenset("""is are was were am be been has have had will would can could should must may might shall needs need wants want
+isn't aren't wasn't weren't won't can't couldn't didn't doesn't don't hasn't haven't hadn't did does do goes costs cost says said""".split())
+_WORDS = lazy_compile(r"[A-Za-z][A-Za-z'\u2019-]*")
+
+
+#: What follows "moves" the verb and not "notes" the noun ("Meeting notes with Dana").
+_AFTER_VERB = frozenset("to up down out off back the a an my your our his her their it".split())
+
+
+def _finite(word: str, after: str) -> bool:
+    """Whether a word past the first is a verb said of what came before it: "is", "asked", "moves to"."""
+    low = word.lower().replace("\u2019", "'")
+    if low in _FINITE or composer_subject.did(low):
+        return True
+    return low.endswith("s") and after.lower() in _AFTER_VERB and factgraph.is_verb(low[:-2] if low.endswith("oes") else low[:-1])
+
+
+def _a_clause(sentence: str) -> bool:
+    """A subject and its verb, the writer's own "Slept 5 hours" among them. "Rent 1,450 due on the 1st", "Rated 5 of 5",
+    "Anarres vs Urras" and "talk to Marcus about it" say nothing that happened (audit 1222 a2)."""
+    if composer_subject.subjectless(sentence):
+        return True
+    words = _WORDS.findall(sentence)
+    if len(words) < 2 or words[1].lower() in composer_verbuse._AFTER and factgraph.is_verb(words[0].lower()):  # noqa: SLF001
+        return False
+    return any(_finite(w, after) for w, after in zip(words[1:], [*words[2:], ""], strict=True))
+
+
 def _telling(sentence: str) -> bool:
     """Whether a sentence says something that happened: a decision, an amount, a person."""
     #: "Thinking about whether to move to ..." weighs a move, it decided nothing; "Idea: a bike route ..."
     #: and "Pros: more time" are a note's labels, not something that happened (the month recap, hub 12-13).
-    if _MUSING.match(sentence):
+    if _MUSING.match(sentence) or not _a_clause(sentence):
         return False
     if _DECIDED.search(sentence):
         return True
@@ -93,10 +122,20 @@ def happened(notes: list[dict], done: list[str], said: str) -> str:
     a contractor for testing; launch moves to 15 January. You ticked off Pay
     rent." for the period `said` names, or "" when nothing in it says so."""
     clauses = _clauses(notes)
+    if len(clauses) < 2 and not done:
+        clauses = []  # one line out of a whole period is no account of it (audit 1222 a2)
     lines = [f"{said[:1].upper()}{said[1:]}: {'; '.join(clauses)}."] if clauses else []
     if done:
         lines.append(f"You ticked off {realise.join_items(done[:3])}.")
     return " ".join(lines)
+
+
+def most_filed(ranked: list[tuple[str, int]]) -> list[tuple[str, int]]:
+    """The two fullest categories, or the first alone when others share the second place, or none when three
+    or more share the first: no one of them holds "most" (audit 1222 a2)."""
+    if len(ranked) < 3 or ranked[1][1] > ranked[2][1]:
+        return ranked[:2]
+    return ranked[:1] if ranked[0][1] > ranked[1][1] else []
 
 
 _NOTE_ID = lazy_compile(r"\(#/notes/(\d+)\)")

@@ -40,7 +40,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import composer, composer_quote, composer_read, scheduled_acts
+from tessellate.ai import composer, composer_happened, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
 from tessellate.ai.composer_voice_counts import Counts, counted, week_top_category
@@ -756,11 +756,11 @@ def _review_filed(v: _Voice, views: list[NoteView]) -> None:
     """" Most went under **Work** (three), then **Travel** (two)." Not for two
     notes or fewer, where it would only repeat the count."""
     cats = Counter(str(w.note.get("category")) for w in views if w.note.get("category") and not str(w.note.get("category")).lower().startswith("uncategor"))
-    if len(views) <= 2 or not cats:
+    if len(views) <= 2 or not (top := composer_happened.most_filed(cats.most_common(3))):
         return
     v.t("v_review_most")
     #: Two at the same count are one place, not a first and a "then" (L-chat-491).
-    tied = len(top := cats.most_common(2)) == 2 and top[0][1] == top[1][1]
+    tied = len(top) == 2 and top[0][1] == top[1][1]
     for i, (cat, n) in enumerate(top):
         v.t("and" if tied else "v_review_then") if i else None
         v.t("bold").filed(cat, next(w for w in views if str(w.note.get("category")) == cat).id).t("bold")

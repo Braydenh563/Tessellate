@@ -76,7 +76,8 @@ def _state(sentence: str) -> tuple[frozenset, str] | None:
 
 
 def _sentences(text: str) -> list[str]:
-    return [s.strip().rstrip(".!?") for s in _SENTENCE.split(text or "")]
+    """The sentences of a note; a heading names what follows ("# Harbor: the last four weeks") and states nothing (audit 1222 b1)."""
+    return [s.strip().rstrip(".!?") for s in _SENTENCE.split(text or "") if not s.lstrip().startswith("#")]
 
 
 _RELATION = re.compile(r"^(?:my|our|his|her|their|your)\s+\w+$", re.I)
@@ -101,6 +102,11 @@ def _subjects(text: str) -> list[tuple[frozenset, str, str]]:
     """Each state sentence's subject words, its value and its clause form."""
     rows = [(_state(s), _form(s)) for s in _sentences(text)]
     return [(state[0], state[1], form) for state, form in rows if state]
+
+
+def _states(note: dict) -> list[tuple[frozenset, str, str]]:
+    """`_subjects` of a note; a board's or a map's cards are labels, no fact that replaces another."""
+    return [] if note.get("kind") in ("board", "map") else _subjects(str(note.get("content") or ""))
 
 
 _SPELLED = re.compile(r"\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b")
@@ -144,7 +150,7 @@ def current(question: str, notes: list[dict]) -> tuple[list[dict], list[Replaced
 def _read(question: str, notes: list[dict]) -> list[tuple]:
     """Each note with its subjects that the question names, and its day."""
     asked = frozenset(w for w in query_understanding.search_terms(question or "") if w not in _VALIDITY)
-    return [(n, [row for row in _subjects(str(n.get("content") or "")) if row[0] & asked], _day(n)) for n in notes]
+    return [(n, [row for row in _states(n) if row[0] & asked], _day(n)) for n in notes]
 
 
 def _replaced_by(row: tuple, read: list[tuple]) -> Replaced | None:
@@ -172,7 +178,7 @@ def changes(notes: list[dict]) -> list[Replaced]:
     (L-chat-8). Oldest first; each older note once, with the next note that
     replaced it."""
     dated = sorted((n for n in notes if _day(n)), key=_day)[-_CHANGES_NOTES:]
-    read = [(n, _subjects(str(n.get("content") or "")), _day(n)) for n in dated]
+    read = [(n, _states(n), _day(n)) for n in dated]
     return [r for r in (_replaced_by(row, read) for row in read if row[1]) if r and _one_thing(r)]
 
 

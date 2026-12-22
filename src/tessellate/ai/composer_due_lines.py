@@ -89,6 +89,12 @@ DUE_ONLY = lazy_compile(r"^(?:and )?(?:what|which)(?:'s|’s| is| are)? due\W*$"
 _DUE_WORDED = lazy_compile(r"\b(?:due|deadline|submit\w*|hand(?:ed)? in|expires?|renew\w*|overdue|by (?:\d|mon|tue|wed|thu|fri|sat|sun))", re.I)
 
 
+def about_head(found: list) -> str:
+    """"Two dated items about that:", over what a due question's own subject is in."""
+    said = realise.counted(len(found), "dated item")
+    return f"{said[:1].upper()}{said[1:]} about that:"
+
+
 def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001
     """The first three due-worded lines dated after the window, not already listed: "Due later: ..." (L-chat-1663)."""
     shown = {e.text for e in found}
