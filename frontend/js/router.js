@@ -248,8 +248,12 @@
   //: The boot's half (app.js, once the notes are in): the view the page was
   //: opened with, if it named one other than where the app starts. True when
   //: it opened one, so the boot does not also reload the Dashboard over it.
+  //: An unlock runs the same boot: from the second call on it is the address
+  //: held while locked (the opening one would be a page left long ago).
+  let routerRestored = false;
   async function routerRestore() {
-    const entry = routeEntry(routerBootHash);
+    const entry = routeEntry(routerRestored ? location.hash : routerBootHash);
+    routerRestored = true;
     if (!entry || (entry.tab === "dashboard" && !entry.section)) return false;
     //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
     //: (L-general-663, the owner's call: Settings does not persist across a reload).
