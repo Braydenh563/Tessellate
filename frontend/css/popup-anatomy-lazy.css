@@ -147,6 +147,8 @@
   flex-direction: column;
 }
 .activity-scroll {
+  padding: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room)); /* its words start on the tabs' line */
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;

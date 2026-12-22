@@ -2338,8 +2338,7 @@ button.chat-trail-link {
 #dash-grid .ai-offline-note.notice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: var(--space-2);
-  row-gap: 0;
+  gap: var(--space-1) var(--space-2);
   align-items: start;
 }
 
@@ -2371,8 +2370,7 @@ button.chat-trail-link {
   .ai-offline-note.notice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-2);
-    row-gap: 0;
+    gap: var(--space-1) var(--space-2);
     align-items: start;
   }
 

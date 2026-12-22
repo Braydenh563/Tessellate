@@ -123,6 +123,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: cards no longer show how sure the filing was. A sure filing shows nothing; an unsure one has one "Check this" chip that says why and files the note in the runner-up, keeps it or opens every category, with Undo. The number is in the category's menu and History.
 - Notes: a filing the note's own words argue against counts as unsure, and Check this, `is:review`, the review count and the capture line follow one rule.
 - Notes: the count of filings to check no longer includes notes still being filed.
+- Panels, dialogs, Settings pages, help popovers and opened disclosures: what follows something stands a step clear of it. In "How to allow" a button sat on the box under it; a new check found 42 such places on a desktop and 89 on a phone, now none.
+- Focus rings: the ones a scrolling list or a bar cut off (the activity panel, the document status bar, board menus, the icon picker) are whole again.
+- Help popovers: opening a section inside one no longer runs its lines out of the box; it is placed again for its new height.
+- Reminders at large text: a row's buttons wrap instead of covering its words, and a long date wraps with them.
+- An open document in a narrower window: Focus mode, help and More stand apart; they touched.
+- Settings on a phone: a setting's name sits nearer its own field than the line above it.
+- Reminders: the buttons that come in beside a reminder stand a step clear of the line above; they sat 1px under it.
+- Activity panel: the tabs, the headings and the empty line start on one edge, and an opened row's text starts under its title.
+- Dialogs: New space spaces its fields evenly, and Widgets, Attach and Extract notes no longer leave a double gap over their buttons.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
