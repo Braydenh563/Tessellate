@@ -14,11 +14,16 @@ from tessellate.api import entry_out
 from tessellate.api.edit_conflicts import one_save_at_a_time
 from tessellate.api.routes_entries import _save_entry
 from tessellate.api.schemas import EntryOut, EntryUpdate
+from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
+from tessellate.entry import filing_choices as filing_choices_of
 from tessellate.entry import filing_offer
 from tessellate.repo.content import NOTES
 
 router = APIRouter(tags=["entries"], prefix="/entries")
+
+#: The most cards one read answers.
+CHOICE_IDS = 100
 
 
 class FilingOfferBody(BaseModel):
@@ -33,6 +38,19 @@ class FilingOfferBody(BaseModel):
     #: An Undo: offer the link again; `unlink` removes the link a take made.
     restore_link: int | None = None
     unlink: bool = False
+
+
+@router.get("/filing-offer/choices")
+def filing_choices(ids: str, session: Session = Depends(get_session)) -> dict:
+    """The one-press categories for the cards that wait (`service.card_choices`), keyed by note id: the
+    cards of one draw are one read. A note that is not waiting has no key. Writes nothing."""
+    out: dict[str, dict] = {}
+    for part in ids.split(",")[:CHOICE_IDS]:
+        if part.strip().isdecimal() and (entry := session.get(Entry, int(part))) is not None:
+            found = filing_choices_of.card_choices(session, entry)
+            if found:
+                out[str(entry.id)] = found
+    return out
 
 
 @router.post("/{entry_id}/filing-offer", response_model=EntryOut)

@@ -96,6 +96,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Making the window shorter no longer redraws the dashboard's constellation and the graph's colours; only the density changes.
 - Settings, Account keeps its last facts while it asks again, instead of flashing grey rows on each visit.
 - Tabs, Settings panes and Library subtabs open with less work: a hidden page's sizes are no longer thrown away and written again on every visit, which restyled the whole page two or three times a press.
+- Notes: a card that needs a category offers up to two "File in" buttons and a new one (Gifts, Shopping), each one press.
+- Filing with no model: a present or a thing to buy files into Gifts or Shopping where you keep one, and offers that category where you do not.
+- Promises: one to several people ("Gene and Jayden", "mum & dad", "Jayden's teacher") is one row naming all of them, counted for each; "bought Gene's present" leaves Jayden's.
+- Promises: "christmas present", "Easter eggs" and "Friday shirt" keep the word, and the day read from it says "Likely by".
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

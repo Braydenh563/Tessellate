@@ -56,7 +56,7 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
     ledger = promises.ledger(session, reminder.workspace_id)
     between = ledger.named_in(reminder.text)[:BRIEF_NOTES]
     return {
-        "names": list(dict.fromkeys(ledger.people.name(p.person) for p in between)),
+        "names": list(dict.fromkeys(ledger.names(p.owing) for p in between)),
         "promises": [ledger.as_json(p) for p in between],
     }
 
