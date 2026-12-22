@@ -42,8 +42,8 @@ def test_a_title_ending_in_due_keeps_its_day_word():
 
 
 def test_quick_add_saves_a_day_with_no_time_and_drops_nothing():
-    # 7, superseded by L-general-4671: "exam 12 dec" is saved at once at the usual hour, the row saying so,
-    # so no typed line is held back or "left out".
+    """Source-read: the add is page code with a clock and a server, driven in the app.
+    7, superseded by L-general-4671: "exam 12 dec" is saved at once at the usual hour, the row saying so."""
     src = (JS / "quickadd.js").read_text()
     assert "function qaAssume" in src and "Left out “" not in src
     assert "reminder.duplicate" in src
