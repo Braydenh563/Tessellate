@@ -431,6 +431,7 @@ async function openConversation(id, turn = null) {
   chatConv = live ? live.conv : { id: full.id, turns: [] };
   const held = chatConv.turns;
   chatConv.turns = [];
+  chatQueue.enter();
   loadConversationList.current();
   syncChatPrivate();
   chatAwaitingAgentAnswer = false; // a saved thread's own pending ask, if any, isn't answerable live

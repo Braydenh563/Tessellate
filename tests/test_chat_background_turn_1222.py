@@ -45,7 +45,7 @@ console.log(JSON.stringify({{ seen, after: line.textContent }}));"""
 def test_leaving_a_chat_takes_its_error_and_its_offer_with_it():
     release = re.search(r"^function releaseChatComposer\(.*?^\}", _js("chat-attach.js"), re.S | re.M).group(0)
     got = _node(
-        f"""var chatController = null, chatStreaming = null, attachedDocuments = [], chatWeb = {{ lastUrl: "x" }};
+        f"""var chatController = null, chatStreaming = null, attachedDocuments = [], chatWeb = {{ lastUrl: "x" }}, chatQueue = {{ leave() {{}} }};
 const status = {{ textContent: "HTTP 500", red: true, classList: {{ remove() {{ status.red = false; }} }} }};
 const $ = () => status;
 function chatHistoryToSend() {{}}

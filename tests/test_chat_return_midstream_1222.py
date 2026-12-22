@@ -24,7 +24,7 @@ const el = () => ({ classList: { add() {}, remove() {} }, dataset: {} });
 const scope = {
   JSON, Promise, Array, Number, Math, String, Boolean, Object, setTimeout, console,
   chatConv: { id: 1, turns: [] }, chatController: null, chatStreaming: null, lastChatQuestion: "other", chatSummary: null,
-  chatQueue: { finishing: new Set(), live: new Map() },
+  chatQueue: { finishing: new Set(), live: new Map(), enter() {} },
   $: (id) => (id === "chat-messages" ? pane : el()),
   show: (id) => (shown[id] = true), hide: (id) => (shown[id] = false),
   ensureModule: async () => true, chatLeaveHeld: () => false, lazyScript: async () => {},
