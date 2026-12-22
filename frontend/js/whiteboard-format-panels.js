@@ -84,7 +84,9 @@
         button.title = `${preset.name}: board colours`;
         button.setAttribute("aria-label", `Board style ${preset.name}`);
         button.style.setProperty("--swatch", preset.fill);
-        button.style.color = preset.stroke;
+        button.style.borderColor = preset.stroke;
+        button.style.color = preset.ink;
+        button.textContent = preset.name;
         button.addEventListener("click", () => apply(preset));
         list.append(button);
       }
@@ -214,7 +216,9 @@
     //: Ctrl+E and the command: the Data tab, with the box under the caret.
     function open() {
       wbFormatOpen("data");
-      document.getElementById("wb-fmt-raw")?.focus();
+      const box = document.getElementById("wb-fmt-raw");
+      if (box?.closest("details")) box.closest("details").open = true;
+      box?.focus();
     }
 
     return { show, parse, sync, apply, open };

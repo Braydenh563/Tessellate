@@ -465,14 +465,13 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "The top bar's Format button, Ctrl+Shift+P or View > Format panel opens "
-                "the Format panel on the right, with three tabs. Style: line colour, width and pattern, "
+                "the Format panel on the right: Style, Text, Arrange and Data, and only the tabs and rows the selection has. More, at the foot of a group, holds the rest of it. Style: line colour, width and pattern, "
                 "your own dashes, a line style (sharp, rounded or curved), flow (dashes that move), "
                 "fill (gradient, hatch, dots or zigzag), fill and line opacity, opacity, shadow, box corner radii and padding, a picture's crop and trim, and for a connector its line shape (curved, straight or elbow), "
                 "its line jumps (an arc, a gap or a "
-                "peak over a line under it), a gap to stop short of the shape at each end, its two ends (twenty-one marks, three sizes) "
-                "and where its label sits. Text: font (default, serif, monospace, wide sans, handwritten), size, colour, bold, italic, underline, strikethrough, "
-                "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu (1:1, 4:3, 16:9, A4), "
-                "angle, flip, and the order, align, spacing, group and lock buttons. Each group's ? says what its controls do. With "
+                "peak over a line under it), a gap to stop short of the shape at each end, and its two ends (twenty-one marks, three sizes). Text: font (default, serif, monospace, wide sans, handwritten), size, colour, bold, italic, underline, strikethrough, "
+                "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing, and for a connector where its label sits; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu (1:1, 4:3, 16:9, A4), "
+                "angle, flip, and the order, align, spacing, group and lock buttons. The ? at the top says what every control on show does. With "
                 "several items selected, a value they differ on reads Mixed. Every "
                 "change is one undo step. Drag its head to move or dock it, an edge to resize. Reset style (right-click menu or Ctrl+K) restores the defaults. "
                 "Colours are in Fill, border and recent colours. Bends, connection points and imports are in Connector bends and importing."

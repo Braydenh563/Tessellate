@@ -16273,8 +16273,11 @@ sheet-host.doc-history-dialog {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin: var(--space-2) 0;
-  padding: 0 var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding: 0;
+}
+.wb-fmt-prop-list:empty {
+  display: none;
 }
 
 .wb-fmt-prop {
@@ -18182,22 +18185,6 @@ input[type="color"].wb-mixed {
   }
 }
 
-/* A fill's or line's opacity in the Format panel: the slider over its five presets (INBOX 1486). */
-.wb-fmt-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.wb-fmt-presets {
-  flex-wrap: nowrap;
-}
-.wb-fmt-presets button {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-inline: var(--space-1);
-}
-
 /* A shape shows a pointer under Select only; every other tool's cursor holds over it (INBOX 1486). */
 #whiteboard-container[data-current-tool="select"] .sketch-group {
   cursor: pointer;
@@ -18298,14 +18285,11 @@ input[type="color"].wb-mixed {
 /* The Format panel (WHITEBOARD_PLAN decision 19): the sidebar's mirror on the
    board's right edge, between the top bar and the tool rail. Moved here from
    07-whiteboard-misc.css: it opens only on a board, so the boot does not pay
-   for it. **One grid** (the owner, 2026-11-01, INBOX 1510(a): "the visual
-   arrangement and alignment of some things are hard to understand"): every
-   row is a label track, a field track and a unit track, so every field in a
-   tab starts on one line and every unit ends on one; a pair (X and Y, W and
-   H) splits the field track into the same two columns, captions under, so X
-   sits over W and Y over H; rows sit in groups under a head with an icon and
-   a '?' (`data-help-for`) that says each control in a line. Below 600 it
-   spans the board like the open sidebar does. */
+   for it. **One grid** (INBOX 1510(a), redrawn 2026-12-22): a name and a
+   control on every row, groups under a head with an icon, what is set once and
+   left behind that group's More, and one '?' in the panel's head that says
+   each control on show in a line. Below 600 it spans the board like the open
+   sidebar does. */
 .wb-format {
   position: absolute;
   right: 0.5rem;
@@ -18356,26 +18340,31 @@ input[type="color"].wb-mixed {
 .wb-fmt-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 .wb-fmt-section {
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .wb-fmt-section[hidden],
 .wb-fmt-group[hidden],
 .wb-fmt-row[hidden],
-.wb-fmt-commands[hidden] {
+.wb-fmt-more[hidden],
+.wb-fmt-props[hidden],
+.wb-fmt-commands[hidden],
+.wb-format-tabs[hidden] {
   display: none;
 }
 /* A rule between groups, not above the first one shown. */
-.wb-fmt-group:not([hidden]) ~ .wb-fmt-group:not([hidden]) {
-  padding-top: var(--space-3);
+.wb-fmt-group:not([hidden]) ~ .wb-fmt-group:not([hidden]),
+#wb-board-options > .wb-fmt-group:first-child {
+  padding-top: var(--space-2);
   border-top: 1px solid var(--divider);
 }
 .wb-fmt-head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: var(--target-min);
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -18384,67 +18373,110 @@ input[type="color"].wb-mixed {
 .wb-fmt-head > .ph {
   color: var(--muted);
 }
-.wb-fmt-head > button {
-  margin-left: auto;
-}
+/* **Every control starts on one line and ends on one** (the owner, 2026-12-22): a name track and a control track.
+   One number is half the control track with its unit beside it; several numbers fill it, each with its letter
+   inside, and say their unit once, at the end of the name. */
 .wb-fmt-row {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) 1.25rem;
+  grid-template-columns: 6rem minmax(0, 1fr);
   align-items: center;
   column-gap: var(--space-2);
-  min-height: var(--control-h-body);
+  min-height: var(--wb-fmt-h);
   font-size: var(--text-sm);
 }
-/* The field takes the unit track too when it has no unit. */
-.wb-fmt-row > :nth-child(2) {
-  grid-column: 2 / -1;
-}
-.wb-fmt-row[data-unit] > :nth-child(2) {
-  grid-column: 2;
+.wb-fmt-row[data-unit]:has(> input) {
+  grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr);
 }
 .wb-fmt-row[data-unit]::after {
   content: attr(data-unit);
-  grid-column: 3;
   color: var(--muted);
   font-size: var(--text-xs);
 }
-/* A pair's captions sit under its fields: the name and the unit stay on the
-   fields' line, not the captions' middle. */
-.wb-fmt-row:has(> .wb-fmt-pair) {
+.wb-fmt-row[data-unit]:not(:has(> input))::after {
+  grid-area: 1 / 1;
+  justify-self: end;
+}
+/* Two lines of numbers: the name and the unit stay on the first one. */
+.wb-fmt-row:has(> .wb-fmt-quad, > .wb-fmt-tags) {
   align-items: start;
 }
-.wb-fmt-row:has(> .wb-fmt-pair) > .wb-fmt-label,
-.wb-fmt-row:has(> .wb-fmt-pair)::after {
-  line-height: var(--control-h-body);
+.wb-fmt-row:has(> .wb-fmt-quad, > .wb-fmt-tags) > .wb-fmt-label,
+.wb-fmt-row:has(> .wb-fmt-quad)::after {
+  line-height: var(--wb-fmt-h);
 }
 .wb-fmt-label {
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.wb-fmt-buttons {
+.wb-fmt-row > .wb-fmt-label {
+  grid-area: 1 / 1;
+}
+/* One height for every control in the panel, a finger's under a finger, and one start: a button's own side
+   padding is the only thing between the control line and its words. */
+.wb-format {
+  --wb-fmt-h: max(var(--control-h-lg), var(--target-min));
+  accent-color: var(--accent);
+}
+.wb-fmt-row :is(select, .select-shell, input:is([type="number"], [type="text"])) {
+  width: 100%;
+  min-width: 0;
+  height: var(--wb-fmt-h);
+  min-height: 0;
+  margin: 0;
+}
+.wb-fmt-row :is(.select-opener, input:is([type="number"], [type="text"])) {
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: var(--space-3) var(--space-2);
+}
+.wb-fmt-row > button {
+  justify-self: start;
+}
+.wb-format-body button.ghost:not(.icon-only, .select-opener, .wb-board-style-btn) {
+  min-height: var(--wb-fmt-h);
+  padding-block: 0;
+  padding-inline: var(--space-2);
+}
+.wb-fmt-row input[type="color"] {
+  width: calc(var(--wb-fmt-h) * 1.5);
+  height: var(--wb-fmt-h);
+  margin: 0;
+  padding: var(--space-1);
+}
+.wb-fmt-row input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.wb-fmt-row input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+@media (pointer: fine) {
+  .wb-fmt-row input:is([type="number"], [type="text"]) {
+    font-size: var(--text-sm);
+  }
+}
+.wb-fmt-buttons,
+.wb-fmt-slider {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
 }
-.wb-fmt-row select,
-.wb-fmt-row input[type="number"],
-.wb-fmt-row input[type="text"],
-.wb-fmt-row input[type="range"] {
-  width: 100%;
-  min-width: 0;
-  margin: 0;
+.wb-fmt-buttons:has(> .wb-snap-label, > input[type="color"], > select) {
+  gap: var(--space-2);
 }
-/* One height for every field in the panel: a number field drew taller than
-   the select beside it. */
-.wb-format input[type="number"] {
-  height: var(--control-h-body);
-  margin: 0;
-  -moz-appearance: textfield;
+/* An end's mark takes the room, its size what "Medium" needs. */
+.wb-fmt-caps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-1);
 }
 /* **Spinners only under the pointer or the focus** (INBOX 1510(a): the X
    field's spinner sat over its number): at rest a number is all digits. */
+.wb-format input[type="number"] {
+  -moz-appearance: textfield;
+}
 .wb-format input[type="number"]::-webkit-inner-spin-button {
   opacity: 0;
 }
@@ -18454,55 +18486,75 @@ input[type="color"].wb-mixed {
 .wb-format input[type="number"]:is(:hover, :focus-visible) {
   -moz-appearance: auto;
 }
-/* **A paired cell holds four digits** (width sweep 1111): the global field's
-   --space-5 side padding left a 26px content box in a 62px cell, so "812"
-   read "8(". The cell trades that padding for a hair and centres its value. */
-.wb-format .wb-fmt-cell input[type="number"] {
-  padding-inline: var(--space-1);
-  text-align: center;
-}
-.wb-fmt-out {
-  min-width: 3ch;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-/* The opacity slider gives way to its percentage, which stays on its line. */
-.wb-fmt-buttons input[type="range"] {
+/* A slider, its number and its presets on one line; the number keeps one width, so every slider is one length. */
+.wb-fmt-slider > input[type="range"] {
   flex: 1 1 0;
   width: auto;
+  min-width: 0;
+  margin: 0;
 }
-.wb-fmt-buttons:has(> input[type="range"]) {
-  flex-wrap: nowrap;
+.wb-fmt-out {
+  flex: 0 0 auto;
+  min-width: 5ch;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.wb-fmt-slider > .menu-wrap > button {
+  min-width: var(--target-min);
+  padding-inline: 0;
 }
 /* X and Y, W and H: two equal columns either side of one lock's width, the
-   same three tracks in both rows, so the columns line up. */
-.wb-fmt-pair {
+   same three tracks in every pair, so the columns line up. */
+.wb-fmt-pair,
+.wb-fmt-quad,
+.wb-fmt-trio {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max(var(--control-h-body), var(--target-min)) minmax(0, 1fr);
-  column-gap: var(--space-1);
-  min-width: 0;
-}
-.wb-fmt-cell {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
 }
-.wb-fmt-cell input {
-  width: 100%;
+.wb-fmt-pair {
+  grid-template-columns: minmax(0, 1fr) var(--target-min) minmax(0, 1fr);
+}
+.wb-fmt-quad {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wb-fmt-trio {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+}
+/* A number with its letter inside, at its start. The spinner is left out: it would take the digits' room. */
+.wb-fmt-num {
+  display: grid;
+  align-items: center;
   min-width: 0;
 }
-.wb-fmt-cap {
+.wb-fmt-num > * {
+  grid-area: 1 / 1;
+}
+.wb-fmt-letter {
+  z-index: 1;
+  padding-inline-start: var(--space-2);
   color: var(--muted);
   font-size: var(--text-xs);
-  text-align: center;
+  pointer-events: none;
+}
+.wb-format .wb-fmt-num input[type="number"] {
+  padding-inline: calc(var(--space-2) + 1.1rem) var(--space-1);
+  appearance: textfield;
+}
+.wb-format .wb-fmt-num-word input[type="number"] {
+  padding-inline-start: calc(var(--space-2) + 1.9rem);
+}
+.wb-format .wb-fmt-num input[type="number"]::-webkit-inner-spin-button {
+  display: none;
 }
 /* The lock joins W and H: a line from each field to the chain, dashed while
    the sides are free, solid in the accent while they keep their ratio. */
 .wb-fmt-lock {
   position: relative;
-  width: max(var(--control-h-body), var(--target-min));
-  height: var(--control-h-body);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
 }
 .wb-fmt-lock::before,
 .wb-fmt-lock::after {
@@ -18527,43 +18579,33 @@ input[type="color"].wb-mixed {
 .wb-fmt-lock[aria-pressed="true"]::after {
   border-top: 1px solid var(--accent);
 }
-/* Several small numbers under one row name (shadow offset and blur, the four
-   corner radii): two columns, each label as wide as its own word. */
-.wb-fmt-quad {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1) var(--space-2);
+/* **More**: a section's settings that are set once and left, on the app's fold recipe (`details.settings-fold`) at a
+   row's height, as the graph's options panel has it. */
+.wb-format .wb-fmt-more > summary:not(.icon-only):not(.icon-button) {
+  min-height: var(--wb-fmt-h);
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
-.wb-fmt-num {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-1);
-}
-.wb-fmt-num input {
-  width: 100%;
-  min-width: 0;
+.wb-fmt-more > .wb-fmt-row {
+  margin-top: var(--space-1);
 }
 .wb-fmt-commands {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-}
-.wb-fmt-commands .wb-fmt-buttons {
-  flex-wrap: nowrap;
+  gap: var(--space-1);
 }
 /* **Under the finger the arrange rows put their buttons under the name**
    (wrapzoom 2026-11-11, 768x1024). Four 44px targets and their gaps are 188px
    against the field track's 179 (11rem, 160 on Small text), so Send to back
    and Same height stood past the panel's edge, under its scroll clip. The
-   name takes its own line and the buttons the panel's width, still one row. */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .wb-fmt-commands > .wb-fmt-row {
+   name takes its own line and the buttons the panel's width, still one row.
+   Below 600 the panel is as wide as the board and they fit beside it. */
+@media (min-width: 600px) and (max-width: 819.98px), (min-width: 600px) and (pointer: coarse) {
+  .wb-fmt-row:has(> .wb-fmt-buttons > button:nth-of-type(4)) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-1);
-  }
-  .wb-fmt-commands > .wb-fmt-row > :nth-child(2) {
-    grid-column: 1;
   }
 }
 /* A pressed toggle (bold, italic, an alignment) on the selection's soft
@@ -18572,11 +18614,35 @@ input[type="color"].wb-mixed {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
+.wb-fmt-row .wb-fmt-slider .value-field-input {
+  width: auto;
+  height: var(--target-min);
+  padding: 0 var(--space-1);
+}
+/* The panel's help: a part per group on show, a line per control. */
+#wb-fmt-help {
+  font-size: var(--text-sm);
+}
+#wb-fmt-help :is(h4, p) {
+  margin: 0 0 var(--space-2);
+}
+#wb-fmt-help section:not([hidden]) ~ section:not([hidden]) {
+  margin-top: var(--space-4);
+}
+.wb-fmt-tags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
 @media (max-width: 599.98px) {
   .wb-format {
     left: var(--space-2);
     right: var(--space-2);
     width: auto;
+  }
+  .wb-fmt-buttons:not(:has(> .select-shell)) {
+    flex-wrap: wrap;
   }
 }
 
@@ -19017,18 +19083,19 @@ input[type="color"].wb-mixed {
   display: none;
 }
 
-/* Board style presets (Format panel, nothing selected): a grid of two-colour tiles, fill behind a border in the text colour, which the tile sets to the line colour. */
+/* Board style presets (Format panel, nothing selected): each a small shape in its own fill, line and words, named, four to a row. */
 .wb-board-style-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-8) * 2), 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
 }
 .wb-board-style-list .wb-board-style-btn {
   --swatch: transparent;
-  min-height: var(--space-8);
+  min-height: max(var(--control-h-lg), var(--target-min));
   padding: 0;
-  border: var(--space-1) solid currentcolor;
+  border-width: 2px;
   background: var(--swatch);
+  font-size: var(--text-xs);
 }
 
 /* Edit style as text (Format panel, Data tab): the JSON box fills the panel's width, in the code face. */
@@ -19348,7 +19415,6 @@ input[type="color"].wb-mixed {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-block: var(--space-2);
 }
 
 .wb-fmt-tag-row:empty {
