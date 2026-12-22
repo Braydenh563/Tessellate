@@ -30,7 +30,7 @@ def test_the_room_is_there_from_the_first_paint():
         before = HTML[: HTML.index(f'id="{ident}"')]
         assert "beside-list" in before[-60:], ident
     assert HTML.count('class="card glass beside"') == 2
-    assert "@media (min-width: 900px) {\n  .beside:not(.is-bare) {" in CSS
+    assert "@media (min-width: 820px) {\n  .beside:not(.is-bare) {" in CSS
 
 
 def test_a_bookmark_has_one_page_and_one_edit_form():

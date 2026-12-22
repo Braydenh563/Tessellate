@@ -66,5 +66,5 @@
     (count ? section.querySelector(".beside-list") : section).append(box);
   }
 
-  window.LibraryOffers = { draw };
+  window.sidePane.offers = { draw };
 })();

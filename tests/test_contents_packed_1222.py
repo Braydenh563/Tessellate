@@ -51,7 +51,7 @@ def test_a_long_section_shows_its_first_few_only_when_the_page_would_scroll():
 
 
 def test_more_opens_in_place_and_is_never_one_or_two_rows():
-    fill = _lift(MORE, "function contentsFillList(")
+    fill = _lift(MORE, "contentsBuildSection.fill = ", "\n};\n")
     assert "`${left} more`" in fill and '"Show fewer"' in fill
     assert 'contentsTreeItem(document.createElement("button"), 2)' in fill, "the arrow keys walk to it"
     assert "few + 2" in fill
@@ -59,13 +59,13 @@ def test_more_opens_in_place_and_is_never_one_or_two_rows():
 
 
 HOLDS = (
-    "const noteAnyImage = (e) => e.shot || null; const contentsNotePath = () => '';\n"
+    "const contentsNoteMark = {}; const noteAnyImage = (e) => e.shot || null; const contentsNotePath = () => '';\n"
 )
 
 
 def test_a_mark_says_what_differs_and_a_plain_note_has_none():
-    script = HOLDS + _lift(CONTENTS, "function contentsNoteHolds(") + """
-const say = (content, extra = {}) => { const h = contentsNoteHolds({ content, ...extra }); return [h.glyph || "", h.fact || ""]; };
+    script = HOLDS + _lift(CONTENTS, "contentsNoteMark.holds = ", "\n};\n") + """
+const say = (content, extra = {}) => { const h = contentsNoteMark.holds({ content, ...extra }); return [h.glyph || "", h.fact || ""]; };
 console.log(JSON.stringify([
   say("Bread needs flour"),
   say("- [x] flour\\n- [ ] yeast\\n* [X] salt"),

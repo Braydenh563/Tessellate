@@ -18912,7 +18912,7 @@ input[type="color"].wb-mixed {
 .beside-list {
   min-width: 0;
 }
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .beside:not(.is-bare) {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

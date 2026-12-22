@@ -190,14 +190,14 @@ const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path |
 //: **What a note holds beyond its words, when it holds something** (the owner, 2026-12-22): a list with ticks says how
 //: many are done, a note with a link says whose page it is, a picture is shown by `contentsNoteMark`. A plain note has
 //: neither mark nor fact: the same tile on every row said nothing. A private note says only that it is locked.
-function contentsNoteHolds(entry) {
+contentsNoteMark.holds = (entry) => {
   if (entry.is_private) return { glyph: "ph-lock" };
   const text = String(entry.content || "");
   const boxes = text.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || [];
   if (boxes.length) return { glyph: "ph-check-square", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
   const host = /https?:\/\/(?:www\.)?([^\s/?#)\]>"']+)/i.exec(text)?.[1];
   return host ? { glyph: "ph-link", fact: host } : {};
-}
+};
 
 function contentsGroups(entries) {
   const groups = new Map();
@@ -370,7 +370,7 @@ function contentsGlyph(name) {
 }
 
 function contentsNoteMark(entry) {
-  const { glyph } = contentsNoteHolds(entry);
+  const { glyph } = contentsNoteMark.holds(entry);
   const shot = entry.is_private ? null : noteAnyImage(entry);
   if (!shot) return glyph ? contentsGlyph(glyph) : null;
   const thumb = document.createElement("img");
@@ -414,7 +414,7 @@ function contentsNoteRow(entry) {
   //: (the name its `[[wiki links]]` use). Otherwise a note with a heading is
   //: named by it, one without by its opening words.
   const fileName = contentsMode === "folder" ? contentsNotePath(entry).split("/").pop() : "";
-  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), [...contentsNoteFacts(entry), contentsNoteHolds(entry).fact]);
+  contentsRowBody(link, contentsNoteMark(entry), fileName || contentsNoteName(entry), [...contentsNoteFacts(entry), contentsNoteMark.holds(entry).fact]);
   link.addEventListener("click", (e) => {
     e.preventDefault();
     flashEntry(entry.id);
@@ -556,7 +556,7 @@ function contentsBuildSection(outline, { key, label, rows, few }) {
   setOpen(!folded.has(key));
   heading.addEventListener("click", () => setOpen(list.hidden));
   contentsWireTopicHeading(heading, key);
-  contentsFillList(list, key, label, rows, few);
+  contentsBuildSection.fill(list, key, label, rows, few);
   section.append(heading, list);
   outline.appendChild(section);
 }

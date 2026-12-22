@@ -269,7 +269,7 @@
       rows: list,
       id: "contacts-pane",
       label: "The chosen contact",
-      wide: "(min-width: 900px)",
+      wide: "(min-width: 820px)",
       refOf: (row) => String(row.id),
       rowOf: (ref) => list.querySelector(`.contacts-row[data-contact-id="${ref}"]`),
       sig: (row) => row,
@@ -342,7 +342,7 @@
     const section = $("contacts-list").closest(".beside");
     section.classList.toggle("is-bare", !total);
     contactPane.drawn(rows);
-    if (!q) LibraryOffers.draw(section, total, OFFERS);
+    if (!q) sidePane.offers.draw(section, total, OFFERS);
   };
 
   // ---- the forms ----------------------------------------------------------------------------------------

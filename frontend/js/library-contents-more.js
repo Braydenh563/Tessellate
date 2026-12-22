@@ -222,8 +222,8 @@ async function renderContents() {
 //: **A long section is its first few rows and a door to the rest** ("7 more", opened in place). `rows` are the rows'
 //: builders, so what is not shown is not built. The door is a tree item like the rows (the arrow keys walk to it), opens
 //: `CONTENTS_GROUP_CAP` at a time, and says "Show fewer" once everything is there. One or two rows are never behind it.
-function contentsFillList(list, key, label, rows, few) {
-  const kept = (contentsFillList.kept ||= new Set());
+contentsBuildSection.fill = (list, key, label, rows, few) => {
+  const kept = (contentsBuildSection.kept ||= new Set());
   const mine = `${contentsMode}/${key}`;
   const first = Math.min(rows.length, CONTENTS_GROUP_CAP, rows.length <= few + 2 ? rows.length : few);
   const door = document.createElement("li");
@@ -257,7 +257,7 @@ function contentsFillList(list, key, label, rows, few) {
     if (!opening) nearestScrollParent.reveal(press);
   });
   show(kept.has(mine) ? Math.min(rows.length, first + CONTENTS_GROUP_CAP) : first);
-}
+};
 
 //: **The index packs** (the owner, 2026-12-22: "a little barren in some categories"). A grid of whole sections left the
 //: height of the tallest bare beside every short one. The sections go into columns that each fill from the top, in

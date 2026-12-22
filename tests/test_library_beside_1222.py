@@ -71,7 +71,8 @@ def test_opening_is_not_an_edit(client, session):
     client.post(f"/bookmarks/{made['id']}/opened")
     session.expire_all()
     assert session.query(AuditLog).count() == before
-    assert client.post("/bookmarks/999/opened").status_code == 404
+    missing = client.post("/bookmarks/999/opened")
+    assert missing.status_code == 404
 
 
 # ---- what names it ----------------------------------------------------------------------------------------------
@@ -95,7 +96,8 @@ def test_a_site_alone_is_not_every_page_on_it(client):
     made = _link(client, "https://example.org")
     _note(client, "One page of it: https://example.org/some/page")
     whole = _note(client, "The site is https://example.org.")
-    assert [row["id"] for row in client.get(f"/bookmarks/{made['id']}/named-in").json()["items"]] == [whole]
+    named = client.get(f"/bookmarks/{made['id']}/named-in").json()["items"]
+    assert [row["id"] for row in named] == [whole]
 
 
 def test_a_private_or_binned_note_never_names_it(client, session):
@@ -107,7 +109,8 @@ def test_a_private_or_binned_note_never_names_it(client, session):
     session.get(Entry, shut).is_private = True
     session.commit()
     client.delete(f"/entries/{gone}")
-    assert client.get(f"/bookmarks/{made['id']}/named-in").json()["items"] == []
+    named = client.get(f"/bookmarks/{made['id']}/named-in").json()["items"]
+    assert named == []
 
 
 # ---- addresses the notes hold that are not saved yet --------------------------------------------------------------
@@ -134,7 +137,8 @@ def test_it_offers_the_addresses_in_notes_that_are_not_bookmarks(client):
 def test_not_now_is_remembered_and_can_be_taken_back(client):
     _note(client, "Try https://bread.example/slow")
     offer = _offered(client)[0]
-    assert client.post("/bookmarks/offers/not-now", json={"key": offer["key"]}).json() == {"kept_back": True}
+    kept_back = client.post("/bookmarks/offers/not-now", json={"key": offer["key"]}).json()
+    assert kept_back == {"kept_back": True}
     assert _offered(client) == []
     #: Kept as a mark of the address, never its words, in a file that is not sealed.
     assert "bread" not in str(deps.get_config().get_preference("library_not_now", []))
@@ -172,7 +176,8 @@ def test_it_offers_the_people_named_often_who_are_not_contacts(client, session):
 
 
 def test_a_kept_mark_is_one_of_ours(client):
-    assert client.post("/contacts/offers/not-now", json={"key": "../../etc"}).status_code == 422
+    refused = client.post("/contacts/offers/not-now", json={"key": "../../etc"})
+    assert refused.status_code == 422
 
 
 def test_the_column_is_added_to_an_old_table():

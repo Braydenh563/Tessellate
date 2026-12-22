@@ -32,5 +32,4 @@ def test_the_pane_follows_the_row_and_a_click_still_opens_the_reader():
 def test_the_pane_is_for_a_wide_window_with_a_pointer():
     #: The pane's own sheet has no width of its own since Bookmarks and Contacts share it (side-pane.js, 2026-12-22): each
     #: list's column rule is in library-lazy.css, and the pane shows by the window its page names.
-    wide = "@media (min-width: 1100px) and (hover: hover)"
     assert '"(min-width: 1100px) and (hover: hover)"' in frontend_text("file-preview.js")

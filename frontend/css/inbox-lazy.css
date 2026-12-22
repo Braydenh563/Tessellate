@@ -476,7 +476,7 @@
 }
 
 /* Beside a contact's page a row is the person and when you were last in touch: how to reach them is on the page. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .beside:not(.is-bare) .contacts-row-open {
     grid-template-columns: auto minmax(0, 1fr);
 

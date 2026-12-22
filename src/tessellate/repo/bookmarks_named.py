@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Bookmark, Conversation, Entry, EntryBookmark, like_escape
+from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.entry.manager_text import display_title
 from tessellate.repo import documents as documents_repo
 
@@ -30,7 +31,7 @@ MOST_OFFERED = 3
 _ADDRESS = re.compile(r"https?://[^\s<>\"'“”‘’`|\\]+", re.I)
 _LINK_WORDS = re.compile(r"(!?)\[([^\[\]\n]{0,200})\]\($")
 _TRACKING = re.compile(r"^(?:utm_\w+|fbclid|gclid|mc_[ce]id|igshid)$", re.I)
-_PICTURE = re.compile(r"\.(?:png|jpe?g|gif|webp|svg|bmp|ico|avif)$", re.I)
+_PICTURE = re.compile(rf"\.(?:{PICTURE_ALT})$", re.I)
 
 
 def address_key(url: str) -> str:

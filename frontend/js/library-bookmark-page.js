@@ -225,7 +225,7 @@
     rows: list,
     id: "bookmark-pane",
     label: "The chosen bookmark",
-    wide: "(min-width: 900px)",
+    wide: "(min-width: 820px)",
     refOf: (bookmark) => String(bookmark.id),
     rowOf: (ref) => list.querySelector(`.bookmark-row[data-bookmark-id="${ref}"]`),
     sig: (b) => [b.title, b.url, b.note, b.group_name, b.tags, b.icon, b.color, b.favicon, b.excerpt, b.has_text, b.pinned, b.is_read],
@@ -331,7 +331,7 @@
     }
     if (offeredFor === bookmarksCache) return;
     offeredFor = bookmarksCache;
-    LibraryOffers.draw(section, bookmarksCache.length, OFFERS);
+    sidePane.offers.draw(section, bookmarksCache.length, OFFERS);
   }
 
   LinkShelf.page = {
