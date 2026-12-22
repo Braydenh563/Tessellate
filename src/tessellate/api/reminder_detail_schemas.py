@@ -8,7 +8,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 Importance = Literal["normal", "important", "critical"]
-Kind = Literal["reminder", "event"]
+#: "alarm" is the Clock's: a reminder that rings through quiet hours (`core/ring_times.py`).
+Kind = Literal["reminder", "event", "alarm"]
 People = Annotated[list[Annotated[str, Field(max_length=80)]], Field(max_length=20)]
 
 

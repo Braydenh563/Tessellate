@@ -58,7 +58,7 @@ class Reminders(Kind):
         return {
             "text": text, "description": str(line.get("description") or "")[:2000],
             "location": str(line.get("location") or "")[:200], "people": json.dumps(reminder_detail.as_list(line.get("people") or [])),
-            "kind": "event" if line.get("kind") == "event" else "reminder",
+            "kind": line["kind"] if line.get("kind") in ("event", "alarm") else "reminder",
             "priority": line["priority"] if line.get("priority") in PRIORITIES else "normal",
             "importance": reminder_detail.importance_of(line.get("importance")),
             "recurring": recognise_reminders.kept_repeat(str(line.get("recurring") or "none")),

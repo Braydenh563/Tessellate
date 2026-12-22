@@ -284,8 +284,7 @@ def plain_marks(text: str) -> str:
         kept = parts[0]
     if _TAG_AT_END.fullmatch(kept.strip()):
         return text
-    text = kept
-    return _TAG_WORD.sub(r"\1", text)
+    return _TAG_WORD.sub(r"\1", kept)
 
 
 def _plain(text: str) -> str:

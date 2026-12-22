@@ -179,6 +179,11 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # Every clock in the app: "auto" follows the browser's region, "12" or "24"
     # is the person's pick (frontend/js/prefs.js `clockOptions`).
     "time_format": "auto",
+    # When reminders ring (core/ring_times.py): the time one with a day and no time takes ("" is 09:00, or the hour
+    # Adapt to me learned), what the quick snooze adds, and quiet hours as "22:00-07:00" ("" for none).
+    "reminder_time": "",
+    "snooze_minutes": 10,
+    "quiet_hours": "",
     # Whisper's options (ai/voice.py `options_from`, Brief 87 step 2): skip
     # the silence and hum around a clip (Silero VAD, no download); a language
     # ("" detects it); names and terms to expect, as Whisper's prompt.

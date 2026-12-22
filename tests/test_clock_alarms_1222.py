@@ -20,6 +20,7 @@ let nextId = 1;
 const fail = (status) => Object.assign(new Error(String(status)), { status });
 sandbox.activeSpaceId = () => 1;
 sandbox.loadReminders = () => {};
+sandbox.presetDate = { snooze: () => 10 };
 sandbox.offerUndo = (label, message, undo) => (sandbox.undo = undo);
 sandbox.addReminder = async (text, local, note, extra) => {
   const r = { id: nextId++, text, due_at: new Date(local).toISOString(), recurring: extra.recurring, done: false };

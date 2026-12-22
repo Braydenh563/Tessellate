@@ -597,17 +597,6 @@ renderRemindersWidget.redraw = async () => {
   });
 }
 
-//: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
-function dashDueWords(iso, now = new Date()) {
-  const due = parseServerTime(iso);
-  if (!due) return "";
-  const days = Math.round((new Date(due).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
-  const time = due.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
-  const named = { "-1": "Yesterday", 0: "Today", 1: "Tomorrow" }[days];
-  const day = named || (days > 1 && days < 7 ? due.toLocaleDateString(undefined, { weekday: "long" }) : "");
-  return day ? `${day}, ${time}` : reminderDueText(due);
-}
-
 //: Open goals (kind "goal", not lists), newest first: a button each, with "X of Y done" and the Goals tab's bar.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);

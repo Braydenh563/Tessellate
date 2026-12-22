@@ -106,7 +106,7 @@
     const text = String(typeof answer === "string" ? answer : answer?.text || "").trim();
     if (!text) return;
     await lazyScript("/js/shell-reminders-late.js");
-    addReminder(text, `${key}T09:00`, null, { documentId: currentDoc?.id }).catch((error) => toast(error.message, true));
+    addReminder(text, `${key}T${presetDate.time()}`, null, { documentId: currentDoc?.id }).catch((error) => toast(error.message, true));
   }
 
   function wireDates(preview) {

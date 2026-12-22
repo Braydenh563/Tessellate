@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Desktop companion: at rest in Calm or Still it draws about four times a second instead of seven, two asleep instead of four, and its tail moves slowly instead of wagging. (L-general-5401)
+- Settings, General, Notifications and briefing: the time a reminder with only a day rings, how long Snooze waits, and quiet hours, which hold reminders until they end while alarms still ring. (L-general-4740)
 - Dashboard: a Today widget (Customise, Widgets) lists what is overdue and due today, reminders and tasks in time order, each with its tick; the Reminders widget's ticks stand beside their words, and both follow an Undo. (L-general-4727)
 - Look inside a backup lists boards that changed, links, contacts, goals, lists, reminders and lost chats too, searches every word, reads one whole, and Undo puts back what was there. (L-general-4799)
 - Answers no longer show "[[", "#" or a second date style, and call a list a list. (L-general-4735)

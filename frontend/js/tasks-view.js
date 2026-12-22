@@ -99,8 +99,8 @@
   const MARK = /(?:^|\s)!(high|low)\b/i;
 
   async function remind(project, task) {
-    //: A day already in its words is offered, at nine.
-    const said = await promptDialog("When is it due?", task.due_day ? `${task.due_day}T09:00` : "", { confirmLabel: "Set", type: "datetime-local", required: true });
+    //: A day already in its words is offered, at the usual time.
+    const said = await promptDialog("When is it due?", task.due_day ? `${task.due_day}T${presetDate.time()}` : "", { confirmLabel: "Set", type: "datetime-local", required: true });
     const due = said ? new Date(said) : null;
     if (!due || Number.isNaN(due.getTime())) return;
     await setDue(project, task, due);
@@ -455,8 +455,8 @@
     const alone = !day && !!slots?.time;
     if (alone) day = new Date().toLocaleDateString("sv");
     if (!day) return { day, due: null };
-    const when = new Date(`${day}T${slots.time || "09:00"}`);
-    //: "today" with no hour, typed after nine: an hour from now, not a time gone by (the server refused it and the task had no due time).
+    const when = new Date(`${day}T${slots.time || presetDate.time()}`);
+    //: "today" with no hour, typed after the usual time: an hour from now, not a time gone by (the server refused it and the task had no due time).
     if (!slots.time && when < Date.now() && when.toDateString() === new Date().toDateString()) when.setTime(Math.min(Date.now() + 3600000, new Date(when).setHours(23, 59)));
     if (alone && when < Date.now()) when.setDate(when.getDate() + 1);
     return { day, due: Number.isNaN(when.getTime()) ? null : when };

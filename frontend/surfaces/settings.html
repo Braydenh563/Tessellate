@@ -3325,6 +3325,43 @@
                   <small class="muted">Quiets background activity; a due reminder still gets through.</small>
                 </span>
               </label>
+              <div class="setting-row">
+                <div class="setting-label" data-synonyms="default reminder time hour">
+                  <span><label for="pref-reminder-time">Reminders with no time ring at</label></span>
+                  <small class="muted">At 9:00 it follows the hour you usually tick reminders off, once learnt.</small>
+                </div>
+                <input id="pref-reminder-time" class="setting-control" type="time" title="The time a reminder with only a day rings">
+              </div>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="pref-snooze-minutes">Snooze for</label></span>
+                  <small class="muted">On notifications, alarms and a reminder's menu.</small>
+                </div>
+                <select id="pref-snooze-minutes" class="small-select setting-control" title="How long Snooze waits">
+                  <option value="5">5 minutes</option>
+                  <option value="10">10 minutes (default)</option>
+                  <option value="15">15 minutes</option>
+                  <option value="20">20 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                </select>
+              </div>
+              <label class="setting-check" data-synonyms="do not disturb night sleep">
+                <input type="checkbox" id="pref-quiet-hours">
+                <span>Quiet hours
+                  <small class="muted">Reminders wait until they end. Alarms still ring.</small>
+                </span>
+              </label>
+              <div class="setting-row hidden" id="quiet-hours-row">
+                <div class="setting-label">
+                  <span><label for="pref-quiet-from">Quiet from</label></span>
+                </div>
+                <div class="row setting-control">
+                  <input id="pref-quiet-from" type="time">
+                  <label for="pref-quiet-until" class="muted">to</label>
+                  <input id="pref-quiet-until" type="time" aria-label="Quiet until">
+                </div>
+              </div>
               <div class="row help-head notif-blocked hidden">
                 <span class="muted notif-say">Notifications are blocked.</span>
                 <button type="button" class="small notif-allow hidden">Allow</button>

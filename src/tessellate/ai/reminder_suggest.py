@@ -18,6 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
+from tessellate.core import ring_times
 from tessellate.core.sentence_end import SENTENCE_END
 
 _MAX = 400
@@ -108,9 +109,10 @@ def _read(sentence: str, now: datetime) -> dict | None:
         parsed = _one_time(" ".join(task.split()), now)
         if parsed is None and _FORGET.search(sentence):
             #: "Don't forget to buy milk": an explicit nudge with no time is
-            #: offered for tomorrow 9am, marked as a guess for the chip to say.
+            #: offered for tomorrow at the usual ring time, marked as a guess for the chip to say.
             words = reminder_parser.worded(" ".join(task.split()))
-            due = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+            at = ring_times.default_time()
+            due = (now + timedelta(days=1)).replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
             return {"text": words, "due_at": due, "priority": "normal", "guess": True}
         return parsed
     parsed = _one_time(sentence, now)

@@ -655,9 +655,7 @@
 
     async function askRemindAboutAnswer() {
       if (!askKept?.question) return toast("There is no answer to remind you about yet.");
-      const due = new Date();
-      due.setDate(due.getDate() + 1);
-      due.setHours(9, 0, 0, 0);
+      const due = presetDate("tomorrow");
       try {
         const made = await apiJson("/reminders", {
           method: "POST",
@@ -665,7 +663,7 @@
         });
         reminderMadeUndo(made);
         loadReminders();
-        toast(`Reminder set for tomorrow at 9: ${askKeptTitle()}.`);
+        toast(`Reminder set for tomorrow at ${presetDate.says()}: ${askKeptTitle()}.`);
       } catch (error) {
         toast(error.message || voiceLine("failed", "make that reminder"), true);
       }
@@ -716,7 +714,7 @@
           },
           {
             label: "ph:alarm Remind me about this",
-            title: "Remind me tomorrow at 9", description: "A reminder tomorrow at 9 to come back to this question",
+            title: `Remind me tomorrow at ${presetDate.says()}`, description: `A reminder tomorrow at ${presetDate.says()} to come back to this question`,
             run: () => askRemindAboutAnswer(),
           },
           {

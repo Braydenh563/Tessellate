@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 218 | 1 | 7 | 17 | 219 |
-| all | 0 | 402 | 8 | 10 | 66 | 410 |
+| general | 0 | 216 | 1 | 7 | 17 | 217 |
+| all | 0 | 400 | 8 | 10 | 66 | 408 |
 
 ## Dispatch
 
@@ -322,7 +322,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4723** `general` open, S: An event cannot be moved to a later day from its edit form: Save answers "The event's end is before its start." and the form has no End field to mend it (high). Fix: show End in the form when it is an event and keep the length when only When moves (dragging in the calendar already does). Evidence: reminder-edit.js:131 sends due_at alone; 422, event unchanged; the form's fields are Reminder, When, Repeat, Alert, Priority, Importance, Place, People, Details. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4724** `general` open, S: Snoozing an event changes its length: a three-hour one became six days long (high). Fix: move end_at by the same amount; do it in the PUT route so every caller is right. Evidence: reminder-edit.js:200 snoozeReminderTo sends due_at alone; 29 Dec 09:00 to 12:00 became 23 Dec 09:00 to 29 Dec 12:00. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4725** `general` open, S: The list never shows that a thing is an event: no end, no place, same row as a reminder (medium). Fix: "9:00 AM to 12:00 PM", the calendar icon, and the place. Evidence: "Tue, Dec 29, 9:00 AM · in 7 days". From audit2 a-gap2 2026-12-22.
-- [ ] **L-general-4740** `general` open, M: No default time or snooze lengths to choose, and no quiet hours (low). Fix: one row in General, "Reminders with no time ring at", and one for quiet hours. Evidence: no such row; nothing about it in the ledger or backlog. From audit2 a-gap2 2026-12-22. w-newuser-1222: not started (two new settings and the ring path).
 - [ ] **L-general-5400** `general` open, S: The Ctrl+P hint in the dashboard's search box reads 4.35 to 1 in the light theme, under 4.5. From w-screensavertwo-1222, bgartcontrast.js. Evidence: kbd.dash-find-keys, 1440x900, light, the art off and on
 - [ ] **L-general-4797** `general` open, M: Sync between computers does not carry the Library's pictures, so a note arrives on the other computer with a dead picture. From w-keep-1222. Evidence: entry/sync_left.py counts them as staying since 2026-12-22 and the help says so; sync_extras sends attachments only
 - [ ] **L-general-4756** `general` open, S: A kill between two writes leaves a scratch file behind (an upload with no row, .preferences.json.*.tmp, .sync-state.json.*.tmp, reminder_token.key.tmp); sweep them at the start. From w-soak-1222. Evidence: scripts/kill_points.py, attach and settings steps: nothing written is lost
@@ -332,7 +331,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4760** `general` open, M: A private space's category and note group names lie readable in the database file. From w-securitythree-1222, found while closing L-general-3833, 2026-12-22. Evidence: Category.name and NoteGroup.name (core/database.py) are not in _SEALED_COLUMNS, so the file on disk shows them while the space is locked; read from the code, no route shows them. Both are matched and kept unique by name in SQL, so sealing needs a compare in Python as Conversation.folder has.
 - [ ] **L-general-4800** `general` open, S: A save that fails while offline shows the same notice twice (seen in Capture): one notice, with Try again. From INBOX 2026-12-22.
 - [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
-- [ ] **L-general-5401** `general` open, M: Desktop companion: at rest it still draws about 7 times a second, and 4 times asleep. From w-calm-1222, 2026-12-22. Evidence: Engine on its fake clock, 8 seeds, ten minutes: 6.8 wakes a second at rest in Calm and Still, 3.7 asleep, nearly all for the drifting streams (engine.py _wake, FLOW_TICK_MS and FLOW_SLEEP_MS); the cost on Windows is not measured (L-chat-896)
 - [ ] **L-general-4812** `general` open, S: Timeline list: a row's title and its snippet are 1px apart, and the Today action's bottom edge is cut by 0.6px (gaps sweep, 1440). From hub 13, 2026-12-22.
 - [ ] **L-general-4813** `general` open, S: The Guide answers "how do I tag several notes at once?" from the notes keys topic, with a weak second line: lead with selecting notes and Tag. From hub 13, 2026-12-22.
 

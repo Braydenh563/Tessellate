@@ -8,16 +8,16 @@ kinds have no accept: they are read, not acted on."""
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock, ring_times
+from tessellate.core.config import loaded_user_now
 from tessellate.core.database import DerivedFact, Entry
 from tessellate.repo import reminders as reminder_repo
 
 ACCEPTABLE = ("date", "duplicate")
-#: A reminder is a day, not an hour: the morning, the same default the composer's chips use.
-REMINDER_HOUR = 9
 _SAID_BY = re.compile(r"note (\d+)$")
 
 
@@ -47,7 +47,8 @@ def _remind(session: Session, fact: DerivedFact, entry: Entry, now: datetime) ->
     day = _day(fact, entry)
     if day is None:
         raise ValueError("I could not read that date again.")
-    due = datetime.combine(day, time(REMINDER_HOUR), tzinfo=timezone.utc)
+    #: A reminder is a day, not an hour: the person's own ring time, on their clock.
+    due = clock.aware_utc(clock.naive_utc(datetime.combine(day, ring_times.default_time(), tzinfo=loaded_user_now().tzinfo)))
     if due <= now:
         raise ValueError("That date has already passed.")
     content = entry.content or ""

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from tessellate.core.overlay import engine as eng
+from tessellate.core.overlay import engine as eng, engine_consts
 from tessellate.core.overlay.engine import Engine, Monitor
 
 SIZE = (100, 120)
@@ -59,7 +59,7 @@ def test_standing_sleeps_to_the_next_blink_or_look_not_a_fixed_tick() -> None:
     count, outs = wakes(e, 60)
     # Bar moved (INBOX 1683 c): the streams redraw at least every FLOW_TICK_MS, so the cap is the stream tick plus the
     # blinks (INBOX 1670, 15:40Z: a blink every 3 to 7 s, two wakes each), not 40 a minute.
-    assert count <= 60_000 // eng.FLOW_TICK_MS + 40, count
+    assert count <= 60_000 // engine_consts.FLOW_TICK_MS + 40, count
     assert {o.frame for o in outs} <= {"stand", "blink", "look"}
     assert all(o.wake_ms >= eng.MIN_WAKE_MS for o in outs if o.wake_ms)
 
@@ -75,7 +75,7 @@ def test_sixty_seconds_of_standing_is_at_most_forty_wakes_for_any_seed() -> None
         # Re-measured (seed stream redrawn by L-general-685): seed 41 now starts invent_game in its first minute, a hop drawn every
         # frame (109 wakes of its own, the wave's case), seed 25 a head tilt; the worst of the 60 is 476, was 391. The intent holds:
         # bounded standing, under 170 a minute beyond the stream tick.
-        assert n - sum(o.frame.startswith("wave") for o in outs) <= 60_000 // eng.FLOW_TICK_MS + 130, seed
+        assert n - sum(o.frame.startswith("wave") for o in outs) <= 60_000 // engine_consts.FLOW_TICK_MS + 130, seed
 
 
 def test_blink_and_look_appear_while_standing() -> None:
@@ -188,7 +188,7 @@ def test_sleeping_breathes_in_place_at_most_twelve_wakes_a_second() -> None:
     e.last_active = -1000.0
     count, outs = wakes(e, 60)
     # Bar moved (INBOX 1683 c): add the sleeper's streams, one picture every FLOW_SLEEP_MS (about three a second).
-    assert 20 <= count <= 12 * 60 // 4 + 60_000 // eng.FLOW_SLEEP_MS and all(o.frame == "sleep" for o in outs)
+    assert 20 <= count <= 12 * 60 // 4 + 60_000 // engine_consts.FLOW_SLEEP_MS and all(o.frame == "sleep" for o in outs)
     assert len({(o.x, o.y) for o in outs}) == 1
 
 

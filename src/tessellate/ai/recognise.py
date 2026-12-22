@@ -92,6 +92,7 @@ from tessellate.ai.recognise_windows import (
     without_ahead_words,
     without_windows,
 )
+from tessellate.core import ring_times
 from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said
 
 #: Re-exported for callers that read these as `recognise.NAME`.
@@ -618,11 +619,11 @@ def _resolve_day(text: str, now: datetime, locale: str | None) -> tuple:
 
 def _first_reading(text: str, now: datetime, locale: str | None) -> datetime | None:
     """What the phrase reads as to the recogniser and not to the rules
-    ("march" alone, "q4"): its first day, at 9:00."""
+    ("march" alone, "q4"): its first day, at the usual ring time."""
     for found in recognise(text, now=now, locale=locale, tense="future"):
         if found.rank == 0 and found.kind in ("date", "range") and isinstance(found.value[0] if found.kind == "range" else found.value, date):
             first = found.value[0] if found.kind == "range" else found.value
-            return datetime.combine(first, time(9), now.tzinfo)
+            return datetime.combine(first, ring_times.default_time(), now.tzinfo)
     return None
 
 
@@ -653,7 +654,8 @@ def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, no
 
 def _clock_hm(clock: tuple | None, part: str | None) -> tuple:
     if clock is None:
-        return (_PARTS[part] if part else 9), 0
+        usual = ring_times.default_time()
+        return (_PARTS[part], 0) if part else (usual.hour, usual.minute)
     return _part_hour(clock, part), clock[1]
 
 

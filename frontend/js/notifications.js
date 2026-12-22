@@ -110,14 +110,15 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ghost small quiet notif-cta";
-    button.textContent = "Snooze 10 min";
-    button.setAttribute("aria-label", `Snooze 10 minutes: ${item.title}`);
+    const minutes = presetDate.snooze();
+    button.textContent = `Snooze ${minutes} min`;
+    button.setAttribute("aria-label", `Snooze ${minutes} minutes: ${item.title}`);
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
       button.disabled = true;
       await lazyScript("/js/reminder-edit.js");
-      await snoozeReminderTo({ id: item.reminderId, due_at: item.reminderDue, done: false }, new Date(Date.now() + 600000));
-      announce(`Snoozed for 10 minutes: ${item.title}`);
+      await snoozeReminderTo({ id: item.reminderId, due_at: item.reminderDue, done: false }, new Date(Date.now() + minutes * 60000));
+      announce(`Snoozed for ${minutes} minutes: ${item.title}`);
       $("notif-close")?.focus();
     });
     return button;

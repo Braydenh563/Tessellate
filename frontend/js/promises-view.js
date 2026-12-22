@@ -86,11 +86,10 @@
   }
 
   async function remind(item) {
-    //: Nine on its own day when it has one still ahead, else tomorrow at nine.
-    const start = new Date();
-    start.setDate(start.getDate() + 1);
+    //: The usual time on its own day when it has one still ahead, else tomorrow's.
+    const start = presetDate("tomorrow");
     const day = item.due && !item.overdue ? new Date(`${item.due}T00:00:00`) : start;
-    day.setHours(9, 0, 0, 0);
+    presetDate.usual(day);
     const said = await promptDialog("When should this come back?", toLocalInputValue(day.getTime() > Date.now() ? day : start), { confirmLabel: "Set", type: "datetime-local", required: true });
     const due = said ? new Date(said) : null;
     if (!due || Number.isNaN(due.getTime())) return;

@@ -450,7 +450,7 @@ FRONT_TOPICS: list[dict] = [
         "id": "general-settings",
         "keywords": (
             "smart quotes", "link offers", "offer links", "auto clear",
-            "empty the bin", "delete old chats", "chat history", "mute notifications",
+            "empty the bin", "delete old chats", "chat history", "mute notifications", "quiet hours", "snooze length", "do not disturb", "default reminder time",
             "general settings", "seasons", "hemisphere", "southern hemisphere", "summer", "winter", "state or region",
             "my birthday", "on my birthday", "date order", "day first", "month first", "12 hour", "24 hour", "clock", "before:", "first run preferences",
         ),
@@ -466,6 +466,8 @@ FRONT_TOPICS: list[dict] = [
             "- Bin: auto-clear binned notes, documents, reminders and OCR readings after a number of days.\n"
             "- Chat history deletes saved chats after some days; 0 keeps every chat, and pinned ones stay.\n"
             "- Notifications: mute everything except reminders.\n"
+            "## When reminders ring\n- Notifications and briefing sets the time a reminder with only a day rings (9:00) and how long Snooze waits.\n"
+            "- Quiet hours hold reminders until a time you pick. Alarms still ring.\n"
             "## Writing\n- New starts with short notes (default) or long documents, a blank one in serif.\n"
             "- The Notes tab's New note button still makes a note.\n"
             "- Smart quotes and dashes apply in documents; Check link text also spell checks link words.\n"

@@ -480,7 +480,6 @@
   //: And the list: what each press does to the reminder and the row.
   Object.assign(utilityOps.alarm, (() => {
     const { next, repeat, daysOf, local, hhmm } = utilityOps.alarm;
-    const SNOOZE_MS = 10 * 60000;
     //: Bumped by every write, so a read that started before one is taken again.
     let writes = 0;
     const space = () => String(activeSpaceId());
@@ -516,7 +515,7 @@
     async function match(row) {
       const until = row.snooze > Date.now() ? row.snooze : null;
       const body = row.on
-        ? { text: row.label || "Alarm", due_at: new Date(until ?? next(row.time, row.days)).toISOString(), recurring: repeat(row.days), done: false }
+        ? { text: row.label || "Alarm", due_at: new Date(until ?? next(row.time, row.days)).toISOString(), recurring: repeat(row.days), done: false, kind: "alarm" }
         : { done: true, recurring: "none" };
       const there = await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify(body) }).then(() => true, gone);
       loadReminders();
@@ -540,7 +539,7 @@
         return at;
       }
       const text = label || "Alarm";
-      const made = await addReminder(text, local(at), null, { recurring: repeat(days) });
+      const made = await addReminder(text, local(at), null, { recurring: repeat(days), detail: { kind: "alarm" } });
       if (!made) return null;
       put({ id: made.id, ...row }, old?.id ?? made.id);
       return at;
@@ -553,7 +552,7 @@
     }
 
     async function snooze(alarm) {
-      await step("Snooze alarm", "Snoozed for 10 minutes.", () => alarm, { ...alarm, on: true, snooze: Date.now() + SNOOZE_MS });
+      await step("Snooze alarm", `Snoozed for ${presetDate.snooze()} minutes.`, () => alarm, { ...alarm, on: true, snooze: Date.now() + presetDate.snooze() * 60000 });
     }
 
     //: A repeating one goes to its next day at its own time (a snooze moved the series);
@@ -609,6 +608,8 @@
       rows.sort((a, b) => a.time.localeCompare(b.time));
       if (JSON.stringify(rows) !== JSON.stringify(stored)) prefs.set("utility-alarms", JSON.stringify(rows));
       for (const a of mine) if (a.roll) await dismiss(a);
+      //: One made before alarms were marked: the mark is what rings it through quiet hours.
+      for (const a of mine) if (a.on && byId.get(a.id)?.kind === "reminder") await apiJson(`/reminders/${a.id}`, { method: "PUT", body: JSON.stringify({ kind: "alarm" }) }).catch(gone);
       return mine.filter((a) => !a.roll).sort((a, b) => a.time.localeCompare(b.time));
     }
 

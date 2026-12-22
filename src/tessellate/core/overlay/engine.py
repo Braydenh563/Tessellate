@@ -65,7 +65,7 @@ from .engine_consts import (
     CARD_SWAP, CARRY_STAGES, CLIMB_FIRST, CROUCH_FOR, Cover, DASH_K, DIZZY_WAIT, DOUBLE_GAP, DOUBLE_SHARE,
     DRAG_STEP_MAX, DRIFT_BREATH, DRIFT_BREATH_S, EASE_IN, EASE_OUT, EMERGE_FOR, EXERTING,
     EXHALE_AFTER, EXHALE_DIP, EXHALE_FOR, FLING_FACE, FLOAT_BAND, FLOAT_LEG, FLOAT_SPEED,
-    FLOAT_TURN, FLOW_CALM_MS, FLOW_SLEEP_MS, FLOW_SPEED_MAX, FLOW_SPELL_MS, FLOW_TICK_MS,
+    FLOAT_TURN, FLOW_CALM_MS, FLOW_SPEED_MAX, FLOW_SPELL_MS,
     GREET_AFTER, GROUNDED, HANG_FOR, HANG_GLANCE,
     HANG_TICK_MS,
     HOLD_FIXED, HOLD_RANGES, HOME_INSET, HOME_KEEP, HOP_FOR, HOVER, IDLE_FRAMES,
@@ -1528,7 +1528,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         mine = self.ex.wake_ms(now)
         if mine is not None:
             wake = mine if wake is None else min(wake, mine)
-        tick = FLOW_CALM_MS if self.reduced else FLOW_SLEEP_MS if self.state == "sleep" else FLOW_TICK_MS
+        tick = FLOW_CALM_MS if self.reduced else self._streams_ms(now)
         if self._tail_ticks():
             tick = self._tail_ms(now)
         if self.state == "act" and self.spell is not None and self.act == self.spell["act"] and not self.reduced:
@@ -1556,7 +1556,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             nxt = self._next_life_change(now)
             if s == "sit":
                 nxt = min(nxt, self._flash_due(now) if self.flash else self.next_ambient)
-            return max(REST_DRAW_MS if not self.flash else MIN_WAKE_MS, min(POLL_QUIET_MS, int(math.ceil((nxt - now) * 1000))))
+            pace = self._streams_ms(now) if self._still_here(now) else REST_DRAW_MS  # the breath steps with the streams
+            return max(pace if not self.flash else MIN_WAKE_MS, min(POLL_QUIET_MS, int(math.ceil((nxt - now) * 1000))))
         return self._wake_at_rest(now, s)
 
     def _wake_at_rest(self, now: float, s: str) -> int | None:
@@ -1566,7 +1567,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             soonest = min(soonest, now + POLL_QUIET_MS / 1000.0)
         if soonest == math.inf:
             return None
-        return max(MIN_WAKE_MS, int(math.ceil((soonest - now) * 1000)) + 1)
+        pace = self._streams_ms(now) if self._still_here(now) else MIN_WAKE_MS  # the idle loop's frames step with the streams
+        return max(pace, int(math.ceil((soonest - now) * 1000)) + 1)
 
     def _moving_wake(self, s: str, now: float) -> int:
         if self.afield_until is not None and now < self.afield_until - 0.1:  # out (a warp's gap), unseen: nothing to draw till it comes back

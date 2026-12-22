@@ -63,6 +63,10 @@ STAND_LEAN_S = (53.0, 31.0)
 FLOW_TICK_MS = 170
 #: A sleeper's streams drift slower (its breath is the only quick thing), a third of the pictures.
 FLOW_SLEEP_MS = 340
+#: At rest in Calm or Still (L-general-5401) the streams, the tail and the breath step together at this pace, asleep at
+#: the second: two pictures or more a second still move, and nobody is looking (a pointer near or a touch is the quick pace).
+FLOW_REST_MS = 400
+FLOW_REST_SLEEP_MS = 500
 FLOW_CALM_MS = 1000
 #: In a presence spell the streams and the prop step together at this pace (3 pictures a second at most): minutes of
 #: it must cost what a minute of standing does (INBOX 1692, the CPU budget).

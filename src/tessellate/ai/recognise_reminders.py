@@ -23,6 +23,7 @@ from tessellate.ai.recognise import (
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
 from tessellate.ai.recognise_repeats import limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
+from tessellate.core import ring_times
 from tessellate.core.lazyre import lazy_compile
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
@@ -154,9 +155,9 @@ def repeat_in(said: str) -> str | None:
 
 
 def _known_day(spans: list, now: datetime) -> datetime | None:
-    """A day `resolve` cannot know but the caller does ("on my birthday"), at 9."""
+    """A day `resolve` cannot know but the caller does ("on my birthday"), at the usual ring time."""
     day = next((s.value for s in spans if s.kind == "date"), None)
-    return datetime.combine(day, time(9), now.tzinfo) if day else None
+    return datetime.combine(day, ring_times.default_time(), now.tzinfo) if day else None
 
 
 def _spoken_instant(spans: list) -> datetime | None:

@@ -478,6 +478,7 @@ MID_TOPICS: list[dict] = [
             "## Quieten it\n- Reminders also pop up on their own while a tab or the desktop app is open.\n"
             "- To quiet them, turn on Mute notifications except reminders in Settings, General.\n"
             "- It is under Notifications and briefing, and a due reminder still gets through.\n"
+            "- Quiet hours, beside it, hold reminders until a time you pick. Alarms still ring.\n"
             "- It quiets toasts and the panel for background jobs, agent runs and general activity."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},

@@ -744,14 +744,12 @@
   // Same one-click idea for reminders. No AI parse and no due-date prompt, 
   // either would need a round trip or a decision before anything is saved,
   // which is exactly what "one click" was asked to avoid, so this picks a
-  // plain default (tomorrow, 9am) and creates the reminder right away; the
+  // plain default (tomorrow, at the usual time) and creates the reminder right away; the
   // toast's "Edit" action jumps straight to it in the Reminders tab for
   // anyone who wants a different time.
   async function reminderFromChatAnswer(answer) {
     const text = answer.length > 100 ? answer.slice(0, 97).trim() + "…" : answer;
-    const due = new Date();
-    due.setDate(due.getDate() + 1);
-    due.setHours(9, 0, 0, 0);
+    const due = presetDate("tomorrow");
     try {
       const reminder = await apiJson("/reminders", {
         method: "POST",
@@ -765,7 +763,7 @@
       askNotificationPermission();
       loadReminders();
       reminderMadeUndo(reminder);
-      toastAction("Reminder set for tomorrow, 9am.", "Edit", () => {
+      toastAction(`Reminder set for tomorrow, ${presetDate.says()}.`, "Edit", () => {
         editingReminderId = reminder.id;
         return flashReminder(reminder.id);
       }, { go: { open: "reminder", id: reminder.id } });

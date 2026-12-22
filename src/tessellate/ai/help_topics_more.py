@@ -638,7 +638,7 @@ MORE_TOPICS: list[dict] = [
             "- Stopwatch: Start, Lap (split and total, fastest and slowest named), Pause and Reset.\n"
             "- Space starts and pauses, L laps, R resets a paused one.\n"
             "## Alarm\n- Alarm: a time, a label and repeat days (none rings once), then Set alarm.\n"
-            "- Each row has an on/off switch, the next ring, Edit, Delete, and Snooze 10 min and Dismiss while ringing.\n"
+            "- Each row has an on/off switch, the next ring, Edit, Delete, and Snooze (10 min, or your own length) and Dismiss while ringing.\n"
             "- An alarm is an ordinary reminder, and its changes undo.\n"
             "## Widgets and locked\n- The Dashboard's Clock widget has the same tabs. Stopwatch and Alarm widgets are one tab each.\n"
             "- With alarms listed there, New alarm opens the form.\n"

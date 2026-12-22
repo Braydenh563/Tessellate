@@ -23,7 +23,7 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, clock, deps, ics_import, reminder_token, textdecode
+from tessellate.core import activity, clock, deps, ics_import, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
@@ -43,8 +43,6 @@ router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: `tests/test_every_route_is_locked.py`'s open list.
 open_router = APIRouter(prefix="/reminders", tags=["reminders"])
 
-#: What Snooze on a notification moves the time on by.
-NOTIFICATION_SNOOZE = timedelta(minutes=10)
 
 Priority = Literal["low", "normal", "high"]
 #: The three words, or a rule the reader keeps as itself (every weekday,
@@ -811,7 +809,7 @@ class NotificationAct(BaseModel):
 def act_from_notification(
     reminder_id: int, body: NotificationAct, session: Session = Depends(get_session)
 ) -> dict:
-    """Done or Snooze 10 minutes from a notification, with no session.
+    """Done or Snooze (Settings, "Snooze for") from a notification, with no session.
 
     Outside the unlock gate on purpose: the service worker presses it after
     the tab is gone and holds only the scoped token the page asked for
@@ -825,7 +823,7 @@ def act_from_notification(
     if body.action == "done":
         complete_or_refuse(session, reminder, body.tz_offset_minutes)
     else:
-        reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
+        reminder_repo.snooze(session, reminder, ring_times.snooze())
     session.commit()
     adapt_answers_use.acted(session, reminder.entry_id, body.action, body.tz_offset_minutes)
     if reminder.done:

@@ -21,9 +21,8 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from tessellate.ai import recognise_reminders
+from tessellate.core import ring_times
 
-#: The hour a date-only event is due at, local time.
-ALL_DAY_HOUR = 9
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
 #: whole calendar archive from being read into memory line by line.
 MAX_BYTES = 2_000_000
@@ -114,7 +113,7 @@ def _when(value: str, params: dict[str, str], local: timezone) -> datetime:
     value = value.strip()
     if params.get("VALUE") == "DATE" or len(value) == 8:
         day = datetime.strptime(value, "%Y%m%d")
-        return _to_utc(day.replace(hour=ALL_DAY_HOUR), local)
+        return _to_utc(datetime.combine(day, ring_times.default_time()), local)  # an all-day event names no time
     if value.endswith("Z"):
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ")
     moment = datetime.strptime(value, "%Y%m%dT%H%M%S")

@@ -54,6 +54,20 @@ renderPrefs.regions = () =>
 renderPrefs.arrives = (name, read) => {
   if (read) pageArrives.over(document.getElementById(`settings-${name}`))?.wait(Promise.all([read, name === "general" && renderPrefs.regions().catch(() => {})]));
 };
+//: When reminders ring (L-general-4740), drawn again after a change, its Undo and its Redo.
+renderPrefs.ring = () => {
+  const quiet = prefsCache.quiet_hours;
+  const [from, until] = (quiet || "22:00-07:00").split("-");
+  for (const [id, value] of [["pref-reminder-time", presetDate.time()], ["pref-snooze-minutes", presetDate.snooze()], ["pref-quiet-from", from], ["pref-quiet-until", until]]) SURFACES.fill(id, (el) => (el.value = value));
+  SURFACES.fill("pref-quiet-hours", (el) => (el.checked = Boolean(quiet)));
+  SURFACES.fill("quiet-hours-row", (el) => el.classList.toggle("hidden", !quiet));
+};
+//: After a change, its Undo or its Redo (settings-data.js): the rows' words, what quiet hours held or let go, the next time to look.
+renderPrefs.ringChanged = () => {
+  renderPrefs.ring();
+  loadReminders();
+  checkDueReminders();
+};
 async function renderPrefs() {
   //: The optional-package notices for what this pane's switches use (extra-notice.js).
   SURFACES.fill("xn-documents", (el) => extraNoticeMount(el, "documents", { fresh: true }));
@@ -74,6 +88,7 @@ async function renderPrefs() {
       if (id === "pref-profile") updateProfileCount();
     });
   }
+  renderPrefs.ring();
   //: The saved look, and its controls (avatars.js, once it is in).
   const savedLook = prefsCache.avatar_style || {};
   afterCharacters(() => setOwnNameMarkStyle(savedLook));
