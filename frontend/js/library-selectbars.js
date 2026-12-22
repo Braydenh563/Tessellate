@@ -738,37 +738,38 @@ renderBookmarks.file = {
 };
 
 async function deleteBookmarksWithUndo(links) {
-  const kept = links.map((b) => ({
-    url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
-    pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
-  }));
-  let deleted = 0;
+  const kept = [];
   for (const bookmark of links) {
     try {
       await apiJson(`/bookmarks/${bookmark.id}`, { method: "DELETE" });
-      deleted++;
+      const b = bookmark;
+      kept.push({
+        url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
+        pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
+      });
     } catch (err) {
       toast(err.message, true);
     }
   }
+  const deleted = kept.length;
   libraryLinksSelection.clear();
   const failed = links.length - deleted;
   if (failed) toast(`${nounCount(failed, "bookmark")} couldn't be deleted.`, true, { action: ["Reload the list", renderBookmarks] });
   await renderBookmarks();
   if (!deleted) return;
+  // Undo makes new rows, so Redo takes those by id: by address it took a second copy that was never deleted.
+  let made = [];
   const restore = async () => {
+    made = [];
     for (const body of kept) {
-      await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
+      const back = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
+      if (back) made.push(back.id);
     }
     await renderBookmarks();
   };
   const noun = deleted === 1 ? "bookmark" : "bookmarks";
   const action = pushUndo(`Deleted ${deleted} ${noun}`, restore, async () => {
-    // Redo finds the links again by address: their ids changed on restore.
-    const urls = new Set(kept.map((b) => b.url));
-    for (const live of bookmarksCache.filter((b) => urls.has(b.url))) {
-      await apiJson(`/bookmarks/${live.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-    }
+    for (const id of made) await apiJson(`/bookmarks/${id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
     await renderBookmarks();
   });
   toastAction(deleted === 1 ? "Bookmark deleted." : `${deleted} bookmarks deleted.`, "Undo", async () => {
