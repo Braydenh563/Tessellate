@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: Rewrite this shorter and Explain it more simply work on the answer they are pressed on. Further up a chat they rewrote the last one.
 - Chat: deleting a chat while it is being answered ends that answer. It said the reply would appear there, then that the turn could not be saved, and a waiting message went into the next chat.
 - Chat: while one chat is being answered, the messages of another can be edited, deleted and asked again. Edit and Delete did nothing, Regenerate said to wait for an answer that was elsewhere, and the jump button said Still writing. During this chat's own answer Edit and Delete now say why they wait, and closing the window asks while any chat is still answered.
 - Chat: Stop during Regenerate from here puts the old answer back. The question stood with nothing under it, and with another chat opened meanwhile the old answer appeared there.

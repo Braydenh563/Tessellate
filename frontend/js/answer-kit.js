@@ -651,8 +651,12 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: answer is exactly the thing a local-first notebook should not do.
   //: `said` is what the bubble reads (AI22): the person's own act ("Make it shorter"),
   //: not the long instruction and not a repeat of the first question.
-  function rewriteAnswerWith(instruction, said) {
+  //: Pressed on an answer further up, that one is quoted and named: "your last answer" rewrote another one.
+  function rewriteAnswerWith(instruction, said, bubble = null) {
     if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
+    const last = [...$("chat-messages").querySelectorAll(".msg.assistant")].at(-1);
+    const words = bubble && bubble !== last ? String(bubble.answerText || "").slice(0, 8000) : "";
+    if (words) instruction = `${instruction.replace("your last answer", "this earlier answer of yours")}\n\n<<<\n${words}\n>>>`;
     sendChatMessage(instruction, { displayText: said });
   }
 

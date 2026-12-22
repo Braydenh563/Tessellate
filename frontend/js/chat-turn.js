@@ -1355,7 +1355,8 @@
         onClick: () =>
           rewriteAnswerWith(
             "Rewrite your last answer to be shorter, keep every fact, cut the padding.",
-            "Make that shorter."
+            "Make that shorter.",
+            bubble
           ),
       },
       off ? null : {
@@ -1364,7 +1365,8 @@
         onClick: () =>
           rewriteAnswerWith(
             "Explain your last answer again in plain language, short sentences, no jargon.",
-            "Explain that more simply."
+            "Explain that more simply.",
+            bubble
           ),
       },
       {
