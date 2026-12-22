@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10617, frontend ids 3135, CSS sections 550, backend routes 905, backend modules 16942, test files 5065, tests 33609, plan headings 683, app scripts 44, boot scripts 59, script files 685.
+Counts: frontend functions 10617, frontend ids 3135, CSS sections 550, backend routes 905, backend modules 16944, test files 5065, tests 33610, plan headings 683, app scripts 44, boot scripts 59, script files 685.
 
 ## Frontend functions (10617)
 
@@ -18686,7 +18686,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (16942)
+## Backend modules (16944)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26643,27 +26643,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick` | src/tessellate/ai/neighbours.py:42 |
 | `reads_whole` | src/tessellate/ai/neighbours.py:25 |
 
-### src/tessellate/ai/newer_notes.py (17)
+### src/tessellate/ai/newer_notes.py (19)
 
 | Name | File:line |
 |---|---|
-| `Note` | src/tessellate/ai/newer_notes.py:69 |
-| `Offer` | src/tessellate/ai/newer_notes.py:76 |
-| `_enough` | src/tessellate/ai/newer_notes.py:209 |
-| `_flat` | src/tessellate/ai/newer_notes.py:188 |
-| `_key` | src/tessellate/ai/newer_notes.py:91 |
-| `_link_name` | src/tessellate/ai/newer_notes.py:180 |
-| `_names` | src/tessellate/ai/newer_notes.py:145 |
-| `_place` | src/tessellate/ai/newer_notes.py:217 |
-| `_prose` | src/tessellate/ai/newer_notes.py:117 |
-| `_quote` | src/tessellate/ai/newer_notes.py:169 |
-| `_read` | src/tessellate/ai/newer_notes.py:99 |
-| `_sections` | src/tessellate/ai/newer_notes.py:128 |
-| `_sentences` | src/tessellate/ai/newer_notes.py:159 |
-| `_terms` | src/tessellate/ai/newer_notes.py:107 |
-| `_weights` | src/tessellate/ai/newer_notes.py:192 |
-| `find` | src/tessellate/ai/newer_notes.py:230 |
-| `moved` | src/tessellate/ai/newer_notes.py:269 |
+| `Note` | src/tessellate/ai/newer_notes.py:71 |
+| `Offer` | src/tessellate/ai/newer_notes.py:78 |
+| `_elsewhere` | src/tessellate/ai/newer_notes.py:161 |
+| `_enough` | src/tessellate/ai/newer_notes.py:226 |
+| `_flat` | src/tessellate/ai/newer_notes.py:205 |
+| `_key` | src/tessellate/ai/newer_notes.py:93 |
+| `_link_name` | src/tessellate/ai/newer_notes.py:197 |
+| `_names` | src/tessellate/ai/newer_notes.py:147 |
+| `_own_words` | src/tessellate/ai/newer_notes.py:171 |
+| `_place` | src/tessellate/ai/newer_notes.py:234 |
+| `_prose` | src/tessellate/ai/newer_notes.py:119 |
+| `_quote` | src/tessellate/ai/newer_notes.py:186 |
+| `_read` | src/tessellate/ai/newer_notes.py:101 |
+| `_sections` | src/tessellate/ai/newer_notes.py:130 |
+| `_sentences` | src/tessellate/ai/newer_notes.py:176 |
+| `_terms` | src/tessellate/ai/newer_notes.py:109 |
+| `_weights` | src/tessellate/ai/newer_notes.py:209 |
+| `find` | src/tessellate/ai/newer_notes.py:247 |
+| `moved` | src/tessellate/ai/newer_notes.py:288 |
 
 ### src/tessellate/ai/no_model_text.py (27)
 
@@ -41562,7 +41564,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33609)
+## Tests (33610)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44700,7 +44702,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_new_note_called_1102.py | 3 |
 | tests/test_new_notes_recency_1102.py | 5 |
 | tests/test_new_untitled.py | 2 |
-| tests/test_newer_notes.py | 24 |
+| tests/test_newer_notes.py | 25 |
 | tests/test_newer_notes_page.py | 6 |
 | tests/test_newest_notes_clause_671.py | 1 |
 | tests/test_night_bar_614.py | 4 |

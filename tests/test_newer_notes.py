@@ -69,7 +69,7 @@ def test_two_shared_words_need_a_name_from_the_page():
     assert _find([_note(8, "The store review of my blender took a star off")]) == []
     named = _find([_note(9, "The Harbor store review is booked")])
     assert [f.id for f in named] == [9]
-    many = _find([_note(10, "The paid tier comparison table is unreadable")])
+    many = _find([_note(10, "A comparison of each paid tier, as a table, is unreadable")])
     assert [f.id for f in many] == [10], "four of the page's words are enough without a name"
 
 
@@ -77,6 +77,15 @@ def test_a_name_inside_the_page_counts_but_a_month_does_not():
     page = "Trip in April\n\n## Days\n\nStay in Asakusa near the temple, blossom in April.\n"
     assert _find([_note(11, "Asakusa temple opens early")], content=page, title="Japan plan")
     assert _find([_note(12, "Holiday club in April, the temple fete too")], content=page, title="Japan in April") == []
+
+
+def test_someone_elses_thing_is_not_the_pages():
+    page = "Standpipe by the gate leaks water on the allotment.\n"
+    title = "Allotment meetings"
+    assert _find([_note(15, "Dad's allotment in Leeds has a standpipe")], content=page, title=title) == []
+    assert _find([_note(16, "The allotment has a new standpipe")], content=page, title=title)
+    #: An owner the page names, or a day, takes nothing away.
+    assert _find([_note(17, "Sunday's standpipe rota for the allotment")], content=page, title=title)
 
 
 def test_offers_on_a_made_up_notebook_are_rarely_wrong():
@@ -90,7 +99,7 @@ def test_offers_on_a_made_up_notebook_are_rarely_wrong():
             right, wrong = right + good, wrong + (not good)
         misled += len(newer_notes.find(title, content, near, notes + near, limit=999))
     assert wrong == 0, "an everyday note was offered to a page it is not about"
-    assert misled <= 4, "near misses offered"
+    assert misled <= 3, "near misses offered"
     assert right >= 19, "true offers lost"
 
 

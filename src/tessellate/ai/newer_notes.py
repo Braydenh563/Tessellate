@@ -4,7 +4,8 @@ A document is written once and the notebook keeps going, so a brief or an itiner
 the news sits in notes nobody carries back to it. This finds those notes with no model. A note is offered only when it
 shares at least `NEEDED` words with one heading of the page (the page's title counting for every heading) that are
 rare in this notebook, so "week" and "talked" connect nothing; under `ENOUGH` of them, one has to be a name from the
-page. A wrong offer costs more than a missed one. Each offer says which words, under which heading, and
+page. What a note gives to someone else ("Dad's allotment") is not counted: a wrong offer costs more than a missed
+one. Each offer says which words and under which heading, and
 quotes the note's own sentence; nothing is written anywhere.
 
 The caller chooses the notes (newer than the page's mark, never private ones) and the corpus rarity is measured in.
@@ -62,6 +63,7 @@ _WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)?")
 _HEADING = lazy_compile(r"^ {0,3}(#{1,6})[ \t]+(\S.*)$")
 _LEAD = lazy_compile(r"^(?:[#>]+[ \t]*|[-*+][ \t]+(?:\[[ xX]\][ \t]*)?|\d{1,3}[.)][ \t]+)+")
 _STOP_AT = lazy_compile(r"(?<=[.!?])[ \t]+")
+_OWNED = lazy_compile(r"\b([^\W\d_]+)['’]s[ \t]+([^\W_]+)")
 _WIKI = lazy_compile(r"\[\[([^\[\]\n]{1,300})\]\]")
 
 
@@ -156,6 +158,21 @@ def _names(content: str) -> set[str]:
     return out
 
 
+def _elsewhere(text: str, page: dict[str, str]) -> set[str]:
+    """Keys a note only ever gives to someone the page does not mention: "Dad's allotment" is Dad's."""
+    theirs: set[str] = set()
+    for found in _OWNED.finditer(text):
+        owner = _read(found.group(1))
+        if owner and owner not in page and found.group(1).casefold() not in _DATES:
+            theirs.update(_terms(found.group(2)))
+    return theirs - _terms(_OWNED.sub(" ", text)).keys()
+
+
+def _own_words(text: str, page: dict[str, str]) -> dict[str, str]:
+    theirs = _elsewhere(text, page)
+    return {k: w for k, w in _terms(text).items() if k not in theirs}
+
+
 def _sentences(text: str) -> list[tuple[bool, str]]:
     """(is a heading, sentence) for each sentence of a note, its line marks taken off."""
     out = []
@@ -238,10 +255,12 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
     page = _flat(content)
     anchors = (set(titled) | _names(content)) - {_key(d) for d in _DATES}
 
+    mentioned = _terms(f"{title}\n{content}")
+
     offers: list[Offer] = []
     for note in notes:
         text = note.text[:NOTE_CHARS]
-        words = _terms(text)
+        words = _own_words(text, mentioned)
         score, section, nth, shared = _place(words, sections, titled, anchors, weight)
         if not shared:
             continue
