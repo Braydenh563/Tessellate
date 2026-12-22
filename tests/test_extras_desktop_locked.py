@@ -71,6 +71,6 @@ def test_the_row_menu_and_the_bars_leave_remove_out():
     can = source[source.index("function packagesCan(") :]
     can = can[: can.index("\n}\n")]
     assert "removable !== false" in can
-    menu = source[source.index("function packagesRowMenu(") :]
+    menu = source[source.index("function packagesInstalledItems(") :]
     menu = menu[: menu.index("\n}\n")]
     assert "removable !== false" in menu and menu.index("removable !== false") < menu.index("ph:trash Remove")

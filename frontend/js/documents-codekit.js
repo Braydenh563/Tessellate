@@ -62,7 +62,7 @@
     const home = side.parentElement;
     const next = side.nextSibling;
     docKit.sheetClose = openSheet({
-      label: "Code panel",
+      label: docFileType().previewable ? "Sections" : "Code panel",
       name: "code-side",
       build: (card) => {
         side.classList.remove("hidden");
@@ -374,26 +374,28 @@
     const shown = docKitEntries(current).filter(
       (e) => (prose ? e.language === "md" : wide || e.language === current) && docKitMatches(e, words)
     );
+    //: The person's own under one head, first, so the rest need no "Built-in" on every row.
     const groups = new Map();
     for (const entry of shown) {
-      if (!groups.has(entry.language)) groups.set(entry.language, []);
-      groups.get(entry.language).push(entry);
+      const key = entry.builtin ? entry.language : "yours";
+      groups.set(key, [...(groups.get(key) || []), entry]);
     }
-    const order = [...groups.keys()].sort((a, b) =>
-      a === current ? -1 : b === current ? 1 : docKitLanguageName(a).localeCompare(docKitLanguageName(b))
-    );
+    const rank = (key) => (key === "yours" ? 0 : key === current ? 1 : 2);
+    const order = [...groups.keys()].sort((a, b) => rank(a) - rank(b) || docKitLanguageName(a).localeCompare(docKitLanguageName(b)));
     list.replaceChildren();
     for (const ext of order) {
       const head = document.createElement("li");
       head.className = "doc-snippet-group muted text-xs";
       head.setAttribute("role", "presentation");
-      head.textContent = ext === "md" ? "Text sections" : ext === current ? `${docKitLanguageName(ext)}, this file` : docKitLanguageName(ext);
+      head.textContent = ext === "yours" ? "Yours" : ext === "md" ? "Text sections" : ext === current ? `${docKitLanguageName(ext)}, this file` : docKitLanguageName(ext);
       list.appendChild(head);
       for (const entry of groups.get(ext)) list.appendChild(docSnippetRow(entry));
     }
     //: Every language is a code file's question; a prose document's list is the
     //: sections, with nothing more to show.
     if (!wide && !prose) list.appendChild(docSnippetMoreRow());
+    //: Nothing here is said first, and the way on comes under it.
+    list.classList.toggle("is-empty", !shown.length);
     empty.classList.toggle("hidden", shown.length > 0);
     empty.textContent = words.length
       ? prose ? "No section matches that. Try a word or a #tag." : "No snippet matches that. Try a language, a name or a #tag."
@@ -427,17 +429,13 @@
     const name = document.createElement("span");
     name.className = "doc-snippet-name";
     name.textContent = entry.name;
+    //: One line each: a built-in's facts are the word that types it, at the row's end; a saved one has no such word, so its tags or its first line.
     const facts = document.createElement("span");
-    facts.className = "doc-snippet-facts muted text-xs";
-    const first = (entry.code || entry.template || "").split("\n")[0].replace(/\$\{(\w*)\}/g, "$1");
-    facts.textContent = [entry.keyword, ...entry.tags.map((t) => `#${t}`)].filter(Boolean).join(" ") || first;
+    facts.className = `doc-snippet-facts muted text-xs${entry.keyword ? " is-keyword" : ""}`;
+    const tags = entry.tags.map((t) => `#${t}`).join(" ");
+    facts.textContent = entry.keyword || tags || (entry.code || entry.template || "").split("\n")[0].replace(/\$\{(\w*)\}/g, "$1");
+    if (entry.keyword) facts.title = `Type ${entry.keyword} for this one${tags ? `. Tags: ${tags}` : ""}`;
     row.append(name, facts);
-    if (entry.builtin) {
-      const label = document.createElement("span");
-      label.className = "chip item-label";
-      chipWords(label, "Built-in");
-      row.appendChild(label);
-    }
     row.addEventListener("click", () => docSnippetInsert(entry));
     row.draggable = true;
     row.addEventListener("dragstart", (event) => docSnippetDragStart(event, entry));

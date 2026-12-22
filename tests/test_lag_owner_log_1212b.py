@@ -72,7 +72,7 @@ def test_glide_strip_animates_before_it_writes_the_glide_properties() -> None:
     # write `draw` makes; the intent (animate first, then the `--glide-*` writes) is unchanged.
     measure = source.index("const measure = ")
     draw = source.index("const draw = (seen) =>")
-    place = source.index("const place = (move)", draw)
+    place = source.index("strip.glide = true;", draw)
     animate = source.index("strip.animate(", measure)
     assert animate < draw
     assert "strip.animate(" not in source[draw:place]

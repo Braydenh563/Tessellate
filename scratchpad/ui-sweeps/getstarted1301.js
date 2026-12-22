@@ -14,7 +14,7 @@ async function measure(page, label) {
     const card = document.querySelector('#dash-first-steps .first-steps');
     const grid = document.getElementById('dash-grid');
     const first = grid?.querySelector('.dash-widget');
-    const c = r(card), g = r(first), opener = document.getElementById('dash-start-menu');
+    const c = r(card), g = r(first), opener = document.querySelector('#dash-first-steps .kebab-opener');
     return {
       cardTop: c ? Math.round(c.top + scrollY) : null,
       cardH: c ? Math.round(c.height) : null,
@@ -57,23 +57,26 @@ async function measure(page, label) {
   await go();
   await measure(page, '2 note');
   if (process.env.D3) {
-    // D3: Mark all done from the Get started menu, then Hide, then restore.
-    await page.click('#dash-start-menu');
+    // D3: Mark all done from the card's menu, back from Customise, then Hide.
+    await page.click('#dash-first-steps .kebab-opener');
     await page.waitForTimeout(300);
     const rows = await page.evaluate(() => [...document.querySelectorAll('.kebab-menu [role=menuitem], .kebab-menu button')].map((b) => b.textContent.trim()).filter(Boolean));
     console.log('menu rows', JSON.stringify(rows));
     await page.getByRole('menuitem', { name: /Mark all as done/ }).click();
     await measure(page, 'marked done');
-    await page.click('#dash-start-menu');
+    await page.click('#dash-customise button');
+    await page.getByRole('menuitem', { name: /Show first steps/ }).click();
+    await page.waitForTimeout(600);
+    await page.click('#dash-first-steps .kebab-opener');
     await page.waitForTimeout(300);
-    await page.getByRole('menuitem', { name: /Hide Get started/ }).click();
+    await page.getByRole('menuitem', { name: /Hide first steps/ }).click();
     await measure(page, 'hidden');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(3500);
     await measure(page, 'after reload');
     await page.click('#dash-customise button');
     await page.waitForTimeout(300);
-    await page.getByRole('menuitem', { name: /Show Get started/ }).click();
+    await page.getByRole('menuitem', { name: /Show first steps/ }).click();
     await measure(page, 'restored');
   }
   console.log('note', JSON.stringify(made).slice(0, 80));

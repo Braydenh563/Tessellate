@@ -66,7 +66,9 @@ def test_glass_is_a_shape_field_next_to_shadow():
     fmt = frontend_text("whiteboard-format.js")
     assert '"glass"' in fmt.split("const WB_FMT_FIELDS")[1].split("\n  line:")[0]
     html = frontend_text("index.html")
-    assert html.index('id="wb-fmt-shadow"') < html.index('id="wb-fmt-glass"') < html.index('id="wb-fmt-help-box"')
+    #: "Next to Shadow" is the Effects group they share; the old bound was the next group's help, which stands in the panel's head now (2026-12-22).
+    effects = html.split('data-fmt-group="effects"')[1].split('data-fmt-group="')[0]
+    assert effects.index('id="wb-fmt-shadow"') < effects.index('id="wb-fmt-glass"')
     assert "<b>Glass</b>" in html
     assert 'box.checked = fxValue(sharing[0], field) === true' in frontend_text("whiteboard-effects.js")
 
@@ -96,7 +98,8 @@ def test_the_picture_fill_row_reuses_the_upload_and_clips_to_the_outline():
     html = frontend_text("index.html")
     for ident in ("wb-fmt-fillimg", "wb-fmt-fillimg-clear", "wb-fmt-fillimg-file"):
         assert f'id="{ident}"' in html, ident
-    assert "<b>Picture fill</b>" in html
+    #: Its row is "Picture" under Fill's More (2026-12-22), and Fill's help names it.
+    assert "<b>Picture</b>: a picture from your computer fills the shape" in html.split('data-fmt-help="fill"')[1].split("</section>")[0]
     src = frontend_text("whiteboard-effects.js")
     #: The board outbox's upload (board-only, kept on the tab offline; L-whiteboard-118).
     assert "wbInstances.outbox.upload(file)" in src and 'form.append("board", "true")' in frontend_text("whiteboard-instances.js")

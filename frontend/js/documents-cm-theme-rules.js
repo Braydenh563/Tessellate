@@ -447,6 +447,9 @@
         paddingLeft: "0.75em",
         backgroundColor: "color-mix(in srgb, var(--callout-accent) 8%, transparent)",
       },
+      //: The box the rendered callout has: room above its title and under its last line, and its corners.
+      ".cm-md-callout-head": { paddingTop: "var(--space-3)", borderStartEndRadius: "var(--radius-md)", borderStartStartRadius: "var(--radius-sm)", fontWeight: "600" },
+      ".cm-md-callout-end": { paddingBottom: "var(--space-3)", borderEndEndRadius: "var(--radius-md)", borderEndStartRadius: "var(--radius-sm)" },
       ".cm-md-callout-toggle": {
         borderLeftColor: "var(--border)",
         backgroundColor: "transparent",
@@ -647,7 +650,6 @@
       ".cm-md-callout-caret": { fontSize: "0.7em", opacity: "0.75" },
       //: No title: the kind's name stands in for one, a step back.
       ".cm-md-callout-label .cm-md-callout-word": { color: "var(--muted)", fontWeight: "500" },
-      ".cm-md-callout-head": { fontWeight: "600" },
       ".cm-md-callout-hint": { color: "var(--muted)", pointerEvents: "none", userSelect: "none" },
       //: A footnote's identifier, raised, where its brackets were. The
       //: reference is a link to the definition; the definition is the place

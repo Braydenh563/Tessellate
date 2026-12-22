@@ -12,6 +12,7 @@ data
 .ruff_cache
 node_modules
 scratchpad
+bundled-models
 dist
 build
 *.db

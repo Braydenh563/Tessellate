@@ -43,9 +43,9 @@ def test_the_body_fallback_does_not_see_the_hidden_lock_card():
 def test_the_lightbox_closes_on_escape_in_capture():
     text = frontend_text("lightbox-view.js")
     assert 'document.addEventListener("keydown", onKey, true)' in text
-    #: By way of `lb.leave`, which asks first when a file edit is half typed, then closes.
-    assert re.search(r'if \(e\.key === "Escape"\) \{[^}]*lb\.leave\(\)', text, re.S)
-    assert "if (await lb.mayLeaveEdit()) lb.close();" in text
+    #: By way of `lb.escape` since 2026-12-22: Escape in a file being edited leaves the edit first, then closes.
+    assert re.search(r'if \(e\.key === "Escape"\) \{[^}]*lb\.escape\(\)', text, re.S)
+    assert "lb.escape = () => (lb.editing() ? lb.cancelEdit() : lb.close());" in frontend_text("lightbox-read.js")
 
 
 def test_the_graph_popup_closes_on_escape_from_the_page_handler():

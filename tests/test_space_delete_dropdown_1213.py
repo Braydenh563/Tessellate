@@ -96,7 +96,7 @@ def test_a_press_outside_a_panels_box_names_no_edge():
     if not node:
         pytest.skip("node is not installed")
     js = frontend_text("panel-movable.js")
-    body = js[js.index("panelAdopt.rimEdge = ") + len("panelAdopt.rimEdge = ") : js.index("panelAdopt.rimHover = ")]
+    body = js[js.index("panelAdopt.rimEdge = ") + len("panelAdopt.rimEdge = ") : js.index("};\n", js.index("panelAdopt.rimEdge = ")) + 2]
     script = f"const f = {body.strip().rstrip(';')};\n" + (
         "const r = {top: 100, bottom: 300, left: 100, right: 400};"
         "console.log(JSON.stringify([f(r, 200, 40), f(r, 50, 200), f(r, 200, 103), f(r, 105, 105), f(r, 200, 200)]));"

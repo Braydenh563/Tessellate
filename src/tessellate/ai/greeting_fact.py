@@ -29,6 +29,8 @@ _MIDNIGHT = {"hour": 0, "minute": 0, "second": 0, "microsecond": 0}
 class Fact:
     kind: str  # overdue | due_today | thread | milestone
     text: str  # a whole sentence, no name
+    said: str = ""  # the clock time inside `text`, when there is one
+    at: str = ""  # and its moment, for the page to write its own way
 
 
 def _reminder_words(text: str) -> str:
@@ -65,7 +67,9 @@ def _due_today_fact(open_rows, today, now: datetime) -> Fact | None:  # noqa: AN
     title = _quoted(due_summary._get(row, "text"))  # noqa: SLF001
     if at.hour == 0 and at.minute == 0:
         return Fact("due_today", f"{title} is due today.")
-    return Fact("due_today", f"{title} {'is' if at >= now_naive else 'was'} due at {_clock(at)}{'' if at >= now_naive else ' today'}.")
+    text = f"{title} {'is' if at >= now_naive else 'was'} due at {_clock(at)}{'' if at >= now_naive else ' today'}."
+    #: The time apart too, so the page writes it its own way (the 12/24 hour setting).
+    return Fact("due_today", text, said=_clock(at), at=at.isoformat())
 
 
 def _reminder_fact(rows, now: datetime) -> Fact | None:  # noqa: ANN001

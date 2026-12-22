@@ -129,6 +129,35 @@ console.log(JSON.stringify({ writes, marked, aria, at: docOutlineMarked }));
     assert got == {"writes": 4, "marked": [250], "aria": [250], "at": 25}
 
 
+@needs_node
+def test_read_view_asks_the_rendered_page_which_line_is_at_its_top():
+    """With the editor hidden the outline and trail stayed on the caret's section."""
+    commands = (JS / "documents-commands.js").read_text(encoding="utf-8")
+    start = commands.index("  function docPreviewTopLine(")
+    body = commands[start : commands.index("\n  }\n", start) + 4]
+    script = (
+        """
+let reads = 0, scroll = 0;
+const docPreviewLineShift = 2;
+//: Every fourth block carries no line, as a wrapper the renderer adds does not.
+const blocks = Array.from({ length: 1000 }, (_, i) => ({
+  dataset: i % 4 === 3 ? {} : { srcLine: String(i * 3 + 2) },
+  getBoundingClientRect: () => { reads++; return { bottom: 100 + (i + 1) * 20 - scroll }; },
+}));
+const $ = () => ({ children: blocks, getBoundingClientRect: () => ({ top: 100 }) });
+"""
+        + body
+        + """
+const at = (y) => { scroll = y; return docPreviewTopLine(); };
+console.log(JSON.stringify({ top: at(0), mid: at(10000), bare: at(10060), past: at(99999), reads }));
+"""
+    )
+    got = _node(script)
+    assert got["top"] == 0 and got["mid"] == 1500 and got["bare"] == 1506 and got["past"] == 2994
+    assert got["reads"] <= 48, "a scroll measured every block of the page"
+    assert "if (rect.height < 1) return docPreviewTopLine();" in commands
+
+
 _FAKE_DOM = """
 let made = 0, writes = 0;
 class El {
@@ -150,7 +179,7 @@ const docTuneSeen = () => {}; // what the menu learns from the rows it showed (t
 const editorMenuState = { open: false };
 const docCompleteRowsAt = () => rows;
 const docFillAt = () => null;
-const docLiftToViewport = () => {}, docPlaceFixed = () => {};
+const docTuneSeen = () => {}, docLiftToViewport = () => {}, docPlaceFixed = () => {};
 const docCompletePlace = () => ({ left: 0, top: 0 });
 const applyDocComplete = (box, match) => applied.push([box.id, match.word]);
 """

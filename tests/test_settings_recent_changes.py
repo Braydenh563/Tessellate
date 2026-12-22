@@ -336,3 +336,17 @@ console.log(JSON.stringify({ toasts: toasts.length, dropped: dropped.length }));
     got = json.loads(out)
     assert got["toasts"] == 0, "no offer to undo a change that nets to nothing"
     assert got["dropped"] == 1, "the first tick's entry leaves the list"
+
+
+def test_what_the_word_suggestions_learn_while_typing_is_not_a_settings_change() -> None:
+    """L-documents-2122: `word_tune` is PUT from the editor while typing; it raised a "Word tune" toast,
+    a history row and an undo step for a change nobody made. The reset button raises its own Undo."""
+    out = _run(
+        """
+await answer("GET", { word_tune: {}, recycle_bin_days: 30 });
+await answer("PUT", { word_tune: { words: -3.3 }, recycle_bin_days: 30 });
+await tick();
+console.log(JSON.stringify({ n: added.length, undo: undoStack.length, toasts: toasts.length }));
+"""
+    )
+    assert json.loads(out) == {"n": 0, "undo": 0, "toasts": 0}

@@ -22,6 +22,8 @@ import math
 import zlib
 from typing import TYPE_CHECKING
 
+from tessellate.core import text_memo
+
 if TYPE_CHECKING:
     import numpy as np
 
@@ -49,6 +51,7 @@ def _words(text: str) -> list[str]:
 #: this, L-graph-111). Dropped whole past the cap, so it cannot grow unbounded.
 _BAGS: dict[int, tuple[int, list[str]]] = {}
 _BAGS_CAP = 20000
+text_memo.register(_BAGS.clear)
 
 
 def _bag(i: int, text: str) -> list[str]:

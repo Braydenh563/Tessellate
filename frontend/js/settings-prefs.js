@@ -175,7 +175,8 @@ function renderAutonomousSettings() {
 }
 
 async function renderWebSearch() {
-  extraNoticeMount($("searxng-host-state")?.closest(".searxng-host"), "searxng", { fresh: true });
+  //: With the engines, not in the SearXNG card: the card has its own Install & start (2026-12-22).
+  SURFACES.fill("xn-searxng", (el) => extraNoticeMount(el, "searxng", { fresh: true }));
   prefsCache = await setPreference.read();
   $("pref-web-search").checked = Boolean(prefsCache.web_search_enabled);
   $("pref-web-store").checked = prefsCache.web_store_enabled !== false;

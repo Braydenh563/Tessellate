@@ -32,7 +32,7 @@
     //: pages, and the joined reading of every page is not what you are looking
     //: at when page 4 is on screen.
     lb.docPageRows = new Map();
-    const pagePrevBtn = lb.actionBtn("ph:caret-up", "Previous page", () => setDocPage(lb.docPage - 1), lb.dockPageZone);
+    const pagePrevBtn = lb.actionBtn("ph:arrow-up", "Previous page", () => setDocPage(lb.docPage - 1), lb.dockPageZone);
     const pageLabel = document.createElement("span");
     pageLabel.className = "lightbox-page-label";
     lb.dockPageZone.appendChild(pageLabel);
@@ -60,7 +60,8 @@
         onCommit: (n) => setDocPage(n - 1),
       });
     };
-    const pageNextBtn = lb.actionBtn("ph:caret-down", "Next page", () => setDocPage(lb.docPage + 1), lb.dockPageZone);
+    const pageNextBtn = lb.actionBtn("ph:arrow-down", "Next page", () => setDocPage(lb.docPage + 1), lb.dockPageZone);
+    for (const b of [pagePrevBtn, pageNextBtn]) b.classList.add("lightbox-page-step");
     const pageControls = [pagePrevBtn, pageLabel, pageNextBtn];
     lb.showPageControls = (on) =>
       pageControls.forEach((el) => el.classList.toggle("hidden", !on));
@@ -87,12 +88,6 @@
       //: The panel below is about *this* page, its reading, its figures, so
       //: it is redrawn with the number, not only when the file changes.
       if (lb.lightboxInfoItem) lb.renderInfo(lb.lightboxInfoItem, true);
-      //: The workspace button opens at the page named here, so it has to say so
-      //:, a button whose behaviour depends on invisible state is the affordance
-      //: problem this app keeps fixing elsewhere.
-      lb.readWithAiBtn.title = lb.docPageCount
-        ? `Page reader at page ${lb.docPage + 1}`
-        : "Open the page reader";
     }
 
     //: Set the current page *and* scroll to it. `setDocPage` is the user asking
@@ -122,11 +117,11 @@
       lb.infoPages.replaceChildren();
       lb.infoPages.classList.toggle("hidden", lb.docPageCount < 1);
       if (lb.docPageCount < 1) return;
-      const lead = document.createElement("span");
-      lead.className = "muted text-sm lightbox-pages-lead";
+      const lead = document.createElement("p");
+      lead.className = "muted lightbox-pages-lead";
       lead.textContent = lb.docPagesRead.size
         ? `${lb.docPagesRead.size} of ${lb.docPageCount} pages read`
-        : `${nounCount(lb.docPageCount, "page")} · none read yet`;
+        : "None read yet";
       lb.infoPages.appendChild(lead);
       for (let i = 0; i < lb.docPageCount; i++) {
         const chip = document.createElement("button");
@@ -169,7 +164,7 @@
     //: with no AI in the loop at all, and this panel must not be the thing that
     //: makes a document unviewable when the store cannot answer.
     async function loadDocPageReads(attachmentId, name, item) {
-      const turn = lb.turn;
+      const { showing } = lb;
       let base = attachmentId ? `/files/${attachmentId}` : "";
       if (!base) {
         //: A `/media/` upload is addressed by *id* here and by *stored name*
@@ -198,7 +193,7 @@
         base = `/media/${id}`;
       }
       const body = await apiJson(`${base}/page-reads`).catch(() => null);
-      if (turn !== lb.turn) return;
+      if (showing !== lb.showing) return;
       for (const page of body?.pages || []) {
         const index = Number(page.page) || 0;
         if ((page.text || "").trim()) lb.docPagesRead.add(index);

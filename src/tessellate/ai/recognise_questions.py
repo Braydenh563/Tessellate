@@ -24,6 +24,7 @@ from tessellate.ai.recognise_windows import (
     _WEEKDAYS,
     _amount,
 )
+from tessellate.core.text_memo import lru
 from tessellate.core.lazyre import lazy_compile
 
 # --- a window in the past (AGENT_SKILLS_REFORM, the audit of computed arguments) ---
@@ -441,6 +442,7 @@ def logged_day(sentence: str, title: str = "") -> bool:
     return bool(_LOG_TITLE.search(title or "") or _MEASURE.search(text))
 
 
+@lru(2048)
 def dated_sentence(text: str) -> bool:
     """Whether a sentence may name a day or a deadline at all."""
     return bool(_DATED_WIDE.search(text or ""))

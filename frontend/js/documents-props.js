@@ -646,7 +646,7 @@
       input.classList.remove("hidden");
       input.focus();
     });
-    const commit = () => {
+    const commit = (typed = false) => {
       const name = input.value.trim();
       input.value = "";
       input.classList.add("hidden");
@@ -656,18 +656,21 @@
       if (!fm) return;
       docPropsDispatch(docFrontmatterAddEdits(fm, name, ""));
       renderDocProperties(true);
+      const added = [...(docPropsHost()?.querySelectorAll(".doc-prop-row") || [])].find((r) => r.querySelector(".doc-prop-key")?.textContent === name);
+      //: Enter goes on to the value; a press elsewhere keeps the focus where it went.
+      nearestScrollParent.revealAdded(added, typed ? added?.querySelector(".doc-prop-value input") : null);
     };
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
-        commit();
+        commit(true);
       } else if (event.key === "Escape") {
         event.preventDefault();
         input.value = "";
         commit();
       }
     });
-    input.addEventListener("blur", commit);
+    input.addEventListener("blur", () => commit());
     row.append(button, input);
     host.appendChild(row);
   }

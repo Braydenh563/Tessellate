@@ -486,7 +486,7 @@
           if (viewing()) renderChatUsage(saved.tokens);
         }
         bubble.turnIndex = convRef.turns.length - 1;
-        for (const send of bubble.saving.splice(0)) send();
+        chatHistoryToSend.saved(bubble);
         loadConversationList();
       } catch {
         Kit.chatSendTurn.stage.saveFailed(t, turnRecord);

@@ -729,20 +729,22 @@
   };
   diagramModel.madeKnown = diagramMadeKnown;
 
-  //: A toolbar is one Tab stop; Left and Right move between its visible controls. Here because the builder opens without the Library bundle.
+  //: A toolbar is one Tab stop; Left and Right move between its visible controls, Home and End jump to the ends; a button added later joins (L-chat-2425). Here because the builder opens without the Library bundle.
   function wireToolbarRoving(bar) {
-    const all = () => [...bar.querySelectorAll("button, select, summary")];
+    //: A ⋯ menu's rows, while the menu is inside the bar, keep the menu's own keys.
+    const all = () => [...bar.querySelectorAll("button, select, summary")].filter((el) => !el.closest(".action-menu"));
     const rove = (to) => all().forEach((el) => { el.tabIndex = el === to ? 0 : -1; });
-    rove(bar.querySelector("button"));
+    rove(all()[0]);
+    //: Read live, so a button added later joins: whichever is focused first becomes the one stop.
     bar.addEventListener("focusin", (event) => {
       if (all().includes(event.target)) rove(event.target);
     });
     bar.addEventListener("keydown", (event) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (!step || event.target.tagName === "SELECT") return;
+      if (event.target.tagName === "SELECT") return;
       const shown = all().filter((el) => !el.disabled && el.getClientRects().length);
-      const next = shown[shown.indexOf(event.target) + step];
-      if (!next) return;
+      const at = shown.indexOf(event.target);
+      const next = shown[{ ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: shown.length - 1 }[event.key]];
+      if (at < 0 || !next) return;
       event.preventDefault();
       next.focus();
     });

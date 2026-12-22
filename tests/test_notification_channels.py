@@ -15,8 +15,9 @@ def test_a_plain_toast_lives_six_seconds_from_one_constant():
     js = _status()
     assert "const TOAST_LIFE_MS = 6000;" in js
     assert "5500" not in js, "a toast life written as a literal, not TOAST_LIFE_MS"
-    body = js[js.index("function toast(message"):][:4000]
-    assert body.count("TOAST_LIFE_MS") >= 2
+    #: A plain toast (`toast.life`), one that finished its work and one let go of all read the constant.
+    assert js.count("TOAST_LIFE_MS") >= 4
+    assert "6000" not in js.replace("const TOAST_LIFE_MS = 6000;", "").replace("60000", ""), "a second copy of the six seconds"
 
 
 def test_the_server_down_banner_is_a_kept_toast():

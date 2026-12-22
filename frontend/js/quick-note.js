@@ -272,6 +272,7 @@
     list.insertBefore(rows, list.firstChild);
     noteWindow.masonry?.changed();
     $("empty-message")?.classList.add("hidden");
+    $("browse")?.classList.remove("is-notebook-empty");
   }
 
   // --- Quick note --------------------------------------------------------------

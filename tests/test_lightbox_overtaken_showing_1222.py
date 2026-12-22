@@ -34,6 +34,7 @@ const node = () => {
   el.setAttribute = (k, v) => { el[k] = v; };
   el.getAttribute = (k) => el[k];
   el.querySelectorAll = () => [];
+  el.querySelector = () => null;
   el.decode = async () => {};
   Object.defineProperty(el, "childElementCount", { get: () => el.children.length });
   return el;
@@ -51,22 +52,22 @@ const apiJson = (url) => url.includes("pdf-info")
         + """
 const tick = () => new Promise((r) => setTimeout(r, 5));
 (async () => {
-  const known = new Set(["items", "index", "docPageCount", "docPageRows", "docPagesRead", "IMAGE_SUFFIXES", "turn", "lightboxInfoItem"]);
+  const known = new Set(["items", "index", "docPageCount", "docPageRows", "docPagesRead", "IMAGE_SUFFIXES", "showing", "player"]);
   const els = {}, base = { index: 0, docPageCount: 0, docPageRows: new Map(), docPagesRead: new Set(), IMAGE_SUFFIXES: /\\.png$/,
     items: [{ filename: "slow.pdf", getUrl: () => "/media/slow.pdf" }, { filename: "pic.png", getUrl: () => "/media/pic.png" }] };
-  for (const name of ["img", "broken", "doc", "docBody", "docNote", "pdfPages", "docEdit", "overlay", "actions", "find", "findCount", "info", "infoCaption", "infoCaptionByline", "infoText", "infoByline", "infoFacts", "copyBtn", "openDocBtn", "editFileBtn", "exportTextBtn", "previewHtmlBtn", "readWithAiBtn", "openTabBtn", "copyPictureBtn", "dockPrevBtn", "dockNextBtn", "dock"]) base[name] = node();
-  let title = "";
+  for (const name of ["img", "broken", "doc", "docBody", "docNote", "pdfPages", "docEdit", "overlay", "actions", "find", "findCount", "info", "infoCaption", "infoCaptionByline", "infoText", "infoByline", "infoFacts", "copyBtn", "openDocBtn", "editFileBtn", "exportTextBtn", "previewHtmlBtn", "readWithAiBtn", "openTabBtn", "copyPictureBtn", "dockPrevBtn", "dockNextBtn", "dock", "stageWrap", "bottom", "docNoteActions"]) base[name] = node();
+  let title = "", facts = "";
+  base.renderInfo = (item) => { facts = item.filename; };
   base.syncTitle = (item) => { title = item.filename; };
   base.resetDocPages = () => { base.docPageCount = 0; };
   base.loadDocPageReads = async () => {};
-  base.mayLeaveEdit = async () => true;
   const lb = new Proxy(base, { get: (o, k) => (k in o || known.has(k) ? o[k] : () => {}) });
   window.openLightbox.parts.show(lb);
   lb.show(0); await tick();
   lb.show(1); await tick();
   const paged = title;
   waiting.shift()(); await tick();
-  const late = { title, facts: base.infoFacts.textContent, pages: base.docPageCount };
+  const late = { title, facts, pages: base.docPageCount };
   lb.show(0); await tick(); lb.show(1); await tick(); lb.show(0); await tick();
   waiting.splice(0).forEach((go) => go()); await tick();
   console.log(JSON.stringify({ paged, late, drawn: base.pdfPages.children.length }));

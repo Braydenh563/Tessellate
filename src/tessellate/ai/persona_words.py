@@ -27,7 +27,9 @@ The text read is only ever matched, never shown: the prompt is not quoted.
 from __future__ import annotations
 
 import re
-from functools import cache, lru_cache
+from functools import cache
+
+from tessellate.core import text_memo
 
 #: Digits and signs typed for letters, read only inside a word that has letters.
 _LEET = str.maketrans("4310$@57", "aeiosast")
@@ -152,7 +154,7 @@ def _meant(words: list[str]) -> list[str]:
     return [CUE_WORD.get(v, v) for v in voices if v]
 
 
-@lru_cache(maxsize=512)
+@text_memo.lru(512)
 def read(text: str, speller: bool = True) -> str:
     """`text` lower-cased with each word put right and each meaning's cue word
     added; signs and emoji kept, so the cue patterns read it as before. A word

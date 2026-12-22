@@ -120,7 +120,12 @@
     //: above, and the same words twice in 40px read as a stutter (the density
     //: pass, 2026-10-03).
     const crumbs = [{ text: "Top", line: 0 }];
-    for (const index of docHeadingTrail(headings, line)) crumbs.push(headings[index]);
+    //: Nor is a first heading that says the title again a crumb: "Top" is that line.
+    const title = $("doc-title")?.value.trim();
+    for (const index of docHeadingTrail(headings, line)) {
+      if (crumbs.length > 1 || headings[index].text !== title) crumbs.push(headings[index]);
+    }
+    nav.classList.toggle("is-top", crumbs.length === 1);
     const key = crumbs.map((crumb) => `${crumb.line}:${crumb.text}`).join("\u0000");
     if (key === docOutlineState.crumbsKey) return;
     docOutlineState.crumbsKey = key;

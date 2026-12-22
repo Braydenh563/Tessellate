@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items, composer_records, composer_show, composer_study_base
+from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base
 
 log = logging.getLogger(__name__)
 
@@ -61,12 +61,6 @@ _STOP = frozenset(
 )
 
 
-def _is_code(file_type: str | None) -> bool:
-    from tessellate.core import filetypes
-
-    return filetypes.is_code(file_type)
-
-
 def _kind_said(text: str) -> str | None:
     """The kind the question names; a diagram before a document, a picture before a file."""
     return next((kind for kind, _, _ in _NOUNS if _NOUN[kind].search(text)), None)
@@ -77,21 +71,6 @@ def _query(rest: str, kind: str | None) -> str:
         rest = _NOUN[kind].sub(" ", rest)
     rest = re.sub(r"\bpdfs?\b", " ", rest, flags=re.I)
     return " ".join(w for w in re.findall(r"[\w'-]+", rest.lower()) if w not in _STOP)
-
-
-def _hit_kind(session: Session, hit) -> str:  # noqa: ANN001
-    """The kind a hit is said as: a document that is a diagram, an upload that is a picture."""
-    from tessellate.core.database import Attachment, Document
-
-    if hit.kind == "document":
-        doc = session.get(Document, hit.ref_id)
-        return "diagram" if doc is not None and (doc.file_type or "") == "mmd" else "code" if doc is not None and _is_code(doc.file_type) else "document"
-    if hit.kind == "file":
-        if hit.source == "media":
-            return "image"
-        att = session.get(Attachment, hit.ref_id)
-        return "image" if att is not None and (att.mime or "").startswith("image/") else "file"
-    return hit.kind
 
 
 def _wanted(said: str | None, found: str) -> bool:
@@ -191,23 +170,18 @@ def _searched(session: Session, query: str, said: str | None, meaning: bool = Fa
 
 def _matching(session: Session, hits: list, said: str | None) -> list[tuple[str, object]]:
     """(kind, hit) for each hit of the kind asked; a diagram asked with only plain documents matching says them."""
-    kinds = [(_hit_kind(session, hit), hit) for hit in hits if hit.kind not in ("chat", "reminder", "bookmark", "note", "goal") and hit.source != "snippets"]
+    kinds = [(composer_items.hit_kind(session, hit), hit) for hit in hits if hit.kind not in ("chat", "reminder", "bookmark", "note", "goal") and hit.source != "snippets"]
     found = [(kind, hit) for kind, hit in kinds if _wanted(said, kind)]
     if not found and said == "diagram":
-        found = [(_hit_kind(session, h), h) for h in hits if h.kind == "document"]
+        found = [(composer_items.hit_kind(session, h), h) for h in hits if h.kind == "document"]
     return found
-
-
-def _address(kind: str, hit) -> str:  # noqa: ANN001
-    """A picture on a note is said as an image but addressed as the attachment it is (`#/library/file/N`)."""
-    return "file" if kind == "image" and hit.source not in ("media", "media_images") else kind
 
 
 def _found_said(found: list[tuple[str, object]]) -> str:
     shown = found[:_FIND_SHOWN]
     kinds_found = {k for k, _ in shown}
     one = next(iter(kinds_found)) if len(kinds_found) == 1 else ""
-    names = [(_name(_address(k, h), h.ref_id, h.title) if one else f"the {_WORD[k]} {_name(_address(k, h), h.ref_id, h.title)}") for k, h in shown]
+    names = [(_name(composer_items.hit_address(k, h), h.ref_id, h.title) if one else f"the {_WORD[k]} {_name(composer_items.hit_address(k, h), h.ref_id, h.title)}") for k, h in shown]
     if len(found) == 1:
         return f"I found one {_WORD[one]}: {names[0]}."
     noun = f"{_WORD[one]}s" if one else "things"
@@ -272,7 +246,7 @@ def _panels(session: Session, found: list[tuple[str, object]]) -> list[dict]:
         if src:
             cards.append(composer_items.found_card(kind, hit.ref_id, hit.title, src))
         else:
-            buttons.append(_card(_address(kind, hit), hit.ref_id, hit.title))
+            buttons.append(_card(composer_items.hit_address(kind, hit), hit.ref_id, hit.title))
     return ([_panel(buttons)] if buttons else []) + ([composer_items.panel(cards)] if cards else [])
 
 
@@ -339,7 +313,7 @@ def _documents(session: Session, kind: str) -> list[dict]:
     #: A saved quiz or flashcard deck is a Document row too, shown under Quizzes and Flashcards (repo/study.py).
     return [{"id": d.id, "title": (d.title or "Untitled").strip(), "made": d.created_at, "edited": d.updated_at}
             for d in session.scalars(select(Document).where(Document.deleted_at.is_(None))).all()
-            if '"study"' not in (d.properties or "") and (kind == "document" or (kind == "diagram" and (d.file_type or "") == "mmd") or (kind == "code" and _is_code(d.file_type)))]
+            if '"study"' not in (d.properties or "") and (kind == "document" or (kind == "diagram" and (d.file_type or "") == "mmd") or (kind == "code" and composer_items.is_code(d.file_type)))]
 
 
 def _images(session: Session, kind: str) -> list[dict]:
@@ -646,7 +620,8 @@ def surprised(session: Session, typed: str, now: datetime) -> str | None:
 
 def not_rows(question: str) -> bool:
     """No list either: "give me 5 questions based on my golf notes" is a quiz, "flashcards from ..." a deck (L-chat-758)."""
-    if not_a_list(question):
+    #: "how do I make a mind map" asks how, not which: no rows answer it (L-chat-1907).
+    if not_a_list(question) or act_registry.standalone_howto(question):
         return True
     found = composer_study_base.match(question)
     return found is not None and found[0] in ("quiz", "flash")
@@ -657,7 +632,7 @@ def not_a_list(typed: str) -> bool:
     records list of the kind named."""
     from tessellate.ai import composer_holding
 
-    return random_asked(typed) or composer_holding.asked(typed) is not None
+    return random_asked(typed) or composer_kind_asks.lists_alone(typed) or composer_holding.asked(typed) is not None
 
 
 def random_asked(typed: str) -> bool:
@@ -689,7 +664,7 @@ def about(session: Session, typed: str) -> str | None:
     counted = [f"{activity._n(len(groups[k]))} {_WORD[k]}{'' if len(groups[k]) == 1 else 's'}" for k in kinds]
     lines = []
     for kind in kinds:
-        names = [_name(_address(kind, h), h.ref_id, h.title) for h in groups[kind][:_ABOUT_SHOWN]]
+        names = [_name(composer_items.hit_address(kind, h), h.ref_id, h.title) for h in groups[kind][:_ABOUT_SHOWN]]
         noun = (_WORD[kind] if len(groups[kind]) == 1 else f"{_WORD[kind]}s").capitalize()
         lines.append(f"- {noun}: {_say_list(names)}")
     return f"About “{query}” you have {_say_list(counted)}:\n\n" + "\n".join(lines)
@@ -713,7 +688,7 @@ def _named_for(hit, query: str) -> bool:
 def _about_groups(session: Session, hits: list) -> dict[str, list]:
     groups: dict[str, list] = {}
     for hit in hits:
-        kind = "note" if hit.kind == "note" else _hit_kind(session, hit)
+        kind = "note" if hit.kind == "note" else composer_items.hit_kind(session, hit)
         if kind in _ABOUT_ORDER and hit.source != "snippets":
             groups.setdefault(kind, []).append(hit)
     return groups
@@ -734,11 +709,14 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     pick, everything about a subject, a find."""
     from tessellate.ai import composer_holding
 
+    #: "how do I make a mind map" asks how, not how many: the Guide's answer (L-chat-1907).
+    if act_registry.standalone_howto(typed):
+        return None
     #: "notes with a table": what the notes hold, before "documents" reads as the list of a kind (lane NT).
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), composer_show.show_something(session, typed, now), surprised(session, typed, now), about(session, typed)):
+    for said in (composer_kind_asks.listing(session, typed), ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), composer_show.show_something(session, typed, now), surprised(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None

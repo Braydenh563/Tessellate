@@ -62,7 +62,7 @@ def _post(client, upload_id, mode="read", data=PNG, **extra):
 def test_reading_a_region_transcribes_the_crop(client, fake_ollama, monkeypatch):
     upload_id = _upload_pdf(client)
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "TOTAL 42")
 
@@ -112,7 +112,7 @@ def test_a_region_is_never_stored(client, fake_ollama, monkeypatch):
     reading would destroy a transcription to save a note about one chart."""
     upload_id = _upload_pdf(client)
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "TOTAL 42")
     _post(client, upload_id)
@@ -159,7 +159,7 @@ def test_the_file_id_is_a_real_check(client, fake_ollama):
 def test_nothing_found_is_an_answer_not_an_error(client, fake_ollama, monkeypatch):
     upload_id = _upload_pdf(client)
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "")
 
@@ -180,7 +180,7 @@ def test_the_attachment_side_has_the_same_route(client, fake_ollama, monkeypatch
     )
     attachment_id = attached.json()["attachments"][-1]["id"]
     monkeypatch.setattr(
-        deps.get_model_manager(), "resolve_ocr_model", lambda ollama: "stub-reader", raising=False
+        deps.get_model_manager(), "resolve_ocr_model", lambda ollama, *_: "stub-reader", raising=False
     )
     monkeypatch.setattr(vision_ocr, "vision_ocr_text", lambda path, model, ollama: "from a file")
 

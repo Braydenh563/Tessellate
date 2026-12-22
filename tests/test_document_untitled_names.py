@@ -121,8 +121,7 @@ def test_a_failed_save_says_so_once_with_try_again():
     text = frontend_text("documents.js")
     start = text.index("async function docSaveOnce(silent)")
     body = text[start: text.index("\n}\n", start)]
-    assert "if (!docSaveFailedSaid) {" in body and "docSaveRetryOption(error)" in body
-    #: The offer is its own function since a refusal carries none (L-documents-2129).
-    offer = text[text.index("function docSaveRetryOption(error)"):]
-    assert 'action: ["Try again", () => saveDocument({ silent: false })]' in offer[: offer.index("\n}\n")]
+    assert "if (!docSaveFailedSaid) {" in body and "docSaveRetryOption(error));" in body
+    retry = text[text.index("function docSaveRetryOption(") :][:900]
+    assert '"Try again"' in retry and "saveDocument({ silent: false })" in retry
     assert body.index("docSaveFailedSaid = false;") < body.index('$("doc-saved").textContent = "Saved";')

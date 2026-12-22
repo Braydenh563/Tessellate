@@ -188,7 +188,7 @@ function renderLibrary(options) {
     if (!items.length) {
       const kindName = LIBRARY_KINDS.find((k) => k.key === libraryKind)?.label;
       $("library-empty-title").textContent = query
-        ? `Nothing matching “${$("library-search").value.trim()}”.`
+        ? `Nothing matches “${$("library-search").value.trim()}”`
         : !madeAnything
           ? "Nothing here yet"
           : libraryKind === "archived"

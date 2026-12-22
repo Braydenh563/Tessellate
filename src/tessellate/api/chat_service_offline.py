@@ -12,7 +12,7 @@ from datetime import timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
+from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
 from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, question_noise
 from tessellate.ai import (
     intent,
@@ -209,6 +209,9 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
         return _call_events(req)
     #: "Where did I run" asks the runs' places (L-chat-629), not where Run a skill is in the app.
     placed = find_it.answer(req.question or "") if not req.images_raw and not run_query.asks_runs(req.question or "") else None
+    #: "Where is my internship" with a note titled Internship asks the note, not the app's web search (L-chat-1906).
+    if placed is not None and ask_sentence.said(req.session, req.question or "", user_now(deps.get_config()).replace(tzinfo=None), composer._words) is not None:  # noqa: SLF001
+        placed = None
     if placed is not None:
         return [{"type": "answer", "delta": placed["text"]}, {"type": "offer", "offer": placed["offer"]}]
     if _nothing_open(req.body):

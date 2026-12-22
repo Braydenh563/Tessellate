@@ -406,7 +406,7 @@ const DOC_RUN_KINDS = { js: "main", ts: "main", sql: "main", html: "main", css: 
 docRunSyncAvailability.shown = {
   css: { word: "Preview", title: "Preview this stylesheet on a sample page" },
   svg: { word: "Preview", title: "Preview this drawing" },
-  csv: { word: "Table", title: "Show this file as a table" },
+  csv: { word: "Preview", title: "Preview this file as a table" },
 };
 
 //: Preview live (D6): how long after the last keystroke a preview refreshes.

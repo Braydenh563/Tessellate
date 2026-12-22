@@ -693,31 +693,31 @@
     renderCustomCards(status);
   }
 
-  //: The hardware line above the cards (INBOX 904 B67): memory, memory free now,
-  //: the graphics card, and how many models are here, with Edit to correct it.
-  function modelHardwareSentence(hw) {
-    const parts = [`${modelGb(hw.ram_gb)} of memory`];
-    if (hw.free_ram_gb) parts[0] += ` (${modelGb(hw.free_ram_gb)} free now)`;
+  //: The hardware above the cards (INBOX 904 B67), a tile each, with Edit to correct it.
+  function modelHardwareTiles(hw) {
+    const tiles = [[modelGb(hw.ram_gb), `memory${hw.free_ram_gb ? `\n${modelGb(hw.free_ram_gb)} free now` : ""}`]];
     const card = (hw.gpus || [])[0];
-    if (hw.vram_gb) parts.push(`${card && !hw.override ? `${card.name} with ` : ""}${modelGb(hw.vram_gb)} of video memory`);
-    else if (card && card.shared) parts.push(`${card.name}, which shares the memory`);
-    else parts.push("no graphics card with memory of its own");
-    if (hw.cpu_cores) parts.push(`${hw.cpu_cores} processor core${hw.cpu_cores === 1 ? "" : "s"}`);
-    const here = hw.models_installed
-      ? ` ${nounCount(hw.models_installed, "model")} installed${hw.models_loaded ? `, ${hw.models_loaded} loaded now` : ""}.`
-      : "";
-    const fixed = hw.override ? " You corrected these numbers." : "";
-    return `This computer: ${parts.join(", ")}.${here}${fixed}`;
+    if (hw.vram_gb) tiles.push([modelGb(hw.vram_gb), `video memory${card && !hw.override ? `\n${card.name}` : ""}`]);
+    else if (card && card.shared) tiles.push(["Shared", `graphics memory\n${card.name}`]);
+    else tiles.push(["None", "graphics card with memory of its own"]);
+    if (hw.cpu_cores) tiles.push([hw.cpu_cores, "processor core", "processor cores"]);
+    const loaded = hw.models_loaded ? `\n${hw.models_loaded} loaded now` : "";
+    if (hw.models_installed) tiles.push([hw.models_installed, `model installed${loaded}`, `models installed${loaded}`]);
+    return tiles;
   }
 
   function paintModelHardware() {
     const line = $("suggested-hardware");
     if (!line) return;
     const hw = modelHw.data;
-    line.textContent = modelHardwareGb && hw
-      ? modelHardwareSentence(hw)
-      : "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Edit tells us what it has.";
     $("suggested-hardware-edit")?.classList.toggle("hidden", !hw);
+    const known = Boolean(modelHardwareGb && hw);
+    line.classList.toggle("muted", !known);
+    if (!known) return void (line.textContent = "Models Ollama can download for you. This computer's memory could not be read, so fit is not shown. Edit tells us what it has.");
+    ensureModule("statistics").then(() => {
+      const say = (text) => Object.assign(document.createElement("p"), { className: "muted text-sm", textContent: text });
+      line.replaceChildren(say("This computer"), statsCard.tiles(modelHardwareTiles(hw)), ...(hw.override ? [say("You corrected these numbers.")] : []));
+    });
   }
 
   async function refreshModelHardware(withCatalog) {
@@ -904,9 +904,11 @@
     //: alternative that needs neither.
     //: On disk, the switch downloads nothing (INBOX 1533, the owner: "it's already been downloaded so why
     //: is it a toggle?"): it says what it still does, the repair `_fetch_again` runs.
-    const ready = status.embedding_ready && status.embedding_backend !== "ollama";
+    const ready = (status.embedding_ready && status.embedding_backend !== "ollama") || status.semantic_turned_off;
     $("semantic-auto-install-label").textContent = ready ? "Repair search by meaning by itself" : "Download search by meaning";
-    $("semantic-auto-install-hint").textContent = ready
+    $("semantic-auto-install-hint").textContent = status.semantic_turned_off
+      ? "Turned off in Settings, Packages, so search uses keywords."
+      : ready
       ? "The model is on this computer, so search matches by meaning. On, missing files are fetched again."
       : "Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.";
     const note = $("builtin-embed-note");
@@ -914,13 +916,12 @@
       let text = "";
       if (status.builtin_embedding_installing) {
         text =
-          "Installing fastembed for the built-in model. This happens once and " +
-          "takes a minute or so. Prefer not to wait? Pick nomic-embed-text from Ollama below.";
+          "Installing what the built-in engine needs. Once, about a minute; search uses keywords until then.";
+      } else if (status.semantic_turned_off) {
+        text = "Search by meaning is turned off. Turn it on from its menu in Settings, Packages.";
       } else if (status.builtin_embedding_installed === false) {
         text =
-          "The built-in model needs fastembed, which the app installs by itself " +
-          "the first time it is needed if the switch below is on (a one-time download that needs the internet). " +
-          "Or pick nomic-embed-text from Ollama below instead.";
+          "The built-in engine needs one download first: switch on Download search by meaning, below.";
       }
       note.textContent = text;
       note.classList.toggle("hidden", !text);

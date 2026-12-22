@@ -314,7 +314,8 @@ def test_the_closing_line_is_left_out_when_nothing_matched_at_all():
     #: Engine probe P1: the no-answer names the words no note found holds.
     #: One of eight leads and eight questions back (the owner: "can it have more varied responses??").
     lead = next(w for w in composer_phrases.phrase_options("none_found") if result["text"].startswith(w))
-    assert result["text"][len(lead):].startswith("“capital” or “Peru”. ")
+    #: With no quote marks round them since L-chat-1906: a no-answer quotes nothing, the topic included.
+    assert result["text"][len(lead):].startswith("capital or Peru. ")
     assert result["text"].endswith(tuple(composer_phrases.phrase_options("nothing_ask")))
     assert result["grounding"] == [] and result["next"] == []
 

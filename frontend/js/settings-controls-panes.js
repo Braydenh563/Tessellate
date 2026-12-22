@@ -102,13 +102,14 @@
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
   //: `.pane-tabs` nav in the markup whose buttons name a section by
   //: `data-target`. A press opens the section's fold and goes to it (the pane is
-  //: one scroll, so nothing is hidden and Find, "On this page" and Expand all
-  //: still reach everything); a fold opened by anything else marks its tab.
+  //: one scroll, so nothing is hidden and Find and Expand all still reach
+  //: everything); a scroll marks the section it stops in (`paneTabsFollow`).
   function ensurePaneTabs(box) {
     const nav = box?.querySelector(":scope > .pane-tabs");
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
+    const centre = paneTabsStrip(nav);
     //: **The row is built from the folds on the page** (L-general-569, the owner 2026-12-16: "the settings quick nav bars dont
     //: always match or cover all the titles of sections"): one tab per top-level fold, in page order, worded as its
     //: summary. The markup writes the row too (`test_every_folding_settings_pane_has_a_jump_row` keeps the two equal), so
@@ -148,11 +149,16 @@
     //: Live, not a snapshot: a fold drawn later (`syncPaneTabs`) brings its tab after this runs.
     const tabs = () => [...nav.querySelectorAll("button[data-target]")];
     const aim = (tab) => box.querySelector(tab.dataset.target);
-    const mark = (on) => tabs().forEach((tab) => {
-      tab.classList.toggle("active", tab === on);
-      tab.setAttribute("aria-current", String(tab === on));
-    });
-    //: A phone shows the glyph alone (01-forms-settings.css), so the word is the hover and long-press name too.
+    let marked = null;
+    const mark = (on) => {
+      if (on === marked) return;
+      if (marked) centre(on);
+      marked = on;
+      for (const tab of tabs()) {
+        tab.classList.toggle("active", tab === on);
+        tab.setAttribute("aria-current", String(tab === on));
+      }
+    };
     for (const tab of tabs()) tab.title ||= tab.textContent.trim();
     nav.addEventListener("click", (event) => {
       const tab = event.target.closest("button[data-target]");
@@ -160,14 +166,11 @@
       const el = aim(tab);
       if (!el) return;
       if (el.matches("details")) el.open = true;
-      mark(tab);
+      choose(tab);
       el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
       if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
     });
-    box.addEventListener("toggle", (event) => {
-      const hit = tabs().find((tab) => aim(tab) === event.target);
-      if (hit && event.target.open) mark(hit);
-    }, true);
+    const choose = paneTabsFollow(box, { nav, tabs, aim, mark });
     mark(tabs()[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
@@ -183,13 +186,9 @@
         }
         const dockH = dock ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        //: A row wrapped past two lines stops sticking (Data at 1024 was a 140px block over the pane, UI pass 2026-12-21).
-        const lines = new Set(tabs().filter((tab) => !tab.hidden).map((tab) => tab.offsetTop)).size;
-        const tall = lines > 2;
-        return [dockH, tall ? dockH : dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length), tall];
+        return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },
-      write: ([dockH, stickH, shown, tall]) => {
-        nav.toggleAttribute("data-tall", tall);
+      write: ([dockH, stickH, shown]) => {
         tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
         box.style.setProperty("--pane-dock-h", `${dockH}px`);
         box.style.setProperty("--pane-stick-h", `${stickH}px`);
@@ -200,6 +199,55 @@
     for (const tab of tabs()) observeSize(aim(tab), stick);
     //: **No read here** (L-general-1108: the first measure and write in the Settings press laid the opening pane out, 71ms of
     //: forced style at 4x): `observeSize` reports a box it is newly given on the next frame's resize phase, before paint.
+  }
+
+  //: **The tab says where the page is** (the owner, 2026-12-22: "when Im on general settings, and I press expand all, the
+  //: quick nav selection goes to the last section on what you use even though it is still scrolled to the top"). Each fold
+  //: that opened used to mark its own tab, so the last of them won, and a scroll marked nothing. Now the section in view is
+  //: the last one whose head has reached the row, the last of all at the foot of the page. A tab pressed or a section opened by
+  //: hand is the person's own choice and stays marked until they scroll: a short last section can never reach the row.
+  //: Returns `choose(tab)`, which marks a tab that way.
+  function paneTabsFollow(box, { nav, tabs, aim, mark }) {
+    let held = false;
+    let frame = 0;
+    let scroller = null;
+    const place = () => {
+      frame = 0;
+      if (held || !nav.getClientRects().length) return;
+      scroller = scroller?.contains(box) ? scroller : box.closest(".modal-content, #appearance-panel");
+      const shown = tabs().filter((tab) => !tab.hidden && aim(tab));
+      if (!scroller || !shown.length) return;
+      const top = scroller.scrollTop;
+      const line = scroller.getBoundingClientRect().top + (parseFloat(box.style.getPropertyValue("--pane-stick-h")) || 0) + 16;
+      const foot = top > 0 && top + scroller.clientHeight >= scroller.scrollHeight - 2;
+      const reached = shown.filter((tab) => aim(tab).getBoundingClientRect().top <= line);
+      mark(foot ? shown.at(-1) : reached.at(-1) || shown[0]);
+    };
+    const later = () => { frame ||= afterFrames(place, 1) || 1; };
+    const choose = (tab) => {
+      held = true;
+      mark(tab);
+    };
+    const own = (event) => {
+      if (!event.target.contains?.(box) && !box.contains(event.target)) return;
+      if (event.type === "pointerdown" && event.target !== scroller) return;
+      if (event.type === "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
+      held = false;
+    };
+    for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) document.addEventListener(type, own, { capture: true, passive: true });
+    //: Captured, because the pane's scroller is the dialog's, or the pop-out panel's while Appearance is in it.
+    document.addEventListener("scroll", (event) => {
+      if (event.target === document || !event.target.contains(box)) return;
+      scroller = event.target;
+      later();
+    }, { capture: true, passive: true });
+    box.addEventListener("click", (event) => {
+      const head = event.target.closest("summary");
+      const hit = head && !event.target.closest("button") && tabs().find((tab) => aim(tab) === head.parentElement);
+      if (hit && !head.parentElement.open) choose(hit);
+    });
+    box.addEventListener("toggle", later, true);
+    return choose;
   }
 
   //: The Pop out button at the top of Settings, Appearance: the same controls in
@@ -461,7 +509,11 @@
       const fold = document.createElement("button");
       fold.type = "button";
       fold.className = "linklike tool-group-fold";
-      fold.textContent = `${title}, ${members.length}`;
+      const size = document.createElement("span");
+      size.className = "muted";
+      size.textContent = String(members.length);
+      setLabel(fold, `ph:caret-right ${title}`);
+      fold.append(" ", size);
       fold.setAttribute("aria-expanded", String(!shut));
       fold.addEventListener("click", () => {
         const open = fold.getAttribute("aria-expanded") !== "true";

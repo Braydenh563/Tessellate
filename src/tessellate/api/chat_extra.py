@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
+from tessellate.ai import act_registry, activity, commands, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, consent_store, forms, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -203,7 +203,8 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
         return None  # the tool's, not a find of saved views (L-chat-990)
     try:
         #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
-        found = composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+        found = (composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+                 or composer_kinds.composer_kind_asks.events(session, typed, now))
     except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
         log.exception("chat: the kinds reader failed")
         return None
@@ -232,6 +233,9 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return kinds
     if (decided := record_events(session, typed, now=now, bare=bare, ask=ask)) is not None:
         return decided
+    #: A kind and a subject the records reader has no table for: "any targets to do with running" (L-chat-2880).
+    if (found := composer_kinds.composer_kind_asks.events(session, typed, now)) is not None:
+        return found
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
@@ -331,11 +335,20 @@ def _reply_events(reply: Reply) -> list[dict]:
         out.append({"type": "offer", "offer": reply.offer})
     if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
+    if card := forms.build(getattr(reply, "form", None)):
+        out.append(_form_event(card))
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):
         out.append(_cites_event(reply.cites))
     return out
+
+
+def _form_event(card: dict) -> dict:
+    """A form card as an act card (`renderActCard`): parked whole, its values the only thing sent back."""
+    label = card["form"]["title"]
+    key = consent_store.park({"label": label, "steps": [], "skipped": [], **card})
+    return {"type": "act", "label": label, "steps": [], "skipped": [], "items": [], "notice": commands.CONFIRM_NOTICE, "form": card["form"], "consent_id": key}
 
 
 def _cites_event(rows: list[dict]) -> dict:

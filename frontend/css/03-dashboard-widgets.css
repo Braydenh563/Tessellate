@@ -640,7 +640,6 @@ header#top-bar select,
 :root[data-glass="off"] .graph-toolbar,
 :root[data-glass="off"] .library-toolbar,
 :root[data-glass="off"] .graph-options,
-:root[data-glass="off"] .graph-trace,
 :root[data-glass="off"] .whiteboard-floating-panel,
 :root[data-glass="off"] .wb-shape-menu,
 :root[data-glass="off"] .wb-stroke-width-badge,
@@ -666,15 +665,12 @@ header#top-bar select,
    off. Every one is here now; the lint fails on the next. */
 :root[data-glass="off"] .graph-fullscreen,
 :root[data-glass="off"] .library-image-menu-list,
-:root[data-glass="off"] .library-image-tile,
-:root[data-glass="off"] .library-image-tile .library-image-actions > .menu-wrap > button.ghost,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
 :root[data-glass="off"] .modal-overlay,
 :root[data-glass="off"] #palette-overlay,
 :root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] .lightbox-info,
 :root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
@@ -1532,8 +1528,8 @@ header#top-bar select,
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  /* Rhythm only: the gutter belongs to .tab-page. See .dash-stats above. */
-  margin: var(--space-6) 0 var(--space-6);
+  /* Rhythm only: the gutter belongs to .tab-page. */
+  margin: 0 0 var(--space-6);
 }
 
 .launch-group {
@@ -1565,6 +1561,7 @@ header#top-bar select,
 .launch-row-start {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--space-6); /* the widgets' own */
 }
 
 .quick-link {
@@ -1786,78 +1783,6 @@ header#top-bar select,
   .quick-manage-moves {
     opacity: 1;
   }
-}
-
-/* --- tools & features browser ---------------------------------------------- */
-#features-card {
-  max-width: 46rem;
-  width: 100%;
-}
-
-/* Clear of the head: a focus ring spreads past the field's box, and flush
-   under the head it crossed the title row and the close button (INBOX 668). */
-#features-card>.search-field {
-  margin: var(--space-3) 0 var(--space-2);
-}
-
-.features-list {
-  max-height: 60vh;
-  overflow-y: auto;
-  padding-right: var(--space-1);
-}
-
-.features-group {
-  margin: var(--space-6) 0 var(--space-2);
-  font-size: var(--text-base);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
-.features-group:first-child {
-  margin-top: var(--space-1);
-}
-
-.feature-row {
-  display: flex;
-  flex-direction: column;
-  /* **`text-align` cannot reach a flex item, and this row is why.** Reported:
-     "the tools and features popup content is poorly text aligned between the
-     headers and the content", with the group header at the dialog's inset and
-     every name and description centred under it. The `text-align: left` below
-     was written and has never done anything: the base `button` rule is a
-     centred flex box, this rule turns the axis to a column and inherits
-     `align-items: center`, and centring a *box* is not something text
-     alignment can undo. Measured in the dialog: the row's own left edge at
-     377px, the name's at 642px, against a group header at 377px. */
-  align-items: flex-start;
-  gap: 0.1rem;
-  width: 100%;
-  text-align: left;
-  padding: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-1);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: calc(var(--radius) * 0.6);
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 400;
-}
-
-.feature-row:hover,
-.feature-row:focus-visible {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.feature-name {
-  font-weight: 600;
-  font-size: var(--text-lg);
-}
-
-.feature-desc {
-  font-size: var(--text-md);
-  line-height: 1.4;
 }
 
 /* --- activity heatmap + tag cloud widgets ---------------------------------- */
@@ -2828,168 +2753,6 @@ button.answer-figure-open {
   line-height: 1.35;
 }
 
-/* --- reminders page polish -------------------------------------------------- */
-.reminders-card {
-  margin: 0 0 var(--space-6);
-}
-
-#reminder-compose {
-  margin-bottom: var(--space-5);
-}
-
-/* Reminders below 1100: the list is the page, and the add form is the sheet
-   "New reminder" opens (`openReminderCompose`, app.js; the floating + below
-   600, the dock's filled button above). While the form is on the page it is
-   not shown in this band; in the sheet it sheds its card, since the sheet is
-   the card. */
-
-/* The horizontal inset is `.tab-page`'s job (--page-gutter), not the card's. */
-
-/* The add form as a grid, so the fields line up instead of drifting. */
-/* Columns that fill the width they are given rather than six fixed ones:
-   the form lives in a ~32rem sheet, where six `auto` columns overflowed it,
-   the two selects squeezed to a 20px sliver and Add clipped at the edge
-   (measured 2026-09-27, 1093x614, with the button pass). The text takes
-   two columns; the rest wrap as whole controls. */
-.reminder-form {
-  display: grid;
-  /* auto-fit, not auto-fill: auto-fill kept empty tracks at the end, so the
-     six controls stopped short of the row's right edge (release). */
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--space-3);
-  align-items: center;
-}
-
-/* The open "More options" fold: the form sat flush under its summary (measured 0px, the owner,
-   2026-12-21: "no vertical gap"). The form's own row gap, `--space-3`, between a summary and its body. */
-.reminder-more[open] > .reminder-form {
-  margin-top: var(--space-3);
-}
-
-.reminder-form>* {
-  margin: 0;
-  min-width: 0;
-}
-
-/* The event fold's end, place and people: one row under the form's controls, a grid of its own. */
-.reminder-form .reminder-event-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--space-3);
-  grid-column: 1 / -1;
-}
-
-.reminder-form .reminder-event-fields.hidden {
-  display: none;
-}
-
-.reminder-form .reminder-event-toggle {
-  grid-column: 1 / -1;
-}
-
-.reminder-form #reminder-text {
-  grid-column: span 2;
-}
-
-/* The row mixes a text input, two date/time inputs, two selects and a button,
-   and each arrived with its own height (44 / 42 / 41 / 40px), so they sat at
-   four different tops (user-reported). Stretching didn't fix it either,
-   because the text input carries its own sizing from the global input rule.
-   One explicit height on all six, with border-box so padding can't add to it,
-   is the only thing that actually lines them up. */
-.reminder-form input,
-.reminder-form select,
-.reminder-form button {
-  /* The composers' height, 36px, and never under the touch floor (INBOX 446
-     (5)): a literal 2.75rem made this the one 44px row on a desktop, eight
-     pixels over every other form in the app. */
-  height: max(var(--control-h-body), var(--target-min));
-  min-height: max(var(--control-h-body), var(--target-min));
-  margin-bottom: 0;
-  padding-block: 0;
-  font-size: var(--text-md);
-  box-sizing: border-box;
-}
-
-.reminder-form input[type="date"],
-.reminder-form input[type="time"],
-.reminder-form input[type="datetime-local"] {
-  width: auto;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-md);
-}
-
-@media (max-width: 860px) {
-  .reminder-form {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .reminder-form #reminder-text {
-    grid-column: 1 / -1;
-  }
-
-  .reminder-form #reminder-date {
-    grid-column: 1 / -1;
-  }
-}
-
-#reminder-presets {
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.reminder-hint {
-  font-size: var(--text-base);
-}
-
-/* The plain-English echo of the chosen time, plus the nudge buttons. */
-#reminder-due-row {
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-/* 4. Reminders' When row draws the form's own height and corner (INBOX 464
-      (17), then unslop 1103, 12). "Quick set" was --radius-md beside two
-      steppers at the pill, so INBOX 464 made the opener a pill too; but the
-      fields above them are 36px at --radius-md, so the card held three shapes
-      and four heights (36 / 32 pill / 32 pill / an 18px readout). The row's
-      controls now take the fields' height (44 under touch) and corner, and the
-      stepper's round buttons the concentric corner inside it. The stepper
-      recipe elsewhere (the map's size stepper, the zoom strip) is unchanged. */
-#reminder-due-row {
-  --button-min-h: var(--control-h-body);
-}
-
-/* No reserved width: it follows the steppers now (wrapup-0927 8(c)), so its
-   length moves nothing anyone is pressing, and 15rem of it was the gap the
-   steppers floated across when they followed it. */
-#reminder-due-readout {
-  font-variant-numeric: tabular-nums;
-}
-
-#reminder-due-readout.error {
-  color: var(--warn);
-}
-
-/* --- reminders, de-vibecoded -------------------------------------------------
-   1. The due readout ("in 2 min: Wed, Sep 23, 3:25 PM") is a confirmation
-      of the fields beside it, and it was set at 600 in full ink at body
-      size, the loudest line in the card after its heading. It is a note on
-      the form: regular weight, muted, small.
-   2. A reminder's own words were 12px beside a 28px checkbox, the smallest
-      text in its own row (smaller than "in 22 hours" beside it). The thing
-      you have to do is the row's title, at body size. */
-#reminder-due-readout {
-  font-weight: 400;
-  font-size: var(--text-sm);
-}
-
 /* **A stray bottom margin reads as a misalignment, and this one was
    reported.** `.seg` carries `margin-bottom: 0.5rem` for the case it was
    written for: a segmented control standing on its own above the content
@@ -3056,88 +2819,27 @@ button.answer-figure-open {
   color: var(--warn);
 }
 
-#reminder-groups .entry-list li {
-  display: block;
-  padding: var(--space-4) var(--space-5);
-  border-left-width: 3px;
-}
-
-/* An overdue reminder said so twice: a 3px amber edge and an amber frame
-   round the whole row, two rows stacked read as a warning banner. The edge
-   carries it; the frame goes back to the row's own. */
-#reminder-groups li.overdue {
-  border-top-color: var(--divider);
-  border-right-color: var(--divider);
-  border-bottom-color: var(--divider);
-}
-
-#reminder-groups .entry-meta {
-  gap: var(--space-4);
-  align-items: center;
-}
-
-.reminder-text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* The row's ⋯ is always drawn (it is the way into everything else, and a
-   control that only exists under the pointer cannot be reached by a plain
-   click), and so is Edit, the one primary action (L-ui-modernisation-605);
-   the two snoozes come in with the pointer or the focus. */
-#tab-reminders .entry-actions > button:not(:last-of-type) {
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
-}
-
-/* Named, not `*` (test_hover_invalidation_l367). */
-#tab-reminders li:hover .entry-actions > button,
-#tab-reminders li:focus-within .entry-actions > button {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  #tab-reminders .entry-actions > button:not(:last-of-type) {
-    opacity: 1;
-  }
-}
-
-/* 6. **The last reminder can be scrolled clear of "New reminder".** The
-       floating button (`.dock-fab`, 07-whiteboard-misc.css) kept 8px of
-       page foot, a button is 44px and stands 20px above the tab bar, so at
-       the end of the list (360x740, scrolled to the bottom) it covered the
-       bottom 10px of the last card and its date. The foot is the button's
-       height and its offset, the same figure `scroll-padding-bottom` uses
-       there for a focused row. */
-@media (max-width: 599.98px) {
-  #tab-reminders:has(> .dock-fab) {
-    padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
-  }
-}
-
 /* Only a pointer hides the chip's menu until the chip is pointed at. On touch the
    last tap leaves the row matching :hover, so a hide rule out-ranked the
    `(hover: none)` show rule and left a 44x24 button invisible yet tappable. */
 @media (hover: hover) {
-  #entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
+  #entry-list .link-connection > .menu-wrap {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    align-items: center;
     opacity: 0;
+    transition: opacity var(--ui-base) var(--ease-out);
   }
 
-  #entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
-  #entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
+  #entry-list .link-connection:is(:hover, :focus-within) > .menu-wrap,
+  #entry-list .link-connection > .menu-wrap:has([aria-expanded="true"]) {
     opacity: 1;
   }
-}
 
-@media (hover: hover) and (min-width: 600px) {
-  /* **The ⋯ is the strip's one part that is always there** (the owner, on the
-     Reminders row: the kebab sat under the date, both right edges at 1230, and
-     a plain click on it was intercepted until the row was hovered). It takes
-     presses at rest, and the time stops short of it by a gap
-     (1.75rem is the 28px button), so the two never share pixels.
-     The snoozes and Edit still lie over the time while the row is pointed at. */
-  #reminder-groups li .entry-meta > .entry-actions > .menu-wrap {
-    pointer-events: auto;
+  /* The words fade out under it, whatever the card's ground is. */
+  #entry-list .link-connection:is(:hover, :focus-within) > .chip.link > .ph-text {
+    mask-image: linear-gradient(to left, transparent var(--space-6), currentColor calc(var(--space-6) + var(--space-7)));
   }
 }
 
@@ -3212,30 +2914,28 @@ button.answer-figure-open {
 
    The landing, once, when first shown: the third cell drifts in from
    further along its lift, turns the last 10 degrees to its tilt, passes its
-   place by a hair and settles back; its shadow fades in under it as it
-   lands. The two settled cells do not move. */
+   place by a hair and settles back; its shadow deepens under it as it
+   lands. The two settled cells do not move. It is solid from the first
+   frame: it faded in from nothing, so a slow load, or a landing held at its
+   start (idle, off screen), showed a logo with a cell missing (owner,
+   2026-12-22). */
 @keyframes emblem-arrive {
   0% {
-    opacity: 0;
     transform: translate(7%, -7%) rotate(-10deg);
     animation-timing-function: var(--ease-out);
-  }
-  20% {
-    opacity: 1;
   }
   72% {
     transform: translate(-0.8%, 0.8%) rotate(1.5deg);
     animation-timing-function: var(--ease-in-out);
   }
   100% {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes emblem-shadow-arrive {
   0% {
-    opacity: 0;
+    opacity: 0.4;
     transform: translate(7%, -4%);
     animation-timing-function: var(--ease-out);
   }
@@ -3427,27 +3127,17 @@ button.answer-figure-open {
 }
 
 /* **The person's own mark** (INBOX 409), generated from the profile name
-   (`nameMark`, app.js). It replaced a glyph avatar in the label row, which
-   a component file (08-consistency.css until UI plan 13b) hides on the user's side on purpose, so the mark is
-   not in the row and not in the flow: it sits on the bubble's top right
-   corner, a third off, the way a badge sits on a card. 18px at -6px ends
-   12px in from the edge, clear of the text's box (12.8px of padding in:
-   at -5px a full first line's box ran under it), and stays inside the
-   list's 6.4px side padding, which clips sideways. -7px on top ends it
-   above the first line's box, whose wrapped trailing space hangs past the
-   padding at a phone's width.
-   The bubble is `position: relative` already (the action row hangs off
-   it). Measured by scratchpad/ui-sweeps/chatmarks.js: the bubble's width,
-   height, padding and text position are the same with it as without. */
+   (`nameMark`, app.js). It ends the question's foot line, after the time
+   (`.msg.user .msg-actions`): on the bubble's corner it was cut by the pane's
+   edge at the top of a chat and lay over the words at a phone's width. */
 .msg-user-mark {
   position: absolute;
-  top: -7px;
-  right: -6px;
+  top: calc(100% + var(--space-1) + (var(--target-min) - 18px) / 2);
+  right: 0;
   width: 18px;
   height: 18px;
   line-height: 0;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hair-md);
   pointer-events: none;
 }
 
@@ -3566,6 +3256,47 @@ button.answer-figure-open {
   border-left: 3px solid var(--accent-soft);
 }
 
+/* **In the transcript an answer is the page, not a card on it.** A bordered,
+   tinted box with an accent edge held every table, code card and step fold in
+   a second box, and its text started 30px in from the composer under it. The
+   question keeps its bubble, so the two voices still differ at a glance. */
+#chat-messages > .msg.assistant {
+  /* The whole column, so its cards end where the question and the composer do (82% stopped 169px short at 1440). */
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#chat-messages > .msg.assistant .bubble-answer,
+#chat-messages > .msg.assistant .step-answer {
+  padding-inline: 0;
+}
+
+#chat-messages > .msg.is-generating::before {
+  left: calc(var(--space-2) * -1);
+  top: 0;
+  bottom: 0;
+}
+
+/* The card's bar and its table or code meet its edges: the plain snippet's
+   padding (01-forms-settings.css) reached these too and boxed them twice. */
+#chat-messages .code-block:has(> .code-bar) {
+  padding: 0;
+  background: none;
+}
+
+#chat-messages .md-table-block > .md-table-wrap {
+  border-radius: 0;
+}
+
+#chat-messages .md-table-block .md-table {
+  border: 0;
+}
+
 .msg.assistant .msg-role {
   letter-spacing: 0.01em;
   color: var(--accent-text);
@@ -3584,7 +3315,6 @@ button.answer-figure-open {
 :root[data-palette="utilitarian"] :where(.rich-picker-group):is(.rich-picker-group, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.note-embed-head):is(.note-embed-head, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.doc-prose-group):is(.doc-prose-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-export-card .wb-export-label):is(.wb-export-card .wb-export-label, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.wb-tool-section-label):is(.wb-tool-section-label, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.dash-widgets-group-label):is(.dash-widgets-group-label, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.wb-panel-group-label):is(.wb-panel-group-label, #palette-list li.palette-group-header),
@@ -3631,28 +3361,14 @@ button.answer-figure-open {
   font-size: 0.86em;
 }
 
-/* The composer reads as one control rather than three loose boxes. */
-.chat-composer {
-  gap: var(--space-3);
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--border);
-  align-items: flex-end;
-}
-
 .chat-composer #chat-input {
   margin: 0;
-  padding: var(--space-5) var(--space-6);
-  border-radius: calc(var(--radius) * 0.8);
   /* `.row input, .row select { flex: 1 }` does not match a textarea, and the
      box collapsed to its intrinsic width the moment it stopped being an
      <input>. min-width: 0 for the usual reason, a flex item refuses to
      shrink below its content without it (invariant 2). */
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.chat-composer button {
-  padding: var(--space-4) var(--space-6);
 }
 
 /* Conversation list: a clear active row with an accent spine. */
@@ -3980,11 +3696,9 @@ button.answer-figure-open {
    in a dark well. One selected state for both forms, as DESIGN.md says. */
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control label:has(input[type="radio"]:checked),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control input[type="radio"]:checked + span {
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  color: var(--ink);
-  /* The selected segment's ring is the control edge (3:1), not an 8% ink
-     tint: the 11% fill alone measured 1.25:1 against its well (INBOX 464). */
-  box-shadow: inset 0 0 0 1px var(--control-edge);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: var(--pick-ring);
 }
 
 .timeline-custom-range {
@@ -4236,7 +3950,7 @@ button.answer-figure-open {
   overflow: visible;
 }
 
-/* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Unpin all, Suggest links and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode
@@ -4850,7 +4564,11 @@ button.answer-figure-open {
   font-size: var(--text-sm);
 }
 
-.faded-dismiss {
+/* Pacing menu, then the dismiss, in the card's one control column. */
+.faded-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   justify-self: end;
 }
 
@@ -4883,11 +4601,6 @@ button.answer-figure-open {
    weight, not size: the clock is ink rather than accent, and the secondary
    pills are quiet and their own width. Full keeps its labels over their rows,
    its two-line hints and its spacing; Compact is the view that folds. */
-#tab-dashboard[data-density="full"] .dash-clock-time {
-  font-size: var(--text-h1);
-  font-weight: 600;
-  color: var(--ink);
-}
 
 /* **The tool list as a grid, not a page** (INBOX 424 m): fifty-odd tools, one
    full-width row each with its whole description, made Tools 6,901px tall at
@@ -4907,16 +4620,6 @@ button.answer-figure-open {
   gap: var(--space-1) calc(var(--space-5) + 2 * (var(--space-3) + 1px));
 }
 
-/* A group's head (INBOX 71) spans both columns; the space above it is what
-   separates one group from the last, so the first has none. */
-#tool-list > li.tool-group-head {
-  grid-column: 1 / -1;
-  margin-top: var(--space-3);
-  display: flex;
-  justify-content: space-between;
-}
-
-
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */
 #entry-list > li > .entry-meta {
@@ -4931,16 +4634,6 @@ button.answer-figure-open {
   margin-bottom: var(--space-3);
 }
 
-#tool-list > li.tool-group-head:first-child {
-  margin-top: 0;
-}
-
-#tool-list .tool-group-fold {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  min-height: var(--target-min);
-}
 #tool-list:not(.is-filtering) > li.is-folded {
   display: none;
 }

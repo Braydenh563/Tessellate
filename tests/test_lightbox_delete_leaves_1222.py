@@ -24,9 +24,11 @@ def test_delete_and_rename_in_the_viewer_reach_its_list_and_the_gallery():
     source = (JS_DIR / "lightbox-read.js").read_text(encoding="utf-8")
     script = (
         """
-const window = { openLightbox: { parts: {} }, prompt: () => "new.png" };
+const document = { activeElement: null };
+const window = { openLightbox: { parts: {} }, };
+const promptDialog = async () => "new.png";
 let modelStatus = null, rows = [], painted = 0;
-const kebabMenu = (r) => { rows = r; return { remove() {}, querySelector: () => ({ style: {} }) }; };
+const kebabMenu = (r) => { rows = r; return { remove() {}, contains: () => false, querySelector: () => null }; };
 const confirmDialog = async () => true, toast = (m) => { throw new Error(m); };
 const apiJson = async () => ({ undo_token: "t", original_name: "new.png" });
 const pushTokenUndo = () => {}, pushRequestUndo = () => {}, voiceLine = () => "";
@@ -37,7 +39,8 @@ const renderLibraryImagesGallery = async () => { painted += 1; };
 (async () => {
   const items = [1, 2, 3].map((id) => ({ id, filename: `p${id}.png` }));
   const seen = [];
-  const lb = { items, index: 1, closed: 0, topActions: { insertBefore() {} }, renderInfo() {} };
+  const lb = { items, index: 1, closed: 0, topActions: { insertBefore() {} }, renderInfo() {}, overlay: { isConnected: true },
+    img: { classList: { contains: () => false } }, shownText: () => "", mediaId: () => null, openTabRow: { label: "Open in a new tab" } };
   lb.show = (i) => { lb.index = (i + items.length) % items.length; seen.push(items[lb.index].id); lb.syncMoreMenu(items[lb.index]); };
   lb.close = () => { lb.closed += 1; };
   window.openLightbox.parts.menu(lb);

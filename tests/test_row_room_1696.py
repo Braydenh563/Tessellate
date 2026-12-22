@@ -20,7 +20,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
@@ -93,7 +92,6 @@ def test_fractions_round_away_from_the_row():
 
 def test_every_sidebar_pick_goes_through_the_one_helper():
     sites = {
-        "settings-find.js": "nearestScrollParent.reveal(link, box, !still);",
         "library-contents-more.js": "    nearestScrollParent.reveal(target);\n  };\n  const expanded",
         "manual.js": "if (current) nearestScrollParent.reveal(current.jump, contents);",
     }
@@ -102,12 +100,10 @@ def test_every_sidebar_pick_goes_through_the_one_helper():
     #: The Settings nav, and the notes sidebar: its pick redraws it inside the row's click, so the list's own listener reads the redrawn row.
     #: A frame after the switch (INBOX 1111): the walk's style reads laid the window out inside the press.
     assert 'afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);' in SETTINGS
-    assert """$("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));""" in SETTINGS
+    assert """$("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });""" in SETTINGS
     #: The helper and the sidebar's wiring stay out of the eager scripts' gzip budget (notes-list.js and menus.js).
     for name in ("notes-list.js", "menus.js"):
         assert "nearestScrollParent.reveal" not in (JS / name).read_text(encoding="utf-8"), name
-    #: The follow's old 8px pad is gone, not kept beside the helper.
-    assert "const pad = 8;" not in unwrapped((JS / "settings-find.js").read_text(encoding="utf-8"))
 
 
 def test_a_short_window_scrolls_the_manual_contents_rather_than_squeezing_them():

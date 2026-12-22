@@ -632,28 +632,27 @@ async function libraryNewDocument(fileType = null) {
 //: The caret beside New document: the Documents list's own type picker, built
 //: once the table is in (renderLibraryDocuments loads it).
 function libraryDocsNewMount() {
-  //: New diagram beside New document (1679, open item: the list offered none on an empty install or at 390). Built here, not in
-  //: index.html, which is capped at a fixed element count; the same door as the Create menu's (`diagramModel.door`, documents-mermaid.js).
+  //: New diagram in the dock's more menu (1679, open item: the list offered none on an empty install or at 390; an unlabelled
+  //: icon after the filled button until 2026-12-22). Built here, not in index.html, which is capped at a fixed element count; the same door as the Create menu's (`diagramModel.door`, documents-mermaid.js).
   {
     const open = async () => {
       await ensureModule("library");
       await diagramModel.door({ doc: true });
     };
-    const head = $("library-docs-new")?.closest(".split-button");
-    if (head && !$("library-docs-new-diagram")) {
+    const more = $("library-docs-more-menu");
+    if (more && !$("library-docs-new-diagram")) {
       const b = document.createElement("button");
       b.id = "library-docs-new-diagram";
       b.type = "button";
-      b.className = "ghost small icon-only";
-      b.title = "New diagram";
-      setLabel(b, "ph:flow-arrow");
-      b.setAttribute("aria-label", "New diagram");
+      b.className = "doc-dock-menu-item";
+      b.title = "Start a diagram as a document";
+      setLabel(b, "ph:flow-arrow New diagram");
       b.addEventListener("click", open);
-      head.after(b);
+      $("library-docs-import").before(b);
     }
-    //: Today (L-documents-64): the day's document, opened or made from the "Daily" template, beside New
-    //: diagram. The day's title is the template's own (`docTemplateFill`), so the button and the gallery row agree by one spelling.
-    if (head && !$("library-docs-today")) {
+    //: Today (L-documents-64): the day's document, opened or made from the "Daily" template, before the
+    //: more menu, so the filled button stays the row's last. The day's title is the template's own (`docTemplateFill`), so the button and the gallery row agree by one spelling.
+    if (more && !$("library-docs-today")) {
       const b = document.createElement("button");
       b.id = "library-docs-today";
       b.type = "button";
@@ -673,7 +672,7 @@ function libraryDocsNewMount() {
         if (doc) openDocument(doc.id);
         else await window.createDocument(template);
       });
-      head.after(b);
+      more.before(b);
     }
     const empty = $("library-docs-empty");
     if (empty && !$("library-docs-empty-diagram")) {

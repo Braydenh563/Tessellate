@@ -438,13 +438,17 @@ process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }),
 
 
 def test_a_held_note_card_says_it_needs_a_category() -> None:
-    """L-general-615 remainder: a held note's card showed only "Uncategorised"; a review mark now says it waits on a pick."""
+    """L-general-615 remainder: a held note's card showed only "Uncategorised". The category chip itself says it waits on a
+    pick (design pass, 2026-12-22: "Uncategorised" and "Needs a category" side by side was one fact twice)."""
     from tests._app_js import app_js_text
 
     src = app_js_text()
-    assert 'chip("ph:tray Needs a category", "review held-mark"' in src
-    i = src.index('chip("ph:tray Needs a category"')
-    guard = src[src.rindex("if (", 0, i) : i]
+    start = src.index("function heldCategoryMark(entry, categoryChip)")
+    body = src[start : src.index("\n  }\n", start)]
+    guard = body[: body.index("return;")]
     for need in ('entry.category === "Uncategorised"', 'entry.filing_state !== "pending"', "!entry.user_filed", "categoryChip"):
         assert need in guard, need
-    assert "openCategoryChipMenu(categoryChip, entry)" in src[i - 300 : i]
+    assert 'categoryChip.classList.add("review", "held-mark")' in body
+    assert '.textContent = "Needs a category"' in body
+    assert "chip(" not in body, "the category chip says it; no second chip beside it"
+    assert "heldCategoryMark(entry, categoryChip);" in src

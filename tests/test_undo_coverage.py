@@ -502,7 +502,7 @@ EXEMPT: dict[str, str] = {
     "capture-stage.js:attachCaptureFiles": "send: part of saving the capture card; attaches the staged files to the note just made; the note's own Undo (announceSavedNote) takes the note and its files back",
     "quick-note.js:createNoteSafely": "inverse: the one door for saving a new note; each caller offers the saved note's Undo (announceSavedNote, pushEntryCreateUndo, the paste toast's Bin); a held note is not on the server yet",
     "chat-turn.js:offerReminder": "read: reads a reminder out of the message (/reminders/suggest); the chip that makes one pushes Undo",
-    "lightbox-view.js:openLightbox": "auth: a two-minute link to one file for the system browser; no user data",
+    "lightbox-view.js:openTab": "auth: a two-minute link to one file for the system browser; no user data",
     "diagram-ai.js:ask": "read: asks /drafts/diagram-ask for a change to show as a preview; nothing is written until Apply",
     "diagram-ai-kinds.js:ask": "read: the same /drafts/diagram-ask preview for a mind map, timeline or sequence; Apply is the one write, with its Undo",
     "diagram-ai.js:applyPreview": "board: the change goes in through the builder's own history (h.commit, Ctrl+Z); the POST only names the saved version",
@@ -666,7 +666,7 @@ EXEMPT: dict[str, str] = {
     "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
     "library-render.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
     "library-ocr-readers.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
-    "lightbox-read.js:buildMoreMenu": "read: menu of analysis actions on a picture",
+    "lightbox-read.js:lightboxJobs": "read: menu of analysis actions on a picture",
     "lightbox-actions.js:reevaluateEntry": "read: asks the model to re-check a note, applied through renderReevaluateResult",
     "entry-card.js:renderInlineAction": "read: asks the model about a note",
     "margin-reader.js:marginAsk": "read: reads or asks the model; shows a result, writes nothing",
@@ -688,6 +688,7 @@ EXEMPT: dict[str, str] = {
     "questions-view.js:initQuestionsView": "job: starts or stops work or a model; deletes no user data",
     "quickadd.js:noteOffersFetch": "read: reads or asks the model; shows a result, writes nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
+    "reminder-notify.js:openSystemSettings": "settings: opens the system's own settings window; the app changes nothing",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:restartMemoryMap": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",
@@ -910,7 +911,7 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
     #: documents-complete.js: what the word menu learned while typing, which nobody set and nobody could undo.
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
-    assert opted == {"dashboard.js", "documents-complete.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+    assert opted == {"dash-hero.js", "dashboard.js", "documents-complete.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
 
 
 def test_the_feature_model_reset_reads_its_count_and_can_be_undone():

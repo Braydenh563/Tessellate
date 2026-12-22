@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import consent_store
+from tessellate.ai import card_amend, consent_store
 
 #: What a yes is made of. A message is consent when, after the fillers are
 #: dropped, it is only these (so "yes please" and "ok go ahead" are, and "yes
@@ -107,7 +107,13 @@ def read(question: str, history: list[dict] | None) -> dict | None:
     consent only ever reaches the card of the last assistant turn."""
     last = (history or [{}])[-1] if history else {}
     label = str(last.get("pending_act") or "").strip()
-    verdict = says(question) if label and str(last.get("answer") or "").strip() else None
-    if verdict is None:
+    if not label or not str(last.get("answer") or "").strip():
         return None
-    return {"verdict": verdict, "label": label, "id": str(last.get("pending_id") or "")}
+    key = str(last.get("pending_id") or "")
+    if (verdict := says(question)) is not None:
+        return {"verdict": verdict, "label": label, "id": key}
+    from tessellate.core import deps
+    from tessellate.core.config import user_now
+
+    due = card_amend.new_due(str(question or ""), key, user_now(deps.get_config()).replace(tzinfo=None))
+    return None if due is None else {"verdict": "when", "label": label, "id": key, "due": due}

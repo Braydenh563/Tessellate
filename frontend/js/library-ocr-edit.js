@@ -80,7 +80,7 @@ onSurface("ocr", () => {
   //: the same chip a selected passage gets, `kind: "reading"` so it is named
   //: by its file and page rather than by a line number), the box stays empty
   //: for the question, and a toast says what happened and how to undo it.
-  $("ocr-to-chat")?.addEventListener("click", () => {
+  $("ocr-to-chat")?.addEventListener("click", async () => {
     const text = ocrAllText();
     if (!text) return toast("There is nothing to ask about yet. Read the page first.", "info");
     if (typeof attachSelectionContext !== "function") return toast("The chat isn't available right now.", "info");
@@ -88,7 +88,7 @@ onSurface("ocr", () => {
     const pdf = ocrIsPdf(ocrWorkspaceCurrent);
     const where = pdf ? `${name}, page ${ocrWorkspacePage + 1}` : name;
     closeOcrWorkspace();
-    const agentOn = attachSelectionContext({
+    const agentOn = await attachSelectionContext({
       quiet: true,
       kind: "reading",
       title: where,

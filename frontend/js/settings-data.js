@@ -98,6 +98,7 @@
     setLabel(verdict, `${icon} ${words}`);
     //: `.linklike` (DESIGN.md's recipe for a word made clickable in prose): the status named a record with no way to it
     //: (INBOX 431). Jumps to the list rather than repeating its facts; `privacy-range-note` states those once already.
+    const all = (ledger ? receipt.ledger?.destinations : receipt.destinations) || [];
     const jump = document.createElement("button");
     jump.type = "button";
     jump.className = "linklike";
@@ -105,7 +106,7 @@
     //: `openSettingsModal`'s own deep-link path (this section is already open, so it only scrolls and rings
     //: `flashRevealed`, the same cue every catalogue row lands with, INBOX 430).
     jump.addEventListener("click", () => openSettingsModal("privacy", "privacy-destinations"));
-    verdict.append(" ", jump);
+    if (all.length) verdict.append(" ", jump); // an empty list has nothing to jump to
     for (const button of document.querySelectorAll("#privacy-range [data-range]")) {
       const on = button.dataset.range === privacyRange;
       button.setAttribute("aria-pressed", String(on));
@@ -120,7 +121,6 @@
       `Since ${since ? whenText(since) : "this launch"}. ` +
       `${local.toLocaleString()} connection${local === 1 ? "" : "s"} stayed on this computer ` +
       "(your model and the app's own window) and are counted, not listed.";
-    const all = (ledger ? receipt.ledger?.destinations : receipt.destinations) || [];
     //: A name lookup followed by a connect to the address it returned is one
     //: visit, and the connect row carries the name: `privacyGroups` puts them
     //: in one row, and a lookup that led nowhere still has its own (it is a
@@ -128,7 +128,8 @@
     const groups = privacyGroups(all);
     const list = $("privacy-destinations");
     list.replaceChildren(...groups.map(privacyDestinationRow));
-    $("privacy-empty").classList.toggle("hidden", groups.length > 0);
+    //: The verdict above says "nothing left" already; this line only carries a record that could not be read.
+    $("privacy-empty").classList.add("hidden");
   }
 
   async function renderPrivacyReceipt() {
@@ -175,14 +176,16 @@
     else where?.classList.add("hidden");
 
     //: The Account facts shape, a label column and a value column: the switches, then what only a press reaches.
-    const facts = (id, items, words) => $(id).replaceChildren(...(items || []).map((item) => {
+    const facts = (id, items) => $(id).replaceChildren(...(items || []).map((item) => {
       const li = document.createElement("li");
       const name = Object.assign(document.createElement("span"), { className: "account-fact-label", textContent: item.label });
-      li.append(name, Object.assign(document.createElement("span"), { textContent: words(item) }));
+      li.append(name, Object.assign(document.createElement("span"), { textContent: item.reaches }));
+      //: On or off is the row's answer, so it stands at the row's end, not as the first word of a sentence.
+      if ("on" in item) li.append(Object.assign(document.createElement("span"), { className: item.on ? "privacy-switch-on" : "muted", textContent: item.on ? "On" : "Off" }));
       return li;
     }));
-    facts("privacy-switches", receipt.switches, (item) => `${item.on ? "On" : "Off"}. ${item.reaches}`);
-    facts("privacy-on-request", receipt.on_request, (item) => item.reaches);
+    facts("privacy-switches", receipt.switches);
+    facts("privacy-on-request", receipt.on_request);
     $("privacy-offline-lock").checked = Boolean(receipt.offline_lock);
   }
 
@@ -300,7 +303,7 @@
     if (!line) return;
     const runs = await apiJson("/jobs/last-runs", { silent: true, cacheMs: 1000 }).catch(() => null);
     const run = runs?.jobs?.find((job) => job.kind === "backup");
-    line.textContent = backupScheduleWords(run, backups[0]);
+    line.textContent = backupScheduleWords(run, backups.find((b) => b.latest) || backups[0]);
   }
 
   //: The second place each backup goes (`backup_copy_dir`): a path on the server's
@@ -348,14 +351,6 @@
     list.replaceChildren();
     if (!backups) return;
     renderBackupSchedule(backups).catch(() => {});
-    //: The line beside Back up now reads the newest backup (1031 SH16: it was
-    //: empty while the daily one sat listed); a "Saved ..." the button just
-    //: wrote is left to say its own thing.
-    const status = $("backup-status");
-    const newest = backups.find((b) => b.latest) || backups[0];
-    if (status && newest && (!status.textContent || status.textContent.startsWith("Last backup"))) {
-      status.textContent = `Last backup ${relativeTime(newest.created_at)}.${newest.origin_words ? ` ${newest.origin_words}.` : ""}`;
-    }
     for (const item of backups) {
       const li = document.createElement("li");
       const row = document.createElement("div");
@@ -788,7 +783,7 @@
     paintClearRow(
       "clear-guide-what",
       "clear-guide",
-      turns ? `${settingsClearCount(turns, "question", "questions")} in the Guide's conversation, kept in this window only.` : "The Guide's conversation is empty.",
+      turns ? `${settingsClearCount(turns, "question", "questions")} in the Atlas guide's conversation, kept in this window only.` : "The Atlas guide's conversation is empty.",
       turns
     );
     const dismissed = await apiJson("/suggestions/dismissed", { silent: true }).catch(() => null);
@@ -933,8 +928,8 @@
     await ensureModule("helpChat");
     helpChatNewChat();
     settingsClearDone(
-      { kind: "guide", changes: [], words: "Cleared the Guide's conversation", data: { turns } },
-      `Cleared the Guide's conversation (${settingsClearCount(Math.ceil(turns.length / 2), "question", "questions")}).`
+      { kind: "guide", changes: [], words: "Cleared the Atlas guide's conversation", data: { turns } },
+      `Cleared the Atlas guide's conversation (${settingsClearCount(Math.ceil(turns.length / 2), "question", "questions")}).`
     );
   });
 
@@ -971,7 +966,7 @@
   // so.
 
   //: Not a change the person made (a mirrored copy, a counter), or not one to keep.
-  const SETTINGS_HISTORY_SKIP = new Set(["ui_state", "settings_history"]);
+  const SETTINGS_HISTORY_SKIP = new Set(["ui_state", "settings_history", "word_tune"]); //: word_tune: learned while typing, not a choice
   const SETTINGS_HISTORY_SECRET = /key|token|secret|password|salt|hash/i;
 
   //: A value as a person reads it, short: on/off for a switch, the words for text.

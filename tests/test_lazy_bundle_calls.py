@@ -111,7 +111,9 @@ def _entry_points() -> dict[str, set[str]]:
     #: lazy-entries.js's own stand-ins: `installStandIns({...})` blocks, and
     #: `installCharacterStandIns([...])` for the characters bundle.
     extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    for text in re.findall(r"installStandIns\(\{(.*?)\n\}\);", extra, re.S):
+    #: The board sidebar's doors, installed by the board bundle.
+    extra += (FRONTEND / "js" / "whiteboard-library-state.js").read_text(encoding="utf-8")
+    for text in re.findall(r"^ *installStandIns\(\{(.*?)\}\);$", extra, re.S | re.M):
         for name, names in re.findall(r"^\s*(\w+):\s*\[(.*?)\]", text, re.M | re.S):
             out.setdefault(name, set()).update(re.findall(r'"(\w+)"', names))
     for names in re.findall(r"installCharacterStandIns\(\[(.*?)\]", extra, re.S):
@@ -161,7 +163,8 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
-    "wiring.js:compressChatContext": "the Compress button awaits `lazyScript(\"/js/chat-late.js\")`, the file it is in, and says so when that fails (bug hunt 2026-12-22)",
+    "chat.js:compressChatContext": "the menu row awaits `lazyScript(\"/js/chat-late.js\")`, the file it is in, and says so when that fails (bug hunt 2026-12-22)",
+    "usage-ledger.js:compressChatContext": "the size popover's button awaits the same file the same way (bug hunt 2026-12-22)",
     "navigation-tabs.js:docIsOpen": "read only when leaving the Documents tab (`from === \"documents\"`), which shows only after openDocumentsTab loaded the library bundle; a tab change before that is not from Documents (L-documents-184)",
     "editor-boot.js:editorTokenAt": "takeBack returns at once unless `editorMenuState.byButton` is set, which editorOpenMenuByShortcut sets only after the menu opened, and the menu is editor.js's (L-documents-1352)",
     "editor-boot.js:editorHandleInput": "called only when `typeof editorHandleInput` says the bundle is in, or after editorEnsureSurfaceModule awaited it (L-general-153)",
@@ -397,9 +400,9 @@ REACHED_AFTER_LOAD = {
     #: before it shows any section, and every call below runs from a section
     #: that is on screen or a search field inside the open dialog. With the
     #: bundle absent (a failed fetch) Settings keeps its nav, the section filter
-    #: and the arrow keys, and these index and result extras are simply not
+    #: and the arrow keys, and these row and result extras are simply not
     #: drawn, which is the intended degradation.
-    "settingsIndexWatchSection": "settingsUi, awaited by openSettingsModal before a section is shown",
+    "settingsSectionOpened": "settingsUi, awaited by openSettingsModal before a section is shown",
     "renderHelpTopics": "settingsUi, called when Help is shown or Settings is first searched, both inside the open dialog that awaited the bundle",
     "renderCredits": "settingsUi, awaited by openSettingsModal two lines before the call",
     "openSettingRow": "settingsUi, awaited on the line of the call in openSettingsModal's popped-out Appearance branch",
@@ -530,7 +533,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "categories-panel.js:manageCountButton": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageRecent": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageSorted": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
-    "chat-turn.js:commitStagedDocuments": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
     "chat-turn.js:docSurfaceById": "typeof-guarded with a designed fallback (the textarea's own text) when documents.js has never loaded",
     "chat-turn.js:setAtlasMood": "typeof-guarded cue: a mood is stale a moment later, and there is no face to move before the characters arrive",
     "doc-agent-review.js:docCmView": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",

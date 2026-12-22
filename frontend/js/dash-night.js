@@ -195,13 +195,8 @@
 
   //: The card, then the open questions count and the oldest one (I3).
   //: L-general-697: the day's forgotten connection, two old unlinked notes; none without a pair.
-  async function renderForgottenConnection(body) {
-    let found;
-    try {
-      found = await apiJson("/resurface/connection", { silent: true });
-    } catch {
-      return;
-    }
+  async function renderForgottenConnection(body, asked) {
+    const found = await asked;
     if (!found || !found.pair) return;
     const lead = Object.assign(document.createElement("p"), { className: "muted night-connection", textContent: "Two notes you never linked, written months apart:" });
     const list = Object.assign(document.createElement("ul"), { className: "dash-list" });
@@ -220,22 +215,23 @@
       li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
       list.append(li);
     }
-    body.append(lead, list);
+    const head = Object.assign(document.createElement("div"), { className: "row align-center" });
+    head.append(lead, adaptPace.menu("resurface", "this pair of notes"));
+    body.append(head, list);
   }
 
   async function renderNightWidget(body) {
-    await renderNightCard(body);
-    await renderForgottenConnection(body);
+    //: **The three reads leave together** (dashstay): one after another, the card grew a row three round trips
+    //: after its first paint, past the first snapshot when a server answers each in 2s.
+    const latest = apiJson("/night/latest", { silent: true });
+    const connection = apiJson("/resurface/connection?unprompted=1", { silent: true }).catch(() => null);
+    const questions = apiJson("/questions/summary", { silent: true }).catch(() => null);
+    await renderNightCard(body, latest);
+    await renderForgottenConnection(body, connection);
     //: I9: the card's own way into Settings, What it learned (all kinds); the
     //: open-questions line below has its own, kept to questions.
     const manageAll = () => body.appendChild(openSettingsModal.learnedLink(""));
-    let summary;
-    try {
-      summary = await apiJson("/questions/summary", { silent: true });
-    } catch {
-      manageAll();
-      return;
-    }
+    const summary = await questions;
     if (!summary || !summary.open) {
       manageAll();
       return;
@@ -262,10 +258,10 @@
     manageAll();
   }
 
-  async function renderNightCard(body) {
+  async function renderNightCard(body, latest) {
     let card;
     try {
-      card = await apiJson("/night/latest", { silent: true });
+      card = await latest;
     } catch {
       surfaceFailed(body, "what Atlas found", () => renderNightWidget(body));
       return;

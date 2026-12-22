@@ -127,7 +127,7 @@ def _next_questions(question: str, shape: str, terms: list[str], views: list[Not
 # --- a spoken reference, read against the turn before ----------------------------------
 
 _MORE = lazy_compile(
-    r"^\s*(?:(?:and |so )?(?:tell me more|more|go on|continue|keep going|say more|what else(?: (?:is there|do i have))?|anything else|is there (?:any)?more)|and|more please|"
+    r"^\s*(?:(?:and |so )?(?:tell me more|more|go on|continue|keep going|say more|what else(?: (?:is there|do i have))?|anything (?:else|more)|what more|is there (?:any)?more)|and|more please|"
     r"more about (?:that|it|this|those)|(?:and |what about |what are )?the (?:others|rest|other ones))[\s?.]*$",
     re.I,
 )

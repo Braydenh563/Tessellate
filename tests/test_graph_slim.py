@@ -16,6 +16,7 @@ every other caller.
 from __future__ import annotations
 
 import re
+from datetime import timedelta
 from pathlib import Path
 
 from tessellate.core import deps
@@ -50,6 +51,8 @@ def test_slim_leaves_out_the_defaults_and_full_is_unchanged(client):
     # Seconds, still an ISO time with its zone.
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00", sa["created_at"])
     assert sa["preview"] == fa["preview"] and sa["words"] == fa["words"]
+    # A note never changed since it was made says its time once (L-graph-2602).
+    assert "updated_at" not in sa and "updated_at" in fa
     link = next(e for e in slim["edges"] if e.get("kind") == "link")
     assert "reason" not in link and "link_type" not in link and "reason_confidence" not in link
     full_link = next(e for e in full["edges"] if e.get("kind") == "link")
@@ -97,3 +100,14 @@ def test_slim_also_drops_what_the_map_never_reads(client):
     fill = text[text.index("function graphFill(") :]
     fill = fill[: fill.index("\n}\n")]
     assert 'n.space_id ??= "default"' in fill and "e.two_way ??= false" in fill
+
+
+def test_slim_keeps_an_updated_time_that_differs_and_the_map_fills_the_rest(client):
+    note = client.post("/entries", json={"content": "gamma note"}).json()
+    with deps.get_db().session() as session:
+        row = session.get(Entry, note["id"])
+        row.updated_at = row.created_at + timedelta(days=2)
+        session.commit()
+    node = next(n for n in client.get("/graph?slim=1").json()["nodes"] if n["id"] == note["id"])
+    assert node["updated_at"] > node["created_at"]
+    assert "n.updated_at ??= n.created_at" in frontend_text("graph-render.js")

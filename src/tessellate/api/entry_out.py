@@ -12,7 +12,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_gist, filing_certainty
+from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
 from tessellate.core import cjk
 from tessellate.api.edit_conflicts import content_hash
 from tessellate.api.schemas import (
@@ -27,6 +27,11 @@ from tessellate.entry import filing_offer, manager, manager_links, manager_purge
 from tessellate.entry import properties as note_properties
 from tessellate.entry import service as entry_service
 from tessellate.repo import memberships, relation_types
+
+
+def _paced_tags(offered: list[str]) -> list[str]:
+    """As many suggested tags as the learned pace allows (never under one)."""
+    return offered[: adapt_feeds.limit("tag", len(offered))] if len(offered) > 1 else offered
 
 
 def to_out(
@@ -88,7 +93,7 @@ def to_out(
             entry.ai_confidence, user_filed=bool(getattr(entry, "user_filed", False))
         ),
         tag_suggest_off=bool(getattr(entry, "tag_suggest_off", False)),
-        suggested_tags=(offered := tag_suggestions.open_suggestions(entry)),
+        suggested_tags=(offered := _paced_tags(tag_suggestions.open_suggestions(entry))),
         suggested_tag_reasons=tag_reasons.reasons(content, offered),
         #: Never a private note's: derived from its text, as its suggestions
         #: are (tests/test_private_suggested_tags.py).

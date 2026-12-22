@@ -27,4 +27,5 @@ def test_the_figure_is_the_caret_line_of_the_last_line_and_only_from_200_lines()
 
 def test_the_readout_appends_it_after_the_column_and_before_the_selection():
     assert 'const through = stats.through >= 0 ? ` · ${stats.through}%` : "";' in DOCS
-    assert "`Ln ${stats.line}, Col ${stats.column}${through}${selection}`" in DOCS
+    # The line ending's name follows, last, when it is not LF (4c71a170b0, L-documents-2125).
+    assert '`Ln ${stats.line}, Col ${stats.column}${through}${selection}${docEolName() ? ` · ${docEolName()}` : ""}`' in DOCS

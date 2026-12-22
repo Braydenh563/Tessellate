@@ -5,6 +5,14 @@
 // `openFeatures`, Quick access and `paletteAbouts` (below) wait
 // for it. It is not a `LAZY_ENTRY_POINTS` stand-in on purpose: its callers read
 // the array straight away, and a stand-in returns a promise.
+//: What the palette caught from the field it was opened over (`paletteCaught`,
+//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
+//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
+//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
+function paletteCaughtNow() {
+  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
+}
+
 //: Two of the palette's row helpers live here, not in settings-panes.js (boot): every caller
 //: (the palette, Quick access, Tools and features) loads this file first, and the boot
 //: scripts have no room (test_static_compression.py).
@@ -179,7 +187,7 @@ function featureCatalog() {
     ]},
     { group: "Plan & focus", items: [
       { name: "Reminders", desc: "Due dates with priority, repeats, snooze and notifications.", tab: "reminders" },
-      { name: "Magic add", desc: "Type “call mum tomorrow evening” and Atlas schedules it.", reveal: "reminder-magic" },
+      { name: "Reminders in plain words", desc: "Type “call mum tomorrow evening” and Atlas schedules it.", reveal: "reminder-magic" },
       { name: "Focus timer", desc: "A ring timer with 5 to 60 minute presets or any length from 1 to 180, optional breaks, a chime at the end and today's focused minutes.", reveal: "widget-focus" },
       { name: "Digest", desc: "Your day from the notes with no AI, and an AI recap of the week on request.", reveal: "widget-digest" },
       { name: "Tensions", desc: "Find where your notes contradict each other, a decision reversed, a date that moved.", reveal: "tensions" },
@@ -352,6 +360,24 @@ function notificationsUnreadSaid() {
   const n = storedNotifications().filter((item) => isNotificationUnread(item, readAt, forced)).length;
   return n ? `${n} unread.` : "All caught up.";
 }
+
+//: The dashboard hero's own menu (dash-hero.js), from anywhere.
+paletteCommands.hero = () =>
+  [
+    ["ph:arrows-clockwise Write the greeting again", "writeAgain", "regenerate dashboard message new line", "A new greeting on the dashboard, in the voice it has now."],
+    ["ph:mask-happy Change the greeting's voice", "openMenu", "persona dashboard message personality", "The dashboard greeting's voice, beside the greeting."],
+    ["ph:clock Clock and text look", "openLook", "dashboard clock font typeface size colour seconds dial style", "How the dashboard's time, date and greeting look."],
+  ].map(([label, run, keywords, about]) => ({
+    label,
+    keywords,
+    about,
+    act: async () => {
+      await switchTab("dashboard");
+      await ensureModule("dashHero");
+      refreshAiGreeting.dressHero();
+      refreshAiGreeting[run]();
+    },
+  }));
 
 //: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
 function paletteCommands() {
@@ -528,6 +554,7 @@ function paletteCommands() {
     { label: "ph:archive Archived notes", reveal: "library-archived", keywords: "archive archived shelved hidden put away", about: "Notes you archived, in the Library, out of the notes list." },
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
     { label: "ph:check-square Tasks in your notes", reveal: "notes-tasks", keywords: "tasks to do todo checklist sub-tasks projects someday", about: "Every checklist line of your notes in one list, by project." },
+    { label: "ph:handshake Promises in your notes", reveal: "notes-promises", keywords: "promises owe owed waiting on borrowed lent said I would follow up commitments people", about: "What you owe people and what they owe you, read from your notes." },
     { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },
     { label: "ph:chat-text Ask your notes", reveal: "notes-ask", keywords: "ask question answer search my notes", about: "An answer quoted from your own notes, with or without a model." },
     //: The Guide had no row: "guide" found the tour (CHAT_PLAN 9 row 3).
@@ -559,15 +586,14 @@ function paletteCommands() {
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
     { label: "ph:lightbulb Settings, What it learned", reveal: "settings:learned", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
-    { label: "ph:sliders-horizontal Settings, Adapt to me", reveal: "settings:adapt", keywords: "adaptation habits learned order reset", about: "Everything the app has adapted to you, to edit, remove or reset." },
+    { label: "ph:student Settings, Adapt to me", reveal: "settings:adapt", keywords: "learned habits reset", about: "What the app learned from how you work, to edit or reset." },
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
     { label: "ph:heartbeat Health", reveal: "settings:about", keywords: "integrity check last backup last error data folder size status storage disk space files", about: "How the notebook is: last backup, last error, what is running, size, integrity." },
     { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage what you use week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },
-    { label: "ph:sliders-horizontal Customise the dashboard", keywords: "customize quick access tiles arrange layout highlights", about: "Add, remove and reorder the Quick access tiles.", reveal: "dash-customise" },
+    ...paletteCommands.hero(), { label: "ph:sliders-horizontal Customise the dashboard", keywords: "customize quick access tiles arrange layout highlights", about: "Add, remove and reorder the Quick access tiles.", reveal: "dash-customise" },
     { label: "ph:book-open-text Open the manual", reveal: "manual" },
     //: The small tools (Brief 89, UI_MODERNISATION utilities rows 2 to 4):
-    //: "timer 10 minutes" and "insert template ..." also build their own rows
-    //: from the words (`utilityPaletteRows`, app-palette.js).
+    //: "timer 10 minutes" and "insert template ..." also build rows from the words (`utilityPaletteRows`, app-palette.js).
     ...POPUP_TOOLS.map((t) => ({ label: `${t.icon} ${t.name}`, keywords: t.keywords, about: t.about, keys: t.keys, quick: `tool-${t.id}`, act: () => t.open(paletteCaughtNow().target) })),
     //: The picker's three tabs, each its own row (INBOX 1544): a pick goes into the box the palette was opened over, or is copied.
     { label: "ph:smiley Emoji", keywords: "emoji emoticon smiley sticker kaomoji face insert", about: "Pick an emoji; it goes where you were writing, or is copied.", keys: "Ctrl+;", act: () => popupToolMaths.glyph("emoji") },

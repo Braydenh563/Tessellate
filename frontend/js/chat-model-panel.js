@@ -255,7 +255,7 @@ function renderChatUsage(tokens) {
   if (!el) return;
   const total = Number(tokens) || 0;
   el.hidden = total === 0;
-  el.textContent = total ? `${formatTokens(total)} tokens` : "";
+  el.textContent = total ? `This whole chat: ${formatTokens(total)} tokens` : "";
   renderChatTurnCount();
 }
 
@@ -282,7 +282,8 @@ function renderChatContextMeter(stats) {
   // percentage answered "how full", which the colour already says at a
   // glance; the two counts answer the question a percentage cannot, how
   // much room is actually left to work with.
-  pill.textContent = `${compactTokens(used)} / ${compactTokens(window)}`;
+  // The word names what the counts are of: "1.8k / 8.2k" alone was a riddle.
+  pill.textContent = `Context ${compactTokens(used)} / ${compactTokens(window)}`;
   pill.classList.toggle("is-warn", pct >= 70 && pct < 85);
   pill.classList.toggle("is-danger", pct >= 85);
   const approx = stats.usage_source === "estimated" ? "about " : "";
@@ -293,7 +294,7 @@ function renderChatContextMeter(stats) {
 }
 
 
-//: How long the thread is, beside what it has cost: Compress and Fork both answer "this has got long", which a token count does not say in a unit anyone thinks in.
+//: How long the thread is: Compress and Fork both answer "this has got long", which a token count does not say in a unit anyone thinks in.
 function renderChatTurnCount() {
   const el = $("chat-turns");
   if (!el) return;

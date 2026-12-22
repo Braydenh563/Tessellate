@@ -24,5 +24,7 @@ def test_the_server_keeps_an_empty_stopped_turn(client):
 
 def test_a_reload_says_it_was_stopped():
     js = frontend_text("js/chat-list.js")
-    assert "message.stopped && !message.content" in js
+    # Also a turn saved with its thinking alone, which the first rule left as a bare fold.
+    assert "replaySavedAssistantMessage.ended(message, handles.bubble);" in js
+    assert "const begun = message.stopped || message.thinking || message.steps?.length;" in js
     assert '"Stopped before an answer."' in js

@@ -196,7 +196,7 @@
   //: What an empty page says, by the file type it holds (typepick-1031: an empty .py file said "Markdown works here"). A blank page asks `docBlankPlaceholder`.
   function docPlaceholderFor(type) {
     if (!currentDoc) return docBlankPlaceholder();
-    if (type.previewable) return "# Start writing\n\nMarkdown works here, headings, **bold**, lists, tables, links.";
+    if (type.previewable) return "Start writing.\n\nType / for headings, lists and tables. Markdown works too.";
     return `An empty .${type.ext} file. Start typing, or paste ${type.label} here.`;
   }
 
@@ -592,6 +592,7 @@
       //: A diagram's Canvas, Blocks and Source are one tab stop (the chosen one), the arrows move between them.
       if (button.closest("#doc-diagram-seg")) button.tabIndex = on ? 0 : -1;
     }
+    docViewState.markRows(docView);
     //: A view with none of the three on (Split) still leaves the seg reachable.
     const diagramSeg = $("doc-diagram-seg");
     if (diagramSeg?.firstElementChild && !diagramSeg.querySelector('[tabindex="0"]')) diagramSeg.firstElementChild.tabIndex = 0;
@@ -734,10 +735,9 @@
       const type = document.createElement("span");
       type.className = "doc-item-type";
       type.textContent = `.${doc.file_type || "md"}`;
-      meta.append(
-        type,
-        ` · ${docSizeText(doc)} · ${relativeTime(doc.updated_at)}`
-      );
+      //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
+      const said = relativeTime(doc.updated_at), ago = said.endsWith(" ago") ? " ago" : "";
+      meta.append(type, ` · ${docSizeText(doc)} · ${said.slice(0, said.length - ago.length)}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago }));
       button.append(title, meta);
       button.addEventListener("click", () => openDocument(doc.id));
       button.addEventListener("keydown", (event) => {
@@ -835,11 +835,11 @@
     //: the one it just made race, and the fetch that landed last won, leaving
     //: a person typing into an old document they took for the new one.
     const seq = ++docOpenSeq;
+    //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
+    docBlockBarClose(); docViewState.closeOverlays(id);
     //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
     const get = () => apiJson(`/documents/${id}`).catch(() => null);
     const early = docDirty || docSaveQueue.inFlight ? null : get(); //: not while a save is in flight: stale text, then a false 409 (L-documents-2121)
-    //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
-    docBlockBarClose();
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
     docRememberPositionNow();

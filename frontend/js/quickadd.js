@@ -465,7 +465,7 @@
       return;
     }
     status.classList.remove("error");
-    quickAddAttach(input, "reminder", { after: $("reminder-magic-row") });
+    quickAddAttach(input, "reminder", { after: input });
     const slots = qaResume(input, await quickAddSlots(input), text);
     if (slots && !slots.joined && quickAddAsk(input)) {
       qaHold(input, slots, text);
@@ -645,7 +645,7 @@
       openReminderCompose();
       const input = $("reminder-magic");
       input.value = text;
-      quickAddAttach(input, "reminder", { after: $("reminder-magic-row") });
+      quickAddAttach(input, "reminder", { after: input });
       await quickAddSlots(input);
       quickAddAsk(input);
       input.focus();
@@ -682,10 +682,9 @@
   }
 
   onSurface("reminders", () => {
-    quickAddAttach($("reminder-magic"), "reminder", { after: $("reminder-magic-row") });
-    //: The "Remind me to…" box reads its words the same way (sweep 1028b W2):
-    //: its chips go under the whole form, so the time is shown before Add.
-    quickAddAttach($("reminder-text"), "reminder", { after: $("reminder-compose").querySelector(".reminder-form") });
+    quickAddAttach($("reminder-magic"), "reminder", { after: $("reminder-magic") });
+    //: The Reminder field reads its words the same way (sweep 1028b W2), its chips under it.
+    quickAddAttach($("reminder-text"), "reminder", { after: $("reminder-text").closest(".field") });
     for (const id of ["reminder-text", "reminder-date", "reminder-time"]) $(id).addEventListener("input", reminderFormClear);
     $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
   });

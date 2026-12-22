@@ -20,7 +20,7 @@ function webReaderIsOpen() {
   return !$("web-reader").classList.contains("hidden");
 }
 
-// --- Compress this chat, the button's half (wiring.js fetches this file on the press; the review stays in chat.js)
+// --- Compress this chat, the button's half (its callers fetch this file on the press; the review stays in chat.js)
 
 // How many turns to leave alone at the end. Compressing the exchange you are
 // still in the middle of is how a summary loses the thing you are talking
@@ -35,20 +35,30 @@ async function compressChatContext() {
     toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
     return;
   }
-  const button = $("chat-compress");
-  setBusy(button, true, "Summarising…");
+  // The review opens at once and says it is working: the summary can take a minute.
+  const panel = $("chat-compress-panel");
+  const apply = $("chat-compress-apply");
+  $("chat-compress-text").value = "";
+  $("chat-compress-stats").textContent = "Reading the earlier messages.";
+  panel.classList.remove("hidden");
+  const mine = (panel.run = {});
+  panel.conv = conv;
+  // Not wanted any more once it is cancelled, asked for again, or its chat is left: another chat has its own history.
+  const wanted = () => panel.run === mine && chatConv === conv && !panel.classList.contains("hidden");
+  setBusy(apply, true, "Summarising…");
   try {
     const result = await apiJson("/chat/compress", {
       method: "POST",
-      body: JSON.stringify({ history: chatConv.turns.slice(0, covered) }),
+      body: JSON.stringify({ history: conv.turns.slice(0, covered) }),
     });
-    if (chatConv === conv) showCompressReview(result, covered); // another chat opened meanwhile has its own history
+    if (wanted()) showCompressReview(result, covered);
   } catch (error) {
+    if (wanted()) panel.classList.add("hidden");
     const said = error?.message || voiceLine("failed", "summarise this conversation");
     // The model being off is not a fault to report: say so and lead to the model picker.
     if (error?.status === 503) toastAction(said, "Open Settings, Models", () => openSettingsModal("models"));
     else toast(said);
   } finally {
-    setBusy(button, false);
+    if (panel.run === mine) setBusy(apply, false);
   }
 }

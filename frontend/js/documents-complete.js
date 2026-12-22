@@ -149,7 +149,7 @@
   //: raises its word, one typed past (the top row, left behind) lowers it, one taken and put back
   //: lowers it further. Every update decays all weights a little, drops the ones near zero, clamps
   //: the rest and keeps at most TUNE_CAP, so the store stays small and old habits fade. Stored as
-  //: the `word_tune` preference (the data dir); Settings, Writing resets it. With no weights the
+  //: the `word_tune` preference (the data dir); Settings, Writing resets it; Adapt to me lists and edits it. With no weights the
   //: order is the vocabulary's own, as before.
   const TUNE = { take: 0.8, skip: -0.3, undo: -1.2, decay: 0.985, max: 4, floor: 0.04, cap: 300 };
   function docTuneUpdate(weights, kind, word) {
@@ -205,15 +205,18 @@
   //: the word cut back to a prefix of itself (Backspace or Ctrl+Z).
   const docTuneState = { pending: null, take: null, timer: null };
   function docTuneLearn(kind, word) {
-    if (typeof prefsCache !== "object" || !prefsCache) return;
+    //: null is Adapt to me switched off (`GET /preferences`).
+    if (typeof prefsCache !== "object" || !prefsCache || prefsCache.word_tune === null) return;
     prefsCache.word_tune = docTuneUpdate(prefsCache.word_tune, kind, word);
     clearTimeout(docTuneState.timer);
     docTuneState.timer = setTimeout(docTuneSave, 4000);
   }
   function docTuneSave() {
     if (typeof apiJson !== "function" || typeof prefsCache !== "object" || !prefsCache) return;
+    //: Nothing held (Adapt to me went off, then on, while this save waited): saving {} would wipe the weights on disk.
+    if (!prefsCache.word_tune) return;
     //: `noHistory`: what the menu learned is no setting anyone changed, so no "Word tune: 3 items to 4 items" toast over the writing.
-    apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ word_tune: prefsCache.word_tune || {} }) })
+    apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ word_tune: prefsCache.word_tune }) })
       //: Not a person's action: a failed save keeps the weights in memory and the next learned word saves them again.
       .catch(() => { clearTimeout(docTuneState.timer); docTuneState.timer = setTimeout(docTuneSave, 60000); });
   }

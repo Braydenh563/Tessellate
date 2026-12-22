@@ -80,7 +80,6 @@ function renderImageAttachments() {
   if (!box) return;
   box.replaceChildren();
   box.classList.toggle("hidden", attachedImages.length === 0);
-  $("attach-image")?.classList.toggle("has-attachments", attachedImages.length > 0);
   for (const image of attachedImages) {
     // A staged image has no server url yet, its bytes are local, so the
     // object URL is what draws it. `mediaSrc` is still right for one already
@@ -343,34 +342,6 @@ const chatGuides = { attached: [] };
 //: model four regions of four documents to reconcile.
 let attachedSelection = null;
 
-//: What `askAboutSelection` (editor.js) calls. Attaching switches to the chat
-//: and puts the caret in the box, because the whole gesture is "select, ask", 
-//: leaving the user on the note with a chip they cannot see would be the same
-//: number of clicks as before with an extra step of confusion.
-function attachSelectionContext(context) {
-  attachedSelection = context;
-  renderSelectionAttachment();
-  switchTab("chat");
-  //: **Asking about a passage turns Agent on when it can run** (the owner,
-  //: 2026-10-10: "it put it in the chat but I was on "ask" mode, shouldnt it
-  //: have been auto put on "agent"??"). A passage is usually something to act
-  //: on (rewrite it, file it, link it), which only Agent can do. With no model
-  //: and no Needle, Ask answers about the attached passage from the notes, so
-  //: the mode is left alone rather than set to one that cannot run.
-  const switched = agentModeAvailable() && !$("tools-toggle").checked;
-  if (switched) setChatMode("agent");
-  const input = $("chat-input");
-  if (input) {
-    input.focus();
-    autoGrow(input);
-  }
-  announce(`${context.kind === "reading" ? "Text read from" : "Selection from"} ${context.title} attached to your next message.`);
-  //: One toast, not two: a caller that says its own sentence (the OCR
-  //: workspace) gets `switched` back and adds the mode to it.
-  if (switched && !context.quiet) toast("Agent mode is on, so Atlas can act on what you attached.");
-  return switched;
-}
-
 function clearSelectionAttachment() {
   attachedSelection = null;
   renderSelectionAttachment();
@@ -453,9 +424,7 @@ function plainText(md) {
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the
-//: `.active` fill and `aria-pressed` move together (uisweep-1011: the
-//: reminders' List and Calendar, Open, All and Done, and Select had the fill
-//: only).
+//: `.active` fill and `aria-pressed` move together (uisweep-1011).
 function setActiveChoice(button, on) {
   button.classList.toggle("active", on);
   button.setAttribute("aria-pressed", on);
@@ -481,7 +450,6 @@ function renderAttachments() {
   box.replaceChildren();
   const notes = attachedNotes();
   box.classList.toggle("hidden", notes.length === 0);
-  $("attach-note").classList.toggle("has-attachments", notes.length > 0);
   for (const entry of notes) {
     box.appendChild(
       notebookCard({ kind: "note", id: entry.id, name: entry.content }, {
@@ -499,8 +467,8 @@ function renderAttachments() {
 
 //: **Which store the picker is showing.** Asked for directly: "I want to be
 //: able to attach not just existing notes to a chat for context, but also
-//: already uploaded files, documents, and images." The paperclip beside this
-//: button uploads something new; this picker is for what the notebook holds.
+//: already uploaded files, documents, and images." Its first row uploads
+//: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
 
 //: Fetched once per opening (`openNotePicker` empties it) and per source, not
@@ -645,7 +613,8 @@ function notePickerShape(source) {
   }
   return {
     nouns: "notes",
-    label: (entry) => noteLabel(entry, 70),
+    //: Its name alone: the first 70 characters ran the title into the body ("Portugal trip, overview Ten days in May").
+    label: (entry) => noteNamePlain(entry.content, 70) || "(empty note)",
     icon: () => "ph:note",
     //: The category is a dot in its own colour and quiet text (the Library
     //: card's shape, INBOX 467), never a filled badge; `paintCategoryDot` is
@@ -875,8 +844,8 @@ function chatDockMoreOpen() {
 // the keyboard under it and the transcript over it; the sheet recipe is the
 // phone's dialog. The panel itself moves into the sheet and back on close,
 // never a copy, so its selects, its persona peek and every handler on them
-// are the ones the desktop uses. `dockChatTools` has already moved the model
-// picker and the tool toggles into it at that width.
+// are the ones the desktop uses. `dockChatTools` has already moved the persona
+// pill and the tool toggles into it at that width.
 let chatDockMoreSheetClose = null;
 
 function openChatDockMore() {
@@ -1025,10 +994,11 @@ function releaseChatComposer({ announce = true } = {}) {
   chatController = null;
 }
 
-//: A private chat with messages asks before it is left (chat-private.js).
+//: A private chat with messages asks before it is left; New chat on an empty one only crossfades (chat-private.js).
 function chatLeaveHeld(retry) {
-  if (!chatConv.private || !(chatConv.turns.length || chatStreaming?.conv === chatConv)) return false;
-  chatPrivateLeave(retry);
+  const full = chatConv.turns.length || chatStreaming?.conv === chatConv;
+  if (!chatConv.private || !(full || retry === newChatConversation)) return false;
+  chatPrivateLeave(retry, full);
   return true;
 }
 

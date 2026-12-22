@@ -35,17 +35,6 @@ function taskElapsed(seconds) {
   return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
 }
 
-// What has stopped, newest first. Separate from the running list on purpose:
-// mixing them means a finished job and a running one look alike at a glance,
-// and the question this screen answers most often is "is it still going?".
-const TASK_OUTCOMES = {
-  completed: { icon: "ph:check-circle", className: "" },
-  failed: { icon: "ph:warning", className: "task-failed" },
-  // Not an error. Reporting a user's own decision in red is how people learn
-  // to ignore red.
-  cancelled: { icon: "ph:x", className: "muted" },
-};
-
 
 // Model pickers (rewritten, Wave O). The old version let the status poll
 // (every ~3s while Settings is open) reset the dropdown to the SAVED
@@ -509,11 +498,9 @@ const MIRRORED_UI_EXTRAS = [
   // temporal-dead-zone blank app the comment above already describes.
   "graph-fold-graph-physics",
   "graph-fold-graph-groups-section",
-  "graph-fold-graph-minimap-section",
   "graph-fold-graph-display",
   "graph-fold-graph-filter-section",
   "graph-fold-graph-toggle-group",
-  "graph-fold-graph-temporal",
   "wb-bg-color",
   //: The model picker's pins and recent picks (model-menu.js, INBOX 1477).
   "model-pins",

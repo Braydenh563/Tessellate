@@ -33,7 +33,7 @@ INDEX = ROOT / "frontend" / "index.html"
 TOOLS_ZONE_MOST = 7
 #: The controls index.html declares in Chat's dock row before the More menu (the skills button and the voice pill
 #: are drawn by script on top of these). Lower it when one folds away; never raise it.
-DOCK_ROW_MOST = 8
+DOCK_ROW_MOST = 7
 
 
 def test_the_status_bar_takes_no_more_doorways_than_it_has() -> None:

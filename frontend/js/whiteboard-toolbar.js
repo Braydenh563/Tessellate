@@ -1,6 +1,6 @@
 (() => {
   // whiteboard-toolbar.js: the tool rail is a few tab stops, not forty (L269, DESIGN.md "A toolbar of many tools").
-  // Each labelled section of `#wb-tool-group` (Select and move, Draw, Shapes, Add, Connect, Edit, Ink) is one stop: Tab
+  // Each labelled section of `#wb-tool-group` (Move, Add, Shapes and links, Draw, Edit, More) is one stop: Tab
   // lands on the section's current tool (the one last focused, else the one in hand, else the first), the arrows walk the
   // tools of that section, Home and End jump to its first and last, and Tab leaves for the next section. Only buttons
   // rove; a colour field, slider or select in a section keeps its own tab stop and its own arrow keys. The shapes list

@@ -17,5 +17,5 @@ def test_the_hero_line_and_the_first_steps_are_held_for_the_curtain():
     js = frontend_text("dashboard.js")
     assert "window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance()]);" in js
     lazy = _fn(js, "renderFirstStepsLazy")
-    assert "dashLine.steps = lazyScript(" in lazy and ".then(() => dashLine.menu);" in lazy
-    assert "dashLine.menu = renderGetStarted();" in _fn(frontend_text("first-run.js"), "renderFirstSteps")
+    #: The dock's second First steps menu went 2026-12-22, so the card is the one late part of the steps.
+    assert 'dashLine.steps = lazyScript("/js/first-run.js").then((ok) => ok && renderFirstSteps(host));' in lazy

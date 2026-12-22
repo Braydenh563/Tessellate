@@ -284,6 +284,6 @@ def test_export_names_the_file_after_what_the_text_is():
     of it the app has. `report.pdf` exports as `report.md` or `report.txt`
     depending on `kind`, never as something claiming to still be a PDF."""
     app = frontend_text("lightbox-view.js")
-    body = app[app.index("lb.exportTextBtn = lb.actionBtn(") :][:900]
+    body = app[app.index("lb.exportText = async () => {") :][:900]
     assert 'kind === "markdown" ? "md" : "txt"' in body
     assert "replace(" in body, "the source file's own extension is stripped first"

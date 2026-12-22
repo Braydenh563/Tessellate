@@ -32,8 +32,8 @@ def test_a_compact_tile_is_as_wide_as_its_words():
     # Never an equal share of the row again: that is the stretched box.
     assert not any(re.search(r"flex:\s*1 1 0", body) for body in bodies)
     assert any(re.search(r"flex:\s*0 1 auto", body) for body in bodies)
-    # On a phone the row scrolls, so a tile neither grows nor shrinks there.
-    assert any(re.search(r"flex:\s*0 0 auto", body) for body in bodies)
+    # On a phone every view draws the one grid (2026-12-22), so Compact says nothing there.
+    assert not any(re.search(r"flex:\s*0 0 auto", body) for body in bodies)
 
 
 def test_the_row_still_never_wraps_at_compact():

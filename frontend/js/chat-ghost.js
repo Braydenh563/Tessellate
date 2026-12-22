@@ -101,6 +101,8 @@
     input.addEventListener("click", mine(chatGhostPlace));
     input.addEventListener("blur", mine(chatGhostHide));
     input.addEventListener("keydown", mine((event) => {
+      //: Enter sends and the box empties without an `input` event, so the word stood over an empty box until the next blur.
+      if (event.key === "Enter") return chatGhostHide();
       if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Tab" || event.key === "ArrowRight") chatGhostAccept(event);
       else if (event.key === "Escape" && chatGhost.rest) {

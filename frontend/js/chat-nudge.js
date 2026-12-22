@@ -135,7 +135,7 @@ function drawChatNudge() {
     chatNudgeDismissed.add(offer.kind);
     drawChatNudge();
     offer.run();
-  }, false);
+  });
   const dismiss = smallButton("ph:x", "Dismiss this suggestion", () => {
     chatNudgeDismissed.add(offer.kind);
     drawChatNudge();

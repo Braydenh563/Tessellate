@@ -36,10 +36,10 @@ def test_the_fold_help_placement_reads_every_wrap_before_it_writes_any():
 
 def test_a_new_composer_box_is_judged_by_the_size_observer_not_measured_at_its_build():
     boot = (ROOT / "frontend" / "js" / "editor-boot.js").read_text(encoding="utf-8")
-    body = boot[boot.index("function editorHintPlaceholder(") :]
+    body = boot[boot.index("function editorHintText(") :]
     body = body[: body.index("\n}\n")]
     # The first call joins the hint and returns; no getComputedStyle or clientWidth before that return.
-    first = body[: body.index("if (wired) {")]
-    assert "observeSize(box, { read: () => editorHintPlaceholder(box) });" in first
+    first = body[: body.index("if (wired) return")]
+    assert "observeSize(box, { read: () => editorHintPlaceholder.text(box), write: " in first
     assert "getComputedStyle" not in first and "clientWidth" not in first
-    assert "observeSize(box, { read: () => editorHintPlaceholder(box) }, true)" not in body
+    assert "observeSize(box, { read: () => editorHintPlaceholder.text(box) }, true)" not in body

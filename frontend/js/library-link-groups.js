@@ -257,6 +257,7 @@ function renderBookmarkGroupChips() {
   datalist?.replaceChildren(
     ...groups.map((g) => { const opt = document.createElement("option"); opt.value = g; return opt; })
   );
+  const refocus = nounCount.keepChip(box);
   box.replaceChildren();
   if (bookmarksCache.length === 0) {
     bookmarkScope.group = null;
@@ -276,6 +277,7 @@ function renderBookmarkGroupChips() {
     el.type = "button";
     el.className = `library-chip${active ? " active" : ""}`;
     el.setAttribute("aria-pressed", active ? "true" : "false");
+    el.dataset.chip = label;
     if (label.startsWith("ph:")) setLabel(el, label);
     else el.append(document.createTextNode(label));
     if (count !== null) {
@@ -352,6 +354,7 @@ function renderBookmarkGroupChips() {
     }).classList.add("bookmark-tag-chip");
   }
   LinkShelf.scopeBar();
+  refocus();
 }
 
 //: Sorting for the Links sub-tab, the Library's sub-tabs were reported as
@@ -454,14 +457,7 @@ function filterBookmarks() {
     for (const bookmark of ordered) list.appendChild(bookmarkRow(bookmark));
   }
   noMatch?.classList.toggle("hidden", !(bookmarksCache.length > 0 && visible.length === 0));
-  const count = $("bookmark-count");
-  if (count) {
-    //: Only a narrowed list says how far: the whole list's size is already
-    //: the All chip's count just above (INBOX 437 (4)).
-    count.textContent = visible.length === bookmarksCache.length
-      ? ""
-      : `Showing ${visible.length} of ${bookmarksCache.length}`;
-  }
+  nounCount.dock("library-links", visible.length, "bookmark", undefined, bookmarksCache.length);
 }
 
 function bookmarkSiteSection(host, total) {

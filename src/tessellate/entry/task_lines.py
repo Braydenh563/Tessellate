@@ -57,8 +57,60 @@ def _boxes(text: str):  # noqa: ANN202
             yield number, found
 
 
+def _continued(lines: list[str], start: int, depth: int) -> int:
+    """The last line after `start` that is indented past `depth`: what markdown keeps under the item."""
+    last = start
+    for number in range(start + 1, len(lines)):
+        line = lines[number]
+        if not line.strip():
+            continue
+        if _indent(line[: len(line) - len(line.lstrip())]) <= depth:
+            break
+        last = number
+    return last
+
+
+def _block(text: str, number: int, depth: int) -> int:
+    """The last line of the task at `number`: its notes and its sub-tasks."""
+    last = number
+    for later, box in _boxes(text):
+        if later > number:
+            if _indent(box.group(1)) <= depth:
+                break
+            last = later
+    return _continued(text.split("\n"), last, depth)
+
+
+def _pad(found: re.Match) -> str:
+    """The indent of what is written under a task: its own, past the list marker."""
+    return found.group(1) + " " * len(found.group(2))
+
+
+def _notes_end(lines: list[str], number: int, depth: int) -> int:
+    """The last of the task's note lines: indented, one after another, neither a box nor a fence."""
+    last = number
+    for later in range(number + 1, len(lines)):
+        line = lines[later]
+        lead = line[: len(line) - len(line.lstrip())]
+        if not line.strip() or _indent(lead) <= depth or _BOX.match(line) or _FENCE.match(line):
+            break
+        last = later
+    return last
+
+
+def _notes(lines: list[str], number: int, found: re.Match) -> str:
+    pad = _indent(_pad(found))
+    end = _notes_end(lines, number, _indent(found.group(1)))
+    out = []
+    for line in lines[number + 1 : end + 1]:
+        lead = len(line) - len(line.lstrip())
+        out.append(" " * max(0, _indent(line[:lead]) - pad) + line[lead:].rstrip())
+    return "\n".join(out)
+
+
 def parse(text: str) -> list[dict]:
-    """The note's tasks as a tree: `{line, text, done, someday, children}`."""
+    """The note's tasks as a tree: `{line, text, done, priority, someday, notes, children}`."""
+    lines = (text or "").split("\n")
     roots: list[dict] = []
     stack: list[tuple[int, dict]] = []
     for number, found in _boxes(text):
@@ -72,6 +124,7 @@ def parse(text: str) -> list[dict]:
             "done": found.group(3) != " ",
             "priority": _priority(found.group(4)),
             "someday": bool(_SOMEDAY.search(found.group(4))) or bool(parent and parent["someday"]),
+            "notes": _notes(lines, number, found),
             "children": [],
         }
         (parent["children"] if parent else roots).append(task)
@@ -137,18 +190,11 @@ def add(text: str, words: str, under: tuple[int, str] | None = None) -> str:
     boxes = list(_boxes(text))
     if under is not None:
         number, found = _find(text, *under)
-        depth = _indent(found.group(1))
-        last = number
-        for later, box in boxes:
-            if later > number:
-                if _indent(box.group(1)) <= depth:
-                    break
-                last = later
-        lead = found.group(1) + " " * len(found.group(2))
-        lines.insert(last + 1, f"{lead}- [ ] {words}")
+        lines.insert(_block(text, number, _indent(found.group(1))) + 1, f"{_pad(found)}- [ ] {words}")
         return "\n".join(lines)
     if boxes:
-        lines.insert(boxes[-1][0] + 1, f"- [ ] {words}")
+        number, found = boxes[-1]
+        lines.insert(_continued(lines, number, _indent(found.group(1))) + 1, f"- [ ] {words}")
         return "\n".join(lines)
     return (text or "").rstrip("\n") + f"\n\n- [ ] {words}"
 
@@ -171,16 +217,47 @@ def prioritise(text: str, line: int, words: str, level: str) -> str:
     return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}")
 
 
-def remove(text: str, line: int, words: str) -> str:
-    """The task's line and the boxes indented under it; the rest of the note as it was."""
+def annotate(text: str, line: int, words: str, notes: str) -> str:
+    """The free-text notes under a task, written as indented lines; blank lines would end them, so none is kept."""
     number, found = _find(text, line, words)
-    depth = _indent(found.group(1))
-    last = number
-    for later, box in _boxes(text):
-        if later > number:
-            if _indent(box.group(1)) <= depth:
-                break
-            last = later
+    said = [part.rstrip() for part in (notes or "").replace("\r", "").split("\n") if part.strip()]
+    if any(_BOX.match(part) or _FENCE.match(part) for part in said):
+        raise ValueError("Notes are plain words: a checkbox is a sub-task, and a code fence does not fit here.")
     lines = text.split("\n")
-    del lines[number : last + 1]
+    end = _notes_end(lines, number, _indent(found.group(1)))
+    lines[number + 1 : end + 1] = [_pad(found) + part for part in said]
+    return "\n".join(lines)
+
+
+def _parents(tasks: list[dict], parent: int | None = None):  # noqa: ANN202
+    for task in tasks:
+        yield task["line"], parent
+        yield from _parents(task["children"], task["line"])
+
+
+def move(text: str, line: int, words: str, target_line: int, target_words: str, after: bool = False) -> str:
+    """The task, with its notes and sub-tasks, put before (or after) a task of the same list."""
+    number, found = _find(text, line, words)
+    target, other = _find(text, target_line, target_words)
+    parents = dict(_parents(parse(text)))
+    if parents[number] != parents[target]:
+        raise ValueError("A task moves among the tasks of its own list.")
+    if number == target:
+        return text
+    lines = text.split("\n")
+    end = _block(text, number, _indent(found.group(1)))
+    taken = lines[number : end + 1]
+    at = _block(text, target, _indent(other.group(1))) + 1 if after else target
+    if at > end:
+        at -= len(taken)
+    del lines[number : end + 1]
+    lines[at:at] = taken
+    return "\n".join(lines)
+
+
+def remove(text: str, line: int, words: str) -> str:
+    """The task's line, its notes and its sub-tasks; the rest of the note as it was."""
+    number, found = _find(text, line, words)
+    lines = text.split("\n")
+    del lines[number : _block(text, number, _indent(found.group(1))) + 1]
     return "\n".join(lines)
