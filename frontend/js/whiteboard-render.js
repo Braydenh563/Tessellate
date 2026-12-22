@@ -1,10 +1,9 @@
 // whiteboard-render.js: board init and the render passes.
 // Split out of whiteboard.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
-//: The dock's three folded lists (Shapes, Connect, More tools): the button that stands for each, its icon, and the
-//: tools its list holds, read from the markup so a tool added there needs no second edit. `last` is what a plain press
-//: picks: nothing until a shape is picked (L-whiteboard-1586), the link its button already draws, and never a tool for
-//: More, whose press always opens the list.
+//: The dock's three folded lists (Shapes, Connect, More): each one's button, icon and tools, read from the markup.
+//: `last` is what a plain press picks: nothing until a shape is picked (L-whiteboard-1586), the link Connect already
+//: draws, never a tool for More, whose press opens the list.
 const wbToolFolds = () => ["shape", "connect", "more"].map((name) => {
   const menu = document.getElementById(`wb-${name}-menu`);
   const icon = document.getElementById(`wb-${name}-toggle-icon`);
@@ -12,8 +11,7 @@ const wbToolFolds = () => ["shape", "connect", "more"].map((name) => {
   return { name, menu, icon, tools, toggle: document.getElementById(`wb-${name}-toggle`), rest: icon?.innerHTML, last: name === "connect" ? "link-straight" : null };
 }).filter((fold) => fold.menu && fold.toggle);
 
-//: A fold's button shows the tool of its list that is in hand and reads as on, as any tool does. Shapes and Connect keep
-//: the last one drawn; More goes back to its three dots.
+//: A fold's button shows its tool in hand and reads as on. Shapes and Connect keep the last; More goes back to its dots.
 function wbShowToolFolds(folds, tool, close) {
   for (const fold of folds) {
     close(fold.menu, fold.toggle);

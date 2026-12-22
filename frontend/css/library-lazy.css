@@ -18164,8 +18164,8 @@ input[type="color"].wb-mixed {
    for it. **One grid** (INBOX 1510(a), redrawn 2026-12-22): a name and a
    control on every row, groups under a head with an icon, what is set once and
    left behind that group's More, and one '?' in the panel's head that says
-   each control on show in a line. Below 600 it spans the board like the open
-   sidebar does. */
+   each control on show in a line. Below 600 it stands across the board's lower
+   half, so what is being styled stays in view above it. */
 .wb-format {
   position: absolute;
   right: 0.5rem;
@@ -18525,6 +18525,7 @@ input[type="color"].wb-mixed {
   .wb-format {
     left: var(--space-2);
     right: var(--space-2);
+    top: 50%;
     width: auto;
   }
   .wb-fmt-buttons:not(:has(> .select-shell)) {

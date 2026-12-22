@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10358, frontend ids 3127, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32627, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10358, frontend ids 3127, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32628, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10358)
 
@@ -11642,69 +11642,69 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1719 |
-| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1755 |
-| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1526 |
-| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1786 |
-| `wbCopySize` | frontend/js/whiteboard-format.js:1614 |
-| `wbDrawsRough` | frontend/js/whiteboard-format.js:1847 |
-| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1598 |
+| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1721 |
+| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1757 |
+| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1528 |
+| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1788 |
+| `wbCopySize` | frontend/js/whiteboard-format.js:1616 |
+| `wbDrawsRough` | frontend/js/whiteboard-format.js:1849 |
+| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1600 |
 | `wbFmtAlphaKeys` | frontend/js/whiteboard-format.js:101 |
 | `wbFmtAngle` | frontend/js/whiteboard-format.js:435 |
 | `wbFmtApply` | frontend/js/whiteboard-format.js:232 |
 | `wbFmtAspect` | frontend/js/whiteboard-format.js:381 |
 | `wbFmtBox` | frontend/js/whiteboard-format.js:271 |
 | `wbFmtCanRound` | frontend/js/whiteboard-format.js:127 |
-| `wbFmtCapFields` | frontend/js/whiteboard-format.js:996 |
-| `wbFmtDropIdle` | frontend/js/whiteboard-format.js:680 |
+| `wbFmtCapFields` | frontend/js/whiteboard-format.js:998 |
+| `wbFmtDropIdle` | frontend/js/whiteboard-format.js:682 |
 | `wbFmtEntries` | frontend/js/whiteboard-format.js:34 |
 | `wbFmtFillFirst` | frontend/js/whiteboard-format.js:107 |
 | `wbFmtFlip` | frontend/js/whiteboard-format.js:442 |
-| `wbFmtFocusIn` | frontend/js/whiteboard-format.js:549 |
-| `wbFmtFrameSoon` | frontend/js/whiteboard-format.js:593 |
+| `wbFmtFocusIn` | frontend/js/whiteboard-format.js:551 |
+| `wbFmtFrameSoon` | frontend/js/whiteboard-format.js:595 |
 | `wbFmtGeometry` | frontend/js/whiteboard-format.js:349 |
 | `wbFmtKind` | frontend/js/whiteboard-format.js:59 |
 | `wbFmtLinkKey` | frontend/js/whiteboard-format.js:286 |
 | `wbFmtLinkRatio` | frontend/js/whiteboard-format.js:290 |
-| `wbFmtMarkButton` | frontend/js/whiteboard-format.js:571 |
-| `wbFmtPanelKeydown` | frontend/js/whiteboard-format.js:1005 |
-| `wbFmtPropRow` | frontend/js/whiteboard-format.js:878 |
-| `wbFmtSaveProps` | frontend/js/whiteboard-format.js:923 |
+| `wbFmtMarkButton` | frontend/js/whiteboard-format.js:573 |
+| `wbFmtPanelKeydown` | frontend/js/whiteboard-format.js:1007 |
+| `wbFmtPropRow` | frontend/js/whiteboard-format.js:880 |
+| `wbFmtSaveProps` | frontend/js/whiteboard-format.js:925 |
 | `wbFmtScaleSelection` | frontend/js/whiteboard-format.js:402 |
-| `wbFmtShowGroups` | frontend/js/whiteboard-format.js:646 |
+| `wbFmtShowGroups` | frontend/js/whiteboard-format.js:648 |
 | `wbFmtShowLink` | frontend/js/whiteboard-format.js:321 |
-| `wbFmtShowMixed` | frontend/js/whiteboard-format.js:614 |
+| `wbFmtShowMixed` | frontend/js/whiteboard-format.js:616 |
 | `wbFmtShowSlider` | frontend/js/whiteboard-format.js:119 |
-| `wbFmtShowTabs` | frontend/js/whiteboard-format.js:662 |
+| `wbFmtShowTabs` | frontend/js/whiteboard-format.js:664 |
 | `wbFmtSizeAxis` | frontend/js/whiteboard-format.js:329 |
 | `wbFmtSketch` | frontend/js/whiteboard-format.js:134 |
-| `wbFmtSyncProps` | frontend/js/whiteboard-format.js:902 |
+| `wbFmtSyncProps` | frontend/js/whiteboard-format.js:904 |
 | `wbFmtToggleLink` | frontend/js/whiteboard-format.js:303 |
 | `wbFmtValue` | frontend/js/whiteboard-format.js:143 |
-| `wbFmtWriteProps` | frontend/js/whiteboard-format.js:928 |
-| `wbFormatClose` | frontend/js/whiteboard-format.js:556 |
-| `wbFormatCommandButtons` | frontend/js/whiteboard-format.js:951 |
+| `wbFmtWriteProps` | frontend/js/whiteboard-format.js:930 |
+| `wbFormatClose` | frontend/js/whiteboard-format.js:558 |
+| `wbFormatCommandButtons` | frontend/js/whiteboard-format.js:953 |
 | `wbFormatIsOpen` | frontend/js/whiteboard-format.js:528 |
-| `wbFormatLiveRead` | frontend/js/whiteboard-format.js:858 |
-| `wbFormatLiveSoon` | frontend/js/whiteboard-format.js:852 |
+| `wbFormatLiveRead` | frontend/js/whiteboard-format.js:860 |
+| `wbFormatLiveSoon` | frontend/js/whiteboard-format.js:854 |
 | `wbFormatOpen` | frontend/js/whiteboard-format.js:533 |
 | `wbFormatPanel` | frontend/js/whiteboard-format.js:524 |
-| `wbFormatSync` | frontend/js/whiteboard-format.js:693 |
-| `wbFormatSyncSoon` | frontend/js/whiteboard-format.js:585 |
-| `wbFormatToggle` | frontend/js/whiteboard-format.js:578 |
-| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1731 |
-| `wbPasteSize` | frontend/js/whiteboard-format.js:1624 |
-| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1578 |
-| `wbReverseSelection` | frontend/js/whiteboard-format.js:1813 |
-| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1797 |
-| `wbRoughD` | frontend/js/whiteboard-format.js:1892 |
-| `wbRoughProbe` | frontend/js/whiteboard-format.js:1864 |
-| `wbRoughRandom` | frontend/js/whiteboard-format.js:1853 |
-| `wbRoughSpline` | frontend/js/whiteboard-format.js:1879 |
+| `wbFormatSync` | frontend/js/whiteboard-format.js:695 |
+| `wbFormatSyncSoon` | frontend/js/whiteboard-format.js:587 |
+| `wbFormatToggle` | frontend/js/whiteboard-format.js:580 |
+| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1733 |
+| `wbPasteSize` | frontend/js/whiteboard-format.js:1626 |
+| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1580 |
+| `wbReverseSelection` | frontend/js/whiteboard-format.js:1815 |
+| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1799 |
+| `wbRoughD` | frontend/js/whiteboard-format.js:1894 |
+| `wbRoughProbe` | frontend/js/whiteboard-format.js:1866 |
+| `wbRoughRandom` | frontend/js/whiteboard-format.js:1855 |
+| `wbRoughSpline` | frontend/js/whiteboard-format.js:1881 |
 | `wbSetLinkRoute` | frontend/js/whiteboard-format.js:471 |
-| `wbStepFontSize` | frontend/js/whiteboard-format.js:1533 |
-| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1520 |
-| `wbTurnSelection` | frontend/js/whiteboard-format.js:1548 |
+| `wbStepFontSize` | frontend/js/whiteboard-format.js:1535 |
+| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1522 |
+| `wbTurnSelection` | frontend/js/whiteboard-format.js:1550 |
 
 ### frontend/js/whiteboard-frames.js (18)
 
@@ -11762,7 +11762,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAnchorBox` | frontend/js/whiteboard-groups.js:755 |
+| `wbAnchorBox` | frontend/js/whiteboard-groups.js:757 |
 | `wbBoardHasFocus` | frontend/js/whiteboard-groups.js:475 |
 | `wbCenterOn` | frontend/js/whiteboard-groups.js:675 |
 | `wbCommonGroupPrefix` | frontend/js/whiteboard-groups.js:19 |
@@ -11776,16 +11776,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbItemBBox` | frontend/js/whiteboard-groups.js:186 |
 | `wbItemElIndexed` | frontend/js/whiteboard-groups.js:125 |
 | `wbItemElement` | frontend/js/whiteboard-groups.js:144 |
-| `wbItemFramedPorts` | frontend/js/whiteboard-groups.js:748 |
+| `wbItemFramedPorts` | frontend/js/whiteboard-groups.js:750 |
 | `wbItemsWithGroupPrefix` | frontend/js/whiteboard-groups.js:32 |
 | `wbMapFitsPhone` | frontend/js/whiteboard-groups.js:523 |
 | `wbMapFrameScales` | frontend/js/whiteboard-groups.js:516 |
 | `wbMapOpenTarget` | frontend/js/whiteboard-groups.js:568 |
 | `wbNewGroupId` | frontend/js/whiteboard-groups.js:13 |
-| `wbQueueReveal` | frontend/js/whiteboard-groups.js:706 |
+| `wbQueueReveal` | frontend/js/whiteboard-groups.js:707 |
 | `wbRefitIfFitted` | frontend/js/whiteboard-groups.js:367 |
 | `wbRestoreOrFrameBoard` | frontend/js/whiteboard-groups.js:608 |
-| `wbRevealSelection` | frontend/js/whiteboard-groups.js:711 |
+| `wbRevealSelection` | frontend/js/whiteboard-groups.js:712 |
 | `wbSameView` | frontend/js/whiteboard-groups.js:361 |
 | `wbShortenGroupIds` | frontend/js/whiteboard-groups.js:45 |
 | `wbSketchFrame` | frontend/js/whiteboard-groups.js:159 |
@@ -13128,14 +13128,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `initWhiteboard` | frontend/js/whiteboard-render.js:39 |
-| `renderWhiteboardNow` | frontend/js/whiteboard-render.js:608 |
-| `wbCullNow` | frontend/js/whiteboard-render.js:695 |
-| `wbScheduleCull` | frontend/js/whiteboard-render.js:667 |
-| `wbShowToolFolds` | frontend/js/whiteboard-render.js:17 |
-| `wbToolFolds` | frontend/js/whiteboard-render.js:8 |
-| `wbWireToolFolds` | frontend/js/whiteboard-render.js:31 |
-| `wbZoomSettle` | frontend/js/whiteboard-render.js:687 |
+| `initWhiteboard` | frontend/js/whiteboard-render.js:37 |
+| `renderWhiteboardNow` | frontend/js/whiteboard-render.js:606 |
+| `wbCullNow` | frontend/js/whiteboard-render.js:693 |
+| `wbScheduleCull` | frontend/js/whiteboard-render.js:665 |
+| `wbShowToolFolds` | frontend/js/whiteboard-render.js:15 |
+| `wbToolFolds` | frontend/js/whiteboard-render.js:7 |
+| `wbWireToolFolds` | frontend/js/whiteboard-render.js:29 |
+| `wbZoomSettle` | frontend/js/whiteboard-render.js:685 |
 
 ### frontend/js/whiteboard-search.js (19)
 
@@ -17002,7 +17002,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2017 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4365 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2981 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18620 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18621 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3313 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2759 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:95 |
@@ -17014,7 +17014,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:9456 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1413 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19829 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19830 |
 | boot splash | frontend/css/00-tokens-shell.css:3335 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1328 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2849 |
@@ -17036,7 +17036,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:2116 |
 | documents tab | frontend/css/04-chat-dock-appearance.css:3905 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:3002 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18722 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18723 |
 | drag to delete (INBOX 660) | frontend/css/library-lazy.css:13211 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1824 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:373 |
@@ -17156,19 +17156,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1836 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2015 |
 | status and foot | frontend/css/sketch-pad.css:520 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19693 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19694 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2724 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:908 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5641 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:696 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20306 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20307 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1647 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1351 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2550 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5071 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:21 |
-| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18535 |
+| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18536 |
 | the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:11375 |
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:11421 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:14014 |
@@ -17254,7 +17254,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5048 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12644 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7729 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19855 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19856 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1819 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:4889 |
@@ -17381,7 +17381,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 435 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20549 |
+| frontend/css/library-lazy.css | 20550 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -40131,7 +40131,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32627)
+## Tests (32628)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44797,7 +44797,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_data_clip_keys.py | 5 |
 | tests/test_wb_default_link.py | 1 |
 | tests/test_wb_delete_board_name_l113.py | 1 |
-| tests/test_wb_design_1222.py | 16 |
+| tests/test_wb_design_1222.py | 17 |
 | tests/test_wb_diagram.py | 3 |
 | tests/test_wb_dimension.py | 5 |
 | tests/test_wb_dog1_fixb.py | 16 |

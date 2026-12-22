@@ -204,3 +204,13 @@ def test_an_empty_board_opens_at_its_own_zoom_with_a_readable_present():
     filled = css[css.index(".wb-topbar button#wb-present-btn:not(.ghost) {") :][:160]
     assert "background: var(--button-ground)" in filled
     assert "color: var(--on-accent)" in filled
+
+
+def test_a_phones_format_panel_leaves_the_styled_thing_in_view():
+    """Half the board, and the selection slides clear of it: the panel covered the whole board, so a colour was picked blind."""
+    css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
+    assert re.search(r"@media \(max-width: 599\.98px\) \{\s*\.wb-format \{[^}]*top: 50%;", css)
+    groups = (ROOT / "frontend/js/whiteboard-groups.js").read_text(encoding="utf-8")
+    assert "#wb-format" in groups.split("const WB_REVEAL_DOCKS = ")[1].split("\n")[0]
+    opened = (ROOT / "frontend/js/whiteboard-format.js").read_text(encoding="utf-8").split("function wbFormatOpen(")[1].split("\n  }\n")[0]
+    assert "wbQueueReveal()" in opened

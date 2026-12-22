@@ -701,7 +701,8 @@
   //: that its top meets the bar above it. A pan afterwards is the person's own:
   //: the signature of the selection (what and where, in board units) has to
   //: change before the view moves again.
-  const WB_REVEAL_DOCKS = "#wb-tools-panel, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
+  //: The Format panel is one of them where it stands across the board's foot (a phone), not where it stands at the side.
+  const WB_REVEAL_DOCKS = "#wb-tools-panel, #wb-format, .whiteboard-floating-panel[data-panel-id=\"zoom\"]";
 
   function wbQueueReveal() {
     clearTimeout(wbRevealTimer);
@@ -727,6 +728,7 @@
     let dockTop = Infinity;
     for (const el of document.querySelectorAll(WB_REVEAL_DOCKS)) {
       const d = el.getBoundingClientRect();
+      if (el.id === "wb-format" && d.width < r.width * 0.8) continue;
       if (d.width < 4 || d.right < left - 8 || d.left > right + 8 || d.bottom < top || d.top > bottom + 10) continue;
       dockTop = Math.min(dockTop, d.top);
     }

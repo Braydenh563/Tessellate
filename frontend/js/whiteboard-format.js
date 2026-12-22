@@ -542,6 +542,8 @@
     }
     wbFmtMarkButton(true);
     wbFormatSync();
+    wbRevealSig = ""; // on a phone the panel covers the board's foot: what is being styled slides clear of it
+    wbQueueReveal();
     if (focus) wbFmtFocusIn(panel);
   }
 
