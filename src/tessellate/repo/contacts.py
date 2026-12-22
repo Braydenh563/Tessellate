@@ -16,6 +16,7 @@ decision on contacts).
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from datetime import datetime
 
 from sqlalchemy import delete as sa_delete
@@ -249,6 +250,11 @@ def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, dateti
     return {contact_id: (count, last) for contact_id, count, last in rows}
 
 
+def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
+    """Every contact in the space with the entity it records (the one it was merged into)."""
+    return [(c, _survivor(session, session.get(Entity, c.entity_id)) if c.entity_id else None) for c in session.scalars(select(Contact))]
+
+
 def listing(session: Session, query: str = "") -> list[dict]:
     """Every contact in the space, by name; `query` keeps those whose name, description, details or fields
     hold it (read after decryption, so a private contact is found while the app is unlocked)."""
@@ -309,12 +315,15 @@ def _interactions(session: Session, contact: Contact) -> list[dict]:
     ]
 
 
-def _named_in(session: Session, contact: Contact) -> list[dict]:
-    """The notes that name its person, newest first (the entity's mentions, visible notes only)."""
-    if contact.entity_id is None:
-        return []
-    chain = list(_merged_into(session, [contact.entity_id]))
-    ids = set(session.scalars(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(chain))))
+def note_ids_naming(session: Session, entity_id: int) -> list[int]:
+    """The notes that name an entity, or one merged into it."""
+    chain = list(_merged_into(session, [entity_id]))
+    return list(session.scalars(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(chain))))
+
+
+def _named_in(session: Session, contact: Contact, also: Iterable[int]) -> list[dict]:
+    """The notes that name its person, newest first (the entity's mentions and `also`, visible notes only)."""
+    ids = {*also, *(note_ids_naming(session, contact.entity_id) if contact.entity_id is not None else [])}
     notes = sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
     return [{"id": n.id, "title": _title(n), "at": n.created_at.isoformat() if n.created_at else None} for n in notes[:PAGE_NAMED_IN]]
 
@@ -353,9 +362,9 @@ def _events(session: Session, contact: Contact) -> list[dict]:
     return [_event(r) for r in hits if r.entry_id is None or r.entry_id in shown][:PAGE_EVENTS]
 
 
-def page(session: Session, contact: Contact) -> dict:
+def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:
     """A contact's whole record: its details and fields, its log with each line's notes, the notes that name its
-    person and the events it is in."""
+    person (and `also`, those whose text mentions it) and the events it is in."""
     out = row(contact, _log_counts(session, [contact.id]))
     locked = out["locked"]
     out.update(
@@ -364,7 +373,7 @@ def page(session: Session, contact: Contact) -> dict:
             "details": [] if locked else _json_list(contact.details),
             "fields": [] if locked else _json_list(contact.fields),
             "log": [] if locked else _interactions(session, contact),
-            "named_in": _named_in(session, contact),
+            "named_in": _named_in(session, contact, also),
             "events": _events(session, contact),
             "entity_name": None,
             "created_at": contact.created_at.isoformat() if contact.created_at else None,
@@ -440,6 +449,21 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
     return contact
 
 
+def keep_names(session: Session, contact: Contact, old: str) -> None:
+    """After a rename the notes' person answers to both names (never written for a private contact)."""
+    if contact.entity_id is None:
+        _link_entity(session, contact, None)
+    entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
+    if entity is None:
+        return
+    held = {entity.name.casefold(), *(str(a).casefold() for a in entity.aliases or [])}
+    #: The new name stays another person's where the notes already gave it to one.
+    new = [name for name in (old, contact.name) if name.casefold() not in held and (name == old or _person_named(session, name) is None)]
+    if new:
+        entity.aliases = [*(entity.aliases or []), *new]
+    session.flush()
+
+
 def set_private(session: Session, contact: Contact, private: bool) -> Contact:
     """Seal its words (and its log's) with the vault key, or write them back plain. Needs the key either way;
     a contact in a private space stays sealed with the space."""
@@ -464,14 +488,20 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
     return contact
 
 
-def delete(session: Session, contact: Contact) -> None:
+def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     ids = list(session.scalars(select(ContactInteraction.id).where(ContactInteraction.contact_id == contact.id)))
     if ids:
         session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
     _log(session, "deleted", contact)
+    entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     session.delete(contact)
     session.flush()
+    #: Undone, the person it made and no note names goes too, so a contact made by mistake leaves nothing.
+    if unmade and entity is not None and entity.model == "local" and not note_ids_naming(session, entity.id) and not for_entity_ids(session, [entity.id]):
+        if len(_merged_into(session, [entity.id])) == 1:
+            session.delete(entity)
+            session.flush()
 
 
 def _clean_note_ids(session: Session, raw: object) -> list[int]:

@@ -39,7 +39,7 @@ from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
 from tessellate.api.chat_meta import check_meta
-from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
+from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
@@ -108,7 +108,7 @@ def _prepare(
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
-    _apply_scope(session, body)
+    chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): the stream's hook, in one piece (L-chat-407).
     said = chat_held.once(
@@ -597,7 +597,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     _check_refs(session, body)
     if body.peek:
         body.answer_from = "notes"
-    _apply_scope(session, body)
+    chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: A bare "keep it short" asks the turn before again (L-chat-420), so it is read before a held directive could take it.
     body, shapes = _brief(body, again=True)

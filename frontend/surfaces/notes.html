@@ -143,6 +143,9 @@
                 note. Start typing <code>[[</code> and a list of your notes
                 appears; pick one to complete it. The link becomes a
                 clickable chip on the saved note.</li>
+              <li><code>@</code> and a name, picks one of your contacts, or
+                makes a new one on the spot. The name opens the contact on
+                the saved note.</li>
               <li><code># A title</code> on the first line becomes the
                 note's title: the same thing the "Optional title" box
                 above writes for you.</li>
@@ -209,7 +212,7 @@
               aria-label="Optional title: becomes the note's leading heading">
             <textarea id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"
               placeholder="Type anything: a joke, a shopping list, a race result…
-Link to another note with [[its first few words]]."></textarea>
+Link to another note with [[its first few words]], or name somebody with @."></textarea>
             <!-- Read (L-documents-53): the finished note, drawn by renderMarkdown as a document reads; the editor is hidden meanwhile and keeps its text. -->
             <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
             <!-- A toolbar for notes like the documents one (asked for directly): the same `.doc-toolbar` markup and `data-md` contract, wired to the same MD_ACTIONS table, so the two editors cannot drift.
@@ -713,7 +716,7 @@ Link to another note with [[its first few words]]."></textarea>
             <i class="ph ph-sparkle ask-composer-icon" aria-hidden="true"></i>
             <!-- `data-no-selection-popup`: a question, not writing, so the
   selection menu leaves it alone (`fieldSelection`, selection.js). -->
-            <input id="question" data-autocorrect type="text" data-no-selection-popup
+            <input id="question" data-autocorrect data-mention type="text" data-no-selection-popup
               placeholder="e.g. What jokes have I saved?"
               aria-label="Ask your notes a question">
             <button type="button" id="ask-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>

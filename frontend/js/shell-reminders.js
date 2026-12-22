@@ -912,7 +912,7 @@ function notePreviewText(content) {
   return footnoteMarks(previewBlocks(stripFrontmatter(content || "")), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
-    .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+    .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
     .replace(
       new RegExp(INLINE_MD.source, "g"),
       // m[10]/m[12] are the image/link *URLs*, only checked for "which branch
@@ -1264,6 +1264,7 @@ function reminderItem(reminder, label) {
   const main = document.createElement("div");
   main.className = "reminder-main";
   main.append(text, facts);
+  drawMentions(text);
   row.appendChild(main);
 
   const actions = document.createElement("span");

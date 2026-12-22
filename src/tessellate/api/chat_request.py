@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, questions, skills, study_say, tools, vocative
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -309,7 +309,7 @@ class ChatRequest(BaseModel):
     #: "questions": answer from the notes that still hold an unanswered question
     #: (WORLD_CLASS_PLAN I3, row 7: "what am I still undecided about?"), and
     #: only from them. Resolved into `note_ids` and `attached_notes_only` by
-    #: `_apply_scope` before anything reads either.
+    #: `chat_service_scope.apply` before anything reads either.
     scope: Literal["questions"] | None = None
     #: What is open where the question was asked (CHAT_PLAN B10): the note
     #: being read or edited, and the category the sidebar filters to. Read
@@ -368,21 +368,6 @@ def _check_refs(session: Session, body: ChatRequest) -> None:
             wrong.append(("note_ids", "One of the attached notes does not exist."))
     if wrong:
         raise RequestValidationError([{"loc": ("body", field), "msg": msg, "type": "value_error"} for field, msg in wrong])
-
-
-def _apply_scope(session: Session, body: ChatRequest) -> None:
-    """Turn a scope into the closed set of notes it means.
-
-    With no unanswered question anywhere the turn falls back to ordinary
-    retrieval: an Ask over an empty set would answer from nothing, and the
-    Ask box says beforehand that there are none (`askScopeQuestions`).
-    """
-    if body.scope != "questions":
-        return
-    ids = questions.open_note_ids(session)
-    if ids:
-        body.note_ids = ids
-        body.attached_notes_only = True
 
 
 #: The most notes a "summarise Travel" reads: the overview's own limit.

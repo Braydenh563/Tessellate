@@ -161,6 +161,7 @@
         const prompt = document.createElement("textarea");
         prompt.rows = 3;
         prompt.maxLength = 800;
+        prompt.dataset.noMention = "";
         prompt.placeholder = "A question or a task for both models";
         prompt.setAttribute("aria-label", "Prompt");
         const samples = document.createElement("select");

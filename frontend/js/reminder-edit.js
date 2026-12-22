@@ -45,6 +45,7 @@
     wrap.className = "reminder-edit";
     forms.set(reminder.id, wrap);
     const textInput = document.createElement("input");
+    textInput.dataset.mention = "";
     textInput.type = "text";
     textInput.maxLength = 500;
     textInput.value = reminder.text;

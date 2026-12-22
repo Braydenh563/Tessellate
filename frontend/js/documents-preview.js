@@ -592,7 +592,7 @@
         const label = docWikiTargetLabel(target);
         const link = document.createElement("button");
         link.type = "button";
-        link.className = "wiki-link";
+        link.className = "wiki-link"; link.dataset.wiki = name;
         //: The words, not the syntax the target happens to open with: see
         //: `wikiLinkLabel` in shell-reminders.js for why the raw `name` stays in the
         //: document and only what is drawn is cleaned.

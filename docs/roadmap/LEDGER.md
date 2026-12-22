@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 0 | 0 | 26 | 16 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 59 | 1 | 6 | 60 | 60 |
-| all | 0 | 102 | 7 | 8 | 232 | 109 |
+| general | 0 | 60 | 1 | 6 | 60 | 61 |
+| all | 0 | 103 | 7 | 8 | 232 | 110 |
 
 ## Dispatch
 
@@ -171,6 +171,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3200** `general` open, S: Leaving a changed note: offer Save and open beside Discard. From audit b1 notes, w-filing-1222. Evidence: frontend/js/notes-list.js noteFormMayClose: two buttons, Cancel and Discard; confirmDialog has no third button, so it needs a recipe first
 - [ ] **L-general-3202** `general` open, M: Suggestions without a model: the last wrong ones. From audit b1 notes, w-filing-1222. Evidence: tests/test_suggestion_precision.py on the varied notebook: filing 21 of 24, tags 83 of 90, link pairs 6 of 7 right
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s
 - [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
 

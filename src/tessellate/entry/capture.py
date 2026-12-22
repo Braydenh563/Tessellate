@@ -28,6 +28,7 @@ from tessellate.entry import (
     manager,
     manager_private,
     manager_wiki,
+    people,
     private_space,
     private_tags,
     tag_suggestions,
@@ -173,6 +174,7 @@ def _finish_new_entry(session: Session, entry, body, defer: bool) -> None:  # no
     try:
         manager_wiki.sync_wiki_links(session, entry)
         manager_wiki.resolve_links_to(session, entry)
+        people.sync(session, entry)
         session.commit()
     except Exception:
         session.rollback()

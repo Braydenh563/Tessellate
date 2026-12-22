@@ -105,7 +105,8 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     for entry in candidates:
         if wiki_opening(entry.content) == wanted:
             return entry  # its name, exactly: the whole opening line
-    return candidates[0]
+    #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
+    return None if wanted.startswith("@") else candidates[0]
 
 
 _HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")

@@ -131,6 +131,7 @@ function wbBuildMapNode(el, d) {
       // for editing, and without this the markers stay on screen as literal
       // asterisks until something else triggers a render.
       wbMapInlineText(this, live.data.content);
+      wbTextLinks(this);
       //: **The keys stay on the map after a name is committed** (audit
       //: FEAT-16): the blur left focus on `<body>`, so a screen reader lost
       //: its place and announced nothing. Back to the canvas, which is where
@@ -224,10 +225,12 @@ function wbBuildMapNode(el, d) {
 //: under the pointer.
 wbBuildMapNode.rename = function (text, live, edited) {
   wbMapInlineText(text, live.data.content);
+  wbTextLinks(text);
   const tall = text.offsetHeight;
   live.data = { ...live.data, content: edited };
   wbSaveObject(live);
   wbMapInlineText(text, edited);
+  wbTextLinks(text);
   if (text.offsetHeight === tall) return;
   wbMapNodeSizeCache?.delete(live.id);
   const step = wbStacks.undo[wbStacks.undo.length - 1];
@@ -375,6 +378,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   // word: the exact bug `objectUpdate` already avoids for a text box.
   if (text && document.activeElement !== text) {
     wbMapInlineText(text, wbMapLabel(d));
+    wbTextLinks(text);
   }
 
   // A custom property rather than a colour on each part: the fill, the edge

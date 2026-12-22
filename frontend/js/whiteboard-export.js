@@ -25,10 +25,10 @@
   // A rough character-count wrap, no live font metrics are available while
   // building a string that isn't in the DOM yet. Good enough for a legible
   // label in an export, not typeset text. `maxLines` caps height (a card's
-  // own export label is deliberately short; a text box gets more room).
+  // own export label is deliberately short; a text box gets more room). A [[link]] is its words, as on screen.
   function wbSvgWrapLines(text, maxWidth, maxLines = 6, charWidth = 7) {
     const charsPerLine = Math.max(10, Math.floor(maxWidth / charWidth));
-    const words = String(text).split(/\s+/).filter(Boolean);
+    const words = String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1").split(/\s+/).filter(Boolean);
     const lines = [];
     let line = "";
     for (const word of words) {
@@ -67,7 +67,8 @@
   function wbSvgRunLines(text, { x, y, maxWidth, maxLines, fontSize, fill, lineHeight, charWidth }) {
     const words = [];
     let word = null;
-    for (const c of wbFmtState.textMore?.markScripts(wbRunChars(text)) ?? wbRunChars(text)) {
+    const chars = wbRunChars(String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"));
+    for (const c of wbFmtState.textMore?.markScripts(chars) ?? chars) {
       if (/\s/.test(c.ch)) {
         word = null;
       } else {

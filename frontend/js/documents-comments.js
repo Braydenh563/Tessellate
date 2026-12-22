@@ -395,6 +395,7 @@
     const input = document.createElement("input");
     input.type = "text";
     input.className = "doc-comment-reply-input";
+    input.dataset.mention = "";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
     input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");

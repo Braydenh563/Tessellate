@@ -97,7 +97,7 @@ function firstNoteImage(content) {
 //: attached rather than pasted rendered as a row of text with no picture at
 //: all, in every widget, forever.
 function noteRowImage(entry) {
-  const embedded = firstNoteImage((entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"));
+  const embedded = firstNoteImage((entry.content || "").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"));
   //: A picture at another address is never requested (audit 1029 N7), here as in the card.
   if (embedded && !isRemoteImage(embedded.url)) return embedded;
   const attached = (entry.attachments || []).find((file) => file.is_image);
@@ -133,7 +133,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     //: `previewBlocks`: a table's cells read "a · b", never its pipes.
     //: A list's items stay apart on the one line, as a table's cells do ("Book the crane Send the plan" ran together).
     //: A picture's own markup is not words: the thumbnail shows it, and its alt read "Fern|360|left" (2026-12-22).
-    const raw = entry.is_private ? "Private note" : previewBlocks(stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"))
+    const raw = entry.is_private ? "Private note" : previewBlocks(stripFrontmatter(entry.content || "").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"))
       .replace(/!\[[^\]\n]{0,300}\]\([^)\n]{1,500}\)/g, "").replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
     const image = !entry.is_private && noteRowImage(entry);
     if (image) {

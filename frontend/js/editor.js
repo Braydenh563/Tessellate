@@ -335,6 +335,7 @@ function chatCommands() {
     { id: "chat-attach-document", primary: true, group: "Attach", icon: "ph:file-text", label: "A document", hint: "from Documents", keywords: ["attach", "document", "doc"], run: pick("documents") },
     { id: "chat-attach-file", primary: true, group: "Attach", icon: "ph:paperclip", label: "A file", hint: "from the Library", keywords: ["attach", "file", "pdf", "spreadsheet"], run: pick("files") },
     { id: "chat-attach-image", group: "Attach", icon: "ph:image", label: "An image", hint: "from the Library", keywords: ["attach", "image", "picture", "photo", "sketch"], run: pick("images") },
+    { id: "chat-person", group: "Attach", icon: "ph:address-book", label: "A person", hint: "ask about their notes", keywords: ["contact", "person", "people", "mention", "@"], run: (t) => { editorSplice(t, t.selectionStart, t.selectionEnd, "@"); editorOpenMenu(t, "@"); } },
     { id: "chat-upload", primary: true, group: "Attach", icon: "ph:upload-simple", label: "Upload something new", hint: "any file", keywords: ["upload", "new", "file", "attach"], run: press("attach-image") },
     { id: "chat-web", primary: true, group: "This message", icon: "ph:globe", label: "Web search", hint: "toggle", keywords: ["web", "search", "online", "internet"], run: afterPress(() => toggleWebSearch()) },
     { id: "chat-plan", primary: true, group: "This message", icon: "ph:compass", label: "Plan first", hint: "toggle", keywords: ["plan", "steps", "think"], run: press("chat-plan") },
@@ -626,6 +627,8 @@ function editorBlockRows(context) {
 
   // --- Embeds: other things in this notebook, and the web. ------------------
   add({ id: "wikilink", group: "Embeds", icon: "ph:link", label: "Link to a note", about: "Pick a note, document or board to link", keys: "[[", keywords: ["link", "note", "wiki", "reference", "connect", "document"], run: (t) => { editorApplyAction(t, { insert: "[[" }); editorOpenMenu(t, "[["); } });
+  //: The "@" picker's door here: somebody known, or a new contact from the name typed (mention.js).
+  add({ id: "contact", group: "Embeds", icon: "ph:address-book", label: "Contact", about: "Mention somebody, or make a new contact", keys: "@", keywords: ["contact", "person", "people", "mention", "someone", "@"], run: (t) => { editorApplyAction(t, { insert: "@" }); editorOpenMenu(t, "@"); } });
   add({ id: "embed", group: "Embeds", icon: "ph:paperclip", label: "Embed a note or document", about: "Its content, or a card for it, shown here", keys: "![[", keywords: ["embed", "transclude", "include", "inline", "note", "document", "card"], run: (t) => { editorApplyAction(t, { insert: "![[" }); editorOpenMenu(t, "[["); } });
   //: DX7: "/file" used to land on the Failure callout. The `[[` picker already lists uploaded files beside notes, so this is its second door.
   add({ id: "file-link", group: "Embeds", icon: "ph:file-arrow-up", label: "File attachment", about: "Pick an uploaded file to link here", keys: "[[", keywords: ["file", "attachment", "attach", "upload", "pdf", "document", "download"], run: (t) => { editorApplyAction(t, { insert: "[[" }); editorOpenMenu(t, "[["); } });
@@ -751,7 +754,7 @@ function editorCommands(context) {
       id: `template-${template.name}`,
       group: "Templates",
       icon: "ph:file-text",
-      label: `${template.name}`,
+      label: commands.some((row) => row.label === template.name) ? `${template.name} template` : template.name,
       about: "Insert this template",
       keywords: ["template", template.name],
       sample: noteTemplateText(template.content).replaceAll(NOTE_TEMPLATE_CURSOR, "").split("\n").slice(0, 8).join("\n"),
@@ -871,10 +874,11 @@ function editorPositionMenu(textarea, retried = false) {
 function editorLinkBox(surface, on) {
   const box = surface?.el;
   if (!box) return;
-  for (const name of ["aria-controls", "aria-haspopup", "aria-activedescendant"]) box.removeAttribute(name);
+  for (const name of ["aria-autocomplete", "aria-controls", "aria-haspopup", "aria-activedescendant"]) box.removeAttribute(name);
   if (on) {
     box.setAttribute("aria-controls", "editor-menu-list");
     box.setAttribute("aria-haspopup", "listbox");
+    box.setAttribute("aria-autocomplete", "list");
   }
 }
 
@@ -925,10 +929,10 @@ function editorTokenAt(textarea, trigger) {
   // A newline means they moved on and left the token behind.
   if (fragment.includes("\n")) return null;
   if (editorTokenAt.closed(trigger, upto, open, fragment)) return null;
+  if (doc && (trigger === "/" || trigger === "@") && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
   if (trigger === "/") {
     const before = open === 0 ? "\n" : upto[open - 1];
     if (!/\s/.test(before)) return null;
-    if (doc && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
     // A slash command runs on past a space only while some row still holds the words typed so far; else it is prose.
     if (/\s/.test(fragment) && !editorTokenAt.phrase(textarea, fragment)) return null;
   }
@@ -940,10 +944,12 @@ function editorTokenAt(textarea, trigger) {
   return { start: lineStart + open, fragment };
 }
 
-//: A "[[" already closed, or an "@" that is not the start of a word (an address, "5 @ noon"), is not a token.
+//: A "[[" already closed is not a token, nor an "@" that does not start a word (an address, "5 @ noon", a citation's
+//: "[@key]"), stands in `code`, or is followed by more than a name (`mentionToken`, mention.js; a word until it is in).
 editorTokenAt.closed = (trigger, upto, open, fragment) =>
   (trigger === "[[" && upto.slice(open).includes("]]")) ||
-  (trigger === "@" && ((open > 0 && !/\s/.test(upto[open - 1])) || /^\s|\s.*\s/.test(fragment)));
+  (trigger === "@" && (/[^\s(“"'‘*~>]$/.test(upto.slice(0, open)) || upto.slice(0, open).split("`").length % 2 === 0 ||
+    !(window.mentionToken?.(fragment) ?? /^[^\s,;:!?()[\]{}<>|"=`/\\]*$/.test(fragment))));
 
 //: **Two or three words are one command** (DX7, audit 1102): "/page break",
 //: "/heading 4" and "/link to a note" closed the menu at the space and left the
@@ -957,12 +963,6 @@ editorTokenAt.phrase = (textarea, fragment) => {
     [row.label, ...(row.keywords || [])].some((text) => ` ${String(text).toLowerCase()}`.includes(` ${phrase}`))
   );
 };
-
-//: Ranked by `editorFuzzyRank` (EDITOR-BLOCKS, tested in node): a label
-//: prefix, a word in the label, a keyword, then the letters in order anywhere.
-function editorRankCommands(commands, needle) {
-  return editorFuzzyRank(commands, needle);
-}
 
 // The notes a "[[" token could mean. Private notes are excluded for the same
 // reason app.js's own [[ suggest excludes them: they cannot be link targets,
@@ -1125,8 +1125,6 @@ async function editorLoadFiles() {
   }));
 }
 
-// Documents are fetched once per menu session rather than per keystroke.
-
 //: **The menu, drawn** (INBOX 421 b). Two columns inside one popup: the list
 //: (`#editor-menu-list`, the listbox) and, where the window has room for it,
 //: a preview of the row the keyboard or the pointer is on
@@ -1137,10 +1135,7 @@ async function editorLoadFiles() {
 //:
 //: Built with createElement throughout: a row's label can be a note's own
 //: title (the `[[` picker), and note text is never parsed as markup.
-function editorMenuIcon(item) {
-  if (item.icon) return item.icon;
-  return "ph:dot-outline";
-}
+const editorMenuIcon = (item) => item.icon || "ph:dot-outline";
 
 function editorMenuList() {
   return $("editor-menu-list") || $("editor-menu");
@@ -1153,20 +1148,12 @@ function editorRenderMenu() {
   //: **A command that matches nothing says so** (audit 1206 row 21): "/zzzz"
   //: closed the menu without a word. One dimmed row stays until Escape or a
   //: space; with no items, Enter and the arrows go on to the text as before. `[[` says "No notes yet" or "No match" (L-ui-modernisation-476).
-  if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();
+  const note = editorMenuNote();
+  if (!items.length && !note) return editorCloseMenu();
 
+  list.ariaLabel = trigger === "@" ? "People to mention" : "Insert a block, or link to a note";
+  list.dataset.trigger = trigger;
   list.replaceChildren();
-  if (!items.length) {
-    const linking = trigger === "[[";
-    const none = richPickerRow({ icon: "ph:magnifying-glass", label: !linking ? "No command matches" : query ? "No match" : "No notes yet", about: linking && !query ? "Notes you write appear here to link to" : "Press Escape, or a space to keep writing", className: "editor-menu-empty" });
-    none.setAttribute("aria-disabled", "true");
-    list.removeAttribute("aria-activedescendant");
-    editorMenuState.textarea?.el?.removeAttribute("aria-activedescendant");
-    list.appendChild(none);
-    menu.classList.remove("hidden");
-    editorRenderPreview(null);
-    return editorPositionMenu(editorMenuState.textarea);
-  }
   let lastGroup = null;
   items.forEach((item, position) => {
     if (item.group && item.group !== lastGroup) {
@@ -1225,10 +1212,29 @@ function editorRenderMenu() {
     });
     list.appendChild(row);
   });
+  if (note) {
+    //: Under real rows it is not a choice to be counted; alone it is what the listbox holds.
+    const said = richPickerRow({ ...note, className: "editor-menu-empty", role: items.length ? "presentation" : "option" });
+    if (!items.length) said.setAttribute("aria-disabled", "true");
+    list.appendChild(said);
+  }
 
   menu.classList.remove("hidden");
-  editorSetActive(Math.min(index, items.length - 1), true);
+  if (items.length && index >= 0) editorSetActive(Math.min(index, items.length - 1), true);
+  else {
+    for (const box of [list, editorMenuState.textarea?.el]) box?.removeAttribute("aria-activedescendant");
+    editorRenderPreview(null);
+  }
   editorPositionMenu(editorMenuState.textarea);
+}
+
+//: The row that is not a choice: nothing matches, or what the people list says of itself (`mentionRows`).
+function editorMenuNote() {
+  const { items, trigger, query } = editorMenuState;
+  if (trigger === "@") return items.note;
+  if (items.length || (trigger !== "[[" && !(trigger === "/" && query))) return null;
+  const linking = trigger === "[[";
+  return { icon: "ph:magnifying-glass", label: !linking ? "No command matches" : query ? "No match" : "No notes yet", about: linking && !query ? "Notes you write appear here to link to" : "Press Escape, or a space to keep writing" };
 }
 
 //: **The preview**, for "/" rows and for a note a "[[" row would link to
@@ -1324,27 +1330,6 @@ function editorRevealRow(list, row) {
   if (Number(row.dataset.index) === 0) list.scrollTop = 0;
 }
 
-//: The index of the first row of each group, in order.
-function editorGroupStarts() {
-  const starts = [];
-  let last = null;
-  editorMenuState.items.forEach((item, i) => {
-    if (i === 0 || item.group !== last) starts.push(i);
-    last = item.group;
-  });
-  return starts;
-}
-
-function editorNextGroupStart(step) {
-  const starts = editorGroupStarts();
-  const at = editorMenuState.index;
-  let current = 0;
-  starts.forEach((start, i) => {
-    if (start <= at) current = i;
-  });
-  return starts[(current + step + starts.length) % starts.length];
-}
-
 // Apply the highlighted item: drop the trigger token that summoned the menu,
 // then let the item do its work at that spot.
 function editorRunItem(position) {
@@ -1425,6 +1410,7 @@ function editorOpenMenu(textarea, trigger) {
       editorLoadFiles().then(again);
     }
   }
+  if (trigger === "@") editorPeopleRows.load();
   const pane = $("editor-menu-preview");
   if (pane) delete pane.dataset.for;
   editorRefreshMenu();
@@ -1455,7 +1441,7 @@ function editorRefreshMenu() {
   if (trigger === "/") {
     const all = editorCommands(context);
     if (token.fragment) {
-      items = editorRankCommands(all, token.fragment).slice(0, 40);
+      items = editorFuzzyRank(all, token.fragment).slice(0, 40);
     } else {
       //: **Everything, grouped, with what you used last first.** The old
       //: menu showed a curated shortlist with nothing typed, which is how
@@ -1482,19 +1468,31 @@ function editorRefreshMenu() {
     //: The name typed after the fence is the fence word of one language when it is one ("js"): that row leads, so Enter
     //: keeps what was typed (it took JSON, whose label merely starts with "js"; a blind tester, 2026-12-13).
     const typed = token.fragment.trim().toLowerCase();
-    items = editorRankCommands(editorCodeLanguageRows(), token.fragment);
+    items = editorFuzzyRank(editorCodeLanguageRows(), token.fragment);
     const exact = items.findIndex((row) => row.fence === typed);
     if (exact > 0) items.unshift(...items.splice(exact, 1));
-  } else {
-    items = (trigger === "@" ? editorPeopleMatches : editorLinkMatches)(token.fragment).slice(0, 20);
-  }
+  } else if (trigger === "@") items = editorPeopleRows(token.fragment, textarea);
+  else items = editorLinkMatches(token.fragment).slice(0, 20);
 
+  //: A new query starts at the best match (`start`: -1 where Enter stays the writer's); the same query (a redraw,
+  //: or the people read again) keeps the row the reader was on.
+  const held = changed ? -1 : items.findIndex((row) => row.id && row.id === editorMenuState.items[editorMenuState.index]?.id);
+  const kept = held >= 0 || changed || !editorMenuState.items.length ? held : Math.min(editorMenuState.index, items.length - 1);
   editorMenuState.items = items;
-  //: A new query starts at the best match; the same query (a redraw) keeps
-  //: the row the reader was on.
-  editorMenuState.index = changed ? 0 : Math.min(editorMenuState.index, Math.max(0, items.length - 1));
+  editorMenuState.index = kept >= 0 ? kept : items.start ?? 0;
   editorRenderMenu();
 }
+
+//: The "@" menu's rows (mention.js, fetched with the first "@"): until they are in, the menu is open and says so.
+function editorPeopleRows(fragment, surface) {
+  if (window.mentionRows) return mentionRows(fragment, surface);
+  return Object.assign([], { note: editorPeopleRows.failed ? { icon: "ph:warning-circle", label: "Your contacts could not be read" } : { icon: "ph:hourglass", label: "Reading your contacts" } });
+}
+//: Read again at every opening, so a contact made a second ago is there; the rows repaint when the answer lands.
+editorPeopleRows.load = () =>
+  ensureModule("mention").then((ok) => (editorPeopleRows.failed = !ok) || mentionRefresh()).then(() => {
+    if (editorMenuState.open && editorMenuState.trigger === "@") editorRefreshMenu();
+  });
 
 // ---------------------------------------------------------------------------
 // Wiring: one delegated listener per event, for every surface at once
@@ -1513,7 +1511,8 @@ function editorRefreshMenu() {
 //: the engine. One implementation, two ways in.
 function editorHandleInput(textarea, typed = false) {
   if (!textarea || editorSplice.writing) return;
-  if (!editorSurfaceKind(textarea)) return;
+  const kind = editorSurfaceKind(textarea);
+  if (!kind && !asSurface.mentions(textarea.el)) return;
   //: A code file's "/" is a comment or a path and "[[" is an index: neither
   //: opens a menu of headings and links (INBOX 1400 dogfood: a `//` comment
   //: at a line start raised "Heading 1" over a .sql file).
@@ -1532,13 +1531,13 @@ function editorHandleInput(textarea, typed = false) {
   //: its own, `#wiki-suggest`, drawn in the flow under the whole box; it is
   //: gone, and the box has one mechanism for both triggers, placed at the
   //: caret by `editorPlaceMenu`.
-  for (const trigger of ["/", "[[", "@"]) {
-    if (editorTokenAt(textarea, trigger)) {
-      editorOpenMenu(textarea, trigger);
-      return;
-    }
+  for (const trigger of kind ? ["/", "[[", "@"] : ["@"]) {
+    const token = editorTokenAt(textarea, trigger);
+    //: An "@" menu put away with Escape stays away while that word is being written.
+    if (token && (trigger !== "@" || token.start !== editorMenuState.passed)) return editorOpenMenu(textarea, trigger);
+    if (trigger === "@" && !token) editorMenuState.passed = null;
   }
-  if (editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
+  if (kind && editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
 }
 
 //: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:

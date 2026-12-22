@@ -1341,7 +1341,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         //: the note's own title, which is the card's title line already, starts
         //: after it instead of saying it twice.
         let text = source.snippet
-          .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+          .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
           .replace(/(^|\s)#{1,6}\s+/g, "$1")
           .replace(/(^|\s)>\s+/g, "$1")
           .trim();

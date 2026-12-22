@@ -24,6 +24,7 @@ from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
+from tessellate.entry import people
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
 from tessellate.repo import contacts as contacts_repo
@@ -172,6 +173,7 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         "last_seen": max(seen).isoformat() if seen else None,
         # L-general-747: the contact that is this person's stored form, so the page opens it.
         "contact": contacts_repo.for_entity_ids(session, [entity.id]).get(entity.id),
+        "mentioned_in": people.entity_elsewhere(session, entity.id),
     }
 
 

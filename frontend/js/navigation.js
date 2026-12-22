@@ -774,7 +774,7 @@ function renderMarkdown(container, text, depth = 0) {
   stampNewBlocks();
   closeList();
   if (footnotes) mdFootnotesFinish(container, footnotes.notes);
-  if (depth === 0) mdFillTocs(container);
+  if (depth === 0) mdFillTocs(container), drawMentions(container, text);
 }
 
 //: The lists open at a line, outermost first. An item two columns past the innermost goes in its own list under the item

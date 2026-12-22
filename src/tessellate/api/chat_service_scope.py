@@ -9,10 +9,49 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import ask_focus, composer_dialogue, composer_slots
+from sqlalchemy.orm import Session
+
+from tessellate.ai import ask_focus, composer_dialogue, composer_slots, intent, questions
 from tessellate.api.chat_extra import _turn_label
-from tessellate.api.chat_request import _StreamRequest
+from tessellate.api.chat_request import OPEN_CATEGORY_NOTES, ChatRequest, _StreamRequest
+from tessellate.core import deps
+from tessellate.entry import people
 from tessellate.repo import visible_notes
+from tessellate.search import search_manager
+
+
+def apply(session: Session, body: ChatRequest) -> None:
+    """Turn a scope into the closed set of notes it means.
+
+    With no unanswered question anywhere the turn falls back to ordinary
+    retrieval: an Ask over an empty set would answer from nothing, and the
+    Ask box says beforehand that there are none (`askScopeQuestions`).
+    A question that mentions a person is asked of that person's notes.
+    """
+    if body.scope != "questions":
+        _ask_about_people(session, body)
+        return
+    ids = questions.open_note_ids(session)
+    if ids:
+        body.note_ids = ids
+        body.attached_notes_only = True
+
+
+def _ask_about_people(session: Session, body: ChatRequest) -> None:
+    """"What did [[@Ada]] say about the budget": every reader sees the plain name, and a question reads the notes that
+    name her, those that match best first. An ask to do something, or one with notes attached, keeps its own scope."""
+    about = people.asked_about(session, body.question)
+    if about is None:
+        return
+    body.question, body.raw_question = about[0][:20000], body.raw_question or body.question
+    held = body.note_ids or body.document_ids or body.file_ids or body.media_file_ids or body.board_ids
+    if held or not about[1] or intent.classify(body.question) != intent.NOTES:
+        return
+    hit = search_manager.retrieve_detailed(session, body.question, deps.get_embeddings(), limit=OPEN_CATEGORY_NOTES * 2, locale=body.locale)
+    theirs = set(about[1])
+    best = [e.id for e in hit.entries if e.id in theirs]
+    body.note_ids = list(dict.fromkeys([*best, *about[1]]))[:OPEN_CATEGORY_NOTES]
+    body.attached_notes_only = True
 
 
 def _cited_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001

@@ -280,6 +280,10 @@ Object.assign(LAZY_MODULES, {
   captureAskMore: ["/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
 });
 Object.assign(LAZY_MODULES, {
+  //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
+  mention: ["/js/mention.js"],
+  //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows.
+  contacts: ["/css/inbox-lazy.css", "/js/mention.js", "/js/contacts.js"],
   //: The board's sidebar, layers and shape picker (L-whiteboard-2500), fetched by the first use of any of them.
   boardSide: [
     ...LAZY_MODULES.boards,
@@ -320,6 +324,9 @@ installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
   //: Nobody reads its return value.
   editor: ["editorPickGlyph"],
+  mention: ["openMention", "mentionLayer", "mentionSays"],
+  //: Opened or drawn for their effect (the Library tab, the entity page, the palette).
+  contacts: ["openContact", "openContactEditor", "renderContacts"],
   //: saveEntry and saveEntryAsDraft are bound as click handlers, watchFiling is fire and forget: nobody reads a return value.
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
   //: Callers ignore the value or await it; the ones read at once (`withTitle`, `announce`, `liveMarkdownRenderer`) stay in capture-ask.js.

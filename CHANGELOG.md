@@ -28,6 +28,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Library, Files in a wide window: the file you point at is shown beside the list, with its first page, its words and where it is used.
 - Library, Bookmarks and Contents in a wide window: bookmarks run in two or three columns, and a long Contents puts its sections side by side.
 - Settings: What it remembers, What it learned and Adapt to me are one page, What it knows about you: see it and correct it first, then stop it, and last Forget everything, which covers all three with one Undo. Old links land on their own group.
+- @ mentions: typing `@` in any box you write in offers your contacts first, then the people your notes name, and New contact makes one in place, with Add details and Undo. It read only people already named in notes, and showed nothing until a second key.
+- @ mentions: a mention is a link in notes, documents, boards, comments, chat and reminders; it opens the contact, and hovering or focusing it shows who they are. A plain `@Name` from before works where one person has the name.
+- The / menu: Contact mentions somebody or makes a new contact; the page layout it used to insert is Contact template.
+- Boards: a topic, and a text box with its markdown off, show a link's words instead of `[[brackets]]`; the first press picks the item, the next opens the link.
+- Mentions: Enter after one word nobody has ("see you @Monday") writes a new line; undoing the text takes a contact made a moment ago back; long names wrap in the @ menu.
+- Boards: an exported picture shows a link's words instead of `[[brackets]]`.
+- Tasks and one-line previews show a link's words instead of its brackets.
+- Contacts: a contact's page lists the notes, documents, boards and reminders that mention it (`[[@Name]]`, or a plain `@Name` only one person has), and renaming a contact offers to change its mentions, with Undo.
+- Ask and Chat: a question that mentions a person reads the notes that name them.
+- Chat with no model running: a question that found a contact is answered; it was refused as "a character in it that can not be stored".
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

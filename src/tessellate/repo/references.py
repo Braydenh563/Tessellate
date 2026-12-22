@@ -6,10 +6,12 @@
 
 from __future__ import annotations
 
-from sqlalchemy import case, func, or_, select, text
+import json
+
+from sqlalchemy import String, case, cast, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, WhiteboardNode, WhiteboardObject, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch, like_escape
 
 
 def like_part(name: str) -> str:
@@ -125,6 +127,38 @@ def board_objects(session: Session) -> list[str]:
         select(WhiteboardObject.data)
         .outerjoin(Entry, Entry.id == WhiteboardObject.board_id)
         .where(or_(Entry.id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(False)))
+    )
+    return list(session.scalars(query))
+
+
+def boards_writing_at(session: Session) -> list[tuple[Entry, object]]:
+    """(board, its words as JSON) for each object, sketch and card comment holding an `@`, on live, open boards."""
+    rows = []
+    for board_id, words in (
+        (WhiteboardObject.board_id, WhiteboardObject.data),
+        (WhiteboardSketch.board_id, WhiteboardSketch.data),
+        (WhiteboardNode.board_id, WhiteboardNode.comments),
+    ):
+        query = (
+            select(Entry, words)
+            .join(Entry, Entry.id == board_id)
+            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), cast(words, String).like("%@%"))
+            .order_by(Entry.id.desc())
+        )
+        rows += [(board, json.loads(held) if isinstance(held, str) else held) for board, held in session.execute(query)]
+    return rows
+
+
+def reminders_holding(session: Session, like: str) -> list[Reminder]:
+    """Reminders not in the bin, on no private or binned note, whose words match the LIKE pattern."""
+    query = (
+        select(Reminder)
+        .outerjoin(Entry, Entry.id == Reminder.entry_id)
+        .where(
+            Reminder.deleted_at.is_(None),
+            or_(Reminder.entry_id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(False)),
+            or_(cast(Reminder.text, String).ilike(like, escape=LIKE_ESCAPE), cast(Reminder.description, String).ilike(like, escape=LIKE_ESCAPE)),
+        )
     )
     return list(session.scalars(query))
 
