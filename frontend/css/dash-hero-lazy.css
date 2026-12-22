@@ -205,7 +205,8 @@
   position: fixed;
   z-index: var(--layer-sheet);
   right: var(--space-6);
-  bottom: var(--space-8);
+  /* Clear of the status bar, whose controls stay in reach while it is open. */
+  bottom: calc(var(--status-bar-h) + var(--space-4));
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
