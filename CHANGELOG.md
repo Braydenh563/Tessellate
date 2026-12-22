@@ -48,6 +48,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: two graph tests red at baseline follow the shortened Shape title and the chained popup-drag reset.
 - Chat: with a reminder card waiting, "make it Saturday", "actually 6pm" or "change it to 7pm instead" draws the reminder again at the new time; it answered that no reminder had the card's name (L-chat-1907).
 - Chat: "how do I make a mind map", "use the whiteboard", "back up" and "search" now give the app's steps, mid-conversation too, not a count of your own or a note that shares a word (L-chat-1907).
+- Docs: the desk Mind stretch row is marked partly, with what was tried, and two findings are recorded.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
