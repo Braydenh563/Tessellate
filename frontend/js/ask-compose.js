@@ -990,7 +990,7 @@
   //: The wait on screen: the results grid opens at once with its records column saying it is searching (`askQuestion`).
   function askShowSearching() {
     const searching = document.createElement("li");
-    searching.className = "muted";
+    searching.className = "muted ask-searching";
     setLabel(searching, "ph:spin Searching your notes…");
     $("raw-results").replaceChildren(searching);
     digestMore.threads?.(null);
@@ -1114,6 +1114,7 @@
     };
     const renderLive = liveMarkdownRenderer(answerBox, placeLiveCitations);
     askController = new AbortController();
+    const talk = conversation; // New chat replaces it (`askQuestion.ended`)
     try {
       // Stream: raw results arrive first, then thinking/answer tokens live.
       await streamChat({
@@ -1343,18 +1344,7 @@
         }
       });
     } catch (error) {
-      if (error.name === "AbortError") {
-        stopped = true;
-        //: Same reason as the success path above: Stop is an exit too, and an
-        //: armed paint outlives the turn it belongs to.
-        renderLive.stop();
-        renderMarkdown(answerBox, answerRaw); // keep what streamed so far
-        askStatusText("Stopped.");
-        show("retry-btn", "copy-btn", "speak-btn");
-      } else {
-        askStatusText(error.message);
-        status.classList.add("error");
-      }
+      stopped = askQuestion.ended(error, { talk, answerBox, answerRaw, renderLive });
     } finally {
       // Every exit path, including Stop and an error: a caret still blinking on
       // an answer that stopped arriving is worse than never showing one.
@@ -1657,4 +1647,5 @@
     host.append(trail, peek);
   }
   Object.assign(window, { markSaidSentences, renderActCard, renderWebSources, digestOffer, citationVerdictRow, drawWhyTrail, askQuestion, renderAskTrail });
+  askQuestion.menu = askAnswerMenu;
 })();

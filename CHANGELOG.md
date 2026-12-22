@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes, Ask: a question that is stopped or fails no longer says it is searching for good, a first one can be asked again, and New chat ends the answer being written.
 - Notes, Ask: "What tags do I use?" and the other counted answers draw their chart again.
 - Chat: Rewrite this shorter and Explain it more simply work on the answer they are pressed on. Further up a chat they rewrote the last one.
 - Chat: deleting a chat while it is being answered ends that answer. It said the reply would appear there, then that the turn could not be saved, and a waiting message went into the next chat.

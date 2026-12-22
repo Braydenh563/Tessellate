@@ -453,6 +453,7 @@ function stopAnswer() {
 }
 
 function newChat() {
+  stopAnswer();
   conversation = [];
   askTrail = [];
   askTrailPending = null;
