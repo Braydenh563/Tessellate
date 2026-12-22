@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.ai import stats_period
 from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,7 +92,8 @@ def test_the_chart_marks_are_focusable_and_act_on_click():
 
 
 def test_the_statistics_page_opts_in_and_styles_the_tooltip():
-    assert "interactive: true" in STATS
+    """`drawAskChart` makes every chart answer the pointer; the page's own say what a press opens."""
+    assert "onPick: (row) => open(row.opens)" in _fn(STATS, "statsChart")
     assert ".stats-chart" in CSS
     # The marks' and tooltip's rules serve every chart, so they are in the boot sheet.
     boot = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
@@ -102,25 +104,22 @@ def test_the_statistics_page_opts_in_and_styles_the_tooltip():
 def test_a_click_acts_and_the_card_closes_first():
     go = _fn(STATS, "statsGo")
     assert go.index("statsCard.close") < go.index("await go()")
-    assert "timelineJumpToDay" in _fn(STATS, "statsOpenMonth")
     assert "switchTab" in _fn(STATS, "statsOpenFeature")
-    assert "onPick: statsOpenMonth" in STATS
 
 
-def test_tiles_open_what_they_count_and_the_range_asks_the_server():
+def test_every_count_is_a_button_that_asks_for_what_it_counted():
+    """Intent moved (owner, 2026-12-22: "every figure and every bar opens exactly the things it counts"): a tile opened
+    a tab, and the growth chart alone had a range. Each now carries `opens`, and one period is for the whole page. The
+    counts themselves are held against their lists in test_stats_page_1222.py."""
     tile = _fn(STATS, "statsTile")
     assert '"button"' in tile and "statsGo(go)" in tile
-    notebook = _fn(STATS, "statsNotebookSection")
-    for tab in ('statsOpenTab("notes")', 'statsOpenTab("library")', 'statsOpenTab("graph")', "statsOpenLooseEnds"):
-        assert tab in notebook
-    reminders = _fn(STATS, "statsRemindersSection")
-    assert 'open("all")' in reminders and 'open("done")' in reminders and 'open("open")' in reminders
-    ranges = _fn(STATS, "statsRangeControl")
-    assert "/statistics?growth=" in ranges and 'select.id = "stats-range"' in ranges
-    assert all(f'["{v}"' in STATS for v in ("12", "3", "all"))
+    assert 'el("button", "stats-figure")' in _fn(STATS, "statsFigure") and "open(figure.opens)" in _fn(STATS, "statsFigure")
+    assert "open(row.opens)" in _fn(STATS, "statsBars")
+    assert "/statistics/items?" in _fn(STATS, "statsShowList")
+    assert 'select.id = "stats-period"' in _fn(STATS, "statsPeriodBar")
+    assert all(f'["{key}", ' in STATS for key in stats_period.KEYS)
 
 
-def test_each_week_row_has_a_small_line_of_its_days():
-    week = _fn(STATS, "statsWeekCard")
-    assert "statsSpark(" in week and "week.daily" in week
-    assert ".stats-spark-this" in CSS and ".stats-spark-last" in CSS
+def test_the_page_and_the_week_card_draw_one_headline():
+    for drawn in ("statsPaint", "renderWeekWidget"):
+        assert "statsFigures(data.headline" in _fn(STATS, drawn)

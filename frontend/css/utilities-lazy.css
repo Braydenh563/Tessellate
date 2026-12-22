@@ -4,17 +4,50 @@
    the boot CSS budget is full (tests/test_boot_budget.py). The status bar's
    timer chip is a plain `.status-item` and needs nothing here. */
 
-/* Wider and taller than a settings dialog, with the body as the scroll pane
-   so the title and its close never scroll away (INBOX 1319, the owner: "the
-   statistics page gets cut off by the header at the top", "expand it more"). */
+/* The Statistics page (statistics.js; owner, 2026-12-22). The head and the
+   period stay; the body is the one scroller, run out to the card's own edge so
+   its bar is beside the card and not beside a button, and no empty band sits
+   under it. */
 .stats-card {
   width: min(72rem, 96vw);
+  height: 92dvh;
   max-height: 92dvh;
+  padding: var(--space-6) var(--space-6) 0;
   overflow: hidden;
 }
 
-.stats-lede {
-  margin: 0 0 var(--space-4);
+.stats-period {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block: var(--space-2) var(--space-3);
+}
+
+.stats-period > select {
+  width: auto;
+}
+
+.stats-dates {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stats-dates[hidden] {
+  display: none;
+}
+
+.stats-dates > input {
+  width: auto;
+}
+
+.stats-days,
+.stats-note {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
 .stats-body {
@@ -25,22 +58,206 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Ring room (DESIGN.md): the ask field, its buttons and the link tiles sit
-     flush with this scroller, which cut 4px off their rings. The padding
-     gives the ring somewhere to be painted and the margin keeps the layout
-     where it was. */
-  padding: var(--ring-room);
-  margin: calc(-1 * var(--ring-room));
+  /* The rings of the first and last thing have --ring-room to be drawn in. */
+  margin: 0 calc(-1 * var(--space-6));
+  padding: var(--ring-room) var(--space-6) var(--space-6);
+}
+
+/* The resize grip sits over the body's corner, not in a band of its own under it. */
+.stats-card > button.panel-grip {
+  margin-top: calc(-1 * var(--target-min));
+}
+
+/* One of many in the card: a heading and its marks, not a pane in a pane. */
+.stats-card .stats-chart {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A list opened from a number has the page to itself. */
+.stats-card.is-list > .stats-period {
+  display: none;
+}
+
+.stats-section,
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stats-section > h3,
+.stats-block > h4 {
+  margin: 0;
 }
 
 .stats-section > h3 {
-  margin: 0;
   font-size: var(--text-lg);
 }
 
-.stats-about {
-  margin: var(--space-1) 0 var(--space-3);
+.stats-block > h4 {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* A figure: the number, what it is of, the change, read across in one glance.
+   It opens what it counted, so it is a button with no edge of its own. */
+.stats-headline,
+.stats-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-1) var(--space-2);
+  /* The words line up with the headings: the button's own inset is outside. */
+  margin-inline: calc(-1 * var(--space-2));
+}
+
+.stats-headline {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+.stats-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
   font-size: var(--text-sm);
+  font-weight: 400;
+  text-align: start;
+}
+
+.stats-figure > strong {
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-headline .stats-figure > strong {
+  font-size: var(--text-h2);
+}
+
+.stats-figure:hover,
+.stats-figure:is(:focus-visible, :has(:focus-visible)),
+.stats-row:hover,
+.stats-row:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-2);
+}
+
+.stats-blocks {
+  display: grid;
+  /* auto-fill: one list alone keeps its name beside its number, not a page's width from it. */
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+}
+
+.stats-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.stats-block > :not(h4, button) {
+  width: 100%;
+}
+
+.stats-block.is-wide {
+  grid-column: 1 / -1;
+}
+
+.stats-block .heat-cell[role="button"] {
+  cursor: pointer;
+}
+
+/* The dashboard's grid runs right to left and its own width; here it starts under its title. */
+.stats-block > .heatmap {
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* One set of columns for the whole list, or two bars of one length are drawn at two. The names start under the
+   title: a row's inset is outside. */
+.stats-block > .cat-bars,
+.stats-turn-more > .cat-bars {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr auto;
+  column-gap: var(--space-3);
+  width: calc(100% + 2 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-1));
+}
+
+.cat-row.stats-bar {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.stats-rows {
+  list-style: none;
+  margin: 0 calc(-1 * var(--space-1));
+  padding: 0;
+}
+
+.stats-block > .stats-rows,
+.stats-list > .stats-rows {
+  width: calc(100% + 2 * var(--space-1));
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-min);
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: start;
+}
+
+.stats-row > .muted {
+  flex: none;
+  max-width: 45%;
+  font-size: var(--text-sm);
+}
+
+.stats-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-list {
+  align-items: flex-start;
+}
+
+.stats-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  width: 100%;
+}
+
+.stats-said {
+  flex: 1 1 16rem;
+  margin: 0;
 }
 
 /* A count is a tile inside the card: a tone, not a second bordered pane
@@ -87,40 +304,8 @@
   gap: var(--space-2);
 }
 
-.stats-week-span {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.stats-week-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stats-week-row {
-  display: grid;
-  grid-template-columns: minmax(7rem, 1fr) auto auto;
-  column-gap: var(--space-3);
-  align-items: baseline;
-}
-
-.stats-week-value {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  grid-column: -2 / -1;
-}
-
-.stats-week-change {
-  grid-column: 1 / -1;
-  font-size: var(--text-sm);
-}
-
-.stats-unused {
-  margin: var(--space-3) 0 0;
+.stats-offer {
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
 }
 
@@ -157,11 +342,16 @@
 
 /* A phone's targets (audit 1031 Z5): the marks are 21px wide at 390, so under
    600px the chips under the chart take the press and the marks only draw. */
-.ask-chart-chips {
+.ask-chart-chips,
+.ask-chart-each {
   display: none;
 }
 
 @media (max-width: 599.98px) {
+  .ask-chart-each {
+    display: block;
+  }
+
   .ask-chart-chips {
     display: flex;
     flex-wrap: wrap;
@@ -201,105 +391,130 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   background: var(--surface-3);
 }
 
-.stats-range {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.stats-spark {
-  align-self: center;
-}
-
-.stats-spark-last,
-.stats-spark-this {
-  fill: none;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.stats-spark-last {
-  stroke: var(--muted);
-  opacity: 0.55;
-}
-
-.stats-spark-this {
-  stroke: var(--accent);
-}
-
-.stats-spark-dot {
-  fill: var(--accent);
-}
-
-/* Ask about your statistics: a label, a box with its button, three starters
-   and the counted answer (INBOX 1319; the Guide's pattern, compact). The
-   answer is a tone, not a second bordered pane. */
+/* Ask about your statistics: the asks' one field (`.search-field`, its send
+   inside it), then quiet chips and the visit's answers. */
 .stats-ask {
+  --control-h: var(--control-h-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-.stats-ask-label {
-  font-weight: 600;
+@media (pointer: coarse) {
+  .stats-ask {
+    --control-h: var(--target-min);
+  }
 }
 
-.stats-ask-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  --control-h: max(var(--control-h-lg), var(--target-min));
-}
-
-/* One row at one height: the field was 42px (padding on a
-   20px line) beside a 51px button, so the two read as different controls. */
-.stats-ask-row > input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: var(--control-h);
+.stats-ask > .stats-ask-form {
+  scroll-margin-block: var(--space-3);
+  width: 100%;
   margin: 0;
-  padding-block: 0;
+  padding-inline-end: var(--space-1);
 }
 
-.stats-ask-row > button {
-  flex: 0 0 auto;
-  height: var(--control-h);
-  min-height: var(--control-h);
+.stats-ask-form > button {
+  flex: none;
+  width: calc(var(--control-h) - 8px);
+  height: calc(var(--control-h) - 8px);
+  min-height: 0;
   margin: 0;
-  padding-block: 0;
+  padding: 0;
 }
 
-.stats-ask-row > button[hidden] {
-  display: none;
-}
-
-.stats-ask-chips {
+.stats-ask-chips,
+.stats-turn-acts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-/* Starter questions are text actions in the accent, so they still read as things to press once the edge is gone. */
+/* Words, not boxes: they start on the answer's own line. */
+.stats-turn-acts {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.stats-turn-acts > button.quiet,
+.stats-ask > .stats-ask-clear {
+  padding-inline: var(--space-2);
+}
+
+.stats-ask > .stats-ask-clear {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
 .stats-ask-chips > .stats-ask-chip {
-  color: var(--accent-text);
+  text-align: start;
+  border-color: transparent;
+  background: var(--chip-bg);
+  font-weight: 500;
 }
 
-.stats-ask-answer {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
+.stats-ask-chips > .stats-ask-chip:hover,
+.stats-ask-chips > .stats-ask-chip:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
 }
 
-.stats-ask-text {
+.stats-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.stats-thread:empty,
+.stats-ask-clear[hidden] {
+  display: none;
+}
+
+.stats-turn > p {
   margin: 0;
 }
 
-.stats-ask-facts {
-  margin: var(--space-2) 0 0;
-  padding-inline-start: var(--space-5);
+.stats-turn-asked {
   font-size: var(--text-sm);
+}
+
+.stats-turn-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin-top: var(--space-2);
+}
+
+/* Which sections the page shows, and their order (statistics-save.js). */
+.stats-choose {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stats-choose-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+}
+
+.stats-choose-row > label {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+@media (max-width: 599.98px) {
+  .stats-card {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .stats-body {
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--ring-room) var(--space-4) var(--space-4);
+  }
 }
 
 /* **The Clock** (`openClockPanel`, clock-panel.js; INBOX 1551, redesigned

@@ -103,6 +103,8 @@
     if (chart.by === "day" || chart.by === "week") {
       return new Date(`${label}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
     }
+    if (chart.by === "weekday") return label.slice(0, 3);
+    if (chart.by === "hour") return label.slice(0, 2);
     return label.length > 12 ? `${label.slice(0, 11)}…` : label;
   }
 
@@ -227,7 +229,7 @@
     const plotH = ASK_CHART_H - pt - pb;
     const y = (value) => pt + plotH - ((value - base) / (top - base)) * plotH;
     const svg = askChartSvgEl("svg", { viewBox: `0 0 ${width} ${ASK_CHART_H}`, class: "ask-chart-svg", role: chart.interactive ? "group" : "img" });
-    svg.setAttribute("aria-label", `${chart.title}, as a ${chart.kind} chart; the ${chart.bare ? "list" : "table"} below has the numbers`);
+    svg.setAttribute("aria-label", `${chart.title}, as a ${chart.kind} chart${chart.plain ? "" : `; the ${chart.bare ? "list" : "table"} below has the numbers`}`);
     for (const tick of ticks) {
       svg.appendChild(askChartSvgEl("line", { x1: pl, x2: width - pr, y1: y(tick), y2: y(tick), class: "ask-chart-grid" }));
       const text = askChartSvgEl("text", { x: pl - 6, y: y(tick) + 4, "text-anchor": "end", class: "ask-chart-axis" });
@@ -240,7 +242,8 @@
     //: than a date, as `askChartFit` cuts it to its slot: skipping every other
     //: one left bars with no name (the owner, 2026-11-12).
     const isBar = chart.kind === "bar";
-    const every = Math.max(1, Math.ceil(rows.length / Math.floor(plotW / (isBar ? 36 : 54))));
+    const named = isBar && !["day", "week", "month"].includes(chart.by);
+    const every = Math.max(1, Math.ceil(rows.length / Math.floor(plotW / (named ? 36 : 54))));
     const barW = Math.max(2, Math.min(48, slot * 0.7));
     //: A scatter puts each mark at its label's number (the x), the others in equal slots.
     //: So does a kept number's line, at its day: two readings a day apart and two a month apart are not one gap.
@@ -378,11 +381,15 @@
 
   //: The chart as a PNG: the SVG with its resolved colours written onto each
   //: mark (a file has no stylesheet), on the card's own flat background.
-  async function askChartPng(svg, title) {
-    const clone = askChartInline(svg);
-    const wide = svg.viewBox.baseVal.width || ASK_CHART_W;
+  function askChartPng(svg, title) {
+    const name = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart"}.png`;
+    return askChartSave(askChartInline(svg), svg.viewBox.baseVal.width || ASK_CHART_W, ASK_CHART_H, name);
+  }
+
+  //: A drawing with its colours on it, as a PNG at twice its size.
+  async function askChartSave(clone, wide, tall, name) {
     clone.setAttribute("width", wide * 2);
-    clone.setAttribute("height", ASK_CHART_H * 2);
+    clone.setAttribute("height", tall * 2);
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
     try {
       const img = new Image();
@@ -393,7 +400,7 @@
       });
       const canvas = document.createElement("canvas");
       canvas.width = wide * 2;
-      canvas.height = ASK_CHART_H * 2;
+      canvas.height = tall * 2;
       const ctx = canvas.getContext("2d");
       //: A flat card colour per theme, as the graph's PNG does: the page's own
       //: background is a gradient and a translucent card, neither a fill.
@@ -403,7 +410,6 @@
       const blob = await new Promise((resolve, reject) =>
         canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("Couldn't save the chart."))), "image/png")
       );
-      const name = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "chart"}.png`;
       await saveFile(name, blob);
     } finally {
       URL.revokeObjectURL(url);
@@ -428,6 +434,16 @@
       row.appendChild(chip);
     });
     return row;
+  }
+
+  //: On a page of charts the same buttons wait behind one: thirty days of them each was a phone's whole screen.
+  function askChartEach(chart) {
+    const each = document.createElement("details");
+    each.className = "ask-chart-each";
+    const summary = document.createElement("summary");
+    summary.textContent = "Show each";
+    each.append(summary, askChartChips(chart));
+    return each;
   }
 
   //: Draws the chart for `question` into `host`, or leaves it hidden when the
@@ -481,9 +497,10 @@
     //: A number the person keeps opens its own sheet: every reading, and a box to add today's.
     const door = chart.series ? [smallButton("ph:hash All readings", `Open every reading of ${chart.title}`, () => ensureModule("inbox").then(() => openKeptNumbers(chart.series)))] : chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
     door.forEach((button) => button.classList.add("quiet", "ask-chart-stats"));
-    //: `bare`: the sheet it is drawn in has the title over it and the readings under it.
-    head.append(...(chart.bare ? [] : [title]), total, ...door, ...(svg ? [save] : []));
-    host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.interactive && chart.onPick ? [askChartChips(chart)] : []), ...(chart.bare ? [] : [askChartTable(chart)]));
+    //: `bare`: the sheet it is drawn in has the title over it and the readings under it. `plain`: one of many on
+    //: the Statistics page, which says its days once and saves itself whole.
+    head.append(...(chart.bare ? [] : [title]), ...(chart.plain ? [] : [total, ...door, ...(svg ? [save] : [])]));
+    host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.onPick ? [chart.plain ? askChartEach(chart) : askChartChips(chart)] : []), ...(chart.bare || chart.plain ? [] : [askChartTable(chart)]));
     host.classList.remove("hidden");
     if (!svg) return;
     if (chart.interactive) askChartWire(host, chart);
@@ -723,6 +740,8 @@ chartMaker.swap = (block, text) => {
   if (block.isConnected && chartMaker.render(host, text)) block.replaceWith(host);
 };
 drawAskChart.maker = chartMaker;
+//: The Statistics page's picture is made of these (statistics-save.js).
+Object.assign(drawAskChart, { inline: askChartInline, save: askChartSave });
 //: A Chat answer's chart under its bubble, live and on reopen (L-chat-380): one recipe, no new global name.
 drawAskChart.inChat = (holder, chart) => {
   const host = document.createElement("div");

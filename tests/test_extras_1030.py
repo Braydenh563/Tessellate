@@ -149,10 +149,10 @@ def _js_function(path: str, name: str) -> str:
 
 
 def test_the_week_change_says_last_weeks_count_once():
-    """Y10: "14 more than last week (0)"."""
-    said = _node(_js_function("frontend/js/statistics.js", "statsChange")
-                 + "console.log(JSON.stringify([statsChange(14, 0), statsChange(3, 5), statsChange(2, 2)]))")
-    assert said == ["up from 0 last week", "down from 5 last week", "the same as last week"]
+    """Y10: "14 more than last week (0)". The days it is set against are said once, by the period (2026-12-22)."""
+    said = _node(_js_function("frontend/js/statistics.js", "statsNumber") + _js_function("frontend/js/statistics.js", "statsChange")
+                 + "console.log(JSON.stringify([[14, 0], [3, 5], [2, 2], [2, null]].map(([value, before]) => statsChange({value, before}))))")
+    assert said == ["up from 0", "down from 5", "the same", ""]
 
 
 def test_not_used_lately_waits_for_a_ledger_older_than_its_window():

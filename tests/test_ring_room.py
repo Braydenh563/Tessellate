@@ -194,7 +194,8 @@ def test_the_2026_10_19_audit_containers_keep_their_ring_room():
     Settings nav's last button (focus scrolled it flush: 4.1px) and the phone
     More button (cut by the viewport at x 390 and y 900)."""
     stats = _block("utilities-lazy.css", ".stats-body")
-    assert "padding: var(--ring-room);" in stats and "margin: calc(-1 * var(--ring-room));" in stats
+    #: The scroller runs to the card's edge now (2026-12-22): its sides have the card's own padding, its top the ring's room.
+    assert "padding: var(--ring-room) var(--space-6) var(--space-6);" in stats and "margin: 0 calc(-1 * var(--space-6));" in stats
     assert ".manual-jump:focus-visible {\n  outline-offset: -2px;" in (CSS_DIR / "manual-lazy.css").read_text(encoding="utf-8")
     topics = _block("manual-lazy.css", ".manual-topics")
     for line in ("padding-left: var(--ring-room);", "margin-left: calc(-1 * var(--ring-room));", "scroll-padding-block: var(--ring-room);"):

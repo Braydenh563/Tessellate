@@ -146,6 +146,14 @@ def _top_level_functions(path: Path) -> set[str]:
     return set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)", source, re.M)) | _window_exports(source)
 
 
+def _own_values(source: str) -> set[str]:
+    """The names one file gives an arrow function of its own (`const paint = () => ...`) or takes as an arrow's only
+    parameter (`forEach((paint) => ...)`), or loops over (`for (const paint of ...)`): a call to one in that file is no other file's function. Kept to the file it
+    is in, where `_declared_anywhere` is for every boot file. Four files' own `paint` read as graph.js's once the heat
+    map's nested `function paint` was gone (2026-12-22)."""
+    return set(re.findall(r"\b(?:const|let) ([A-Za-z_$][\w$]*) (?:of |= (?:async )?(?:\(|[A-Za-z_$][\w$]* =>))", source)) | set(re.findall(r"\(([A-Za-z_$][\w$]*)\) =>", source))
+
+
 def _declared_anywhere(path: Path) -> set[str]:
     """Every function declaration in the file, nested ones included.
 
@@ -489,6 +497,7 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "statistics.js:statsAskBox": "statsPaint, run first by openStatistics after `lazyScript(\"/js/statistics-ask.js\")` resolved",
     "mention.js:editorSplice": "putMention and swapMention, run by a row of the \"@\" menu, which editor.js opens and holds",
     "editor.js:docNotesRows": "inside `if (inDocument)` in editorBlockRows, true only for the document editor, which is the library bundle that carries documents-notes.js (L-documents-251)",
     "documents-mermaid.js:editorBlock": "awaits ensureModule('editor') on the line before (L-general-153)",
@@ -667,12 +676,15 @@ def test_no_boot_file_silently_depends_on_a_lazy_bundle():
     unaccounted: list[str] = []
     still_known: set[str] = set()
     for name in boot:
-        lines = (FRONTEND / "js" / name).read_text(encoding="utf-8").split("\n")
+        source = (FRONTEND / "js" / name).read_text(encoding="utf-8")
+        lines, own = source.split("\n"), _own_values(source)
         for number, line in enumerate(lines, 1):
             if line.lstrip().startswith(("//", "*", "/*")):
                 continue
             for match in call.finditer(line):
                 symbol = match.group(1)
+                if symbol in own:
+                    continue
                 bundle = candidates[symbol]
                 if any(symbol in entries.get(b, set()) for b in arrives_with[symbol]):
                     continue
