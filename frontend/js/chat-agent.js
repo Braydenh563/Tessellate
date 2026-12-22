@@ -25,8 +25,7 @@ const SCROLL_STICK_SLACK = 40; // px: a scrollbar rarely lands exactly at 0
 //: slack, so the next token dragged the reader back).
 
 function followReleased(element) {
-  const SCROLL_RELEASE_MS = 300;
-  return performance.now() - Number(element.dataset.releasedAt || 0) < SCROLL_RELEASE_MS;
+  return performance.now() - (element.dataset.releasedAt || 0) < 300; // ms
 }
 
 //: A nested scroller (code, table, fold) not at its top takes the wheel up itself.
