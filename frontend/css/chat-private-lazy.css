@@ -63,7 +63,7 @@
   margin-right: var(--space-2);
 }
 
-/* The pane: a wash over the card, a dashed composer and thread mark. */
+/* The pane: a wash over the card, a dashed composer. */
 #chat-main:has(#chat-private-mark:not([hidden])) {
   background-image: linear-gradient(var(--surface-2), var(--surface-2));
 }
@@ -75,8 +75,6 @@
   border-color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 #chat-main:has(#chat-private-mark:not([hidden])) .chat-thread-mark {
-  border: thin dashed color-mix(in srgb, var(--muted) 70%, transparent);
-  background: transparent;
   color: var(--muted);
 }
 #chat-private-mark {
@@ -102,7 +100,8 @@
   #chat-main:has(#chat-private-mark:not([hidden])) .chat-toolbar #chat-title {
     margin-block: calc(-1 * var(--space-4));
   }
-  .chat-subline > #chat-private-mark {
+  /* On the line, not the pill: the line clips, and cut the pill's lower edge. */
+  .chat-subline:has(> #chat-private-mark:not([hidden])) {
     margin-block-end: calc(-1 * var(--space-1));
   }
 }
