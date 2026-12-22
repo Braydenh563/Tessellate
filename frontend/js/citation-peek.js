@@ -377,7 +377,13 @@
     });
   }
   //: The router's door for an address typed or pressed (`#/library/image/4`): the item opens as its card does.
-  const linkPeekOpen = async (href) => (await kindPeekSource(href, ""))?.open();
+  //: A reminder, a goal, a saved link or a contact has no peek: its own list opens at it (`flashReminder.one`).
+  const linkPeekOpen = async (href) => {
+    const own = /(reminder|goal|bookmark|contact)\/(\d+)$/.exec(href);
+    if (!own) return (await kindPeekSource(href, ""))?.open();
+    await ensureModule("captureAskMore");
+    return flashReminder.one(own[1], own[2]);
+  };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
   Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });
   Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });

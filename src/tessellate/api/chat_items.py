@@ -20,12 +20,14 @@ from __future__ import annotations
 import logging
 import re
 import zlib
-from datetime import datetime
+from datetime import datetime, timezone
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import EntryOut
 from tessellate.core import docmeta
+from tessellate.core.database import Reminder
 from tessellate.core.database_base import utcnow
 from tessellate.search import engine
 from tessellate.search.index_read import indexed, newest
@@ -46,11 +48,11 @@ EXTRA_CAP = 2
 #: What a card says it is.
 LABELS = {
     "document": "Document", "diagram": "Diagram", "code": "Code file", "file": "File", "image": "Image",
-    "recording": "Recording", "bookmark": "Bookmark", "reminder": "Reminder", "goal": "Goal", "chat": "Chat",
+    "recording": "Recording", "bookmark": "Bookmark", "reminder": "Reminder", "goal": "Goal", "chat": "Chat", "board": "Board", "map": "Mind map", "contact": "Contact",
     "space": "Space", "view": "Saved search", "template": "Template",
 }
 #: The kinds listed because they matched the question themselves: an answer whose notes missed keeps them.
-MATCHED_KINDS = frozenset((*LISTED_KINDS, "chat", *EXTRA_KINDS))
+MATCHED_KINDS = frozenset((*LISTED_KINDS, "contact", "chat", *EXTRA_KINDS))
 #: A card shows the start of the item's words; the item opens for the rest.
 PREVIEW_CHARS = 400
 #: How much of one item the answer reads: a long transcript is cut as a long note is.
@@ -71,8 +73,11 @@ def _row(key: tuple[str, str, int], found: dict) -> EntryOut:
     title = (found.get("title") or "").strip() or LABELS.get(kind, kind.title())
     body = (found.get("body") or "").strip()
     written = found.get("written") or ""
+    board = kind if kind in ("board", "map") else None
     return EntryOut(
         id=ref_id,
+        is_board=bool(board),
+        board_kind=board,
         content=body[:PREVIEW_CHARS],
         title=title,
         category=LABELS.get(kind, kind.title()),
@@ -87,7 +92,22 @@ def _row(key: tuple[str, str, int], found: dict) -> EntryOut:
 def _rows(session: Session, keys: list[tuple[str, str, int]]) -> list[EntryOut]:
     """The rows for (kind, source, id) keys, in order, each once; one the index lacks is left out."""
     found = indexed(session, keys) if keys else {}
-    return [_row(key, found[key]) for key in dict.fromkeys(keys) if key in found]
+    found.update(_contacts_found(session, [ref_id for kind, _, ref_id in keys if kind == "contact"]))
+    return timed(session, [_row(key, found[key]) for key in dict.fromkeys(keys) if key in found])
+
+
+def timed(session: Session, rows: list[EntryOut]) -> list[EntryOut]:
+    """A reminder's one fact is when it is due, to the minute, and whether it is done:
+    the index keeps its day only, so both are read from the reminder itself."""
+    ids = [row.id for row in rows if row.kind == "reminder"]
+    if not ids:
+        return rows
+    own = {r.id: r for r in session.scalars(select(Reminder).where(Reminder.id.in_(ids)))}
+    for row in rows:
+        if row.kind == "reminder" and (rem := own.get(row.id)) is not None:
+            row.created_at = rem.due_at if rem.due_at.tzinfo else rem.due_at.replace(tzinfo=timezone.utc)
+            row.state = "done" if rem.done else "open"
+    return rows
 
 
 def document_rows(session: Session, notes: list[dict]) -> list[EntryOut]:
@@ -112,6 +132,31 @@ def _holding(session: Session, terms: list[str], kinds: list[str]) -> Matched:
     keys = [(hit.kind, hit.source, hit.ref_id) for hit in hits]
     found = indexed(session, keys) if keys else {}
     return [(k, found[k]) for k in dict.fromkeys(keys) if k in found and holds_every(f"{found[k]['title']} {found[k]['body']}", terms)]
+
+
+def _contacts_found(session: Session, ids: list[int] | None = None) -> dict:
+    """Contacts as the index would give an item: they are read when asked (`search/extras.py`), not indexed."""
+    from tessellate.search import extras
+
+    if ids is not None and not ids:
+        return {}
+    return {
+        ("contact", "contacts", c.id): {"title": c.name, "body": words, "written": c.created_at.date().isoformat() if c.created_at else ""}
+        for c, words in extras.contacts(session, ids)
+    }
+
+
+def _contacts_matched(session: Session, terms: list[str], question: str) -> Matched:
+    """The contacts the question names ("Marek Nowak's phone number") or whose words hold all of its
+    terms; asked for as a kind alone ("show my contacts"), the last changed, listed and not read."""
+    rest = [t for t in terms if t not in ("contact", "contacts")]
+    if not rest and len(rest) == len(terms):
+        return []
+    every = list(_contacts_found(session).items())
+    if not rest:
+        return [(key, {**found, "by_kind": True}) for key, found in every[:LISTED_CAP]]
+    asked = f" {_flat(question)} "
+    return [(key, found) for key, found in every if f" {_flat(found['title'])} " in asked or holds_every(f"{found['title']} {found['body']}", rest)][:LISTED_CAP]
 
 
 def said_by(body) -> tuple[str, ...]:  # noqa: ANN001
@@ -160,6 +205,7 @@ def matched(session: Session, terms: list[str], question: str, said: tuple[str, 
     items = _of_named_kinds(session, terms)
     items = items or _holding(session, terms, list(LISTED_KINDS))[:LISTED_CAP]
     items += _by_meaning(session, question, {key for key, _ in items})[: LISTED_CAP - len(items)]
+    items += _contacts_matched(session, terms, question)
     chats = [item for item in _holding(session, terms, ["chat"]) if not _asked_here(item[1], question, said)]
     return items + chats[:CHAT_CAP]
 

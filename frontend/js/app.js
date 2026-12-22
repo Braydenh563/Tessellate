@@ -1248,7 +1248,7 @@ const LAZY_MODULES = {
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js"],
+  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js", "/js/clock-panel.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
   //: Translate this, the offline translator's sheet (translate.js's header).

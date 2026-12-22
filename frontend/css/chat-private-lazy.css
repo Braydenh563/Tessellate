@@ -1,18 +1,136 @@
-/* A private chat (chat-private.js, INBOX 1481): the empty pane's one line.
-   The head's mark wears the .chat-usage pill; the switch is a ghost button. */
+/* A private chat (chat-private.js, INBOX 1481): the empty pane's card, the
+   quiet treatment of the whole pane while one is open, and the crossfade in
+   and out. Neutral ink and a dashed edge: temporary, not a warning. Keyed on
+   the head's mark, so it follows the one thing `syncChatPrivate` shows. */
 .chat-empty-private {
+  max-width: 100%;
+}
+.chat-private-emblem {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-6) 0;
+  width: calc(var(--control-h-body) + var(--space-6));
+  aspect-ratio: 1;
+  margin-bottom: var(--space-2);
+  border: thin dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--text-display);
+}
+.chat-private-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 100%;
+  margin: var(--space-3) 0 var(--space-2);
+  padding: var(--space-5) var(--space-6);
+  list-style: none;
+  text-align: start;
+  border: thin solid var(--border);
+  border-radius: var(--radius-md);
+}
+.chat-private-facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.chat-private-facts .ph {
+  margin-top: var(--space-1);
   color: var(--muted);
 }
-.chat-empty-private .ph {
-  font-size: var(--text-display);
+.chat-private-facts li > span {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+}
+/* Smaller on a short pane, never gone (the welcome's own rule, INBOX 426 h). */
+.chat-empty-private.is-short .chat-private-emblem {
+  width: var(--space-9);
+  margin-bottom: 0;
+  font-size: var(--text-h2);
+}
+.chat-empty-private.is-short .chat-private-facts {
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+  padding: var(--space-2) var(--space-4);
+}
+/* Label and words run on, a line or two saved each. */
+.chat-empty-private.is-short .chat-private-facts li > span {
+  display: block;
+}
+.chat-empty-private.is-short .chat-private-facts strong {
+  margin-right: var(--space-2);
+}
+
+/* The pane: a wash over the card, a dashed composer. */
+#chat-main:has(#chat-private-mark:not([hidden])) {
+  background-image: linear-gradient(var(--surface-2), var(--surface-2));
+}
+#chat-main:has(#chat-private-mark:not([hidden])) .chat-dock {
+  border-style: dashed;
+}
+/* The focus ring keeps its own colour; at rest the dashes are drawn in ink. */
+#chat-main:has(#chat-private-mark:not([hidden])) .chat-dock:is(:not(:focus-within), .ring-held) {
+  border-color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+#chat-main:has(#chat-private-mark:not([hidden])) .chat-thread-mark {
+  color: var(--muted);
+}
+#chat-private-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border: thin dashed color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+}
+#chat-private-mark[hidden] {
+  display: none;
+}
+/* The head's dot between facts would sit inside the pill. */
+.chat-subline > #chat-private-mark::before {
+  content: none;
+}
+/* A phone stacks the mark under the title (09-editor.css): the title gives up
+   that height from its own tap box, so the head does not grow and push the
+   thread down as a chat turns private. */
+@media (max-width: 37.49875em) {
+  #chat-main:has(#chat-private-mark:not([hidden])) .chat-toolbar #chat-title {
+    margin-block: calc(-1 * var(--space-4));
+  }
+  /* On the line, not the pill: the line clips, and cut the pill's lower edge. */
+  .chat-subline:has(> #chat-private-mark:not([hidden])) {
+    margin-block-end: calc(-1 * var(--space-1));
+  }
 }
 #chat-private-toggle[aria-pressed="true"] {
   background: var(--accent-soft);
   color: var(--accent-text);
+}
+
+/* The crossfade (`chatPrivateShift`): only the chat pane is pictured, the rest
+   of the window stays live. */
+:root.chat-private-shift {
+  view-transition-name: none;
+}
+:root.chat-private-shift #chat-main {
+  view-transition-name: chat-private-pane;
+}
+:root.chat-private-shift::view-transition {
+  pointer-events: none;
+}
+:root.chat-private-shift::view-transition-group(chat-private-pane),
+:root.chat-private-shift::view-transition-old(chat-private-pane),
+:root.chat-private-shift::view-transition-new(chat-private-pane) {
+  animation-duration: var(--ui-slow);
+  animation-timing-function: var(--ease-out);
+}
+/* A short phone (390 by 740 with the no-model notice: 277 of pane): the
+   card gives up its emblem rather than open on a scrollbar. */
+@media (max-width: 37.49875em) and (max-height: 47em) {
+  .chat-empty-private.is-short .chat-private-emblem {
+    display: none;
+  }
 }

@@ -23,3 +23,14 @@ def test_card_has_meta_and_thumbnail():
 def test_thumbnail_sits_in_a_grid_column():
     assert ".wb-library-item.has-thumb {\n  display: grid;\n  grid-template-columns: var(--control-h-touch) minmax(0, 1fr);" in CSS
     assert ".wb-library-item-meta {" in CSS
+
+
+def test_a_note_with_files_shows_them_in_the_list_and_on_its_card():
+    #: The owner, 2026-12-22: "notes with files arent rendered".
+    assert "renderWbLibrary.files = (entry) =>" in JS and "attachmentIconClass(files[0].url, files[0].name)" in JS
+    assert "renderWbLibrary.cardFiles = (card, entry) =>" in JS and "attachmentChip({" in JS
+    board = (ROOT / "js" / "whiteboard.js").read_text()
+    assert "if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent" in board
+    #: A press on a file is not the start of a drag.
+    assert ".wb-card-open, .att-chip" in board
+    assert "i.wb-library-item-thumb {" in CSS and ".wb-card-files {" in CSS

@@ -7115,10 +7115,10 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "data-tall" not in css and "data-tall" not in panes
     # the strip is in the pane tools, reached through the kit (its file was over the size bound)
     tools = (ROOT / "frontend" / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")
-    strip = tools[tools.index("SettingsControlsKit.paneTabsStrip = (nav) => {") :].split("\n  };\n", 1)[0]
+    strip = tools[tools.index("function paneTabsStrip(nav) {") :].split("\n  }\n", 1)[0]
     # the scroll row recipe: the fades, the arrows, and a box that sticks with both
     assert 'nav.classList.add("edge-fade", "scroll-row")' in strip and "edgeFadeWire(nav)" in strip
-    assert "const centre = SC.paneTabsStrip(nav);" in wire
+    assert "const centre = paneTabsStrip(nav);" in wire
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
@@ -7157,8 +7157,8 @@ def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
     the minimise sat mid-head (268px from Close at 1440; People and things
     250px). The class: a head whose end group is not wrapped in
     `.dialog-head-actions` must put the title's slack on the title, not
-    between the buttons, and the buttons panel-movable.js adds (reset, push,
-    minimise) go beside Close, never after it."""
+    between the buttons, and what panel-movable.js adds (the position menu,
+    minimise) goes beside Close, never after it."""
     css = sheets(*FORMER_10)
     head = re.search(r"\.sheet-head \{([^}]*)\}", css)
     assert head and "space-between" not in head.group(1), "a sheet head spreads its buttons; the title takes the slack"
@@ -7172,8 +7172,9 @@ def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
                 assert "space-between" not in body, f"{path.name}: {sel.strip()[:60]} spreads a shared popup head"
     js = (ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8")
     adopt = js[js.index("function panelAdopt") : js.index("function panelGripRoom")]
-    assert "const closeBtn = panelCloseBtn(panel)" in adopt and "insertBefore(btn, slot)" in adopt and "insertBefore(push, btn)" in adopt, (
-        "reset and push go before Close when the head has no actions wrapper (they were appended after it)"
+    # The menu joins Close's own group and `panelHeadSettle`, run by every adopt, puts it in front (2026-12-22).
+    assert "(closeBtn?.parentElement || actions || head).append(st.place)" in adopt and "panelHeadSettle(panel, st);" in adopt, (
+        "the position menu goes before Close when the head has no actions wrapper (it was appended after it)"
     )
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "| A popup head's end group" in design and "`tests/test_ui_recipes.py` (`test_a_popup_head_keeps_its_tools_with_close_at_the_end`" in design
@@ -7231,13 +7232,14 @@ def test_close_is_the_last_control_of_every_popup_head() -> None:
     settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
     assert "tail.insertBefore(st.min, closeBtn)" in settle, "minimise goes directly before Close"
     # The owner, 2026-12-16 (L-chat-725), moved this order: reset and push no longer go before the head's help, which
-    # put them left of the title on Find anything. They open the right-hand group that holds Close.
-    assert "tail.insertBefore(st.reset, ref);\n  tail.insertBefore(st.push, ref);" in settle, "reset and push open the group that holds Close"
+    # put them left of the title on Find anything. They open the right-hand group that holds Close. 2026-12-22: the two
+    # are one position menu (`.panel-place`), in the same place.
+    assert "tail.insertBefore(st.place, ref);" in settle, "the position menu opens the group that holds Close"
     assert "own[own.indexOf(lead) + 1] || st.min || closeBtn" in settle, "a group that holds the title starts after it"
     assert js.count("panelHeadSettle(panel, st);") == 1 and "panelHeadSettle(panel, st);\n  if (st.min) {" in js, "every adopt settles the head"
 
     # No head button has a fill of its own at rest (hover, focus and pressed may).
-    head_buttons = re.compile(r"\.(?:dialog-head-btn|panel-reset|panel-push|panel-min|sheet-close)\b")
+    head_buttons = re.compile(r"\.(?:dialog-head-btn|panel-place|panel-min|sheet-close)\b")
     states = re.compile(r":(?:hover|focus|focus-visible|active)|\[aria-(?:expanded|pressed)|:disabled|\[disabled")
     for path in sorted((ROOT / "frontend" / "css").glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
@@ -7379,7 +7381,7 @@ def test_a_text_field_beside_a_button_is_one_row_at_one_control_height():
     assert ".row.field-row > input" in names and ".row.field-row > button" in names and ".select-opener" in names
     padding = next(body for sel, body in _rules(css) if sel.strip() == ".row.field-row > input")
     assert "padding-block: 0" in padding
-    tools = frontend_text("utility-tools.js")
+    tools = frontend_text("clock-panel.js")
     assert 'clockEl("form", "row field-row clock-length")' in tools
 
 
@@ -9843,6 +9845,29 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
+    """DESIGN.md, "A clock, a timer or an alarm" (the owner, 2026-12-22): the buttons were four bare
+    icons, each alone at the left of a wide column. A press on a clock says its word, the buttons of a
+    card share one row in equal columns at a finger's height, and the cross that stops the clock is in
+    the card's head, not in that row."""
+    js = frontend_text("clock-panel.js")
+    css = (ROOT / "frontend" / "css" / "utilities-lazy.css").read_text(encoding="utf-8")
+    bare = re.findall(r'smallButton\("(ph:[\w-]+)"', js)
+    assert bare == ["ph:x"], f"an icon-only press in the Clock: {bare}"
+    head = js.split("function clockHead(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'smallButton("ph:x", "Stop", onRemove)' in head
+    assert not re.search(r"clockActions\([^)]*\bremove\b", js)
+    row = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions")
+    assert "grid-auto-columns: minmax(0, 1fr)" in row
+    button = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions > button")
+    assert "min-height: max(2.75rem, 44px)" in button
+    assert 'clockEl("table", "clock-laps")' in js and '"Fastest" ? "ph-lightning" : "ph-hourglass"' in js
+    #: Two or more timers are short cards, their buttons quiet and in columns that hold still when a word changes.
+    assert "const compact = items.size > 1;" in js and 'main.classList.toggle("ghost", compact)' in js
+    short = next(body for sel, body in _rules(css) if sel.strip() == ".is-timer.is-compact > .clock-actions")
+    assert "grid-auto-columns: 4.5rem" in short
 
 
 def test_a_form_in_an_answer_is_the_form_card():

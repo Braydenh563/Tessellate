@@ -11,6 +11,7 @@ from pathlib import Path
 
 from tessellate.ai import adapt
 from tessellate.ai import adapt_store as store
+from tessellate.core import clock
 
 NAME = "home"
 #: Decayed opens before use moves anything: once or twice is not a habit.
@@ -146,7 +147,7 @@ def _held_change(names: list[str]) -> object:
 
 
 def _list_source(session: object) -> list[dict]:
-    return list_items(_dir(), datetime.now(), _locked())
+    return list_items(_dir(), clock.wall(), _locked())
 
 
 def _remove_source(session: object, item_id: str) -> object:

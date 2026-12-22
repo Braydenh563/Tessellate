@@ -109,7 +109,7 @@
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
-    const centre = SC.paneTabsStrip(nav);
+    const centre = paneTabsStrip(nav);
     //: **The row is built from the folds on the page** (L-general-569, the owner 2026-12-16: "the settings quick nav bars dont
     //: always match or cover all the titles of sections"): one tab per top-level fold, in page order, worded as its
     //: summary. The markup writes the row too (`test_every_folding_settings_pane_has_a_jump_row` keeps the two equal), so

@@ -132,7 +132,8 @@
       const picture = (WB_MAP_GROUP_LABELS[label] || "").split(" ")[0];
       for (const [subLabel, title, fn] of rows) item(picture ? `${picture} ${subLabel}` : subLabel, title, fn);
     };
-    if (kind === "node" && wbSelectedItem?.kind === "node") item("ph:note Open the note", "Opens it in Notes; the toast brings you back", () => wbMapOpenReference.card(wbSelectedItem.id));
+    const way = wbFmtState.pdf?.opener();
+    if (way) item(`ph:arrow-square-out ${way.label}`, way.about, way.run);
     if (kind !== "node") wbCtxEditRows(item);
     rule();
     //: **The whole of what a topic can do, in words** (MINDMAP_PLAN §12.5, INBOX
@@ -228,8 +229,8 @@
         sub(comments ? `Comments (${comments})…` : "Comment…", "A thread on this topic, behind the mark on its corner", () =>
           wbOpenComments("object", mapNode.id)
         );
-        sub(mapNode.data?.link ? "Change where this topic points…" : "Link this topic to a page…",
-          "An http, https or mailto address", () => wbMapEditLink(mapNode));
+        sub(mapNode.data?.link ? "Change where this topic points…" : "Link this topic…",
+          "To a note, a document, a file, a picture or a page", () => wbMapEditLink(mapNode));
         if (!WB_MAP_REFERENCE_KINDS.has(mapNode.kind)) {
           sub(mapNode.data?.image ? "Change this topic's picture…" : "Put a picture in this topic…",
             "An image from this computer", () => wbMapEditPicture(mapNode));

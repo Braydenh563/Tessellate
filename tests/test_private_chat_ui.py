@@ -14,6 +14,7 @@ import re
 from tests._app_js import INDEX_HTML, JS_DIR, app_js_text, lazy_modules_source, stand_ins_source
 from tests._app_js import with_pieces
 from tests._app_js import frontend_text
+from tests._css_paths import CSS_DIR
 
 PRIVATE_JS = (JS_DIR / "chat-private.js").read_text(encoding="utf-8")
 
@@ -107,3 +108,38 @@ def test_the_code_is_a_lazy_file_with_its_stylesheet_and_stand_ins():
     # nothing at boot defines them: the boot scripts only call upward into the stand-ins
     boot_text = with_pieces("chat-attach.js") + with_pieces("chat.js")
     assert not re.search(r"function chatPrivate(Start|Toggle|Leave)\(", boot_text)
+
+
+def test_the_empty_pane_says_what_is_kept_and_offers_the_way_out():
+    """The owner, 2026-12-22: "the new private chat could look a lot better"."""
+    empty = _function(PRIVATE_JS, "chatPrivateEmpty")
+    assert '"Off the record"' in empty and "PRIVATE_EMPTY_LINE" in empty and "ph-ghost" in empty
+    assert '"Not saved"' in PRIVATE_JS and '"Still saved"' in PRIVATE_JS
+    assert '" End private chat"' in empty and "chatPrivateToggle();" in empty
+
+
+def test_going_in_and_out_is_one_crossfade_that_a_second_press_cannot_confuse():
+    """The owner, 2026-12-22: "the visual transition ... has no smooth transition"."""
+    shift = _function(PRIVATE_JS, "chatPrivateShift")
+    assert "document.startViewTransition(settle)" in shift
+    #: reduced motion, interface animations off and an older engine change at once
+    assert re.search(r'reducedMotionWanted\(\) \|\| root\.dataset\.uiMotion === "off" \|\| !document\.startViewTransition\) return change\(\);', shift)
+    #: a change still waiting for its frame is applied before the next press reads the state
+    for name in ("chatPrivateStart", "chatPrivateToggle"):
+        body = _function(PRIVATE_JS, name)
+        assert body.index("settle();") < body.index("chatConv.private")
+        assert "chatPrivateShift(" in body
+    leave = _function(PRIVATE_JS, "chatPrivateLeave")
+    assert "chatPrivateShift(" in leave
+    #: only the discarded chat's own stream is stopped, and it is not announced as still coming
+    assert re.search(r"if \(chatStreaming\?\.conv === chatConv\) \{\s+chatStreaming\.announced = true;\s+chatController\?\.abort\(\);", leave)
+    #: New chat on an empty private one takes the crossfade too, with nothing to ask
+    held = _function(app_js_text(), "chatLeaveHeld")
+    assert "retry === newChatConversation" in held and "chatPrivateLeave(retry, full);" in held
+
+
+def test_the_crossfade_names_only_the_chat_pane_and_only_while_it_runs():
+    css = (CSS_DIR / "chat-private-lazy.css").read_text(encoding="utf-8")
+    named = re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{[^{}]*view-transition-name: chat-private-pane", css)
+    assert [n.strip().split("\n")[-1] for n in named] == [":root.chat-private-shift #chat-main"]
+    assert "animation-duration: var(--ui-slow);" in css and "pointer-events: none;" in css
