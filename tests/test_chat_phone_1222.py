@@ -38,7 +38,7 @@ const layer = (hidden = false, unseen = false) => ({{ matches: () => false, chec
 const sheet = {{ contains: (el) => el === "row" }};
 {wire}
 wireInPlaceSheetDismissal({{ find: () => sheet, close: () => shut.push(1) }});
-const escape = () => on.keydown({{ key: "Escape", stopPropagation() {{}} }});
+const escape = () => on.keydown({{ key: "Escape", target: {{}}, stopPropagation() {{}} }});
 const press = (inLayer) => on.pointerdown({{ target: {{ closest: () => (inLayer ? {{}} : null) }} }});
 const count = (run) => (run(), shut.splice(0).length);
 const out = [];
@@ -127,3 +127,20 @@ def test_a_notes_card_does_not_slide_under_the_question_it_came_with():
     css = (JS_DIR.parent / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("  #chat-messages {\n    gap: var(--space-4);") :]
     assert re.search(r"#chat-messages > \.msg-attachments \{\s*margin-block-end: 0;", phone)
+
+
+def test_escape_clears_a_search_before_it_shuts_the_list():
+    """The list shut, the browser emptied the box without an `input`, and every chat looked gone when it opened again.
+
+    Runs the page's own code in node with stubs: no browser runs in this suite."""
+    source = _read("sidebar-resize.js")
+    wire = re.search(r"^  function wireInPlaceSheetDismissal\(.*?^  \}", source, re.S | re.M).group(0)
+    got = _node(f"""const on = {{}}, did = [];
+const document = {{ addEventListener: (type, run) => (on[type] = run), querySelectorAll: () => [] }};
+{wire}
+wireInPlaceSheetDismissal({{ find: () => ({{}}), close: () => did.push("shut") }});
+const target = {{ type: "search", value: "kites", dispatchEvent: (event) => did.push(event.type + ":" + target.value) }};
+const escape = () => on.keydown({{ key: "Escape", target, stopPropagation() {{}}, preventDefault() {{}} }});
+escape(); escape();
+console.log(JSON.stringify(did));""")
+    assert got == ["input:", "shut"]
