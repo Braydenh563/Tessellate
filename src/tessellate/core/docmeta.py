@@ -63,8 +63,12 @@ def _split_key(line: str) -> tuple[str, str] | None:
         return None
     return head, rest
 
-#: A block list item under a key: `  - value`.
-_ITEM = lazy_compile(r"^[ \t]*-[ \t]?(.*)$")
+
+def _item(line: str) -> str | None:
+    """The value of a block list item under a key (`  - value`), or None."""
+    line = line.lstrip(" \t")
+    return line[2 if line[1:2] in (" ", "\t") else 1 :] if line.startswith("-") else None
+
 
 #: Bounds, because this runs per row of a list that can be the whole notebook.
 #: A document with three hundred tags is not a document anybody filters by; it
@@ -140,10 +144,10 @@ def _block_list(lines: list[str], index: int, close: int) -> tuple[list[str], in
     values: list[str] = []
     look = index + 1
     while look < close:
-        item = _ITEM.match(lines[look])
-        if not item:
+        item = _item(lines[look])
+        if item is None:
             break
-        values.append(_unquote(item.group(1)))
+        values.append(_unquote(item))
         look += 1
     return values, look - 1
 

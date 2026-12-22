@@ -36,7 +36,7 @@ from tessellate.api.export_rows import export_rows
 from tessellate.api.routes_settings_audit import _csv_safe
 from tessellate.entry.cleantext import import_path
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
-    _import_root_for, _inside, _PRIVATE, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
+    _import_root_for, _inside, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
     _already_in, _bin_again,
 )
 from tessellate.api.this_computer import this_computer_only

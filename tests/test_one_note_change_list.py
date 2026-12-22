@@ -85,7 +85,8 @@ def test_the_list_after_a_star_a_tag_an_archive_and_an_undo_is_the_whole_list(cl
     assert unpinned[0]["id"] != one
     tagged = _after(client, put({"tags": ["tag3", "new tag"]}), [one])
     assert sum("new tag" in e["tags"] for e in tagged) == 1
-    assert not any("new tag" in e["tags"] for e in _after(client, put({"tags": ["tag3"]}), [one]))
+    untagged = _after(client, put({"tags": ["tag3"]}), [one])
+    assert not any("new tag" in e["tags"] for e in untagged)
     assert one not in {e["id"] for e in _after(client, lambda: client.post(f"/entries/{one}/archive"), [one])}
     assert one in {e["id"] for e in _after(client, lambda: client.post(f"/entries/{one}/unarchive"), [one])}
     assert one not in {e["id"] for e in _after(client, lambda: client.delete(f"/entries/{one}"), [one])}

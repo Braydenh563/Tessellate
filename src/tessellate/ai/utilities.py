@@ -1045,19 +1045,13 @@ def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] 
 
 
 # --- a text's counts and outline (CHAT_PLAN section 2, the documents row) -------------
-#
-# One module for what the documents editor, the note composer, the Library's
-# Contents index and the agent say about a text's size and shape, so a count
-# is one number wherever it is shown. The browser's twin is `textCounts`
-# (settings-wiring.js) and `docScanHeadings` (documents.js);
-# `tests/test_text_utilities.py` holds all three to `wc` and to each other on
-# one fixture.
-
+# One module for what the editor, the note composer, the Library's Contents index and the agent say about a text's size
+# and shape. The browser's twins are `textCounts` (settings-wiring.js) and `docScanHeadings` (documents.js);
+# `tests/test_text_utilities.py` holds all three to `wc` and to each other.
 #: Words a minute for "reading time": the rate the editor has always used.
 READING_WPM = 220
 _ATX = lazy_compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$")
 _SETEXT = lazy_compile(r"^\s*(=+|-{2,})\s*$")
-_PROPERTIES = lazy_compile(r"\A---[ \t\r]*\n(?:(?!---[ \t\r]*(?:\n|\Z)).*\n)*---[ \t\r]*(?:\n|\Z)")
 _NOT_PARAGRAPH = lazy_compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)")
 
 
@@ -1104,6 +1098,12 @@ def _heading_at(lines: list[str], index: int, found: list[dict], max_level: int)
     return None
 
 
+def _properties_end(lines: list[str]) -> int:
+    """How many lines the properties block at the top takes, its closing `---` included; 0 with no whole block."""
+    fence = [i for i, line in enumerate(lines) if line.rstrip(" \t\r") == "---"] if lines[0].startswith("---") else []
+    return fence[1] + 1 if len(fence) > 1 and fence[0] == 0 else 0
+
+
 def outline(text: str, max_level: int = 6, limit: int | None = None) -> list[dict]:
     """`{line, level, text}` for each heading, `line` zero-based: `#` headings
     to `max_level`, and the underlined (setext) form, as the editor draws
@@ -1112,8 +1112,7 @@ def outline(text: str, max_level: int = 6, limit: int | None = None) -> list[dic
     found: list[dict] = []
     fenced = False
     lines = str(text or "").split("\n")
-    properties = _PROPERTIES.match(str(text or ""))
-    skip = len(properties.group().splitlines()) if properties else 0
+    skip = _properties_end(lines)
     for index, line in enumerate(lines[skip:], skip):
         if line.strip().startswith(("```", "~~~")):
             fenced = not fenced

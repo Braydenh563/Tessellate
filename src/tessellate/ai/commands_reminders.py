@@ -76,7 +76,7 @@ def _clock_window(rest: str) -> tuple[str, str]:
 
 
 #: "... the day before", "... an hour before" with no thing it is before: a reminder whose time is still to ask.
-_BEFORE_TAIL = re.compile(r"(?<=\s)(?:the (?:day|night|week|morning|evening) before|(?:an?|one|1) (?:hour|hr) before|(?:the|an?|\w+|a few|a couple of) (?:days?|weeks?|fortnights?|months?) (?:before(?:hand)?|ahead))\s*$", re.I)
+_BEFORE_TAIL = re.compile(r"(?<=\s)(?:the (?:day|night|week|morning|evening) before|(?:an?|one|1) (?:hour|hr) before|(?:the|an?|\w{1,20}|a few|a couple of) (?:days?|weeks?|fortnights?|months?) (?:before(?:hand)?|ahead))\s*$", re.I)
 
 
 def _read_when(rest: str, now: datetime, locale: str | None) -> tuple[str, dict | None]:
