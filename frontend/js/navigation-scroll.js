@@ -483,17 +483,11 @@ onSurface("graph", () => {
     //: and the picker gave no sign. The thin line under the count (`#graph-stats[aria-busy]`) is set now, ahead
     //: of the work, and held past the fetch's own clearing until the drawing has landed.
     const stats = $("graph-stats");
-    if (stats) {
-      stats.dataset.layoutBusy = "1";
-      stats.setAttribute("aria-busy", "true");
-    }
+    renderGraphCanvas.layoutBusy(stats, true);
     try {
       await renderGraph();
     } finally {
-      if (stats) {
-        delete stats.dataset.layoutBusy;
-        stats.removeAttribute("aria-busy");
-      }
+      renderGraphCanvas.layoutBusy(stats, false);
     }
   });
 });
