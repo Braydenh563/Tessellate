@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 324 | 1 | 7 | 17 | 325 |
-| all | 0 | 510 | 8 | 10 | 66 | 518 |
+| general | 0 | 327 | 1 | 7 | 17 | 328 |
+| all | 0 | 513 | 8 | 10 | 66 | 521 |
 
 ## Dispatch
 
@@ -454,6 +454,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4753** `general` open, S: Right-click on a mind map topic opens a wheel of six while every other right-click in the app opens a list; Copy, colour and stamps need "More", and Shift+F10 on the same topic gives the list (low). Fix: the list on right-click, the wheel on touch hold. Evidence: wheel 406 px across, over the topics beside it. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4754** `general` open, S: A mind map from another app can be brought in only by dropping the file: New offers Whiteboard, Mind map and From a template (low). Fix: "From a file" as the fourth row. Evidence: frontend/js/whiteboard.js:1338; 3 rows, no import, though OPML, FreeMind and XMind are read. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4755** `general` open, S: A board's picture in the Library keeps the look it was last seen in: a black card in a light Library (low). Fix: draw it on paper colour in both looks. Evidence: seen at 1440, one card of one. From audit2 a-gap2 2026-12-22.
+- [ ] **L-general-4756** `general` open, S: Activity heat map on touch: cells are 12px at 390 and the first shade is close to the empty one (Dashboard and Statistics draw the same grid); a tap lands on the day, but it is small to aim at. From w-stats-1222.
+- [ ] **L-general-4757** `general` open, S: Chat's lists of notes (`tools._common._visible`) hold archived notes while its counts (`stat_answer._visible`) leave them out, so "list my work notes" can show more than "how many work notes" says. From w-stats-1222.
+- [ ] **L-general-4758** `general` open, S: Chat with no model: "what did I say about budget last week" with nothing on budget that week quotes a note of another subject; it should say there is none. From w-stats-1222.
 
 ## Owner calls
 
