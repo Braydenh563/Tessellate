@@ -152,11 +152,12 @@ def test_an_operator_the_list_cannot_answer_says_so():
     got = _node(f"""
 const NOTE_FLAGS = ["pinned"], allEntries = [], noteSearch = "has:zebra";
 const noteEngine = {{ notice: "No filter called has:zebra. Try has:file." }};
+const activeCategory = null, favouritesOnly = false;
 let engine = ["has:zebra"];
 const parseNoteQuery = () => ({{ flags: [], words: [], phrases: [], engine }});
 {_function("notes-lazy.js", "noMatchHint")}
 const line = {{ dataset: {{}}, textContent: "No notes match your filter." }};
-const box = {{ querySelector: () => line }};
+const box = {{ querySelector: () => line, querySelectorAll: () => [] }};
 noMatchHint(box);
 const first = line.textContent;
 engine = [];
