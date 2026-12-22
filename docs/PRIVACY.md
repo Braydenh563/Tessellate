@@ -77,7 +77,10 @@ connections, which this record cannot see. Their addresses are shown instead.
 
 Off until you turn it on in **Settings, Web search**. When it is on:
 
-- only your search words leave the computer, never your notes;
+- only your search words leave the computer, never your notes: when the model
+  wants to search with words that come from a note and not from you, or to open
+  an address you did not type and no search found, a card asks first and shows
+  everything that would be sent;
 - requests send an ordinary browser User-Agent rather than one naming this app,
   keep no cookies between searches, send no `Referer`, and set DNT and
   Sec-GPC;

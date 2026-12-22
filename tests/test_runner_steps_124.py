@@ -82,7 +82,7 @@ def test_a_round_that_got_somewhere_earns_another_up_to_the_ceiling(monkeypatch)
 
     monkeypatch.setattr(agent, "_dispatch_round", dispatch)
     monkeypatch.setattr(agent, "_widen_focus", lambda *a: None)
-    monkeypatch.setattr(agent, "_prefetch_outbound", lambda calls: None)
+    monkeypatch.setattr(agent.agent_outbound, "prefetch", lambda *a: None)
     monkeypatch.setattr(agent, "_replay_message", lambda reply: {"role": "assistant"})
     for allowance, ceiling, after in ((3, 6, 4), (6, 6, 6)):
         turn = _turn(allowance=allowance, ceiling=ceiling)

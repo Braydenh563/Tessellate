@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, consent_store, librarian, tools
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tools
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -75,7 +75,6 @@ from tessellate.ai.agent_turn import (
     from_outside as _from_outside,
     _first_round_tools,
     _fit_result,
-    _prefetch_outbound,
     _prepare_turn,
     _requires_a_call,
     _round_stream,
@@ -951,6 +950,7 @@ def run_agent(
         approved=approved,
         dry_run=dry_run,
         asked=question or "",
+        earlier=tuple(str(turn.get("question") or "") for turn in history or ()),
         why=" ".join(str(why or "").split())[:160],
     )
     #: `outside`: the run's own instructions came from outside the app (a skill an outside program saved, L-chat-510).
@@ -1059,8 +1059,7 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     state.messages.append(_replay_message(turn.reply))
     _widen_focus(plan, state, calls)
     state.tainted = state.outside
-    if not state.tainted:
-        _prefetch_outbound(calls)
+    agent_outbound.prefetch(plan, state, calls)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
         return Step.DONE
     settle_round(state, loop, calls)

@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Security: with web search on, the model cannot carry note text out by itself. An address you did not type and no search found waits for a card (its path and host too, not only what follows '?'), a site you named is not a way out for note words, and a search using words from a note asks first, shows every word and names the ones that came from your notes.
+- Security: two web reads asked for in one round are no longer fetched ahead of their approval cards, nor when the turn may not use the web.
+- Chat: 'Allow always for this chat' never covers a change your message did not ask for, and whether you asked is read from the whole message, not its first 160 characters.
+- Security: another device can turn off 'outside apps may write' but never on, and a restored backup leaves it as it is on this computer.
+- Chat: a long web address on an approval card wraps, so it is read whole before you allow it (it ran 1,130px past the card at 390px).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
