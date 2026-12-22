@@ -352,7 +352,7 @@ function tabSkeletonPiece(style, bars = true) {
 function stripMarkdownPreview(text) {
   return previewBlocks(text)
     //: A task's priority mark is its chip on the list, not words to read back (L-general-4703).
-    .replace(/(^|[ \t])!(high|low)\b[ \t]*/gi, "$1")
+    .replace(/(?<=^|[ \t])!(high|low)\b[ \t]*/gi, "")
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/^>\s?/gm, "")
     .replace(/^[-*+]\s+/gm, "")
