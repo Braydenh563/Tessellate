@@ -1,4 +1,5 @@
-"""The owner's lag log of 2026-12-22 (Windows desktop app, 2560x1504 at 200 percent): what it named, run in node.
+"""Source text: the functions named by the owner's lag log of 2026-12-22 (Windows desktop app, 2560x1504 at 200 percent) are
+cut out of the files and run in node; two tests read a stylesheet or an order of calls, which only a browser could time.
 
 Every clock here is a stub: a timer or a frame runs when the test says so.
 """

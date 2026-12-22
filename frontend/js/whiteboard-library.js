@@ -82,11 +82,9 @@
       return;
     }
     if (isMapTab && !wbIsMap()) return wbOpenSidebar("library", { focus });
-    //: The tabs before the panel shows: a `tabIndex` written to the focused tab (the one just pressed) styles the page
-    //: there and then, 59 to 64ms of the press at 4x CPU once the panel was open (the owner's log, 2026-12-22).
-    for (const button of side.querySelectorAll("[data-side-tab]")) {
+    for (const button of side.querySelectorAll("[data-side-tab]")) { // before the panel shows: `tabIndex` on the focused tab styles the page (64ms at 4x)
       const on = button.dataset.sideTab === want;
-      if (button.tabIndex !== (on ? 0 : -1)) button.tabIndex = on ? 0 : -1;
+      button.tabIndex = on ? 0 : -1;
       button.setAttribute("aria-selected", on ? "true" : "false");
     }
     panel.classList.remove("hidden");
@@ -100,12 +98,9 @@
     document.getElementById("wb-add-note")?.classList.add("is-on");
     wbSaveSideState({ open: true, tab: want });
     if (want === "library") {
-      //: The search takes the focus once the panel is painted: in the press, the focus laid the board out (85ms at 4x) before the frame
-      //: did it again. Not if the panel was shut, or the person moved on, in between.
-      const from = document.activeElement;
-      wbLoadLibrary().then(() => focus && afterFrames(() => setTimeout(() => {
-        if (!panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement)) document.getElementById("wb-lib-search")?.focus({ preventScroll: true });
-      }), 1));
+      //: Focused once painted (in the press it laid the board out, 85ms at 4x), unless shut or left in between.
+      const from = document.activeElement, still = () => !panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement);
+      wbLoadLibrary().then(() => focus && afterFrames(() => setTimeout(() => still() && document.getElementById("wb-lib-search")?.focus({ preventScroll: true })), 1));
     } else if (want === "notes") {
       renderWbLibrary();
     } else if (want === "layers") {
