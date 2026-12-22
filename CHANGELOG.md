@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: Archive, Restore, Unarchive and a file's Delete say done only when the server did it, and a picture or file it refused to delete stays on the grid with its tick.
 - Library: a selection in All, Images, Files and Bookmarks is of what the list shows, as in Notes: a ticked row that a search, a kind, a folder or the switch to Files hides leaves it, so Delete never takes what is out of sight.
 - Picture viewer: closing it or moving to the next file with a half-typed file edit asks "Discard your changes to this file?" instead of dropping the text.
 - Picture viewer: a file that answers late (a slow PDF, a locked one) no longer draws its name, facts and page stepper over the picture paged to since, and its pages are never drawn twice.

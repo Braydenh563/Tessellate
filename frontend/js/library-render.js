@@ -365,7 +365,7 @@ function libraryActions(item) {
         if (back && item.subtype !== "reading") {
           pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
         }
-        toast(voiceLine("done", "Restored"));
+        if (back !== undefined) toast(voiceLine("done", "Restored"));
         reload();
         bin.reload();
       }),
@@ -399,8 +399,8 @@ function libraryActions(item) {
           if (done !== undefined) {
             const archive = target.url.replace(/unarchive$/, "archive");
             pushRoutePairUndo(`Unarchived a ${target.noun}`, [archive, target.method], [target.url, target.method], () => Promise.all([loadLibrary(), target.reload()]));
+            toast(voiceLine("done", "Unarchived"));
           }
-          toast(voiceLine("done", "Unarchived"));
           reload();
           target.reload();
         }
@@ -435,8 +435,8 @@ function libraryActions(item) {
         const archived = await apiJson(`/entries/${item.id}/archive`, { method: "POST" }).catch((e) => toast(e.message, true));
         if (archived !== undefined) {
           pushRoutePairUndo("Archived a note", [`/entries/${item.id}/unarchive`, "POST"], [`/entries/${item.id}/archive`, "POST"], () => Promise.all([loadLibrary(), refreshEntries([item.id])]));
+          toast(voiceLine("done", `Archived “${item.title}”`));
         }
-        toast(voiceLine("done", `Archived “${item.title}”`));
         reload();
         loadEntries();
       }),
@@ -523,7 +523,7 @@ function libraryActions(item) {
         if (!(await confirmDialog(`Delete "${item.title}"?\n\nIt moves out of the Library; Undo brings it back.`))) return;
         const gone = await apiJson(`/files/${item.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [`/files/${item.id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], reload);
-        toast(voiceLine("done", `Deleted “${item.title}”`));
+        if (gone) toast(voiceLine("done", `Deleted “${item.title}”`));
         reload();
       }),
     ];
