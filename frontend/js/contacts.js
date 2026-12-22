@@ -1,6 +1,6 @@
 // contacts.js: the contact book (L-general-747).
 //
-// Lazy, its own bundle (app.js, `LAZY_MODULES.contacts`): `renderContacts()`
+// Lazy, its own bundle (lazy-entries.js, `LAZY_MODULES.contacts`): `renderContacts()`
 // draws the Library's Contacts tab, `openContact(id)` a contact as a sheet
 // (from that list, the entity page's Contact and, later, an @ mention), and
 // `openContactEditor(page)` the form that makes or changes one. A contact is
@@ -91,7 +91,8 @@
     const mark = cell("contacts-avatar", c.is_private ? contactIcon("ph-lock-simple") : initials(c.name));
     mark.setAttribute("aria-hidden", "true");
     const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
-    const about = c.description || (c.locked ? "Unlock to read it" : "");
+    const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
+    const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
     if (about) who.append(cell("muted contacts-row-sub", about));
     open.append(mark, who);
     const first = c.first_detail;
@@ -340,7 +341,7 @@
     const remake = async () => {
       const made = await apiJson("/contacts", {
         method: "POST",
-        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, entity_id: page.entity_id, is_private: page.is_private }),
+        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
       });
       for (const item of [...page.log].reverse()) {
         await apiJson(`/contacts/${made.id}/interactions`, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: item.notes.map((n) => n.id) }) });
@@ -413,6 +414,8 @@
           about.push(p);
         }
         body.append(contactSection("About", about, "No description yet."));
+        //: The names they also go by, matched wherever their name is (other-names.js).
+        body.append(contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""));
         body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet."));
         let field = null;
         if (!page.fields.length) {

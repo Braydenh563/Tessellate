@@ -16,6 +16,8 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.entry import people_names
+
 EXTRA_KINDS = ("space", "view", "template", "study", "meeting", "contact")
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
@@ -184,7 +186,10 @@ def contacts(session: Session, ids: list[int] | None = None) -> list[tuple[Any, 
 
 def _contacts(session: Session, terms: list[str], space: str) -> list[dict]:
     out = []
+    others = {e.id: people_names.names_of(e) for e in people_names.with_other_names(session)}
     for contact, words in contacts(session):
+        called = [name for name in others.get(contact.entity_id, []) if name.casefold() != (contact.name or "").casefold()]
+        words = "\n".join(line for line in (f"Also called {', '.join(called)}" if called else "", words) if line)
         score = _score(terms, contact.name or "", words)
         if score and (not space or (contact.workspace_id or "default") == space):
             out.append(_hit("contact", "contacts", contact.id, contact.name, words.replace("\n", " · "), score, why="matched its details", space=contact.workspace_id or "default", where="In Contacts", type_word="Contact"))

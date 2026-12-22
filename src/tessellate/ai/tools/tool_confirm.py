@@ -91,6 +91,8 @@ def _edit_chats(a: dict, _n: str | None) -> str:
 def _edit_contacts(a: dict, _n: str | None) -> str:
     if a.get("action") == "log":
         return f"Log with {_q(a.get('contact'))}: {_q(a.get('text'))}"
+    if a.get("action") in ("nickname", "unnickname"):
+        return f"{'Also call' if a['action'] == 'nickname' else 'Stop calling'} {_q(a.get('contact'))} {_q(a.get('name'))}"
     return f"Add the contact {_q(a.get('name'))}"
 
 

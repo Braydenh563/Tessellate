@@ -17,7 +17,8 @@ from tessellate.api import paging
 from tessellate.api.schemas import WikiRenameIn
 from tessellate.core.deps import get_session
 from tessellate.entry import people
-from tessellate.repo import contacts
+from tessellate.entry.people_names import NAME_MAX
+from tessellate.repo import contacts, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
 CONTACTS_PAGE_SIZE = 500
@@ -43,6 +44,8 @@ class ContactCreate(BaseModel):
     fields: list[FieldIn] = Field(default_factory=list, max_length=contacts.MAX_FIELDS)
     entity_id: int | None = None
     is_private: bool = False
+    #: Set with the contact, as its Undo puts them back; one already somebody's is kept for both.
+    also_called: list[str] = Field(default_factory=list, max_length=other_names.MAX_NAMES)
 
 
 class ContactUpdate(BaseModel):
@@ -55,6 +58,12 @@ class ContactUpdate(BaseModel):
 
 class PrivacyIn(BaseModel):
     private: bool
+
+
+class OtherNameIn(BaseModel):
+    name: str = Field(max_length=NAME_MAX)
+    #: Asked and answered: keep it although it is somebody else's name already.
+    anyway: bool = False
 
 
 class InteractionIn(BaseModel):
@@ -100,6 +109,8 @@ def create_contact(body: ContactCreate, session: Session = Depends(get_session))
         is_private=body.is_private,
     )
     people.adopt(session, contact)
+    for name in body.also_called:
+        other_names.add(session, name, contact=contact, anyway=True)
     session.commit()
     return people.page(session, contact)
 
@@ -148,6 +159,24 @@ def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get
     contact = contacts.set_private(session, contacts.get(session, contact_id), body.private)
     session.commit()
     return people.page(session, contact)
+
+
+@router.post("/{contact_id}/names")
+def add_name(contact_id: int, body: OtherNameIn, session: Session = Depends(get_session)) -> dict:
+    """"Also called": 409 with `taken_by` when the name is somebody else's, until `anyway`. The name is in the body,
+    never the address: a private contact's would be in a log."""
+    contact = contacts.get(session, contact_id)
+    done = other_names.add(session, body.name, contact=contact, anyway=body.anyway)
+    session.commit()
+    return {**contacts.page(session, contact), "undo_id": done["undo_id"]}
+
+
+@router.post("/{contact_id}/names/remove")
+def remove_name(contact_id: int, body: OtherNameIn, session: Session = Depends(get_session)) -> dict:
+    contact = contacts.get(session, contact_id)
+    done = other_names.remove(session, body.name, contact=contact)
+    session.commit()
+    return {**contacts.page(session, contact), "undo_id": done["undo_id"]}
 
 
 @router.delete("/{contact_id}")

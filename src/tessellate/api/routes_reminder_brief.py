@@ -9,6 +9,7 @@ from tessellate.ai import promises
 from tessellate.ai.promises_read import names_somebody, who_key
 from tessellate.api.routes_reminders import _existing, _notice
 from tessellate.core.deps import get_session
+from tessellate.entry import people_names
 from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import promises as promise_rows
@@ -62,13 +63,12 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
 
 
 def _named_in(text: str, entities: list) -> list:
-    """The entities a reminder's words name. A cheap substring test first: the whole-word regex runs only on
-    labels the words already hold, so thousands of entities cost one scan each."""
-    from tessellate.entry.mentions import names_label
-
+    """The entities a reminder's words name. A cheap substring test first: the name's rule is read only for
+    names the words already hold, so thousands of entities cost one scan each."""
     words = text.casefold()
     return [
         entity
         for entity in entities
-        if any(label and label.casefold() in words and names_label(text, label) for label in [entity.name, *(entity.aliases or [])])
+        if any(name.casefold() in words for name in people_names.names_of(entity))
+        and people_names.Names(people_names.names_of(entity), person=entity.kind in (None, "person")).first(text)
     ]

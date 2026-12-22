@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
+from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives, writing_guides
 from tessellate.core import activity, concurrency, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
@@ -103,7 +103,7 @@ def _prepare(
 
     _log_question(session, found, question, surface)
     mark_open_category(session, attached, notes)
-    return {**_chat_payload(session, found, notes, config, as_of), "recalled": memory.recalled_for(session, question)}  # the recall tier (L-chat-845)
+    return {**chat_people.with_told(session, question, _chat_payload(session, found, notes, config, as_of)), "recalled": memory.recalled_for(session, question)}  # the recall tier (L-chat-845)
 
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
@@ -242,7 +242,7 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
         ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + "".join(text).strip(),
-        raw_results=meta.get("raw_results") or [],
+        raw_results=[{"content": "", **row} for row in meta.get("raw_results") or []],  # a contact has no text, and a lean row leaves it out
         search_mode=meta.get("search_mode") or "keyword",
         ollama_running=False,
         **fields,

@@ -100,6 +100,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Filing with no model: a present or a thing to buy files into Gifts or Shopping where you keep one, and offers that category where you do not.
 - Promises: one to several people ("Gene and Jayden", "mum & dad", "Jayden's teacher") is one row naming all of them, counted for each; "bought Gene's present" leaves Jayden's.
 - Promises: "christmas present", "Easter eggs" and "Friday shirt" keep the word, and the day read from it says "Likely by".
+- People and contacts: Also called holds the other names somebody goes by (Gen for Genevieve), added and removed by hand with Undo; notes already written are matched too, and a private contact's stay sealed.
+- Search, Ask, Tasks, dates, link offers, the graph and the timeline know a person by any of their names.
+- A person's page offers a nickname your notes give ("everyone calls her Gen"), taken with one press.
+- Ask and Chat: "call Genevieve Gen", "Gen is Genevieve's nickname" and "what is Genevieve's nickname" work with no model.
+- Contacts: one whose private space is turned ordinary with Keep it private, or deleted into another space, stays private of its own; its next edit was stored unsealed.
+- Chat: an answer read from tasks or dates no longer fails when it is asked for in one piece.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

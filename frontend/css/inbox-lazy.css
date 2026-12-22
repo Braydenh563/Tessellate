@@ -567,3 +567,20 @@
 .contact-form .setting-check {
   margin-top: var(--space-3);
 }
+
+/* "Also called" (other-names.js): the names a person also goes by, what their notes offer, and the field for one more. */
+.other-name-chips,
+.other-name-offer {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.other-name-said {
+  min-width: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.other-names > .other-name-add {
+  margin-block: 0;
+}

@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, query_habits, related_match, title_rank
+from tessellate.search import long_question, matrix_hooks, name_terms, own_vocabulary, quantifier, query_habits, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -127,6 +127,7 @@ def entries_between(session: Session, since, until, limit: int = 40, archived: b
     )
 
 
+@name_terms.asked
 def keyword_search(session: Session, query: str, limit: int = 10, related: bool = False) -> list[Entry]:
     """Find entries by words, best match first.
 
@@ -136,9 +137,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     something anyone should have to guess.
 
     Now every word must appear somewhere (content or tags), in any order.
-    Ranked by SQLite's own FTS5 `bm25()`, real IDF-weighted relevance
-    (ROADMAP.md item 32: the previous hand-rolled integer score treated a
-    rare, distinctive word the same as a common one), with tag matches
+    Ranked by SQLite's own FTS5 `bm25()`, with tag matches
     weighted above a plain content mention, and an exact contiguous phrase
     (checked in Python against the small candidate set FTS already
     narrowed things to, not a second index) breaking ties in front of
@@ -164,6 +163,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     if any(cjk.has(term) for term in terms):
         return _substring_entries(session, terms, base, limit)
 
+    @name_terms.widened
     def matching(require_all: bool, words: list[str] | None = None, expr: str | None = None) -> dict[int, float]:
         # `terms` are pre-filtered to \W-stripped words by `_meaningful_terms`,
         # so none of them can contain FTS5 query-syntax characters, safe to

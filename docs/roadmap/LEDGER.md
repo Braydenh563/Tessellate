@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 26 | 21 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 95 | 1 | 5 | 60 | 96 |
-| all | 0 | 155 | 8 | 7 | 232 | 163 |
+| general | 0 | 96 | 1 | 5 | 60 | 97 |
+| all | 0 | 156 | 8 | 7 | 232 | 164 |
 
 ## Dispatch
 
@@ -608,3 +608,4 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3060** `general` open, S: "Remind me a month before" after a dated answer does not read the date the answer named. From w-composer-follow-1222 (audit c1, Follow-ons). Evidence: "when is mum's birthday" then "remind me a month before": "When's good for a reminder about a month?"; the frame holds dates [2027-01-03]; seed tests/_seed_follow_1222.py
 - [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
 - [ ] **L-ui-modernisation-2700** `ui-modernisation` open, S: The constellation's larger view draws the card's eight biggest categories; it has the room for more, and the rest are only named, under the card. From the constellation's larger view, 2026-12-22. Evidence: a notebook with eleven categories lists eight in the view's picker; `GET /insights/sky` answers for eight (`SKY_CATEGORIES`).
+- [ ] **L-general-3460** `general` open, S: A contact whose private space was turned ordinary (Keep it private) or deleted into another space before 2026-12-22 is still sealed on disk but marked ordinary: its next edit is stored unsealed. New ones are marked private; the ones already so need one repair pass while the private spaces are open. From w-nicknames-1222. Evidence: src/tessellate/entry/private_space.py:376; reproduced before the fix: 1 edit and 1 other name written in the clear

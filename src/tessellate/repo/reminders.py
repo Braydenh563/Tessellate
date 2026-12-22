@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core.database import Entry, Reminder, utcnow
+from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
 
@@ -206,21 +207,8 @@ def people_links(session: Session, names: list[str]) -> list[dict]:
     now from the name, never stored beside it."""
     if not names:
         return []
-    from tessellate.ai.entities import _survivor
-    from tessellate.core.database import Entity
-
-    rows = list(session.scalars(select(Entity)))
-    by_name: dict[str, Entity] = {}
-    for row in rows:
-        by_name.setdefault((row.name or "").casefold(), row)
-    for row in rows:
-        for alias in row.aliases or []:
-            by_name.setdefault(str(alias).casefold(), row)
-    found = []
-    for name in names:
-        entity = _survivor(session, by_name.get(name.casefold()))
-        found.append({"name": name, "entity_id": entity.id if entity is not None else None})
-    return found
+    found = [people_names.holder(session, name) for name in names]
+    return [{"name": name, "entity_id": entity.id if entity is not None else None} for name, entity in zip(names, found, strict=True)]
 
 
 def create(session: Session, **fields) -> Reminder:

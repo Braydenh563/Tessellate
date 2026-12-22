@@ -201,21 +201,22 @@ def _did(ledger: Ledger, m: re.Match) -> str | None:
     for promise in reversed(ledger.promises):
         if promise.side != side or promise.dropped or (asker and asker not in promise.everyone):
             continue
-        if _meant(promise, " ".join(ledger.name(key) for key in promise.everyone), rest, bool(asker)):
+        names = [name for key in promise.everyone for name in ledger.people.called(key)]
+        if _meant(promise, names, rest, bool(asker)):
             return _happened(ledger, promise)
     return None
 
 
-def _meant(promise: Promise, name: str, rest: str, named: bool) -> bool:
+def _meant(promise: Promise, names: list[str], rest: str, named: bool) -> bool:
     """Whether the words after "did I" are this promise: the same deed, its person and enough of the thing, or,
     naming nobody ("have I written the launch email yet"), the whole of the thing."""
     verb, thing = promises_deeds.longest(rest)
     if not _same_deed(promise, verb):
         return False
-    words = words_of(thing, besides=name)
+    words = words_of(thing, besides=" ".join(names))
     if any(len(said.line.words) > 1 and said.line.words <= words for said in promise.said):
         return True
-    if not named and not any(one in rest.casefold() for one in who_key(name).split()):
+    if not named and not any(one in rest.casefold() for name in names for one in who_key(name).split()):
         return False
     if not words:
         return not promise.said[0].line.words or words_of(verb) == promise.said[0].line.words

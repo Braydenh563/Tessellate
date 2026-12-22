@@ -193,6 +193,7 @@ MID_LATE_TOPICS.extend(
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
                 "interaction log", "log a call", "people i know", "person record", "birthday",
                 "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
+                "nickname", "nicknames", "also called",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer; New contact "
@@ -204,6 +205,10 @@ MID_LATE_TOPICS.extend(
                 "A contact has a name, an About line, Contact details (a phone, an email, an address "
                 "or a link, each with a label, and a phone or an email opens your phone or mail app) "
                 "and Fields you name yourself, a birthday or where you met; Edit changes them. "
+                "Also called keeps the other names they go by: Add a name takes a nickname, its × removes it, and "
+                "notes that say it, search, Tasks, dates and Ask count it as them, notes already written too. A name "
+                "that is an ordinary word, as Rose is, counts only with a capital; one that is somebody else's asks "
+                "first; one your notes give (everyone calls her Gen) is offered there. "
                 "Interactions is the log: Log adds what happened with its day and Link a note joins "
                 "notes to the line; a line's menu edits, links or removes it. Events lists the "
                 "reminders and events that name them, and Named in the notes, documents and boards that do. A contact is "
@@ -212,7 +217,7 @@ MID_LATE_TOPICS.extend(
                 "private note is, and a private or binned note is never listed on a contact. "
                 "Search finds a contact by any of its words; contacts are not in the notebook's "
                 "search. Delete removes the contact and its log (with Undo); the notes stay. In Chat, add a contact called "
-                "Sarah Lee, phone 0412 555 019 or log a call with Sarah Lee: asked about the lease makes a card that "
+                "Sarah Lee, phone 0412 555 019 log a call with Sarah Lee: asked about the lease, call Genevieve Gen or stop calling Genevieve Gen makes a card that "
                 "waits for Confirm, with or without a model, and Undo takes it back; Chat leaves a private contact alone."
             ),
             "badge": {"label": "Library", "tab": "library"},

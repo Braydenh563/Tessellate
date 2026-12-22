@@ -22,7 +22,7 @@ def _list_entities(session: Session, args: dict) -> dict:
         raise ToolError(f"Kind is one of {', '.join(ENTITY_KINDS)}.")
     notes = func.count(func.distinct(EntityMention.entry_id))
     query = (
-        select(Entity.id, Entity.name, Entity.kind, notes.label("notes"))
+        select(Entity.id, Entity.name, Entity.kind, Entity.aliases, notes.label("notes"))
         .join(EntityMention, EntityMention.entity_id == Entity.id)
         .join(Entry, Entry.id == EntityMention.entry_id)
         .where(Entity.merged_into.is_(None), Entry.deleted_at.is_(None), Entry.is_private.is_(False))
@@ -33,7 +33,7 @@ def _list_entities(session: Session, args: dict) -> dict:
         query = query.where(Entity.kind == kind)
     rows = session.execute(query.limit(_LIMIT)).all()
     return {
-        "entities": [{"entity_id": r.id, "name": r.name, "kind": r.kind, "notes": r.notes} for r in rows],
+        "entities": [{"entity_id": r.id, "name": r.name, "kind": r.kind, "notes": r.notes, "also_called": r.aliases or []} for r in rows],
         "kind": kind or None,
         "label": f"Listed {len(rows)} {kind or 'name'}{'' if len(rows) == 1 else 's'} the notebook knows",
     }

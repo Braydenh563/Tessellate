@@ -520,7 +520,7 @@ EXEMPT: dict[str, str] = {
     "documents-prose-grammar.js:docLinkOfferAsk": "read: asks which note names the text mentions; applying an offer is an editor change, undone by the editor's own history",
     "lan-watch.js:lanAnswerDevice": "auth: a sign-in decision for a device; Other devices lists it again to remove",
     "lan-watch.js:lanDismissSwitchedOff": "settings: dismisses a notice; nothing of the person's is changed",
-    "meaning.js:meaningNear": "read: asks which words are near the typed ones, shown as a filter",
+    "meaning.js:meaningNearAsk": "read: asks which words are near the typed ones, shown as a filter",
     "meetings.js:enhanceRecording": "send: part of finishing a recording; the cleaned copy becomes the take and the save is the step",
     "meetings-recordings-more.js:startRecordingTranscription": "job: starts or stops work or a model; deletes no user data",
     "meetings-recordings-more.js:stopRecordingTranscription": "job: starts or stops work or a model; deletes no user data",

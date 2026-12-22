@@ -407,7 +407,7 @@ const QUIET_TASK_KINDS = new Set([
   "job-warm-filing", "job-file-entry", "filing-late",
   "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
   "job-caption", "caption", "page-read", "pull", "extra",
-  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "backup",
+  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
 ]);
 
 // --- optional extras and embedding models: Settings, Packages, is settings-packages.js (lazy, INBOX 595) ---

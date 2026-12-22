@@ -278,12 +278,6 @@ _NOT_PEOPLE = frozenset(
 )
 #: Never read as a name when written small: each is far more often the plain word.
 _NEVER_SMALL = frozenset("will may can".split())
-#: First names that are also words, so a sentence opening on one is still a person.
-_NAME_TOO = frozenset(
-    "mark will grace rose bill frank grant hope faith joy dawn lily jack rob pat sue drew art miles chase may june april "
-    "amber ruby daisy ivy holly iris violet summer autumn carol victor ray dean earl max sandy penny ginger jade pearl "
-    "heather robin martin jean gene tony guy christian mason tyler hunter cooper carter parker taylor baker".split()
-)
 
 
 @dataclass(frozen=True)
@@ -344,9 +338,9 @@ def is_person(name: str, known: frozenset[str], *, opens: bool) -> bool:
     if key in known or re.fullmatch(_ROLES, key) or re.fullmatch(rf"\S+'s (?:{_KIN})", key):
         return True
     first = key.split()[0]
-    if first in _NOT_PEOPLE and not (first in _NAME_TOO and " " in key):
+    if first in _NOT_PEOPLE and not (first in common_words.NAME_TOO and " " in key):
         return False
-    if first in _NAME_TOO:
+    if first in common_words.NAME_TOO:
         return True
     return first not in _EMPTY and not (opens and _ordinary(first))
 
@@ -359,7 +353,7 @@ def names_somebody(text: str, known: frozenset[str]) -> bool:
         return True
     if any(is_person(one, known, opens=m.start() == 0) for m in re.finditer(_WHO, text) for one in names_in(m.group(0))):
         return True
-    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in _NAME_TOO)
+    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in common_words.NAME_TOO)
 
 
 def _ordinary(word: str) -> bool:
@@ -610,9 +604,9 @@ def _small_names(known: frozenset[str]) -> re.Pattern[str] | None:
     "rose") only where a person goes."""
     plain, words = [], []
     for name in sorted(known, key=len, reverse=True):
-        if name in _NOT_PEOPLE - _NAME_TOO or name in _NEVER_SMALL or not re.fullmatch(r"[^\W\d_]{2,}", name) or re.fullmatch(_ROLES, name):
+        if name in _NOT_PEOPLE - common_words.NAME_TOO or name in _NEVER_SMALL or not re.fullmatch(r"[^\W\d_]{2,}", name) or re.fullmatch(_ROLES, name):
             continue
-        (words if name in _NAME_TOO or _ordinary(name) else plain).append(re.escape(name))
+        (words if name in common_words.NAME_TOO or _ordinary(name) else plain).append(re.escape(name))
     ways = [rf"\b(?:{'|'.join(plain)})\b"] if plain else []
     if words:
         ways.append(rf"(?:(?<=\bto )|(?<=\bfor )|(?<=\band )|(?<=\bbuy )|(?<=\bget )|(?<=\bsend )|(?<=\bcall )|(?<=\bowe )|(?<=, )|(?<=& ))(?:{'|'.join(words)})\b")

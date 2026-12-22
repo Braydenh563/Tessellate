@@ -256,6 +256,10 @@ _ACTS = (
         "add a contact called Sarah Lee, phone 0412 555 019", ("name",), "edit_contacts"),
     Act("contact_log", "log", "log a call with a contact", "Names a contact and what happened (a call, meeting or message); the line is logged on them after you confirm, and Undo takes it off.",
         "log a call with Sarah Lee: asked about the lease", ("contact", "text"), "edit_contacts"),
+    Act("contact_nickname", "nickname", "give a person a nickname", "Names a person and another name they go by; it counts for them everywhere after you confirm, and Undo takes it off.",
+        "call Genevieve Gen", ("contact", "name"), "edit_contacts"),
+    Act("contact_unnickname", "nickname", "take a nickname off", "Names a person and one of their other names; it is taken off after you confirm, and Undo puts it back.",
+        "stop calling Genevieve Gen", ("contact", "name"), "edit_contacts"),
     Act("make_template", "create", "make a template", "Say its name and its sections; it is saved after you confirm, new notes can start from it, and Undo removes it.",
         "make a template called Lab report with sections Aim, Method and Results", ("name",), "drop_template"),
     Act("template_section", "change", "change a template", "Names a saved template and a section to add or remove; it changes after you confirm, and Undo puts the template back.",
@@ -335,7 +339,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_contacts": ("contact_add", "contact_log"),
+    "edit_contacts": ("contact_add", "contact_log", "contact_nickname", "contact_unnickname"),
     "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "goal_rename", "reminder"),
     #: A checklist line ticked or unticked from words (L-general-1007); adding and parking are the agent's.
     "edit_tasks": ("complete", "uncomplete"), "edit_note": ("edit_text", "fact_edit", "append", "rename", "to_reminders"),
@@ -495,7 +499,7 @@ ACT_TOOLS: dict[str, str] = {
     "delete_document": "delete_document", "delete_skill": "delete_skill", "board_card": "add_whiteboard_card", "make_map": "map_from_note", "remember": "save_user_preference", "counter": "create_note",
     "board_shape": "add_board_shape", "board_library": "place_library_item", "board_link": "add_whiteboard_link", "board_move": "move_board_item", "board_words": "edit_board_item", "board_remove": "delete_board_item", "board_restore": "restore_board_item", "map_node": "add_map_node", "map_link": "link_map_nodes",
     "make_diagram": "generate_diagram", "make_document": "create_document", "make_skill": "save_skill", "check_learned": "check_learned",
-    "chat_sort": "edit_chats", "chat_group": "edit_chats", "chat_rename": "edit_chats", "chat_pin": "edit_chats", "chat_folder": "edit_chats", "contact_add": "edit_contacts", "contact_log": "edit_contacts",
+    "chat_sort": "edit_chats", "chat_group": "edit_chats", "chat_rename": "edit_chats", "chat_pin": "edit_chats", "chat_folder": "edit_chats", "contact_add": "edit_contacts", "contact_log": "edit_contacts", "contact_nickname": "edit_contacts", "contact_unnickname": "edit_contacts",
     "delete": "delete_note", "set_name": "set_display_name", "find": "search_notes", "similar": "find_similar_notes", "open": "get_note", "summarise": "summarize_notes",
 }
 
@@ -588,7 +592,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
      r"|" + _listing("reminders?|tasks|to-?dos|to do list|todo list")),
     ("complete_reminder", r"\bmark\b.*\breminder\b.*\bdone\b|\btick off\b.*\breminder\b"),
     ("list_goals", r"\bhow (?:far|am i)\b.*\bmy (?:goals?|lists?)\b|\bprogress (?:on|of|with) my (?:goals?|lists?)\b|\bgoals (?:and|&) lists\b"),
-    ("edit_contacts", r"\b(?:add|new|create) (?:a )?(?:new )?contact\b|\blog (?:a )?(?:call|meeting|message) with\b"),
+    ("edit_contacts", r"\b(?:add|new|create) (?:a )?(?:new )?contact\b|\blog (?:a )?(?:call|meeting|message) with\b|\bnickname\b.+\b(?:to|for|is)\b"),
     ("edit_goals", r"\b(?:make|create|start) (?:me )?an? (?:new )?(?:goal|list) (?:called|named)\b|\bto the .+ goal\b|\b(?:finish|delete|reopen) the .+ (?:goal|list)\b"),
     #: Boards, the look-back and study tools (L-chat-381, 395): the acts above run the writes; these name the reads.
     ("duplicate_board", r"^(?:duplicate|clone|copy|make a copy of) (?:the |my )?[\w' -]+ (?:board|map|mind ?map)\s*[.!?]?$"),

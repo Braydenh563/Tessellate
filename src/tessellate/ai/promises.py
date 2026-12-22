@@ -145,7 +145,10 @@ def key_of(quote: str) -> str:
 class _People:
     """One key per person. "Priya" is Priya Nair when hers is the only full name that starts so."""
 
-    def __init__(self, names: Iterable[str]) -> None:
+    def __init__(self, names: Iterable[str], same: dict[str, str] | None = None) -> None:
+        #: Each other name's key and the person's own, and how that person's name is written.
+        self.same = {who_key(other): who_key(name) for other, name in (same or {}).items()}
+        self._main = {who_key(name): name for name in (same or {}).values()}
         self.known = {who_key(name) for name in names}
         self.known |= {key.split()[0] for key in self.known if " " in key}
         self._full: dict[str, set[str]] = {}
@@ -162,7 +165,7 @@ class _People:
             self._add(who_key(name))
 
     def key(self, name: str) -> str:
-        key = who_key(name)
+        key = self.same.get(who_key(name), who_key(name))
         full = self._full.get(key, set())
         return next(iter(full)) if len(full) == 1 else key
 
@@ -173,10 +176,16 @@ class _People:
         return key
 
     def name(self, key: str) -> str:
-        """As the notes most often write them."""
+        """As the notes most often write them; somebody with other names, by their own."""
+        if key in self._main:
+            return self._main[key]
         spelt = self._spelt.get(key)
         name = spelt.most_common(1)[0][0] if spelt else key.title()
         return name[0].upper() + name[1:]
+
+    def called(self, key: str) -> list[str]:
+        """Every name a person's key is said by."""
+        return [self.name(key), *(other for other, own in self.same.items() if own == key)]
 
 
 # -- the replay ----------------------------------------------------------------
@@ -310,7 +319,7 @@ class Ledger:
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
         self.promises: list[Promise] = []
-        self.people = _People(rows.people(session))
+        self.people = _People(rows.people(session), rows.same_people(session))
         self._replay(self._read(rows.notes(session, space)))
         for promise in self.promises:
             self._mark(promise, None)
@@ -440,7 +449,7 @@ class Ledger:
         said = " ".join(re.findall(r"[^\W_]+", text.casefold()))
         words = f" {said} "
         everyone = {key for p in self.promises for key in p.owing}
-        keys = {key for key in everyone if f" {key} " in words or f" {self.people.name(key).casefold()} " in words}
+        keys = {key for key in everyone if any(f" {name.casefold()} " in words for name in (key, *self.people.called(key)))}
         return [p for side in (MINE, THEIRS) for p in self.of("open", side) if keys & set(p.owing)]
 
     def title(self, entry_id: int) -> str:

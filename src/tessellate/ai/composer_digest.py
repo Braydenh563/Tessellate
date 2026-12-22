@@ -720,7 +720,7 @@ def _who_found(name: str, views) -> list:  # noqa: ANN001
     """Every note that names the person, each with the sentence that does; a
     note TITLED with the name is one too even when its body says "he" and
     "she" (audit 1031 C1), with its opening sentence."""
-    seen = re.compile(rf"\b{re.escape(name)}\b", re.I)
+    seen = re.compile(rf"\b(?:{'|'.join(map(re.escape, composer_aliases.known_as(name)))})\b", re.I)
     found = [(v, s) for v in views for s in v.sentences if seen.search(s.text)]
     named = {v.id for v, _ in found}
     words = name.split()

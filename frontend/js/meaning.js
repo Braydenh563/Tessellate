@@ -280,9 +280,11 @@
   //: The first ask over many new rows comes back with `more`: it is asked again until they are read, unless a newer
   //: word was typed (`asked`).
   const meaningNearState = { off: false, timer: null, asked: 0 };
-  const meaningNearAsk = (body, turn, left = 40) =>
-    apiJson("/read/near", { method: "POST", body, silent: true }).then((got) =>
-      got.more && left > 0 ? (turn === meaningNearState.asked ? meaningNearAsk(body, turn, left - 1) : { available: true, near: [] }) : got);
+  async function meaningNearAsk(body, turn, left = 40) {
+    const got = await apiJson("/read/near", { method: "POST", body, silent: true });
+    if (!got.more || left <= 0) return got;
+    return turn === meaningNearState.asked ? meaningNearAsk(body, turn, left - 1) : { available: true, near: [] };
+  }
   function meaningNear(query, texts) {
     if (meaningNearState.off || String(query || "").trim().length < 3 || !texts.length) return Promise.resolve([]);
     clearTimeout(meaningNearState.timer);

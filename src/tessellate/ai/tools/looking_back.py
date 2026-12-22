@@ -15,6 +15,7 @@ from tessellate.ai.tools.tool_read import _named
 from tessellate.core import config as core_config
 from tessellate.core import deps
 from tessellate.core.database import Entity, EntityMention, Entry, EntryLink, Reminder
+from tessellate.entry import people_names
 
 MAX_ROWS = 40
 
@@ -93,9 +94,9 @@ def _find_person(session: Session, name: str) -> Entity:
     wanted = re.sub(r"\s+", " ", name).strip().casefold()
     if not wanted:
         raise ToolError("Say whose page to read")
-    for entity in session.scalars(select(Entity).where(Entity.merged_into.is_(None))):
-        if wanted in {entity.name.casefold(), *(a.casefold() for a in entity.aliases or [])}:
-            return entity
+    entity = people_names.holder(session, wanted)
+    if entity is not None:
+        return entity
     raise ToolError(f"No one called “{name}” is in the notebook yet. Search the notes instead.")
 
 
@@ -110,10 +111,9 @@ def _linked_to(session: Session, ids: set[int]) -> list[Entry]:
 
 def _naming(session: Session, entity: Entity, note_ids: set[int]) -> list[Reminder]:
     """Open reminders attached to one of the notes or naming the person in their own words."""
-    names = sorted([entity.name, *(entity.aliases or [])], key=len, reverse=True)
-    pattern = re.compile("|".join(re.escape(n) for n in names), re.I)
+    names = people_names.Names(people_names.names_of(entity), person=entity.kind in (None, "person"))
     open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), *outside_reminder_clauses(session)).order_by(Reminder.due_at))
-    return [r for r in open_ones if r.entry_id in note_ids or pattern.search(r.text or "")]
+    return [r for r in open_ones if r.entry_id in note_ids or names.first(r.text)]
 
 
 def _person_page(session: Session, args: dict) -> dict:
