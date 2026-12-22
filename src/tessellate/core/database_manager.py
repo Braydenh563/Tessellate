@@ -341,7 +341,14 @@ class DatabaseManager(IndexesMixin):
         """Words written over just before a crash (a note being made private) are still in the write-ahead log:
         fold it into the file and empty it. The search tables drop a deleted row's words as they go (secure-delete)."""
         with self.engine.connect() as connection:
-            connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+            #: A start must not sit out the whole busy timeout behind another process's read: the next one finishes.
+            connection.exec_driver_sql("PRAGMA busy_timeout=500")
+            try:
+                busy = connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").first()
+            finally:
+                connection.exec_driver_sql("PRAGMA busy_timeout=5000")
+        if busy and busy[0]:
+            logging.getLogger(__name__).warning("Could not empty the write-ahead log at start: another reader holds it")
 
     def _ensure_search_index(self) -> None:
         """The index that covers every kind (`search/index.py`), built once.

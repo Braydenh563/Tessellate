@@ -4,6 +4,8 @@ write-ahead log, and nothing scrubbed them at the next start."""
 from __future__ import annotations
 
 import shutil
+import sqlite3
+import time
 
 from tessellate.core.database_manager import DatabaseManager
 
@@ -29,3 +31,25 @@ def test_a_start_after_a_crash_empties_the_old_write_ahead_log(tmp_path):
     after.engine.dispose()
     before.engine.dispose()
     assert not held
+
+
+def test_a_reader_holding_the_log_is_said_and_does_not_hold_the_start(tmp_path, caplog):
+    manager = DatabaseManager(tmp_path / "notes.db")
+    writer = manager.engine.raw_connection()
+    writer.execute("CREATE TABLE scratch (words TEXT)")
+    writer.commit()
+    reader = sqlite3.connect(tmp_path / "notes.db")
+    reader.execute("BEGIN")
+    reader.execute("SELECT count(*) FROM scratch").fetchone()
+    writer.execute("INSERT INTO scratch VALUES ('x')")
+    writer.commit()
+    writer.close()
+    started = time.monotonic()
+    with caplog.at_level("WARNING"):
+        manager._scrub_after_crash()
+    took = time.monotonic() - started
+    reader.close()
+    with manager.engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() == 5000
+    manager.engine.dispose()
+    assert took < 3 and "write-ahead log" in caplog.text
