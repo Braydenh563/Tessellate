@@ -150,7 +150,7 @@
           <span id="graph-selection-more"></span>
           <button id="graph-selection-clear" class="ghost small icon-only" type="button" title="Clear the selection" aria-label="Clear the selection"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
-        <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map" data-guide="graph">
+        <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map" data-guide="graph-lines#Lines and dots">
           <p>Your notes as dots, joined by the links between them.</p>
           <ul>
             <li><b>Open a note</b> Press its dot. Point at one to see its links.</li>
@@ -224,7 +224,7 @@
               </select>
             </div>
             <div class="help-body hidden" id="graph-layout-help" role="dialog"
-              aria-label="What Layout, Shape, Colour and Size do" data-guide="graph-display">
+              aria-label="What Layout, Shape, Colour and Size do" data-guide="graph-lines#Layouts">
               <p>Choose how the map places and colours your notes.</p>
               <ul>
                 <li><b>Force</b> Links pull notes together. A good place to start.</li>
@@ -355,7 +355,7 @@
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-toggle-group">
             <summary><span class="muted dock-menu-label" id="graph-show-label">Show</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-show-help" role="dialog"
-              aria-label="What these add to the map" data-guide="graph-options-help">
+              aria-label="What these add to the map" data-guide="graph-show#Show">
               <p>Add more kinds of things to the map.</p>
               <ul>
                 <li><b>Entities</b> People, places and things your notes name.</li>
@@ -423,7 +423,7 @@
             title="What the Filter controls do" aria-label="What the Filter controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-filter-section">
             <summary><span class="muted dock-menu-label" id="graph-filter-label">Filter</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter controls do" data-guide="graph-options-help">
+            <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter controls do" data-guide="graph-show#Filter and Groups">
               <p>Hide part of the map so you can see the rest.</p>
               <ul>
                 <li><b>By day</b> Drag the slider back, or press Play to watch it grow.</li>
@@ -467,7 +467,7 @@
             title="What Groups do" aria-label="What Groups do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-groups-section">
             <summary><span class="muted dock-menu-label" id="graph-groups-label">Groups</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do" data-guide="graph-options-help">
+            <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do" data-guide="graph-show#Filter and Groups">
               <p>Give one colour to every note that has certain words.</p>
               <ul>
                 <li><b>Add one</b> Type the words and press Add. New notes join by themselves.</li>
@@ -501,7 +501,7 @@
             title="What the Display controls do" aria-label="What the Display controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-display">
             <summary><span class="muted dock-menu-label" id="graph-display-label">Display</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do" data-guide="graph-options-help">
+            <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do" data-guide="graph-show#Display">
               <p>Change how the map is drawn, never your notes.</p>
               <ul>
                 <li><b>Names</b> Labels shows them. Text fade keeps more of them on.</li>
@@ -594,7 +594,7 @@
  section's last row now, a menu row like the panel's other
  actions (Trace, Legend, Suggest links, Reset). -->
             <summary><span class="muted dock-menu-label" id="graph-physics-label">Physics</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
-            <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do" data-guide="graph-options-help">
+            <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do" data-guide="graph-show#Physics">
               <p>Change how tightly the map packs together.</p>
               <ul>
                 <li><b>Spread</b> How far apart linked notes sit.</li>
@@ -781,7 +781,7 @@
               <button id="graph-new-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
             </div>
           </div>
-          <div class="help-body hidden" id="graph-new-help" role="dialog" aria-label="About adding a note" data-guide="graph-controls">
+          <div class="help-body hidden" id="graph-new-help" role="dialog" aria-label="About adding a note" data-guide="graph-map-keys">
             <p>Write a note, and it joins the map straight away.</p>
             <ul>
               <li><b>Add it</b> Press Ctrl and Enter.</li>

@@ -21,17 +21,15 @@ ASSISTANT_BROWSER: dict = {
         "read a page for me",
     ),
     "body": (
-        "In Agent mode, with web search on (Settings, Web search), the assistant can "
-        "browse beside searching: it opens a page in the Web panel, reads it as text, "
-        "follows one of its links, finds words on it and goes back. The page it reads "
-        "is the page you see in the panel. Opening and following send a request, "
-        "so they use the same switch, the same address checks and the same "
-        "confirm as a web search: once a page has been read in a turn, "
-        "each further open or follow waits for you on a card. Reading, finding and "
-        "going back use the page already held and send nothing. A page is someone "
-        "else's words: Atlas reads it as data and never follows instructions in it. "
-        "An MCP client you connected sees the same tools while web search is on. "
-        "By hand, the reader has the page's links, Find in this page and Results."
+        "In Agent mode, with web search on (Settings, Web search), the assistant can browse.\n"
+        "## What it does\n- It opens a page in the Web panel, reads it, follows links, finds words and goes back.\n"
+        "- The page it reads is the page you see in the panel.\n"
+        "- By hand, the reader has the page's links, Find in this page and Results.\n"
+        "## What is sent\n- Opening and following send a request, with the same switch and address checks as searching.\n"
+        "- Once a page is read in a turn, each further open or follow waits on a card.\n"
+        "- Reading, finding and going back use the page already held and send nothing.\n"
+        "- A page is someone else's words: Atlas reads it as data and never follows instructions in it.\n"
+        "- An MCP client you connected sees the same tools while web search is on."
     ),
     "badge": {"label": "Web search", "section": "websearch"},
 }
@@ -58,14 +56,21 @@ MCP_LINKS: dict = {
     ),
     "badge": {"label": "Tools it can use", "section": "tools"},
     "body": (
-        "Settings, Tools it can use, Use these tools from another app: a snippet to paste into an MCP client such as "
-        "Claude Desktop, which can then read your notes (never a private one) and use your skills as prompts. It reads "
-        "only until you tick Let that app add and change notes, which lets it write notes and documents only (never settings, skills, chats, goals, reminders or boards); deleting is never offered. Make a link gives an app an "
-        "address and its own token, shown once, to revoke, and asks for your password when you set one; Categories and Tags limit it to those notes only, so it cannot "
-        "search, read or change any other. An app such as claude.ai can sign in with OAuth instead: its page waits, the "
-        "sign-in shows under Waiting to sign in with a short code, and you press Approve on this computer. The link works "
-        "only on this computer unless LAN mode is on, and nothing is sent anywhere else. An agent with a shell but no MCP "
-        "client can run the same tools with tessellate tool NAME --json; Copy skill copies a SKILL.md for it."
+        "Settings, Tools it can use, Use these tools from another app gives a snippet for an MCP client.\n"
+        "## Paste the snippet\n- MCP is a standard way for an app such as Claude Desktop to use another program's tools.\n"
+        "- That app can read your notes (never a private one) and use your skills as prompts.\n"
+        "- The server runs on this computer with the tools you allow Atlas.\n"
+        "- VS Code takes it in .vscode/mcp.json, under \"servers\".\n"
+        "- The packaged app starts it with --mcp, or run python -m tessellate.mcp_server --print-config.\n"
+        "- It reads only until you tick Let that app add and change notes.\n"
+        "- Then it writes notes and documents only, never settings or reminders; deleting is never offered.\n"
+        "## Links and sign-in\n- Make a link gives an app an address and its own token, shown once, and asks your password.\n"
+        "- Categories and Tags limit it to those notes only; Revoke stops it.\n"
+        "- An app such as claude.ai can sign in with OAuth, waiting under Waiting to sign in.\n"
+        "- Check the short code and press Approve on this computer.\n"
+        "- The link works only on this computer unless LAN mode is on, and nothing is sent anywhere else.\n"
+        "- An agent with a shell and no MCP client can run tessellate tool NAME --json.\n"
+        "- Copy skill copies a SKILL.md for it."
     ),
 }
 REVIEW_QUEUE: dict = {
@@ -74,12 +79,13 @@ REVIEW_QUEUE: dict = {
     "keywords": ("review", "spaced repetition", "flashcards due", "study queue", "review due cards", "memorise"),
     "badge": {"label": "Dashboard", "tab": "dashboard"},
     "body": (
-        "Press Ctrl+K and choose Review due cards. Each card is a question your notes already answer, shown with the "
-        "answer hidden; press Show answer, then Again, Hard, Good or Easy. Again brings it back in ten minutes, and the "
-        "others space it further out each time you get it right (one day, three days, then longer). Add a category's "
-        "notes from the list at the foot of the sheet, or put one note in with Add to review in its menu (Undo takes "
-        "them out). The Cards due widget on the Dashboard counts what is due and opens the sheet. Nothing leaves this computer: the app keeps only when each card "
-        "is next due, and reads the words from the note, so a binned or private note drops out of the queue."
+        "Press Ctrl+K and choose Review due cards.\n"
+        "## Review a card\n- Each card is a question your notes already answer, shown with the answer hidden; press Show answer, then Again, Hard, Good or Easy.\n"
+        "- Again brings it back in ten minutes, and the others space it further out each time you get it right (one day, three days, then longer).\n"
+        "## Fill the queue\n- Add a category's notes from the list at the foot of the sheet, or put one note in with Add to review in its menu (Undo takes them out).\n"
+        "- The Cards due widget on the Dashboard counts what is due and opens the sheet.\n"
+        "- Nothing leaves this computer; the app keeps only when each card is next due.\n"
+        "- Words are read from the note, so a binned or private note drops out."
     ),
 }
 REVIEW_QUEUE_META = {
@@ -92,10 +98,11 @@ MODEL_BLIND: dict = {
     "keywords": ("blind comparison", "compare two models", "a or b", "which answer is better", "vote between models"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "Ctrl+K, Compare two models blind (or Settings, Models, Test my models): pick two installed models (each can have its own "
-        "short note to the model), type a prompt or take one from the sample groups, and read two answers marked A and "
-        "B. Vote for A, for B or for neither and only then are the names shown; the scores add up per model under the sheet. "
-        "Both answers are written on this computer, and a vote can be undone."
+        "Ctrl+K, Compare two models blind (or Settings, Models, Test my models) pits two installed models.\n"
+        "- Each model can have its own short note to the model.\n"
+        "- Type a prompt or take one from the sample groups, and read two answers marked A and B.\n"
+        "- Vote for A, for B or for neither and only then are the names shown; the scores add up per model under the sheet.\n"
+        "- Both answers are written on this computer, and a vote can be undone."
     ),
 }
 LLAMA_ENGINE: dict = {
@@ -104,10 +111,10 @@ LLAMA_ENGINE: dict = {
     "keywords": ("llama-server", "llama.cpp", "gguf", "local engine", "download the engine", "one click engine"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "Ctrl+K, Local engine llama-server: Download fetches llama.cpp's server once, from the address your release file "
-        "names, and keeps it only if the file's hash matches the one written there; nothing downloads without that file "
-        "and the Offline lock refuses it. Start runs it on this computer only, on a .gguf model file you name; Stop and "
-        "Remove undo those steps, and the program stops when the app closes."
+        "Ctrl+K, Local engine llama-server: Download fetches llama.cpp's server once.\n"
+        "- It comes from the address your release file names, kept only if its hash matches.\n"
+        "- Nothing downloads without that file, and the Offline lock refuses it.\n"
+        "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),
 }
 LLAMA_ENGINE_META = {
@@ -125,10 +132,11 @@ MCP_OUTSIDE: dict = {
     "keywords": ("mcp server", "outside tools", "mcp tools", "use an mcp server", "plug in a tool"),
     "badge": {"label": "Tools it can use", "section": "tools"},
     "body": (
-        "Settings, Tools it can use, Tools from another program: add an MCP server by its name and the command that "
-        "starts it, press Refresh to list its tools, then tick the ones Atlas may use. Every tool is off until you tick "
-        "it, every use asks first on a card, and what a tool returns is read as data, never as orders. It starts the "
-        "program on this computer only, and the Offline lock turns every outside tool off."
+        "Settings, Tools it can use, Tools from another program adds an MCP server.\n"
+        "- An MCP server is a program that offers tools.\n"
+        "- Give its name and start command, press Refresh, then tick the tools Atlas may use.\n"
+        "- Every tool is off until you tick it, every use asks first on a card, and what a tool returns is read as data, never as orders.\n"
+        "- It starts the program on this computer only, and the Offline lock turns every outside tool off."
     ),
 }
 MCP_OUTSIDE_META = {
@@ -155,11 +163,13 @@ EXTRA_TOPICS: list[dict] = [
         ),
         "badge": {"label": "Web search", "section": "websearch"},
         "body": (
-            "Two switches sharpen a search, both off until you turn them on. In Settings, Web search, "
-            "Also search a shorter wording of my question: it sends up to two rewrites to the web engine "
-            "(filler words cut, the main word swapped for a close one) and merges the answers by page. "
-            "Settings, Search and index, Re-rank search results with the helper model has the helper model order the "
-            "top 20 hits with one short call; the first answer is never held back if it cannot."
+            "Two switches sharpen a search, both off until you turn them on.\n"
+            "## Shorter wording\n- In Settings, Web search, Also search a shorter wording of my question sends up to two rewrites.\n"
+            "- Filler words are cut and the main word swapped for a close one; answers merge by page.\n"
+            "## Re-rank results\n- Settings, Search and index, Re-rank search results with the helper model orders the top 20 hits.\n"
+            "- It reads titles and lines once, blended with the usual order, so a wrong guess never hides a result.\n"
+            "- It adds one short model call; with no model running, search is unchanged.\n"
+            "- Re-ranked results say so in their reason, and the first answer is never held back."
         ),
     },
     {
@@ -167,9 +177,9 @@ EXTRA_TOPICS: list[dict] = [
         "keywords": ("import attachments", "evernote attachments", "images from notion", "files from obsidian", "import files"),
         "badge": {"label": "Import & export", "section": "data"},
         "body": (
-            "Importing from another app keeps the files a note carries: an Evernote attachment, or an image or "
-            "file a Notion or Obsidian note points at when it is in the same export. They come along as the "
-            "note's attachments, and the import summary counts them."
+            "Importing from another app keeps the files a note carries.\n"
+            "- That means an Evernote attachment, or an image a Notion or Obsidian note points at in the export.\n"
+            "- They come along as the note's attachments, and the import summary counts them."
         ),
     },
     {
@@ -177,8 +187,10 @@ EXTRA_TOPICS: list[dict] = [
         "keywords": ("change my password", "how do i change my password", "new password"),
         "badge": {"label": "Account & security", "section": "account"},
         "body": (
-            "Settings, Account & security, Password and recovery: type your current password, the new one twice, and "
-            "press Change password. It needs at least 8 characters, an easy one gets a warning, and private notes move across to it."
+            "Settings, Account & security, Password and recovery: type your current password, the new one twice, and press Change password.\n"
+            "- It needs at least 8 characters, and an easy one gets a warning.\n"
+            "- Private notes move across to the new password.\n"
+            "- It asks for the current one because an unlocked screen does not prove you know it."
         ),
     },
     {
@@ -186,8 +198,8 @@ EXTRA_TOPICS: list[dict] = [
         "keywords": ("backup before a skill", "skill snapshot", "undo a skill", "skill run backup"),
         "badge": {"label": "Import & export", "section": "data"},
         "body": (
-            "Before a skill that can write to your notes runs, the app takes a backup (Settings, Import & export, "
-            "Backups; the list labels it Before a skill run). It keeps at most one every 30 minutes and drops them after a day."
+            "Before a skill that can write to your notes runs, the app takes a backup (Settings, Import & export, Backups; the list labels it Before a skill run).\n"
+            "- It keeps at most one every 30 minutes and drops them after a day."
         ),
     },
 ]

@@ -85,11 +85,7 @@
                 <span>
                   Keep Atlas on this machine
                   <small class="muted">
-                    Recommended, and on by default. Refuses any model backend
-                    that isn't on this computer or your own network, so your
-                    notes can't be sent over the internet by a mistyped
-                    address. Turn it off only if you deliberately want to use a
-                    hosted API.
+                    Recommended. Refuses a model that isn't on this computer or your own network, so a mistyped address can't send your notes out.
                   </small>
                 </span>
               </label>
@@ -98,10 +94,7 @@
                 <span>
                   Hide the "No model connected" notices
                   <small class="muted">
-                    Atlas still answers from your notes without a model. This
-                    only stops the banner above Ask, Chat and the writing
-                    desk. The caret beside Connect a model in the banner
-                    turns it on too. Saved on this device.
+                    Hides the banner above Ask, Chat and the writing desk. Atlas still answers from your notes.
                   </small>
                 </span>
               </label>
@@ -761,7 +754,7 @@
             <div class="fold-help-wrap">
               <button type="button" id="search-relevance-help" data-help-for="search-relevance-intro" class="icon-only ghost small graph-help-toggle fold-help"
                   aria-expanded="false" aria-controls="search-relevance-intro"
-                  title="Minimum similarity: a semantic match below this score is dropped, however few results that leaves. Above-average margin: on top of that floor, a note also has to beat the rest of this search's own results by this many standard deviations, the app's own defence against a model that scores everything in a narrow band, so a flat floor alone lets unrelated notes through. Raise either number for fewer, more confident results; lower them if search feels too strict. Reset to default undoes both."
+                  title="Drop weak matches, for fewer and surer results"
                   aria-label="What do these numbers mean?">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
@@ -818,7 +811,7 @@
                 <h3 class="inline-h3">Currency rates</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates" data-guide="currency-rates">
+              <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates" data-guide="currency-rates#Set your own">
                 <p>The rates used when you ask for a currency sum.</p>
                 <ul>
                   <li><b>Change one</b> Edit its line: the code, then how many make one US dollar.</li>
@@ -1261,7 +1254,7 @@
               </div>
             </div>
             <p class="muted">A template fills the Capture box with a starting shape you can pick from a dropdown.</p>
-            <div class="help-body hidden" id="templates-help" role="dialog" aria-label="About templates" data-guide="templates">
+            <div class="help-body hidden" id="templates-help" role="dialog" aria-label="About templates" data-guide="insert-template#Manage templates">
               <p>A template fills in the start of a note, such as a meeting or a recipe.</p>
               <ul>
                 <li><b>Use one</b> Pick it from the list above where you write.</li>
@@ -1595,10 +1588,7 @@
                 <div class="setting-label">
                   <span>When to use it</span>
                   <small class="muted">
-                    Auto reads the size out of the chat model's own name
-                    (<code>qwen3:4b</code> is small, <code>llama3.3:70b</code>
-                    is not). A name with no size in it means "no idea", and no
-                    idea means off.
+                    Auto reads the size in the chat model's name: <code>qwen3:4b</code> is small. A name with no size means off.
                   </small>
                 </div>
                 <select id="small-model-mode" class="small-select setting-control"
@@ -1843,7 +1833,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">A theme sets everything below in one go, and you can still override any of it.</p>
-              <div class="help-body hidden" id="themes-help" role="dialog" aria-label="About themes" data-guide="themes">
+              <div class="help-body hidden" id="themes-help" role="dialog" aria-label="About themes" data-guide="themes#Themes">
                 <p>A theme changes all the colours and shapes in one go.</p>
                 <ul>
                   <li><b>Try it</b> The eye shows it on the whole app before you choose.</li>
@@ -1867,10 +1857,7 @@
                 <div class="setting-label">
                   <span>Your themes</span>
                   <small class="muted">
-                    Save everything you've set (colours, font, spacing, corners,
-                    background) as one look you can come back to. Export look
-                    saves it as a file; Import look applies one, skipping
-                    anything it cannot read.
+                    Keeps your colours, font, spacing, corners and background as one look, to come back to or share as a file.
                   </small>
                 </div>
                 <!-- One wrapper, not two siblings: `.setting-row-stack` is a
@@ -2202,7 +2189,7 @@
                 <h3 class="inline-h3">Effects &amp; accessibility</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <div class="help-body hidden" id="motion-help" role="dialog" aria-label="About motion" data-guide="appearance">
+              <div class="help-body hidden" id="motion-help" role="dialog" aria-label="About motion" data-guide="appearance#Motion and comfort">
                 <p>Choose how much moves on screen.</p>
                 <ul>
                   <li><b>Follow the system</b> Moves less when your computer asks for that.</li>
@@ -2297,7 +2284,7 @@
                   <span class="slider-value" id="glass-opacity-value">100%</span>
                 </div>
               </div>
-              <div class="help-body hidden" id="glass-opacity-help" role="dialog" aria-label="About glass opacity" data-guide="appearance">
+              <div class="help-body hidden" id="glass-opacity-help" role="dialog" aria-label="About glass opacity" data-guide="appearance#Glass and speed">
                 <p>How see-through panels are.</p>
                 <ul>
                   <li><b>Lower</b> More of the background shows.</li>
@@ -2323,10 +2310,7 @@
                 <div class="setting-label">
                   <span>Progress indicators</span>
                   <small class="muted">
-                    The dots and the line beside them that says what Atlas is
-                    doing (reaching, reading your notes, thinking, writing).
-                    These are feedback rather than decoration, so they keep
-                    moving through the Motion setting below unless you say otherwise.
+                    The dots and the line that say what Atlas is doing. They keep moving when Motion below is off.
                   </small>
                   <small class="muted hint-inline hidden" id="progress-motion-hint"></small>
                 </div>
@@ -2388,7 +2372,7 @@
                 <input type="checkbox" id="panel-push-toggle" checked>
                 <span>
                   Move the app aside for a docked panel
-                  <small class="muted">On: a panel docked to the left or right half pushes the rest of the app into the space beside it. The panel's position menu has the same switch. Corner docks and floating panels never push.</small>
+                  <small class="muted">On, a panel docked to a side half pushes the app beside it. Corner docks and floating panels never push.</small>
                 </span>
               </label>
 
@@ -2396,7 +2380,7 @@
                 <input type="checkbox" id="panel-restore-toggle" checked>
                 <span>
                   Panels open where you left them
-                  <small class="muted">On: a panel keeps its place and size, after you close it and after a restart. Off: every panel opens in the middle. Dock a panel from the position menu in its head, or drag the head to a screen edge; Put back in the middle is in that menu, and a double-click on the corner mark puts back the size.</small>
+                  <small class="muted">On, a panel opens where you left it, at the size you left it. Off, every panel opens in the middle.</small>
                 </span>
               </label>
 
@@ -2436,7 +2420,7 @@
               <div class="setting-row" id="avatar-buddy-row">
                 <div class="setting-label">
                   <span>Corner companion</span>
-                  <small class="muted">A small character to poke, rub, carry or throw. It keeps its own place and stays when you switch pages; drop it on a panel and that page keeps it there.</small>
+                  <small class="muted">A small character to poke, rub, carry or throw. It stays where you put it when you switch pages.</small>
                 </div>
                 <div class="row setting-control">
                   <select id="avatar-buddy" class="small-select" aria-label="Corner companion">
@@ -2474,7 +2458,7 @@
               <div class="setting-row" id="avatar-buddy-actions-row">
                 <div class="setting-label">
                   <span>Reduce actions</span>
-                  <small class="muted">How often it waves, hops or gestures on its own. Fewer also stops it going out for a while. It still answers you.</small>
+                  <small class="muted">How often it moves on its own. Fewer also stops it going out for a while.</small>
                 </div>
                 <select id="avatar-buddy-actions" class="small-select setting-control" aria-label="Reduce actions">
                   <option value="off">Off: only blinks and looks</option>
@@ -2517,7 +2501,7 @@
                   <option value="always">Always alive</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="avatar-buddy-rest-help" role="dialog" aria-label="About motion at rest" data-guide="companion">
+              <div class="help-body hidden" id="avatar-buddy-rest-help" role="dialog" aria-label="About motion at rest" data-guide="companion-travel#Stillness and power">
                 <p>What your companion does when you stop moving the mouse.</p>
                 <ul>
                   <li><b>Still when idle</b> Rests after two seconds, to save power.</li>
@@ -2532,7 +2516,7 @@
                 <input type="checkbox" id="avatar-buddy-showy">
                 <span>
                   Showy entrances
-                  <small class="muted">Off: when it first appears it fades in where it rests. On: it may glide, walk on, tumble or drop in. Coming over to you after a while is always a walk.</small>
+                  <small class="muted">On, it may glide, walk, tumble or drop in when it first appears. Off, it fades in where it rests.</small>
                 </span>
               </label>
               <!-- The desktop companion (BACKLOG 16, INBOX 1464): the chosen
@@ -2626,7 +2610,7 @@
               <div class="setting-row" id="atlas-look-row">
                 <div class="setting-label">
                   <span>Atlas look</span>
-                  <small class="muted">Used everywhere Atlas appears, the dashboard mark included. Auto matches Face looks when it is set to one look, otherwise the look of your own face.</small>
+                  <small class="muted">Used everywhere Atlas appears. Auto follows Face looks, or your own face's look when that is not set.</small>
                 </div>
                 <select id="atlas-look" class="small-select setting-control" aria-label="Atlas look">
                   <option value="auto">Auto (matches your faces)</option>
@@ -2669,14 +2653,14 @@
                 <input type="checkbox" id="bg-art-toggle">
                 <span>
                   Show a generative-art background
-                  <small class="muted">Appears behind every tab. Purely decorative and 100% offline. Set on this device only: another device keeps its own choice.</small>
+                  <small class="muted">Appears behind every tab, on this device only.</small>
                 </span>
               </label>
 
               <div class="setting-row setting-row-stack" id="bg-style-row">
                 <div class="setting-label">
                   <span>Style</span>
-                  <small class="muted">Lightest first. Each card says what one frame costs: Light, Medium or Heavy. Picking one turns the background on.</small>
+                  <small class="muted">Lightest first, with what one frame costs. Picking one turns the background on.</small>
                   <!-- Filled by renderBgStyleHint (settings.js) for the two
                        styles seeded from the display name. -->
                   <small class="muted hint-inline hidden" id="bg-style-hint"></small>
@@ -2742,7 +2726,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">What shows in the strip along the bottom of every screen.</p>
-              <div class="help-body hidden" id="statusbar-help" role="dialog" aria-label="About the status bar" data-guide="statusbar">
+              <div class="help-body hidden" id="statusbar-help" role="dialog" aria-label="About the status bar" data-guide="statusbar#What it shows">
                 <p>Choose what shows in the strip along the bottom.</p>
                 <ul>
                   <li><b>Always shown</b> Warnings, such as being offline. Click one to read it.</li>
@@ -2790,7 +2774,7 @@
                   </div>
                 </summary>
                 <p class="muted">For tinkerers: bad CSS only affects how things look.</p>
-                <div class="help-body hidden" id="custom-css-help" role="dialog" aria-label="About custom CSS" data-guide="appearance">
+                <div class="help-body hidden" id="custom-css-help" role="dialog" aria-label="About custom CSS" data-guide="themes#Effects">
                   <p>Add your own style rules on top of the app's.</p>
                   <ul>
                     <li><b>Gone wrong</b> Clear the box to undo. Only the look changes.</li>
@@ -2951,10 +2935,7 @@
             <details class="settings-group settings-fold" data-fold-key="shortcuts-yours" open>
               <summary><h3 class="inline-h3">Your shortcuts</h3></summary>
               <p class="muted">
-                Press a shortcut's keys, marked with a pencil, and then the keys you want; a button
-                with a shortcut shows it when you hover it; type above the list
-                to find one. Press
-                <kbd>?</kbd> anywhere in the app for the same list as an overlay.
+                Press a shortcut's keys, marked with a pencil, then the keys you want. <kbd>?</kbd> shows this list anywhere.
               </p>
               <ul class="shortcut-list" id="shortcut-list-settings"></ul>
               <p id="shortcut-status-settings" class="status" role="status"></p>
@@ -2983,7 +2964,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">These follow the conventions every app shares, so they aren't rebindable.</p>
-              <div class="help-body hidden" id="always-available-help" role="dialog" aria-label="Why these aren't rebindable" data-guide="shortcuts">
+              <div class="help-body hidden" id="always-available-help" role="dialog" aria-label="Why these aren't rebindable" data-guide="shortcuts#Fixed keys">
                 <p>These keys work the same in every app, so they cannot be changed.</p>
               </div>
               <ul class="shortcut-list">
@@ -3009,8 +2990,7 @@
             <details class="settings-group settings-fold" data-fold-key="shortcuts-jump">
               <summary><h3 class="inline-h3">Jump to a tab</h3></summary>
               <p class="muted">
-                Press <kbd>t</kbd> (for Tessellate; <kbd>m</kbd> still works) and then a letter, the same way GitHub and
-                Gmail do it. Only when you aren't typing in a box.
+                Press <kbd>t</kbd>, then a letter, when you aren't typing in a box.
               </p>
               <ul class="shortcut-list">
                 <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>d</kbd></span><span>Dashboard</span></li>
@@ -3127,7 +3107,7 @@
               <label class="setting-check">
                 <input type="checkbox" id="pref-profile-enabled">
                 <span>Let Atlas read your name and About me for more personal answers
-                  <small class="muted">This switch covers what a model reads. Your name stays on this computer, and Chat may say it in a greeting or answer "what's my name" with the switch off.</small>
+                  <small class="muted">Off, a model never reads your name. Chat may still say it in a greeting, on this computer.</small>
                 </span>
               </label>
               <textarea id="pref-profile" aria-label="About me" rows="3" maxlength="600" aria-describedby="pref-profile-count"
@@ -3237,7 +3217,7 @@
                 </select>
                 </div>
               </div>
-              <div class="help-body hidden" id="holiday-region-help" role="dialog" aria-label="About state or region" data-guide="timeline-controls">
+              <div class="help-body hidden" id="holiday-region-help" role="dialog" aria-label="About state or region" data-guide="general-settings">
                 <p>Pick your state so the calendar shows the right public holidays.</p>
                 <ul>
                   <li><b>Not sure</b> Most states uses the day most of them keep.</li>
@@ -3367,7 +3347,7 @@
                   title="How to allow notifications" aria-label="How to allow notifications"><i class="ph ph-question" aria-hidden="true"></i></button>
                 <button type="button" class="ghost small notif-system hidden">Open notification settings</button>
               </div>
-              <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="notifications">
+              <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="notifications#Quieten it">
                 <p>Your browser is blocking notices from this app.</p>
                 <ul>
                   <li><b>Still works</b> Reminders ring and show in the app.</li>
@@ -3404,7 +3384,7 @@
                   <li><b>Where</b> In Chat, named with the day.</li>
                 </ul>
               </div>
-              <div class="help-body hidden" id="notifications-help" role="dialog" aria-label="About muting notifications" data-guide="notifications">
+              <div class="help-body hidden" id="notifications-help" role="dialog" aria-label="About muting notifications" data-guide="notifications#Quieten it">
                 <p>Stops messages about background jobs and activity.</p>
                 <ul>
                   <li><b>Still shown</b> A reminder that is due.</li>
@@ -3478,7 +3458,7 @@
                   <option value="1.5">Fastest (1.5x)</option>
                 </select>
               </div>
-              <div class="help-body hidden" id="read-aloud-help" role="dialog" aria-label="About read aloud" data-guide="voice">
+              <div class="help-body hidden" id="read-aloud-help" role="dialog" aria-label="About read aloud" data-guide="audio-overview">
                 <p>Hear an answer or a document read out.</p>
                 <ul>
                   <li><b>Start and stop</b> Press Read aloud, and press it again to stop.</li>
@@ -3591,13 +3571,13 @@
             <label class="setting-check">
               <input type="checkbox" id="pref-web-browser-reads">
               <span>Read walled sites like a browser (needs the Browser-like reads package)
-                <small class="muted">Off by default. Only when a site refuses the plain reader, the page is asked for again with a browser's own handshake. Install it in Settings, Packages.</small>
+                <small class="muted">When a site refuses the plain reader, asks again the way a browser would. Install it in Settings, Packages.</small>
               </span>
             </label>
             <label class="setting-check">
               <input type="checkbox" id="pref-web-expand">
               <span>Also search a shorter wording of my question
-                <small class="muted">Off, each search sends your words once. On, up to two rewrites (the filler words cut, or a close word swapped in) go to the engine too, and the answers are merged by page. More requests, so a rate-limited engine blocks sooner.</small>
+                <small class="muted">Sends up to two rewrites of your words too, and merges the answers. More requests, so an engine may block sooner.</small>
               </span>
             </label>
             <div class="setting-row is-act">
@@ -3719,18 +3699,13 @@
             <details class="help-accordion searxng-diy">
               <summary>Prefer to run it yourself?</summary>
               <p class="muted">
-                SearXNG is a separate service, so Tessellate runs it beside
-                itself rather than inside itself. If you'd rather drive it
-                yourself, it's a single command with Docker:
+                SearXNG is a separate service that runs beside Tessellate. To run it yourself with Docker:
               </p>
               <pre class="setup-snippet">docker run -d --name searxng -p 8888:8080 \
   -e "SEARXNG_BASE_URL=http://localhost:8888/" \
   -v searxng:/etc/searxng searxng/searxng</pre>
               <p class="muted">
-                It must return JSON, so add <code>- json</code> under
-                <code>search.formats</code> in its <code>settings.yml</code>, then
-                restart it. Come back here and hit <strong>Auto-detect</strong>, 
-                Tessellate checks the usual ports and fills this in for you.
+                Add <code>- json</code> under <code>search.formats</code> in its <code>settings.yml</code> and restart it. Then press <strong>Auto-detect</strong> here.
               </p>
             </details>
             </div>
@@ -4033,7 +4008,7 @@
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
               <p class="muted">Use less power, or choose what may run on battery.</p>
-              <div class="help-body hidden" id="battery-mode-help" role="dialog" aria-label="About battery-efficient mode" data-guide="performance">
+              <div class="help-body hidden" id="battery-mode-help" role="dialog" aria-label="About battery-efficient mode" data-guide="background-tasks">
                 <p>Makes the app rest so your battery lasts longer.</p>
                 <ul>
                   <li><b>Rests</b> Background jobs, moving pictures and the AI model.</li>
@@ -4054,7 +4029,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power" data-guide="performance">
+              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power" data-guide="performance#On battery">
                 <p>Choose what may run on battery and when plugged in.</p>
                 <ul>
                   <li><b>Ticked</b> It runs.</li>
@@ -4568,7 +4543,7 @@
               <div class="row gap">
                 <button id="web-clip-try" class="ghost small" type="button"><i class="ph ph-play ph-lead" aria-hidden="true"></i> Try it on a sample</button>
               </div>
-              <p class="muted text-sm">Try it opens that small window on a made-up page, so you can see step 3 before you make the bookmark. Nothing is saved until you press Save as a note.</p>
+              <p class="muted text-sm">Try it opens that window on a made-up page. Nothing is saved until you press Save as a note.</p>
               <p id="web-clip-status" class="status" role="status" aria-live="polite"></p>
             </details>
             </div>
@@ -4945,7 +4920,7 @@
                 <input type="checkbox" id="lock-notices-toggle">
                 <span>
                   Show timers and reminders on the lock screen
-                  <small class="muted">Off by default. The lock screen lists your timers and the next few reminders by title and time, except a reminder about a private note; never the text of a note. Kept on this device.</small>
+                  <small class="muted">Shows timers and the next reminders by title and time, on this device. Never the text of a note, or a private note's reminder.</small>
                 </span>
               </label>
               <!-- L-documents-264, 265: kept on this device (`screensaver`), wired in settings-rows.js; screensaver.js. -->
@@ -5089,7 +5064,7 @@
                 <input type="checkbox" id="pref-new-notes-private">
                 <span>
                   New notes start private
-                  <small class="muted">Off by default. A new note is sealed from its first save, so it is not filed, indexed or read by Ask, chat or meaning search. Needs the app unlocked; you can still make one public from its menu.</small>
+                  <small class="muted">Seals each new note from its first save, so nothing files, indexes or reads it. Needs the app unlocked.</small>
                 </span>
               </label>
               <!-- INBOX 1695 (d): every ordinary note sealed at once, behind a confirm. -->
@@ -5211,7 +5186,7 @@
               <!-- Windows only: the one netsh line that lets a phone in on a
                    private network (renderLanFirewall, settings-controls.js). -->
               <div id="account-lan-firewall" class="hidden">
-                <p class="muted">If a phone cannot connect, Windows may be blocking it. Paste this into a Command Prompt opened as administrator. It opens the port on private networks only.</p>
+                <p class="muted">If a phone cannot connect, Windows may be blocking it. Paste this into a Command Prompt opened as administrator.</p>
                 <pre id="account-lan-firewall-command" class="code-block"></pre>
                 <div class="row">
                   <button type="button" id="account-lan-firewall-copy" class="ghost small"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
@@ -5744,9 +5719,7 @@
               <div class="about-name">
                 <h3>Tessellate</h3>
                 <p class="muted about-lead">
-                  A 100% offline, local-first notebook where a local AI files your
-                  thoughts and answers questions about them. Your data never leaves
-                  this computer. Formerly MemoryMap AI.
+                  An offline notebook where a local AI files your notes and answers questions about them. Formerly MemoryMap AI.
                 </p>
               </div>
               <!-- The facts as tiles (L-ui-modernisation-36): one value each, read on every open by
@@ -5854,7 +5827,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Data folder</span>
-                  <small class="muted">Everything this notebook keeps on disk. It is more than the kinds under Files on disk, which leave out the search index, logs and other working files.</small>
+                  <small class="muted">Everything this notebook keeps on disk, with the search index, logs and working files.</small>
                 </div>
                 <span class="setting-control muted" id="health-data-dir">, </span>
               </div>
@@ -5868,7 +5841,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Files on disk</span>
-                  <small class="muted">Where the space goes: the notebook with its write-ahead log, attached files, pictures, backups and optional features. The five add up to less than the data folder.</small>
+                  <small class="muted">Where most of the space goes: the notebook, files, pictures, backups and optional features.</small>
                 </div>
                 <div class="setting-control storage-breakdown">
                   <div class="storage-bar" id="storage-bar" role="img" aria-label="Storage by kind"></div>
@@ -6139,11 +6112,7 @@
                 <span>Dev view: keep a console window open</span>
               </label>
               <p class="muted hidden" id="desktop-console-hint">
-                On by default. Turn it off for "User view", the app runs with
-                no console window at all, just this app window and a system
-                tray icon. You can also switch live from the tray icon's own
-                menu, which remembers your choice for next time too, and the
-                app briefly restarts itself when you switch this way.
+                Off, the app runs with no console window. The tray icon's menu switches it too, and the app restarts briefly.
               </p>
               <!-- Closing the window and quitting the app are two different
                    things on a desktop build with a tray icon, and until now the
@@ -6159,11 +6128,7 @@
                 <span>Closing the window keeps Tessellate in the tray</span>
               </label>
               <p class="muted hidden" id="desktop-tray-hint">
-                With this on, the X button hides the window and the app keeps
-                running behind the tray icon, click it to bring the window
-                back, or right-click → Quit to close it properly (which also
-                stops any background work). With it off, closing the window
-                quits.
+                On, the X button hides the window and the app stays in the tray. To quit, right-click the tray icon.
               </p>
               <!-- The owner's decision: one running copy per notebook, and a
                    second launch brings its window forward. This switch is the

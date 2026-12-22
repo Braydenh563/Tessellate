@@ -16,15 +16,13 @@ FRONT_TOPICS: list[dict] = [
             "frame a category", "category menu graph", "select all notes in a category",
         ),
         "body": (
-            "On the Graph, in the Treemap and Tessellation layouts, each category's name bar is a "
-            "control. Point at it and it lights with a rim and a pointing hand. Click it to select "
-            "every note in that category (Shift adds to what is selected), and the selection bar acts "
-            "on them all, as it does after a lasso. Double-click it to zoom to that category. "
-            "Right-click it, or hold it on a phone, for its menu: Select its notes, Frame it, "
-            "Rename, Colour, Merge into, Split, Delete and Manage categories, the same as the Notes "
-            "sidebar. From the keyboard, click the map, press C to step through the categories "
-            "(Shift and C goes back), Enter to select the one lit, Esc to let it go. In Tree and "
-            "Radial, the category's own dot does the same."
+            "On the Graph, in the Treemap and Tessellation layouts, each category's name bar is a control. Point at it and it lights with a rim and a pointing hand.\n"
+            "## With the mouse\n- Click it to select every note in that category. Shift adds, and the selection bar acts on them all.\n"
+            "- Double-click it to zoom to that category.\n"
+            "- Right-click it, or hold it on a phone, for Select its notes, Frame it, Rename, Colour and Merge into.\n"
+            "- The menu also has Split, Delete and Manage categories, the same as the Notes sidebar.\n"
+            "## Keyboard\n- Click the map and press C to step through categories (Shift and C goes back). Enter selects, Esc lets go.\n"
+            "- In Tree and Radial, the category's own dot does the same."
         ),
         "badge": {"label": "Graph", "tab": "graph"},
     },
@@ -37,33 +35,26 @@ FRONT_TOPICS: list[dict] = [
             "companion size", "the little guy", "rub the companion", "flip the companion",
         ),
         "body": (
-            "The corner companion is a small character with a place of its own, "
-            "like a house cat: it perches on a panel or a toolbar and rides with it "
-            "as the page scrolls. Switching pages does not move it; it stays with "
-            "its page, out of sight while you are elsewhere. After a few "
-            "minutes apart it may walk over to you, and now and then it "
-            "goes out for a while and comes back (Reduce actions on Normal). Stay "
-            "here on every page in its menu keeps it in view on all of them. It keeps "
-            "quiet company while you type, plays when you idle, naps when you are away. Choose who it is in "
-            "Settings, Appearance, Atlas and faces, Corner companion: Off, "
-            "You, The chat's persona, Atlas, or Your own character (a name and "
-            "parts of its own). Companion size is Small, Medium or Large, or "
-            "drag the handle at its corner (double-click it "
-            "for Medium again); the size is marked On this device, so a phone "
-            "keeps its own. Drag it onto a panel and that page "
-            "keeps it there on this device; Tab to it and an arrow key "
-            "moves it 16 pixels (Shift 64); throw it and it flies and stays put. "
-            "Rub it and it leans in; tickle its belly, click its nose or shake it "
-            "while carried and it giggles, sneezes or turns over dizzy "
-            "(switches under What it does on its own). Hover anything it wears for what and why. "
-            "Its large view (double-click it) has a row of things to ask of it: wave, cheer, hop, stretch, shrug or "
-            "wiggle, and Atlas also juggles stars, reads its map and "
-            "meditates. Right-click it, or press Shift+F10 on it, for its "
-            "menu: Say hello, Enlarge, Stay here on every page, Let it choose "
-            "its spot here, a size, Quieter (only blinks and looks; Livelier undoes it), "
-            "Call back and reset its place, and Hide. Ctrl+Shift+Y, the command palette and Find anything show or hide "
-            "it from anywhere, and the palette's Focus companion puts the keyboard on it. If it "
-            "is ever out of reach, Call back (in the setting, its menu or the palette) brings it back."
+            "The corner companion is a small character with a place of its own, like a house cat. It perches on a panel or toolbar and rides with it as the page scrolls.\n"
+            "## Choose and size\n- Choose who it is in Settings, Appearance, Atlas and faces, Corner companion: Off, You or The chat's persona.\n"
+            "- Atlas or Your own character, with a name and parts of its own, are the other choices.\n"
+            "- Companion size is Small, Medium or Large, or drag its corner handle. Double-click the handle for Medium.\n"
+            "- The size is marked On this device, so a phone keeps its own.\n"
+            "## Where it stays\n- Switching pages does not move it; it stays with its page, out of sight while you are elsewhere.\n"
+            "- After a few minutes apart it may walk over, and now and then goes out for a while (Reduce actions on Normal).\n"
+            "- Stay here on every page in its menu keeps it in view on all of them.\n"
+            "- Drag it onto a panel and that page keeps it there on this device. Throw it and it flies and stays put.\n"
+            "- Tab to it and an arrow key moves it 16 pixels (Shift 64).\n"
+            "- If it is ever out of reach, Call back (in the setting, its menu or the palette) brings it back.\n"
+            "- Reduce actions sets how often it moves on its own. On Fewer it never goes out.\n"
+            "## Play with it\n- It keeps quiet company while you type, plays when you idle, naps when you are away.\n"
+            "- Rub it and it leans in. Tickle its belly, click its nose or shake it and it giggles, sneezes or turns dizzy.\n"
+            "- Hover anything it wears for what and why.\n"
+            "- Double-click for the large view and ask it to wave, cheer, hop, stretch, shrug or wiggle.\n"
+            "- Atlas also juggles stars, reads its map and meditates.\n"
+            "## Its menu\n- Right-click it, or press Shift+F10: Say hello, Enlarge, Stay here on every page and Let it choose its spot here.\n"
+            "- The menu also has a size, Quieter (only blinks and looks), Call back and reset its place, and Hide.\n"
+            "- Ctrl+Shift+Y, the command palette and Find anything show or hide it. Focus companion puts the keyboard on it."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -83,23 +74,25 @@ FRONT_TOPICS: list[dict] = [
             "companion paper plane", "companion conducts", "companion sketches", "companion chases its tail", "companion leans on the edge",
         ),
         "body": (
-            "On its own, Atlas does the same small things as the desktop companion: "
-            "push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a blanket nap, watering a plant and a puzzle, "
-            "a bowl of dinner, bubbles from a wand and knitting a strand of starlight, each with its eyes on the prop, and short "
-            "gestures: a nod, a little dance, posing proud, a look down and tiptoeing, then a daydream, "
-            "pacing, a made-up game, tinkering with a gear and dusting off, and a sneeze, a hiccup, a hug "
-            "round itself and a foot tap, then a firefly chase, a little pile of stars counted, a nap on a note card and a wave at the pointer, "
-            "a cloud pillow, a paper plane, conducting, sketching, kneeling to a sprout, leaning on the edge, a tail chase and "
-            "stretch, a balance and a back float. A shake or a pout leaves it "
-            "miffed for a moment, and a shrug a smirk. "
-            "The loud ones (push-ups, dumbbells) wait for a lull. They are one group, \"Atlas does the "
-            "desk companion's routines\", under Settings, Appearance, Corner companion, "
-            "What it does on its own; Quieter keeps "
-            "it to blinks and looks. Pat its head with slow dabs and it enjoys it (Lean into a rub or a pat), "
-            "a fast swipe across it makes it twirl once (Turn upside down when shaken, twirl at a fast swipe), "
-            "a hard throw into the top bar bonks it before it falls, throw it while it holds something (a cup, a rod, a journal) and the thing lies tipped over beside it for a moment, and a long way across the page is sometimes a ride on a "
-            "cloud, in a bubble or on a gust of motes, as on the desktop. The hour counts: tea and stretches lean to the morning, bubbles, dancing and a snack to the afternoon, "
-            "dinner and knitting to the evening, and the loud ones hold off at night. The long quiet ones keep to their hours, last a few minutes and come likelier in a mood that suits them. None of it with Motion off. To take hold of a panel's edge it leaps up from its feet and grabs."
+            "On its own, Atlas does the same small things as the desktop companion.\n"
+            "## Things it does\n- Push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a blanket nap and watering a plant.\n"
+            "- A puzzle, dinner, bubbles from a wand, knitting starlight, a nod, a dance, a proud pose and tiptoeing.\n"
+            "- A daydream, pacing, a made-up game, a gear, dusting off, a sneeze, a hiccup, a hug and a foot tap.\n"
+            "- A firefly chase, counting stars, a nap on a note card, a wave, a cloud pillow and a paper plane.\n"
+            "- Conducting, sketching, kneeling to a sprout, leaning on the edge, a tail chase, a balance and a back float.\n"
+            "- A shake or a pout leaves it miffed for a moment, and a shrug a smirk.\n"
+            "- To take hold of a panel's edge it leaps up from its feet and grabs.\n"
+            "## When\n- The loud ones (push-ups, dumbbells) wait for a lull.\n"
+            "- Tea and stretches lean to morning, bubbles, dancing and snacks to afternoon, dinner and knitting to evening.\n"
+            "- The loud ones hold off at night.\n"
+            "- The long quiet ones keep to their hours, last a few minutes and come likelier in a mood that suits them.\n"
+            "- None of it with Motion off.\n"
+            "## Play with it\n- Slow dabs on its head please it, and a fast swipe across makes it twirl once.\n"
+            "- Those switches are Lean into a rub or a pat and Turn upside down when shaken, twirl at a fast swipe.\n"
+            "- A hard throw into the top bar bonks it. When you throw it holding something, that lies tipped beside it.\n"
+            "- A long way across the page is sometimes a ride on a cloud, bubble or gust of motes.\n"
+            "## Turn off\n- These are one group, \"Atlas does the desk companion's routines\", in Corner companion's What it does on its own.\n"
+            "- It is under Settings, Appearance. Quieter keeps it to blinks and looks."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -112,18 +105,20 @@ FRONT_TOPICS: list[dict] = [
             "companion reminder", "stop the companion talking",
         ),
         "body": (
-            "Now and then, at most three times a day, the corner companion says "
-            "something from your notes in its speech bubble: a reminder due within "
-            "the hour or overdue, a note you may want back, a note from this day in "
-            "an earlier year, a checklist item left unticked for over a month, two "
-            "notes that disagree, a dated plan in the next week with no reminder "
-            "(the bubble then offers Set a reminder), or a note that answers a "
-            "question you asked. It is written from your notes with no model, never "
-            "from a private note, and never about the same thing twice in a week "
-            "(a disagreement only once). It stays quiet for 20 seconds after you "
-            "type, with Motion off, while you carry it, or while it sleeps. To stop "
-            "it, turn off Say something from your notes in Settings, Appearance, "
-            "Atlas and faces, Corner companion, What it does on its own. Poking it asks it: each press says the next thing due, with its button, and a mood line only when nothing is. After you save a note, once it is filed the companion says Filed under and the category, with a Move button that opens the category list (the same switch silences it). After the app has been locked a few minutes the companion is at home on the lock screen; Settings, Account & security, Screensaver after the lock screen: companion home, companion at rest or off."
+            "Now and then, at most three times a day, the corner companion says something from your notes.\n"
+            "## What it says\n- It may name a reminder due within the hour or overdue, or a note you may want back.\n"
+            "- Also a note from this day in an earlier year, or a checklist item unticked for over a month.\n"
+            "- Or two notes that disagree, or a note that answers a question you asked.\n"
+            "- A dated plan in the next week with no reminder comes with a Set a reminder button.\n"
+            "- It uses no model, never a private note, and never repeats a thing in a week (a disagreement only once).\n"
+            "- Poking it asks it: each press says the next thing due, with its button, and a mood line only when nothing is.\n"
+            "- After you save and it is filed, the companion says Filed under and the category.\n"
+            "- Its Move button opens the category list, and the same switch silences it.\n"
+            "## Quiet it\n- It stays quiet for 20 seconds after you type, with Motion off, while you carry it, or while it sleeps.\n"
+            "- To stop it, turn off Say something from your notes under What it does on its own.\n"
+            "- That is in Settings, Appearance, Atlas and faces, Corner companion.\n"
+            "## Lock screen\n- After the app has been locked a few minutes, the companion is at home on the lock screen.\n"
+            "- Settings, Account & security, Screensaver after the lock screen: companion home, companion at rest or off."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -137,27 +132,21 @@ FRONT_TOPICS: list[dict] = [
             "stop the companion reacting",
         ),
         "body": (
-            "Now and then the corner companion reacts to what you do: a puzzled tilt "
-            "when a search finds nothing and a nod when the next one does, a double "
-            "take when the pointer rushes past it, a shake once you put it down after "
-            "carrying it a while, a nod on the hour and a stretch at dusk, a sleepy wave "
-            "at your first key of the morning, a wave when you come back after ten "
-            "minutes away, a shiver when the battery is low, a glance when the window is "
-            "resized or goes fullscreen and a look back when it leaves, a nod when a long "
-            "run of typing stops, a small nod when you send a chat message, and a small wince when a note goes to the bin. The desktop "
-            "companion does the same on your desk. Atlas breathes quicker after a walk or a "
-            "carry and blinks slower when sleepy, lets out a breath a moment after a start, "
-            "its eyes take tiny steps while it looks at something, and its tail and trailing wisps "
-            "swing down and back up after a landing. Any companion looks at a popup that "
-            "lands on it before it steps out of the way, and cheers once for each round "
-            "number your note count passes, such as 100, on the desk too. Catch it "
-            "in the air with a click while it falls and it clutches, then relaxes once it lands. Atlas "
-            "also has rare habits of its own: a look around, a hum, a settling breath "
-            "and a second look at the pointer, each at most once in three minutes. Its "
-            "moods follow the part of the day, brighter in the morning and quieter in "
-            "the evening. None of it happens while you type, while Motion is reduced, "
-            "or over something else it is doing. To stop it, turn off Little habits and "
-            "reactions in Settings, Appearance, Atlas and faces, Corner companion, What it does on its own."
+            "Now and then the corner companion reacts to what you do.\n"
+            "## Reactions\n- A search that finds nothing gets a puzzled tilt, and the next hit a nod. A rushing pointer gets a double take.\n"
+            "- It shakes after a long carry, nods on the hour, stretches at dusk and waves sleepily at your first morning key.\n"
+            "- It waves when you return after ten minutes, shivers on low battery and glances at window resizes.\n"
+            "- A nod follows a long run of typing or a chat message, and a wince a binned note.\n"
+            "- The desktop companion does the same on your desk.\n"
+            "- It looks at a popup landing on it before moving, and cheers each round note count, such as 100.\n"
+            "- Catch it in the air with a click while it falls and it clutches, then relaxes once it lands.\n"
+            "## Atlas and mood\n- Atlas breathes quicker after a walk or carry and blinks slower when sleepy.\n"
+            "- Its eyes step as it looks, and its tail and wisps swing after a landing.\n"
+            "- Atlas looks around, hums, takes a settling breath and a second look, each at most once in three minutes.\n"
+            "- Its moods follow the part of the day, brighter in the morning and quieter in the evening.\n"
+            "## Turn off\n- None of it happens while you type, with Motion reduced, or over something else it is doing.\n"
+            "- To stop it, turn off Little habits and reactions under What it does on its own.\n"
+            "- That is in Settings, Appearance, Atlas and faces, Corner companion."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -173,29 +162,22 @@ FRONT_TOPICS: list[dict] = [
             "companion in the way", "companion covers my text", "companion covers the button",
         ),
         "body": (
-            "The corner companion travels rarely and never while you type or "
-            "carry it. It never sits on a menu, a popup, the field you are "
-            "typing in or the line your caret is on, and when the pointer rests "
-            "on a control beside it, it steps aside. Drop it on a board shape or a mind map topic and it sits on its top edge, moving with the pan and zoom. Atlas and the animals "
-            "decide the same way: Atlas keeps more room and plays less, a cat "
-            "or an owl keeps its distance, a dog or a fox wanders more. When it has somewhere far to go it takes a calm way: it "
-            "opens a portal and walks through (its pick for a long way, and its way out of a hard throw), vanishes in a puff of smoke or a "
-            "burst of sparkles, rides a small cloud, floats over in a bubble, walks "
-            "off one side of the window and comes in at the other. Never the "
-            "same way twice in a row. On a new page it fades in where it rests "
-            "or takes a few steps in its corner, and a new view in the same tab "
-            "crossfades it to its new spot, and it glances at the new page rather "
-            "than crossing it. Arriving it gives a little at the knees, waking it "
-            "rises, and after a reaction it breathes out, never the same way twice "
-            "running. To have it glide, walk on, tumble or drop in instead, turn on Showy entrances in Settings, "
-            "Appearance, Atlas and faces. The rest of the time it sits, looks around, "
-            "stretches, yawns, grooms, sniffs, sighs or shakes itself off. With "
-            "Motion off, or Interface animations off, it only fades or "
-            "stays put. Two seconds after your last move it can go still to save "
-            "power: Motion at rest, in the same place, is still when idle (the "
-            "default), alive on mains power only (still the moment you unplug), "
-            "or always alive (which still goes quiet on a computer too slow for it). "
-            "To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
+            "The corner companion travels rarely and never while you type or carry it.\n"
+            "## Where it will not go\n- It never sits on a menu, popup, your typing field or caret line, and steps aside for the pointer by a control.\n"
+            "- Drop it on a board shape or a mind map topic and it sits on its top edge, moving with the pan and zoom.\n"
+            "- Atlas keeps more room and plays less. A cat or owl keeps its distance, a dog or fox wanders more.\n"
+            "## Getting about\n- It takes a calm way: a portal for a long way, also its pick after a hard throw.\n"
+            "- Or it vanishes in smoke or sparkles, rides a cloud, floats in a bubble or walks round the window's edges.\n"
+            "- Never the same way twice in a row.\n"
+            "- On a new page it fades in or takes a few steps, and glances at the page rather than crossing it.\n"
+            "- Arriving it gives a little at the knees, waking it rises, and after a reaction it breathes out, never the same way twice running.\n"
+            "- To have it glide, walk on, tumble or drop in instead, turn on Showy entrances in Settings, Appearance, Atlas and faces.\n"
+            "- The rest of the time it sits, looks around, stretches, yawns, grooms, sniffs, sighs or shakes itself off.\n"
+            "## Stillness and power\n- With Motion off, or Interface animations off, it only fades or stays put.\n"
+            "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
+            "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
+            "- Always alive still goes quiet on a computer too slow for it.\n"
+            "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -208,23 +190,21 @@ FRONT_TOPICS: list[dict] = [
             "companion went off the top", "companion tumbles",
         ),
         "body": (
-            "Throw the corner companion by letting go of it while it is still "
-            "moving fast. It flies, bounces off the window's edges and stays "
-            "where it lands, and now and then something else happens: it "
-            "catches the top bar and hangs from it, grabs a panel's top edge "
-            "and climbs on, catches the end of a panel as it falls past or "
-            "slides off one and pulls itself up, splats against a side of the "
-            "window and slides down to the panel below, or goes off one side and comes back on "
-            "the other. How you throw it chooses: a soft toss lands near, a hard "
-            "one sideways can go far or into a corner, and a hard one upwards "
-            "can leave the top of the window and fall back in. A panel only "
-            "catches it when it comes down slowly, and it may land, slide off "
-            "or tumble and get up. It lands by how it was turned: on its feet, or flat on its back or belly, "
-            "skidding a little, lying a moment and getting up to shake it off. On its feet it comes down soft after a short fall, in a stumble after a longer one and in a forward roll after a fast one. A side of the window squashes it flat for a moment as it bounces off, and holds it flat while it slides. A long drop makes it flail. Carry the panel it stands on, or scroll a list under it, fast and it is shaken off with a flail, then looks worried or miffed for a few seconds (not with Motion off). Once down it settles in its own way: sitting with its "
-            "legs dangling or kicking, lying down, stretching, or swinging "
-            "from the bar. Wherever it ends, it never covers a button: come "
-            "down on one and it moves only to the nearest clear place. With "
-            "Motion off, it simply appears where it lands."
+            "Throw the corner companion by letting go of it while it is still moving fast.\n"
+            "## In the air\n- It flies, bounces off the window's edges and stays where it lands.\n"
+            "- It may hang from the top bar, climb a panel, slide off one and pull itself up, or splat and slide down a side.\n"
+            "- Sometimes it goes off one side and comes back on the other.\n"
+            "- A soft toss lands near, a hard sideways one goes far, and a hard upward one can leave the top and fall back.\n"
+            "- A panel only catches it when it comes down slowly, and it may land, slide off or tumble and get up.\n"
+            "- A side of the window squashes it flat for a moment as it bounces off, and holds it flat while it slides.\n"
+            "- A long drop makes it flail.\n"
+            "## Landing\n- It lands as it was turned, on its feet or flat, skidding a little before getting up to shake it off.\n"
+            "- On its feet it is soft after a short fall, stumbles after a longer one and rolls after a fast one.\n"
+            "- Carry its panel, or scroll a list under it, fast and it is shaken off (not with Motion off).\n"
+            "- Then it looks worried or miffed. When you throw it, it can also tumble and get up.\n"
+            "- Once down it settles in its own way: sitting with its legs dangling or kicking, lying down, stretching, or swinging from the bar.\n"
+            "- Wherever it ends, it never covers a button: come down on one and it moves only to the nearest clear place.\n"
+            "- With Motion off, it simply appears where it lands."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -235,11 +215,16 @@ FRONT_TOPICS: list[dict] = [
             "meet atlas", "atlas assistant",
         ),
         "body": (
-            "Atlas is the assistant inside Tessellate. It answers questions from your notes and cites them, "
-            "files new notes, sets reminders, finds, tags, moves and links notes (a change that cannot be "
-            "taken back waits for your Confirm), and opens the part of the app you name. Ask lives in Notes, "
-            "Chat has its own tab, and Ctrl+Shift+A opens it over any tab, where its paperclip, a drop or a paste adds files as chips, saved only when you send. With no model connected it "
-            "answers from your notes by itself. An empty Chat greets you with what is due today or your newest note, and its starters, some from your tags, ask in Chat."
+            "Atlas is the assistant inside Tessellate.\n"
+            "## What it does\n- It answers from your notes with citations, files new notes and sets reminders.\n"
+            "- It finds, tags, moves and links notes, and opens the part of the app you name.\n"
+            "- A change that cannot be taken back waits for your Confirm.\n"
+            "- With no model connected it answers from your notes by itself.\n"
+            "## Where to find it\n- Ask lives in Notes, Chat has its own tab, and Ctrl+Shift+A opens it over any tab.\n"
+            "- There its paperclip, a drop or a paste adds files as chips, saved only when you send.\n"
+            "- An empty Chat greets you with what is due today or your newest note.\n"
+            "- Its starters, some from your tags, ask in Chat.\n"
+            "- The Guide says when it is not sure of an answer."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -252,21 +237,15 @@ FRONT_TOPICS: list[dict] = [
             "assistant avatar", "app emblem", "reply avatar", "chat avatar", "app logo",
         ),
         "body": (
-            "Atlas is drawn as a small character of starlight with rings "
-            "round its head, or, if you prefer, as the classic glowing globe: "
-            "Settings, Appearance, Atlas and faces, Atlas style. Atlas look "
-            "picks Masculine or Feminine, or Auto, which follows Face looks "
-            "when that is set to one look and your own face's look otherwise; "
-            "it is used everywhere Atlas appears, the dashboard mark and the "
-            "chat's replies included. Assistant avatar, in the same place, swaps "
-            "the face on the assistant's chat replies, the popup agent and the "
-            "guide between Atlas and the app's animated emblem (it holds still "
-            "under Motion off or with Interface animations off); other "
-            "personas keep their own faces. Atlas's face follows the app's mood: "
-            "thinking while an answer runs, happy when it lands, worried at an "
-            "error, sleepy late at night. Enlarge, in the companion's menu or "
-            "on any face, shows the full drawing; right-click the companion "
-            "there to change who it is, its look or its size."
+            "Atlas is drawn as a small character of starlight with rings round its head, or, if you prefer, as the classic glowing globe: Settings, Appearance, Atlas and faces, Atlas style.\n"
+            "## Choose the look\n- Settings, Appearance, Atlas and faces, Atlas style picks the starlight character or the classic glowing globe.\n"
+            "- Atlas look picks Masculine, Feminine or Auto, everywhere Atlas appears.\n"
+            "- Auto follows Face looks when that is one look, else your own face's look.\n"
+            "- Assistant avatar swaps the face on chat replies, the popup agent and guide: Atlas or the animated emblem.\n"
+            "- The emblem holds still under Motion off or Interface animations off. Other personas keep their faces.\n"
+            "## In use\n- Atlas's face follows the app's mood: thinking while an answer runs, happy when it lands, worried at an error, sleepy late at night.\n"
+            "- Enlarge, in the companion's menu or on any face, shows the full drawing.\n"
+            "- Right-click the companion there to change who it is, its look or its size."
         ),
         "badge": {"label": "Atlas look", "section": "appearance", "target": "atlas-look-row"},
     },
@@ -278,18 +257,14 @@ FRONT_TOPICS: list[dict] = [
             "dashboard mark", "faces", "blinking", "my face",
         ),
         "body": (
-            "Every person, persona and chat gets a generated face, drawn from "
-            "its name: a name that says a mood (\"sleepy wizard\") or an animal "
-            "gets that face, and any other name still gets a character of its "
-            "own, the same one every time, and each character wears a mood in "
-            "its own way. Settings, Appearance, Atlas and faces: Avatar "
-            "animation (Always, On hover, Off) lets faces blink and act out "
-            "their mood, Faces follow the pointer turns eyes and heads toward "
-            "your mouse, Face looks sets hair, brows and jaw (Neutral, "
-            "Masculine, Feminine; never read from a name), and Dashboard mark "
-            "swaps the dashboard's logo for a face. Your own face is in "
-            "Settings, Profile, Your look: Shuffle redraws it, and Choose parts "
-            "yourself sets any part by hand. Motion off stops the animation."
+            "Every person, persona and chat gets a generated face, drawn from its name.\n"
+            "- A name with a mood (\"sleepy wizard\") or an animal gets that face. Each name keeps the same one.\n"
+            "## Your own face\n- Set it in Settings, Profile, Your look: Shuffle redraws it, Choose parts yourself sets each part.\n"
+            "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
+            "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
+            "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"
+            "- Dashboard mark swaps the dashboard's logo for a face.\n"
+            "- Motion off stops the animation."
         ),
         "badge": {"label": "Atlas and faces", "section": "appearance", "target": "avatar-motion-row"},
     },
@@ -301,14 +276,13 @@ FRONT_TOPICS: list[dict] = [
             "call me", "what you call me", "call me by", "make atlas call me",
         ),
         "body": (
-            "Settings, Profile is you, kept on this computer: Your name (shown "
-            "in the greeting and on your mark), Your look (your face, drawn "
-            "from your name; Shuffle redraws it and Back to my name's own "
-            "undoes that, Choose parts yourself sets each part), and About me, "
-            "which Atlas reads for more personal answers only while \"Let Atlas "
-            "read your name and About me\" is on. Delete my profile data clears "
-            "it; answers just get less personal. Telling Atlas \"call me Sam\" "
-            "sets Your name for you."
+            "Settings, Profile is you, kept on this computer.\n"
+            "- Your name shows in the greeting and on your mark.\n"
+            "- Your look is a face drawn from your name; Shuffle redraws it.\n"
+            "- Back to my name's own undoes that, and Choose parts yourself sets each part.\n"
+            "- Atlas reads About me only while \"Let Atlas read your name and About me\" is on.\n"
+            "- Delete my profile data clears it; answers just get less personal.\n"
+            "- Telling Atlas \"call me Sam\" sets Your name for you."
         ),
         "badge": {"label": "Profile", "section": "preferences"},
     },
@@ -322,30 +296,22 @@ FRONT_TOPICS: list[dict] = [
             "skill.md", "tool command", "agent that runs commands",
         ),
         "body": (
-            "Use these tools from another app, at the end of this section, is its own topic. "
-            "A number Atlas would work out (a sum, a percentage, a conversion, a "
-            "count of days) comes from the app's own calculator, Calculate, and a "
-            "date in your words from Read text, so a small model computes "
-            "nothing itself; Check answer finds any number its answer "
-            "says that the notes do not, and Propose act shows a change as a card you confirm. "
-            "Settings, Tools it can use (a row of buttons at the top jumps to Offered, Budget, Allowed or Other apps) lists the actions Atlas may take in "
-            "Agent mode, grouped as Reads your notebook, Asks you first "
-            "and Reaches the web; turn one off and it is never "
-            "offered, or a whole group with its Turn all off. Every change "
-            "asks in the chat: what and why, with Allow, Allow always for this chat "
-            "(never for a removal, a web request, a change you did not ask for, or after Atlas has read outside text) and Decline, which asks what instead. An edit "
-            "marks each change to keep or skip. Once Atlas has read a web page, "
-            "a file, or a note clipped or imported from outside, every web request asks too. How many are offered at once: Only "
-            "what the message needs or Always send all of them, "
-            "if Atlas misses a tool. Small model mode offers "
-            "a small model one tool at a time (Auto decides from the model's "
-            "name, On, Off). Run budget caps what one skill run may spend, in "
-            "tokens per step and in seconds; 0 means no limit. A skill may also "
-            "cap its own tool calls and steps; a run that passes a cap stops, "
-            "says which, and keeps its changes for Undo. With small model mode "
-            "on, a skill measured below 80% on small models shows Needs a "
-            "larger model. In Agent mode a model below 8B (by its name) "
-            "gets a short toolbox and a shorter step; 8B and up get everything."
+            "Use these tools from another app, at the end of this section, is its own topic.\n"
+            "## What Atlas may do\n- Settings, Tools it can use lists the actions Atlas may take in Agent mode.\n"
+            "- A row of buttons at the top jumps to Offered, Budget, Allowed or Other apps.\n"
+            "- Groups are Reads your notebook, Asks you first and Reaches the web.\n"
+            "- Turn one off and it is never offered, or a whole group with Turn all off.\n"
+            "- How many are offered at once: Only what the message needs, or Always send all of them.\n"
+            "- Each tool is described again every round, about three quarters of what a small model reads.\n"
+            "## Asking you\n- Every change asks in chat what and why: Allow, Allow always for this chat or Decline.\n"
+            "- Allow always is never for a removal, a web request, an unasked change or after outside text.\n"
+            "- Decline asks what to do instead.\n"
+            "- An edit marks each change to keep or skip.\n"
+            "- After Atlas reads a web page, a file, or a clipped or imported note, every web request asks.\n"
+            "## Numbers and dates\n- Calculate does sums, percentages, conversions and day counts, and Read text reads dates.\n"
+            "- So a small model computes nothing itself; Check answer finds numbers your notes do not hold.\n"
+            "- Propose act shows a change as a card you confirm.\n"
+            "- In Agent mode a model below 8B (by name) gets a short toolbox and shorter steps."
         ),
         "badge": {"label": "Tools it can use", "section": "tools"},
     },
@@ -356,13 +322,15 @@ FRONT_TOPICS: list[dict] = [
             "window too small", "bigger window", "tokens window", "n ctx",
         ),
         "body": (
-            "Settings, Models, Context window is how much the model can hold at "
-            "once. Empty means auto: the model's own window, held back only by "
-            "how much free memory the cache for that window would need, and the "
-            "line under the box says the number in use and why. A number you "
-            "type for a model always wins. With llama.cpp the server sets the "
-            "window when it loads the model, so Tessellate follows the number "
-            "the server reports; start it with a larger -c for more."
+            "Settings, Models, Context window is how much the model can hold at once.\n"
+            "## Auto or a number\n- Empty means auto: the model's own window, held back only by free memory for its cache.\n"
+            "- The line under the box says the number in use and why.\n"
+            "- A number you type for a model always wins.\n"
+            "- Set one when you know better than the model file, such as a larger llama.cpp window.\n"
+            "- A smaller window makes a big model load faster and use less memory.\n"
+            "- The number is remembered per model, and the window is counted in tokens.\n"
+            "## With llama.cpp\n- With llama.cpp the server sets the window when it loads the model, and Tessellate follows it.\n"
+            "- Start the server with a larger -c for more."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -375,27 +343,26 @@ FRONT_TOPICS: list[dict] = [
             "while you were away", "disagree", "contradict", "answered later",
         ),
         "body": (
-            "Settings, What it knows about you, Learned from your notes lists what Atlas worked out while "
-            "reading them (a claim a note makes, a question it leaves open, two notes that disagree, a question a later "
-            "note answers). What it remembers, at the top of that page, is what you told it. "
-            "The Dashboard's While you were away card counts each kind from the last read; other buttons there open the "
-            "other note, link a disagreement, remind you on a date, or merge a repeated note. Every row "
-            "says which note it came from, which model decided it and how sure it was. Edit a row and no later run "
-            "overwrites it; forget one and it is never worked out again. Stop learning switches each kind off; "
-            "Read my notes now runs it. Learned: manage, on Atlas's own cards, opens "
-            "this list. Check what it learned re-reads "
-            "every row against its note as it is now: it "
-            "retires what no longer holds, each with its reason and an Undo (a note "
-            "edited or deleted; a joke, quote, fiction, test or draft; a "
-            "sentence you marked wrong; a repeat), and flags what needs your eye "
-            "(two notes that disagree, a date that has passed) with Check this line and Keep it. It also runs after each "
-            "background pass unless Check what it learned each night is off, as a job in Settings, Background tasks, and as the skill of that name. "
-            "Export what it learned and Forget "
-            "what it learned act on all of it and never touch your notes; Forget everything takes what it remembers too. "
-            "Learned from you counts your corrections "
-            "and gives filing accuracy, the share of the notes Atlas filed that "
-            "you left where it put them, older half of the last 200 against newer. "
-            "Clear answers marked not right forgets those marks from Chat; they are kept only on this device."
+            "Settings, What it knows about you, Learned from your notes lists what Atlas worked out.\n"
+            "## What is listed\n- A claim a note makes, a question it leaves open, two notes that disagree or a later answer.\n"
+            "- What it remembers, at the top of that page, is what you told it.\n"
+            "- The Dashboard's While you were away card counts each kind from the last read.\n"
+            "- Its buttons open the other note, link a disagreement, remind you, or merge a repeated note.\n"
+            "- Every row says which note it came from, which model decided it and how sure it was.\n"
+            "- Learned: manage, on Atlas's own cards, opens this list.\n"
+            "## Change or stop it\n- Edit a row and no later run overwrites it; forget one and it is never worked out again.\n"
+            "- Stop learning switches each kind off; Read my notes now runs it.\n"
+            "- Clear answers marked not right forgets those marks from Chat; they are kept only on this device.\n"
+            "- Export what it learned and Forget what it learned act on it all, never on your notes.\n"
+            "- Forget everything takes what it remembers too.\n"
+            "## Check what it learned\n- Check what it learned re-reads every row against its note as it is now.\n"
+            "- It retires what no longer holds, with reason and Undo: an edited or deleted note, or a repeat.\n"
+            "- Also a joke, quote, fiction, test or draft, or a sentence you marked wrong.\n"
+            "- It flags disagreements and passed dates with Check this line; Keep it clears a flag for good.\n"
+            "- It runs after each background pass unless Check what it learned each night is off.\n"
+            "- It is a job in Settings, Background tasks, and a skill of that name.\n"
+            "- Learned from you counts corrections and filing accuracy, the share of filed notes left in place.\n"
+            "- Accuracy compares the older half of the last 200 with the newer."
         ),
         "badge": {"label": "Learned from your notes", "section": "memory", "target": "settings-learned"},
     },
@@ -407,16 +374,15 @@ FRONT_TOPICS: list[dict] = [
             "plan as a diagram", "map out", "visualise my notes", "visualize my notes", "kanban in chat", "quadrant chart in chat", "chart by week in chat", "sequence diagram in chat",
         ),
         "body": (
-            "With no model, two places make a diagram. Library tab, Create, New mind map "
-            "opens a map you type into (Tab adds a child, Enter a sibling), and its "
-            "templates, Trip plan among them, start you with branches in place. "
-            "Insert, Diagram, Mermaid diagram on a board takes a few lines of text and draws a "
-            "flowchart, sequence, state, Gantt or pie chart live. A note's menu, under Atlas, "
-            "Make a mind map, builds a map from that note's headings and lists. "
-            "The Writing room's diagram needs a model for anything beyond a rule-made flowchart, timeline or mind map. "
-            "Chat and Ask draw from your notes with no model too: a kanban of your checklist tasks, a chart of your runs by week, a quadrant of your projects by effort and value, or a sequence diagram of a note's steps. "
-            "A diagram on a board can follow a Library diagram: it redraws from it, and if that "
-            "diagram is deleted the board keeps its last picture and says so."
+            "With no model, two places make a diagram.\n"
+            "## Without a model\n- Library tab, Create, New mind map opens a map you type into (Tab adds a child, Enter a sibling).\n"
+            "- Its templates, Trip plan among them, start you with branches in place.\n"
+            "- Insert, Diagram, Mermaid diagram on a board takes a few lines of text and draws a flowchart, sequence, state, Gantt or pie chart live.\n"
+            "- A note's menu, under Atlas, Make a mind map, builds a map from that note's headings and lists.\n"
+            "- Chat and Ask draw from your notes with no model too: a kanban of checklist tasks or a chart of runs by week.\n"
+            "- Also a quadrant of projects by effort and value, or a sequence diagram of a note's steps.\n"
+            "## More\n- The Writing room's diagram needs a model for anything beyond a rule-made flowchart, timeline or mind map.\n"
+            "- A diagram on a board can follow a Library diagram: it redraws from it, and if that diagram is deleted the board keeps its last picture and says so."
         ),
         "badge": {"label": "Mind maps", "tab": "library"},
     },
@@ -432,22 +398,18 @@ FRONT_TOPICS: list[dict] = [
             "still unanswered", "left unanswered", "unanswered in my notes",
         ),
         "body": (
-            "Notes, Questions lists the questions your notes ask in passing, "
-            "your own ones only (not a quote, a prompt list, a script's line or a joke answered on the next line), "
-            "found when Atlas reads your notes (Read notes now, which says how many it read and found, or on its own "
-            "with background tasks on), grouped by note, newest note first: "
-            "Open, Answered or Dropped, picked in the bar with a count on each. A "
-            "note that asks any says so on its card (2 open questions); pressing "
-            "that shows only its questions. A row says when it was asked; when a later note answers it, the row "
-            "says so with the sentence, and pressing that line opens the note. "
-            "Mark answered asks which note answers it and links the two notes; "
-            "Drop puts a question aside; Reopen brings either back. With no "
-            "model the reading is by rule: a sentence ending in a question mark, "
-            "or one that says I wonder, not sure if, need to find out, should I "
-            "or how do I; a later note on the same thing that states it marks it answered. Ask about "
-            "these opens Ask answering from the notes with open questions only "
-            "(Ask all notes under the box goes back). The Dashboard's While you "
-            "were away card counts the open ones and names the oldest."
+            "Notes, Questions lists the questions your own notes ask in passing.\n"
+            "## Find them\n- Read notes now finds them and says how many, or background tasks do.\n"
+            "- Quotes, prompt lists, script lines and jokes answered on the next line are left out.\n"
+            "- They group by note, newest first; the bar picks Open, Answered or Dropped, with counts.\n"
+            "- A note's card shows (2 open questions); press it to see only its questions.\n"
+            "- Each row says when it was asked; a later answer shows as a sentence you press to open.\n"
+            "- Mark answered asks which note answers and links the two notes; Drop sets aside; Reopen returns it.\n"
+            "## How it reads\n- With no model, a sentence ending in a question mark counts.\n"
+            "- So does I wonder, not sure if, need to find out, should I or how do I.\n"
+            "- A later note on the same thing that states it marks it answered.\n"
+            "- Ask about these opens Ask on open questions only; Ask all notes under the box goes back.\n"
+            "- The Dashboard's While you were away card counts the open ones and names the oldest."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -459,20 +421,25 @@ FRONT_TOPICS: list[dict] = [
             "new list", "tick off", "cross off", "how far am i", "finish a goal",
         ),
         "body": (
-            "Notes, Goals holds your goals and lists. A goal has steps you tick "
-            "off, a progress bar and an optional target day; a list is for anything "
-            "you cross off. New goal takes a name, term, target day and steps; New list a name. The add "
-            "line on a card adds a step, the box ticks it and the cross removes "
-            "it. A card's menu renames, dates, finishes or deletes it. The bar filters them. "
-            "Chat does these in words, no model needed, with "
-            "Confirm and Undo: make a goal called Learn Spanish with steps vocab and "
-            "verbs, add grammar to the Learn Spanish goal, tick vocab on the Learn Spanish "
-            "goal, finish the Learn Spanish goal, delete the Learn Spanish goal, delete the list \"Groceries\", rename the goal Learn Spanish to Learn Italian; add milk to the shopping list, how far "
-            "am I on my goals. With no model, "
-            "what goals do I have lists each with X of Y done, and what's left on a goal "
-            "names its open steps; with no goals here, notes tagged or titled goal answer. "
-            "The Dashboard's Goals widget shows each open goal's progress; its target day is on the agenda and in the due count. "
-            "Say a step with a day, like remind me about Fix the graph friday, and it becomes a reminder; ticking the reminder ticks the step. Link a note with link the Harbor report note to the Learn Spanish goal (or to a step: to vocab on the goal; unlink takes it off); a card lists its notes, and what notes are on the Learn Spanish goal answers. A list can repeat daily, weekly or monthly from Repeat in its menu: each period it rolls over: ticks clear, lines stay, past periods go under History; chat says make the Chores list repeat weekly, stop the Chores list repeating, what are my repeating lists. A goal has a term (short, medium, long or someday): set it from Term in the card's menu (No term clears it); the Term bar above the cards filters by it; chat says make the Learn Spanish goal long term, what are my long term goals."
+            "Notes, Goals holds your goals and lists.\n"
+            "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
+            "- New goal takes a name, term, target day and steps; New list takes a name.\n"
+            "- The add line on a card adds a step, the box ticks it and the cross removes it.\n"
+            "- A card's menu renames, dates, finishes or deletes it.\n"
+            "- The bar filters goals and lists.\n"
+            "- A step with a day, like remind me about Fix the graph friday, becomes a reminder.\n"
+            "- Ticking the reminder ticks the step.\n"
+            "## In Chat\n- With no model, say make a goal called Learn Spanish with steps vocab and verbs.\n"
+            "- add grammar to the Learn Spanish goal, or tick vocab on the Learn Spanish goal.\n"
+            "- finish the Learn Spanish goal, delete the Learn Spanish goal or delete the list \"Groceries\".\n"
+            "- rename the goal Learn Spanish to Learn Italian, add milk to the shopping list.\n"
+            "- how far am I on my goals. Changes wait for Confirm and have Undo.\n"
+            "- what goals do I have shows X of Y done; what's left on a goal names open steps.\n"
+            "## Links, repeats and terms\n- link the Harbor report note to the Learn Spanish goal (or to vocab on the goal); unlink removes.\n"
+            "- A card lists its notes, as does what notes are on the Learn Spanish goal.\n"
+            "- Repeat in a list's menu rolls it daily, weekly or monthly: ticks clear, past periods go to History.\n"
+            "- Term in a goal's menu is short, medium, long or someday (No term clears); the Term bar filters.\n"
+            "- The Dashboard's Goals widget shows open goals' progress; target days reach the agenda and due count."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -485,25 +452,24 @@ FRONT_TOPICS: list[dict] = [
             "my birthday", "on my birthday", "date order", "day first", "month first", "12 hour", "24 hour", "clock", "before:", "first run preferences",
         ),
         "body": (
-            "Settings, General sets how the calendar and dates read: First day of the week, Seasons, which half of the year "
-            "summer, winter, spring and autumn mean (northern or southern hemisphere; automatic follows your language and region, "
-            "so en-AU, en-NZ and en-ZA read summer as December to February), State or region (when your country has states: whose "
-            "public holidays the Timeline calendar and dates like Labour Day use; Most states, the default, uses the day most states keep), "
-            "Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
-            "Clock (a 12 or 24 hour clock everywhere), and My birthday, which \"on my birthday\" in a reminder uses. "
-            "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
-            "Bin: auto-clear binned notes, documents, reminders and OCR readings after a "
-            "number of days. Chat history: delete saved chats after a number "
-            "of days (0 keeps every chat; pinned chats are never deleted). "
-            "Notifications: mute everything except reminders. Writing: New starts with (short notes, the default, or long "
-            "documents: New then opens a blank document, which reads in a serif until you choose otherwise; the Notes "
-            "tab's own New note button still makes a note), smart "
-            "quotes and dashes in documents, Check link text (spelling and grammar skip the words "
-            "of a link unless it is on), Kinds of suggestion in a document's writing sheet (switch off style, "
-            "punctuation, capital letters or word choice), and offers to turn a named note or document into a link "
-            "(switch them off there, or press Never offer a link to this name on one offer; Offer them "
-            "again brings every kept name back). Answer style moved to Settings, "
-            "Personas, and Search relevance to Settings, Search and index."
+            "Settings, General sets how the calendar and dates read. It has First day of the week, Seasons, State or region, date order, Clock and My birthday.\n"
+            "## Calendar and dates\n- Seasons sets summer, winter, spring and autumn by northern or southern hemisphere.\n"
+            "- Automatic follows your region, so en-AU, en-NZ and en-ZA read summer as December to February.\n"
+            "- State or region picks whose public holidays the Timeline calendar and Labour Day use.\n"
+            "- Most states, the default, uses the day most states keep.\n"
+            "- Dates like 3/4 mean day or month first; answers say a day the same way.\n"
+            "- Clock is a 12 or 24 hour clock everywhere; \"on my birthday\" in a reminder uses My birthday.\n"
+            "## Search and clean-up\n- Count the day itself in before: searches is off, so before:2026-03-10 stops at the 9th.\n"
+            "- Bin: auto-clear binned notes, documents, reminders and OCR readings after a number of days.\n"
+            "- Chat history deletes saved chats after some days; 0 keeps every chat, and pinned ones stay.\n"
+            "- Notifications: mute everything except reminders.\n"
+            "## Writing\n- New starts with short notes (default) or long documents, a blank one in serif.\n"
+            "- The Notes tab's New note button still makes a note.\n"
+            "- Smart quotes and dashes apply in documents; Check link text also spell checks link words.\n"
+            "- Kinds of suggestion can switch off style, punctuation, capitals or word choice.\n"
+            "- Offers to link a named note or document can be turned off, or Never offer a link to this name.\n"
+            "- Offer them again brings every name back.\n"
+            "- Answer style moved to Settings, Personas, and Search relevance to Settings, Search and index."
         ),
         "badge": {"label": "General", "section": "general"},
     },
@@ -522,30 +488,23 @@ FRONT_TOPICS: list[dict] = [
             "cancel install", "fastembed", "130 mb download", "search model download",
         ),
         "body": (
-            (
-                "Settings, Search and index. Search engine: the built-in one (recommended, about 300 MB "
-                "of memory while open) or an Ollama model such as nomic-embed-text. "
-                "It comes with the installed app; a copy run from source fetches the fastembed package "
-                "and a small model, about 130 MB, never without a yes: the first time a "
-                "save needs it Tessellate asks once, with Download and No thanks, and search uses "
-                "keywords until you say yes. The switch Download search by meaning turns it on later, "
-                "or off (downloaded, it reads Repair search by meaning by itself); Settings, Packages keeps a manual Install. Changing the engine re-reads every note in the background "
-                "(Background tasks shows it, with Stop); search uses the current model until "
-                "the new one has read every note. Embedding models lists the choices, from MiniLM "
-                "(smallest, fastest) and BGE Small (the default) to multilingual ones (Multilingual E5, "
-                "BGE M3, Qwen3), with each one's size, languages, context and licence, and its state "
-                "(Comes with the app, Downloaded with its size on disk, Not downloaded, or Files missing, with Reinstall; "
-                "Settings, Packages points here): Use switches in one press, and a model under other "
-                "terms (EmbeddingGemma) links to them instead; each row's ⋮ has Use, Install or "
-                "Reinstall, and Uninstall (refused on the model in use). Found on this computer lists "
-                "embedding models already here (the Hugging Face cache, Ollama, LM Studio), with Use "
-                "where Tessellate can load them and why not where it cannot. Pull a model by name takes a"
-                " Hugging Face repo (owner/name) or an Ollama name and checks it online only when you "
-                "press Pull. Search index: Rebuild search index after an update or a restore, or if "
-                "search stops finding notes you know are there. Search relevance: Minimum similarity and "
-                "Above-average margin; raise them for fewer, surer results, lower them if search feels "
-                "too strict, and Reset to default undoes both."
-            )
+            "Settings, Search and index chooses how search by meaning works.\n"
+            "## The engine\n- Search engine: the built-in one (recommended) or an Ollama model such as nomic-embed-text.\n"
+            "- Built in, it uses about 300 MB of memory while open; with Ollama the app stays near 100 MB.\n"
+            "- Chat models cannot create embeddings.\n"
+            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, about 130 MB.\n"
+            "- It asks once, with Download and No thanks; search uses keywords until you say yes.\n"
+            "- Download search by meaning turns it on or off; downloaded, it reads Repair search by meaning by itself.\n"
+            "- Settings, Packages keeps a manual Install.\n"
+            "- Changing the engine re-reads every note in the background, with Stop in Background tasks.\n"
+            "- Search uses the current model until then.\n"
+            "## Embedding models\n- Choices run from MiniLM (smallest, fastest) and BGE Small (default) to Multilingual E5, BGE M3, Qwen3.\n"
+            "## Model details\n- Each shows size, languages, context, licence and state: Comes with the app, Downloaded, Not downloaded, Files missing.\n"
+            "- Use switches in one press; other terms (EmbeddingGemma) give a link instead.\n"
+            "- Each row's ⋮ has Use, Install or Reinstall, and Uninstall, not on the one in use.\n"
+            "## Found on this computer\n- Found on this computer lists models already here (Hugging Face cache, Ollama, LM Studio).\n"
+            "- Use appears where Tessellate can load one, and otherwise why not.\n"
+            "## Fix weak results\n- Search index: Rebuild search index after an update or restore, or if search misses notes."
         ),
         "badge": {"label": "Search and index", "section": "searchindex"},
     },
@@ -557,16 +516,13 @@ FRONT_TOPICS: list[dict] = [
             "remove old models", "free disk space", "why download again", "download again",
         ),
         "body": (
-            (
-                "After an upgrade from a version that ran search by meaning on PyTorch, the question about "
-                "downloading it says the engine moved. The old model files do not work with the new engine, "
-                "so it is one download (about 130 MB for BGE Small) that replaces them, asked first, with "
-                "keyword search working meanwhile. Notes made with BGE Small or Multilingual E5 Small keep "
-                "their search data; notes made with any other model are read again in the background. Once "
-                "the new model is ready, Settings, Search and index, Old search files lists the old model "
-                "folders with their sizes and Remove deletes one; in the packaged app it also removes PyTorch "
-                "and sentence-transformers. Nothing else changes."
-            )
+            "After an upgrade from a version that ran search by meaning on PyTorch, the question about downloading it says the engine moved.\n"
+            "## The one download\n- The old model files do not work with the new engine, so one download replaces them.\n"
+            "- It is about 130 MB for BGE Small, asked first, with keyword search working meanwhile.\n"
+            "- Notes made with BGE Small or Multilingual E5 Small keep their search data; notes made with any other model are read again in the background.\n"
+            "## Old files\n- Once ready, Settings, Search and index, Old search files lists old model folders with sizes.\n"
+            "- Remove deletes one; in the packaged app it also removes PyTorch and sentence-transformers.\n"
+            "- Nothing else changes."
         ),
         "badge": {"label": "Search and index", "section": "searchindex"},
     },
@@ -582,31 +538,25 @@ FRONT_TOPICS: list[dict] = [
             "lines written from your notes", "personal wording", "plain greeting",
         ),
         "body": (
-            "Settings, Personas, Answer style: how Atlas words its answers, "
-            "Friendly (the default), Concise or Detailed, whichever persona is "
-            "active; with no model, Concise answers with the first note alone "
-            "and Detailed names more of your notes. Below it, How Atlas sounds with no model picks the voice "
-            "it answers from your notes in without a model: Warm and concise "
-            "(the default), Neutral, Playful or Plain, with a sample under it. "
-            "The facts and the sources are the same in every voice: Playful "
-            "words the lines that join them lightly, Plain uses the shortest "
-            "ones, and your notes' own sentences are never changed. How long "
-            "answers are is Short (one or two sentences), Normal (the default) "
-            "or Detailed (a supporting sentence for each source), the same "
-            "choice as the persona and length pill in the chat's composer bar. After \"keep answers short\" in chat, "
-            "an answer from your notes says how much it left out and offers Show the whole answer. Personas off makes every "
-            "answer drop persona voice, and keeps your personas for later. What "
-            "Atlas adds of its own sets whether an answer about a topic ends "
-            "with a pattern from your notes: Nothing, One line (the default) "
-            "or Everything it finds; each Not right raises the bar. A long "
-            "block in an answer from no model (the text read from a picture, "
-            "say) is folded to one line, its first sentence and its length; "
-            "press it to read the whole. A model's own answer is never folded; "
-            "only its thinking is, under Thinking. Lines written from your "
-            "notes (on by default) lets the dashboard greeting, the line under "
-            "it and the companion speak about your notes; off, the greeting is "
-            "a plain hello, the line shows your counts and the companion says "
-            "nothing about your notes. Answers are not changed."
+            "Settings, Personas, Answer style sets how Atlas words its answers, whichever persona is active.\n"
+            "## Style and length\n- Friendly (the default), Concise or Detailed.\n"
+            "- With no model, Concise answers with the first note alone and Detailed names more of your notes.\n"
+            "- Length is Short (one or two sentences), Normal (the default) or Detailed.\n"
+            "- Normal is a short paragraph or two; Detailed adds a supporting sentence for each source.\n"
+            "- It is the persona and length pill in the chat's composer bar, also beside the Ask box.\n"
+            "- After \"keep answers short\", an answer from your notes says what it left out: Show the whole answer.\n"
+            "## Voice with no model\n- How Atlas sounds with no model: Warm and concise (the default), Neutral, Playful or Plain.\n"
+            "- A sample sits under it.\n"
+            "- Neutral reads like a record, Playful is lighter and Plain says only what it must.\n"
+            "- Facts, order and sources stay the same, and your notes' sentences are never changed.\n"
+            "- What Atlas adds of its own sets a closing pattern: Nothing, One line (the default) or Everything it finds.\n"
+            "- A recurring subject, an unfinished plan or a change of mind has Confirm and Not right.\n"
+            "- Each Not right raises the bar, so fewer and closer lines are added.\n"
+            "## Turn off your own wording\n- Personas off makes every answer drop persona voice, model or not, and keeps your personas.\n"
+            "- Lines written from your notes (on by default) covers the greeting, the line under it and the companion.\n"
+            "- On, they can name your streak, what is due, a recent note or a note from this day.\n"
+            "- Off, the greeting is a plain hello and the line shows your counts.\n"
+            "- Chat and Ask answers are not changed."
         ),
         "badge": {"label": "Answer style", "section": "personas", "target": "pref-style"},
     },
@@ -618,11 +568,10 @@ FRONT_TOPICS: list[dict] = [
             "wide table", "horizontal scroll", "don't wrap",
         ),
         "body": (
-            "A wide table or a code block in an answer (and in a note's Read view) "
-            "scrolls sideways. The Wrap lines button in the card's top bar, beside "
-            "Copy, breaks the long lines instead, so nothing scrolls; Don't wrap "
-            "(the same button, pressed) puts the scrolling back, which is what you "
-            "want for code you mean to paste. Tables and code remember their own choice for the next one."
+            "A wide table or a code block in an answer (and in a note's Read view) scrolls sideways.\n"
+            "- The Wrap lines button in the card's top bar, beside Copy, breaks long lines instead.\n"
+            "- Don't wrap (the same button, pressed) restores scrolling, which you want for code to paste.\n"
+            "- Tables and code remember their own choice for the next one."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -638,30 +587,23 @@ FRONT_TOPICS: list[dict] = [
             "what ran overnight", "when did i last back up",
         ),
         "body": (
-            "Settings, Background tasks shows what the app is doing right now "
-            "(re-indexing, downloading a model, installing packages, setting up "
-            "search), each running job with a progress bar (a moving one when "
-            "it cannot count its steps), how long it has run and who started it, "
-            "with Stop on the jobs that can stop safely, and what has finished "
-            "since it started, with how long it took. Every run, a chat answer "
-            "or an Agent turn too, has its lines in a fold: what it searched, "
-            "each tool it called, done; live while it runs. Background jobs lists every kind of job, the never-run "
-            "ones too, with when it last ran and how it went; each scheduled "
-            "pass (autonomous background AI, the night shift, the daily backup, "
-            "resurfacing, the embeddings backfill, housekeeping) also says when "
-            "it runs by itself and has Run now. Beside each "
-            "control (Back up now, Rebuild search index, Find duplicates, the "
-            "importers) a line reads, for example, \"Last run 2h ago, "
-            "succeeded, 412 notes indexed\", with the exact time on hover; a "
-            "failure says why in a few words. Ask \"what ran overnight\" or "
-            "\"when did I last back up\" and the answer comes from these "
-            "records, with times. Autonomous background AI is here too. Battery-efficient "
-            "mode pauses background AI, heavy graph work and the moving "
-            "artwork, and chat answers from your notes with no model, "
-            "saying so in one line. Low power, in the same place, lets you choose "
-            "what may run on battery and what may run when plugged in: animations, "
-            "the moving background, background jobs and model warm-up. Quit Tessellate stops the app and its server properly, so "
-            "the next start finds its port free."
+            "Settings, Background tasks shows what the app is doing right now.\n"
+            "## Running jobs\n- Re-indexing, downloads, installs and search setup each show a progress bar.\n"
+            "- A bar moves when steps cannot be counted; rows say how long and who started them.\n"
+            "- Stop appears on jobs that can stop safely; finished jobs keep how long they took.\n"
+            "- Every run, a chat answer or an Agent turn too, has its lines in a fold: what it searched, each tool it called, done; live while it runs.\n"
+            "- Stop is also in Activity, opened from the status bar's job slot.\n"
+            "## Background jobs\n- Background jobs lists every job, never-run ones too, with when it ran and how it went.\n"
+            "- That record survives a restart.\n"
+            "- Scheduled ones (librarian, night shift, daily backup, resurfacing, embeddings, housekeeping) say when and have Run now.\n"
+            "- Controls like Back up now, Rebuild search index and importers show \"Last run 2h ago, succeeded, 412 notes indexed\".\n"
+            "- Hover for the exact time; a failure says why.\n"
+            "- Ask \"what ran overnight\" or \"when did I last back up\" and the answer comes from these records, with times.\n"
+            "## Power and quitting\n- Autonomous background AI is here too.\n"
+            "- Battery-efficient mode pauses background AI, heavy graph work and moving artwork.\n"
+            "- Chat then answers from your notes with no model, saying so.\n"
+            "- Low power lets you choose what runs on battery or plugged in.\n"
+            "- Quit Tessellate stops the app and its server properly, so the next start finds its port free."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},
     },
@@ -673,15 +615,17 @@ FRONT_TOPICS: list[dict] = [
             "is it healthy", "check the database", "speed", "slow", "how fast", "speed budget",
         ),
         "body": (
-            "Settings, About, Health says how the notebook is, each line dated: "
-            "the last backup and when it was taken, the data folder's size, Files on disk (a bar of the notebook, attached files, pictures, backups and optional features), Files nothing uses (uploads no note, document, board or chat points at, counting the bin and older versions; Delete them asks first), what "
-            "is running now, the last error in the log, and Integrity, whose "
-            "Check now has the database check itself and counts the search index "
-            "beside your notes. Speed's Check now times this notebook's searches, "
-            "lists, boards and documents against the limits the app is held to, "
-            "with this page's first paint. The palette's Health goes straight there. The "
-            "app also gives the notebook file a quick check each time it starts, "
-            "and if that fails it says so and points to the newest backup in Settings, Import & export."
+            "Settings, About, Health says how the notebook is, each line dated.\n"
+            "## What it shows\n- Last backup, data folder size, and Files on disk (notebook, attachments, pictures, backups, features).\n"
+            "- Files nothing uses are uploads nothing points at; Delete them asks first.\n"
+            "- What is running, the log's last error, and Integrity's Check now of database and search index.\n"
+            "- Speed's Check now times this notebook's searches, lists, boards and documents against the limits the app is held to, with this page's first paint.\n"
+            "## Speed\n- Speed times first paint, first click, notes list, search, opening a board and a document.\n"
+            "- Each limit is half again the time measured on a test notebook of 500 notes.\n"
+            "- It times the server's part here, this page's first paint, and sends nothing out.\n"
+            "- The palette's Health goes straight there.\n"
+            "## The start check\n- Each start the app quick-checks the notebook file.\n"
+            "- A failure points to the newest backup in Settings, Import & export."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -693,15 +637,14 @@ FRONT_TOPICS: list[dict] = [
             "restore after deleting", "preferences.json", "robust",
         ),
         "body": (
-            "Each start checks the data folder, and Settings, About, Health, Data "
-            "folder check, Check and repair runs it again. A missing uploads, media "
-            "or backups folder is made again, empty, and a missing backups folder "
-            "gets a fresh backup. A settings file the app cannot read is kept beside "
-            "itself and the defaults are used. A deleted or damaged notebook file is "
-            "never replaced on its own: the lock screen offers the newest backup "
-            "that holds notes, Restore backup or Start a new notebook, and a damaged "
-            "file is kept aside. Attached files that are gone are listed with their "
-            "notes; a full backup holds them. Only recording audio no recording names is deleted, by Check and repair."
+            "Each start checks the data folder, and Settings, About, Health, Data folder check, Check and repair runs it again.\n"
+            "## What it repairs\n- A missing uploads, media or backups folder is made again, empty, and a missing backups folder gets a fresh backup.\n"
+            "- A settings file the app cannot read is kept beside itself and the defaults are used.\n"
+            "## Lost or damaged\n- A deleted or damaged notebook file is never replaced on its own.\n"
+            "- The lock screen offers the newest backup that holds notes, Restore backup or Start a new notebook.\n"
+            "- A damaged file is kept aside.\n"
+            "- Attached files that are gone are listed with their notes; a full backup holds them.\n"
+            "- Only recording audio no recording names is deleted, by Check and repair."
         ),
         "badge": {"label": "About", "section": "about"},
     },
@@ -714,21 +657,20 @@ FRONT_TOPICS: list[dict] = [
             "uninstall", "remove the app", "how do i uninstall",
         ),
         "body": (
-            "Settings, About, Maintenance runs the launcher's own actions from "
-            "the app. Check this computer runs the checks doctor.sh and "
-            "doctor.bat print (Python, free disk, the port, the model server, "
-            "the notes folder, the last launch) plus the search model, web search (whether SearXNG answers) and other "
-            "devices, each row with a tick, a warning or a cross and what to do, with a button for the repair where there is one (Start SearXNG, Open Models, Re-index). "
-            "Reinstall on next start rebuilds the app's Python environment the "
-            "next time start.sh or start.bat opens the app, the same as "
-            "reinstall.sh; your notes, settings and models are not touched, and "
-            "Cancel takes it back. A copy from the installer has no environment "
-            "to rebuild: its Repair shortcut is the way. Open the launcher logs "
-            "opens the folder the launcher writes to, and Make a desktop "
-            "shortcut makes the one start --shortcut makes. Uninstall… never "
-            "removes anything itself: it shows the steps and the command for "
-            "this computer with Copy, and Export my notes first. These work "
-            "only on the computer the app runs on; on a phone they are off."
+            "Settings, About, Maintenance runs the launcher's own actions from the app.\n"
+            "## Check this computer\n- Check this computer runs the doctor.sh and doctor.bat checks: Python, free disk, port, model server, notes folder.\n"
+            "- Also last launch, search model, web search (SearXNG) and other devices.\n"
+            "- Each row has a tick, warning or cross, what to do, and a repair button where there is one.\n"
+            "- Repair buttons include Start SearXNG, Open Models and Re-index.\n"
+            "## Reinstall and uninstall\n- Reinstall on next start rebuilds the app's Python environment, the same as reinstall.sh.\n"
+            "- Notes, settings and models are not touched, and Cancel takes it back.\n"
+            "- A copy from the installer has no environment to rebuild: its Repair shortcut is the way.\n"
+            "- Open the launcher logs opens the folder the launcher writes to, and Make a desktop shortcut makes the one start --shortcut makes.\n"
+            "- Uninstall… never removes anything itself: it shows the steps and the command for this computer with Copy, and Export my notes first.\n"
+            "- These work only on the computer the app runs on; on a phone they are off.\n"
+            "## Copies left running\n- Closing the window can leave a copy running, and a second start takes the next port.\n"
+            "- Running copies lists them, with Shut down, which saves and stops work like Quit.\n"
+            "- This copy has no Shut down (use Quit); a crashed copy's leftover is removed."
         ),
         "badge": {"label": "About", "section": "about", "target": "maintenance-group"},
     },
@@ -740,22 +682,21 @@ FRONT_TOPICS: list[dict] = [
             "stop generating", "stop the answer", "agent runs", "running jobs",
         ),
         "body": (
-            "Activity has three tabs in one panel that keeps its size; only the list scrolls. Running lists every job "
-            "running now: indexing, a model loading or answering, imports, reading text, transcribing, backups and the "
-            "agent's passes, each with how far it is and Stop where it can stop part way; every model call is listed, on "
-            "its own or inside the job that made it. Under it is what finished in the last half hour. A row says what "
-            "it was, when, how long it took and how it ended; open it for why it ran and its lines. The arrow beside it "
-            "opens the note, document, board, file or chat it worked on (a private note is not named while locked), and a failed run "
-            "says what went wrong, with Try again where it can run again. While anything runs, the status bar's job slot says how "
-            "many and names the newest. Open Activity from it, its agent runs count, the chat's ⋯ menu (Activity and past runs), or the "
-            "palette (Activity). Drag its head to move the panel; it stays on screen, remembers where you left it, "
-            "and a double-click on the head puts it back. Each run on the Agent tab opens to its facts; its own menu "
-            "stops, copies, opens the log or removes it; a filter and Clear failed (beside Clear finished) trim the list, and the runs that ended stay listed after a reload. History lists every run by day, "
-            "newest first, with the same upkeep on one line (Kept search up to date, 6 times); its filter keeps what you asked "
-            "for, the app's own work or failed runs. Stop the model, in the "
-            "menu and in Settings, Models, stops any answer "
-            "and unloads the model from memory (Ollama drops it at once; the chat's Stop reaches the model too); a server "
-            "this app did not start keeps its own model, and the message says so."
+            "Activity has three tabs in one panel that keeps its size; only the list scrolls.\n"
+            "## Running\n- Running lists every job now, with progress and Stop where it can stop part way.\n"
+            "- Model calls are listed too, alone or inside their job.\n"
+            "- Finished jobs from the last half hour are under it.\n"
+            "- Open a row for why it ran and its lines.\n"
+            "- The arrow opens what it worked on; a failed run says why, with Try again.\n"
+            "## Open and move\n- While anything runs, the status bar's job slot says how many and names the newest.\n"
+            "- Open Activity from it, an agent run count, the chat's ⋯ menu or the palette.\n"
+            "- Drag its head to move the panel; it remembers where, and a double-click puts it back.\n"
+            "## Agent and History\n- Each run on the Agent tab opens to its facts; its own menu stops, copies, opens the log or removes it.\n"
+            "- A filter and Clear failed trim the list, and ended runs stay after a reload.\n"
+            "- History lists runs by day, newest first; upkeep is one line.\n"
+            "- Filter by what you asked for, the app's own work or failed runs.\n"
+            "- Stop the model, in this menu or Settings, Models, stops any answer and unloads the model.\n"
+            "- Ollama drops it at once; a server this app did not start keeps its model."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -767,23 +708,24 @@ FRONT_TOPICS: list[dict] = [
             "bundle", "bundles", "reinstall", "uninstall", "install several",
         ),
         "body": (
-            "Settings, Packages lists what Tessellate can do with one more package installed (and what comes with the app): nothing there is needed to write, search, tag "
-            "or organise notes, each one switches on a feature that is "
-            "otherwise off, downloaded from PyPI to this machine. Bundles "
-            "group the packages one kind of work needs (Documents, Vision, AI, Voice, Desktop, Code, Languages): a bundle's Install fetches what is "
-            "missing, and its ⋮ reinstalls or removes them all. Tick packages to install, reinstall or remove several at once from the bar "
-            "above the list; they run one after another and one that fails does not stop the rest; a bundle's row shows each of its packages "
-            "as it goes, waiting, installing or done. A download of a known size shows a bar with a percentage; "
-            "pip installs show a moving bar, as pip does not say how far it is. Install pressed while another is running waits its turn and says Waiting. Closing the notice does "
-            "not stop the install: Activity keeps showing it. A feature that needs a missing "
-            "package shows a notice with Install; once pressed the button turns to Undo, which stops the download or removes the package again; its x hides it until that package changes. A notice that names Settings, Packages "
-            "(a feature that is not installed) has an Open packages button that scrolls to "
-            "that package's row. An installed package's ⋮ has Reinstall "
-            "(for a feature that is on but not working) and Remove (the "
-            "packaged app keeps its Desktop window, so that row has Reinstall "
-            "only), and its row shows its version and size on disk. How an install went "
-            "(and pip's log) is shown under the package it was about. A package with "
-            "no build for your computer says Not for this computer and has no tick. The built-in model runner is not built yet: llama-server already works, added in Settings, Models. Dictation and embedding models, and LanguageTool, have their own topic (Models in Packages)."
+            "Settings, Packages lists what Tessellate can do with one more package installed.\n"
+            "## What it is for\n- It also lists what comes with the app. None is needed to write, search, tag or organise.\n"
+            "- Each switches on a feature that is otherwise off, downloaded from PyPI to this machine.\n"
+            "- Bundles (Documents, Vision, AI, Voice, Desktop, Code, Languages) group what one kind of work needs.\n"
+            "- A bundle's Install fetches what is missing; its ⋮ reinstalls or removes them all.\n"
+            "- The built-in model runner is not built yet: llama-server already works, added in Settings, Models.\n"
+            "- Dictation, embedding models and LanguageTool are under Models in Packages.\n"
+            "## Install\n- Tick packages to install, reinstall or remove several, one after another; a failure stops no others.\n"
+            "- Known sizes show a bar with a percentage; pip installs show a moving bar.\n"
+            "- Install pressed while another is running waits its turn and says Waiting.\n"
+            "- Closing the notice does not stop it: Activity keeps showing it.\n"
+            "- A feature lacking a package shows a notice with Install, which turns to Undo once pressed.\n"
+            "- Its x hides it until that package changes.\n"
+            "- A notice naming Settings, Packages (a feature is not installed) has an Open packages button.\n"
+            "## A package's row\n- An installed package's ⋮ has Reinstall and Remove; the row shows version and size.\n"
+            "- Reinstall is for a feature that is on but broken; the packaged Desktop window has Reinstall only.\n"
+            "- How an install went (and pip's log) is shown under the package it was about.\n"
+            "- A package with no build for your computer says Not for this computer and has no tick."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },

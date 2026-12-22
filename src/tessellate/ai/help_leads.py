@@ -12,6 +12,8 @@ from its topic's body; `tests/test_manual_parity.py` holds them to the rule.
 
 from __future__ import annotations
 
+from tessellate.ai.help_topics_pages import PAGE_LEADS
+
 TOPIC_LEADS: dict[str, str] = {
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
@@ -353,3 +355,4 @@ TOPIC_LEADS: dict[str, str] = {
     "answer-items": "See the tables, pictures and files an answer cites as cards that open their note.",
     "ask-money": "Ask about the money in your notes in any wording: by month, biggest, or as a table.",
 }
+TOPIC_LEADS.update(PAGE_LEADS)

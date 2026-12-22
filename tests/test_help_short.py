@@ -55,7 +55,8 @@ def _plain(markup: str) -> str:
 
 
 def _sentences(text: str) -> int:
-    return len(re.findall(r"[.?!](?=\s|$)", text)) or 1
+    """How many sentences; a "?" that names the key ("Press ? for keys") ends none."""
+    return len(re.findall(r"(?<! )[.?!](?=\s|$)", text)) or 1
 
 
 def _element(markup: str, start: re.Match) -> str:

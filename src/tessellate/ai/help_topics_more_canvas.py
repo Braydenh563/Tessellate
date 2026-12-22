@@ -19,11 +19,13 @@ CANVAS_TOPICS: list[dict] = [
             "shift-click a note on the graph", "box notes on the graph", "selection bar on the graph", "select notes on the map",
         ),
         "body": (
-            "On the Graph, select several notes three ways: Shift-click each one (again lets it go), "
-            "Shift-drag on empty map to draw a box round them, or on touch hold empty map, then drag. "
-            "In Treemap and Tessellation a category's name bar selects all its notes. A bar then "
-            "appears over the map and acts on them all: Pin, Unpin, Tag, Link together, Link to one, "
-            "Unlink (each can be undone) and Mind map. Esc on the map, or the bar's X, clears the selection."
+            "Select several notes on the graph, then act on them all.\n"
+            "## Three ways\n- Three ways on the Graph: Shift-click each one (again lets it go), or Shift-drag on empty map to draw a box.\n"
+            "- Or on touch hold empty map, then drag.\n"
+            "- In Treemap and Tessellation a category's name bar selects all its notes.\n"
+            "## The bar\n- A bar over the map offers Pin, Unpin, Tag, Link together, Link to one, Unlink and Mind map.\n"
+            "- Each of those can be undone.\n"
+            "- Esc on the map, or the bar's X, clears the selection."
         ),
         "badge": {"label": "Graph", "tab": "graph"},
     },
@@ -36,13 +38,15 @@ CANVAS_TOPICS: list[dict] = [
             "find a command on a map", "boundary round selected topics", "boundary round several topics",
         ),
         "body": (
-            "A branch can have its own structure, as in XMind: a topic's menu, "
-            "Structure, lays the branch under it out as a logic chart, an org chart, "
-            "a tree table, a timeline, a fishbone, both sides, a tree to the right "
-            "or left, or radial, while the rest of the map keeps its layout. The "
-            "branch is laid out as one block, so nothing else overlaps it; Follow "
-            "the map's layout takes it back. Ctrl+Z undoes it in one step. To find any command of a board or map by name, "
-            "type in the filter field at the top of the More sheet. To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or Ctrl+K. Box this branch has a Fill the boundary row that cycles seven colours, and Add a sticky note… pins up to 200 characters beside a topic; both export with the map."
+            "A branch can have its own structure, as in XMind.\n"
+            "## Structure a branch\n- A topic's menu, Structure, lays out the branch as a logic chart, org chart, tree table, timeline or fishbone.\n"
+            "- It also offers both sides, a tree to the right or left, or radial. The rest keeps its layout.\n"
+            "- The branch is laid out as one block, so nothing else overlaps it; Follow the map's layout takes it back.\n"
+            "- Ctrl+Z undoes it in one step.\n"
+            "## Boundaries and notes\n- To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or Ctrl+K.\n"
+            "- Box this branch has a Fill the boundary row that cycles seven colours.\n"
+            "- Add a sticky note… pins up to 200 characters beside a topic. Both export with the map.\n"
+            "## Find a command\n- To find any command of a board or map by name, type in the filter field at the top of the More sheet."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -55,16 +59,14 @@ CANVAS_TOPICS: list[dict] = [
             "circle topic", "chevron topic", "underline topic", "core idea shape",
         ),
         "body": (
-            "Beside a map's Layout picker, the line style picker draws every line "
-            "Curved, Straight or Elbow (right angles with rounded corners); a "
-            "topic's own line Shape in its strip still wins. Point at a line, or "
-            "select a topic, and each end of its line shows a hollow dot: drag it "
-            "round the topic to choose the side the line leaves or enters, in any "
-            "layout, and it stays on that side when either topic moves. "
-            "Double-click the dot, or the topic's menu, Lines, Line ends: back to "
-            "Auto, to let the layout choose again. A topic's Box picker offers "
-            "Rounded, Pill, Box, Ellipse, Circle, Hexagon, Diamond, Cloud, Chevron, Underline and "
-            "Plain, the words kept inside the shape. Ctrl+Z undoes each change."
+            "Choose how a map's lines and topic shapes are drawn.\n"
+            "## Line style\n- Beside a map's Layout picker, the line style picker draws every line Curved, Straight or Elbow.\n"
+            "- Elbow is right angles with rounded corners. A topic's own line Shape still wins.\n"
+            "## Line ends and shapes\n- Point at a line or select a topic, and each end shows a hollow dot.\n"
+            "- Drag it round the topic to choose the side the line leaves or enters; it stays there when topics move.\n"
+            "- Double-click the dot, or the topic's menu, Lines, Line ends: back to Auto, to let the layout choose again.\n"
+            "- A topic's Box picker offers Rounded, Pill, Box, Ellipse, Circle, Hexagon, Diamond, Cloud, Chevron, Underline and Plain, the words kept inside the shape.\n"
+            "- Ctrl+Z undoes each change."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -79,21 +81,18 @@ CANVAS_TOPICS: list[dict] = [
             "agreement error in a label",
         ),
         "body": (
-            "A callout is a few words in a bubble over a topic, as in XMind: a "
-            "topic's menu, Topic, Add a callout… writes it; double-click the bubble "
-            "to change it, or Remove the callout in the same menu. Add labels… in "
-            "the same group writes up to eight short tags, separated by commas, "
-            "drawn as a row under the topic's words; double-click the row to "
-            "change them. Stamps, in the topic's menu, adds a vote, a heart, a "
-            "star, an agree, a question or a hot, each with its count after the "
-            "labels; press a stamp on the topic to add yours, and press it "
-            "again takes yours back. Each stamp has a menu (the three dots "
-            "beside it): Remove one takes one off the count, Clear all takes "
-            "the stamp off, and Undo brings either back. Clear the stamps, in "
-            "the topic's menu, takes them all off. The map makes room for all three when it is "
-            "laid out, and the exports keep them. A label with a verb that does not "
-            "agree (He have a plan) gets a double line, and the topic's menu offers "
-            "the fix as one Undo step; it is checked on this computer."
+            "A callout is a few words in a bubble over a topic, as in XMind.\n"
+            "## Callouts and labels\n- A topic's menu, Topic, Add a callout… writes it. Double-click the bubble to change it.\n"
+            "- Remove the callout is in the same menu.\n"
+            "- Add labels… in the same group writes up to eight short tags, separated by commas, as a row under the words.\n"
+            "- Double-click the row to change them.\n"
+            "- A label whose verb does not agree (He have a plan) gets a double line.\n"
+            "- The topic's menu offers the fix as one Undo step. It is checked on this computer.\n"
+            "- The map makes room for all three when it is laid out, and the exports keep them.\n"
+            "## Stamps\n- Stamps, in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
+            "- Press a stamp on the topic to add yours, and press it again takes yours back.\n"
+            "- Each stamp's three-dot menu has Remove one and Clear all, and Undo brings either back.\n"
+            "- Clear the stamps, in the topic's menu, takes them all off."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -104,14 +103,15 @@ CANVAS_TOPICS: list[dict] = [
             "active layer", "which layer", "layer new items go on", "layer to the front", "send layer to back", "duplicate a layer",
         ),
         "body": (
-            "The current layer, as in draw.io: in a board's sidebar, Layers (also Ctrl+K, Board layers), press a "
-            "named layer's name and everything new (drawn, typed, pasted, imported "
-            "or placed from the library) goes on it; the row is tinted while it is "
-            "current. Press the name again, or its ⋯ menu's Stop drawing on it, "
-            "for no layer. A hidden or locked layer takes nothing new. Undo brings "
-            "a deleted item back on the layer it was on. The same menu has Bring the "
-            "layer to the front, Send the layer to the back (its items keep their "
-            "order) and Duplicate the layer (a copy on a new layer, one Undo)."
+            "The current layer works as in draw.io.\n"
+            "## Draw on a layer\n- In a board's sidebar, Layers (also Ctrl+K, Board layers), press a named layer's name.\n"
+            "- Everything new then goes on it, drawn, typed, pasted, imported or placed. Its row is tinted.\n"
+            "- Press the name again, or its ⋯ menu's Stop drawing on it, for no layer.\n"
+            "- A hidden or locked layer takes nothing new.\n"
+            "- Undo brings a deleted item back on the layer it was on.\n"
+            "## Order layers\n- Top is in front. Drag a layer row, or press Alt+Up and Alt+Down, to restack it.\n"
+            "- The same menu has Bring the layer to the front and Send the layer to the back (items keep order).\n"
+            "- Duplicate the layer copies it to a new layer, in one Undo."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -122,11 +122,12 @@ CANVAS_TOPICS: list[dict] = [
             "save panel layout", "workspaces", "which panels are open",
         ),
         "body": (
-            "Double-click a grouped item (or Ctrl+K, Edit inside the group) to edit inside it: the rest "
-            "of the board dims and cannot be clicked, swept or reached with Select all or Tab; the group's own "
-            "items select one at a time. Escape leaves it. Workspaces, in the View menu's Panels, save which "
-            "panels are open (the context bar, overview, search, Format and the sidebar with its tab) under a "
-            "name, and switch between up to eight; they are kept on this device."
+            "Double-click a grouped item (or Ctrl+K, Edit inside the group) to edit inside it.\n"
+            "## Inside a group\n- The rest of the board dims and cannot be clicked, swept or reached with Select all or Tab.\n"
+            "- The group's own items select one at a time.\n"
+            "- Escape leaves it.\n"
+            "## Workspaces\n- Workspaces, in the View menu's Panels, save which panels are open under a name, and switch between up to eight.\n"
+            "- That covers the context bar, overview, search, Format and the sidebar with its tab. They are kept on this device."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -137,14 +138,17 @@ CANVAS_TOPICS: list[dict] = [
             "expand a frame", "fold a frame", "find in this frame", "drop highlight on a frame",
         ),
         "body": (
-            "Tags: select a shape, drawing, connector or object and type words in the Format panel's Data tab "
-            "(Enter adds, a comma adds several, press a tag to remove it), or use Ctrl+K, Edit tags. In the "
-            "find bar (Ctrl+F) the tag list shows only one tag and dims everything without it; closing the bar "
-            "clears it. Collapse a frame with its Collapsed switch in the Format panel or Ctrl+K, Collapse this "
-            "frame: it folds to its title bar, hides what it holds and shows a count; Expand puts it back, each "
-            "as one Undo step, and export and presenting skip what is hidden. A frame outlines while you carry "
-            "an item over it. The find bar's frame button limits matches and Replace all to the frame holding "
-            "the selection or the middle of the view."
+            "Tag items, collapse or stack frames, and find within one.\n"
+            "## Tags\n- Select a shape, drawing, connector or object and type words in the Format panel's Data tab.\n"
+            "- Enter adds, a comma adds several, and you press a tag to remove it. Ctrl+K, Edit tags does too.\n"
+            "- In the find bar (Ctrl+F) the tag list shows only one tag and dims everything without it; closing the bar clears it.\n"
+            "## Frames\n- A frame's Collapsed switch in the Format panel, or Ctrl+K, Collapse this frame, folds it to its title bar.\n"
+            "- It hides what it holds and shows a count. Expand puts it back, and export and presenting skip hidden items.\n"
+            "- A frame outlines while you carry an item over it.\n"
+            "- Padding is the space between a box's edge and its words, or a frame's edge and its contents, in pixels.\n"
+            "- Stack makes a frame a lane: its contents stay in one column, 16 pixels apart (or its Padding).\n"
+            "- Add, move or resize something inside and the column closes up and the frame grows, as one Undo step.\n"
+            "## Find\n- The find bar's frame button limits matches and Replace all to the frame holding the selection or the middle of the view."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -155,15 +159,18 @@ CANVAS_TOPICS: list[dict] = [
             "maths on a board", "latex on a board", "equation in a shape", "dollar sign maths", "rich text in a shape", "list in a shape", "link in a shape", "bold in a shape label",
         ),
         "body": (
-            "Subscript and superscript on a board, in a text box that shows its markdown and in a shape's text: "
-            "write H~2~O for a lowered 2 and x^2^ for a raised one (no spaces between the marks; a doubled ~~ is still "
-            "strikethrough). To add them without typing the marks, select the words and choose Text style, then Subscript or Superscript. While you type you see the marks; when you finish they turn into small raised or lowered "
-            "characters, and an SVG or PNG export keeps them. Maths: put a formula between dollar signs, like $x^2 + \\frac{a}{b}$, in a "
-            "text box or a shape's text and it is typeset on the board (no space just inside the dollars, so \"$5 or $10\" stays plain); "
-            "an export carries the source words instead. Rich text in a shape: select a drawn shape, open Format, Text, Label, More, and switch on Rich text. "
-            "Its words are then read as markdown, so a dash starts a list, a deeper indent nests it, two stars on each side make "
-            "bold, one star makes italic, a backtick on each side makes code, and [words](address) makes a link; links open in a new tab and only web, mail and phone addresses work. Labels you "
-            "have not ticked stay plain. An SVG, PNG or PDF export draws rich words as they look: rows, bullets, bold and italic."
+            "Subscript and superscript on a board work in a text box showing markdown and in a shape's text.\n"
+            "## Raised and lowered text\n- Write H~2~O for a lowered 2 and x^2^ for a raised one, with no spaces. A doubled ~~ is still strikethrough.\n"
+            "- To add them without typing the marks, select the words and choose Text style, then Subscript or Superscript.\n"
+            "- While you type you see the marks; when you finish they turn into small raised or lowered characters, and an SVG or PNG export keeps them.\n"
+            "## Maths\n- Put a formula between dollar signs, like $x^2 + \\frac{a}{b}$, and it is typeset on the board.\n"
+            "- No space just inside the dollars, so \"$5 or $10\" stays plain. An export carries the source words.\n"
+            "## Rich text\n- Rich text in a shape: select a drawn shape, open Format, Text, Label, More, and switch on Rich text.\n"
+            "- Its words are then read as markdown: a dash starts a list and a deeper indent nests it.\n"
+            "- Two stars each side make bold, one star italic, a backtick code, and [words](address) a link.\n"
+            "- Links open in a new tab, and only web, mail and phone addresses work.\n"
+            "- Labels you have not ticked stay plain.\n"
+            "- An SVG, PNG or PDF export draws rich words as they look: rows, bullets, bold and italic."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -175,11 +182,13 @@ CANVAS_TOPICS: list[dict] = [
             "isometric cube", "curly bracket", "uml component", "double arrow", "data storage",
         ),
         "body": (
-            "Drawn shapes are a set of 40 outlines in the shape picker (Insert, Shape picker, or Ctrl+K and type the name) and in the "
-            "Library tab under Drawn shapes: cylinder, tube, cube, callout, step, UML actor and lifeline, folder, note, tape, document, "
-            "process, the flowchart and UML sets, arrows, brackets and isometric tiles. Unlike a stretched picture, one is drawn again when you resize it, so a step keeps the size "
-            "of its notch and a folder its tab. Edit a point or turn it and it is stretched like any other shape from then on. A draw.io "
-            "file with shape=cylinder3, cube, step, umlActor and the rest brings them in as these shapes, and Export, draw.io writes them back."
+            "Drawn shapes are a set of 40 outlines in the shape picker and in the Library tab under Drawn shapes.\n"
+            "## Find them\n- Use Insert, Shape picker, or Ctrl+K and type the name.\n"
+            "- They include cylinder, tube, cube, callout, step, UML actor and lifeline, folder, note, tape and document.\n"
+            "- Also process, the flowchart and UML sets, arrows, brackets and isometric tiles.\n"
+            "## Resize and import\n- Unlike a stretched picture, one is drawn again when you resize it, so a step keeps the size of its notch and a folder its tab.\n"
+            "- Edit a point or turn it and it is stretched like any other shape from then on.\n"
+            "- A draw.io file with shape=cylinder3, cube, step, umlActor and the rest brings them in as these shapes, and Export, draw.io writes them back."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -190,14 +199,14 @@ CANVAS_TOPICS: list[dict] = [
             "place a text box without a mouse", "edit a sticky with enter", "board without a mouse",
         ),
         "body": (
-            "Making and writing on a board without a pointer: press N, T or F to hold "
-            "the Sticky note, Text or Frame tool, then Enter to drop one in the middle "
-            "of the view (Insert, Sticky note does too). Tab walks the items; Enter on a selected "
-            "text box or sticky puts the caret at the end of its words, and Enter on a "
-            "selected shape writes in it, as does typing a letter or digit (press Escape first "
-            "to use the letter as a tool key). Escape leaves the words. Ctrl+Alt+Y (Edit, Repeat last move, "
-            "turn or resize) does the last move, turn or resize again to what is selected now. "
-            "The first time you hold each tool a one-line hint says what it does; it shows once per tool on this device."
+            "Make and write things on a board without a pointer.\n"
+            "## Make\n- Press N, T or F to hold the Sticky note, Text or Frame tool, then Enter to drop one in the middle.\n"
+            "- Insert, Sticky note does too.\n"
+            "- Ctrl+Alt+Y (Edit, Repeat last move, turn or resize) does the last move, turn or resize again to what is selected now.\n"
+            "- The first time you hold each tool a one-line hint says what it does; it shows once per tool on this device.\n"
+            "## Write\n- Tab walks the items. Enter on a selected text box or sticky puts the caret at the end of its words.\n"
+            "- Enter or typing a letter or digit writes in a selected shape. Press Escape first to use a tool key.\n"
+            "- Escape leaves the words."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -208,19 +217,18 @@ CANVAS_TOPICS: list[dict] = [
             "ink", "draw a line", "wobbly pen", "thick and thin", "clean up", "replay", "gif",
         ),
         "body": (
-            "The pen and the marker draw smoothed ink: the line you make is evened out, "
-            "and with a pen or stylus it is thicker where you press harder. With a mouse or "
-            "a finger the width follows how fast you draw. A dashed pen keeps the plain "
-            "stroke. A free line or arrow with a hollow end (diamond, circle, square) stops "
-            "at the end's edge instead of running through it. To tidy a rough shape, select the "
-            "pen stroke and choose Edit, Clean up the drawn shape (or find it in the command "
-            "palette): a stroke drawn as a line, arrow, rectangle, ellipse, triangle or diamond "
-            "becomes that shape in the same colour and width, as one Undo step. A scribble that "
-            "is none of them stays as it is. To watch a board being drawn, choose Edit, Replay "
-            "the pen drawing: the pen strokes disappear and come back one by one in the order "
-            "you drew them (with reduced motion on, it skips to the finished board). Export, "
-            "GIF saves the same thing as an animated picture. The Format panel's width control "
-            "and turning a pen stroke work on smoothed ink too, each as one Undo step."
+            "The pen and the marker draw smoothed ink.\n"
+            "## Smoothing\n- The line is evened out, and with a pen or stylus it is thicker where you press harder.\n"
+            "- With a mouse or a finger the width follows how fast you draw.\n"
+            "- A dashed pen keeps the plain stroke.\n"
+            "- A free line or arrow with a hollow end (diamond, circle, square) stops at the end's edge instead of running through it.\n"
+            "## Clean up\n- Select a pen stroke and choose Edit, Clean up the drawn shape, or find it in the command palette.\n"
+            "- A line, arrow, rectangle, ellipse, triangle or diamond stroke becomes that shape, as one Undo step.\n"
+            "- A scribble that is none of them stays as it is.\n"
+            "## Replay\n- Edit, Replay the pen drawing brings the strokes back one by one in the order you drew them.\n"
+            "- With reduced motion on, it skips to the finished board.\n"
+            "- Export, GIF saves the same thing as an animated picture.\n"
+            "- The Format panel's width control and turning a pen stroke work on smoothed ink too, each as one Undo step."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -231,11 +239,10 @@ CANVAS_TOPICS: list[dict] = [
             "sketch style", "drawn by hand", "wobbly lines",
         ),
         "body": (
-            "The hand-drawn look, as in Excalidraw: a board's View menu, Hand-drawn "
-            "look, draws every shape and connector with rough strokes, the same "
-            "each time it is drawn. One shape can differ: its Format panel's Style "
-            "tab has Hand-drawn. The pen and the highlighter are drawn as you drew "
-            "them, and a mind map keeps its own lines. Exports keep the look."
+            "The hand-drawn look, as in Excalidraw: a board's View menu, Hand-drawn look, draws every shape and connector with rough strokes, the same each time it is drawn.\n"
+            "## One shape\n- One shape can differ: its Format panel's Style tab has Hand-drawn.\n"
+            "- The pen and the highlighter are drawn as you drew them, and a mind map keeps its own lines.\n"
+            "- Exports keep the look."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -246,13 +253,16 @@ CANVAS_TOPICS: list[dict] = [
             "frame opacity", "status bar", "board zoom", "selection count",
         ),
         "body": (
-            "Finishing touches on a board, in the Format panel. Text shadow (Text, Paragraph, More) puts a soft shadow "
-            "behind the words of a shape or a text box. Glass adds a glossy sheen to a drawn "
-            "shape, next to Shadow. Picture, under Fill's More, pours an image you choose into a drawn shape, "
-            "cut to its outline; the x beside it takes it out. Flip mirrors a sticky, a picture or a "
-            "frame left to right or top to bottom, and a sticky's words stay readable. A frame "
-            "has an Opacity slider. The View menu's Status bar shows the zoom, the tool and "
-            "how many items are selected; it is off until you switch it on."
+            "Finishing touches on a board are in the Format panel.\n"
+            "## Effects\n- Text shadow (Text, Paragraph, More) puts a soft shadow behind the words of a shape or a text box.\n"
+            "- Glass adds a glossy sheen to a drawn shape, next to Shadow.\n"
+            "- Glass covers the top half over fill and line, and never takes a click.\n"
+            "- Picture, under Fill's More, pours an image you choose into a drawn shape, cut to its outline; the x beside it takes it out.\n"
+            "- Flip mirrors a sticky, a picture or a frame left to right or top to bottom, and a sticky's words stay readable.\n"
+            "- A frame has an Opacity slider.\n"
+            "- Opacity under Effects sets how see-through any whole item is.\n"
+            "- Shadow has Offset X and Y and a blur, in pixels, for how far the soft shadow sits.\n"
+            "## Status bar\n- The View menu's Status bar shows the zoom, the tool and how many items are selected; it is off until you switch it on."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -265,24 +275,18 @@ CANVAS_TOPICS: list[dict] = [
             "merge cells", "split a cell", "striped rows", "resize a row", "paste a markdown table",
         ),
         "body": (
-            "A table on a board, as in draw.io: Insert, Table places three rows of "
-            "three cells, the first a header. Double-click a cell to type in it; "
-            "Tab and Shift+Tab go to the next and previous cell, Enter keeps the "
-            "words, Escape drops them. Right-click the table for Add a row below or "
-            "above, Add a column to the right or left, Widen or Narrow this column, "
-            "Equal column widths, Taller or Shorter row, Equal row heights, "
-            "Delete this row or column (at the cell you pressed last), First row "
-            "as a header and Striped rows. Drag a line between two columns or two "
-            "rows to size them, one Undo step per drag; the menu rows do the same "
-            "from the keyboard. Shift-click a second cell to pick a block, then "
-            "Merge cells in the menu joins them into one cell with their words; "
-            "Split cell on a merged cell undoes it. Striped rows (also in the Format "
-            "panel) tints every other body row, on the board and in an export. "
-            "Paste a Markdown table (pipes and a dashed rule) or cells copied from a "
-            "sheet onto the board and it becomes a table. Resize it by its handles; "
-            "columns and rows share the size equally until you drag a line. "
-            "Pointing at a table while you drag a connector's end shows a connection point at each side of every row, so "
-            "a connector can join one row; add or delete a row and the connectors on the rows below it stay on the same row."
+            "A table on a board, as in draw.io: Insert, Table places three rows of three cells, the first a header.\n"
+            "## Type in cells\n- Double-click a cell to type in it; Tab and Shift+Tab go to the next and previous cell, Enter keeps the words, Escape drops them.\n"
+            "- Resize it by its handles; columns and rows share the size equally until you drag a line.\n"
+            "## Rows, columns and merging\n- Right-click a table to add a row or column, widen or narrow, make widths or heights equal, or delete.\n"
+            "- The menu acts at the cell pressed last. It also has First row as a header and Striped rows.\n"
+            "- Drag a line between two columns or two rows to size them, one Undo step per drag; the menu rows do the same from the keyboard.\n"
+            "- Shift-click a second cell to pick a block, then Merge cells joins them into one cell with their words.\n"
+            "- Split cell on a merged cell undoes it.\n"
+            "- Striped rows (also in the Format panel) tints every other body row, on the board and in an export.\n"
+            "## Paste and connect\n- Paste a Markdown table (pipes and a dashed rule) or cells copied from a sheet onto the board and it becomes a table.\n"
+            "- Dragging a connector's end over a table shows a connection point at each side of every row.\n"
+            "- Add or delete a row and connectors on the rows below stay on the same row."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -294,15 +298,19 @@ CANVAS_TOPICS: list[dict] = [
             "draw a polygon", "insert polygon", "polygon tool", "click the corners of a shape",
         ),
         "body": (
-            "Insert, Polygon draws a new one: click each corner, double-click or press Enter to close it (Backspace takes the last corner back, Escape cancels). It is one Undo step and its corners are connection points. "
-            "Edit shape points, in a straight-sided shape's More, the right-click Arrange and Ctrl+K, shows a square "
-            "handle on each corner. Drag a handle to move that corner (it snaps to the grid when the grid is on), "
-            "press the outline to add a corner there and drag it, press a corner without moving to take it out "
-            "(three stay). The connectors on the shape follow. Each change is one Undo, Escape during a drag puts the corner "
-            "back, and Escape otherwise finishes. A shape with curves, an open line or two outlines has no corners to edit. "
-            "Connection points are separate: Format, Arrange, Connection points lists them. Pick one to hold it on the outline (On outline) "
-            "so it stays on the edge when the shape is resized, nudge it by pixels, add one or remove the chosen one (Enter on Add puts one after the chosen point), each change one Undo step; "
-            "a draw.io file's points, with their pixel offsets, come in and go back out."
+            "Edit a shape's corners and its connection points.\n"
+            "## Draw a polygon\n- Insert, Polygon draws a new one: click each corner, double-click or press Enter to close it (Backspace takes the last corner back, Escape cancels).\n"
+            "- It is one Undo step and its corners are connection points.\n"
+            "## Edit corners\n- Edit shape points, in a straight-sided shape's More, the right-click Arrange and Ctrl+K, shows a square handle on each corner.\n"
+            "- Drag a handle to move that corner (it snaps to a grid that is on), or press the outline to add one and drag it.\n"
+            "- Press a corner without moving to take it out; three stay.\n"
+            "- The connectors on the shape follow.\n"
+            "- Each change is one Undo, Escape during a drag puts the corner back, and Escape otherwise finishes.\n"
+            "- A shape with curves, an open line or two outlines has no corners to edit.\n"
+            "## Connection points\n- Connection points are separate: Format, Arrange, Connection points lists them.\n"
+            "- Pick one to hold it On outline, so it stays on the edge when resized, or nudge it by pixels.\n"
+            "- You can add one or remove the chosen one (Enter on Add puts one after the chosen point).\n"
+            "- Each change is one Undo step, and a draw.io file's points, with pixel offsets, come in and go back out."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -314,18 +322,15 @@ CANVAS_TOPICS: list[dict] = [
             "diagram fill", "diagram opacity", "solid diagram boxes",
         ),
         "body": (
-            "A live Mermaid diagram on a board: Insert, Diagram, Diagram builder... opens the "
-            "block editor on a sample; Done places it at its drawing's shape. "
-            "It is any Mermaid diagram (flowchart, sequence, class, state, Gantt, pie "
-            "and the rest), drawn as a note draws it and redrawn with the theme. "
-            "Select it and the Format panel's Style tab sets its Fill colour, Fill opacity "
-            "and Line opacity (0 to 100; 100 is a fully solid fill), and the boxes redraw. "
-            "Double-click it to change it in the block editor (Source is one button away); "
-            "a mistake shows the reason in the "
-            "box instead of a picture. Turn into shapes, in the editor's ... menu, replaces "
-            "a flowchart, state, class or sequence diagram with shapes and connectors "
-            "you can move one by one (Ctrl+Z puts the diagram back). Insert, Diagram, Mermaid, "
-            "draw.io or board SVG brings a diagram in as shapes straight away; a Mermaid style line's fill and stroke colour the shape, a linkStyle stroke its connector."
+            "A live Mermaid diagram on a board: Insert, Diagram, Diagram builder... opens the block editor on a sample; Done places it at its drawing's shape.\n"
+            "## Make and edit\n- It is any Mermaid diagram (flowchart, sequence, class, state, Gantt, pie and the rest), drawn as a note draws it and redrawn with the theme.\n"
+            "- Select it, and the Format panel's Style tab sets Fill colour, Fill opacity and Line opacity.\n"
+            "- Both opacities run 0 to 100, where 100 is solid, and the boxes redraw.\n"
+            "- Double-click it to change it in the block editor (Source is one button away); a mistake shows the reason in the box instead of a picture.\n"
+            "## Turn into shapes\n- Turn into shapes, in the editor's ... menu, replaces a flowchart, state, class or sequence diagram.\n"
+            "- Its shapes and connectors move one by one, and Ctrl+Z puts the diagram back.\n"
+            "- Insert, Diagram, Mermaid, draw.io or board SVG brings a diagram in as shapes straight away.\n"
+            "- A Mermaid style line's fill and stroke colour the shape, and a linkStyle stroke its connector."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -336,20 +341,25 @@ CANVAS_TOPICS: list[dict] = [
             "mmd", "flowchart", "insert a diagram", "diagram in a note", "diagram on a board", "mind map diagram",
         ),
         "body": (
-            "The Diagram builder makes a flowchart, mind map, timeline, sequence, Gantt, pie, state, class or ER diagram "
-            "from blocks. Mermaid is only its file format. Every door is the same row, "
-            "Diagram builder, with the same icon; in Documents and the Library's document list, the flow arrow button beside New. Ctrl+K, Diagram builder, and Find anything, Tools "
-            "and features and Quick access list it too. Over a note, document or Chat box, "
-            "Insert (or / then diagram) opens the builder and Done saves a diagram file and writes a link to it, "
-            "[[Title]] after a !, which draws the diagram. Over a board or a mind map, Insert, Diagram, Diagram builder adds a diagram object "
-            "to double-click later. Anywhere else, and in the Library's Create, New, Diagram, it "
-            "opens the builder empty, and Done saves a new diagram file; Open an existing diagram there lists yours. Cancel changes nothing. "
-            "On a flowchart, the picture outlines the block you point at and the ones picked. "
-            "You can drag a shape from the Add strip onto the picture (onto a block to add it after that block and connect them), "
-            "drag a block on the picture to move it, and drag on empty space to pick the blocks you touch (Shift adds, Shift+click toggles, Space and drag, or right-drag, pans). "
-            "Drop onto a group's box to add or move into it. Pick or point at a block and its four round handles show: drag the round handle on any side to another block "
-            "or a group to connect them, or to empty space for a new connected block; a click on one adds a joined block (Enter, then click, connects). "
-            "Double-click a block, an arrow or a group's border or title to rename it in place; click a group's border or title to pick it. Right-click any of them (long press on a phone) for a menu; a picked arrow takes Enter to change its words and Delete, and a dot at either end drags to another block. A connector row's words (or Enter) go to its block; its ... opens the menu."
+            "The Diagram builder makes a flowchart, mind map, timeline, sequence, Gantt, pie, state, class or ER diagram from blocks. Mermaid is only its file format.\n"
+            "## Open the builder\n- Every door is the same Diagram builder row and icon. In Documents and the Library's document list, it is the flow arrow beside New.\n"
+            "- Ctrl+K, Diagram builder, and Find anything, Tools and features and Quick access list it too.\n"
+            "- Over a note, document or Chat box, use Insert, or / then diagram. Done saves a diagram file and draws it through a link to it.\n"
+            "- Over a board or a mind map, Insert, Diagram, Diagram builder adds a diagram object to double-click later.\n"
+            "- In the Library's Create, New, Diagram, and elsewhere, the builder opens empty, and Done saves a new diagram file.\n"
+            "- Open an existing diagram there lists yours.\n"
+            "- Cancel changes nothing.\n"
+            "## Move and connect blocks\n- On a flowchart, the picture outlines the block you point at and the ones picked.\n"
+            "- Drag a shape from the Add strip onto the picture. Onto a block, it adds after that block and connects them.\n"
+            "- Drag a block on the picture to move it. Drag on empty space to pick the blocks you touch.\n"
+            "- Shift adds, Shift+click toggles, and Space and drag, or right-drag, pans.\n"
+            "- Drop onto a group's box to add or move into it.\n"
+            "- Point at or pick a block for four round handles. Drag the round handle to another block or group to connect them.\n"
+            "- Drag it to empty space for a new connected block. A click on one adds a joined block (Enter, then click, connects).\n"
+            "## Rename and menus\n- Double-click a block, an arrow or a group's border or title to rename it in place; click a group's border or title to pick it.\n"
+            "- Right-click a block, arrow or group (long press on a phone) for a menu.\n"
+            "- A picked arrow takes Enter to change its words and Delete, and a dot at either end drags to another block.\n"
+            "- A connector row's words (or Enter) go to its block; its ... opens the menu."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -361,30 +371,34 @@ CANVAS_TOPICS: list[dict] = [
             "diagram keyboard", "mmd", "diagram file", "add a block", "add a box", "add a shape to a diagram",
         ),
         "body": (
-            "Add a block: N, a shelf tile or Add; /diagram opens the builder in a document. "
-            "Picture opens first, blocks at its left. List gives the blocks list the room instead; "
-            "Source and Split show text; Ctrl+Z undoes "
-            "either. Add shows the last shape you used: press it to add one, or press its arrow "
-            "for every shape and its key. Connect to... on a block draws an "
-            "arrow: pick a block, or type a new name to make it. Drag a block: "
-            "another's top or bottom puts it before or after, its middle joins "
-            "them, a group's body takes it inside. A block's connector reads Start to Next and its label. "
-            "The shape swatch picks it. A divider sizes the blocks and the picture (drag or "
-            "arrows; Shift for more). Direction (a menu) turns the flow (... on a phone). An empty one lists "
-            "three steps: Add a shape, Name it, Connect it. "
-            "The corner bar zooms (Zoom in, Zoom out, Fit), as do Ctrl+wheel and a pinch; "
-            "its percentage is typeable and 100% is the drawing's own size; Shift+arrow keys pan. "
-            "Shift+click picks a range, Ctrl+click adds one; Escape lets go of the pick; a bar offers Delete, "
-            "Duplicate, Box them, Select all, Clear; any picked grip moves all. "
-            "Press or drag a block from the shelf onto the picture to join the nearest box (touch: hold); long press one for its menu. "
-            "Keys "
-            "on a block: arrows walk, Enter renames, N adds a Box, 1 to 9 the other shapes, Shift+N the last one, G adds a group, C or J joins, "
-            "K colours, ? lists keys, Delete removes, Alt+Up and Alt+Down reorder, Alt+Right nests, Alt+Left lifts. "
-            "Suggest (... on a phone) starts one: Templates (then Use this template), From my notes "
-            "and Describe it (a model; dimmed with none). A blank diagram becomes "
-            "the suggestion; else blocks arrive as ghosts: "
-            "Tab takes one, Shift+Tab lets it go, Enter adds those taken and "
-            "Escape drops them; Ctrl+Z undoes the whole addition. Kind asks before it clears blocks. More: next topic."
+            "Edit a diagram as blocks.\n"
+            "## Choose the view\n- Picture opens first, blocks at its left.\n"
+            "- List gives the blocks list the room instead; Source and Split show text; Ctrl+Z undoes either.\n"
+            "- A divider sizes the blocks and the picture (drag or arrows; Shift for more).\n"
+            "- Direction (a menu) turns the flow (... on a phone).\n"
+            "- The corner bar zooms (Zoom in, Zoom out, Fit), as do Ctrl+wheel and pinch. Shift+arrow keys pan.\n"
+            "- Its percentage is typeable; 100% is the drawing's own size.\n"
+            "## Add and connect blocks\n- Add a block: N, a shelf tile or Add.\n"
+            "- /diagram opens the builder in a document.\n"
+            "- Add shows the last shape you used: press it to add one, or press its arrow for every shape and its key.\n"
+            "- Connect to... on a block draws an arrow: pick a block, or type a new name to make it.\n"
+            "- Press or drag a block from the shelf onto the picture to join the nearest box (touch: hold).\n"
+            "- Drag a block: another's top or bottom puts it before or after, its middle joins them, a group's body takes it inside.\n"
+            "## Change blocks\n- A block's connector reads Start to Next and its label.\n"
+            "- The shape swatch picks it.\n"
+            "- An empty one lists three steps: Add a shape, Name it, Connect it.\n"
+            "- Shift+click picks a range, Ctrl+click adds one; Escape lets go of the pick.\n"
+            "- The bar has Delete, Duplicate, Box them, Select all, Clear. Any picked grip moves all.\n"
+            "- Long press for a block's menu.\n"
+            "- Kind asks before it clears blocks.\n"
+            "## Keys on a block\n- Arrows walk, Enter renames, N adds a Box, 1 to 9 the other shapes, Shift+N the last one.\n"
+            "- G adds a group, C or J joins, K colours, ? lists keys, Delete removes.\n"
+            "- Alt+Up and Alt+Down reorder, Alt+Right nests, Alt+Left lifts.\n"
+            "## Suggestions\n- Suggest (... on a phone) starts one: Templates (then Use this template), From my notes, Describe it.\n"
+            "- Describe it is dimmed with no model.\n"
+            "- A blank diagram takes it whole. Else ghosts arrive: Tab takes one, Shift+Tab lets it go.\n"
+            "- Enter adds those taken, Escape drops them, Ctrl+Z undoes the whole addition.\n"
+            "- More: next topic."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -395,16 +409,29 @@ CANVAS_TOPICS: list[dict] = [
             "diagram too small", "turn it sideways", "diagram direction", "diagram fit", "blocks list phone",
         ),
         "body": (
-            "The list says Your blocks, in the order the chart flows; its foot has Add block and Connect. A block sits under the one that points at it, "
-            "indented where it branches, and a block made by Connect to... lands under its siblings, so an org chart reads like the chart. "
-            "Add block joins the new box to the picked (or last) one. Alt+Up and Alt+Down swap a block with its neighbour in the chain (a branch says to drag its grip). "
-            "A block's arrows share one line under it; press one for its menu: the line (arrow, line, dotted, thick, Both ways), Colour… and Reverse direction. "
-            "With two or more blocks picked, the bar also has Colour (K) and Connect, which draws an arrow from the first picked to the second. "
-            "Fit stops at readable text (11 px) and the picture scrolls past it. In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture. A tall chart in a wide pane offers Turn it sideways once; Direction is a menu of Down, Right, Up and Left, and Shift turns it back one step. "
-            "[ and ] fold the list and the picture to a rail. On a phone, once there is an arrow (another kind: a block), Blocks list opens the list as a sheet. "
-            "In Source, Tab indents and Shift+Tab takes it back, Escape leaves the text, Ctrl+Z steps the blocks' history, and a red line number is the line an error names; its note has Undo the last edit. Ctrl+Space lists words; Enter takes one. "
-            "In the bar Left and Right walk the buttons; the ... menu has Look, Save as and Copy as. On the picture Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister, Ctrl+D copies, Ctrl+A picks all, Delete removes, Ctrl+F or / finds by name, and a double press on empty space adds a box. "
-            "New diagram's Title names the document Done makes; left blank, it is the kind and first label, such as Flowchart: Start, (2) after a taken name."
+            "The list, Your blocks, in the order the chart flows, sits beside the picture.\n"
+            "## The blocks list\n- Its foot has Add block and Connect.\n"
+            "- A block sits under the one that points at it, indented where it branches.\n"
+            "- A block made by Connect to... lands under its siblings, as in an org chart.\n"
+            "- Add block joins the new box to the picked (or last) one.\n"
+            "- Alt+Up and Alt+Down swap a block with its neighbour in the chain (a branch says to drag its grip).\n"
+            "## Arrows and selection\n- A block's arrows share one line under it. Press one for its menu: the line, Colour… and Reverse direction.\n"
+            "- The line can be arrow, line, dotted, thick or Both ways.\n"
+            "- With two or more blocks picked, the bar also has Colour (K) and Connect, which draws an arrow from the first picked to the second.\n"
+            "- On a phone, once there is an arrow (another kind: a block), Blocks list opens the list as a sheet.\n"
+            "## The picture\n- Fit stops at readable text (11 px) and the picture scrolls past it.\n"
+            "- In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture.\n"
+            "- A tall chart in a wide pane offers Turn it sideways once. Direction is a menu of Down, Right, Up and Left.\n"
+            "- Shift turns back. [ and ] fold the list and the picture to a rail.\n"
+            "- On the picture, Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister.\n"
+            "- Ctrl+D copies, Ctrl+A picks all, Delete removes and Ctrl+F or / finds by name.\n"
+            "- Double press empty space: a new box.\n"
+            "## Source and the bar\n- In Source, Tab indents and Shift+Tab takes it back, Escape leaves the text, and Ctrl+Z steps the blocks' history.\n"
+            "- A red line number is the line an error names, and its note has Undo the last edit.\n"
+            "- Ctrl+Space lists words; Enter takes one.\n"
+            "- In the bar Left and Right walk the buttons; the ... menu has Look, Save as and Copy as.\n"
+            "- New diagram's Title names the document Done makes.\n"
+            "- If left blank, it is the kind and first label, such as Flowchart: Start, with (2) after a taken name."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -415,11 +442,14 @@ CANVAS_TOPICS: list[dict] = [
             "chart from csv", "save chart as svg", "save chart as png", "slash chart", "chart this", "chart my notes", "graph my notes",
         ),
         "body": (
-            "The \"/\" menu's Chart takes pasted values (a label and a number a line, or CSV), draws a bar, line, area, pie, scatter, histogram or table chart, "
-            "and adds it to the note as a chart block that draws in the note view. Press a drawn chart to change its values or "
-            "its kind. Save as SVG, PNG or CSV is under the chart. Chat and Ask draw one too: \"chart this:\" with the values after it "
-            "(or after an answer that lists them), or \"chart my notes on running\" for the measure those notes share, one point a note; "
-            "the answer's Save as a note keeps it as a chart block."
+            "The \"/\" menu's Chart takes pasted values (a label and a number a line, or CSV).\n"
+            "## Make one\n- It draws a bar, line, area, pie, scatter, histogram or table chart.\n"
+            "- In the note view, it is a chart block.\n"
+            "- Press a drawn chart to change its values or its kind.\n"
+            "- Save as SVG, PNG or CSV is under the chart.\n"
+            "## Ask Chat or Ask\n- Chat and Ask draw one too: \"chart this:\" with the values after it, or after an answer that lists them.\n"
+            "- \"chart my notes on running\" charts the measure those notes share, one point a note.\n"
+            "- The answer's Save as a note keeps it as a chart block."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -430,24 +460,27 @@ CANVAS_TOPICS: list[dict] = [
             "mermaid timeline", "mermaid sequence", "sequence diagram", "diagram kinds",
         ),
         "body": (
-            "Kind, in the Title row (first in the toolbar elsewhere), is a menu of Flowchart, Sequence, Mind map and Timeline, "
-            "each with a small picture; one starts an empty diagram of that kind. Box this block (its ... menu) or Box them (picked blocks) "
-            "adds a group round. Blocks draw flowcharts, mind maps, timelines and sequence diagrams: the source's "
-            "first word says which, and the bar offers that kind's blocks. A mind map has a branch "
-            "and a leaf (B and N) under its centre; a second Branch in a row sits beside it. A timeline has a section, a period and an event "
-            "(S, P and E), events inside their period. A sequence diagram has an actor, "
-            "participant, message, reply, async, lost, note, loop, alt, opt, parallel, critical and break (A, P, M, R, Y, X, T, "
-            "L, G, O, U, C and B); a first message adds the two participants it needs, an alt its else and a parallel box its and. The pane works as a flowchart's: "
-            "drag a block to move or nest it, double-click a name, the ... menu, "
-            "arrows, Enter, Delete, Alt+arrows, Ctrl+Z. A line the "
-            "blocks do not show stays put, and a diagram they cannot read (a second mind "
-            "map centre, a sequence box, more than 120 blocks) opens in Source with its picture. "
-            "On a sequence, mind map or timeline picture a press picks a part, a double press, Enter or F2 renames it, Delete removes it, "
-            "Alt+Up or Down moves it; a mind map or timeline part dragged onto another lands before, after or in it. On a sequence "
-            "a head dragged sideways reorders, a drag from one lifeline to another adds a message, and the + at a gap opens the Add menu; "
-            "from the keyboard, Insert in the blocks list adds a step under the selected one, + on the picture. "
-            "A suggestion of its own kind arrives as ghosts to take; "
-            "one of another kind says so and is left out when the diagram has blocks, and replaces a blank one. Hand-drawn look, under Look in the ... menu, sketches any; press it again to take it back."
+            "Blocks draw flowcharts, mind maps, timelines and sequence diagrams.\n"
+            "## Choose the kind\n- Kind, in the Title row (first in the toolbar elsewhere), is a menu of Flowchart, Sequence, Mind map and Timeline, each with a small picture.\n"
+            "- One starts an empty diagram of that kind.\n"
+            "- The source's first word says the kind, and the bar offers its blocks.\n"
+            "- Box this block (its ... menu) or Box them (picked blocks) adds a group round.\n"
+            "## Blocks by kind\n- A mind map has a branch and a leaf (B and N) under its centre. A second Branch in a row sits beside it.\n"
+            "- A timeline has a section, a period and an event (S, P and E), events inside their period.\n"
+            "- Sequence: actor, participant, message, reply, async, lost, note, loop, alt, opt, parallel, critical and break (A, P, M, R, Y, X, T, L, G, O, U, C and B).\n"
+            "- A first message adds its two participants, an alt its else, a parallel its and.\n"
+            "## Edit parts\n- The pane works as a flowchart's: drag a block to move or nest it, double-click a name, the ... menu, arrows, Enter, Delete, Alt+arrows, Ctrl+Z.\n"
+            "- On a sequence, mind map or timeline picture a press picks a part, a double press, Enter or F2 renames it.\n"
+            "- Delete removes it and Alt+Up or Down moves it. A mind map or timeline part dragged onto another lands before, after or in it.\n"
+            "- On a sequence a head dragged sideways reorders, and a drag from one lifeline to another adds a message.\n"
+            "- The + at a gap opens the Add menu.\n"
+            "- From the keyboard, Insert in the blocks list adds a step under the selected one, + on the picture.\n"
+            "## What it cannot show\n- A line the blocks do not show stays put.\n"
+            "- A diagram the blocks cannot read opens in Source with its picture.\n"
+            "- That means a second mind map centre, a sequence box, or over 120 blocks.\n"
+            "- A suggestion of its own kind arrives as ghosts to take.\n"
+            "- One of another kind says so and is left out when the diagram has blocks, and replaces a blank one.\n"
+            "- Hand-drawn look, under Look in the ... menu, sketches any; press it again to take it back."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -458,13 +491,15 @@ CANVAS_TOPICS: list[dict] = [
             "gantt title", "date format", "pie title", "chart title", "ask for a pie slice", "ask for a transition",
         ),
         "body": (
-            "A Gantt chart, pie chart, state, class or ER diagram is blocks too, and the bar offers that kind's own. "
-            "On a Gantt chart and a pie chart, Title is a block of its own, and a Gantt chart's Date format is another: "
-            "press Title or Date format in the bar, then rename it like any block. The source keeps what you wrote until you change that block. "
-            "The Ask box works on all five: add task Test under Build, add slice Cats 30, set Review to 5d, add transition from Idle to Done, "
-            "add relation from Order to Customer. Suggestions list a slice named twice, an empty section, a second title, "
-            "or a state, class or entity with nothing joined to it, each with a button that removes it. "
-            "Suggest, Templates has one starter for each kind: Launch plan, Where the time goes, Order states, Shop classes and Shop data."
+            "A Gantt chart, pie chart, state, class or ER diagram is blocks too, and the bar offers that kind's own.\n"
+            "## Edit the blocks\n- On a Gantt and a pie chart, Title is a block of its own, and a Gantt chart's Date format is another.\n"
+            "- Press Title or Date format in the bar, then rename it like any block.\n"
+            "- The source keeps what you wrote until you change that block.\n"
+            "## Ask and suggestions\n- The Ask box works on all five: add task Test under Build, add slice Cats 30, set Review to 5d.\n"
+            "- Or add transition from Idle to Done, or add relation from Order to Customer.\n"
+            "- Suggestions list a slice named twice, an empty section, a second title, or a state, class or entity with nothing joined.\n"
+            "- Each has a button that removes it.\n"
+            "- Suggest, Templates has one starter per kind: Launch plan, Where the time goes, Order states, Shop classes and Shop data."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -476,27 +511,27 @@ CANVAS_TOPICS: list[dict] = [
             "copy as mermaid", "diagram on a board", "zoom a diagram", "add a block on a phone",
         ),
         "body": (
-            "The block editor opens wherever a Mermaid diagram is drawn. In a document's Live view, "
-            "a diagram has an Edit as blocks button on its corner (always shown on touch): "
-            "it opens the editor in a window you can move and size, and Done puts the changes back "
-            "in that diagram's fence alone. Cancel, Escape and the X "
-            "ask before dropping changes. On a board, double-click a diagram object. In Chat or Ask, "
-            "a reply's diagram has Open as a diagram and a ... menu under it. "
-            "Type ![[name]] in a note or a document to draw that diagram there, with a "
-            "line that opens it. That menu, one on a Live diagram's corner and the editor's ... menu have Save as (SVG, PNG) "
-            "and Copy as (Picture, Mermaid, SVG). A diagram's Library card "
-            "has the same pictures in its menu; its page has Export in its head, and Download .mmd, in the ... menu, saves the text. Source, beside Cancel, shows "
-            "the text with the picture; a diagram the blocks cannot draw, or one over 120 blocks, opens there. "
-            "/diagram and a board's Insert list your diagrams, then New diagram: an empty builder whose Done embeds that file. "
-            "The palette's New diagram window opens on a three-box starter; Clear, in the ... menu, empties it. "
-            "On the last box, Tab adds a joined box; on any other, Tab moves on. Shift+Tab selects its source, F6 leaves the blocks and Ctrl+Enter keeps the diagram. "
-            "The Keys button in its foot, or ? outside a text field, lists every key. "
-            "On a phone, and in Sequence, Mind map and Timeline, the shapes are one Add button that opens a sheet of them; pinch to "
-            "zoom, drag to move, double tap to fit. Save to Library, under Save as in the ... menu "
-            "and on a diagram's corner beside Edit as blocks, keeps a copy as a diagram in the Library; "
-            "a notice offers to replace the fence with a link, or to link a board's diagram to it; "
-            "nothing changes until you press it. Attach a Library diagram to Chat and the model "
-            "reads its source; its card opens it."
+            "The block editor opens wherever a Mermaid diagram is drawn.\n"
+            "## Open the editor\n- In a document's Live view, a diagram has an Edit as blocks button on its corner (always shown on touch).\n"
+            "- The editor opens in a window you can move and size, and Done changes that diagram's fence alone.\n"
+            "- Cancel, Escape and the X ask before dropping changes.\n"
+            "- On a board, double-click a diagram object.\n"
+            "- In Chat or Ask, a reply's diagram has Open as a diagram and a ... menu under it.\n"
+            "- Type ![[name]] in a note or a document to draw that diagram there, with a line that opens it.\n"
+            "- /diagram and a board's Insert list your diagrams, then New diagram: an empty builder whose Done embeds that file.\n"
+            "## Save and copy\n- That menu, a Live diagram's corner menu and the editor's ... menu have Save as (SVG, PNG) and Copy as (Picture, Mermaid, SVG).\n"
+            "- A diagram's Library card menu has the same pictures.\n"
+            "- Its page has Export in its head, and Download .mmd, in the ... menu, saves the text.\n"
+            "- Save to Library, under Save as and beside Edit as blocks, keeps a copy as a diagram in the Library.\n"
+            "- A notice offers to replace the fence with a link, or to link a board's diagram. Nothing changes until you press it.\n"
+            "- Attach a Library diagram to Chat and the model reads its source; its card opens it.\n"
+            "## Inside the editor\n- Source, beside Cancel, shows the text with the picture. A diagram blocks cannot draw, or over 120 blocks, opens there.\n"
+            "- The palette's New diagram window opens on a three-box starter; Clear, in the ... menu, empties it.\n"
+            "- Tab adds a joined box on the last box; on any other, Tab moves on.\n"
+            "- Shift+Tab selects its source, F6 leaves the blocks and Ctrl+Enter keeps the diagram.\n"
+            "- The Keys button in its foot, or ? outside a text field, lists every key.\n"
+            "- On a phone, and in Sequence, Mind map and Timeline, the shapes are one Add button that opens a sheet.\n"
+            "- There, pinch to zoom, drag to move, double tap to fit."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -508,17 +543,24 @@ CANVAS_TOPICS: list[dict] = [
             "diagram history", "ai diagram edit",
         ),
         "body": (
-            "Ask, at the top of a flowchart's blocks list, changes it from a sentence: add Refund after In stock? No, "
-            "rename Warehouse to Fulfilment, connect one block to another, move a block into a group, or remove one. "
-            "With no model a rule reads it; with a model on, the model writes the same kind of change. "
-            "It shows first: what it does, and a picture of both with added in green, removed in red and dotted, "
-            "and changed in amber. Apply makes it (Ctrl+Z undoes it in one step); Discard leaves the diagram as it was. "
-            "Suggestions, under Ask, opens like a fold (its arrow turns) and lists what looks wrong: an arrow out of a decision with no words, a decision with "
-            "one way out, a block with no way out or joined to nothing, blocks with the same words (one row numbers them), a group "
-            "holding one block. Each row's button shows its fix the same way. A mind map, timeline or sequence has Ask too (add Rent under Budget, add event Launch under 2024, add message Pay from Shop to Bank; rename, move and remove work too), and Suggestions: a topic repeated, a period with no events, a participant that never sends. On a diagram document every Apply is "
-            "a named version (AI: added Refund). Versions..., in the ... menu, lists them: tick two to Compare, or "
-            "one to compare it with now, and Restore puts one back; Named only hides the plain saves. "
-            "Suggest, Templates lists the ones you use most first; on a diagram with blocks it offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes."
+            "Ask, at the top of a flowchart's blocks list, changes it from a sentence.\n"
+            "## Ask for a change\n- Try add Refund after In stock? No, or rename Warehouse to Fulfilment.\n"
+            "- You can also connect one block to another, move a block into a group, or remove one.\n"
+            "- With no model a rule reads it; with a model on, the model writes the same kind of change.\n"
+            "- It shows what it does first, with added in green, removed in red and dotted, and changed in amber.\n"
+            "- Apply makes it (Ctrl+Z undoes it in one step); Discard leaves the diagram as it was.\n"
+            "- A mind map, timeline or sequence has Ask too: add Rent under Budget, add event Launch under 2024, add message Pay from Shop to Bank.\n"
+            "- Rename, move and remove work there too.\n"
+            "## Suggestions\n- Suggestions, under Ask, opens like a fold (its arrow turns) and lists what looks wrong.\n"
+            "- It finds a decision arrow with no words, a decision with one way out, and a block with no way out or joined to nothing.\n"
+            "- It finds blocks with the same words (one row numbers them) and a group holding one block.\n"
+            "- Each row's button shows its fix the same way.\n"
+            "- For a mind map, timeline or sequence it finds a topic repeated, a period with no events, a participant that never sends.\n"
+            "- Suggest, Templates lists the ones you use most first.\n"
+            "- On a diagram with blocks it offers Add its blocks (as ghosts) or Replace the diagram, which Ctrl+Z undoes.\n"
+            "## Versions\n- On a diagram document every Apply is a named version (AI: added Refund).\n"
+            "- Versions..., in the ... menu, lists them. Tick two to Compare, or one to compare it with now.\n"
+            "- Restore puts one back, and Named only hides the plain saves."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -530,16 +572,18 @@ CANVAS_TOPICS: list[dict] = [
             "placeholder", "placeholders", "%name%", "tooltip", "hover text", "show a value in a label",
         ),
         "body": (
-            "Edit data, as in draw.io: select one shape, line, connector, text box, "
-            "picture, frame or table and open the Format panel's Data tab (or Edit "
-            "data in the command palette). Add a property gives a name and a "
-            "value; a name starts with a letter. Changes save as you leave a field, "
-            "each one Undo step, and the values stay with the item. Type %name% in a "
-            "shape's or connector's words to show that value there (a name it does not "
-            "have stays as typed). %date% shows today's date and %page% the title of the "
-            "frame the item sits in, unless the item has a value of that name. A shape or connector can take a Tooltip, shown "
-            "when the pointer rests on it. Find on the board reads the values too. "
-            "Style as text (Ctrl+E) shows the item's look as JSON; Apply style checks it and saves it as one Undo step."
+            "Edit data, as in draw.io, keeps named values on an item.\n"
+            "## Add values\n- Select one shape, line, connector, text box, picture, frame or table and open the Data tab.\n"
+            "- Edit data in the command palette does too.\n"
+            "- Add a property gives a name and a value; a name starts with a letter.\n"
+            "- Changes save as you leave a field, each one Undo step, and the values stay with the item.\n"
+            "## Use them\n- Type %name% in a shape's or connector's words to show that value. A name it lacks stays as typed.\n"
+            "- %date% shows today's date and %page% the frame's title, unless the item has its own value.\n"
+            "- A shape or connector can take a Tooltip, shown when the pointer rests on it.\n"
+            "- Find on the board reads the values too.\n"
+            "- Style as text (Ctrl+E) shows the item's look as JSON; Apply style checks it and saves it as one Undo step.\n"
+            "- Properties are kept in exports too.\n"
+            "- Style as text leaves out the path, ends, words and properties."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -552,25 +596,20 @@ CANVAS_TOPICS: list[dict] = [
             "change the colour of a shape", "outline colour",
         ),
         "body": (
-            "Colours on a board: every colour button (a shape's Fill and Border on its "
-            "bar and in the Format panel, text, and the draw colour) opens one menu. "
-            "For a shape it names both, Fill and Border, with a dot of each: press "
-            "the other to set it instead. Same as fill (or Same as border) makes "
-            "them one colour and Swap trades them, each one Undo step. Recent "
-            "holds your last eight picks on this device, above the board's colours. "
-            "Palettes you saved from the Library show below the board's colours, one row each, then 24 preset and 40 more colours. "
-            "Custom takes a colour typed or pasted: a hex box (#rgb, #rrggbb, "
-            "#rrggbbaa, rgb() or hsl()) and Red, Green and Blue boxes. Opacity, "
-            "a slider and a number, sets how solid that colour is: the fill's for "
-            "a Fill, the line's for a Border or line, the text's for text. "
-            "Filled off keeps the fill's colour and Filled on brings it back; "
-            "From screen (where the browser has it) takes any colour on the screen. Pick from the board is the "
-            "eyedropper: the next click takes a colour instead of doing what it "
-            "would, from a shape (its fill, or its border with Alt or Take a shape's border), "
-            "a line, a text box or any colour button, and Escape stops it. A fill "
-            "that is off shows dimmed; picking a colour turns it on. Ctrl+Alt+D "
-            "(Set as default style) keeps the selected shape's, connector's, text box's or pen stroke's look "
-            "as the board's default for new ones; Clear the default style undoes it."
+            "Every colour button on a board opens one menu.\n"
+            "## Fill and border\n- For a shape it names both, Fill and Border, with a dot of each: press the other to set it instead.\n"
+            "- Same as fill (or Same as border) makes them one colour and Swap trades them, each one Undo step.\n"
+            "- Filled off keeps the fill's colour and Filled on brings it back; From screen (where the browser has it) takes any colour on the screen.\n"
+            "- A fill that is off shows dimmed; picking a colour turns it on.\n"
+            "## Pick a colour\n- Recent holds your last eight picks on this device, above the board's colours.\n"
+            "- Palettes you saved from the Library show below the board's colours, one row each, then 24 preset and 40 more colours.\n"
+            "- Custom takes a colour typed or pasted: a hex box (#rgb, #rrggbb, #rrggbbaa, rgb() or hsl()) and Red, Green and Blue boxes.\n"
+            "## Opacity and defaults\n- Opacity, a slider and a number, sets how solid the colour is, for a fill, border, line or text.\n"
+            "- Pick from the board is the eyedropper: the next click takes a colour, and Escape stops it.\n"
+            "- From a shape it takes the fill, or the border with Alt or Take a shape's border. Lines, text and buttons work too.\n"
+            "- Ctrl+Alt+D (Set as default style) keeps this look as the board's default for new items.\n"
+            "- It applies to shapes, connectors, text boxes and pen strokes. Clear the default style undoes it.\n"
+            "- Highlighter strokes take the default style too."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
