@@ -1352,9 +1352,7 @@ html.is-farewell {
   align-items: center;
   gap: var(--space-3);
 }
-.memory-row.is-off {
-  opacity: 0.7;
-}
+/* Off is the struck, muted words alone: fading the whole row took them to 3:1. */
 .memory-row.is-off .memory-text {
   text-decoration: line-through;
   color: var(--muted);
@@ -1374,6 +1372,14 @@ html.is-farewell {
   border-left: 3px solid var(--accent);
   font-size: var(--text-md);
   overflow-wrap: anywhere;
+}
+.memory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
 }
 .memory-text {
   /* Never narrower than a few words: its presses wrap under it on a phone (one word a line at 390 without this). */

@@ -876,17 +876,16 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
   overflow-y: auto;
 }
 
-/* A widget's body stops at its height: the alarms listed scroll in their own box and Set alarm stays at the foot (L-ui-modernisation-2870). */
-.dash-body .clock-list.clock-alarms {
-  max-height: calc(var(--control-h-lg) * 3.5);
+/* A widget's body stops at its height, too short for the alarms and the form at once (L-ui-modernisation-2870): with
+   alarms listed the form is behind New alarm, and open it takes the list's place, so Set alarm is in view. */
+.clock-alarm-new,
+.dash-body .has-alarms > .clock-alarm:not(.is-open),
+.dash-body .has-alarms:has(> .is-open) > :is(.clock-list, .clock-alarm-new) {
+  display: none;
 }
-
-.dash-body .clock-alarm > .clock-actions {
-  position: sticky;
-  /* Past the body's own 4px, or the day chips showed under the button. */
-  bottom: calc(-1 * var(--space-1));
-  padding-bottom: var(--space-1);
-  background: var(--modal-bg-opaque);
+.dash-body .has-alarms > .clock-alarm-new {
+  display: inline-flex;
+  align-self: start;
 }
 
 /* The chart maker's values box (L171): full width, monospace so columns line up. */

@@ -494,7 +494,7 @@
   }
 
   //: The form at the foot: a time, a label, the days; it also edits the alarm a row's menu sends it.
-  function alarmForm() {
+  function alarmForm(opener) {
     let editing = null;
     const form = clockEl("form", "clock-new clock-alarm");
     const heading = clockEl("h3", "muted clock-heading", "New alarm");
@@ -540,17 +540,21 @@
     cancel.classList.add("hidden");
     //: A time to start from, so the field never reads empty: the next full hour.
     const suggest = () => (time.value = `${String((new Date(Date.now()).getHours() + 1) % 24).padStart(2, "0")}:00`);
-    const edit = (alarm) => {
+    //: `open` is the widget's: with alarms listed the form is closed behind New alarm (L-ui-modernisation-2870).
+    const edit = (alarm, open = Boolean(alarm)) => {
+      const held = form.contains(document.activeElement);
+      form.classList.toggle("is-open", open);
       editing = alarm;
       clockText(heading, alarm ? "Edit alarm" : "New alarm");
       clockFace(set, alarm ? "ph:check Save changes" : "ph:alarm Set alarm", alarm ? "Save the alarm" : "Set the alarm");
-      cancel.classList.toggle("hidden", !alarm);
+      cancel.classList.toggle("hidden", !open);
       if (alarm) time.value = alarm.time;
       else suggest();
       label.value = alarm?.label || "";
       for (const [day] of buttons) pick(day, Boolean(alarm?.days.includes(day)));
       note.textContent = "";
-      if (alarm) time.focus();
+      if (open) time.focus();
+      else if (held) opener.focus();
     };
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -576,8 +580,10 @@
     const list = clockEl("ul", "clock-list clock-alarms");
     list.setAttribute("aria-label", "Alarms");
     const empty = clockEl("p", "muted clock-empty", "No alarms yet. Set one below and it rings like a reminder.");
-    const form = alarmForm();
-    pane.append(list, empty, form.form);
+    const opener = smallButton("ph:plus New alarm", "Set a new alarm", () => form.edit(null, true));
+    opener.classList.add("clock-alarm-new");
+    const form = alarmForm(opener);
+    pane.append(opener, list, empty, form.form);
     const items = new Map();
     let rows = null;
     let reading = false;
@@ -586,6 +592,7 @@
       clockSync(list, items, rows.map((a) => [a.id, () => alarmItem(form)]));
       for (const row of rows) items.get(row.id).paint(row);
       empty.classList.toggle("hidden", rows.length > 0);
+      pane.classList.toggle("has-alarms", rows.length > 0);
     };
     //: Read again only when something moved (a write here, or a new list of reminders).
     const paint = () => {

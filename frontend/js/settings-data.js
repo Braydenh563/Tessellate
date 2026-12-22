@@ -1405,7 +1405,7 @@
       : "The exports folder could not be read.";
     for (const file of files) {
       const row = document.createElement("li");
-      row.className = "row exports-row";
+      row.className = "exports-row";
       const name = document.createElement("span");
       name.className = "exports-name";
       name.textContent = file.filename;

@@ -641,7 +641,7 @@
           no.textContent = "No thanks";
           no.addEventListener("click", () => answer(false));
 
-          row.append(text, tag, yes, no);
+          row.append(text, tag, memoryActions(yes, no));
           return row;
         }
 
@@ -695,7 +695,7 @@
           renderMemorySettings();
         });
 
-        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), toggle, remove);
+        row.append(text, memoryActions(memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), toggle, remove));
         return row;
       })
     );
@@ -791,3 +791,11 @@
   Object.assign(SC, { pickJsonFile, textToInputs, textToSteps });
   Object.assign(window, { renderSessions, lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
 })();
+//: A memory row's presses stay together, at the row's end, on whichever line they land (DESIGN.md "A row in a Settings list").
+function memoryActions(...presses) {
+  const box = document.createElement("span");
+  box.className = "memory-actions";
+  box.append(...presses.filter(Boolean));
+  return box;
+}
+

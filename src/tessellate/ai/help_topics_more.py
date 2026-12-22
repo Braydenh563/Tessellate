@@ -685,7 +685,7 @@ MORE_TOPICS: list[dict] = [
             "total, fastest and slowest named), Pause and Reset. Space starts and pauses, L laps, R resets. Alarm: a time, a label "
             "and repeat days (none rings once), then Set alarm. Each row has an on/off switch, when it next rings, Edit, Delete, "
             "and while ringing Snooze 10 min and Dismiss. An alarm is an ordinary reminder, and its changes undo. The Dashboard's "
-            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each. The "
+            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each, and with alarms listed there, New alarm opens the form. The "
             "Dashboard's Focus timer is a separate ring: 5, 15, 25, 50 or 60 minutes, or any length from 1 to 180 (minus and plus "
             "step one minute below 10 and five above), a chime, Breaks, and today's focused minutes. While the app is locked "
             "nothing is announced; a timer that ran out speaks after you unlock. Settings, Account & security, Show timers and "
