@@ -571,7 +571,7 @@ async function watchMoves(page) {
         const move = { t: Math.round(performance.now()), kind: to.kind || '', x: Math.round(to.x), y: Math.round(to.y), was: at, pose: to.pose, how: 'place', from: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') };
         window.__moves.push(move);
         at = [move.x, move.y];
-        queueMicrotask(() => { move.how = document.getElementById('nm-buddy')?.classList.contains('nmb-poofing') ? 'poof' : nmb.anim?.playState === 'running' ? 'go' : 'place'; });
+        queueMicrotask(() => { move.how = document.getElementById('nm-buddy')?.classList.contains('nmb-poofing') ? 'poof' : nmb.anim?.playState === 'running' ? 'go' : 'place'; move.route = document.getElementById('nm-buddy')?.dataset.route || ''; });
       }
       spot = to;
     } });

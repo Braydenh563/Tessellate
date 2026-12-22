@@ -318,10 +318,12 @@
     if (!Number.isFinite(nmb.x) || nmb.perch === "errand" || nmb.outOfSight) return false;
     if (nmb.glue && (nmb.glue.lost || nmb.glue.held)) return false;
     if (!nameMarkBuddySupported()) return false;
-    if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H * Number(nmb.legs !== "peek")) return false;
+    //: Riding a card half under a bar it is clipped with it, not off the window: the card is still there (as the look, `cut`).
+    if (!nmb.ride && (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H * Number(nmb.legs !== "peek"))) return false;
     const buddy = document.getElementById("nm-buddy");
     if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
-    return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
+    const seen = nmb.ride?.lo ? obstacles.filter((b) => b.bottom + 4 > nmb.ride.lo) : obstacles;
+    return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(seen, nmb.spot) : seen, nmb.legs);
   }
 
   //: **The controls under its face, as drawn now** (L-world-class-900: the face covered the Graph's options
@@ -331,7 +333,7 @@
   //: A point above `cut` (the ride's clip line, `nameMarkBuddyCheck`) is behind the shutter, not drawn: a card
   //: scrolled up under the bars found the top bar's tabs under the hidden face and stepped it off the card
   //: (companionsmooth: 4 of 4 runs, off the card in 1; companionreact: its night tick met that walk, 3 of 14).
-  function nameMarkBuddyFaceControls(buddy, cut = -Infinity) {
+  function nameMarkBuddyFaceControls(buddy, cut = nmb.ride?.lo ?? -Infinity) {
     const face = buddy.querySelector(".nm-buddy-face");
     const box = face?.getBoundingClientRect();
     if (!box || !box.width) return [];
@@ -348,8 +350,12 @@
       if (control && !control.closest("#nm-buddy")) found.add(control);
     }
     //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
-    if (found.size) nameMarkBuddyIndexReset();
-    return [...found].map((el) => el.getBoundingClientRect());
+    //: On a place you put it, what may lie behind it there may here too: a landing before a wide field was kept, then sent off (L-general-3762).
+    //: Not what came up over the page since (a toast, a menu): it steps aside from those at any width.
+    const under = [...found].map((el) => [el, el.getBoundingClientRect()]).filter(([el, box]) => nmb.perch !== "yours"
+      || el.matches(".toast, .modal-card, .action-menu") || nameMarkBuddyYoursObstacles([box], nmb.spot).length);
+    if (under.length) nameMarkBuddyIndexReset();
+    return under.map(([, box]) => box);
   }
 
   //: **A scroll has put words under it** (L-ui-modernisation-1360): a perch is chosen clear and a list moves under it. Read once per

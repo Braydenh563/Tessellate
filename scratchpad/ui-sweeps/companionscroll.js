@@ -16,7 +16,9 @@ const { boot, fillLock, watchMoves } = require('./lib.js');
 const OUT = process.env.OUT || `${process.env.SCRATCH || require('os').tmpdir()}/companion-scroll-trace.json`;
 const SHOT = process.env.SHOT || '';
 (async () => {
-  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
+  const { browser, page, ctx } = await boot({ viewport: { width: 1440, height: 900 } });
+  // RATE=4: the runner's speed (CI failed once at it, the card's own redraw landing late).
+  if (process.env.RATE) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.RATE) });
   // Enough notes to scroll.
   const have = await page.evaluate(async () => (await apiJson('/entries?limit=50')).length || 0).catch(() => -1);
   if (have >= 0 && have < 14) {

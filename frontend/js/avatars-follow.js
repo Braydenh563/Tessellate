@@ -4,15 +4,20 @@
   const K = window.AvatarKit;
   const { NMB_CURVE, NMB_H, NMB_STANCES, NMB_W, nameMarkBuddyGlueBand, nameMarkBuddyNoTravel, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nmb } = K;
   //: The same panel drawn again, not whatever is in its place now (INBOX 521: a board's note's path found a map's topic, and
-  //: it sat in the air at the note's offset from it). A list's row is found by its own `data-id` too: it comes back with a
-  //: state class on it (`rail-subject`, `row-shell`).
+  //: it sat in the air at the note's offset from it). A list's row is found by its own `data-id` first: it comes back with a
+  //: state class on it (`rail-subject`, `row-shell`), or lower with a new row above it (its old place is another note's card).
+  //: What it stands on (`nmb.spot`) is that row too, or its next step aside held on to the old one and left it on nothing.
   function nameMarkBuddyPanelAgain(g) {
     if (g.el.isConnected || !g.sel) return;
     try {
       const id = g.el.dataset?.id;
       let again = document.querySelector(g.sel);
-      if (id && again?.className !== g.cls) again = document.querySelector(`${g.sel.replace(/:nth-of-type\(\d+\)$/, "")}[data-id="${CSS.escape(id)}"]`);
-      if (again && (id || again.className === g.cls) && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) g.el = again;
+      if (id && again?.dataset.id !== id) again = document.querySelector(`${g.sel.replace(/:nth-of-type\(\d+\)$/, "")}[data-id="${CSS.escape(id)}"]`);
+      if (again && (id || again.className === g.cls) && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) {
+        if (nmb.spot?.anchor === g.el) nmb.spot.anchor = again;
+        if (nmb.spot?.edge?.el === g.el) nmb.spot.edge = { ...nmb.spot.edge, el: again };
+        g.el = again;
+      }
     } catch (e) {
       // A selector the page no longer parses: the panel is simply gone.
     }

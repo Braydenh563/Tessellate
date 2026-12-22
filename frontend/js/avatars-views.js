@@ -151,6 +151,8 @@
     //: that its perch is clear (companion dive 1107: New note covered 6.1 s, Attach 7 s on a phone).
     if ((nmb.perch === "bar" || nmb.perch === "hang") && !nmb.away) {
       nmb.tab = tab;
+      //: This page's words are under it as a scroll's would be: that look asks about them too (L-general-3763).
+      nmb.wordsAt = -1;
       //: Unless this tab has a spot of yours kept for it (L-general-76: after a reload it stayed on the
       //: dashboard's bar and Notes' kept perch was never taken, 2 runs of 3 at 1280x720): it goes there.
       //: Either way it looks again once there (companion dive 1107).
