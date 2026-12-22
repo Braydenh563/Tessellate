@@ -356,7 +356,9 @@ def test_the_ocr_workspace_is_found_by_its_name_and_pinches():
     # Continuous about the pointer, and two fingers on a touch screen too
     # (WORLD_CLASS_PLAN 28.4 row 3, scratchpad/ui-sweeps/ocr79.js).
     # One zoom a frame, about where the last event of it was (INBOX 1415).
-    assert "ocrZoomAbout(ocrShownZoom() * Math.exp(-delta / 500), last.clientX, last.clientY);" in lib
+    # The rate is the graph's and the boards' since 2026-12-22: at the pane's own (0.002 a pixel) a trackpad pinch was "tedious".
+    assert "(ocrWheel.pending || 0) + zoomWheelDelta(event)" in lib
+    assert "ocrZoomAbout(ocrShownZoom() * 2 ** doublings, ocrWheel.x, ocrWheel.y" in lib
     assert 'pane.addEventListener("touchmove", (event) => {' in lib
 
 

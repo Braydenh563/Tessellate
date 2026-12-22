@@ -143,6 +143,36 @@ const layout = (page) => page.evaluate(() => {
   });
   check("the marks on the paper are at least 3:1", ratio >= 3, `${ratio.toFixed(2)}:1`);
 
+  // A trackpad pinch: many small Ctrl wheel events. Far enough in one or two gestures, and the point under it stays.
+  const zoom = await page.evaluate(async () => {
+    const pane = document.getElementById("ocr-page-pane");
+    const img = document.getElementById("ocr-image");
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    ocrSetZoom(null);
+    await wait(100);
+    const b = pane.getBoundingClientRect();
+    const [x, y] = [Math.round(b.left + b.width * 0.6), Math.round(b.top + b.height * 0.3)];
+    const at = () => { const r = img.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height, r.width, r.height]; };
+    const from = at();
+    let events = 0;
+    while (ocrShownZoom() < 3 && events < 300) {
+      pane.dispatchEvent(new WheelEvent("wheel", { deltaY: -(2 + (events % 7)), ctrlKey: true, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      events += 1;
+      await wait(8);
+      if (events % 4 === 0) await wait(20);
+    }
+    await wait(60);
+    const to = at();
+    ocrSetZoom(null);
+    return { events, drift: Math.hypot((to[0] - from[0]) * to[2], (to[1] - from[1]) * to[3]), from: Math.round((from[2] / img.naturalWidth) * 100) };
+  });
+  check("a pinch goes from fit to 300% in 60 events", zoom.events <= 60, `${zoom.events} from ${zoom.from}%`);
+  check("and holds the point under it", zoom.drift < 1, `${zoom.drift.toFixed(2)}px`);
+  await page.keyboard.press("Control+=");
+  const stepped = await page.evaluate(() => ocrZoom !== null);
+  await page.keyboard.press("Control+0");
+  check("Ctrl with + and 0 zoom the page", stepped && (await page.evaluate(() => ocrZoom === null)));
+
   // Find never takes the text away, and Escape steps back one thing at a time.
   const rows = () => page.evaluate(() => [...document.querySelectorAll("#ocr-region-list > li")].filter((li) => li.checkVisibility()).length);
   const all = await rows();

@@ -1063,8 +1063,8 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "OCR workspace: open any image or PDF beside the text read from it, from a "
             "file in the Library, from See text on the page in a picture's right-click menu or viewer, "
-            "from Commands or Quick access (search ocr), or by pasting a picture into it. A pinch, two fingers on a touch screen "
-            "or Ctrl and the wheel zooms the page about the pointer. Where "
+            "from Commands or Quick access (search ocr), or by pasting a picture into it. A pinch or Ctrl "
+            "and the wheel zooms the page about the pointer; a double-click goes from fit to 100% and back. Where "
             "Tesseract or RapidOCR read it, drag across the words on the page "
             "to select them; Ctrl+C copies them in reading order. Find in what "
             "was read marks every match, and Enter or its arrows step through them. "

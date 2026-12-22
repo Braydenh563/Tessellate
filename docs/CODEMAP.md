@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10779, frontend ids 3139, CSS sections 553, backend routes 910, backend modules 17180, test files 5199, tests 34232, plan headings 683, app scripts 44, boot scripts 59, script files 691.
+Counts: frontend functions 10780, frontend ids 3139, CSS sections 553, backend routes 910, backend modules 17180, test files 5199, tests 34234, plan headings 683, app scripts 44, boot scripts 59, script files 691.
 
-## Frontend functions (10779)
+## Frontend functions (10780)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8103,50 +8103,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `escape` | frontend/js/library-ocr-wire.js:269 |
+| `escape` | frontend/js/library-ocr-wire.js:282 |
 | `isFilesOver` | frontend/js/library-ocr-wire.js:27 |
 | `isNarrow` | frontend/js/library-ocr-wire.js:7 |
-| `keyDown` | frontend/js/library-ocr-wire.js:288 |
+| `keyDown` | frontend/js/library-ocr-wire.js:301 |
 | `ocrMarkRegion` | frontend/js/library-ocr-wire.js:44 |
 | `ocrShowFiles` | frontend/js/library-ocr-wire.js:16 |
 | `ocrStartFiles` | frontend/js/library-ocr-wire.js:26 |
-| `pasted` | frontend/js/library-ocr-wire.js:314 |
+| `pasted` | frontend/js/library-ocr-wire.js:327 |
 | `press` | frontend/js/library-ocr-wire.js:8 |
 | `wireFiles` | frontend/js/library-ocr-wire.js:29 |
-| `wireFind` | frontend/js/library-ocr-wire.js:194 |
+| `wireFind` | frontend/js/library-ocr-wire.js:207 |
 | `wireMarking` | frontend/js/library-ocr-wire.js:51 |
-| `wireView` | frontend/js/library-ocr-wire.js:160 |
-| `wireZoom` | frontend/js/library-ocr-wire.js:106 |
+| `wireView` | frontend/js/library-ocr-wire.js:173 |
+| `wireZoom` | frontend/js/library-ocr-wire.js:108 |
 
-### frontend/js/library-ocr-workspace.js (26)
+### frontend/js/library-ocr-workspace.js (27)
 
 | Name | File:line |
 |---|---|
 | `ocrApplyZoom` | frontend/js/library-ocr-workspace.js:408 |
-| `ocrBuildScrollPages` | frontend/js/library-ocr-workspace.js:634 |
+| `ocrBuildScrollPages` | frontend/js/library-ocr-workspace.js:638 |
 | `ocrFitStage` | frontend/js/library-ocr-workspace.js:301 |
-| `ocrKeepCentre` | frontend/js/library-ocr-workspace.js:481 |
-| `ocrLoadReaders` | frontend/js/library-ocr-workspace.js:768 |
+| `ocrHold` | frontend/js/library-ocr-workspace.js:448 |
+| `ocrKeepCentre` | frontend/js/library-ocr-workspace.js:485 |
+| `ocrLoadReaders` | frontend/js/library-ocr-workspace.js:772 |
 | `ocrNaturalScale` | frontend/js/library-ocr-workspace.js:404 |
 | `ocrOpenSibling` | frontend/js/library-ocr-workspace.js:178 |
 | `ocrRenderRail` | frontend/js/library-ocr-workspace.js:102 |
 | `ocrRenderRailSwitch` | frontend/js/library-ocr-workspace.js:11 |
-| `ocrScrollToPage` | frontend/js/library-ocr-workspace.js:696 |
-| `ocrSetViewMode` | frontend/js/library-ocr-workspace.js:571 |
-| `ocrShownZoom` | frontend/js/library-ocr-workspace.js:434 |
+| `ocrScrollToPage` | frontend/js/library-ocr-workspace.js:700 |
+| `ocrSetViewMode` | frontend/js/library-ocr-workspace.js:575 |
+| `ocrShownZoom` | frontend/js/library-ocr-workspace.js:437 |
 | `ocrSizeStage` | frontend/js/library-ocr-workspace.js:318 |
-| `ocrStepPage` | frontend/js/library-ocr-workspace.js:736 |
-| `ocrStepZoom` | frontend/js/library-ocr-workspace.js:464 |
-| `ocrStoredViewMode` | frontend/js/library-ocr-workspace.js:546 |
-| `ocrSyncPager` | frontend/js/library-ocr-workspace.js:710 |
-| `ocrSyncViewButtons` | frontend/js/library-ocr-workspace.js:560 |
-| `ocrSyncZoomButtons` | frontend/js/library-ocr-workspace.js:501 |
-| `ocrTearDownScroll` | frontend/js/library-ocr-workspace.js:616 |
-| `ocrToggleFit` | frontend/js/library-ocr-workspace.js:493 |
+| `ocrStepPage` | frontend/js/library-ocr-workspace.js:740 |
+| `ocrStepZoom` | frontend/js/library-ocr-workspace.js:468 |
+| `ocrStoredViewMode` | frontend/js/library-ocr-workspace.js:550 |
+| `ocrSyncPager` | frontend/js/library-ocr-workspace.js:714 |
+| `ocrSyncViewButtons` | frontend/js/library-ocr-workspace.js:564 |
+| `ocrSyncZoomButtons` | frontend/js/library-ocr-workspace.js:505 |
+| `ocrTearDownScroll` | frontend/js/library-ocr-workspace.js:620 |
+| `ocrToggleFit` | frontend/js/library-ocr-workspace.js:497 |
 | `ocrVisibleStages` | frontend/js/library-ocr-workspace.js:308 |
 | `ocrWatchPane` | frontend/js/library-ocr-workspace.js:370 |
-| `ocrWatchScroll` | frontend/js/library-ocr-workspace.js:671 |
-| `ocrZoomAbout` | frontend/js/library-ocr-workspace.js:448 |
+| `ocrWatchScroll` | frontend/js/library-ocr-workspace.js:675 |
+| `ocrZoomAbout` | frontend/js/library-ocr-workspace.js:457 |
 | `openOcrWorkspace` | frontend/js/library-ocr-workspace.js:207 |
 
 ### frontend/js/library-pick.js (5)
@@ -42120,7 +42121,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34232)
+## Tests (34234)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -47323,7 +47324,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_xmind_import.py | 4 |
 | tests/test_yes_forms_l715.py | 3 |
 | tests/test_zoom_frame_1508.py | 3 |
-| tests/test_zoom_wheel_delta.py | 3 |
+| tests/test_zoom_wheel_delta.py | 5 |
 | tests/test_zoom_wrap_1717.py | 20 |
 
 ## Plan headings (683)

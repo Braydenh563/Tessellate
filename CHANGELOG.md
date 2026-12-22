@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Zooming a page in the OCR workspace with a trackpad: a pinch goes as far as it does on a board and the graph (from fit to 300% took 254 small steps, now 42), holds the point under the pointer, and reaches 400%; a double-click goes from fit to 100% and back, and Ctrl with +, - and 0 zoom the page. The picture viewer's pinch goes at the same rate.
 - **OCR workspace, redesigned:** the picture and its text stand side by side at the same size (the text had a third of the room), with one tool row in the order of the work, one kebab, and one highlighted next step: Read, then Save.
 - OCR workspace: a word you point at or put the caret in is marked in the picture, and the other way round; words the reader was unsure of are underlined and F8 steps through them.
 - OCR workspace: corrections save themselves and say so, wait for the connection when there is none, and undo; closing the workspace threw them away.

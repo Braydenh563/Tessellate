@@ -103,46 +103,59 @@
 
   // --- zoom ------------------------------------------------------------------------
 
+  const ocrWheel = { pending: null, hold: null, at: 0, x: 0, y: 0 };
+
   function wireZoom() {
     const pane = $("ocr-page-pane");
     press("ocr-zoom-level", () => ocrSetZoom(ocrZoom === 1 ? null : 1));
     press("ocr-zoom-fit", ocrToggleFit);
     press("ocr-zoom-in", () => ocrStepZoom(1));
     press("ocr-zoom-out", () => ocrStepZoom(-1));
-    //: **A pinch zooms the page** (the owner, 2026-10-10). A trackpad pinch
-    //: reaches the page as `wheel` events with `ctrlKey` and a few pixels
-    //: each; a Ctrl+mouse notch is about 100, a factor of about 1.2.
-    //: Continuous and about the pointer.
+    //: **A pinch zooms the page** (the owner, 2026-10-10; "tedious", 2026-12-22: 254 events from fit to 300%, 42 now).
+    //: How far one event goes is the graph's and the boards' rule (`zoomWheelDelta`: a pinch by its size, a mouse notch
+    //: x1.4). One zoom per frame (INBOX 1415), by a one-shot timer rather than a frame request (the wake-source ratchet).
     pane.addEventListener("wheel", (event) => {
-      if (!event.ctrlKey) return;
+      if (!event.ctrlKey) {
+        ocrWheel.hold = null; // two fingers scroll the pane; the next pinch takes hold afresh
+        return;
+      }
       event.preventDefault();
-      //: One zoom per frame (INBOX 1415), by a one-shot timer rather than a
-      //: frame request (the wake-source ratchet).
-      const queued = ocrWheel.pending;
-      ocrWheel.pending = { deltaY: event.deltaY + (queued?.deltaY || 0), clientX: event.clientX, clientY: event.clientY };
+      const { clientX: x, clientY: y } = event;
+      if (event.timeStamp - ocrWheel.at > 250 || Math.hypot(x - ocrWheel.x, y - ocrWheel.y) > 2) ocrWheel.hold = null;
+      ocrWheel.hold ||= ocrHold(x, y);
+      Object.assign(ocrWheel, { at: event.timeStamp, x, y });
+      const queued = ocrWheel.pending !== null;
+      ocrWheel.pending = (ocrWheel.pending || 0) + zoomWheelDelta(event);
       if (queued) return;
       setTimeout(() => {
-        const last = ocrWheel.pending;
+        const doublings = ocrWheel.pending;
         ocrWheel.pending = null;
-        const delta = Math.max(-100, Math.min(100, last.deltaY));
-        ocrZoomAbout(ocrShownZoom() * Math.exp(-delta / 500), last.clientX, last.clientY);
+        ocrZoomAbout(ocrShownZoom() * 2 ** doublings, ocrWheel.x, ocrWheel.y, ocrWheel.hold || undefined);
       }, 16);
     }, { passive: false });
+    //: Fit and actual size, as in the picture viewer (a page already at its own size goes to twice). With a mouse, a
+    //: double-click on a word still selects the word.
+    pane.addEventListener("dblclick", (event) => {
+      if (pane.classList.contains("is-marking") || event.target.closest(".ocr-region-popover")) return;
+      if (event.target.closest(".ocr-live-word") && !event.sourceCapabilities?.firesTouchEvents) return;
+      window.getSelection()?.removeAllRanges();
+      if (ocrZoom !== null) ocrSetZoom(null);
+      else ocrZoomAbout(Math.abs(ocrShownZoom() - 1) < 0.05 ? 2 : 1, event.clientX, event.clientY);
+    });
     //: Two fingers on a touch screen: the level follows the distance between
     //: them, about their midpoint.
-    const pinch = { from: 0, level: 1 };
+    const pinch = { from: 0, level: 1, hold: null };
     const spread = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+    const middle = ([a, b]) => [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2];
     pane.addEventListener("touchstart", (event) => {
       if (event.touches.length !== 2) return;
-      pinch.from = spread(event.touches);
-      pinch.level = ocrShownZoom();
+      Object.assign(pinch, { from: spread(event.touches), level: ocrShownZoom(), hold: ocrHold(...middle(event.touches)) });
       ocrClearRegionSelection();
     }, { passive: true });
     pane.addEventListener("touchmove", (event) => {
       if (event.touches.length !== 2 || !pinch.from) return;
       event.preventDefault();
-      const [a, b] = event.touches;
-      ocrZoomAbout(pinch.level * (spread(event.touches) / pinch.from), (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+      ocrZoomAbout(pinch.level * (spread(event.touches) / pinch.from), ...middle(event.touches), pinch.hold || undefined);
     }, { passive: false });
     pane.addEventListener("touchend", (event) => {
       if (event.touches.length < 2) pinch.from = 0;
@@ -298,10 +311,10 @@
       return;
     }
     const chord = event.ctrlKey || event.metaKey; // Ctrl+F comes here through the app's own find (wiring.js)
-    if (chord || event.altKey) return;
+    if (event.altKey || (chord && !"+=-0".includes(event.key))) return; // Ctrl with a zoom key zooms the page, not the app
     //: Never while typing or correcting (INBOX 717), nor in a menu's arrows.
     const at = document.activeElement;
-    if (at?.matches("input, textarea, select") || at?.isContentEditable) return;
+    if (!chord && (at?.matches("input, textarea, select") || at?.isContentEditable)) return;
     if (event.target.closest?.(".action-menu, .dock-menu-list, .select-menu")) return;
     const run = pageKeys[event.key];
     if (!run) return;

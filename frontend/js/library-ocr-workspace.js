@@ -396,7 +396,7 @@ const OCR_PDF_RENDER_SCALE = 2;
 //: The steps the ± buttons walk. Wide at the bottom because reading a scan at
 //: 50% is a real thing to want, and fine at the top because the point of
 //: zooming into an OCR page is to check one word.
-const OCR_ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+const OCR_ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 //: `null` means Fit: the mode, not a number, so resizing the window keeps
 //: fitting rather than freezing at whatever fit happened to be.
 let ocrZoom = null;
@@ -412,7 +412,10 @@ function ocrApplyZoom() {
   const label = $("ocr-zoom-level");
   if (!pane || !stage || !img) return;
   pane.classList.toggle("is-fit", ocrZoom === null);
-  if (ocrZoom === null) ocrFitStage();
+  if (ocrZoom === null) {
+    ocrFitStage();
+    ocrUi.fitLevel = ocrShownZoom();
+  }
   //: The page's own size on paper is the rendered width divided by the scale
   //: it was rendered at; the zoom multiplies *that*, so 100% is 100%. Applied
   //: to every stage on screen, which in continuous mode is every page.
@@ -436,28 +439,29 @@ function ocrShownZoom() {
   const [stage, img] = ocrVisibleStages()[0] || [];
   const shown = stage ? stage.getBoundingClientRect().width : 0;
   const paper = (img?.naturalWidth || 0) / ocrNaturalScale();
-  return paper ? Math.min(3, Math.max(0.25, shown / paper)) : 1;
+  return paper && shown ? shown / paper : 1;
 }
 
-//: **A pinch zooms about the fingers** (WORLD_CLASS_PLAN 28.4 row 3): the
-//: point of the page under (clientX, clientY) stays under it, the way a
-//: photo viewer pinches, where the buttons keep the middle (`ocrKeepCentre`).
-//: Continuous between the strip's first and last steps.
-const ocrWheel = { pending: null };
+//: **A pinch zooms about the fingers** (WORLD_CLASS_PLAN 28.4 row 3): the point of the page taken hold of stays under
+//: (clientX, clientY), where the buttons keep the middle (`ocrKeepCentre`). The hold lasts the gesture: while the page is
+//: smaller than its pane it is centred and cannot follow, and a point taken again each event drifted (137px on a 600 dpi plan).
+function ocrHold(clientX, clientY) {
+  const away = (box) => Math.max(box.top - clientY, clientY - box.bottom, 0);
+  const [near] = ocrVisibleStages().map(([stage]) => ({ stage, box: stage.getBoundingClientRect() })).sort((a, b) => away(a.box) - away(b.box));
+  if (!near?.box.width) return null;
+  const { stage, box } = near;
+  return { stage, fx: (clientX - box.left) / box.width, fy: (clientY - box.top) / box.height };
+}
 
-function ocrZoomAbout(level, clientX, clientY) {
+//: From the first step, or a fit smaller than that (a 600 dpi plan fits at 11%), to the last.
+function ocrZoomAbout(level, clientX, clientY, hold = ocrHold(clientX, clientY)) {
   const pane = $("ocr-page-pane");
-  const next = Math.min(OCR_ZOOM_STEPS.at(-1), Math.max(OCR_ZOOM_STEPS[0], level));
-  if (!pane) return;
-  const box = pane.getBoundingClientRect();
-  const dx = clientX - box.left;
-  const dy = clientY - box.top;
-  const fx = (pane.scrollLeft + dx) / Math.max(1, pane.scrollWidth);
-  const fy = (pane.scrollTop + dy) / Math.max(1, pane.scrollHeight);
-  ocrZoom = next;
+  if (!pane || !hold) return;
+  ocrZoom = Math.min(OCR_ZOOM_STEPS.at(-1), Math.max(Math.min(OCR_ZOOM_STEPS[0], ocrUi.fitLevel || 1), level));
   ocrApplyZoom();
-  pane.scrollLeft = fx * pane.scrollWidth - dx;
-  pane.scrollTop = fy * pane.scrollHeight - dy;
+  const box = hold.stage.getBoundingClientRect();
+  pane.scrollLeft += box.left + hold.fx * box.width - clientX;
+  pane.scrollTop += box.top + hold.fy * box.height - clientY;
   ocrSyncZoomButtons();
 }
 
