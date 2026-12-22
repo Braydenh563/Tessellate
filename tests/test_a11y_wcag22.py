@@ -480,7 +480,8 @@ def test_the_skills_panel_hands_the_focus_back_to_its_trigger():
     close = source[source.index("  const close = (refocus) => {") :][:420]
     assert "panel.contains(document.activeElement)" in close and "trigger.focus()" in close
     assert 'if (event.key === "Escape") close(true);' in source
-    assert 'run.addEventListener("click", () => close(true));' in source
+    run = source.split('list.addEventListener("skillrun"', 1)[1][:200]
+    assert "close(true);" in run and run.index("close(true);") < run.index("runSkill(event.detail)")
 
 
 # Settings, Appearance at 390: a colour input is 2.6rem wide, but in a wrapping

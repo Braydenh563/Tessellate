@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: Skills opens a list you can search, each with what it does, and a press runs one; the row under the message is words, with only Ask or Agent and Send filled.
+- The Agent panel names the tab you are on, and shows one kind of request at a time (Capture, Find, Summarise, Remind, Do) with a find over the long one.
 - Chat, Ask and the Guide: every answer sits in one soft box, with no box inside it; tables and code use its full width and scroll there.
 - Chat: an answer's sources are rows with their date and a line of their words; the drag grip no longer lies on them.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.

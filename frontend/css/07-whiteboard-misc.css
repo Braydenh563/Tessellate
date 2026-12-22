@@ -505,12 +505,6 @@ textarea.drag-over {
   background: transparent;
   flex: 1;
 }
-.chat-skill-select {
-  max-width: 15rem;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-}
 /* The command palette: a dialog pinned near the top rather than centred, so a
    growing result list doesn't shift the input under the cursor. */
 .command-palette-overlay,
@@ -717,6 +711,23 @@ textarea.drag-over {
 }
 .starter-verb:first-child {
   margin-top: 0;
+}
+.starter-kinds {
+  grid-column: 1 / -1;
+  margin-top: var(--space-3);
+}
+/* Five kinds in a phone's width: they share it, so the last is never past the edge. */
+@media (max-width: 480px) {
+  .command-palette-examples > .starter-kinds > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: var(--space-1);
+  }
+}
+.starter-list,
+.command-palette-examples > .list-filter,
+.starter-list > .list-filter-empty {
+  grid-column: 1 / -1;
 }
 /* **A starter is a row, not a caption**, and since INBOX 231 not a pill
    either: "these suggested questions in the popup agent are really ugly and

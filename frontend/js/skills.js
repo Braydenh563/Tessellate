@@ -112,7 +112,6 @@ async function startSkill(skill, values) {
 // the pill is what a person operates. Two named options rather than a tickbox,
 // because a tickbox states one mode and leaves the other implied, "not
 // step-by-step" had no name and no description.
-const SKILL_MANAGE_VALUE = "__manage__";
 
 //: The dropdown's two dismissal listeners on `document`, dropped with the
 //: build they belong to: `loadChatSkills` runs at boot and again after every
@@ -124,41 +123,12 @@ async function loadChatSkills() {
   const box = $("chat-skills");
   box.replaceChildren();
 
-  const label = document.createElement("span");
-  label.className = "muted chat-skill-mark";
-  setLabel(label, "ph:lightning");
-  label.title = "Skills: saved jobs";
-  label.setAttribute("aria-description", "Skills: saved jobs you can run over your notes");
-
-  const select = document.createElement("select");
-  select.className = "small-select chat-skill-select";
-  select.id = "chat-skill-select";
-  select.setAttribute("aria-label", "Activate a skill");
-  fillSkillSelect(select);
-
-  // Chosen, then run: rather than running on change. A dropdown that fires an
-  // action the instant it changes cannot be browsed, and these actions edit
-  // the notebook. "Add or edit skills…" is the exception: it opens a settings
-  // pane, which is safe and is the whole reason to pick it.
-  const run = smallButton("ph:play Run", "Run the selected skill", () => {
-    const chosen = allSkills().find((s) => s.name === select.value);
-    if (chosen) runSkill(chosen);
-  });
-  run.disabled = true;
-  select.addEventListener("change", () => {
-    if (select.value === SKILL_MANAGE_VALUE) {
-      select.value = "";
-      run.disabled = true;
-      openSettingsModal("skills");
-      return;
-    }
-    run.disabled = !select.value;
-    // What the skill does lives in the select's own tooltip rather than a line
-    // of prose beside it, it was the widest thing in the dock and clipped at
-    // 120 characters anyway.
-    const chosen = allSkills().find((s) => s.name === select.value);
-    select.title = chosen ? skillSummary(chosen) : "Run one of your saved skills";
-  });
+  const list = document.createElement("div");
+  list.id = "chat-skill-list";
+  list.className = "chat-skill-list";
+  list.setAttribute("role", "group");
+  list.setAttribute("aria-label", "Skills");
+  fillSkillList(list);
 
   // **One "Skills" dropdown, not four controls loose in the strip.** Asked for
   // directly, twice: the selector, the Auto|Manual pill and Run belong inside
@@ -187,70 +157,58 @@ async function loadChatSkills() {
     //: Filled from the cache first, so the list and its "Greyed skills" note
     //: are right as the menu opens; the fetch then refills it (the owner,
     //: 2026-11-12: the note took a second to appear).
-    fillSkillSelect(select);
-    loadSkills().then(() => fillSkillSelect(select));
+    fillSkillList(list);
+    loadSkills().then(() => fillSkillList(list));
   });
-  buildSkillsPanel(box, label, select, run, trigger);
+  buildSkillsPanel(box, list, trigger);
 }
 
-//: The select's options from `allSkills()`, keeping what was chosen when it is
-//: still there; run again each time the Skills menu opens (B8).
-function fillSkillSelect(select) {
-  const chosen = select.value;
-  select.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Activate a skill…";
-  select.appendChild(placeholder);
-
-  //: "Edits notes" is a group, not a suffix: a suffix wrapped long names onto two lines.
+//: A row for each of `allSkills()`, its name over what it does; a press runs it. Yours come first, and "edits notes" is
+//: a heading, not a suffix: a suffix wrapped long names onto two lines. Run again each time the Skills menu opens (B8).
+function fillSkillList(list) {
   const groups = {};
-  let blocked = 0;
   for (const skill of allSkills()) (groups[`${skill.builtin ? "Built-in" : "Yours"}, ${skill.changes ? "edits notes" : "read only"}`] ||= []).push(skill);
-  for (const [key, list] of Object.entries(groups).sort()) {
-    const group = document.createElement("optgroup");
-    group.label = key;
-    for (const skill of list) {
-      const option = document.createElement("option");
-      option.value = option.textContent = skill.name;
-      option.title = skillSummary(skill);
-      //: Phase E, decision 2: measured below the bar on a small model, so
-      //: shown with why rather than offered and hoped.
-      //: O7 (B69): with no model, a skill the composer cannot read off the
-      //: notes says so and waits; the ones it runs stay open.
-      if (aiIsOff() && !skill.composer) {
-        option.textContent += "  (needs a model)";
-        option.title = runSkill.why;
-        option.disabled = true;
+  let blocked = 0;
+  const parts = Object.entries(groups).sort().sort((a, b) => b[0].startsWith("Yours") - a[0].startsWith("Yours")).map(([key, skills]) => {
+    const group = document.createElement("div");
+    group.className = "chat-skill-group";
+    const head = document.createElement("p");
+    head.className = "eyebrow";
+    head.textContent = key;
+    group.append(head, ...skills.map((skill) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "chat-skill";
+      row.dataset.skill = skill.name;
+      const name = document.createElement("span");
+      name.textContent = skill.name;
+      const does = document.createElement("span");
+      does.className = "muted";
+      does.textContent = skill.description || skill.prompt || "";
+      row.title = skillSummary(skill);
+      //: Phase E, decision 2: measured below the bar on a small model, so shown with why rather than offered and hoped.
+      //: O7 (B69): with no model, a skill the composer cannot read off the notes says so; the ones it runs stay open.
+      const why = aiIsOff() && !skill.composer ? runSkill.why : skill.needs_larger_model;
+      if (why) {
+        does.textContent = aiIsOff() ? "Needs a model" : "Needs a larger model";
+        row.title = why;
+        row.setAttribute("aria-disabled", "true");
         blocked += 1;
-      } else if (skill.needs_larger_model) {
-        option.textContent += "  (needs a larger model)";
-        option.title = skill.needs_larger_model;
-        option.disabled = true;
       }
-      group.appendChild(option);
-    }
-    select.appendChild(group);
-  }
-
-  // Managing skills is one of the things you come to this control to do, so it
-  // is in the list rather than beside it as an unlabelled "＋". Its own group,
-  // at the bottom, so it never sits among the runnable options.
-  const manageGroup = document.createElement("optgroup");
-  manageGroup.label = "Manage";
-  const manage = document.createElement("option");
-  manage.value = SKILL_MANAGE_VALUE;
-  manage.textContent = "Add or edit skills…";
-  manageGroup.appendChild(manage);
-  select.appendChild(manageGroup);
-
-  if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
+      row.append(name, does);
+      row.addEventListener("click", () => (why ? toast(why, "info") : list.dispatchEvent(new CustomEvent("skillrun", { detail: skill }))));
+      return row;
+    }));
+    return group;
+  });
+  list.replaceChildren(...parts);
+  list._listFilter?.refresh();
   //: Each open refills the list, so the note under it follows (INBOX 1780).
-  select.closest(".chat-skills-panel")?.querySelector(".chat-skills-note")?.classList.toggle("hidden", !blocked);
+  list.closest(".chat-skills-panel")?.querySelector(".chat-skills-note")?.classList.toggle("hidden", !(blocked && aiIsOff()));
 }
 
-//: The Skills menu around the select: built once per `loadChatSkills`.
-function buildSkillsPanel(box, label, select, run, trigger) {
+//: The Skills menu around the list: built once per `loadChatSkills`.
+function buildSkillsPanel(box, list, trigger) {
   const panel = document.createElement("div");
   panel.id = "chat-skills-panel";
   panel.className = "chat-skills-panel hidden";
@@ -263,13 +221,6 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   skillsState.dismissChat = new AbortController();
   const { signal } = skillsState.dismissChat;
 
-  const pickRow = document.createElement("label");
-  pickRow.className = "chat-skills-row";
-  const pickLabel = document.createElement("span");
-  pickLabel.className = "muted";
-  pickLabel.textContent = "Skill";
-  pickRow.append(pickLabel, select);
-
   const paceRow = document.createElement("div");
   paceRow.className = "chat-skills-row";
   const paceLabel = document.createElement("span");
@@ -277,15 +228,19 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   paceLabel.textContent = "Pace";
   paceRow.append(paceLabel, skillPacePill(signal));
 
-  const runRow = document.createElement("div");
-  runRow.className = "chat-skills-run";
-  runRow.appendChild(run);
+  const manage = smallButton("ph:pencil-simple Add or edit skills", "Open Settings, Skills", () => {
+    close();
+    openSettingsModal("skills");
+  });
+  manage.className = "ghost small quiet";
+  paceRow.append(manage);
 
   const note = document.createElement("p");
   note.className = "muted small chat-skills-note hidden";
   note.textContent = "Greyed skills need a model.";
 
-  panel.append(pickRow, note, paceRow, runRow);
+  panel.append(list, note, paceRow);
+  const filter = listFilter(list, { label: "Find a skill", rows: ".chat-skill" });
 
   //: `refocus`: Escape or Run, with the focus inside, hands it back to the
   //: trigger; hidden with the focus in it, it fell to the page (WCAG 2.4.3).
@@ -300,9 +255,10 @@ function buildSkillsPanel(box, label, select, run, trigger) {
     const open = trigger.getAttribute("aria-expanded") === "true";
     trigger.setAttribute("aria-expanded", !open);
     panel.classList.toggle("hidden", open);
-    //: See `focusSelect`: a bare `select.focus()` here left the skills panel
-    //: open with nothing focused, so the first Tab went to the top of the page.
-    if (!open) focusSelect(select);
+    if (open) return;
+    //: A finger's keyboard would cover the list, so there the first row takes the focus.
+    const field = !filter.field.classList.contains("hidden") && !matchMedia("(pointer: coarse)").matches;
+    (field ? filter.input : list.querySelector(".chat-skill"))?.focus();
   });
   document.addEventListener("click", (event) => {
     if (!box.contains(event.target)) close();
@@ -310,24 +266,26 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") close(true);
   }, { signal });
+  //: Up and Down walk the rows, Up from the first is the field again; Enter in the field runs the first row left.
+  panel.addEventListener("keydown", (event) => {
+    if (event.target !== filter.input && !event.target.matches(".chat-skill")) return;
+    const rows = [...list.querySelectorAll(".chat-skill:not([hidden])")];
+    const at = rows.indexOf(event.target);
+    if (event.key === "Enter" && at < 0) rows[0]?.click();
+    else if (event.key === "ArrowDown") rows[Math.min(at + 1, rows.length - 1)]?.focus();
+    else if (event.key === "ArrowUp") (at > 0 ? rows[at - 1] : filter.input).focus();
+    else return;
+    event.preventDefault();
+  });
   // Running one is the end of the interaction, so the menu gets out of the way.
-  run.addEventListener("click", () => close(true));
-  run.addEventListener("click", () => chatDockMoreSheetClose?.()); // a phone's sheet lay over the run
-
-  // The trigger says which skill is armed, so the dock still answers "what is
-  // this about to do?" without being opened.
-  select.addEventListener("change", () => {
-    setLabel(
-      trigger,
-      select.value && select.value !== SKILL_MANAGE_VALUE
-        ? `ph:lightning ${select.selectedOptions[0].textContent}`
-        : "ph:lightning Skills"
-    );
+  list.addEventListener("skillrun", (event) => {
+    close(true);
+    chatDockMoreSheetClose?.(); // a phone's sheet lay over the run
+    runSkill(event.detail);
   });
 
   box.append(trigger, panel);
   box.classList.remove("hidden");
-  void label; // the group's mark is the trigger's own icon now
 }
 
 // Auto | Manual, over the hidden #skill-manual-toggle checkbox that the rest of

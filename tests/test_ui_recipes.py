@@ -3152,7 +3152,7 @@ def test_an_icon_picker_keeps_its_name_and_hides_its_word_by_clipping() -> None:
 SEG_TRACK_RADII = {
     "var(--radius-choice)": None,  # a choice control
     "var(--radius-strip)": None,  # a sub-tab strip
-    "var(--radius-pill)": ".chat-dock-controls",  # the chat dock, a row of pills
+    "var(--radius-pill)": ".chat-dock-controls",  # the chat dock's Ask or Agent track
     "var(--radius-md)": ".dock",  # in a bar the control takes the bar's corner
     "0": ".doc-sidebar-tabs",  # a full-bleed strip
 }
@@ -3349,14 +3349,8 @@ PILL_CONTROLS = {
     ".lightbox-nav": "a round button over a photo",
     ".chat-jump-latest": "floats over the thread, the floating-action shape",
     ".dock-fab": "the floating action button",
-    ".chat-dock-controls select": "the chat composer's row is pills (the radius table)",
-    ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
-    ".chat-dock-bar>.note-picker>button": "Attach, the first control of the chat composer's row (L441)",
-    ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
-    ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
-    ".chat-dock-controls .seg": "the chat composer's row is pills",
-    ".chat-dock-controls .seg button": "the chat composer's row is pills",
-    ".chat-dock-controls .seg>button": "the same segments in the strip's family rule (L-world-class-250)",
+    ".chat-dock-controls .seg": "Ask or Agent, one track with one sliding pill (the owner, 2026-12-22)",
+    ".chat-dock-controls .seg>button": "the halves of that track",
     ".chat-context-pill": "the context meter in the chat composer's row",
     ".minimised-pill": "a minimised panel's pill (INBOX 1475, the owner's reference: a rounded pill with the glyph, the name and an x)",
     ".minimised-pill-x": "the round x inside that pill",
@@ -6162,31 +6156,25 @@ def test_a_bar_has_one_select_one_filter_trigger_and_one_view_order() -> None:
             assert seg.index("ph-rows") < seg.index("ph-squares-four"), "a view switch is list, then grid"
 
 
-def test_the_chat_strip_is_one_pill_family() -> None:
-    """DESIGN.md, Bar controls (L-world-class-250): Chat, the busiest screen,
-    counted 12 control recipes, three of them pills in one row (the chips,
-    the chosen Ask | Agent segment on a fill with no edge, the other on
-    none) and the Ask Atlas offer on a hairline with no ground. The Ask |
-    Agent pair is one chip: the track carries the ground and the unchosen
-    half none (a chip each read as two buttons, the owner, 2026-12-22, "could
-    be better"), and the offer rests on the chip's ground and lifts to the
-    chip's accent."""
+def test_the_chat_strip_is_words_round_one_track() -> None:
+    """DESIGN.md, Bar controls: Chat's strip was eight capsules of one weight
+    (three recipes once, L-world-class-250). The owner's round of 2026-12-22:
+    its controls are words with no ground at rest and one corner, round the
+    Ask | Agent track, the one pill: the track carries the ground and the
+    unchosen half none ("could be better"). The Ask Atlas offer rests on the
+    chip's ground and lifts to the chip's accent."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
         rules[key] = rules.get(key, "") + body
     family = next(
-        (body for sel, body in rules.items()
-         if ".chat-dock-controls>.chat-tool-group>button" in sel and ".chat-dock-controls .seg>button" in sel
-         and "border-radius" in body),
-        None,
+        (sel for sel, body in rules.items() if ".chat-dock-controls>.chat-tool-group>button" in sel and "border-radius" in body), None
     )
-    assert family, "the strip's family rule must name the mode segments beside the chips"
-    assert ".chat-dock-controls .chat-voice-pill" in next(sel for sel in rules if ".chat-dock-controls .seg>button" in sel and "border-radius" in rules[sel]), (
-        "the persona and length pill is one of the strip's pills (L-ui-modernisation-537: it drew radius-md beside pills)"
-    )
-    for decl in ("border-radius: var(--radius-pill)", "border: 1px solid transparent", "background: var(--chip-bg)"):
-        assert decl in family, decl
+    assert family, "one rule gives the strip's words their corner"
+    for member in (".chat-dock-bar>.note-picker>button", ".chat-dock-controls .chat-dock-more>button", ".chat-dock-controls .chat-voice-pill"):
+        assert member in family, member
+    for decl in ("border-radius: var(--radius-md)", "border: 1px solid transparent", "background: transparent"):
+        assert decl in rules[family], decl
     track = rules.get(".chat-dock-controls .seg", "")
     for decl in ("background: var(--chip-bg)", "border-radius: var(--radius-pill)", "overflow: hidden"):
         assert decl in track, f"the pair is one track: {decl}"
