@@ -16,7 +16,7 @@ Object.assign(LAZY_MODULES, {
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/picture-name.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
-  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/contacts.js"],
+  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/contact-join.js", "/js/contacts.js"],
   //: The .vcf preview (contacts-vcf.js), fetched when a file is chosen.
   contactsVcf: ["/css/inbox-lazy.css", "/js/contacts-vcf.js"],
   //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
@@ -651,6 +651,9 @@ installStandIns({ chatForks: ["chatForks"] });
 installStandIns({
   askHistory: ["attachSelectionContext"],
 });
+//: The calendar, the tasks and the reminders on paper (print-lists.js, L-general-4749): a press, and nobody reads a value.
+LAZY_MODULES.printLists = ["/js/print-lists.js"];
+installStandIns({ printLists: ["printList"] });
 //: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
 LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.

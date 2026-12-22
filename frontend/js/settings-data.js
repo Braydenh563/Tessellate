@@ -526,20 +526,23 @@
     const each = async (send) => {
       let done = 0;
       for (let at = 0; at < ids.length; at += 8) {
-        const settled = await Promise.allSettled(ids.slice(at, at + 8).map(send));
+        const settled = await Promise.allSettled(ids.slice(at, at + 8).map((id) => send(id, "entries")));
         done += settled.filter((s) => s.status === "fulfilled").length;
       }
+      //: The reminders a task list's dates made go and come back with its notes, or they would ring for tasks no longer here.
+      await Promise.allSettled((result.reminders || []).map((id) => send(id, "reminders")));
       loadEntries().catch(() => {});
+      if ($("tasks")?.offsetParent) document.dispatchEvent(new CustomEvent("tasks:show"));
       return done;
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that
     //: entry. Undo bins exactly the notes it made; redo takes them back out of the bin.
     const binThem = async () => {
-      const binned = await each((id) => apiJson(`/entries/${id}`, { method: "DELETE", silent: true }));
+      const binned = await each((id, kind) => apiJson(`/${kind}/${id}`, { method: "DELETE", silent: true }));
       if (status) status.textContent = `Undone: ${binned} imported note${binned === 1 ? "" : "s"} moved to the bin.`;
     };
     const restoreThem = async () => {
-      const back = await each((id) => apiJson(`/entries/${id}/restore`, { method: "POST", silent: true }));
+      const back = await each((id, kind) => apiJson(`/${kind}/${id}/restore`, { method: "POST", silent: true }));
       if (status) status.textContent = `Imported ${nounCount(back, "note")} again.`;
     };
     offerUndo(`Imported ${nounCount(n, "note")}`, importSummary(result), binThem, restoreThem);

@@ -25,6 +25,11 @@ class Imported:
     record: dict | None = None
     #: Its attachments, by the file name the sidecar gives.
     files: dict = field(default_factory=dict)
+    #: A task list's (`task_import`): what the preview says of it in place of its
+    #: first words, the reminders its dates make, and what the report should say.
+    snippet: str = ""
+    due: list[dict] = field(default_factory=list)
+    said: list[str] = field(default_factory=list)
 
 
 @dataclass

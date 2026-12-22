@@ -2,7 +2,7 @@
 // beside the real pages: the sheets print-pages.js makes for the printer, one at a time, so the preview cannot say one thing and
 // the paper another. A document, a note, a chat answer and the manual all open it (`printDialog(source)`).
 //
-// A source is `{ heading, live(setup), facts(), relive, picked, formats, format, only, without }`: `live` answers the text drawn for paper, asked for again
+// A source is `{ heading, live(setup), facts(), relive, picked, formats, format, only, without, start }`: `live` answers the text drawn for paper, asked for again
 // only when a choice in `relive` changes what the text says; `picked` is true when something was selected as the dialog opened;
 // `without` names the options this text has no use for. Loaded on the first press (`lazyScript`). One closure, one export.
 (() => {
@@ -368,6 +368,12 @@
     return printPages.clean({ ...d.setup, ...Object.fromEntries((d.source.without || []).map((key) => [key, usual[key]])) });
   }
 
+  //: What is remembered for the next print: how this one source started (`start`, a month's grid turned on its side) is its own.
+  function keptOf(d, setup) {
+    const before = printPages.read();
+    return { ...setup, ...Object.fromEntries(Object.keys(d.source.start || {}).map((key) => [key, before[key]])) };
+  }
+
   //: The pages made again. The text is drawn afresh only when a choice changed what it says; what comes back late, after a newer
   //: choice, is dropped.
   async function draw(d, relive) {
@@ -443,7 +449,7 @@
   //: write, and null is a dialog that was closed or a print that went.
   function printDialog(source) {
     return new Promise((resolve) => {
-      const d = { source, setup: { ...printPages.read(), format: source.format || "pdf" }, rows: [], paints: [], pages: source.picked ? "picked" : "all", range: "", at: 0, shown: [] };
+      const d = { source, setup: { ...printPages.read(), ...source.start, format: source.format || "pdf" }, rows: [], paints: [], pages: source.picked ? "picked" : "all", range: "", at: 0, shown: [] };
       d.wasPicked = d.pages === "picked";
       const overlay = el("div", "modal-overlay confirm-overlay");
       overlay.setAttribute("role", "dialog");
@@ -454,7 +460,7 @@
       const life = dialogLife(overlay, ({ setup = null, how } = {}) => {
         d.closed = true;
         printPages.unmount();
-        if (setup) printPages.save(setup);
+        if (setup) printPages.save(keptOf(d, setup));
         const prints = setup?.format === "pdf";
         const range = d.pages === "range" ? d.range : "";
         if (prints && how === "browser") printPages.print(d.job, { range });

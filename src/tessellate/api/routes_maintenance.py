@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from tessellate.api.routes_files import reveal_folder
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import deps, doctor, maintenance, netbind
+from tessellate.core import deps, doctor, maintenance, netbind, start_with
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.search import websearch
 
@@ -48,6 +48,7 @@ def maintenance_state() -> dict:
         "reinstall_pending": maintenance.reinstall_pending(data_dir),
         "logs_dir": str(maintenance.logs_dir(data_dir)),
         "uninstall": maintenance.uninstall_plan(),
+        "start_with": start_with.is_on(),
     }
 
 
@@ -112,6 +113,26 @@ def open_notification_settings() -> dict:
             detail="Couldn't open the notification settings. Find them in your system's settings.",
         ) from exc
     return {"opened": True}
+
+
+class StartWithBody(BaseModel):
+    on: bool
+
+
+@router.post("/system/start-with-computer", dependencies=_HOST)
+def start_with_computer(body: StartWithBody) -> dict:
+    """The system's own start-up entry, written or removed; it acts at the next sign-in (core/start_with.py)."""
+    try:
+        return {"start_with": start_with.set_on(body.on)}
+    except maintenance.ShortcutError as exc:
+        logger.warning("the start-up entry was not made", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail="Windows did not add Tessellate to its Startup folder. Check that PowerShell is allowed to run.",
+        ) from exc
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.warning("could not change the start-up entry", exc_info=True)
+        raise HTTPException(status_code=500, detail="Could not change the start-up list. Check that your home folder is writable.") from exc
 
 
 @router.post("/system/desktop-shortcut", dependencies=_HOST)

@@ -20,7 +20,7 @@ from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_private, people
 from tessellate.entry.people_names import NAME_MAX
-from tessellate.repo import address_book, contacts, other_names
+from tessellate.repo import address_book, contact_join, contacts, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
 CONTACTS_PAGE_SIZE = 500
@@ -68,6 +68,15 @@ class OtherNameIn(BaseModel):
     name: str = Field(max_length=NAME_MAX)
     #: Asked and answered: keep it although it is somebody else's name already.
     anyway: bool = False
+
+
+class NamedIn(BaseModel):
+    name: str = Field(max_length=NAME_MAX)
+    but: int | None = None
+
+
+class JoinIn(BaseModel):
+    other_id: int
 
 
 class InteractionIn(BaseModel):
@@ -194,6 +203,30 @@ def import_vcf(file: UploadFile = File(...), skip: str = Form(default="", max_le
             changed.append({"id": row["contact_id"], "before": held, "after": row["adds"]})
     session.commit()
     return {"added": made, "changed": changed, "skipped": skipped}
+
+
+@router.post("/named")
+def contacts_named(body: NamedIn, session: Session = Depends(get_session)) -> dict:
+    """The contacts that go by a name already (`but` left out), so the form can say so before a second one is kept.
+    Reads only; the name is in the body, never the address (see `add_name`)."""
+    return {"contacts": contact_join.named(session, body.name, body.but)}
+
+
+@router.post("/{contact_id}/join")
+def join_contact(contact_id: int, body: JoinIn, session: Session = Depends(get_session)) -> dict:
+    """Bring another contact into this one. `joined` is what `/part` needs to undo it."""
+    keep = contacts.get(session, contact_id)
+    joined = contact_join.join(session, keep, contacts.get(session, body.other_id))
+    session.commit()
+    return {**people.page(session, keep), "joined": joined.model_dump(mode="json")}
+
+
+@router.post("/{contact_id}/part")
+def part_contact(contact_id: int, body: contact_join.Joined, session: Session = Depends(get_session)) -> dict:
+    keep = contacts.get(session, contact_id)
+    contact_join.part(session, keep, body)
+    session.commit()
+    return people.page(session, keep)
 
 
 @router.get("/{contact_id}")

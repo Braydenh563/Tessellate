@@ -130,8 +130,10 @@ You should now be inside the `Tessellate` folder. `ls` (macOS and Linux) or
 - **The same, from inside the app:** Settings, About, Maintenance has Check
   this computer (the doctor's rows, in the installed app too), Reinstall on
   next start (the next launch through `start` rebuilds; notes untouched),
-  Open the launcher logs, Make a desktop shortcut, and Uninstall, which shows
-  the steps and the command rather than removing anything itself.
+  Open the launcher logs, Make a desktop shortcut, Start with this computer (off
+  until you turn it on; it runs in the background from your next sign-in), and
+  Uninstall, which shows the steps and the command rather than removing anything
+  itself.
 
 The launcher builds a virtual environment, installs everything, starts the app
 and opens <http://localhost:8000>. The first run takes a few minutes. After

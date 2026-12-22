@@ -809,6 +809,21 @@ def test_source_status_reports_a_real_version_change_once_then_goes_quiet(client
     assert second.json() == {"just_updated": False, "from": "", "to": ""}
 
 
+def test_the_installed_app_says_once_that_the_version_changed(client):
+    """No launcher tells the Windows app it was updated (L-general-4748): the
+    version this notebook last ran does. A first start is not an update."""
+    from tessellate import __version__
+    from tessellate.core import deps
+
+    quiet = {"just_updated": False, "from": "", "to": ""}
+    assert client.get("/update/source-status").json() == quiet
+    deps.get_config().set_preference("last_version_run", "0.0.1")
+    routes_update._reset_source_status_for_tests()
+    assert client.get("/update/source-status").json() == {"just_updated": True, "from": "0.0.1", "to": __version__}
+    routes_update._reset_source_status_for_tests()
+    assert client.get("/update/source-status").json() == quiet
+
+
 def test_source_status_strips_quotes_left_by_start_bats_own_parsing(client, monkeypatch):
     """start.bat's :read_version leaves the surrounding quotes on rather
     than fight cmd.exe's quoting rules: see start.bat and this module's

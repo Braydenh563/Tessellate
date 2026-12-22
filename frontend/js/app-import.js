@@ -187,6 +187,7 @@
     { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
     { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
+    { source: "tasks", button: "import-tasks", input: "import-tasks-file", label: "a task list", none: "No tasks" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
   ];
 
@@ -223,14 +224,15 @@
     return watch;
   }
 
-  //: What an import did, for its status line. `unused`: files of the folder no note points at.
-  function importedLine(body, label, unused) {
+  //: What an import did, for its status line. `nothing`: the words for none found; `unused`: files of the folder no note points at.
+  function importedLine(body, label, nothing, unused) {
     const parts = [`Imported ${nounCount(body.imported, "note")} from ${label}.`];
+    if (body.reminders?.length) parts.push(`${nounCount(body.reminders.length, "reminder")} set.`);
     if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
     if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
     if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
     if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
-    if (!body.found) parts.splice(0, parts.length, `No ${label} notes in what you chose.`);
+    if (!body.found) parts.splice(0, parts.length, nothing);
     if (body.stopped) parts.unshift("Stopped part way.");
     return parts.join(" ");
   }
@@ -239,10 +241,11 @@
     const input = $(spec.input);
     const status = $("import-app-status");
     const picked = [...input.files];
+    const nothing = `${spec.none || `No ${spec.label} notes`} in what you chose.`;
     input.value = "";
     const { files, unused } = spec.folder ? await pickedFolder(picked) : { files: picked, unused: 0 };
     if (!files.length) {
-      $("import-app-status").textContent = `No ${spec.label} notes in what you chose.`;
+      $("import-app-status").textContent = nothing;
       return;
     }
     //: **Sent in parts** (L-world-class-891): one body of 5,000 files took the
@@ -266,7 +269,7 @@
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
       if (!seen.found) {
         drop();
-        status.textContent = `No ${spec.label} notes in what you chose.`;
+        status.textContent = nothing;
         return;
       }
       const chosen = await importPreview({ label: spec.label, rows: seen.notes, more: seen.more, choices });
@@ -290,7 +293,7 @@
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       const body = await response.json().catch(() => ({}));
-      status.textContent = importedLine(body, spec.label, unused);
+      status.textContent = importedLine(body, spec.label, nothing, unused);
       if (body.report) status.append(" ", importReportButton(body.report));
       if (body.ids && body.ids.length && (await ensureModule("settingsData"))) undoImport(body, status);
       refreshEntries([...(body.ids || []), ...(body.mended || [])]).catch(() => {});

@@ -4416,7 +4416,7 @@
               </button>
               </div>
               <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app" data-guide="import-apps">
-                <p>Bring your notes in from another app.</p>
+                <p>Bring notes and tasks in from another app.</p>
                 <ul>
                   <li><b>Export first</b> Save your notes from the other app as a file or folder.</li>
                   <li><b>Then choose</b> Pick its name here, then the file.</li>
@@ -4488,6 +4488,17 @@
                   <input id="import-kindle-file" type="file" accept=".txt" class="hidden"
                   aria-label="Choose Kindle My Clippings.txt" title="Choose Kindle My Clippings.txt">
                   <button id="import-kindle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Kindle</button>
+                </div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Todoist and other task lists</span>
+                  <small class="muted">A CSV with a name, a date and a project. Each project becomes a note in Tasks.</small>
+                </div>
+                <div class="row setting-control">
+                  <input id="import-tasks-file" type="file" accept=".csv,.zip" multiple class="hidden"
+                  aria-label="Choose a task list" title="Choose a task list">
+                  <button id="import-tasks" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a task list</button>
                 </div>
               </div>
               <div class="setting-row is-act">
@@ -6072,6 +6083,7 @@
                 <ul>
                   <li><b>Check</b> Looks for problems and says what to do.</li>
                   <li><b>Reinstall</b> Rebuilds the app at the next start. Your notes stay.</li>
+                  <li><b>Start with computer</b> Runs in the background when you sign in, so reminders ring.</li>
                   <li><b>Uninstall</b> Shows the steps. Export your notes first.</li>
                 </ul>
               </div>
@@ -6110,6 +6122,15 @@
                   </div>
                   <div class="row setting-control">
                     <button id="maintenance-shortcut" class="ghost small" type="button">Make a desktop shortcut</button>
+                  </div>
+                </div>
+                <div class="setting-row is-act" id="start-with-row">
+                  <div class="setting-label">
+                    <span id="start-with-name">Start with this computer</span>
+                    <small class="muted">In the background when you sign in, with no window, so reminders still ring.</small>
+                  </div>
+                  <div class="row setting-control setting-check">
+                    <input type="checkbox" id="start-with-computer" role="switch" aria-labelledby="start-with-name">
                   </div>
                 </div>
                 <div class="setting-row is-act">

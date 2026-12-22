@@ -37,6 +37,7 @@ APP_LABELS = {
     "memorymap": "a Tessellate folder",
     "readwise": "Readwise",
     "kindle": "Kindle",
+    "tasks": "a task list",
 }
 
 

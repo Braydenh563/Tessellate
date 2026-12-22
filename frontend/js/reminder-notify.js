@@ -291,7 +291,30 @@
     }
   }
 
+  //: Settings, About, Maintenance's switch, and the one offer of it.
+  async function changeStartWith(on) {
+    const set = async (want) => {
+      const now = (await apiJson("/system/start-with-computer", { method: "POST", body: JSON.stringify({ on: want }) })).start_with;
+      const box = $("start-with-computer");
+      if (box) box.checked = now;
+      return now;
+    };
+    const now = await set(on);
+    pushUndo(on ? "Started with this computer" : "Stopped starting with this computer", () => set(!on), () => set(on));
+    return now;
+  }
+  //: A reminder rings only while the app runs, so the first one made here says so, once (L-general-4744).
+  async function offerStartWith() {
+    if (prefs.get("startWithOffered") || !(await healthFacts())?.this_computer) return;
+    const state = await apiJson("/system/maintenance", { silent: true }).catch(() => null);
+    if (!state) return;
+    prefs.set("startWithOffered", 1);
+    if (state.start_with) return;
+    toastAction("Reminders ring only while Tessellate is running.", "Start with this computer", () => changeStartWith(true).then(() => toast("Tessellate starts with this computer."), (error) => toast(error.message, true)), { ms: 15000 });
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   announceReminders.notice = syncNotice;
-  Object.assign(window, { announceReminders });
+  offerStartWith.change = changeStartWith;
+  Object.assign(window, { announceReminders, offerStartWith });
 })();

@@ -1047,6 +1047,7 @@ function paintTimeline() {
   // Selecting rows is the table's affordance: the feed has no tick boxes, and
   // offering the mode where it cannot be used is a control that does nothing.
   $("timeline-select-btn").classList.toggle("hidden", !table);
+  $("timeline-print").classList.toggle("hidden", !calendar);
   syncTimelineSelectUi();
   //: The mode not drawn is emptied, not only hidden. Crossing the phone
   //: breakpoint switches the mode, and the hidden feed kept its rows beside

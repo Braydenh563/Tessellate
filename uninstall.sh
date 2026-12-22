@@ -228,6 +228,18 @@ $path"
   done
 fi
 
+# Start with this computer (Settings, About, Maintenance): always, with or
+# without --shortcuts, since what is left would run a removed program at every
+# sign-in. Only one that names this folder: another copy's is its own.
+STARTUP_PATHS=""
+for path in "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/memorymap-ai.desktop" \
+            "$HOME/Library/LaunchAgents/tessellate.start.plist"; do
+  if [ -f "$path" ] && grep -qF "$(pwd)" "$path" 2>/dev/null; then
+    STARTUP_PATHS="$STARTUP_PATHS
+$path"
+  fi
+done
+
 BEFORE_KB=0
 BEFORE_KB=$((BEFORE_KB + $(mm_size_kb ".venv")))
 for path in $CACHE_PATHS; do
@@ -273,6 +285,9 @@ if [ "$SHORTCUTS" = "1" ]; then
     mm_line "shortcut" "none found"
   fi
 fi
+echo "$STARTUP_PATHS" | sed '/^$/d' | while read -r path; do
+  mm_line "start-up entry" "$path"
+done
 if [ "$DELETE_DATA" = "1" ]; then
   mm_line "$DATA_DIR" "$(mm_size "$DATA_DIR")  ${RED}your notes${RESET}"
   mm_line ".env" "settings"
@@ -354,7 +369,11 @@ if [ -n "$NESTED_PYCACHE" ]; then
 fi
 echo " ${TEAL}[done]${RESET} Removed the build caches."
 
-# --- 2. The shortcuts -------------------------------------------------
+# --- 2. The start-up entry and the shortcuts --------------------------
+echo "$STARTUP_PATHS" | sed '/^$/d' | while read -r path; do
+  rm -f "$path" 2>/dev/null || true
+  echo " ${TEAL}[done]${RESET} Removed $path"
+done
 if [ "$SHORTCUTS" = "1" ]; then
   if [ -n "$SHORTCUT_PATHS" ]; then
     echo "$SHORTCUT_PATHS" | sed '/^$/d' | while read -r path; do

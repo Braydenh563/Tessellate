@@ -1583,6 +1583,7 @@ function reminderMadeUndo(reminder) {
     loadReminders();
   };
   pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
+  lazyScript("/js/reminder-notify.js").then((ok) => ok && offerStartWith());
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.
@@ -1612,6 +1613,11 @@ onSurface("reminders", () => {
   $("reminders-export-ics").addEventListener("click", () => {
     $("reminders-more-menu").removeAttribute("open");
     downloadFromApi("/reminders/export.ics", "tessellate-reminders.ics");
+  });
+
+  $("reminders-print").addEventListener("click", () => {
+    $("reminders-more-menu").removeAttribute("open");
+    printList("reminders");
   });
 
   //: "Import a calendar (.ics)" (TIMELINE_PLAN decision 17): every event a

@@ -42,7 +42,7 @@ SHORTCUT_REFUSALS = {
 
 
 class ShortcutError(OSError):
-    """A refusal keyed in `SHORTCUT_REFUSALS`."""
+    """A refusal: `SHORTCUT_REFUSALS` has its sentence, or the route that catches it (start_with.py)."""
 
 
 def is_frozen() -> bool:

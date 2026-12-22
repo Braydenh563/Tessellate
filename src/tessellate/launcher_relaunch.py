@@ -169,6 +169,8 @@ def _relaunch_argv() -> list[str]:
             continue
         if arg in _NOT_CARRIED or arg.startswith("--restart-after="):
             continue
+        if arg == "--in-background" and sys.platform == "win32":
+            arg = "--desktop"  # a restart somebody asked for comes back with its window
         rest.append(arg)
     bat = _launcher_bat()
     if bat is not None:

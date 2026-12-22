@@ -21,7 +21,7 @@
   }
 
   async function renderMaintenance() {
-    const buttons = [...$("maintenance-actions").querySelectorAll("button")];
+    const buttons = [...$("maintenance-actions").querySelectorAll("button, #start-with-computer")];
     let state;
     try {
       state = await apiJson("/system/maintenance");
@@ -37,6 +37,7 @@
     $("maintenance-reinstall").closest(".setting-row").classList.toggle("hidden", !state.source);
     $("maintenance-reinstall-row").classList.toggle("hidden", !(state.source && state.reinstall_pending));
     $("maintenance-uninstall").dataset.plan = JSON.stringify(state.uninstall || {});
+    $("start-with-computer").checked = Boolean(state.start_with);
     maintenanceSay("");
   }
 
@@ -150,6 +151,22 @@
     }
   }
 
+  //: The switch shows what the system's own list holds, so a refusal puts it back (core/start_with.py).
+  async function setStartWithComputer(event) {
+    const box = event.target;
+    box.disabled = true;
+    try {
+      await lazyScript("/js/reminder-notify.js");
+      box.checked = await offerStartWith.change(box.checked);
+      maintenanceSay(box.checked ? "Tessellate starts the next time you sign in." : "Tessellate no longer starts with this computer.");
+    } catch (error) {
+      box.checked = !box.checked;
+      maintenanceSay(error.message || "Couldn't change the start-up list.");
+    } finally {
+      box.disabled = false;
+    }
+  }
+
   //: **Uninstall is never one click** (the brief): a dialog with the steps,
   //: the command for this computer with Copy, and Export my notes first.
   function openUninstallSteps() {
@@ -210,6 +227,7 @@
   wire("maintenance-restart").addEventListener("click", () => restartMemoryMap());
   wire("maintenance-logs").addEventListener("click", openMaintenanceFolder);
   wire("maintenance-shortcut").addEventListener("click", makeMaintenanceShortcut);
+  wire("start-with-computer").addEventListener("change", setStartWithComputer);
   wire("maintenance-uninstall").addEventListener("click", openUninstallSteps);
   //: Settings, Appearance, Themes (ledger 1451, 1452; INBOX 1300 C21, the
   //: owner: "if the eye preview buttons are there on the themes then the hover

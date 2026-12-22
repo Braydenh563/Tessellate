@@ -169,6 +169,9 @@ Filename: "{app}\{#MyAppExeName}"; Parameters: "--desktop"; Flags: nowait runaso
 ; database always went to AppData. Only the two folders by name, so anything
 ; else someone put there stays.
 Type: filesandordirs; Name: "{app}\data\webview"
+; Start with this computer (Settings, About, Maintenance; core/start_with.py):
+; the app writes it, so it is not in the uninstall log.
+Type: files; Name: "{userstartup}\{#MyAppName}.lnk"
 ; Anything the running app wrote inside its own bundle (a bytecode cache, a
 ; file an extra unpacked) is not in the uninstall log; the folder is ours
 ; whole, so it goes whole, and the install folder is left empty.

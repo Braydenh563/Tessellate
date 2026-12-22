@@ -87,6 +87,8 @@ MID_LATE_TOPICS.extend(
                 "- Typing high or low after an exclamation mark sets a priority.\n"
                 "- Ticking a box edits the note, kept in its History, and its toast has Undo.\n"
                 "## Change a task\n- To rename a task, click its title, change the words and press Enter.\n"
+                "## From another app\n"
+                "- To bring a list in from Todoist or a CSV, use Settings, Import & export, Import from another app.\n"
                 "## Arrange tasks\n- Drag a task by its grip to reorder, or use Alt+Up and Alt+Down, or Move up.\n"
                 "- Pasted lines become a task each. Search tasks and Sort by narrow and order the list.\n"
                 "- Ctrl+click or Shift+click picks several tasks: Done, Move or Delete, one Undo.\n"
@@ -186,12 +188,15 @@ MID_LATE_TOPICS.extend(
             "keywords": (
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
                 "interaction log", "log a call", "people i know", "person record", "birthday", "vcf", "import contacts",
+                "join contacts", "merge contacts", "join two contacts", "merge two contacts", "duplicate contact", "same person twice",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer.\n"
                 "## Make one\n- Use New contact, or Make a contact in a person's page menu, from names in your notes.\n"
                 "- A contact has a name, About line, Birthday, Contact details and Fields you name, like a company.\n"
                 "- Add a phone or email and Add a field are on the contact's sheet, and saving has Undo.\n"
+                "- A name that is here already is said as you type it: Open shows that contact, Keep both keeps two.\n"
+                "- Join with another contact, in a contact's menu, makes two of one person into one, with Undo.\n"
                 "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is already here before anything is kept.\n"

@@ -57,7 +57,7 @@ from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
+SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle", "tasks")
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -548,6 +548,12 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
 
         result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
+    elif source == "tasks":
+        from tessellate.core.config import user_now
+
+        #: By name: both import this package, and a cycle is refused (see `highlight_import` above).
+        task_import = importlib.import_module("tessellate.entry.task_import")
+        result = task_import.read(expanded, user_now(importlib.import_module("tessellate.core.deps").get_config()))
     else:
         result = read_apple(expanded)
     return result
@@ -732,7 +738,7 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",
-            "snippet": body[:140],
+            "snippet": (note.snippet or body)[:140],
             "path": note.path,
             "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
             "folder": "" if note.category else kept_under(note),
@@ -741,6 +747,18 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "missing": len(lost.get(here, ())),
         })
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
+
+
+def _beside(session, entry, note: Imported, uploads_dir) -> tuple[int, list[int]]:  # noqa: ANN001
+    """What comes with a note: its files and its reminders. `(files kept, reminder ids)`."""
+    from tessellate.repo import reminders as reminder_repo
+
+    files = note.files if uploads_dir is not None else []
+    if files or note.due:
+        session.flush()  # the id the attachment rows and the reminders point at
+    if files:
+        import_files.write_files(session, entry, note, uploads_dir)
+    return len(files), [reminder_repo.create(session, entry_id=entry.id, **due).id for due in note.due]
 
 
 def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None, kept_as: str = "") -> dict:  # noqa: ANN001
@@ -764,6 +782,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     said: list[str] = []
     mended = import_files.put_back(session, existing, zip(keys, notes), uploads_dir, said)
     attached = sum(mended.values())
+    reminders: list[int] = []
     with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
         for done, (note, key) in enumerate(zip(notes, keys), 1):
             if progress.stopped is not None and progress.stopped():
@@ -777,10 +796,10 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             seen.add(key)
             names = people_and_places(note.body)
             entry = _make(session, note, key, names)
-            if note.files and uploads_dir is not None:
-                session.flush()  # the id the attachment rows point at
-                import_files.write_files(session, entry, note, uploads_dir)
-                attached += len(note.files)
+            files, due = _beside(session, entry, note, uploads_dir)
+            attached += files
+            reminders += due
+            said += note.said
             for kind, found in names.items():
                 named[kind].update(found)
             ids.append(entry.id)
@@ -790,4 +809,4 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     session.commit()
     _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
-            "attachments": attached, "mended": list(mended), "said": said, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
+            "attachments": attached, "mended": list(mended), "reminders": reminders, "said": said, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

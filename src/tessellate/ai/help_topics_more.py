@@ -92,7 +92,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
-            "export csv", "export json", "exports folder", "one note from a backup", "zip", "import a zip", "import my export",
+            "export csv", "export json", "exports folder", "one note from a backup", "look inside a backup", "bring a note back", "old version from a backup", "zip", "import a zip", "import my export",
         ),
         "body": (
             "Settings, Import & export.\n## Export\n- Export notes only as JSON, CSV or Markdown.\n"
@@ -430,6 +430,7 @@ MORE_TOPICS: list[dict] = [
             "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder, with the pictures and files its notes point at), From Evernote (.enex).\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
+            "- From a task list brings tasks in: see Bring in a task list.\n"
             "- From a Tessellate folder reads back Export notebook folder: notes, documents, boards, chats, pictures, recordings, bookmarks.\n"
             "- A re-import adds only new ones and keeps your edits.\n"
             "## Preview and undo\n- Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), Select all or none, then Import N.\n"
@@ -696,8 +697,7 @@ MORE_TOPICS: list[dict] = [
             "- It can also sit on the dashboard as a quick link (Quick access, Customise).\n"
             "## Find a topic\n- The contents on the left jump to a group. The printer button opens the print dialog, with a preview, for what is shown.\n"
             "- The search box keeps topics that hold every word you type or what the words mean (\"trash\" keeps the bin's topic).\n"
-            "- Topics whose name holds the words come first.\n"
-            "- What changed in each version is under Settings, About, What's new."
+            "- Topics whose name holds the words come first."
         ),
         "badge": {"label": "Help", "section": "help"},
     },
@@ -1250,7 +1250,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
         "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
-        "reminders-controls", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
+        "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
@@ -1264,10 +1264,10 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "search-index", "search-wording-rerank", "search-engine-moved", "packages", "app-packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-tasks", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
-        "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
+        "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "whats-new", "maintenance", "logs", "troubleshooting", "credits",
     )),
 ]
 

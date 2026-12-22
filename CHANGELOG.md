@@ -11,6 +11,16 @@ project follows a "waves and phases" development history (see the milestones
 - Links: [[Note#Heading]] finds the note and its heading; Ctrl+click or middle-click opens a link in its own window.
 - Dates from another year show the year.
 - Keys: Ctrl+P on an open document opens Print or export; saving the clipboard as a note is now Alt+Shift+C, so Ctrl+Shift+V only pastes plain text.
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
+- Print the calendar, your tasks and your reminders: Print is in the calendar's Options and in the ⋯ menus of Tasks and Reminders, with the pages shown first. A month prints as a grid, and tasks have boxes to tick by hand.
+- Tasks from Todoist, or from any CSV with a name, a date and a project, come in under Settings, Import & export: a note for each project, its dates as reminders, and one Undo. (L-general-4746)
+- Backups: Look inside, in a backup's menu, opens it to search and read, with what differs from now first. Bring this note back adds that one note as a new note, with Undo; nothing you have is replaced.
+- The desktop app's Print and Save as PDF no longer say "not found" on a fresh start.
+- Contacts: a name that is here already is said as you type it, with Open and Keep both. Join with another contact, in a contact's menu, makes two of one person into one: details, fields, log and other names, with Undo and Redo.
+- What's new, in Settings, About, opens from Ctrl+K and from the Guide ("what is new in this version?"), starts at the newest change, and is offered once after an update, in the installed app too.
 - Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.
 - Chat: when a word it looked up was mistyped, the answer says how it read the line and "As typed" under it asks again with your own spelling.
 - Chat: a mistyped question asked before is read again; its slips had become the notebook's own words, through the saved chat's title.
@@ -20,8 +30,6 @@ project follows a "waves and phases" development history (see the milestones
 - Guide: a mistyped question says how it was read, with "As typed" to ask it again as written.
 - A start after a crash empties the database's write-ahead log, so words written over just before it do not stay on disk.
 - Text read out of a private note's pictures, a private note's properties, tags and web address, and a private link's tags, group and page copy are now encrypted on disk; rows already there are sealed the next time the notebook is unlocked.
-below). Versioning is `0.x` while the app stabilises.
-
 - A note saved in Capture while Tessellate cannot be reached is kept on the device and sent when it answers again; the first save of a session used to do nothing. The Dashboard's search box shows its shortcut again.
 - Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
 - Downloads: an address that starts on https is no longer followed to a plain http one.
@@ -111,6 +119,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".
+- Reminders can ring after a restart without opening Tessellate: Settings, About, Maintenance has Start with this computer (off until you turn it on), offered once after your first reminder. It runs in the background, and uninstalling takes it away.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.
