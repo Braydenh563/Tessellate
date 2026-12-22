@@ -4,7 +4,7 @@
 // server renders:
 //
 //   1. the low-space notice in Settings -> Data actually appears, carries an
-//      icon, and is an edge rather than a fill (DESIGN.md's `.notice
+//      icon, and is a quiet line rather than a fill (DESIGN.md's `.notice
 //      notice-warn` recipe: a filled warning band over a panel reads as a
 //      failed panel);
 //   2. a 507 answer reaches the person with the *actionable* half attached.
@@ -40,7 +40,8 @@ const { boot } = require('./lib.js');
   await page.evaluate(() => {
     document.querySelector('#settings-nav button[data-section="data"]')?.click();
   });
-  await page.waitForTimeout(1500);
+  //: The line itself is waited for: a cold server took longer than a fixed second and a half.
+  await page.waitForFunction(() => document.getElementById('storage-space-notice')?.offsetHeight > 0, null, { timeout: 15000 }).catch(() => {});
 
   const notice = await page.evaluate(() => {
     const el = document.getElementById('storage-space-notice');
@@ -68,14 +69,19 @@ const { boot } = require('./lib.js');
         probe.remove();
         return value;
       })(),
-      //: Same resolution trick as `warn` below, for the same reason one
-      //: step further on: dark mode writes this token as `rgba(..., 0.20)`
-      //: and `getComputedStyle` reports the used value as `0.2`.
-      accentSoft: (() => {
+      ground: (() => {
         const probe = document.createElement('span');
-        probe.style.backgroundColor = 'var(--accent-soft)';
+        probe.style.backgroundColor = 'var(--surface-2)';
         document.body.appendChild(probe);
         const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      })(),
+      hairline: (() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--border)';
+        document.body.appendChild(probe);
+        const value = getComputedStyle(probe).color;
         probe.remove();
         return value;
       })(),
@@ -90,21 +96,18 @@ const { boot } = require('./lib.js');
     console.log(`notice: hidden=${notice.hidden} ${notice.width}x${notice.height}`);
     console.log(`    text: ${notice.text}`);
     console.log(`    icon: ${notice.icon || '(none)'}`);
-    console.log(`    ground: ${notice.background} (--accent-soft ${notice.accentSoft})`);
+    console.log(`    ground: ${notice.background} (--surface-2 ${notice.ground})`);
     console.log(`    edge: ${notice.border}  icon: ${notice.iconColor} (--warn ${notice.warn})`);
     if (notice.hidden) fail('4 MB left and the notice stayed hidden');
     if (!/4\.0 MB/.test(notice.text)) fail('the notice does not say how much is left');
     if (!/ph-/.test(notice.icon)) fail('the notice has no icon as its first child');
-    //: "Edge, not fill" is the recipe's own rule (08-consistency.css): the
-    //: warn tone moves the border and the icon and leaves the ground on
-    //: `--accent-soft`, because a filled warning band over a settings panel
-    //: reads as a broken panel. So the fill must be the plain notice ground
-    //: and the edge must be the warn token.
-    if (notice.background.replace(/\s/g, '') !== notice.accentSoft.replace(/\s/g, '')) {
-      fail(`the notice ground is ${notice.background}, the recipe is ${notice.accentSoft}`);
+    //: DESIGN.md's notice: a quiet line on `--surface-2` with the hairline edge every
+    //: panel has, and the icon alone carries the tone.
+    if (notice.background.replace(/\s/g, '') !== notice.ground.replace(/\s/g, '')) {
+      fail(`the notice ground is ${notice.background}, the recipe is ${notice.ground}`);
     }
-    if (notice.border.split(' ').slice(1).join(' ').replace(/\s/g, '') !== notice.warn.replace(/\s/g, '')) {
-      fail(`the notice edge is ${notice.border}, the warn token is ${notice.warn}`);
+    if (notice.border.split(' ').slice(1).join(' ').replace(/\s/g, '') !== notice.hairline.replace(/\s/g, '')) {
+      fail(`the notice edge is ${notice.border}, the recipe is ${notice.hairline}`);
     }
     if (notice.iconColor.replace(/\s/g, '') !== notice.warn.replace(/\s/g, '')) {
       fail(`the icon is ${notice.iconColor}, the warn token is ${notice.warn}`);
