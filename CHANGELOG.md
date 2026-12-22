@@ -81,6 +81,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
+- Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
+- Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.
 - Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
 - Boards: black connectors are drawn white on a dark board, as black shapes are, and the colour swatch shows the colour you see.
 - Boards: presenting right after closing a panel no longer starts off the slide, and leaving it returns to a fitted view that still fits.
@@ -144,6 +146,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
 - Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
 - Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
+- Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
+- Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
+- Chat: "create a board", "make a mind map" and "set up a whiteboard" open the board gallery again instead of saying chat cannot do it.
+- Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
+- Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
+- Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
+- Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
+- Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
 - Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
 - Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.

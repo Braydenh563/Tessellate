@@ -254,7 +254,7 @@ function drawLibraryBoardsGallery(listed) {
     card.wbBoard = board; // the tick's board (`syncLibraryBoardsTicks`)
     //: What a drag, a copy and the tray read the card as (obj-ref.js).
     Object.assign(card.dataset, { obj: `${board.type === "map" ? "map" : "board"}:${board.id}`, objTitle: board.title });
-    const open = () => drawLibraryBoardsGallery.open(board.id);
+    const open = () => drawLibraryBoardsGallery.open(board);
     card.addEventListener("click", open);
 
     const top = document.createElement("div");
@@ -408,8 +408,8 @@ function boardsNewShown(shown) {
 
 //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
 //: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
-drawLibraryBoardsGallery.open = async function (id) {
-  await openWhiteboardBoard(id);
+drawLibraryBoardsGallery.open = async function (board) {
+  await openWhiteboardBoard(board.id, { board });
   const now = document.activeElement;
   if (!now || now === document.body || !now.isConnected || !now.checkVisibility?.()) $("whiteboard-container")?.focus({ preventScroll: true });
 };

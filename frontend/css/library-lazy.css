@@ -6801,9 +6801,23 @@ textarea.has-gutter {
    caret, on no ground and no edge (the app's `summary` box is for a fold in
    a form, not a run of tiles). */
 #wb-sidebar .wb-lib-group-head {
+  min-block-size: var(--target-min); /* the caret is the whole row: 31px tall at 390 */
   border: none;
   background: transparent;
   box-shadow: none;
+}
+
+/* A board on its way (`fetchWhiteboardState.opening`): the last board's items are not shown, or pressed, under this
+   one's name. Opacity, so the canvas keeps the focus and the sizes the first render measures. */
+#wb-canvas-view.wb-opening #whiteboard-container {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wb-opening-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 /* Hidden from the board (decision 27): drawn nowhere, so nothing on it can

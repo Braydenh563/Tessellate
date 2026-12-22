@@ -323,6 +323,5 @@
  "whiteboard-style.js::wbFillContextBar#0": 50,
  "whiteboard-templates.js::wbBoardThumbSpec#0": 52,
  "whiteboard-textedit.js::wbApplyHistoryEntry#0": 70,
- "whiteboard.js::dragging#0": 37,
- "whiteboard.js::openWhiteboardBoard#0": 30
+ "whiteboard.js::dragging#0": 37
 }
