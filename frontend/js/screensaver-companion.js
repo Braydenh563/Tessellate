@@ -10,7 +10,6 @@
   const STRIDE = 62; // units a second at full size
   //: How long it stays with nothing to do between two things, by how much is to move.
   const PAUSE_S = { calm: [30, 70], usual: [9, 26], lively: [3, 9] };
-  const still = () => AvatarKit.nameMarkMotionStill();
   //: Whose figure: "" is the companion chosen in Appearance.
   const seedOf = (rec) => ({ atlas: "Atlas", me: window.userMarkSeed?.() || "You" })[rec.who] || "";
   const buddyNow = () => document.getElementById("nm-buddy");
@@ -112,14 +111,9 @@
     };
   }
 
-  //: `kit` is the scene's own (screensaver.js): the view, the world, the camera, the place.
-  function screensaverGuest(kit) {
-    const { rec, run, view, place, world, roll } = kit;
-    const figure = Object.assign(document.createElement("span"), { className: "nm-viewer-figure screensaver-figure" });
-    const at = place.start?.() || { x: kit.wide * 0.5 };
-    const guest = { figure, x: at.x, y: 0, size: 1, spot: null, walking: false, doing: "", facing: 1, shot: null, since: 0, done: [], hidden: false };
-    kit.front.canvas.before(figure);
-    const light = lamp(view, figure, `screensaver-light-${kit.seed}`);
+  //: Whose figure stands there: the companion itself, brought in, or one of its own where nothing may move.
+  function lend(kit, figure) {
+    const { rec, run } = kit;
     const seed = seedOf(rec) || buddyNow()?.dataset.seed || "Atlas";
     const lent = run.quiet || run.preview ? null : borrow(figure, seedOf(rec));
     if (!lent) stand(figure, seed);
@@ -137,9 +131,13 @@
         run.ends.push(() => (rest.shed = was));
       }
     }
-    const buddy = lent?.buddy;
-    let [to, wait, wake, asked] = [null, roll.of(2, 5), 0, 0];
+    return lent?.buddy;
+  }
 
+  //: What the place can ask of it (`act`, `look`, `again`); returned: its picture for the water, taken in a moment.
+  function hands(kit, guest, buddy) {
+    const { run, view, place } = kit;
+    const { figure } = guest;
     const can = (act) => {
       const spec = AvatarKit.NAME_MARK_BUDDY_ACTS[act];
       return Boolean(spec) && !AvatarKit.nameMarkBuddyActOff?.(act) && (!spec.atlas || nameMarkBuddyHasAtlas(buddy));
@@ -175,6 +173,13 @@
       guest.shot = null;
       snap(200);
     };
+    return snap;
+  }
+
+  //: Its day; returned: a frame of it.
+  function planner(kit, guest, buddy, snap) {
+    const { rec, place, world, roll } = kit;
+    let [to, wait, wake, asked] = [null, roll.of(2, 5), 0, 0];
 
     //: **What next**: every spot that suits the hour and the weather has a weight; the one it is at has none, the last
     //: few little. What it did first tonight is as likely as anything to be what it does last.
@@ -232,48 +237,38 @@
       if (dry.length) go(roll.pick(dry));
     }
 
-    guest.frame = (t, dt) => {
-      if (buddy && !run.quiet) {
-        if (guest.walking) {
-          const goal = to.x;
-          const pace = STRIDE * guest.size * 1.15 * (world.rain > 0.3 ? 1.35 : 1);
-          const by = Math.sign(goal - guest.x) * pace * dt;
-          if (Math.abs(goal - guest.x) <= Math.abs(by)) {
-            guest.x = goal;
-            arrive();
-          } else guest.x += by;
-        } else {
-          wait -= dt;
-          if (guest.spot?.live) guest.spot.live(kit, guest, t, dt);
-          if (wake && t > wake) {
-            wake = 0;
-            if (nmb.act) nameMarkBuddyAct("", 0);
-            guest.doing = "";
-          }
-          if (wait <= 0) {
-            const spot = choose();
-            if (spot) go(spot);
-            else wait = 8;
-          }
+    return (t, dt) => {
+      if (guest.walking) {
+        const goal = to.x;
+        const pace = STRIDE * guest.size * 1.15 * (world.rain > 0.3 ? 1.35 : 1);
+        const by = Math.sign(goal - guest.x) * pace * dt;
+        if (Math.abs(goal - guest.x) <= Math.abs(by)) {
+          guest.x = goal;
+          arrive();
+        } else guest.x += by;
+      } else {
+        wait -= dt;
+        if (guest.spot?.live) guest.spot.live(kit, guest, t, dt);
+        if (wake && t > wake) {
+          wake = 0;
+          if (nmb.act) nameMarkBuddyAct("", 0);
+          guest.doing = "";
         }
-        if (t - asked > 4) {
-          asked = t;
-          weatherwise();
+        if (wait <= 0) {
+          const spot = choose();
+          if (spot) go(spot);
+          else wait = 8;
         }
       }
-      const ground = place.ground(guest.x, guest);
-      const spot = !guest.walking && guest.spot;
-      const seat = spot && spot.y !== undefined ? (typeof spot.y === "function" ? spot.y() : spot.y) : ground.y;
-      guest.y += (seat - guest.y) * (guest.y ? Math.min(1, dt * 7) : 1);
-      guest.size = ground.size;
-      guest.tilt = ground.tilt || 0;
-      const lit = place.lightOn?.(guest) || world.lit([1, 1, 1], 0.72);
-      light(lit.map((v) => clamp(0.16 + v * 0.86, 0.3, 1.12)));
-      const { unit, cam } = kit;
-      const k = guest.size * unit;
-      const [px, py] = [(guest.x - cam.x) * unit, (guest.y - cam.y) * unit];
-      figure.style.transform = `translate(${(px - BOX_W / 2).toFixed(2)}px, ${(py - FEET).toFixed(2)}px) rotate(${guest.tilt.toFixed(4)}rad) scale(${k.toFixed(4)})`;
+      if (t - asked > 4) {
+        asked = t;
+        weatherwise();
+      }
     };
+  }
+
+  function shades(kit, guest) {
+    const { world } = kit;
     //: On the ground under it: a soft dark where it stands, and a longer one away from a low sun.
     guest.shadow = (stage, { alpha = 0.42, lean = true } = {}) => {
       if (guest.hidden) return;
@@ -296,7 +291,35 @@
       const [w, h] = [BOX_W * 2 * s, 240 * s];
       stage.layer(guest.shot, [guest.x - kit.cam.x - w / 2, guest.y - kit.cam.y + drop - (240 - FEET) * s, w, h], { flip: 1, alpha, dim, ripple: [0.05, 0, 0.05], season: false });
     };
-    return guest;
   }
-  Object.assign(window, { screensaverGuest });
+
+  //: `kit` is the scene's own (screensaver.js): the view, the world, the camera, the place.
+  screensaverPaint.guest = function (kit) {
+    const { run, view, place, world } = kit;
+    const figure = Object.assign(document.createElement("span"), { className: "nm-viewer-figure screensaver-figure" });
+    const at = place.start?.() || { x: kit.wide * 0.5 };
+    const guest = { figure, x: at.x, y: 0, size: 1, spot: null, walking: false, doing: "", facing: 1, shot: null, since: 0, done: [], hidden: false };
+    kit.front.canvas.before(figure);
+    const light = lamp(view, figure, `screensaver-light-${kit.seed}`);
+    const buddy = lend(kit, figure);
+    const snap = hands(kit, guest, buddy);
+    const day = planner(kit, guest, buddy, snap);
+    shades(kit, guest);
+    guest.frame = (t, dt) => {
+      if (buddy && !run.quiet) day(t, dt);
+      const ground = place.ground(guest.x, guest);
+      const spot = !guest.walking && guest.spot;
+      const seat = spot && spot.y !== undefined ? (typeof spot.y === "function" ? spot.y() : spot.y) : ground.y;
+      guest.y += (seat - guest.y) * (guest.y ? Math.min(1, dt * 7) : 1);
+      guest.size = ground.size;
+      guest.tilt = ground.tilt || 0;
+      const lit = place.lightOn?.(guest) || world.lit([1, 1, 1], 0.72);
+      light(lit.map((v) => clamp(0.16 + v * 0.86, 0.3, 1.12)));
+      const { unit, cam } = kit;
+      const k = guest.size * unit;
+      const [px, py] = [(guest.x - cam.x) * unit, (guest.y - cam.y) * unit];
+      figure.style.transform = `translate(${(px - BOX_W / 2).toFixed(2)}px, ${(py - FEET).toFixed(2)}px) rotate(${guest.tilt.toFixed(4)}rad) scale(${k.toFixed(4)})`;
+    };
+    return guest;
+  };
 })();

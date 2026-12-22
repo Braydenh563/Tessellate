@@ -573,7 +573,7 @@ def _check(result: dict, args: dict) -> Said:
 
 def _propose(result: dict, args: dict) -> Said:
     line = _sentence(str(result.get("line") or (result.get("act_card") or {}).get("label") or "Ready"))
-    return line, "Nothing changes until you confirm it on the card, and Undo takes it back.", ""
+    return line, "", ""  # its card says that nothing has changed yet
 
 
 def _web(result: dict, args: dict) -> Said:

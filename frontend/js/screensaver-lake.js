@@ -159,8 +159,9 @@
   }
 
   // --- the place ----------------------------------------------------------------
-  screensaverPlaces.lake = (kit) => {
-    const { roll, world: _, cells } = kit;
+  //: What it keeps while it is up.
+  function state(kit) {
+    const { roll, cells } = kit;
     const S = {
       stars: L.stars(kit, 380, { line: LINE }), meteors: L.meteors(kit, { onstart: (one) => kit.guest?.look(one.x, one.y) }),
       flock: null, rings: L.rings(kit), fall: L.fall(kit), mist: L.mist(kit, 9, { y: [LINE - 12, LINE + 90] }), near: L.mist(kit, 4, { y: [800, 960], tall: 200, far: 1.1 }),
@@ -177,7 +178,6 @@
     const float = L.sometimes(kit, { gap: [140, 420], lasts: [150, 210], when: () => kit.world.night < 0.35 && kit.world.cloud < 0.7, start: () => ({ y: roll.of(150, 250), way: roll() < 0.5 ? 1 : -1 }) });
     const visitor = L.sometimes(kit, { gap: [90, 300], lasts: [60, 110], start: () => ({ x: roll.of(1200, 1900), kind: roll() < 0.6 ? "deer" : "heron", way: roll() < 0.5 ? 1 : -1 }) });
     const plant = { grown: 0.25, wet: 0 };
-    let fish = null;
 
     //: Four tufts by the water that a watering can brings on: a flower more each time.
     const tuft = (stage) => {
@@ -197,7 +197,13 @@
       }
     };
     const lampLit = () => ease(0.2, 0.42, kit.world.dark);
+    return { S, ducks, pads, jump, float, visitor, plant, tuft, lampLit };
+  }
 
+  //: Where the companion can go in it and what there is to do there, and the light.
+  function ways(kit, me) {
+    const { roll } = kit;
+    const { S, plant, lampLit } = me;
     return {
       wide: WIDE, line: LINE + 14, mirror: true, S, plant,
       start: () => ({ x: roll.of(700, 1500) }),
@@ -208,7 +214,7 @@
       },
       spots: [
         { id: "end", x: 1790, y: DECK[2] + 11, pose: "sit", secs: [24, 60], acts: ["dangle", "kick"], when: (w) => (w.rain > 0.2 ? 0 : 1.6), on: (k) => S.rings.add(1790, 850, 0.7, 120), live: (k, g, t) => { if (t - (g.dip || 0) > 5) { g.dip = t; S.rings.add(1784 + roll.near(20), 850, 0.6, 110); } } },
-        { id: "fish", x: 1720, y: DECK[2] + 11, pose: "sit", secs: [30, 60], acts: ["fish", "dangle"], when: (w) => (w.rain > 0.5 ? 0 : 1.1), on: (k) => { fish = k.t; } },
+        { id: "fish", x: 1720, y: DECK[2] + 11, pose: "sit", secs: [30, 60], acts: ["fish", "dangle"], when: (w) => (w.rain > 0.5 ? 0 : 1.1), on: (k) => { me.fish = k.t; } },
         { id: "stars", x: 1500, secs: [30, 70], acts: ["lie", "stars", "look"], when: (w) => w.stars * 2.4 },
         { id: "duck", x: 1290, secs: [10, 18], acts: ["crouch", "look"], when: (w) => (w.night > 0.6 ? 0.2 : 1.1) },
         { id: "bench", x: 850, y: bankAt(850) - 26, pose: "sit", secs: [30, 60], acts: (w) => (w.night > 0.5 ? ["journal", "read"] : ["read", "tea", "snack"]), when: () => 1.3 },
@@ -226,24 +232,68 @@
         const near = Math.max(0, 1 - Math.abs(guest.x - DECK[1] + 48) / 330) ** 1.5 * lampLit();
         return kit.world.lit([1, 1, 1], 0.72).map((v, i) => v + near * [0.62, 0.38, 0.12][i]);
       },
-      paint: () => [
-        ["peaks", 2200, 300, (c, r, w, h) => mountains(c, r, w, h, { colour: [112, 122, 146], high: 280, jag: 0.0061 }), { share: 0.7 }],
-        ["ridge", 2300, 240, (c, r, w, h) => mountains(c, r, w, h, { colour: [104, 116, 116], high: 200, jag: 0.0043, snow: 0 }), { share: 0.8 }],
-        ["hills", 2500, 190, (c, r, w, h) => hills(c, r, w, h, { colour: [92, 114, 82], bumps: 0.0013, high: 150, tall: 17, gap: 5 })],
-        ["shore", 2700, 170, shore],
-        ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
-        ["bank", WIDE, 440, bank],
-        ["jetty", DECK[1] - DECK[0], 140, jetty],
-        ["lantern", 40, 100, lantern],
-        ["tree", 760, 640, (c, r) => P.broadleaf(c, 380, 632, 600, { roll: r, colour: [98, 128, 62], bark: [96, 80, 68], many: 0.9 })],
-        ["reeds", 900, 190, (c, r, w, h) => {
-          P.blades(c, w, () => h, { colour: [112, 128, 66], roll: r, tall: 150, many: 0.55, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace });
-          P.fade(c, w, h, 26);
-        }],
-        ["boat", 144, 70, boat], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 70, (c) => { c.translate(4, 2); deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
-        ["fore", 2000, 210, (c, r, w, h) => P.blades(c, w, () => h, { colour: [84, 108, 52], roll: r, tall: 150, many: 0.85, lean: 0.3, wide: 2.8, heads: 0.09, head: (ctx, x, y, q) => (q() < 0.5 ? P.seeds(ctx, x, y, q) : P.bloom([[232, 214, 176], [206, 140, 92], [172, 150, 206]], 6)(ctx, x, y, q)) }), { front: true }],
-        ["branch", 620, 260, (c, r) => { c.translate(620, 0); c.scale(-1, 1); const tips = [P.limb(c, 640, 20, Math.PI * 0.94, 420, 20, [84, 70, 62], r, 0.25), P.limb(c, 560, 30, Math.PI * 0.8, 260, 11, [84, 70, 62], r, 0.3)]; for (const [x, y] of [...tips, [470, 60], [360, 70], [560, 90], [290, 50]]) P.leaves(c, x, y + 14, 66, { colour: [88, 116, 58], roll: r, dab: 7, many: 0.5 }); }, { front: true }],
-      ],
+    };
+  }
+
+  function pictures(kit, me) {
+    return [
+      ["peaks", 2200, 300, (c, r, w, h) => mountains(c, r, w, h, { colour: [112, 122, 146], high: 280, jag: 0.0061 }), { share: 0.7 }],
+      ["ridge", 2300, 240, (c, r, w, h) => mountains(c, r, w, h, { colour: [104, 116, 116], high: 200, jag: 0.0043, snow: 0 }), { share: 0.8 }],
+      ["hills", 2500, 190, (c, r, w, h) => hills(c, r, w, h, { colour: [92, 114, 82], bumps: 0.0013, high: 150, tall: 17, gap: 5 })],
+      ["shore", 2700, 170, shore],
+      ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
+      ["bank", WIDE, 440, bank],
+      ["jetty", DECK[1] - DECK[0], 140, jetty],
+      ["lantern", 40, 100, lantern],
+      ["tree", 760, 640, (c, r) => P.broadleaf(c, 380, 632, 600, { roll: r, colour: [98, 128, 62], bark: [96, 80, 68], many: 0.9 })],
+      ["reeds", 900, 190, (c, r, w, h) => {
+        P.blades(c, w, () => h, { colour: [112, 128, 66], roll: r, tall: 150, many: 0.55, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace });
+        P.fade(c, w, h, 26);
+      }],
+      ["boat", 144, 70, boat], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 70, (c) => { c.translate(4, 2); deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
+      ["fore", 2000, 210, (c, r, w, h) => P.blades(c, w, () => h, { colour: [84, 108, 52], roll: r, tall: 150, many: 0.85, lean: 0.3, wide: 2.8, heads: 0.09, head: (ctx, x, y, q) => (q() < 0.5 ? P.seeds(ctx, x, y, q) : P.bloom([[232, 214, 176], [206, 140, 92], [172, 150, 206]], 6)(ctx, x, y, q)) }), { front: true }],
+      ["branch", 620, 260, (c, r) => { c.translate(620, 0); c.scale(-1, 1); const tips = [P.limb(c, 640, 20, Math.PI * 0.94, 420, 20, [84, 70, 62], r, 0.25), P.limb(c, 560, 30, Math.PI * 0.8, 260, 11, [84, 70, 62], r, 0.3)]; for (const [x, y] of [...tips, [470, 60], [360, 70], [560, 90], [290, 50]]) P.leaves(c, x, y + 14, 66, { colour: [88, 116, 58], roll: r, dab: 7, many: 0.5 }); }, { front: true }],
+    ];
+  }
+
+  //: The things in it that move by themselves.
+  function living(kit, me) {
+    const { cells } = kit;
+    const { ducks } = me;
+    function rainbow(stage) {
+      const k = kit.world.rainbow;
+      if (k < 0.02) return;
+      const cx = kit.size[0] * 0.44;
+      for (let i = 0; i < 46; i += 1) {
+        const a = Math.PI * (1.08 + i / 46 * 0.84);
+        [[1, 0.42, 0.34], [1, 0.78, 0.4], [0.5, 0.86, 0.5], [0.42, 0.62, 1], [0.66, 0.48, 0.92]].forEach((tint, b) => {
+          const r = 560 - b * 11;
+          stage.sprite(kit.sheet, cells.glow, cx + Math.cos(a) * r, LINE + 90 + Math.sin(a) * r * 0.86, 62, 20, a + Math.PI / 2, tint, 0.1 * k, 1);
+        });
+      }
+    }
+    function swim(stage, t) {
+      const asleep = ease(0.6, 0.9, kit.world.night);
+      const path = (s) => [1700 + Math.sin(s * 0.021) * 560 + Math.sin(s * 0.047) * 90, 700 + Math.sin(s * 0.034 + 1) * 52];
+      ducks.forEach((one, i) => {
+        const s = t * (1 - asleep * 0.8) * 1.6 - one.lag * 0.09;
+        const [[x, y], [x2]] = [path(s), path(s + 1)];
+        const way = x2 > x ? 1 : -1;
+        const px = x - kit.cam.x * 0.9 + i * -way * 12;
+        const big = 44 * one.s;
+        stage.sprite(kit.sheet, cells.duck, px, y + 15 * one.s, big * way, -big * 0.8, 0, kit.world.lit([0.55, 0.6, 0.62]), 0.34);
+        stage.sprite(kit.sheet, cells.duck, px, y + Math.sin(t * 1.4 + one.p) * 1.2, big * way, big, 0, kit.world.lit(i ? [1.12, 1, 0.8] : [1, 1, 1]), 1);
+        stage.sprite(kit.sheet, cells.streak, px - way * 26 * one.s, y + 8 * one.s, 4, 44 * one.s, way * 1.52, kit.world.lit([1, 1.05, 1.1]), 0.2 * (1 - asleep));
+      });
+    }
+    return { rainbow, swim };
+  }
+
+  function moving(kit, me) {
+    const { cells } = kit;
+    const { S, pads, jump, float, visitor, plant, tuft, lampLit } = me;
+    const { rainbow, swim } = living(kit, me);
+    return {
       frame(k, t, dt) {
         const { back: stage, world, cam, pictures: pic, size } = k;
         const far = (d) => -cam.x * d;
@@ -316,8 +366,8 @@
         plant.grown = clamp(plant.grown + plant.wet * dt * 0.012 + world.rain * dt * 0.0012 - (world.season === "winter" ? dt * 0.002 : 0), 0.12, 1);
         tuft(stage);
         k.guest?.shadow(stage);
-        if (fish && t - fish > 18 && k.guest?.spot?.id === "fish") {
-          fish = t;
+        if (me.fish && t - me.fish > 18 && k.guest?.spot?.id === "fish") {
+          me.fish = t;
           S.rings.add(1650, 880, 0.8, 130);
         }
       },
@@ -335,32 +385,10 @@
         S.fall(stage, sheet);
       },
     };
+  }
 
-    function rainbow(stage) {
-      const k = kit.world.rainbow;
-      if (k < 0.02) return;
-      const cx = kit.size[0] * 0.44;
-      for (let i = 0; i < 46; i += 1) {
-        const a = Math.PI * (1.08 + i / 46 * 0.84);
-        [[1, 0.42, 0.34], [1, 0.78, 0.4], [0.5, 0.86, 0.5], [0.42, 0.62, 1], [0.66, 0.48, 0.92]].forEach((tint, b) => {
-          const r = 560 - b * 11;
-          stage.sprite(kit.sheet, cells.glow, cx + Math.cos(a) * r, LINE + 90 + Math.sin(a) * r * 0.86, 62, 20, a + Math.PI / 2, tint, 0.1 * k, 1);
-        });
-      }
-    }
-    function swim(stage, t) {
-      const asleep = ease(0.6, 0.9, kit.world.night);
-      const path = (s) => [1700 + Math.sin(s * 0.021) * 560 + Math.sin(s * 0.047) * 90, 700 + Math.sin(s * 0.034 + 1) * 52];
-      ducks.forEach((one, i) => {
-        const s = t * (1 - asleep * 0.8) * 1.6 - one.lag * 0.09;
-        const [[x, y], [x2]] = [path(s), path(s + 1)];
-        const way = x2 > x ? 1 : -1;
-        const px = x - kit.cam.x * 0.9 + i * -way * 12;
-        const big = 44 * one.s;
-        stage.sprite(kit.sheet, cells.duck, px, y + 15 * one.s, big * way, -big * 0.8, 0, kit.world.lit([0.55, 0.6, 0.62]), 0.34);
-        stage.sprite(kit.sheet, cells.duck, px, y + Math.sin(t * 1.4 + one.p) * 1.2, big * way, big, 0, kit.world.lit(i ? [1.12, 1, 0.8] : [1, 1, 1]), 1);
-        stage.sprite(kit.sheet, cells.streak, px - way * 26 * one.s, y + 8 * one.s, 4, 44 * one.s, way * 1.52, kit.world.lit([1, 1.05, 1.1]), 0.2 * (1 - asleep));
-      });
-    }
+  screensaverPlaces.lake = (kit) => {
+    const me = state(kit);
+    return { ...ways(kit, me), paint: () => pictures(kit, me), ...moving(kit, me) };
   };
 })();

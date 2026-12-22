@@ -331,8 +331,9 @@
   }
 
   // --- the place ----------------------------------------------------------------
-  screensaverPlaces.home = (kit) => {
-    const { roll, cells } = kit;
+  //: What it keeps while it is up.
+  function state(kit) {
+    const { roll } = kit;
     const S = {
       fall: L.fall(kit, 150), stars: L.stars(kit, 130, { line: 620 }),
       motes: L.fireflies(kit, 46, { x: [560, 1500], y: [380, 860], tint: [1, 0.9, 0.7] }),
@@ -345,7 +346,13 @@
     const lampOn = () => ease(0.12, 0.32, kit.world.dark);
     const beat = () => 0.86 + 0.09 * Math.sin(kit.t * 7.1) * Math.sin(kit.t * 3.3) + 0.05 * Math.sin(kit.t * 13.7);
     const day = () => 1 - kit.world.dark;
+    return { S, inside, lampOn, beat, day };
+  }
 
+  //: Where the companion can go in it and what there is to do there, and the light.
+  function ways(kit, me) {
+    const { roll } = kit;
+    const { S, inside, lampOn, beat, day } = me;
     return {
       wide: WIDE, line: 640, S,
       start: () => ({ x: roll.of(900, 1700) }),
@@ -379,33 +386,114 @@
         { id: "rug", x: 1330, secs: [16, 40], acts: ["dance", "juggle", "puzzle", "stretch", "sketch"], when: (w) => 1 - w.night * 0.6 },
         { id: "stand", x: 1130, secs: [12, 24], acts: ["stretch", "yawn", "look"], when: (w) => (w.hour < 9 ? 1.5 : 0.5) },
       ],
-      paint: () => [
-        ["garden", 1500, 480, garden],
-        ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
-        ["wall", WIDE, FLOOR + 34, wall],
-        ["floor", WIDE, 1000 - FLOOR, floor],
-        ["curtain", 150, 560, (c, r) => {
-          for (let i = 0; i < 11; i += 1) {
-            const g = c.createLinearGradient(i * 13, 0, i * 13 + 15, 0);
-            for (const [at, k] of [[0, 0.62], [0.45, 1.16], [1, 0.6]]) g.addColorStop(at, css(tone([150, 92, 70], k)));
-            P.shape(c, g, () => { c.moveTo(i * 13, 0); c.lineTo(i * 13 + 14, 0); c.quadraticCurveTo(i * 12 + 20, 330, i * 13 + 16, 548 + r.near(3)); c.lineTo(i * 13, 548); });
-          }
-        }],
-        ["chair", 276, 312, chair], ["lamp", 120, 430, lampStand], ["table", 172, 242, table],
-        ["plant", 300, 412, (c, r) => monstera(c, r)], ["young", 300, 412, (c, r) => monstera(c, r, { stems: 6, pot: false, size: 1.16 })],
-        ["cat", 134, 78, cat, { share: 1.3 }], ["beam", 420, 150, beam, { share: 0.6 }],
-        ["bob", 30, 100, (c) => { P.line(c, [[15, 0], [15, 82]], 2.4, css([188, 156, 98])); P.disc(c, 15, 84, 12, css([212, 176, 108])); P.disc(c, 12, 81, 5, css([246, 226, 176])); }],
-        ["robin", 60, 50, (c) => { P.disc(c, 28, 28, 15, css([124, 104, 84]), 12.5); P.disc(c, 35, 30, 9, css([206, 104, 58]), 10); P.disc(c, 38, 16, 9, css([124, 104, 84])); P.disc(c, 42, 19, 5.4, css([206, 104, 58])); P.shape(c, css([70, 58, 48]), () => { c.moveTo(47, 15); c.lineTo(54, 17); c.lineTo(47, 19); }); P.disc(c, 41, 14, 1.7, "#111"); P.line(c, [[14, 27], [2, 32]], 6, css([98, 82, 68])); for (const x of [25, 31]) P.line(c, [[x, 39], [x, 47]], 1.6, css([90, 70, 56])); }, { share: 1.4 }],
-        ["mouse", 60, 34, (c) => { P.disc(c, 26, 22, 17, css([148, 134, 124]), 10); P.disc(c, 43, 20, 9, css([156, 142, 132]), 7.5, 0.2); P.disc(c, 38, 11, 5.5, css([184, 156, 146])); P.disc(c, 47, 18, 1.5, "#161214"); P.disc(c, 52, 22, 1.7, css([206, 140, 134])); c.beginPath(); c.moveTo(10, 24); c.quadraticCurveTo(-2, 30, 4, 16); c.lineWidth = 1.8; c.strokeStyle = css([176, 140, 130]); c.stroke(); }, { share: 1.4 }],
-        ["fore", 300, 412, (c, r) => monstera(c, r, { stems: 15, pot: false, size: 1.05 }), { front: true, share: 1.2 }],
-        ["shelf", 700, 190, (c, r) => {
-          P.boards(c, 0, 120, 700, 70, { colour: [122, 90, 64], roll: r, wide: 34, across: true });
-          P.shape(c, css([206, 196, 176]), () => c.roundRect(120, 62, 62, 58, 10));
-          c.beginPath(); c.arc(186, 88, 15, -1.3, 1.3); c.lineWidth = 7; c.strokeStyle = css([190, 180, 160]); c.stroke();
-          P.disc(c, 151, 64, 29, css([84, 54, 38]), 5);
-          for (const [y, w, colour] of [[104, 178, SPINES[1]], [86, 150, SPINES[3]], [70, 160, SPINES[0]]]) P.boards(c, 330 + (178 - w) / 2, y, w, 17, { colour, roll: r, wide: 17, across: true });
-        }, { front: true }],
-      ],
+    };
+  }
+
+  function painted(kit, me) {
+    return [
+      ["garden", 1500, 480, garden],
+      ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
+      ["wall", WIDE, FLOOR + 34, wall],
+      ["floor", WIDE, 1000 - FLOOR, floor],
+      ["curtain", 150, 560, (c, r) => {
+        for (let i = 0; i < 11; i += 1) {
+          const g = c.createLinearGradient(i * 13, 0, i * 13 + 15, 0);
+          for (const [at, k] of [[0, 0.62], [0.45, 1.16], [1, 0.6]]) g.addColorStop(at, css(tone([150, 92, 70], k)));
+          P.shape(c, g, () => { c.moveTo(i * 13, 0); c.lineTo(i * 13 + 14, 0); c.quadraticCurveTo(i * 12 + 20, 330, i * 13 + 16, 548 + r.near(3)); c.lineTo(i * 13, 548); });
+        }
+      }],
+      ["chair", 276, 312, chair], ["lamp", 120, 430, lampStand], ["table", 172, 242, table],
+      ["plant", 300, 412, (c, r) => monstera(c, r)], ["young", 300, 412, (c, r) => monstera(c, r, { stems: 6, pot: false, size: 1.16 })],
+      ["cat", 134, 78, cat, { share: 1.3 }], ["beam", 420, 150, beam, { share: 0.6 }],
+      ["bob", 30, 100, (c) => { P.line(c, [[15, 0], [15, 82]], 2.4, css([188, 156, 98])); P.disc(c, 15, 84, 12, css([212, 176, 108])); P.disc(c, 12, 81, 5, css([246, 226, 176])); }],
+      ["robin", 60, 50, (c) => { P.disc(c, 28, 28, 15, css([124, 104, 84]), 12.5); P.disc(c, 35, 30, 9, css([206, 104, 58]), 10); P.disc(c, 38, 16, 9, css([124, 104, 84])); P.disc(c, 42, 19, 5.4, css([206, 104, 58])); P.shape(c, css([70, 58, 48]), () => { c.moveTo(47, 15); c.lineTo(54, 17); c.lineTo(47, 19); }); P.disc(c, 41, 14, 1.7, "#111"); P.line(c, [[14, 27], [2, 32]], 6, css([98, 82, 68])); for (const x of [25, 31]) P.line(c, [[x, 39], [x, 47]], 1.6, css([90, 70, 56])); }, { share: 1.4 }],
+      ["mouse", 60, 34, (c) => { P.disc(c, 26, 22, 17, css([148, 134, 124]), 10); P.disc(c, 43, 20, 9, css([156, 142, 132]), 7.5, 0.2); P.disc(c, 38, 11, 5.5, css([184, 156, 146])); P.disc(c, 47, 18, 1.5, "#161214"); P.disc(c, 52, 22, 1.7, css([206, 140, 134])); c.beginPath(); c.moveTo(10, 24); c.quadraticCurveTo(-2, 30, 4, 16); c.lineWidth = 1.8; c.strokeStyle = css([176, 140, 130]); c.stroke(); }, { share: 1.4 }],
+      ["fore", 300, 412, (c, r) => monstera(c, r, { stems: 15, pot: false, size: 1.05 }), { front: true, share: 1.2 }],
+      ["shelf", 700, 190, (c, r) => {
+        P.boards(c, 0, 120, 700, 70, { colour: [122, 90, 64], roll: r, wide: 34, across: true });
+        P.shape(c, css([206, 196, 176]), () => c.roundRect(120, 62, 62, 58, 10));
+        c.beginPath(); c.arc(186, 88, 15, -1.3, 1.3); c.lineWidth = 7; c.strokeStyle = css([190, 180, 160]); c.stroke();
+        P.disc(c, 151, 64, 29, css([84, 54, 38]), 5);
+        for (const [y, w, colour] of [[104, 178, SPINES[1]], [86, 150, SPINES[3]], [70, 160, SPINES[0]]]) P.boards(c, 330 + (178 - w) / 2, y, w, 17, { colour, roll: r, wide: 17, across: true });
+      }, { front: true }],
+    ];
+  }
+
+  //: The things in it that move by themselves.
+  function living(kit, me) {
+    const { roll, cells } = kit;
+    const { S, inside, lampOn } = me;
+    function light(stage, pic, world) {
+      //: Where the sun (or the moon) puts the window on the floor: it walks across the room through the day.
+      const one = world.night > 0.6 ? world.moon : world.sun;
+      const strong = clamp(world.sky.sun[2] * 1.2) * ease(0, 0.14, one.up);
+      if (strong < 0.02) return;
+      const side = clamp((kit.size[0] / 2 - one.x) / (kit.size[0] * 0.4), -1, 1);
+      const long = 120 + (1 - clamp(one.up)) * 90;
+      const x = GLASS[0] + 60 + side * 240 - kit.cam.x;
+      const tint = world.night > 0.6 ? [0.3, 0.38, 0.56] : mix(world.light.key, [1, 0.92, 0.76], 0.4);
+      stage.copy(pic.beam, [x - side * 60, 744, 460, long], { tone: [...tint, 0.5 * strong], add: 1, skew: side * 210 });
+      stage.sprite(kit.sheet, cells.glow, x + 230 + side * 80, 800, 900, 420, 0, tint, 0.1 * strong, 1);
+    }
+    function fire(stage, t, dt) {
+      const [x, y] = [FIRE[0] - kit.cam.x, FIRE[1] - 8];
+      S.stir = Math.max(0, S.stir - dt * 0.12);
+      const size = 1.15 + S.stir * 0.35;
+      L.flame(kit, stage, x - 34, y + 2, size * 0.62);
+      L.flame(kit, stage, x + 36, y + 2, size * 0.7);
+      const b = L.flame(kit, stage, x, y, size);
+      stage.sprite(kit.sheet, cells.glow, x, y - 40, 1100, 700, 0, [1, 0.46, 0.16], 0.07 * b * (1 + kit.world.dark), 1);
+      for (let i = 0; i < 9; i += 1) stage.sprite(kit.sheet, cells.disc, x - 60 + i * 15, y + 6 - (i % 3) * 3, 12, 7, i, [1, 0.36 + 0.18 * Math.sin(t * 2 + i * 1.7), 0.1], 0.5 + 0.3 * Math.sin(t * 1.4 + i * 2.1), 0.8);
+      if (S.sparks.length < 6 + S.stir * 12 && roll() < dt * (1.2 + S.stir * 6)) S.sparks.push({ x: roll.near(40), at: t, v: roll.of(40, 95), p: roll() * 9 });
+      S.sparks = S.sparks.filter((one) => t - one.at < 1.8);
+      for (const one of S.sparks) {
+        const age = t - one.at;
+        stage.sprite(kit.sheet, cells.glow, x + one.x + Math.sin(age * 5 + one.p) * 9, y - 20 - age * one.v, 7, 7, 0, [1, 0.62, 0.24], 1 - age / 1.8, 1);
+      }
+    }
+    function candles(stage, t) {
+      const on = lampOn();
+      if (on < 0.02) return;
+      for (const [x, y] of [[1645, 440], [1673, 450]]) {
+        const f = 1 + 0.12 * Math.sin(t * 9 + x) + 0.06 * Math.sin(t * 23 + x);
+        stage.sprite(kit.sheet, cells.glow, x - kit.cam.x, y, 110, 110, 0, [1, 0.62, 0.28], 0.4 * on * f, 1);
+        stage.sprite(kit.sheet, cells.glow, x - kit.cam.x + Math.sin(t * 3 + x), y - 3, 9, 22 * f, 0, [1, 0.88, 0.6], on, 0.9);
+      }
+    }
+    function fishes(stage, t) {
+      const fed = S.fed && t - S.fed < 10 ? 1 : 0;
+      for (let i = 0; i < 2; i += 1) {
+        const a = t * (0.42 + i * 0.13 + fed * 0.5) + i * 2.6;
+        const way = Math.cos(a) > 0 ? 1 : -1;
+        stage.sprite(kit.sheet, cells.fish, 1366 - kit.cam.x + Math.sin(a) * 30, 640 + Math.sin(a * 1.7 + i) * (fed ? 6 : 15) - fed * 16 + i * 7, 21 * way * Math.max(0.4, Math.abs(Math.cos(a))), 15, 0, i ? [0.94, 0.86, 0.7] : [0.96, 0.5, 0.2], 0.95);
+      }
+      const up = (t * 0.32) % 1;
+      stage.sprite(kit.sheet, cells.bubble, 1384 - kit.cam.x + Math.sin(t * 3) * 2, 672 - up * 62, 5, 5, 0, [1, 1, 1], 0.6);
+    }
+    function plant(stage, pic, t, dt) {
+      const it = S.plant;
+      it.wet = Math.max(0, it.wet - dt * 0.05);
+      it.grown = clamp(it.grown + it.wet * dt * 0.008 + dt * 0.00006, 0.2, 1);
+      const x = 500 - kit.cam.x;
+      const sway = 2 + Math.sin(t * 0.3);
+      stage.sprite(kit.sheet, cells.glow, x, 806, 200, 26, 0, [0.03, 0.02, 0.02], 0.6);
+      const s = 0.55 + it.grown * 0.55;
+      stage.layer(pic.young, [x - 150 * s, 720 - 330 * s, 300 * s, 412 * s], { sway: [sway * 1.6, 0.02, 0.7, 1], season: false });
+      stage.layer(pic.plant, [x - 128, 806 - 351, 256, 351], { sway: [sway, 0.012, 0.6, 2], season: false });
+      const n = Math.floor((it.grown - 0.45) * 14);
+      for (let i = 0; i < n; i += 1) {
+        const [fx, fy] = [x + Math.sin(i * 2.4) * 74, 560 - (i * 37) % 110];
+        for (let q = 0; q < 5; q += 1) stage.sprite(kit.sheet, cells.petal, fx + Math.cos(q * 1.257) * 8, fy + Math.sin(q * 1.257) * 7, 11, 14, q * 1.257 + 1.57, inside.amb.map((v, c) => (v + inside.key[c]) * 1.2 * [1.2, 1.12, 0.96][c]), 1);
+      }
+    }
+    return { light, fire, candles, fishes, plant };
+  }
+
+  function moving(kit, me) {
+    const { cells } = kit;
+    const { S, lampOn, day } = me;
+    const { light, fire, candles, fishes, plant } = living(kit, me);
+    return {
       frame(k, t, dt) {
         const { back: stage, world, cam, pictures: pic } = k;
         const at = (x) => x - cam.x;
@@ -485,69 +573,10 @@
         L.smoke(k, stage, mug, 926, { n: 7, tall: 120, size: 26, alpha: 0.16, tint: [1.3, 1.25, 1.2], sheet });
       },
     };
+  }
 
-    function light(stage, pic, world) {
-      //: Where the sun (or the moon) puts the window on the floor: it walks across the room through the day.
-      const one = world.night > 0.6 ? world.moon : world.sun;
-      const strong = clamp(world.sky.sun[2] * 1.2) * ease(0, 0.14, one.up);
-      if (strong < 0.02) return;
-      const side = clamp((kit.size[0] / 2 - one.x) / (kit.size[0] * 0.4), -1, 1);
-      const long = 120 + (1 - clamp(one.up)) * 90;
-      const x = GLASS[0] + 60 + side * 240 - kit.cam.x;
-      const tint = world.night > 0.6 ? [0.3, 0.38, 0.56] : mix(world.light.key, [1, 0.92, 0.76], 0.4);
-      stage.copy(pic.beam, [x - side * 60, 744, 460, long], { tone: [...tint, 0.5 * strong], add: 1, skew: side * 210 });
-      stage.sprite(kit.sheet, cells.glow, x + 230 + side * 80, 800, 900, 420, 0, tint, 0.1 * strong, 1);
-    }
-    function fire(stage, t, dt) {
-      const [x, y] = [FIRE[0] - kit.cam.x, FIRE[1] - 8];
-      S.stir = Math.max(0, S.stir - dt * 0.12);
-      const size = 1.15 + S.stir * 0.35;
-      L.flame(kit, stage, x - 34, y + 2, size * 0.62);
-      L.flame(kit, stage, x + 36, y + 2, size * 0.7);
-      const b = L.flame(kit, stage, x, y, size);
-      stage.sprite(kit.sheet, cells.glow, x, y - 40, 1100, 700, 0, [1, 0.46, 0.16], 0.07 * b * (1 + kit.world.dark), 1);
-      for (let i = 0; i < 9; i += 1) stage.sprite(kit.sheet, cells.disc, x - 60 + i * 15, y + 6 - (i % 3) * 3, 12, 7, i, [1, 0.36 + 0.18 * Math.sin(t * 2 + i * 1.7), 0.1], 0.5 + 0.3 * Math.sin(t * 1.4 + i * 2.1), 0.8);
-      if (S.sparks.length < 6 + S.stir * 12 && roll() < dt * (1.2 + S.stir * 6)) S.sparks.push({ x: roll.near(40), at: t, v: roll.of(40, 95), p: roll() * 9 });
-      S.sparks = S.sparks.filter((one) => t - one.at < 1.8);
-      for (const one of S.sparks) {
-        const age = t - one.at;
-        stage.sprite(kit.sheet, cells.glow, x + one.x + Math.sin(age * 5 + one.p) * 9, y - 20 - age * one.v, 7, 7, 0, [1, 0.62, 0.24], 1 - age / 1.8, 1);
-      }
-    }
-    function candles(stage, t) {
-      const on = lampOn();
-      if (on < 0.02) return;
-      for (const [x, y] of [[1645, 440], [1673, 450]]) {
-        const f = 1 + 0.12 * Math.sin(t * 9 + x) + 0.06 * Math.sin(t * 23 + x);
-        stage.sprite(kit.sheet, cells.glow, x - kit.cam.x, y, 110, 110, 0, [1, 0.62, 0.28], 0.4 * on * f, 1);
-        stage.sprite(kit.sheet, cells.glow, x - kit.cam.x + Math.sin(t * 3 + x), y - 3, 9, 22 * f, 0, [1, 0.88, 0.6], on, 0.9);
-      }
-    }
-    function fishes(stage, t) {
-      const fed = S.fed && t - S.fed < 10 ? 1 : 0;
-      for (let i = 0; i < 2; i += 1) {
-        const a = t * (0.42 + i * 0.13 + fed * 0.5) + i * 2.6;
-        const way = Math.cos(a) > 0 ? 1 : -1;
-        stage.sprite(kit.sheet, cells.fish, 1366 - kit.cam.x + Math.sin(a) * 30, 640 + Math.sin(a * 1.7 + i) * (fed ? 6 : 15) - fed * 16 + i * 7, 21 * way * Math.max(0.4, Math.abs(Math.cos(a))), 15, 0, i ? [0.94, 0.86, 0.7] : [0.96, 0.5, 0.2], 0.95);
-      }
-      const up = (t * 0.32) % 1;
-      stage.sprite(kit.sheet, cells.bubble, 1384 - kit.cam.x + Math.sin(t * 3) * 2, 672 - up * 62, 5, 5, 0, [1, 1, 1], 0.6);
-    }
-    function plant(stage, pic, t, dt) {
-      const it = S.plant;
-      it.wet = Math.max(0, it.wet - dt * 0.05);
-      it.grown = clamp(it.grown + it.wet * dt * 0.008 + dt * 0.00006, 0.2, 1);
-      const x = 500 - kit.cam.x;
-      const sway = 2 + Math.sin(t * 0.3);
-      stage.sprite(kit.sheet, cells.glow, x, 806, 200, 26, 0, [0.03, 0.02, 0.02], 0.6);
-      const s = 0.55 + it.grown * 0.55;
-      stage.layer(pic.young, [x - 150 * s, 720 - 330 * s, 300 * s, 412 * s], { sway: [sway * 1.6, 0.02, 0.7, 1], season: false });
-      stage.layer(pic.plant, [x - 128, 806 - 351, 256, 351], { sway: [sway, 0.012, 0.6, 2], season: false });
-      const n = Math.floor((it.grown - 0.45) * 14);
-      for (let i = 0; i < n; i += 1) {
-        const [fx, fy] = [x + Math.sin(i * 2.4) * 74, 560 - (i * 37) % 110];
-        for (let q = 0; q < 5; q += 1) stage.sprite(kit.sheet, cells.petal, fx + Math.cos(q * 1.257) * 8, fy + Math.sin(q * 1.257) * 7, 11, 14, q * 1.257 + 1.57, inside.amb.map((v, c) => (v + inside.key[c]) * 1.2 * [1.2, 1.12, 0.96][c]), 1);
-      }
-    }
+  screensaverPlaces.home = (kit) => {
+    const me = state(kit);
+    return { ...ways(kit, me), paint: () => painted(kit, me), ...moving(kit, me) };
   };
 })();

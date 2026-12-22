@@ -48,7 +48,8 @@
     if (rec.logo) box.append(screensaverPaint.mark(kit, 0.066));
     if (!rec.time) return void view.append(box);
     const [time, date] = [piece("span", "hours"), piece("span", "date")];
-    box.append(time, date);
+    const shade = piece("span", "shade"); // behind the time, as deep as 4.5 to 1 still asks for
+    box.append(shade, time, date);
     view.append(box);
     const probe = cloth(12, 6, 1, { willReadFrequently: true });
     const read = () => {
@@ -59,7 +60,7 @@
       probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, 12, 6);
       const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, 12, 6).data, kit.place.ink);
       box.dataset.ink = ink;
-      box.style.setProperty("--veil", veil.toFixed(2));
+      shade.style.opacity = veil.toFixed(2);
     };
     const paint = () => {
       const now = new Date();
@@ -154,8 +155,8 @@
     const flat = Boolean(screensaverScene.flat);
     const seed = screensaverScene.seed || Math.floor(Math.random() * 1e9);
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
-    kit.back = screensaverStage(canvases[0], { flat });
-    kit.front = screensaverStage(canvases[1], { flat, clear: true });
+    kit.back = screensaverPaint.stage(canvases[0], { flat });
+    kit.front = screensaverPaint.stage(canvases[1], { flat, clear: true });
     kit.tint = tintFor(rec);
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
@@ -212,11 +213,15 @@
       pace.frames += 1;
       pace.ms += performance.now() - began;
     };
+    const soon = () => {
+      nap = 0;
+      id = requestAnimationFrame(tick);
+    };
     //: Slower than the screen, it sleeps until the next frame is nearly due and does not wake for the ones between.
     const next = () => {
       const sleep = pace.gap ? Math.floor(due - performance.now() - 12) : 0;
-      if (sleep < 8) id = requestAnimationFrame(tick);
-      else nap = setTimeout(() => { nap = 0; id = requestAnimationFrame(tick); }, sleep);
+      if (sleep < 8) soon();
+      else nap = setTimeout(soon, sleep);
     };
     const tick = (now) => {
       id = 0;
@@ -234,7 +239,7 @@
     };
     kit.go = () => {
       last = 0;
-      if (!id && !nap && run.on && !run.quiet && !document.hidden) id = requestAnimationFrame(tick);
+      if (!id && !nap && run.on && !run.quiet && !document.hidden) soon();
     };
     kit.halt = () => {
       clearTimeout(nap);
@@ -264,13 +269,13 @@
     const place = (kit.place = screensaverPlaces[kit.kind](kit));
     kit.wide = Math.max(place.wide || 0, kit.size[0]);
     place.camera ??= camera;
-    if (place.world !== false) kit.world = screensaverWorld(rec, kit.seed, place.world || {});
+    if (place.world !== false) kit.world = screensaverPaint.world(rec, kit.seed, place.world || {});
     kit.pace = pacer(kit, run.small ? 1 : 1.5);
     if (kit.world && screensaverScene.hold) kit.world.hold(...screensaverScene.hold);
     kit.measure();
     kit.world?.step(0, 0, kit.size, place.line);
     if (!(await painted(kit))) return;
-    if (rec.who !== "none" && place.spots) kit.guest = screensaverGuest(kit);
+    if (rec.who !== "none" && place.spots) kit.guest = screensaverPaint.guest(kit);
     loop(kit);
     const remake = async () => {
       kit.pictures = {};
@@ -329,7 +334,7 @@
     view.setAttribute("aria-hidden", "true");
     layer.prepend(view);
     //: A battery saver has no canvas behind and before, no frames and no world: only what it puts there itself.
-    const saver = window.screensaverSavers?.[rec.scene];
+    const saver = screensaverPaint.savers?.[rec.scene];
     if (saver) {
       const kit = { layer, view, rec, run, pace: { frames: 0, ms: 0 }, tint: tintFor(rec) };
       screensaverScene.now = kit;

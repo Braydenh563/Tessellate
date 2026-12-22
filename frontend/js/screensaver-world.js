@@ -149,5 +149,5 @@
     };
     return world;
   }
-  Object.assign(window, { screensaverWorld });
+  screensaverPaint.world = screensaverWorld;
 })();

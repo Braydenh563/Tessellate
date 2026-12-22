@@ -178,5 +178,5 @@
     }
     stop() { this.tints.clear(); }
   }
-  window.ScreensaverFlatStage = FlatStage;
+  screensaverPaint.FlatStage = FlatStage;
 })();

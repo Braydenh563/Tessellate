@@ -3,7 +3,7 @@
 (() => {
   const P = screensaverPaint;
   const L = screensaverLife;
-  const { css, tone, clamp, ease, mix } = P;
+  const { css, tone, ease } = P;
   const WIDE = 2700;
   const LINE = 640;
   const [TENT, FIRE, SCOPE, OAK] = [560, 1290, 1800, 2380];
@@ -145,8 +145,9 @@ void main(){ vec3 c = vec3(0.0);
   };
 
   // --- the place ----------------------------------------------------------------
-  screensaverPlaces.night = (kit) => {
-    const { roll, cells } = kit;
+  //: What it keeps while it is up.
+  function state(kit) {
+    const { roll } = kit;
     const S = {
       stars: L.stars(kit, 520, { line: LINE }),
       meteors: L.meteors(kit, { gap: [7, 46], line: 430, onstart: (one) => kit.guest?.look(one.x + kit.cam.x, one.y) }),
@@ -164,7 +165,13 @@ void main(){ vec3 c = vec3(0.0);
     const power = () => ease(0.12, 0.62, 0.5 + 0.5 * Math.sin(kit.t * 0.0135 + S.spin) + 0.18 * Math.sin(kit.t * 0.005)) * (1 - kit.world.cloud);
     const tentOn = () => ease(-0.5, 0.1, Math.sin(kit.t * 0.011 + 2 + S.spin));
     const green = [0.05, 0.16, 0.1];
+    return { S, beat, power, tentOn, green };
+  }
 
+  //: Where the companion can go in it and what there is to do there, and the light.
+  function ways(kit, me) {
+    const { roll } = kit;
+    const { S, beat, power, tentOn, green } = me;
     return {
       wide: WIDE, line: LINE, S,
       world: { sky: ["clear", "fair", "mist"], hour: "night" },
@@ -189,16 +196,78 @@ void main(){ vec3 c = vec3(0.0);
         { id: "edge", x: 960, secs: [14, 34], acts: ["look", "stars", "stretch"], when: () => 1.1 },
         { id: "dance", x: 1420, secs: [10, 18], acts: ["dance"], when: () => power() * 0.9 },
       ],
-      paint: () => [
-        ["milky", 1500, 760, milky],
-        ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
-        ["far", 1900, 260, (c, r, w, h) => range(c, r, w, h, [92, 106, 142], 190, 0.0026)],
-        ["mid", 2050, 220, (c, r, w, h) => range(c, r, w, h, [76, 92, 120], 130, 0.0032)],
-        ["valley", 2240, 230, valley], ["ridge", 2460, 270, ridge], ["hill", WIDE, 250, hill],
-        ["tent", 376, 214, tent], ["scope", 132, 178, scope], ["oak", 460, 590, oak], ["owl", 48, 62, owl, { share: 1.4 }],
-        ["fox0", 136, 70, fox(1), { share: 1.3 }], ["fox1", 136, 70, fox(-1), { share: 1.3 }],
-        ["fore", 1900, 190, (c, r, w, h) => P.blades(c, w, () => h, { colour: [58, 74, 54], roll: r, tall: 165, many: 1.1, lean: 0.3, wide: 2.9, heads: 0.05, head: P.seeds }), { front: true }],
-      ],
+    };
+  }
+
+  function pictures(kit, me) {
+    return [
+      ["milky", 1500, 760, milky],
+      ["moon", 144, 144, (c) => c.drawImage(kit.world.moonPicture(), 0, 0, 144, 144)],
+      ["far", 1900, 260, (c, r, w, h) => range(c, r, w, h, [92, 106, 142], 190, 0.0026)],
+      ["mid", 2050, 220, (c, r, w, h) => range(c, r, w, h, [76, 92, 120], 130, 0.0032)],
+      ["valley", 2240, 230, valley], ["ridge", 2460, 270, ridge], ["hill", WIDE, 250, hill],
+      ["tent", 376, 214, tent], ["scope", 132, 178, scope], ["oak", 460, 590, oak], ["owl", 48, 62, owl, { share: 1.4 }],
+      ["fox0", 136, 70, fox(1), { share: 1.3 }], ["fox1", 136, 70, fox(-1), { share: 1.3 }],
+      ["fore", 1900, 190, (c, r, w, h) => P.blades(c, w, () => h, { colour: [58, 74, 54], roll: r, tall: 165, many: 1.1, lean: 0.3, wide: 2.9, heads: 0.05, head: P.seeds }), { front: true }],
+    ];
+  }
+
+  //: The things in it that move by themselves.
+  function living(kit, me) {
+    const { roll, cells } = kit;
+    const { S, beat } = me;
+    function land(stage, k, t) {
+      const { cam, pictures: pic, sheet, world } = k;
+      const x = -80 - cam.x * 0.32;
+      stage.layer(pic.valley, [x, 596, 2240, 230], { fog: [0.2, 0.25, 1.4] });
+      //: Windows go out as people go to bed, and one or two come on again.
+      for (const one of S.windows) {
+        const on = ease(0, 0.03, Math.sin((t + one.p) / one.on)) * (0.92 + 0.08 * Math.sin(t * 1.3 + one.p));
+        if (on < 0.02) continue;
+        stage.sprite(sheet, cells.glow, x + one.x, 596 + one.y - one.s * 0.4, 24, 20, 0, [1, 0.66, 0.3], 0.5 * on, 1);
+        stage.sprite(sheet, cells.disc, x + one.x - 2, 596 + one.y - one.s * 0.4, 3.4, 3.4, 0, [1, 0.86, 0.56], on, 0.6);
+      }
+      S.train.draw((q, one) => {
+        const head = one.way > 0 ? -160 + q * 2500 : 2340 - q * 2500;
+        for (let i = 0; i < one.cars * 3; i += 1) {
+          const cx = head - one.way * i * 7;
+          const cy = 596 + 88 + Math.sin(cx * 0.0022) * 12;
+          stage.sprite(sheet, cells.glow, x + cx, cy, i ? 7 : 26, i ? 6 : 18, 0, i ? [1, 0.8, 0.5] : [1, 0.95, 0.8], i % 3 === 2 ? 0 : 0.85, 1);
+        }
+      });
+      void world;
+    }
+    function bird(stage, pic, t) {
+      const x = OAK - 150 - kit.cam.x;
+      const y = hillAt(OAK) - 542 + 334;
+      const way = Math.sin(t * 0.13) > 0 ? 1 : -1;
+      stage.layer(pic.owl, [x + (way < 0 ? 44 : 0), y, 44 * way, 57], { rim: 1, own: 0.12, season: false });
+      const open = Math.sin(t * 0.9) > -0.96 && (t % 7.3) > 0.16 ? 1 : 0;
+      for (const dx of [15.5, 28.5]) {
+        stage.sprite(kit.sheet, cells.disc, x + dx, y + 15, 8.4, 8.4 * open, 0, [0.85, 0.62, 0.16], open);
+        stage.sprite(kit.sheet, cells.disc, x + dx + way, y + 15, 4.2, 4.2, 0, [0.02, 0.02, 0.03], open);
+      }
+    }
+    function fire(stage, k, t, dt) {
+      S.fed = Math.max(0.15, S.fed - dt * 0.006);
+      const [x, y] = [FIRE - k.cam.x, hillAt(FIRE) + 26];
+      const burst = S.burst && t - S.burst < 3 ? 1 : 0;
+      for (const [dx, a] of [[-14, 0.32], [12, -0.36], [0, 0.05]]) stage.sprite(k.sheet, cells.disc, x + dx, y + 2, 78, 11, a, [0.13, 0.08, 0.06], 1);
+      L.flame(k, stage, x, y, 0.8 + S.fed * 0.38 + burst * 0.2);
+      for (let i = 0; i < 8; i += 1) stage.sprite(k.sheet, cells.disc, x - 34 + i * 10, y + 7 - (i % 2) * 3, 11, 6, i, [1, 0.36 + 0.16 * Math.sin(t * 1.9 + i * 2), 0.1], 0.55 + 0.3 * Math.sin(t * 1.3 + i * 1.9), 0.8);
+      stage.sprite(k.sheet, cells.glow, x, y - 26, 900, 460, 0, [1, 0.45, 0.15], 0.1 * beat(), 1);
+      L.smoke(k, stage, x, y - 110, { n: 8, tall: 330, size: 60, alpha: 0.12, tint: [0.9, 0.9, 1] });
+      if (roll() < dt * (1.6 + burst * 26)) S.sparks.push({ x: roll.near(20), at: t, v: roll.of(60, 150), p: roll() * 9 });
+      S.sparks = S.sparks.filter((one) => t - one.at < 2.6).slice(-40);
+    }
+    return { land, bird, fire };
+  }
+
+  function moving(kit, me) {
+    const { cells } = kit;
+    const { S, power, tentOn } = me;
+    const { land, bird, fire } = living(kit, me);
+    return {
       frame(k, t, dt) {
         const { back: stage, world, cam, size, pictures: pic, sheet } = k;
         const at = (x, depth = 1) => x - cam.x * depth;
@@ -258,50 +327,10 @@ void main(){ vec3 c = vec3(0.0);
         stage.layer(pic.fore, [-90 - cam.x * 0.14 - 60, 850, 1900, 190], { sway: [7 + world.gust * 17, 0.013, 1.3, 1.5], dim: 0.55 });
       },
     };
+  }
 
-    function land(stage, k, t) {
-      const { cam, pictures: pic, sheet, world } = k;
-      const x = -80 - cam.x * 0.32;
-      stage.layer(pic.valley, [x, 596, 2240, 230], { fog: [0.2, 0.25, 1.4] });
-      //: Windows go out as people go to bed, and one or two come on again.
-      for (const one of S.windows) {
-        const on = ease(0, 0.03, Math.sin((t + one.p) / one.on)) * (0.92 + 0.08 * Math.sin(t * 1.3 + one.p));
-        if (on < 0.02) continue;
-        stage.sprite(sheet, cells.glow, x + one.x, 596 + one.y - one.s * 0.4, 24, 20, 0, [1, 0.66, 0.3], 0.5 * on, 1);
-        stage.sprite(sheet, cells.disc, x + one.x - 2, 596 + one.y - one.s * 0.4, 3.4, 3.4, 0, [1, 0.86, 0.56], on, 0.6);
-      }
-      S.train.draw((q, one) => {
-        const head = one.way > 0 ? -160 + q * 2500 : 2340 - q * 2500;
-        for (let i = 0; i < one.cars * 3; i += 1) {
-          const cx = head - one.way * i * 7;
-          const cy = 596 + 88 + Math.sin(cx * 0.0022) * 12;
-          stage.sprite(sheet, cells.glow, x + cx, cy, i ? 7 : 26, i ? 6 : 18, 0, i ? [1, 0.8, 0.5] : [1, 0.95, 0.8], i % 3 === 2 ? 0 : 0.85, 1);
-        }
-      });
-      void world;
-    }
-    function bird(stage, pic, t) {
-      const x = OAK - 150 - kit.cam.x;
-      const y = hillAt(OAK) - 542 + 334;
-      const way = Math.sin(t * 0.13) > 0 ? 1 : -1;
-      stage.layer(pic.owl, [x + (way < 0 ? 44 : 0), y, 44 * way, 57], { rim: 1, own: 0.12, season: false });
-      const open = Math.sin(t * 0.9) > -0.96 && (t % 7.3) > 0.16 ? 1 : 0;
-      for (const dx of [15.5, 28.5]) {
-        stage.sprite(kit.sheet, cells.disc, x + dx, y + 15, 8.4, 8.4 * open, 0, [0.85, 0.62, 0.16], open);
-        stage.sprite(kit.sheet, cells.disc, x + dx + way, y + 15, 4.2, 4.2, 0, [0.02, 0.02, 0.03], open);
-      }
-    }
-    function fire(stage, k, t, dt) {
-      S.fed = Math.max(0.15, S.fed - dt * 0.006);
-      const [x, y] = [FIRE - k.cam.x, hillAt(FIRE) + 26];
-      const burst = S.burst && t - S.burst < 3 ? 1 : 0;
-      for (const [dx, a] of [[-14, 0.32], [12, -0.36], [0, 0.05]]) stage.sprite(k.sheet, cells.disc, x + dx, y + 2, 78, 11, a, [0.13, 0.08, 0.06], 1);
-      L.flame(k, stage, x, y, 0.8 + S.fed * 0.38 + burst * 0.2);
-      for (let i = 0; i < 8; i += 1) stage.sprite(k.sheet, cells.disc, x - 34 + i * 10, y + 7 - (i % 2) * 3, 11, 6, i, [1, 0.36 + 0.16 * Math.sin(t * 1.9 + i * 2), 0.1], 0.55 + 0.3 * Math.sin(t * 1.3 + i * 1.9), 0.8);
-      stage.sprite(k.sheet, cells.glow, x, y - 26, 900, 460, 0, [1, 0.45, 0.15], 0.1 * beat(), 1);
-      L.smoke(k, stage, x, y - 110, { n: 8, tall: 330, size: 60, alpha: 0.12, tint: [0.9, 0.9, 1] });
-      if (roll() < dt * (1.6 + burst * 26)) S.sparks.push({ x: roll.near(20), at: t, v: roll.of(60, 150), p: roll() * 9 });
-      S.sparks = S.sparks.filter((one) => t - one.at < 2.6).slice(-40);
-    }
+  screensaverPlaces.night = (kit) => {
+    const me = state(kit);
+    return { ...ways(kit, me), paint: () => pictures(kit, me), ...moving(kit, me) };
   };
 })();

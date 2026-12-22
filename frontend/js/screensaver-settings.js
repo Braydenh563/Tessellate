@@ -79,7 +79,7 @@
         if (canvas.dataset.done) continue;
         const { id, group: kind } = sceneOf(pick.dataset.scene);
         await screensaverDo("fetch", id);
-        if (kind === "saver") screensaverSavers.small[id](canvas.getContext("2d"), canvas.width, canvas.height, card);
+        if (kind === "saver") screensaverPaint.savers.small[id](canvas.getContext("2d"), canvas.width, canvas.height, card);
         else await screensaverScene.picture(canvas, id, LOOKS[id]);
         card ??= canvas;
         canvas.dataset.done = "1";
@@ -149,7 +149,6 @@
     control("saver").disabled = !powered;
     control("saverScene").disabled = !powered || !rec.saver;
     if (!powered) control("saver-says").textContent = "This browser does not say when it is on battery, so nothing changes by itself. You can pick a battery saver above.";
-    control("keys").textContent = shortcutHint("screensaver") || "its shortcut";
     //: Reset switches itself off; the focus goes to its neighbour, not to the page.
     if (!prefs.has("screensaver") && document.activeElement === control("reset")) control("start").focus({ preventScroll: true });
     control("reset").disabled = !prefs.has("screensaver");

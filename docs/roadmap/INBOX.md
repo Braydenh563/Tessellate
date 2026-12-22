@@ -35,10 +35,6 @@ with its owner named in the entry.
 
 ## Open items
 
-1927. **The logo in the screensavers** (owner, 2026-12-22, typed in the screensaver session, verbatim): "can the
-    screensavers have the logo as well??" In hand on claude/w-screensavertwo-1222: shown by default, with a switch.
-1926. **Scenes as animated backgrounds** (owner, 2026-12-22, typed in the screensaver session, verbatim): "can you make
-    some of these animated backgrounds as well haha??" In hand on claude/w-screensavertwo-1222.
 1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
     (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
     fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,

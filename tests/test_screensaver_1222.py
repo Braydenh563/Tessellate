@@ -1,4 +1,6 @@
-"""The screensaver as one feature (L-general-3386; the owner, 2026-12-22: "more ways to be able to toggle and modify and
+"""Source text: what is read here is the one list of scenes; everything it does is run in the real app (below).
+
+The screensaver as one feature (L-general-3386; the owner, 2026-12-22: "more ways to be able to toggle and modify and
 manage it").
 
 One record and one way in (`screensaverDo`). Any key, press or touch ends it and does nothing else: before this, the key

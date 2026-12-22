@@ -179,8 +179,9 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
   }
 
   // --- the place ----------------------------------------------------------------
-  screensaverPlaces.deep = (kit) => {
-    const { roll, cells } = kit;
+  //: What it keeps while it is up.
+  function state(kit) {
+    const { roll } = kit;
     const S = {
       jellies: L.list(7, (i) => ({ x: roll() * WIDE, y: roll.of(140, 620), s: roll.of(0.4, 1.05), v: roll.of(3, 9), p: roll() * 9, w: roll.of(0.7, 1.2), far: i < 4 ? 0.55 : 0.85 })),
       schools: L.list(2, (i) => ({ p: roll() * 90, v: roll.of(0.05, 0.075), y: 300 + i * 190, tint: i ? [1.1, 0.72, 0.4] : [0.86, 1, 1.12], push: 0, fish: L.list(46, () => ({ x: roll.near(150) * roll(), y: roll.near(70) * roll(), d: roll() * 1.4, p: roll() * 9, s: roll.of(12, 21) })) })),
@@ -196,7 +197,13 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
     const ray = () => mix([0.14, 0.2, 0.34], [0.52, 0.66, 0.56], day());
     const puff = (x, y, n, wide = 12) => { for (let i = 0; i < n && S.bubbles.length < 90; i += 1) S.bubbles.push({ x: x + roll.near(wide), y: y + roll.near(8), s: roll.of(4, 13), at: kit.t + i * 0.13, p: roll() * 9, v: roll.of(46, 90) }); };
     const step = () => kit.guest?.walking ? Math.abs(Math.sin(kit.t * 2.1)) * 15 : 0;
+    return { S, look, day, ray, puff, step };
+  }
 
+  //: Where the companion can go in it and what there is to do there, and the light.
+  function ways(kit, me) {
+    const { roll } = kit;
+    const { S, look, day, step } = me;
     return {
       wide: WIDE, line: 700, S,
       start: () => ({ x: roll.of(1000, 1700) }),
@@ -218,81 +225,28 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
         { id: "sit", x: 1620, pose: "sit", secs: [24, 60], acts: ["rest", "look"], when: () => 1.3 },
         { id: "far", x: 2140, secs: [12, 30], acts: ["stretch", "sketch"], when: () => 0.8 },
       ],
-      paint: () => [
-        ["rocksFar", 1900, 330, (c, r, w, h) => rocks(c, r, w, h, [116, 128, 132], 300)],
-        ["rocksMid", 2200, 300, (c, r, w, h) => rocks(c, r, w, h, [122, 118, 112], 210)],
-        ["kelpFar", 900, 640, kelp(9, [96, 116, 74])], ["kelpMid", 560, 560, kelp(5, [122, 122, 60])],
-        ["sand", WIDE, 200, sand], ["coral", 530, 290, coral], ["ruin", 450, 364, ruin], ["chest", 260, 136, chest],
-        ["bell", 120, 82, bell], ["trails", 110, 190, trails],
-        ["fish0", 112, 80, fish([232, 146, 62], [250, 240, 222], 19)], ["fish1", 112, 80, fish([82, 132, 176], [236, 212, 110], 25)], ["fish2", 112, 80, fish([196, 200, 188], [92, 104, 116], 14)],
-        ["turtle", 192, 104, turtle], ["flipper", 96, 40, flipper], ["whale", 720, 230, whale], ["crab", 64, 38, crab, { share: 1.4 }],
-        ["grass", 700, 130, (c, r, w, h) => { P.blades(c, w, (x) => h - 26 + 12 * Math.sin(x * 0.009), { colour: [96, 132, 84], roll: r, tall: 96, many: 0.8, lean: 0.2, wide: 3.4 }); }],
-        ["kelpNear", 520, 900, kelp(3, [84, 92, 48]), { front: true }],
-        ["rockNear", 640, 210, (c, r, w, h) => { P.stone(c, 180, h + 20, 380, 170, { roll: r, colour: [96, 100, 104], moss: 0.6 }); P.stone(c, 470, h + 26, 260, 110, { roll: r, colour: [88, 92, 98], moss: 0.5 }); }, { front: true }],
-      ],
-      frame(k, t, dt) {
-        const { back: stage, cam, size, pictures: pic, sheet } = k;
-        const at = (x, d = 1) => x - cam.x * d;
-        const strong = 0.35 + 0.65 * day();
-        const [top, low] = [mix([0.04, 0.1, 0.2], [0.2, 0.62, 0.66], day()), mix([0.008, 0.022, 0.062], [0.024, 0.16, 0.24], day())];
-        stage.low("deep", [420, 260], () => stage.draw("deep", WATER_FS, { shift: cam.x * 0.0003, strong, top, low, ray: ray() }, undefined, {}, (ctx) => {
-          const g = ctx.createLinearGradient(0, 0, 0, 1000);
-          g.addColorStop(0, css(top.map((v) => v * 255)));
-          g.addColorStop(1, css(low.map((v) => v * 255)));
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, size[0], 1000);
-        }));
-        S.whale.draw((q, one) => {
-          const x = size[0] + 100 - q * (size[0] + 1000);
-          stage.layer(pic.whale, [x, one.y + Math.sin(t * 0.25) * 22, 720, 230], { fog: [0.72, 0, 1], sway: [7, 0.004, 0.5, 0.2] });
-        });
-        const lean = (far, d) => ({ sway: [far * (0.7 + 0.3 * Math.sin(t * 0.09)), 0.004, 0.42 + d * 0.1, 1.4] });
-        stage.layer(pic.rocksFar, [-60 - cam.x * 0.2, 566, 1900, 330], { fog: [0.62, 0.12, 1] });
-        for (const x of [120, 1240]) stage.layer(pic.kelpFar, [x - cam.x * 0.3, 262, 900, 640], { fog: [0.56, 0, 1], ...lean(44, 0) });
-        jellies(stage, pic, t, 0.55);
-        stage.layer(pic.rocksMid, [-80 - cam.x * 0.5, 596, 2200, 300], { fog: [0.34, 0.12, 1] });
-        school(stage, S.schools[0], t, dt, 0.6);
-        for (const x of [60, 980, 1780]) stage.layer(pic.kelpMid, [x - cam.x * 0.66, 338, 560, 560], { fog: [0.26, 0, 1], ...lean(50, 1) });
-        stage.layer(pic.ruin, [at(ARCH - 190), floorAt(ARCH) - 344, 450, 364], { fog: [0.1, 0, 1], rim: 0.8 });
-        stage.layer(pic.sand, [at(0), 800, WIDE, 200], { fog: [0.03, -0.0, 1] });
-        stage.draw("net", NET_FS, { shift: cam.x, ray: ray().map((v) => v * (0.32 + 0.35 * day())) }, [0, 846, size[0], 154]);
-        stage.layer(pic.grass, [at(1500), floorAt(1700) - 100, 700, 130], { fog: [0.08, 0, 1], ...lean(24, 3) });
-        stage.layer(pic.grass, [at(160), floorAt(400) - 96, 700, 130], { fog: [0.08, 0, 1], ...lean(24, 3) });
-        stage.layer(pic.coral, [at(CORAL - 20), floorAt(CORAL + 200) - 232, 530, 290], { rim: 0.7 });
-        chestAt(stage, pic, t);
-        swimmers(stage, pic, t, dt);
-        school(stage, S.schools[1], t, dt, 1);
-        crabbing(stage, pic, dt, t);
-        S.turtle.draw((q, one) => paddle(stage, pic, q, one, t));
-        jellies(stage, pic, t, 0.85);
-        if (kit.guest) k.guest.shadow(stage, { alpha: 0.4 * (1 - step() / 30), lean: false });
-        if (roll() < dt * 1.3) puff(VENT, floorAt(VENT) + 16, 1, 26);
-        if (Math.sin(t * 0.21) > 0.93) puff(VENT, floorAt(VENT) + 16, 1, 34);
-        if (k.guest && roll() < dt * 0.55) puff(k.guest.x + 12, k.guest.y - 176 * k.guest.size, 1 + Math.floor(roll() * 3), 5);
-      },
-      fore(k, t) {
-        const { front: stage, cam, size, pictures: pic, frontSheet: sheet } = k;
-        for (const one of S.bubbles) {
-          const age = t - one.at;
-          if (age < 0) continue;
-          const y = one.y - age * one.v;
-          const s = one.s * (1 + age * 0.04);
-          stage.sprite(sheet, cells.bubble, one.x - cam.x + Math.sin(age * 3.2 + one.p) * 7, y, s, s, 0, mix([0.4, 0.6, 0.8], [0.85, 1.05, 1.05], day()), 0.8);
-        }
-        S.bubbles = S.bubbles.filter((one) => one.y - (t - one.at) * one.v > -20);
-        for (const one of S.snow) {
-          const y = ((one.y + t * 0.007 * one.z) % 1) * 1040 - 20;
-          const x = ((((one.x * size[0] + Math.sin(t * 0.3 + one.p) * 26 - cam.x * one.z) % size[0]) + size[0]) % size[0]);
-          stage.sprite(sheet, cells.glow, x, y, 4.6 * one.z, 4.6 * one.z, 0, mix([0.3, 0.5, 0.6], [0.8, 1, 0.95], day()), 0.4 * one.z);
-        }
-        S.motes.draw(stage, (1 - day()) * 0.8, sheet);
-        const near = { sway: [64, 0.003, 0.4, 1.4], dim: 0.42, fog: [0.12, 0, 1] };
-        stage.layer(pic.kelpNear, [-150 - cam.x * 0.12, 190, 520, 900], near);
-        stage.layer(pic.kelpNear, [size[0] - 270 - (cam.x - (WIDE - size[0])) * 0.12, 330, 520, 900], near);
-        stage.layer(pic.rockNear, [size[0] * 0.44 - (cam.x - 600) * 0.5, 850, 640, 210], { dim: 0.42, fog: [0.1, 0, 1] });
-      },
     };
+  }
 
+  function pictures(kit, me) {
+    return [
+      ["rocksFar", 1900, 330, (c, r, w, h) => rocks(c, r, w, h, [116, 128, 132], 300)],
+      ["rocksMid", 2200, 300, (c, r, w, h) => rocks(c, r, w, h, [122, 118, 112], 210)],
+      ["kelpFar", 900, 640, kelp(9, [96, 116, 74])], ["kelpMid", 560, 560, kelp(5, [122, 122, 60])],
+      ["sand", WIDE, 200, sand], ["coral", 530, 290, coral], ["ruin", 450, 364, ruin], ["chest", 260, 136, chest],
+      ["bell", 120, 82, bell], ["trails", 110, 190, trails],
+      ["fish0", 112, 80, fish([232, 146, 62], [250, 240, 222], 19)], ["fish1", 112, 80, fish([82, 132, 176], [236, 212, 110], 25)], ["fish2", 112, 80, fish([196, 200, 188], [92, 104, 116], 14)],
+      ["turtle", 192, 104, turtle], ["flipper", 96, 40, flipper], ["whale", 720, 230, whale], ["crab", 64, 38, crab, { share: 1.4 }],
+      ["grass", 700, 130, (c, r, w, h) => { P.blades(c, w, (x) => h - 26 + 12 * Math.sin(x * 0.009), { colour: [96, 132, 84], roll: r, tall: 96, many: 0.8, lean: 0.2, wide: 3.4 }); }],
+      ["kelpNear", 520, 900, kelp(3, [84, 92, 48]), { front: true }],
+      ["rockNear", 640, 210, (c, r, w, h) => { P.stone(c, 180, h + 20, 380, 170, { roll: r, colour: [96, 100, 104], moss: 0.6 }); P.stone(c, 470, h + 26, 260, 110, { roll: r, colour: [88, 92, 98], moss: 0.5 }); }, { front: true }],
+    ];
+  }
+
+  //: The things in it that move by themselves.
+  function living(kit, me) {
+    const { roll, cells } = kit;
+    const { S, look, day } = me;
     function jellies(stage, pic, t, far) {
       for (const one of S.jellies) {
         if (one.far !== far) continue;
@@ -372,5 +326,80 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
       one.x += go * dt * 34;
       stage.layer(pic.crab, [at2(one.x) - 26, floorAt(one.x) + 58 - Math.abs(Math.sin(t * 13)) * 2.4 * Math.abs(go), 52, 31], { rim: 0.6 });
     }
+    return { jellies, school, swimmers, paddle, chestAt, at2, crabbing };
+  }
+
+  function moving(kit, me) {
+    const { roll, cells } = kit;
+    const { S, day, ray, puff, step } = me;
+    const { jellies, school, swimmers, paddle, chestAt, crabbing } = living(kit, me);
+    return {
+      frame(k, t, dt) {
+        const { back: stage, cam, size, pictures: pic } = k;
+        const at = (x, d = 1) => x - cam.x * d;
+        const strong = 0.35 + 0.65 * day();
+        const [top, low] = [mix([0.04, 0.1, 0.2], [0.2, 0.62, 0.66], day()), mix([0.008, 0.022, 0.062], [0.024, 0.16, 0.24], day())];
+        stage.low("deep", [420, 260], () => stage.draw("deep", WATER_FS, { shift: cam.x * 0.0003, strong, top, low, ray: ray() }, undefined, {}, (ctx) => {
+          const g = ctx.createLinearGradient(0, 0, 0, 1000);
+          g.addColorStop(0, css(top.map((v) => v * 255)));
+          g.addColorStop(1, css(low.map((v) => v * 255)));
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, size[0], 1000);
+        }));
+        S.whale.draw((q, one) => {
+          const x = size[0] + 100 - q * (size[0] + 1000);
+          stage.layer(pic.whale, [x, one.y + Math.sin(t * 0.25) * 22, 720, 230], { fog: [0.72, 0, 1], sway: [7, 0.004, 0.5, 0.2] });
+        });
+        const lean = (far, d) => ({ sway: [far * (0.7 + 0.3 * Math.sin(t * 0.09)), 0.004, 0.42 + d * 0.1, 1.4] });
+        stage.layer(pic.rocksFar, [-60 - cam.x * 0.2, 566, 1900, 330], { fog: [0.62, 0.12, 1] });
+        for (const x of [120, 1240]) stage.layer(pic.kelpFar, [x - cam.x * 0.3, 262, 900, 640], { fog: [0.56, 0, 1], ...lean(44, 0) });
+        jellies(stage, pic, t, 0.55);
+        stage.layer(pic.rocksMid, [-80 - cam.x * 0.5, 596, 2200, 300], { fog: [0.34, 0.12, 1] });
+        school(stage, S.schools[0], t, dt, 0.6);
+        for (const x of [60, 980, 1780]) stage.layer(pic.kelpMid, [x - cam.x * 0.66, 338, 560, 560], { fog: [0.26, 0, 1], ...lean(50, 1) });
+        stage.layer(pic.ruin, [at(ARCH - 190), floorAt(ARCH) - 344, 450, 364], { fog: [0.1, 0, 1], rim: 0.8 });
+        stage.layer(pic.sand, [at(0), 800, WIDE, 200], { fog: [0.03, -0.0, 1] });
+        stage.draw("net", NET_FS, { shift: cam.x, ray: ray().map((v) => v * (0.32 + 0.35 * day())) }, [0, 846, size[0], 154]);
+        stage.layer(pic.grass, [at(1500), floorAt(1700) - 100, 700, 130], { fog: [0.08, 0, 1], ...lean(24, 3) });
+        stage.layer(pic.grass, [at(160), floorAt(400) - 96, 700, 130], { fog: [0.08, 0, 1], ...lean(24, 3) });
+        stage.layer(pic.coral, [at(CORAL - 20), floorAt(CORAL + 200) - 232, 530, 290], { rim: 0.7 });
+        chestAt(stage, pic, t);
+        swimmers(stage, pic, t, dt);
+        school(stage, S.schools[1], t, dt, 1);
+        crabbing(stage, pic, dt, t);
+        S.turtle.draw((q, one) => paddle(stage, pic, q, one, t));
+        jellies(stage, pic, t, 0.85);
+        if (kit.guest) k.guest.shadow(stage, { alpha: 0.4 * (1 - step() / 30), lean: false });
+        if (roll() < dt * 1.3) puff(VENT, floorAt(VENT) + 16, 1, 26);
+        if (Math.sin(t * 0.21) > 0.93) puff(VENT, floorAt(VENT) + 16, 1, 34);
+        if (k.guest && roll() < dt * 0.55) puff(k.guest.x + 12, k.guest.y - 176 * k.guest.size, 1 + Math.floor(roll() * 3), 5);
+      },
+      fore(k, t) {
+        const { front: stage, cam, size, pictures: pic, frontSheet: sheet } = k;
+        for (const one of S.bubbles) {
+          const age = t - one.at;
+          if (age < 0) continue;
+          const y = one.y - age * one.v;
+          const s = one.s * (1 + age * 0.04);
+          stage.sprite(sheet, cells.bubble, one.x - cam.x + Math.sin(age * 3.2 + one.p) * 7, y, s, s, 0, mix([0.4, 0.6, 0.8], [0.85, 1.05, 1.05], day()), 0.8);
+        }
+        S.bubbles = S.bubbles.filter((one) => one.y - (t - one.at) * one.v > -20);
+        for (const one of S.snow) {
+          const y = ((one.y + t * 0.007 * one.z) % 1) * 1040 - 20;
+          const x = ((((one.x * size[0] + Math.sin(t * 0.3 + one.p) * 26 - cam.x * one.z) % size[0]) + size[0]) % size[0]);
+          stage.sprite(sheet, cells.glow, x, y, 4.6 * one.z, 4.6 * one.z, 0, mix([0.3, 0.5, 0.6], [0.8, 1, 0.95], day()), 0.4 * one.z);
+        }
+        S.motes.draw(stage, (1 - day()) * 0.8, sheet);
+        const near = { sway: [64, 0.003, 0.4, 1.4], dim: 0.42, fog: [0.12, 0, 1] };
+        stage.layer(pic.kelpNear, [-150 - cam.x * 0.12, 190, 520, 900], near);
+        stage.layer(pic.kelpNear, [size[0] - 270 - (cam.x - (WIDE - size[0])) * 0.12, 330, 520, 900], near);
+        stage.layer(pic.rockNear, [size[0] * 0.44 - (cam.x - 600) * 0.5, 850, 640, 210], { dim: 0.42, fog: [0.1, 0, 1] });
+      },
+    };
+  }
+
+  screensaverPlaces.deep = (kit) => {
+    const me = state(kit);
+    return { ...ways(kit, me), paint: () => pictures(kit, me), ...moving(kit, me) };
   };
 })();

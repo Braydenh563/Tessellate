@@ -84,7 +84,7 @@ LEGACY_CONFIRM: tuple[str, ...] = (
 )
 CONFIRM_TAILS: tuple[str, ...] = (
     "Confirm or Cancel.", "Press Confirm to do it, or Cancel.", "Confirm to go ahead, or Cancel.",
-    "Nothing changes until you press Confirm; Cancel drops it.", "Confirm or Cancel below.", "Press Confirm, or Cancel to drop it.",
+    "Press Confirm to go on; Cancel drops it.", "Confirm or Cancel below.", "Press Confirm, or Cancel to drop it.",
 )
 
 #: The follow-on chips, by what they ask: each tuple says one question several ways, `{t}` the subject;

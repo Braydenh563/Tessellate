@@ -24,6 +24,13 @@
 /* Each preset overrides just the accent + its soft tint + the primary
    background blob; --page and text stay theme-driven, so every accent
    works in both light and dark. */
+/* The screensaver's colours (its rules are in screensaver-lazy.css): the time by the picture behind it, and dimmed. */
+.screensaver-shade { background: rgb(6 8 14); }
+.screensaver-time[data-ink="dark"] { color: rgb(28 28 32); }
+.screensaver-time[data-ink="dark"] .screensaver-shade { background: rgb(252 252 250); }
+.screensaver.is-dim .screensaver-time { color: rgb(156 156 152); }
+.screensaver-time::before { background: rgb(6 8 14); }
+.screensaver-hint { background: rgb(10 12 18 / 0.72); }
 :root[data-accent="emerald"] {
   --accent: #0e9f6e;
   --accent-soft: rgba(14, 159, 110, 0.16);

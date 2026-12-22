@@ -135,8 +135,9 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
   const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [6, 8], [8, 9], [5, 10], [10, 11], [11, 12], [12, 13], [13, 14], [14, 0], [13, 15], [15, 16]];
 
   // --- the place ----------------------------------------------------------------
-  screensaverPlaces.sky = (kit) => {
-    const { roll, cells } = kit;
+  //: What it keeps while it is up.
+  function state(kit) {
+    const { roll } = kit;
     const kinds = clusters(roll);
     const S = {
       far: L.stars(kit, 420, { line: 900, turn: 0.0005 }),
@@ -157,7 +158,12 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
     const look = { amb: [0.34, 0.37, 0.5], key: [0.34, 0.32, 0.36], air: [0.13, 0.14, 0.24], rim: [0.2, 1, 0.8], rimC: [0.9, 0.7, 0.62], season: [0, 0, 0, 0] };
     const ship = { x: 0, y: 0, a: 0 };
     const seat = () => ship.y - 2;
+    return { kinds, S, place, look, ship, seat };
+  }
 
+  //: Where the companion can go in it and what there is to do there, and the light.
+  function ways(kit, me) {
+    const { S, look, ship, seat } = me;
     return {
       wide: 0, line: 900, S,
       world: { sky: ["clear"], hour: "night" },
@@ -177,69 +183,23 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
       ground: () => ({ y: seat(), size: 0.86, tilt: ship.a }),
       spots: [["sit", 0, ["look", "daydream"], 2], ["read", 0, ["read", "sketch"], 1], ["stars", 0, ["stars", "look"], 2], ["nap", 0, ["nap"], 0.8], ["tea", 0, ["tea", "rest"], 1]]
         .map(([id, , acts, often]) => ({ id, get x() { return kit.guest ? kit.guest.x : ship.x; }, y: seat, pose: "sit", secs: [28, 70], acts, when: () => often })),
-      paint: () => [
-        ["low", 2400, 250, (c, r, w, h) => clouds(c, r, w, h, [150, 136, 156], [42, 44, 72])],
-        ["mid", 2400, 280, (c, r, w, h) => clouds(c, r, w, h, [186, 164, 172], [48, 50, 82])],
-        ["hull", 634, 264, boat(false)], ["island", 280, 310, island], ["lantern", 40, 48, lantern, { share: 1.3 }],
-        ["crane0", 130, 110, crane(true)], ["crane1", 130, 110, crane(false)],
-        ["bow", 634, 264, boat(true), { front: true }], ["near", 2400, 340, (c, r, w, h) => clouds(c, r, w, h, [214, 194, 196], [56, 58, 92]), { front: true }],
-      ],
-      frame(k, t, dt) {
-        const { back: stage, size, pictures: pic, sheet } = k;
-        const [w] = size;
-        const lead = S.groups.reduce((a, b) => (Math.abs(b.z - 1500) < Math.abs(a.z - 1500) ? b : a)).kind.haze;
-        S.haze = mix(S.haze || lead, lead, Math.min(1, dt * 0.05));
-        stage.low("nebula", [420, 260], () => stage.draw("nebula", NEBULA_FS, { drift: S.wake + k.cam.sway * 0.0001, a: S.haze, b: [0.5, 0.56, 0.78] }, undefined, {}, (ctx) => {
-          const g = ctx.createLinearGradient(0, 0, 0, 1000);
-          for (const [at, colour] of [[0, [6, 9, 22]], [0.62, [22, 26, 48]], [0.8, [66, 46, 52]], [1, [24, 26, 46]]]) g.addColorStop(at, css(colour));
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, 1000);
-        }));
-        S.far(stage, 0.8);
-        S.meteors(stage);
-        S.comet.draw((q, one) => {
-          const there = Math.min(1, q * 9, (1 - q) * 9);
-          stage.sprite(sheet, cells.tail, one.x * w + q * 220, one.y + q * 50, 300, 34, 0.24, [0.76, 0.88, 1], 0.7 * there, 1);
-          stage.sprite(sheet, cells.glow, one.x * w + q * 220, one.y + q * 50, 30, 30, 0, [1, 1, 1], there, 1);
-        });
-        whale(stage, w, t);
-        fly(stage, w, t, dt);
-        bank(stage, pic.low, 672, t * 5 + k.cam.sway * 0.3, 0.8);
-        S.island.draw((q, one) => {
-          const x = one.way > 0 ? -300 + q * (w + 600) : w + 300 - q * (w + 600);
-          const y = one.y + Math.sin(t * 0.3) * 8;
-          stage.layer(pic.island, [x - 140 * one.s, y - 60, 280 * one.s, 310 * one.s], { fog: [0.16, 0.5, 2], rim: 1, season: false });
-          stage.sprite(sheet, cells.glow, x + 34 * one.s, y - 60 + 150 * one.s, 60, 50, 0, [1, 0.72, 0.4], 0.75, 1);
-          stage.sprite(sheet, cells.disc, x + 34 * one.s, y - 60 + 150 * one.s, 7, 8, 0, [1, 0.86, 0.6], 1, 0.4);
-        });
-        for (const one of S.lamps) {
-          const x = ((one.x + t * one.v) % (w + 500)) - 250;
-          const y = one.y + Math.sin(t * 0.24 + one.p) * 26;
-          stage.sprite(sheet, cells.glow, x, y, 130 * one.s, 130 * one.s, 0, [1, 0.6, 0.28], 0.42, 1);
-          stage.layer(pic.lantern, [x - 14 * one.s, y - 18 * one.s, 28 * one.s, 34 * one.s], { own: 0.95, season: false });
-        }
-        birds(stage, pic, w, t);
-        bank(stage, pic.mid, 722, t * 11 + k.cam.sway * 0.6, 0.94);
-        stage.sprite(sheet, cells.glow, ship.x, ship.y + 28, 640, 90, 0, [0.1, 0.1, 0.18], 0.6);
-        //: The lantern's light on the cloud, and the boat, its back half first.
-        stage.sprite(sheet, cells.glow, ship.x + 262, ship.y - 150, 560, 460, 0, [1, 0.64, 0.32], 0.24, 1);
-        stage.layer(pic.hull, box(), { rim: 0.6, season: false, sway: [ship.a * 160, 0, 0, 1] });
-        const lx = ship.x - 317 + 584 + ship.a * 160 + Math.sin(t * 0.9) * 2;
-        stage.layer(pic.lantern, [lx - 17, ship.y - 164, 34, 41], { own: 0.95, season: false });
-        stage.sprite(sheet, cells.glow, lx, ship.y - 144, 90, 90, 0, [1, 0.8, 0.5], 0.8, 1);
-      },
-      fore(k, t) {
-        const { front: stage, size, pictures: pic, frontSheet: sheet } = k;
-        stage.layer(pic.bow, box(), { rim: 0.4, season: false, sway: [ship.a * 160, 0, 0, 1] });
-        for (const one of S.pages) {
-          const x = ((one.x + t * one.v) % (size[0] + 400)) - 200;
-          const y = one.y + Math.sin(t * 0.7 + one.p) * 34;
-          stage.sprite(sheet, cells.disc, x, y, one.s * (0.25 + 0.75 * Math.abs(Math.sin(t * 0.8 + one.p))), one.s * 0.72, Math.sin(t * 0.5 + one.p) * 0.9, [0.8, 0.78, 0.8], 0.75);
-        }
-        bank(stage, pic.near, 764, t * 24 + k.cam.sway, 1);
-      },
     };
+  }
 
+  function pictures(kit, me) {
+    return [
+      ["low", 2400, 250, (c, r, w, h) => clouds(c, r, w, h, [150, 136, 156], [42, 44, 72])],
+      ["mid", 2400, 280, (c, r, w, h) => clouds(c, r, w, h, [186, 164, 172], [48, 50, 82])],
+      ["hull", 634, 264, boat(false)], ["island", 280, 310, island], ["lantern", 40, 48, lantern, { share: 1.3 }],
+      ["crane0", 130, 110, crane(true)], ["crane1", 130, 110, crane(false)],
+      ["bow", 634, 264, boat(true), { front: true }], ["near", 2400, 340, (c, r, w, h) => clouds(c, r, w, h, [214, 194, 196], [56, 58, 92]), { front: true }],
+    ];
+  }
+
+  //: The things in it that move by themselves.
+  function living(kit, me) {
+    const { roll, cells } = kit;
+    const { S, place, ship } = me;
     function box() { return [ship.x - 317, ship.y - 202, 634, 264]; }
     function bank(stage, picture, y, shift, alpha) {
       const x = -(((shift % 2400) + 2400) % 2400);
@@ -310,5 +270,73 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
         stage.sprite(kit.sheet, cells.glow, at[2][0] + 90, at[2][1] + 40, 820, 300, 0, [0.3, 0.46, 0.7], 0.16 * there, 1);
       });
     }
+    return { box, bank, fly, birds, whale };
+  }
+
+  function moving(kit, me) {
+    const { cells } = kit;
+    const { S, ship } = me;
+    const { box, bank, fly, birds, whale } = living(kit, me);
+    return {
+      frame(k, t, dt) {
+        const { back: stage, size, pictures: pic, sheet } = k;
+        const [w] = size;
+        const lead = S.groups.reduce((a, b) => (Math.abs(b.z - 1500) < Math.abs(a.z - 1500) ? b : a)).kind.haze;
+        S.haze = mix(S.haze || lead, lead, Math.min(1, dt * 0.05));
+        stage.low("nebula", [420, 260], () => stage.draw("nebula", NEBULA_FS, { drift: S.wake + k.cam.sway * 0.0001, a: S.haze, b: [0.5, 0.56, 0.78] }, undefined, {}, (ctx) => {
+          const g = ctx.createLinearGradient(0, 0, 0, 1000);
+          for (const [at, colour] of [[0, [6, 9, 22]], [0.62, [22, 26, 48]], [0.8, [66, 46, 52]], [1, [24, 26, 46]]]) g.addColorStop(at, css(colour));
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, 1000);
+        }));
+        S.far(stage, 0.8);
+        S.meteors(stage);
+        S.comet.draw((q, one) => {
+          const there = Math.min(1, q * 9, (1 - q) * 9);
+          stage.sprite(sheet, cells.tail, one.x * w + q * 220, one.y + q * 50, 300, 34, 0.24, [0.76, 0.88, 1], 0.7 * there, 1);
+          stage.sprite(sheet, cells.glow, one.x * w + q * 220, one.y + q * 50, 30, 30, 0, [1, 1, 1], there, 1);
+        });
+        whale(stage, w, t);
+        fly(stage, w, t, dt);
+        bank(stage, pic.low, 672, t * 5 + k.cam.sway * 0.3, 0.8);
+        S.island.draw((q, one) => {
+          const x = one.way > 0 ? -300 + q * (w + 600) : w + 300 - q * (w + 600);
+          const y = one.y + Math.sin(t * 0.3) * 8;
+          stage.layer(pic.island, [x - 140 * one.s, y - 60, 280 * one.s, 310 * one.s], { fog: [0.16, 0.5, 2], rim: 1, season: false });
+          stage.sprite(sheet, cells.glow, x + 34 * one.s, y - 60 + 150 * one.s, 60, 50, 0, [1, 0.72, 0.4], 0.75, 1);
+          stage.sprite(sheet, cells.disc, x + 34 * one.s, y - 60 + 150 * one.s, 7, 8, 0, [1, 0.86, 0.6], 1, 0.4);
+        });
+        for (const one of S.lamps) {
+          const x = ((one.x + t * one.v) % (w + 500)) - 250;
+          const y = one.y + Math.sin(t * 0.24 + one.p) * 26;
+          stage.sprite(sheet, cells.glow, x, y, 130 * one.s, 130 * one.s, 0, [1, 0.6, 0.28], 0.42, 1);
+          stage.layer(pic.lantern, [x - 14 * one.s, y - 18 * one.s, 28 * one.s, 34 * one.s], { own: 0.95, season: false });
+        }
+        birds(stage, pic, w, t);
+        bank(stage, pic.mid, 722, t * 11 + k.cam.sway * 0.6, 0.94);
+        stage.sprite(sheet, cells.glow, ship.x, ship.y + 28, 640, 90, 0, [0.1, 0.1, 0.18], 0.6);
+        //: The lantern's light on the cloud, and the boat, its back half first.
+        stage.sprite(sheet, cells.glow, ship.x + 262, ship.y - 150, 560, 460, 0, [1, 0.64, 0.32], 0.24, 1);
+        stage.layer(pic.hull, box(), { rim: 0.6, season: false, sway: [ship.a * 160, 0, 0, 1] });
+        const lx = ship.x - 317 + 584 + ship.a * 160 + Math.sin(t * 0.9) * 2;
+        stage.layer(pic.lantern, [lx - 17, ship.y - 164, 34, 41], { own: 0.95, season: false });
+        stage.sprite(sheet, cells.glow, lx, ship.y - 144, 90, 90, 0, [1, 0.8, 0.5], 0.8, 1);
+      },
+      fore(k, t) {
+        const { front: stage, size, pictures: pic, frontSheet: sheet } = k;
+        stage.layer(pic.bow, box(), { rim: 0.4, season: false, sway: [ship.a * 160, 0, 0, 1] });
+        for (const one of S.pages) {
+          const x = ((one.x + t * one.v) % (size[0] + 400)) - 200;
+          const y = one.y + Math.sin(t * 0.7 + one.p) * 34;
+          stage.sprite(sheet, cells.disc, x, y, one.s * (0.25 + 0.75 * Math.abs(Math.sin(t * 0.8 + one.p))), one.s * 0.72, Math.sin(t * 0.5 + one.p) * 0.9, [0.8, 0.78, 0.8], 0.75);
+        }
+        bank(stage, pic.near, 764, t * 24 + k.cam.sway, 1);
+      },
+    };
+  }
+
+  screensaverPlaces.sky = (kit) => {
+    const me = state(kit);
+    return { ...ways(kit, me), paint: () => pictures(kit, me), ...moving(kit, me) };
   };
 })();

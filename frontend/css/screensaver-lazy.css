@@ -30,13 +30,13 @@
 }
 
 /* Painted a picture at a time, so it comes up when the last one is there. */
-.screensaver-view { opacity: 0; transition: opacity 1.4s ease-out; }
+.screensaver-view { opacity: 0; transition: opacity var(--ui-slow) var(--ease-out); }
 
 .screensaver[data-ready] .screensaver-view,
 .bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
 
 /* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
-.bg-art-layer { transition: opacity 1.4s ease-out; }
+.bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
 
 .screensaver-front { pointer-events: none; }
 
@@ -52,7 +52,7 @@
 .screensaver-view > .screensaver-figure .nm-viewer-ledge { display: none; }
 
 /* The time, over any scene: screensaver.js reads the picture under it, picks dark or light words (`data-ink`) and how
-   deep a shade 4.5 to 1 still asks for behind them (`--veil`). */
+   deep a shade 4.5 to 1 still asks for behind them (`.screensaver-shade`). */
 .screensaver-time {
   position: absolute;
   z-index: 1;
@@ -66,22 +66,14 @@
 
 .screensaver-time[data-ink="light"] { color: white; }
 
-.screensaver-time[data-ink="dark"] { color: rgb(28 28 32); }
-
+.screensaver-shade,
 .screensaver-time::before {
-  content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
-  border-radius: var(--radius-lg);
-  background: rgb(6 8 14);
-  box-shadow: 0 0 36px 30px rgb(6 8 14);
-  opacity: var(--veil, 0);
-}
-
-.screensaver-time[data-ink="dark"]::before {
-  background: rgb(252 252 250);
-  box-shadow: 0 0 36px 30px rgb(252 252 250);
+  inset: -45% -28%;
+  border-radius: 50%;
+  filter: blur(22px);
+  opacity: 0;
 }
 
 .screensaver-time .screensaver-hours { font-size: clamp(var(--text-h1), 5cqw, calc(var(--text-display) * 1.8)); line-height: 1; }
@@ -102,7 +94,6 @@
   top: 0;
   display: grid;
   gap: var(--space-2);
-  color: var(--saver-ink, rgb(176 176 172));
   text-align: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -125,7 +116,6 @@
   margin: 0 auto;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: rgb(10 12 18 / 0.72);
   color: white;
   transition: opacity var(--ui-slow) linear;
 }
@@ -153,16 +143,16 @@
 /* A postcard has its own cover, under its own time. */
 .screensaver.is-dim .screensaver-card { z-index: 1; }
 
-.screensaver.is-dim .screensaver-time { color: rgb(156 156 152); }
+.screensaver.is-dim .screensaver-shade { display: none; }
 
-.screensaver.is-dim .screensaver-time::before { background: rgb(6 8 14); box-shadow: 0 0 36px 30px rgb(6 8 14); opacity: 0.8; }
+.screensaver.is-dim .screensaver-time::before { content: ""; opacity: 0.8; }
 
-.screensaver.is-dim .screensaver-saver { opacity: 0.8; }
+.screensaver.is-dim .screensaver-saver { filter: brightness(0.85); }
 
 .screensaver.is-dim .screensaver-time .screensaver-mark { opacity: 0.45; }
 
 /* Where a scene is drawn for its picture in the grid: the picture's own size, off the page. */
-.screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: 180px; }
+.screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: auto; aspect-ratio: 16 / 9; }
 
 /* Settings, Account, Screensaver: the scene chosen, running, over the grid of them all. */
 .screensaver-panel {
@@ -220,13 +210,13 @@
   padding: var(--space-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--inner);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
 }
 
-.screensaver-pick-card:hover { border-color: var(--accent); }
+.screensaver-pick-card:is(:hover, :focus-visible) { border-color: var(--accent); }
 
 .screensaver-pick-card[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 

@@ -421,7 +421,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
         canvas = again;
       }
     }
-    return new ScreensaverFlatStage(canvas, { clear });
+    return new screensaverPaint.FlatStage(canvas, { clear });
   }
-  Object.assign(window, { screensaverStage });
+  screensaverPaint.stage = screensaverStage;
 })();

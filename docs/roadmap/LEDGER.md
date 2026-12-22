@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 247 | 1 | 7 | 15 | 248 |
-| all | 0 | 428 | 8 | 10 | 63 | 436 |
+| general | 0 | 245 | 1 | 7 | 15 | 246 |
+| all | 0 | 426 | 8 | 10 | 63 | 434 |
 
 ## Dispatch
 
@@ -353,8 +353,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4649** `general` open, S: Ctrl+Shift+V does one thing outside a document and another inside it. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:220 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
-- [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
-- [ ] **L-general-4652** `general` open, S: The shortcut recorder takes a bare letter ("a") or F5 as a shortcut without a warning. From w-screensaver-1222.
 - [ ] **L-general-4653** `general` open, S: A note added while a category, tag or Favourites is open does not go there, and is not in the list in view. From audit2-b-gap1-1222. Evidence: high, unexpected; scratchpad/audit2-1222/a-gap1.md:302 (steps, numbers, cause, fix).
 - [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
 - [ ] **L-general-4655** `general` open, S: Enter does not continue a list in a note, as it does in a document. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:268 (steps, numbers, cause, fix).

@@ -208,7 +208,7 @@ void main(){ float down = at.y - ${EYE}.0; float z = 300.0 / down; vec2 p = vec2
         ["bough", 760, 330, (c, r) => { const tips = [P.limb(c, 780, 30, Math.PI * 0.93, 430, 20, [96, 80, 66], r, 0.25), P.limb(c, 690, 40, Math.PI * 0.8, 260, 11, [96, 80, 66], r, 0.3), P.limb(c, 780, 90, Math.PI * 0.98, 300, 10, [96, 80, 66], r, 0.3)]; for (const [x, y] of tips) for (let i = 0; i < 6; i += 1) P.leaves(c, x + r.near(110), y + r.near(44), r.of(30, 54), { colour: [84, 120, 68], roll: r, dab: 8, many: 0.8 }); for (let i = 0; i < 9; i += 1) { const [x, y] = r.pick(tips); const [ox, oy] = [x + r.near(130), y + r.near(56) + 16]; P.disc(c, ox, oy, 15, css([232, 142, 52])); P.glow(c, ox - 5, oy - 5, 12, [255, 214, 140], 0.8); } }, { front: true }],
       ],
       frame(k, t, dt) {
-        const { back: stage, world, cam, size, pictures: pic, sheet } = k;
+        const { back: stage, world, cam, pictures: pic, sheet } = k;
         const at = (x) => x - cam.x;
         stage.sky(world.sky, 520, !(k.n = ((k.n || 0) + 1) % 3) || k.run.quiet);
         S.stars(stage, world.stars);
@@ -234,7 +234,7 @@ void main(){ float down = at.y - ${EYE}.0; float z = 300.0 / down; vec2 p = vec2
         k.guest?.shadow(stage);
       },
       fore(k, t, dt) {
-        const { front: stage, world, cam, size, pictures: pic, frontSheet: sheet } = k;
+        const { front: stage, world, cam, pictures: pic, frontSheet: sheet } = k;
         void t;
         S.petals(stage, 0.35 + world.gust * 0.6, sheet, dt);
         S.fall(stage, sheet);

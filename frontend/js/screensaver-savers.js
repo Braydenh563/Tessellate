@@ -28,7 +28,7 @@
     const [time, date] = [span("hours"), span("date")];
     if (timed) box.append(time, date);
     if (marked && !mark) box.prepend(P.mark(kit, small ? 0.05 : 0.09, false));
-    box.style.setProperty("--saver-ink", css(kit.tint(PALE)));
+    box.style.color = css(kit.tint(PALE));
     if (shown) view.append(box);
     const roll = dice(Date.now() & 0xffffff);
     const minute = work(kit, () => {
@@ -220,7 +220,7 @@
       if (card) ctx.drawImage(card, w * 0.28, h * 0.12, w * 0.6, h * 0.6);
     },
   };
-  window.screensaverSavers = {
+  screensaverPaint.savers = {
     small, line, dim,
     logo: (kit) => void clock(kit, { small: true, mark: 0.2 }),
     clock: (kit) => void clock(kit),

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Keyboard shortcuts: a letter or a browser's key such as F5 is taken with a line saying what that costs; Enter, Space, the arrows, M, T and Shift with a letter alone, which broke the page or did nothing, are refused with the reason.
+- Chat: a card waiting for Confirm says once that nothing has changed yet.
 - Screensaver: fourteen scenes in three groups in place of four flat ones. Full scenes: the companion's home, a lake, a night hill, the notebook constellation, deep water and folding tiles, each a place with its own light, weather, creatures and rare events, where the companion spends its day. Light scenes: paper hills, watercolour and pale tiles. Battery savers: a clock, one line, the logo, a still picture and a dark room.
 - Screensaver settings: the scenes are a grid of pictures under one live preview, chosen by a press or the arrow keys; shuffle through the ones ticked, and a battery saver takes over on battery.
 - Screensaver: the app's logo is with the time in every scene, with a switch, and is a battery saver of its own.
