@@ -445,3 +445,58 @@ def test_a_note_is_cleaned_once_however_many_phrases_it_holds(client, monkeypatc
     _save(client, "Copper kettle harbour lantern orchard violin meadow, sample 7.")
     client.get("/tidy/shelves")
     assert len(cleaned) == 7
+
+
+def test_a_tag_the_person_gave_is_the_first_evidence_for_a_shelf(client):
+    """Audit 2026-12-22 (a1): seven notes tagged #reading were filed under Money for "stocks"."""
+    saved = [
+        _save(client, "Thinking in Systems: stocks and flows, a stock changes slowly", tags=["reading"]),
+        _save(client, "Notes on feedback loops: a balancing loop steers at a goal", tags=["reading"]),
+        _save(client, "Planted garlic in bed 2 and broad beans in bed 3", tags=["garden"]),
+        _save(client, "Netting over the south wall before the frost", tags=["garden"]),
+        _save(client, "Harbor standup: Maya is stuck on the ferry rate limits", tags=["work", "harbor"]),
+        _save(client, "Harbor will use the cheaper of the two providers", tags=["harbor"]),
+    ]
+    _body, groups = _groups(client)
+
+    assert _texts(groups["Books"], saved) == {n["content"] for n in saved[0:2]}
+    assert _texts(groups["Garden"], saved) == {n["content"] for n in saved[2:4]}
+    assert _texts(groups["Harbor"], saved) == {n["content"] for n in saved[4:6]}
+    assert set(groups) == {"Books", "Garden", "Harbor"}
+    assert groups["Harbor"]["notes"][0]["why"] == "You tagged it #harbor"
+
+
+def test_a_tag_goes_where_its_filed_notes_already_are(client):
+    for text in ("Harbor kickoff with the ferry people", "Harbor invoice sent"):
+        _save(client, text, tags=["harbor"], category="Clients")
+    new = _save(client, "Seat picker drops the second passenger", tags=["harbor"])
+    _body, groups = _groups(client)
+
+    assert set(groups) == {"Clients"} and groups["Clients"]["existing"]
+    assert [n["id"] for n in groups["Clients"]["notes"]] == [new["id"]]
+
+
+def test_a_tag_for_what_a_note_is_for_makes_no_shelf(client):
+    for text in ("Properly cold outside today", "The spare room was tight for space"):
+        _save(client, text, tags=["todo", "important"])
+    groups = client.get("/tidy/shelves").json()["groups"]
+    assert groups == []
+
+
+def test_one_stray_subject_does_not_name_a_series(client):
+    """"App idea: a shared shopping list" put two unrelated app ideas under Errands."""
+    for text in (
+        "App idea: a shared shopping list that sorts itself by aisle",
+        "App idea: birdsong recorder that names the bird",
+        "App idea: a kettle timer that learns how you take it",
+    ):
+        _save(client, text)
+    _body, groups = _groups(client)
+    assert "Errands" not in groups
+
+
+def test_triage_of_a_ticket_queue_is_not_health(client):
+    for text in ("Support backlog triage: close tickets older than 90 days", "Support rota for January: Priya week one"):
+        _save(client, text)
+    _body, groups = _groups(client)
+    assert "Health & fitness" not in groups

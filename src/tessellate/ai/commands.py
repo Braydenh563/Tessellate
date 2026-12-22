@@ -654,10 +654,11 @@ _SKIP_REASONS = {
 }
 
 
-def _card(label: str, steps: list[dict], skipped: list[dict] | None = None, items: list[str] | None = None) -> dict:
-    """The act's card (decision 38): the exact change, the notes it names,
-    the steps Confirm runs."""
+def _card(label: str, steps: list[dict], skipped: list[dict] | None = None, items: list[str] | None = None, *, pick: bool = False) -> dict:
+    """The act's card (decision 38): the exact change, the notes it names, the steps Confirm
+    runs. `pick`: separate suggestions, one item for each step, so each can be unticked."""
     return {
+        **({"pick": True} if pick and len(steps) > 1 else {}),
         "type": "act",
         "name": "command",
         "label": label,

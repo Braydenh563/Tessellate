@@ -88,6 +88,8 @@ class ChatTurn(BaseModel):
     #: The id the server parked that card under (`ai/consent_store.py`), sent with it so a typed
     #: yes runs what was proposed. The page never sends back steps or arguments.
     pending_id: str | None = Field(default=None, max_length=40)
+    #: The places still ticked on that card when some were unticked (`acts.picked`): a typed yes runs those alone.
+    pending_only: list[int] | None = Field(default=None, max_length=60)
     #: The id the server parked the answer's note offer under (Gather them, Track your lifts; `consent.py`),
     #: sent on the last turn while the offer stands, so a typed yes makes that note.
     offer_id: str | None = Field(default=None, max_length=40)
@@ -862,15 +864,6 @@ def _composed(req: _StreamRequest, ollama_running: bool) -> bool:
     Ask-box turn that asked for it, or any Ask-box turn with no model to ask.
     The Chat tab composes too, but only when no model runs (`_plain_events`)."""
     return bool(req.body.notes_only) and (req.body.answer_from == "notes" or not ollama_running)
-
-
-class CommandRunBody(BaseModel):
-    """A confirmed act's steps, or an act's undo steps (decision 38). `consent_id`
-    is the card's own id: the steps parked under it run, in the card's words."""
-
-    consent_id: str | None = Field(default=None, max_length=40)
-    steps: list[dict] = Field(default_factory=list, max_length=60)
-    skipped: list[dict] = Field(default_factory=list, max_length=60)
 
 
 @dataclass

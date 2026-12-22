@@ -36,5 +36,7 @@ EVERYDAY: frozenset[str] = frozenset(
     old online put ready remember round saturday send sent sunday start started
     take thing this thursday time times tuesday wednesday week weekly weekend
     weeks year years update used use want wanted way whole exercise exercises felt feel feeling feels
+    add added adding big change changed changes every item items keep kept line list lists long loop loops mean means note
+    notes number numbers page pages part parts short small type types word words
     """.split()
 )

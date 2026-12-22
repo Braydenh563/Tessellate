@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import functools
 import re
+from collections import Counter
+
+from tessellate.ai import plain_words
 
 _WHEN = (
     "monday tuesday wednesday thursday friday saturday sunday "
@@ -33,15 +36,47 @@ def plain_links(text: str) -> str:
     return _URL.sub(lambda m: " ".join(w for w in re.split(r"[^A-Za-z0-9]+", m.group(1)) if w.lower() not in _HOST_ENDINGS), text)
 
 
-#: "book the ryokan", "Book a table": the verb, said before an article. "A book of poems" and "Book club" are the noun.
-_BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us)\b)", re.I)
+#: "book the ryokan", "Book a table", "book before the prices rise": the verb, said before an article or a time. "A book of poems" and "Book club" are the noun.
+_BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us|before|by|early|ahead|now|online|tickets?|flights?|hotels?|trains?)\b)", re.I)
+#: "Quote from Ali 18,500", "get two other quotes": a price asked for, not a saying kept.
+_QUOTE_PRICE = re.compile(
+    r"\bquotes?(?=\s+(?:from|by|for)\s+(?:\w+\s+){1,3}?[£$€]?\d)|(?<=\btwo )quotes\b|(?<=\bthree )quotes\b|(?<=\bother )quotes?\b"
+    r"|(?<=\banother )quote\b|(?<=\bmore )quotes\b",
+    re.I,
+)
+#: A tax return's own name, not a course's assessment.
+_SELF_ASSESSMENT = re.compile(r"\bself[- ]assessment\b", re.I)
 #: "250 a night", "180 dollars per night": the price of a stay, not a night.
 _PRICE_NIGHT = re.compile(r"(?<=\d)(\s?(?:dollars|bucks|aud|usd)?\s?)(?:a|per)\s+night\b", re.I)
+#: "Run the numbers", "runs out of memory", "ran the meeting", "running late": doing or lasting, never exercise.
+#: "Ran the parkrun", "a run in the park" and "running shoes" keep the word.
+_RUN_VERB = re.compile(
+    r"(?<!\ba )\b(?:run|runs|ran|running)(?=\s+(?:out|low|late|into|away|"
+    r"(?:the|a|an|my|our|some|this|that)\s+(?:numbers?|figures?|meetings?|tests?|reports?|scripts?|errands?|risk|bath|check|query|"
+    r"migration|build|app|server|update|backup|workshop|session|shop|stall|business|team|project|cost|dishwasher|washing))\b)",
+    re.I,
+)
+#: "Reading is a town", "the train to Reading": a capital word said as a place names no category or tag of that name.
+_PLACE = re.compile(
+    r"\b[A-Z][a-z]+(?=\s+is\s+a\s+(?:\w+\s+)?(?:town|city|village|suburb|place|river|county|island)\b)"
+    r"|(?<=\bin )[A-Z][a-z]+ing\b|(?<=\bto )[A-Z][a-z]+ing\b|(?<=\bnear )[A-Z][a-z]+ing\b|(?<=\bfrom )[A-Z][a-z]+ing\b"
+)
+
+
+#: The stocks of a feedback loop and the triage of a ticket queue: neither is money or a hospital.
+_WORK_SENSE = re.compile(r"\bstocks?(?=\s+and\s+flows?\b)|\b(?:backlog|tickets?|support|bugs?|issues?|inbox) triage\b|\btriage(?=\s+(?:the\s+)?(?:backlog|tickets?|bugs?|issues?|inbox)\b)", re.I)
+
+
+def without_places(text: str) -> str:
+    """`text` less a word of it said as a place's name (`_PLACE`)."""
+    return _PLACE.sub(" ", text)
 
 
 def without_senses(text: str) -> str:
-    """`text` with the verb "book" and the "a night" of a price taken out: words that say how or how much (L-general-1001)."""
-    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", text))
+    """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
+    exercise, the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    text = _QUOTE_PRICE.sub(" ", _WORK_SENSE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text)))
+    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", without_places(text))))
 
 
 @functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)
@@ -78,3 +113,27 @@ def fold(word: str) -> str:
     if len(word) > 6 and word.endswith("ed") and not word.endswith("eed"):
         return word[:-2]
     return word
+
+
+#: Two notes are worth linking when they share at least this many telling words: one uncommon word in two
+#: short notes ("fridge" in a wifi password and a bin day) says nothing about both (audit 2026-12-22, b1).
+PAIR_WORDS = 2
+#: How much of something, never what: "square metre beds" and "two squares of chocolate" share no subject.
+_MEASURE = frozenset("square metre meter gram kilo litre liter cup spoon inch foot feet mile pound dozen".split())
+
+
+def telling_shared(one, other) -> list[str]:  # noqa: ANN001
+    """The words two notes share that say what a note is about, in `one`'s order: no everyday word and no number."""
+    return [word for word in dict.fromkeys(one) if word in other and len(word) > 2 and word.isalpha() and word not in plain_words.EVERYDAY and word not in _MEASURE]
+
+
+def said_as(word: str, text: str) -> str:
+    """`word` (folded, lower case) in the spelling `text` uses most: "tomatoe" is no word, and "Harbor" is a name.
+    A capital that only opens a line or a sentence is not kept."""
+    forms = Counter()
+    for found in re.finditer(r"[^\W\d_]+", text):
+        form = found.group()
+        if word in (form.lower(), fold(form.lower())):
+            opens = re.search(r"(?:^|[.!?:\n])[\W_]*$", text[max(0, found.start() - 8) : found.start()])
+            forms[form.lower() if opens and form[1:].islower() else form] += 1
+    return max(forms, key=lambda form: (forms[form], form != form.lower()), default=word)

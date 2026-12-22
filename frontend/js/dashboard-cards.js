@@ -130,8 +130,9 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     // itself doesn't know `[[...]]`, only the full note-body renderer does.
     //: A `---` properties block is never the note's words (stripFrontmatter).
     //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
+    //: `previewBlocks`: a table's cells read "a · b", never its pipes.
     //: A list's items stay apart on the one line, as a table's cells do ("Book the crane Send the plan" ran together).
-    const raw = entry.is_private ? "Private note" : stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+    const raw = entry.is_private ? "Private note" : previewBlocks(stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"))
       .replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
     const image = !entry.is_private && noteRowImage(entry);
     if (image) {

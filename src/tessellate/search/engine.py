@@ -57,6 +57,7 @@ from tessellate.ai import variants
 from tessellate.core import cjk
 from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
 from tessellate.entry.highlights import has_highlight
+from tessellate.entry.task_lines import has_task
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks, date_words, derived_is
@@ -1098,11 +1099,11 @@ def _has_attachment_ids(session: Session, entry_ids: list[int]) -> set[int]:
 #: asked for: "decide each one's source ... and answer them over the
 #: candidates, never with a join on every save"). `file` and `image` read the
 #: attachment table, `link` a connection either way round, `reminder` a
-#: reminder pointing at the note, and `highlight` the text itself (the marks
-#: are `==words==`, there is no table). A word not in this table matches nothing,
+#: reminder pointing at the note, and `highlight` and `task` the text itself (the marks
+#: are `==words==`, a task is a `- [ ]` line; there is no table). A word not in this table matches nothing,
 #: which is what an unknown `is:` does too: a filter nobody can satisfy must
 #: not silently become no filter.
-HAS_WORDS = ("file", "image", "link", "reminder", "highlight")
+HAS_WORDS = ("file", "image", "link", "reminder", "task", "highlight")
 
 
 #: Extensions a `/media/...` upload or an attachment name is a picture by,
@@ -1165,6 +1166,8 @@ def _row_has(row, want: str, carriers: dict[str, set[int]]) -> bool:  # noqa: AN
         # The marks live in the text, so the row's own body answers it
         # (`entry/highlights.py`, shared with the Library's Highlights chip).
         return has_highlight(row["body"])
+    if want == "task":
+        return has_task(row["body"])
     if want in carriers:
         return row["ref_id"] in carriers[want]
     return want in (row["flags"] or "").split()

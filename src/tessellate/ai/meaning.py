@@ -147,10 +147,15 @@ def fold_allowed(word: str, best: str) -> bool:
     return not own_words.holds(word) and _may_fold(word, best)
 
 
+#: What a word gains and is still itself ("plans"), where a longer word is another one ("start" is not "star").
+_ENDINGS = frozenset(("", "s", "es", "d", "ed", "ing"))
+
+
 def _may_fold(word: str, best: str) -> bool:
     """A word of the language folds only to its own form ("plans" is "plan",
-    "devices" is "device"), never to another word ("rest" is not "reset")."""
-    own_form = word.startswith(best) or best.startswith(stem(word)) or stem(best) == stem(word)
+    "devices" is "device"), never to another word ("rest" is not "reset", "plan" is not "plant")."""
+    root = stem(word)
+    own_form = (word.startswith(best) and word[len(best):] in _ENDINGS) or (root != word and best.startswith(root)) or stem(best) == root
     return own_form or not variants.is_english(word)
 
 

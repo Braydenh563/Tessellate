@@ -74,13 +74,18 @@ const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? 
 //: note's text, tags and categories again. Kept per row object and rebuilt when what it was folded
 //: from changes; `warmNoteFilterIndex` folds the list at idle after a load, before the first key.
 const _noteFolds = new WeakMap();
+//: Words are compared in lower case without their accents, as Find anything does ("luis" finds "Luís"): the same rule as
+//: `unaccented` (entry/cleantext.py). Latin, Greek and Cyrillic marks only; a mark that makes another letter stays.
+function foldAccents(text) {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+}
 function noteFold(entry) {
   const key = `${entry.is_private ? 1 : 0}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
   const kept = _noteFolds.get(entry);
   if (kept && kept.of === entry.content && kept.key === key) return kept; // the text is compared, never joined: 2,000 notes a draw
-  const content = entry.is_private ? "" : (entry.content || "").toLowerCase();
-  const tags = (entry.tags || []).map((t) => t.toLowerCase());
-  const category = [entry.category, ...(entry.also_in || [])].join("\n").toLowerCase();
+  const content = entry.is_private ? "" : foldAccents(entry.content || "");
+  const tags = (entry.tags || []).map(foldAccents);
+  const category = foldAccents([entry.category, ...(entry.also_in || [])].join("\n"));
   const fold = { key, of: entry.content, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
   _noteFolds.set(entry, fold);
   return fold;

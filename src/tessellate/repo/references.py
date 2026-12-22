@@ -86,7 +86,7 @@ def notes_linking_to(session: Session, wanted: set[int]) -> list[tuple[int, int,
         for row in session.execute(
             select(EntryLink.target_entry_id, Entry.id, Entry.content)
             .join(Entry, Entry.id == EntryLink.source_entry_id)
-            .where(EntryLink.target_entry_id.in_(wanted), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .where(EntryLink.target_entry_id.in_(wanted), Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False))
             .order_by(Entry.id.desc())
         )
     ]

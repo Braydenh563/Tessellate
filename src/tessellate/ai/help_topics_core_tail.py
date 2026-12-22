@@ -1850,11 +1850,11 @@ TAIL_TOPICS.extend(
                 "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "
                 "meeting. In the list, Up and Down move note to note and Tab walks "
                 "that note's buttons. The filter box understands, with no AI: two words (both, "
-                'in any order), "a quoted phrase", tag:work, cat:recipes, '
+                'in any order, with or without accents), "a quoted phrase", tag:work, cat:recipes, '
                 "#tag, title:, in:, before: and after: (a date such as 2026-09, or a day word such as "
                 "today, tuesday, march or 2w; before: leaves its own day out unless Settings, General, Search counts it), "
                 "is:favourite, is:pinned, is:private, is:linked, is:untagged, "
-                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image or "
+                "is:draft, tags:<2 (also <=, > and >=), has:link (also file, image, task or "
                 "reminder), space:work and kind:note (asked of the search engine), and -word or NOT word to leave a word "
                 "out, and OR or | between words for any of them. is:review lists the filings to check (Atlas's estimate is under 50%, "
                 "or it left the note in Uncategorised), each with Accept, Refile and "

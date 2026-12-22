@@ -238,7 +238,7 @@ function liveQueryIds(q) {
 const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|is(?=:(?:archived|done|open|urgent|clipped)(?:\s|$))):(?:"[^"]{1,200}"|[^\s"]+))/gi;
 //: One object for this file's engine state (the global-scope ratchet counts
 //: top-level `let`s): `ids` answers `q`, `pending` is the question in the air,
-//: `capped` says the engine's page (50) was full, `semanticFor` is the box text
+//: `capped` says the engine's page (50) was full, `notice` what it could not answer (`has:` with a word it does not know), `semanticFor` is the box text
 //: the Semantic toggle's results were loaded for, and `rank` their order.
 //: `jumpId` is set by `flashEntry` while it renders: the first paint must reach that id.
 //: `ask` is the one way a query is put to the server: the answer is kept on `slot` under `q`, `null` comes back until it
@@ -279,13 +279,14 @@ function engineQueryIds(q) {
   const kind = /(^|\s)kind:/i.test(q) ? "" : "&kind=note";
   return noteEngine.ask(noteEngine, q, async () => {
     const ids = new Set();
-    let more = false;
+    let more, notice;
     for (let page = 1; page <= 10; page++) {
       const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", q))}${kind}&limit=50&page=${page}`, { silent: true });
       for (const hit of body.hits || []) if (hit.kind === "note") ids.add(hit.id);
-      if (!(more = Boolean(body.more))) break;
+      notice ||= body.notices?.[0];
+      if (!(more = body.more)) break;
     }
-    return { ids, capped: more };
+    return { ids, capped: more, notice };
   }, new Set());
 }
 
@@ -465,11 +466,15 @@ function noteSemanticLoaded() {
   return Boolean(noteSearch) && noteEngine.semanticFor === noteSearch && Boolean($("semantic-search-toggle")?.checked);
 }
 
-//: The query is parsed once a search, not once a note.
+//: The query is parsed once a search, not once a note, and its words lose their accents as the notes' do.
 const _noteQueryParsed = { raw: null, query: null };
 function matchesSearch(entry) {
   if (!noteSearch) return true;
-  if (_noteQueryParsed.raw !== noteSearch) Object.assign(_noteQueryParsed, { raw: noteSearch, query: parseNoteQuery(noteSearch) });
+  if (_noteQueryParsed.raw !== noteSearch) {
+    const query = parseNoteQuery(noteSearch);
+    "words phrases exclude tags categories titles groups".split(" ").forEach((key) => (query[key] = query[key].map(foldAccents)));
+    Object.assign(_noteQueryParsed, { raw: noteSearch, query });
+  }
   const { query } = _noteQueryParsed;
   if (noteQueryIsEmpty(query)) return true;
 
@@ -490,9 +495,9 @@ function matchesSearch(entry) {
   if (query.tags.length && !query.tags.every((t) => tags.some((tag) => tag === t || tag.startsWith(`${t}/`)))) {
     return false;
   }
-  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => n.replace(/"/g, "").toLowerCase() === g))) return false;
+  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => foldAccents(n.replace(/"/g, "")) === g))) return false;
   if (query.titles.length) {
-    const title = noteSortName(entry).toLowerCase();
+    const title = foldAccents(noteSortName(entry));
     if (!query.titles.every((t) => title.includes(t))) return false;
   }
   //: Days compared as YYYY-MM-DD in local time, the date the card shows.

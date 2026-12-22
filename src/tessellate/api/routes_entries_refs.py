@@ -116,7 +116,8 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
 
     **Two kinds of pointing, and they are found two different ways.** A board
     or a map carries a note as a real row (`WhiteboardNode.entry_id`), so that
-    half is a join and is exact. A document or another note carries it as
+    half is a join and is exact; a connection someone made (`EntryLink`) is a
+    row too. A document or another note carries it as
     text, either a `[[wiki link]]` or a bare mention of its label, so that
     half is the same LIKE-then-verify scan `routes_documents._backlinks`
     runs, and it says which of the two it found because "it links to this"
@@ -150,7 +151,7 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
     note_hits = _note_mentions(session, distinct)
     linked = _linked_rows(session, {entry.id for entry in entries})
     for entry in entries:
-        rows = list(result.get(entry.id, []))
+        rows = result.get(entry.id, []) + linked.get(entry.id, [])
         label = label_of.get(entry.id)
         if label is not None:
             rows += _mention_rows(entry.id, label, document_hits[label], note_hits[label])

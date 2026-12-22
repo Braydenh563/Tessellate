@@ -106,7 +106,7 @@ def test_a_clipped_row_says_whether_the_whole_text_holds_a_wiki_link(client):
 
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch"]
+_PIECES = ["parseNoteQuery", "noteQueryIsEmpty", "foldAccents", "noteFold", "matchesSearch"]
 _CONSTS = ["LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed"]
 
 

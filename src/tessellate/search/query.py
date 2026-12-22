@@ -294,7 +294,7 @@ _OPERATOR_NAMES = {
 #: the app calls things elsewhere ("Favourites" is the pin; a file is an
 #: attachment), so the name a person reads in the app works as typed.
 IS_VALUES = ("pinned", "archived", "done", "open", "urgent", "draft", "clipped", "deleted")
-HAS_VALUES = ("file", "image", "link", "reminder", "highlight")
+HAS_VALUES = ("file", "image", "link", "reminder", "task", "highlight")
 _VALUE_ALIASES = {
     "is": {
         "favourite": "pinned", "favorite": "pinned", "favourites": "pinned", "starred": "pinned", "drafts": "draft",
@@ -303,7 +303,7 @@ _VALUE_ALIASES = {
     "has": {
         "attachment": "file", "attachments": "file", "files": "file", "images": "image",
         "picture": "image", "photo": "image", "links": "link", "reminders": "reminder",
-        "highlights": "highlight",
+        "highlights": "highlight", "tasks": "task", "todo": "task", "checkbox": "task",
     },
 }
 _KNOWN_VALUES = {"is": (*IS_VALUES, *IS_DERIVED), "has": HAS_VALUES}

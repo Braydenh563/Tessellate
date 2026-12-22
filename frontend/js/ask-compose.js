@@ -210,7 +210,7 @@
     const card = document.createElement("div");
     card.className = "tool-confirm";
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
-    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
+    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null, only: (steps === event.steps && card.picks?.()) || null }) })
         .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), (card.querySelector("button") || document.getElementById("chat-input"))?.focus())) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
@@ -280,12 +280,13 @@
       notice.textContent = event.notice;
       const row = document.createElement("div");
       row.className = "row";
-      const itemList = actItemList(event.items);
+      const itemList = event.pick && event.state !== "expired" ? window.AnswerKit.actPickList(event.items, row) : actItemList(event.items);
+      card.picks = itemList?.picks;
       row.append(
         smallButton("Confirm", "Do this", () =>
           run(event.steps, (result) => {
             chatHistoryToSend.settle(card, event, "done", { made: result.made });
-            done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);
+            done(result.summary, result.undo, card.picks?.()?.map((at) => event.steps[at]) || event.steps, false, false, result.open ? null : result.made);
             chatOpenActTarget(result.open);
           }, row),
         false),

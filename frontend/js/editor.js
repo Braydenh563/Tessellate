@@ -1512,7 +1512,7 @@ function editorRefreshMenu() {
 //: So the body is a function, and documents.js's update listener calls it for
 //: the engine. One implementation, two ways in.
 function editorHandleInput(textarea, typed = false) {
-  if (!textarea) return;
+  if (!textarea || editorSplice.writing) return;
   if (!editorSurfaceKind(textarea)) return;
   //: A code file's "/" is a comment or a path and "[[" is an index: neither
   //: opens a menu of headings and links (INBOX 1400 dogfood: a `//` comment

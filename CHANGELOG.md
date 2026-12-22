@@ -89,6 +89,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: a map of up to 100 notes names every dot whose name fits (20 of 56 before); hub names are no longer led out across the map, and a note off screen is not named.
 - Graph: the saved PNG has the page's background (it was transparent), and its caption writes the date as the app does.
 - Graph: coming back to Force from another layout or shape puts every note where it was; adding a note while Tree showed no longer leaves Force in columns, and the corner map follows a layout's glide.
+- Editor: after Enter picks a `[[` link, the list stays closed, so the next Enter is a new line and not a second link.
+- Notes: opening Capture with a mouse or the keyboard puts the cursor in the box; the first words typed ran single-key shortcuts.
+- Notes: "Referenced by" and the card's count include notes connected to this one, as Connections does.
+- Notes: the filter box finds a word with or without its accents ("luis" finds "Luís"), `has:task` finds notes with a checkbox (in Find anything too), and a filter it does not know is named.
+- Dashboard, its Digest and Most used: a table or a checklist in a note reads as words ("Item · Cost"), not as pipes and `[ ]`.
+- Notes: "Explain this note" starts with when it was written, where it is filed, its tags and open tasks, and links without a reason share one line.
+- Privacy: a tag whose last note is deleted for good is forgotten by Capture's defaults too; its name stayed readable in the data folder.
+- Sort them: a tag you gave a note is the first evidence for its shelf ("You tagged it #harbor"), and one stray word no longer names a group for a series of notes.
+- Editing a note you filed yourself no longer offers another category for it.
+- Titles taken from a note's words stop where a clause does ("A 14 day JR pass costs 80,000 yen now", not "costs 80"), a label such as "App idea:" keeps what follows it, and a one-line note is not given itself as a title.
+- Links offered on a card never share one name, and a note with no words is not offered.
+- Filing without a model: one stray word no longer files a note ("port" on a laptop is not Travel, "run out of memory" is not Health), a garden job is not filed with the food its plants are, and a note that orders an AI about waits for you.
+- Chat: "Link related notes" and "Auto-tag my notes" list every suggestion with a tick, so a wrong one can be left out; Confirm, or a typed yes, does only the ticked ones.
+- Suggested tags: a tag is offered only when the note is about it (a business plan is not #plants, "quote from Ali" is not #quotes), a new one is spelled as you wrote it, and each says the words it came from.
+- Links: "Link related notes" and the link offers on a card need two telling words in common, and show them; two notes that both said "home" or "change" were paired.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

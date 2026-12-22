@@ -17,6 +17,8 @@ import unicodedata
 #: skin tone) into one picture, so `clean_name` keeps it. It still draws
 #: nothing, so `is_blank` and `name_key` count it as nothing.
 _JOINER = "‍"
+#: The combining accents, the block Latin, Greek and Cyrillic letters decompose into.
+_ACCENTS = re.compile("[\u0300-\u036f]")
 
 
 def _format(ch: str) -> bool:
@@ -34,6 +36,15 @@ def strip_invisible(text: str | None) -> str:
     """`text` without its invisible characters (a joiner stays: it holds an
     emoji together)."""
     return "".join(ch for ch in text or "" if ch == _JOINER or not _format(ch))
+
+
+def unaccented(text: str) -> str:
+    """`text` without the accents of Latin, Greek and Cyrillic letters ("Luís" as "Luis"), as the search index
+    reads it. A mark that makes another letter (Japanese, Thai, Hindi) stays. `foldAccents` in notes-list-load.js
+    is the same rule for the rows on the page."""
+    if text.isascii():
+        return text
+    return unicodedata.normalize("NFC", _ACCENTS.sub("", unicodedata.normalize("NFD", text)))
 
 
 def clean_name(text: str | None) -> str:
