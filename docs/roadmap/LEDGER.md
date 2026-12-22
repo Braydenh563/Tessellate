@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
 | chat | 0 | 6 | 5 | 0 | 51 | 11 |
-| whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
+| whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 33 | 1 | 5 | 60 | 34 |
-| all | 0 | 60 | 7 | 7 | 232 | 67 |
+| all | 0 | 61 | 7 | 7 | 232 | 68 |
 
 ## Dispatch
 
@@ -67,6 +67,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
 - [ ] **L-general-3290** `whiteboard` open, S: Ctrl+A on a 300-item board: the forced style read is the selection's own restyle (614 elements) that the paint needs anyway, and stored sizes would misplace the bar on a box its text grew, so a fix needs a cheaper selected state. From audit-b3-1222 #59. Evidence: 300 text boxes, Ctrl+A, 4x: 227 ms key to paint, longest block 143 ms; stored boxes instead of measured: 196 and 112 ms
+- [ ] **L-whiteboard-2501** `whiteboard` open, S: Focusing a board mark that is off screen scrolls #whiteboard-container, shifting the board under its transform. From audit 1222 board marks probe. Evidence: hit.js: scrollLeft/Top 1954,1059 after focusing an off-screen badge, before and after the placement change
 
 ## documents
 - [ ] **L-documents-2685** `documents` open, L: [idea] Code run: a notebook object handing a picked CSV, table or tagged notes to JS and Python. Recommend: yes, read-only, picked per run. From audit b3 code 2026-12-22. Evidence: sandbox has no fetch or storage; SQL already reads CSV documents by name Owner, 2026-12-22: go with the recommendation (yes, read-only, picked per run).

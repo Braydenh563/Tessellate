@@ -62,11 +62,12 @@ for (const k of [0.1, 0.55, 1, 4]) {
 const big = wbMarkPlace(shape(220, 150), 1, PILL);
 check('a big object keeps the number', !big.dot, big);
 check('six pixels in from the corner', Math.abs((500 + 110) - (big.x + 18) - 6) < 0.01 && Math.abs((big.y - 11) - (300 - 75) - 6) < 0.01, big);
-// Small on screen: a dot, never bigger than 10 or smaller than 6, its press area never over half the object past 24.
+// Small on screen: a dot, never bigger than 10 or smaller than 6; its press area under half the object's short side, none under 24px.
 for (const [w, h, k, want] of [[220, 150, 0.1, 8], [220, 150, 0.55, 0], [60, 40, 0.1, 6], [60, 40, 1, 10], [400, 40, 1, 10]]) {
   const m = wbMarkPlace(shape(w, h), k, PILL);
   check(`dot of ${w}x${h} at ${k}`, (m.dot || 0) === want, m.dot);
-  if (m.dot) check(`press area of ${w}x${h} at ${k}`, m.hit >= m.dot && m.hit <= 24 && m.hit <= Math.max(m.dot + 4, (Math.min(w, h) * k) / 2), m.hit);
+  const side = Math.min(w, h) * k;
+  if (m.dot) check(`press area of ${w}x${h} at ${k}`, side < 24 ? m.hit === 0 : m.hit >= m.dot && m.hit <= 24 && m.hit < side / 2, m.hit);
 }
 // A lock at the corner: the count stands to its left, both inside.
 const beside = wbMarkPlace(shape(220, 150), 1, PILL, { used: 26 });
@@ -134,3 +135,131 @@ def test_a_badge_says_what_it_is_on_and_shows_it() -> None:
     bar = (ROOT / "frontend" / "js" / "whiteboard-bar.js").read_text(encoding="utf-8")
     assert "wbPaintCommentMarks?.selected?.();" in bar, "selecting an object marks its badge"
     assert ".wb-comment-mark.is-selected" in CSS
+
+
+# What the independent audit of L-general-3291 found: a mark on another object, a
+# mark that took its own object's press, marks on top of each other.
+CHOICE = r"""
+const results = [];
+const check = (name, ok, detail) => results.push({ name, ok: Boolean(ok), detail: JSON.stringify(detail ?? '') });
+const PILL = [36, 22];
+// A shape by its top left corner, as the board stores one.
+const at = (x, y, w, h, turn = 0) => ({ cx: x + w / 2, cy: y + h / 2, w, h, a: (turn * Math.PI) / 180 });
+const lies = (s) => ({ points: wbMarkCorners(s), shape: s });
+const clash = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const within = (s, box) => box[0] >= s.cx - s.w / 2 - 0.5 && box[2] <= s.cx + s.w / 2 + 0.5 && box[1] >= s.cy - s.h / 2 - 0.5 && box[3] <= s.cy + s.h / 2 + 0.5;
+const spot = (s, k, opts = {}) => wbMarkSpot(s, k, PILL, { dots: true, ...opts });
+
+const mine = at(0, 0, 150, 100);
+// The whole mark is asked, not its middle: a cover 10px into a 36px pill, and a filled box over the corner.
+for (const [name, cover] of [['a third over the corner', at(134, -30, 150, 60)], ['a box over the corner', at(80, -20, 140, 80)]]) {
+  const m = spot(mine, 1, { over: [lies(cover)] });
+  const box = wbMarkBox(m, 1);
+  check(`${name}: the mark is clear of it`, !m.covered && !wbMarkMeets(wbMarkCorners(cover), box), { m, box });
+  check(`${name}: and still on its own item`, within(mine, box), box);
+}
+// Every corner under something: the part of the item in sight takes it.
+const corners = [at(-20, -20, 60, 50), at(110, -20, 60, 50), at(-20, 70, 60, 50), at(110, 70, 60, 50)];
+const middle = spot(mine, 1, { over: corners.map(lies) });
+check('no free corner: the visible part', !middle.covered && corners.every((c) => !wbMarkMeets(wbMarkCorners(c), wbMarkBox(middle, 1))) && within(mine, wbMarkBox(middle, 1)), middle);
+// Wholly under a bigger one: it goes out of sight with its item.
+const buried = spot(at(40, 40, 150, 100), 1, { over: [lies(at(0, 0, 260, 200))] });
+check('wholly under another item: covered', buried.covered, buried);
+
+// The middle of an item is always the item's; a mark takes no more than a quarter of it, and none under 24px.
+for (const k of [0.1, 0.15, 0.25, 0.4, 0.55, 1, 2, 4]) {
+  for (const grip of [6, 12]) {
+    for (const [w, h] of [[150, 100], [40, 30], [60, 150], [96, 44], [400, 40], [220, 150], [90, 40]]) {
+      const s = at(0, 0, w, h);
+      const m = spot(s, k, { grip });
+      const side = Math.min(w, h) * k;
+      const name = `${w}x${h} at ${k}, grip ${grip}`;
+      if (side < 24) { check(`${name}: no pointer area`, m.hit === 0, m); continue; }
+      const box = wbMarkBox(m, k);
+      const inside = box[0] <= s.cx && box[2] >= s.cx && box[1] <= s.cy && box[3] >= s.cy;
+      check(`${name}: the centre is the item's`, m.hit > 0 && !inside, { m, box });
+      check(`${name}: a quarter at most`, (box[2] - box[0]) * (box[3] - box[1]) * k * k <= (w * h * k * k) / 4 + 0.5, box);
+      check(`${name}: nothing of a neighbour`, within(s, box), box);
+    }
+  }
+}
+
+// Two items at one place: the lower one's mark stands beside the upper one's.
+for (const k of [1, 0.4]) {
+  const top = spot(mine, k);
+  const second = spot(mine, k, { over: [lies(mine)], taken: [wbMarkBox(top, k)] });
+  check(`twins at ${k}: both marks are reachable`, !second.covered && !clash(wbMarkBox(top, k), wbMarkBox(second, k)) && within(mine, wbMarkBox(second, k)), { top, second });
+}
+check('a twin under one with no mark is covered like any other', spot(mine, 1, { over: [lies(mine)] }).covered, '');
+// The lock holds the corner: the count stands beside it.
+const lock = wbMarkPlace(mine, 1, [24, 24]);
+const count = spot(mine, 1, { taken: [wbMarkBox(lock, 1)] });
+check('the count is clear of the lock', !clash(wbMarkBox(lock, 1), wbMarkBox(count, 1)), { lock, count });
+
+// Tall and narrow with room for the number: a 150x60 sticky turned 90 degrees.
+for (const grip of [6, 12]) {
+  const turned = spot(at(0, 0, 60, 150), 1, { grip });
+  check(`turned 90, grip ${grip}: the number fits`, !turned.dot, turned);
+}
+// A topic's words start 11 board units down: the mark reaches no further in.
+for (const k of [0.55, 0.7, 1, 2]) {
+  const m = wbMarkPlace(at(0, 0, 200, 44), k, PILL, { straddle: true });
+  const reach = m.y * k + 11;
+  check(`topic at ${k}: clear of the title`, !m.dot && reach <= 11 * k + 0.01 && reach > 0, reach);
+}
+
+// A line across two boxes: both ends are on a neighbour, so the mark moves along the ink.
+const line = { ...at(0, 0, 400, 100), d: 'x', closed: false };
+const ends = [at(-40, 60, 80, 80), at(360, -40, 80, 80)];
+const inkAt = (x) => ({ x: x > 0 ? 400 : 0, y: x > 0 ? 0 : 100 });
+const spare = [{ x: 300, y: 25 }, { x: 100, y: 75 }];
+const along = spot(line, 1, { inkAt, spare, under: ends.map(lies) });
+check('a line between two boxes: on its own ink, on neither box', ends.every((c) => !wbMarkMeets(wbMarkCorners(c), wbMarkBox(along, 1))) && spare.some((p) => p.x === along.x), along);
+
+// A line is measured along: its mark takes a quarter of its length at most.
+for (const [len, k] of [[150, 0.25], [150, 1], [400, 1], [150, 0.1]]) {
+  const m = wbMarkPlace({ ...at(0, 0, len, 0), ink: { x: len, y: 0 }, closed: false }, k, PILL);
+  check(`a line of ${len} at ${k}`, len * k < 24 ? m.hit === 0 : Math.min(m.pw, m.hit || m.pw) <= (len * k) / 4 + 0.5 || (!m.dot && m.pw <= (len * k) / 4), m);
+}
+
+// An arrow 140 by 70 is 156 long: the number, not a dot.
+check('a slanted arrow is measured along itself', !wbMarkPlace({ ...at(0, 0, 140, 70), ink: { x: 140, y: 0 }, closed: false }, 1, PILL).dot, '');
+
+console.log(JSON.stringify(results));
+"""
+
+
+def _run(driver: str, tmp_path: Path) -> list[dict]:
+    start = MARKS.index("MARK-PLACE-BEGIN")
+    pure = MARKS[MARKS.index("\n", start) : MARKS.index("//: MARK-PLACE-END")]
+    script = tmp_path / "marks.js"
+    script.write_text(pure + driver, encoding="utf-8")
+    run = subprocess.run(["node", str(script)], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    return [r for r in json.loads(run.stdout) if not r["ok"]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_a_mark_takes_nothing_that_is_not_its_own(tmp_path: Path) -> None:
+    failed = _run(CHOICE, tmp_path)
+    assert not failed, failed[:8]
+
+
+def test_only_the_count_is_drawn_as_a_dot() -> None:
+    #: A grey lock dot and a resolved thread's grey dot were the same mark (WCAG 1.4.1).
+    for gone in (".wb-lock-mark.is-dot", ".wb-link-mark.is-dot"):
+        assert gone not in CSS, gone
+    assert "dots: true" in COMMENTS and "dots: true" not in LOCKS
+    #: A filled drawing hides what is under it; an outline does not.
+    assert "wbMarkFills(" in MARKS
+
+
+def test_the_first_comment_is_outlined_before_it_is_posted() -> None:
+    ring = COMMENTS[COMMENTS.index("wbPaintCommentMarks.ring = ") : COMMENTS.index("wbPaintCommentMarks.selected = ")]
+    assert 'wbMarkHost(layer, "comment", true)' in ring
+    #: And a repaint with no comment yet on the board leaves it there.
+    assert 'wbMarkHost(layer, "comment", wanted.length || wbCommentState)' in COMMENTS
+
+
+def test_a_link_mark_says_which_item_it_is_on() -> None:
+    assert "`Open the link on ${wbPaintCommentMarks.called(kind, item)}: ${words}`" in COMMENTS
