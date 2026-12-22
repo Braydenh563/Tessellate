@@ -37,7 +37,7 @@ from tessellate.core.database import (
     unseal_row,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import private_board
+from tessellate.entry import private_board, private_log
 
 #: The note's Private switch, locked on inside a private space.
 MOVE_OUT_TO_SHARE = "Move it out of this space to share it."
@@ -310,6 +310,7 @@ def seal_space_members(session: Session, space_id: str) -> int:
     owned = _owned_rows(session, space_id)
     for row in owned:
         seal_row(row, every_column=True)
+    private_log.hide_rows(session, owned)
     _seal_files(owned, True)
     return count
 

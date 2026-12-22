@@ -622,14 +622,11 @@ def rename_attachment(session: Session, attachment: Attachment, new_filename: st
     already draws around what's confusable with what.
     """
     cleaned = validate_attachment_filename(new_filename)
-    collision = session.scalar(
-        select(Attachment).where(
-            Attachment.entry_id == attachment.entry_id,
-            Attachment.id != attachment.id,
-            Attachment.filename == cleaned,
-        )
+    #: Compared here, not in SQL: a private note's file names are sealed in the row.
+    names = select(Attachment.filename).where(
+        Attachment.entry_id == attachment.entry_id, Attachment.id != attachment.id
     )
-    if collision is not None:
+    if cleaned in session.scalars(names):
         raise FileExistsError(f"'{cleaned}' is already used on this note.")
     if cleaned != attachment.filename:
         attachment.filename = cleaned

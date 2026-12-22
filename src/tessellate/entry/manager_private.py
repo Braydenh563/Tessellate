@@ -30,7 +30,7 @@ from tessellate.core.database import (
 from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import private_board, private_files, private_tags
+from tessellate.entry import private_board, private_files, private_log, private_tags
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -472,6 +472,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         if plain is not None:
             private_files.embed_media(session, plain)
         entry.is_private = True
+        private_log.hide_notes(session, entry.id)
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone
@@ -600,7 +601,7 @@ def _seal_board_settings(token: str) -> None:
 
     try:
         with vault.acting_for(token), deps.get_db().session() as session:
-            if private_board.seal_plain_settings(session):
+            if private_board.seal_plain_settings(session) + private_log.hide_notes(session):
                 session.commit()
     except Exception:  # noqa: BLE001  # the vault locked part way: the next unlock tries again
         logging.getLogger(__name__).warning("sealing private board settings stopped part way", exc_info=True)

@@ -1217,7 +1217,8 @@ class Attachment(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"))
-    filename: Mapped[str] = mapped_column(String(255))
+    #: Sealed with its private note: a name says what the file is about (`biopsy.pdf`).
+    filename: Mapped[str] = mapped_column(SealedTitle(255, locked="A private file"))
     stored_name: Mapped[str] = mapped_column(String(80), unique=True)
     mime: Mapped[str] = mapped_column(String(100), default="application/octet-stream")
     size: Mapped[int] = mapped_column(Integer, default=0)
@@ -1851,7 +1852,7 @@ _SEALED_COLUMNS.update(
         Bookmark: ("url", "title", "note"),
         Recording: ("title", "segments"),
         MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text"),
-        Attachment: ("ocr_text", "caption", "vision_ocr_text"),
+        Attachment: ("filename", "ocr_text", "caption", "vision_ocr_text"),
     }
 )
 
