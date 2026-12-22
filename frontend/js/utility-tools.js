@@ -461,14 +461,16 @@
       return key === "06" ? "Weekends" : inWeek(days).map((d) => NAMES[d]).join(", ");
     }
 
-    //: When the next ring is, in words: "today at 07:30, in 5 h 12 min".
-    function when(at, now = Date.now()) {
+    //: When the next ring is, in words: "today at 07:30, in 5 h 12 min", or
+    //: `short` under a row's own large time: "Today, in 5 h 12 min".
+    function when(at, now = Date.now(), short = false) {
       const midnight = (ms) => new Date(ms).setHours(0, 0, 0, 0);
       const gap = Math.round((midnight(at) - midnight(now)) / 86400000);
       const day = gap === 0 ? "today" : gap === 1 ? "tomorrow" : new Date(at).toLocaleDateString([], { weekday: "long" });
       const mins = Math.max(1, Math.ceil((new Date(at).getTime() - now) / 60000));
       const [d, h, m] = [Math.floor(mins / 1440), Math.floor((mins % 1440) / 60), mins % 60];
       const left = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+      if (short) return `${day[0].toUpperCase()}${day.slice(1)}, in ${left}`;
       return `${day} at ${face(new Date(at))}, in ${left}`;
     }
 

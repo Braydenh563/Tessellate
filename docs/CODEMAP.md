@@ -3309,33 +3309,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `alarmForm` | frontend/js/clock-panel.js:487 |
-| `alarmItem` | frontend/js/clock-panel.js:432 |
-| `alarmPane` | frontend/js/clock-panel.js:564 |
+| `alarmForm` | frontend/js/clock-panel.js:494 |
+| `alarmItem` | frontend/js/clock-panel.js:439 |
+| `alarmPane` | frontend/js/clock-panel.js:571 |
 | `clockActions` | frontend/js/clock-panel.js:111 |
 | `clockEl` | frontend/js/clock-panel.js:46 |
 | `clockFace` | frontend/js/clock-panel.js:61 |
 | `clockHead` | frontend/js/clock-panel.js:102 |
 | `clockIcon` | frontend/js/clock-panel.js:78 |
-| `clockKeys` | frontend/js/clock-panel.js:605 |
+| `clockKeys` | frontend/js/clock-panel.js:612 |
 | `clockName` | frontend/js/clock-panel.js:54 |
-| `clockPanelBuild` | frontend/js/clock-panel.js:623 |
-| `clockPanelHelp` | frontend/js/clock-panel.js:698 |
+| `clockPanelBuild` | frontend/js/clock-panel.js:630 |
+| `clockPanelHelp` | frontend/js/clock-panel.js:705 |
 | `clockRing` | frontend/js/clock-panel.js:85 |
-| `clockSync` | frontend/js/clock-panel.js:224 |
+| `clockSync` | frontend/js/clock-panel.js:229 |
 | `clockText` | frontend/js/clock-panel.js:69 |
-| `doneItem` | frontend/js/clock-panel.js:202 |
-| `lapsTable` | frontend/js/clock-panel.js:317 |
+| `doneItem` | frontend/js/clock-panel.js:207 |
+| `lapsTable` | frontend/js/clock-panel.js:324 |
 | `openClockPanel` | frontend/js/clock-panel.js:28 |
-| `paintClockPanel` | frontend/js/clock-panel.js:723 |
+| `paintClockPanel` | frontend/js/clock-panel.js:730 |
 | `resetClock` | frontend/js/clock-panel.js:128 |
 | `say` | frontend/js/clock-panel.js:74 |
-| `timerForm` | frontend/js/clock-panel.js:239 |
+| `timerForm` | frontend/js/clock-panel.js:244 |
 | `timerItem` | frontend/js/clock-panel.js:148 |
-| `timerPane` | frontend/js/clock-panel.js:295 |
+| `timerPane` | frontend/js/clock-panel.js:300 |
 | `toggleClock` | frontend/js/clock-panel.js:117 |
-| `watchItem` | frontend/js/clock-panel.js:356 |
-| `watchPane` | frontend/js/clock-panel.js:406 |
+| `watchItem` | frontend/js/clock-panel.js:363 |
+| `watchPane` | frontend/js/clock-panel.js:413 |
 
 ### frontend/js/code-colour.js (4)
 
@@ -9027,8 +9027,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `popupGlyphFor` | frontend/js/popup-glyph.js:44 |
-| `popupGlyphHead` | frontend/js/popup-glyph.js:49 |
+| `popupGlyphFor` | frontend/js/popup-glyph.js:45 |
+| `popupGlyphHead` | frontend/js/popup-glyph.js:50 |
 
 ### frontend/js/private-spaces.js (15)
 
@@ -11122,8 +11122,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `countSelection` | frontend/js/utility-tools.js:651 |
-| `insertTemplate` | frontend/js/utility-tools.js:668 |
+| `countSelection` | frontend/js/utility-tools.js:653 |
+| `insertTemplate` | frontend/js/utility-tools.js:670 |
 | `paintUtilityChip` | frontend/js/utility-tools.js:60 |
 | `startStopwatch` | frontend/js/utility-tools.js:143 |
 | `startUtilityTimer` | frontend/js/utility-tools.js:137 |
@@ -11136,7 +11136,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `utilityRestore` | frontend/js/utility-tools.js:121 |
 | `utilityResume` | frontend/js/utility-tools.js:167 |
 | `utilitySave` | frontend/js/utility-tools.js:46 |
-| `utilitySelectedText` | frontend/js/utility-tools.js:642 |
+| `utilitySelectedText` | frontend/js/utility-tools.js:644 |
 | `utilityShown` | frontend/js/utility-tools.js:54 |
 | `utilityTimeText` | frontend/js/utility-tools.js:24 |
 | `utilityTimerDone` | frontend/js/utility-tools.js:175 |
@@ -17540,7 +17540,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/ui-reveal-lazy.css | 142 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 46 |
-| frontend/css/utilities-lazy.css | 780 |
+| frontend/css/utilities-lazy.css | 892 |
 | frontend/css/value-field.css | 58 |
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |

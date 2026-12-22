@@ -316,6 +316,29 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   overflow: hidden;
 }
 
+/* The pane scrolls to the window's edge and carries the foot padding itself:
+   the card's own padding cut the content off above it (measured 36px at 1440
+   with the resize grip's row, 13px at 390). */
+.sheet-card.sheet-card-corner.clock-card {
+  padding-bottom: 0;
+}
+
+.clock-card .clock-pane {
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* The grip lies over the pane's corner instead of taking a row, and the pane
+   keeps its right edge clear of it. */
+.sheet-card.clock-card > button.panel-grip {
+  margin-top: calc(-1 * (var(--target-min) + var(--space-2)));
+}
+
+@media (min-width: 600px) and (pointer: fine) {
+  .clock-card.panel-movable-on .clock-pane {
+    padding-inline-end: var(--space-4);
+  }
+}
+
 /* The padding holds the focus rings, which the scroll box would clip. */
 .clock-pane {
   display: flex;
@@ -486,6 +509,84 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   border: 1px solid var(--border);
 }
 
+/* **Two or more timers: a short card each** (name, time and end time on the
+   left, quiet buttons beside), so three fit above New timer. The ring is the
+   single timer's. */
+.clock-list:has(> .is-compact) {
+  gap: var(--space-2);
+}
+
+.clock-item.is-timer.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "name actions remove"
+    "time actions remove"
+    "sub actions remove"
+    "bar bar bar";
+  align-items: center;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.is-timer.is-compact > .clock-item-head,
+.is-timer.is-compact > .clock-face,
+.is-timer.is-compact .clock-figure {
+  display: contents;
+}
+
+.is-timer.is-compact .clock-name {
+  grid-area: name;
+}
+
+.is-timer.is-compact .clock-time {
+  grid-area: time;
+  font-size: var(--text-h1);
+}
+
+.is-timer.is-compact .clock-sub {
+  grid-area: sub;
+}
+
+.is-timer.is-compact > .clock-bar {
+  grid-area: bar;
+  height: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+/* One column width whatever the words, so Pause turning into Resume moves nothing. */
+.is-timer.is-compact > .clock-actions {
+  grid-area: actions;
+  grid-auto-columns: 5.75rem;
+  gap: var(--space-2);
+}
+
+.is-timer.is-compact .clock-remove {
+  grid-area: remove;
+}
+
+.clock-item.is-compact > .clock-actions > button {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.clock-item.is-done.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3) var(--space-4);
+}
+
+.is-done.is-compact > .clock-done {
+  padding: 0;
+  font-size: var(--text-md);
+}
+
+.is-done.is-compact > .clock-actions {
+  grid-column: 1 / -1;
+}
+
 .clock-done {
   display: flex;
   align-items: center;
@@ -572,6 +673,12 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
 }
 .clock-new .field-row > .select-shell > .select-opener {
   padding-block: 0;
+  justify-content: flex-start;
+  gap: var(--space-2);
+}
+/* The time sits beside its clock, not at the far end of the field. */
+.clock-new .field-row .select-value {
+  text-align: start;
 }
 .clock-new input[type="text"] {
   min-height: max(var(--control-h-body), var(--target-min));
@@ -631,9 +738,14 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
 }
 
 /* The label is the switch's target. No edge: switch rows in a list get a divider
-   (07-whiteboard-misc.css), which drew a rule over the second alarm's switch. */
-.clock-alarm-row > .clock-switch {
+   (07-whiteboard-misc.css), which drew a rule over the second alarm's switch.
+   No fill either: a check row's hover and chosen fills drew a grey square
+   behind it, and the switch has its own hover and focus ring. */
+li.clock-alarm-row > label.clock-switch.check-row,
+li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible), :has(input:checked):hover) {
   border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .clock-switch {

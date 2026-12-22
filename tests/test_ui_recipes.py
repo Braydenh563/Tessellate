@@ -9846,6 +9846,10 @@ def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
     button = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions > button")
     assert "min-height: max(2.75rem, 44px)" in button
     assert 'clockEl("table", "clock-laps")' in js and '"Fastest" ? "ph-lightning" : "ph-hourglass"' in js
+    #: Two or more timers are short cards, their buttons quiet and in columns that hold still when a word changes.
+    assert "const compact = items.size > 1;" in js and 'main.classList.toggle("ghost", compact)' in js
+    short = next(body for sel, body in _rules(css) if sel.strip() == ".is-timer.is-compact > .clock-actions")
+    assert "grid-auto-columns: 5.75rem" in short
 
 
 def test_a_form_in_an_answer_is_the_form_card():

@@ -29,6 +29,7 @@ const POPUP_GLYPHS = [
   [/propert|query table|note types/i, "list-bullets"],
   [/source|attach|file/i, "paperclip"],
   [/tray|snapshot|history|earlier/i, "clock-counter-clockwise"],
+  [/\bclock\b/i, "clock"],
   [/remind/i, "bell"],
   [/add to/i, "calendar-plus"],
   [/agent|answer|explain|suggest|tidy/i, "sparkle"],

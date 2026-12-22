@@ -75,12 +75,15 @@ def test_days_go_to_a_repeat_rule_and_back_and_read_as_words():
 def test_the_next_ring_is_said_in_words():
     got = _run(
         "const w = (t) => run(`utilityOps.alarm.when(new Date(${JSON.stringify(t)}))`);"
-        "out({a: w('2023-11-14T23:30:00Z'), b: w('2023-11-15T07:00:00Z'), c: w('2023-11-18T07:00:00Z')});",
+        "out({a: w('2023-11-14T23:30:00Z'), b: w('2023-11-15T07:00:00Z'), c: w('2023-11-18T07:00:00Z'),"
+        f" s: run(`utilityOps.alarm.when(new Date('2023-11-14T23:30:00Z'), {NOW}, true)`)}});",
         now=NOW,
     )
     assert got["a"].startswith("today at ") and got["a"].endswith("in 1 h 17 min")
     assert got["b"].startswith("tomorrow at ") and got["b"].endswith("in 8 h 47 min")
     assert got["c"].startswith("Saturday at ") and got["c"].endswith("in 3 d 8 h")
+    #: Under a row's large time the time is not said twice.
+    assert got["s"] == "Today, in 1 h 17 min"
 
 
 @needs_node

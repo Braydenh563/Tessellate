@@ -177,10 +177,15 @@
     }, false);
     main.classList.add("clock-main");
     el.append(head, face, bar, clockActions(side, main));
-    const paint = (clock, ringed) => {
+    //: `compact`: two or more in the list, so a short card with quiet buttons beside the time.
+    const paint = (clock, ringed, compact) => {
+      el.classList.toggle("is-compact", compact);
+      main.classList.toggle("ghost", compact);
       const paused = clock.paused != null;
       const label = `${clock.name} timer`;
-      clockText(name, label);
+      //: A short card drops " timer": the tab says it, and the name was cut to "5 minute ti..." at 390.
+      clockText(name, compact ? clock.name : label);
+      if (name.title !== label) name.title = label;
       clockText(time, utilityOps.text(utilityOps.seconds(clock)));
       clockText(sub, paused ? "Paused" : `Ends ${new Date(clock.end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}`);
       el.classList.toggle("is-paused", paused);
@@ -217,7 +222,7 @@
     const off = smallButton("ph:check Dismiss", `Dismiss ${done.name} timer`, () => utilityOps.dismiss(done.id), false);
     off.classList.add("clock-main");
     el.append(name, words, clockActions(more, restart, off));
-    return { el, paint: () => {} };
+    return { el, paint: (compact) => el.classList.toggle("is-compact", compact) };
   }
 
   //: Keeps a list's items one per key, in place, so a focused button keeps its focus.
@@ -304,8 +309,10 @@
       const done = utilityOps.done;
       clockSync(list, items, [...done.map((d) => [`done:${d.id}`, () => doneItem(d)]), ...clocks.map((c) => [c.id, () => timerItem(c.id)])]);
       //: The ring is the popup's, for a timer on its own; several, or a widget, get the bar.
+      const compact = items.size > 1;
       const ringed = !view.inline && clocks.length === 1 && !done.length;
-      for (const clock of clocks) items.get(clock.id).paint(clock, ringed);
+      for (const clock of clocks) items.get(clock.id).paint(clock, ringed, compact);
+      for (const d of done) items.get(`done:${d.id}`).paint(compact);
       empty.classList.toggle("hidden", items.size > 0);
       return clocks.length;
     };
@@ -473,7 +480,7 @@
       clockText(time, shown);
       clockText(what, [row.label, utilityOps.alarm.daysWords(row.days)].filter(Boolean).join(" · "));
       const at = row.due && row.due.getTime() > now ? row.due : utilityOps.alarm.next(row.time, row.days);
-      clockText(next, rings ? "Ringing now" : !row.on ? "Off" : `${row.snooze ? "Snoozed. Rings" : "Rings"} ${utilityOps.alarm.when(at)}`);
+      clockText(next, rings ? "Ringing now" : !row.on ? "Off" : `${row.snooze ? "Snoozed. " : ""}${utilityOps.alarm.when(at, now, true)}`);
       el.classList.toggle("is-off", !row.on);
       el.classList.toggle("is-ringing", Boolean(rings));
       ringing.classList.toggle("hidden", !rings);
