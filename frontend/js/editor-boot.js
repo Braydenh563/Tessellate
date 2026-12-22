@@ -180,13 +180,13 @@ function editorOpenMenuByShortcut() {
 //: fourth does not is worse than none: it teaches that the feature is
 //: per-box. Appended to whatever the box already says, once.
 function editorHintPlaceholder(box) {
-  const text = editorHintText(box);
+  const text = editorHintPlaceholder.text(box);
   if (text && text !== box.getAttribute("placeholder")) box.setAttribute("placeholder", text);
 }
 
 //: What the box should say, or nothing when it is to be left alone: reads only, so the size job
 //: can ask in the resize phase's reads and write with its writes.
-function editorHintText(box) {
+editorHintPlaceholder.text = function editorHintText(box) {
   if (!box || !(box.id in EDITOR_SURFACES)) return;
   //: **Not on the phone's short placeholder.** Below 600 the chat box's
   //: placeholder is cut to "Ask anything…" (`dockChatAttachments`, app.js)
@@ -220,7 +220,7 @@ function editorHintText(box) {
     //: **In the observer's own pass, not the next frame's callback, and no measure on the first call** (L-general-1108: the
     //: Settings pane's build measured every box, a style and layout of the new pane, 122ms at 4x; the observer reports a box
     //: it is newly given before the first paint, with layout clean, and cuts the hint back then if it does not fit).
-    observeSize(box, { read: () => editorHintText(box), write: (text) => text && text !== box.getAttribute("placeholder") && box.setAttribute("placeholder", text) });
+    observeSize(box, { read: () => editorHintPlaceholder.text(box), write: (text) => text && text !== box.getAttribute("placeholder") && box.setAttribute("placeholder", text) });
     wired = true;
   }
   if (!tall) box.dataset.hintBase = current;
@@ -244,7 +244,7 @@ function editorHintText(box) {
   //: owner 2026-12-21 "the ghost text gets cut off") falls back to it when even the plain prompt does not fit.
   const plain = box.dataset.placeholderShort && !fits(current) ? box.dataset.placeholderShort : current;
   return tall || fits(joined) ? joined : plain;
-}
+};
 
 function editorHintAllPlaceholders() {
   for (const id of Object.keys(EDITOR_SURFACES)) editorHintPlaceholder(document.getElementById(id));

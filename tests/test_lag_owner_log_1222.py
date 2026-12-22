@@ -27,7 +27,7 @@ def _node(script: str):
 def _function(file: str, name: str) -> str:
     js = unwrapped(frontend_text(file))
     start = js.index(f"function {name}(")
-    return js[start : js.index("\n}\n", start) + 2]
+    return js[start : js.index("\n}", start) + 2]
 
 
 SECTION = r"""
@@ -93,6 +93,7 @@ def test_the_slash_hint_reads_in_the_read_phase_and_writes_in_the_write_phase():
     got = _node(
         HINT
         + _function("editor-boot.js", "editorHintPlaceholder")
+        + "\neditorHintPlaceholder.text = "
         + _function("editor-boot.js", "editorHintText")
         + """
 const wide = mk("a", 400), narrow = mk("b", 10);
@@ -110,3 +111,57 @@ console.log(JSON.stringify([reads.includes("write"), wide.attrs.placeholder, nar
     assert got[1] == "Ask. Type / for commands."
     assert got[2] == "Ask"
     assert got[3] is False, "a box whose words did not change is not written"
+
+
+@pytest.fixture
+def reporter():
+    """The real lag-watch.js on `test_lag_attribution_1031`'s stubs, on a clock the test moves."""
+    from tests.test_lag_attribution_1031 import _node as run
+
+    def rows(body: str):
+        return run('let t = 5_000_000; Date.now = () => t; const late = (at, extra = {}) => ({ duration: 814, startTime: at, scripts: [], renderStart: at + 811, blockingDuration: 0, ...extra });\n' + body)
+
+    return rows
+
+
+def test_a_frame_the_screen_kept_waiting_is_not_the_pages_lag(reporter):
+    """Measured in Chromium with every frame held back 800 ms and the page asleep: `long-animation-frame` 814 ms,
+    blocked 0, 811 of it before rendering, no script. The log called it "the browser's own style, layout or
+    garbage collection", 600 to 1229 ms on every surface while nobody touched the app."""
+    out = reporter(
+        r"""
+for (let i = 0; i < 40; i++) { t += 1000; run("lagFrame")(late(9000 + i * 1000)); }
+const first = run("LAG.queue").map((e) => [e.kind, e.cause]);
+t += 11 * 60 * 1000; run("LAG.queue.splice(0)"); run("lagFrame")(late(900000, { duration: 1229, renderStart: 901226 }));
+console.log(JSON.stringify([first, run("LAG.queue").map((e) => [e.kind, e.ms, e.times])]));
+"""
+    )
+    assert len(out[0]) == 1, "forty late frames in a row are one line, not forty"
+    kind, cause = out[0][0]
+    assert kind == "screen" and "the page was free" in cause and "garbage" not in cause
+    assert out[1] == [["screen", 1229, 40]], "ten minutes on, one line says how many there were"
+
+
+def test_a_frame_the_page_was_busy_in_still_says_so(reporter):
+    out = reporter(
+        r"""
+run("lagFrame")(late(9000, { blockingDuration: 700 }));
+t += 1000;
+run("lagFrame")(late(19000, { scripts: [{ duration: 30, sourceURL: "/js/a.js", sourceFunctionName: "f" }] }));
+console.log(JSON.stringify(run("LAG.queue").map((e) => [e.kind, e.cause])));
+"""
+    )
+    assert [kind for kind, _ in out] == ["frame", "frame"]
+    assert "the browser's own style, layout or garbage collection" in out[0][1]
+    assert out[1][1].startswith("a.js f 30ms")
+
+
+def test_a_press_that_waited_for_the_screen_says_so(reporter):
+    out = reporter(
+        r"""
+ctx.performance.getEntriesByType = () => [late(9000)];
+run("lagInput")({ name: "pointerdown", duration: 832, startTime: 9010, processingStart: 9011, processingEnd: 9013, target: el("BUTTON", "tab-btn-notes") });
+console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
+"""
+    )
+    assert out == ["pointerdown on button#tab-btn-notes; the page was free for 811ms of it, waiting for the screen"]

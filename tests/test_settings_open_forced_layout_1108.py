@@ -40,6 +40,6 @@ def test_a_new_composer_box_is_judged_by_the_size_observer_not_measured_at_its_b
     body = body[: body.index("\n}\n")]
     # The first call joins the hint and returns; no getComputedStyle or clientWidth before that return.
     first = body[: body.index("if (wired) return")]
-    assert "observeSize(box, { read: () => editorHintText(box), write: " in first
+    assert "observeSize(box, { read: () => editorHintPlaceholder.text(box), write: " in first
     assert "getComputedStyle" not in first and "clientWidth" not in first
-    assert "observeSize(box, { read: () => editorHintText(box) }, true)" not in body
+    assert "observeSize(box, { read: () => editorHintPlaceholder.text(box) }, true)" not in body

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Lag log: a frame that came late while the page was free (a covered or throttled window, a screen capture, a busy graphics card) is counted as "screen", one line at most every ten minutes, not written up as the browser's own style, layout or garbage collection each time; a press that waited for the screen says so (held back 800 ms with the page asleep: 814 ms, blocked 0).
 - Lag: a zoom key press no longer rebuilds the section index of a closed Settings window, and the slash hint in a composer writes its placeholder after every box has been read, not between reads (forced style and layout of a zoom press on Chat at 4x CPU, once Settings had been opened: 67 ms to 0; four presses: 128 ms to 0).
 - OCR: the reader picker's answer (`GET /ocr-readers`) no longer waits for a hung model runner: the look runs on its own thread, an ask waits 0.25 s and then serves the last answer, and the runner's list is asked for once, not twice (10,007 ms to 257 ms with a runner that hangs 5 s).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
