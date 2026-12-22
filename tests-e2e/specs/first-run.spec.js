@@ -105,8 +105,9 @@ test("the empty notebook says what to do, and a first note is saved and says why
 
   const id = await captureNote(page, "First note: the spare key is under the blue pot");
   await waitFiled(page, id);
-  // No model and nothing filed yet: it says so, and offers the choice.
-  await expect(page.locator("#save-status")).toContainText("no AI model is running");
+  // Nothing filed yet to compare it with: it says so (capture-save.js), and offers the choice.
+  await expect(page.locator("#save-status")).toContainText("no filed notes read like it yet");
+  await expect(page.locator("#save-status")).toContainText("Choose category");
   await reloadApp(page);
   const saved = await api(page, `/entries/${id}`);
   expect(saved.category).toBe("Uncategorised");
