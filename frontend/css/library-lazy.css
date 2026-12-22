@@ -9129,7 +9129,8 @@ body.printing-doc #doc-preview p,
   height: var(--space-6);
   border-top-left-radius: var(--radius-sm);
   background: linear-gradient(to top left, var(--wb-board-bg) 50%, color-mix(in srgb, var(--wb-paper) 78%, black) 50%);
-  box-shadow: -1px -1px 2px rgb(0 0 0 / 0.12);
+  border: 1px solid color-mix(in srgb, var(--wb-paper) 68%, black);
+  border-width: 1px 0 0 1px;
   pointer-events: none;
 }
 

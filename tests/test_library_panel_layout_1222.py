@@ -17,7 +17,7 @@ CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
 def test_filling_the_window_never_changes_how_a_panel_is_laid_out():
     text = re.sub(r"/\*.*?\*/", "", "\n".join(p.read_text(encoding="utf-8") for p in sorted(CSS.glob("*.css"))), flags=re.S)
-    rules = re.findall(r"([^{}]*\.library-view-section[^{}]*> section\.card[^{}]*)\{([^{}]*)", text)
+    rules = [(selector, body) for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)", text) if ".library-view-section" in selector and "> section.card" in selector]
     assert any("min-height: 100%" in body for _, body in rules), "the panels no longer reach the foot of the window"
     for selector, body in rules:
         if re.search(r"(?<![-\w])display:", body):
