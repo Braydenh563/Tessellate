@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 4 | 1 | 5 | 60 | 5 |
-| all | 0 | 13 | 7 | 7 | 232 | 20 |
+| general | 0 | 6 | 1 | 6 | 60 | 7 |
+| all | 0 | 15 | 7 | 8 | 232 | 22 |
 
 ## Dispatch
 
@@ -104,6 +104,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2791** `general` open, M: Tasks, Promises and notification findings from the hub review. From hub 13 review of the merged hub, 2026-12-22. Evidence: Not reproduced here. (1) tasks-view.js:333: 'Add a priority' chip offered beside a picker reading High; at 390 the input is 180px and typed text scrolls away. (2) tasks-view.js:354: project heading shows raw markdown '- [ ] Buy milk'. (3) At 390 #tasks-list button.task-title is 201x30 (44 high wanted), #entry-list checklist input 18x18. (4) Promises: focus falls to body after Undo on 'Marked it done'; return it to the row's checkbox. (5) #notif-list at 390: 'Show them' 79x24, 'Mark as read' and 'Remove' 24x44. Test first.
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
+- [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
+- [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
 
 ## Owner calls
 
@@ -112,6 +114,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 - [ ] **L-ui-modernisation-2868** `ui-modernisation` owner-call, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540
+- [ ] **L-general-3131** `general` owner-call, S: Timeline feed at the shared page width on wide screens. From audit 1222 b3. Evidence: 2560x1440: feed rows run x40 to x2510; 00-tokens-shell.css gives the non-table Timeline no --content-max on purpose (L-ui-modernisation-479 capped only the table)
 
 ## Needs hardware
 
