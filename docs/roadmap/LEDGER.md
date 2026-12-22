@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 4 | 1 | 5 | 60 | 5 |
-| all | 0 | 13 | 7 | 7 | 232 | 20 |
+| general | 0 | 6 | 1 | 5 | 60 | 7 |
+| all | 0 | 15 | 7 | 7 | 232 | 22 |
 
 ## Dispatch
 
@@ -465,3 +465,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2783** `general` open, S: Take .ui-settle off without restyling the whole list. From L-general-780, w-l2442-1222. Evidence: notes-list-load.js clearSkeletons takes .ui-settle off the list 600 ms after its rows land; '.ui-settle > *' (07-whiteboard-misc.css) has no class to narrow by, so the whole list restyles once: 455 elements, 14 ms at 4x on Library (1440, 500 notes). Naming the rows needs their arrival (Library and the chat list draw them after the call's microtask), which is a MutationObserver over the wake-source seed, or a call from each drawer
 - [ ] **L-chat-2881** `chat` open, S: A bare item name is not offered as the item. From agent report 2026-12-22 (L-chat-2880). Evidence: model off, seeded items: a bare item name or contact name answers 'Not sure what you mean'; no real-model run
 - [ ] **L-ui-modernisation-2870** `ui-modernisation` open, S: Dashboard Alarm widget: keep Set alarm in view when an alarm is already listed. From clock redesign 2026-12-22. Evidence: 1440x900, one alarm: the widget body scrolls at 392px; Set alarm is below the fold (the panel is fine)
+- [ ] **L-general-2950** `general` open, S: Numbers you keep: read figures under a heading that names them. From Numbers you keep, step 1. Evidence: "Weight", then "Mon 82.4" and "Tue 82.1" on their own lines, gives no reading; each line has to hold the name
+- [ ] **L-general-2951** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px

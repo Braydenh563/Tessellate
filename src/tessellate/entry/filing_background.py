@@ -38,7 +38,7 @@ def near_duplicate(session: Session, entry):  # noqa: ANN001, ANN201
         logger.warning("the near-duplicate check failed; the note is saved", exc_info=True)
         results = None
     for other, score in results or []:
-        if other.id != entry.id and score >= 0.9:
+        if other.id != entry.id and score >= 0.9 and not duplicates.another_reading(entry.content, other.content):
             return other, score
     try:
         return duplicates.closest(session, entry)

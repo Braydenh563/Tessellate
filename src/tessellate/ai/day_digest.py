@@ -3,9 +3,10 @@ dashboard row): what is due, the open questions, what changed since
 yesterday and the topics gone quiet, composed by the engine with no model,
 in the realiser's voice.
 
-Every line is one of two kinds, and says which: a `count` (a number the
+Every line says its kind: a `count` (a number the
 notebook's rows give, each listed in `counts`, and no other number) or a `quote` (words copied from one
-note or one reminder, with where they came from). Nothing is summarised,
+note or one reminder, with where they came from), or a `record` (a number the person keeps, gone past
+every reading before it, `ai/kept_numbers_store.records`). Nothing is summarised,
 inferred or paraphrased, so a line can always be checked against its
 source; `tests/test_day_digest.py` checks every one.
 """
@@ -20,7 +21,7 @@ from datetime import datetime, time, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import due_summary, questions, realise
+from tessellate.ai import due_summary, kept_numbers_store, questions, realise
 from tessellate.core.database import Category, Entry, Reminder
 
 logger = logging.getLogger(__name__)
@@ -183,10 +184,21 @@ def _quiet(session: Session, now: datetime) -> list[dict]:
     return lines
 
 
+def _numbers(session: Session, now: datetime) -> list[dict]:
+    """The kept numbers that reached a new end, said and never judged. Not a `count`: no model rewords a reading."""
+    if not kept_numbers_store.at_hand(session):
+        return []
+    return [
+        {"part": "numbers", "kind": "record", "key": r["key"], "links": [r["label"]],
+         "text": f"{r['label']}: {r['said']} {'today' if r['today'] else 'yesterday'}, the {r['word']} of {r['count']} readings."}
+        for r in kept_numbers_store.records(session, _naive(now).date())[:QUOTES]
+    ]
+
+
 def compose(session: Session, now: datetime) -> dict:
     """The digest's lines in the order the widget shows them, and an
     empty-day line when there is nothing to say."""
-    lines = _due(session, now) + _questions(session) + _changed(session, now) + _quiet(session, now)
+    lines = _due(session, now) + _questions(session) + _changed(session, now) + _numbers(session, now) + _quiet(session, now)
     return {"lines": lines, "empty": _empty(session, now) if not lines else ""}
 
 

@@ -49,6 +49,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Adapt to me: focus stays on the changed row, or in the add box, after Add, Suggest more or less often, Edit, Remove and Reset.
 - Adapt to me: a word you typed in says you added it, and a pace, answer length, default, style or filing rule you set yourself says so.
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
+- Numbers you keep: `ai/kept_numbers.py` reads a number written down again and again (blood pressure, a 5k time, boiler pressure, hours slept) out of ordinary notes as one series, with no model.
+- Numbers you keep, the page: a sheet per number (its line, every reading opening its note, a box for today's, Copy as a list, Put away with Undo), a group in a note's Connections, a line in the Digest at a new lowest or highest, a Guide topic, and charts whose axis runs round the values.
+- Numbers you keep, answered: Chat and Ask say how a number has gone, its latest, lowest and highest from the readings, with a chart and their notes, no model (`ai/kept_numbers_ask.py`, `/kept-numbers`).
+- A numbered list and the same list with dashes are one list again when repeats are looked for: the line number is no figure.
+- Numbers you keep: erasing the notebook, restoring a backup, hiding or switching a space is seen at once, and a switch of space reads no note twice.
+- Numbers you keep: a goal, a change ("up 2kg"), a denial, quoted words or last year's number is no reading; "yesterday" dates one; 12st 4lb, 82,4kg and -£40 are read whole.
+- Numbers you keep, answered: a how-to, "what did I read" and a total are left to their own readers, and "my" is never answered with another person's number.
+- Numbers you keep: a note made private empties what was read of it, the numbers are read again behind the page, and the first reading after an unlock opens no shut private space.
+- Numbers you keep: a freezer at −18°C is below nought, "84kg -> 82kg" is 82, a range or a "<82kg" is no reading, £3m and €1.200,50 are read whole by every money reader, and "on 25/11" dates one.
+- Numbers you keep, answered: a lowest or average of a month names the month, "what is blood pressure" and "what did I write about weight" stay with the notes, and a chat waits for no large notebook to be read.
+- Numbers you keep: one put away is kept as a mark, not by its name.
+- Notes deleted or changed in bulk (Delete everything, the bin emptied) and a restored backup leave the chat's memory of notes at once.
+- **Two readings are not one note twice**: "Boiler pressure 0.7" and "Boiler pressure 0.8" were warned about as repeats and offered to be merged; the figure now counts.
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
 - Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.

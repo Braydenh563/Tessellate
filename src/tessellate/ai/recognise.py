@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import bare_prices as bare_prices, COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
+from tessellate.ai.recognise_units import bare_prices as bare_prices, COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_windows import (
@@ -1890,7 +1890,7 @@ def as_of_then(text: str) -> str:
 
 #: Money and scores, for an answer that sums amounts or finds a word a note
 #: says by its shape ("money" by "$40", "rate" by "8/10"; 2026-10-30 sweep).
-_AMOUNT = lazy_compile(r"([$£€¥])\s?(\d[\d,]*(?:\.\d{1,2})?)(k\b)?")
+
 _MONEY = lazy_compile(r"[$£€¥]\s?\d|\b\d[\d,.]*\s?(?:dollars|pounds|euros|quid|bucks|usd|gbp|eur)\b", re.I)
 _SCORE = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:/\s?(?:5|10|20|100)\b|out of \d+|stars?\b)", re.I)
 
@@ -1927,9 +1927,9 @@ def measures(text: str) -> list[Measure]:
     dimension's base unit, the unit as written, offset). "5 km" and "800 m"
     add up because both are metres here (CHAT_PLAN, placed 2026-10-30).
     Money is a dimension too ("money"), its base unit the currency, so "$86"
-    is (money, 86.0, "$", offset) and "$1.5k" is 1500."""
+    is (money, 86.0, "$", offset), "$1.5k" is 1500 and "£3m" three million."""
     raw = text or ""
-    found = [Measure("money", float(m.group(2).replace(",", "")) * (1000 if m.group(3) else 1), m.group(1), m.start(), m.end()) for m in _AMOUNT.finditer(raw)]
+    found = [Measure("money", sum_of(*m.groups()), m.group(1), m.start(), m.end()) for m in SUM_OF_MONEY.finditer(raw)]
     for m in _rx("quantity").finditer(raw.lower()):
         name, glued, written = m.group(3), not m.group(2), raw[m.start(3):m.end(3)]
         if name in NOT_IN_TEXT or name in CURRENCY_NAMES or (name in GLUED_ONLY and not glued and written not in SPACED_CAPITALS):
