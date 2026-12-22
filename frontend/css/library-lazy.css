@@ -17869,6 +17869,8 @@ input[type="color"].wb-mixed {
 
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-bottom {
   border-top: 1px solid var(--border);
+  /* The library's own 300 put the run panel over every floating window, menu and dialog of the app. */
+  z-index: var(--layer-raised);
 }
 
 /* Two rows on one grid so the Replace field is the Find field's width: chevron, field, the tools; the second row sits under the
