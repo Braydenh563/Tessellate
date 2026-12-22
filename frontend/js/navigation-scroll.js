@@ -233,7 +233,8 @@ const FORM_PRIMARY_BUTTON = "button:not(.ghost):not(.icon-only):not(.linklike)";
 function formPrimaryButtons() {
   const out = [];
   const take = (scope) => {
-    if (scope && scope.getClientRects().length) out.push(...scope.querySelectorAll(FORM_PRIMARY_BUTTON));
+    //: Seen, not only boxed: closed, the Settings window is `visibility: hidden`, and its 400 buttons kept the arrow away.
+    if (scope?.checkVisibility({ visibilityProperty: true })) out.push(...scope.querySelectorAll(FORM_PRIMARY_BUTTON));
   };
   for (const id of FORM_PRIMARY_SCOPE_IDS) take($(id));
   for (const list of FORM_PRIMARY_SCOPE_CLASSES) for (const scope of list) take(scope);

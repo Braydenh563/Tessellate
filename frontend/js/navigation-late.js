@@ -18,11 +18,14 @@ function liftScrollTop() {
 function restScrollTop(button) {
   if (!button.matches(".visible:not(:hover, :focus)")) return;
   const at = [4, 22, 40];
+  //: It lets the pointer through while it looks: `elementsFromPoint` read all twelve layers under it (40 ms at 4x, now 20).
+  button.style.pointerEvents = "none";
   const covers = (up) => at.some((x) => at.some((y) => {
-    const under = document.elementsFromPoint(button.offsetLeft + x, button.offsetTop + y - up).find((el) => !button.contains(el));
+    const under = document.elementFromPoint(button.offsetLeft + x, button.offsetTop + y - up);
     return under?.closest("a, button, input, select, textarea, summary, [role=button]")?.offsetWidth < 160;
   }));
   let up = 0;
   while (up <= 120 && covers(up)) up += 12;
+  button.style.pointerEvents = "";
   button.style.translate = up && up <= 120 ? `0 -${up}px` : "";
 }

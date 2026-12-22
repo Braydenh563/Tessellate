@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Back to top: the arrow comes again after a visit to Settings. The closed window's buttons, still laid out but unseen, kept it away at 390 and 1024 px wide, and all 400 were measured on every scroll (at 4x CPU: 11 to 0 ms a scroll, and 40 to 11 when it rests).
 - Settings: five minutes after it closes its pages are put away one at a time, so the page you are on never waits for them (one 66 ms timer to none over 50, at 4x CPU).
 - Library: a visit no longer lays out the arriving page a second time to find its column count unchanged.
 - Companion: pressing it answers in half the time; the grabbing hand no longer restyles its whole drawing twice (at 4x CPU: 288 to 144 ms).
