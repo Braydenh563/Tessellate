@@ -42,7 +42,7 @@ function record() {
   // The placeholders' sweep of light is not an arrival: the last `@keyframes` of a name wins, so these empty ones still it.
   const still = new CSSStyleSheet(); still.replaceSync('@keyframes shimmer {} @keyframes skeleton-breathe {} #toast-box { display: none !important }'); document.adoptedStyleSheets = [still];
   const name = (n) => (!n ? '?' : n.id ? '#' + n.id : typeof n.className === 'string' && n.className ? '.' + n.className.split(' ')[0] : n.nodeName);
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) log.shifts.push({ t: performance.timeOrigin + e.startTime, v: e.value, on: (e.sources || []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)}`) }); }).observe({ type: 'layout-shift', buffered: true });
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) log.shifts.push({ under: +getComputedStyle(document.querySelector('.tab-page:not(.hidden) > .tab-placeholder') || document.head).opacity > 0.9 && !!document.querySelector('.tab-page:not(.hidden) > .tab-placeholder'), t: performance.timeOrigin + e.startTime, v: e.value, on: (e.sources || []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)}`) }); }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) log.long.push({ t: performance.timeOrigin + e.startTime, d: e.duration }); }).observe({ type: 'longtask', buffered: true });
   log.watch = (sel) => {
     log.first = log.lift = log.clear = null;
@@ -166,8 +166,10 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
     const got = await lab.evaluate(analyse, { frames: mine, t0, from: seen.lift && /unlock|reload/.test(visit) ? seen.lift - t0 - 20 : 0, clear: seen.lift ? (seen.clear || seen.lift) - t0 : 0, skies: RAW ? [] : seen.skies, maps: seen.maps, first: !RAW && seen.first && seen.first - t0, end: ms, box: seen.box, masks: seen.masks, vw: WIDTH, sheet: !!process.env.SHEET });
     if (got.png) { fs.mkdirSync(process.env.SHEET, { recursive: true }); fs.writeFileSync(`${process.env.SHEET}/${name}-${visit}.png`, Buffer.from(got.png, 'base64')); }
     // What moved while the splash or the lock still covered the window whole was seen by nobody: kept apart (`under`).
-    const under = /unlock|reload|space/.test(visit) && seen.lift ? seen.shifts.filter((s) => s.t < seen.lift).reduce((n, s) => n + s.v, 0) : 0;
-    if (under) seen.shifts = seen.shifts.filter((s) => s.t >= seen.lift);
+    // So is what moved under the page's own outline while that was opaque.
+    const hidden = (s) => s.under || (/unlock|reload|space/.test(visit) && seen.lift && s.t < seen.lift);
+    const under = seen.shifts.filter(hidden).reduce((n, s) => n + s.v, 0);
+    seen.shifts = seen.shifts.filter((s) => !hidden(s));
     const pieces = got.bursts.reduce((n, b) => n + Math.max(1, Math.ceil((b.to - b.from) / 350)), 0);
     const row = { name, visit, pieces, shift: +seen.shifts.reduce((n, s) => n + s.v, 0).toFixed(3), under: +under.toFixed(3), blank: got.blank, first: seen.first ? Math.round(seen.first - t0) : null, done: got.bursts.at(-1)?.to ?? 0, long: seen.long, bursts: got.bursts, shifts: seen.shifts.filter((s) => s.v > 0.002).map((s) => `${Math.round(s.t - t0)}ms ${s.v.toFixed(3)} ${s.on.join(', ')}`) };
     rows.push(row);
@@ -201,6 +203,7 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
       await arrival('dashboard', `reload${time}`, KEY.dashboard, async (key) => { const t = Date.now(); await page.reload({ waitUntil: 'commit' }); await page.waitForFunction(() => window.__arrive); await page.evaluate((k) => window.__arrive.watch(k), key); return t; }, WINDOW + 1800);
     }
   } else await fillLock(page);
+  await page.mouse.move(1, 1); //: resting on a row, its own look came and went with a switch
   await page.waitForFunction(() => document.getElementById('lock-overlay').classList.contains('hidden'), null, { timeout: 30000 });
   await page.waitForTimeout(1200);
   const ids = await page.evaluate(async () => {

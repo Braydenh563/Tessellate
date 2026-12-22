@@ -51,9 +51,8 @@ pageArrives.stay = (from) => {
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
 };
-//: What was drawn for another space arrives again as a first visit does, but for the page on screen (space-swap.js, `spaceHeld`).
-pageArrives.anew = (but) => { for (const page of document.querySelectorAll("[data-arrived]")) if (!but?.contains(page)) delete page.dataset.arrived; };
-pageArrives.held = () => new Promise((over) => setTimeout(over, PAGE_HOLD_MS));
+//: What was drawn for another space arrives again as a first visit does (space-swap.js).
+pageArrives.anew = () => { for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived; };
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
   const around = pageArrives.over(to);
   if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it

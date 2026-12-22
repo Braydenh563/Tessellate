@@ -258,6 +258,7 @@ def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_aga
     """The Timeline on screen kept the old space's 94 rows, and the Dashboard filled itself a widget at a time on return."""
     active = frontend_text("js/app.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
     assert 'if (name === "timeline") return openTimelineTab();' in active
-    swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard) {", 1)[1].split("\n}\n", 1)[0]
-    assert "return spaceHeld(() => spaceFlip(id, from, heard));" in frontend_text("js/space-swap.js"), "the old page until the new"
-    assert "pageArrives.anew($(`tab-${active}`));" in swap
+    swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard, seen) {", 1)[1].split("\n}\n", 1)[0]
+    assert "return spaceHeld((seen) => spaceFlip(id, from, heard, seen));" in frontend_text("js/space-swap.js"), "the old page until the new"
+    assert "pageArrives.anew();" in swap
+    assert "pageArrives($(`tab-${active}`), null, { shown: seen })" in swap, "the page on screen arrives as any other"
