@@ -699,10 +699,25 @@ MORE_TOPICS: list[dict] = [
             "- It can also sit on the dashboard as a quick link (Quick access, Customise).\n"
             "## Find a topic\n- The contents on the left jump to a group. The printer button opens the print dialog, with a preview, for what is shown.\n"
             "- The search box keeps topics that hold every word you type or what the words mean (\"trash\" keeps the bin's topic).\n"
-            "- Topics whose name holds the words come first.\n"
-            "- What changed in each version is under Settings, About, What's new."
+            "- Topics whose name holds the words come first."
         ),
         "badge": {"label": "Help", "section": "help"},
+    },
+    {
+        "id": "whats-new",
+        "keywords": (
+            "what's new", "whats new", "what is new", "what is new in this version", "new in this version",
+            "what changed", "what changed in this version", "what changed after the update", "recent changes",
+            "latest changes", "release notes", "changelog", "version history", "new features",
+        ),
+        "body": (
+            "What changed in each version is under Settings, About, What's new. The newest is first.\n"
+            "## Open it\n- Press {keys:palette} and type \"what's new\".\n"
+            "- After an update, Tessellate says once which version it is now, with a What's new button.\n"
+            "- Show older changes, at the end, reads further back.\n"
+            "## Where it comes from\n- The list ships with the app, so it opens with no connection."
+        ),
+        "badge": {"label": "About", "section": "about", "target": "changelog-fold"},
     },
     {
         "id": "live-captions",
@@ -1019,6 +1034,7 @@ TOPIC_META: dict[str, dict] = {
     "personas": {"title": "Personas", "path": "Settings, Personas"},
     "templates": {"title": "Templates", "path": "Settings, Templates"},
     "updates": {"title": "Updates", "path": "Settings, About"},
+    "whats-new": {"title": "What's new", "path": "Settings, About"},
     "name": {"title": "The name, formerly MemoryMap AI", "path": "Settings, About"},
     "notifications": {"title": "Notifications", "path": "The bell in the top bar"},
     "companion": {"title": "The corner companion", "path": "Settings, Appearance, Atlas and faces, Corner companion", "steps": (
@@ -1270,7 +1286,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
-        "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
+        "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "whats-new", "maintenance", "logs", "troubleshooting", "credits",
     )),
 ]
 

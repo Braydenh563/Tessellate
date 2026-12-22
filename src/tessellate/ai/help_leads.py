@@ -353,6 +353,7 @@ TOPIC_LEADS: dict[str, str] = {
     "desktop-companion": "Let the companion live on your desktop while the app is minimised.",
     "desktop-companion-moods": "When the desktop companion looks sad, waves, or looks confused.",
     "updates": "Check for a newer version and install it when you choose.",
+    "whats-new": "Read what changed in each version.",
     "maintenance": "Run the launcher's checks and repairs from inside the app.",
     "logs": "See what went wrong and gather it into a bundle to report a problem.",
     "troubleshooting": "What to try when Atlas does not answer or something else stops working.",

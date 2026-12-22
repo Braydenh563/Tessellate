@@ -749,6 +749,17 @@ def source_update_status() -> dict:
         # start.bat's :read_version. start.sh already strips them via sed.
         from_v = os.environ.get("MM_UPDATED_FROM", "").strip().strip('"')
         to_v = os.environ.get("MM_UPDATED_TO", "").strip().strip('"')
+        #: The installed app has no launcher to say so: the version this notebook
+        #: last ran is kept, and a start on another one is the update. No record
+        #: yet (a new notebook, or one from before this) says nothing.
+        from tessellate.core import deps
+
+        config = deps.get_config()
+        last = str(config.get_preference("last_version_run", "") or "")
+        if last != __version__:
+            config.set_preference("last_version_run", __version__)
+        if not to_v and last and last != __version__:
+            from_v, to_v = last, __version__
         _source_state.just_updated = bool(to_v and from_v != to_v)
         _source_state.from_version = from_v
         _source_state.to_version = to_v

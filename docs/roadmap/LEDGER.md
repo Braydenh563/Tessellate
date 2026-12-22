@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 323 | 1 | 7 | 17 | 324 |
-| all | 0 | 509 | 8 | 10 | 66 | 517 |
+| general | 0 | 322 | 1 | 7 | 17 | 323 |
+| all | 0 | 508 | 8 | 10 | 66 | 516 |
 
 ## Dispatch
 
@@ -445,7 +445,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4745** `general` open, L: One note cannot be taken back from a backup: Restore replaces the whole notebook, so mending one spoiled note loses the week since (medium). Fix: "Look inside": open the backup to read, search it, "Bring this note back" as a copy. Evidence: src/tessellate/api/routes_backups.py has only whole restores; one button per backup, Restore; "Replaces this notebook with the one in a full backup file". From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4746** `general` open, M: A Todoist list cannot be brought in, though notes from seven other places can (low). Fix: read a CSV with a name, a date and a project into Tasks. Evidence: Markdown, Notion, Obsidian, Evernote, Apple Notes, Readwise, Kindle; none for tasks. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4747** `general` open, M: Two contacts with the same name are kept side by side with no word, and nothing joins them into one (medium). Fix: "Ann Lee is already here: open, or keep both" in the form, and "Join with another contact" in the row's menu. Evidence: no name check in src/tessellate/api/routes_contacts.py; no merge anywhere in frontend/js/contacts.js; GET /contacts returns three named Ann Lee, no notice in the form or after. From audit2 a-gap2 2026-12-22.
-- [ ] **L-general-4748** `general` open, S: After an update nobody is told what changed: the Guide says "I don't have help on that" to "What is new in this version?", and Ctrl+K and Settings have no such page; About has the version number and a link to GitHub (medium). Fix: a "What is new" fold in About, Updates, read from the changelog that ships with the app, and a Guide topic pointing to it. Evidence: version 0.8.0, no list of changes in the app. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4749** `general` open, M: Ctrl+P opens Find anything, not printing, and the calendar, Tasks and Reminders have no Print anywhere (low). Fix: Print in the calendar's Options and the Tasks menu, on the documents' print page. Evidence: the finder opens, the browser's print is not called; no print call in the timeline or reminders files. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4750** `general` open, S: Ctrl+Shift+L does two things at once: it locks the sticky and turns the whole app dark (high). Fix: the board takes the key when it is in front, or the theme gets another. Evidence: frontend/js/whiteboard-commands.js:322 and frontend/js/settings-wiring.js:940 own the same key; whiteboard-menus-keys.js:91 does not stop the event; "Locked it." and `data-theme` light to dark in one press, every time. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4751** `general` open, S: The same key still reaches a board you have left: in the Library's list, with no board open, it unlocks everything on the last one (high). Fix: leave at once when no board is shown; check the other keys there the same way (Ctrl+Shift+G). Evidence: whiteboard-menus-keys.js:91 does not check that the board is on screen; toast "Unlocked 1 item." on the Library page, and the theme changed too. From audit2 a-gap2 2026-12-22.

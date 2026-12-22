@@ -557,6 +557,7 @@
     "set-export": { settings: "data", el: "export-json" },
     "set-import-md": { settings: "data", el: "import-md" },
     "set-backups": { settings: "data", el: "backup-now" },
+    "whats-new": { settings: "about", el: "changelog-fold", fallback: "settings-about" },
     "set-updates": { settings: "about", el: "update-check-now", fallback: "settings-about" },
     //: One row per tool the agent can call, built from the backend's own list
     //: when the features browser opens (`renderFeatures`): the tool's own row

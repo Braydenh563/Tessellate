@@ -3,6 +3,11 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
+- What's new, in Settings, About, opens from Ctrl+K and from the Guide ("what is new in this version?"), starts at the newest change, and is offered once after an update, in the installed app too.
 - Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.
 - Chat: when a word it looked up was mistyped, the answer says how it read the line and "As typed" under it asks again with your own spelling.
 - Chat: a mistyped question asked before is read again; its slips had become the notebook's own words, through the saved chat's title.
@@ -12,8 +17,6 @@ project follows a "waves and phases" development history (see the milestones
 - Guide: a mistyped question says how it was read, with "As typed" to ask it again as written.
 - A start after a crash empties the database's write-ahead log, so words written over just before it do not stay on disk.
 - Text read out of a private note's pictures, a private note's properties, tags and web address, and a private link's tags, group and page copy are now encrypted on disk; rows already there are sealed the next time the notebook is unlocked.
-below). Versioning is `0.x` while the app stabilises.
-
 - A note saved in Capture while Tessellate cannot be reached is kept on the device and sent when it answers again; the first save of a session used to do nothing. The Dashboard's search box shows its shortcut again.
 - Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
 - Downloads: an address that starts on https is no longer followed to a plain http one.
@@ -26,9 +29,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a damaged RapidOCR model is said, with how to repair it, and an installed Tesseract reads instead; pictures used to come back empty without a word.
 - Fixed: a picture with no words is read once, and a read that failed is no longer saved as an empty one; Read again says when it could not read and keeps the words already there.
 - Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
-
-## [Unreleased]
-
 - Reminders can ring after a restart without opening Tessellate: Settings, About, Maintenance has Start with this computer (off until you turn it on), offered once after your first reminder. It runs in the background, and uninstalling takes it away.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.

@@ -57,7 +57,10 @@
         if (!page) return;
         const part = document.createElement("div");
         more.before(part);
-        renderMarkdown(part, page.markdown);
+        //: The first part starts at the newest change: the file's own opening is about how it is kept, not what changed.
+        renderMarkdown(part, page.markdown.replace(/^# Changelog\n[^]*?\n(?=- |## )/, "").replace("## [Unreleased]", "## Newest changes"));
+        //: Revealed (after an update, Ctrl+K) while still empty, it had no height to scroll to the top with.
+        if (!next && fold.classList.contains("feature-reveal")) fold.scrollIntoView({ block: "start" });
         next = page.next;
         more.classList.toggle("hidden", next == null);
       });

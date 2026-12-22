@@ -417,7 +417,6 @@ MID_TOPICS: list[dict] = [
             "new version",
             "latest version",
             "release",
-            "changelog",
             "auto update",
             "version",
             "port",
