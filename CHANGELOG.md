@@ -29,6 +29,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
+- Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
+- Notes: a file no note takes is said when it is chosen, with "Keep in Library".
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

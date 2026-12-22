@@ -17,7 +17,15 @@
     if (textarea.id === "quick-note-text") return quickNoteFiles.add(files); // chips under its box, sent with the note
     const canStage = textarea.id === "entry-content";
     const images = canStage ? files.filter((f) => f.type.startsWith("image/")) : files;
-    const others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
+    let others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
+    //: What no note takes is said now, not after the save (L-general-4612); the Library keeps any file.
+    const takes = ATTACH_ACCEPT.split(",");
+    const refused = others.filter((f) => !takes.includes(/\.[^.]+$/.exec(f.name)?.[0].toLowerCase()));
+    if (refused.length) {
+      others = others.filter((f) => !refused.includes(f));
+      const what = refused.length === 1 ? `“${refused[0].name}”` : `${refused.length} files`;
+      toastAction(`${what} can't be attached to a note.`, "Keep in Library", () => ensureModule("libraryAdd").then(() => addLibraryFiles(refused)), { sticky: true });
+    }
     if (others.length) {
       captureStagedFiles.push(...others);
       renderCaptureFiles();

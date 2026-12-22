@@ -622,5 +622,5 @@
   });
 
   Object.assign(kit, { openRecordings, recordingFacts, recordingReady, renderRecordings });
-  Object.assign(window, { openRecordings, renderRecordings });
+  Object.assign(window, { openRecordings, renderRecordings, importAudioFiles });
 })();

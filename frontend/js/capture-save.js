@@ -349,6 +349,10 @@ async function saveEntry() {
     return;
   }
 
+  const view = drawSidebar.viewTaken?.($("capture-defaults")) || {};
+  category = category || view.category || null;
+  if (view.tag && !tags.includes(view.tag)) tags.push(view.tag);
+
   // Filing in the background is the default, and the reason is the whole
   // point of the preference: filing asks a local model, so on a small
   // machine this form used to sit disabled behind "Filing…" for seconds
@@ -386,6 +390,7 @@ async function saveEntry() {
     const stagedUrls = await commitCaptureImages(content);
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
+    if (view.pinned) await apiJson(`/entries/${saved.id}`, { method: "PUT", body: JSON.stringify({ pinned: true }) });
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
     //: for their own filing, and the first answer used to overwrite the

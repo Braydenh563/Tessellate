@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 324 | 1 | 7 | 17 | 325 |
-| all | 0 | 510 | 8 | 10 | 66 | 518 |
+| general | 0 | 321 | 1 | 7 | 17 | 322 |
+| all | 0 | 507 | 8 | 10 | 66 | 515 |
 
 ## Dispatch
 
@@ -309,9 +309,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4607** `general` open, S: Files dropped on the Library are added but the list in front of you does not change. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:37 (steps, numbers, cause, fix)
 - [ ] **L-general-4608** `general` open, M: One document has four different menus, and what you can do depends on where you met it. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:38 (steps, numbers, cause, fix)
 - [ ] **L-general-4609** `general` open, M: A tag, category or property put on a picture, file or document disappears: nothing shows it and nothing finds it. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:44 (steps, numbers, cause, fix)
-- [ ] **L-general-4610** `general` open, M: The Library will not keep an ordinary file: a zip, a video, a sound or a spreadsheet dropped on it is refused. From audit2-a-gap1-1222. Evidence: high, missing; scratchpad/audit2-1222/a-gap1.md:45 (steps, numbers, cause, fix)
 - [ ] **L-general-4611** `general` open, S: "All" and "Everything 35" leave out recordings, bookmarks and files not attached to a note. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:46 (steps, numbers, cause, fix)
-- [ ] **L-general-4612** `general` open, S: Attaching a sound or video to a note is refused only after the note is saved. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:47 (steps, numbers, cause, fix)
 - [ ] **L-general-4613** `general` open, S: There is no way to group pictures: no album, no folder, and the category and tags that could stand in for one are not shown or filterable. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:48 (steps, numbers, cause, fix)
 - [ ] **L-general-4614** `general` open, S: A picture's own menu cannot put it anywhere: only "Copy markdown reference". From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:49 (steps, numbers, cause, fix)
 - [ ] **L-general-4615** `general` open, S: Undo after dropping several files takes them away one at a time. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:50 (steps, numbers, cause, fix)
@@ -352,7 +350,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
 - [ ] **L-general-4652** `general` open, S: The shortcut recorder takes a bare letter ("a") or F5 as a shortcut without a warning. From w-screensaver-1222.
-- [ ] **L-general-4653** `general` open, S: A note added while a category, tag or Favourites is open does not go there, and is not in the list in view. From audit2-b-gap1-1222. Evidence: high, unexpected; scratchpad/audit2-1222/a-gap1.md:302 (steps, numbers, cause, fix).
 - [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
 - [ ] **L-general-4655** `general` open, S: Enter does not continue a list in a note, as it does in a document. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:268 (steps, numbers, cause, fix).
 - [ ] **L-general-4656** `general` open, S: With no model, each saved note raises two notices, the first a promise to file that is not kept. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:269 (steps, numbers, cause, fix).

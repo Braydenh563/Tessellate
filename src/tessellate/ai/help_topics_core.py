@@ -260,7 +260,7 @@ HELP_TOPICS: list[dict] = [
             "- Events about private notes are left out of it.\n"
             "- Search reads the Graph's filters (\"connected to Harbor\", \"tagged work\", \"pinned\", \"untouched since June\"). Slips still match.\n"
             "- A chat found by words inside it opens at the message that has them.\n"
-            "## Drop files in\n- Drop files anywhere in the app to add them: pictures and PDFs go to Images, anything else becomes a document.\n"
+            "## Drop files in\n- Drop files anywhere to add them: pictures to Images, sound to Recordings, words become documents, the rest goes to Files.\n"
             "- On the Notes tab, .md and .txt files become notes instead, with Undo."
         ),
         "badge": {"label": "Library", "tab": "library"},
