@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import bare_prices as bare_prices, COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
+from tessellate.ai.recognise_units import bare_prices as bare_prices, COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_windows import (
@@ -1899,10 +1899,10 @@ _DEGREES = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:°\s?[CF]?|degrees|deg)\b|\b\d+(?
 
 
 def says_shape(shape: str, text: str) -> bool:
-    """Whether `text` holds a "money" amount, a "score" ("8/10", "4 stars"), a "temperature" ("175C") or a "schedule" (a recurring habit)."""
+    """Whether `text` holds a "money" amount, a "score" ("8/10"), a "temperature" ("175C"), a `WRITTEN_SHAPES` shape or a "schedule"."""
     if shape == "schedule":
         return recurring_schedule(text)  # "Gym on Monday, Wednesday and Friday at 7am" is a schedule (bt-compcomp-1109 item 11)
-    pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES}.get(shape)
+    pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES, **WRITTEN_SHAPES}.get(shape)
     return bool(pattern and pattern.search(text or ""))
 
 

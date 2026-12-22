@@ -327,3 +327,12 @@ def timed_distance(text: str) -> tuple[str, float, int] | None:
 def bare_prices(text: str) -> list[tuple[float, int, int]]:
     """(value, start, end) of each figure with two decimals and no sign ("84.20"); a whole number may be a count."""
     return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
+
+
+#: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
+#: thing asked for whether or not the note names it "email", "phone" or "formula" (audit 1222).
+WRITTEN_SHAPES = {
+    "email": lazy_compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[A-Za-z]"),
+    "phone": lazy_compile(r"(?<![\w.,/-])(?!\d{4}-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}(?![\w/])"),
+    "formula": lazy_compile(r"[A-Za-z)]\s?=\s?[\w(√π-]"),
+}

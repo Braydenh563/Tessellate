@@ -23,6 +23,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tessellate.core.sentence_end import SENTENCE_END
+
 #: Words that frame the request and are not what it is about.
 _FRAME = frozenset({
     "open", "show", "main", "everything", "all", "latest", "last", "newest", "recent", "note", "notes",
@@ -73,7 +75,7 @@ def _defines(subject_words: list[str], content: str) -> bool:
     body = content[start:] if start else content
     lines = [ln.strip(" \t-*#>") for ln in body.splitlines() if ln.strip()]
     for line in lines[:2]:
-        for sentence in re.split(r"(?<=[.!?])\s", line)[:2]:
+        for sentence in re.split(SENTENCE_END + r"\s", line)[:2]:
             if said.match(sentence):
                 return True
     return False

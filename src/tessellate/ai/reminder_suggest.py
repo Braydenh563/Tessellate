@@ -18,6 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise, reminder_parser
+from tessellate.core.sentence_end import SENTENCE_END
 
 _MAX = 400
 
@@ -69,7 +70,7 @@ _QUESTION_FIRST = re.compile(
 
 
 def _sentences(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+    return [s.strip() for s in re.split(SENTENCE_END + r"\s+|\n+", text) if s.strip()]
 
 
 def _reads_as_intention(sentence: str) -> bool:

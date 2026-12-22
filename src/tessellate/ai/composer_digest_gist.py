@@ -233,7 +233,8 @@ def _first_said(view: composer.NoteView, body: str, guide: bool) -> str:
     """The first sentence: what the note is, or the person's own plan."""
     named = _named_as(view, body)
     if named is body and not guide and _ADVICE.match(named) and _verb_led(named):
-        return f"{_pick('meant', view.id)} {_fragment(named, _NAMES.get())}"
+        #: A verb after "to" is lower case, whatever else in the notes opens on the same word ("The Book of Disquiet").
+        return f"{_pick('meant', view.id)} {named[:1].lower()}{named[1:]}"
     return named
 
 
@@ -382,6 +383,18 @@ def _gist(view: composer.NoteView, own: list[Fact]) -> list[Fact]:
     if len(chosen) == 2:
         _second_said(view, chosen, said, keep, guide)
     return _gist_kept(own, heads, said, keep) + _gist_tail(view, own, heads, shape, sort, chosen, material)
+
+
+#: The fewest words that say something of a note without a verb.
+_FILES_IT = 5
+#: A word that can be a sentence's verb ("Marta paints", "Sam resigned"): when in doubt the sentence counts.
+_COULD_SAY = lazy_compile(r"\b(?:am|have|had|\w+(?:ed|s|re))\b", re.I)
+
+
+def says_more_than_its_subject(held: list[Fact]) -> bool:
+    """Whether the sentences that hold the subject say something: "Portugal rail site" and "Portugal day two maybe"
+    after "Book the Alfa Pendular from Lisbon to Porto" only file their notes (audit b1, 2026-12-22)."""
+    return any(f.label or f.sentence.kind != "prose" or len(f.sentence.text.split()) >= _FILES_IT or _verb_led(f.sentence.text) or _COULD_SAY.search(f.sentence.text) for f in held)
 
 
 def _gists(members: list, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001

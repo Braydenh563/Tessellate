@@ -15,6 +15,7 @@ import re
 
 from tessellate.ai.composer_study import Ctx, Reply, _link
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 _ASKS = lazy_compile(
     r"\b(?:afford|within (?:my |the )?budget|over (?:my |the )?budget|under (?:my |the )?budget|"
@@ -23,7 +24,7 @@ _ASKS = lazy_compile(
 )
 _MONEY = lazy_compile(r"([$€£])\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b)?", re.I)
 _LIMIT = lazy_compile(r"\b(budget|limit|max(?:imum)?|cap|can spend|up to)\b", re.I)
-_SENTENCE = lazy_compile(r"(?<=[.!?;\n])\s+")
+_SENTENCE = lazy_compile(r"(?<=[.!?;\n])" + NOT_ABBREVIATED + r"\s+")
 #: Words of the question that never name the thing priced.
 _STOP = frozenset(
     "a an the i me my we our you your can could should would will do does is it its this that to for of in on at "

@@ -83,6 +83,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
 - Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Composer: a stop after "Dr.", "St.", "No." or an initial no longer cuts the sentence there; every reader splits sentences the same way.
+- Composer: a line is said as "you ..." only when it is surely something you did; "Fired by the kiln at noon", a job still to do and a described thing keep the note's own words.
+- Composer: a relative day in a note is said as a date only where the note tells that day; "every Friday" and "tomorrow" in a title stay as written.
+- Composer: a flight number in a note ("TP1351") is found when you ask for it.
+- Composer: "21 km in 2:04" is two hours four minutes, and a planned run is not counted as a run.
+- Composer: the greeting and the other lines that carry a count read right for one and for many.
+- Chat: a word with an accent ("café") is a word, not a nickname cut off the question.
+- Composer: a note's label is quoted with its line, never made into a sentence ("At the training log you wrote").
+- Composer: what two notes both say is said once and cites both.
+- Composer: an email address, phone number or formula it has just shown is no longer said to be missing.
+- Composer: a link to another note shows as that note's name inside a quote, not as "[[...]]".
+- Composer: an overview made mostly of quotes is one list, with dates, bookings, costs and open jobs first and the rest behind Show more.
+- Composer: a summary of one note says its relative days as dates and what its checklist still has open and has done.
+- Composer: a month or week recap no longer opens on a job you had only planned.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").

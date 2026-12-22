@@ -185,7 +185,7 @@ def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     fact twice; audit 1031 C31) or the fact has no heading."""
     if not lead.label or lead.label in {name for name, _ in _CUES} or _TIME_LABEL.match(lead.label + " x"):
         return ""
-    name = f"your {_fragment(lead.label, _NAMES.get())} note" if _label_names(lead.label, lead.view) else _your_note(lead.view)
+    name = composer_naming.your_note(_fragment(lead.label, _NAMES.get())) if _label_names(lead.label, lead.view) else _your_note(lead.view)
     spoken = name.lower().strip("“”… .")
     if body.lower().lstrip("“”\" ").startswith((spoken, f"{lead.label.lower()} ")):
         return ""

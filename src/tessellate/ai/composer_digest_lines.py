@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
-    composer,
+    composer, composer_account,
     composer_aliases,
     composer_ask, composer_digest_cues,
     composer_frame, composer_naming, composer_note_time,
@@ -53,6 +54,7 @@ from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: ca
     _CLAUSE_HEAD,
     _Split,
     _gists,
+    says_more_than_its_subject,
     _own_subject,
     _split_label,
 )
@@ -314,6 +316,14 @@ def _with_picture(out: list[Fact], picture: Fact | None) -> list[Fact]:
     return [*out[:at], picture, *out[at:]]
 
 
+def _of_the_subject(held: list[Fact], subject: set[str]) -> list[Fact]:
+    """The facts that mention the subject; the others where those say no more than its name, or there are none."""
+    said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
+    if not said or says_more_than_its_subject(said):
+        return said or held
+    return [f for f in held if f not in said] or held
+
+
 def _subject_facts(members: list[composer.NoteView], names: set[str], subject: set[str], kind: str = "overview", asked: str | None = None) -> list[Fact]:
     """The members' facts. A note the subject is only mentioned in (not its
     title, its category or its tags) gives the sentences that mention it, not
@@ -326,8 +336,7 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         held = _facts(v, names, subject)
         about = v.title_words | v.filed_words | {composer._stem(str(t).lower()) for t in v.note.get("tags") or []}
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
-            said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
-            held = said or held
+            held = _of_the_subject(held, subject)
         out += asked_part(_one_item(held, about, subject, kind), about, subject, asked)
     return out
 
@@ -441,7 +450,7 @@ def _cleaned_body(line_body: str, label: str) -> str:
     return _HERE_ARE.sub(lambda m: "you saved " + (m.group(1) or ""), line_body, count=1)
 
 
-_SENTENCE_BREAK = lazy_compile(r"[.!?] [A-Z]")
+_SENTENCE_BREAK = lazy_compile(r"[.!?]" + NOT_ABBREVIATED + r" [A-Z]")
 #: A line with "my" or "I" in it is reported ("Sara is your sister"), so only the rest is quoted whole.
 _FIRST_PERSON = lazy_compile(r"\b(?:my|me|mine|your|yours|i|i'm|i've|we|our)\b", re.I)
 _LIST_HEADING = lazy_compile(r"your .+? note lists \w+ (?:items|questions to ask)\b", re.I)
@@ -501,7 +510,8 @@ def _said_body(f: Fact, label: str) -> str:
     """A fact's words as a line says them; a note that is only its title
     is named, never said as if spoken ("you noted atlas retro meeting", C2)."""
     if _title_only(f.view) and f.body.strip().rstrip(".") == f.view.title.strip():
-        return f"you started {_note_called(f.view.title)}"
+        #: "Water the ferns every three days" is a job in the note's words, no name to start a note under (audit 1222).
+        return f"you wrote “{f.view.title.strip()}”" if _verb_led(f.view.title) else f"you started {_note_called(f.view.title)}"
     #: Under that day's own label the day is said once, by the label; with
     #: no label said (a question not about time) the day stays (INBOX 1461:
     #: "had design class today" lost its day).
@@ -786,7 +796,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    if _DID.search(label) and not composer_digest_cues.ahead_of(view):
+    if composer_naming.an_event(label) and not composer_digest_cues.ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")
@@ -865,15 +875,29 @@ def _section_line(label: str, view, bodies: list[str], today: date | None, same:
     return line[0].upper() + line[1:]
 
 
-def _opened(label: str, frame: str, opening: str, first: str) -> str:
-    """The line's start. A title-less note named by its first words does not say them twice
-    ("“harbor standup: Mia says…” says Mia says…"): the label and what follows are the note's own line."""
-    if frame == "noted" and opening.startswith("“") and first.startswith("says "):
-        return f"{label.strip()}: {first.removeprefix('says ')}"
-    if frame == "noted" and opening.startswith("“") and first.startswith("has "):
+def _opened(label: str, opening: str, clauses: list[str], bodies: list[str]) -> str:
+    """The line of a title-less note named by its own first words, which are not said twice ("“harbor standup: Mia
+    says…” says Mia says…") and are never the subject of a clause ("“Bees: worth rereading” has worth rereading",
+    audit 1222): the label and what follows are the note's own line, quoted when no clause fits it."""
+    if clauses[0].startswith("says "):
+        return f"{label.strip()}: " + ". ".join([clauses[0].removeprefix("says "), *(b[:1].upper() + b[1:] for b in bodies[1:])])
+    if clauses[0].startswith("has "):
         #: A clipped quote is never the subject (L-chat-481).
-        return composer_naming.noted(label, first) or f"{opening} {first}".lstrip()
-    return f"{opening} {first}".lstrip()
+        return (composer_naming.noted(label, clauses[0]) if len(clauses) == 1 else "") or composer_naming.own_words(label, bodies)
+    return _joined(f"{opening} {clauses[0]}".lstrip(), clauses)
+
+
+def _joined(line: str, clauses: list[str]) -> str:
+    for clause in clauses[1:]:
+        line += (", though " if clause.startswith("you were still") else ", and ") + clause
+    return line
+
+
+def _note_says(view, label: str, bodies: list[str]) -> str:  # noqa: ANN001
+    """Nothing in the words is something done there: the note says them, nobody wrote them "at the Japan trip" (audit 1222)."""
+    if not view.titled:
+        return composer_naming.own_words(label, bodies)
+    return f"{_your_note(view)} says “{'. '.join(b.rstrip('.') for b in bodies)}”"
 
 
 def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None, same: bool = False) -> str:
@@ -897,9 +921,12 @@ def _prose(label: str, held: list, bodies: list[str], i: int, today: date | None
         opening = (recent[:1].upper() + recent[1:] + "," if recent else _lead_day(written, today).rstrip()) if written else f"In your {named} note,"
         if written and not _TIMED.get():
             opening = ""
-    line = _opened(label, frame, opening, clauses[0])
-    for clause in clauses[1:]:
-        line += (", though " if clause.startswith("you were still") else ", and ") + clause
+    if frame == "did" and clauses[0].startswith("you wrote"):
+        line = _note_says(held[0].view, label, bodies)
+    elif frame == "noted" and opening.startswith("“"):
+        line = _opened(label, opening, clauses, bodies)
+    else:
+        line = _joined(f"{opening} {clauses[0]}".lstrip(), clauses)
     return line[0].upper() + line[1:]
 
 
@@ -1433,7 +1460,8 @@ def _overview_tail(out: _Out, kind: str, members, today: date, moved, shown: int
             out.rows.append({"sentence": name, "note_id": v.note.get("source_id", v.id), "source": name, "score": 1.0, "digest": True,
                              "kind": kind_of(v)})
     else:
-        out.lines.append(PHRASES["more_right"].format(count=count_of(hidden, len(hidden) + composer_overview.pooled(len(members)) - len(members)).capitalize()))
+        #: Behind Show more when there is one, so it ends the notes and never stands in the middle of them (audit b1).
+        (out.more or out.lines).append(PHRASES["more_right"].format(count=count_of(hidden, len(hidden) + composer_overview.pooled(len(members)) - len(members)).capitalize()))
 
 
 #: A name a summary line can carry: a title or a short noun phrase, never a
@@ -1490,7 +1518,7 @@ def _story_tellable(members, facts, today: date, lead):  # noqa: ANN001
     gisted = _gists(members, facts)
     units = [_story_unit(v, gisted, today) for v in dated]
     first = _story_unit(lead, gisted, today) if lead is not None and lead.written else None
-    if None in units or (lead is not None and first is None):
+    if None in units or (lead is not None and first is None) or composer_account.only_quotes([str(u) for u in units]):
         return None
     return dated, plan, units, first
 
@@ -1539,6 +1567,17 @@ def _definer_first(question: str, members, facts):  # noqa: ANN001
 _HISTORY_ASKED = lazy_compile(r"\bhistory of\b|\bhow (?:has|have|did) .+ (?:gone|changed|developed|progressed)\b|\bover time\b|\btimeline\b", re.I)
 
 
+def _as_an_account(out: _Out, kind: str, today: date, summary: str) -> None:
+    """The told lines as one list where they are mostly quotes, else as they were with the summary over them: the
+    names of two notes and a count say nothing the list under them does not."""
+    lines = out.lines[1:] + out.more
+    told = composer_account.told(lines, out.rows, lambda line: any(f.kind in ("date", "datetime") for f in _spans(line, today)))
+    out.lines[1:], out.more[:] = told, []
+    _fold_past_budget(out, kind)
+    if told == lines:
+        out.lines.insert(1, summary)
+
+
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
     if _HISTORY_ASKED.search(question):
         members, facts = _filed_first(question, members, facts)
@@ -1558,8 +1597,7 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
         summary = out.lines.pop() if summed else ""
         _told_lines(out, members, facts, today, kind, moved)
         if summed:
-            _fold_past_budget(out, kind)
-            out.lines.insert(1, summary)
+            _as_an_account(out, kind, today, summary)
     #: The pattern line counts the notes the opening counts (audit 1031 C6).
     _overview_tail(out, kind, counted or members, today, moved, len(shown_notes))
 

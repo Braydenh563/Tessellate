@@ -36,6 +36,7 @@ import re
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
+from tessellate.ai import day_sense
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
 
@@ -262,7 +263,9 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
 
     def said(m: re.Match) -> str:
         day = deictic_day(m.group("w"), written)
-        return f"on {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+        if not day_sense.tells_the_day(text, *m.span()):
+            return m.group(0)
+        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
 
     return NOTE_DEICTIC.sub(said, text)
 

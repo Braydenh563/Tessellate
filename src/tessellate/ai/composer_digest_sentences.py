@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
 from tessellate.ai import (
-    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject,
+    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, composer_tidy,
     factgraph, filed_name, realise,
     recognise as recogniser, recognise_questions,
     when as when_words,
@@ -862,13 +862,8 @@ def _capitalised_inside(views: list[composer.NoteView]) -> set[str]:
 #: "Remind you to", "you planned to") goes only before a verb, a title is
 #: named and never said as if spoken, and "[[x]]" is said as x.
 
-_WIKI = lazy_compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
-
-
-def _unlinked(text: str) -> str:
-    """"Check [[Reading list]] later" as "Check Reading list later"; an
-    alias ("[[Trips|the trip note]]") is said as the alias."""
-    return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
+#: The lines, chips and labels read it here.
+_unlinked = composer_tidy.unlinked
 
 
 def _titles() -> list[str]:
@@ -1069,23 +1064,29 @@ def _pin(text: str, written: date) -> str:
     return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
 
 
+def _said_from_its_day(found, written: date, today: date) -> bool:  # noqa: ANN001
+    """Whether a found day is told from the day it was written ("today", "in two weeks"), so it moves as the note ages."""
+    return found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and bool(_RELATIVE_TIME.match(found.text))))
+
+
 def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
     """"Trimmed my first bowl today", written 2 September, is "on 2
     September"; under that day's own label the day is dropped (`_lines`).
     The flag says a gone tomorrow or tonight was pinned: a plan, said as one."""
     planned = False
     for found in reversed(_spans(text, written)):
-        if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]):
+        if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]) or not when_words.tells_the_day(text, found.start, found.end):
             continue
-        if found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and _RELATIVE_TIME.match(found.text))):
+        if _said_from_its_day(found, written, today):
             day = found.value.date() if isinstance(found.value, datetime) else found.value
             if day == today and written == today:
                 #: Today's "today" and "tonight" are still true (INBOX 1461).
                 continue
             #: "Tomorrow at 3pm" keeps its clock time: "on 6 October at 3pm" (L94).
             at = re.search(r" at .+$", found.text, re.I) if found.kind == "datetime" else None
-            on = f"on {_day(day, today)}{at.group(0) if at else ''}"
-            if day < today:
+            stands = when_words.still_stands(text, found.start, found.end)
+            on = f"{'as of' if stands else 'on'} {_day(day, today)}{at.group(0) if at else ''}"
+            if day < today and not stands:
                 gone.append(_when_gone(on, day, today))
                 on = gone[-1]
                 planned = planned or bool(re.match(r"(?:tomorrow|tonight|later today)\b", found.text, re.I))
@@ -1129,7 +1130,7 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
     for found in reversed(_spans(text, written, tense)):
         alone = weekday_alone(found)
         #: "Thursday next week", "Friday 11 September": its week or date is said already.
-        if not alone or _WEEK_SAID.match(text[found.end:]):
+        if not alone or _WEEK_SAID.match(text[found.end:]) or not when_words.tells_the_day(text, found.start, found.end):
             continue
         #: "On Tuesday", said by `_when_gone` for a "today" of this week, is
         #: the note's day already, never read again as another week's.

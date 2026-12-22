@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.sentence_end import SENTENCE_END
+
 #: A whole first sentence that only announces, greets or acknowledges. Anchored
 #: and fully matched, so "Hello there" goes and "Hello, the note about Hello
 #: World says..." does not.
@@ -190,7 +192,7 @@ def trim_assistant_padding(text: str) -> str:
 #: "Best,\nYou" (L-chat-953, 3 of 4 drafts to Karen on a 1.5B model, each then flagged as an unbacked name).
 #: Only with a placeholder or "You" after it: a real name signed is the person's own choice to keep.
 _PLACEHOLDER_SIGN_OFF = re.compile(
-    r"(?:\n|(?<=[.!?])[ \t])[ \t]*(?:best(?: wishes)?|cheers|yours(?: truly)?|thanks|regards|kind regards|warm regards|(?:with )?love|warmly|"
+    r"(?:\n|" + SENTENCE_END + r"[ \t])[ \t]*(?:best(?: wishes)?|cheers|yours(?: truly)?|thanks|regards|kind regards|warm regards|(?:with )?love|warmly|"
     r"sincerely|take care|talk soon|see you(?: later| soon)?)\b[^\n\[]{0,12}[ \t]*\n?[ \t]*(?:\[[^\]\n]{1,25}\]|you)[ \t.]*$",
     re.IGNORECASE,
 )

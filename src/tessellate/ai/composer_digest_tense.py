@@ -10,6 +10,7 @@ from tessellate.ai import (
     composer_ask,
     composer_stale,
     composer_story,
+    composer_subject,
     factgraph,
     realise,
     recognise as recogniser,
@@ -19,6 +20,7 @@ from tessellate.ai.composer_digest_sentences import (
     _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER, _verb_led
+from tessellate.core.sentence_end import SENTENCE_END, sentences
 
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
@@ -51,6 +53,18 @@ def _unpinned(said: str) -> tuple[str, str]:
 _SHIFTED = lazy_compile(r"\byou(?:r|rs|rself|'re|'ve|'ll|'d)?\b", re.I)
 
 
+#: A quote longer than this reads as the note pasted in (L90).
+_QUOTE_WORDS = 14
+
+
+def _in_quotes(said: str) -> str:
+    """The note's words quoted, at most 30 of them; sentences too long to stand in one quote have one each:
+    "“Flying out on 14 November and back on 21 November” and “Flights cost $420 return”"."""
+    said = composer_story.clipped(said, 30)
+    parts = sentences(said) if len(said.split()) > _QUOTE_WORDS else [said]
+    return realise.join_items([f"“{part.rstrip('.')}”" for part in parts])
+
+
 def _wrote(body: str, i: int) -> str:
     """`body`, words of the note with no subject of their own, after a verb
     of writing that does not change who they are about (audit 1030 Z1, Z2):
@@ -61,7 +75,7 @@ def _wrote(body: str, i: int) -> str:
     first = (re.match(r"[A-Za-z][\w'-]*", body) or [""])[0]
     if _WE.match(body):
         return _REPORTS[i % len(_REPORTS)] + body[:1].lower() + body[1:]
-    if first and (_did(first) or _past_verb(first)):
+    if first and (_did(first) or _past_verb(first)) and composer_subject.acted(body):
         return _as_you(body)
     if _CALENDAR_WORD.match(first.capitalize()) or (first.lower() in _IMPERATIVES and not (len(body.split()) >= 2 and body.split()[1].lower() in _NOUN_AFTER)):
         #: Quoted as written, capital and all: it is the note's sentence.
@@ -75,7 +89,7 @@ def _wrote(body: str, i: int) -> str:
     #: A noun phrase is what the note says, not a speech act ("You jotted
     #: down Dentist appointment on 4 November": audit 1031 C32). The quote
     #: is the note, so no unnamed "Your note says" (INBOX 1512).
-    return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} “{composer_story.clipped(body[:1].upper() + body[1:].rstrip('.'), 30)}”"
+    return f"{_QUOTED_AS[i % len(_QUOTED_AS)]} {_in_quotes(body[:1].upper() + body[1:].rstrip('.'))}"
 
 
 #: A note's own words quoted whole, with the one plain verb (fable-composer-1110 F7: a rotation of verbs read as a table).
@@ -157,7 +171,7 @@ def _reported(body: str, i: int, written: date | None = None) -> str:
         said = f"you had{past.group(1)} {_PAST_PARTICIPLE.get(verb, verb)}" + said[past.end():]
     #: The note's later sentences were written that day too ("You need to
     #: finish your IT assignment, which is due on Friday"): shifted alike.
-    head, *rest = re.split(r"(?<=[.!?]) (?=You\b)", said)
+    head, *rest = re.split(SENTENCE_END + r" (?=You\b)", said)
     said = " ".join([_backshift(head)] + ["Y" + _backshift("y" + more[1:])[1:] for more in rest])
     return _REPORTS[i % len(_REPORTS)] + said
 
@@ -281,6 +295,8 @@ def _noted_sentence(body: str, first: bool) -> str:
 
 
 _LABELLED = lazy_compile(r"[A-Z][^:.!?\n]{0,60}:\s+\S")
+#: "See Japan trip and Project Orion" points at other notes: nobody told themselves to go and look (audit 1222).
+_POINTS_AT = lazy_compile(r"(?:see|cf|refer to)\b", re.I)
 
 
 def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
@@ -288,7 +304,7 @@ def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
     if frame == "heard":
         return f"{_pick('learned', i)} {body}"
     #: "Wedding table 4: Anna, Tom and Sara" is a label and its value: said as written, its commas kept (R3-12).
-    if frame in ("planned", "noted") and _LABELLED.match(body):
+    if frame in ("planned", "noted") and (_LABELLED.match(body) or _POINTS_AT.match(body)):
         return _wrote(body, i)
     if frame in ("planned", "noted") and re.search(r",\s*(?:he|she|it|they|we|i)\b", body, re.I):
         #: "nothing, he's my boss" is one remark, not a list to join with "and" (R9-4).
@@ -329,7 +345,7 @@ def said_then(view, body: str, today: date) -> tuple[str, str]:  # noqa: ANN001
     lead = _lead_day(view.written, today)
     first = re.match(r"[A-Za-z]+", body)
     #: "Finished your final assignment": the diary line's subject is the writer.
-    body = _as_you(body) if first and _did(first.group(0)) else body
+    body = _as_you(body) if first and composer_subject.subjectless(body) else body
     if not composer_stale.stale(body, view.written, today):
         said = composer_stale.natural(_fragment(body, _NAMES.get())).rstrip(" .")
         return f"{lead}{said}.", said
