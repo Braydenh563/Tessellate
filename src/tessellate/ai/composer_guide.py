@@ -28,7 +28,7 @@ _FRAMED = re.compile(
 #: The frame's words; never a subject.
 _FRAME = frozenset(
     "how do does can should would i you we one the a an my to where are is what which there way can it its in on of for "
-    "work works working use using used make get find see keyboard shortcut shortcuts key keys hotkey possible "
+    "work works working use using used make get find see say says said keyboard shortcut shortcuts key keys hotkey possible "
     "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
     "their them they me us so if then just also".split()
 )
