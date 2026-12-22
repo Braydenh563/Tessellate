@@ -15,9 +15,13 @@ the activity panel's Running now rows on the card's gap tokens.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
+import pytest
 
 from tests._app_js import frontend_text
 
@@ -194,3 +198,22 @@ def test_running_now_rows_are_on_the_card_gaps() -> None:
     assert "flex-direction: column;\n  gap: var(--space-3);" in block
     assert ".activity-running .pop-card-body {\n  gap: var(--space-4);" in block
     assert "margin-block: 0;" in block
+
+
+def test_an_opened_part_is_brought_into_view_with_its_row_above_it():
+    """Runs the lifted function: at the foot of a chat the opened part was wholly below the pane (found at 390, 2026-12-22)."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    js = (ROOT / "frontend" / "js" / "answer-foot.js").read_text(encoding="utf-8")
+    reveal = "function answerFootReveal(" + js.split("function answerFootReveal(")[1].split("\n  }\n")[0] + "\n}"
+    script = f"""{reveal}
+const seen = [], el = (name, boxes) => ({{ getClientRects: () => Array(boxes), scrollIntoView: (o) => seen.push([name, o.block]) }});
+const parts = [el("shut", 0), el("sources", 1)];
+answerFootReveal({{ querySelectorAll: () => parts, querySelector: () => el("row", 1) }});
+answerFootReveal({{ querySelectorAll: () => [], querySelector: () => null }});
+console.log(JSON.stringify(seen));"""
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [["sources", "nearest"], ["row", "nearest"]]
+    toggle = js.split("function answerFootToggle(")[1].split("\n  }\n")[0]
+    assert "if (scope.dataset.footOpen) requestAnimationFrame(() => answerFootReveal(scope));" in toggle
