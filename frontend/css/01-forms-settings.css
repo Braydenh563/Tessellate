@@ -4192,8 +4192,7 @@ html.modal-open body {
 /* A quiet button's icon starts on the words' edge, not a padding in from it:
    the face it shows under the pointer takes the card's own margin. */
 .dash-body > button.ghost,
-.dash-widget[data-widget="digest"] .dash-body > div > button.ghost,
-.dash-body > .art-controls {
+.dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
   margin-inline-start: calc(-1 * var(--space-5));
 }
 /* Keep one very tall widget (e.g. the weekly digest) from ballooning the row

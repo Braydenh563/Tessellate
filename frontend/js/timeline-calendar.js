@@ -234,15 +234,12 @@
     const ghosts = [...days.entries()].reduce((n, [key, day]) => n + (key >= first && key <= last ? day.rows.filter((r) => r.also).length : 0), 0);
     const head = timelineCalHead(span, first);
     const feed = $("timeline-feed");
-    const period = span === "day" ? TIMELINE_CAL_LONG.format(timelineCalDate(first))
-      : span === "week" ? `${TIMELINE_CAL_SHORT.format(timelineCalDate(first))} to ${TIMELINE_CAL_SHORT.format(timelineCalDate(last))}`
-        : TIMELINE_CAL_MONTH.format(timelineCalDate(first));
     const shown = rows.length + ghosts;
     //: Writes, then reads, then the trim (INBOX 1446): cells have fixed
     //: heights, so the trim moves nothing the reads below measure.
     feed.classList.toggle("hidden", span !== "agenda");
-    $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"} · ${period}`;
-    $("timeline-count").title = timelineKindsText(rows);
+    $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`;
+    $("timeline-count").dataset.kinds = timelineKindsText(rows);
     let trim = null;
     if (span === "agenda") {
       timelineCalMount(box, head, window.timelineHolidays?.list());
@@ -427,6 +424,7 @@
     for (let key = first; key <= last; key = timelineDayShift(key, 1)) {
       grid.appendChild(timelineCalCell(key, days.get(key), key === focus, "month"));
     }
+    grid.dataset.weeks = Math.ceil((grid.childElementCount - 7) / 7); // they share the pane's height (the CSS)
     return grid;
   }
 
@@ -596,7 +594,7 @@
   function timelineCalGlyph(row) {
     if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
-    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:bell-simple";
+    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:alarm";
     if (row.kind === "goal") return "ph:target";
     if (row.kind === "photo") return "ph:camera";
     if (row.placedBy === "meeting") return "ph:users-three";

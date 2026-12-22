@@ -1565,6 +1565,7 @@ header#top-bar select,
 .launch-row-start {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--space-6); /* the widgets' own */
 }
 
 .quick-link {

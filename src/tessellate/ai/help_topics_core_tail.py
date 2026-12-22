@@ -1902,7 +1902,7 @@ TAIL_TOPICS.extend(
                 "add an event",
             ),
             "body": (
-                "Feed shows the newest first, grouped by date, each row's time or date before its title; Table shows every "
+                "Feed shows the newest first, grouped by date, the date before each title; Table shows every "
                 "column, sortable; Calendar shows a month, a week (hour rows) or a day: reminders and "
                 "meetings at their time, a day's page at the top of its day and a chip with its title for"
                 " each note (a dot each where a day is too short). Press a day to open it as a Day view; "
@@ -1914,14 +1914,14 @@ TAIL_TOPICS.extend(
                 "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
                 "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
                 "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "
-                "None or Everything) and show only one group, how far back (the last 3 months, the last "
+                "None or Everything) and show only one group, how far back (3 months, a "
                 "year, everything or a custom range), and which kinds of thing it shows; Jump to today "
                 'returns. A note that names a date ("the deadline is next Friday", "2026-10-25") sits on '
                 "that day, marked with a clock; a second date shows an arrow chip; public holidays are named. The "
                 "arrow keys walk the rows, Home and End jump to the ends, Enter opens a row where it sits"
                 " and Esc closes it; in Select mode Space ticks a row, and the bar moves, tags or deletes"
                 " them. The density strip beside the feed shows how much was written when: click or drag "
-                "it to go there. Above the feed, the calendar strip shows the last seven days with a dot "
+                "it. Above the feed, the calendar strip shows the last seven days with a dot "
                 "under each day that has a page: press a day to open its page or start it (the arrows "
                 "beside the month move a week, the month opens a calendar to jump to any earlier day)."
             ),

@@ -13,8 +13,6 @@
 }
 
 .timeline-feed {
-  /* The date column: a time in a day, "Wed, 23 Dec" in a week. */
-  --timeline-when: 4.25rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -168,7 +166,7 @@
 .timeline-feed .timeline-row {
   position: relative;
   display: grid;
-  grid-template-columns: auto var(--timeline-when) minmax(0, 1fr) auto;
+  /* Mark, date, title, facts: the columns are below, by width. */
   align-items: center;
   gap: var(--space-3);
   /* **The inset a row needs is the one it needs while it is open.** Reported
@@ -312,6 +310,16 @@
   align-self: flex-start;
   max-width: 100%;
 }
+/* **The facts stand near the title, in a column of their own.** At the row's far end they were 877px from it (the
+   median of 25 rows at 1440), too far to read across; the title's column stops at a reading measure instead. */
+@media (min-width: 600px) {
+  .timeline-feed .timeline-row {
+    grid-template-columns: auto 4.25rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+  .timeline-feed[data-density="compact"] .timeline-row {
+    grid-template-columns: auto 6rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+}
 .timeline-row-meta {
   display: flex;
   align-items: center;
@@ -335,9 +343,6 @@
   .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
     opacity: 0;
   }
-}
-.timeline-feed[data-density="compact"] {
-  --timeline-when: 6rem;
 }
 .timeline-feed[data-density="compact"] .timeline-rows {
   gap: 0;
@@ -462,7 +467,7 @@
 
 /* --- empty states that sit where they should ------------------------------------
    1. Timeline: the empty state came after `.timeline-body`, which grows to
-      fill the card even with nothing in it, so "Nothing to plot yet" sat at
+      fill the card even with nothing in it, so "Nothing here yet" sat at
       the card's foot under 421px of blank. With the empty state showing, the
       body takes no room and the empty state centres in what is left.
    2. Graph: the empty state's action stretched across the whole map (790px
@@ -779,7 +784,7 @@
    title, kind and category are what is left, and the title is never one of the
    ones that leaves. Measured after: the title is 375px at 1024, 176px at 820
    and 242px at 700, with no horizontal scroll at any width. */
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1099.98px) {
   .timeline-table .timeline-col-space,
   .timeline-table .timeline-col-number {
     display: none;
@@ -3544,6 +3549,11 @@ aside[data-resizable="1"] {
   gap: var(--space-3) var(--space-5);
   margin: 0 0 var(--space-4);
 }
+.timeline-daystrip-name {
+  margin-inline-end: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
 .timeline-daystrip-head {
   display: flex;
   flex: 0 0 auto;
@@ -3710,6 +3720,13 @@ aside[data-resizable="1"] {
   .timeline-daystrip {
     gap: var(--space-2) var(--space-5);
     margin-bottom: var(--space-2);
+  }
+  .timeline-daystrip-name {
+    display: none;
+  }
+  /* Room to scroll the last row clear of the floating Today button. */
+  #timeline-scroll {
+    padding-bottom: calc(var(--target-min) + var(--space-5));
   }
   .timeline-daystrip-head {
     flex: 1 1 100%;

@@ -372,8 +372,9 @@
       const cell = document.createElement("td");
       cell.className = "timeline-col-wide timeline-col-number";
       // An em dash is not allowed and a 0 would be a claim: a blank cell with a
-      // title is what "the endpoint did not say" looks like.
-      cell.textContent = row[key] === null || row[key] === undefined ? "" : String(row[key]);
+      // title is what "the endpoint did not say" looks like. No links is blank too:
+      // a column of zeros is noise around the few rows that have one.
+      cell.textContent = row[key] ? String(row[key]) : "";
       if (row[key] === null || row[key] === undefined) cell.title = "Not known for this note";
       tr.appendChild(cell);
     }
@@ -777,7 +778,7 @@
     //: pointer arrives, so the four places that write the line need not know.
     {
       const chip = $("timeline-count");
-      chip?.addEventListener("pointerenter", () => { chip.title = chip.textContent; });
+      chip?.addEventListener("pointerenter", () => { chip.title = chip.textContent + (chip.dataset.kinds ? ` (${chip.dataset.kinds})` : ""); });
     }
     const timelineDays = $("timeline-days");
     if (timelineDays) {

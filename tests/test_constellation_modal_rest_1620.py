@@ -28,7 +28,7 @@ def test_the_loop_rests_while_a_modal_is_open():
     rule = SRC[SRC.index("function artShouldRest("):][:300]
     assert '.modal-overlay:not(.hidden)' in rule
     assert "artShouldRest(" in body[:rest], "the modal check must come before the rest"
-    assert body.index("artShouldRest(") < body.index("scene("), "nothing is drawn before the check"
+    assert body.index("artShouldRest(") < body.index("paint("), "nothing is drawn before the check"
 
 
 def test_a_rest_is_ended_by_attention_not_by_a_new_observer():

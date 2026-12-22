@@ -163,9 +163,9 @@
     <li>Kinds chooses which kinds of thing the journal shows and counts each.</li>
     <li>Options sets the bucket size, the bands and how far back to show; its Time range has On this day.</li>
   </ul>
-  <h4>Last seven days</h4>
+  <h4>Day pages</h4>
   <ul>
-    <li>A dot marks a day with a page; press a day to open its page or start it.</li>
+    <li>The strip above the list shows the last seven days. A dot marks a day with a page; press a day to open its page or start it.</li>
     <li>The arrows beside the month walk a week, the month opens a calendar to jump to any earlier day, and the year menu narrows the list to one year.</li>
     <li>The chips under the days show what you wrote on today's date in earlier years.</li>
   </ul>
@@ -189,8 +189,10 @@
  spanning the rest, a dot under a day with a page, today's number
  filled. Built by `renderTimelineDayStrip`; outside the dock on
  purpose, the dock is at its control ceiling. -->
-      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Journal days">
+      <div class="timeline-daystrip" id="timeline-daystrip" role="group" aria-label="Day pages">
         <div class="timeline-daystrip-head">
+          <!-- What the strip is: its days open day pages, they do not move the list. -->
+          <span class="timeline-daystrip-name">Day pages</span>
           <button type="button" id="timeline-days-earlier" class="ghost small icon-only" title="Earlier days" aria-label="Earlier days"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <!-- The month: a button, because it is the way past the seven days.
  It opens `#timeline-month-pop` (`renderTimelineMonthPop`) on the
@@ -309,7 +311,7 @@
       </div>
       <div id="timeline-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-clock" aria-hidden="true"></i></span>
-        <p class="empty-title">Nothing to plot yet</p>
+        <p class="empty-title">Nothing here yet</p>
         <p class="muted">Notes with a date, written or mentioned, will appear here.</p>
         <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
       </div>

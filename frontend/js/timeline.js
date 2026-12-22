@@ -623,7 +623,7 @@ async function renderTimeline() {
   if (render !== timelineRenders.n) return;
   clearSkeletons(feed);
   //: A null here is a request that failed, not a notebook with nothing in it,
-  //: and the two used to look identical on screen: "Nothing to plot yet" over
+  //: and the two used to look identical on screen: "Nothing here yet" over
   //: a notebook full of dated notes. See `surfaceFailed`.
   if (!body) {
     timelineRenders.shown = null;
@@ -842,7 +842,7 @@ function timelineCountLine(shown, loaded, tail) {
 //: The one place that writes the count: the line, and the kinds on its hover.
 timelineCountLine.show = (loaded, tail, rows) => {
   $("timeline-count").textContent = rows.length ? timelineCountLine(rows.length, loaded, tail) : "";
-  $("timeline-count").title = timelineKindsText(rows);
+  $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 
 //: **The feed is windowed** (`windowRows`, notes-list.js): a row is built only
@@ -1542,7 +1542,7 @@ function applyTimelineRowTabOrder() {
   for (const row of rows) {
     timelineRowStop(row).tabIndex = keepKey ? (row.dataset.key === keepKey ? 0 : -1) : -1;
   }
-  if (!keepKey && rows.length) timelineRowStop(rows[0]).tabIndex = 0;
+  if (!keepKey && rows.length) timelineRowStop(rows.find((row) => row.dataset.key === timelineRowElement.stopKey) || rows[0]).tabIndex = 0;
 }
 
 //: **A feed row is a list item holding one open button**, its title: the
@@ -1594,38 +1594,7 @@ TIMELINE_ROW_FULL_DATE.name = (el, row, hover = TIMELINE_ROW_FULL_DATE.hover(row
   if (hover.length > 40) el.setAttribute("aria-description", hover);
 };
 
-//: **When, beside the mark and before the title.** At the row's far end the
-//: date sat 1,200px from the title it dates (1440), so a week read as a flat
-//: list with a column of dates somewhere else. A day's rows share their date with
-//: the header above, so the row shows the time; a longer bucket shows the date,
-//: which the header no longer says, with today named.
-timelineRowElement.when = (row, density) => {
-  const when = document.createElement("time");
-  when.className = "timeline-row-when";
-  when.dateTime = row.whenIso;
-  const today = timelineBucketKey(row.when, "day") === timelineBucketKey(new Date(), "day");
-  if (density === "full") {
-    when.textContent = row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : timelineEvent.clock(row);
-  } else {
-    when.classList.toggle("is-today", today && !row.until);
-    when.classList.toggle("is-repeat", density === "compact" && !!row.sameDay);
-    when.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : today ? "Today" : (density === "compact" ? TIMELINE_ROW_DAY.named : TIMELINE_ROW_DAY).format(row.when);
-  }
-  TIMELINE_ROW_FULL_DATE.name(when, row);
-  return when;
-};
-
-//: Which rows share the day of the row above: a week's list prints each day
-//: once, at its first row. A span keeps its own dates.
-timelineRowElement.markDays = (rows) => {
-  let last = "";
-  for (const row of rows) {
-    const key = timelineBucketKey(row.when, "day");
-    row.sameDay = key === last && !row.until;
-    last = key;
-  }
-};
-
+//: A row's date column (`timelineRowElement.when`, `.markDays`) is in timeline-rows.js.
 function timelineRowElement(row, density) {
   const li = document.createElement("li");
   li.className = "timeline-row";

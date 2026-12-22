@@ -25,7 +25,7 @@ let dragWidget = null; // widget name being dragged
 const DASH_WIDGETS = {
   stats: { title: "ph:chart-bar Stats", description: "Note count, tags, categories and other totals at a glance.", render: (...args) => renderStatsWidget(...args) },
   streak: { title: "ph:flame Streak", description: "How many days in a row you've added or edited a note.", render: (...args) => renderStreakWidget(...args) },
-  art: { title: "ph:palette Notebook constellation", description: "A generative starfield: one cluster per category, sized by note count.", render: renderArtWidget },
+  art: { title: "ph:palette Notebook constellation", description: "Your notes as a night sky: a star for each, a cluster for each category.", render: renderArtWidget },
   //: The key stays `pinned`, it is a stored widget id, and renaming it would
   //: silently drop the widget off every dashboard that has it turned on. Only
   //: what a person reads changes, which is the half that was inconsistent:
@@ -1834,7 +1834,11 @@ function mountWidgetBody(widget, body) {
   //: in that slice's continuation (56 ms at 4x on 500 notes).
   const drawn = mountWidgetBody.yield()
     .then(() => widget.render(body))
-    .then(done)
+    .then(() => {
+      //: A widget whose file never arrived draws nothing and throws nothing (its stand-in only says so in a toast).
+      if (!body.querySelector(":scope > :not(.skeleton)") && !body.textContent.trim()) throw new Error("nothing drawn");
+      done();
+    })
     .catch(() => { done(); failed("Couldn't load this widget."); });
   stall = setTimeout(() => {
     if (!settled && !body.querySelector(":scope > :not(.skeleton)")) {

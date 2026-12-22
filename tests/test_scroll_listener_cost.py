@@ -120,7 +120,7 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     unwatched and wake where it stopped, is the same with a shorter wait."""
     src = (JS / "dash-art.js").read_text(encoding="utf-8")  # moved, INBOX 1530 d
     draw = src[src.index("p.draw = () => {"):]
-    draw = draw[: draw.index("scene(reduceMotion")]
+    draw = draw[: draw.index("paint()")]
     # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
     assert "artShouldRest(" in draw and "attendUntil)" in draw
     assert "performance.now() > attendUntil" in src[src.index("function artShouldRest("):][:300]
