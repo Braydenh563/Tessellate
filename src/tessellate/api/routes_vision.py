@@ -152,6 +152,11 @@ def _renamed_by_person(session: Session) -> set[int]:
     return vision_repo.renamed_by_person(session)
 
 
+#: The last comparison, names to (engine, result): 250 ms a read at 1,200 notes, asked on every
+#: open of the panel, and only a change to a category's name changes it (L-general-2441).
+_ALIKE_MEMO: dict[tuple[str, ...], tuple[object, dict[tuple[int, int], float]]] = {}
+
+
 def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
     """Cosine of each pair of names, when the search engine can embed them."""
     if len(names) < 2 or len(names) > 300:
@@ -160,6 +165,9 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
         embeddings = deps.get_embeddings()
         if not embeddings.is_ready():
             return {}
+        kept = _ALIKE_MEMO.get(tuple(names))
+        if kept is not None and kept[0] is embeddings:
+            return kept[1]
         vectors = embeddings.embed_many(names)
     except Exception:  # noqa: BLE001 - names alone still propose
         logging.getLogger(__name__).debug("_meaning_alike: names alone still propose", exc_info=True)
@@ -177,6 +185,9 @@ def _meaning_alike(names: list[str]) -> dict[tuple[int, int], float]:
             na, nb = float(np.linalg.norm(a)), float(np.linalg.norm(b))
             if na and nb:
                 out[(i, j)] = float(np.dot(a, b)) / (na * nb)
+    if all(v is not None for v in vectors):  # a half answer is asked again
+        _ALIKE_MEMO.clear()
+        _ALIKE_MEMO[tuple(names)] = (embeddings, out)
     return out
 
 

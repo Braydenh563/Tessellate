@@ -31,38 +31,11 @@
 //: The library as the server last listed it (`GET /board-library`).
 //: Built-in sets read from their static files, by key; icons apart.
 (() => {
-  window.WbLibraryKit = window.WbLibraryKit || { state: {} };
   const kit = window.WbLibraryKit;
-  const wbLibSets = new Map();
-  //: Which sidebar tab is showing, and whether the panel is open, per device.
-  const WB_SIDE_KEY = "wb-sidebar";
+  const { wbLibState, wbShowJoin: showJoin, WB_ICON_PAGE } = kit;
   //: How many icons a group draws before "Show more".
-  const WB_ICON_PAGE = 120;
   //: The group folds the person opened or closed, by key.
   const wbLibFolds = new Map();
-  //: The library and sidebar's state, one name in the shared scope.
-  //: `libDragging` is the entry a tile drag carries, for the canvas's drop, and
-  //: `libGrab` where in its picture the tile was held (INBOX 664);
-  //: `libPress` where a tile was pressed, before the drag began;
-  //: `libLastClick` is where the last click placed, for the next one to step
-  //: off it.
-  const wbLibState = { libQuery: "", lib: null, libIcons: null, libIconShown: WB_ICON_PAGE, libLastClick: null, libDragging: null, libGrab: null, libPress: null, layersDrag: null, pagesDrag: null, sideRefreshTimer: 0,
-    //: **Shape libraries the person turned off, per device** ("Shape libraries" dialog, library-more.js): an off set is not
-    //: fetched, listed or searched. The two template sets feed the new-board galleries, so they have no switch.
-    isOff: (key) => !["templates", "maps"].includes(key) && prefs.json("wb-lib-sets-off", []).includes(key) };
-
-  function wbSideState() {
-    const saved = prefs.json(WB_SIDE_KEY, {});
-    return { open: saved.open === true, tab: saved.tab || "library" };
-  }
-
-  function wbSaveSideState(state) {
-    try {
-      prefs.set(WB_SIDE_KEY, JSON.stringify(state));
-    } catch {
-      // Private mode: the panel opens closed next time.
-    }
-  }
 
   //: Opens the sidebar on `tab`, or closes it when `tab` is already showing
   //: and `toggle` is set (a rail tab pressed twice).
@@ -82,13 +55,13 @@
       return;
     }
     if (isMapTab && !wbIsMap()) return wbOpenSidebar("library", { focus });
+    for (const button of side.querySelectorAll("[data-side-tab]")) { // before the panel shows: `tabIndex` on the focused tab styles the page (64ms at 4x)
+      const on = button.dataset.sideTab === want;
+      button.tabIndex = on ? 0 : -1;
+      button.setAttribute("aria-selected", on ? "true" : "false");
+    }
     panel.classList.remove("hidden");
     side.classList.add("is-open");
-    for (const button of side.querySelectorAll("[data-side-tab]")) {
-      const on = button.dataset.sideTab === want;
-      button.setAttribute("aria-selected", on ? "true" : "false");
-      button.tabIndex = on ? 0 : -1;
-    }
     for (const section of panel.querySelectorAll("[data-side-panel]")) {
       section.hidden = section.dataset.sidePanel !== want;
     }
@@ -98,9 +71,9 @@
     document.getElementById("wb-add-note")?.classList.add("is-on");
     wbSaveSideState({ open: true, tab: want });
     if (want === "library") {
-      wbLoadLibrary().then(() => {
-        if (focus) document.getElementById("wb-lib-search")?.focus({ preventScroll: true });
-      });
+      //: Focused once painted (in the press it laid the board out, 85ms at 4x), unless shut or left in between.
+      const from = document.activeElement, still = () => !panel.classList.contains("hidden") && [from, document.body].includes(document.activeElement);
+      wbLoadLibrary().then(() => focus && afterFrames(() => setTimeout(() => still() && document.getElementById("wb-lib-search")?.focus({ preventScroll: true })), 1));
     } else if (want === "notes") {
       renderWbLibrary();
     } else if (want === "layers") {
@@ -118,40 +91,6 @@
     wbOutlineSwitchShows();
   }
 
-  function wbCloseSidebar() {
-    document.getElementById("wb-sidebar-panel")?.classList.add("hidden");
-    document.getElementById("wb-sidebar")?.classList.remove("is-open");
-    document.getElementById("wb-add-note")?.classList.remove("is-on");
-    for (const button of document.querySelectorAll("#wb-sidebar [data-side-tab]")) {
-      button.setAttribute("aria-selected", "false");
-    }
-    const state = wbSideState();
-    wbSaveSideState({ ...state, open: false });
-    wbOutlineSwitchShows();
-  }
-
-  //: Which tabs a board of this kind shows: a map's library is its branches
-  //: and templates, and only a map has an outline.
-  //: **A map's rail is the map's** (INBOX 596, the owner: half of it "is empty
-  //: when on the mind map as it isnt applicable like with layers"): This map
-  //: and Outline in place of Notes, Layers and Pages.
-  const WB_SIDE_TABS_BY_KIND = { map: ["library", "map", "outline"], board: ["library", "notes", "layers", "pages"] };
-
-  function wbSyncSidebarKind() {
-    const map = wbIsMap();
-    const shown = WB_SIDE_TABS_BY_KIND[map ? "map" : "board"];
-    for (const tab of document.querySelectorAll("#wb-sidebar [data-side-tab]")) tab.hidden = !shown.includes(tab.dataset.sideTab);
-    const state = wbSideState();
-    if (!shown.includes(state.tab)) wbSaveSideState({ ...state, tab: "library" });
-    if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) {
-      const tab = wbSideState().tab;
-      if (tab === "library") wbRenderLibrary();
-      else if (tab === "layers") kit.wbRenderLayers();
-      else if (tab === "pages") wbRenderPages();
-      else if (tab === "outline") wbOutlineSync(true);
-      else if (tab === "map") wbRenderSideMap();
-    }
-  }
 
   //: **This map** (INBOX 596): what the map is made of, the stats dialog's own
   //: list, kept current while the tab is open (`wbSideRefreshSoon` redraws the
@@ -660,11 +599,6 @@
 
   // --- placing ---------------------------------------------------------------------
 
-  function wbLibInk() {
-    const value = document.getElementById("wb-rail-ink")?.value || window.currentStrokeColor || "#3355ff";
-    return /^#[0-9a-f]{6}$/i.test(value) ? value : "#3355ff";
-  }
-
   //: Where a click places: the middle of the canvas you can see
   //: (`wbViewCentre`). A click with the view where it was for the last one
   //: would land exactly on top of it, so each such repeat steps 24px on screen
@@ -739,10 +673,6 @@
     const fx = rt > l ? clamp((clientX - l) / (rt - l)) : 0.5;
     const fy = b > t ? clamp((clientY - t) / (b - t)) : 0.5;
     return { frac: [fx, fy], offset: [l + (rt - l) * fx - r.left, t + (b - t) * fy - r.top] };
-  }
-
-  function wbLibRefBody(ref) {
-    return ref.startsWith("item:") ? { item_id: Number(ref.slice(5)) } : { builtin: ref.slice(8) };
   }
 
   //: Places an entry at `at` (board units), selects what it made, announces it
@@ -1453,21 +1383,6 @@
   onSurface("board", () => {
     const side = document.getElementById("wb-sidebar");
     if (!side) return;
-    for (const button of side.querySelectorAll("[data-side-tab]")) {
-      button.addEventListener("click", () => wbOpenSidebar(button.dataset.sideTab, { toggle: true }));
-    }
-    //: The rail is one tab stop; Up and Down walk it (a vertical tablist).
-    side.querySelector(".wb-sidebar-rail")?.addEventListener("keydown", (e) => {
-      if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-      const tabs = [...side.querySelectorAll("[data-side-tab]")].filter((t) => !t.hidden);
-      const at = tabs.indexOf(document.activeElement);
-      const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (at + (e.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
-      e.preventDefault();
-      for (const t of tabs) t.tabIndex = -1;
-      tabs[next].tabIndex = 0;
-      tabs[next].focus();
-    });
-    document.getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar());
     const search = document.getElementById("wb-lib-search");
     search?.addEventListener("input", () => wbRenderLibrary());
     search?.addEventListener("keydown", (e) => {
@@ -1601,17 +1516,6 @@
       wbMapClearDropTarget();
     });
     const canvas = document.getElementById("whiteboard-container"); // page wiring, at load (L-whiteboard-53)
-    //: **On a map, the topic a branch or an icon will join is lit while it is
-    //: over it**, the same cue a dragged topic gives (`wbMapShowDropTarget`):
-    //: the drop goes under that topic rather than where the pointer is, and
-    //: nothing said so until it had happened.
-    const showJoin = (e, carries) => {
-      if (typeof wbMapShowDropTarget !== "function" || !wbIsMap()) return;
-      const joins = carries === "icon" || wbLibState.libDragging?.kind === "branch";
-      const id = joins ? Number(e.target.closest?.(".wb-object[data-id]")?.dataset.id) || null : null;
-      const topic = id != null ? wbFindItem("object", id) : null;
-      wbMapShowDropTarget(topic && WB_MAP_KINDS.has(topic.kind) ? id : null);
-    };
     canvas?.addEventListener("dragover", (e) => {
       if (e.target.closest?.(".wb-trash")) return;
       if (e.dataTransfer?.types?.includes("application/x-memorymap-library")) {
@@ -1635,38 +1539,6 @@
       wbLibPlace(wbLibState.libDragging, wbClientToBoard(e.clientX, e.clientY), { onto, grab: wbLibState.libGrab, intoLink: lineId });
       wbLibState.libDragging = null;
       wbLibState.libGrab = null;
-    }, true);
-    //: **An icon or an emoji dragged from the picker** (MINDMAP_PLAN.md
-    //: decision 44): onto a map topic it is that topic's icon, anywhere else a
-    //: sticker under the pointer. Capture, as the library's own drop above is,
-    //: so the note drop's handler never sees it.
-    canvas?.addEventListener("dragover", (e) => {
-      if (e.dataTransfer?.types?.includes("application/x-memorymap-icon")) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "copy";
-        showJoin(e, "icon");
-      }
-    }, true);
-    canvas?.addEventListener("drop", (e) => {
-      if (!e.dataTransfer?.types?.includes("application/x-memorymap-icon")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      let choice = null;
-      try {
-        choice = JSON.parse(e.dataTransfer.getData("application/x-memorymap-icon"));
-      } catch {
-        choice = window.iconPickerDragging;
-      }
-      window.iconPickerDragging = null;
-      wbMapClearDropTarget();
-      if (!choice || (choice.kind !== "emoji" && choice.kind !== "icon") || typeof choice.value !== "string") return;
-      const onto = Number(e.target.closest?.(".wb-object[data-id]")?.dataset.id) || null;
-      const topic = onto != null ? wbFindItem("object", onto) : null;
-      if (topic && WB_MAP_KINDS.has(topic.kind)) {
-        wbMapSetTopicIcon(topic, choice.value);
-        return;
-      }
-      wbPlaceSticker(choice, wbClientToBoard(e.clientX, e.clientY));
     }, true);
     document.getElementById("wb-lib-more")?.addEventListener("click", (e) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -1717,9 +1589,6 @@
       importInput.value = "";
       wbLibImportFile(file);
     });
-    //: The top bar's Sidebar button opens the sidebar where it was left.
-    const state = wbSideState();
-    if (state.open && !window.matchMedia("(max-width: 600px)").matches) wbOpenSidebar(state.tab, { focus: false });
   });
 
   // --- Pages (WHITEBOARD_PLAN decision 22: frames are the pages) --------------
@@ -1978,6 +1847,6 @@
       }
     }, 250);
   }
-  Object.assign(kit, { wbLibState });
-  Object.assign(window, { wbLibSets, wbLibState, wbSideState, wbOpenSidebar, wbCloseSidebar, wbSyncSidebarKind, wbLoadLibrary, wbLoadShapeSets, wbLoadIcons, wbLibEntries, wbOpenStickerPicker, wbLibThumb, wbRenderLibrary, wbLibInk, wbLibRefBody, wbLibPlace, wbLibCreate, wbSaveSelectionToLibrary, wbSaveShapeToLibrary, wbSaveStyleToLibrary, wbSavePaletteToLibrary, wbSavePresetToLibrary, wbSaveBranchToLibrary, wbSaveBoardAsTemplate, wbLibImportFile, wbPageGo, wbSideRefreshSoon });
+  Object.assign(kit, { wbRenderPages, wbRenderSideMap });
+  Object.assign(window, { wbPlaceSticker, wbOpenSidebar, wbLoadLibrary, wbLoadShapeSets, wbLoadIcons, wbLibEntries, wbOpenStickerPicker, wbLibThumb, wbRenderLibrary, wbLibPlace, wbLibCreate, wbSaveSelectionToLibrary, wbSaveShapeToLibrary, wbSaveStyleToLibrary, wbSavePaletteToLibrary, wbSavePresetToLibrary, wbSaveBranchToLibrary, wbSaveBoardAsTemplate, wbLibImportFile, wbPageGo, wbSideRefreshSoon });
 })();

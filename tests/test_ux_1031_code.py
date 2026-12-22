@@ -47,7 +47,9 @@ def test_the_run_panel_is_a_sheet_on_a_phone():
     css = _text("frontend", "css", "library-lazy.css")
     block = css.split("The output is a sheet over the editor on a phone", 1)[1].split("/* The panel's head", 1)[0]
     assert "max-width: 599.98px" in block
-    assert "position: absolute" in block and "min(24dvh, 220px)" in block
+    assert "position: absolute" in block
+    # Intent moved (the design pass, 2026-12-22): 24dvh left the log 87 px, under two lines of output.
+    assert "min(34dvh, 290px)" in block
     assert ".cm-scroller" in block and "padding-bottom" in block
 
 

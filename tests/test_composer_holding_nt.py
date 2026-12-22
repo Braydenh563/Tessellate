@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import composer_holding
+from tessellate.ai import composer_digest_members, composer_holding
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
 
@@ -125,10 +126,16 @@ def test_a_topic_count_names_each_kind(topic):
     assert said.startswith("You have one note and one document about table."), said
 
 
-def test_the_other_is_the_untold_one_and_a_link(topic):
-    """Note 1 and document 1 share a number: the told set is by kind, so "The other is" names the note."""
-    said, note, _ = topic
-    assert f"The other is [**Test table note**](#/notes/{note})." in said, said
+def test_the_table_note_is_told_so_no_other_is_named(topic):
+    """"apple 3" read as a date heading, so the note went untold and "The other is" named it; its rows are said now (L-chat-2420)."""
+    said, _, _ = topic
+    assert "Test table note lists two items: apple 3 and pear 2." in said and "The other is" not in said, said
+
+
+def test_a_told_document_does_not_hide_the_note_with_its_number():
+    """Note 1 and document 1 share a number: the told set is by kind, so the note is still untold."""
+    note = SimpleNamespace(id=1, kind="note", note={"id": 1})
+    assert composer_digest_members.untold([note], [{"kind": "document", "note_id": 1}]) == [note]
 
 
 def test_no_line_opens_on_an_it_with_nothing_to_point_at(topic):

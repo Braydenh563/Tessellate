@@ -78,3 +78,11 @@ def test_2229_subscriptions_total(notebook, chat):
     go = notebook([("Subscriptions\n- Netflix 10.99\n- Spotify 11.99\n- iCloud 2.99", D(2026, 10, 22, 9))])
     t = go("how much do I spend on subscriptions", chat)
     assert "25.97" in t and "no amounts" not in t and "could not tell" not in t
+
+
+@MODES
+@pytest.mark.parametrize("body", ["# Meeting with Sam\n\n- agreed agenda\n- 3pm, room 2", "# Meeting with Sam\n\nAgreed the agenda.\n\nWhen: 3pm in the library."])
+def test_2400_meeting_time_beats_the_agenda_line(notebook, chat, body):
+    go = notebook([(body, D(2026, 10, 21, 9)), ("# Lunch with Sam\n\nLunch at 1pm.", D(2026, 10, 22, 9))])
+    t = go("what time is the meeting with Sam", chat)
+    assert "3pm" in t and t.index("3pm") < (t.index("agreed") if "agreed" in t else 10**6) and "1pm" not in t

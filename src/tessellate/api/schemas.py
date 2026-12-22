@@ -92,6 +92,10 @@ class EntryCreate(BaseModel):
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
 
+    #: Capture-default chips still showing at save ("category:X", "tag:y"): `entry/capture.py` takes the ones that
+    #: still hold, unless the person chose their own, and does not learn them again (L-general-2322).
+    guessed: list[str] = Field(default_factory=list, max_length=20)
+
     #: Set by `_answer_the_input`: a tag was cut to the tag limit, said in a response header.
     tags_clipped: bool = Field(default=False, exclude=True)
 

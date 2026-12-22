@@ -1533,7 +1533,7 @@
     row.className = "run-continue";
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "small";
+    button.className = "ghost small"; // Send is the one filled button on the page
     // continueRunControls is called with "ph:arrow-clockwise Resume from step N".
     setLabel(button, label);
     button.addEventListener("click", () => {

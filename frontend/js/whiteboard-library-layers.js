@@ -121,11 +121,6 @@
   // skips these too. Above the paint-order tree, one row per layer: the eye,
   // the lock, the name with its count, and a menu.
 
-  function wbNamedLayerOf(kind, item) {
-    if (kind === "sketch") return wbSketchData(item)?.layer || null;
-    return kind === "object" ? item.data?.layer || null : null;
-  }
-
   //: **The layer wins** over an item's own eye or lock. An item on a hidden or
   //: locked named layer is hidden or locked whatever its own flag says
   //: (`wbItemHidden`, `wbIsLocked`), so its eye changed nothing visible. Rather
@@ -209,23 +204,6 @@
     }
   }
 
-  //: **The current layer** (draw.io's; canvasdepth2): new things land on it,
-  //: set by the server on every create (`_on_current_layer`). An item brought
-  //: back by Undo says `layer: ""` when it had none, so it comes back where it
-  //: was rather than onto whichever layer is current now.
-  function wbKeepOwnLayer(kind, payload) {
-    if (kind === "object" && payload?.data && !payload.data.layer) return { ...payload, data: { ...payload.data, layer: "" } };
-    if (kind === "sketch" && typeof payload?.data === "string") {
-      try {
-        const data = JSON.parse(payload.data);
-        if (data && typeof data === "object" && !data.layer) return { ...payload, data: JSON.stringify({ ...data, layer: "" }) };
-      } catch {
-        return payload;
-      }
-    }
-    return payload;
-  }
-
   //: Make a layer the current one, or none (`null`), one Undo step.
   function wbSetCurrentLayer(id) {
     const name = (wbState.layers || []).find((x) => x.id === id)?.name;
@@ -235,14 +213,6 @@
 
   function wbNamedLayerSet(id, patch, said) {
     return wbSaveNamedLayers((wbState.layers || []).map((x) => (x.id === id ? { ...x, ...patch } : x)), { said });
-  }
-
-  function wbNamedLayerItems(id) {
-    const out = [];
-    for (const kind of ["object", "sketch"]) {
-      for (const item of wbState[WB_LIST_BY_KIND[kind]] || []) if (wbNamedLayerOf(kind, item) === id) out.push([kind, item]);
-    }
-    return out;
   }
 
   function wbNamedLayerMenu(layer) {
@@ -738,5 +708,5 @@
     });
   });
   Object.assign(kit, { wbLayerButton, wbRenderLayers });
-  Object.assign(window, { wbSaveNamedLayers, wbMoveSelectionToLayer, wbKeepOwnLayer, wbNamedLayerItems });
+  Object.assign(window, { wbSaveNamedLayers, wbMoveSelectionToLayer });
 })();

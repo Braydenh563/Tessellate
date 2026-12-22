@@ -17,6 +17,7 @@ import logging
 import os
 import threading
 import time
+import weakref
 from typing import TYPE_CHECKING
 
 from sqlalchemy import delete as sa_delete
@@ -26,7 +27,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai.embeddings_pairs import cosine_similarity, derived_pairs, similar_pairs
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.core import jobs
+from tessellate.core import jobs, text_memo
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.search import matrix_hooks
@@ -801,6 +802,18 @@ def _fetch_model_as_a_task(loader, repo: str, title: str):  # noqa: ANN001, ANN2
         return loader(repo)
 
 
+#: Every live service, so a sealed note's text and vector go from each one's cache (core/text_memo.py).
+_SERVICES: "weakref.WeakSet[EmbeddingService]" = weakref.WeakSet()
+
+
+def _forget_texts() -> None:
+    for service in list(_SERVICES):
+        service.clear_embed_cache()
+
+
+text_memo.register(_forget_texts)
+
+
 class EmbeddingService:
     # After a failed model load, wait this long before trying again, 
     # each attempt can hit the network and stall a save otherwise.
@@ -836,6 +849,7 @@ class EmbeddingService:
         # random, under load. One lock, held for microseconds; the embedding
         # call itself runs outside it.
         self._cache_lock = threading.Lock()
+        _SERVICES.add(self)
 
     def use_client(self, ollama_client: OllamaClient) -> None:
         """Talk to a new chat client (Settings switched backend), keeping a
@@ -853,6 +867,7 @@ class EmbeddingService:
         since the same text then maps to a different vector."""
         with self._cache_lock:
             self._embed_cache.clear()
+        self.__dict__.pop("_query_vectors", None)  # the questions' vectors (search_manager.query_vector)
 
     def reset_failure_state(self) -> None:
         """Forget a cached load/embed failure so the very next attempt

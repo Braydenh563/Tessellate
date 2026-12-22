@@ -163,6 +163,9 @@ async function guideLand(link) {
   const ids = (link.target || (link.section ? "" : GUIDE_TAB_LANDING[link.tab])).split(" ").filter(Boolean);
   //: Notes opens on its list; the topics are about writing one, unless the control is in the list (L51).
   if (link.tab === "notes") showNotesSection($(ids[0])?.closest("#browse") ? "browse" : "capture");
+  //: A control a narrow dock folded into its ⋯ (Tidy) is shown by opening that menu.
+  const folded = $(ids[0])?.closest(".dock-folded-action")?.closest("details");
+  if (folded) folded.open = true;
   const live = (id) => (guideOnScreen($(id)) ? $(id) : null);
   //: A row hidden on purpose (no model, not the desktop app) is not waited for.
   const onPurpose = ids.every((id) => $(id)?.closest(".hidden, [hidden]"));

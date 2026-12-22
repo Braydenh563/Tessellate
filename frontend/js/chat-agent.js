@@ -865,6 +865,8 @@ function paneWordCount(id) {
 
 function updateDraftCount() {
   $("draft-count").textContent = paneWordCount("draft-text");
+  //: Nothing to copy, insert or save yet: Draft is the desk's one filled button until there is.
+  for (const button of document.querySelectorAll(".draft-actions-row button")) button.disabled = !$("draft-text").value.trim();
   const thoughts = $("draft-thoughts-count");
   if (thoughts) thoughts.textContent = paneWordCount("draft-thoughts");
 }

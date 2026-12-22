@@ -2661,7 +2661,7 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
 
     And 2026-12-16 (L-general-569): "the settings quick nav bars dont always match or cover all the titles of
     sections in their page". The row names **every** section title on the pane, in order, in the same words:
-    no cap (the row wraps), no shortened label, no section left out."""
+    no cap (the row scrolls), no shortened label, no section left out."""
     for name, body in _settings_panes().items():
         groups = _top_level_groups(body)
         navs = re.findall(r'<nav class="tabs-line popup-kinds pane-tabs[^"]*" id="([a-z-]+)"[^>]*>(.*?)</nav>', body, flags=re.S)
@@ -2684,7 +2684,8 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
             assert target in sels, f"{name}: the tab for {title!r} aims at {target}, not {sels}"
     #: The rules moved to the Settings lazy sheet (boot CSS budget); what they hold is unchanged.
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
+    #: The row's own box sticks since 2026-12-22 (the arrows stay with the row), not the row.
+    rule = css[css.index("#settings-modal .settings-section > .pane-tabs-bar {") :].split("}", 1)[0]
     assert "position: sticky" in rule and "top: var(--pane-dock-h" in rule and "var(--modal-bg-opaque)" in rule
     assert "scroll-margin-top: calc(var(--pane-stick-h" in css
     panes_js = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
@@ -3335,7 +3336,6 @@ def test_a_segmented_track_is_rounded_by_the_table() -> None:
 #: is the selector as it is written, the value is why it earns the shape.
 PILL_CONTROLS = {
     # Dots on a square box (a `::before`, not a control): the pill radius draws the circle.
-    ".agent-steps:has(>:nth-child(2))>.tool-chip::before": "the step dot on a tool chip, a square box",
     ".entry-meta.note-meta>.chip.category::before": "the category dot on a note's chip, a square box",
     ".timeline-row-meta>.chip.category::before": "the category dot on a timeline row, a square box",
     ".icon-btn": "a round icon button is a circle, not a pill",
@@ -3347,7 +3347,7 @@ PILL_CONTROLS = {
     ".dock-fab": "the floating action button",
     ".chat-dock-controls select": "the chat composer's row is pills (the radius table)",
     ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
-    ".chat-dock-controls .note-picker>button": "the note picker moved into that row at 390 (phone-shell.js), beside #attach-image (L441)",
+    ".chat-dock-bar>.note-picker>button": "Attach, the first control of the chat composer's row (L441)",
     ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
     ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
     ".chat-dock-controls .seg": "the chat composer's row is pills",
@@ -4911,7 +4911,7 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     (a filled 81px "+ New" in the head and a 144px "Recent" sort field alone
     on a row under it). The Notes sidebar's shape: the title, then quiet icon
     controls in the one head row. The sort and grouping are one `kebabMenu`
-    (`#chat-sidebar-view`, chat-order.js), New chat a ghost icon button, so the tab's one
+    (`#chat-sidebar-view`, chat-order.js), New chat a quiet labelled row under them, so the tab's one
     filled action stays Send; and the row under the head is the list.
     `scratchpad/ui-sweeps/gl1005.js PART=chathead` measures it."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -4925,7 +4925,10 @@ def test_the_chat_sidebar_head_is_one_quiet_row():
     #: The sort became a `kebabMenu` that also groups (chat-order.js, L-world-class-180): its slot, not a native select.
     assert 'id="chat-sidebar-view"' in head and "<select" not in head
     new = re.search(r'<button id="chat-new"[^>]*>', head).group(0)
-    assert 'class="ghost small icon-only"' in new and 'aria-label="New chat"' in new
+    # In words on a row of the list's width (2026-12-22: the third of four 15px glyphs was found by hovering
+    # each), and still quiet, so Send stays the tab's one filled action.
+    assert 'class="ghost chat-new-row"' in new and "New chat</button>" in head
+    assert "chat-new" not in head[: head.index('id="chat-sidebar-view"')] and head.index("</span>") < head.index('id="chat-new"')
     assert head.rstrip().endswith("</div>")
     text = "\n".join(p.read_text(encoding="utf-8") for p in CSS)
     # The old field-under-the-head rule (a 9rem floor) is gone, not overridden.
@@ -6403,7 +6406,8 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert 'field.className = "search-field list-filter hidden"' in body
     assert 'event.key === "Escape"' in body and "list-filter-empty" in body
     wiring = frontend_text("reveal-targets.js")
-    assert "listFilter(list, { label: \"Filter shortcuts\" })" in wiring.split("function buildShortcutList", 1)[1][:4000]
+    # `rows` since 2026-12-22: the sets' headings are not rows to filter.
+    assert "listFilter(list, { label: \"Filter shortcuts\", rows: " in wiring.split("function buildShortcutList", 1)[1][:4000]
     spaces = (ROOT / "frontend" / "js" / "spaces-find.js").read_text(encoding="utf-8")
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()
@@ -7092,9 +7096,11 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     The markup names up to eight groups in short words; `syncPaneTabs` runs as the
     row is wired, sets each tab's word to its group's heading, adds a tab for a
     group the markup left out (Your data 13, Account 11) and keeps the row in the
-    page's order, and the row is never four sticky lines: it wraps (a sideways
-    scroll with no bar hid Appearance's tabs 6 to 8 at 1440, UI pass
-    2026-12-21) and a row past two lines takes `data-tall` and stops sticking.
+    page's order. The row is one line that scrolls and always sticks (the owner,
+    2026-12-22: "some settings pages quick nav sections are quite tall and also
+    they arent all sticky", then "a horizontal scroll bar ... sticky at the top
+    and it has arrows on wither side"): this replaces wrapping and the two-line
+    `data-tall` rule of 2026-12-21.
     The sweep that opens every pane and compares the words is the measurement;
     this holds the wiring."""
     panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
@@ -7103,13 +7109,16 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "function syncPaneTabs()" in wire
     assert wire.index("    syncPaneTabs();") < wire.index("const tabs = () =>")
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
-    # The row wraps instead of scrolling: INBOX 622 (nothing in Settings scrolls sideways, held by
-    # test_settings_no_sideways) is the owner's older decision and L-general-569 offered "or a two-line row".
-    assert "flex-wrap: wrap" in rule and "overflow-x" not in rule
-    assert 'nav.toggleAttribute("data-tall", tall)' in wire and "const tall = lines > 2;" in wire
-    tall = css[css.index("#settings-modal .settings-section > .pane-tabs[data-tall] {") :].split("}", 1)[0]
-    assert "position: static" in tall
+    anatomy = (ROOT / "frontend" / "css" / "popup-anatomy-lazy.css").read_text(encoding="utf-8")
+    rule = anatomy[anatomy.index("\n.pane-tabs {") :].split("}", 1)[0]
+    assert "overflow-x: auto" in rule and "flex-wrap" not in rule
+    assert "data-tall" not in css and "data-tall" not in panes
+    # the strip is in the pane tools, reached through the kit (its file was over the size bound)
+    tools = (ROOT / "frontend" / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")
+    strip = tools[tools.index("SettingsControlsKit.paneTabsStrip = (nav) => {") :].split("\n  };\n", 1)[0]
+    # the scroll row recipe: the fades, the arrows, and a box that sticks with both
+    assert 'nav.classList.add("edge-fade", "scroll-row")' in strip and "edgeFadeWire(nav)" in strip
+    assert "const centre = SC.paneTabsStrip(nav);" in wire
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
@@ -7659,6 +7668,7 @@ BORDERLESS_ICON_LED = {
     r"\.disclosure-row": "a disclosure: its caret leads",
     r"\.tour-row|\.doc-template-choice": "a whole row or tile is the target, its icon leads",
     r"\.graph-link-peek-notes": "a list row in the peek, its note's icon leads",
+    r"\.chat-dock-more-panel": "a row of the composer's options panel, an icon each",
 }
 
 
@@ -7969,13 +7979,13 @@ def test_a_panel_fold_is_a_full_width_row_closed_as_open():
     for name, sel, body in every:
         for one in sel.split(","):
             one = one.strip()
-            if one.endswith((".fold-summary", ".agent-step-group-summary", ".chat-sources-summary")) and "[open]" not in one:
+            if one.endswith((".fold-summary", ".chat-sources-summary")) and "[open]" not in one:
                 m = re.search(r"(?<![-\w])(?:max-)?width\s*:\s*([^;]+)", body)
                 assert not m or m.group(1).strip() in {"100%", "auto"}, (name, one, m.group(0))
     chat = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
     assert re.search(r"\.chat-sources-summary::before\s*\{\s*order:\s*1;\s*margin-inline-start:\s*auto", chat)
     disclosure = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
-    assert ":is(.fold-summary, .agent-step-group-summary)::after" in disclosure
+    assert ".fold-summary::after" in disclosure
     for name, sel, body in every:
         if "[open] > .fold-summary" in sel and ".thinking-fold" in sel + ".thinking-fold":
             assert "width: auto" not in body, (name, sel, "an open-only width means closed differs")
@@ -8782,7 +8792,7 @@ def test_the_capture_strip_recipe_holds() -> None:
     assert extras.index('"ph:plus Insert"') < extras.index("doc-toolbar-pair"), (
         "the row folds from its end, so Insert must come before the Undo and Indent pairs"
     )
-    assert "document.fonts?.ready?.then(fitDocToolbars)" in docs, "a late font must refit the strip"
+    assert 'document.fonts?.addEventListener?.("loadingdone", fitDocToolbars)' in docs, "a late font must refit the strip"
     #: The note's Live, Source and Read switch (L-documents-53) sat in the strip as a `.seg` well: 40px
     #: tall beside 32px tools, every segment filled and the chosen one rimmed (the owner: a grey pill that
     #: pushed Insert to a hidden line). In the strip it is the strip's own buttons, the chosen one in the
@@ -9440,8 +9450,8 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
 
 def test_a_pane_tab_label_is_never_zero_sized() -> None:
     """L-ui-modernisation-602: below 600 the jump row's words were set to
-    `font-size: 0`, so eight bare icons were all a phone showed. The row wraps
-    with its words instead (nothing in Settings scrolls sideways)."""
+    `font-size: 0`, so eight bare icons were all a phone showed. The row keeps
+    its words and scrolls instead."""
     for path in (ROOT / "frontend" / "css").glob("*.css"):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
@@ -9819,3 +9829,26 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_form_in_an_answer_is_the_form_card():
+    """L-chat-2239: a chat form is drawn from a spec with `.field`, as text, and only ever by ask-form.js."""
+    js = (ROOT / "frontend" / "js" / "ask-form.js").read_text(encoding="utf-8")
+    assert 'className = "field"' in js and "tool-confirm chat-form" in js
+    assert "innerHTML" not in js and "insertAdjacentHTML" not in js
+    assert 'lazyScript("/js/ask-form.js")' in (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+
+
+def test_a_filing_field_wears_its_label_above_its_row() -> None:
+    """Capture's labels sat in a loose left column with their controls wrapped raggedly under them (design pass,
+    2026-12-22). Each `.capture-field` is a label, then one row, and the label names what is under it."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    fields = re.findall(r'<div class="capture-field(?: [^"]*)?"([^>]*)>\s*<(label|span)([^>]*)>[^<]+</\2>\s*<div class="capture-field-row', page)
+    assert len(fields) == len(re.findall(r'class="capture-field[ "]', page)) == 3
+    for field, tag, label in fields:
+        assert "capture-field-label" in label
+        if tag == "label":
+            assert 'for="' in label
+        else:
+            named = re.search(r'id="([^"]+)"', label).group(1)
+            assert 'role="group"' in field and f'aria-labelledby="{named}"' in field

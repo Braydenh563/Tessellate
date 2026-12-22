@@ -3,6 +3,15 @@
 // paint does not parse them (L-general-153). Bundle `captureSave` (lazy-entries.js); `saveEntry`, `saveEntryAsDraft`
 // and `watchFiling` are `installStandIns` stand-ins, so the first Save, Ctrl+Enter or filing watch loads it.
 
+function clearStagedImages() {
+  for (const image of captureStagedImages) {
+    //: An object URL is a document-lifetime reference to the bytes; dropping
+    //: the array alone leaks them for as long as the tab is open.
+    if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
+  }
+  captureStagedImages = [];
+}
+
 // Human explanations of how a note was filed ("visuals of what happened").
 // A "go to it" link beside the save confirmation. Replaced each save, and
 // cleared as soon as you start typing the next note.
@@ -325,7 +334,7 @@ async function saveEntry() {
   if (saveEntry.busy) return;
   saveEntry.busy = true;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
-  const category = await resolveCategoryChoice($("entry-category"));
+  let category = await resolveCategoryChoice($("entry-category"));
   if (category === undefined) {
     saveEntry.busy = false;
     return;
@@ -341,7 +350,9 @@ async function saveEntry() {
   // either way: there is nothing to wait for.
   const deferFiling = !category && (prefsCache?.background_filing ?? true);
 
-  const payload = { content, tags, category, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...createNoteSafely.lock?.ask() };
+  const guessed = [...$("capture-defaults").children].filter((c) => c.offsetParent).map((c) => c.value);
+
+  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.

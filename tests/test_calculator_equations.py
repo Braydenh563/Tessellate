@@ -256,3 +256,24 @@ def test_the_scientific_mode_is_a_seg_with_its_own_keys_and_no_eval() -> None:
     topic = next(t for t in help_topics_more.MORE_TOPICS if t["id"] == "calculator")
     assert "Scientific" in topic["body"] and "Radians" in topic["body"] and "memory" in topic["body"]
     assert "Scientific adds" in KIT
+
+
+def test_a_slash_hint_on_a_tool_row_finds_that_row():
+    """L-documents-2560: the Convert units row showed "/calc", which in a text
+    box lists the Calculator row only. A "/word" hint is in the row's own name or keywords."""
+    tools = PANES.split("const POPUP_TOOLS = [", 1)[1].split("\n];", 1)[0]
+    checked = 0
+    for row in tools.split("\n  },"):
+        keys = re.search(r'keys: "([^"]*)"', row)
+        for chord in keys.group(1).split(" or ") if keys else []:
+            if chord.startswith("/"):
+                words = " ".join(re.findall(r'(?:name|keywords): "([^"]*)"', row)).lower().split()
+                assert chord[1:] in words, f"{chord} does not find its own row"
+                checked += 1
+    assert checked >= 2
+
+
+def test_the_slash_menu_leads_with_recently_used_rows():
+    editor = frontend_text("editor.js")
+    assert 'group: "Recent", recentOf: row.id' in editor
+    assert 'editorRememberBlock(item.recentOf || item.id)' in editor

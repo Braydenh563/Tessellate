@@ -48,6 +48,13 @@ def test_it_is_lazy_one_switch_and_accept_rate_kept():
     assert "chatGhostTally" in SRC and '"Tab"' in SRC and '"Escape"' in SRC
 
 
+def test_sending_takes_the_word_away():
+    """Enter empties the box without an `input` event: "ning" (planning) stood over an empty composer while the
+    answer was written (measured 2026-12-22 at 1440 and 1024)."""
+    keydown = SRC.split('addEventListener("keydown"', 1)[1]
+    assert keydown.index('event.key === "Enter") return chatGhostHide()') < keydown.index("event.shiftKey")
+
+
 def test_the_quick_note_and_capture_card_complete_inside_their_own_surface():
     """L-chat-156: a modal's top layer hides a span on the body, so the ghost is appended inside the dialog
     or the capture card (measured 2026-11-14: quick note ghost at 625,395 inside #quick-note, card body

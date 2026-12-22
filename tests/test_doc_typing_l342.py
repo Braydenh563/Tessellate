@@ -149,7 +149,7 @@ const hideDocComplete = () => { docCompleteMatches = []; };
 const editorMenuState = { open: false };
 const docCompleteRowsAt = () => rows;
 const docFillAt = () => null;
-const docLiftToViewport = () => {}, docPlaceFixed = () => {};
+const docTuneSeen = () => {}, docLiftToViewport = () => {}, docPlaceFixed = () => {};
 const docCompletePlace = () => ({ left: 0, top: 0 });
 const applyDocComplete = (box, match) => applied.push([box.id, match.word]);
 """

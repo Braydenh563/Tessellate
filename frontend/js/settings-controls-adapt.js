@@ -8,17 +8,27 @@
   //: Undo asks the server to put it back; Redo repeats the request.
   async function adaptChange(label, method, path, body, redraw) {
     const send = () => apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
-    let token = (await send()).undo;
-    await redraw();
+    //: The home page asks again for what it has learned, after an Undo or a Redo as well.
+    const show = async () => {
+      dashLayout.home?.forget();
+      await redraw();
+    };
+    let token;
+    try {
+      token = (await send()).undo;
+    } catch (error) {
+      return adaptSay(error);
+    }
+    await show();
     pushUndo(
       label,
       async () => {
         if (token) await api(`/adapt/undo/${encodeURIComponent(token)}`, { method: "POST" });
-        await redraw();
+        await show();
       },
       async () => {
         token = (await send()).undo;
-        await redraw();
+        await show();
       }
     );
   }
@@ -35,6 +45,14 @@
     why.textContent = item.why;
     const menuRows = [];
     const path = `/adapt/${encodeURIComponent(source.id)}/${encodeURIComponent(item.id)}`;
+    for (const [way, step, icon] of [["more", 1, "ph:plus"], ["less", -1, "ph:minus"]]) {
+      if (!item[way]) continue;
+      menuRows.push({
+        label: `${icon} ${item[way]}`,
+        title: item[way],
+        run: () => adaptChange("Adjust what it learned", "POST", `${path}/adjust`, { step }, redraw),
+      });
+    }
     if (source.can_edit) {
       menuRows.push({ label: "ph:pencil-simple Edit", title: "Change these words", run: () => adaptEditing(li, words, item, path, redraw) });
     }
@@ -50,6 +68,60 @@
     return li;
   }
 
+  function adaptSay(error) {
+    const note = $("adapt-status");
+    note.textContent = String(error?.message || error);
+    note.classList.remove("hidden");
+  }
+
+  //: A field (or the source's choices) and Add, under a source that takes new items.
+  function adaptAdder(source, redraw) {
+    const row = document.createElement("div");
+    row.className = "row align-center adapt-add";
+    const field = document.createElement(source.choices.length ? "select" : "input");
+    if (source.choices.length) {
+      for (const choice of source.choices) field.add(new Option(choice.label, choice.value));
+    } else {
+      field.type = "text";
+      field.maxLength = 40;
+      field.placeholder = "A word to suggest";
+    }
+    field.setAttribute("aria-label", `Add to ${source.label.toLowerCase()}`);
+    const add = smallButton("ph:plus Add", `Add to ${source.label.toLowerCase()}`, async () => {
+      const text = field.value.trim();
+      if (!text) return;
+      await adaptChange(`Add to ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}`, { text }, redraw);
+    }, true);
+    field.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") add.click();
+    });
+    row.append(field, add);
+    return row;
+  }
+
+  //: The writing sources under one heading, with Reset all and the two places that are not repeated here.
+  function adaptWriting(sources, redraw) {
+    const block = document.createElement("div");
+    block.className = "adapt-writing";
+    const head = document.createElement("div");
+    head.className = "row align-center adapt-source-head";
+    const title = document.createElement("h3");
+    title.textContent = "What it learned about your writing";
+    head.appendChild(title);
+    if (sources.some((source) => source.items.length)) {
+      head.appendChild(smallButton("ph:arrow-counter-clockwise Reset all", "Forget all word suggestions and answer styles", () =>
+        adaptChange("Reset what it learned about your writing", "POST", "/adapt/group/writing/reset", null, redraw), true));
+    }
+    const links = document.createElement("div");
+    links.className = "row align-center adapt-links";
+    links.append(
+      smallButton("ph:book-open Writing guides", "Open Settings, Skills", () => openSettingsModal("skills"), true),
+      smallButton("ph:brain What it remembers", "Open Settings, What it remembers", () => openSettingsModal("memory"), true)
+    );
+    block.append(head, ...sources.map((source) => adaptSection(source, redraw)), links);
+    return block;
+  }
+
   //: The words become a field with Save and Cancel; Enter saves, Escape cancels.
   function adaptEditing(li, words, item, path, redraw) {
     const field = document.createElement("input");
@@ -60,13 +132,7 @@
     const save = smallButton("Save", "Keep this change", async () => {
       const text = field.value.trim();
       if (!text) return;
-      try {
-        await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw);
-      } catch (error) {
-        const note = $("adapt-status");
-        note.textContent = String(error?.message || error);
-        note.classList.remove("hidden");
-      }
+      await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw);
     }, false);
     const cancel = smallButton("Cancel", "Leave it as it was", () => redraw(), true);
     field.addEventListener("keydown", (event) => {
@@ -95,6 +161,7 @@
       }, true));
     }
     group.appendChild(head);
+    if (source.can_add) group.appendChild(adaptAdder(source, redraw));
     if (!source.items.length) {
       const empty = document.createElement("p");
       empty.className = "muted empty-line";
@@ -118,7 +185,16 @@
     box.checked = Boolean(data.on);
     $("adapt-off-note").classList.toggle("hidden", data.on);
     $("adapt-status").classList.add("hidden");
-    host.replaceChildren(...data.sources.map((source) => adaptSection(source, renderAdapt)));
+    //: The writing suggestions rank by the client's copy of the weights: keep it what the server now holds.
+    if (typeof prefsCache === "object" && prefsCache) {
+      const prefs = await apiJson("/preferences").catch(() => null);
+      if (prefs) prefsCache.word_tune = prefs.word_tune;
+    }
+    const writing = data.sources.filter((source) => source.group === "writing");
+    host.replaceChildren(
+      adaptWriting(writing, renderAdapt),
+      ...data.sources.filter((source) => source.group !== "writing").map((source) => adaptSection(source, renderAdapt))
+    );
     if (!box.dataset.wired) {
       box.dataset.wired = "1";
       box.addEventListener("change", async () => {

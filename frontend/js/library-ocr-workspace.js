@@ -774,7 +774,11 @@ let ocrReadersLoading = Promise.resolve();
 //: by the memory on the next refresh of the list (an install finishing).
 const OCR_READER_KEY = "tessellate.ocr.reader";
 
-function ocrLoadReaders() {
-  ocrReadersLoading = ocrLoadReadersNow();
+function ocrLoadReaders(settled = false) {
+  ocrReadersLoading = ocrLoadReadersNow(settled ? "/ocr-readers?settled=1" : "/ocr-readers");
+  //: `checking`: that was the last answer, with the server still looking (a hung model runner, 5 s): painted now, asked once more.
+  ocrReadersLoading.then(() => {
+    if (ocrReaders?.checking && !settled) ocrLoadReaders(true);
+  });
   return ocrReadersLoading;
 }

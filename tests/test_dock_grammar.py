@@ -87,6 +87,8 @@ ON_THE_GRAMMAR = {
     "goals",
     #: The Notes tab's Tasks sub-tab (tasks-view.js, L-general-992).
     "tasks",
+    #: The Notes tab's Promises sub-tab (promises-view.js).
+    "promises",
     "timeline",
     "reminders",
     # The Notes tab's Writing room sub-tab (WORLD_CLASS_PLAN D16): its head

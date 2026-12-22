@@ -65,3 +65,10 @@ def test_the_editor_menus_get_a_row_for_every_tool():
     text = frontend_text("editor.js")
     assert text.count("POPUP_TOOLS.map(") == 1 and "for (const tool of POPUP_TOOLS) {" in text
     assert 'id: "chat-equation"' in text and 'id: "equation"' in text
+
+
+def test_a_note_row_is_found_by_the_command_its_hint_names():
+    #: L-documents-2560: Convert's chip said "/calc", and "/calc" in a note listed only the calculator.
+    text = frontend_text("editor.js")
+    loop = text[text.index("for (const tool of POPUP_TOOLS) {") :].split("\n  }\n", 1)[0]
+    assert "tool.keys.match(" in loop

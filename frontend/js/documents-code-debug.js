@@ -545,7 +545,7 @@ docRunPanel.parts = {
     return b;
   },
 
-  //: The head: the tabs and the run's status as its identity, then the actions.
+  //: The head: the tabs as its identity, then the run's status and the actions.
   head() {
     const head = document.createElement("div");
     head.className = "cm-run-head dock";
@@ -558,10 +558,13 @@ docRunPanel.parts = {
     const status = document.createElement("span");
     status.className = "cm-run-status";
     status.setAttribute("role", "status");
-    identity.append(tabList, status);
+    identity.append(tabList);
     const actions = document.createElement("div");
     actions.className = "dock-actions cm-run-actions";
     const made = this.actions();
+    //: The status is on the actions' row, so where the tabs need the whole line (a phone, a window at 200%) the two rows are
+    //: tabs, then what happened and what to do next. It was a 13px chip under the first icon at 720.
+    actions.append(status);
     actions.append(made.live, made.stdinButton, made.tests, made.query, made.again, made.stopButton, made.clear, made.help, made.close);
     head.append(identity, actions);
     return { head, tabList, status, ...made };

@@ -34,8 +34,12 @@ SPACES_JS = (ROOT / "frontend" / "js" / "spaces-find.js").read_text(encoding="ut
 
 def test_each_space_action_names_its_space():
     assert "this space" not in SPACES_JS.split("function spaceMenuOption", 1)[1].split("\n}\n", 1)[0]
-    for label in ("`Rename ${name}`", "`Delete ${name}`", "`Hide ${name} from All spaces`"):
-        assert label in SPACES_JS
+    # Design pass 1222: the strip of icon buttons each row carried is one kebab, so the space is
+    # named once, on the button, and the rows inside it are plain verbs.
+    row = SPACES_JS.split("function spaceMenuOption", 1)[1].split("\n}\n", 1)[0]
+    assert "kebabMenu(items, `Actions for ${name}`)" in row
+    for label in ("Rename", "Delete", "Hide from All spaces"):
+        assert f" {label}\"" in row
 
 
 @pytest.mark.parametrize("name", ["ALL", "all spaces", " All  Spaces ", "Everything"])

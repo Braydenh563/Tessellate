@@ -96,6 +96,8 @@ def test_each_sentence_is_an_act_with_no_model(said, intent):
         ("start dictation", "dictate"),
         ("create a board", "board-create"),
         ("make a new board", "board-create"),
+        ("make a mind map", "board-create"),
+        ("set up a whiteboard", "board-create"),
         ("start a document", "doc-new"),
         ("start a document called Budget", "doc-new"),
         ("clip https://example.com/page", "clip"),
@@ -120,7 +122,7 @@ def test_the_navigate_event_carries_the_link_and_the_title(client, notebook):
     assert nav == {**nav, "surface": "doc-new", "title": "Budget"}
     assert "Budget" in _said(doc) and "Create" in _said(doc)
     assert _said(doc) == _said(_turn(client, "start a document called Budget"))
-    for typed in ("/journal", "/daily", "/dictate", "create a board"):
+    for typed in ("/journal", "/daily", "/dictate", "create a board", "make a mind map"):
         events = _turn(client, typed)
         nav = next(e for e in events if e.get("type") == "navigate")
         assert _said(events).strip() == place_acts.LINES[nav["surface"]], typed
