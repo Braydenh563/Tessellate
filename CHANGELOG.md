@@ -18,7 +18,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a question you send, or edit and resend, while reading further up is shown with its answer; the page stayed where it was, with both out of sight.
 - Chat: your picture shows once beside a question after a reload, not twice.
 - Reloading the page while an answer is being written keeps the words it had, with Continue, instead of losing the answer. Messages still waiting come back in the box, and a new chat gets its short name again after its first answer.
-- "Rename this chat" or "pin this chat" in Ask says the chat is the one open in the Chat tab, or that none is open there (L-chat-2427).
+- "Rename this chat" or "pin this chat" in Ask says the chat is the one open in the Chat tab, or that none is open there (L-chat-3242).
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
