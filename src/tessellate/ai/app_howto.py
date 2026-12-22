@@ -46,6 +46,8 @@ _USE_WORDS = 3
 #: Verbs of doing and small words: what is asked is the thing, not these.
 _DOING = frozenset("make create start begin open find work do does get set build write add use using run".split())
 _SMALL = frozenset("the a an my some this that it its me with for to of in on and up out from all".split())
+#: Three-letter words that name no thing, for the readings where a short word may be the thing ("eye contact").
+_SHORT_SMALL = _SMALL | frozenset("app see old new now any one two you your our put fix let ask who why how was are did has had can not off way".split())
 
 #: The tools a vague ask is pointed to: the Guide's topics, in its own order.
 STARTER_TOPICS = ("capture", "ask-chat", "skills", "reminders")
@@ -83,18 +85,20 @@ def _holds(rest: str, topic: dict) -> bool:
     return _says_all(rest, [str(topic.get("id", "")).replace("-", " "), *topic.get("keywords", ()), str(topic.get("body", ""))])
 
 
-def _says_all(rest: str, texts: list[str]) -> bool:
+def _says_all(rest: str, texts: list[str], short: bool = False) -> bool:
     said = " ".join(texts).lower()
-    wanted = [w for w in re.findall(r"[a-z]+", rest.lower()) if len(w) >= 4 and w not in _DOING and w not in _SMALL]
+    least, small = (3, _SHORT_SMALL) if short else (4, _SMALL)
+    wanted = [w for w in re.findall(r"[a-z]+", rest.lower()) if len(w) >= least and w not in _DOING and w not in small]
     return bool(wanted) and all(re.search(rf"\b{re.escape(w[:4])}", said) for w in wanted)
 
 
 def notes_say(question: str, texts: list[str]) -> bool:
     """The found notes say every word asked: "how do I start a conversation"
     with a social skills guide on it, or "try physics" with physics notes, is
-    the notes' answer, not the Guide's (L-chat-480)."""
+    the notes' answer, not the Guide's (L-chat-480). Short words count: "eye contact" in the notes is not the
+    Contacts page (L-chat-2423)."""
     read = asked(question)
-    return bool(read and read[1]) and not _names_tool(read[1]) and _says_all(read[1], texts)
+    return bool(read and read[1]) and not _names_tool(read[1]) and _says_all(read[1], texts, short=True)
 
 
 def _names_tool(rest: str) -> bool:
@@ -104,7 +108,7 @@ def _names_tool(rest: str) -> bool:
     from tessellate.ai import help_chat
 
     topics = help_chat.topics_for(f"how do I {rest}")
-    return bool(topics) and _says_all(rest, [str(topics[0].get("id", "")).replace("-", " ")])
+    return bool(topics) and _says_all(rest, [str(topics[0].get("id", "")).replace("-", " ")], short=True)
 
 
 def _surface(badge: dict) -> str:
