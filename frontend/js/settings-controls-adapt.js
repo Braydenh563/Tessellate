@@ -1,5 +1,5 @@
-// settings-controls-adapt.js: Settings, Adapt to me: everything learned, one list per source from GET /adapt (L-world-class-2074).
-// The page draws whatever the backend registry (ai/adapt.py) holds, so a new learned source needs no code here. Wrapped, sharing `window.SettingsControlsKit` (`SC`), after settings-controls-learned.js in the `settingsControls` bundle.
+// settings-controls-adapt.js: Settings, What it knows about you: what it learned from you, one list per source from GET /adapt (L-world-class-2074), and forgetting everything (L-ui-modernisation-2868).
+// The group draws whatever the backend registry (ai/adapt.py) holds, so a new learned source needs no code here. Wrapped, sharing `window.SettingsControlsKit` (`SC`), after settings-controls-learned.js in the `settingsControls` bundle.
 
 (() => {
   const SC = window.SettingsControlsKit;
@@ -37,12 +37,12 @@
   //: A redraw replaces every row and field, so focus fell to <body>. It goes back to the row's menu, else the row
   //: now in its place (`at`), else the add box (where it goes after Add: no row is named), else the source's heading.
   function adaptRefocus(sourceId, itemId, at) {
-    const group = $("adapt-sources").querySelector(`[data-source="${CSS.escape(sourceId)}"]`);
+    const group = [$("adapt-sources"), $("told-style")].map((host) => host?.querySelector(`[data-source="${CSS.escape(sourceId)}"]`)).find(Boolean);
     if (!group) return;
     const rows = [...group.querySelectorAll(".adapt-item")];
     const row = rows.find((li) => li.dataset.item === itemId) || rows[Math.min(at, rows.length - 1)];
     const target = row?.querySelector(".kebab-opener") || group.querySelector(".adapt-add input, .adapt-add select");
-    const head = !target && group.querySelector("h3");
+    const head = !target && group.querySelector("h4");
     if (head) head.tabIndex = -1;
     (target || head)?.focus();
   }
@@ -117,27 +117,96 @@
     return row;
   }
 
-  //: The writing sources under one heading, with Reset all and the two places that are not repeated here.
-  function adaptWriting(sources, redraw) {
-    const block = document.createElement("div");
-    block.className = "adapt-writing";
-    const head = document.createElement("div");
-    head.className = "row align-center adapt-source-head";
-    const title = document.createElement("h3");
-    title.textContent = "What it learned about your writing";
-    head.appendChild(title);
-    if (sources.some((source) => source.items.length)) {
-      head.appendChild(smallButton("ph:arrow-counter-clockwise Reset all", "Forget all word suggestions and answer styles", () =>
-        adaptChange("Reset what it learned about your writing", "POST", "/adapt/group/writing/reset", null, redraw, () => adaptRefocus(sources[0].id)), true));
+  //: **What it remembers, one row per line** (L-ui-modernisation-2868): Adapt to me listed the same lines a second time with
+  //: Edit and a step up or down. Those are in the line's own menu, over where it is kept.
+  function toldActions(pref, row, words, redraw) {
+    const path = `/adapt/${pref.styled ? "style" : "memory"}/${pref.id}`;
+    const back = () => $("memory-list").querySelector(`[data-told="${pref.id}"] .kebab-opener`)?.focus();
+    const steps = [["more", 1, "ph:plus"], ["less", -1, "ph:minus"]].filter(([way]) => pref[way]).map(([way, step, icon]) => ({
+      label: `${icon} ${pref[way]}`,
+      title: pref[way],
+      run: () => adaptChange("Adjust what it remembers", "POST", `${path}/adjust`, { step }, redraw, back),
+    }));
+    const edit = () => {
+      row.replaceChildren(words);
+      adaptEditing(row, words, { text: pref.content }, path, redraw, back);
+    };
+    return [{ label: "ph:pencil-simple Edit", title: "Change these words", run: edit }, ...steps];
+  }
+
+  //: The answer styles to pick from, and Forget all of these, under the lines they add to and empty.
+  function drawTold(sources) {
+    const [memory, style] = ["memory", "style"].map((id) => sources.find((source) => source.id === id));
+    const redraw = () => Promise.all([renderMemorySettings(), renderAdapt()]);
+    const pick = document.createElement("div");
+    if (style) {
+      pick.dataset.source = "style";
+      const label = document.createElement("p");
+      label.className = "stacked-label";
+      label.textContent = "Or pick an answer style";
+      pick.append(label, adaptAdder(style, redraw));
     }
-    const links = document.createElement("div");
-    links.className = "row align-center adapt-links";
-    links.append(
-      smallButton("ph:book-open Writing guides", "Open Settings, Skills", () => openSettingsModal("skills"), true),
-      smallButton("ph:brain What it remembers", "Open Settings, What it remembers", () => openSettingsModal("memory"), true)
+    $("told-style").replaceChildren(pick);
+    const full = [memory, style].filter((source) => source?.items.length);
+    $("told-reset").replaceChildren(...(full.length ? [smallButton("ph:arrow-counter-clockwise Forget all of these", "Forget every line it remembers", () =>
+      forgetMany("Forgot what it remembers", full.map((source) => ({ path: `/adapt/${source.id}/reset` })), redraw), true)] : []));
+  }
+
+  //: Several resets as one step on the undo stack: Undo puts them back last first, since a later one may hold what an
+  //: earlier one had already emptied. One that fails stops the rest, says so, and what was done can still be undone.
+  async function forgetMany(label, steps, redraw) {
+    let ok = true;
+    const run = async () => {
+      const backs = [];
+      try {
+        for (const { path, method = "POST", body, restore } of steps) {
+          const got = await apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
+          const token = got?.undo || got?.undo_token;
+          if (token) backs.push(restore ? [restore, { token }] : [`/adapt/undo/${encodeURIComponent(token)}`]);
+        }
+      } catch (error) {
+        ok = false;
+        toast(error.message, true);
+      }
+      dashLayout.home?.forget();
+      await redraw();
+      return backs;
+    };
+    let backs = await run();
+    if (!backs.length) return ok;
+    pushUndo(
+      label,
+      async () => {
+        for (const [path, body] of backs.reverse()) await api(path, { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) });
+        await redraw();
+      },
+      async () => {
+        backs = await run();
+      }
     );
-    block.append(head, ...sources.map((source) => adaptSection(source, redraw)), links);
-    return block;
+    return ok;
+  }
+
+  //: The page's last button: what it remembers, what it learned from you and what it learned from your notes.
+  async function forgetEverything() {
+    let sources, marks;
+    try {
+      sources = (await apiJson("/adapt")).sources;
+      marks = (await apiJson("/learned/answer-verdicts")).count;
+    } catch (error) {
+      return toast(error.message, true);
+    }
+    const ok = await confirmDialog(
+      "Forget everything Atlas knows about you?\n\nWhat it remembers, what it learned from you and what it learned from your notes all go. Your notes and their history are untouched. " +
+        (marks ? "Undo brings it back, except the answers you marked not right." : "Undo brings it all back."),
+      { confirmLabel: "Forget everything" }
+    );
+    if (!ok) return;
+    const steps = sources.filter((source) => source.can_reset && source.items.length).map((source) => ({ path: `/adapt/${source.id}/reset` }));
+    if (marks) steps.push({ path: "/learned/answer-verdicts", method: "DELETE" });
+    steps.push({ path: "/learned", method: "DELETE", body: { confirm: true }, restore: "/learned/unforget" });
+    const redraw = () => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()]);
+    if (await forgetMany("Forgot everything it knows", steps, redraw)) toast("Forgotten. Your notes are exactly as they were.");
   }
 
   //: The words become a field with Save and Cancel; Enter saves, Escape cancels.
@@ -166,12 +235,12 @@
 
   function adaptSection(source, redraw) {
     const group = document.createElement("section");
-    group.className = "settings-group adapt-source";
+    group.className = "adapt-source";
     group.dataset.source = source.id;
     const head = document.createElement("div");
     head.className = "row align-center adapt-source-head";
-    const title = document.createElement("h3");
-    title.className = "inline-h3";
+    const title = document.createElement("h4");
+    title.className = "setting-subhead";
     title.textContent = source.label;
     head.appendChild(title);
     if (source.can_reset && source.items.length) {
@@ -181,6 +250,8 @@
     }
     group.appendChild(head);
     if (source.can_add) group.appendChild(adaptAdder(source, redraw));
+    //: Kept beside the words it learned (L-documents-2680): the guides are the other half of how it writes.
+    if (source.id === "words") group.appendChild(smallButton("ph:book-open Writing guides", "Open Settings, Skills", () => openSettingsModal("skills"), true));
     if (!source.items.length) {
       const empty = document.createElement("p");
       empty.className = "muted empty-line";
@@ -209,13 +280,14 @@
       const prefs = await apiJson("/preferences").catch(() => null);
       if (prefs) prefsCache.word_tune = prefs.word_tune;
     }
-    //: A box per source saying "nothing here yet" was the whole page on a new notebook (2026-12-22): outside the
-    //: writing block, a source with rows (or a field to add one) is a group, and the rest are one line that names them.
-    const writing = data.sources.filter((source) => source.group === "writing");
-    const others = data.sources.filter((source) => source.group !== "writing");
+    //: A box per source saying "nothing here yet" was the whole page on a new notebook (2026-12-22): a source with rows (or a field to add one) is a group, and the rest are one line that names them.
+    //: What it remembers has the group above to itself, one row a line.
+    drawTold(data.sources);
+    const others = data.sources.filter((source) => source.id !== "memory" && source.id !== "style");
     const some = others.filter((source) => source.items.length || source.can_add);
     const none = others.filter((source) => !some.includes(source)).map((source) => source.label);
-    host.replaceChildren(adaptWriting(writing, renderAdapt), ...some.map((source) => adaptSection(source, renderAdapt)));
+    const redraw = () => Promise.all([renderAdapt(), SC.renderLearnedFromYou()]);
+    host.replaceChildren(...some.map((source) => adaptSection(source, redraw)));
     if (none.length) {
       const line = document.createElement("p");
       line.className = "muted empty-line";
@@ -229,7 +301,7 @@
         const was = !box.checked;
         await put(box.checked);
         pushUndo(
-          "Adapt to me",
+          "Learn from what I do",
           async () => {
             await put(was);
             await renderAdapt();
@@ -244,5 +316,6 @@
     }
   }
 
+  Object.assign(SC, { forgetEverything, toldActions });
   Object.assign(window, { renderAdapt });
 })();

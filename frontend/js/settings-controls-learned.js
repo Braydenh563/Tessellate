@@ -127,8 +127,8 @@
     //: this now" and a person looking for that is not going to read seven rows
     //: to find it.
     const master = learnedRow(
-      "Pause all learning",
-      "Nothing below runs while this is on. What has already been worked out is kept.",
+      "Pause everything below",
+      "What has already been worked out is kept.",
     );
     master.row.classList.add("learned-master");
     master.box.id = "learned-pause-all";
@@ -175,7 +175,7 @@
     if (banner) {
       banner.classList.toggle("hidden", !paused);
       banner.textContent = paused
-        ? `Paused. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable below.`
+        ? `Paused. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable above.`
         : "";
     }
   }
@@ -457,10 +457,13 @@
     }
   }
 
+  //: The corrections go with it, and what they taught is listed on the same page.
+  const learnedAndFromYou = () => Promise.all([renderLearned(), renderAdapt()]);
+
   async function learnedForget() {
     const ok = await confirmDialog(
-      "Forget everything the notebook has worked out?\n\nEvery derived claim, question and learned preference goes. Your notes, their history and everything you told it to remember are untouched. Undo brings it all back.",
-      { confirmLabel: "Forget it all" }
+      "Forget what it learned?\n\nEvery claim and question it worked out from your notes goes, and your corrections with them. Your notes, their history and what it remembers are untouched. Undo brings it all back.",
+      { confirmLabel: "Forget what it learned" }
     );
     if (!ok) return;
     try {
@@ -468,10 +471,10 @@
         method: "DELETE",
         body: JSON.stringify({ confirm: true }),
       });
-      pushTokenUndo("Forgot everything learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], renderLearned);
+      pushTokenUndo("Forgot what it learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], learnedAndFromYou);
       learnedOffset = 0;
       toast("Forgotten. Your notes are exactly as they were.");
-      renderLearned();
+      learnedAndFromYou();
     } catch (error) {
       toast(error.message, true);
     }
@@ -562,6 +565,7 @@
     $("learned-run-now")?.addEventListener("click", learnedRunNow);
     $("learned-export")?.addEventListener("click", learnedExport);
     $("learned-forget")?.addEventListener("click", learnedForget);
+    $("knows-forget")?.addEventListener("click", () => SC.forgetEverything());
     $("learned-bulk-delete")?.addEventListener("click", () => learnedBulk("delete"));
     $("learned-bulk-reset")?.addEventListener("click", () => learnedBulk("reset"));
     $("learned-bulk-done")?.addEventListener("click", () => {
@@ -793,6 +797,6 @@
     return drawn;
   };
 
-  Object.assign(SC, { wireLearnedSection });
+  Object.assign(SC, { wireLearnedSection, renderLearnedFromYou });
   Object.assign(window, { renderLearned });
 })();

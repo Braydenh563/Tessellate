@@ -312,7 +312,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger, set text size to large, hide the companion, be more brief, or change my persona to Coach (a near spelling finds the persona; a role such as the pirate persona is made and switched to); a card names the setting, and Undo puts it back. Its sections "
             "are grouped: AI (Models, Search and index, Personas, Skills, Tools "
-            "it can use, What it remembers, What it learned, Web search), "
+            "it can use, What it knows about you, Web search), "
             "Notebook (Profile, General, Templates, Import & export), Look and "
             "feel (Appearance, Keyboard shortcuts), Privacy and security "
             "(Account & security, Privacy), System (Packages, Background tasks, "
@@ -384,7 +384,7 @@ MORE_TOPICS: list[dict] = [
             "cut off shows as stopped, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
-            "learned, What may run, Model bench. Once a test has finished, the "
+            "knows about you, Stop or pause learning, Model bench. Once a test has finished, the "
             "bench in Settings, Models suggests that model with its scores, if it is installed and is "
             "not already the chat model: Use this one switches, Not now leaves it. When the stored chat model is "
             "not installed, the first launch picks the largest one that is, and "
@@ -413,9 +413,9 @@ MORE_TOPICS: list[dict] = [
             "button beside the word count is the same switch, and the cards "
             "sit under the text. It is off until you turn it on, "
             "remembered on this device, and can be switched off everywhere in "
-            "Settings, What it learned, What may run, Margin reader."
+            "Settings, What it knows about you, Stop or pause learning, Margin reader."
         ),
-        "badge": {"label": "What it learned", "section": "learned"},
+        "badge": {"label": "Stop or pause learning", "section": "memory", "target": "learned-switches-group"},
     },
     {
         "id": "web-clipper-bookmark",
@@ -484,7 +484,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, General, Simple mode: Show only Dashboard, Notes, Chat and "
             "Library. It hides the Graph, Timeline and Reminders tabs, the "
-            "Library's Boards & maps, What it learned and the advanced response "
+            "Library's Boards & maps and the advanced response "
             "settings until you want them. Nothing is turned off: every hidden "
             "place still opens from the command palette (Ctrl+K), and reminders "
             "still ring. It is remembered on this device; turn it off in the same place to bring the tabs back."
@@ -618,7 +618,7 @@ MORE_TOPICS: list[dict] = [
             "is on, the chat is not saved in the chat list and does not come "
             "back after a reload, the question is not offered again under Ask "
             "again, the notes it read are not counted as used, and the AI "
-            "neither reads what it was taught (Settings, What it remembers, and "
+            "neither reads what it was taught (Settings, What it knows about you, and "
             "what you said of insights and sentences) nor can save anything "
             "new about you. It still answers from your notes, and Agent mode "
             "still works on them. New chat, opening another chat, Delete this "
@@ -1018,7 +1018,7 @@ TOPIC_META: dict[str, dict] = {
     "documents": {"title": "Documents", "path": "Library tab, Documents"},
     "whiteboard": {"title": "Whiteboards", "path": "Library tab, Boards & maps"},
     "timeline": {"title": "The Timeline", "path": "Timeline tab"},
-    "memory": {"title": "What it remembers", "path": "Settings, What it remembers"},
+    "memory": {"title": "What it remembers", "path": "Settings, What it knows about you"},
     "spaces": {"title": "Spaces", "path": "The picker at the top of the sidebar"},
     "appearance": {"title": "Appearance", "path": "Settings, Appearance"},
     "statusbar": {"title": "The status bar", "path": "Settings, Appearance, Status bar"},
@@ -1080,7 +1080,7 @@ TOPIC_META: dict[str, dict] = {
     "faces": {"title": "Generated faces", "path": "Settings, Appearance, Atlas and faces"},
     "profile": {"title": "Your profile", "path": "Settings, Profile"},
     "tools-setting": {"title": "Tools it can use", "path": "Settings, Tools it can use"},
-    "learned": {"title": "What it learned", "path": "Settings, What it learned"},
+    "learned": {"title": "What it learned from your notes", "path": "Settings, What it knows about you"},
     "general-settings": {"title": "General settings", "path": "Settings, General"},
     "briefing": {"title": "Scheduled briefing", "path": "Settings, General, Briefing"},
     "currency-rates": {"title": "Currency rates", "path": "Settings, Search and index, Currency rates"},
@@ -1485,7 +1485,7 @@ MORE_TOPICS.append({
         "never shows that plan again, and a later note that shares the plan's "
         "words does the same on its own. A confirmed pattern's ... menu has Edit "
         "(your own words, or what it is about; its tag still reaches it), Not right "
-        "and Remove, each with an Undo, and a plan's Done. When two confirmed cards rest on the same notes, Merge puts the other into this one and its tag still reaches it; Settings, What it remembers lists every confirmed pattern with "
+        "and Remove, each with an Undo, and a plan's Done. When two confirmed cards rest on the same notes, Merge puts the other into this one and its tag still reaches it; Settings, What it knows about you lists every confirmed pattern with "
         "the day you confirmed it and its notes, to manage them in one place."
     ),
     "badge": {"label": "Dashboard", "tab": "dashboard"},

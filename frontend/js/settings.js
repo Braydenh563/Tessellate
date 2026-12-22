@@ -20,7 +20,7 @@
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
 //: rendered, in the DOM, and never shown. Found by driving it: the Extras
 //: panel had five rows in it and a nav button that appeared to do nothing.
-const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "learned", "adapt", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
+const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
 
 // Which settings section is on screen. The Background tasks list polls while
 // it is open, and needs to know that it is.
@@ -244,6 +244,9 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: when the control is not in the markup at all.
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
+  //: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
+  const named = $(`settings-${section}`);
+  if (named && !named.matches(".settings-section")) scrollToId ||= named.id;
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
@@ -330,9 +333,17 @@ async function openSettingsModal(section = "general", scrollToId = null) {
       //: when it began, and the pane grows under it; the end is checked and finished instantly.
       const settle = () => {
         const at = target.getBoundingClientRect();
-        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
+        const group = target.matches("details"); // a group is on screen when its heading is, clear of the bars that stick above it
+        const top = group ? nearestScrollParent(target).getBoundingClientRect().top + parseFloat(getComputedStyle(target).scrollMarginTop) - 2 : 0;
+        if (at.top < top || (group ? at.top : at.bottom) > innerHeight) target.scrollIntoView({ block: group ? "start" : "center" });
       };
-      document.addEventListener("scrollend", settle, { once: true, capture: true });
+      //: The jump row scrolls to its own tab as well: only the end of the pane's scroll counts.
+      const ended = (event) => {
+        if (!event.target.contains(target)) return;
+        document.removeEventListener("scrollend", ended, true);
+        settle();
+      };
+      document.addEventListener("scrollend", ended, true);
       setTimeout(settle, 2500);
       // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
@@ -341,12 +352,12 @@ async function openSettingsModal(section = "general", scrollToId = null) {
 
 //: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
 //: own surface carries (the morning card, a margin card, the question list,
-//: Rediscover) into Settings, What it learned, kept to `kind` when the surface
+//: Rediscover) into Settings, What it learned from your notes, kept to `kind` when the surface
 //: has one, so a wrong fact is fixed where it is met. The list is already
 //: filtered by `#learned-kind`; setting it and firing `change` is all it takes.
 openSettingsModal.learnedLink = function learnedLink(kind = "") {
   return smallButton("ph:sliders-horizontal Learned: manage", "Open what Atlas learned, to fix or remove a fact", async () => {
-    await openSettingsModal("learned");
+    await openSettingsModal("memory", "learned-kind");
     const filter = $("learned-kind");
     if (!filter) return;
     filter.value = kind;

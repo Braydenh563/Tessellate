@@ -542,6 +542,8 @@
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
 
     // Make it yours: Settings rows, each ringed in its pane
+    "learned-from-notes": { settings: "memory", el: "settings-learned" },
+    "learned-from-you": { settings: "memory", el: "settings-adapt" },
     "set-theme": { settings: "appearance", el: "theme-seg" },
     "set-accent": { settings: "appearance", el: "accent-swatches" },
     "set-typography": { settings: "appearance", el: "fontsize-seg" },
@@ -804,7 +806,9 @@
       }
     } else if (!inView) {
       const reduced = reducedMotionWanted();
-      shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center", inline: "nearest" });
+      //: A whole group lands on its heading: centred, one taller than the pane showed its middle.
+      const block = shown.matches("details") ? "start" : "center";
+      shown.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block, inline: "nearest" });
     }
     shown.classList.remove("feature-reveal");
     void shown.offsetWidth;

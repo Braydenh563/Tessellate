@@ -717,7 +717,7 @@ def _learned_checked(result: dict, args: dict) -> Said:
     parts = [part for part in (f"retired {retired}" if retired else "", f"flagged {flagged}" if flagged else "") if part]
     rows = [[{"retire": "Retired", "flag": "Flagged"}.get(row.get("action"), ""), cut_title(str(row.get("text", "")), 80), row.get("reason", "")] for row in result.get("items") or []]
     body = _table(["What", "Learned", "Why"], rows) if rows else ""
-    undo = " Undo for the retired ones is in Settings, What it learned." if retired else ""
+    undo = " Undo for the retired ones is in Settings, What it knows about you." if retired else ""
     return f"Checked what Atlas learned: {' and '.join(parts)}.{undo}", body, chips
 
 

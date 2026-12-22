@@ -279,7 +279,7 @@
         run.disabled = true;
         try {
           const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({}) });
-          if (reply.paused) toast("Reading on its own is switched off in Settings, What it learned.");
+          if (reply.paused) toast("Reading on its own is switched off in Settings, What it knows about you.");
         } catch (error) {
           toast(error.message, true);
         }

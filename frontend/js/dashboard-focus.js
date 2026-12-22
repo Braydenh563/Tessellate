@@ -681,7 +681,7 @@
             return toast(error.message, true);
           }
           if (token) offerUndo(name, said, back, press);
-          else toast("Adapt to me is off, so nothing was learned.");
+          else toast("Learn from what I do is off, so nothing was learned.");
         },
       }));
     },

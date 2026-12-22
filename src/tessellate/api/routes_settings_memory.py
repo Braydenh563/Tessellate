@@ -13,7 +13,7 @@ from tessellate.api import paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import memory
+from tessellate.ai import adapt_writing, chat_directives, memory
 from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.repo import preferences as preferences_repo
@@ -94,6 +94,9 @@ def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
         "source": getattr(row, "source", "") or "",
         "source_label": source_label(getattr(row, "source", "")),
         "provenance": provenance(getattr(row, "source", ""), bool(getattr(row, "proposed", False))),
+        # What the row's menu needs to edit it or turn it up or down (`/adapt/style|memory/{id}`).
+        "styled": bool(chat_directives.targets(row.content or "")),
+        **adapt_writing.ways(row.content or ""),
     }
 
 

@@ -41,7 +41,7 @@ def _sections() -> list[str]:
 
 def test_every_pane_holds_its_own_template_named_after_it():
     sections = _sections()
-    assert len(sections) == 22, sections
+    assert len(sections) == 20, sections  # 22 until three panes became What it knows about you (L-ui-modernisation-2868)
     for name in sections:
         start = INDEX.index(f'id="{name}"')
         head = INDEX[start : INDEX.index("\n", INDEX.index("\n", start) + 1)]

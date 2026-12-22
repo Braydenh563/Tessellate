@@ -1063,7 +1063,7 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
 - **user_preferences**: the memory stream (§39B): standing instructions the
   model wrote for itself with `save_user_preference`, replayed into its system
   prompt on every later turn. `active` exists so one can be switched off, and
-  Settings → What it remembers lists the rows, says how much of them reaches the
+  Settings → What it knows about you lists the rows (its first group, What it remembers), says how much of them reaches the
   model, and lets each be edited, switched off or forgotten (`/memory`).
 - **embeddings**: per-entry vectors, stored as raw `float32` bytes.
 - **attachments**: uploaded files, kept in `data/uploads/`.

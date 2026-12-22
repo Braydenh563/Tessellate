@@ -15,7 +15,7 @@
 
   wire("embedding-apply").addEventListener("click", applyEmbeddingBackend);
 
-  onSurface("settings-learned", wireLearnedSection);
+  onSurface("settings-memory", wireLearnedSection);
 
   wirePrefsDirtyMarks();
 

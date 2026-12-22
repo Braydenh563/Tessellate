@@ -46,7 +46,7 @@ MANUAL = {
     "unlink_notes": ("graph.js", '/links/${edge.id}`, { method: "DELETE" })', "Graph, click a link, Remove"),
     "audit_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
     "restore_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
-    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it learned, Check what it learned"),
+    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it knows about you, Check what it learned"),
     "delete_note": ("note-cards.js", "async function binNoteWithUndo(entry)", "a note's menu, Move to bin"),
     "restore_note": ("note-cards.js", '/restore`, { method: "POST"', "the recycle bin, Restore"),
     "set_reminder": ("shell-reminders-late.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
@@ -554,7 +554,7 @@ def test_confirmed_patterns_are_managed_where_the_guide_and_the_help_say():
     from tessellate.ai import help_chat
 
     topics = {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}
-    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it remembers", "its tag still reaches it"):
+    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it knows about you", "its tag still reaches it"):
         assert words in topics["patterns"], words
     assert "patterns you confirmed" in topics["memory"]
     html = index_html_text()

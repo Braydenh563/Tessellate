@@ -623,7 +623,7 @@ async function goSettings(env, name) {
   }
 }
 
-//: Simple mode (General) hides What it learned from the nav on purpose, so after a reload with it on that section cannot be pressed.
+//: A section the nav does not show cannot be pressed (a pane hidden or folded away after a reload).
 const sectionShown = (env, name) => env.js((n) => { const b = document.querySelector(`#settings-nav button[data-section="${n}"]`); return Boolean(b && b.offsetParent); }, name);
 
 async function openSettingsByGear(env) {
@@ -637,9 +637,8 @@ async function openSettingsByGear(env) {
 //: What the sweep leaves alone, and why: turning these changes how the app is
 //: reached or what it does to the machine, not how it looks or behaves for the
 //: person at the screen.
-//: Simple mode hides sections of Settings itself and the Graph, Timeline and Reminders tabs, so a run that
-//: turned it on could not go back to read the other switches (the nav buttons are display:none).
-//: The read-back and put-back could not reach What it learned behind it either; tests/test_usage_ledger.py covers it.
+//: Simple mode hides the Graph, Timeline and Reminders tabs, so a run that turned it on could not reach them;
+//: tests/test_usage_ledger.py covers it.
 //: `#mcp-client-*` are the Make a link form's fields, read once when the link is made and cleared after:
 //: not a saved preference, so a reload resets them by design.
 const SETTINGS_SKIP = /pref-simple-mode|mcp-client-|password when the app opens|other devices on this network|newer version|Update automatically|newest changes|SearXNG|autonomous optimization/i;

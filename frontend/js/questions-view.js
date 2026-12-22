@@ -226,7 +226,7 @@
       const before = questionsView.openCount || 0;
       const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({ budget: 20000 }) }).catch(() => null);
       setBusy(button, false);
-      if (reply?.paused) toast("Reading is paused in Settings, What it learned.", "info");
+      if (reply?.paused) toast("Reading is paused in Settings, What it knows about you.", "info");
       await loadQuestions();
       //: The result, said (blind test 2026-10-31: pressing it changed nothing on screen).
       if (reply && !reply.paused) toast(questionsReadSummary(reply.scanned, (questionsView.openCount || 0) - before), "info");
