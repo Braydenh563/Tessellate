@@ -91,7 +91,7 @@
 /* GRAPH_PLAN KG3: a link's kind on its chip, quiet, before the note's name. */
 .link-kind {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   margin-inline-end: var(--space-1);
 }
 
@@ -887,7 +887,7 @@ header#top-bar select,
      between facts, a quiet row gap (L456). */
   gap: var(--space-1) var(--space-6);
   margin-top: var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -904,7 +904,7 @@ header#top-bar select,
 }
 
 .msg-meta-icon {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* When the message was written (chat-time.js): the last item of the row, flush
@@ -1148,13 +1148,13 @@ header#top-bar select,
    together with a " · " they wrapped mid-phrase in a narrow panel. */
 .web-answered-detail {
   display: block;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* A small label over a list, the one heading the empty panel carries. */
 .web-section-label {
   margin: 0 0 var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
 }
@@ -1275,7 +1275,7 @@ header#top-bar select,
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
   color: var(--ink);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1;
 }
@@ -2562,7 +2562,7 @@ button.chat-trail-link {
 }
 
 .answer-grounding-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .answer-grounding-chip {
@@ -2629,7 +2629,7 @@ button.answer-figure-open {
   flex-direction: column;
   gap: var(--space-1);
   margin-top: var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   min-width: 0;
 }
 
@@ -2652,7 +2652,7 @@ button.answer-figure-open {
    the whole button would risk clipping the ordinal along with it, and
    "5. Some not…" reads as note five, not note one. */
 .result-reason-chip {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   /* And never wider than what holds it: 22rem is 352px, and a chat answer
      at 390 is 288px wide, so the "Grounded in" chips ran 79px past the
@@ -2703,7 +2703,7 @@ button.answer-figure-open {
 #raw-results .result-reason-why {
   background: none;
   padding: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 400;
   line-height: 1.4;
   color: var(--muted);
@@ -2788,8 +2788,8 @@ button.answer-figure-open {
   gap: var(--space-2);
   margin: var(--space-6) 0 var(--space-2);
   font-size: var(--text-base);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
   color: var(--muted);
 }
 
@@ -2852,7 +2852,7 @@ button.answer-figure-open {
   border-radius: var(--radius-pill);
   background: var(--error);
   color: var(--on-error);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.15rem;
   text-align: center;
@@ -3300,29 +3300,6 @@ button.answer-figure-open {
   letter-spacing: 0.01em;
   color: var(--accent-text);
   font-weight: 600;
-}
-
-:root[data-palette="utilitarian"] :where(.card h3):is(.card h3, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.eyebrow):is(.eyebrow, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.nav-group-label):is(.nav-group-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.launch-label):is(.launch-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.contents-heading):is(.contents-heading, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.msg-role):is(.msg-role, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :is(#palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.features-group):is(.features-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.reminder-group-head):is(.reminder-group-head, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.rich-picker-group):is(.rich-picker-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.note-embed-head):is(.note-embed-head, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.doc-prose-group):is(.doc-prose-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-tool-section-label):is(.wb-tool-section-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.dash-widgets-group-label):is(.dash-widgets-group-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-panel-group-label):is(.wb-panel-group-label, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.connection-heading):is(.connection-heading, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-help-section-head):is(.wb-help-section-head, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.finder-group):is(.finder-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.chord-guide-title):is(.chord-guide-title, #palette-list li.palette-group-header) {
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .answer-head .msg-role {
@@ -4345,7 +4322,7 @@ button.answer-figure-open {
    worth reading, so it leads rather than trailing off the end. */
 .dash-onthisday-when {
   flex: none;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -4387,7 +4364,7 @@ button.answer-figure-open {
 
 .dash-pace-caption {
   margin: var(--space-2) 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* ============ "Tools it can use": the row, measured against a normal one ===
@@ -4903,7 +4880,7 @@ button.answer-figure-open {
 
 .ask-chart-axis {
   fill: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .ask-chart-bar,

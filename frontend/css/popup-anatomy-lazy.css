@@ -53,7 +53,7 @@
   background: var(--chip-bg);
   /* Ink: the muted grey on the chip measured 4.31:1 in light (12px words). */
   color: var(--ink);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }

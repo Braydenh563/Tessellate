@@ -37,7 +37,7 @@
     padding-inline: var(--space-4);
   }
   #tab-bar .tab-label {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   /* The band's own rule, applied to the one strip that was exempt from it by
      accident. Below 820 a hit target is 44px (`--target-min`, set once at the
@@ -101,7 +101,7 @@
    at 820. The reason was arithmetic at full size (696px of captions beside
    the wordmark's 521px at 1024), and the tabs are the one control that
    says what the app has, so a word beats a glyph wherever the word fits.
-   So the captions stay, at the band's small step (`--text-xs`, the
+   So the captions stay, at the band's small step (`--text-sm`, the
    padding a step tighter), and the strip is placed the way every width
    places it (`syncTabOverflowFade`): centred on the window, else centred in
    the gap between the two groups, else on a row of its own, still named.
@@ -125,7 +125,7 @@
      not below it). Three things closed 57px and then some, and each is worth
      having on its own:
      - The buttons take the same padding step band 3 takes, `--space-4`, and
-       the same `--text-xs` caption. In a strip of icons the padding is most of
+       the same `--text-sm` caption. In a strip of icons the padding is most of
        the width: measured, an icon-only button was 49px of which 33 was air.
      - So they get a floor instead, on both axes, which is the second fault
        fixed by the first one's cure: `--target-min` redeclared **on the strip
@@ -161,7 +161,7 @@
     justify-content: center;
   }
   #tab-bar .tab-label {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   /* The header holds the 44px strip in every mode. Centred, the strip is
      absolutely placed and adds no height, so the header stayed at its 44px
@@ -360,7 +360,7 @@
     background: none;
     box-shadow: none;
     color: var(--muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   .phone-tab-more.active {
     color: var(--accent-surface);

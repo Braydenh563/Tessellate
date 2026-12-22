@@ -181,7 +181,7 @@ def test_the_tools_sheet_puts_each_tools_name_under_its_icon_and_takes_it_out_on
     assert "grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));" in _block((CSS / "board-lazy.css").read_text(encoding="utf-8"), "\n.wb-tools-palette .wb-tool-section-row {", "}")
 
     word = _block(LAZY, ".wb-tool-word {", "}")
-    assert "text-overflow: ellipsis" in word and "var(--text-xs)" in word
+    assert "text-overflow: ellipsis" in word and "var(--text-sm)" in word
     # Two lines then cut, centred in a box of its own width: a one-line nowrap word was cut on both sides.
     assert "line-clamp: 2" in word and "width: 100%" in word and "text-align: center" in word
     # The two sentence-length names get one short word each, which the full name still contains.

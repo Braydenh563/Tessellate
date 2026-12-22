@@ -1059,7 +1059,7 @@ button.map-chip:focus-visible {
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1116,10 +1116,10 @@ button.map-chip:focus-visible {
   z-index: calc(var(--layer-stuck) - 1);
   padding: var(--space-2) var(--space-3) var(--space-1);
   background: var(--modal-bg, var(--card));
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .rich-picker-row {
@@ -1185,7 +1185,7 @@ button.map-chip:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .rich-picker-hit {
@@ -1206,7 +1206,7 @@ button.map-chip:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1306,7 +1306,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
 }
 .rich-picker-preview-keys {
   margin: var(--space-3) 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 /* The sample is a real render at a reading size a little under the page's,
@@ -1571,10 +1571,10 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .md-toc-list {
@@ -1608,7 +1608,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   gap: var(--space-3);
   margin: var(--space-5) 0;
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .md-page-break::before,
 .md-page-break::after {
@@ -1651,7 +1651,7 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
   padding-left: var(--space-5);
 }
 .md-fn-back {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* Display maths, centred on its own line; the source, when the renderer is
    not loaded, set in the code face so it reads as notation. */
@@ -1698,9 +1698,9 @@ math .math-xcancel {
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: var(--text-sm);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
   color: var(--muted);
 }
 .note-embed-body > :first-child {
@@ -2765,8 +2765,8 @@ body.resizing-sidebar {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .code-copy {
@@ -3458,6 +3458,8 @@ body.resizing-sidebar {
    holds 5.3:1 on white; the grey ground is warm rather than blue-grey so the
    one blue on the page is the thing that acts. -------------------------------- */
 :root[data-palette="utilitarian"] {
+  --label-case: none;
+  --label-track: 0;
   --page: #f4f3f1;
   --blob-a: transparent;
   --blob-b: transparent;
@@ -4510,7 +4512,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .doc-statusbar > * {
   flex: 0 0 auto;
@@ -4858,10 +4860,10 @@ html[data-chrome="native"] #top-bar #brand-logo {
 .doc-dictionary-section {
   margin: var(--space-5) 0 var(--space-2);
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
 }
 /* A setting with a value: the name over its one line on the left, the control
    on the right, on the same padding `.setting-check` rows keep so the three
@@ -5465,7 +5467,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   font-size: var(--text-md);
 }
 .embed-card-meta {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .embed-card-preview {

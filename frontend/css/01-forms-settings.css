@@ -76,8 +76,8 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
 }
 /* The first heading in a card has the card's own padding above it already. */
 .card h3:first-child {
@@ -153,11 +153,6 @@
        two is actually taller, instead of asserting a number that's only
        sometimes right. */
     align-self: start;
-    /* min-height: var(--page-sticky-h); */
-    /* max-height: var(--page-sticky-h); */
-    /* overflow-y: auto;
-    height: var(--page-sticky-h);
-    margin-bottom: 0; */
     height: 100%;
     margin-bottom: 0;
     overflow-y: auto;
@@ -2886,7 +2881,7 @@ li.link-source {
 #ask-history-badge {
   margin-left: var(--space-2);
   padding: 0 var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 .ask-history-panel {
@@ -3273,7 +3268,7 @@ body.notebook-locked #toast-box {
 }
 .global-find-count {
   min-width: 5.5rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 /* The Documents tab's two reach-outs when the editor engine is missing (wiring.js `openGlobalFind`). */
@@ -3326,7 +3321,7 @@ mark.global-find-hit.global-find-current {
 }
 .status-clock-detail-zone {
   margin: var(--space-1) 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* A fault: its edge and the glyph before its words (`toast`, status.js). */
 .toast.error {
@@ -3922,10 +3917,10 @@ html.modal-open body {
    apart the way the top bar does it. */
 .dash-wordmark {
   margin: 0 0 var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--accent-text);
 }
 .dash-wordmark span {
@@ -4741,7 +4736,7 @@ html.modal-open body {
    push the column wide on a phone. */
 .lan-fingerprint {
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -5917,7 +5912,7 @@ select {
 }
 .settings-result-where {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* "Close in meaning" (Brief 94): the head over the rows an embedding model
    found that the words did not, aligned with the rows' text. */
@@ -6043,7 +6038,7 @@ select {
 }
 .model-card-good {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 /* One row, never two (INBOX 468): the last label ellipsises instead. */
@@ -6081,7 +6076,7 @@ select {
   gap: var(--space-1);
 }
 .model-progress-text {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 .model-card-error {

@@ -17,7 +17,7 @@
 .math-editor-lede,
 .math-editor-empty {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* **Inline and Display look different in the field** (INBOX 1622, the owner: "I dont see a difference between the calculator inline and display options"): an inline equation is text-sized and sits at the start of the line, as it will in a sentence; a display one is larger and centred, as it will be on a line of its own. The strip above it is the control, this is the proof. */

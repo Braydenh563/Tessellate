@@ -4107,7 +4107,7 @@ def test_a_hovered_row_keeps_its_hint_readable():
     20% accent hover put it at 4.12:1. Now 4.77:1 and 5.29:1 at worst."""
     text = "\n".join(p.read_text(encoding="utf-8") for p in CSS)
     tokens = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert tokens.count("--row-hover-bg:") == 3, "light, dark and the system-dark block"
+    assert tokens.count("--row-hover-bg:") == 2, "light and dark (the dark palette is written once)"
     for selector in ('.setting-check:has(input[type="checkbox"]:checked):hover', "  .check-row:hover", "  .setting-check:hover"):
         #: The rule may carry the hover's focus twin after it (Phase 13 decision 15).
         m = re.search(re.escape(selector) + r"(?:,\s*[^{,]+)*\s*\{([^}]*)\}", text)

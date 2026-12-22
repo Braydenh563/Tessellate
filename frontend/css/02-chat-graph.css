@@ -147,10 +147,10 @@
 }
 /* Role label above each bubble, makes the thread readable at a glance. */
 .msg-role {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
   margin-bottom: var(--space-1);
 }
@@ -2019,7 +2019,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .accent-preview > span {
   padding: var(--space-1) var(--space-3);
@@ -3213,7 +3213,7 @@ html {
   font-weight: 600;
 }
 .link-kind-hint {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--muted);
 }
@@ -3240,7 +3240,7 @@ html {
   color: var(--accent-text);
   /* Never under the ramp's smallest step: 0.7em of a 12 px answer was 8.59 px
      (deep audit 1212 composer row 36). */
-  font-size: max(0.7em, var(--text-xs));
+  font-size: max(0.7em, var(--text-sm));
   font-weight: 700;
   line-height: 1.5;
   text-align: center;
@@ -3340,7 +3340,7 @@ html {
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
   text-align: center;
 }
@@ -3420,7 +3420,7 @@ html {
 }
 .evidence-verdict {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .evidence-verdict-supported {
@@ -3439,7 +3439,7 @@ html {
 .evidence-signal-name,
 .evidence-signal-value {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1.2;
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
@@ -3909,7 +3909,7 @@ details[open] > .fold-summary::after {
 }
 .chat-source-row-date {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -4028,7 +4028,7 @@ details[open] > .fold-summary::after {
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -4043,7 +4043,7 @@ details[open] > .fold-summary::after {
   overflow-wrap: anywhere;
 }
 .chat-source-meta {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* The preview. Two lines, clamped: enough to tell whether this is the source
    you meant, and never enough to become a second answer under the answer. */
@@ -4088,7 +4088,7 @@ details[open] > .fold-summary::after {
   justify-content: flex-start;
 }
 .chat-source-foot {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4119,7 +4119,7 @@ details[open] > .fold-summary::after {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* Markdown inside the clamped preview must not reintroduce block layout: a
    `<code>` or a former link is inline, and an image the renderer produced

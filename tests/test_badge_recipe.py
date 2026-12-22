@@ -142,7 +142,7 @@ def test_the_timeline_marks_are_even_pixels():
     round differently. An even circle and glyph box leave whole pixels."""
     css = (JS_DIR.parent / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
     assert "--timeline-mark: round(1.15rem, 2px);" in css
-    assert ".timeline-row-mark > .ph" in css and "round(calc(var(--text-xs) * 1.15), 2px)" in css
+    assert ".timeline-row-mark > .ph" in css and "round(calc(var(--text-sm) * 1.15), 2px)" in css
 
 
 def test_no_hand_built_chip_takes_bare_text():

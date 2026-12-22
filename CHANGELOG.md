@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Every page: small group labels are in sentence case in the default look (a few still shouted in capitals); the Classic look keeps its capitals. The two smallest text sizes, half a pixel apart, are one.
 - Every page: the bar at the top of a page is the page's own head (title on the same left edge as the content, one line under it) instead of a box inside a box; while a list scrolls, nothing shows above or beside it.
 - Every page: the coloured stripes down the side of rows, notices and quotes are gone; a chosen row takes the chosen fill, and quoted words one quiet grey bar.
 - For developers: the design guide is a five-minute read again (docs/DESIGN.md), and its 333 recipes are a separate, grouped index (docs/DESIGN_RECIPES.md).

@@ -25,4 +25,4 @@ def test_the_shortcut_hint_keys_use_a_type_token_not_0_9em() -> None:
 
     css = "\n".join(p.read_text(encoding="utf-8") for p in CSS_FILES)
     m = re.search(r"\.doc-hint kbd \{[^}]*\}", css)
-    assert m and "font-size: var(--text-xs)" in m.group(0)
+    assert m and "font-size: var(--text-sm)" in m.group(0)

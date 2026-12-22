@@ -549,7 +549,7 @@ function finderRender() {
     if (snippet) row.appendChild(snippet);
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
-    //: dot separators, `--text-xs`, `--muted`, one rank"). Chips here read as
+    //: dot separators, `--text-sm`, `--muted`, one rank"). Chips here read as
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.

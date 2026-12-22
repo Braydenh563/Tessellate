@@ -529,7 +529,7 @@
   opacity: 0;
 }
 
-.nm-buddy-z i:nth-child(2) { font-size: var(--text-xs); }
+.nm-buddy-z i:nth-child(2) { font-size: var(--text-sm); }
 
 /* Its emotes (avatars.js, `nameMarkBuddyEmote`): by its head, hidden until
    one is played. */

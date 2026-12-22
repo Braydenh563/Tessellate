@@ -105,7 +105,6 @@ person's own text.
 | `--text-h3`, `--text-h2`, `--text-h1` | 18, 21, 24px | headings inside a document; a whole panel's title |
 | `--text-display` | 35px | one number or word that is the page |
 
-- `--text-xs` is `--text-sm` under an old name: do not use it in new rules.
 - Neighbours differ by at least two steps, or by weight or colour instead. 13.6 beside 14.7 reads as a mistake.
 - Line height: 1 for one line in a control, 1.3 for titles, 1.4 for rows, 1.5 for reading. Reading is 45 to 75
   characters wide.

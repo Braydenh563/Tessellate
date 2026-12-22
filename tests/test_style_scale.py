@@ -507,7 +507,17 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     # (settings-appearance.js; all 13 palettes carry card, accent and border in both themes), so the
     # `:root` defaults never rendered.
     SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
-    missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
+    #: The late sheets and the scripts read tokens too: `var(--danger)` and `var(--text-color)` hid there.
+    from tests._css_paths import CSS_DIR
+
+    late = "\n".join(_no_comments(p.read_text(encoding="utf-8")) for p in CSS_DIR.glob("*.css"))
+    scripts = "\n".join(
+        line for p in (CSS_DIR.parent / "js").rglob("*.js")
+        for line in p.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("//")
+    )
+    declared |= set(re.findall(r"(--[\w-]+)\s*:", late + scripts)) | set(re.findall(r"""["'`](--[\w-]+)["'`]""", scripts))
+    used = set(VAR_NO_FALLBACK.findall(text + late + scripts))
+    missing = sorted({n for n in used if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
         "and can override a rule that worked:\n  " + "\n  ".join(missing)
@@ -1421,3 +1431,34 @@ def test_every_tab_column_takes_the_one_page_width():
     assert re.search(r"#tab-graph,\s*#tab-timeline:not\(\.is-table\) \{\s*--content-max: none;", text)
     timeline = (FRONTEND_DIR / "js" / "timeline.js").read_text(encoding="utf-8")
     assert '$("tab-timeline").classList.toggle("is-table", table);' in timeline
+
+
+def _no_comments(text: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+
+
+def test_a_labels_case_is_a_token() -> None:
+    """A group label is sentence case in the default look and capitals in Classic, through `--label-case`. Nineteen
+    selectors once undid the capitals for one look, and every label the list forgot shouted."""
+    from tests._css_paths import CSS_DIR
+
+    for path in sorted(CSS_DIR.glob("*.css")):
+        text = _no_comments(path.read_text(encoding="utf-8"))
+        assert not re.search(r"text-transform:\s*uppercase", text), f"{path.name}: use var(--label-case)"
+    tokens = (CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8")
+    assert "--label-case: uppercase;" in tokens and "--text-xs" not in tokens
+    for path in sorted((CSS_DIR.parent / "js").rglob("*.js")):
+        assert "--text-xs" not in path.read_text(encoding="utf-8"), f"{path.name}: --text-sm is the smallest size"
+
+
+def test_the_dark_palette_is_written_once() -> None:
+    """The system's dark, before any script, repeats only what the splash draws, at the same values."""
+    from tests._css_paths import CSS_DIR
+
+    text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
+    dark = re.search(r':root\[data-mode="dark"\] \{\s*--page(.*?)\n\}', text, re.S).group(0)
+    system = re.search(r"prefers-color-scheme: dark\) \{\s*:root:not\(\[data-mode\]\) \{(.*?)\n  \}", text, re.S).group(1)
+    pairs = re.findall(r"(--[\w-]+): ([^;]+);", system)
+    assert 0 < len(pairs) <= 12
+    for name, value in pairs:
+        assert f"{name}: {value};" in dark, name
