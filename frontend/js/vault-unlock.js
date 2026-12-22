@@ -104,6 +104,10 @@
     //: same seal and off the device (INBOX 1747, row 26; L-documents-125).
     let kept = KEPT_TEXT_KEYS.filter((key) => prefs.get(key, ""));
     for (const key of kept) fields[`@${key}`] = prefs.get(key, "");
+    //: The desk's words came from a private note: that goes into the seal with them, never into the browser.
+    if (typeof draftFromNote !== "undefined" && draftFromNote && (fields["draft-thoughts"] || fields["draft-text"])) {
+      fields["@desk-from"] = JSON.stringify({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel });
+    }
     if (!found.length && !kept.length) return true;
     const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields }), silent: true, ownsAuthErrors: true });
     try {
@@ -134,12 +138,21 @@
   async function restoreTypedWords() {
     const kept = await apiJson("/kept-words", { silent: true }).catch(() => null);
     const entries = Object.entries(kept?.fields || {});
+    //: Only onto a desk still empty: what it says belongs to the words coming back, not to newer ones.
+    const deskFree = !fieldsOf(["draft-thoughts", "draft-text"]).length;
     let back = 0;
     for (const [id, value] of entries) {
       if (id === `@${EDIT_DRAFT}`) {
         //: Back in this browser's store; the edit form offers it beside its note (note-edit-panels.js).
         if (!prefs.has(EDIT_DRAFT)) prefs.set(EDIT_DRAFT, value);
         if (typeof offerKeptNoteEdit === "function") offerKeptNoteEdit();
+        continue;
+      }
+      if (id === "@desk-from") {
+        if (deskFree) {
+          ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = JSON.parse(value));
+          renderDraftTarget();
+        }
         continue;
       }
       if (id.startsWith("@") && KEPT_TEXT_KEYS.includes(id.slice(1))) {

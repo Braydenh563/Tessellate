@@ -156,9 +156,7 @@ def test_a_folder_export_brings_the_reminders_words_back(client, session, locked
 @pytest.mark.parametrize(
     "shape",
     [
-        "thoughts: draftFromNote ? \"\" : $(\"draft-thoughts\").value",
-        "draft: draftFromNote ? \"\" : $(\"draft-text\").value",
-        "versions: draftFromNote ? [] : draftVersions",
+        "if (draftFromNote) return prefs.remove(DRAFT_STORE);",
         "fields[\"@desk-from\"]",
         "if (entry.is_private) draftFromNote = entry.id;",
         "from_note_id: rec.entry_id",

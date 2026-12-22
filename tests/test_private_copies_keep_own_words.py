@@ -248,7 +248,7 @@ def test_extract_commit_refuses_a_private_source(client, session):
         "appendSelectionToNote(text, { jump: false, from: draftFromNote })",
         "from: block.classList.contains(\"is-full\") ? fromNote : noteIdOf(actions)",
         "draftNoteId = draftFromNote = null;",  # Discard and every clear
-        "fromNote: draftFromNote,",  # kept with the desk's saved contents
+        "fields[\"@desk-from\"]",  # kept with the desk's saved contents
     ],
 )
 def test_each_caller_says_which_note_the_words_came_from(sends):

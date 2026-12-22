@@ -708,6 +708,8 @@ const DRAFT_MAX_SOURCES = 6;
 
 function saveDraftLocally() {
   try {
+    //: A private note's words on the desk are never stored here; a lock keeps them sealed (vault-unlock.js).
+    if (draftFromNote) return prefs.remove(DRAFT_STORE);
     prefs.set(
       DRAFT_STORE,
       JSON.stringify({
@@ -720,7 +722,6 @@ function saveDraftLocally() {
         sources: draftSources,
         versions: draftVersions,
         noteId: draftNoteId,
-        fromNote: draftFromNote,
         noteLabel: draftNoteLabel,
       })
     );
@@ -751,7 +752,7 @@ function restoreDraftLocally() {
     draftVersions = Array.isArray(saved.versions) ? saved.versions.slice(-MAX_DRAFT_VERSIONS) : [];
     draftNoteId = Number.isInteger(saved.noteId) ? saved.noteId : null;
     draftNoteLabel = saved.noteLabel || "";
-    draftFromNote = saved.fromNote || null;
+    if ((draftFromNote = saved.fromNote || null)) prefs.remove(DRAFT_STORE); // a copy kept before this rule
     renderDraftSources();
     renderDraftVersions();
     renderDraftTarget();

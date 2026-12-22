@@ -500,7 +500,8 @@
     const id = Number(entry.id);
     if (draftSources.some((s) => Number(s.id) === id)) return true;
     if (draftSources.length >= DRAFT_MAX_SOURCES) return setDraftStatus(`Six notes is the most one draft can be written from.`, true), false;
-    const label = clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
+    if (entry.is_private) draftFromNote = entry.id;
+    const label = entry.is_private ? "A private note" : clipText(entry.title || notePreviewText(entry.content || "") || "Untitled note", 60);
     draftSources.push({ id, label });
     renderDraftSources();
     saveDraftLocally();

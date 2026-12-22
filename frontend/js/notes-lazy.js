@@ -402,6 +402,7 @@ onSurface("notes", () => {
     if ($("draft-text").value.trim()) pushDraftUndo();
     $("draft-text").value = entry.content || "";
     draftNoteId = entry.id;
+    if (entry.is_private) draftFromNote = entry.id;
     draftNoteLabel = clipText(entry.title || notePreviewText(entry.content) || "a note", 40);
     $("draft-kind").value = "continue";
     window.markDraftQuickstart?.("continue");
