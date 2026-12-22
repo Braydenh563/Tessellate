@@ -3222,30 +3222,28 @@ button.answer-figure-open {
 
    The landing, once, when first shown: the third cell drifts in from
    further along its lift, turns the last 10 degrees to its tilt, passes its
-   place by a hair and settles back; its shadow fades in under it as it
-   lands. The two settled cells do not move. */
+   place by a hair and settles back; its shadow deepens under it as it
+   lands. The two settled cells do not move. It is solid from the first
+   frame: it faded in from nothing, so a slow load, or a landing held at its
+   start (idle, off screen), showed a logo with a cell missing (owner,
+   2026-12-22). */
 @keyframes emblem-arrive {
   0% {
-    opacity: 0;
     transform: translate(7%, -7%) rotate(-10deg);
     animation-timing-function: var(--ease-out);
-  }
-  20% {
-    opacity: 1;
   }
   72% {
     transform: translate(-0.8%, 0.8%) rotate(1.5deg);
     animation-timing-function: var(--ease-in-out);
   }
   100% {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes emblem-shadow-arrive {
   0% {
-    opacity: 0;
+    opacity: 0.4;
     transform: translate(7%, -4%);
     animation-timing-function: var(--ease-out);
   }

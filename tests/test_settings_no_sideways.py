@@ -15,6 +15,11 @@ lets it scroll on the x axis (`overflow-x: auto|scroll`, or a two-value
 `overflow` whose first value is). The runtime half, every pane at 1440 and
 390, is `scratchpad/ui-sweeps/settingsnav.js` ("nothing in Settings scrolls
 sideways").
+
+One exception, the owner's newer decision (2026-12-22): a pane's jump row,
+`.pane-tabs`, is one sticky line that scrolls ("a horizontal scroll bar ...
+sticky at the top and it has arrows on wither side to scroll it"), with the
+fades, the arrows and the current section kept in the middle. Nothing else.
 """
 
 from __future__ import annotations
@@ -45,8 +50,8 @@ def _settings_names() -> set[str]:
     #: where a rule lands; a rule naming only these is not a Settings rule.
     #: `.code-block` too: outside Settings it holds a note's wide table, which
     #: must scroll; inside, `#settings-modal .code-block` wraps it (asserted
-    #: below).
-    return names - {".row", ".hidden", ".muted", ".small", ".ghost", ".icon-only", ".card", ".chip", ".code-block"}
+    #: below). `.pane-tabs` is the one row that may scroll (see the top).
+    return names - {".row", ".hidden", ".muted", ".small", ".ghost", ".icon-only", ".card", ".chip", ".code-block", ".pane-tabs"}
 
 
 def _sideways_rules() -> list[str]:
