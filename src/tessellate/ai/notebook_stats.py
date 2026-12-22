@@ -33,6 +33,7 @@ before.
 from __future__ import annotations
 
 import contextvars
+import copy
 import difflib
 import re
 import sys
@@ -1408,7 +1409,19 @@ def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
     """This week so far against the whole of last week (Screen Time's shape):
     notes made, words written in them, reminders ticked off. "Done" is when
     the tick was made (`Reminder.done_at`); one ticked before that column
-    existed has no week, so it is in neither."""
+    existed has no week, so it is in neither. Kept until a note, an edit or a reminder is written, or the day
+    turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
+    written = (writes(Entry), writes(EntryRevision), writes(Reminder))
+    key = (str(session.get_bind().url), written, now.date(), str(now.utcoffset()), first_day)
+    if _WEEK_MEMO.get("key") != key:
+        _WEEK_MEMO.update(key=key, found=_week_review(session, now, first_day))
+    return copy.deepcopy(_WEEK_MEMO["found"])
+
+
+_WEEK_MEMO: dict = {}
+
+
+def _week_review(session: Session, now: datetime, first_day: int) -> dict:
     this = week_start(now, first_day)
     last = this - timedelta(days=7)
     return {
