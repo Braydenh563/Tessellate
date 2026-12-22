@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import fact_check, composer, composer_compose, composer_digest, composer_lists
-from tessellate.ai import composer_dialogue, greeting_voice, persona_scope
+from tessellate.ai import greeting_voice, persona_scope
 from tessellate.ai import (
     context,
     intent,
@@ -24,7 +24,7 @@ from tessellate.core import deps, jobs
 from tessellate.core.config import user_now
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.api.chat_web import WEB_PAGES, _home_place, _unmatched_recents, _web_page_row
-from tessellate.api.chat_said import _says_cannot, _filed_or_counted_events, _reminder_window, _said_events
+from tessellate.api.chat_said import _filed_or_counted_events, _reminder_window, _said_events
 from tessellate.api.chat_turn import _composed_support
 
 
@@ -110,6 +110,17 @@ def _notes_share(req, prepared: dict) -> int | None:  # noqa: ANN001
         return None
 
 
+def _draft(req: _StreamRequest, prepared: dict) -> dict | None:
+    """The answer shown while the model wakes and kept when it fails: the one the app gives with no model, from the
+    same function. It was `composer.compose` bare, and led "when is the Harbor launch?" with a note about bread
+    where the no-model answer said the date (audit 2026-12-22 a1 harness)."""
+    try:
+        return _cs()._composed_result(req, {**prepared, "drafting": True})[0]
+    except Exception:  # noqa: BLE001  # no draft; the model answers
+        logging.getLogger("tessellate.chat").exception("chat: the draft could not be composed")
+        return None
+
+
 def _assist(req: _StreamRequest, prepared: dict) -> None:
     """The composer's two parts in a turn a model answers (CHAT_PLAN, "the
     composer everywhere" 9 and 10; the owner, 2026-10-06: "ai should still be
@@ -154,15 +165,14 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
     except Exception:  # noqa: BLE001  # the model answers from the notes as they are
         logging.getLogger("tessellate.chat").exception("chat: the composer's brief failed")
         return
-    if chat_chips.shows_first(composed):
-        today = user_now(deps.get_config()).date()
-        composed["frame"] = composer_dialogue.turn_frame(req.question, composed, prepared["notes"], today)
+    draft = _draft(req, prepared)
+    if draft and chat_chips.shows_first(draft):
         prepared["preview"] = {
             "type": "composed_preview",
-            "text": composed["text"],
-            "grounding": composed["grounding"],
-            #: The same chips as the no-model answer (F5): the frame's questions, none repeated.
-            "next": chat_chips.continue_chips(composed, req.question or "", req.history, prepared["notes"], today, _composer_voice(), _says_cannot, chat_chips.week_reader(req.session)),
+            "text": draft["text"],
+            "grounding": draft["grounding"],
+            "support": _composed_support(draft),
+            "next": draft["next"],
         }
     if packed and packed["shortened"]:
         prepared["model_notes"] = packed["notes"]

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The answer shown while a model wakes, and kept when it fails, is the one the app gives with no model; it could lead with a passing mention.
 - A model's answer that nothing in your notes backs says “None of this is from your notes”, live and after a reload; it looked exactly like a sourced one.
 - A model's own [1] is taken off its answer, so a number beside a sentence is always the app's own link to a note.
 - Chat: Regenerate on "when is the launch?" words the right answer again, and no longer swaps it for a line of another note.
