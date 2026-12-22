@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32611, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10339, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10338)
+## Frontend functions (10339)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11535,47 +11535,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stop` | frontend/js/whiteboard-export-more.js:150 |
 | `textChunk` | frontend/js/whiteboard-export-more.js:52 |
 
-### frontend/js/whiteboard-export.js (37)
+### frontend/js/whiteboard-export.js (38)
 
 | Name | File:line |
 |---|---|
-| `uploadToLibrary` | frontend/js/whiteboard-export.js:1070 |
-| `wbBase64` | frontend/js/whiteboard-export.js:904 |
-| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:1013 |
-| `wbBuildExportSvg` | frontend/js/whiteboard-export.js:451 |
-| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1431 |
-| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1199 |
-| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1211 |
-| `wbExportBoard` | frontend/js/whiteboard-export.js:1469 |
+| `uploadToLibrary` | frontend/js/whiteboard-export.js:1084 |
+| `wbBase64` | frontend/js/whiteboard-export.js:918 |
+| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:1027 |
+| `wbBuildExportSvg` | frontend/js/whiteboard-export.js:465 |
+| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1445 |
+| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1213 |
+| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1225 |
+| `wbExportBoard` | frontend/js/whiteboard-export.js:1483 |
 | `wbExportColour` | frontend/js/whiteboard-export.js:141 |
-| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1181 |
-| `wbExportDescription` | frontend/js/whiteboard-export.js:1057 |
-| `wbExportFileName` | frontend/js/whiteboard-export.js:1022 |
-| `wbExportFrame` | frontend/js/whiteboard-export.js:1447 |
+| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1195 |
+| `wbExportDescription` | frontend/js/whiteboard-export.js:1071 |
+| `wbExportFileName` | frontend/js/whiteboard-export.js:1036 |
+| `wbExportFrame` | frontend/js/whiteboard-export.js:1461 |
 | `wbExportLabelTop` | frontend/js/whiteboard-export.js:136 |
-| `wbExportLook` | frontend/js/whiteboard-export.js:241 |
-| `wbExportMapText` | frontend/js/whiteboard-export.js:852 |
-| `wbExportPaint` | frontend/js/whiteboard-export.js:182 |
-| `wbExportPdf` | frontend/js/whiteboard-export.js:1223 |
-| `wbExportPicture` | frontend/js/whiteboard-export.js:1166 |
-| `wbExportPng` | frontend/js/whiteboard-export.js:1115 |
-| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1032 |
-| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1463 |
-| `wbExportSegment` | frontend/js/whiteboard-export.js:1391 |
-| `wbExportSvg` | frontend/js/whiteboard-export.js:981 |
-| `wbExportTopicEffect` | frontend/js/whiteboard-export.js:196 |
-| `wbExportTopicGlyph` | frontend/js/whiteboard-export.js:213 |
-| `wbImportOutlineFile` | frontend/js/whiteboard-export.js:911 |
-| `wbInlineSvgImages` | frontend/js/whiteboard-export.js:778 |
+| `wbExportLook` | frontend/js/whiteboard-export.js:255 |
+| `wbExportMapText` | frontend/js/whiteboard-export.js:866 |
+| `wbExportPaint` | frontend/js/whiteboard-export.js:196 |
+| `wbExportPdf` | frontend/js/whiteboard-export.js:1237 |
+| `wbExportPicture` | frontend/js/whiteboard-export.js:1180 |
+| `wbExportPng` | frontend/js/whiteboard-export.js:1129 |
+| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1046 |
+| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1477 |
+| `wbExportSegment` | frontend/js/whiteboard-export.js:1405 |
+| `wbExportSvg` | frontend/js/whiteboard-export.js:995 |
+| `wbExportTopicEffect` | frontend/js/whiteboard-export.js:210 |
+| `wbExportTopicGlyph` | frontend/js/whiteboard-export.js:227 |
+| `wbImportOutlineFile` | frontend/js/whiteboard-export.js:925 |
+| `wbInlineSvgImages` | frontend/js/whiteboard-export.js:792 |
 | `wbPaperPaint` | frontend/js/whiteboard-export.js:175 |
-| `wbRasterizeSvg` | frontend/js/whiteboard-export.js:802 |
-| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1150 |
-| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1049 |
+| `wbRasterizeSvg` | frontend/js/whiteboard-export.js:816 |
+| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1164 |
+| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1063 |
 | `wbSvgEscape` | frontend/js/whiteboard-export.js:17 |
 | `wbSvgRunLines` | frontend/js/whiteboard-export.js:64 |
 | `wbSvgText` | frontend/js/whiteboard-export.js:48 |
 | `wbSvgWrapLines` | frontend/js/whiteboard-export.js:29 |
-| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1410 |
+| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1424 |
+| `wbThumbWarm` | frontend/js/whiteboard-export.js:185 |
 
 ### frontend/js/whiteboard-format-colour-menu.js (5)
 
@@ -11994,19 +11995,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:505 |
 | `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
 | `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1178 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1179 |
 | `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:753 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1173 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1161 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1167 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1150 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1222 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1286 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1174 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1162 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1168 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1151 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1223 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1287 |
 | `wbDrawioBox` | frontend/js/whiteboard-interchange.js:867 |
 | `wbDrawioCells` | frontend/js/whiteboard-interchange.js:822 |
 | `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:844 |
 | `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:874 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1244 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1245 |
 | `wbExportDrawio` | frontend/js/whiteboard-interchange.js:789 |
 | `wbExportMermaid` | frontend/js/whiteboard-interchange.js:772 |
 | `wbExportOutline` | frontend/js/whiteboard-interchange.js:800 |
@@ -12016,7 +12017,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbImportMermaid` | frontend/js/whiteboard-interchange.js:597 |
 | `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:700 |
 | `wbImportText` | frontend/js/whiteboard-interchange.js:972 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1231 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1232 |
 | `wbMermaidCap` | frontend/js/whiteboard-interchange.js:664 |
 | `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:398 |
 | `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:760 |
@@ -12027,9 +12028,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:458 |
 | `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:333 |
 | `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:806 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1187 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1303 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1266 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1188 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1304 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1267 |
 | `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1048 |
 | `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1069 |
 | `wbThumbMark` | frontend/js/whiteboard-interchange.js:1052 |
@@ -40091,7 +40092,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32611)
+## Tests (32612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40481,7 +40482,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_narrate.py | 8 |
 | tests/test_board_only_media.py | 12 |
 | tests/test_board_open_fit_1428.py | 5 |
-| tests/test_board_open_phases_2131.py | 4 |
+| tests/test_board_open_phases_2131.py | 5 |
 | tests/test_board_pan_layers.py | 2 |
 | tests/test_board_paper_frames.py | 4 |
 | tests/test_board_perf_1212.py | 6 |

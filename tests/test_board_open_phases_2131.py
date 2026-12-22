@@ -79,3 +79,29 @@ def test_the_render_hands_its_later_steps_to_the_phases():
     assert after.index("wbRenderStep(") < after.index("wbRenderNavigator();")
     opening = WB[WB.index("async function openWhiteboardBoard(") :]
     assert opening.index("await wbRenderPhased();") < opening.index("wbRestoreOrFrameBoard(")
+
+
+def test_the_settled_thumbnail_warms_styles_in_slices_before_it_draws():
+    """The first export build forced the style of every culled topic in one go (477 ms of a
+    4x task); read in slices first, the same build was 92 ms."""
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    export = frontend_text("whiteboard-export.js")
+    start = export.index("async function wbThumbWarm(")
+    warm = export[start : export.index("function wbExportPaint(", start)]
+    script = (
+        """
+let slices = 0, read = 0;
+const window = { requestIdleCallback: (fn) => { slices++; setTimeout(fn, 0); } };
+const getComputedStyle = () => ({ get color() { read++; return ""; } });
+const els = Array.from({ length: 50 }, () => ({ querySelector: () => null }));
+const box = { querySelectorAll: () => els };
+"""
+        + warm
+        + "wbThumbWarm(box).then(() => process.stdout.write(JSON.stringify({ slices, read })));"
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout) == {"slices": 3, "read": 50}
+    flush = frontend_text("whiteboard-interchange.js")
+    flush = flush[flush.index("async function wbThumbFlush(") :]
+    assert flush.index("await wbThumbWarm(container);") < flush.index("container.offsetParent === null || String(") < flush.index('built = wbBuildExportSvg("board");')
