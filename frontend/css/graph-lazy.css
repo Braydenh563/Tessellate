@@ -882,7 +882,7 @@
 .legend-open #graph-legend {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0 var(--space-2);
+  gap: var(--space-1) var(--space-2);
   max-height: 40vh;
   overflow-y: auto;
 }
