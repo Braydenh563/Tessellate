@@ -2065,6 +2065,7 @@
     <aside id="wb-format" class="wb-format card glass hidden" role="dialog" aria-labelledby="wb-format-title">
       <div class="wb-sidebar-head dialog-head">
         <h3 id="wb-format-title" class="wb-sidebar-title">Format</h3>
+        <button type="button" id="wb-format-help" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help" aria-controls="wb-fmt-help" aria-expanded="false" title="What these settings do" aria-label="What these settings do"><i class="ph ph-question" aria-hidden="true"></i></button>
         <button type="button" id="wb-format-close" class="ghost small icon-only dialog-head-btn" title="Close the format panel (Ctrl+Shift+P)" aria-label="Close the format panel"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
       <div class="tabs-line wb-format-tabs" id="wb-format-tabs" role="tablist" aria-label="Format">
@@ -2075,236 +2076,260 @@
       </div>
       <div id="wb-format-body" class="wb-format-body" role="tabpanel" aria-labelledby="wb-format-tab-style">
         <p id="wb-format-empty" class="muted empty-line">Select something on the board to format it.</p>
-        <section id="wb-board-style" class="wb-fmt-section" aria-label="Board style" hidden>
-          <h4 class="wb-fmt-head"><i class="ph ph-swatches" aria-hidden="true"></i><span>Board style</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-boardstyle" aria-controls="wb-fmt-help-boardstyle" aria-expanded="false" title="About board styles" aria-label="About board styles"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-          <div class="help-body hidden" id="wb-fmt-help-boardstyle" role="dialog" aria-label="About board styles">
+        <div class="help-body hidden" id="wb-fmt-help" role="dialog" aria-label="What these settings do">
+          <section data-fmt-help="boardstyle" id="wb-fmt-help-boardstyle">
+            <h4>Board style</h4>
             <p><b>Board style</b>: one press writes a colour scheme across every shape, line, sticky and text box on the board, in one Undo step. Shapes without a fill stay unfilled.</p>
+            <p><b>Shadow</b>: new shapes and text boxes on this board start with a shadow.</p>
+          </section>
+          <section data-fmt-help="boardopts" id="wb-fmt-help-boardopts">
+            <h4>Grid</h4>
+            <p>These belong to this board, not to this device.</p>
+            <p><b>Size, Colour</b>: the space between grid lines, in pixels, and their colour. Snap to grid, Shift and the arrow keys use the same grid.</p>
+            <p><b>Guides</b>: the lines that show and pull a shape into line while you drag.</p>
+            <p><b>Units</b>: what the rulers (View, Rulers) and the position and size fields show.</p>
+          </section>
+          <section data-fmt-help="boardpage" id="wb-fmt-help-boardpage">
+            <h4>Page</h4>
+            <p><b>Page view</b>: shows the page frames on the board.</p>
+            <p><b>Paper, Direction</b>: the page the frames draw and a PDF export starts from. <b>Size</b>, for a custom paper, is in millimetres.</p>
+          </section>
+          <section data-fmt-help="fill" id="wb-fmt-help-fill">
+            <h4>Fill</h4>
+            <p><b>Colour</b>: the colour inside a shape or box; the switch turns it on or off.</p>
+            <p><b>Opacity</b>: how solid the fill is, 0 clear to 100 solid; the line keeps its own. Drag, type a number, or pick one from the arrow beside it.</p>
+            <p><b>Style</b>: solid, or hatching, dots or dashes in the fill's colour.</p>
+            <p><b>Gradient</b>: the colour the fill fades to, and which way it fades.</p>
+            <p><b>Picture</b>: a picture from your computer fills the shape, cut to its outline; the fill colour is hidden while it is there, and the x removes it.</p>
+          </section>
+          <section data-fmt-help="line" id="wb-fmt-help-line">
+            <h4>Line and border</h4>
+            <p><b>Colour</b>: the colour of a line, or of the edge of a shape, a box or a picture.</p>
+            <p><b>Width</b>: how thick it is, in pixels; an empty picture border is none.</p>
+            <p><b>Pattern</b>: solid, dashed or dotted.</p>
+            <p><b>Opacity</b>: how solid the line is; the fill keeps its own.</p>
+            <p><b>Corners</b>: sharp, rounded, or one smooth curve through the points. <b>Radius</b> says how round, in pixels.</p>
+            <p><b>Corner radii</b>: each corner's own rounding in pixels; all empty is the default.</p>
+            <p><b>Dashes</b>: your own dash and gap lengths, such as 8 4.</p>
+            <p><b>Flow</b>: dashes that move along the line, to show a direction.</p>
+          </section>
+          <section data-fmt-help="connector" id="wb-fmt-help-connector">
+            <h4>Connector</h4>
+            <p><b>Path</b>: the way the connector runs: curved, straight, elbow, entity relation or isometric. The last two run from end to end and take no bends.</p>
+            <p><b>Shape</b>: draw it as a line, a double line, a block, flex or tapered arrow, a pipe or a wire; an arrow's head is at the end, or at any end that has a mark.</p>
+            <p><b>Loop side</b>: the side a loop (Arrange, Loop on the shape) leaves its shape by.</p>
+            <p><b>Start, End</b>: the mark at each end of the line, and its size.</p>
+            <p><b>Jumps</b>: a hop where this line crosses one under it; <b>Jump size</b> is its width.</p>
+            <p><b>Gaps</b>: stop this far short of the shape at the start and the end.</p>
+            <p><b>Bend points</b>: the line's bends as x, y pairs; empty clears them.</p>
+            <p><b>Arrow body, Arrow head</b>: how thick a block or flex arrow is, and how wide its head; empty follows the line's width.</p>
+            <p><b>End on a connector</b>: drop an end on another connector's line to attach it there; it moves with that line, and floats free where it was if that line is deleted.</p>
+          </section>
+          <section data-fmt-help="picture" id="wb-fmt-help-picture">
+            <h4>Picture</h4>
+            <p><b>Crop</b>: cuts a picture to a shape; a square cropped to an ellipse is a circle. The button beside it crops on the picture: drag the handles of a box over it, or nudge a handle with the arrow keys; Escape ends it.</p>
+            <p><b>Trim edges</b>: the same cut as numbers, in percent from the top, right, bottom and left; the shape above fits inside what is left, Undo puts it back and an export matches.</p>
+            <p><b>Edit</b>: turns a quarter, flips and greyscale; the last button clears them. The file is untouched.</p>
+            <p><b>Brightness, Contrast</b>: in percent; 100 or empty is as shot.</p>
+            <p><b>File</b>: swaps in another picture; the place, size, crop and style stay, and Undo brings the old one back.</p>
+            <p><b>Alt text</b>: the words a screen reader says in place of the picture. A dropped file starts with its file name; empty reads the picture's name in Layers, else Picture.</p>
+            <p><b>SVG pictures</b>: an SVG you drop is cleaned first (scripts, outside links and embedded web content come out) so it stays sharp and can only be a picture. If a file had any, you can keep the original, which is still shown only as a picture. One that cannot be cleaned is placed as a PNG.</p>
+            <p><b>Library</b>: a picture on a board stays on the board, unlisted and unread; this files it in the Library, where it is searched and captioned.</p>
+            <p><b>Captions</b>: draws a saved picture's caption under it, on every board and under the pictures in a note's popup in the Graph and its timeline view (the popup's menu has the same switch).</p>
+          </section>
+          <section data-fmt-help="table" id="wb-fmt-help-table">
+            <h4>Table</h4>
+            <p><b>Header row</b>: the first row in bold on a tint.</p>
+            <p><b>Striped rows</b>: a tint on every other row.</p>
+          </section>
+          <section data-fmt-help="box" id="wb-fmt-help-box">
+            <h4>Box and frame</h4>
+            <p><b>Padding</b>: space between the box's edge and its words, or a frame's edge and what it holds when fitted, in pixels.</p>
+            <p><b>Collapsed</b>: folds a frame to its title bar and hides what it holds.</p>
+            <p><b>Stack</b>: marks a frame as a lane. What it holds stays in one column, 16 pixels apart (or its Padding), top to bottom as they sit now; add, move or resize something inside and the column closes up, and the frame grows to hold it. The change and the stacking are one Undo step.</p>
+          </section>
+          <section data-fmt-help="effects" id="wb-fmt-help-effects">
+            <h4>Effects</h4>
+            <p><b>Opacity</b>: how see-through the whole item is.</p>
+            <p><b>Shadow, Offset</b>: a soft shadow under it, how far it sits across (X) and down (Y), and its blur, in pixels.</p>
+            <p><b>Folded corner</b>: a sticky note's bottom corner drawn turned over.</p>
+            <p><b>Glass</b>: a glossy sheen over the top half of a shape, on top of its fill and line; it never takes a click.</p>
+            <p><b>Hand-drawn</b>: rough lines, as if sketched; the View menu sets it for the whole board.</p>
+          </section>
+          <section data-fmt-help="style" id="wb-fmt-help-style">
+            <h4>Style</h4>
+            <p><b>Copy or save</b>: copy this item's look (Ctrl+Alt+C), paste it on another (Ctrl+Alt+V), or save it to the library; Ctrl+Alt+D makes it the default style for new shapes, connectors, text boxes, pen and highlighter strokes on this board.</p>
+          </section>
+          <section data-fmt-help="font" id="wb-fmt-help-font">
+            <h4>Font</h4>
+            <p><b>Font</b>: the face the text is set in.</p>
+            <p><b>Size</b>: the text size, in pixels.</p>
+            <p><b>Colour</b>: the colour of the words.</p>
+            <p><b>Opacity</b>: how solid the words are; the box keeps its own.</p>
+            <p><b>Style</b>: bold, italic, underline or strikethrough, for the whole text.</p>
+          </section>
+          <section data-fmt-help="paragraph" id="wb-fmt-help-paragraph">
+            <h4>Paragraph</h4>
+            <p><b>Align, Vertical</b>: where the words sit across and down the box.</p>
+            <p><b>Line spacing</b>: the gap between lines, as a multiple of the text size; empty is automatic.</p>
+            <p><b>Fit</b>: shrinks the text until it fits the shape.</p>
+            <p><b>Letter spacing</b>: space added between letters, in pixels.</p>
+            <p><b>Direction</b>: left to right, right to left, or set vertically.</p>
+            <p><b>Text shadow</b>: a soft shadow under the words only; the box keeps its own Shadow.</p>
+          </section>
+          <section data-fmt-help="shapelabel" id="wb-fmt-help-shapelabel">
+            <h4>Label</h4>
+            <p><b>Background, Outline</b>: a box behind the words; the switch turns it on or off.</p>
+            <p><b>Position</b>: inside the shape, or above, below, left or right of it.</p>
+            <p><b>Width</b>: where the words wrap, in pixels; empty follows the shape.</p>
+            <p><b>Wrap words</b>: off keeps each line whole until you break it yourself.</p>
+            <p><b>Rich text</b>: reads the words as markdown, so a dash starts a list, an indent nests it, and bold, italic and links show. Links open in a new tab.</p>
+            <p><b>Spacing</b>: pixels kept clear of the words at the top, right, bottom and left.</p>
+          </section>
+          <section data-fmt-help="linklabel" id="wb-fmt-help-linklabel">
+            <h4>Label</h4>
+            <p><b>Position</b>: where the label sits along the connector.</p>
+            <p><b>Colour, Size, Look</b>: the label's own colour and size, bold, and a chip behind the words.</p>
+            <p><b>Text on path</b>: sets the label along the line, turning with it.</p>
+            <p><b>Second label</b>: a second label for the other end of the connector, in the first one's size and colour; <b>Its position</b> is where it sits.</p>
+          </section>
+          <section data-fmt-help="geometry" id="wb-fmt-help-geometry">
+            <h4>Position and size</h4>
+            <p><b>Position</b>: X and Y of the top left corner, in the board's units.</p>
+            <p><b>Size</b>: width and height; the chain between them keeps the proportions, on for a shape it stays on.</p>
+            <p><b>Aspect</b>: sets the height from the width to a common ratio.</p>
+            <p><b>Angle</b>: turns it about its centre, in degrees.</p>
+            <p><b>Flip</b>: mirrors it left to right or top to bottom. A picture flips its pixels, a sticky note turns its folded corner (the words stay readable), and a frame mirrors what it holds about its middle.</p>
+            <p><b>Connection points</b> (one shape): where a connector can join. <b>Point</b> picks one and can hold it on the outline when the shape is resized; <b>Edit</b> adds one by pressing the outline, or removes the chosen one; <b>Nudge</b> moves it by pixels. Each change is one Undo step, and draw.io files keep them.</p>
+          </section>
+          <section data-fmt-help="order" id="wb-fmt-help-order">
+            <h4>Order and align</h4>
+            <p><b>Order</b>: to the front, one forward, one back, to the back.</p>
+            <p><b>Align across, Align down</b>: line the selection up by its edges or centres.</p>
+            <p><b>Space and size</b>: even gaps across or down, the same width or height.</p>
+            <p><b>Group and lock</b>: group, ungroup, and lock it where it is.</p>
+          </section>
+          <section data-fmt-help="data" id="wb-fmt-help-data">
+            <h4>Details</h4>
+            <p><b>Tooltip</b>: words shown when the pointer rests on the item.</p>
+            <p><b>Tags</b>: words on the item. Press a tag to remove it. The find bar's tag list dims everything without the one you pick.</p>
+          </section>
+          <section data-fmt-help="props" id="wb-fmt-help-props">
+            <h4>Properties</h4>
+            <p><b>Properties</b>: named values kept with the item and in its exports; %name% in its text shows one.</p>
+            <p><b>Style as text</b>: the item's look as JSON; change it and press Apply style. Its path, ends, words and properties are not in it.</p>
+          </section>
+        </div>
+        <section id="wb-board-style" class="wb-fmt-section" aria-label="Board style" hidden>
+          <div class="wb-fmt-group" data-fmt-group="boardstyle">
+            <h4 class="wb-fmt-head"><i class="ph ph-swatches" aria-hidden="true"></i><span>Board style</span></h4>
+            <div id="wb-board-style-list" class="wb-board-style-list" role="group" aria-label="Board styles"></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Shadow on new shapes"><input type="checkbox" id="wb-bo-shadow" aria-label="Shadow for new shapes" aria-description="New shapes and text boxes on this board start with a shadow"><span>On new shapes</span></label></span></div>
           </div>
-          <div id="wb-board-style-list" class="wb-board-style-list" role="group" aria-label="Board styles"></div>
         </section>
         <section id="wb-board-options" class="wb-fmt-section" aria-label="Board options" hidden>
-          <h4 class="wb-fmt-head"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i><span>Board</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-boardopts" aria-controls="wb-fmt-help-boardopts" aria-expanded="false" title="About board options" aria-label="About board options"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-          <div class="help-body hidden" id="wb-fmt-help-boardopts" role="dialog" aria-label="About board options">
-            <p><b>Board options</b> belong to this board, not to this device. The grid size and colour are what Snap to grid, Shift and the arrow keys, and the drawn grid all use. Guides are the alignment lines while you drag. Page view shows the page frames. Shadow gives new shapes and text boxes a shadow. Paper and Direction set the page frames and where a PDF export starts; a custom size is in millimetres. Units set what the rulers (View, Rulers) and the position and size fields show.</p>
+          <div class="wb-fmt-group" data-fmt-group="boardopts">
+            <h4 class="wb-fmt-head"><i class="ph ph-grid-four" aria-hidden="true"></i><span>Grid</span></h4>
+            <label class="wb-fmt-row" data-unit="px"><span class="wb-fmt-label">Size</span><input type="number" id="wb-bo-grid-size" min="4" max="200" step="1" placeholder="24" aria-label="Grid size, in pixels" title="Grid size in pixels" aria-description="Space between grid lines, always in pixels whatever the units, so grid lines and snapping land on whole pixels; empty is 24"></label>
+            <div class="wb-fmt-row" role="group" aria-label="Grid colour"><span class="wb-fmt-label">Colour</span><span class="wb-fmt-buttons"><input type="color" id="wb-bo-grid-color" class="wb-color-picker" aria-label="Grid colour" title="Grid colour"><button type="button" id="wb-bo-grid-reset" class="ghost small" aria-label="Default grid colour" title="Use the theme's own grid colour">Default</button></span></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Guides</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Alignment guides"><input type="checkbox" id="wb-bo-guides" aria-label="Alignment guides" aria-description="Lines that appear and pull a shape into line with others while you drag or resize; off, only the grid snaps"></label></span></div>
+            <label class="wb-fmt-row"><span class="wb-fmt-label">Units</span><select id="wb-bo-units" aria-label="Units for lengths" title="Board unit" aria-description="The unit the rulers and the position and size fields show; boards store pixels, 96 to the inch"><option value="px">Pixels</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="in">Inches</option><option value="pt">Points</option></select></label>
           </div>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Grid size (px)</span><input type="number" id="wb-bo-grid-size" min="4" max="200" step="1" placeholder="24" aria-label="Grid size, in pixels" title="Grid size in pixels" aria-description="Space between grid lines, always in pixels whatever the units, so grid lines and snapping land on whole pixels; empty is 24"></label>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Guides</span><input type="checkbox" id="wb-bo-guides" aria-label="Alignment guides" title="Alignment guides" aria-description="Lines that appear and pull a shape into line with others while you drag or resize; off, only the grid snaps"></label>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Page view</span><input type="checkbox" id="wb-bo-pageview" aria-label="Page view" title="Show page frames" aria-description="Show the printed page frames on the board; they are the pages a PDF export uses"></label>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Shadow</span><input type="checkbox" id="wb-bo-shadow" aria-label="Shadow for new shapes" title="Shadow on new shapes" aria-description="New shapes and text boxes on this board start with a shadow"></label>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Paper</span><select id="wb-bo-paper" aria-label="Paper size" title="Paper size" aria-description="The page the page view draws and a PDF export starts from"><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="custom">Custom</option></select></label>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Direction</span><select id="wb-bo-orient" aria-label="Paper direction" title="Portrait or landscape"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
-          <div class="wb-fmt-row" id="wb-bo-custom" role="group" aria-label="Custom paper size in millimetres" hidden><span class="wb-fmt-label">Size (mm)</span><span class="wb-fmt-buttons"><input type="number" id="wb-bo-paper-w" min="50" max="2000" step="1" placeholder="210" aria-label="Paper width, millimetres" title="Paper width in millimetres"><input type="number" id="wb-bo-paper-h" min="50" max="2000" step="1" placeholder="297" aria-label="Paper height, millimetres" title="Paper height in millimetres"></span></div>
-          <label class="wb-fmt-row"><span class="wb-fmt-label">Units</span><select id="wb-bo-units" aria-label="Units for lengths" title="Board unit" aria-description="The unit the rulers and the position and size fields show; boards store pixels, 96 to the inch"><option value="px">Pixels</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="in">Inches</option><option value="pt">Points</option></select></label>
-          <div class="wb-fmt-row" role="group" aria-label="Grid colour"><span class="wb-fmt-label">Grid colour</span><span class="wb-fmt-buttons"><input type="color" id="wb-bo-grid-color" class="wb-color-picker" aria-label="Grid colour" title="Grid colour"><button type="button" id="wb-bo-grid-reset" class="ghost small" aria-label="Default grid colour" title="Use the theme's own grid colour">Default</button></span></div>
+          <div class="wb-fmt-group" data-fmt-group="boardpage">
+            <h4 class="wb-fmt-head"><i class="ph ph-file" aria-hidden="true"></i><span>Page</span></h4>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Page view</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Show page frames"><input type="checkbox" id="wb-bo-pageview" aria-label="Page view" aria-description="Show the printed page frames on the board; they are the pages a PDF export uses"></label></span></div>
+            <label class="wb-fmt-row"><span class="wb-fmt-label">Paper</span><select id="wb-bo-paper" aria-label="Paper size" title="Paper size" aria-description="The page the page view draws and a PDF export starts from"><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option><option value="legal">Legal</option><option value="custom">Custom</option></select></label>
+            <label class="wb-fmt-row"><span class="wb-fmt-label">Direction</span><select id="wb-bo-orient" aria-label="Paper direction" title="Portrait or landscape"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+            <div class="wb-fmt-row" id="wb-bo-custom" data-unit="mm" role="group" aria-label="Custom paper size in millimetres" hidden><span class="wb-fmt-label">Size</span><span class="wb-fmt-quad"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">W</span><input type="number" id="wb-bo-paper-w" min="50" max="2000" step="1" placeholder="210" aria-label="Paper width, millimetres" title="Paper width in millimetres"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">H</span><input type="number" id="wb-bo-paper-h" min="50" max="2000" step="1" placeholder="297" aria-label="Paper height, millimetres" title="Paper height in millimetres"></label></span></div>
+          </div>
         </section>
-        <p id="wb-format-none" class="muted wb-lib-keys" hidden>Nothing on this tab for what is selected.</p>
         <section class="wb-fmt-section" data-format-panel="style" aria-label="Style">
+          <div class="wb-fmt-group" data-fmt-group="picture">
+            <h4 class="wb-fmt-head"><i class="ph ph-image-square" aria-hidden="true"></i><span>Picture</span></h4>
+            <div class="wb-fmt-row" data-fmt="crop" role="group" aria-label="Crop"><span class="wb-fmt-label">Crop</span><span class="wb-fmt-buttons"><select id="wb-fmt-crop" aria-label="Crop the picture to a shape" title="Crop to a shape" aria-description="Crop the picture to a shape; a square picture cropped to an ellipse is a circle">
+                <option value="">Rectangle</option>
+                <option value="ellipse">Ellipse</option>
+                <option value="diamond">Diamond</option>
+                <option value="hexagon">Hexagon</option>
+                <option value="triangle">Triangle</option>
+              </select><button type="button" id="wb-fmt-cropbox" class="ghost small icon-only" data-fmt="cropbox" aria-pressed="false" aria-label="Crop on picture" title="Crop by dragging" aria-description="Drag the edges of a box on the picture to crop it; Trim edges holds the same crop as numbers"><i class="ph ph-crop" aria-hidden="true"></i></button></span></div>
+            <div class="wb-fmt-row" data-fmt="pixels"><span class="wb-fmt-label">Edit</span><span class="wb-fmt-buttons" role="group" aria-label="Edit image"><button type="button" id="wb-fmt-turn" class="ghost small icon-only" title="Turn the picture a quarter clockwise" aria-label="Turn the picture a quarter clockwise"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button><button type="button" id="wb-fmt-flipx" class="ghost small icon-only" aria-pressed="false" title="Flip the picture left to right" aria-label="Flip the picture left to right"><i class="ph ph-flip-horizontal" aria-hidden="true"></i></button><button type="button" id="wb-fmt-flipy" class="ghost small icon-only" aria-pressed="false" title="Flip the picture top to bottom" aria-label="Flip the picture top to bottom"><i class="ph ph-flip-vertical" aria-hidden="true"></i></button><button type="button" id="wb-fmt-grey" class="ghost small icon-only" aria-pressed="false" title="Show the picture in greyscale" aria-label="Greyscale"><i class="ph ph-circle-half" aria-hidden="true"></i></button><button type="button" id="wb-fmt-pixreset" class="ghost small icon-only" title="Clear turn, flips and filters" aria-label="Clear picture edits"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button></span></div>
+            <label class="wb-fmt-row" data-fmt="alt"><span class="wb-fmt-label">Alt text</span><input type="text" id="wb-fmt-alt" maxlength="200" placeholder="Describe the picture" aria-label="Alt text" title="What a screen reader says"></label>
+            <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">File</span><button type="button" id="wb-fmt-replace" class="ghost small" aria-label="Replace picture with another file" title="Replace the picture" aria-description="Swap in another picture; its place, size, crop and style stay"><i class="ph ph-image-square ph-lead" aria-hidden="true"></i>Replace</button><input type="file" id="wb-fmt-replace-file" accept="image/*" class="hidden" aria-label="Choose the replacement picture" tabindex="-1"></div>
+            <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Library</span><button type="button" id="wb-fmt-tolibrary" class="ghost small" aria-label="Save to Library: files the picture there" title="Save to the Library" aria-description="A picture on a board stays on the board. Saving files it in the Library, where it is searched and captioned"><i class="ph ph-books ph-lead" aria-hidden="true"></i>Save</button></div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>More<span class="visually-hidden"> picture settings</span></summary>
+              <div class="wb-fmt-row" data-fmt="trim" data-unit="%" role="group" aria-label="Trim edges"><span class="wb-fmt-label">Trim edges</span><span class="wb-fmt-quad"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">T</span><input type="number" id="wb-fmt-trim0" min="0" max="90" step="1" placeholder="0" aria-label="Trim the top edge, in percent" title="Trim the top (%)" aria-description="Cut this many percent off the top of the picture"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">R</span><input type="number" id="wb-fmt-trim1" min="0" max="90" step="1" placeholder="0" aria-label="Trim the right edge, in percent" title="Trim the right (%)" aria-description="Cut this many percent off the right of the picture"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">B</span><input type="number" id="wb-fmt-trim2" min="0" max="90" step="1" placeholder="0" aria-label="Trim the bottom edge, in percent" title="Trim the bottom (%)" aria-description="Cut this many percent off the bottom of the picture"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">L</span><input type="number" id="wb-fmt-trim3" min="0" max="90" step="1" placeholder="0" aria-label="Trim the left edge, in percent" title="Trim the left (%)" aria-description="Cut this many percent off the left of the picture"></label></span></div>
+              <label class="wb-fmt-row" data-fmt="pixels" data-unit="%"><span class="wb-fmt-label">Brightness</span><input type="number" id="wb-fmt-bright" min="20" max="200" step="5" placeholder="100" aria-label="Brightness, in percent" title="Brightness (%)" aria-description="Brightness in percent; 100 or empty is as shot"></label>
+              <label class="wb-fmt-row" data-fmt="pixels" data-unit="%"><span class="wb-fmt-label">Contrast</span><input type="number" id="wb-fmt-contrast" min="20" max="200" step="5" placeholder="100" aria-label="Contrast, in percent" title="Contrast (%)" aria-description="Contrast in percent; 100 or empty is as shot"></label>
+              <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Captions</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Show the caption" aria-description="Draw a saved picture's caption under it, on every board"><input type="checkbox" id="wb-fmt-showcaption" aria-label="Show captions under pictures"></label></span></div>
+            </details>
+          </div>
+          <div class="wb-fmt-group" data-fmt-group="table">
+            <h4 class="wb-fmt-head"><i class="ph ph-table" aria-hidden="true"></i><span>Table</span></h4>
+            <div class="wb-fmt-row" data-fmt="tableheader"><span class="wb-fmt-label">Header row</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Bold the table's first row on a tint"><input type="checkbox" id="wb-fmt-tableheader" aria-label="Header row"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="stripes"><span class="wb-fmt-label">Striped rows</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Tint every other row of the table"><input type="checkbox" id="wb-fmt-stripes" aria-label="Striped rows"></label></span></div>
+          </div>
           <div class="wb-fmt-group" data-fmt-group="fill">
-            <h4 class="wb-fmt-head"><i class="ph ph-paint-bucket" aria-hidden="true"></i><span>Fill</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-fill" aria-controls="wb-fmt-help-fill" aria-expanded="false" title="About fill" aria-label="About fill"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-fill" role="dialog" aria-label="About fill">
-              <p><b>Fill</b>: the colour inside a shape or box; the tick turns it on or off.</p>
-              <p><b>Fill opacity</b>: how solid the fill is, 0 clear to 100 solid; the line keeps its own.</p>
-              <p><b>Fill style</b>: solid, or hatching, dots or dashes in the fill's colour.</p>
-              <p><b>Gradient</b>: the colour the fill fades to, and which way it fades.</p>
-              <p><b>Picture fill</b>: a picture from your computer fills the shape, cut to its outline; the fill colour is hidden while it is there, and the x removes it.</p>
-            </div>
-            <div class="wb-fmt-row" data-fmt="fill"><span class="wb-fmt-label">Fill</span>
-              <span class="wb-fmt-buttons"><label class="wb-snap-label" title="Filled"><input type="checkbox" id="wb-fmt-fill-on" aria-label="Filled"></label><input type="color" id="wb-fmt-fill" class="wb-color-picker" aria-label="Fill colour" title="Fill colour"></span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="fillalpha" role="group" aria-label="Fill opacity"><span class="wb-fmt-label">Fill opacity</span>
-              <span class="wb-fmt-stack"><span class="wb-fmt-buttons"><input type="range" id="wb-fmt-fillalpha" min="0" max="100" step="5" aria-label="Fill opacity" title="Fill opacity" aria-description="How solid the fill is; the line keeps its own"><output id="wb-fmt-fillalpha-out" for="wb-fmt-fillalpha" class="wb-fmt-out">100%</output></span>
-              <span class="wb-fmt-buttons wb-fmt-presets"><button type="button" class="ghost small" data-alpha-for="fillalpha" data-alpha-preset="0" aria-label="Fill opacity 0%" title="Fill opacity 0%">0</button><button type="button" class="ghost small" data-alpha-for="fillalpha" data-alpha-preset="25" aria-label="Fill opacity 25%" title="Fill opacity 25%">25</button><button type="button" class="ghost small" data-alpha-for="fillalpha" data-alpha-preset="50" aria-label="Fill opacity 50%" title="Fill opacity 50%">50</button><button type="button" class="ghost small" data-alpha-for="fillalpha" data-alpha-preset="75" aria-label="Fill opacity 75%" title="Fill opacity 75%">75</button><button type="button" class="ghost small" data-alpha-for="fillalpha" data-alpha-preset="100" aria-label="Fill opacity 100%" title="Fill opacity 100%">100</button></span></span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="fillstyle"><span class="wb-fmt-label">Fill style</span>
-              <select id="wb-fmt-fillstyle" aria-label="Fill style" title="Fill pattern" aria-description="Fill the shape with lines or dots in its colour instead of a solid">
+            <h4 class="wb-fmt-head"><i class="ph ph-paint-bucket" aria-hidden="true"></i><span>Fill</span></h4>
+            <div class="wb-fmt-row" data-fmt="fill"><span class="wb-fmt-label">Colour</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Filled"><input type="checkbox" id="wb-fmt-fill-on" aria-label="Filled"></label><input type="color" id="wb-fmt-fill" class="wb-color-picker" aria-label="Fill colour" title="Fill colour"></span></div>
+            <div class="wb-fmt-row" data-fmt="fillalpha" role="group" aria-label="Fill opacity"><span class="wb-fmt-label">Opacity</span><span class="wb-fmt-slider"><input type="range" id="wb-fmt-fillalpha" min="0" max="100" step="5" aria-label="Fill opacity" title="Fill opacity" aria-description="How solid the fill is; the line keeps its own"><output id="wb-fmt-fillalpha-out" for="wb-fmt-fillalpha" class="wb-fmt-out">100%</output><span data-alpha-for="fillalpha"></span></span></div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>More<span class="visually-hidden"> fill settings</span></summary>
+              <label class="wb-fmt-row" data-fmt="fillstyle"><span class="wb-fmt-label">Style</span><select id="wb-fmt-fillstyle" aria-label="Fill style" title="Fill pattern" aria-description="Fill the shape with lines or dots in its colour instead of a solid">
                 <option value="solid">Solid</option>
                 <option value="hatch">Hatch</option>
                 <option value="cross">Cross-hatch</option>
                 <option value="dots">Dots</option>
                 <option value="dashed">Dashes</option>
                 <option value="zigzag">Zigzag</option>
-              </select>
-            </label>
-            <div class="wb-fmt-row" data-fmt="fillimg"><span class="wb-fmt-label">Picture fill</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-fillimg" class="ghost small" aria-label="Choose picture to fill the shape" title="Fill with a picture" aria-description="Pick a picture to fill the shape; it is cut to the shape's outline"><i class="ph ph-image-square ph-lead" aria-hidden="true"></i>Choose picture</button>
-                <button type="button" id="wb-fmt-fillimg-clear" class="ghost small icon-only" aria-label="Remove the picture fill" title="Remove the picture fill"><i class="ph ph-x" aria-hidden="true"></i></button>
-                <input type="file" id="wb-fmt-fillimg-file" accept="image/*" class="hidden" aria-label="Choose the picture that fills the shape" tabindex="-1">
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="gradient"><span class="wb-fmt-label">Gradient</span>
-              <span class="wb-fmt-buttons"><input type="color" id="wb-fmt-gradient" class="wb-color-picker" aria-label="Gradient second colour" title="The colour the fill fades to"><select id="wb-fmt-gradient-dir" aria-label="Gradient direction" title="Fade the fill into a second colour">
+              </select></label>
+              <div class="wb-fmt-row" data-fmt="gradient"><span class="wb-fmt-label">Gradient</span><span class="wb-fmt-buttons"><select id="wb-fmt-gradient-dir" aria-label="Gradient direction" title="Fade the fill into a second colour">
                 <option value="none">None</option>
                 <option value="s">Down</option>
                 <option value="n">Up</option>
                 <option value="e">Right</option>
                 <option value="w">Left</option>
                 <option value="radial">Radial</option>
-              </select></span>
-            </div>
+              </select><input type="color" id="wb-fmt-gradient" class="wb-color-picker" aria-label="Gradient second colour" title="The colour the fill fades to"></span></div>
+              <div class="wb-fmt-row" data-fmt="fillimg"><span class="wb-fmt-label">Picture</span><span class="wb-fmt-buttons"><button type="button" id="wb-fmt-fillimg" class="ghost small" aria-label="Choose picture to fill the shape" title="Fill with a picture" aria-description="Pick a picture to fill the shape; it is cut to the shape's outline"><i class="ph ph-image-square ph-lead" aria-hidden="true"></i>Choose</button><button type="button" id="wb-fmt-fillimg-clear" class="ghost small icon-only" aria-label="Remove the picture fill" title="Remove the picture fill"><i class="ph ph-x" aria-hidden="true"></i></button><input type="file" id="wb-fmt-fillimg-file" accept="image/*" class="hidden" aria-label="Choose the picture that fills the shape" tabindex="-1"></span></div>
+            </details>
           </div>
           <div class="wb-fmt-group" data-fmt-group="line">
-            <h4 class="wb-fmt-head"><i class="ph ph-pen-nib" aria-hidden="true"></i><span>Line</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-line" aria-controls="wb-fmt-help-line" aria-expanded="false" title="About line" aria-label="About line"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-line" role="dialog" aria-label="About line">
-              <p><b>Line, Border</b>: the colour of a line, or of a shape's or a box's edge.</p>
-              <p><b>Line opacity</b>: how solid the line is; the fill keeps its own.</p>
-              <p><b>Width</b>: how thick the line is, in pixels.</p>
-              <p><b>Pattern</b>: solid, dashed or dotted.</p>
-              <p><b>Dashes</b>: your own dash and gap lengths, such as 8 4.</p>
-              <p><b>Line style</b>: sharp corners, rounded corners, or one smooth curve through the points.</p>
-              <p><b>Corners</b>: rounds the corners by this many pixels; 0 keeps them sharp.</p>
-              <p><b>Flow</b>: dashes that move along the line, to show a direction.</p>
-            </div>
-            <label class="wb-fmt-row" data-fmt="stroke"><span class="wb-fmt-label" id="wb-fmt-stroke-word">Line</span><input type="color" id="wb-fmt-stroke" class="wb-color-picker" aria-label="Line colour" title="Line colour"></label>
-            <div class="wb-fmt-row" data-fmt="strokealpha" role="group" aria-label="Line opacity"><span class="wb-fmt-label">Line opacity</span>
-              <span class="wb-fmt-stack"><span class="wb-fmt-buttons"><input type="range" id="wb-fmt-strokealpha" min="0" max="100" step="5" aria-label="Line opacity" title="Line opacity" aria-description="How solid the line is; the fill keeps its own"><output id="wb-fmt-strokealpha-out" for="wb-fmt-strokealpha" class="wb-fmt-out">100%</output></span>
-              <span class="wb-fmt-buttons wb-fmt-presets"><button type="button" class="ghost small" data-alpha-for="strokealpha" data-alpha-preset="0" aria-label="Line opacity 0%" title="Line opacity 0%">0</button><button type="button" class="ghost small" data-alpha-for="strokealpha" data-alpha-preset="25" aria-label="Line opacity 25%" title="Line opacity 25%">25</button><button type="button" class="ghost small" data-alpha-for="strokealpha" data-alpha-preset="50" aria-label="Line opacity 50%" title="Line opacity 50%">50</button><button type="button" class="ghost small" data-alpha-for="strokealpha" data-alpha-preset="75" aria-label="Line opacity 75%" title="Line opacity 75%">75</button><button type="button" class="ghost small" data-alpha-for="strokealpha" data-alpha-preset="100" aria-label="Line opacity 100%" title="Line opacity 100%">100</button></span></span>
-            </div>
+            <h4 class="wb-fmt-head"><i class="ph ph-pen-nib" aria-hidden="true"></i><span id="wb-fmt-stroke-word">Line</span></h4>
+            <label class="wb-fmt-row" data-fmt="stroke"><span class="wb-fmt-label">Colour</span><input type="color" id="wb-fmt-stroke" class="wb-color-picker" aria-label="Line colour" title="Line colour"></label>
+            <label class="wb-fmt-row" data-fmt="imageborder"><span class="wb-fmt-label">Colour</span><input type="color" id="wb-fmt-ibcolor" class="wb-color-picker" aria-label="Border colour" title="Border colour"></label>
             <label class="wb-fmt-row" data-fmt="width" data-unit="px"><span class="wb-fmt-label">Width</span><input type="number" id="wb-fmt-width" min="1" max="40" step="1" aria-label="Line width" title="Line width"></label>
-            <label class="wb-fmt-row" data-fmt="dash"><span class="wb-fmt-label">Pattern</span>
-              <select id="wb-fmt-dash" aria-label="Line pattern" title="Line pattern">
+            <label class="wb-fmt-row" data-fmt="imageborder" data-unit="px"><span class="wb-fmt-label">Width</span><input type="number" id="wb-fmt-ibwidth" min="0" max="40" step="1" placeholder="None" aria-label="Border width, in pixels" title="Border width (px)" aria-description="Border width in pixels; empty takes the border off"></label>
+            <label class="wb-fmt-row" data-fmt="dash"><span class="wb-fmt-label">Pattern</span><select id="wb-fmt-dash" aria-label="Line pattern" title="Line pattern">
                 <option value="solid">Solid</option>
                 <option value="dashed">Dashed</option>
                 <option value="dotted">Dotted</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="pattern"><span class="wb-fmt-label">Dashes</span><input type="text" id="wb-fmt-pattern" inputmode="decimal" maxlength="40" placeholder="8 4" autocomplete="off" aria-label="Custom dash pattern" title="Custom dash pattern" aria-description="Your own dashes, in line widths: a dash, a gap, and so on, like 8 4. Empty uses the pattern above."></label>
-            <label class="wb-fmt-row" data-fmt="linestyle"><span class="wb-fmt-label">Line style</span><select id="wb-fmt-linestyle" aria-label="Line style" title="Line corners" aria-description="Sharp corners, rounded corners, or one smooth curve through the points">
+              </select></label>
+            <div class="wb-fmt-row" data-fmt="strokealpha" role="group" aria-label="Line opacity"><span class="wb-fmt-label">Opacity</span><span class="wb-fmt-slider"><input type="range" id="wb-fmt-strokealpha" min="0" max="100" step="5" aria-label="Line opacity" title="Line opacity" aria-description="How solid the line is; the fill keeps its own"><output id="wb-fmt-strokealpha-out" for="wb-fmt-strokealpha" class="wb-fmt-out">100%</output><span data-alpha-for="strokealpha"></span></span></div>
+            <div class="wb-fmt-row" data-fmt="radii" data-unit="px" role="group" aria-label="Corner radii"><span class="wb-fmt-label">Corner radii</span><span class="wb-fmt-quad"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">TL</span><input type="number" id="wb-fmt-r0" min="0" max="200" step="1" placeholder="Auto" aria-label="Top left corner radius" title="Corner radius (px)" aria-description="Top left corner radius in pixels; all four empty is the default"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">TR</span><input type="number" id="wb-fmt-r1" min="0" max="200" step="1" placeholder="Auto" aria-label="Top right corner radius" title="Top right corner radius in pixels"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">BL</span><input type="number" id="wb-fmt-r3" min="0" max="200" step="1" placeholder="Auto" aria-label="Bottom left corner radius" title="Bottom left corner radius in pixels"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">BR</span><input type="number" id="wb-fmt-r2" min="0" max="200" step="1" placeholder="Auto" aria-label="Bottom right corner radius" title="Bottom right corner radius in pixels"></label></span></div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>More<span class="visually-hidden"> line settings</span></summary>
+              <label class="wb-fmt-row" data-fmt="linestyle"><span class="wb-fmt-label">Corners</span><select id="wb-fmt-linestyle" aria-label="Line style" title="Line corners" aria-description="Sharp corners, rounded corners, or one smooth curve through the points">
                 <option value="sharp">Sharp</option>
                 <option value="rounded">Rounded</option>
                 <option value="curved">Curved</option>
               </select></label>
-            <label class="wb-fmt-row" data-fmt="round" data-unit="px"><span class="wb-fmt-label">Corners</span><input type="number" id="wb-fmt-round" min="0" max="80" step="1" aria-label="Corner rounding" title="Corner rounding" aria-description="Round the corners by this much; 0 keeps them sharp"></label>
-            <div class="wb-fmt-row" data-fmt="flow"><span class="wb-fmt-label">Flow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Animated dashes" aria-description="Dashes that move along the line, for a flow or a direction. Exports draw them still."><input type="checkbox" id="wb-fmt-flow" aria-label="Flow animation"></label></span></div>
-          </div>
-          <div class="wb-fmt-group" data-fmt-group="effects">
-            <h4 class="wb-fmt-head"><i class="ph ph-drop-half-bottom" aria-hidden="true"></i><span>Effects</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-effects" aria-controls="wb-fmt-help-effects" aria-expanded="false" title="About effects" aria-label="About effects"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-effects" role="dialog" aria-label="About effects">
-              <p><b>Opacity</b>: how see-through the whole item is.</p>
-              <p><b>Folded corner</b>: a sticky note's bottom corner drawn turned over.</p>
-              <p><b>Shadow, Shadow offset</b>: a soft shadow under it, how far it sits across and down, and its blur, in pixels.</p>
-              <p><b>Glass</b>: a glossy sheen over the top half of a shape, on top of its fill and line; it never takes a click.</p>
-              <p><b>Hand-drawn</b>: rough lines, as if sketched; the View menu sets it for the whole board.</p>
-            </div>
-            <label class="wb-fmt-row" data-fmt="alpha"><span class="wb-fmt-label">Opacity</span>
-              <span class="wb-fmt-buttons"><input type="range" id="wb-fmt-alpha" min="10" max="100" step="5" aria-label="Opacity" title="Opacity"><output id="wb-fmt-alpha-out" for="wb-fmt-alpha" class="wb-fmt-out">100%</output></span>
-            </label>
-            <div class="wb-fmt-row" data-fmt="fold"><span class="wb-fmt-label">Folded corner</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Folded corner" aria-description="Draw this note's bottom corner folded over; off, the paper is flat"><input type="checkbox" id="wb-fmt-fold" aria-label="Folded corner"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="tableheader"><span class="wb-fmt-label">Header row</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Bold the table's first row on a tint"><input type="checkbox" id="wb-fmt-tableheader" aria-label="Header row"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="stripes"><span class="wb-fmt-label">Striped rows</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Tint every other row of the table"><input type="checkbox" id="wb-fmt-stripes" aria-label="Striped rows"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="shadow"><span class="wb-fmt-label">Shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="A soft shadow under it"><input type="checkbox" id="wb-fmt-shadow" aria-label="Shadow"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="shadowset"><span class="wb-fmt-label">Shadow offset</span>
-              <span class="wb-fmt-quad">
-                <label class="wb-fmt-num"><span class="wb-fmt-label">X</span><input type="number" id="wb-fmt-shx" min="-60" max="60" step="1" placeholder="0" aria-label="Shadow offset across, in pixels" title="Shadow x offset" aria-description="How far the shadow sits to the right; negative is left"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">Y</span><input type="number" id="wb-fmt-shy" min="-60" max="60" step="1" placeholder="2" aria-label="Shadow offset down, in pixels" title="Shadow y offset" aria-description="How far the shadow sits down; negative is up"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">Blur</span><input type="number" id="wb-fmt-shb" min="0" max="60" step="1" placeholder="4" aria-label="Shadow blur, in pixels" title="Shadow blur" aria-description="How soft the shadow's edge is; 0 is sharp"></label>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="glass"><span class="wb-fmt-label">Glass</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Glass sheen" aria-description="A glossy sheen over the top half of the shape, as in draw.io"><input type="checkbox" id="wb-fmt-glass" aria-label="Glass"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="rough"><span class="wb-fmt-label">Hand-drawn</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Sketchy lines" aria-description="Draw its lines rough, as by hand; the View menu sets it for the whole board"><input type="checkbox" id="wb-fmt-rough" aria-label="Hand-drawn"></label></span></div>
-          </div>
-          <div class="wb-fmt-group" data-fmt-group="box">
-            <h4 class="wb-fmt-head"><i class="ph ph-frame-corners" aria-hidden="true"></i><span>Box and picture</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-box" aria-controls="wb-fmt-help-box" aria-expanded="false" title="About box and picture" aria-label="About box and picture"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-box" role="dialog" aria-label="About box and picture">
-              <p><b>Crop to</b>: cuts a picture to a shape; a square cropped to an ellipse is a circle.</p>
-              <p><b>Trim edges</b>: cuts a rectangle out of a picture, in percent from each edge; the shape above fits inside what is left, Undo puts it back and an export matches.</p>
-              <p><b>Crop on picture</b>: drag the handles of a box over the picture; it writes the same percentages as Trim edges, which stay for exact numbers. Arrow keys on a handle nudge it, Escape ends it.</p>
-              <p><b>Edit image</b>: turns a quarter, flips, greyscale, brightness and contrast; the file is untouched, so Undo or the clear button brings it back.</p>
-              <p><b>Replace picture</b>: swaps in another file; the place, size, crop and style stay, and Undo brings the old one back.</p>
-              <p><b>Alt text</b>: the words a screen reader says in place of the picture. A dropped file starts with its file name; empty reads the picture's name in Layers, else Picture.</p>
-              <p><b>SVG pictures</b>: an SVG you drop is cleaned first (scripts, outside links and embedded web content come out) so it stays sharp and can only be a picture. If a file had any, you can keep the original, which is still shown only as a picture. One that cannot be cleaned is placed as a PNG.</p>
-              <p><b>Save to Library</b>: a picture on a board stays on the board, unlisted and unread; this files it in the Library, where it is searched and captioned. <b>Captions</b>, in the next row, draws a saved picture's caption under it, on every board and under the pictures in a note's popup in the Graph and its timeline view (the popup's menu has the same switch).</p>
-              <p><b>Corner radii</b>: each corner's own rounding in pixels; all empty is the default.</p>
-              <p><b>Padding</b>: space between the box's edge and its words, or a frame's edge and what it holds when fitted, in pixels.</p>
-              <p><b>Stack</b>: marks a frame as a lane. What it holds stays in one column, 16 pixels apart (or its Padding), top to bottom as they sit now; add, move or resize something inside and the column closes up, and the frame grows to hold it. The change and the stacking are one Undo step.</p>
-            </div>
-            <label class="wb-fmt-row" data-fmt="crop"><span class="wb-fmt-label">Crop to</span>
-              <select id="wb-fmt-crop" aria-label="Crop the picture to a shape" title="Crop to a shape" aria-description="Crop the picture to a shape; a square picture cropped to an ellipse is a circle">
-                <option value="">Rectangle</option>
-                <option value="ellipse">Ellipse</option>
-                <option value="diamond">Diamond</option>
-                <option value="hexagon">Hexagon</option>
-                <option value="triangle">Triangle</option>
-              </select>
-            </label>
-            <div class="wb-fmt-row" data-fmt="trim"><span class="wb-fmt-label">Trim edges</span>
-              <span class="wb-fmt-quad">
-                <label class="wb-fmt-num"><span class="wb-fmt-label">T</span><input type="number" id="wb-fmt-trim0" min="0" max="90" step="1" placeholder="0" aria-label="Trim the top edge, in percent" title="Trim the top (%)" aria-description="Cut this many percent off the top of the picture"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">R</span><input type="number" id="wb-fmt-trim1" min="0" max="90" step="1" placeholder="0" aria-label="Trim the right edge, in percent" title="Trim the right (%)" aria-description="Cut this many percent off the right of the picture"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">L</span><input type="number" id="wb-fmt-trim3" min="0" max="90" step="1" placeholder="0" aria-label="Trim the left edge, in percent" title="Trim the left (%)" aria-description="Cut this many percent off the left of the picture"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">B</span><input type="number" id="wb-fmt-trim2" min="0" max="90" step="1" placeholder="0" aria-label="Trim the bottom edge, in percent" title="Trim the bottom (%)" aria-description="Cut this many percent off the bottom of the picture"></label>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="cropbox"><span class="wb-fmt-label">Crop</span>
-              <button type="button" id="wb-fmt-cropbox" class="ghost small" aria-pressed="false" aria-label="Crop on picture" title="Crop by dragging" aria-description="Drag the edges of a box on the picture to crop it; the four numbers above stay as the exact way"><i class="ph ph-crop ph-lead" aria-hidden="true"></i>Crop on picture</button>
-            </div>
-            <div class="wb-fmt-row" data-fmt="pixels"><span class="wb-fmt-label">Edit image</span>
-              <span class="wb-fmt-buttons" role="group" aria-label="Edit image">
-                <button type="button" id="wb-fmt-turn" class="ghost small icon-only" title="Turn the picture a quarter clockwise" aria-label="Turn the picture a quarter clockwise"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-flipx" class="ghost small icon-only" aria-pressed="false" title="Flip the picture left to right" aria-label="Flip the picture left to right"><i class="ph ph-flip-horizontal" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-flipy" class="ghost small icon-only" aria-pressed="false" title="Flip the picture top to bottom" aria-label="Flip the picture top to bottom"><i class="ph ph-flip-vertical" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-grey" class="ghost small icon-only" aria-pressed="false" title="Show the picture in greyscale" aria-label="Greyscale"><i class="ph ph-circle-half" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-pixreset" class="ghost small icon-only" title="Clear turn, flips and filters" aria-label="Clear picture edits"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="pixels"><span class="wb-fmt-label">Filters</span>
-              <span class="wb-fmt-quad">
-                <label class="wb-fmt-num"><span class="wb-fmt-label">Bright</span><input type="number" id="wb-fmt-bright" min="20" max="200" step="5" placeholder="100" aria-label="Brightness, in percent" title="Brightness (%)" aria-description="Brightness in percent; 100 or empty is as shot"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">Contrast</span><input type="number" id="wb-fmt-contrast" min="20" max="200" step="5" placeholder="100" aria-label="Contrast, in percent" title="Contrast (%)" aria-description="Contrast in percent; 100 or empty is as shot"></label>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Picture</span>
-              <button type="button" id="wb-fmt-replace" class="ghost small" aria-label="Replace picture with another file" title="Replace the picture" aria-description="Swap in another picture; its place, size, crop and style stay"><i class="ph ph-image-square ph-lead" aria-hidden="true"></i>Replace picture</button>
-              <input type="file" id="wb-fmt-replace-file" accept="image/*" class="hidden" aria-label="Choose the replacement picture" tabindex="-1">
-            </div>
-            <label class="wb-fmt-row" data-fmt="alt"><span class="wb-fmt-label">Alt text</span><input type="text" id="wb-fmt-alt" maxlength="200" placeholder="Describe the picture" aria-label="Alt text" title="What a screen reader says"></label>
-            <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Library</span>
-              <button type="button" id="wb-fmt-tolibrary" class="ghost small" aria-label="Save to Library: files the picture there" title="Save to the Library" aria-description="A picture on a board stays on the board. Saving files it in the Library, where it is searched and captioned"><i class="ph ph-books ph-lead" aria-hidden="true"></i>Save to Library</button>
-            </div>
-            <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Captions</span>
-              <button type="button" id="wb-fmt-showcaption" class="ghost small" aria-pressed="false" aria-label="Show captions under pictures" title="Show the caption" aria-description="Draw a saved picture's caption under it, on every board"><i class="ph ph-text-align-center ph-lead" aria-hidden="true"></i>Show</button>
-            </div>
-            <div class="wb-fmt-row" data-fmt="radii"><span class="wb-fmt-label">Corner radii</span>
-              <span class="wb-fmt-quad">
-                <label class="wb-fmt-num"><span class="wb-fmt-label">TL</span><input type="number" id="wb-fmt-r0" min="0" max="200" step="1" placeholder="Auto" aria-label="Top left corner radius" title="Corner radius (px)" aria-description="Top left corner radius in pixels; all four empty is the default"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">TR</span><input type="number" id="wb-fmt-r1" min="0" max="200" step="1" placeholder="Auto" aria-label="Top right corner radius" title="Top right corner radius in pixels"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">BL</span><input type="number" id="wb-fmt-r3" min="0" max="200" step="1" placeholder="Auto" aria-label="Bottom left corner radius" title="Bottom left corner radius in pixels"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">BR</span><input type="number" id="wb-fmt-r2" min="0" max="200" step="1" placeholder="Auto" aria-label="Bottom right corner radius" title="Bottom right corner radius in pixels"></label>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="imageborder" role="group" aria-label="Picture border"><span class="wb-fmt-label">Border</span>
-              <span class="wb-fmt-buttons"><input type="color" id="wb-fmt-ibcolor" class="wb-color-picker" aria-label="Border colour" title="Border colour"><input type="number" id="wb-fmt-ibwidth" min="0" max="40" step="1" placeholder="None" aria-label="Border width, in pixels" title="Border width (px)" aria-description="Border width in pixels; empty takes the border off"></span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="pad" data-unit="px"><span class="wb-fmt-label">Padding</span><input type="number" id="wb-fmt-pad" min="0" max="80" step="1" placeholder="Auto" aria-label="Padding, in pixels" title="Padding (px)" aria-description="Space between a box's edge and its text, or between a frame's edge and what it holds when you fit it, in pixels; empty is the default"></label>
-            <div class="wb-fmt-row" data-fmt="collapse"><span class="wb-fmt-label">Collapsed</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Collapse the frame" aria-description="Fold this frame to its title bar and hide what it holds; one Undo step"><input type="checkbox" id="wb-fmt-collapse" aria-label="Collapse the frame to its title bar"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="stack"><span class="wb-fmt-label">Stack</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Stack the contents" aria-description="Keep what this frame holds in one column with an even gap, whenever something is added, moved or resized"><input type="checkbox" id="wb-fmt-stack" aria-label="Stack what the frame holds in a column"></label></span></div>
+              <label class="wb-fmt-row" data-fmt="round" data-unit="px"><span class="wb-fmt-label">Radius</span><input type="number" id="wb-fmt-round" min="0" max="80" step="1" aria-label="Corner rounding" title="Corner rounding" aria-description="Round the corners by this much; 0 keeps them sharp"></label>
+              <label class="wb-fmt-row" data-fmt="pattern"><span class="wb-fmt-label">Dashes</span><input type="text" id="wb-fmt-pattern" inputmode="decimal" maxlength="40" placeholder="8 4" autocomplete="off" aria-label="Custom dash pattern" title="Custom dash pattern" aria-description="Your own dashes, in line widths: a dash, a gap, and so on, like 8 4. Empty uses the pattern above."></label>
+              <div class="wb-fmt-row" data-fmt="flow"><span class="wb-fmt-label">Flow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Animated dashes" aria-description="Dashes that move along the line, for a flow or a direction. Exports draw them still."><input type="checkbox" id="wb-fmt-flow" aria-label="Flow animation"></label></span></div>
+            </details>
           </div>
           <div class="wb-fmt-group" data-fmt-group="connector">
-            <h4 class="wb-fmt-head"><i class="ph ph-flow-arrow" aria-hidden="true"></i><span>Connector</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-connector" aria-controls="wb-fmt-help-connector" aria-expanded="false" title="About connector" aria-label="About connector"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-connector" role="dialog" aria-label="About connector">
-              <p><b>Line shape</b> is the path the connector takes: curved, straight, elbow, entity relation or isometric. The last two run from end to end and take no bends.</p>
-              <p><b>End on a connector</b>: drop an end on another connector's line to attach it there; it moves with that line, and floats free where it was if that line is deleted.</p>
-              <p><b>Loop side</b>: the side a loop (Arrange, Loop on the shape) leaves its shape by.</p>
-              <p><b>Line jumps</b>: a hop where this line crosses one under it; Jump size is its width.</p>
-              <p><b>Start gap, End gap</b>: stop this far short of the shape at each end.</p>
-              <p><b>Start, End</b>: the mark at each end of the line, and its size.</p>
-              <p><b>Connector shape</b>: draw the connector as a line, a double line, a block, flex or tapered arrow, a pipe or a wire; an arrow's head is at the end, or at any end that has a mark.</p>
-              <p><b>Label along</b>: where the connector's label sits along it.</p>
-              <p><b>Text on path</b>: set the label along the line, turning with it.</p>
-              <p><b>Second label, Second label along</b>: a second label for the other end of the connector, and where it sits along it (it takes the first label's size and colour).</p>
-              <p><b>Label size, colour and look</b>: the connector label's own size, colour, bold, and a chip behind the words.</p>
-            </div>
-            <label class="wb-fmt-row" data-fmt="route"><span class="wb-fmt-label">Line shape</span>
-              <select id="wb-fmt-route" aria-label="Line shape" title="Line shape">
+            <h4 class="wb-fmt-head"><i class="ph ph-flow-arrow" aria-hidden="true"></i><span>Connector</span></h4>
+            <label class="wb-fmt-row" data-fmt="route"><span class="wb-fmt-label">Path</span><select id="wb-fmt-route" aria-label="Line shape" title="Line shape">
                 <option value="curved">Curved</option>
                 <option value="straight">Straight</option>
                 <option value="elbow">Elbow</option>
                 <option value="er">Entity relation</option>
                 <option value="iso">Isometric</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="edgeshape"><span class="wb-fmt-label">Connector shape</span>
-              <select id="wb-fmt-edgeshape" aria-label="Connector shape" title="Connector shape" aria-description="Draw the connector as a plain line, a double line, an arrow, a pipe or a wire">
+              </select></label>
+            <label class="wb-fmt-row" data-fmt="edgeshape"><span class="wb-fmt-label">Shape</span><select id="wb-fmt-edgeshape" aria-label="Connector shape" title="Connector shape" aria-description="Draw the connector as a plain line, a double line, an arrow, a pipe or a wire">
                 <option value="line">Line</option>
                 <option value="double">Double line</option>
                 <option value="block">Block arrow</option>
@@ -2312,203 +2337,126 @@
                 <option value="tapered">Tapered arrow</option>
                 <option value="pipe">Pipe</option>
                 <option value="wire">Wire</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="loop"><span class="wb-fmt-label">Loop side</span>
-              <select id="wb-fmt-loop" aria-label="Side a loop leaves its shape by" title="Loop side" aria-description="Which side of its shape this loop leaves by">
+              </select></label>
+            <label class="wb-fmt-row" data-fmt="loop"><span class="wb-fmt-label">Loop side</span><select id="wb-fmt-loop" aria-label="Side a loop leaves its shape by" title="Loop side" aria-description="Which side of its shape this loop leaves by">
                 <option value="top">Top</option>
                 <option value="right">Right</option>
                 <option value="bottom">Bottom</option>
                 <option value="left">Left</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="jumps"><span class="wb-fmt-label">Line jumps</span>
-              <select id="wb-fmt-jumps" aria-label="Line jumps where it crosses another line" title="Line jumps" aria-description="Where this line crosses one under it, on its straight runs">
+              </select></label>
+            <div class="wb-fmt-row" data-fmt="caps" role="group" aria-label="Line start"><span class="wb-fmt-label">Start</span><span class="wb-fmt-caps"><select id="wb-fmt-startcap" aria-label="Line start" title="Line start"></select><select id="wb-fmt-startsize" class="wb-cap-size" aria-label="Start size" title="Size of the start mark"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></span></div>
+            <div class="wb-fmt-row" data-fmt="caps" role="group" aria-label="Line end"><span class="wb-fmt-label">End</span><span class="wb-fmt-caps"><select id="wb-fmt-endcap" aria-label="Line end" title="Line end"></select><select id="wb-fmt-endsize" class="wb-cap-size" aria-label="End size" title="Size of the end mark"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></span></div>
+            <label class="wb-fmt-row" data-fmt="jumps"><span class="wb-fmt-label">Jumps</span><select id="wb-fmt-jumps" aria-label="Line jumps where it crosses another line" title="Line jumps" aria-description="Where this line crosses one under it, on its straight runs">
                 <option value="none">None</option>
                 <option value="arc">Arc</option>
                 <option value="gap">Gap</option>
                 <option value="sharp">Sharp</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="waypoints"><span class="wb-fmt-label">Bend points</span><input type="text" id="wb-fmt-waypoints" maxlength="600" placeholder="None" aria-label="Bend points as x, y pairs" title="Line bends" aria-description="The line's bends in board units, one x, y pair each, separated by semicolons; empty clears them"></label>
+              </select></label>
+            <label class="wb-fmt-row" data-fmt="jumpsize" data-unit="px"><span class="wb-fmt-label">Jump size</span><input type="number" id="wb-fmt-jumpsize" min="2" max="40" step="1" placeholder="Auto" aria-label="Line jump size" title="Jump width" aria-description="How wide a hop is where this line crosses another; empty sizes it from the line width"></label>
             <label class="wb-fmt-row" data-fmt="arrowbody" data-unit="px"><span class="wb-fmt-label">Arrow body</span><input type="number" id="wb-fmt-arrowbody" min="2" max="200" step="1" placeholder="Auto" aria-label="Arrow body width" title="Arrow body thickness" aria-description="How thick the body of a block or flex arrow is; empty sizes it from the line width"></label>
             <label class="wb-fmt-row" data-fmt="arrowhead" data-unit="px"><span class="wb-fmt-label">Arrow head</span><input type="number" id="wb-fmt-arrowhead" min="2" max="400" step="1" placeholder="Auto" aria-label="Arrow head width" title="Arrowhead width" aria-description="How wide the head of a block or flex arrow is; empty sizes it from the line width"></label>
-            <label class="wb-fmt-row" data-fmt="jumpsize" data-unit="px"><span class="wb-fmt-label">Jump size</span><input type="number" id="wb-fmt-jumpsize" min="2" max="40" step="1" placeholder="Auto" aria-label="Line jump size" title="Jump width" aria-description="How wide a hop is where this line crosses another; empty sizes it from the line width"></label>
-            <label class="wb-fmt-row" data-fmt="gapstart" data-unit="px"><span class="wb-fmt-label">Start gap</span><input type="number" id="wb-fmt-gapstart" min="0" max="60" step="1" aria-label="Gap at the start" title="Gap at the start" aria-description="Stop this far short of the shape at the start; 0 touches it"></label>
-            <label class="wb-fmt-row" data-fmt="gapend" data-unit="px"><span class="wb-fmt-label">End gap</span><input type="number" id="wb-fmt-gapend" min="0" max="60" step="1" aria-label="Gap at the end" title="Gap at the end" aria-description="Stop this far short of the shape at the end; 0 touches it"></label>
-            <label class="wb-fmt-row" data-fmt="caps"><span class="wb-fmt-label">Start</span>
-              <span class="wb-fmt-buttons"><select id="wb-fmt-startcap" aria-label="Line start" title="Line start"></select><select id="wb-fmt-startsize" class="wb-cap-size" aria-label="Start size" title="Size of the start mark"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></span>
-            </label>
-            <label class="wb-fmt-row" data-fmt="caps"><span class="wb-fmt-label">End</span>
-              <span class="wb-fmt-buttons"><select id="wb-fmt-endcap" aria-label="Line end" title="Line end"></select><select id="wb-fmt-endsize" class="wb-cap-size" aria-label="End size" title="Size of the end mark"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></span>
-            </label>
-            <label class="wb-fmt-row" data-fmt="label-t"><span class="wb-fmt-label">Label along</span>
-              <input type="range" id="wb-fmt-label-t" data-unit="%" min="5" max="95" step="5" aria-label="Label position along the line" title="Label position along the line">
-            </label>
-            <div class="wb-fmt-row" data-fmt="textpath"><span class="wb-fmt-label">Text on path</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Label follows the line" aria-description="Set the label along the line, turning with it, instead of flat"><input type="checkbox" id="wb-fmt-textpath" aria-label="Text on path"></label></span></div>
-            <label class="wb-fmt-row" data-fmt="label2"><span class="wb-fmt-label">Second label</span><input type="text" id="wb-fmt-label2" maxlength="120" placeholder="Near the end" aria-label="Second label" title="A second label on this connector"></label>
-            <label class="wb-fmt-row" data-fmt="label2-t"><span class="wb-fmt-label">Second label along</span>
-              <input type="range" id="wb-fmt-label2-t" data-unit="%" min="5" max="95" step="5" aria-label="Second label position along the line" title="Second label position along the line">
-            </label>
-            <label class="wb-fmt-row" data-fmt="linklook" data-unit="px"><span class="wb-fmt-label">Label size</span><input type="number" id="wb-fmt-lsize" min="8" max="72" step="1" aria-label="Label text size" title="Size of this connector's label"></label>
-            <label class="wb-fmt-row" data-fmt="linklook"><span class="wb-fmt-label">Label colour</span><input type="color" id="wb-fmt-lcolor" class="wb-color-picker" aria-label="Label colour" title="Colour of this connector's label"></label>
-            <div class="wb-fmt-row" data-fmt="linklook"><span class="wb-fmt-label">Label look</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-lbold" class="ghost small icon-only" aria-pressed="false" title="Bold label" aria-label="Bold label"><i class="ph ph-text-b" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-lchip" class="ghost small icon-only" aria-pressed="false" title="Chip behind the label" aria-label="Label chip"><i class="ph ph-rectangle" aria-hidden="true"></i></button>
-              </span>
-            </div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>More<span class="visually-hidden"> connector settings</span></summary>
+              <div class="wb-fmt-row" data-fmt="gaps" data-unit="px" role="group" aria-label="Gaps at the ends"><span class="wb-fmt-label">Gaps</span><span class="wb-fmt-quad"><label class="wb-fmt-num wb-fmt-num-word" data-fmt="gapstart"><span class="wb-fmt-letter" aria-hidden="true">Start</span><input type="number" id="wb-fmt-gapstart" min="0" max="60" step="1" aria-label="Gap at the start" title="Gap at the start" aria-description="Stop this far short of the shape at the start; 0 touches it"></label><label class="wb-fmt-num wb-fmt-num-word" data-fmt="gapend"><span class="wb-fmt-letter" aria-hidden="true">End</span><input type="number" id="wb-fmt-gapend" min="0" max="60" step="1" aria-label="Gap at the end" title="Gap at the end" aria-description="Stop this far short of the shape at the end; 0 touches it"></label></span></div>
+              <label class="wb-fmt-row" data-fmt="waypoints"><span class="wb-fmt-label">Bend points</span><input type="text" id="wb-fmt-waypoints" maxlength="600" placeholder="None" aria-label="Bend points as x, y pairs" title="Line bends" aria-description="The line's bends in board units, one x, y pair each, separated by semicolons; empty clears them"></label>
+            </details>
+          </div>
+          <div class="wb-fmt-group" data-fmt-group="box">
+            <h4 class="wb-fmt-head"><i class="ph ph-frame-corners" aria-hidden="true"></i><span id="wb-fmt-box-word">Box</span></h4>
+            <label class="wb-fmt-row" data-fmt="pad" data-unit="px"><span class="wb-fmt-label">Padding</span><input type="number" id="wb-fmt-pad" min="0" max="80" step="1" placeholder="Auto" aria-label="Padding, in pixels" title="Padding (px)" aria-description="Space between a box's edge and its text, or between a frame's edge and what it holds when you fit it, in pixels; empty is the default"></label>
+            <div class="wb-fmt-row" data-fmt="collapse"><span class="wb-fmt-label">Collapsed</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Collapse the frame" aria-description="Fold this frame to its title bar and hide what it holds; one Undo step"><input type="checkbox" id="wb-fmt-collapse" aria-label="Collapse the frame to its title bar"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="stack"><span class="wb-fmt-label">Stack</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Stack the contents" aria-description="Keep what this frame holds in one column with an even gap, whenever something is added, moved or resized"><input type="checkbox" id="wb-fmt-stack" aria-label="Stack what the frame holds in a column"></label></span></div>
+          </div>
+          <div class="wb-fmt-group" data-fmt-group="effects">
+            <h4 class="wb-fmt-head"><i class="ph ph-drop-half-bottom" aria-hidden="true"></i><span>Effects</span></h4>
+            <div class="wb-fmt-row" data-fmt="alpha" role="group" aria-label="Opacity"><span class="wb-fmt-label">Opacity</span><span class="wb-fmt-slider"><input type="range" id="wb-fmt-alpha" min="10" max="100" step="5" aria-label="Opacity" title="Opacity"><output id="wb-fmt-alpha-out" for="wb-fmt-alpha" class="wb-fmt-out">100%</output><span data-alpha-for="alpha"></span></span></div>
+            <div class="wb-fmt-row" data-fmt="shadow"><span class="wb-fmt-label">Shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="A soft shadow under it"><input type="checkbox" id="wb-fmt-shadow" aria-label="Shadow"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="shadowset" data-unit="px" role="group" aria-label="Shadow offset and blur"><span class="wb-fmt-label">Offset</span><span class="wb-fmt-trio"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">X</span><input type="number" id="wb-fmt-shx" min="-60" max="60" step="1" placeholder="0" aria-label="Shadow offset across, in pixels" title="Shadow x offset" aria-description="How far the shadow sits to the right; negative is left"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">Y</span><input type="number" id="wb-fmt-shy" min="-60" max="60" step="1" placeholder="2" aria-label="Shadow offset down, in pixels" title="Shadow y offset" aria-description="How far the shadow sits down; negative is up"></label><label class="wb-fmt-num wb-fmt-num-word"><span class="wb-fmt-letter" aria-hidden="true">Blur</span><input type="number" id="wb-fmt-shb" min="0" max="60" step="1" placeholder="4" aria-label="Shadow blur, in pixels" title="Shadow blur" aria-description="How soft the shadow's edge is; 0 is sharp"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="glass"><span class="wb-fmt-label">Glass</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Glass sheen" aria-description="A glossy sheen over the top half of the shape, as in draw.io"><input type="checkbox" id="wb-fmt-glass" aria-label="Glass"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="fold"><span class="wb-fmt-label">Folded corner</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Folded corner" aria-description="Draw this note's bottom corner folded over; off, the paper is flat"><input type="checkbox" id="wb-fmt-fold" aria-label="Folded corner"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="rough"><span class="wb-fmt-label">Hand-drawn</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Sketchy lines" aria-description="Draw its lines rough, as by hand; the View menu sets it for the whole board"><input type="checkbox" id="wb-fmt-rough" aria-label="Hand-drawn"></label></span></div>
           </div>
           <div class="wb-fmt-group" data-fmt-group="style">
-            <h4 class="wb-fmt-head"><i class="ph ph-palette" aria-hidden="true"></i><span>Style</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-style" aria-controls="wb-fmt-help-style" aria-expanded="false" title="About style" aria-label="About style"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-style" role="dialog" aria-label="About style">
-              <p><b>Style</b>: copy this item's look (Ctrl+Alt+C), paste it on another (Ctrl+Alt+V), or save it to the library; Ctrl+Alt+D makes it the default style for new shapes, connectors, text boxes, pen and highlighter strokes on this board.</p>
-            </div>
-            <div class="wb-fmt-row" data-fmt="style-lib"><span class="wb-fmt-label">Style</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-copy-style" class="ghost small icon-only" title="Copy this item's style (Ctrl+Alt+C)" aria-label="Copy style"><i class="ph ph-eyedropper" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-paste-style" class="ghost small icon-only" title="Paste the copied style (Ctrl+Alt+V)" aria-label="Paste style"><i class="ph ph-paint-bucket" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-save-style" class="ghost small icon-only" title="Save this style to the library" aria-label="Save this style to the library"><i class="ph ph-paint-brush" aria-hidden="true"></i></button>
-              </span>
-            </div>
+            <h4 class="wb-fmt-head"><i class="ph ph-palette" aria-hidden="true"></i><span>Style</span></h4>
+            <div class="wb-fmt-row" data-fmt="style-lib" role="group" aria-label="Style"><span class="wb-fmt-label">Copy or save</span><span class="wb-fmt-buttons"><button type="button" id="wb-fmt-copy-style" class="ghost small icon-only" title="Copy this item's style (Ctrl+Alt+C)" aria-label="Copy style"><i class="ph ph-eyedropper" aria-hidden="true"></i></button><button type="button" id="wb-fmt-paste-style" class="ghost small icon-only" title="Paste the copied style (Ctrl+Alt+V)" aria-label="Paste style"><i class="ph ph-paint-bucket" aria-hidden="true"></i></button><button type="button" id="wb-fmt-save-style" class="ghost small icon-only" title="Save this style to the library" aria-label="Save this style to the library"><i class="ph ph-paint-brush" aria-hidden="true"></i></button></span></div>
           </div>
         </section>
         <section class="wb-fmt-section" data-format-panel="text" aria-label="Text" hidden>
           <div class="wb-fmt-group" data-fmt-group="font">
-            <h4 class="wb-fmt-head"><i class="ph ph-text-aa" aria-hidden="true"></i><span>Font</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-font" aria-controls="wb-fmt-help-font" aria-expanded="false" title="About font" aria-label="About font"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-font" role="dialog" aria-label="About font">
-              <p><b>Size</b>: the text size, in pixels.</p>
-              <p><b>Colour</b>: the colour of the words.</p>
-              <p><b>Font</b>: the face the text is set in.</p>
-              <p><b>Style</b>: bold, italic, underline or strikethrough, for the whole text.</p>
-            </div>
-            <label class="wb-fmt-row" data-fmt="text" data-unit="px"><span class="wb-fmt-label">Size</span><input type="number" id="wb-fmt-size" min="8" max="200" step="1" aria-label="Text size" title="Text size"></label>
-            <label class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Colour</span><input type="color" id="wb-fmt-ink" class="wb-color-picker" aria-label="Text colour" title="Text colour"></label>
-            <label class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Font</span>
-              <select id="wb-fmt-font" aria-label="Font" title="The face the text is set in">
+            <h4 class="wb-fmt-head"><i class="ph ph-text-aa" aria-hidden="true"></i><span>Font</span></h4>
+            <label class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Font</span><select id="wb-fmt-font" aria-label="Font" title="The face the text is set in">
                 <option value="default">Default</option>
                 <option value="serif">Serif</option>
                 <option value="mono">Monospace</option>
                 <option value="wide">Wide sans</option>
                 <option value="hand">Handwritten</option>
-              </select>
-            </label>
-            <div class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Style</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-bold" class="ghost small icon-only" aria-pressed="false" title="Bold, the whole text" aria-label="Bold"><i class="ph ph-text-b" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-italic" class="ghost small icon-only" aria-pressed="false" title="Italic, the whole text" aria-label="Italic"><i class="ph ph-text-italic" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-underline" class="ghost small icon-only" aria-pressed="false" title="Underline, the whole text" aria-label="Underline"><i class="ph ph-text-underline" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-strike" class="ghost small icon-only" aria-pressed="false" title="Strikethrough, the whole text" aria-label="Strikethrough"><i class="ph ph-text-strikethrough" aria-hidden="true"></i></button>
-              </span>
-            </div>
+              </select></label>
+            <label class="wb-fmt-row" data-fmt="text" data-unit="px"><span class="wb-fmt-label">Size</span><input type="number" id="wb-fmt-size" min="8" max="200" step="1" aria-label="Text size" title="Text size"></label>
+            <label class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Colour</span><input type="color" id="wb-fmt-ink" class="wb-color-picker" aria-label="Text colour" title="Text colour"></label>
+            <div class="wb-fmt-row" data-fmt="text" role="group" aria-label="Text opacity"><span class="wb-fmt-label">Opacity</span><span class="wb-fmt-slider"><input type="range" id="wb-fmt-inkalpha" min="10" max="100" step="5" aria-label="Text opacity" title="Text opacity" aria-description="How solid the words are; the box keeps its own"><output id="wb-fmt-inkalpha-out" for="wb-fmt-inkalpha" class="wb-fmt-out">100%</output><span data-alpha-for="inkalpha"></span></span></div>
+            <div class="wb-fmt-row" data-fmt="text" role="group" aria-label="Text style"><span class="wb-fmt-label">Style</span><span class="wb-fmt-buttons"><button type="button" id="wb-fmt-bold" class="ghost small icon-only" aria-pressed="false" title="Bold, the whole text" aria-label="Bold"><i class="ph ph-text-b" aria-hidden="true"></i></button><button type="button" id="wb-fmt-italic" class="ghost small icon-only" aria-pressed="false" title="Italic, the whole text" aria-label="Italic"><i class="ph ph-text-italic" aria-hidden="true"></i></button><button type="button" id="wb-fmt-underline" class="ghost small icon-only" aria-pressed="false" title="Underline, the whole text" aria-label="Underline"><i class="ph ph-text-underline" aria-hidden="true"></i></button><button type="button" id="wb-fmt-strike" class="ghost small icon-only" aria-pressed="false" title="Strikethrough, the whole text" aria-label="Strikethrough"><i class="ph ph-text-strikethrough" aria-hidden="true"></i></button></span></div>
           </div>
           <div class="wb-fmt-group" data-fmt-group="paragraph">
-            <h4 class="wb-fmt-head"><i class="ph ph-paragraph" aria-hidden="true"></i><span>Paragraph</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-paragraph" aria-controls="wb-fmt-help-paragraph" aria-expanded="false" title="About paragraph" aria-label="About paragraph"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-paragraph" role="dialog" aria-label="About paragraph">
-              <p><b>Fit</b>: shrinks the text until it fits the shape.</p>
-              <p><b>Line spacing</b>: the gap between lines, as a multiple of the text size; empty is automatic.</p>
-              <p><b>Letter spacing</b>: space added between letters, in pixels.</p>
-              <p><b>Align, Vertical</b>: where the words sit across and down the box.</p>
-              <p><b>Direction</b>: left to right, right to left, or set vertically.</p>
-              <p><b>Text opacity</b>: how solid the words are; the box keeps its own.</p>
-              <p><b>Text shadow</b>: a soft shadow under the words only; the box keeps its own Shadow.</p>
-            </div>
-            <div class="wb-fmt-row" data-fmt="fit"><span class="wb-fmt-label">Fit</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-fit" class="ghost small icon-only" aria-pressed="false" title="Shrink the text to fit the shape" aria-label="Shrink the text to fit the shape"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
-              </span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="text" data-unit="×"><span class="wb-fmt-label">Line spacing</span><input type="number" id="wb-fmt-lh" min="0.8" max="3" step="0.05" placeholder="Auto" aria-label="Line spacing, as a multiple of the text size" title="Line spacing" aria-description="Line spacing, as a multiple of the text size; empty is automatic"></label>
-            <label class="wb-fmt-row" data-fmt="text" data-unit="px"><span class="wb-fmt-label">Letter spacing</span><input type="number" id="wb-fmt-ls" min="-5" max="30" step="0.5" placeholder="0" aria-label="Letter spacing in pixels" title="Letter spacing (px)" aria-description="Space added between letters, in pixels; 0 is normal"></label>
-            <div class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Align</span>
-              <span id="wb-fmt-align" class="wb-fmt-buttons" role="group" aria-label="Text alignment">
+            <h4 class="wb-fmt-head"><i class="ph ph-paragraph" aria-hidden="true"></i><span>Paragraph</span></h4>
+            <div class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Align</span><span id="wb-fmt-align" class="wb-fmt-buttons" role="group" aria-label="Text alignment">
                 <button type="button" class="ghost small icon-only" data-align="left" aria-pressed="false" title="Align left" aria-label="Align left"><i class="ph ph-text-align-left" aria-hidden="true"></i></button>
                 <button type="button" class="ghost small icon-only" data-align="center" aria-pressed="false" title="Align centre" aria-label="Align centre"><i class="ph ph-text-align-center" aria-hidden="true"></i></button>
                 <button type="button" class="ghost small icon-only" data-align="right" aria-pressed="false" title="Align right" aria-label="Align right"><i class="ph ph-text-align-right" aria-hidden="true"></i></button>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Vertical</span>
-              <span id="wb-fmt-valign" class="wb-fmt-buttons" role="group" aria-label="Vertical alignment">
+              </span></div>
+            <div class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Vertical</span><span id="wb-fmt-valign" class="wb-fmt-buttons" role="group" aria-label="Vertical alignment">
                 <button type="button" class="ghost small icon-only" data-valign="top" aria-pressed="false" title="Text at the top" aria-label="Text at the top"><i class="ph ph-align-top-simple" aria-hidden="true"></i></button>
                 <button type="button" class="ghost small icon-only" data-valign="middle" aria-pressed="false" title="Text in the middle" aria-label="Text in the middle"><i class="ph ph-align-center-horizontal-simple" aria-hidden="true"></i></button>
                 <button type="button" class="ghost small icon-only" data-valign="bottom" aria-pressed="false" title="Text at the bottom" aria-label="Text at the bottom"><i class="ph ph-align-bottom-simple" aria-hidden="true"></i></button>
-              </span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Direction</span>
-              <select id="wb-fmt-dir" aria-label="Text direction" title="Which way the words run">
+              </span></div>
+            <label class="wb-fmt-row" data-fmt="text" data-unit="×"><span class="wb-fmt-label">Line spacing</span><input type="number" id="wb-fmt-lh" min="0.8" max="3" step="0.05" placeholder="Auto" aria-label="Line spacing, as a multiple of the text size" title="Line spacing" aria-description="Line spacing, as a multiple of the text size; empty is automatic"></label>
+            <div class="wb-fmt-row" data-fmt="fit"><span class="wb-fmt-label">Fit</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Shrink the text to fit the shape"><input type="checkbox" id="wb-fmt-fit" aria-label="Shrink the text to fit the shape"></label></span></div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>More<span class="visually-hidden"> paragraph settings</span></summary>
+              <label class="wb-fmt-row" data-fmt="text" data-unit="px"><span class="wb-fmt-label">Letter spacing</span><input type="number" id="wb-fmt-ls" min="-5" max="30" step="0.5" placeholder="0" aria-label="Letter spacing in pixels" title="Letter spacing (px)" aria-description="Space added between letters, in pixels; 0 is normal"></label>
+              <label class="wb-fmt-row" data-fmt="text"><span class="wb-fmt-label">Direction</span><select id="wb-fmt-dir" aria-label="Text direction" title="Which way the words run">
                 <option value="">Left to right</option>
                 <option value="rtl">Right to left</option>
                 <option value="vertical">Vertical</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="text" data-unit="%"><span class="wb-fmt-label">Text opacity</span><input type="number" id="wb-fmt-inkalpha" min="10" max="100" step="5" aria-label="Text opacity, in percent" title="How solid the words are; 100 is solid"></label>
-            <div class="wb-fmt-row" data-fmt="tshadow"><span class="wb-fmt-label">Text shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Text shadow" aria-description="A soft shadow under the words, not the box"><input type="checkbox" id="wb-fmt-tshadow" aria-label="Text shadow"></label></span></div>
+              </select></label>
+              <div class="wb-fmt-row" data-fmt="tshadow"><span class="wb-fmt-label">Text shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Text shadow" aria-description="A soft shadow under the words, not the box"><input type="checkbox" id="wb-fmt-tshadow" aria-label="Text shadow"></label></span></div>
+            </details>
           </div>
           <div class="wb-fmt-group" data-fmt-group="shapelabel">
-            <h4 class="wb-fmt-head"><i class="ph ph-selection-background" aria-hidden="true"></i><span>Label</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-shapelabel" aria-controls="wb-fmt-help-shapelabel" aria-expanded="false" title="About the label" aria-label="About the label"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-shapelabel" role="dialog" aria-label="About the label">
-              <p><b>Background, Outline</b>: a box behind the words; the tick turns it on or off.</p>
-              <p><b>Position</b>: inside the shape, or above, below, left or right of it.</p>
-              <p><b>Width</b>: where the words wrap, in pixels; empty follows the shape.</p>
-              <p><b>Wrap words</b>: off keeps each line whole until you break it yourself.</p>
-              <p><b>Rich text</b>: reads the words as markdown, so a dash starts a list, an indent nests it, and bold, italic and links show. Links open in a new tab.</p>
-              <p><b>Spacing</b>: pixels kept clear of the words at the top, right, bottom and left.</p>
-            </div>
-            <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Background</span>
-              <span class="wb-fmt-buttons"><label class="wb-snap-label" title="Background behind the words"><input type="checkbox" id="wb-fmt-lbg-on" aria-label="Background behind the words"></label><input type="color" id="wb-fmt-lbg" class="wb-color-picker" value="#fff3b0" data-seed="#fff3b0" aria-label="Label background colour" title="Label background colour"></span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Outline</span>
-              <span class="wb-fmt-buttons"><label class="wb-snap-label" title="Outline around the words"><input type="checkbox" id="wb-fmt-lborder-on" aria-label="Outline around the words"></label><input type="color" id="wb-fmt-lborder" class="wb-color-picker" value="#8a8f98" data-seed="#8a8f98" aria-label="Label outline colour" title="Label outline colour"></span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Position</span>
-              <select id="wb-fmt-lpos" aria-label="Where the words sit" title="Where the words sit, against the shape">
+            <h4 class="wb-fmt-head"><i class="ph ph-selection-background" aria-hidden="true"></i><span>Label</span></h4>
+            <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Background</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Background behind the words"><input type="checkbox" id="wb-fmt-lbg-on" aria-label="Background behind the words"></label><input type="color" id="wb-fmt-lbg" class="wb-color-picker" value="#fff3b0" data-seed="#fff3b0" aria-label="Label background colour" title="Label background colour"></span></div>
+            <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Outline</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Outline around the words"><input type="checkbox" id="wb-fmt-lborder-on" aria-label="Outline around the words"></label><input type="color" id="wb-fmt-lborder" class="wb-color-picker" value="#8a8f98" data-seed="#8a8f98" aria-label="Label outline colour" title="Label outline colour"></span></div>
+            <label class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Position</span><select id="wb-fmt-lpos" aria-label="Where the words sit" title="Where the words sit, against the shape">
                 <option value="">Inside</option>
                 <option value="above">Above</option>
                 <option value="below">Below</option>
                 <option value="left">Left</option>
                 <option value="right">Right</option>
-              </select>
-            </label>
-            <label class="wb-fmt-row" data-fmt="shapelabel" data-unit="px"><span class="wb-fmt-label">Width</span><input type="number" id="wb-fmt-lwidth" min="24" max="2000" step="4" placeholder="Auto" aria-label="Width the words wrap at, in pixels" title="Wrap width (px)" aria-description="Width the words wrap at, in pixels; empty follows the shape"></label>
-            <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Wrap words</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Wrap long lines" aria-description="Off keeps each line whole until you break it"><input type="checkbox" id="wb-fmt-lwrap" checked aria-label="Wrap words"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Rich text</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Read as markdown" aria-description="Read the words as markdown: lists, links, bold and italic"><input type="checkbox" id="wb-fmt-lmd" aria-label="Rich text"></label></span></div>
-            <div class="wb-fmt-row" data-fmt="shapelabel" role="group" aria-label="Spacing around the words"><span class="wb-fmt-label">Spacing</span>
-              <span class="wb-fmt-quad">
-                <label class="wb-fmt-num"><span class="wb-fmt-label">T</span><input type="number" id="wb-fmt-lpad0" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the top of the words, in pixels" title="Pixels kept clear at the top"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">R</span><input type="number" id="wb-fmt-lpad1" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the right of the words, in pixels" title="Pixels kept clear at the right"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">B</span><input type="number" id="wb-fmt-lpad2" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the bottom of the words, in pixels" title="Pixels kept clear at the bottom"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">L</span><input type="number" id="wb-fmt-lpad3" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the left of the words, in pixels" title="Pixels kept clear at the left"></label>
-              </span>
-            </div>
+              </select></label>
+            <details class="settings-fold wb-fmt-more">
+              <summary>More<span class="visually-hidden"> label settings</span></summary>
+              <label class="wb-fmt-row" data-fmt="shapelabel" data-unit="px"><span class="wb-fmt-label">Width</span><input type="number" id="wb-fmt-lwidth" min="24" max="2000" step="4" placeholder="Auto" aria-label="Width the words wrap at, in pixels" title="Wrap width (px)" aria-description="Width the words wrap at, in pixels; empty follows the shape"></label>
+              <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Wrap words</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Wrap long lines" aria-description="Off keeps each line whole until you break it"><input type="checkbox" id="wb-fmt-lwrap" checked aria-label="Wrap words"></label></span></div>
+              <div class="wb-fmt-row" data-fmt="shapelabel"><span class="wb-fmt-label">Rich text</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Read as markdown" aria-description="Read the words as markdown: lists, links, bold and italic"><input type="checkbox" id="wb-fmt-lmd" aria-label="Rich text"></label></span></div>
+              <div class="wb-fmt-row" data-fmt="shapelabel" data-unit="px" role="group" aria-label="Spacing around the words"><span class="wb-fmt-label">Spacing</span><span class="wb-fmt-quad"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">T</span><input type="number" id="wb-fmt-lpad0" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the top of the words, in pixels" title="Pixels kept clear at the top"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">R</span><input type="number" id="wb-fmt-lpad1" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the right of the words, in pixels" title="Pixels kept clear at the right"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">B</span><input type="number" id="wb-fmt-lpad2" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the bottom of the words, in pixels" title="Pixels kept clear at the bottom"></label><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">L</span><input type="number" id="wb-fmt-lpad3" min="0" max="80" step="1" placeholder="0" aria-label="Spacing at the left of the words, in pixels" title="Pixels kept clear at the left"></label></span></div>
+            </details>
+          </div>
+          <div class="wb-fmt-group" data-fmt-group="linklabel">
+            <h4 class="wb-fmt-head"><i class="ph ph-text-t" aria-hidden="true"></i><span>Label</span></h4>
+            <div class="wb-fmt-row" data-fmt="label-t" role="group" aria-label="Label position"><span class="wb-fmt-label">Position</span><span class="wb-fmt-slider"><input type="range" id="wb-fmt-label-t" min="5" max="95" step="5" aria-label="Label position along the line" title="Label position along the line"><output id="wb-fmt-label-t-out" for="wb-fmt-label-t" class="wb-fmt-out">100%</output></span></div>
+            <label class="wb-fmt-row" data-fmt="linklook"><span class="wb-fmt-label">Colour</span><input type="color" id="wb-fmt-lcolor" class="wb-color-picker" aria-label="Label colour" title="Colour of this connector's label"></label>
+            <label class="wb-fmt-row" data-fmt="linklook" data-unit="px"><span class="wb-fmt-label">Size</span><input type="number" id="wb-fmt-lsize" min="8" max="72" step="1" aria-label="Label text size" title="Size of this connector's label"></label>
+            <div class="wb-fmt-row" data-fmt="linklook" role="group" aria-label="Label look"><span class="wb-fmt-label">Look</span><span class="wb-fmt-buttons"><button type="button" id="wb-fmt-lbold" class="ghost small icon-only" aria-pressed="false" title="Bold label" aria-label="Bold label"><i class="ph ph-text-b" aria-hidden="true"></i></button><button type="button" id="wb-fmt-lchip" class="ghost small icon-only" aria-pressed="false" title="Chip behind the label" aria-label="Label chip"><i class="ph ph-rectangle" aria-hidden="true"></i></button></span></div>
+            <div class="wb-fmt-row" data-fmt="textpath"><span class="wb-fmt-label">Text on path</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Label follows the line" aria-description="Set the label along the line, turning with it, instead of flat"><input type="checkbox" id="wb-fmt-textpath" aria-label="Text on path"></label></span></div>
+            <label class="wb-fmt-row" data-fmt="label2"><span class="wb-fmt-label">Second label</span><input type="text" id="wb-fmt-label2" maxlength="120" placeholder="Near the end" aria-label="Second label" title="A second label on this connector"></label>
+            <div class="wb-fmt-row" data-fmt="label2-t" role="group" aria-label="Second label position"><span class="wb-fmt-label">Its position</span><span class="wb-fmt-slider"><input type="range" id="wb-fmt-label2-t" min="5" max="95" step="5" aria-label="Second label position along the line" title="Second label position along the line"><output id="wb-fmt-label2-t-out" for="wb-fmt-label2-t" class="wb-fmt-out">100%</output></span></div>
           </div>
         </section>
         <section class="wb-fmt-section" data-format-panel="arrange" aria-label="Arrange" hidden>
           <div class="wb-fmt-group" data-fmt-group="geometry">
-            <h4 class="wb-fmt-head"><i class="ph ph-bounding-box" aria-hidden="true"></i><span>Position and size</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-geometry" aria-controls="wb-fmt-help-geometry" aria-expanded="false" title="About position and size" aria-label="About position and size"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-geometry" role="dialog" aria-label="About position and size">
-              <p><b>Position</b>: X and Y of the top left corner, in board pixels.</p>
-              <p><b>Size</b>: width and height; the chain between them keeps the proportions, on for a shape it stays on.</p>
-              <p><b>Aspect</b>: sets the height from the width to a common ratio.</p>
-              <p><b>Angle</b>: turns it about its centre, in degrees.</p>
-              <p><b>Flip</b>: mirrors it left to right or top to bottom. A picture flips its pixels, a sticky note turns its folded corner (the words stay readable), and a frame mirrors what it holds about its middle.</p>
-              <p><b>Connection points</b> (one shape): the points a connector can join. Pick one to hold it on the outline when the shape is resized, or nudge it by pixels; add one by pressing the outline, or remove the chosen one. Each change is one Undo step, and draw.io files keep them.</p>
-            </div>
-            <div class="wb-fmt-row" data-fmt="geometry" data-unit="px" role="group" aria-label="Position"><span class="wb-fmt-label">Position</span>
-              <span class="wb-fmt-pair">
-                <label class="wb-fmt-cell"><input type="number" id="wb-fmt-x" step="1" aria-label="X, from the left" title="X, from the left"><span class="wb-fmt-cap" aria-hidden="true">X</span></label>
-                <span class="wb-fmt-pair-gap" aria-hidden="true"></span>
-                <label class="wb-fmt-cell"><input type="number" id="wb-fmt-y" step="1" aria-label="Y, from the top" title="Y, from the top"><span class="wb-fmt-cap" aria-hidden="true">Y</span></label>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="geometry" data-unit="px" role="group" aria-label="Size"><span class="wb-fmt-label">Size</span>
-              <span class="wb-fmt-pair wb-fmt-pair-linked">
-                <label class="wb-fmt-cell"><input type="number" id="wb-fmt-w" min="8" step="1" aria-label="Width" title="Width"><span class="wb-fmt-cap" aria-hidden="true">W</span></label>
-                <button type="button" id="wb-fmt-link" class="ghost small icon-only wb-fmt-lock" aria-pressed="false" title="Keep proportions" aria-description="Keep proportions: changing one side scales the other, and a single shape keeps its ratio when you drag a corner" aria-label="Link width and height"><i class="ph ph-link-simple" aria-hidden="true"></i></button>
-                <label class="wb-fmt-cell"><input type="number" id="wb-fmt-h" min="8" step="1" aria-label="Height" title="Height"><span class="wb-fmt-cap" aria-hidden="true">H</span></label>
-              </span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="geometry"><span class="wb-fmt-label">Aspect</span>
-              <select id="wb-fmt-aspect" aria-label="Aspect ratio" title="Aspect ratio" aria-description="Set the height from the width to a common ratio">
+            <h4 class="wb-fmt-head"><i class="ph ph-bounding-box" aria-hidden="true"></i><span>Position and size</span></h4>
+            <div class="wb-fmt-row" data-fmt="geometry" data-unit="px" role="group" aria-label="Position"><span class="wb-fmt-label">Position</span><span class="wb-fmt-pair"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">X</span><input type="number" id="wb-fmt-x" step="1" aria-label="X, from the left" title="X, from the left"></label><span class="wb-fmt-pair-gap" aria-hidden="true"></span><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">Y</span><input type="number" id="wb-fmt-y" step="1" aria-label="Y, from the top" title="Y, from the top"></label></span></div>
+            <div class="wb-fmt-row" data-fmt="geometry" data-unit="px" role="group" aria-label="Size"><span class="wb-fmt-label">Size</span><span class="wb-fmt-pair wb-fmt-pair-linked"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">W</span><input type="number" id="wb-fmt-w" min="8" step="1" aria-label="Width" title="Width"></label><button type="button" id="wb-fmt-link" class="ghost small icon-only wb-fmt-lock" aria-pressed="false" title="Keep proportions" aria-description="Keep proportions: changing one side scales the other, and a single shape keeps its ratio when you drag a corner" aria-label="Link width and height"><i class="ph ph-link-simple" aria-hidden="true"></i></button><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">H</span><input type="number" id="wb-fmt-h" min="8" step="1" aria-label="Height" title="Height"></label></span></div>
+            <label class="wb-fmt-row" data-fmt="geometry"><span class="wb-fmt-label">Aspect</span><select id="wb-fmt-aspect" aria-label="Aspect ratio" title="Aspect ratio" aria-description="Set the height from the width to a common ratio">
                 <option value="">Choose a ratio</option>
                 <option value="1">Square, 1:1</option>
                 <option value="1.3333">4:3</option>
@@ -2516,70 +2464,42 @@
                 <option value="1.7778">16:9</option>
                 <option value="0.75">3:4, upright</option>
                 <option value="0.7071">A4 upright</option>
-              </select>
-            </label>
+              </select></label>
             <label class="wb-fmt-row" data-fmt="angle" data-unit="°"><span class="wb-fmt-label">Angle</span><input type="number" id="wb-fmt-angle" min="0" max="359" step="1" aria-label="Angle in degrees" title="Angle in degrees"></label>
-            <div class="wb-fmt-row" data-fmt="flip"><span class="wb-fmt-label">Flip</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-flip-h" class="ghost small icon-only" title="Flip left to right" aria-label="Flip left to right"><i class="ph ph-flip-horizontal" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-flip-v" class="ghost small icon-only" title="Flip top to bottom" aria-label="Flip top to bottom"><i class="ph ph-flip-vertical" aria-hidden="true"></i></button>
-              </span>
-            </div>
-            <label class="wb-fmt-row" data-fmt="ports" hidden><span class="wb-fmt-label">Connection point</span>
-              <select id="wb-fmt-port" aria-label="Connection point" title="Connection points" aria-description="The shape's connection points, where a connector can join; choose one to change it"></select>
-            </label>
-            <div class="wb-fmt-row" data-fmt="ports" hidden><span class="wb-fmt-label">Edit points</span>
-              <span class="wb-fmt-buttons">
-                <button type="button" id="wb-fmt-port-add" class="ghost small icon-only" title="Add a connection point" aria-description="Add a point: press the outline, then Escape to finish; from the keyboard, Enter adds one after the chosen point, ready to nudge" aria-label="Add a connection point"><i class="ph ph-plus" aria-hidden="true"></i></button>
-                <button type="button" id="wb-fmt-port-del" class="ghost small icon-only" title="Remove the chosen point" aria-label="Remove the chosen connection point"><i class="ph ph-minus" aria-hidden="true"></i></button>
-                <label class="wb-snap-label" title="Keep on the outline" aria-description="Keep the chosen point on the outline when the shape is resized"><input type="checkbox" id="wb-fmt-port-perim" aria-label="Chosen point on the outline"><span>On outline</span></label>
-              </span>
-            </div>
-            <div class="wb-fmt-row" data-fmt="ports"><span class="wb-fmt-label">Nudge</span>
-              <span class="wb-fmt-quad">
-                <label class="wb-fmt-num"><span class="wb-fmt-label">X</span><input type="number" id="wb-fmt-port-dx" min="-2000" max="2000" step="1" placeholder="0" aria-label="Chosen point, pixels across" title="Point x offset" aria-description="Pixels across from its place on the shape; negative is left"></label>
-                <label class="wb-fmt-num"><span class="wb-fmt-label">Y</span><input type="number" id="wb-fmt-port-dy" min="-2000" max="2000" step="1" placeholder="0" aria-label="Chosen point, pixels down" title="Point y offset" aria-description="Pixels down from its place on the shape; negative is up"></label>
-              </span>
-            </div>
+            <div class="wb-fmt-row" data-fmt="flip" role="group" aria-label="Flip"><span class="wb-fmt-label">Flip</span><span class="wb-fmt-buttons"><button type="button" id="wb-fmt-flip-h" class="ghost small icon-only" title="Flip left to right" aria-label="Flip left to right"><i class="ph ph-flip-horizontal" aria-hidden="true"></i></button><button type="button" id="wb-fmt-flip-v" class="ghost small icon-only" title="Flip top to bottom" aria-label="Flip top to bottom"><i class="ph ph-flip-vertical" aria-hidden="true"></i></button></span></div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>Connection points</summary>
+              <label class="wb-fmt-row" data-fmt="ports" hidden><span class="wb-fmt-label">Point</span><select id="wb-fmt-port" aria-label="Connection point" title="Connection points" aria-description="The shape's connection points, where a connector can join; choose one to change it"></select></label>
+              <div class="wb-fmt-row" data-fmt="ports" hidden><span class="wb-fmt-label">Edit</span><span class="wb-fmt-buttons"><button type="button" id="wb-fmt-port-add" class="ghost small icon-only" title="Add a connection point" aria-description="Add a point: press the outline, then Escape to finish; from the keyboard, Enter adds one after the chosen point, ready to nudge" aria-label="Add a connection point"><i class="ph ph-plus" aria-hidden="true"></i></button><button type="button" id="wb-fmt-port-del" class="ghost small icon-only" title="Remove the chosen point" aria-label="Remove the chosen connection point"><i class="ph ph-minus" aria-hidden="true"></i></button><label class="wb-snap-label" title="Keep on the outline" aria-description="Keep the chosen point on the outline when the shape is resized"><input type="checkbox" id="wb-fmt-port-perim" aria-label="Chosen point on the outline"><span>On outline</span></label></span></div>
+              <div class="wb-fmt-row" data-fmt="ports" data-unit="px" role="group" aria-label="Nudge the chosen point"><span class="wb-fmt-label">Nudge</span><span class="wb-fmt-pair"><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">X</span><input type="number" id="wb-fmt-port-dx" min="-2000" max="2000" step="1" placeholder="0" aria-label="Chosen point, pixels across" title="Point x offset" aria-description="Pixels across from its place on the shape; negative is left"></label><span class="wb-fmt-pair-gap" aria-hidden="true"></span><label class="wb-fmt-num"><span class="wb-fmt-letter" aria-hidden="true">Y</span><input type="number" id="wb-fmt-port-dy" min="-2000" max="2000" step="1" placeholder="0" aria-label="Chosen point, pixels down" title="Point y offset" aria-description="Pixels down from its place on the shape; negative is up"></label></span></div>
+            </details>
           </div>
           <div class="wb-fmt-group" data-fmt-group="order">
-            <h4 class="wb-fmt-head"><i class="ph ph-stack" aria-hidden="true"></i><span>Order and align</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-order" aria-controls="wb-fmt-help-order" aria-expanded="false" title="About order and align" aria-label="About order and align"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-order" role="dialog" aria-label="About order and align">
-              <p><b>Order</b>: to the front, one forward, one back, to the back.</p>
-              <p><b>Align across, Align down</b>: line the selection up by its edges or centres.</p>
-              <p><b>Space and size</b>: even gaps across or down, the same width or height.</p>
-              <p><b>Group and lock</b>: group, ungroup, and lock it where it is.</p>
-            </div>
+            <h4 class="wb-fmt-head"><i class="ph ph-stack" aria-hidden="true"></i><span>Order and align</span></h4>
             <div id="wb-format-commands" class="wb-fmt-commands"></div>
           </div>
         </section>
         <!-- Edit data (draw.io's; canvasdepth2): an item's own named values. -->
         <section class="wb-fmt-section" data-format-panel="data" aria-label="Data" hidden>
           <div class="wb-fmt-group" data-fmt-group="data">
-            <h4 class="wb-fmt-head"><i class="ph ph-database" aria-hidden="true"></i><span>Data</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-data" aria-controls="wb-fmt-help-data" aria-expanded="false" title="About data" aria-label="About data"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
-            <div class="help-body hidden" id="wb-fmt-help-data" role="dialog" aria-label="About data">
-              <p><b>Tooltip</b>: words shown when the pointer rests on the item.</p>
-              <p><b>Properties</b>: named values kept with the item and in its exports; %name% in its text shows one.</p>
-              <p><b>Tags</b>: words on the item. Press a tag to remove it. The find bar's tag list dims everything without the one you pick.</p>
-              <p><b>Style as text</b>: the item's look as JSON; change it and press Apply style. Its path, ends, words and properties are not in it.</p>
-            </div>
+            <h4 class="wb-fmt-head"><i class="ph ph-tag" aria-hidden="true"></i><span>Details</span></h4>
             <label class="wb-fmt-row" data-fmt="tip"><span class="wb-fmt-label">Tooltip</span><input type="text" id="wb-fmt-tip" maxlength="200" placeholder="Shown on hover" aria-label="Tooltip" title="Tooltip text" aria-description="Words shown when the pointer rests on this item"></label>
+            <div class="wb-fmt-row" data-fmt="tags" role="group" aria-label="Tags"><span class="wb-fmt-label">Tags</span><span class="wb-fmt-tags"><input type="text" id="wb-fmt-tag-input" maxlength="40" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" title="Add a tag" aria-description="Type a tag and press Enter; a comma adds several"><div id="wb-fmt-tags" class="wb-fmt-tag-row" role="group" aria-label="Tags on this item"></div></span></div>
+          </div>
+          <div class="wb-fmt-group" data-fmt-group="props">
+            <h4 class="wb-fmt-head"><i class="ph ph-database" aria-hidden="true"></i><span>Properties</span></h4>
             <div class="wb-fmt-props" data-fmt="props">
-              <p class="muted wb-lib-keys">Named values on this item, kept with it and in its exports. Type %name% in its text to show one.</p>
               <ul id="wb-fmt-props" class="wb-fmt-prop-list" aria-label="Custom properties"></ul>
               <button type="button" id="wb-fmt-prop-add" class="ghost small" aria-label="Add a property"><i class="ph ph-plus ph-lead" aria-hidden="true"></i>Add a property</button>
             </div>
-            <div class="wb-fmt-props" data-fmt="tags">
-              <p class="muted wb-lib-keys">Words on this item. The find bar can show one tag and dim the rest.</p>
-              <div id="wb-fmt-tags" class="wb-fmt-tag-row" role="group" aria-label="Tags on this item"></div>
-              <input type="text" id="wb-fmt-tag-input" maxlength="40" placeholder="Add a tag" aria-label="Add a tag" autocomplete="off" title="Add a tag" aria-description="Type a tag and press Enter; a comma adds several">
-            </div>
-            <div class="wb-fmt-props" data-fmt="rawstyle">
-              <label class="wb-fmt-label" for="wb-fmt-raw">Style as text</label>
-              <textarea id="wb-fmt-raw" class="wb-fmt-raw" rows="8" spellcheck="false" autocomplete="off" aria-describedby="wb-fmt-raw-status" title="Style as JSON" aria-description="This item's style as JSON. Apply checks it and writes it in one Undo step."></textarea>
-              <p id="wb-fmt-raw-status" class="status" role="status"></p>
-              <button type="button" id="wb-fmt-raw-apply" class="ghost small" aria-label="Apply style text"><i class="ph ph-check ph-lead" aria-hidden="true"></i>Apply style</button>
-            </div>
+            <details class="settings-fold wb-fmt-more">
+              <summary>Style as text</summary>
+              <div class="wb-fmt-props" data-fmt="rawstyle">
+                <textarea aria-label="Style as text" id="wb-fmt-raw" class="wb-fmt-raw" rows="8" spellcheck="false" autocomplete="off" aria-describedby="wb-fmt-raw-status" title="Style as JSON" aria-description="This item's style as JSON. Apply checks it and writes it in one Undo step."></textarea>
+                <p id="wb-fmt-raw-status" class="status" role="status"></p>
+                <button type="button" id="wb-fmt-raw-apply" class="ghost small" aria-label="Apply style text"><i class="ph ph-check ph-lead" aria-hidden="true"></i>Apply style</button>
+              </div>
+            </details>
           </div>
         </section>
       </div>

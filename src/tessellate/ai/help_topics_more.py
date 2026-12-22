@@ -1828,18 +1828,18 @@ MORE_TOPICS.append({
         "rulers", "show rulers", "units", "millimetres", "inches", "centimetres", "points", "png resolution", "png dpi", "include a copy of the diagram", "reopen a png", "html export", "export as a web page", "paper size", "page size", "landscape", "A3", "Legal", "custom paper", "alignment guides", "turn off guides", "page view", "page frames", "default shadow", "shadow for new shapes",
     ),
     "body": (
-        "Picture border: select a picture, then in the Format panel set Border to a width in pixels and pick its colour; "
+        "Picture border: select a picture, then under Border in the Format panel set a Width in pixels and pick its Colour; "
         "an empty width takes the border off. The border is drawn inside the picture's edge, follows its rounded corners, "
         "and is kept in SVG, PNG and PDF exports and in a .drawio file (as imageBorder and strokeWidth). "
-        "Board options: with nothing selected, the Format panel's Style tab has a Board section. Grid size (4 to 200 pixels whatever the units, empty is 24) "
+        "Board options: with nothing selected, the Format panel shows the board's own: twelve named board styles, Grid and Page. Grid size (4 to 200 pixels whatever the units, empty is 24) "
         "and Grid colour belong to this board; Snap to grid, Shift with the arrow keys and the drawn grid all use that size. "
-        "The same section has three switches, each kept on the board: Guides (the alignment lines while you drag, on by default), "
+        "Three switches are kept on the board: Guides (the alignment lines while you drag, on by default), "
         "Page view (dashed frames for the printed pages, drawn under the cards) and Shadow (new shapes and text boxes start with a shadow). "
         "Paper and Direction (A4, A3, Letter, Legal or a custom size in millimetres; portrait or landscape) set the page frames and are where a PDF export starts. "
         "Export: PNG adds Border (space round the picture), Resolution (72, 96, 150 or 300 dots per inch, written into the file) and "
         "Include a copy of the diagram, which puts the board inside the PNG so Insert, Diagram can open it again; HTML saves one web page "
         "of the board that opens offline in any browser, with scroll to zoom and drag to pan. "
-        "Rulers and units: View, Rulers shows a ruler along the top and down the left that follows pan and zoom; Units in the Board section "
+        "Rulers and units: View, Rulers shows a ruler along the top and down the left that follows pan and zoom; Units under Grid "
         "(pixels, millimetres, centimetres, inches or points, 96 pixels to the inch) sets what the rulers and the Format panel's position and size fields show."
     ),
     "badge": {"label": "Whiteboard", "tab": "library"},
