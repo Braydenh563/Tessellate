@@ -65,7 +65,7 @@ onSurface("notes", () => {
     saveDraftLocally();
     updateDraftCount();
   });
-  $("draft-tags").addEventListener("input", saveDraftLocally);
+  $("draft-tags").addEventListener("input", () => saveDraftLocally());
   // Ctrl/Cmd+Enter from the thoughts box drafts, matching the capture box.
   $("draft-thoughts").addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {

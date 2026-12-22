@@ -22,7 +22,7 @@ from tests._app_js import JS_DIR
 def test_delete_and_rename_in_the_viewer_reach_its_list_and_the_gallery():
     """Runs the page's own code in node with stubs: no browser runs in this suite."""
     source = (JS_DIR / "lightbox-read.js").read_text(encoding="utf-8")
-    chip = (JS_DIR / "att-chip.js").read_text(encoding="utf-8")
+    chip = (JS_DIR / "picture-name.js").read_text(encoding="utf-8")
     script = (
         """
 const document = { activeElement: null };
@@ -34,6 +34,9 @@ const confirmDialog = async () => true, toast = (m) => { throw new Error(m); };
 const apiJson = async () => ({ undo_token: "t", original_name: "new.png" });
 const pushTokenUndo = () => {}, pushRequestUndo = () => {}, voiceLine = () => "";
 const renderLibraryImagesGallery = async () => { painted += 1; };
+//: media-acts.js, the card's own rename and delete, stood in for: its requests are not this test's subject.
+const lazyScript = async () => true;
+const mediaActs = { rename: async (row, next) => next, remove: async () => true };
 """
         + chip[chip.index("  function renamedTo("):chip.index("\n  }\n", chip.index("  function renamedTo(")) + 5]
         + "const pictureName = { renamed: renamedTo }, attachmentExt = (n) => (/\\.([a-z0-9]+)$/i.exec(n) || [])[1] || '';\n"
@@ -43,7 +46,7 @@ const renderLibraryImagesGallery = async () => { painted += 1; };
   const items = [1, 2, 3].map((id) => ({ id, filename: `p${id}.png` }));
   const seen = [];
   const lb = { items, index: 1, closed: 0, topActions: { insertBefore() {} }, renderInfo() {}, overlay: { isConnected: true },
-    img: { classList: { contains: () => false } }, shownText: () => "", nameOf: (item) => item.filename, mediaId: () => null, openTabRow: { label: "Open in a new tab" }, canOpenBeside: () => false };
+    img: { classList: { contains: () => false } }, shownText: () => "", nameOf: (item) => item.filename, mediaId: (item) => item.id, openTabRow: { label: "Open in a new tab" }, canOpenBeside: () => false };
   lb.show = (i) => { lb.index = (i + items.length) % items.length; seen.push(items[lb.index].id); lb.syncMoreMenu(items[lb.index]); };
   lb.close = () => { lb.closed += 1; };
   window.openLightbox.parts.menu(lb);

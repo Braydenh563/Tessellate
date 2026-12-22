@@ -136,7 +136,9 @@ def test_every_row_is_one_height_and_none_is_cut() -> None:
     about = GRAPH_CSS[GRAPH_CSS.index("\n.graph-popup-about {") :]
     assert f"  min-height: {height};\n  height: {height};" in about
     coarse = about[about.index("@media (pointer: coarse)") :]
-    assert "min-height: var(--target-min);\n    height: var(--target-min);" in coarse[:600]
+    #: The first rule of that block, whole: its selectors are listed one each (the style-list ratchet).
+    floor = coarse[: coarse.index("\n  }\n")]
+    assert floor.count("{") == 2 and "min-height: var(--target-min);\n    height: var(--target-min);" in floor
     out = _run(
         _fn(GRAPH, "graphPopupCap")
         + "console.log(JSON.stringify([graphPopupCap(430, false, 330), graphPopupCap(430, false, 900), graphPopupCap(430, false)]));"

@@ -142,7 +142,7 @@ _LB = (_ROOT / "frontend/js/lightbox-info.js").read_text(encoding="utf-8")
 
 def test_the_card_menu_rates_and_flags_through_the_mark_routes():
     """The rows are in the card's kebabMenu and call the two PUT routes."""
-    assert "rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image))" in _LIB
+    assert "rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image), " in _LIB
     assert '`${image._isAttachment ? "/files" : "/media"}/${image.id}/mark`' in _LIB
     assert '"ph:flag Flag"' in _LIB and "Remove the flag" in _LIB
 

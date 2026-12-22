@@ -72,6 +72,7 @@ const NOTE_FLAGS = [], noteEngine = {{ bodyIds: () => null }}, noteSemanticLoade
 {_fn("notes-list.js", "foldText")}
 {_fn("notes-list.js", "parseNoteQuery")}
 {_fn("notes-list.js", "noteQueryIsEmpty")}
+{_fn("notes-list.js", "matchesTagCount")}
 {_fn("notes-list-load.js", "noteFold")}
 {_fn("notes-list.js", "matchesSearch")}
 process.stdout.write(JSON.stringify({json.dumps(rows)}.filter(matchesSearch).map((e) => e.content)));

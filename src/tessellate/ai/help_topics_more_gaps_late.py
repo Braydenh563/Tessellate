@@ -38,7 +38,7 @@ GAPS_LATE_TOPICS.append(
         "id": "whats-new",
         "keywords": (
             "what's new", "whats new", "what is new", "what is new in this version", "new in this version",
-            "what changed", "what changed in this version", "what changed after the update", "recent changes",
+            "what changed in this version", "what changed after the update", "recent changes",
             "latest changes", "release notes", "changelog", "version history", "new features",
         ),
         "body": (

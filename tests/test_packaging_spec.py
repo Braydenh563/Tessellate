@@ -271,7 +271,8 @@ def test_uninstall_never_names_the_notes_folder():
     section = text[text.index("[UninstallDelete]") : text.index("[Code]")]
     for line in section.splitlines():
         if line.startswith("Type:"):
-            assert 'Name: "{app}\\' in line, line
+            #: And the one shortcut "Start with this computer" writes (L-general-4744), by its whole name.
+            assert 'Name: "{app}\\' in line or line == 'Type: files; Name: "{userstartup}\\{#MyAppName}.lnk"', line
     assert "{userappdata}" not in section
     # The old in-folder `data` is emptied by name, never swept whole.
     assert 'filesandordirs; Name: "{app}\\data"' not in section

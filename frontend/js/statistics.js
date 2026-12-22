@@ -388,7 +388,7 @@
     try {
       await add(0);
     } catch {
-      surfaceFailed(view, "that list", () => {
+      surfaceFailed(view, "the list", () => {
         back();
         statsShowList(page, opens);
       });

@@ -34,4 +34,7 @@ def test_no_other_view_transition_is_started_unguarded():
         text = path.read_text(encoding="utf-8")
         for at in starts:
             line = text[text.rfind("\n", 0, at) + 1 : text.index("\n", at)]
-            assert path.name in {"library-render.js", "tour.js", "chat-private.js"} or ".catch" in line, f"{path.name}: {line.strip()}"
+            #: A space switch holds its transition by name and catches both its promises after the call.
+            held = "for (const step of [fade.ready, fade.finished]) step?.catch(() => {});"
+            caught = ".catch" in line or (line.strip().startswith("const fade = ") and held in text[at : at + 600])
+            assert path.name in {"library-render.js", "tour.js", "chat-private.js"} or caught, f"{path.name}: {line.strip()}"

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.ai.help_chat import HELP_TOPICS
 from tests import _js_scope
 from tests._app_js import frontend_text, script_file_text
 
@@ -119,6 +120,6 @@ def test_the_board_the_panel_the_command_and_the_help_agree():
     block = block[: block.index("</select>")]
     for side in ("top", "right", "bottom", "left"):
         assert f'value="{side}"' in block
-    assert "<b>Loop side</b>" in html
+    assert any("Format, Loop side moves it" in t["body"] for t in HELP_TOPICS)
     src = script_file_text("whiteboard-draw-more.js")
     assert _js_scope.is_wrapped(src) and _js_scope.global_names(src) == set()
