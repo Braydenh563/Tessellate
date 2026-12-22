@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 12 | 2 | 0 | 6 | 14 |
+| graph | 0 | 11 | 2 | 0 | 6 | 13 |
 | chat | 0 | 43 | 5 | 1 | 15 | 48 |
 | whiteboard | 0 | 4 | 0 | 1 | 2 | 4 |
-| documents | 0 | 29 | 0 | 0 | 2 | 29 |
+| documents | 0 | 28 | 0 | 0 | 2 | 28 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 241 | 1 | 7 | 17 | 242 |
-| all | 0 | 428 | 8 | 10 | 66 | 436 |
+| general | 0 | 235 | 1 | 7 | 17 | 236 |
+| all | 0 | 420 | 8 | 10 | 66 | 428 |
 
 ## Dispatch
 
@@ -60,7 +60,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-2752** `graph` open, M: On a phone a crowded map's hub names cover dots, and most dots are too small to tap. From w-graphcalm-1222. Evidence: 390 px, 120 notes: 5 names, 4 of them on plates over another note's dot (the hubs, L-graph-68), and 94 of 120 dots under 8 px (smallest 4.3); at 1280, 75 of 120 under 8 px
 - [ ] **L-graph-2754** `graph` open, S: The hover card covers the neighbours it lights. From w-graphcalm-1222. Evidence: ux-auditor, 42 notes at 1280: the 285x185 card hides or clips three or more of the neighbour names the hover has just drawn; keyboard focus the same
 - [ ] **L-graph-2755** `graph` open, M: At 500 notes a few hubs thrown clear of the cloud keep the map narrow. From w-graphcalm-1222. Evidence: 500 notes, 620 links, 1262x641 canvas: 52 to 54% of the width used (43% before this branch), 90% of the height: three or four hubs stand far above the cloud and set the height, so the fit zooms out to 0.28x; 42 and 120 notes use 87 and 90%
-- [ ] **L-general-4510** `graph` open, M: Graph: fit beside the legend, Timeline fits the screen, names on Arc, and the foot of a note's card (w-graphviews-1222). From owner 2026-12-22.
 - [ ] **L-graph-2800** `graph` open, M: Tab from a note's card on the map reaches zoom and key buttons the card covers. From w-graphviews-1222. Evidence: 1000x513, card open: Tab after the card's last control lands on Zoom out under the card (WCAG 2.4.11); ux-auditor 2026-12-22
 - [ ] **L-graph-2801** `graph` open, S: A note card on a small map shows under half of a note with many properties. From w-graphviews-1222. Evidence: 1000x513: body 127 of 305 px, capped at 280 by graphPopupCap so it can stand by its dot; the note had status, due, source and three tags
 - [ ] **L-graph-2802** `graph` open, S: Arc on a phone names 26 of 55 dots, each 1.1 px in radius. From w-graphviews-1222. Evidence: 390x844, 42 notes in 12 categories: scale 0.133 puts the dots 8 px apart and a line of text needs 12.8; every category is named
@@ -116,7 +115,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-3287** `documents` open, M: Read mode: only a date written like 2026-12-30 opens its menu, not "30 December". From w-readmode-1222. Evidence: blind test 2026-12-22, read-acts.js
 - [ ] **L-documents-3288** `documents` open, S: Phone, Read mode: the back to top arrow stands over the end of the lines under it, as in Edit. From w-readmode-1222. Evidence: ux audit and blind test 2026-12-22
 - [ ] **L-documents-3289** `documents` open, S: Notes: a nested checklist item on a note's card is drawn level with its parent. From w-readmode-1222. Evidence: `renderNoteText`, seen at 1440 and 390, 2026-12-22
-- [ ] **L-general-4511** `documents` open, M: Documents: the find box keeps the page still when it grows, and Print has a preview and more choices (w-print-1222). From owner 2026-12-22.
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-4200** `documents` open, S: A note and a chat answer have no Print of their own; the documents' print dialog can take both. From w-print-1222, 2026-12-22 (item 8). Evidence: a note's menu and an answer's Word button are their only ways out as pages; no other print path exists (window.print is called in print-pages.js alone). `printDialog(source)` takes any rendered text: a source is `live`, `facts`, `formats`
 - [ ] **L-documents-3290** `documents` open, S: The document assistant's Edit and Ask strip is 34px shorter than the verbs under it: a second '?' shares its row. From ux audit of Improve writing, 2026-12-22. Evidence: frontend/surfaces/documents.html:1022, strips 674 and 708 px at 1440
@@ -271,13 +269,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3763** `general` open, S: Companion hanging from the top bar stays over a note's words after a tab change (2170 px2 at 1440x900), and moves by a fade on some tab changes: perchtext fails. From perchtext.js (w-landing-1222). Evidence: scratchpad/ui-sweeps/perchtext.js fails on aad67701 too; not in the gate's list or stable.txt
 
 - [ ] **L-general-3761** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
-- [ ] **L-general-4500** `general` open, M: Gaps above and between things are missing in many popovers, sheets and Settings pages: one rule and a lint, then every surface (w-gaps-1222). From owner 2026-12-22.
-- [ ] **L-general-4501** `general` open, M: Tooltips and "?" help are walls of text: short first line, the rest behind it, one length limit (w-helpshort-1222). From owner 2026-12-22.
 - [ ] **L-general-4505** `general` open, S: Act cards for pin, archive and tag do not follow a change made elsewhere. From owner 2026-12-22. Evidence: the same shape as the reminder card
 - [ ] **L-general-4506** `general` open, S: The order of the main tabs: suggest one, let a person drag them, with a reset. From owner 2026-12-22. Evidence: needs the owner's answer before a tab moves
-- [ ] **L-general-4507** `general` open, M: Opening the app, signing in and changing page show pieces one at a time: smoother transitions, placeholders and first paint on every page (w-pageload-1222). From owner 2026-12-22.
-- [ ] **L-general-4508** `general` open, M: Statistics: a fuller page and a better ask box in it (w-stats-1222). From owner 2026-12-22.
-- [ ] **L-general-4509** `general` open, M: A category can have an icon, chosen for it or picked by hand (w-caticons-1222). From owner 2026-12-22.
 - [ ] **L-general-4513** `general` open, S: A sign in the app for what is done elsewhere: seen states, the quick note sweep's two old expectations (w-seen-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4514** `general` open, M: Since you were away: what changed (w-sinceyou-1222). From hub 13, 2026-12-22.
 - [ ] **L-general-4517** `general` open, L: Wording: every label, message and help text read again for plain words (w-words-1222). From owner 2026-12-22.
@@ -296,7 +289,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
 - [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate
 - [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
-- [ ] **L-general-4670** `general` open, M: Start-up: the Dashboard stays an empty hero with only its search box and bare background for a couple of seconds, then tiles arrive one by one; wanted one composed first frame that fills in place (w-pageload-1222). From owner 2026-12-22 15:39Z, screenshot and Windows log.
 - [ ] **L-general-4672** `general` open, S: Capture: Enter in the title does not move to the body. Evidence: the design audit's Capture page, 2026-12-22. From design audit 2026-12-22.
 - [ ] **L-general-4673** `general` open, S: Row heights differ side by side: Dashboard goal rows 56 and 78.1px, Reminders month cells 40 and 42.8px. Evidence: measured in the design audit, 2026-12-22. From design audit 2026-12-22.
 - [ ] **L-general-3600** `general` open, M: The companion's perch choice hit-tests the page in one task. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: nameMarkBuddyLook up to 188 ms in one task (elementsFromPoint and checkVisibility over candidate seats), longest run 250 ms after the fixes (461 before); split it over frames
