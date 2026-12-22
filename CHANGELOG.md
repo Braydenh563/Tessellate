@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Images and Files: an upload finishing, or the list's own refresh, no longer takes away the name, description or text you are typing on a card; the list redraws when you leave the field.
 - Notes: selecting all with the keyboard, or any redraw of the list, leaves the focus on the row control you were using.
 - Notes: Home from the end of a long list goes to the first note, not to the fiftieth.
 - Notifications: Undo can be pressed after you move a note to the bin on a phone. The next note taking the focus, or an older notice stacked behind, no longer fades the new one and lets taps through it.

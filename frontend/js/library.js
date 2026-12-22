@@ -10,7 +10,7 @@
 async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
-  if (!grid) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   const gen = ++libraryImagesGen;
   //: The grid is rebuilt from scratch on every render, so the view class has
   //: to be re-applied with it, the toggle is a property of the list, not of
@@ -48,6 +48,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   // regardless of its real mime.
   const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(() => []);
   if (gen !== libraryImagesGen) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   clearSkeletons(grid);
   // **These two loops are load-bearing and were once silently lost.**
   // Reported: "none of the images and sketches are in the images library
@@ -71,7 +72,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     item.caption = item.caption || "";
     item.vision_ocr_text = item.vision_ocr_text || "";
   }
-  const rows = [...(images || []), ...(attachments || [])];
+  const rows = [...(images || []), ...attachments];
   libraryImagesLoaded = true;
   const fingerprint = libraryImagesFingerprint(rows);
   const unchanged = fingerprint === libraryImagesSignature;
@@ -88,6 +89,22 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   surfaceRecovered(empty);
   filterLibraryImagesGallery();
 }
+
+//: Every tile is rebuilt by a draw, so one asked for while a name, a description or a reading is being typed on
+//: a card waits for that field to close: an upload finishing took the field away and saved the half-typed name.
+//: Also true when there is no grid to draw.
+renderLibraryImagesGallery.waits = (grid, ifUnchanged) => {
+  if (!grid) return true;
+  const field = grid.querySelector(".library-image-caption-input, .library-image-rename-input, .library-image-ocr-input");
+  if (!field) return false;
+  const look = () => (field.isConnected ? wait() : renderLibraryImagesGallery({ ifUnchanged }));
+  const wait = () => {
+    clearTimeout(renderLibraryImagesGallery.waiting);
+    renderLibraryImagesGallery.waiting = setTimeout(look, 300);
+  };
+  wait();
+  return true;
+};
 
 // Filters `libraryImagesCache` against the search box's own value: the
 // filename *and* any OCR text found on the image (ROADMAP.md item 30d), so

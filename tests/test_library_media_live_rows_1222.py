@@ -50,6 +50,7 @@ def test_a_look_that_changed_nothing_keeps_the_rows_on_screen():
         STUBS
         + _function(source, "function libraryImagesFingerprint(rows) {")
         + _function(source, "async function renderLibraryImagesGallery(")
+        + "renderLibraryImagesGallery.waits = () => false;"
         + """
 (async () => {
   server = [{ id: 1, url: "/media/a.png", original_name: "a.png" }];
