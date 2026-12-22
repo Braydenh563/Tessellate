@@ -2038,12 +2038,19 @@
   gap: var(--space-2);
   min-height: var(--notif-line);
 }
-/* The row's action is quiet text at the meta line's end, a 24px target
-   (WCAG 2.2 target size), never a block heavier than the message. */
+/* The row's action is quiet text at the meta line's end, never a block heavier
+   than the message: the target's height, taken back in margins so the line and
+   its words stay where they were. */
+#notif-panel .notif-row {
+  /* The action reaches below its line, and stays inside its own row. */
+  padding-block-end: max(var(--space-3), calc((var(--target-min) - var(--notif-line)) / 2));
+}
 #notif-panel .notif-row .notif-cta {
-  height: var(--notif-line);
-  min-height: var(--notif-line);
+  height: var(--target-min);
+  min-height: var(--target-min);
+  position: relative;
   margin: 0 0 0 auto;
+  margin-block: calc((var(--notif-line) - var(--target-min)) / 2);
   padding: 0 var(--space-2);
   font-size: var(--text-sm);
 }
@@ -2069,7 +2076,7 @@
 #notif-panel .notif-row .notif-read-toggle {
   width: var(--control-h-hit);
   height: var(--control-h-hit);
-  min-width: 0;
+  min-width: var(--target-min);
   padding: 0;
   border-color: transparent;
   background: transparent;
@@ -2086,7 +2093,8 @@
 .notif-row-actions {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  /* Two targets edge to edge, partly in the row's own padding: the words keep the width. */
+  margin-inline-end: calc(-1 * var(--space-2));
   align-self: center;
   grid-column: 3;
   grid-row: 1;
@@ -2094,7 +2102,7 @@
 #notif-panel .notif-row .notif-dismiss {
   width: var(--control-h-hit);
   height: var(--control-h-hit);
-  min-width: 0;
+  min-width: var(--target-min);
   padding: 0;
   border-color: transparent;
   background: transparent;

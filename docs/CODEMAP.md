@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33173, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33174, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10481)
 
@@ -16946,7 +16946,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1185 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15632 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8193 |
-| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3440 |
+| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3448 |
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16083 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:15897 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2890 |
@@ -17089,8 +17089,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Timeline: the table view (TIMELINE_PLAN.md Phase 2) | frontend/css/06-timeline-dialogs.css:506 |
 | Trace mode on the graph (§41) | frontend/css/07-whiteboard-misc.css:1460 |
 | Two floating buttons that sit over content: opaque, readable hover | frontend/css/04-chat-dock-appearance.css:2761 |
-| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3215 |
-| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2494 |
+| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3223 |
+| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2502 |
 | Wave B: threads, inline actions, templates | frontend/css/02-chat-graph.css:504 |
 | Wave E: graph view | frontend/css/02-chat-graph.css:1036 |
 | Wave F: command palette | frontend/css/02-chat-graph.css:1390 |
@@ -17279,7 +17279,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6644 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14659 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5076 |
-| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2257 |
+| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2265 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3498 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1794 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2089 |
@@ -17451,7 +17451,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7017 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:288 |
 | the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:852 |
-| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2876 |
+| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2884 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4474 |
 | the trace strip | frontend/css/04-chat-dock-appearance.css:1 |
 | the two radio-backed segmented bars | frontend/css/03-dashboard-widgets.css:3587 |
@@ -17489,7 +17489,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/03-dashboard-widgets.css | 5017 |
 | frontend/css/04-chat-dock-appearance.css | 6631 |
 | frontend/css/05-sidebars-themes.css | 6150 |
-| frontend/css/06-timeline-dialogs.css | 3780 |
+| frontend/css/06-timeline-dialogs.css | 3788 |
 | frontend/css/07-whiteboard-misc.css | 16800 |
 | frontend/css/09-editor.css | 1671 |
 | frontend/css/10-responsive.css | 641 |
@@ -40843,7 +40843,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33173)
+## Tests (33174)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45235,7 +45235,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_task_lines.py | 27 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
-| tests/test_tasks_promises_2903.py | 5 |
+| tests/test_tasks_promises_2903.py | 6 |
 | tests/test_tasks_tools_l1007.py | 8 |
 | tests/test_tasks_view.py | 10 |
 | tests/test_taxonomy_context.py | 4 |

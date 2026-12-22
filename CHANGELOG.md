@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notifications: "Show them", "Mark as read" and "Remove" are full-size targets on touch (44px both ways, side by side), with the words where they were.
 - Promises: Undo on "Marked it done" (or "Set it aside") puts the focus back on the restored row's box; it fell to the page.
 - Tasks: the add line no longer offers "Add a priority" or "Add a repeat" chips (the picker sets the priority and a task keeps no repeat), and on a narrow card its field takes the whole line, with the priority below.
 - Tasks: a project whose note opens on a checkbox is named by the words ("Buy milk"), not "- [ ] Buy milk"; every other place that names such a note drops the box too.

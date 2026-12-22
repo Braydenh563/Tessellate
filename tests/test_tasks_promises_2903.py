@@ -48,3 +48,13 @@ def test_an_empty_box_is_no_name():
 def test_undoing_a_promise_focuses_its_box_again():
     js = _read("frontend/js/promises-view.js")
     assert "send(back).then(() => load()).then(back_to)" in js
+
+
+# 5. The notification panel's buttons are targets both ways.
+def test_a_notifications_buttons_are_the_touch_target_both_ways():
+    css = _read("frontend/css/06-timeline-dialogs.css")
+    for name in (".notif-read-toggle", ".notif-dismiss"):
+        assert "min-width: var(--target-min)" in _blocks(css, "\n#notif-panel .notif-row " + name), name
+    cta = _blocks(css, "\n#notif-panel .notif-row .notif-cta")
+    assert "min-height: var(--target-min)" in cta
+    assert "margin-block: calc((var(--notif-line) - var(--target-min)) / 2)" in cta
