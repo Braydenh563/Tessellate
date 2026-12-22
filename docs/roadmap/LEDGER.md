@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 128 | 1 | 10 | 61 | 129 |
-| all | 0 | 187 | 8 | 12 | 233 | 195 |
+| general | 0 | 127 | 1 | 10 | 61 | 128 |
+| all | 0 | 186 | 8 | 12 | 233 | 194 |
 
 ## Dispatch
 
@@ -247,7 +247,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
-- [ ] **L-general-3821** `general` open, S: An Ollama cloud model can be the chat model while Keep the AI on this machine is on. From the security review w-security-1222, 2026-12-22. Evidence: Read in the code, not reproduced: `check_backend_url` judges the address only, and a local Ollama forwards a `-cloud` model's prompts to its own service. Refuse a listed model that has `remote_host` while `local_only_ai` is on.
 - [ ] **L-general-3822** `general` open, S: Fifty wrong passwords from one network device lock the person out on the computer itself. From the security review w-security-1222, 2026-12-22. Evidence: `api/routes_auth.py`: the overall counter is shared by loopback and the network (reviewer's probe: 50 tries from one address, then 429 on loopback). Count loopback apart.
 - [ ] **L-general-3823** `general` open, M: A page that drips its bytes holds a fetch past its time limit. From the security review w-security-1222, 2026-12-22. Evidence: `core/webclip.py`, `search/websearch.py`, `core/webimage.py`: the timeout is per read, not for the whole fetch (reviewer's probe with a slow local server).
 - [ ] **L-general-3824** `general` open, S: An MCP token scoped to a category still reads every skill. From the security review w-security-1222, 2026-12-22. Evidence: `ai/mcp_server.py` lists and serves skills outside the scope check (reviewer's probe with a scoped token).
