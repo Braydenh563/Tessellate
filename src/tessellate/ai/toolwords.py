@@ -305,7 +305,7 @@ _ASKS_ME = re.compile(r"(?:^|[.!?]\s+)(?:please\s+)?ask me\s+(?:which|what|wheth
 #: A message that lists several jobs: "do three things: ...", "first ..., then tag ...".
 _SEVERAL_JOBS = re.compile(
     r"\bdo (?:these |the following )?(?:two|three|four|five|six|[2-6]) (?:things|jobs|tasks)\s*:"
-    r"|^\s*first(?:ly)?\b[^?]*\bthen\s+(?:tag|pin|unpin|remind|make|create|add|move|file|link|delete|rename|set|edit|archive)\b[^?]*$",
+    r"|^\s*first(?:ly)?\b(?=[^?]*$)[^?]*\bthen\s+(?:tag|pin|unpin|remind|make|create|add|move|file|link|delete|rename|set|edit|archive)\b",
     re.IGNORECASE,
 )
 
