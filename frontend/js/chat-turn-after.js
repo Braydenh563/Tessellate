@@ -361,6 +361,44 @@
     pageRead(t, turnSources) {
       if (t.viewing()) chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
     },
+    //: The words leave the box and the chat is busy before the uploads: a second Enter during a slow one sent the same
+    //: message twice, and one sent as another chat was opened landed in that chat. Neither sent, the words come back.
+    async upload(opts, input, status) {
+      const conv = chatConv;
+      const words = input.value;
+      //: A queued send (`keepBox`) leaves the box to what is being typed now.
+      if (!opts.keepBox) {
+        input.value = "";
+        autoGrow(input); // a cleared box must not keep the height of what was in it
+        // The draft is gone, so the suggestions about it are too, including the
+        // ones that were dismissed, which belonged to that draft and not to the
+        // next one.
+        resetChatNudge();
+      }
+      const images = !opts.imageMediaIds && attachedImages.some((image) => !image.id);
+      //: Staged files become documents only now, on send (the owner, 2026-11-22). The guard keeps the
+      //: lazy chat-docs bundle unfetched for a message with none.
+      const files = !opts.documentIds && attachedDocuments.some((d) => d.file);
+      if (!images && !files) return true;
+      chatQueue.finishing.add(conv);
+      status.textContent = "Uploading what you attached…";
+      try {
+        if (images) await Kit.commitStagedImages();
+        if (files) await commitStagedDocuments();
+        if (chatConv === conv) return true;
+        toast("You opened another chat before the upload ended, so that message was not sent. Its words are in the box.");
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "upload the attached image"), true);
+      } finally {
+        chatQueue.finishing.delete(conv);
+        status.textContent = "";
+      }
+      if (!opts.keepBox) {
+        input.value = [words, input.value].filter((part) => part.trim()).join("\n");
+        autoGrow(input);
+      }
+      return false;
+    },
     // The turn as the open conversation keeps it, and as the next question's history sends it.
     record: (t) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(t.turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
     //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.

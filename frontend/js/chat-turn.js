@@ -390,6 +390,7 @@
         return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };
       }
 
+
       // Plan mode is applied here, on the way out, rather than by whatever control
       // was pressed: so Send, Enter and a suggestion chip all get planned when the
       // mode is on. `opts.plan` means this message IS a plan already (the plan
@@ -454,17 +455,7 @@
       // staged image has none until this runs. A failure stops the send and says
       // so: a message arriving without the picture it was written about is worse
       // than one that refuses and explains.
-      if (!opts.imageMediaIds) {
-        try {
-          await commitStagedImages();
-        } catch (error) {
-          toast(error.message || voiceLine("failed", "upload the attached image"), true);
-          return { done: true };
-        }
-      }
-      //: Staged files become documents only now, on send (the owner, 2026-11-22). The guard keeps the
-      //: lazy chat-docs bundle unfetched for a message with none.
-      if (!opts.documentIds && attachedDocuments.some((d) => d.file)) await commitStagedDocuments();
+      if (!(await chatSendTurn.stage.upload(opts, input, status))) return { done: true };
 
       // Snapshot the attachments for this message. A regenerate re-uses the same
       // ones; a fresh send clears them, so they don't silently ride along on
@@ -550,15 +541,6 @@
       //: element inside `#chat-messages`, and a caller that cleared the pane first
       //: would find it gone.
       $("chat-suggest")?.classList.add("hidden");
-      //: A queued send (`keepBox`) leaves the box to what is being typed now.
-      if (!opts.keepBox) {
-        input.value = "";
-        autoGrow(input); // a cleared box must not keep the height of what was in it
-        // The draft is gone, so the suggestions about it are too, including the
-        // ones that were dismissed, which belonged to that draft and not to the
-        // next one.
-        resetChatNudge();
-      }
       //: The box stays open while the answer streams, so the next message can
       //: be written and queued (INBOX 1321); Escape still stops the answer.
       hide("chat-send");
@@ -1690,6 +1672,6 @@
     return deleteChatTurn(assistant);
   }
 
-  Object.assign(Kit, { appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, mountChatTimer, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
+  Object.assign(Kit, { commitStagedImages, appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, mountChatTimer, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
   Object.assign(window, { addBubble, appendRunResumeControls, assistantMessageActions, chatSendTurn, markFollowup, renderRecordsDetails });
 })();
