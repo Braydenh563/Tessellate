@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10665, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17163, test files 5203, tests 34219, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5203, tests 34222, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10665)
+## Frontend functions (10666)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11720,59 +11720,59 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:193 |
-| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:178 |
-| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:983 |
-| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:444 |
-| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:460 |
+| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:194 |
+| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:179 |
+| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:984 |
+| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:445 |
+| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:461 |
 | `wbBoxCenter` | frontend/js/whiteboard-connectors.js:45 |
-| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:309 |
-| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1176 |
-| `wbCubicAt` | frontend/js/whiteboard-connectors.js:832 |
-| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:842 |
-| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:814 |
-| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:232 |
+| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:310 |
+| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1177 |
+| `wbCubicAt` | frontend/js/whiteboard-connectors.js:833 |
+| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:843 |
+| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:815 |
+| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:233 |
 | `wbEdgePoint` | frontend/js/whiteboard-connectors.js:52 |
-| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:687 |
-| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:778 |
-| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1043 |
-| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1027 |
-| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:698 |
-| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:793 |
-| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:718 |
-| `wbElbowSide` | frontend/js/whiteboard-connectors.js:681 |
-| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:264 |
-| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:386 |
-| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1110 |
-| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1117 |
-| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:94 |
+| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:688 |
+| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:779 |
+| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1044 |
+| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1028 |
+| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:699 |
+| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:794 |
+| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:719 |
+| `wbElbowSide` | frontend/js/whiteboard-connectors.js:682 |
+| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:265 |
+| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:387 |
+| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1111 |
+| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1118 |
+| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:95 |
 | `wbItemRotation` | frontend/js/whiteboard-connectors.js:31 |
-| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1093 |
-| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:896 |
-| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:484 |
-| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:407 |
-| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:569 |
-| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:256 |
-| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:496 |
-| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1101 |
-| `wbLinkItem` | frontend/js/whiteboard-connectors.js:390 |
-| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:592 |
-| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1072 |
-| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1080 |
-| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:204 |
-| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:274 |
-| `wbPointInItem` | frontend/js/whiteboard-connectors.js:432 |
-| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1053 |
-| `wbPortFractions` | frontend/js/whiteboard-connectors.js:114 |
-| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:146 |
-| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:523 |
+| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1094 |
+| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:897 |
+| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:485 |
+| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:408 |
+| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:570 |
+| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:257 |
+| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:497 |
+| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1102 |
+| `wbLinkItem` | frontend/js/whiteboard-connectors.js:391 |
+| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:593 |
+| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1073 |
+| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1081 |
+| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:205 |
+| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:275 |
+| `wbPointInItem` | frontend/js/whiteboard-connectors.js:433 |
+| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1054 |
+| `wbPortFractions` | frontend/js/whiteboard-connectors.js:115 |
+| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:147 |
+| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:524 |
 | `wbRotatePoint` | frontend/js/whiteboard-connectors.js:37 |
-| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:880 |
-| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:944 |
-| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1140 |
-| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:345 |
-| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:861 |
-| `wbWithDir` | frontend/js/whiteboard-connectors.js:248 |
+| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:881 |
+| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:945 |
+| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1141 |
+| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:346 |
+| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:862 |
+| `wbWithDir` | frontend/js/whiteboard-connectors.js:249 |
 
 ### frontend/js/whiteboard-convert.js (9)
 
@@ -13081,37 +13081,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:721 |
 | `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1060 |
 
-### frontend/js/whiteboard-map-stamps.js (38)
+### frontend/js/whiteboard-map-stamps.js (39)
 
 | Name | File:line |
 |---|---|
+| `wbAffinityBounds` | frontend/js/whiteboard-map-stamps.js:374 |
 | `wbAffinityDialog` | frontend/js/whiteboard-map-stamps.js:255 |
 | `wbAffinityRun` | frontend/js/whiteboard-map-stamps.js:332 |
 | `wbAffinityStickies` | frontend/js/whiteboard-map-stamps.js:245 |
-| `wbAiDraft` | frontend/js/whiteboard-map-stamps.js:396 |
-| `wbAiExplainLink` | frontend/js/whiteboard-map-stamps.js:425 |
-| `wbAiFrame` | frontend/js/whiteboard-map-stamps.js:390 |
-| `wbAiItemText` | frontend/js/whiteboard-map-stamps.js:383 |
-| `wbAiLinkTarget` | frontend/js/whiteboard-map-stamps.js:420 |
-| `wbAiOutline` | frontend/js/whiteboard-map-stamps.js:436 |
-| `wbAiStickiesToMap` | frontend/js/whiteboard-map-stamps.js:442 |
-| `wbAiSummariseFrame` | frontend/js/whiteboard-map-stamps.js:407 |
-| `wbBoundaryDraw` | frontend/js/whiteboard-map-stamps.js:492 |
-| `wbBoundarySetBox` | frontend/js/whiteboard-map-stamps.js:466 |
-| `wbBoundaryTargets` | frontend/js/whiteboard-map-stamps.js:481 |
-| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:747 |
-| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:657 |
-| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:736 |
-| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:704 |
-| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:726 |
-| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:662 |
-| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:691 |
-| `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-stamps.js:581 |
-| `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-stamps.js:585 |
-| `wbMapCutCrossLink` | frontend/js/whiteboard-map-stamps.js:610 |
-| `wbMapCutCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:614 |
-| `wbMapReverseCrossLink` | frontend/js/whiteboard-map-stamps.js:534 |
-| `wbMapReverseCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:538 |
+| `wbAiDraft` | frontend/js/whiteboard-map-stamps.js:404 |
+| `wbAiExplainLink` | frontend/js/whiteboard-map-stamps.js:433 |
+| `wbAiFrame` | frontend/js/whiteboard-map-stamps.js:398 |
+| `wbAiItemText` | frontend/js/whiteboard-map-stamps.js:391 |
+| `wbAiLinkTarget` | frontend/js/whiteboard-map-stamps.js:428 |
+| `wbAiOutline` | frontend/js/whiteboard-map-stamps.js:444 |
+| `wbAiStickiesToMap` | frontend/js/whiteboard-map-stamps.js:450 |
+| `wbAiSummariseFrame` | frontend/js/whiteboard-map-stamps.js:415 |
+| `wbBoundaryDraw` | frontend/js/whiteboard-map-stamps.js:500 |
+| `wbBoundarySetBox` | frontend/js/whiteboard-map-stamps.js:474 |
+| `wbBoundaryTargets` | frontend/js/whiteboard-map-stamps.js:489 |
+| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:755 |
+| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:665 |
+| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:744 |
+| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:712 |
+| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:734 |
+| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:670 |
+| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:699 |
+| `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-stamps.js:589 |
+| `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-stamps.js:593 |
+| `wbMapCutCrossLink` | frontend/js/whiteboard-map-stamps.js:618 |
+| `wbMapCutCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:622 |
+| `wbMapReverseCrossLink` | frontend/js/whiteboard-map-stamps.js:542 |
+| `wbMapReverseCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:546 |
 | `wbStampClear` | frontend/js/whiteboard-map-stamps.js:91 |
 | `wbStampMenu` | frontend/js/whiteboard-map-stamps.js:83 |
 | `wbStampPaint` | frontend/js/whiteboard-map-stamps.js:40 |
@@ -13677,11 +13678,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:589 |
+| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:587 |
 | `wbBoxesOverlap` | frontend/js/whiteboard-stacking.js:178 |
-| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:570 |
+| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:568 |
 | `wbCaptureBulkMoveOrigin` | frontend/js/whiteboard-stacking.js:365 |
-| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:577 |
+| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:575 |
 | `wbDragIsBulkMove` | frontend/js/whiteboard-stacking.js:343 |
 | `wbDragStartsBulk` | frontend/js/whiteboard-stacking.js:350 |
 | `wbItemHidden` | frontend/js/whiteboard-stacking.js:237 |
@@ -13696,7 +13697,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbStackOrder` | frontend/js/whiteboard-stacking.js:38 |
 | `wbStackRanks` | frontend/js/whiteboard-stacking.js:59 |
 | `wbStepSelectionZOrder` | frontend/js/whiteboard-stacking.js:268 |
-| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:532 |
+| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:530 |
 | `wbWriteZ` | frontend/js/whiteboard-stacking.js:296 |
 | `wbZOrderBlockPlan` | frontend/js/whiteboard-stacking.js:257 |
 | `wbZOrderPeers` | frontend/js/whiteboard-stacking.js:148 |
@@ -17941,7 +17942,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/import` | POST | `import_board` | src/tessellate/api/wb_make.py:391 |
 | `/boards/propose` | POST | `propose_map` | src/tessellate/api/wb_make.py:123 |
 | `/boards/{board_id}` | PUT | `rename_board` | src/tessellate/api/wb_boards.py:464 |
-| `/boards/{board_id}/affinity` | POST | `affinity_sort` | src/tessellate/api/routes_board_affinity.py:195 |
+| `/boards/{board_id}/affinity` | POST | `affinity_sort` | src/tessellate/api/routes_board_affinity.py:202 |
 | `/boards/{board_id}/binds/sync` | POST | `sync_board_binds` | src/tessellate/api/wb_binds.py:140 |
 | `/boards/{board_id}/draft` | POST | `draft_board_document` | src/tessellate/api/wb_make.py:311 |
 | `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:290 |
@@ -18745,7 +18746,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17163)
+## Backend modules (17164)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32265,21 +32266,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unvote` | src/tessellate/api/routes_blind.py:115 |
 | `vote` | src/tessellate/api/routes_blind.py:91 |
 
-### src/tessellate/api/routes_board_affinity.py (11)
+### src/tessellate/api/routes_board_affinity.py (12)
 
 | Name | File:line |
 |---|---|
-| `AffinityBody` | src/tessellate/api/routes_board_affinity.py:49 |
-| `_all_groups` | src/tessellate/api/routes_board_affinity.py:181 |
-| `_ask_model` | src/tessellate/api/routes_board_affinity.py:106 |
-| `_backing` | src/tessellate/api/routes_board_affinity.py:150 |
-| `_by_words` | src/tessellate/api/routes_board_affinity.py:57 |
-| `_model_groups` | src/tessellate/api/routes_board_affinity.py:128 |
-| `_stem` | src/tessellate/api/routes_board_affinity.py:146 |
-| `_sticky_rows` | src/tessellate/api/routes_board_affinity.py:165 |
-| `_words` | src/tessellate/api/routes_board_affinity.py:53 |
-| `affinity_sort` | src/tessellate/api/routes_board_affinity.py:196 |
-| `bounded_chat` | src/tessellate/api/routes_board_affinity.py:88 |
+| `AffinityBody` | src/tessellate/api/routes_board_affinity.py:51 |
+| `_all_groups` | src/tessellate/api/routes_board_affinity.py:188 |
+| `_ask_model` | src/tessellate/api/routes_board_affinity.py:113 |
+| `_backing` | src/tessellate/api/routes_board_affinity.py:157 |
+| `_by_words` | src/tessellate/api/routes_board_affinity.py:70 |
+| `_model_groups` | src/tessellate/api/routes_board_affinity.py:135 |
+| `_stem` | src/tessellate/api/routes_board_affinity.py:153 |
+| `_stemmed` | src/tessellate/api/routes_board_affinity.py:59 |
+| `_sticky_rows` | src/tessellate/api/routes_board_affinity.py:172 |
+| `_words` | src/tessellate/api/routes_board_affinity.py:55 |
+| `affinity_sort` | src/tessellate/api/routes_board_affinity.py:203 |
+| `bounded_chat` | src/tessellate/api/routes_board_affinity.py:95 |
 
 ### src/tessellate/api/routes_board_convert.py (4)
 
@@ -41947,7 +41949,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34219)
+## Tests (34222)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -46243,7 +46245,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_survives_surface_build.py | 1 |
 | tests/test_shell2_copy_434.py | 17 |
 | tests/test_shell_audit_1206.py | 11 |
-| tests/test_shell_audit_1222.py | 5 |
+| tests/test_shell_audit_1222.py | 8 |
 | tests/test_shell_band_gaps_icons.py | 3 |
 | tests/test_shell_fixes.py | 14 |
 | tests/test_shell_halfwindow.py | 9 |

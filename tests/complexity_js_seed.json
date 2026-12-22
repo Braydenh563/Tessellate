@@ -315,7 +315,7 @@
  "whiteboard-shapes.js::wbRoundedPathD#0": 29,
  "whiteboard-sketch-text.js::wbLayoutShapeLabel#0": 28,
  "whiteboard-sketch-text.js::wbPaintShapeLabel#0": 27,
- "whiteboard-stacking.js::wbApplyBulkMove#0": 45,
+ "whiteboard-stacking.js::wbApplyBulkMove#0": 44,
  "whiteboard-strokes.js::<arrow>#5": 34,
  "whiteboard-style.js::wbFillContextBar#0": 50,
  "whiteboard-templates.js::wbBoardThumbSpec#0": 52,
