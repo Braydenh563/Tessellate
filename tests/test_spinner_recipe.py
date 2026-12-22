@@ -326,7 +326,7 @@ def test_in_progress_copy_uses_a_real_ellipsis_never_three_dots() -> None:
 #: documents-board.js: a board window's figure host while its board loads, a container like mermaid-draw.js's.
 #: navigation-tabs.js: the page region of a tab while its outline shows (08540c72), a container; the code moved out of app.js, which is on the list.
 #: chat-turn.js, answer-kit.js: the chat transcript (`#chat-messages`) while an answer streams (audit 1028 E68), the web panel (web-panel.js, moved out of chat.js) and the region chat.js marked before its split.
-CONTAINER_BUSY_FILES = {"graph-canvas-render.js", "app.js", "chat.js", "chat-web.js", "web-panel.js", "chat-turn.js", "answer-kit.js", "notes-list.js", "notes-list-view.js", "notes-list-load.js", "tour.js", "statistics.js", "reply-kit.js", "mermaid-draw.js", "graph-canvas.js", "documents-board.js", "navigation-tabs.js"}
+CONTAINER_BUSY_FILES = {"graph-canvas-render.js", "app.js", "chat.js", "chat-web.js", "web-panel.js", "chat-turn.js", "answer-kit.js", "notes-list.js", "notes-list-view.js", "notes-list-load.js", "tour.js", "statistics.js", "reply-kit.js", "mermaid-draw.js", "graph-canvas.js", "documents-board.js", "navigation-tabs.js", "dash-hero.js"}  # dash-hero.js: the greeting line while it is rewritten; its button uses setBusy
 
 
 def test_a_button_is_marked_busy_only_through_setbusy() -> None:

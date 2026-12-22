@@ -229,9 +229,9 @@
     let stats;
     let notes;
     try {
-      [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS }).catch(() => [])]);
+      [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS })]);
     } catch {
-      if (run === artRun) artFailed(body, "The note counts this picture is drawn from didn't arrive.");
+      if (run === artRun) artFailed(body, "The notes this picture is drawn from didn't arrive.");
       return;
     }
     if (run !== artRun) return;
