@@ -568,7 +568,7 @@ const LIBRARY_MEDIA_COPY = {
     icon: "ph ph-file-text ph-lead",
     emptyTitle: "No files yet",
     emptyBody:
-      "Drop a PDF or a document into a note, or use Upload above, and it shows up here.",
+      "Drop a PDF or a document into a note, or upload one here, and it shows up.",
     search: "Search filenames and text found in files…",
     searchName: "Search the files",
   },
