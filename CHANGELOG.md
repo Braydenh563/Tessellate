@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a question the model failed on is still in the chat after you open another one or reload.
 - Chat: a question that a reload or an error left without an answer says so when the chat is opened again. It showed an empty card.
 - Notes, Ask history: Pin and Delete work from the keyboard. Enter on them opened the question instead.
 - Notes, Ask history: Show more pressed twice adds one page once, the newest search is the one shown, and pinning or deleting a row keeps the list and the keyboard's place.

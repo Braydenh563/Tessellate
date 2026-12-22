@@ -72,13 +72,13 @@ def test_try_again_further_up_asks_its_own_question_not_the_last_one():
     assert got["left"] == ["q0", "a0", "q2", "a2"]
 
 
-def _unanswered(checkpointed: bool) -> dict:
+def _unanswered(checkpointed: bool, reached: bool = False) -> dict:
     after = (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8")
     start = after.index("    async unanswered(t) {")
     body = after[start : after.index("\n    },\n", start)] + "\n}"
     script = f"""
 let saved = 0;
-const Kit = {{ chatSendTurn: {{ stage: {{ persist: async () => saved++, {body} }} }} }};
+const Kit = {{ chatSendTurn: {{ stage: {{ persist: async () => saved++, checkpointTurn: async (t) => {{ t.checkpointed = {str(reached).lower()}; }}, {body} }} }} }};
 const t = {{ bubble: {{ dataset: {{}} }}, checkpointed: false }};
 t.checkpointRun = Promise.resolve().then(() => (t.checkpointed = {str(checkpointed).lower()}));
 Kit.chatSendTurn.stage.unanswered(t).then(() => console.log(JSON.stringify({{ saved, unsaved: t.bubble.dataset.unsaved || "" }})));
@@ -89,3 +89,7 @@ Kit.chatSendTurn.stage.unanswered(t).then(() => console.log(JSON.stringify({{ sa
 def test_a_failure_the_server_never_got_is_marked_and_one_it_has_keeps_its_row():
     assert _unanswered(False) == {"saved": 0, "unsaved": "1"}
     assert _unanswered(True) == {"saved": 1, "unsaved": ""}
+
+
+def test_a_failed_question_is_saved_when_the_server_can_be_reached():
+    assert _unanswered(False, reached=True) == {"saved": 1, "unsaved": ""}, "the question was gone once another chat was opened"

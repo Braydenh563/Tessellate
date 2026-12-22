@@ -351,10 +351,11 @@
         chatScrollToEnd();
       }
     },
-    //: An exchange that ended with no answer. One whose checkpoint made a row keeps that row as its own turn; one the
-    //: server never got is marked, so Try again adds a turn and never writes over the answer before it (`regenerateLast`).
+    //: An exchange that ended with no answer is saved as its own turn, as a new chat's first one is: the question was
+    //: gone once another chat was opened. One the server never got is marked, so Try again adds a turn and never writes over the answer before it (`regenerateLast`).
     async unanswered(t) {
       if (t.checkpointRun) await t.checkpointRun;
+      if (!t.checkpointed && !t.handoff) await Kit.chatSendTurn.stage.checkpointTurn(t);
       if (t.checkpointed) return Kit.chatSendTurn.stage.persist(t);
       t.bubble.dataset.unsaved = "1";
     },
