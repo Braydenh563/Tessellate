@@ -1,4 +1,6 @@
-"""Audit a3 1222, what w-codepanel-1222 left of the run panel's lows."""
+"""Source text: CSS rules and wiring in classic scripts, whose look and clicks need a browser.
+
+Audit a3 1222, what w-codepanel-1222 left of the run panel's lows."""
 
 from __future__ import annotations
 
