@@ -319,18 +319,9 @@ class _Reader:
         groups = m.groupdict()
         rest = " ".join(p for p in ((groups.get("rest") or "").strip(), (groups.get("tail") or "").strip()) if p)
         verb = (groups.get("verb") or "").lower()
-        if how == "not-yet" and not _keeps_word(verb):
+        if _denied(sentence, m, how, verb):
             return None
-        if how != "not-yet" and _NOT.search(sentence[: m.start("rest")] if groups.get("rest") else sentence):
-            return None
-        if how == "find-who":
-            #: "I'll write the launch email for Priya": who it is for is in the words that follow.
-            hit = _DIRECT.match(rest) or _INDIRECT.search(rest)
-            if hit is None:
-                return None
-            who = self._who(hit.group("who"), opens=False)
-        else:
-            who = self._who(m.group("who"), opens=m.start("who") == 0, before=sentence[: m.start("who")])
+        who = self._made_to(rest) if how == "find-who" else self._who(m.group("who"), opens=m.start("who") == 0, before=sentence[: m.start("who")])
         if who is None or _YOU.match(rest):
             return None
         rest, due = self._timed(rest)
@@ -340,6 +331,11 @@ class _Reader:
         #: "Chase up the invoice from the plumber, he has not sent it": what "it" is was said before.
         told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest)
         return Line("makes", side, who, what, sentence, words_of(told, besides=who), due, box, at, tuple(self.people))
+
+    def _made_to(self, rest: str) -> str | None:
+        """"I'll write the launch email for Priya": who it is for is in the words that follow."""
+        hit = _DIRECT.match(rest) or _INDIRECT.search(rest)
+        return self._who(hit.group("who"), opens=False) if hit else None
 
     def _chased(self, sentence: str, at: int) -> Line | None:
         for pattern in _CHASED:
@@ -390,8 +386,11 @@ class _Reader:
         return None
 
 
-def _keeps_word(verb: str) -> bool:
-    return re.fullmatch(_GAVE, verb) is not None
+def _denied(sentence: str, m: re.Match, how: str, verb: str) -> bool:
+    """A sentence that says no: "I won't send it". "Hasn't sent" is the one way of saying no that is a promise."""
+    if how == "not-yet":
+        return re.fullmatch(_GAVE, verb) is None
+    return _NOT.search(sentence[: m.start("rest")] if m.groupdict().get("rest") else sentence) is not None
 
 
 def _bare(rest: str) -> str:
@@ -411,26 +410,31 @@ _BASE = {
 }
 
 
-def _thing(how: str, verb: str, rest: str, who: str) -> str:
-    """The promise as a list would say it: "Send two case studies". The person is beside it, so they are taken out."""
-    rest = _bare(rest).strip(" .,!")
+def _to_nobody(verb: str, rest: str, who: str) -> str:
+    """The words with the person taken out of either end of them, since the row says who."""
     named = _DIRECT.match(rest)
     #: "send her two case studies" is to her; "look over her CV" is about hers.
     if named and named.group("who") == "her" and verb and verb.split()[0] not in _TO_SOMEONE:
         named = None
     if named and not rest[named.end():].startswith(("'s", "’s")):
         rest = rest[named.end():].strip(" .,")
+    trailing = re.search(rf"\s(?:to|for|from) {re.escape(who)}$", rest)
+    if trailing:
+        rest = rest[: trailing.start()]
+    while _HANGING.search(rest):
+        rest = _HANGING.sub("", rest).strip(" ,")
+    return rest
+
+
+def _thing(how: str, verb: str, rest: str, who: str) -> str:
+    """The promise as a list would say it: "Send two case studies"."""
+    rest = _to_nobody(verb, _bare(rest).strip(" .,!"), who)
     if how in ("", "find-who"):
         say = verb
     elif how == "not-yet":
         say = _BASE.get(verb, verb)
     else:
         say = _SAYS[how] if rest else {"reply": "reply", "waiting": "reply"}.get(how, "")
-    trailing = re.search(rf"\s(?:to|for|from) {re.escape(who)}$", rest)
-    if trailing:
-        rest = rest[: trailing.start()]
-    while _HANGING.search(rest):
-        rest = _HANGING.sub("", rest).strip(" ,")
     if how == "give back":
         #: "the drill for the shelves" goes back as the drill.
         rest = re.sub(r" (?:for|to|so) .*$", "", rest)

@@ -27,8 +27,8 @@ from datetime import date, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises_read as read
-from tessellate.ai.composer_frame import note_title
 from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
+from tessellate.ai.study import note_title
 from tessellate.core import clock, config
 from tessellate.repo import promises as rows
 
@@ -175,24 +175,32 @@ def _matches(promise: Promise, line: Line) -> bool:
     return False
 
 
+def _about(promise: Promise, line: Line) -> bool:
+    """Whether what a sentence says happened, or one part of it, is the thing promised."""
+    makes = [s.line.words for s in promise.said if s.line.words]
+    return any(_alike(words, part) for words in makes for part in (line.words, *line.parts))
+
+
+def _taken_back(promise: Promise, line: Line) -> bool:
+    """"Dan picked up the drill" is his doing, and what you owed him."""
+    return promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
+
+
 def _kept(promise: Promise, line: Line, person: str, people: _People) -> bool:
     """Whether a sentence that says something happened settles this promise."""
-    makes = [s.line for s in promise.said if s.line.words]
-    alike = any(_alike(m.words, part) for m in makes for part in (line.words, *line.parts))
+    if person and person != promise.person:
+        return False
+    alike = _about(promise, line)
+    makes = [s.line.words for s in promise.said if s.line.words]
     if line.side and line.side != promise.side:
-        returned = promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
-        if not returned or person != promise.person:
-            return False
-        return alike
+        return bool(person and alike) and _taken_back(promise, line)
     if person:
-        if person != promise.person:
-            return False
         #: "Called Mum" settles "Call Mum", which has no thing in it to match on.
         return alike or (not makes and read.base_verb(line.what) == _verb(promise.what))
     if promise.person in {people.key(name) for name in line.people}:
         return alike
     #: Nobody is named at all: every word of the promise has to be there, and more than one of them.
-    return any(len(m.words) > 1 and m.words <= line.words for m in makes)
+    return any(len(words) > 1 and words <= line.words for words in makes)
 
 
 class Ledger:

@@ -154,7 +154,8 @@ def test_marked_done_it_is_settled_by_you_and_can_be_taken_back(client, session,
     promise = _only(client)
     done = client.post(f"/promises/{promise['id']}", json={"state": "done"}).json()
     assert (done["state"], done["settled"]["by"]) == ("settled", "you")
-    assert client.get("/promises").json()["counts"] == {"open": 0, "quiet": 0, "settled": 1, "dropped": 0}
+    counts = client.get("/promises").json()["counts"]
+    assert counts == {"open": 0, "quiet": 0, "settled": 1, "dropped": 0}
     client.post(f"/promises/{promise['id']}", json={"state": "clear"})
     assert _only(client)["mark"] is None
     assert session.query(PromiseMark).count() == 0
@@ -172,7 +173,8 @@ def test_opened_again_the_sentence_that_settled_it_no_longer_does(client, write)
     write(9, "I promised Priya a written scope.")
     write(5, "Sent Priya the scope.")
     promise = _only(client, "settled")
-    assert client.post(f"/promises/{promise['id']}", json={"state": "open"}).json()["state"] == "open"
+    opened = client.post(f"/promises/{promise['id']}", json={"state": "open"}).json()
+    assert opened["state"] == "open"
     write(-1, "Sent Priya the scope, all of it.")
     assert _only(client, "settled")["settled"]["quote"] == "Sent Priya the scope, all of it."
 
