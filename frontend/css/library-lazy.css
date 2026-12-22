@@ -6556,11 +6556,21 @@ textarea.has-gutter {
   box-shadow: none;
 }
 
-/* A board on its way (`fetchWhiteboardState.opening`): the last board's items are not shown, or pressed, under this
-   one's name. Opacity, so the canvas keeps the focus and the sizes the first render measures. */
-#wb-canvas-view.wb-opening #whiteboard-container {
+/* A board on its way (`fetchWhiteboardState.opening`, then `.wb-drawing` while a large one is built in steps): the
+   last board's items are not shown, or pressed, under this one's name. Opacity, so the canvas keeps the focus and the
+   sizes the first render measures, and a cover takes the pointer: `visibility` and `pointer-events` are inherited,
+   so flipping either restyled every element on the board (a 500-topic open: 590ms to 430ms at 4x). */
+#wb-canvas-view.wb-opening #whiteboard-container,
+#whiteboard-container.wb-drawing {
   opacity: 0;
-  pointer-events: none;
+}
+
+#wb-canvas-view.wb-opening #whiteboard-container::after,
+#whiteboard-container.wb-drawing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-menu);
 }
 
 .wb-opening-line {
