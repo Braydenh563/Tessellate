@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: drag, lasso, legend filter, groups, saved views, export and hover driven at 2,000 notes with no fault found (L-graph-2602 closed).
 - Graph: the slim `/graph` payload says an unchanged note's time once (`updated_at` only when it differs; `graphFill` puts it back): 2,000 new notes, 905 to 832 KB raw, 117 to 112 KB gzipped.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
