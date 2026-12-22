@@ -32,7 +32,7 @@ FITS_AT_390 = {
     "models-tabs",
     "searchindex-tabs",
     "personas-tabs",
-    "learned-tabs",
+    "knows-tabs",
     "shortcuts-tabs",
     "preferences-tabs",
     "general-tabs",

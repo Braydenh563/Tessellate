@@ -118,7 +118,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_tidy", "router", LOCKED, "/tidy"),
     Row("routes_drafts", "router", LOCKED, "/drafts"),
     Row("routes_guides", "router", LOCKED, "/guides"),  # writing guides: the list and the composer's offer (L-chat-842)
-    Row("routes_adapt", "router", LOCKED, "/adapt"),  # Settings, Adapt to me: the registry of everything learned (L-world-class-2074)
+    Row("routes_adapt", "router", LOCKED, "/adapt"),  # Settings, Learned from you: the registry of everything learned (L-world-class-2074)
     Row("routes_learned", "router", LOCKED, "/learned"),
     Row("routes_learned_audit", "router", LOCKED, "/learned"),
     Row("routes_night", "router", LOCKED, "/night"),

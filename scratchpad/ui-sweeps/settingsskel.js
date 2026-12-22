@@ -24,8 +24,8 @@ const PANES = [
   // so it is only unanswered when the whole load held it).
   { name: "models", section: "models", list: "#models-skeleton", held: /\/models\/status/, early: true },
   { name: "what it remembers", section: "memory", list: "#memory-list", held: /\/memory(\?|$)/ },
-  { name: "what it learned (switches)", section: "learned", list: "#learned-switches", held: /\/learned\/switches/ },
-  { name: "what it learned (list)", section: "learned", list: "#learned-list", held: /\/learned\?/ },
+  { name: "what it learned (switches)", section: "memory", list: "#learned-switches", held: /\/learned\/switches/ },
+  { name: "what it learned (list)", section: "memory", list: "#learned-list", held: /\/learned\?/ },
   { name: "logs", section: "logs", list: "#log-list", held: /\/logs\?limit/ },
 ];
 

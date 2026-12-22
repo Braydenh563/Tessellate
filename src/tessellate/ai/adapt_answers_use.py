@@ -80,7 +80,7 @@ def suggested_hours() -> list[int]:
     return adapt.quiet(adapt_answers.suggest_hours, data_dir, _now(), otherwise=[]) if data_dir else []
 
 
-# --- Settings, Adapt to me -----------------------------------------------------------
+# --- Settings, Learned from you -----------------------------------------------------------
 
 
 def _keeping(data_dir, change) -> object:  # noqa: ANN001

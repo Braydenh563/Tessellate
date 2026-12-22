@@ -5916,6 +5916,10 @@ select {
   text-align: left;
   font-weight: 400;
 }
+/* The section list's buttons keep to one line; a setting's name wraps, so it is never cut mid-word. */
+.modal-nav .settings-result {
+  white-space: normal;
+}
 .settings-result-name {
   color: var(--ink);
   font-size: var(--text-md);
@@ -5987,6 +5991,19 @@ select {
   .modal-nav .settings-results {
     flex: 0 0 100%;
     min-width: 0;
+  }
+  /* A result picked puts the focus on its setting: the list steps aside for it, and is back when the field is. */
+  #settings-modal:has(.modal-content :focus) .settings-results {
+    display: none;
+  }
+  /* A long title at 150% text takes a second line, so its ? stays on the page ("What it knows about you" ran 94px over at 390). */
+  #settings-modal .settings-section > .dock > .dock-identity {
+    max-width: 100%;
+    min-width: 0;
+  }
+  #settings-modal .settings-section > .dock > .dock-identity > h3 {
+    min-width: 0;
+    white-space: normal;
   }
 }
 /* --- model cards: the Models screen's suggested downloads (INBOX 444) -------

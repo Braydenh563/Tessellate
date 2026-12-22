@@ -20,9 +20,11 @@ def _section(html: str, ident: str) -> str:
     return html[start : start + 1500]
 
 
-def test_the_button_is_on_the_learned_bar_and_the_box_has_its_undo():
-    dock = HTML[HTML.index('data-dock-name="settings-learned"') :][:1200]
-    assert 'id="learned-check"' in dock and "Check what it learned" in dock
+def test_the_button_is_in_the_learned_group_and_the_box_has_its_undo():
+    # Intent moved (L-ui-modernisation-2868): the pane is a group of What it knows about you, so the
+    # button left the pane's bar for a row under the list it checks.
+    group = HTML[HTML.index('id="settings-learned"') :].split("</details>", 1)[0]
+    assert 'id="learned-check"' in group and "Check what it learned" in group
     assert 'id="learned-check-undo"' in _section(HTML, "learned-check-result")
     assert 'data-job-line="learned-audit"' in HTML  # the run's lines, INBOX 805's ledger
 

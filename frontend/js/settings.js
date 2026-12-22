@@ -20,7 +20,7 @@
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
 //: rendered, in the DOM, and never shown. Found by driving it: the Extras
 //: panel had five rows in it and a nav button that appeared to do nothing.
-const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "learned", "adapt", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
+const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
 
 // Which settings section is on screen. The Background tasks list polls while
 // it is open, and needs to know that it is.
@@ -153,6 +153,7 @@ function showSettingsSection(name, settle = false) {
     scroller.scrollTop = 0;
     scroller._top = 0;
   }
+  document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
@@ -224,6 +225,12 @@ function updatePeekAvailability(section) {
   if (!appearance) setSettingsPeek(false);
 }
 
+//: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
+function settingsLanding(section, scrollToId) {
+  const named = $(`settings-${section}`);
+  return scrollToId || (named?.matches("details") ? named.id : null);
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
@@ -244,6 +251,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: when the control is not in the markup at all.
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
+  scrollToId = settingsLanding(section, scrollToId);
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
@@ -325,15 +333,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
       //: link to anything else scrolled and drew nothing. Measured while
       //: making the Tools and features rows land on their settings.
       flashRevealed(target);
-      //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and
-      //: a reopen left a 9,000px row off screen). A smooth scroll aims at where the row was
-      //: when it began, and the pane grows under it; the end is checked and finished instantly.
-      const settle = () => {
-        const at = target.getBoundingClientRect();
-        if (at.top < 0 || at.bottom > innerHeight) target.scrollIntoView({ block: "center" });
-      };
-      document.addEventListener("scrollend", settle, { once: true, capture: true });
-      setTimeout(settle, 2500);
       // The helper takes the ring off again (a static outline under reduced motion would stay).
     });
   }
@@ -341,7 +340,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
 
 //: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
 //: own surface carries (the morning card, a margin card, the question list,
-//: Rediscover) into Settings, What it learned, kept to `kind` when the surface
+//: Rediscover) into Settings, Learned from your notes, kept to `kind` when the surface
 //: has one, so a wrong fact is fixed where it is met. The list is already
 //: filtered by `#learned-kind`; setting it and firing `change` is all it takes.
 openSettingsModal.learnedLink = function learnedLink(kind = "") {

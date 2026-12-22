@@ -231,7 +231,7 @@
  "settings-models.js::renderSuggested#0": 33,
  "settings-packages.js::renderExtras#0": 31,
  "settings-pane-tools.js::filterSettings#0": 26,
- "settings-sections.js::fillSettingsSection#0": 38,
+ "settings-sections.js::fillSettingsSection#0": 36,
  "settings-wiring.js::<arrow>#60": 111,
  "settings.js::openSettingsModal#0": 27,
  "status-bar.js::refreshModelStatus#0": 26,

@@ -594,7 +594,7 @@ class PreferencesBody(BaseModel):
     # autonomous pass could never actually pick up any candidates no matter
     # what the checkbox showed.
     auto_stale_review_enabled: bool | None = None
-    #: L584: the scheduled Check what it learned (Settings, What it learned).
+    #: L584: the scheduled Check what it learned (Settings, Learned from your notes).
     learned_audit_enabled: bool | None = None
     #: ANALYSIS.md §60 item 2. Declared here as well as in the response and
     #: `settings_apply._AUTONOMOUS_PREFS`: the comment above this block records what

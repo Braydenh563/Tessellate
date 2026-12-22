@@ -196,16 +196,16 @@ GAPS_TOPICS.append({
         "\"dates day first\" or \"call me Captain in this chat\". It holds in Chat, Ask, the popup agent, the "
         "Guide and the documents assistant, and a reopened chat still holds it. It asks once, as two chips "
         "under the answer: Just this chat, or Always (typing either works too). "
-        "Always saves it in Settings, What it remembers, which every chat reads, the app's own "
+        "Always saves it in Settings, What it knows about you, which every chat reads, the app's own "
         "answers as well as the model's. \"Stop the pirate talk\" ends one; \"stop that\" or \"talk normally\" "
         "ends them all; \"stop using British spelling\" turns a saved one off in this chat, and \"forget "
         "British spelling\" turns it off for good. \"What's on today in 24 hour time\" is for that answer only, "
         "and \"make it shorter\" says the last answer again. Notes, documents, drafts, autocorrect and edits "
         "are never changed by any of it."
     ),
-    "badge": {"label": "What it remembers", "section": "memory"},
+    "badge": {"label": "What it knows about you", "section": "memory"},
 })
-GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it remembers"}
+GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it knows about you"}
 
 #: L-chat-627: decisions asked about like a database (moved here whole from
 #: `help_topics_more.py`, which is at its size cap).
@@ -470,28 +470,29 @@ GAPS_TOPICS.append(
             "learned about my writing", "what it learned about your writing", "learned words", "word preferences",
         ),
         "body": (
-            "Settings, Adapt to me lists everything the notebook learned from you. First, What it learned about your "
-            "writing: Word suggestions (words you took or typed past) and Answer style (how you asked it to answer). Add "
-            "one, turn one up or down from its menu (suggest more or less often; shorter or longer, friendlier or more "
-            "formal), or Reset all; writing guides and What it remembers are linked there. Then one group each: Suggestion "
+            "Settings, What it knows about you has a group, Learned from you, that lists what the notebook picked up "
+            "from what you do. Word suggestions come first (words you took or typed past): add one, turn one up or down "
+            "from its menu, or Forget all; writing guides are linked there. How you asked it to answer is in What it remembers, "
+            "at the top of the page: pick an answer style, or turn one up or down (shorter or longer, friendlier or more "
+            "formal). Then one group each: Suggestion "
             "pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing "
             "corrections (notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), "
-            "What it remembers, New note defaults (under Save, the New note form shows a guessed category, which Save "
+            "New note defaults (under Save, the New note form shows a guessed category, which Save "
             "takes unless you press it off, and tags on offer with a plus, added only when you press one), Home (the widgets and tab you use most, which move up and open first; a widget you "
             "move stays where you put it), and Answer defaults and reminder times (ask for shorter, longer or plainer answers three "
             "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
-            "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
-            "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
+            "edits it (where the group allows) or forgets it; Forget all on a group drops the lot, and each change has an "
+            "Undo. Learn from what I do, under Stop learning, stops all of it and makes the app ignore what it learned; it "
             "keeps it, so switching on again brings it back. Private notes never feed any of it. More of this and Less "
             "of this are in the menu on a Rediscover card, a forgotten connection, a pattern, a note's suggested tags "
             "and each suggestion row; Less shows fewer of that kind. Quiet hours are the hours you mostly turn "
             "suggestions down, or the ones you give with Edit (22, 23 or none): then the Dashboard, the Tidy count "
             "and the nudges offer nothing, and a list you open yourself still shows."
         ),
-        "badge": {"label": "Adapt to me", "section": "adapt"},
+        "badge": {"label": "Learned from you", "section": "memory", "target": "settings-adapt"},
     }
 )
-GAPS_META["adapt"] = {"title": "Adapt to me", "path": "Settings, Adapt to me"}
+GAPS_META["adapt"] = {"title": "Learned from you", "path": "Settings, What it knows about you"}
 
 GAPS_TOPICS.append(
     {

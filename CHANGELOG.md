@@ -27,6 +27,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: with five or fewer open, the last five done are listed under them.
 - Library, Files in a wide window: the file you point at is shown beside the list, with its first page, its words and where it is used.
 - Library, Bookmarks and Contents in a wide window: bookmarks run in two or three columns, and a long Contents puts its sections side by side.
+- Settings: What it remembers, What it learned and Adapt to me are one page, What it knows about you: see it and correct it first, then stop it, and last Forget everything, which covers all three with one Undo. Old links land on their own group.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

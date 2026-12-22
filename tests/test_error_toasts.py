@@ -163,7 +163,7 @@ EXPECTED = {
         'shape.full || "That\'s as many as one message can carry."',
     ],
     'questions-view.js': [
-        '"Reading is paused in Settings, What it learned."',
+        '"Reading is paused in Settings, What it knows about you."',
     ],
     'settings-controls.js': [
         '"No skills found in that file."',

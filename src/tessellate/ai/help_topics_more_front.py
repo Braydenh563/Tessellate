@@ -375,35 +375,29 @@ FRONT_TOPICS: list[dict] = [
             "while you were away", "disagree", "contradict", "answered later",
         ),
         "body": (
-            "Settings, What it learned is what Atlas worked out by itself while "
-            "reading your notes (a claim a note makes, a question it leaves "
-            "open, two claims in different notes that disagree, a question a "
-            "later note answers), where What it remembers is what you told it. "
-            "The Dashboard's While you were away card counts each kind from the "
-            "last read; a pair shows the other sentence and a button to open "
-            "its note; other buttons link a disagreement, remind you on a date, or merge a repeated note. Every row "
-            "says which note it came from, which model decided it and how sure "
-            "it was. Edit a row and no later run overwrites it; delete one and "
-            "it is never worked out again. What may run switches each kind off and says if it needs a model; "
+            "Settings, What it knows about you, Learned from your notes lists what Atlas worked out while "
+            "reading them (a claim a note makes, a question it leaves open, two notes that disagree, a question a later "
+            "note answers). What it remembers, at the top of that page, is what you told it. "
+            "The Dashboard's While you were away card counts each kind from the last read; other buttons there open the "
+            "other note, link a disagreement, remind you on a date, or merge a repeated note. Every row "
+            "says which note it came from, which model decided it and how sure it was. Edit a row and no later run "
+            "overwrites it; forget one and it is never worked out again. Stop learning switches each kind off; "
             "Read my notes now runs it. Learned: manage, on Atlas's own cards, opens "
-            "this pane. Check what it learned, on the bar, re-reads "
-            "every claim and question against its note as the note says it now: it "
+            "this list. Check what it learned re-reads "
+            "every row against its note as it is now: it "
             "retires what no longer holds, each with its reason and an Undo (a note "
-            "edited or deleted; a note tagged joke, quote, fiction, test or draft, "
-            "or a sentence inside a quote or a list of questions and answers; a "
+            "edited or deleted; a joke, quote, fiction, test or draft; a "
             "sentence you marked wrong; a repeat), and flags what needs your eye "
-            "(two notes that disagree, a date that has passed), marked on the row "
-            "with Check this line and Keep it. It also runs after each background pass unless its own schedule, at the top of the pane, is off, as a "
-            "job in Settings, Background tasks with its lines, and as the skill "
-            "Check what it learned. Export what it learned and Forget "
-            "everything learned act on all of it and never touch your notes. "
-            "The Learned from you line under the title counts your corrections "
+            "(two notes that disagree, a date that has passed) with Check this line and Keep it. It also runs after each "
+            "background pass unless Check what it learned each night is off, as a job in Settings, Background tasks, and as the skill of that name. "
+            "Export what it learned and Forget "
+            "what it learned act on all of it and never touch your notes; Forget everything takes what it remembers too. "
+            "Learned from you counts your corrections "
             "and gives filing accuracy, the share of the notes Atlas filed that "
             "you left where it put them, older half of the last 200 against newer. "
-            "Under it, Clear answers marked not right forgets those marks "
-            "from Chat; they are kept only on this device."
+            "Clear answers marked not right forgets those marks from Chat; they are kept only on this device."
         ),
-        "badge": {"label": "What it learned", "section": "learned"},
+        "badge": {"label": "Learned from your notes", "section": "memory", "target": "settings-learned"},
     },
     {
         "id": "make-a-diagram",

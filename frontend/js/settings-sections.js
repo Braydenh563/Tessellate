@@ -37,15 +37,10 @@
 
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
-  //: Adapt to me (L-world-class-2074) draws from the lazy bundle; a function of its own keeps fillSettingsSection's branch count.
-  function fillAdaptPane(name) {
-    if (name === "adapt") ensureModule("settingsControls").then(() => renderAdapt()).catch(() => {});
-  }
   function fillSettingsSection(name) {
     //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
     //: stood open until the next visit. Idempotent, so coming back costs nothing.
     collapseLongSettingHints($(`settings-${name}`));
-    fillAdaptPane(name);
     // The log stream is the only section that holds a connection open, so it is
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
@@ -69,12 +64,11 @@
         })
         .catch(() => {});
     }
-    if (name === "memory") renderMemorySettings().catch(() => {});
-    //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
-    if (name === "learned") {
-      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for Learned opened first.
+    //: What it knows about you (L-ui-modernisation-2868): the three lists draw from the lazy bundle.
+    if (name === "memory") {
+      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for this page opened first.
       if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
-      ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
+      ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])).catch(() => {});
     }
     if (name === "tasks") {
       renderAutonomousReview().catch(() => {});

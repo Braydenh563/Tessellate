@@ -5,17 +5,14 @@
   const SC = window.SettingsControlsKit;
   const { wire } = SC;
   // =============================================================================
-  // What it learned (WORLD_CLASS_PLAN I9)
+  // Learned from your notes (WORLD_CLASS_PLAN I9)
   // =============================================================================
   //
   // **The backend has been complete since 2026-09-13 and nothing called it.**
   // Found by scanning all 319 routes against every path the frontend fetches:
   // `GET /learned`, `GET|PUT /learned/switches`, `PATCH|DELETE /learned/{id}`,
   // `POST /learned/{id}/reset`, `GET /learned/export` and `DELETE /learned` had
-  // no caller anywhere. The plan's own words for why that matters: "a model
-  // that is wrong quietly is worse than no model", and every one of those
-  // routes exists so a person can see the model being wrong and say so. With
-  // no screen, `derived_facts` grew where nobody could read it.
+  // no caller anywhere, so a person could not see the model being wrong and say so.
   //
   // Built against what the backend ships rather than against the whole spec.
   // The bulk actions waited for `POST /learned/bulk` (2026-09-23) rather than
@@ -90,14 +87,6 @@
 
     //: **`.setting-check`, the app's own on/off recipe** (DESIGN.md's index:
     //: "An on/off setting: `label.setting-check` with the switch first").
-    //: These were built as `.checkbox-label row align-center`, which is the
-    //: recipe for a checkbox *beside a word*, and it has no opinion about a
-    //: hint: the `<small>` stayed inline, so every row read "Night shiftReads
-    //: notes you have added or changed". Reported as "messy and not consistent
-    //: with the design.md rules and the rest of the application", which is
-    //: exactly what standing order 11 says happens when a new surface builds
-    //: its own shape instead of taking one from the index.
-    //:
     //: `.setting-check` is a three-column grid whose label column is a flex
     //: column, so the hint lands under its own title with the switch centred
     //: beside both, and the row fills with `--accent-soft` when it is on.
@@ -127,14 +116,15 @@
     //: this now" and a person looking for that is not going to read seven rows
     //: to find it.
     const master = learnedRow(
-      "Pause all learning",
-      "Nothing below runs while this is on. What has already been worked out is kept.",
+      "Learn from your notes",
+      "Off, nothing more is worked out from them. What already was is kept.",
     );
     master.row.classList.add("learned-master");
-    master.box.id = "learned-pause-all";
-    master.box.checked = paused;
+    master.box.id = "learned-from-notes-on";
+    //: On is learning, like every switch beside it; the server stores the same thing the other way up, as `paused`.
+    master.box.checked = !paused;
     master.box.addEventListener("change", async () => {
-      await learnedSetSwitch(LEARNED_MASTER, master.box.checked);
+      await learnedSetSwitch(LEARNED_MASTER, !master.box.checked);
     });
     host.appendChild(master.row);
 
@@ -175,7 +165,7 @@
     if (banner) {
       banner.classList.toggle("hidden", !paused);
       banner.textContent = paused
-        ? `Paused. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable below.`
+        ? `Off. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable above.`
         : "";
     }
   }
@@ -229,8 +219,8 @@
     if (!ids.length) return;
     if (action === "delete") {
       const ok = await confirmDialog(
-        `Delete ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. Each deletion is remembered, so the next run will not derive the same things.`,
-        { confirmLabel: "Delete" }
+        `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. That is remembered, so the next run will not derive the same things.`,
+        { confirmLabel: "Forget" }
       );
       if (!ok) return;
     }
@@ -242,7 +232,7 @@
       });
       const bulk = (what) => ["/learned/bulk", "POST", { ids, action: what }];
       if (action === "delete") {
-        pushRoutePairUndo(`Deleted ${ids.length} learned thing${ids.length === 1 ? "" : "s"}`, bulk("restore"), bulk("delete"), () => renderLearnedList());
+        pushRoutePairUndo(`Forgot ${ids.length} learned thing${ids.length === 1 ? "" : "s"}`, bulk("restore"), bulk("delete"), () => renderLearnedList());
       } else {
         //: A reset puts the model's words back; Undo writes each edited text again.
         const edited = picked.filter((fact) => fact.edited_by_user);
@@ -258,7 +248,7 @@
           }
         );
       }
-      const verb = action === "delete" ? "Deleted" : "Reset";
+      const verb = action === "delete" ? "Forgot" : "Reset";
       const gone = reply.missing?.length ? `, ${reply.missing.length} already gone` : "";
       toast(`${verb} ${reply.done}${gone}.`);
       if (action === "delete" && learnedOffset > 0 && learnedTotal - reply.done <= learnedOffset) {
@@ -280,7 +270,7 @@
     const pick = document.createElement("input");
     pick.type = "checkbox";
     pick.className = "learned-select select-check";
-    pick.setAttribute("aria-label", "Select this");
+    pick.setAttribute("aria-label", `Select: ${fact.text.slice(0, 60)}`);
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {
       if (pick.checked) learnedSelected.set(fact.id, fact);
@@ -322,6 +312,7 @@
       acts.push({
         label: "ph:arrow-square-out Open the note",
         title: "Open the note this came from",
+        description: fact.text.slice(0, 80),
         run: () => {
           closeSettingsModal();
           flashEntry(fact.entry_id);
@@ -337,12 +328,12 @@
       });
     }
     acts.push({
-      label: "ph:trash Delete",
-      title: "Delete this, and never work it out again",
+      label: "ph:trash Forget",
+      title: "Forget this, and never work it out again",
       run: () => learnedDelete(fact),
       danger: true,
     });
-    const actions = rowActions(acts, "More for this fact");
+    const actions = rowActions(acts, `More for: ${fact.text.slice(0, 40)}`);
     actions.classList.add("learned-acts");
     li.appendChild(actions);
     return li;
@@ -370,21 +361,24 @@
     learnedSelected.clear();
     syncLearnedSelectbar();
     list.replaceChildren(...data.items.map(learnedRow));
-    if (empty) empty.classList.toggle("hidden", data.items.length > 0 || Boolean(q) || Boolean(kind));
-    if (count) {
-      if (!learnedTotal) count.textContent = q || kind ? "Nothing matches." : "";
-      else {
-        const from = learnedOffset + 1;
-        const to = learnedOffset + data.items.length;
-        count.textContent = `${from} to ${to} of ${learnedTotal}`;
-      }
-    }
+    const narrowed = Boolean(q || kind);
+    if (empty) empty.classList.toggle("hidden", data.items.length > 0 || narrowed);
+    learnedAround(count, data.items.length, narrowed);
+  }
+
+  //: What stands around the list: how many, the filter, the check and the pager.
+  function learnedAround(count, shown, narrowed) {
+    const none = narrowed ? "Nothing matches." : "";
+    if (count) count.textContent = learnedTotal ? `${learnedOffset + 1} to ${learnedOffset + shown} of ${learnedTotal}` : none;
     const prev = $("learned-prev");
     const next = $("learned-next");
     if (prev) prev.disabled = learnedOffset <= 0;
     if (next) next.disabled = learnedOffset + LEARNED_PAGE >= learnedTotal;
     //: The pager disappears rather than sitting there greyed out when one page
     //: is the whole table, which is every notebook until it is not.
+    //: With nothing worked out there is nothing to filter or to check.
+    const bare = !learnedTotal && !narrowed;
+    for (const id of ["learned-kind", "learned-check"]) $(id)?.closest(".row, .setting-row").classList.toggle("hidden", bare);
     $("learned-pager")?.classList.toggle("hidden", learnedTotal <= LEARNED_PAGE);
   }
 
@@ -406,8 +400,10 @@
         method: "PATCH",
         body: JSON.stringify({ text: next.trim() }),
       });
-      pushRequestUndo("Edited a learned claim", `/learned/${fact.id}`, "PATCH", { text: fact.text }, { text: next.trim() }, () => renderLearnedList());
-      toast(voiceLine("done", "Saved. No later run will overwrite it"));
+      const path = `/learned/${fact.id}`;
+      //: A first edit is undone by the reset, so the row is the model's again and not its old words marked as yours.
+      pushRoutePairUndo("Edited a learned claim", fact.edited_by_user ? [path, "PATCH", { text: fact.text }] : [`${path}/reset`, "POST"],
+        [path, "PATCH", { text: next.trim() }], () => renderLearnedList(), voiceLine("done", "Saved. No later run will overwrite it"));
       renderLearnedList();
     } catch (error) {
       toast(error.message, true);
@@ -436,31 +432,35 @@
   }
 
   async function learnedDelete(fact) {
-    const ok = await confirmDialog(
-      "Delete this and never work it out again?\n\nYour note is not touched. The deletion is remembered, so the next run will not derive the same thing.",
-      { confirmLabel: "Delete" }
-    );
-    if (!ok) return;
+    const at = [...$("learned-list").children].findIndex((li) => li.dataset.factId === String(fact.id));
     try {
       await api(`/learned/${fact.id}`, { method: "DELETE" });
-      pushRoutePairUndo("Deleted a learned thing", [`/learned/${fact.id}/restore`, "POST"], [`/learned/${fact.id}`, "DELETE"], () => { renderLearnedList(); renderLearnedSwitches(); });
+      const show = async () => {
+        await renderLearnedList();
+        renderLearnedSwitches();
+        const rows = $("learned-list").children;
+        (rows[Math.min(at, rows.length - 1)]?.querySelector(".kebab-opener") || $("memory-new")).focus();
+      };
+      pushRoutePairUndo("Forgot a learned thing", [`/learned/${fact.id}/restore`, "POST"], [`/learned/${fact.id}`, "DELETE"], show, "Forgotten, and never worked out again. Your note is not touched.");
       //: The page can be left holding nothing if the last row of the last page
       //: went, which reads as a bug ("it deleted everything"). Step back one
       //: page first, exactly as the note list does.
       if (learnedOffset > 0 && learnedTotal - 1 <= learnedOffset) {
         learnedOffset = Math.max(0, learnedOffset - LEARNED_PAGE);
       }
-      renderLearnedList();
-      renderLearnedSwitches();
+      await show();
     } catch (error) {
       toast(error.message, true);
     }
   }
 
+  //: The corrections go with it, and what they taught is listed on the same page.
+  const learnedAndFromYou = () => Promise.all([renderLearned(), renderAdapt()]);
+
   async function learnedForget() {
     const ok = await confirmDialog(
-      "Forget everything the notebook has worked out?\n\nEvery derived claim, question and learned preference goes. Your notes, their history and everything you told it to remember are untouched. Undo brings it all back.",
-      { confirmLabel: "Forget it all" }
+      "Forget what it learned?\n\nEvery claim and question it worked out from your notes goes, and your corrections with them. Your notes, their history and what it remembers are untouched. Undo brings it all back until the app is reloaded or closed.",
+      { confirmLabel: "Forget what it learned" }
     );
     if (!ok) return;
     try {
@@ -468,10 +468,9 @@
         method: "DELETE",
         body: JSON.stringify({ confirm: true }),
       });
-      pushTokenUndo("Forgot everything learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], renderLearned);
+      pushTokenUndo("Forgot what it learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], learnedAndFromYou, "Forgotten. Your notes are exactly as they were.");
       learnedOffset = 0;
-      toast("Forgotten. Your notes are exactly as they were.");
-      renderLearned();
+      learnedAndFromYou();
     } catch (error) {
       toast(error.message, true);
     }
@@ -562,6 +561,7 @@
     $("learned-run-now")?.addEventListener("click", learnedRunNow);
     $("learned-export")?.addEventListener("click", learnedExport);
     $("learned-forget")?.addEventListener("click", learnedForget);
+    $("knows-forget")?.addEventListener("click", () => SC.forgetEverything());
     $("learned-bulk-delete")?.addEventListener("click", () => learnedBulk("delete"));
     $("learned-bulk-reset")?.addEventListener("click", () => learnedBulk("reset"));
     $("learned-bulk-done")?.addEventListener("click", () => {
@@ -793,6 +793,6 @@
     return drawn;
   };
 
-  Object.assign(SC, { wireLearnedSection });
+  Object.assign(SC, { wireLearnedSection, renderLearnedFromYou });
   Object.assign(window, { renderLearned });
 })();

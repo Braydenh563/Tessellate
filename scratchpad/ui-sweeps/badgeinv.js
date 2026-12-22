@@ -16,7 +16,7 @@ const VIEWS=[
   ['settings/templates',"openSettingsModal('templates')"],
   ['settings/personas',"openSettingsModal('personas')"],
   ['settings/tools',"openSettingsModal('tools')"],
-  ['settings/learned',"openSettingsModal('learned')"],
+  ['settings/memory',"openSettingsModal('memory')"],
   ['settings/about',"openSettingsModal('about')"],
   ['library/skills',"closeSettingsModal&&closeSettingsModal()","switchTab('library')","document.querySelector('#library-subtabs [data-target=\"library-view-skills\"]')?.click()"],
 ];

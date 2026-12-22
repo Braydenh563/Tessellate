@@ -196,14 +196,16 @@
     inset-block-start: var(--ring-room);
     inset-inline-end: 0;
   }
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p:not(:has(+ .pane-tabs-bar)) {
     padding-inline-end: var(--target-min);
   }
   /* A pane with a jump row keeps the actions on their own line above it. The row is one opaque sticky strip, so
-     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep). */
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar) {
+     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep).
+     The same with a line of words between them, which "Expand all" was drawn across (What it knows about you). */
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar, + p + .pane-tabs-bar) {
     height: auto;
   }
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ p + .pane-tabs-bar) > .dock-actions,
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar) > .dock-actions {
     position: static;
     margin-inline-start: auto;
@@ -1092,7 +1094,22 @@
   padding-bottom: var(--space-6);
 }
 
-/* Adapt to me (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
+/* What it remembers: beside its buttons a line kept 12px of a phone's 390, one letter to a row (592px tall). The words
+   take the row's width and the buttons go under them. */
+.memory-list > .memory-row {
+  flex-wrap: wrap;
+}
+/* Edit's field takes the words' place. */
+.memory-list > .memory-row > :is(.memory-text, .adapt-edit) {
+  flex: 1 1 14rem;
+}
+#told-reset {
+  margin-block-end: var(--space-4);
+}
+.memory-row > .adapt-edit {
+  margin: 0;
+}
+/* Learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
 .adapt-source {
   margin-block-start: var(--space-4);
 }

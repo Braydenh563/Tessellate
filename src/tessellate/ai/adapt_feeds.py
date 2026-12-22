@@ -1,4 +1,4 @@
-"""Feeds the four learned stores from what the person does, and lists them on Settings, Adapt to me
+"""Feeds the four learned stores from what the person does, and lists them on Settings, Learned from you
 (L-general-2321; the shared shape for the other stores: `_store_source`).
 
 Each hook is called from a route or writer and never raises: learning must not fail a save.

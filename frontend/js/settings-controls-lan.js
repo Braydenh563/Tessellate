@@ -524,20 +524,21 @@
     ["recall", "ph:magnifying-glass Recalled when it applies", "Carried only on a turn whose question shares a word with it"],
     ["archive", "ph:archive Keep, never send", "Kept here and never sent to Atlas"],
   ];
-  function memoryTierMenu(pref, redraw) {
+  function memoryTierItems(pref, redraw) {
     const move = (tier, name) => async () => {
       const moved = await apiJson(`/memory/${pref.id}`, { method: "PATCH", body: JSON.stringify({ tier }) }).catch((error) => toast(error.message || voiceLine("failed", "move that"), true));
       if (!moved) return;
       pushRequestUndo(`Moved a memory to ${name}`, `/memory/${pref.id}`, "PATCH", { tier: pref.tier }, { tier }, redraw);
       redraw();
     };
-    return kebabMenu(MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) })), "Where this memory is kept");
+    return MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) }));
   }
-  //: Where a line came from, on every row (L-chat-847): the date stays in the tooltip.
+  //: Where a line came from, on every row (L-chat-847), and when it is used if that is not always: the date stays in the tooltip.
   function memoryOrigin(pref) {
     const origin = document.createElement("span");
     origin.className = "memory-proposed-tag";
-    origin.textContent = pref.active && pref.tier === "core" && !pref.sent ? "Not in use, no room" : pref.provenance || "";
+    const kept = pref.tier === "core" ? "" : MEMORY_TIERS.find(([tier]) => tier === pref.tier)?.[1].replace(/^ph:\S+ /, "");
+    origin.textContent = [pref.provenance, kept, !pref.active ? "Off" : pref.tier === "core" && !pref.sent ? "Not in use, no room" : ""].filter(Boolean).join(" · ");
     return origin;
   }
   function memoryBudgetLine(data) {
@@ -589,6 +590,7 @@
         row.className =
           "memory-row" + (pref.proposed ? " is-proposed" : pref.active ? "" : " is-off");
 
+        row.dataset.told = pref.id;
         const text = document.createElement("span");
         text.className = "memory-text";
         text.textContent = pref.content;
@@ -628,12 +630,7 @@
           return row;
         }
 
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "ghost small";
-        toggle.textContent = pref.active ? "Turn off" : "Turn on";
-        toggle.addEventListener("click", async () => {
-          toggle.disabled = true;
+        const toggle = async () => {
           const flipped = await apiJson(`/memory/${pref.id}`, {
             method: "PATCH",
             body: JSON.stringify({ active: !pref.active }),
@@ -642,43 +639,17 @@
             pushRequestUndo(pref.active ? "Turned a memory off" : "Turned a memory on", `/memory/${pref.id}`, "PATCH", { active: pref.active }, { active: !pref.active }, () => renderMemorySettings());
           }
           renderMemorySettings();
-        });
+        };
 
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "ghost small danger";
-        remove.textContent = "Forget";
-        remove.addEventListener("click", async () => {
-          const ok = await confirmDialog(
-            `Forget this?\n\n“${pref.content}”\n\nThe AI will stop applying it.`,
-            { confirmLabel: "Forget it" }
-          );
-          if (!ok) return;
-          //: Said when it fails (audit 2026-10-05, FE-12): a silent catch
-          //: redrew the list with the memory still in it and no reason why.
-          try {
-            await apiJson(`/memory/${pref.id}`, { method: "DELETE" });
-            let liveId = null;
-            pushUndo(
-              "Forgot a memory",
-              async () => {
-                const again = await apiJson("/memory", { method: "POST", body: JSON.stringify({ content: pref.content }) });
-                liveId = again?.id ?? null;
-                if (liveId != null && !pref.active) await apiJson(`/memory/${liveId}`, { method: "PATCH", body: JSON.stringify({ active: false }) });
-                renderMemorySettings();
-              },
-              async () => {
-                if (liveId != null) await apiJson(`/memory/${liveId}`, { method: "DELETE" });
-                renderMemorySettings();
-              }
-            );
-          } catch (error) {
-            toast(error.message || voiceLine("failed", "forget that"), true);
-          }
-          renderMemorySettings();
-        });
-
-        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), toggle, remove);
+        //: Edit is the button and the rest wait behind it (DESIGN.md's row actions): a red Forget on every row was a wall of them.
+        const told = SC.toldActions(pref, row, text, renderMemorySettings);
+        const acts = [
+          ...told.first,
+          { label: pref.active ? "ph:pause Turn off" : "ph:play Turn on", title: pref.active ? "Keep it, and stop using it" : "Use it again", run: toggle },
+          ...memoryTierItems(pref, renderMemorySettings),
+          told.last,
+        ];
+        row.append(text, memoryOrigin(pref), rowActions(acts, `More for: ${pref.content.slice(0, 40)}`));
         return row;
       })
     );
@@ -693,10 +664,9 @@
   //: in the page (the boot document's element cap, tests/test_boot_diet3.py).
   function confirmedHost() {
     const found = $("memory-confirmed-list");
-    const section = $("settings-memory");
+    const section = $("memory-list")?.closest(".settings-group");
     if (found || !section) return found;
     const group = section.appendChild(document.createElement("div"));
-    group.className = "settings-group";
     const head = group.appendChild(document.createElement("h4"));
     head.className = "setting-subhead";
     head.textContent = "Confirmed patterns";

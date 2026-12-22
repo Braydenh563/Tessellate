@@ -812,7 +812,7 @@ MID_TOPICS.extend(
                 "Confirm pins them as true: answers say them as your word, "
                 "with the day you pinned them, and a model reads them that "
                 "way too. Each goes on the undo stack, and lists in Settings, "
-                "What it learned (Marked wrong or Pinned as true), where "
+                "What it knows about you (Marked wrong or Pinned as true), where "
                 "Delete takes it back. The note itself is never changed."
             ),
             "badge": {"label": "Notes", "tab": "notes"},

@@ -147,7 +147,7 @@ def _check_learned(session: Session, args: dict) -> dict:
     """Check what it learned (decision 68, `ai/learned_audit_run.py`): re-read
     every learned claim and question against its note, retire what no longer
     holds and flag what needs a look. Every retirement is a tombstone with its
-    run's stamp, which Settings, What it learned can undo."""
+    run's stamp, which Settings, Learned from your notes can undo."""
     from tessellate.ai import learned_audit_run
     from tessellate.core import jobruns
 
