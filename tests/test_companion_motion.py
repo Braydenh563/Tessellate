@@ -884,7 +884,7 @@ def test_its_reactions_come_and_go_gradually_and_it_gets_bored() -> None:
     # Woken slowly (a yawn, a stretch, a look), awake 45s at least; hover and
     # click answered through the model; boredom drives a few steps over or a
     # wander and back, never while you type or read near it, pinned, on an
-    # errand, with Reduce actions off or with it switched off.
+    # errand, with Behaviour Calm (the default since L-general-3388) or Still, or with it switched off.
     wake = _fn("nameMarkBuddyWake")
     assert 'nameMarkBuddyAct("yawn", 1700);' in wake and 'setTimeout(() => nameMarkBuddyAct("wake"), 1800)' in wake
     assert "nmb.awakeUntil = Date.now() + NMB_AWAKE_MS;" in wake
@@ -894,7 +894,7 @@ def test_its_reactions_come_and_go_gradually_and_it_gets_bored() -> None:
     assert "const how = nameMarkBuddyClickReaction(wasAsleep, wasAsleep ? 1 : nmb.pokes.length, sinceLast, groggy, lastHow);" in build
     assert "nameMarkBuddyHover(0);" in build
     wander = _fn("nameMarkBuddyWander")
-    for guard in ("nmb.pinned", 'nmb.perch === "errand"', 'nameMarkBuddyActions() === "off"', 'nameMarkBuddyActOff("wander")',
+    for guard in ("nmb.pinned", 'nmb.perch === "errand"', '["calm", "off"].includes(nameMarkBuddyActions())', 'nameMarkBuddyActOff("wander")',
                   "now - (nmb.keyAt || 0) < 20000", "nameMarkBuddyMenuOpen()"):
         assert guard in wander, guard
     assert "now - nmb.home.at > 30000" in wander

@@ -245,6 +245,7 @@
   //: or mid-poof opened the menu at the companion and the move then carried
   //: the companion 69 to 136px away from it. Its next place is chosen on its
   //: own beat, once the menu has closed.
+  const NMB_BEHAVIOURS = [["calm", "Calm", "Rests until touched"], ["normal", "Lively", "Waves, strolls and goes out"], ["off", "Still", "Only blinks and looks"]];
   function nameMarkBuddyMenu(buddy, at = null) {
     if (typeof openMenuAtPoint !== "function") return;
     const face = buddy.querySelector(".nm-buddy-face");
@@ -360,18 +361,14 @@
       })),
     });
     //: **How it behaves, where it is** (companion dive 1107: it had no quiet entry): Settings' own three, Calm the default.
-    const actions = nameMarkBuddyActions();
     items.push({
       group: "settings",
       label: "ph:lightning Behaviour",
-      items: [["calm", "Calm", "Rests until touched"], ["normal", "Lively", "Waves, strolls and goes out"], ["off", "Still", "Only blinks and looks"]].map(([value, name, title]) => ({
-        label: tick(actions === value, name),
+      items: NMB_BEHAVIOURS.map(([value, name, title]) => ({
+        label: tick(nameMarkBuddyActions() === value, name),
         title,
         //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
-        run: async () => {
-          await choose("avatar-buddy-actions", value);
-          nameMarkSay(buddy, `${name} now.`);
-        },
+        run: () => choose("avatar-buddy-actions", value).then(() => nameMarkSay(buddy, `${name} now.`)),
       })),
     });
     items.push({

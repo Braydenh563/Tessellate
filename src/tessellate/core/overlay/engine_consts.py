@@ -125,9 +125,6 @@ TRIP_FIRST = (300.0, 700.0)
 #: How lively it is (research DG5, the menu's Activity): (the gap between trips times this, the weight of a trip, a
 #: climb, a hang or a peek times this). "usual" is the default before 2026-12-22, kept for whoever chose it.
 LIVELY = {"calm": (1.6, 0.0), "usual": (1.0, 1.0), "lively": (0.6, 1.6), "still": (1.6, 0.0)}
-#: The two that rest (L-general-3388): nothing of their own but, Calm, a small act in place every `CALM_ACT` seconds.
-SETTLED = ("calm", "still")
-CALM_ACT = (180.0, 420.0)
 TRIP_OVERDUE_S = 300.0
 TRIP_OVERDUE_MAX = 4.0
 #: The long walk: a low chance among the trips, and never within an hour of the last (owner 1683 l).

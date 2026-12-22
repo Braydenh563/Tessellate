@@ -7,7 +7,7 @@ from typing import Any
 from . import travel as tv
 from .engine_consts import (
     BIG_EVERY, CARD_FOR, CARD_STAND, COME_FOR, COME_GAP, COME_MOVED,
-    COME_WAIT, DEST_RUN, FOLLOW_FOR, FOLLOW_GAP, HANG_TRIP_WEIGHT, LIVELY, LONG_WALK_GAP, LONG_WALK_WEIGHT, RESUMED_THENS, SETTLED, STROLL, TRIP_EVERY, WANDER_MIN,
+    COME_WAIT, DEST_RUN, FOLLOW_FOR, FOLLOW_GAP, HANG_TRIP_WEIGHT, LIVELY, LONG_WALK_GAP, LONG_WALK_WEIGHT, RESUMED_THENS, STROLL, TRIP_EVERY, WANDER_MIN,
 )
 
 
@@ -84,7 +84,7 @@ class CommandsMixin:
         """A long walk is rare: a lively mood (happy or curious), some energy, and an hour since the last."""
         return (
             self.roam and not self.reduced and self.perch is None and now - self.last_long_walk >= LONG_WALK_GAP
-            and self.lively not in SETTLED
+            and not self.settled
             and self.mind.mood(now, self.hour) in ("happy", "curious") and self.mind.needs["rest"] < 0.55
         )
 

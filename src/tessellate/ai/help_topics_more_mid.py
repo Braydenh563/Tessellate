@@ -249,7 +249,7 @@ MID_TOPICS.extend(
                 "estimate, not the model's raw number, lowered when your other notes disagree "
                 "with the pick or its category holds few notes. A note its words filed is read "
                 "again when you edit it, and asks instead of moving if the words now point "
-                "elsewhere. A note you filed yourself is never asked about. With no AI model running, a "
+                "elsewhere. A note you filed yourself is never asked about. With no AI model, a "
                 "note is filed by your notebook's words and a built-in topic list, "
                 "only into a category you have, never on a shared everyday word "
                 "alone such as ask or booked (it needs a telling word or a topic), and says "

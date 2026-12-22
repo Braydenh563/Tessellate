@@ -100,7 +100,7 @@ def test_a_behaviour_chosen_in_the_menu_is_answered_in_the_companions_voice() ->
     menu = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
     row = menu[menu.index('label: "ph:lightning Behaviour"') :]
     row = row[: row.index("\n  });")]
-    assert "await choose(" in row and "nameMarkSay(buddy," in row
+    assert re.search(r"await choose\(|choose\([^)]*\)\.then\(", row) and "nameMarkSay(buddy," in row
     assert ">Behaviour<" in index_html_text(), "the row and the Settings control it is have one name"
 
 
