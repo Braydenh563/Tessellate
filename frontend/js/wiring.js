@@ -501,7 +501,7 @@ function openGlobalFind(opts = {}) {
   // overlay it's not even visible through, the lightbox's find is real
   // extracted text with nothing else underneath it, the same job this bar
   // does for a tab.
-  const lightboxFind = document.querySelector(".lightbox .lightbox-find:not(.hidden)");
+  const lightboxFind = document.querySelector(".lightbox-find:not(.hidden) input");
   if (lightboxFind) {
     lightboxFind.focus();
     return;

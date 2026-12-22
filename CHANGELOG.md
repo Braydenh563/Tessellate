@@ -16,6 +16,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: a checklist's preview reads as its words ("Passport, Charger" with no "[ ]").
 - Library: Rows on All, Documents, and Boards and maps is one table with the same columns in the same order (it was three layouts, a box round every row); a document's card shows its opening lines at reading size, and phones open every list in rows.
 - Library: a document's word count on All leaves out the marks, as Documents and the editor already did ("7 words" beside "2 words" for one checklist).
+- Viewer: redesigned as one opaque frame: a one-row bar, the details in a panel beside the file (a sheet under it on a phone), and the filmstrip and zoom in one foot. The page behind no longer shows through, and a picture's place no longer moves with its caption.
+- Viewer: the details are a labelled table (size, dimensions, added, where it is used, mark) with Pages, Caption and Text under it; the RapidOCR offer is a line in Text, not the first thing in the panel.
+- Viewer: every file has a ⋯ with its actions named and grouped (copy, export, open in a new tab, read, rename, delete); a picture opened from a note can be described and read there too.
+- Viewer: a video or a sound file plays in it.
+- Viewer: deleting a picture moves on to the next one, or closes on the last (the check read the menu's rows, not the files).
+- Viewer: Find is offered only when the file has text, and an unreadable file says so once.
+- API: `GET /media/meta/{filename}?usage=true` says where an upload is used, and `GET /files/{id}/meta` gives an attached file's facts.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

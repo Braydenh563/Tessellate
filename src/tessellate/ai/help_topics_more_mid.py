@@ -652,19 +652,23 @@ MID_TOPICS.extend(
                 "pinch to zoom", "swipe pictures", "download a picture",
                 "open in a new tab", "picture details", "copy an image", "copy image",
                 "copy a picture", "save a picture",
+                "play a video", "where is this picture used",
             ),
             "body": (
                 "A picture or file opens in the viewer. The bar at the top names "
-                "it and says where you are (2 of 5), with Copy text when it has "
-                "a reading, Download, Open in a new tab, Details (the size, the "
-                "caption and the text read off it, shown or hidden), the '?' "
-                "and the ⋯ (rename, delete, see the text on the page). The bar at "
-                "the foot zooms: out, in, back to fit, 1:1 for actual size, and "
+                "it and says where you are (2 of 5), with Download, Details, the ⋯ "
+                "and Close. Details opens a panel beside the file (under it on a "
+                "phone): its size, when it was added, where it is used, your mark, "
+                "the caption and the text read off it. The ⋯ has the rest: copy the "
+                "picture or its text, export the text, open in a new tab, describe "
+                "or read it with AI, see the text on the page, rename and delete. "
+                "The foot zooms: out, in, back to fit, 1:1 for actual size, and "
                 "Rotate; the percentage between out and in is a field: type 150 and Enter, "
                 "or open its arrow for 25 to 400 and Fit. A PDF adds its page stepper, and its 'Page 3 of 12' "
                 "is a field too: type 7 and Enter to jump to page 7, or open its arrow for a list of pages. "
                 "On a trackpad, pinch to zoom. With more than one file a "
-                "filmstrip above it jumps to any of them. Scroll zooms where the "
+                "filmstrip beside it jumps to any of them. A video or a sound file "
+                "plays here. Scroll zooms where the "
                 "pointer is, drag moves a zoomed picture, double-click switches "
                 "between fit and actual size. Keys: Left and Right, plus and "
                 "minus, 0, 1, R, I, Ctrl+C (copy the picture), Escape. Right-click a picture here, "
