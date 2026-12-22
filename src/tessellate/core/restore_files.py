@@ -12,6 +12,7 @@ which a rename keeps, so the start knows whether the swap happened.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -72,39 +73,51 @@ def _put(staged: Path, target: Path) -> None:
     os.replace(staged, target)
 
 
+def swapped(data_dir: Path, db_path: Path) -> bool:
+    """Whether the live notebook is the one `mark` named: the rename happened."""
+    try:
+        return json.loads((staging(data_dir) / _MARK).read_text(encoding="utf-8"))["inode"] == db_path.stat().st_ino
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def put(data_dir: Path) -> int:
-    """Rename every staged file into place, then drop the folder. Safe to run again."""
+    """Rename every staged file into place, then drop the folder: how many are
+    still to come. One the system refuses (Windows, a file another program holds
+    open) is left staged with the mark, and the next start tries it again: the
+    notebook is already the restored one, so stopping here would leave a mix."""
     root = staging(data_dir) / _FILES
-    done = 0
+    left = 0
     for staged in [p for p in root.rglob("*") if p.is_file()]:
-        _put(staged, Path(data_dir) / staged.relative_to(root))
-        done += 1
-    discard(data_dir)
-    return done
+        try:
+            _put(staged, Path(data_dir) / staged.relative_to(root))
+        except OSError:
+            left += 1
+            logger.warning("a restored file could not be put in place yet", exc_info=True)
+    if not left:
+        discard(data_dir)
+    return left
 
 
 def discard(data_dir: Path) -> None:
     #: The mark first: a folder half removed must never read as one to finish.
-    (staging(data_dir) / _MARK).unlink(missing_ok=True)
-    shutil.rmtree(staging(data_dir), ignore_errors=True)
+    with contextlib.suppress(OSError):
+        (staging(data_dir) / _MARK).unlink(missing_ok=True)
+        shutil.rmtree(staging(data_dir), ignore_errors=True)
 
 
-def resume(data_dir: Path, db_path: Path) -> int:
+def resume(data_dir: Path, db_path: Path) -> bool:
     """At the start: finish a restore a kill cut after its swap, drop one cut
-    before it, and remove the notebook copies either left. The files put back."""
+    before it, and remove the notebook copies either left. True when one was finished."""
     for name in (".restore-tmp", ".import-tmp"):
         for side in ("", "-wal", "-shm", "-journal"):
-            db_path.with_name(f"{db_path.name}{name}{side}").unlink(missing_ok=True)
+            with contextlib.suppress(OSError):
+                db_path.with_name(f"{db_path.name}{name}{side}").unlink(missing_ok=True)
     if not staging(data_dir).is_dir():
-        return 0
-    try:
-        inode = json.loads((staging(data_dir) / _MARK).read_text(encoding="utf-8"))["inode"]
-        swapped = db_path.stat().st_ino == inode
-    except (OSError, ValueError, KeyError, TypeError):
-        swapped = False
-    if not swapped:
+        return False
+    if not swapped(data_dir, db_path):
         discard(data_dir)
-        return 0
-    done = put(data_dir)
-    logger.warning("a restore the last run did not finish was finished: %d files put back", done)
-    return done
+        return False
+    left = put(data_dir)
+    logger.warning("a restore the last run did not finish: %s", f"{left} files are still held by another program" if left else "finished")
+    return not left

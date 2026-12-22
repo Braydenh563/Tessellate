@@ -406,4 +406,4 @@ def restore_bundle(request: Request, file: UploadFile = File(...), password: str
     _recheck_data_folder()
     routes_auth.end_every_session()
     sync_state.restored(deps.get_config().data_dir)  # what the backup lacks was not deleted here
-    return {"restored": True, "files": result["files"], "skipped": result["skipped"], "signed_out": True}
+    return {"restored": True, "files": result["files"], "skipped": result["skipped"], "waiting": result["waiting"], "signed_out": True}

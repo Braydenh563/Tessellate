@@ -172,11 +172,10 @@ def upload_file(
             "video and audio attachments aren't yet."
         ))
     uploads_dir: Path = deps.get_config().uploads_dir
-    # The folder is created at startup, but it only has to go missing once, 
-    # a cleanup tool, a synced or unmounted data directory, a restore that
-    # didn't include an empty folder, and every upload fails with a 500 and a
-    # traceback instead of saving. Sketches are the usual casualty, since the
-    # note saves first and only the drawing is lost.
+    # The folder is created at startup, but it only has to go missing once (a
+    # cleanup tool, an unmounted data directory, a restore without an empty
+    # folder) and every upload fails with a 500. Sketches are the usual
+    # casualty, since the note saves first and only the drawing is lost.
     uploads_dir.mkdir(parents=True, exist_ok=True)
 
     # Random stored name, original extension kept for double-click opening.
@@ -187,19 +186,19 @@ def upload_file(
     #: write cleaned up after. Measured on a data dir filled to 100% (INBOX
     #: 266, item 6): the upload answered 507, correctly, and left a
     #: zero-byte file in `uploads/` that no database row pointed at and
-    #: nothing would ever remove. On a disk with 30 MB left and a 40 MB file
-    #: that is 30 MB of orphan, and the person is further from being able to
-    #: save anything than before they started.
+    #: nothing would ever remove: 30 MB of orphan on a disk with 30 MB left.
+    #: The row is inside the same guard: a full disk refused it after the file.
     size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
 
-    attachment = manager_purge.add_attachment(
-        session,
-        entry,
-        filename=bounds.display_name(file.filename, stored_name),
-        stored_name=stored_name,
-        mime=file.content_type or "application/octet-stream",
-        size=size,
-    )
+    with diskspace.partial_write(destination):
+        attachment = manager_purge.add_attachment(
+            session,
+            entry,
+            filename=bounds.display_name(file.filename, stored_name),
+            stored_name=stored_name,
+            mime=file.content_type or "application/octet-stream",
+            size=size,
+        )
     photo_stamp(attachment, destination)
     session.commit()
     #: **A document says what it is without being asked.** An image gets
@@ -1283,9 +1282,10 @@ def upload_media(
     #: `pasted`: a picture pasted or dropped into a document or a chat is private to it the same way,
     #: unless Settings files pasted pictures in the Library (L-documents-256, L-chat-1108).
     private = pasted and not deps.get_config().get_preference("file_pasted_pictures", False)
-    upload = uploads_repo.create_upload(session, stored_name, original_name, size, (board or private) and not direct)
-    photo_stamp(upload, destination)
-    session.commit()
+    with diskspace.partial_write(destination):
+        upload = uploads_repo.create_upload(session, stored_name, original_name, size, (board or private) and not direct)
+        photo_stamp(upload, destination)
+        session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
     # background thread, never on this request, Tesseract alone can take a

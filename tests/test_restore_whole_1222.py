@@ -90,9 +90,28 @@ def test_a_kill_after_the_swap_is_finished_at_the_next_start(pair, monkeypatch):
         _restore(archive, live)
     monkeypatch.undo()
     assert _state(live) == (3, [b"live"] * 3), "the swap happened, the files did not"
-    assert restore_files.resume(live, live / "tessellate.db") == 3
+    assert restore_files.resume(live, live / "tessellate.db")
     assert _state(live) == (3, [b"save"] * 3)
     assert not restore_files.staging(live).exists()
+
+
+def test_a_file_another_program_holds_is_put_in_place_at_the_next_start(pair, monkeypatch):
+    """Windows refuses a rename over an open file. The notebook is already the
+    restored one, so the other files follow it and this one waits its turn."""
+    archive, live = pair
+    real = restore_files._put
+
+    def held(staged, target):
+        if target.name == "f1.txt":
+            raise PermissionError(13, "in use")
+        real(staged, target)
+
+    monkeypatch.setattr(restore_files, "_put", held)
+    assert _restore(archive, live)["waiting"] == 1
+    monkeypatch.undo()
+    assert _state(live) == (3, [b"save", b"live", b"save"])
+    assert restore_files.resume(live, live / "tessellate.db")
+    assert _state(live) == (3, [b"save"] * 3)
 
 
 def _raise_kill(*_args):

@@ -3,6 +3,13 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Saving: on a full disk an edit is refused with the reason; it could be answered as saved while the old text stayed.
+- Starting: a full disk, a folder that cannot be written or a notebook file held by another program is said in one sentence with what to do (the app stopped with a traceback, on Windows with no window at all); a file held for a moment is waited for.
+- Saving: when the notebook's drive drops out or turns read-only, the refusal says so and that earlier work is safe.
+- Starting: a notebook a newer version has already changed is said and left alone (it stopped with a traceback).
+- Search: a full disk or a stop part way through an index write no longer leaves other notes out of search.
+- Files: an upload the notebook could not record leaves nothing behind on the disk.
+- Backups: a file another program holds open during a restore is put in place at the next start, and the restore says so (it left old and new files mixed).
 - Backups: a notebook file too damaged to copy can be replaced by a good backup (the restore ended in an error); the damaged file is kept beside it.
 - Backups: restoring a full backup is whole or not at all: a damaged file inside, a full disk or a stop part way changes nothing, and one cut after the swap is finished at the next start (it left the old notes gone and some files cut to nothing).
 - Backups: SQLite 3.44 to 3.46.0's false alarm about a search index no longer calls the notebook damaged or refuses a good backup; the index is put right at the start.

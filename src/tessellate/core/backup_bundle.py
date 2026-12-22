@@ -22,6 +22,7 @@ the same way, and the message says "password", which is the likelier cause.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -246,7 +247,8 @@ def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, dat
         except sqlite3.DatabaseError as exc:
             raise BundleError(backup.DAMAGED_BACKUP) from exc
     finally:
-        staged.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):  # the next start removes it (`restore_files.resume`)
+            staged.unlink(missing_ok=True)
 
 
 def _read_preferences(archive: zipfile.ZipFile, names: list[str]) -> dict:
@@ -297,7 +299,10 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
             restore_files.discard(data_dir)
             raise BundleError(backup.DAMAGED_BACKUP) from exc
         except Exception:
-            restore_files.discard(data_dir)
-            raise
-        restore_files.put(data_dir)
-    return {"files": restored, "skipped": skipped, "preferences": preferences}
+            #: Past the swap the notebook is the restored one: its files follow it, whatever failed.
+            if not restore_files.swapped(data_dir, db_path):
+                restore_files.discard(data_dir)
+                raise
+            logger.warning("the restore went on after its swap", exc_info=True)
+        waiting = restore_files.put(data_dir)
+    return {"files": restored, "skipped": skipped, "waiting": waiting, "preferences": preferences}

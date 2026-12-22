@@ -259,6 +259,6 @@ def test_the_full_backup_carries_recordings_and_skills(tmp_path):
     target = tmp_path / "elsewhere"
     with zipfile.ZipFile(archive) as made:
         assert restore_files.unpack(made, target, lambda name: backup_bundle._safe_target(target, name), (), 1024) == (4, 0)
-    assert restore_files.put(target) == 4
+    assert restore_files.put(target) == 0
     assert (target / "recordings" / "c.webm").read_bytes() == b"recordings/c.webm"
     assert (target / "skills" / "weekly.md").read_bytes() == b"skills/weekly.md"

@@ -50,7 +50,7 @@ that has never had this table.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 
 from sqlalchemy import event, select, text
 from sqlalchemy import inspect as sa_inspect
@@ -247,14 +247,32 @@ def _index_on_flush(session: Session, flush_context) -> None:  # noqa: ANN001
     if not work:
         return
     connection = session.connection()
+    if _whole(connection, lambda: _write_many(connection, work)):
+        return
+    for source, ref_id, row in work:  # then row by row, to name the one that failed
+        if not _whole(connection, lambda: _write(connection, source, ref_id, row)):  # noqa: B023  # called at once
+            logger.warning("could not write index row for %s %s", source.name, ref_id)
+
+
+def _whole(connection, write: Callable[[], None]) -> bool:  # noqa: ANN001
+    """Run one index write as a unit: True when it was made, else nothing of it stays.
+
+    A removal is two statements, the words and then the row they are read back
+    from. Tried again with only the first one done, FTS5 takes the same words
+    out twice, and that loses other notes from the index (w-soak-1222).
+    """
+    connection.exec_driver_sql("SAVEPOINT index_write")
     try:
-        _write_many(connection, work)
-    except Exception:  # noqa: BLE001  # see the docstring; then row by row, to name the one that failed
-        for source, ref_id, row in work:
-            try:
-                _write(connection, source, ref_id, row)
-            except Exception:  # noqa: BLE001  # see the docstring
-                logger.warning("could not write index row for %s %s", source.name, ref_id, exc_info=True)
+        write()
+    except Exception:  # noqa: BLE001  # see `_index_on_flush`
+        logger.warning("an index write was undone", exc_info=True)
+        # No savepoint to go back to means SQLite ended the transaction itself (a
+        # full disk): this raises, and the save is refused instead of half made.
+        connection.exec_driver_sql("ROLLBACK TO index_write")
+        connection.exec_driver_sql("RELEASE index_write")
+        return False
+    connection.exec_driver_sql("RELEASE index_write")
+    return True
 
 
 def _touched_board_ids(session: Session) -> set[int]:
