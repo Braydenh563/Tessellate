@@ -1780,7 +1780,7 @@ TAIL_TOPICS.extend(
                 "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
                 "and Agent or Ask mode. The note button beside the box opens Attach: "
                 "a tab per kind (mind maps too), with a search; the arrows move, Space "
-                "or Enter ticks, Enter in the search box is Done. Each message's menu can copy it, edit your "
+                "or Enter ticks, Enter in the search box is Done; private notes and documents are counted there, never offered. Each message's menu can copy it, edit your "
                 "question, regenerate from here, save it as a note or read it "
                 "aloud. Over 20,000 characters stays in the box. The header can fork the conversation, compress the earlier "
                 "messages, show how full the model's context is, "
