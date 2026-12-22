@@ -249,7 +249,8 @@ def test_undoing_the_avatar_look_updates_the_copy_every_autosave_sends() -> None
     """The look is held in memory (`nameMarkOwn`) and `savePrefs` re-sends it, so an
     Undo that only PUT the old value was put back by the next unrelated save
     (L-world-class-32: profile-look-look and profile-look-mood stayed NOT UNDONE)."""
-    apply_fn = _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
+    apply_fn = _slice(DATA, "const settingItemKey", "//: A list setting says")
+    apply_fn += _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
     out = _node(
         """
 const calls = [];
@@ -288,7 +289,7 @@ def test_a_look_change_reaches_the_history_and_its_undo_leaves_the_next_change_a
     tools = (JS / "ai-tools.js").read_text(encoding="utf-8")
     mirror = _slice(tools, "function saveUiState() {", "// Mirror every write to a watched key")
     assert 'apiJson("/preferences"' in mirror and "noHistory" not in mirror
-    apply_fn = _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
+    apply_fn = _slice(DATA, "const settingItemKey", "//: A list setting says") + _slice(DATA, "async function settingsHistoryApply", "async function settingsHistoryUndo")
     assert "settingsHistoryBusy = false), " not in apply_fn, "no time window: the Undo's own write is marked"
     out = _node(
         """

@@ -115,7 +115,7 @@ def test_what_is_not_a_marker_stays_text(r):
 
 def test_the_renderer_reads_every_line_through_the_one_parser():
     nav = frontend_text("navigation.js")
-    assert "const entry = at(line);" in nav and "mdList.item(l, list" in nav
+    assert "const entry = lists.item(line);" in nav and "return mdList.item(line, at ?" in nav
     #: The old pair of regexes is gone: one parser, not two beside each other.
     assert "line.match(/^\\s*[-*+]\\s+(.*)$/)" not in nav
     assert "/^\\s*\\d+\\.\\s+(.*)$/" not in nav

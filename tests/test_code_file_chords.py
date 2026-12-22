@@ -21,7 +21,7 @@ MARKDOWN_CALL = re.compile(r"\b(applyMarkdown|wrapDocSelection)\(")
 def _keymap() -> str:
     #: The keymap moved to documents-view.js (D21).
     source = DOCS_JS.parent.joinpath("documents-view.js").read_text(encoding="utf-8")
-    start = source.index("function docCmKeymap(CM)")
+    start = source.index("function docCmKeymap(")
     return source[start : source.index("\n}\n", start)]
 
 

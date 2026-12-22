@@ -5,13 +5,13 @@
 
   //: A turn stopped before its first word offers the next step: ask again, or
   //: edit the question, which goes back in the box if the box is empty (L-chat-517).
-  function stoppedNextSteps({ bubble, question }) {
+  function stoppedNextSteps({ bubble, question, viewing }) {
     const input = $("chat-input");
-    if (input && !input.value.trim()) input.value = question;
+    if (viewing() && input && !input.value.trim()) input.value = question;
     const edit = () => { input.value = question; restoreFocusTo(input); };
     (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
       chatMessageActions([
-        { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+        { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer(bubble) },
         { label: "ph:pencil-simple", title: "Edit the question", onClick: edit },
         { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
       ])
@@ -35,13 +35,42 @@
   }
   Kit.followupsInHand = followupsInHand;
 
+  //: A row made as the message went out is named once there is an answer to go by, unless it was renamed meanwhile.
+  function newChatNeedsName(t, saved) {
+    const due = Boolean(t.madeTitle && t.answerRaw && saved.title === t.madeTitle);
+    t.madeTitle = null;
+    return due;
+  }
+
+  //: The chat was deleted meanwhile, or the answer saved as the page went.
+  const savedElsewhere = (t) => t.convRef.gone || (chatQueue.leaving && t.left);
+
+  //: **A page left mid-answer** (a reload, a close, a phone putting it away) keeps the words that had come. Asked at
+  //: `beforeunload`, not only `pagehide`: the browser cuts the stream between the two, and the save its error made was
+  //: cut off with the page. Staying, the answer goes on and its finished turn replaces this one.
+  const keepLiveAnswers = () => {
+    for (const { turn } of chatQueue.live.values()) if (turn && !turn.checkpointInFlight) {
+      turn.leaving = true;
+      Kit.chatSendTurn.stage.checkpointTurn(turn);
+      turn.leaving = false;
+    }
+  };
+  addEventListener("beforeunload", () => {
+    chatQueue.leaving = true;
+    keepLiveAnswers();
+    setTimeout(() => (chatQueue.leaving = false), 2000); // timers stand still while the browser asks
+  });
+  addEventListener("pagehide", keepLiveAnswers);
+  document.addEventListener("visibilitychange", () => document.hidden && keepLiveAnswers());
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
     fail(t, error) {
       const { status, timeline, viewing } = t;
-      if (error.name === "AbortError") {
+      if (error.name === "AbortError" || chatQueue.leaving) {
         t.stopped = true;
+        if (chatQueue.leaving) chatQueue.held = true; // as Stop: the next waiting message is not sent by a page that is going
         if (viewing()) status.textContent = "Stopped.";
       } else {
         // The timeline is this turn's own, detached or not, so it is always
@@ -68,7 +97,9 @@
       clearTimeout(t.slowLoad);
       //: Until `sendChatMessage` returns, a message sent here is queued, not a second turn racing this save.
       chatQueue.finishing.add(convRef);
-      opts.finishing = convRef;
+      //: On the object, not on `opts`: a turn that copied its options (Plan mode, a cited page) never freed its chat.
+      if (opts.finishing) opts.finishing.conv = convRef;
+      chatQueue.live.delete(convRef);
       // Whatever happened, answered, stopped, errored, the turn is no longer
       // generating, so the signal that says it is has to come down here rather
       // than on any one success path.
@@ -115,20 +146,20 @@
       if (typeof setAtlasMood === "function") {
         setAtlasMood(endState === "done" ? "happy" : endState === "failed" ? "surprised" : "calm", 5000);
       }
+      if (!chatController || chatController === controller) matchReasonBadge.reveal();
       // Only if it is still ours. Switching away and sending a second message
       // installs a new controller, and this line firing late would null it, 
       // leaving Stop wired to nothing while a stream was genuinely running.
       if (chatController === controller) {
         chatController = null;
-        matchReasonBadge.reveal();
         $("chat-messages").removeAttribute("aria-busy"); // end, error and Stop all land here
         Kit.stopChatTimer();
-        syncEmblemBusy();
         // The turn is over: it is saved (or about to be) and a reload of this
         // thread will render it like any other. Re-attaching these nodes after
         // that point would show it twice.
         if (chatStreaming?.conv === convRef) chatStreaming = null;
       }
+      syncEmblemBusy();
       // The composer belongs to whatever conversation is on screen. A turn that
       // finishes after the reader has moved on must not re-enable, refocus or
       // re-label the box they are now typing into, releaseChatComposer already
@@ -169,9 +200,7 @@
         sentences: t.groundingSentences,
         composed: Boolean(t.meta?.composed),
       });
-      //: The page this turn went out to read, for a spoken ask about that page
-      //: (`webFollowUp`, web-clip.js).
-      chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
+      Kit.chatSendTurn.stage.pageRead(t, turnSources);
       if (t.groundingSentences?.length) {
         addInlineCitations(
           bubble.querySelectorAll(".bubble-answer"),
@@ -320,8 +349,10 @@
       if (opts.replaceLast) {
         //: No new answer: the old one goes back (audit 1029 H7).
         bubble.remove();
-        if (opts.restore) $("chat-messages").appendChild(opts.restore);
-        toast("The model returned nothing that time. Try again.", "info");
+        //: Only in its own chat: left meanwhile, the answer was put under the next one opened, and that chat, come
+        //: back to, is drawn from its saved copy.
+        if (opts.restore && t.viewing()) $("chat-messages").appendChild(opts.restore);
+        if (!t.stopped) toast("The model returned nothing that time. Try again.", "info");
         return;
       }
       // A turn that ended by starting a skill said nothing on purpose, the run
@@ -341,7 +372,7 @@
         // Retry and delete at minimum, so there's always a way forward.
         (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
           chatMessageActions([
-            { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+            { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer(bubble) },
             ...(t.failure ? [{ label: "ph:gear", title: "Open Settings, Models", onClick: () => openSettingsModal("models") }] : []),
             { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
           ])
@@ -349,27 +380,103 @@
         chatScrollToEnd();
       }
     },
+    //: An exchange that ended with no answer is saved as its own turn, as a new chat's first one is: the question was
+    //: gone once another chat was opened. One the server never got is marked, so Try again adds a turn and never writes over the answer before it (`regenerateLast`).
+    async unanswered(t) {
+      if (t.checkpointRun) await t.checkpointRun;
+      if (!t.checkpointed && !t.handoff) await Kit.chatSendTurn.stage.checkpointTurn(t);
+      if (t.checkpointed) return Kit.chatSendTurn.stage.persist(t);
+      t.bubble.dataset.unsaved = "1";
+    },
+    //: The page this turn went out to read, for a spoken ask about that page
+    //: (`webFollowUp`, web-clip.js).
+    pageRead(t, turnSources) {
+      if (t.viewing()) chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
+    },
+    //: A chip, a retry or a skill sends its own words: what is half typed in the box is not theirs to clear, unless
+    //: the skill was offered for that very draft (`renderChatNudge.taken`).
+    keepDraft(preset, opts, input, typed) {
+      const draft = input.value.trim();
+      const its = preset == null || !draft || chatTidyTyped(draft) === typed || draft === window.renderChatNudge?.taken;
+      return its ? opts : { ...opts, keepBox: true };
+    },
+    //: The words leave the box and the chat is busy before the uploads: a second Enter during a slow one sent the same
+    //: message twice, and one sent as another chat was opened landed in that chat. Neither sent, the words come back.
+    async upload(opts, input, status, importFiles) {
+      const conv = chatConv;
+      const words = input.value;
+      //: A queued send (`keepBox`) leaves the box to what is being typed now.
+      if (!opts.keepBox) {
+        input.value = "";
+        autoGrow(input); // a cleared box must not keep the height of what was in it
+        // The draft is gone, so the suggestions about it are too, including the
+        // ones that were dismissed, which belonged to that draft and not to the
+        // next one.
+        resetChatNudge();
+      }
+      const images = !opts.imageMediaIds && attachedImages.some((image) => !image.id);
+      //: Staged files become documents only now, on send (the owner, 2026-11-22). The guard keeps the
+      //: lazy chat-docs bundle unfetched for a message with none.
+      const files = !opts.documentIds && attachedDocuments.some((d) => d.file);
+      if (!images && !files) return true;
+      chatQueue.finishing.add(conv);
+      status.textContent = "Uploading what you attached…";
+      try {
+        if (images) await Kit.commitStagedImages();
+        if (files) await importFiles();
+        if (chatConv === conv) return true;
+        toast("You opened another chat before the upload ended, so that message was not sent. Its words are in the box.");
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "upload the attached image"), true);
+      } finally {
+        chatQueue.finishing.delete(conv);
+        status.textContent = "";
+      }
+      if (!opts.keepBox) {
+        input.value = [words, input.value].filter((part) => part.trim()).join("\n");
+        autoGrow(input);
+      }
+      return false;
+    },
+    // The turn as the open conversation keeps it, and as the next question's history sends it.
+    record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
+    //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
+    saveFailed(t, turnRecord) {
+      if (!t.opts.replaceLast && !t.checkpointed) {
+        t.convRef.turns.splice(t.convRef.turns.indexOf(turnRecord), 1);
+        t.bubble.dataset.unsaved = "1";
+      }
+      toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(t.answerRaw)] });
+    },
     // The finished turn kept in memory and saved to the conversation, replacing or appending.
     async persist(t) {
-      const { opts, question, bubble, convRef, viewing, answerRaw, turnSources } = t;
+      const { opts, question, bubble, convRef, viewing, answerRaw } = t;
       // Per-message actions: one shared list with the reopened-conversation path,
       // see `assistantMessageActions` for why that matters (it places the row).
       //: A turn stopped before its first word has its own short row (`stoppedNextSteps`).
-      if (answerRaw) Kit.assistantMessageActions({ bubble, text: answerRaw, question });
+      if (answerRaw) Kit.assistantMessageActions({ bubble, text: answerRaw, question, onEdit: () => editChatAnswer(t) });
       bubble.answerSources = t.meta?.raw_results || [];
       if (opts.priorVersions?.length) {
         Kit.assistantMessageActions.pager(bubble, [...opts.priorVersions, { text: answerRaw, sources: bubble.answerSources, made_at: new Date().toISOString() }]);
       }
 
       // Regenerate replaces the last turn; a normal send appends a new one.
-      chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
-      const turnRecord = { question, answer: answerRaw, objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) };
+      if (viewing()) chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
+      const turnRecord = Kit.chatSendTurn.stage.record(t);
       if (opts.replaceLast && convRef.turns.length) convRef.turns[convRef.turns.length - 1] = turnRecord;
       else convRef.turns.push(turnRecord);
       // Persist the finished turn so the chat survives restarts. A checkpoint
       // still on its way is let land first, so this sees its id and replaces its
       // row rather than racing it to create a second conversation.
       if (t.checkpointRun) await t.checkpointRun;
+      if (savedElsewhere(t)) return;
+      const nameChat = (id) =>
+        apiJson(`/conversations/${id}/retitle`, { method: "POST", silent: true })
+          .then((named) => {
+            if (chatConv.id === id) $("chat-title").textContent = named.title;
+            loadConversationList();
+          })
+          .catch(() => {});
       try {
         const payload = Kit.chatTurnPayload(t, turnRecord);
         if (convRef.private) {
@@ -390,12 +497,7 @@
           // Let the AI name the thread once there's something to name. Silent
           // best-effort: the question-derived title stays if the model can't.
           if (!namedByHand) {
-            apiJson(`/conversations/${created.id}/retitle`, { method: "POST", silent: true })
-              .then((named) => {
-                if (chatConv.id === created.id) $("chat-title").textContent = named.title;
-                loadConversationList();
-              })
-              .catch(() => {});
+            nameChat(created.id);
           }
         } else if (opts.replaceLast || t.checkpointed) {
           // `checkpointed` matters as much as `replaceLast` here: a long agent
@@ -407,6 +509,7 @@
             body: JSON.stringify(payload),
           });
           if (viewing()) renderChatUsage(saved.tokens);
+          if (newChatNeedsName(t, saved)) nameChat(convRef.id);
         } else {
           const saved = await apiJson(`/conversations/${convRef.id}/turns`, {
             method: "POST",
@@ -418,7 +521,7 @@
         chatHistoryToSend.saved(bubble);
         loadConversationList();
       } catch {
-        toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(answerRaw)] });
+        Kit.chatSendTurn.stage.saveFailed(t, turnRecord);
       }
     },
     afterAnswer(t) {
@@ -448,9 +551,13 @@
       t.checkpointRun = Kit.chatSendTurn.stage.writeCheckpoint(t);
       return t.checkpointRun;
     },
+    //: `t.leaving`: the page is going. What had arrived is saved as a stopped answer, so it comes back with Continue; if
+    //: the page lives on, the finished turn replaces it.
     async writeCheckpoint(t) {
       const { question, opts, timeline, toolEvents, sentImages, sentDocuments, sentFiles, sentMediaFiles, sentAttachments, sentBoards, followupOf, sentPersona, convRef, viewing } = t;
       try {
+        //: Asked again and nothing written yet: the saved answer stays until there is one, or Stop would leave it empty.
+        if (convRef.gone || (opts.replaceLast && !timeline.text())) return;
         const partial = {
           prior_versions: opts.priorVersions?.length ? opts.priorVersions : null,
           question,
@@ -473,27 +580,36 @@
           followup_of: followupOf,
           persona: savedPersona(sentPersona),
         };
+        const send = { silent: true };
+        if (t.leaving) {
+          t.left = true;
+          Object.assign(partial, { stopped: true, used_tools: t.effectiveUseTools });
+          partial.resume = { stopped: true, stoppedAtStep: null, hasTools: toolEvents.length, cutWords: Boolean(partial.answer), useTools: t.effectiveUseTools };
+          //: A request that outlives its page may carry 64 KB at most; a longer one is sent plainly and may still land.
+          send.keepalive = new Blob([JSON.stringify(partial)]).size < 60000;
+        }
         if (convRef.id === null) {
           const created = await apiJson("/conversations", {
             method: "POST",
             body: JSON.stringify(partial),
-            silent: true,
+            ...send,
           });
           convRef.id = created.id;
+          if (chatQueue.live.has(convRef)) chatQueue.live.get(convRef).title = created.title; // the notice names it, not "New chat"
           if (viewing()) chatAddressFor(created), ($("chat-title").textContent = created.title);
-          applyPendingChatTitle(created.id, viewing());
+          if (!applyPendingChatTitle(created.id, viewing())) t.madeTitle = created.title; // for `newChatNeedsName`
           loadConversationList();
         } else if (t.checkpointed || opts.replaceLast) {
           await apiJson(`/conversations/${convRef.id}/turns/last`, {
             method: "PUT",
             body: JSON.stringify(partial),
-            silent: true,
+            ...send,
           });
         } else {
           await apiJson(`/conversations/${convRef.id}/turns`, {
             method: "POST",
             body: JSON.stringify(partial),
-            silent: true,
+            ...send,
           });
         }
         t.checkpointed = true;
@@ -503,6 +619,40 @@
         // save at the end of the turn reports its own failure.
       } finally {
         t.checkpointInFlight = false;
+      }
+    },
+  });
+
+  //: The queue's own part of leaving, entering and locking (`chatQueue`, chat.js), here for the boot scripts' gzip
+  //: ratchet: nothing waits before a turn has run, and that brings this file.
+  Object.assign(chatQueue, {
+    parked: new Map(), // conversation -> its waiting messages while another chat is on screen
+    //: Waiting messages stay with their chat: left mid-answer, they were sent into the next one opened.
+    leave() {
+      if (chatQueue.items.length) chatQueue.parked.set(chatConv, chatQueue.items);
+      Object.assign(chatQueue, { items: [], held: false }).show();
+    },
+    //: A deleted chat's answer is stopped and saved nowhere: it went on, was announced as coming, and failed to save.
+    end(id) {
+      for (const turn of chatQueue.live.values()) {
+        if (turn.conv.id !== id) continue;
+        turn.announced = turn.conv.gone = true;
+        turn.controller.abort();
+      }
+      chatQueue.items = chatConv.id === id ? [] : chatQueue.items;
+    },
+    //: A lock: every chat still answered is stopped, and nothing waits.
+    drop() {
+      for (const turn of chatQueue.live.values()) turn.controller.abort();
+      chatQueue.parked.clear();
+      chatQueue.items = [];
+    },
+    //: Back in it they wait on; held if its answer has ended since, so nothing goes out unasked.
+    enter() {
+      for (const [conv, items] of chatQueue.parked) {
+        if (conv !== chatConv && (conv.id === null || conv.id !== chatConv.id)) continue;
+        chatQueue.parked.delete(conv);
+        Object.assign(chatQueue, { items, held: !chatQueue.live.has(chatConv) }).show();
       }
     },
   });

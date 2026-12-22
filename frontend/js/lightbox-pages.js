@@ -164,6 +164,7 @@
     //: with no AI in the loop at all, and this panel must not be the thing that
     //: makes a document unviewable when the store cannot answer.
     async function loadDocPageReads(attachmentId, name, item) {
+      const { showing } = lb;
       let base = attachmentId ? `/files/${attachmentId}` : "";
       if (!base) {
         //: A `/media/` upload is addressed by *id* here and by *stored name*
@@ -173,10 +174,7 @@
         //: metadata rather than leaving the panel empty for eight of nine
         //: callers.
         let id = item.id;
-        if (!id && name) {
-          const row = await apiJson(`/media/meta/${encodeURIComponent(name)}`).catch(() => null);
-          id = row?.id;
-        }
+        if (!id && name) id = (await apiJson(`/media/meta/${encodeURIComponent(name)}`).catch(() => null))?.id;
         if (!id) return;
         //: Now that the id is known the workspace can be addressed too, the
         //: same button previously fell back to the flat inline reading for
@@ -195,6 +193,7 @@
         base = `/media/${id}`;
       }
       const body = await apiJson(`${base}/page-reads`).catch(() => null);
+      if (showing !== lb.showing) return;
       for (const page of body?.pages || []) {
         const index = Number(page.page) || 0;
         if ((page.text || "").trim()) lb.docPagesRead.add(index);

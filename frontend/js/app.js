@@ -694,19 +694,19 @@ function purgeLockedContent() {
   prefs.remove("captureDraft");
   for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
-  for (const el of document.querySelectorAll("[data-holds-notebook]")) {
+  //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
+  for (const el of document.querySelectorAll("[data-holds-notebook], #doc-content, #doc-title")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
   }
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {
     chatController?.abort();
+    chatQueue.drop?.();
     chatConv = { id: null, turns: [] };
   } catch {
     /* chat.js not loaded yet (a lock at boot): nothing in memory to drop */
   }
-  // `.value` survives `replaceChildren`, so the editor's text needs its own clear.
-  for (const id of ["doc-content", "doc-title"]) if ($(id)) $(id).value = "";
   //: The debugger's breakpoints hold lines and their conditions (code): they go with the lock (L-documents-174).
   try {
     localStorage.removeItem("doc-debug-breakpoints");
@@ -1191,7 +1191,7 @@ const LAZY_MODULES = {
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded below; boot code is at its cap.
-  quickNote: ["/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
+  quickNote: ["/js/notes-list-late.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
   dateField: ["/js/date-field.js"],

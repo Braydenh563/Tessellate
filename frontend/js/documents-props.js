@@ -229,6 +229,11 @@
     };
   }
 
+  //: Where a caret put at the start of a prose document goes: past the properties, which Live hides. At 0 it sat on their
+  //: hidden `---`, and the first letter typed there turned the block into text. A code file's first line is its own.
+  docFrontmatterParse.bodyStart = (text) =>
+    (docFileType().previewable && String(text).startsWith("---\n") && docFrontmatterParse(text)?.textFrom) || 0;
+
   //: The entry for a key, case-insensitively (`Tags` and `tags` are the same
   //: property to anyone reading the panel), or null.
   function docFrontmatterEntry(fm, key) {

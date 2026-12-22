@@ -187,7 +187,7 @@ const $ = (id) => (els[id] ||= el());
 let currentDoc = { id: 7, title: "Plan", content: "Plan text", content_hash: "h", file_type: "md" };
 let docDirty = false, docConflictPending = null, docs = [], editorText = "";
 const sent = [], toasts = [], kept = [];
-const docText = () => editorText, docEolApply = (text) => text; // an LF file, so its line ending is as typed
+const docText = () => editorText;
 const scheduleDocFacts = () => {}, scheduleDocPreview = () => {}, docSetStatusText = () => {}, renderDocList = () => {};
 const keepDocEditLocally = () => kept.push(editorText), forgetDocEditLocally = () => {};
 const ensureDocumentExists = async () => { sent.push("create"); };

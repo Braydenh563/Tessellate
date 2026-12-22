@@ -77,6 +77,7 @@
   //: "where am I" giving two answers. The textarea fallback keeps the caret, its
   //: only honest answer (it has no line-to-pixel map).
   function docWhereLine() {
+    if (docView === "rendered") return renderDocCrumbs.read.line();
     const box = docSurface();
     if (!box || box.kind !== "codemirror") return docCaretLine();
     const caret = docCaretVisibleLine();
@@ -108,10 +109,7 @@
     //: otherwise: see `docCaretVisibleLine` for why that is the order.
     const cm = docSurface()?.kind === "codemirror";
     let top = cm && known != null ? known : null;
-    if (top === null) {
-      const caret = docCaretVisibleLine();
-      top = caret === null ? docVisibleTopLine() : caret;
-    }
+    if (top === null) top = cm ? docWhereLine() : docVisibleTopLine();
     //: The trail follows the same line (see `docWhereLine`); the textarea
     //: fallback keeps the caret for it.
     renderDocCrumbs(cm ? top : docCaretLine());
@@ -176,6 +174,7 @@
   // textarea has no anchors, and CodeMirror's own `scrollIntoView` is reached
   // through `setSelection` below rather than by arithmetic.
   function jumpToDocLine(lineIndex) {
+    if (docView === "rendered") return renderDocCrumbs.read.go(lineIndex);
     const box = docSurface();
     if (!box) return;
     const lines = box.text.split("\n");

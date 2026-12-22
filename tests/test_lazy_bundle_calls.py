@@ -163,6 +163,8 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "chat.js:compressChatContext": "the menu row awaits `lazyScript(\"/js/chat-late.js\")`, the file it is in, and says so when that fails (bug hunt 2026-12-22)",
+    "usage-ledger.js:compressChatContext": "the size popover's button awaits the same file the same way (bug hunt 2026-12-22)",
     "navigation-tabs.js:docIsOpen": "read only when leaving the Documents tab (`from === \"documents\"`), which shows only after openDocumentsTab loaded the library bundle; a tab change before that is not from Documents (L-documents-184)",
     "editor-boot.js:editorTokenAt": "takeBack returns at once unless `editorMenuState.byButton` is set, which editorOpenMenuByShortcut sets only after the menu opened, and the menu is editor.js's (L-documents-1352)",
     "editor-boot.js:editorHandleInput": "called only when `typeof editorHandleInput` says the bundle is in, or after editorEnsureSurfaceModule awaited it (L-general-153)",

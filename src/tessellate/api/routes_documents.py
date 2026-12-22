@@ -1476,6 +1476,8 @@ def restore_document_revision(
     """
     document = DOCUMENTS.writable(session, document_id)
     row = document_repo.revision(session, document_id, revision_id)
+    #: Read before writing: the snapshot below adds a row and drops the oldest
+    #: past the cap, which may be the one being restored.
     wanted_content = row.content or ""
     wanted_title = row.title
     _record_document_revision(session, document, wanted_content, source="restore")

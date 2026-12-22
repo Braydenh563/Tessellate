@@ -168,6 +168,23 @@ def test_the_search_understands_group_names(client, session):
     assert hits("invoice") == {a, b}
 
 
+def test_a_group_named_with_a_comma_or_quotes_is_still_found(client, session):
+    """`group:"Trip, 2026"` was read as two groups, and a name with quote marks could never be written
+    inside the quotes, so "Show its notes" listed none (both reproduced in the app)."""
+    from tessellate.search import engine
+
+    a, b = _note(client, "alpha invoice"), _note(client, "beta invoice")
+    for name, note in (("Trip, 2026", a), ('The "big" one', b)):
+        gid = client.post("/groups", json={"name": name}).json()["id"]
+        client.post(f"/groups/{gid}/notes", json={"ids": [note]})
+
+    def hits(q):
+        return {h.ref_id for h in engine.search(session, q, ctx=None, hybrid=False) if h.kind == "note"}
+
+    assert hits('group:"Trip, 2026" invoice') == {a}
+    assert hits('group:"The big one" invoice') == {b}
+
+
 def test_manage_categories_counts_the_also_in_notes_too(client):
     a = _note(client, "invoice for pasta", "Recipes")
     _note(client, "invoice for tickets", "Travel")

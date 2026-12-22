@@ -320,10 +320,16 @@
 /* A finished task in the rendered view, struck through in the muted ink the
    live view gives it (`.cm-md-task-done`), so the two views agree about
    which items are done. `:has` on the box the renderer writes first. */
-#doc-preview .md-task:has(input:checked) {
+#doc-preview .md-task:has(> input:checked, > .cm-md-task-hit > input:checked) {
   color: var(--muted);
   text-decoration: line-through;
   text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+/* What stands under a finished task is not finished by it: an inline-block takes no line-through from above. */
+#doc-preview .md-task > :is(ul, ol) {
+  display: inline-block;
+  inline-size: 100%;
+  color: var(--ink);
 }
 
 .doc-props.hidden {

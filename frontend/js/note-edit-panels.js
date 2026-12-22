@@ -260,21 +260,15 @@
     textarea.id = "entry-edit-content";
     textarea.className = "note-edit-box";
     textarea.dataset.autocorrect = "";
-    //: Ctrl+B/Ctrl+I/Ctrl+Shift+S, same as the capture box (documents.js:
-    //: `wireMdFormatShortcuts`). Passed the element itself, not its id: this
-    //: textarea is not in the document yet, and a fresh one exists every
-    //: time a note is opened for editing, so this runs on every open rather
-    //: than once at boot.
+    //: Ctrl+B/Ctrl+I/Ctrl+Shift+S, same as the capture box (documents.js: `wireMdFormatShortcuts`). The element
+    //: itself, not its id: it is not in the document yet, and every open makes a fresh one.
     if (typeof wireMdFormatShortcuts === "function") wireMdFormatShortcuts(textarea);
     //: Three rows is a form field; a note is prose. Grows with its content the
     //: way the composer does, up to the same shared ceiling.
     textarea.addEventListener("input", () => autoGrow(textarea));
-    //: `requestAnimationFrame`, not `queueMicrotask`: a microtask runs before
-    //: the browser has laid anything out, and `autoGrow` reads `scrollHeight`,
-    //: which is 0 on an element that is not yet in the document, measured, the
-    //: box stayed at its three-row height with the note scrolling inside it.
-    //: Also on focus, because a note opened while its list was hidden (a tab
-    //: switch, a filter) is laid out only when it becomes visible.
+    //: `requestAnimationFrame`, not `queueMicrotask`: `autoGrow` reads `scrollHeight`, 0 on an element not yet
+    //: laid out, and the box stayed three rows high. Also on focus: a note opened while its list was hidden is
+    //: laid out only when it becomes visible.
     textarea.addEventListener("focus", () => autoGrow(textarea));
     requestAnimationFrame(() => autoGrow(textarea));
 
@@ -360,9 +354,8 @@
 
     const categorySelect = renderEditForm.categorySelect(entry, draft);
     categorySelect.addEventListener("change", () => { noteFormDirty = true; });
-    //: **The category is its chip** (INBOX 606): the note card's own category
-    //: chip, dot and name, opening a menu of the categories. The select is the
-    //: value `resolveCategoryChoice` reads, never in the page.
+    //: **The category is its chip** (INBOX 606), opening a menu of the categories. The select is the value
+    //: `resolveCategoryChoice` reads, never in the page.
     const categoryChip = chip("", "category note-edit-category", (event) => {
       event.stopPropagation();
       const box = categoryChip.getBoundingClientRect();
@@ -397,8 +390,9 @@
     };
     drawCategoryChip();
     categorySelect.addEventListener("change", drawCategoryChip);
+    const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private });
     const keepDraft = () => {
-      noteFormDraft = { id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private };
+      noteFormDraft = fields();
       keepNoteEditLocally(noteFormDraft);
     };
     for (const field of [titleInput, textarea]) field.addEventListener("input", keepDraft);
@@ -410,7 +404,7 @@
       smallButton(
         "Save changes",
         "Save your corrections",
-        async () => {
+        renderEditForm.once(async () => {
           commitTag();
           const category = await resolveCategoryChoice(categorySelect);
           if (category === undefined) return; // user cancelled the prompt
@@ -440,6 +434,7 @@
           //: "take theirs" puts that text in the form to go on from.
           let base = entry.content_hash;
           let saved = null;
+          const sent = JSON.stringify(fields());
           for (;;) {
             try {
               saved = await api(`/entries/${entry.id}`, {
@@ -462,27 +457,37 @@
                 Object.assign(parts, noteFormParts(current.content));
                 titleInput.value = parts.title;
                 textarea.value = parts.body;
-                noteFormDirty = false;
+                //: Theirs is what the form holds now: its tags, and no kept copy of mine for a redraw to bring back.
+                tagsInput.value = (current.tags || []).join(", ");
+                drawTagChips();
+                [noteFormDirty, noteFormDraft] = [false, null];
+                forgetNoteEditLocally();
               }
               return;
             }
           }
-          setEditingNote(null);
-          noteFormDirty = false;
-          noteFormDraft = null;
-          forgetNoteEditLocally();
+          const answer = await saved?.json?.().catch(() => null);
+          //: The form takes keys while the save is away: words typed since keep it open, on the text just
+          //: saved, and a form opened on another note meanwhile is not this save's to close.
+          const mine = appState.get("note") === entry.id;
+          const more = mine && JSON.stringify(fields()) !== sent;
+          if (more) Object.assign(entry, answer);
+          else if (mine) {
+            setEditingNote(null);
+            noteFormDirty = false;
+            noteFormDraft = null;
+            forgetNoteEditLocally();
+          }
           toast("Note saved.");
-          offerWikiRename(entry.id, await saved?.json?.().catch(() => null));
-          await refreshEntries([entry.id]);
-          focusNoteRow(entry.id); // the Save button went with the form (audit 1031 N11)
           pushEntryPutUndo(entry.id, "Edited a note", before, after);
-        },
+          offerWikiRename(entry.id, answer);
+          await refreshEntries([entry.id]);
+          if (mine && !more) focusNoteRow(entry.id); // the Save button went with the form (audit 1031 N11)
+        }),
         false
       )
     );
-    //: Ctrl+Enter saves, as it does in the capture box (INBOX 432): the edit
-    //: form had no chord at all, so a note opened from the list could only be
-    //: saved with the mouse. The editor view forwards the chord here.
+    //: Ctrl+Enter saves, as in the capture box (INBOX 432). The editor view forwards the chord here.
     textarea.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
@@ -600,17 +605,10 @@ ${textarea.value}`));
     // The same line-number gutter the capture box and the documents editor
     // carry (documents.js `mountGutterFor`); it follows the one remembered
     // choice, so a person who turned numbers on in Capture sees them here too.
-    //: On the next frame, not now: this <li> is still detached (`entryItem`
-    //: returns it to the list renderer), and `applyDocGutter` walks the
-    //: document to set the strip button's pressed state: measured, the button
-    //: opened with no state and no title until the first click without this.
-    //:
-    //: **Both are lazy entry points** (`LAZY_ENTRY_POINTS`). `applyDocGutter`
-    //: was not, so before the Library bundle had loaded this line threw a
-    //: ReferenceError in the middle of `renderEntries` and left the list half
-    //: drawn: the owner's "the first time I try editing a note after a restart,
-    //: the notes page goes blank". The mount is awaited so the strip exists
-    //: when the pressed state is set.
+    //: On the next frame: this <li> is still detached, and `applyDocGutter` walks the document to set the
+    //: strip button's pressed state. **Both are lazy entry points** (`LAZY_ENTRY_POINTS`): before the Library
+    //: bundle had loaded the call threw in the middle of `renderEntries` and left the list half drawn (the owner's
+    //: "the first time I try editing a note after a restart, the notes page goes blank"). The mount is awaited.
     //: The same wait mounts the margin reader (the bundle holds it; margin-reader.js). Mid-load it waits for the whole bundle, not just mountGutterFor's file.
     (ensureModule.ready.has("library") ? Promise.resolve(mountGutterFor(textarea)) : ensureModule("library").then(() => mountGutterFor(textarea))).then(() => requestAnimationFrame(() => { applyDocGutter(); document.dispatchEvent(new CustomEvent("note-margin-mount", { detail: { textarea, host: marginHost, button: marginBtn, entryId: entry.id } })); }));
     renderEntryAttachmentChips(textarea, chipsHost);
@@ -618,6 +616,15 @@ ${textarea.value}`));
     renderRelatedWhileEditing(li, entry);
     renderNoteBookmarksWhileEditing(li, entry);
   }
+  //: One run at a time: a second Ctrl+Enter while the save is away sent the note again.
+  renderEditForm.once = (run) => {
+    let busy = false;
+    return async () => {
+      if (busy) return;
+      busy = true;
+      await Promise.resolve(run()).finally(() => (busy = false));
+    };
+  };
   //: The category select of the edit form, filled and set from the draft; split from `renderEditForm`.
   renderEditForm.categorySelect = (entry, draft) => {
     const categorySelect = document.createElement("select");
@@ -694,19 +701,12 @@ ${textarea.value}`));
 
   //: **The formatting row the note edit form never had.**
   //:
-  //: Editing an existing note is the most common editing action in a notebook,
-  //: and it was the app's poorest surface by a distance: a bare three-row
-  //: textarea with no toolbar, no "/" menu and no selection bar, while the
-  //: composer beside it and the document editor both had all three. That is
-  //: most of what *"the editors feel very fake and just rudimentary"* is about.
+  //: Editing an existing note is the most common editing action, and it was a bare three-row textarea with no
+  //: toolbar, no "/" menu and no selection bar, most of what *"the editors feel very fake"* is about.
   //:
   //: The same `data-md` contract the other two toolbars use, wired here rather
-  //: than through `initMarkdownToolbars` (documents.js) because that runs once
-  //: over the markup at load and this row is built each time a note is opened.
-  //: The same set the document editor's strip carries (minus colours), in
-  //: the same groups: asked for: "the ui and features when editing a note
-  //: need to be updated with the new upgraded formatting toolbar". `null`
-  //: entries are group separators.
+  //: than through `initMarkdownToolbars` (documents.js), which runs once at load.
+  //: The document editor's set (minus colours), in the same groups; `null` is a separator.
   const NOTE_EDIT_TOOLBAR = [
     { md: "h1", label: "ph:text-h-one", title: "Heading 1 (Ctrl+1)" },
     { md: "h2", label: "ph:text-h-two", title: "Heading 2 (Ctrl+2)" },

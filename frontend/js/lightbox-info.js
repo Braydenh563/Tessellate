@@ -248,16 +248,16 @@
     //: **Fill in whatever the caller did not know.** Only the gallery holds a full row to pass; every other caller has a
     //: url and a name. Only ever *fills*: a caller that passed a caption keeps the one it passed.
     lb.hydrate = async (item, ok) => {
-      const forIndex = lb.index;
+      const { showing } = lb;
       const found = await rowOf(item);
       //: No row is ordinary (a sketch drawn to a data url, a file whose row is gone), and the picture may have been paged
       //: away from while this was in flight.
-      if (!found || forIndex !== lb.index) return;
+      if (!found || showing !== lb.showing) return;
       const { row, name, source, knowsUse } = found;
       //: The two stored readings come from `GET /files/readings` (F10), so the panel and the search index agree; the row
       //: is the fallback if it fails.
       const stored = await apiJson(`/files/readings?source=${source}&id=${row.id}`).catch(() => null);
-      if (forIndex !== lb.index) return;
+      if (showing !== lb.showing) return;
       const of = (kind) => (Array.isArray(stored) ? stored : []).find((r) => r.kind === kind && !r.page);
       const readings = lightboxReadingsFor(stored ? { vision_ocr_text: of("vision")?.text, vision_ocr_model: of("vision")?.model, ocr_text: of("ocr")?.text } : row);
       const fill = (key, value) => {

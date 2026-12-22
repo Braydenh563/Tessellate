@@ -157,7 +157,7 @@ def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws
 def test_the_open_tab_is_in_sight():
     """The third tab on a phone was past the strip's edge."""
     render = _js("documents-tabs.js").split("function docTabsRender(", 1)[1].split("\n  }\n", 1)[0]
-    assert "scrollIntoView" in render.split("strip.appendChild(tab)", 1)[1]
+    assert "openTabInView.write(openTabInView.read());" in render.split("strip.appendChild(tab)", 1)[1]
 
 
 def test_a_narrow_status_bar_drops_whole_facts():

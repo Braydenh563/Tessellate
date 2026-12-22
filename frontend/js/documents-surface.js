@@ -510,11 +510,11 @@
   //: An element, a surface, or nothing, as a surface. Call sites handed an
   //: `event.target` need this; ones that already hold a surface pass through.
   function asSurface(box) {
-    if (!box) return null;
-    if (box.kind === "textarea" || box.kind === "codemirror") return box;
+    if (!box || box.kind === "textarea" || box.kind === "codemirror") return box || null;
     //: documents.js declares the view after this file runs (L-documents-120).
     const view = typeof docCmView !== "undefined" ? docCmView : null;
     if (view && box instanceof Node && view.dom.contains(box)) return docSurface();
+    const half = window.docIdeToggleSplit?.sweep.split; if (half && box instanceof Node && half.dom.contains(box)) return cmSurface(half); //: the split's second half
     //: A note editor that has mounted the engine (Phase 8): the textarea is
     //: still the form's value carrier and still the thing every caller holds,
     //: so it has to resolve to the view that is editing for it. Both
@@ -527,6 +527,7 @@
   // DOC-SURFACE-END
 
   function setDocView(mode, { persist = true } = {}) {
+    const left = renderDocCrumbs.read.moved(); //: where Read was scrolled to
     const type = docFileType();
     if (type.ext === "mmd" && (mode === "canvas" || mode === "blocks")) [docViewState.layout, mode] = [mode, "rendered"];
     // A code file has no rendered form, so it can only be one of the two views
@@ -550,8 +551,7 @@
     // Where the editor was scrolled to, as a fraction, taken *before* anything is
     // hidden. syncDocScroll can't do this for the "rendered" hand-off: a hidden
     // textarea reports scrollHeight === clientHeight === 0, so its own zero-range
-    // guard makes it a no-op and you land back at the top of a long document you
-    // were halfway down.
+    // guard makes it a no-op and you land back at the top of a long document.
     const editor = docSurface();
     //: Off the Documents tab the editor is hidden and reads 0: skipped, it forced a layout at load (27ms).
     //: Only Read uses it (below; the other views follow with `syncDocScroll`): read for
@@ -632,6 +632,7 @@
     //: height is copied from a textarea that reports zeros while its wrapper is
     //: `display: none`.
     syncDocGutterMetrics();
+    renderDocCrumbs.read.follow(left);
   }
 
   async function loadDocuments(selectId = null) {
@@ -651,8 +652,7 @@
     //: Whether anything asked for a document since the loader last settled (a
     //: link to `#/docs/2`, New document), before or while this list loads: then
     //: that is the one to show, not the last.
-    // Before the list, not after: the file-type table decides how the editor
-    // behaves, and openDocument below reads it. Awaited rather than fired off,
+    // Before the list: the file-type table decides how the editor behaves and openDocument below reads it. Awaited,
     // so the picker is never briefly empty on the first visit to this tab.
     //: The list is asked for first and awaited after the table: two round trips that were in a row are side by side (L-documents-47, cold open).
     const listing = apiPagedList("/documents", DOCUMENTS_PAGE_SIZE).catch(() => null);
@@ -685,14 +685,14 @@
     if (!docs.length) showNoDocument();
   }
 
-  //: How many documents the switcher shows. Searching and sorting all of them
-  //: is the Library's job (§36G); this list is here so the document you were in
+  //: How many documents the switcher shows. Searching and sorting all of them is the Library's job (§36G); this list is here so the document you were in
   //: ten minutes ago is one click away without leaving the page you are writing
   //: on. The one you have *open* is always in it, however old, or the sidebar
   //: would stop showing you where you are.
   const RECENT_DOCS_SHOWN = 8;
 
   function renderDocList() {
+    document.dispatchEvent(new Event("docs-listed")); //: the tab strip follows the list (documents-tabs.js)
     const list = $("doc-list");
     list.replaceChildren();
     //: Last edited first, whatever order the list was fetched in: a save
@@ -769,11 +769,7 @@
             await archiveDocumentWithUndo(doc).catch((e) => toast(e.message, true));
           }),
           makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
-            await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
-            // Cleared, not just left stale: loadDocuments() only opens a
-            // replacement when `currentDoc` is falsy - leaving it pointing at
-            // the doc that was just deleted would keep the editor showing it.
-            if (currentDoc && currentDoc.id === doc.id) currentDoc = null;
+            if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
             loadDocuments(currentDoc?.id);
           }),
         ],
@@ -850,8 +846,10 @@
     // Never lose unsaved work by switching away from it.
     //: A document waiting on its conflict asks now (not silently): leaving is
     //: the moment the answer is owed, and the banner is about to go.
+    await docSaveQueue.making;
     if (docDirty) await saveDocument({ silent: !docConflictPending });
     if (docSaveQueue.inFlight) await docSaveQueue.inFlight;
+    docSaveQueue.typed = false;
     //: A document restored with the page can get here while the Library bundle is still loading; the files later in it (documents-tabs.js, margin-reader.js)
     //: are reached by the steps below (INBOX 1530 f). The board code is not in this bundle (`boards`).
     await ensureModule("library");
@@ -867,6 +865,8 @@
     await ensureDocEditor();
     const doc = await (early || get());
     if (seq !== docOpenSeq) return;
+    //: Typed while the page was on its way (a slow server): saved first, then read again.
+    if (doc && docSaveQueue.typed === true) return (openDocument.back = Boolean(from)), openDocument(id);
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
     if (!doc || doc === "gone") {
@@ -1063,7 +1063,7 @@
     //: Enter goes back to the editing view last used, as the Edit button does.
     if (docView === "rendered") setDocView(lastEditView || "live");
     if (docCmView && docCmView.dom.isConnected && docCmView.dom.offsetParent !== null) {
-      docCmView.dispatch({ selection: { anchor: 0 }, scrollIntoView: true });
+      docCmView.dispatch({ selection: { anchor: docFrontmatterParse.bodyStart(docText()) }, scrollIntoView: true });
       docCmView.focus();
       return;
     }
@@ -1072,7 +1072,7 @@
     if (docBoxEl()?.offsetParent !== null && docBoxEl()) {
       const surface = docSurface();
       surface.focus();
-      surface.setSelection(0);
+      surface.setSelection(docFrontmatterParse.bodyStart(docText()));
     }
   });
 

@@ -279,5 +279,36 @@
     if (foot.childElementCount) menu.appendChild(foot);
   }
 
+  //: The list beside the button that opened it (`openNavHistoryMenu`).
+  renderNavHistoryMenu.place = (menu, anchorEl) => {
+    menu.classList.remove("hidden");
+    $("status-nav-history")?.setAttribute("aria-expanded", "true");
+    // `bottom` is fixed in CSS (nav-history-menu's own rule, anchored off the
+    // status bar): only `left` needs computing, and only after the menu is
+    // visible and populated, so its real width is known.
+    const margin = 8;
+    //: **On a phone the opener can be a row in a sheet** (L410): Recent places
+    //: in the bar's sheet clicks a button with no box at 390, which put the menu
+    //: flush on the left edge. It anchors to Back, as the header's long press
+    //: does, so nav-history-lazy.css's phone shift lands it under the header.
+    if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
+    const anchor = anchorEl.getBoundingClientRect();
+    menu.style.left = "0px";
+    const box = menu.getBoundingClientRect();
+    let left = Math.max(margin, anchor.left);
+    if (left + box.width > window.innerWidth - margin) {
+      left = Math.max(margin, window.innerWidth - margin - box.width);
+    }
+    menu.style.left = `${Math.round(left)}px`;
+    //: **4px above the button that opened it, like every other menu.** The
+    //: stylesheet's `bottom` is measured from the bar's top edge, and the button
+    //: sits inside the bar, so the menu floated 13px clear of it (menus.js, the
+    //: only menu in the app past 8px from its opener). The bar is at the bottom
+    //: of the window, so this is still "always upward"; it is just from the
+    //: button rather than from the bar.
+    menu.style.bottom = `${Math.round(window.innerHeight - anchor.top + 4)}px`;
+    openNavHistoryMenu.focusFirst(anchorEl, menu);
+  };
+
   Object.assign(window, { renderNavHistoryMenu });
 })();

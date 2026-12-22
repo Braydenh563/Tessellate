@@ -644,7 +644,7 @@ function skillCard(skill, lastRun) {
     },
   ];
   if (!skill.builtin) {
-    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSkillWithUndo(skill)), danger: true, group: "danger" });
+    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSavedSkill(skill)), danger: true, group: "danger" });
   }
   const more = kebabMenu(items, `Actions for ${skill.name}`);
   more.classList.add("skill-card-more");
@@ -741,31 +741,14 @@ async function duplicateSkill(skill) {
   renderSkillsDashboard();
 }
 
-//: Delete, with Undo on the toast like every other delete in the Library: the
-//: skill list is one preference, so putting it back is saving the list as it
-//: was.
-async function deleteSkillWithUndo(skill) {
-  const before = customSkills();
+//: Delete. The saved list is a setting, so its own notice carries the Undo and the one step on the stack
+//: (`noteSettingChange`, settings-data.js): a second step of its own made the next Ctrl+Z delete the skill again.
+async function deleteSavedSkill(skill) {
   try {
-    await saveSkillList(before.filter((s) => s.name !== skill.name));
+    await saveSkillList(customSkills().filter((s) => s.name !== skill.name));
   } catch (error) {
     toast(error.message, true);
-    return;
   }
-  await renderSkillsDashboard();
-  const restore = async () => {
-    await saveSkillList(before).catch((e) => toast(e.message, true));
-    await renderSkillsDashboard();
-  };
-  const action = pushUndo(`Deleted the skill “${skill.name}”`, restore, async () => {
-    await saveSkillList(before.filter((s) => s.name !== skill.name)).catch((e) => toast(e.message, true));
-    await renderSkillsDashboard();
-  });
-  toastAction(`Deleted “${skill.name}”.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await restore();
-    toast(voiceLine("done", `Restored “${skill.name}”`));
-  });
 }
 
 //: How many 18.75rem columns the skills grid holds at its width (the card's

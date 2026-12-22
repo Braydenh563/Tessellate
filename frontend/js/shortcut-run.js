@@ -103,7 +103,11 @@ function runShortcut(id) {
     // The one shortcut whose whole value is being reachable in a hurry: a
     // local model three minutes into the wrong answer is the moment nobody
     // wants to go looking for a button.
-    stopAI: () => chatController?.abort(),
+    stopAI: () => {
+      if ($("stop-btn")?.offsetParent || !chatController) return stopAnswer(); // Ask's, on screen or the only one
+      chatQueue.held = true; // as Stop and Escape: the queue waits
+      chatController.abort();
+    },
     agentMode: () => {
       switchTab("chat");
       const toggle = $("tools-toggle");

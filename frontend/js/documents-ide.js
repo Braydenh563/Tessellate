@@ -21,7 +21,7 @@
 //: `split` is the second editor while the split is on, `sync` the annotation
 //: its edits carry, `chordAt` when Ctrl+K was pressed in the editor and `chordTimer` its wait.
 (() => {
-  const docIde = { slot: null, vimOnly: false, vimLoad: null, vimSeen: new WeakSet(), compare: null, split: null, splitDoc: null, sync: null, chordAt: 0, chordTimer: 0, keysReturn: null };
+  const docIde = { slot: null, vimOnly: false, vimLoad: null, vimSeen: new WeakSet(), compare: null, split: null, splitDoc: null, parts: [], sync: null, chordAt: 0, chordTimer: 0, keysReturn: null };
 
   //: `vimOnly` is the prose and plain callers (docCodeTools): they take the Vim keymap and nothing else here.
   function docIdeExtensions(CM, type, vimOnly) {
@@ -381,7 +381,7 @@
     //: One owner per chord (L-documents-207): the editor's default keymap deletes the line on
     //: Ctrl+Shift+K and the app's registry opens the sketch pad on it, so both answered. The editor
     //: owns it here, and the event stops before the registry.
-    { keys: "Ctrl+Shift+K", run: () => window.CM6?.commands.deleteLine(docCmView) },
+    { keys: "Ctrl+Shift+K", run: () => window.CM6?.commands.deleteLine(docIde.split?.hasFocus ? docIde.split : docCmView) },
   ];
 
   //: A key in the code editor: the panel's chords, then the table above.
@@ -477,27 +477,21 @@
   //: its own caret and scroll (scroll sync off, VS Code's default). Each
   //: half's edits reach the other through one annotation; the history is the
   //: first half's, so Ctrl+Z in either undoes the last edit made in either.
-  function docIdeToggleSplit() {
+  function docIdeToggleSplit(focus = true) {
     if (docIde.split) return docIdeCloseSplit();
     const CM = window.CM6;
     const main = docCmView;
     const host = $("doc-editor");
     if (!CM || !main || !host || docFileType().previewable) return false;
     if (!docIde.sync) docIde.sync = CM.state.Annotation.define();
-    const carried = [docCmParts.language, docCmParts.theme, docCmParts.gutter, docCmParts.wrap]
-      .filter(Boolean)
-      .map((part) => {
-        try {
-          return part.get(main.state) || [];
-        } catch {
-          return [];
-        }
-      });
+    //: In the first half's own compartments, so Alt+Z, the theme and a grammar that lands late reach both (`docIdeSplitFollow`).
+    docIde.parts = [docCmParts.language, docCmParts.theme, docCmParts.gutter, docCmParts.wrap].filter(Boolean);
     const undo = (redo) => () => (redo ? CM.commands.redo(main) : CM.commands.undo(main));
     const state = CM.state.EditorState.create({
       doc: main.state.doc,
       extensions: [
-        ...carried,
+        ...docIde.parts.map((part) => part.of(part.get(main.state) || [])),
+        docCmHighlight(CM),
         ...docIdeSplitTools(CM),
         CM.view.lineNumbers(),
         CM.view.highlightActiveLine(),
@@ -507,6 +501,9 @@
         CM.language.bracketMatching(),
         CM.language.syntaxHighlighting(CM.language.defaultHighlightStyle, { fallback: true }),
         CM.state.EditorState.tabSize.of(main.state.tabSize),
+        CM.state.Prec.high(docLineClipboardExtension(CM)),
+        ...docCmHands(CM),
+        CM.view.EditorView.updateListener.of((update) => (update.selectionSet || update.focusChanged) && renderDocCaret()), //: the bar says the half being typed in
         CM.view.EditorView.editorAttributes.of({ class: "doc-split-view doc-content-code" }),
         CM.view.EditorView.contentAttributes.of({ "aria-label": "The same file, second view" }),
         //: Find belongs to the half the caret is in (L-documents-160): the app's Ctrl+F opens it in the first half only.
@@ -518,6 +515,8 @@
           { key: "Mod-y", run: undo(true) },
           { key: "Mod-Shift-z", run: undo(true) },
           ...CM.search.searchKeymap,
+          ...docCmKeymap(CM, () => cmSurface(docIde.split)), //: Tab left the editor, and the next keys went to the app
+          ...CM.language.foldKeymap,
           ...CM.commands.defaultKeymap,
         ]),
       ],
@@ -537,21 +536,36 @@
     host.classList.add("doc-split-on");
     host.appendChild(view.dom);
     view.dispatch({ selection: { anchor: Math.min(main.state.selection.main.head, view.state.doc.length) }, scrollIntoView: true });
-    view.focus();
+    if (focus) view.focus();
     return true;
   }
 
-  function docIdeCloseSplit() {
+  function docIdeCloseSplit({ focus = true } = {}) {
     const view = docIde.split;
     if (!view) return false;
+    focus ||= view.hasFocus;
     docIde.split = null;
     docIde.splitDoc = null;
     view.destroy();
     view.dom.remove();
     $("doc-editor")?.classList.remove("doc-split-on");
-    docCmView?.focus();
+    if (focus) docCmView?.focus();
     return true;
   }
+
+  //: The first half was built again: another document or a blank page (its state is set whole, which tells no update
+  //: listener), or this one as another type. The second kept the last file, and what was typed in it went into the
+  //: document just opened. The same file, still code, is split again: its language and its compartments are new.
+  function docIdeSplitCheck() {
+    if (!docIde.split) return;
+    const stays = docIde.splitDoc === (currentDoc?.id ?? null) && !docFileType().previewable, held = docIde.split.hasFocus;
+    docIdeCloseSplit({ focus: false });
+    if (stays) queueMicrotask(() => docIde.split || docIdeToggleSplit(held));
+  }
+  document.addEventListener("doc-shown", docIdeSplitCheck);
+  document.addEventListener("doc-typed", docIdeSplitCheck);
+  //: A blank page's first words make its document: the same page, so its split stays (it shut, and the caret went to the start).
+  document.addEventListener("doc-made", (event) => (docIde.splitDoc ??= docIde.split ? event.detail.id : null));
 
   //: The first half's edits, into the second. Another document in the first
   //: half (the editor is rebuilt for it) closes the split, and a second half
@@ -581,6 +595,8 @@
       if (update.view === docCmView) docIdeCloseSplit();
       return;
     }
+    const drawn = update.transactions.flatMap((tr) => tr.effects).filter((effect) => docIde.parts.includes(effect.value?.compartment));
+    if (drawn.length) view.dispatch({ effects: drawn });
     if (!update.docChanged) return;
     for (const tr of update.transactions) {
       if (tr.changes.empty || tr.annotation(docIde.sync)) continue;
@@ -783,6 +799,6 @@
   }, true);
 
   //: Sweeps read the split view here (scratchpad/ui-sweeps/ide-split.js); the state itself stays in this closure.
-  docIdeToggleSplit.sweep = { get split() { return docIde.split; } };
+  docIdeToggleSplit.sweep = { get split() { return docIde.split; } }; //: `asSurface` too
   Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions: Object.assign(docIdeExtensions, { reconfigure: docIdeReconfigure }), docIdeFoldAll, docIdeOpenKeys, docIdeProblemsInline, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
 })();

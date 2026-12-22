@@ -402,21 +402,41 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (!doc || !docsMadeThisSession.has(doc.id) || doc.id === nextId || creatingDocument || !untouched) return;
     currentDoc = null;
     docs = docs.filter((d) => d.id !== doc.id);
+    //: Back and Forward past it land on the page, not on a document that is gone.
+    for (const step of tabHistory.stack) if (step.section === `doc:${doc.id}`) step.section = null;
     //: A delete that failed leaves the row on the server, so it goes back in the list (D36).
     await apiJson(`/documents/${doc.id}`, { method: "DELETE" }).catch(() => { docs = [doc, ...docs]; });
     renderDocList();
   }
+  //: On a phone the list is a sheet over the page: what was chosen in it (a document, a heading, New) is shown, as
+  //: Chat's and Notes' lists do. It stayed over four fifths of the document just opened.
+  function shutDocListSheet() {
+    const aside = $("doc-sidebar");
+    if (!aside.classList.contains("sidebar-sheet-open") || !window.matchMedia("(max-width: 599.98px)").matches) return;
+    aside.querySelector(".sidebar-collapse-toggle").click();
+    const opener = document.querySelector('.phone-sidebar-opener[aria-controls="doc-sidebar"]');
+    opener?.setAttribute("aria-expanded", "false");
+    if (aside.contains(document.activeElement) || document.activeElement === document.body) opener?.focus();
+  }
+  $("doc-sidebar").addEventListener("click", (event) => {
+    if (event.target.closest(".doc-item-button, .outline-link, #doc-new-diagram")) shutDocListSheet();
+  });
+
   //: **A blank document is not made until it is written in** (dog1-1025 item
   //: 16, decided): the editor opens empty and the first keystroke in the title
   //: or the text creates the row (`ensureDocumentExists`), so cancelling or
   //: walking away leaves nothing behind. A template has content, so it posts.
   async function startBlankDocument(fileType = null) {
+    shutDocListSheet();
     const seq = ++docOpenSeq;
     docRememberPositionNow();
+    await docSaveQueue.making;
     if (docDirty) await saveDocument({ silent: true });
+    docSaveQueue.typed = false;
     await docDropIfUntouched();
     await ensureDocEditor();
     if (seq !== docOpenSeq) return;
+    if (docSaveQueue.typed === true) return startBlankDocument(fileType); //: typed meanwhile: saved before the page goes blank, as `openDocument` does
     showNoDocument();
     //: The blank page is a place of its own, so the address and the tab's name leave the old document.
     recordTabVisit("documents", "blank", "New document");
@@ -430,6 +450,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
   }
   async function createDocument(template = null) {
     if (!template) return startBlankDocument();
+    shutDocListSheet();
     //: A titled blank the person started and then swapped for a template is not
     //: left behind empty: its title carries into the template's document (U34).
     const started = currentDoc && docsMadeThisSession.has(currentDoc.id) && !docText().trim() ? $("doc-title").value.trim() : "";
@@ -605,6 +626,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       $("doc-empty").classList.add("hidden");
       //: The tab strip meets the record the moment it exists (it only hears `doc-shown` from a document opened from the list).
       document.dispatchEvent(new CustomEvent("doc-made", { detail: doc }));
+      //: Its address, as an opened one gets: the page kept the last document's, so a reload opened that one instead.
+      if (prefs.get("activeTab", null) === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title);
       return doc;
     })();
     try {

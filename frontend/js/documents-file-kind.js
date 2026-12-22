@@ -149,6 +149,7 @@
   function docTypeSync(type) {
     const opener = docTypeState.opener;
     if (!opener || opener.dataset.ext === type.ext) return;
+    if (opener.dataset.ext) document.dispatchEvent(new Event("doc-typed")); //: a split editor carries its language (documents-ide.js)
     opener.dataset.ext = type.ext;
     setLabel(opener, `ph:${type.icon || "file-code"} ${type.label}`);
     opener.title = `File type: ${type.label} (.${type.ext}). Press to change it`;

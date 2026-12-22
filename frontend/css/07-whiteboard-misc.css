@@ -14362,6 +14362,10 @@ input[type="file"]:active::file-selector-button {
     top: var(--space-1);
     right: var(--space-1);
   }
+  /* Its touch target lies over the field's end: the words stop before it. */
+  .ask-composer > #question:not(:placeholder-shown) {
+    padding-right: calc(var(--control-h-touch) + var(--space-2));
+  }
 }
 
 .draft-head-label {

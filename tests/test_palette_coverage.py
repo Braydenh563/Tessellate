@@ -90,7 +90,7 @@ def _rows() -> list[dict]:
         if named or (target and target in covered and landings[target] == 1):
             continue
         features.append({"label": f"ph:compass {name}", "keywords": "", "about": _field(obj, "desc"), "target": target})
-    acts = [{"label": f"ph:lightning {row['label']}", "keywords": row["example"], "about": row["help"], "target": ""}
+    acts = [{"label": f"ph:lightning {row['label']}", "keywords": f"{row['example'].split(' ')[0]} {row['stem'] or ''}", "about": row["help"], "target": ""}
             for row in act_registry.palette_rows()]
     return hand + features + acts
 
@@ -106,7 +106,8 @@ def _score(row: dict, phrase: str, words: list[str], aliases: dict[str, str]) ->
     named = f"{label} {row['keywords'].lower()} {aliases.get(row['target'], '')}"
     if phrase in named or all(w in named for w in words):
         return 2
-    return 1 if all(w in f"{named} {row['about'].lower()}" for w in words) else 0
+    about = re.sub(r" for example: .*", "", row["about"].lower())
+    return 1 if all(w in f"{named} {about}" for w in words) else 0
 
 
 def _found(query: str, rows: list[dict]) -> list[str]:
@@ -145,6 +146,35 @@ def test_every_feature_in_the_catalogue_has_a_row():
 def test_every_act_in_the_registry_has_a_row():
     assert len(act_registry.palette_rows()) == len(act_registry.ACTS)
     assert "paletteStartAct(" in _function("paletteActRows"), "an act row has to start the act in Chat"
+
+
+def test_an_acts_example_does_not_answer_for_the_notebook():
+    """Bug hunt 2026-12-22: "harbor" listed Delete a tag ("delete the tag harbor") over the notes called Harbor, and
+    Enter opened Chat with "Remove the tag"; "gym", "boiler" and "dentist" the same way."""
+    acts = [row for row in _rows() if row["label"].startswith("ph:lightning")]
+    for word in ("gym", "boiler", "dentist", "paris", "spanish", "passport"):
+        assert _found(word, acts) == [], word
+    assert "ph:lightning Set a reminder" in _found("remind", acts)
+    assert 'replace(/ for example: .*/, "")' in _function("paletteScore")
+    matches = _function("paletteMatches")
+    assert "shownCommands.every((row) => row.loose)" in matches, (
+        "notes named so lead rows that only mention the word"
+    )
+
+
+def test_enter_waits_for_the_sentence_to_be_read():
+    """ "remind me to water the plants tomorrow at 9am" entered in one go made no reminder: Enter ran the row that stood
+    first until the reading came, which opened Chat with the one word "remind"."""
+    key = _function("paletteKeydown")
+    assert "paletteEnter(match);" in key
+    read = _function("paletteEnter")
+    assert "quickAddSlots(input)" in read and "setTimeout(done, 900)" in read, (
+        "a slow reading never holds the key"
+    )
+    assert "input.value !== asked" in read, "words typed since are not run"
+    assert "paletteStartAct(said ? typed : stem)" in _function("paletteActRows"), (
+        "Chat gets the sentence, not its first word"
+    )
 
 
 def test_every_alias_names_a_place_that_exists():

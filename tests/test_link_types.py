@@ -142,8 +142,10 @@ def test_an_undo_on_a_board_or_document_says_so_even_when_muted() -> None:
 
 def test_the_document_keyboard_undo_and_redo_go_through_the_noticed_path() -> None:
     """C32 sweep (gsweep): Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z in the document's own view said nothing
-    while the status bar's undo did; the chord handler now calls docUndo/docRedo for that view."""
+    while the status bar's undo did; the chord handler now calls docUndo/docRedo for that view, or the
+    app's own undo where that step is the newer one, as the status bar's pair does."""
     js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-view.js").read_text(encoding="utf-8")
     body = js[js.index("function docRedoChord(CM)") : js.index("//: The chords the fallback textarea")]
     assert "view === docCmView" in body
-    assert "docUndo();" in body and "docRedo();" in body
+    assert 'return dir === "undo" ? docUndo() : docRedo();' in body
+    assert 'if (mine) step("redo");' in body and 'step(key === "z" ? "undo" : "redo");' in body

@@ -48,14 +48,14 @@ def test_has_unsaved_work_reads_the_three_existing_flags() -> None:
 def test_one_beforeunload_listener_covers_every_surface() -> None:
     """The old documents.js-only listener is gone; there is exactly one
     `beforeunload` guard left in the app's code, and it is built on
-    `hasUnsavedWork`."""
+    `hasUnsavedWork`. A listener that only saves, and never holds the page
+    (chat-turn-after.js keeps a half-written answer), is not a guard."""
     app = app_js_text()
-    listeners = re.findall(r'addEventListener\("beforeunload"', app)
-    assert len(listeners) == 1, f"expected one beforeunload listener, found {len(listeners)}"
-    start = app.index('addEventListener("beforeunload"')
-    block = app[start : app.index("});", start) + 3]
-    assert "hasUnsavedWork()" in block
-    assert "event.preventDefault()" in block
+    listeners = [app[m.start() : app.index("});", m.start()) + 3] for m in re.finditer(r'addEventListener\("beforeunload"', app)]
+    guards = [block for block in listeners if "preventDefault" in block or "returnValue" in block]
+    assert len(guards) == 1, f"expected one beforeunload guard, found {len(guards)}"
+    assert "hasUnsavedWork()" in guards[0]
+    assert "event.preventDefault()" in guards[0]
 
 
 def test_documents_js_no_longer_has_its_own_docdirty_only_guard() -> None:

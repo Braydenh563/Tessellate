@@ -216,7 +216,8 @@
     if (typeof apiJson !== "function" || typeof prefsCache !== "object" || !prefsCache) return;
     //: Nothing held (Adapt to me went off, then on, while this save waited): saving {} would wipe the weights on disk.
     if (!prefsCache.word_tune) return;
-    apiJson("/preferences", { method: "PUT", body: JSON.stringify({ word_tune: prefsCache.word_tune }) })
+    //: `noHistory`: what the menu learned is no setting anyone changed, so no "Word tune: 3 items to 4 items" toast over the writing.
+    apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ word_tune: prefsCache.word_tune }) })
       //: Not a person's action: a failed save keeps the weights in memory and the next learned word saves them again.
       .catch(() => { clearTimeout(docTuneState.timer); docTuneState.timer = setTimeout(docTuneSave, 60000); });
   }

@@ -55,6 +55,7 @@ function docStampSaved() {}
 function toast() {}
 function docRunAfterSave() {}
 function docMaxChars() { return 1e9; } // the type's own limit (L-documents-291); far above these texts
+function docEolApply(t) { return t; } // the file's own line ending (documents-cm-load.js): these texts have plain line feeds
 let docSaveFailedSaid = false, serverUnreachable = false; // the failure sentence's state (L-documents-272)
 function docRetrySave() {}
 function docFillBlankTitle() {}

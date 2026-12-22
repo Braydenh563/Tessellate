@@ -175,10 +175,11 @@ const list = new El("ul");
 const $ = () => list;
 let docCompleteMatches = [], docCompleteBox = null, docCompleteIndex = 0, rows = [], applied = [];
 const hideDocComplete = () => { docCompleteMatches = []; };
+const docTuneSeen = () => {}; // what the menu learns from the rows it showed (tests/test_doc_word_tune.py)
 const editorMenuState = { open: false };
 const docCompleteRowsAt = () => rows;
 const docFillAt = () => null;
-const docTuneSeen = () => {}, docLiftToViewport = () => {}, docPlaceFixed = () => {};
+const docLiftToViewport = () => {}, docPlaceFixed = () => {};
 const docCompletePlace = () => ({ left: 0, top: 0 });
 const applyDocComplete = (box, match) => applied.push([box.id, match.word]);
 """

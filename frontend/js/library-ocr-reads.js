@@ -285,7 +285,8 @@ const ocrTileSteps = {
       const cancel = () => finish(image.ocr_text);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.ocr_text || "")) return cancel();
+        const saved = image.ocr_text || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           if (!next) {
@@ -297,7 +298,7 @@ const ocrTileSteps = {
           const updated = await analyseMediaRow(image, "ocr", { text: next });
           setOcrState(updated.ocr_text);
         } catch (error) {
-          setOcrState(image.ocr_text);
+          setOcrState(saved);
           toast(error.message || voiceLine("failed", "save that text"), true);
         }
       };
@@ -314,6 +315,7 @@ const ocrTileSteps = {
     };
     ocrText.addEventListener("click", startEditingOcr);
     ocrText.addEventListener("keydown", (event) => {
+      if (event.target !== ocrText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingOcr();
@@ -522,6 +524,7 @@ const ocrTileSteps = {
     };
     visionOcrText.addEventListener("click", startEditingVisionOcr);
     visionOcrText.addEventListener("keydown", (event) => {
+      if (event.target !== visionOcrText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingVisionOcr();

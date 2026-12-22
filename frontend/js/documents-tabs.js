@@ -61,6 +61,8 @@
     const blank = blankOpen && !currentDoc && ids.length > 0;
     const show = blank || (Boolean(currentDoc) && ids.length > 1 && ids.includes(currentDoc.id));
     row.classList.toggle("hidden", !show);
+    //: The arrows open the tab they land on, and that redraws the strip: the focus goes to the open tab's new button, or the next arrow went nowhere.
+    const held = strip.contains(document.activeElement);
     strip.replaceChildren();
     if (!show) return;
     const shown = blank ? [...ids, 0] : ids;
@@ -97,10 +99,26 @@
         tab.setAttribute("aria-label", numbered);
       }
       strip.appendChild(tab);
+      if (held && active) tab.focus();
     }
-    //: The open one is in sight: the third tab opened on a phone was past the strip's edge, its line alone showing.
-    strip.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    openTabInView.write(openTabInView.read());
   }
+
+  //: The open document's tab is on screen: opened from the list with a row of tabs already there, or the window narrowed,
+  //: it stood past the strip's edge, and the strip named every document but the one being written. The strip's own
+  //: scrollLeft, never `scrollIntoView`, which walks every scrolling box above it.
+  const openTabInView = {
+    read() {
+      const box = $("doc-tabs");
+      const tab = box?.querySelector('.doc-tab[aria-selected="true"]');
+      if (!tab) return 0;
+      const [edge, own] = [box.getBoundingClientRect(), tab.getBoundingClientRect()];
+      return Math.min(0, own.left - edge.left) || Math.max(0, own.right - edge.right);
+    },
+    write(by) {
+      if (by) $("doc-tabs").scrollLeft += by;
+    },
+  };
 
   function nameTab(tab, label) {
     tab.querySelector(".doc-tab-name").textContent = label;
@@ -171,6 +189,7 @@
     strip.addEventListener("click", onStripClick);
     strip.addEventListener("keydown", onStripKey);
     strip.addEventListener("auxclick", onStripAux);
+    observeSize(strip, openTabInView);
     //: A rename shows on its tab as it is typed.
     $("doc-title")?.addEventListener("input", () => {
       const tab = strip.querySelector(`.doc-tab[aria-selected="true"]`);
@@ -181,6 +200,16 @@
   //: documents.js announces `doc-shown` (the document now on screen, or null
   //: on the blank page); nothing here is a global, so the shared scope does not grow.
   document.addEventListener("doc-shown", (event) => docTabsNote(event.detail));
+  //: The list was drawn again: a document renamed or binned elsewhere (its row's menu, the Library, Undo) kept its old
+  //: tab until the next open. Drawn only when a tab is wrong, so a save never swaps a tab out from under a press.
+  document.addEventListener("docs-listed", () => {
+    if (!docs.length) return;
+    const stale = (tab) => {
+      const id = Number(tab.dataset.docId);
+      return tab.querySelector(".doc-tab-name").textContent !== labelOf(id) || (id > 0 && id !== currentDoc?.id && !docs.some((d) => d.id === id));
+    };
+    if ([...$("doc-tabs").children].some(stale)) docTabsRender();
+  });
   //: The record a blank page becomes on its first keystroke.
   document.addEventListener("doc-made", (event) => docTabsNote(event.detail));
 })();

@@ -380,8 +380,8 @@ def _take_groups(text: str) -> tuple[str, list[str]]:
     wanted: list[str] = []
 
     def take(match: re.Match) -> str:
-        raw = match.group(1) if match.group(1) is not None else match.group(2)
-        wanted.extend(name for name in _split_values(raw) if name not in wanted)
+        named = _split_values(match.group(2)) if match.group(2) else [match.group(1).strip()]  # a quoted comma is the name's
+        wanted.extend(name for name in named if name and name not in wanted)
         return " "
 
     return _GROUP.sub(take, text), wanted

@@ -63,6 +63,7 @@ function renderLibrary(options) {
         : items.filter(wordMatch);
   }
   items = librarySorted(items);
+  toggleLibrarySelection.keep(librarySelection, items, libraryKeyOf);
   libraryDockCount(items.length, query);
   //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
   if (prefs.get("activeTab", null) === "library") announce(`Library: ${nounCount(items.length, "item")}`, { settle: 600, once: true });
@@ -359,7 +360,7 @@ function libraryActions(item) {
         if (back && item.subtype !== "reading") {
           pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
         }
-        toast(voiceLine("done", "Restored"));
+        if (back !== undefined) toast(voiceLine("done", "Restored"));
         reload();
         bin.reload();
       }),
@@ -393,8 +394,8 @@ function libraryActions(item) {
           if (done !== undefined) {
             const archive = target.url.replace(/unarchive$/, "archive");
             pushRoutePairUndo(`Unarchived a ${target.noun}`, [archive, target.method], [target.url, target.method], () => Promise.all([loadLibrary(), target.reload()]));
+            toast(voiceLine("done", "Unarchived"));
           }
-          toast(voiceLine("done", "Unarchived"));
           reload();
           target.reload();
         }
@@ -429,8 +430,8 @@ function libraryActions(item) {
         const archived = await apiJson(`/entries/${item.id}/archive`, { method: "POST" }).catch((e) => toast(e.message, true));
         if (archived !== undefined) {
           pushRoutePairUndo("Archived a note", [`/entries/${item.id}/unarchive`, "POST"], [`/entries/${item.id}/archive`, "POST"], () => Promise.all([loadLibrary(), refreshEntries([item.id])]));
+          toast(voiceLine("done", `Archived “${item.title}”`));
         }
-        toast(voiceLine("done", `Archived “${item.title}”`));
         reload();
         refreshEntries([item.id]);
       }),
@@ -515,7 +516,7 @@ function libraryActions(item) {
         if (!(await confirmDialog(`Delete "${item.title}"?\n\nIt moves out of the Library; Undo brings it back.`))) return;
         const gone = await apiJson(`/files/${item.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [`/files/${item.id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], reload);
-        toast(voiceLine("done", `Deleted “${item.title}”`));
+        if (gone) toast(voiceLine("done", `Deleted “${item.title}”`));
         reload();
       }),
     ];
@@ -674,6 +675,21 @@ function toggleLibrarySelection(item, on) {
   else librarySelection.delete(key);
   renderLibraryContextBars();
 }
+
+//: **A selection is of what the list shows** (the Notes list's rule, INBOX 432):
+//: a row that a search, a filter or a sub-tab hides leaves it, so Delete never
+//: acts on what is out of sight, and a kept row is the fresh one. Every Library
+//: list asks here; the answer is whether any row left.
+toggleLibrarySelection.keep = (selection, rows, keyOf) => {
+  if (!selection.size) return false;
+  const held = selection.size;
+  const shown = new Map(rows.map((row) => [keyOf(row), row]));
+  for (const key of [...selection.keys()]) {
+    if (!shown.has(key)) selection.delete(key);
+    else if (selection instanceof Map) selection.set(key, shown.get(key));
+  }
+  return selection.size < held;
+};
 
 // **A title and a preview that say the same words twice.** A note with no
 // heading is titled by its own first 60 characters, and its preview is the

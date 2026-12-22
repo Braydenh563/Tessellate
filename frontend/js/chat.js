@@ -10,8 +10,9 @@ const chatQueue = {
   input: () => $("chat-input"),
   //: Also the save after the stream (Stop is already hidden): a send then made a second conversation (sm-1111 row 25).
   finishing: new Set(),
+  live: new Map(), // conversation -> its streaming turn (chat-turn.js `chatStreaming`), so each can be come back to
   busy: () => !$("chat-stop").classList.contains("hidden") || chatQueue.finishing.has(chatConv),
-  send: (text) => sendChatMessage(text, { keepBox: true }),
+  send: (text) => sendChatMessage(text, { keepBox: true, waited: true }),
   before: () => $("chat-input").parentElement,
 };
 let lastChatQuestion = ""; // powers Regenerate / Edit & resend
@@ -246,7 +247,7 @@ const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").th
 //: How many times the last question has been asked again (`retries`, kept on
 //: the function, not a top-level let): sent as `attempt`, so an answer
 //: composed from the notes is worded anew (CHAT_PLAN decision 34).
-const regenerateLastAnswer = () => lazyScript("/js/chat-edit.js").then(() => regenerateLast());
+const regenerateLastAnswer = (bubble) => lazyScript("/js/chat-edit.js").then(() => regenerateLast(bubble));
 
 //: One line offering Atlas a question, for the empty states that are a person
 //: looking at a surface they have not used yet. Built here rather than written
@@ -485,7 +486,7 @@ function mountChatActionsMenu() {
           label: "ph:arrows-in Compress the earlier messages",
           group: "chat",
           title: "Summarise the earlier messages",
-          run: () => compressChatContext(),
+          run: () => lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed())),
         },
         { ...featureModelMenuItem("chat"), group: "chat" },
         //: The way into Activity when nothing runs: its status slot appears only while something does (HR6).
@@ -515,7 +516,7 @@ function mountChatActionsMenu() {
           },
         },
         { ...appLinkMenuItem("chat", () => chatConv.id), group: "keep" },
-        { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => deleteCurrentChat() },
+        { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => chatWriteRecord("deleteCurrentChat") },
       ],
       "More actions for this conversation"
     )
@@ -548,43 +549,6 @@ function chatTranscriptText() {
 // every turn: `chatSummary` only changes what `chatHistoryToSend` hands the
 // model, so Undo is one assignment.
 
-// How many turns to leave alone at the end. Compressing the exchange you are
-// still in the middle of is how a summary loses the thing you are talking
-// about right now.
-const KEEP_RECENT_TURNS = 2;
-
-async function compressChatContext() {
-  const covered = chatConv.turns.length - KEEP_RECENT_TURNS;
-  if (covered < 2) {
-    // A reply to the person's own click, so muted notifications do not hide it (L-chat-706).
-    toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
-    return;
-  }
-  // The review opens at once and says it is working: the summary can take a minute.
-  const panel = $("chat-compress-panel");
-  const apply = $("chat-compress-apply");
-  $("chat-compress-text").value = "";
-  $("chat-compress-stats").textContent = "Reading the earlier messages.";
-  panel.classList.remove("hidden");
-  setBusy(apply, true, "Summarising…");
-  try {
-    const result = await apiJson("/chat/compress", {
-      method: "POST",
-      body: JSON.stringify({ history: chatConv.turns.slice(0, covered) }),
-    });
-    // Cancelled while it ran: the summary is not wanted any more.
-    if (!panel.classList.contains("hidden")) showCompressReview(result, covered);
-  } catch (error) {
-    panel.classList.add("hidden");
-    const said = error?.message || voiceLine("failed", "summarise this conversation");
-    // The model being off is not a fault to report: say so and lead to the model picker.
-    if (error?.status === 503) toastAction(said, "Open Settings, Models", () => openSettingsModal("models"));
-    else toast(said);
-  } finally {
-    setBusy(apply, false);
-  }
-}
-
 function compressSizeText(n) {
   return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
 }
@@ -601,6 +565,7 @@ function showCompressReview(result, covered) {
     `(was ${compressSizeText(result.chars_before)}). Edit it if it missed something.`;
   panel.classList.remove("hidden");
   panel.dataset.covered = String(covered);
+  panel.conv = chatConv;
   box.focus();
 }
 
@@ -620,6 +585,7 @@ function applyCompression() {
 function renderCompressionState() {
   const badge = $("chat-compressed");
   if (!badge) return;
+  if ($("chat-compress-panel").conv !== chatConv) $("chat-compress-panel").classList.add("hidden"); // that chat was left
   badge.classList.toggle("hidden", !chatSummary);
   if (chatSummary) {
     setLabel(badge.firstElementChild, `ph:arrows-in first ${chatSummary.covered} summarised`);

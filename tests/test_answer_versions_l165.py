@@ -58,6 +58,17 @@ def test_versions_are_capped_and_each_text_bounded(client):
         assert last["versions"][-1]["text"] == "new"
 
 
+def test_editing_a_regenerated_answer_edits_the_version_the_pager_opens_on(client):
+    """The edit reached the answer and not its version, so the reopened chat drew the words from before it."""
+    cid = client.post("/conversations", json=_turn()).json()["id"]
+    client.put(f"/conversations/{cid}/turns/last", json=_turn(answer="second take", prior_versions=[_snap("first take")]))
+    edited = client.put(f"/conversations/{cid}/turns/0/answer", json={"content": "mended"})
+    assert edited.status_code == 200
+    last = client.get(f"/conversations/{cid}").json()["messages"][-1]
+    assert last["content"] == "mended"
+    assert [v["text"] for v in last["versions"]] == ["first take", "mended"]
+
+
 def test_the_pager_shows_only_on_a_turn_with_more_than_one_version():
     js = app_js_text()
     assert "answer-version-pager" in js

@@ -53,7 +53,7 @@ def test_send_is_the_one_filled_button():
 def test_a_saved_turn_with_only_thinking_says_it_stopped():
     js = frontend_text("chat-list.js")
     rule = js.split("replaySavedAssistantMessage.ended = ")[1].split("\n};")[0]
-    assert "message.content ||" in rule and "!message.thinking" in rule and "!message.steps?.length" in rule
+    assert "message.content ||" in rule and "message.stopped || message.thinking || message.steps?.length" in rule
 
 
 def test_stopped_stays_in_the_phone_foot():

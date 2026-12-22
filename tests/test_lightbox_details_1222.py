@@ -70,5 +70,5 @@ def test_a_recording_plays_and_stops_with_the_file():
 def test_an_answer_for_a_file_paged_away_from_is_dropped():
     """Paging fast, the first picture's late decode drew over the second."""
     shown = VIEW[VIEW.index("async function showPicture(") :][:900]
-    assert shown.index("if (lb.items[lb.index] !== item) return false;") < shown.index('lb.img.classList.toggle("hidden", !ok)')
-    assert "if (forIndex !== lb.index) return;" in VIEW
+    assert shown.index("if (showing !== lb.showing) return false;") < shown.index('lb.img.classList.toggle("hidden", !ok)')
+    assert "if (!found || showing !== lb.showing) return;" in VIEW and "const showing = (lb.showing = {});" in VIEW

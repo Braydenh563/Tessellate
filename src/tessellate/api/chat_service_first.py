@@ -185,7 +185,9 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
     """The preview of a parsed act: the line and the card that waits for Confirm
     or a typed yes (`ai/consent.py`); no act runs before one."""
     if parsed.get("chat") == "this chat" and req.body.chat_id:
-        parsed = {**parsed, "chat": str(req.body.chat_id)}  # the page names the open chat (L-chat-346)
+        parsed = {**parsed, "chat": str(req.body.chat_id), "open_chat": True}  # the page names the open chat (L-chat-346)
+    if req.body.notes_only and parsed["intent"] in ("chat_rename", "chat_pin"):
+        parsed = {**parsed, "in_ask": True}  # Ask has no chat of its own (L-chat-2427)
     if parsed["intent"] == "study_open" and parsed.get("kind") == "deck" and (said := _deck_review_events(req, parsed)):
         yield from said
         return

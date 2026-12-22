@@ -412,8 +412,8 @@ def record_revision(
     it: saves within `quiet_seconds` of each other are one sitting and leave
     that row alone, however many there are. A sitting gets a further row only
     when the text now standing would otherwise be lost: a save that cuts much
-    of it (`_cuts`), a change of hand (`source`), or a restore. At most `keep`
-    unnamed rows stay, oldest dropped first; named versions are never dropped.
+    of it (`_cuts`), a change of hand (`source`), or an AI edit or a restore,
+    each one act with a row of its own. At most `keep` unnamed rows stay, oldest dropped first; named versions are never dropped.
 
     Never raises: a history that fails to record must not fail the save.
     """
@@ -422,7 +422,7 @@ def record_revision(
             select(DocumentRevision).where(DocumentRevision.document_id == document.id)
             .order_by(DocumentRevision.id.desc()).limit(1)
         ).first()
-        if latest is not None and not latest.name and source == latest.source and source != "restore":
+        if latest is not None and not latest.name and source == latest.source == "edit":
             now = utcnow()
             #: Both made naive before comparing: SQLite reads back naive values,
             #: and a mixed comparison raises.

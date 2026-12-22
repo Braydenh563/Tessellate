@@ -207,7 +207,7 @@
     const preview = $("doc-preview");
     if (!preview) return;
     preview.addEventListener("scroll", () => {
-      scheduleDocOutlineSpy();
+      if (docView === "rendered") scheduleDocOutlineSpy();
       if (docScrollDriver && docScrollDriver !== preview) return;
       syncDocScroll(preview);
     });

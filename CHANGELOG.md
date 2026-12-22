@@ -140,6 +140,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: a rename rewrites only the links that read as that item, leaves code, private notes and board text boxes as written (and says so), and matches accented names in any case.
 - Links: the rewrite and its Undo are each one step, all or nothing (2,000 notes in about 6 seconds).
 - Links: making one mind map private no longer breaks Connections and "Referenced by" for every note.
+- A list inside a list is drawn as one, in notes, documents, answers and shape labels: a point under step 1 no longer takes the number 2, and a tick strikes its own task only.
+- Chat: an answer that has just arrived has Edit in its menu (it came only when the chat was reopened), and an edited answer that has versions keeps the edit when the chat is reopened; Edit always works on the latest version.
+- Undo after deleting the chat you were reading opens it again, not only its row in the list; on a phone a note attached to a question is no longer half covered by the question.
+- Phones: Escape closes the list of chats, categories or documents again once Settings has been opened, and the box for editing a question is as tall as its words
+- Searching a month lists the notes that say this one or one to come, not a note dated in an earlier year
+- The code editor's split view: opening another document closes it (typing in the second half went into the document just opened), a blank page keeps its split and its letters in order, both halves share their colours and word wrap, Tab, the comment and delete-line keys and several cursors work in the second half, and the status bar counts the half being typed in
+- Note groups: Show its notes finds a group named with quote marks or a comma, renaming or deleting the group on screen updates the Notes box, Undo still works after a delete was undone, and a category that could not be added no longer stays ticked.
+- On a phone, a row's menu, its questions and Undo no longer shut the list they came from (chats, categories, documents), and choosing or starting a document shows it instead of leaving the list over it.
+- Chat: a question you send, or edit and resend, while reading further up is shown with its answer; the page stayed where it was, with both out of sight.
+- Chat: your picture shows once beside a question after a reload, not twice.
+- Reloading the page while an answer is being written keeps the words it had, with Continue, instead of losing the answer. Messages still waiting come back in the box, and a new chat gets its short name again after its first answer.
+- "Rename this chat" or "pin this chat" in Ask says the chat is the one open in the Chat tab, or that none is open there (L-chat-2427).
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
@@ -660,6 +672,93 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: an attached note, document or file is what the answer is read from: 'what is the hydration' with the method attached no longer answers another note's figure. A question about something it does not hold, or past it, still searches.
 - Chat: the Evidence trail says 'Read only what you attached' only when nothing else was read; otherwise 'Read what you attached, then searched your notes'.
 - Chat: 'what does my private note say' is answered by the app, model or none: 'I never read private notes. You have 1', with a link to it.
+- Library: one failed refresh no longer empties the Images or Files gallery (the rows it had stay, and a first look that fails in part says so), and a bulk tag the server refuses keeps the tag sheet and the words typed in it.
+- Ask on a phone: the end of a long question stops before the Clear button instead of running under it, and Stop before the first word leaves no blank card.
+- Chat on a phone: the Chats sheet shows as many chats as fit and the link to all of them; it showed two over an empty sheet.
+- Chat and Ask: a pasted link or a long word wraps inside its bubble on a phone; it ran out of it and was cut off.
+- Chat: the summary Compress writes is offered over the chat it was made from only; opened over another chat, it could be used there.
+- Chat: a half-written message is still in the box after a reload. A private chat's is never kept.
+- Chat: a question the model failed on is still in the chat after you open another one or reload.
+- Chat: a question that a reload or an error left without an answer says so when the chat is opened again. It showed an empty card.
+- Notes, Ask history: Pin and Delete work from the keyboard. Enter on them opened the question instead.
+- Notes, Ask history: Show more pressed twice adds one page once, the newest search is the one shown, and pinning or deleting a row keeps the list and the keyboard's place.
+- Escape and Ctrl+. stop an answer in Ask as they do in Chat, and Ctrl+. in Chat holds the queued messages, as Stop does.
+- Notes, Ask: Stop and New chat leave the keyboard in the question box, not at the top of the page.
+- Notes, Ask: coming back to Ask keeps the question that failed, and a talk closed with New chat stays closed after a reload.
+- Notes, Ask: an answer opened from history is the one its menu saves, a follow-up is asked after it, and it keeps its menu after a reload. Opening one no longer writes over an answer being written.
+- Notes, Ask: the next questions under an answer are that answer's own. Late ones of the question before no longer join them.
+- Notes, Ask: a question that is stopped or fails no longer says it is searching for good, a first one can be asked again, and New chat ends the answer being written.
+- Notes, Ask: "What tags do I use?" and the other counted answers draw their chart again.
+- Chat: Rewrite this shorter and Explain it more simply work on the answer they are pressed on. Further up a chat they rewrote the last one.
+- Chat: deleting a chat while it is being answered ends that answer. It said the reply would appear there, then that the turn could not be saved, and a waiting message went into the next chat.
+- Chat: while one chat is being answered, the messages of another can be edited, deleted and asked again. Edit and Delete did nothing, Regenerate said to wait for an answer that was elsewhere, and the jump button said Still writing. During this chat's own answer Edit and Delete now say why they wait, and closing the window asks while any chat is still answered.
+- Chat: Stop during Regenerate from here puts the old answer back. The question stood with nothing under it, and with another chat opened meanwhile the old answer appeared there.
+- Chat: a question asked again or edited keeps the notes, pictures, files and maps it was sent with. Regenerate from here and Edit dropped them, from the saved chat too, and sent what was attached for the next message instead.
+- Chat: a half-typed message stays in the box when you press Regenerate, a follow up, a skill or Rewrite this shorter. Each emptied it.
+- Chat: a message with a picture or a file is sent once, into its own chat. A second Enter during the upload sent it twice, and opening another chat meanwhile put it there; now the words come back to the box with a line saying why.
+- Chat: after a message sent with Plan mode on, or with a selection or a web page attached, the next message is answered. Every later one in that chat waited in the queue for good.
+- Chat: opening a second chat while the first is still loading stays on the second. The slow one took the screen back when it arrived, over a new chat too.
+- Chat: messages waiting under an answer stay with their chat. Opening another chat listed them there and sent them into it; now they are back when you come back, and held if the answer has ended since.
+- Chat: an answer still being written for one chat writes nothing into another. "The model is writing…" stood under a new, empty chat for good, a failed chat's red line stayed under the next one, and a typed yes in the next chat ran what the chat before had offered.
+- Chat: coming back to a chat whose answer is still being written shows the question once with Stop and the timer, and the next question knows that answer; it drew the question twice with an empty answer between and could not be stopped. Two chats can be answered at once and each is come back to.
+- Chat: Edit this answer saves to the answer it was opened on after a message above was deleted (it wrote over the next answer), and a second edit, Copy, Read aloud and Save as a note use the words as they now stand.
+- Chat: deleting a message that failed removes only that message; it used to delete the next saved exchange. Fork, Regenerate, follow-up chips and act cards after a failed message land on their own turn too.
+- Chat: Try again on a question that failed adds its answer to the chat; it used to be saved over the answer before it, which was gone after a reload. Pressed further up the thread it asks its own question, not the last one.
+- A new document has its own address once you type in it. A reload used to open the document you had open before, and Back skipped a page.
+- On an empty notebook Chat said one other item mentioned your question: it was the question itself. Asking again no longer counts as writing about it, and words like what and about no longer match.
+- A document with properties opens with the caret in its words, and Ctrl+Home and Enter in the title go there too. The caret sat on the hidden first line, where one letter typed turned the properties into text.
+- The Back to top arrow goes when a long document gives way to a short one. It stayed over a page with nothing to scroll.
+- The line being typed stays on screen when the document editor gets shorter, as when a phone's keyboard opens or a window is made smaller.
+- Find anything's row of kinds fits again when the window changes width. It kept the chips that fitted the width it opened at.
+- The document command "Comment on the selection" leaves a remark on the words chosen. It wrapped the whole paragraph in a hidden HTML comment, which is what Ctrl+/ does and is now listed as "Hide the line as a comment".
+- Enter in the word-count goal box sets the goal.
+- The open document's tab stays in view in the editor's tab strip when the window narrows or it is opened from the list.
+- Find anything: the kind chips count the words in the box while a kind is chosen (no more "Notes 0" over ten notes), a kind another page asked for does not stay on, and typing "find anything" in Ctrl+K opens it.
+- Ctrl+K: a word found only in an act's example no longer puts "Delete a tag" above the notes with that word, and a sentence reaches Chat whole.
+- Ctrl+K: a sentence typed and entered in one go waits for its reading, so "remind me to water plants tomorrow at 9am" sets the reminder.
+- Opening the Library, the graph or a board from Ctrl+K moves the focus into it instead of leaving it on the old tab.
+- Settings, Adapt to me can be opened from Ctrl+K.
+- Document tables in Live: Home, End, Backspace and Delete stay inside the cell, a typed | is text, a selection over several cells clears them and keeps the grid, and words in a cell can be selected with the mouse.
+- The Outline no longer lists the last line of the properties block as a heading, in the editor and in the Library's contents.
+- Read view: the Outline, the trail and a heading picked by name scroll the page and mark where it is, and Edit opens where you read to.
+- Code editor: Debug with no Python package says so instead of running for good, the Debug tab is drawn whenever it is shown, and Stop and the step buttons keep the keyboard's place.
+- Code editor: the run panel no longer covers the Activity window, menus and dialogs that open over it.
+- Code editor: a file opened again keeps its own breakpoints; they were gone from the gutter and the next key saved the empty list.
+- Document history: the panel follows the document on screen (it kept the last one's versions, and Restore answered with an error), and a restore saves the words typed last first.
+- Documents: Ctrl+Z in the editor takes back a restored version, a rename or an attached link when that is the newest step, as the history panel promises; it reached only the typing.
+- Documents: leaving a document binned elsewhere runs on the list's own event, one shared name fewer; the word menu's learned weights are listed among the writes with no Undo.
+- Documents: History keeps the text from before you sat down to write. Each autosave wrote over the last kept version, so two saves into today yesterday's page was nowhere; an AI edit and a restore each keep a version of their own too.
+- Tests: the document save, conflict, lock, word-menu and file-type harnesses carry what the code now calls (`docEolApply`, `docTuneSeen`, the retry offer's own function, the `DOC_CM_STREAM` table); what they check is unchanged.
+- Documents: an open document's tab takes a new name at once when it is renamed from its row's menu, and goes when it is binned; both waited for the next document to be opened.
+- Documents: a document binned from the Library or another window leaves the editor when you come back to Documents; it stayed open and every word typed into it was refused as in the bin.
+- Documents: deleting or archiving the open document opens another; opened by a click, it stayed on screen with nothing behind it, and the next key made a duplicate. Words typed in the last second are saved first, also by the page menu's Delete and by Archive, so Undo brings them back.
+- Documents: words typed while another document is on its way (a slow server) are saved to the document they were typed in; opening another while a new page was still being made saved that other's text as a second document and lost the words.
+- Documents: what the word menu learned while you type no longer raises "Word tune: 3 items to 4 items" with an Undo over the writing.
+- Documents: the arrow keys keep their focus on the open-documents tabs, so a second arrow, and Delete, work (the strip was redrawn under the focus after the first).
+- Recordings: Play on a file that cannot be played says so; it did nothing at all.
+- Library, Skills: deleting a skill is one step to undo (the second Ctrl+Z deleted it again), its Undo leaves the skills you made since where they are, and the cards follow an undo. The same holds for every list kept in Settings.
+- Images and Files: an upload finishing, or the list's own refresh, no longer takes away the name, description or text you are typing on a card; the list redraws when you leave the field.
+- Notes: selecting all with the keyboard, or any redraw of the list, leaves the focus on the row control you were using.
+- Notes: Home from the end of a long list goes to the first note, not to the fiftieth.
+- Notifications: Undo can be pressed after you move a note to the bin on a phone. The next note taking the focus, or an older notice stacked behind, no longer fades the new one and lets taps through it.
+- Add a note and Quick note: words, list items and pictures added while a save is away stay as the next note instead of going with the saved one, and a finished save no longer pulls the focus out of whatever you moved on to.
+- Add a note: switching a note to a to-do list and back no longer writes each line twice.
+- Notes: words typed while an open note is being saved keep its form open, a second Ctrl+Enter does not send it again, and a form opened on another note meanwhile stays. Take theirs leaves nothing of the refused edit behind.
+- Images and Files: a description or a text the server refused goes back to the saved words on the card; the refused words stayed as if saved.
+- Images and Files: a space and a new line (Shift+Enter) can be typed in a picture's description and in its text; the card took the key and the words ran together.
+- Images: the search box finds a picture by the text the vision model read in it, as its placeholder says; only the other reader's text was searched.
+- Capture: a file the server refused after the note was saved can be sent again from its notice; it was dropped with only a passing message.
+- Capture: pressing Save again after the server refused a note sends its picture once; each press left another copy in the Library.
+- Capture: words typed (and a picture added) while a note is still being saved stay in the box as the next note; they were emptied with the saved one.
+- Searching Contacts, Documents or the Library by meaning shows the answer to the words in the box; a slow answer to earlier letters no longer replaces it.
+- Boards: Undo of a bulk delete brings back the boards that went; when one was refused it named the wrong ones.
+- Bookmarks: Redo of a delete takes only the bookmarks Undo brought back; with two copies of one address saved it took the kept copy too. A bookmark the server refused to delete no longer comes back twice on Undo.
+- Library: Archive, Restore, Unarchive and a file's Delete say done only when the server did it, and a picture or file it refused to delete stays on the grid with its tick.
+- Library: a selection in All, Images, Files and Bookmarks is of what the list shows, as in Notes: a ticked row that a search, a kind, a folder or the switch to Files hides leaves it, so Delete never takes what is out of sight.
+- Picture viewer: closing it or moving to the next file with a half-typed file edit asks "Discard your changes to this file?" instead of dropping the text.
+- Picture viewer: a file that answers late (a slow PDF, a locked one) no longer draws its name, facts and page stepper over the picture paged to since, and its pages are never drawn twice.
+- Picture viewer: Delete takes the picture out of the viewer (the next one shows, the strip and the count follow, the last one closes it), and the gallery behind follows a rename or delete.
+- Library, Images and Files: the six-second look no longer swaps the rows out from under the tiles, so a flag or star shows at once and a deleted picture leaves the grid; a rename or mark made elsewhere now redraws.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

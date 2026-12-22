@@ -626,7 +626,8 @@
         run: () => openNewMeeting({ title: String(read.title) }),
       };
     }
-    if (qaIntent(state.reading, "find") && read.about) {
+    //: "find anything" is the command's own name, not a search for the word "anything" in the notes.
+    if (qaIntent(state.reading, "find") && read.about && !/^(any|every)thing$/i.test(read.about)) {
       return {
         group: "Do it",
         label: `ph:magnifying-glass Search notes for: ${String(read.about).slice(0, 60)}`,

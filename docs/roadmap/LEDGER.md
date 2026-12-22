@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
-| chat | 0 | 3 | 5 | 0 | 51 | 8 |
+| chat | 0 | 5 | 5 | 0 | 51 | 10 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 8 | 0 | 2 | 2 | 8 |
 | mindmap | 0 | 0 | 0 | 1 | 8 | 0 |
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 26 | 1 | 9 | 60 | 27 |
-| all | 0 | 46 | 7 | 15 | 232 | 53 |
+| general | 0 | 32 | 1 | 9 | 60 | 33 |
+| all | 0 | 54 | 7 | 15 | 232 | 61 |
 
 ## Dispatch
 
@@ -113,6 +113,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1778** `general` blocked-hardware, L: Lag: a tab switch forces layout in a ResizeObserver callback and the tab onclick, and long style/layout frames with no script, on a real desktop (2560x1504 at dpi 192). From owner 2026-12-21 desktop log 00:35-00:57Z. Evidence: bundle.js ResizeObserverCallback 88-117ms (forced layout 68-103ms) on every tab switch; phone-shell.js tab onclick 75-116ms (forced layout 36-98ms); frames of 600-1224ms with no script over 5ms (style/layout); input 440-1056ms waiting on style; atlasTailFrame 2.3-3.4ms at 43-61/s Partly 2026-12-21 (w-general9, 43e7322b): once Settings has been open, its ResizeObservers fired on every tab switch; closed Settings is now skipped, 12 switches at 4x: forced 182 to 82 ms, RO 56 to 26; phone-shell tab onclick 53-62 ms with 0 forced at 4x (401 notes); left: switchTab's timer 28-33 ms forced per switch, the 600-1224 ms style frames not reproduced here. Partly 2026-12-21 (w-perf14, 2,000 notes, 2560x1504 dpr 2): the Graph warm's 8 bands each held 12 times the pixels they were sized for (timer tasks 34 to 300 ms at 4x); bands are now sized by device pixels (`gcBands`, 89 here), 10 to 31 ms each at 4x, a build's first band about 200 (it sizes the canvas). Left: the second Graph visit's input is still 585 to 845 ms at 4x, 1,151 at 6x, nearly all Commit (384 to 741 ms), which scales with canvas pixels under headless software compositing; needs the owner's GPU desktop to tell. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real Windows desktop (Win32 window, snap, job objects, notifications or the owner's own Windows trace); this Linux container has Chromium only, no Windows webview or OS shell.
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
+- [ ] **L-general-2784** `general` open, S: Two changes to the skills list within 2.5 seconds are one undo. From bug hunt 2026-12-22. Evidence: Settings, Skills: delete one skill and duplicate another at once, Ctrl+Z undoes both; settings-data.js
+- [ ] **L-general-2785** `general` open, S: A 'could not save' toast stays after the save has gone through. From bug hunt 2026-12-22. Evidence: fail one save, let the retry succeed: the error toast is still up beside 'Saved'
+- [ ] **L-general-2786** `general` open, S: A note that holds a command's words stands above the command in the palette. From bug hunt 2026-12-22. Evidence: write a note with a command's name in it, Ctrl+K, type the command's name: the note is first and Enter opens it
+- [ ] **L-general-2787** `general` open, S: The companion and the back-to-top button can cover controls. From bug hunt 2026-12-22. Evidence: the companion over the Ctrl+K button, the sidebar's heading and the document title; the back-to-top button over text at 390
+- [ ] **L-general-2788** `general` open, S: Verify first: undo of an image's rating or flag after the gallery has read again writes to the old row. From bug hunt 2026-12-22. Evidence: from reading the code, not reproduced
+- [ ] **L-general-2789** `general` open, S: Library, Attach from Library lists only the first page of files. From bug hunt 2026-12-22. Evidence: from reading the code: the picker asks /media once and has no next page
 - [ ] **L-general-3211** `general` open, M: The home page opens with about 50 requests, one of them (/goals) sent twice: fold the small home reads into one answer. From hub 13 speed worker, 2026-12-22. Evidence: scratchpad measure at start: 50 requests on 2,000 notes with four widgets shown; dashboard.js:522 and :753 ask /goals twice under cacheMs 4000
 - [ ] **L-general-3212** `general` open, M: Duplicating a note blocks the page for a second and a half on a slow computer. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/entry-menu.js:448 fillEntryMenu.duplicate; long tasks 1,526 ms at 4x CPU, 4.9 s to quiet on 2,000 notes
 - [ ] **L-general-3190** `general` open, M: Sync does not carry spaces: a note from a space the other computer lacks lands in its default space. From w-sync-1222. Evidence: src/tessellate/entry/sync_segments.py:193, 1 space
@@ -499,6 +505,8 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2950** `general` open, S: Numbers you keep: read figures under a heading that names them. From Numbers you keep, step 1. Evidence: "Weight", then "Mon 82.4" and "Tue 82.1" on their own lines, gives no reading; each line has to hold the name
 - [ ] **L-general-2951** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px
 - [ ] **L-chat-2426** `chat` open, S: The how-to answer for adding a reminder no longer names Magic add: test or help topic to agree. From agent run 1222 (chat missing part). Evidence: tests/test_composer_owner_1017.py::test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it expects 'Magic add'; fails at 0854925459
+- [ ] **L-chat-2428** `chat` open, S: Verify first: Regenerate on a skill run or on a message with a selection re-sends only the words shown. From bug hunt 2026-12-22. Evidence: from reading the code, not reproduced
+- [ ] **L-chat-2429** `chat` open, S: The first question of a new chat is sent without its chat id. From bug hunt 2026-12-22. Evidence: the server cannot leave the chat being written out of 'other items mention it'; chat_elsewhere.py now drops a chat that holds only this question, a chat id would settle it
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 - [ ] **L-general-3173** `general` open, S: A private note's file name is sent to the paired computer in plain text while its sealed bytes stay home. From w-private-1222. Evidence: src/tessellate/entry/sync_extras.py:260 file_state sends att.filename while the vault is open; file_bytes keeps the sealed bytes home

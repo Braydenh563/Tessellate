@@ -471,14 +471,16 @@ async function askReloadAnswer(asked) {
   let kept = null;
   try { kept = JSON.parse(sessionStorage.getItem("ask-open-question") || "null"); } catch {}
   const question = kept?.q;
-  if (!question || $("ai-answer")?.textContent.trim()) return;
+  //: Nor over a question typed or failed since (the box says it).
+  const busy = () => $("ai-answer")?.textContent.trim() || $("question")?.value?.trim();
+  if (!question || busy()) return;
   const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
   //: Only a turn written for this ask: an answer that was never saved (a quiz reply, a private turn) must not
   //: bring back an older turn that asked the same words, which read "asked 13h ago" under a fresh answer
   //: (L-chat-694). A minute of slack for the clocks of the page and the server.
   const since = (kept.at || 0) - 60000;
   const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
-  if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
+  if (turn && !busy() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
 //: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the

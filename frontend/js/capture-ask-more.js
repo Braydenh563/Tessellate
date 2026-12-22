@@ -157,16 +157,17 @@ function focusCaptureBox() {
   else box?.focus();
 }
 
-function resetCaptureForm(contentBox, titleBox) {
-  contentBox.value = "";
-  if (titleBox) titleBox.value = "";
+//: `left` is what was typed while the save was away (`heldOffline.left`, capture-save.js): it stays, as the next note.
+function resetCaptureForm(contentBox, titleBox, left = {}) {
+  contentBox.value = left.content || "";
+  if (titleBox) titleBox.value = left.title || "";
   renderEntryAttachmentChips();
   autoGrow(contentBox); // the box shrinks back with its content
   // It's saved for real now: the words, the title and the tags.
   for (const key of ["captureDraft", "captureDraftTitle", "captureDraftTags"]) prefs.remove(key);
   createNoteSafely.lock?.reset();
   $("entry-count").textContent = "0 words";
-  $("entry-tags").value = "";
+  $("entry-tags").value = left.tags || "";
   $("entry-category").value = "";
   captureDocuments.clear();
   renderCaptureDocuments();
@@ -178,6 +179,9 @@ function resetCaptureForm(contentBox, titleBox) {
   // on every save: the composer resets before the uploads finish, by
   // design. `saveEntryAsDraft` clears it explicitly instead, below.
   renderCaptureFiles();
+  if (!left.content) return;
+  contentBox.setSelectionRange(left.content.length, left.content.length);
+  contentBox.dispatchEvent(new Event("input", { bubbles: true })); // counted, and kept as the draft
 }
 
 function clearCaptureTagSuggestions() {
@@ -490,7 +494,8 @@ function clearAskAnswerFoot() {
   //: (the owner, INBOX 593: "the warning message appeared before the ai had
   //: even finished thinking").
   $("ai-answer")?.parentElement?.querySelector(":scope > .answer-support")?.remove();
-  $("ask-answer-related")?.replaceChildren();
+  for (const id of ["ask-pre", "ask-notes", "ask-chart", "ask-answer-related"]) $(id)?.replaceChildren();
+  $("ask-chart")?.classList.add("hidden");
   $("ask-answer-sources")?.replaceChildren();
   $("ask-why")?.replaceChildren();
   $("ask-why")?.classList.add("hidden");
@@ -506,6 +511,8 @@ function stopAnswer() {
 }
 
 function newChat() {
+  stopAnswer();
+  try { sessionStorage.removeItem("ask-open-question"); } catch {} // a reload keeps it new (`askReloadAnswer`)
   conversation = [];
   askTrail = [];
   askTrailPending = null;
@@ -514,6 +521,7 @@ function newChat() {
   clearAskAnswerFoot();
   $("chat-results").classList.add("hidden");
   $("ask-idle")?.classList.remove("hidden");
+  if (document.activeElement === $("new-chat-btn")) $("question").focus(); // it hides under the keyboard
   $("new-chat-btn").classList.add("hidden");
   $("ask-status").textContent = "";
   $("question").value = "";
