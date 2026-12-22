@@ -176,6 +176,7 @@ def package(monkeypatch, tmp_path):
     module.RapidOCR, module.__file__, module.started = RapidOCR, str(tmp_path / "rapidocr" / "__init__.py"), started
     monkeypatch.setitem(sys.modules, "rapidocr", module)
     monkeypatch.setattr(ocr_rapid.bundled, "folder", lambda pin_id: None)
+    monkeypatch.setattr(ocr_rapid, "_load_failed", False)
     ocr_rapid.reader.cache_clear()
     yield module
     ocr_rapid.reader.cache_clear()

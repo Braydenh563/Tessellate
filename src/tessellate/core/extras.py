@@ -1182,6 +1182,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # The readers' children started with the old sys.path and PATH:
             # the next file starts fresh ones that see the new package.
             parse_guard.stop_all()
+            ocr.forget_load_failure()
     except (OSError, subprocess.SubprocessError):
         # See `_run_uninstall`'s except block: same CodeQL
         # `py/stack-trace-exposure` shape, same fix: full detail to the log,

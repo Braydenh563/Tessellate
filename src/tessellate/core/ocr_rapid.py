@@ -98,10 +98,33 @@ class Page:
         return x0, y0, x1, y1
 
 
+class LoadFailed(RuntimeError):
+    """The models, or what runs them, would not load: every read would fail the same way."""
+
+
+#: Set by the app's own process when a read came back `LoadFailed` (reads run in a child process,
+#: whose own memory the app never sees). A look at the files cannot tell: a damaged model can be
+#: the right size.
+_load_failed = False
+
+
+def load_failed() -> None:
+    global _load_failed
+    _load_failed = True
+
+
+def forget_load_failure() -> None:
+    """After an install: the files may be whole now, so the next read tries again."""
+    global _load_failed
+    _load_failed = False
+    reader.cache_clear()
+
+
 def available() -> bool:
     """Whether RapidOCR can read here (a look, not an import): installed, not turned off in Packages,
-    with the models it came with and what runs them (RapidOCR 3 does not bring ONNX Runtime itself)."""
-    if bundled.switched_off("rapidocr") or bundled.damaged("rapidocr"):
+    with the models it came with and what runs them (RapidOCR 3 does not bring ONNX Runtime itself),
+    and not already found unable to load them."""
+    if _load_failed or bundled.switched_off("rapidocr") or bundled.damaged("rapidocr"):
         return False
     return any(_here(name) for name in MODULES) and _here("onnxruntime")
 
@@ -117,8 +140,10 @@ def missing() -> tuple[str, str, str]:
     """Why `available` says no: the reason, what to do about it, and that as one word."""
     if bundled.switched_off("rapidocr"):
         return "RapidOCR is turned off.", "Turn it on in Settings, Packages", "turn_on"
-    if bundled.damaged("rapidocr"):
+    if bundled.damaged("rapidocr") or (_load_failed and bundled.extra_bundled("rapidocr")):
         return "The RapidOCR files that came with the app are missing or damaged.", "Install Tessellate again", "repair"
+    if _load_failed:
+        return "RapidOCR's files are missing or damaged.", "Reinstall it in Settings, Packages", "repair"
     return "RapidOCR isn't installed.", "Install it in Settings, Packages", "install"
 
 
@@ -301,10 +326,17 @@ def forwards(text: str) -> str:
 
 
 def read_page(path: Path) -> Page | None:
-    """Everything on one picture, or None when RapidOCR cannot run or cannot open it."""
+    """Everything on one picture, or None when RapidOCR cannot open or read it. `LoadFailed` when
+    it cannot start at all, which is not this picture's fault."""
     picture = _Turner(path)
     try:
         usual = reader()
+    except MemoryError:
+        raise
+    except Exception as exc:
+        logger.warning("RapidOCR could not load", exc_info=True)
+        raise LoadFailed(str(exc)) from None
+    try:
         found = picture.read(usual, 0)
     except Exception:
         logger.warning("RapidOCR failed for %s", path.name, exc_info=True)

@@ -569,13 +569,31 @@ def _tesseract_modules():  # noqa: ANN202
     return pytesseract, Image
 
 
+def forget_load_failure() -> None:
+    ocr_rapid.forget_load_failure()
+
+
+def _read(read_with, image_path: Path, choice: str, *extra):  # noqa: ANN001, ANN202
+    """One read by the settled engine, None when it failed. A RapidOCR that cannot load is
+    remembered (`available`), and an installed Tesseract reads instead unless RapidOCR was named."""
+    picked, language = _settle(choice)
+    if not picked:
+        return None
+    try:
+        return read_with(image_path, picked, language, *extra)
+    except ocr_rapid.LoadFailed:
+        ocr_rapid.load_failed()
+        if choice == "rapidocr" or not _tesseract_ready():
+            return None
+        return read_with(image_path, "tesseract", effective_language(), *extra)
+
+
 def extract_text(image_path: Path, choice: str = "") -> str | None:
     """OCR text for one image file, "" when there is none in it and **None when
     it could not be read** (no engine, a corrupt image, a reader that failed):
     a caller stores the first and never the second. Never raises. `choice`
     names an engine (`engine()`)."""
-    picked, language = _settle(choice)
-    return _read_text(image_path, picked, language, _PAGE_MODES) if picked else None
+    return _read(_read_text, image_path, choice, _PAGE_MODES)
 
 
 def failed_read_reason(choice: str = "") -> str:
@@ -587,8 +605,7 @@ def extract_region_text(image_path: Path, choice: str = "") -> str | None:
     """`extract_text` for a drawn region: a crop is one block, so Tesseract is
     asked for a single uniform block first and for sparse text second. Another
     engine reads exactly as `extract_text` does."""
-    picked, language = _settle(choice)
-    return _read_text(image_path, picked, language, _REGION_MODES) if picked else None
+    return _read(_read_text, image_path, choice, _REGION_MODES)
 
 
 @parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
@@ -698,8 +715,7 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     size but one. RapidOCR's lines are grouped into the same blocks when it
     is the engine (`ocr_rapid.regions`).
     """
-    picked, language = _settle(choice)
-    return _read_regions(image_path, picked, language) if picked else None
+    return _read(_read_regions, image_path, choice)
 
 
 @parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)

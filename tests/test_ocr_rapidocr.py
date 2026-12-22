@@ -90,6 +90,7 @@ def _install(monkeypatch, module_name: str, reader_cls) -> None:
     monkeypatch.setattr(ocr_rapid, "_paths", lambda module, pack: (Path("lines.onnx"), Path("text.onnx"), None))
     monkeypatch.setitem(sys.modules, module_name, module)
     monkeypatch.setattr(ocr_rapid, "_here", lambda name: name in (module_name, "onnxruntime"))
+    monkeypatch.setattr(ocr_rapid, "_load_failed", False)  # one test's broken reader is not the next one's
     ocr_rapid.reader.cache_clear()
 
 
@@ -421,3 +422,78 @@ def test_an_attachment_read_that_failed_keeps_its_reading(monkeypatch, no_tesser
     with pytest.raises(HTTPException) as raised:
         routes_files._read_locally(None, attachment, page, body, True)
     assert raised.value.status_code == 409 and attachment.ocr_text == "kept"
+
+
+# --- models that will not load ------------------------------------------------
+
+
+class _WillNotLoad:
+    """A damaged model of the right size: there on disk, refused by the runtime."""
+
+    def __init__(self, params=None):
+        raise RuntimeError("invalid protobuf")
+
+
+def test_a_load_failure_is_reported_and_clears_after_a_repair(monkeypatch, no_tesseract, page):
+    _install(monkeypatch, "rapidocr", _WillNotLoad)
+    assert ocr.rapidocr_available()
+    assert ocr.extract_text(page) is None
+    assert not ocr.rapidocr_available() and ocr.engine() == ""
+    assert "damaged" in ocr.unavailable_reason()
+    status = ocr.engine_status()
+    assert status["fix"] == "repair" and status["ready"] is False
+    assert "Reinstall RapidOCR in Settings, Packages" in ocr.unavailable_reason()
+    ocr.forget_load_failure()
+    assert ocr.rapidocr_available()
+
+
+def test_models_that_came_with_the_app_are_repaired_by_installing_it_again(monkeypatch, no_tesseract, page):
+    _install(monkeypatch, "rapidocr", _WillNotLoad)
+    ocr.extract_regions(page)
+    monkeypatch.setattr(ocr_rapid.bundled, "extra_bundled", lambda extra_id: True)
+    assert "came with the app are missing or damaged. Install Tessellate again" in ocr.unavailable_reason("rapidocr")
+
+
+def test_an_installed_tesseract_reads_the_picture_rapidocr_could_not_load_for(monkeypatch, page):
+    _install(monkeypatch, "rapidocr", _WillNotLoad)
+    monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
+    monkeypatch.setattr(ocr, "packages_available", lambda: True)
+    monkeypatch.setattr(ocr, "_preference", lambda name: "")
+    real_text, real_regions = ocr._read_text, ocr._read_regions
+
+    def text(path, picked, language, modes):
+        return "read by tesseract" if picked == "tesseract" else real_text(path, picked, language, modes)
+
+    def regions(path, picked, language):
+        return {"engine": "tesseract"} if picked == "tesseract" else real_regions(path, picked, language)
+
+    monkeypatch.setattr(ocr, "_read_text", text)
+    monkeypatch.setattr(ocr, "_read_regions", regions)
+    assert ocr.extract_text(page) == "read by tesseract"
+    assert ocr.engine() == "tesseract"
+    ocr.forget_load_failure()
+    assert ocr.extract_regions(page) == {"engine": "tesseract"}
+    # Named, nothing is substituted for it.
+    ocr.forget_load_failure()
+    assert ocr.extract_text(page, "rapidocr") is None
+
+
+def test_the_load_failure_travels_back_from_the_reading_process():
+    import pickle
+
+    sent = pickle.loads(pickle.dumps(ocr_rapid.LoadFailed("invalid protobuf")))
+    assert isinstance(sent, ocr_rapid.LoadFailed)
+
+
+def test_an_install_from_packages_forgets_a_load_failure(client, monkeypatch):
+    class Done:
+        def __init__(self, command, **kwargs):
+            self.stdout = []
+
+        def wait(self):
+            return 0
+
+    monkeypatch.setattr(extras.subprocess, "Popen", Done)
+    monkeypatch.setattr(ocr_rapid, "_load_failed", True)
+    extras._run_install(extras.EXTRAS_BY_ID["rapidocr"], reinstall=True)
+    assert ocr_rapid._load_failed is False
