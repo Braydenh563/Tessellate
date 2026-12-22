@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
+from tessellate.entry import task_lines
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
 from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
@@ -153,9 +154,10 @@ class Event:
         elif self.note_id is not None and self.title:
             if self._is_title():
                 #: The row is the note's own first line, so the link wraps all of it; a second, shortened name beside it would say it twice.
-                return f"- [{self.text}](#/notes/{self.note_id})"
+                return f"- [{task_lines.without_marks(self.text)}](#/notes/{self.note_id})"
             tail = f" ([{self.shown or self.title}](#/notes/{self.note_id}))"
-        return f"- {self.text}{tail}"
+        #: "!high" is the row's mark, not its words (L-general-4703).
+        return f"- {task_lines.without_marks(self.text)}{tail}"
 
     def _is_title(self) -> bool:
         """The line is the note's own title (or the words a title-less note is

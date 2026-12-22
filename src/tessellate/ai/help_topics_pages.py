@@ -191,7 +191,7 @@ PAGE_TOPICS: list[dict] = [
         "keywords": ("add a step", "use again", "task notes",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
-            "The smaller things the cards on Notes, Goals and Notes, Tasks can do.\n"
+            "The smaller things the cards on Notes, Goals and lists and Notes, Tasks can do.\n"
             "## On a card\n- Press + Add a step or Add a line at a card's foot to type one. Escape closes it.\n"
             "## Change and clear\n- Click a line's words to rename it. Pasted lines become one line each.\n"
             "- Ctrl+click or Shift+click picks several lines: Done, Move or Delete.\n"

@@ -29,13 +29,13 @@ def test_the_view_is_lazy_and_shown_by_its_event():
     assert 'LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"]' in js
     # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
     assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
-    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)))" in js
+    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(show) && show.drawn)" in js
     assert '"notes-tasks": { tab: "notes", open: () => showNotesSection("tasks")' in js
 
 
 def test_every_write_names_its_line_and_its_words():
     view = frontend_text("tasks-view.js")
-    assert "{ line: task.line, text: task.text, done: box.checked }" in view
+    assert "{ ...named(task), done }" in view
     assert "under_line: task.line, under_text: task.text" in view
     #: The words on screen are text nodes, never markup.
     assert "innerHTML" not in view
@@ -79,7 +79,7 @@ def test_a_task_moves_by_its_grip_and_by_alt_arrows():
     assert "Alt+Up" in guide("note-tasks")
     #: The same move without a drag (WCAG 2.5.7), and the check keeps the row's left edge.
     assert "ph:arrow-down Move down" in view and "ph:arrow-up Move up" in view
-    assert "line.append(label, title, taskGrip(" in view
+    assert "line.append(taskGrip(" in view
 
 
 def test_the_details_sheet_has_a_notes_field():

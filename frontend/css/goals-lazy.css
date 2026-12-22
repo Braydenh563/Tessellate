@@ -339,6 +339,11 @@
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
+/* A task held over another project's card. */
+.task-project.is-drop-into {
+  border-color: var(--accent);
+}
+
 @media (hover: none) {
   .task-line .task-grip {
     opacity: 1;
@@ -518,3 +523,8 @@
 .task-row.is-picked > .task-line { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: var(--radius-sm); }
 
 .row-selectbar .library-contextbar-end { flex-wrap: wrap; }
+
+/* A day the words name, offered as a chip-sized button. */
+.goal-day-offer {
+  align-self: flex-start;
+}

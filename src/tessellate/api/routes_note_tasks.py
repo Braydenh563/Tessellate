@@ -34,7 +34,8 @@ router = APIRouter(prefix="/note-tasks", tags=["note-tasks"])
 
 def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
     tasks = task_lines.parse(text)
-    if not tasks:
+    #: A project made and not yet given a task is a name over an empty box (L-general-4701).
+    if not tasks and not task_lines.is_empty_list(text):
         return None
     for task in task_lines.flat(tasks):
         reminder = due.get(task["text"].casefold())
@@ -114,6 +115,8 @@ def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # 
             raise HTTPException(status_code=409, detail="That task is no longer in the note. Reload to see it.") from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if new == before:
+            return entry, {"before": before, "content": new}
         try:
             editing.update(session, entry, EntryUpdate(content=new))
         except private_space.NeedsKey as exc:
@@ -140,6 +143,10 @@ class RenameIn(_Line):
 
 class ToNoteIn(_Line):
     to_entry: int
+
+
+class NameIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
 
 
 class PriorityIn(_Line):
@@ -173,17 +180,77 @@ def _change(reminder, before: dict, after: dict) -> dict:  # noqa: ANN001
     return {"id": reminder.id, "before": before, "after": after}
 
 
+def _tick_reminders(session: Session, entry_id: int, words: str, tz: int) -> list:
+    """The reminders a ticked task takes with it: a one-off is done, a repeating one rolls to its next time."""
+    moved = []
+    for reminder in _named(session, entry_id, words):
+        was = clock.aware_utc(reminder.due_at).isoformat()
+        reminder_repo.complete(session, reminder, tz)
+        if reminder.done:
+            moved.append(_change(reminder, {"done": False}, {"done": True}))
+        else:
+            moved.append(_change(reminder, {"due_at": was}, {"due_at": clock.aware_utc(reminder.due_at).isoformat()}))
+    return moved
+
+
+def _repeats(session: Session, entry_id: int, words: str) -> bool:
+    return any(r.recurring not in (None, "", "none") for r in _named(session, entry_id, words))
+
+
 @router.post("/{entry_id}/tick")
-def tick(entry_id: int, body: TickIn, session: Session = Depends(get_session)) -> dict:
-    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.tick(text, body.line, body.text, body.done))
+def tick(
+    entry_id: int,
+    body: TickIn,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
+) -> dict:
+    """A repeating task is never finished by its tick (L-general-4697): its reminder rolls on, the box stays open
+    and `next_due` says when."""
+    rolls = body.done and _repeats(session, entry_id, body.text)
+
+    def change(text: str) -> str:
+        ticked = task_lines.tick(text, body.line, body.text, body.done)
+        return text if rolls else ticked
+
+    entry, texts = _rewrite(session, entry_id, change)
     moved = []
     if body.done:
-        for reminder in _named(session, entry.id, body.text):
-            if not reminder.recurring or reminder.recurring == "none":
-                reminder_repo.complete(session, reminder, 0)
-                moved.append(_change(reminder, {"done": False}, {"done": True}))
+        moved = _tick_reminders(session, entry.id, body.text, tz_offset_minutes)
         session.commit()
+    out = {**_one(session, entry), **texts, "reminders": moved}
+    if rolls:
+        out["next_due"] = next(m["after"]["due_at"] for m in moved if "due_at" in m["after"])
+    return out
+
+
+@router.post("/{entry_id}/all-done")
+def all_done(
+    entry_id: int,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Every open task of the project ticked in one edit; a repeating one rolls on and stays open."""
+    words: list[str] = []
+
+    def change(text: str) -> str:
+        for task in task_lines.flat(task_lines.parse(text)):
+            if task["done"]:
+                continue
+            words.append(task["text"])
+            if not _repeats(session, entry_id, task["text"]):
+                text = task_lines.tick(text, task["line"], task["text"], True)
+        return text
+
+    entry, texts = _rewrite(session, entry_id, change)
+    moved = [m for text in dict.fromkeys(words) for m in _tick_reminders(session, entry.id, text, tz_offset_minutes)]
+    session.commit()
     return {**_one(session, entry), **texts, "reminders": moved}
+
+
+@router.post("/{entry_id}/name")
+def name_project(entry_id: int, body: NameIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.retitle(text, body.name))
+    return {**_one(session, entry), **texts}
 
 
 @router.post("/{entry_id}/someday")
@@ -239,8 +306,15 @@ def to_note(entry_id: int, body: ToNoteIn, session: Session = Depends(get_sessio
 
 @router.post("/{entry_id}/priority")
 def priority(entry_id: int, body: PriorityIn, session: Session = Depends(get_session)) -> dict:
+    """The task's reminder takes the same priority, so Reminders and the bell say it too (L-general-4698)."""
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.prioritise(text, body.line, body.text, body.priority))
-    return {**_one(session, entry), **texts}
+    moved = []
+    for reminder in _named(session, entry.id, body.text):
+        if reminder.priority != body.priority:
+            moved.append(_change(reminder, {"priority": reminder.priority}, {"priority": body.priority}))
+            reminder.priority = body.priority
+    session.commit()
+    return {**_one(session, entry), **texts, "reminders": moved}
 
 
 @router.post("/{entry_id}/notes")

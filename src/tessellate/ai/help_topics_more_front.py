@@ -422,7 +422,7 @@ FRONT_TOPICS: list[dict] = [
             "new list", "tick off", "cross off", "how far am i", "finish a goal",
         ),
         "body": (
-            "Notes, Goals holds your goals and lists.\n"
+            "Notes, Goals and lists holds them.\n"
             "## Make and tick\n- A goal has steps, a progress bar and an optional target day; a list holds things to cross off.\n"
             "- New goal takes a name, term, target day and steps; New list takes a name.\n"
             "- The add line on a card adds a step, the box ticks it and the cross removes it.\n"

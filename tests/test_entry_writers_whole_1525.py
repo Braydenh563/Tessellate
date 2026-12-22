@@ -55,6 +55,7 @@ ALLOWED = {
     #: New notes: the text is the person's, not a clipped row's.
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,
+    "tasks-view.js:moveInto": _NEW,  # the Inbox note, made empty
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,
     "capture-save.js:saveEntryAsDraft": _NEW,

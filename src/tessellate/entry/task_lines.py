@@ -36,6 +36,13 @@ def shown(words: str) -> str:
     return _PRIORITY.sub("", _SOMEDAY.sub("", words)).strip()
 
 
+def without_marks(text: str) -> str:
+    """Prose that quotes task lines, without their priority marks (L-general-4703)."""
+    if "!high" not in text.lower() and "!low" not in text.lower():
+        return text
+    return "\n".join(_PRIORITY.sub("", line).rstrip() for line in text.split("\n"))
+
+
 def _priority(words: str) -> str:
     found = _PRIORITY.search(words)
     return found.group(1).lower() if found else "normal"
@@ -140,6 +147,34 @@ def parse(text: str) -> list[dict]:
     return roots
 
 
+def is_empty_list(text: str) -> bool:
+    """Headings over empty boxes and nothing else: a project waiting for its first task. A template with words of
+    its own is not one."""
+    boxed = False
+    for line in (text or "").split("\n"):
+        found = _BOX.match(line)
+        if found and not found.group(4).strip():
+            boxed = True
+        elif line.strip() and not re.match(r"#{1,6}\s", line):
+            return False
+    return boxed
+
+
+def retitle(text: str, name: str) -> str:
+    """The project's name: the note's heading changed, or one put above a note that opens on something else."""
+    name = _one_line(name)
+    if not name:
+        raise ValueError("A project needs a name.")
+    lines = (text or "").split("\n")
+    for number, line in enumerate(lines):
+        if line.strip():
+            if found := re.match(r"(#{1,6})\s", line):
+                lines[number] = f"{found.group(1)} {name}"
+                return "\n".join(lines)
+            break
+    return f"# {name}\n\n{text}"
+
+
 def flat(tasks: list[dict]):  # noqa: ANN201
     for task in tasks:
         yield task
@@ -196,6 +231,11 @@ def add(text: str, words: str, under: tuple[int, str] | None = None) -> str:
         raise ValueError("A task needs some words.")
     lines = (text or "").split("\n")
     boxes = list(_boxes(text))
+    #: A project's one waiting box takes its first task.
+    if under is None and boxes and is_empty_list(text):
+        number, found = boxes[0]
+        lines[number] = f"{found.group(1)}{found.group(2)}[ ] {words}"
+        return "\n".join(lines)
     if under is not None:
         number, found = _find(text, *under)
         lines.insert(_block(text, number, _indent(found.group(1))) + 1, f"{_pad(found)}- [ ] {words}")
