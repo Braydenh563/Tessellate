@@ -2446,6 +2446,8 @@
 
   <!-- Whiteboard-lite: sketch → PNG attached to a new note -->
   <div id="improve-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Improve writing">
+    <!-- Built when improve-panel.js first loads (`surfaceBuild("improve")`, settings-body.js). -->
+    <script type="text/x-surface" data-surface="improve">
     <div class="card modal-card improve-card" id="improve-card">
       <div class="dialog-head">
         <h2 class="dialog-head-title"><i class="ph ph-pencil-line pop-glyph" aria-hidden="true"></i><wbr>Improve writing</h2>
@@ -2519,6 +2521,7 @@
         <button id="improve-apply" class="small hidden" type="button">Use the suggestion</button>
       </div>
     </div>
+    </script>
   </div>
 
   <!-- Quick sketch: the host the pad builds itself into (sketch-pad.js, a

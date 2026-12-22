@@ -90,12 +90,18 @@ def test_no_poll_a_value_written_by_code_still_shows_the_button() -> None:
 def _surface_of(ident: str) -> str | None:
     """The lazily built surface whose markup holds the id, or None for boot markup.
 
-    The suite reads each surface as a `<template data-surface>` (tests/conftest.py); the page ships a script.
+    The suite reads each surface as a `<template data-surface>` (tests/conftest.py); the page ships a script. A help
+    card inside one is a `<template>` of its own, so the tags are counted rather than the first close taken.
     """
-    surface = r'<(script|template)[^>]*data-surface="([^"]+)"[^>]*>(.*?)</\1>'
-    for match in re.finditer(surface, HTML, re.S):
-        if f'id="{ident}"' in match.group(3):
-            return match.group(2)
+    open_surfaces: list[str | None] = []
+    for tag in re.finditer(r'<template\b([^>]*)>|</template>|\bid="([^"]+)"', HTML):
+        if tag[0] == "</template>":
+            open_surfaces.pop()
+        elif tag[2] is None:
+            named = re.search(r'data-surface="([^"]+)"', tag[1])
+            open_surfaces.append(named[1] if named else None)
+        elif tag[2] == ident:
+            return next((name for name in open_surfaces if name), None)
     return None
 
 

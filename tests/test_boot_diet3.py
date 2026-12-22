@@ -121,7 +121,8 @@ class _Count(HTMLParser):
 #: 2026-11-21 (L-world-class-530): 1,009 on head; Find anything's card (`finder`, 55) and the
 #: Activity panel's body (`agentMonitor`, 56) to 897; six dialogs (forgot password, recovery key,
 #: replace across documents, delete space, board templates, board import) to 749.
-BOOT_ELEMENTS_CAP = 749
+#: 2026-12-22: Improve writing's card (`improve`, built on its first open) took it from 775 to 710.
+BOOT_ELEMENTS_CAP = 710
 
 
 def test_the_boot_document_does_not_grow():

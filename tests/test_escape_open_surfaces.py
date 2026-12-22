@@ -50,4 +50,5 @@ def test_the_lightbox_closes_on_escape_in_capture():
 
 def test_the_graph_popup_closes_on_escape_from_the_page_handler():
     text = _src("settings-wiring.js")
-    assert re.search(r'"Escape" && document\.getElementById\("graph-popup"\)[^\n]*\n\s*closeGraphPopup\(true\)', text)
+    #: `inFront` since 2026-12-22: shown, and not minimised to its pill.
+    assert re.search(r'"Escape" && inFront\("graph-popup"\)[^\n]*\n\s*closeGraphPopup\(true\)', text)

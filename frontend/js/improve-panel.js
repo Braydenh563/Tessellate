@@ -3,6 +3,7 @@
 // untouched until the person applies one.
 
 (() => {
+  surfaceBuild("improve"); // the card, before the wiring below reads its ids
   const FRESH = { host: null, whole: "", from: 0, to: 0, opened: "", versions: [], at: -1, run: null, asking: false };
   let improve = { ...FRESH };
   let typing = null;
