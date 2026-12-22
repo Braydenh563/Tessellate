@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4983, tests 32657, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4984, tests 32659, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10338)
 
@@ -8143,26 +8143,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addRecordingMark` | frontend/js/meetings-recordings.js:543 |
-| `editRecordingMark` | frontend/js/meetings-recordings.js:558 |
+| `addRecordingMark` | frontend/js/meetings-recordings.js:554 |
+| `editRecordingMark` | frontend/js/meetings-recordings.js:569 |
 | `importAudioFiles` | frontend/js/meetings-recordings.js:89 |
 | `openRecordings` | frontend/js/meetings-recordings.js:21 |
-| `playRecordingFrom` | frontend/js/meetings-recordings.js:507 |
+| `playRecordingFrom` | frontend/js/meetings-recordings.js:518 |
 | `recordingFacts` | frontend/js/meetings-recordings.js:188 |
-| `recordingMarksFill` | frontend/js/meetings-recordings.js:482 |
-| `recordingMeasure` | frontend/js/meetings-recordings.js:419 |
-| `recordingMeasurePeaks` | frontend/js/meetings-recordings.js:428 |
-| `recordingPaint` | frontend/js/meetings-recordings.js:442 |
+| `recordingMarksFill` | frontend/js/meetings-recordings.js:493 |
+| `recordingMeasure` | frontend/js/meetings-recordings.js:430 |
+| `recordingMeasurePeaks` | frontend/js/meetings-recordings.js:439 |
+| `recordingPaint` | frontend/js/meetings-recordings.js:453 |
 | `recordingReady` | frontend/js/meetings-recordings.js:297 |
 | `recordingRow` | frontend/js/meetings-recordings.js:213 |
-| `recordingShowLine` | frontend/js/meetings-recordings.js:517 |
-| `recordingSpeed` | frontend/js/meetings-recordings.js:319 |
+| `recordingShowLine` | frontend/js/meetings-recordings.js:528 |
+| `recordingSpeed` | frontend/js/meetings-recordings.js:330 |
 | `recordingTranscriptState` | frontend/js/meetings-recordings.js:199 |
-| `recordingWave` | frontend/js/meetings-recordings.js:338 |
+| `recordingWave` | frontend/js/meetings-recordings.js:349 |
 | `recordingsEmpty` | frontend/js/meetings-recordings.js:140 |
-| `removeRecordingMark` | frontend/js/meetings-recordings.js:568 |
+| `removeRecordingMark` | frontend/js/meetings-recordings.js:579 |
 | `renderRecordings` | frontend/js/meetings-recordings.js:37 |
-| `saveRecordingMarks` | frontend/js/meetings-recordings.js:530 |
+| `saveRecordingMarks` | frontend/js/meetings-recordings.js:541 |
 
 ### frontend/js/meetings.js (69)
 
@@ -40091,7 +40091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32657)
+## Tests (32659)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43829,6 +43829,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_recording_is_unsaved_work_1029.py | 7 |
 | tests/test_recording_label_gap_1122.py | 1 |
 | tests/test_recording_trim_server_l632.py | 10 |
+| tests/test_recording_unplayable_1222.py | 2 |
 | tests/test_recordings.py | 18 |
 | tests/test_recordings_background.py | 4 |
 | tests/test_recordings_empty_827.py | 1 |
