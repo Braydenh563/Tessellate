@@ -706,49 +706,33 @@ const MAX_DRAFT_VERSIONS = 12;
 //: actually binds: this only stops the picker offering a seventh.
 const DRAFT_MAX_SOURCES = 6;
 
-function saveDraftLocally() {
-  try {
-    //: A private note's words on the desk are never stored here: the server keeps them sealed (writing-desk.js).
-    if (draftFromNote) return ensureModule("writingDesk").then(() => document.dispatchEvent(new Event("mm-desk-save")));
-    prefs.set(
-      DRAFT_STORE,
-      JSON.stringify({
-        thoughts: $("draft-thoughts").value,
-        draft: $("draft-text").value,
-        tags: $("draft-tags").value,
-        kind: $("draft-kind").value,
-        tone: $("draft-tone").value,
-        length: $("draft-length").value,
-        sources: draftSources,
-        versions: draftVersions,
-        noteId: draftNoteId,
-        noteLabel: draftNoteLabel,
-      })
-    );
-    document.dispatchEvent(new Event("mm-desk-save")); // readable or cleared: any sealed copy goes
-  } catch {
-    /* storage full or blocked, the draft is still on screen */
-  }
+//: **The one save of the desk**, and writing-desk.js decides where it goes: sealed on the server, or in this browser
+//: only when the server says nothing here is private. The words are taken now, so a later emptying of the boxes
+//: (a lock) is never what gets kept. `peek` (true): the desk as it stands, nothing saved.
+function saveDraftLocally(peek) {
+  const detail = {
+    thoughts: $("draft-thoughts").value,
+    draft: $("draft-text").value,
+    tags: $("draft-tags").value,
+    kind: $("draft-kind").value,
+    tone: $("draft-tone").value,
+    length: $("draft-length").value,
+    sources: draftSources,
+    versions: draftVersions,
+    noteId: draftNoteId,
+    noteLabel: draftNoteLabel,
+    fromNote: draftFromNote,
+  };
+  if (peek === true) return detail;
+  return ensureModule("writingDesk").then(() => document.dispatchEvent(new CustomEvent("mm-desk-save", { detail })));
 }
 
 function restoreDraftLocally() {
   try {
     const saved = prefs.json(DRAFT_STORE, null);
     if (!saved) return;
-    // A stored value that is no longer an option would leave the select
-    // showing its first option while sending the old one, so each is only
-    // taken when the select actually holds it.
-    for (const [id, value] of [
-      ["draft-kind", saved.kind],
-      ["draft-tone", saved.tone],
-      ["draft-length", saved.length],
-    ]) {
-      const select = $(id);
-      if (value && [...select.options].some((o) => o.value === value)) select.value = value;
-    }
     const list = (value) => (Array.isArray(value) ? value : []);
     setDesk({ ...saved, sources: list(saved.sources).slice(0, DRAFT_MAX_SOURCES), versions: list(saved.versions).slice(-MAX_DRAFT_VERSIONS) });
-    if (saved.fromNote) saveDraftLocally(); // a copy kept before this rule
   } catch {
     /* unreadable: start clean rather than throwing on load */
   }
@@ -840,7 +824,13 @@ function renderDraftTarget() {
 
 //: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words
 //: they are go together (tests/test_desk_one_writer.py).
-function setDesk({ thoughts = "", draft = "", tags = "", sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+  // A stored value that is no longer an option would leave the select showing its first option while sending the
+  // old one, so each is only taken when the select actually holds it.
+  for (const [id, value] of [["draft-kind", kind], ["draft-tone", tone], ["draft-length", length]]) {
+    const select = $(id);
+    if (value && [...select.options].some((o) => o.value === value)) select.value = value;
+  }
   $("draft-thoughts").value = thoughts;
   $("draft-text").value = draft;
   $("draft-tags").value = tags;

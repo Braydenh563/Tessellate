@@ -266,82 +266,111 @@
     return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
   }
 
-  //: **A private desk is kept sealed on the server** (`PUT /kept-words`, the vault key), never in the browser.
-  //: `held`: this page's desk is the sealed one, so only then may a readable or cleared desk drop that copy.
-  const sealed = { held: false, timer: 0, load: null };
-  const deskNow = () => ({
-    thoughts: $("draft-thoughts").value,
-    draft: $("draft-text").value,
-    tags: $("draft-tags").value,
-    versions: draftVersions,
-    sources: draftSources,
-    noteId: draftNoteId,
-    noteLabel: draftNoteLabel,
-    fromNote: draftFromNote,
+  //: **The desk is kept sealed on the server** (`PUT /kept-words`, the vault key). The browser keeps it only when
+  //: the server answers that nothing in the notebook is private (no password). A draft that could not be kept says
+  //: so, is tried again, and holds the page open.
+  //: `id`/`rev`: the slot this window writes; `merged`: other slots brought onto this desk, let go with it.
+  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, lost: false, load: null, loaded: false, queue: null };
+  const DESK_ROOM = 150000; // characters: earlier versions give way before the seal's cap is near
+
+  document.addEventListener("mm-desk-save", (event) => {
+    slot.waiting = event.detail;
+    keepDeskIn(600);
   });
-  //: The readable copy goes only once the server says it holds the words.
-  function nowSealed(said) {
-    if (!said?.desk?.held) return;
-    sealed.held = true;
-    prefs.remove(DRAFT_STORE);
+  function keepDeskIn(ms) {
+    clearTimeout(slot.timer);
+    slot.timer = setTimeout(keepDesk, ms);
+  }
+  //: One write at a time, so a window never takes its own earlier write for another window's.
+  function keepDesk() {
+    clearTimeout(slot.timer);
+    slot.timer = 0;
+    slot.queue = (slot.queue || Promise.resolve()).then(sendDesk, sendDesk);
+    return slot.queue;
   }
 
-  //: The sealed draft comes back. Onto a desk with other words it joins the earlier drafts, so neither is lost.
-  function loadSealedDesk() {
-    sealed.load ||= ensureModule("notePanels")
-      .then(() => heldDraft("desk:draft"))
-      .then((held) => {
-        if (held === undefined) return !(sealed.load = null); // could not ask: ask again next time
-        if (held) putSealedDesk(held);
-        return true;
-      });
-    return sealed.load;
+  const blankDesk = (desk) => !(desk.thoughts + desk.draft).trim() && !desk.versions.length && !desk.sources.length && desk.noteId === null;
+
+  function fitted(desk) {
+    let versions = desk.versions;
+    while (versions.length && JSON.stringify({ ...desk, versions }).length > DESK_ROOM) versions = versions.slice(1);
+    if (versions.length < desk.versions.length) toast("This draft is long, so its oldest versions are not kept.");
+    return { ...desk, versions };
   }
 
-  function putSealedDesk(held) {
-    const now = deskNow();
-    const empty = !(now.thoughts.trim() || now.draft.trim());
-    const texts = empty ? [] : [held.thoughts, held.draft, now.draft].filter(Boolean);
-    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const versions = [...(held.versions || []), ...now.versions, ...texts.map((text) => ({ text, words: wordCount(text), at }))];
-    const kept = versions.filter((one, i) => versions.findIndex((other) => other.text === one.text) === i);
-    setDesk({ ...(empty ? held : now), versions: kept.slice(-MAX_DRAFT_VERSIONS), fromNote: draftFromNote || held.fromNote || -1 });
-    sealed.held = true;
-  }
-
-  //: The one save of a private desk (`saveDraftLocally`), after a pause; a readable desk drops the sealed copy.
-  document.addEventListener("mm-desk-save", () => {
-    clearTimeout(sealed.timer);
-    sealed.timer = setTimeout(sealDeskNow, 600);
-  });
-
-  async function sealDeskNow() {
-    clearTimeout(sealed.timer);
-    sealed.timer = 0;
-    if (!draftFromNote) {
-      if (sealed.held && (await holdDraft("desk:draft", ""))) sealed.held = false;
-      return;
-    }
-    if (await loadSealedDesk()) nowSealed(await holdDraft("desk:draft", JSON.stringify(deskNow())));
-  }
-  window.addEventListener("pagehide", () => sealed.timer && sealDeskNow(), true);
-
-  //: **Whose words are these?** A draft stored by an earlier build does not say, so the server is asked when the
-  //: desk opens and before every save. False when it could not be asked.
-  async function findDraftSource() {
-    const desk = deskNow();
-    if (draftFromNote || !(desk.thoughts + desk.draft).trim() && !desk.versions.length && !desk.sources.length && !desk.noteId) return true;
+  async function sendDesk() {
+    if (!slot.waiting) return;
+    //: The first write reads the desk again: what was held may only now have joined it.
+    const first = !slot.loaded;
+    await loadSealedDesk();
+    const event = slot.waiting;
+    const desk = first && slot.loaded ? saveDraftLocally(true) : event;
+    const blank = blankDesk(desk);
+    const body = blank ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev };
     await ensureModule("notePanels");
-    const said = await holdDraft("desk:check", JSON.stringify(desk));
-    if (!said) return false;
-    if (!said.desk.private || draftFromNote) return true;
-    draftFromNote = said.desk.id || -1; // -1: in a shut private space, so private and unnamed
-    nowSealed(said);
-    saveDraftLocally(); // sealed again, now saying whose words they are
-    toast("This draft came from a private note, so it is no longer kept in this browser. Save it to keep it.");
-    return true;
+    const said = (await holdDraft("desk:draft", JSON.stringify(body)))?.desk;
+    if (!said) return deskNotKept();
+    if (slot.waiting === event) slot.waiting = null;
+    if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(desk));
+    else prefs.remove(DRAFT_STORE);
+    if (blank) Object.assign(slot, { id: "", rev: "", merged: [] });
+    else if (said.held) Object.assign(slot, { id: said.id, rev: said.rev });
+    if (said.forked) toast("This draft was also changed in another window. Both are kept.");
+    if (slot.lost) setDraftStatus("Draft kept.");
+    slot.lost = false;
   }
-  onSurface("notes", () => loadSealedDesk().then(findDraftSource));
+
+  function deskNotKept() {
+    slot.lost = true;
+    setDraftStatus("Not kept: this draft is only on this screen. Save it to keep it.", true);
+    keepDeskIn(10000);
+  }
+  window.addEventListener("pagehide", () => slot.waiting && keepDesk(), true);
+  //: Unkept, or too large for a request that outlives the page.
+  window.addEventListener("beforeunload", (event) => {
+    if (slot.lost || (slot.waiting && JSON.stringify(slot.waiting).length > 60000)) event.preventDefault();
+  });
+
+  //: What is held comes onto the desk. Onto other words it joins the earlier drafts, so nothing is lost.
+  function loadSealedDesk() {
+    slot.load ||= apiJson("/kept-words", { silent: true, ownsAuthErrors: true }).then(
+      (kept) => {
+        const found = Object.entries(kept.held || {}).filter(([key]) => key.startsWith("desk:")).map(([, text]) => JSON.parse(text));
+        if (found.length) putSealedDesk(found.sort((a, b) => a.at - b.at));
+        slot.loaded = true;
+      },
+      () => {
+        slot.load = null; // could not ask: ask again next time
+      }
+    );
+    return slot.load;
+  }
+
+  function putSealedDesk(found) {
+    const held = found.pop(); // the newest is the desk; the others are earlier drafts
+    Object.assign(slot, { id: held.id, rev: held.rev, merged: found.map((one) => [one.id, one.rev]) });
+    const now = saveDraftLocally(true);
+    const empty = !(now.thoughts + now.draft).trim();
+    const texts = found.flatMap((one) => [...(one.versions || []).map((v) => v.text), one.thoughts, one.draft]);
+    if (!empty) texts.push(held.thoughts, held.draft, now.draft);
+    else if (found.length) texts.push(held.draft);
+    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const shown = empty ? held : now; // what the boxes show is no earlier version of itself
+    const other = texts.filter((text) => text && text !== shown.draft && text !== shown.thoughts);
+    const versions = [...(held.versions || []), ...now.versions, ...other.map((text) => ({ text, words: wordCount(text), at }))];
+    const unique = versions.filter((one, i) => versions.findIndex((other) => other.text === one.text) === i);
+    setDesk({ ...shown, versions: unique.slice(-MAX_DRAFT_VERSIONS), fromNote: draftFromNote || held.fromNote });
+  }
+
+  //: A copy this browser still holds (an earlier build's, or one unlocked back) goes where the desk is kept now.
+  function adoptStoredDesk() {
+    if (!prefs.get(DRAFT_STORE, "")) return;
+    restoreDraftLocally();
+    saveDraftLocally();
+  }
+  window.addEventListener("app-started", adoptStoredDesk);
+  adoptStoredDesk();
+  onSurface("notes", () => loadSealedDesk().then(adoptStoredDesk));
 
   async function saveDraftAsNote(asDraft = false) {
     const content = $("draft-text").value.trim();
@@ -353,38 +382,45 @@
     }
     status.classList.remove("error");
     setLabel(status, "ph:spin Saving…");
-    if (!(await findDraftSource())) {
-      status.classList.add("error");
-      status.textContent = "Could not check whether these words are private, so nothing was saved. Try again.";
-      return;
-    }
     const tags = $("draft-tags")
       .value.split(",")
       .map((t) => t.trim())
       .filter(Boolean);
+    //: Where the words came from: the server decides from this whether what is saved is private.
+    const from = { from_desk: true, from_note_id: draftFromNote, from_ids: draftSources.map((s) => Number(s.id)) };
     try {
       let entry;
-      if (draftNoteId !== null) {
+      let writeTo = draftNoteId;
+      let madeApart = false;
+      if (writeTo !== null) {
         // Carried on from a note, so it goes back to that note. A second copy
         // of a note you asked to continue is not a save, it is a fork, and the
         // two would drift from the moment it was made. The same undo entry the
         // rest of the app records for an edited note, so this is as reversible
         // as any other change to it.
-        const before = (await fullEntry(draftNoteId).catch(() => null))?.content ?? "";
+        const before = (await fullEntry(writeTo).catch(() => null))?.content ?? "";
         // The tags field only ever *adds* here: sending an empty list would
         // strip the tags the note already carries, and an empty box on this
         // desk means "I did not type any", never "take that note's tags off".
-        entry = await apiJson(`/entries/${draftNoteId}`, {
-          method: "PUT",
-          body: JSON.stringify(tags.length ? { content, tags } : { content }),
-        });
-        pushEntryPutUndo(
-          draftNoteId,
-          "Carried a note on from the writing desk",
-          { content: before },
-          { content }
-        );
-      } else {
+        try {
+          entry = await apiJson(`/entries/${writeTo}`, {
+            method: "PUT",
+            body: JSON.stringify(tags.length ? { content, tags, ...from } : { content, ...from }),
+          });
+          pushEntryPutUndo(
+            writeTo,
+            "Carried a note on from the writing desk",
+            { content: before },
+            { content }
+          );
+        } catch (error) {
+          //: Private words and a readable note: that note is left as it is, and they are filed apart.
+          if (error.status !== 409) throw error;
+          writeTo = null;
+          madeApart = true;
+        }
+      }
+      if (writeTo === null) {
         // **A note by default, a draft when the caret says so** (owner,
         // 2026-10-17: "the translated note I filed got filed as a draft"). The
         // press says "Save as note" and now does it: filed in the background
@@ -393,10 +429,10 @@
         // popup's draft.
         entry = await apiJson("/entries", {
           method: "POST",
-          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, from_note_id: draftFromNote }),
+          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, ...from }),
         });
       }
-      const wroteBack = draftNoteId !== null;
+      const wroteBack = writeTo !== null;
       foldedThoughts = "";
       $("draft-thinking").classList.add("hidden");
       markDraftComposed(false);
@@ -407,7 +443,8 @@
       saveDraftLocally();
       const kept = asDraft === true && !wroteBack;
       status.textContent = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
-      toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
+      if (madeApart) toast("These words are private, so they were saved as a new private note. The note you carried on is unchanged.");
+      else toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
       await refreshEntries([entry.id]);
       flashEntry(entry.id); // show them where it landed
     } catch (error) {

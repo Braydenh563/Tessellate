@@ -50,7 +50,7 @@ onSurface("notes", () => {
   }
 });
 onSurface("notes", () => {
-  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: draftFromNote > 0 ? [draftFromNote] : [] }));
+  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: [draftFromNote, ...draftSources.map((s) => Number(s.id))].filter(Boolean), from_desk: true }));
 });
 $("extract-close").addEventListener("click", closeExtractPreview);
 $("extract-cancel").addEventListener("click", closeExtractPreview);

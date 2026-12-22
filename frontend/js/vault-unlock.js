@@ -62,7 +62,7 @@
   //: Every kept copy of typed text this browser holds: each goes into the seal and off the
   //: device at a lock (L-documents-125: `doc-edit-drafts` stayed readable after Lock). A new
   //: kept-text key joins this list (tests/test_lock_seals_doc_drafts.py reads every prefs key).
-  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft"];
+  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft", "writingRoomDraft"];
   //: The two that can outgrow the seal (MAX_CHARS) on their own.
   const LARGE_KEYS = ["doc-edit-drafts", "diagram-drafts"];
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);

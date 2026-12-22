@@ -84,7 +84,8 @@ def test_a_reminder_rewritten_after_sealing_is_not_put_back(client, session):
     note = _note(client)
     made = _remind(client, note["id"], NOTE)
     _privacy(client, note["id"], True)
-    assert client.put(f"/reminders/{made}", json={"text": "Ring the clinic"}).status_code == 200
+    answer = client.put(f"/reminders/{made}", json={"text": "Ring the clinic"})
+    assert answer.status_code == 200
     _privacy(client, note["id"], False)
     assert _row(session, made)[0] == "Ring the clinic"
 
@@ -101,7 +102,8 @@ def test_editing_a_reminder_on_a_private_note_keeps_the_persons_words(client, se
 def test_editing_a_reminder_to_the_apps_shape_replaces_it(client, session):
     note = _note(client, private=True)
     made = _remind(client, note["id"], "placeholder")
-    assert client.put(f"/reminders/{made}", json={"text": NOTE}).json()["text"] == PLACEHOLDER
+    answer = client.put(f"/reminders/{made}", json={"text": NOTE})
+    assert answer.json()["text"] == PLACEHOLDER
 
 
 def test_a_locked_follow_up_is_asked_about_not_replaced(client, session):
@@ -229,7 +231,8 @@ def test_a_document_can_be_started_for_a_private_note(client, session):
 def test_extract_commit_refuses_a_private_source(client, session):
     note = _note(client, private=True)
     body = {"notes": [{"ref": "a", "content": "Quillfeather"}], "source_entry_ids": [note["id"]]}
-    assert client.post("/entries/extract/commit", json=body).status_code == 422
+    answer = client.post("/entries/extract/commit", json=body)
+    assert answer.status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -240,7 +243,7 @@ def test_extract_commit_refuses_a_private_source(client, session):
         "from_note: Boolean(entryId)",  # a selection's reminder
         "from_note: Boolean(state.opts.entryId)",  # a suggested reminder
         "from_note_id: draftFromNote",  # the desk's translation
-        "sourceEntryIds: draftFromNote > 0 ? [draftFromNote] : []",
+        "sourceEntryIds: [draftFromNote, ...draftSources.map((s) => Number(s.id))].filter(Boolean)",
         "source_entry_ids: extractProposal.source_entry_ids",
         "createDocumentNamed(entry.is_private ? \"\" : entry.content.trim().slice(0, 60), entry.id)",
         "from_note_id: fromNoteId",

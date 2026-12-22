@@ -40,7 +40,8 @@ MID_TOPICS: list[dict] = [
             "rule, marked From your words, and offers only what that does well: tidy and "
             "spellcheck, write up your notes by date, plain or formal words, bullets "
             "either way and a diagram. Refine takes shorter, add a summary, as bullets, "
-            "as a list, formal or tidy up; Carry on and Translate come back with a model."
+            "as a list, formal or tidy up; Carry on and Translate come back with a model. The draft is kept for you, sealed once the notebook has a "
+            "password, and the line under it says when it could not be. Saving words from a private note files a private note."
         ),
         "badge": {"label": "Writing room", "tab": "notes"},
     },

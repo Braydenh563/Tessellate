@@ -4,7 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
-- Writing room: a private draft is kept sealed with the vault instead of being lost on reload, no private words stay in the browser after Translate or in earlier versions, a shared heading no longer marks a draft private, and nothing is saved while the words cannot be checked.
+- Writing room: once the notebook has a password the draft is kept sealed with the vault, not in the browser; a draft that cannot be kept says so and asks before the page closes; a second window keeps its own copy. Words from a private note, document or earlier version, or from a source that cannot be read, save as private, and never into a readable note.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

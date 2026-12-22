@@ -19,7 +19,7 @@
 // keep/drop), not those.
 let extractProposal = null;
 
-async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId = null } = {}) {
+async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId = null, from_desk } = {}) {
   const trimmed = (text || "").trim();
   if (!trimmed) {
     toast("Select some text to extract notes from first.");
@@ -39,9 +39,9 @@ async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId 
   try {
     const body = await apiJson("/entries/extract/preview", {
       method: "POST",
-      body: JSON.stringify({ text: trimmed, source_entry_ids: sourceEntryIds }),
+      body: JSON.stringify({ text: trimmed, source_entry_ids: sourceEntryIds, from_desk }),
     });
-    extractProposal = { ...body, source_document_id: sourceDocumentId, source_entry_ids: sourceEntryIds };
+    extractProposal = { ...body, source_document_id: sourceDocumentId, source_entry_ids: sourceEntryIds, from_desk };
     await lazyScript("/js/extract-preview.js");
     renderExtractPreview(body);
   } catch (error) {

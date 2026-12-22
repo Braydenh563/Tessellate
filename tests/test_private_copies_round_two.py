@@ -5,7 +5,6 @@ keeps the words, and the writing desk keeps no private words in the browser."""
 from __future__ import annotations
 
 import io
-import json
 
 import pytest
 from sqlalchemy import text as sql
@@ -52,7 +51,8 @@ def _row(session, reminder_id):
 
 
 def _purge(client, note_id):
-    assert client.delete(f"/entries/{note_id}").status_code in (200, 204)
+    answer = client.delete(f"/entries/{note_id}")
+    assert answer.status_code in (200, 204)
     done = client.delete(f"/entries/{note_id}/purge")
     assert done.status_code == 200, done.text
 
@@ -73,7 +73,8 @@ def test_a_purge_while_locked_keeps_the_words_sealed_until_the_next_unlock(clien
     note = _note(client)
     made = _remind(client, note["id"], NOTE)
     _privacy(client, note["id"], True)
-    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
+    answer = client.delete(f"/entries/{note['id']}")
+    assert answer.status_code in (200, 204)
     vault.close()
     session.expire_all()
     manager_purge.purge_expired_deleted(session, days=-1, uploads_dir=deps.get_config().uploads_dir)
@@ -92,7 +93,8 @@ def test_a_purge_while_locked_gives_back_a_description_on_a_reminder_with_its_ow
     body = {"text": "ring the clinic", "description": NOTE, "entry_id": note["id"], "due_at": "2099-01-01T09:00:00Z"}
     made = client.post("/reminders", json=body).json()["id"]
     _privacy(client, note["id"], True)
-    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
+    answer = client.delete(f"/entries/{note['id']}")
+    assert answer.status_code in (200, 204)
     vault.close()
     session.expire_all()
     manager_purge.purge_expired_deleted(session, days=-1, uploads_dir=deps.get_config().uploads_dir)
@@ -162,7 +164,8 @@ def test_a_folder_export_brings_the_reminders_words_back(client, session, locked
     if locked_at_export:
         assert vault.open_with(session, "test-passphrase")
     _purge(client, note["id"])
-    assert client.delete(f"/reminders/{made}").status_code in (200, 204)
+    answer = client.delete(f"/reminders/{made}")
+    assert answer.status_code in (200, 204)
     done = client.post("/import/app?source=memorymap", files=[("files", ("tessellate-notebook.zip", archive, "application/zip"))])
     assert done.status_code == 201, done.text
     session.expire_all()
@@ -178,7 +181,7 @@ def test_a_folder_export_brings_the_reminders_words_back(client, session, locked
 @pytest.mark.parametrize(
     "shape",
     [
-        "if (draftFromNote) return ensureModule(\"writingDesk\").then(() => document.dispatchEvent(new Event(\"mm-desk-save\")));",
+        "if (peek === true) return detail;",
         "fields[\"@desk-from\"]",
         "if (entry.is_private) draftFromNote = entry.id;",
         "from_note_id: rec.entry_id",
@@ -186,75 +189,20 @@ def test_a_folder_export_brings_the_reminders_words_back(client, session, locked
     ],
 )
 def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
+    """What each desk and capture path sends; the server's half is tests/test_desk_private_words.py."""
     assert shape in all_js_text()
-
-
-def _desk(client, key="desk:check", headers=None, **words):
-    done = client.put("/kept-words", json={"held": {key: json.dumps(words)}}, headers=headers or {})
-    assert done.status_code == 200, done.text
-    return done.json()["desk"]
-
-
-def _held(client, headers=None):
-    return client.get("/kept-words", headers=headers or {}).json()["held"].get("desk:draft")
-
-
-@pytest.mark.parametrize(
-    "words",
-    [
-        {"draft": NOTE},
-        {"thoughts": f"Draft in progress.\n{NOTE}\nAnd more."},
-        {"draft": "rewritten", "versions": [{"text": NOTE}, {"text": "rewritten"}]},
-        {"draft": "an edited translation", "noteId": 1},
-        {"draft": "an edited translation", "sources": [{"id": 1, "label": "x"}]},
-    ],
-)
-def test_a_desk_holding_private_words_is_sealed_and_said_to_be_private(client, session, words):
-    note = _note(client, private=True)
-    assert note["id"] == 1
-    assert _desk(client, **words) == {"private": True, "held": True, "id": 1, "space": False}
-    assert json.loads(_held(client)) == words
-
-
-@pytest.mark.parametrize(
-    "draft",
-    [
-        "## Meeting notes\nmy own words about the garden",
-        "Readable words only, nothing of anyone's",
-        "I wrote: ring the bank before noon",
-    ],
-)
-def test_one_shared_heading_or_short_line_does_not_make_a_draft_private(client, session, draft):
-    _note(client, "## Meeting notes\nWhat the consultant said about the scan\nring the bank\nthe third line here", private=True)
-    assert _desk(client, draft=draft) == {"private": False, "held": False, "id": None, "space": False}
-    assert _held(client) is None
-
-
-def test_two_of_a_notes_lines_make_a_draft_private(client, session):
-    note = _note(client, "Bank things\nring the bank\npay the vet", private=True)
-    assert _desk(client, draft="ring the bank\nsomething of mine\npay the vet")["id"] == note["id"]
-
-
-def test_a_private_note_in_another_space_is_still_found(client, session):
-    space = client.post("/spaces", json={"name": "Elsewhere"}).json()["id"]
-    note = client.post("/entries", json={"content": NOTE}, headers={"X-Workspace-ID": space}).json()
-    done = client.post(f"/entries/{note['id']}/privacy", json={"private": True}, headers={"X-Workspace-ID": space})
-    assert done.status_code == 200, done.text
-    assert _desk(client, headers={"X-Workspace-ID": "default"}, draft=NOTE)["id"] == note["id"]
-
-
-@pytest.mark.parametrize("how", ["note", "expand"])
-def test_words_from_an_unknown_private_source_are_never_filed_readable(client, session, how):
-    if how == "note":
-        made = client.post("/entries", json={"content": "carried words", "from_note_id": -1})
-        assert session.get(Entry, made.json()["id"]).is_private is True
-    else:
-        assert client.post("/documents", json={"title": "t", "content": "carried words", "from_note_id": -1}).status_code in (400, 409, 422)
 
 
 @pytest.mark.parametrize(
     "shape",
-    ['await holdDraft("desk:check"', "Could not check whether these words are private, so nothing was saved."],
+    [
+        "Not kept: this draft is only on this screen. Save it to keep it.",
+        'window.addEventListener("beforeunload"',
+        '"writingRoomDraft"',
+        "new CustomEvent(\"mm-desk-save\", { detail })",
+        "This draft was also changed in another window. Both are kept.",
+    ],
 )
-def test_the_desk_asks_before_it_saves(shape):
+def test_the_desk_says_when_it_is_not_kept_and_stores_nothing_first(shape):
+    """Source text: the page's half of the held desk; the run is the browser drive, the server's half is test_desk_private_words.py."""
     assert shape in all_js_text()
