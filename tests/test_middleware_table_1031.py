@@ -25,7 +25,6 @@ EXPECTED_ORDER = [
     "SpaceGuard",
     "RequestPulse",
     "BodyCapMiddleware",
-    "SecurityHeadersMiddleware",
     "ApiVersionMiddleware",
 ]
 
@@ -43,6 +42,13 @@ def test_every_layer_says_why_it_is_there():
 def test_the_built_app_runs_them_outermost_first(app_state):  # noqa: ARG001  (a data dir of its own)
     built = [m.cls.__name__ for m in create_app().user_middleware]
     assert built == list(reversed(EXPECTED_ORDER))
+
+
+def test_the_security_headers_are_outside_even_the_catch_all(app_state):  # noqa: ARG001
+    """Not a row: FastAPI's own catch-all sits outside every added layer, so a 500 left bare (L-general-3826)."""
+    stack = create_app().build_middleware_stack()
+    assert type(stack).__name__ == "SecurityHeadersMiddleware"
+    assert type(stack.app).__name__ == "ServerErrorMiddleware"
 
 
 def test_every_router_module_is_in_the_table_once():

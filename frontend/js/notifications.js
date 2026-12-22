@@ -461,14 +461,18 @@
   //: this to, so it gets the Settings list below, where every export has a
   //: download link of its own.
   async function openExportsFromNotification() {
-    if (await desktopShell()) {
-      apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-        toast(error.message || voiceLine("failed", "open the exports folder"), true);
-      });
-      return;
-    }
+    if (await desktopShell()) return openNotifications.exportsFolder();
     openSettingsModal("data", "exports-recent");
   }
+  //: The one door to the folder itself: Settings' button and the toast of a saved file press it too.
+  openNotifications.exportsFolder = async () => {
+    try {
+      const { path } = await apiJson("/files/open-exports-folder", { method: "POST" });
+      toast(`Opened ${path}`);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "open the exports folder"), true);
+    }
+  };
 
   //: The first thing worth typing into or pressing in a dialog: `preferred`
   //: (selector) when it is there, else the first field, else the first button.

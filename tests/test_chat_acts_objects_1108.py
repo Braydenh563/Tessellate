@@ -85,9 +85,17 @@ def test_rename_a_tag_waits_for_confirm_then_renames_and_undoes(client):
 def test_an_unknown_tag_says_which_are_close(client):
     _tagged(client, "gym")
     _tagged(client, "gym-plan", 1)
-    card, events = _card(client, "rename the tag gymm to fitness")
+    card, events = _card(client, "As typed: rename the tag gymm to fitness")
     assert card is None
     assert "I found no tag called “gymm”. Close: “gym”" in _text(events)
+
+
+def test_a_slip_of_a_tag_is_shown_on_the_card_and_waits(client):
+    """L-chat-3247: the mistyped line gets the clean line's card, which names the tag it took and changes nothing yet."""
+    ids = _tagged(client, "gym")
+    card, _ = _card(client, "rename the tag gymm to fitness")
+    assert card and not card.get("done") and card["label"] == "Rename the tag “gym” to “fitness” on 2 notes"
+    assert all(client.get(f"/entries/{i}").json()["tags"] == ["gym"] for i in ids)
 
 
 def test_a_rename_onto_a_tag_that_exists_is_left_to_the_tag_manager(client):

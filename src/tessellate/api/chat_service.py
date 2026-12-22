@@ -19,7 +19,7 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, verdicts, vocative, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
@@ -44,9 +44,8 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn
+from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
-
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
 from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
@@ -108,16 +107,16 @@ def _prepare(
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
+    reading = typed_line.begin(body, session)
     chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): the stream's hook, in one piece (L-chat-407).
     said = chat_held.once(
-        body, session,
-        lambda: _held_turn(body, session).model_dump(),
+        body, session, lambda: _held_turn(body, session).model_dump(),
         lambda text: ChatResponse(ai_response=text, raw_results=[], search_mode="command", ollama_running=False).model_dump(),
         leads=(_BUSY_CAUSE, _OFF_CAUSE),
     )
-    return ChatResponse(**said)
+    return ChatResponse(**typed_line.said_once(said, reading, body.history, composer_ack.opened))
 
 
 def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
@@ -599,6 +598,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     _check_refs(session, body)
     if body.peek:
         body.answer_from = "notes"
+    reading = typed_line.begin(body, session)
     chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: A bare "keep it short" asks the turn before again (L-chat-420), so it is read before a held directive could take it.
@@ -615,7 +615,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     req.bare = answer_brevity.bare(shapes)
     lines = chat_service_parts.run(req, body, held, _stream_request, _interactive_lines) or (answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req))
     lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
-    return _stop_when_gone(req, chat_held.shaped(lines, held, said))
+    return _stop_when_gone(req, typed_line.said(chat_held.shaped(lines, held, said), reading, body.history, composer_ack.opened))
 
 
 def _brief(body: ChatRequest, *, again: bool) -> tuple[ChatRequest, frozenset[str]]:

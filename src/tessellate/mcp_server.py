@@ -347,8 +347,12 @@ def _resources_read(params: dict) -> tuple[dict | None, str]:
 
 
 def _skills() -> list[dict]:
+    """The saved skills a client may read: none for a scoped token (L-general-3824). A skill is words about the
+    whole notebook and belongs to no category, so there is nothing to check it against."""
     from tessellate.ai import skills
 
+    if _scope() is not None:
+        return []
     return skills.catalog(deps.get_config(), set(tools.TOOLS))
 
 
@@ -488,7 +492,9 @@ def _initialize(message: dict) -> dict:
         version = SUPPORTED_PROTOCOLS[0]
     else:
         version = PROTOCOL_VERSION
-    capabilities: dict = {"tools": {}, "prompts": {}}
+    capabilities: dict = {"tools": {}}
+    if _scope() is None:
+        capabilities["prompts"] = {}
     if _resources_offered():
         capabilities["resources"] = {}
     answer = {

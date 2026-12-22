@@ -122,8 +122,8 @@ def test_already_recorded_notices_do_not_record_twice():
     assert 'toastAction(message, "Open", onOpen, { record: false })' in _body(STATUS, "function agentActivityNotice(")
     assert '"Fix it", () => openSettingsModal("searchindex", "embedding-model-select"), { record: false })' in STATUS
     skills = _read("skills.js")
-    assert '"Open folder", () => {' in skills
-    assert re.search(r'"Open folder", \(\) => \{.*?\}, \{ record: false \}\);', skills, re.S)
+    assert '"Open folder", async () => {' in skills
+    assert re.search(r'"Open folder", async \(\) => \{.*?\}, \{ record: false \}\);', skills, re.S)
 
 
 #: Openers that name a target the app can find again after a reload. Each

@@ -32,6 +32,8 @@ def run(body: CommandRunBody, session: Session) -> dict:
     held = consent_store.peek(body.consent_id)
     if body.consent_id and not held:  # expired: the page's steps are not trusted once the parked card is gone
         raise HTTPException(status_code=409, detail="This offer has expired. Ask again to redo it.")
+    if body.consent_id and not held.get("steps"):  # a parked tool or a form: these steps are not what it showed (L-general-3831)
+        raise HTTPException(status_code=409, detail="That card is for a different action.")
     if body.only is not None and not acts.picked((held or {}).get("steps") or [], body.only):
         raise HTTPException(status_code=400, detail="Tick at least one to run.")
     done = acts.run_confirmed(session, body.steps, body.skipped, body.consent_id, body.only)

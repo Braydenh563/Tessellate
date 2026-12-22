@@ -56,7 +56,9 @@ def test_a_window_never_touches_the_one_whiteboard() -> None:
 def test_the_window_has_a_height_and_stays_out_of_print() -> None:
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".doc-board-live.dgm {" in css
-    assert "@media print {\n  .doc-embed-board-live,\n  .doc-board-live {\n    display: none;" in css
+    #: Paper is drawn from the text into a host of its own (2026-12-22), so a window opened in the pane is never on it.
+    fill = read("documents-print.js").split("function docPaperFill")[1].split("function docPaperHost")[0]
+    assert "renderDocPreview.fill(host, text" in fill and "doc-preview" not in fill
 
 
 def test_the_guide_says_edit_in_place_and_its_read_only_fallback() -> None:

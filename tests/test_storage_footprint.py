@@ -97,8 +97,9 @@ def test_the_two_totals_say_what_each_covers():
     from pathlib import Path
 
     page = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "which leave out the search index, logs and other working files" in page
-    assert "The five add up to less than the data folder" in page
+    assert "Everything this notebook keeps on disk, with the search index, logs and working files." in page
+    core = (Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai" / "help_topics_core.py").read_text(encoding="utf-8")
+    assert "The five add up to less than the folder, which also holds the search index, logs and working files." in core
 
 
 def test_files_nothing_uses_are_counted_in_about_and_deleted_only_when_asked():

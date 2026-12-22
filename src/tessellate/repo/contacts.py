@@ -39,6 +39,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import database
 from tessellate.entry import people_names as said
+from tessellate.entry import private_space
 from tessellate.repo import Conflict, Invalid, NotFound, other_names
 from tessellate.repo.other_names import LOCKED
 
@@ -122,8 +123,6 @@ def _clean_name(name: object) -> str:
 
 
 def _space_private(session: Session, workspace_id: str | None) -> bool:
-    from tessellate.entry import private_space
-
     return private_space.is_private_space(session, workspace_id or session.info.get("workspace_id") or "default")
 
 
@@ -140,6 +139,7 @@ def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> N
     """Point the contact at its person: the entity asked for, else the one the notes call it, else a new
     person entity, unless the contact is private (a private name is never copied out of its sealed row)."""
     if entity_id is not None:
+        contact.made_entity_id = None
         entity = said.survivor(session, session.get(Entity, entity_id))
         if entity is None:
             raise NotFound("That name could not be found.")
@@ -158,7 +158,17 @@ def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> N
         made = Entity(name=contact.name, kind="person", model="local")
         session.add(made)
         session.flush()
-        contact.entity_id = made.id
+        contact.entity_id = contact.made_entity_id = made.id
+
+
+def relink_own_entity(session: Session, contact: Contact) -> None:
+    """Readable again: the person sealing took back is linked (or made) once more."""
+    if contact.entity_id is None and contact.made_entity_id is not None:
+        contact.made_entity_id = None
+        _link_entity(session, contact, None)
+
+
+private_space.RELINK_CONTACT = relink_own_entity
 
 
 def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
@@ -350,7 +360,7 @@ def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:
             "created_at": contact.created_at.isoformat() if contact.created_at else None,
         }
     )
-    if contact.entity_id is not None:
+    if contact.entity_id is not None and not locked:
         entity = session.get(Entity, contact.entity_id)
         out["entity_name"] = entity.name if entity is not None else None
         out["offered_names"] = [] if locked else other_names.offered(session, said.survivor(session, entity), out["also_called"])
@@ -412,7 +422,7 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
         contact.fields = json.dumps(clean_fields(changes["fields"]))
     if "entity_id" in changes:
         if changes["entity_id"] is None:
-            contact.entity_id = None
+            contact.entity_id = contact.made_entity_id = None
         else:
             _link_entity(session, contact, int(changes["entity_id"]))
     contact.updated_at = _now()
@@ -442,7 +452,6 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
     if not _vault_open():
         raise Conflict(LOCKED)
     if not private and _space_private(session, contact.workspace_id):
-        from tessellate.entry import private_space
 
         raise Conflict(private_space.MOVE_OUT_TO_SHARE)
     if bool(contact.is_private) == bool(private):
@@ -458,6 +467,7 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
             unseal_row(item)
     if not private:
         other_names.unseal(session, contact)
+        relink_own_entity(session, contact)
     contact.updated_at = _now()
     session.flush()
     _log(session, "edited", contact, "private" if private else "ordinary")

@@ -294,7 +294,7 @@ def _own_entity(session: Session, contact: Contact) -> Entity:
         entity = Entity(name=contact.name, kind="person", model="local")
         session.add(entity)
         session.flush()
-        contact.entity_id = entity.id
+        contact.entity_id = contact.made_entity_id = entity.id
     return entity
 
 
@@ -450,6 +450,20 @@ def _forget_log(session: Session, entity_id: int) -> None:
     )
 
 
+def _only_theirs(session: Session, contact: Contact, entity: Entity) -> bool:
+    """Whether the entity is nothing but this contact's name, so sealing may take it from the plain table: made by
+    this contact, untouched since (same name, still a person, nothing merged either way), named by no note and held
+    by no other contact in any space. Anything else is somebody's work, or was there before: it stays."""
+    if contact.made_entity_id != entity.id or entity.model != "local" or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(contact.name):
+        return False
+    if merged_into(session, [entity.id]).keys() - {entity.id}:
+        return False
+    if session.scalar(select(EntityMention.id).where(EntityMention.entity_id == entity.id).limit(1)) is not None:
+        return False
+    with database.impersonate_workspace(session, ""):
+        return session.scalar(select(Contact.id).where(Contact.entity_id == entity.id, Contact.id != contact.id).limit(1)) is None
+
+
 def seal(session: Session, contact: Contact) -> None:
     """The contact is about to be sealed: its other names leave the entity for its own row, and an entity made only
     to hold them goes. Call it while the row is still readable."""
@@ -462,8 +476,7 @@ def seal(session: Session, contact: Contact) -> None:
     if names:
         _set_sealed(contact, [*sealed_names(contact), *names])
     _forget_log(session, entity.id)
-    alone = entity.model == "local" and not merged_into(session, [entity.id]).keys() - {entity.id}
-    if alone and session.scalar(select(EntityMention.id).where(EntityMention.entity_id == entity.id).limit(1)) is None:
+    if _only_theirs(session, contact, entity):
         contact.entity_id = None
         session.flush()
         session.delete(entity)

@@ -712,7 +712,7 @@ function initGraphToastClearance() {
   if (!row || !box || row._liftWired) return;
   row._liftWired = true;
   const read = () => {
-    const at = row.getBoundingClientRect();
+    const at = row.firstElementChild.getBoundingClientRect(); // the open key stands above its row
     return at.height > 0 ? Math.max(0, Math.round(window.innerHeight - at.top)) : 0;
   };
   const apply = (lift) => {

@@ -355,7 +355,9 @@ def _region_text(data: bytes, mode: str, reader: str, local: bool, model: str) -
             #: the *figure*, which is what the prompt asks for either way.
             return captioning.page_caption_text(crop_path, 0, 1, model, deps.get_ollama())
         if local:
-            return (rf._local_region_text(crop_path, rf._engine_choice(reader)) or "").strip()
+            if (text := rf._local_region_text(crop_path, choice := rf._engine_choice(reader))) is None:
+                raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
+            return text.strip()
         return (vision_ocr.vision_ocr_text(crop_path, model, deps.get_ollama()) or "").strip()
 
 

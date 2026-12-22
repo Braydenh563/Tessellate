@@ -416,6 +416,15 @@ def local_available() -> bool:
     return bool(engine())
 
 
+def _language_note(saved: str, chosen: str, binary: bool, reader: str) -> str:
+    """What the saved language is doing that the lists beside it do not show."""
+    if saved and not chosen and binary:
+        return f"The saved language ({saved}) is no longer installed, so the default is used."
+    if reader == "tesseract" and _preference(ENGINE_PREFERENCE) != "tesseract" and rapidocr_available():
+        return f"Tesseract reads, because RapidOCR cannot read the language saved for it ({LANGUAGE_NAMES.get(saved, saved)})."
+    return ""
+
+
 def engine_status() -> dict:
     """One honest answer to "can a local reader read here, and how".
 
@@ -437,9 +446,6 @@ def engine_status() -> dict:
     languages = installed_languages() if binary else []
     saved = saved_language()
     chosen = effective_language()
-    note = ""
-    if saved and not chosen and binary:
-        note = f"The saved language ({saved}) is no longer installed, so the default is used."
     return {
         "ready": ready,
         "binary": binary,
@@ -449,7 +455,7 @@ def engine_status() -> dict:
             {"code": code, "name": LANGUAGE_NAMES.get(code, code)} for code in languages
         ],
         "language": chosen,
-        "language_note": note,
+        "language_note": _language_note(saved, chosen, binary, reader),
         "reason": "" if ready else reason,
         "fix": "" if ready else fix,
         "engine": reader,
@@ -569,30 +575,52 @@ def _tesseract_modules():  # noqa: ANN202
     return pytesseract, Image
 
 
-def extract_text(image_path: Path, choice: str = "") -> str:
-    """Best-effort OCR text for one image file. Never raises: a missing
-    engine, a corrupt image, or an unsupported format all just mean no text
-    was found, exactly as if the image genuinely had none. `choice` names an
-    engine (`engine()`)."""
+def forget_load_failure() -> None:
+    ocr_rapid.forget_load_failure()
+
+
+def _read(read_with, image_path: Path, choice: str, *extra):  # noqa: ANN001, ANN202
+    """One read by the settled engine, None when it failed. A RapidOCR that cannot load is
+    remembered (`available`), and an installed Tesseract reads instead unless RapidOCR was named."""
     picked, language = _settle(choice)
-    return _read_text(image_path, picked, language, _PAGE_MODES) if picked else ""
+    if not picked:
+        return None
+    try:
+        return read_with(image_path, picked, language, *extra)
+    except ocr_rapid.LoadFailed:
+        ocr_rapid.load_failed()
+        if choice == "rapidocr" or not _tesseract_ready():
+            return None
+        return read_with(image_path, "tesseract", effective_language(), *extra)
 
 
-def extract_region_text(image_path: Path, choice: str = "") -> str:
+def extract_text(image_path: Path, choice: str = "") -> str | None:
+    """OCR text for one image file, "" when there is none in it and **None when
+    it could not be read** (no engine, a corrupt image, a reader that failed):
+    a caller stores the first and never the second. Never raises. `choice`
+    names an engine (`engine()`)."""
+    return _read(_read_text, image_path, choice, _PAGE_MODES)
+
+
+def failed_read_reason(choice: str = "") -> str:
+    """What to tell a person whose read returned None."""
+    return unavailable_reason(choice) or f"{engine_name(choice)} couldn't read that picture. Try again, or pick another reader."
+
+
+def extract_region_text(image_path: Path, choice: str = "") -> str | None:
     """`extract_text` for a drawn region: a crop is one block, so Tesseract is
     asked for a single uniform block first and for sparse text second. Another
     engine reads exactly as `extract_text` does."""
-    picked, language = _settle(choice)
-    return _read_text(image_path, picked, language, _REGION_MODES) if picked else ""
+    return _read(_read_text, image_path, choice, _REGION_MODES)
 
 
-@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=str)
-def _read_text(image_path: Path, picked: str, language: str, modes: tuple[int | None, ...]) -> str:
+@parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
+def _read_text(image_path: Path, picked: str, language: str, modes: tuple[int | None, ...]) -> str | None:
     if picked == "rapidocr":
         return ocr_rapid.text(image_path)
     modules = _tesseract_modules()
     if modules is None:
-        return ""
+        return None
     pytesseract, image = modules
     try:
         with image.open(image_path) as img:
@@ -604,7 +632,7 @@ def _read_text(image_path: Path, picked: str, language: str, modes: tuple[int | 
         # missing: logged with the traceback so a real recurring failure is
         # still diagnosable, just not surfaced to the person who uploaded it.
         logger.warning("OCR failed for %s", image_path.name, exc_info=True)
-        return ""
+        return None
 
 
 #: Page-segmentation modes tried in order. `None` is Tesseract's own default
@@ -693,8 +721,7 @@ def extract_regions(image_path: Path, choice: str = "") -> dict | None:
     size but one. RapidOCR's lines are grouped into the same blocks when it
     is the engine (`ocr_rapid.regions`).
     """
-    picked, language = _settle(choice)
-    return _read_regions(image_path, picked, language) if picked else None
+    return _read(_read_regions, image_path, choice)
 
 
 @parse_guard.isolated("ocr", timeout=OCR_TIMEOUT_SECONDS, on_stop=lambda: None)
@@ -924,7 +951,7 @@ def _hand_set_count(upload_id: int) -> int:
 
 def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = None) -> None:
     """Runs OCR synchronously and writes the result onto the `MediaUpload`
-    row if any text was found. Split out from `extract_in_background` below
+    row, "" for a picture with no words and nothing for a failed read. Split out from `extract_in_background` below
     so tests can call this directly without waiting on a real thread.
 
     **Once per picture, by one engine** (owner: "the vision captioning and
@@ -949,11 +976,11 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     except Exception:  # noqa: BLE001  # no backend reachable: Tesseract is the reader
         logger.debug("extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True)
     text = extract_text(image_path)
-    #: A picture Tesseract read and found nothing in is stored as "" (L-general-2054): only NULL
-    #: means unread, so a restart does not read it again. No reader installed stores nothing.
-    if not text and not tesseract_available():
+    #: A picture read and found wordless is stored as "" (L-general-2054): only NULL means unread,
+    #: so a restart does not read it again. A failed read (None) stores nothing, so it is retried.
+    if text is None:
         return
-    jobs.check_stop()  # Stop pressed while Tesseract read: the text is not stored
+    jobs.check_stop()  # Stop pressed while it was read: the text is not stored
     # Imported here, not at module level: this file has to stay importable
     # (for `tesseract_available()`/`extract_text()` alone) without pulling
     # in the whole app's dependency graph just to check whether a binary

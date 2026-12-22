@@ -48,7 +48,7 @@ def test_the_find_panel_wraps_as_a_unit_on_a_phone():
     load = _js("documents-cm-load.js")
     assert 'name: "more"' not in load and "cm-search-folded" not in load
     css = _css("library-lazy.css")
-    media = css.split("@media (max-width: 599.98px) {\n  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top")[1].split("\n}\n")[0]
+    media = css.split("@media (max-width: 599.98px) {\n  /* Close sits in the field row's corner")[1].split("\n}\n")[0]
     assert "grid-column: 1 / -1;" in media and "flex-wrap: wrap;" in media
 
 

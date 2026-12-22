@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from tessellate.ai import embeddings
 from tessellate.ai.provider import ProviderError
-from tessellate.api.this_computer import is_another_device
+from tessellate.api.this_computer import is_another_device, without_folders
 from tessellate.core import (
     concurrency,
     deps,
@@ -231,16 +231,16 @@ def _register_server_error_handlers(app: FastAPI) -> None:
     async def _os_error_handler(request, exc: OSError) -> JSONResponse:  # noqa: ANN001
         if not _is_out_of_space(exc):
             return await _unhandled_exception_handler(request, exc)
-        return _out_of_space_response(exc)
+        return _out_of_space_response(request, exc)
 
-    def _out_of_space_response(exc: BaseException | None = None) -> JSONResponse:
+    def _out_of_space_response(request, exc: BaseException | None = None) -> JSONResponse:
         error_logger.error("out of disk space", exc_info=exc)
-        return JSONResponse(status_code=507, content=out_of_space_body())
+        return JSONResponse(status_code=507, content=without_folders(request, out_of_space_body()))
 
     @app.exception_handler(Exception)
     async def _unhandled_exception_handler(_request, exc: Exception) -> JSONResponse:
         if _is_out_of_space(exc):
-            return _out_of_space_response(exc)
+            return _out_of_space_response(_request, exc)
         if _is_locked(exc):
             # **A busy notebook is a wait, not a bug.** SQLite has one write
             # lock; a write that waited out the busy timeout behind another
@@ -417,7 +417,7 @@ class SpaceGuard:
                     config.data_dir,
                     diskspace.free_bytes(config.data_dir),
                 )
-                response = JSONResponse(status_code=507, content=out_of_space_body(wanted))
+                response = JSONResponse(status_code=507, content=without_folders(Request(scope), out_of_space_body(wanted)))
                 await response(scope, receive, send)
                 return
         await self.app(scope, receive, send)

@@ -188,30 +188,6 @@
   opacity: 1;
 }
 
-@media print {
-  .dg-tools,
-  .dg-params,
-  .dg-edit {
-    display: none;
-  }
-
-  /* Paper is white whatever the app's theme: the plot's ink, grid and ground are the light values, so a dark theme's pale text
-     and grey lines are not printed on it (measured: key text 1.2:1 against the sheet in Dark). */
-  .md-graph,
-  .md-sections {
-    --ink: black;
-    --muted: dimgray;
-    --border: silver;
-    --card: white;
-    color: black;
-  }
-
-  .md-graph,
-  .md-sections {
-    break-inside: avoid;
-  }
-}
-
 @media (forced-colors: active) {
   .dg-curve,
   .dsec-edge line,

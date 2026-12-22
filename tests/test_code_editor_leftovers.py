@@ -118,22 +118,21 @@ def test_a_code_file_has_a_print_row_and_prints_its_own_listing():
     assert hidden and "doc-export-pdf" not in hidden.group(1)
     export = unwrapped((FRONTEND / "js" / "documents-export.js").read_text(encoding="utf-8"))
     assert "docCodeExportRefused" not in _function(export, "docExportDialogRun")
-    begin = _function(PRINT_JS, "docPrintBegin")
-    assert "docIsCodeFile()" in begin and "docCodePrintFill()" in begin
-    fill = _function(PRINT_JS, "docCodePrintFill")
-    assert "doc-code-print-line" in fill and "doc-code-print-no" in fill
-    assert "docPrintBegin()" in PRINT_JS.split('window.addEventListener("beforeprint"')[1][:500]
-
+    fill = _function(PRINT_JS, "docPaperFill")
+    assert "if (docIsCodeFile()) host.replaceChildren(...docCodePrintLines(" in fill
+    lines = _function(PRINT_JS, "docCodePrintLines")
+    assert "doc-code-print-line" in lines and "doc-code-print-no" in lines
+    #: Its other two routes, the dialog and the browser's own print, both draw the text by `docPaperFill`.
+    assert "docPaperFill(host, setup, null)" in PRINT_JS.split('window.addEventListener("beforeprint"')[1][:700]
 
 def test_the_printed_code_is_monospaced_with_numbers_and_keeps_a_line_whole():
-    css = _css("library-lazy.css")  # lazy: the boot stylesheets have a byte cap
-    assert "@media print" in css
-    row = re.search(r"body\.printing-doc \.doc-code-print-line \{[^}]*\}", css)
+    css = _css("print-lazy.css")
+    #: Said on the line itself: a class on the listing's box is no part of a sheet, and lost the font (2026-12-22).
+    row = re.search(r"\.print-flow \.doc-code-print-line \{[^}]*\}", css)
     assert row and "break-inside: avoid" in row.group(0)
-    text = re.search(r"body\.printing-doc \.doc-code-print \{[^}]*\}", css)
-    assert text and text.group(0).count("monospace") == 1 and "ui-monospace" not in text.group(0)
-    number = re.search(r"body\.printing-doc \.doc-code-print-no \{[^}]*\}", css)
-    assert number and "text-align: right" in number.group(0) and "tabular-nums" in number.group(0)
+    assert row.group(0).count("monospace") == 1 and "ui-monospace" not in row.group(0)
+    number = re.search(r"\.print-flow \.doc-code-print-no \{[^}]*\}", css)
+    assert number and "text-align: end" in number.group(0) and "tabular-nums" in number.group(0)
 
 
 # --- 4. the recordings waveform ---------------------------------------------

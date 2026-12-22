@@ -263,3 +263,27 @@ def test_the_kept_copy_records_whether_its_document_is_private():
     keep = surface[surface.index("function keepDocEditLocally()"):]
     keep = keep[: keep.index("\n  }\n")]
     assert "private: Boolean(currentDoc.is_private)" in keep
+
+
+@needs_node
+@pytest.mark.parametrize("already", ["", "newer words"])
+def test_the_desks_source_is_known_before_any_box_is_refilled(already):
+    """A private note's words come back to the desk: its source is set before the first `input` event, whose
+    listener would otherwise store the words in the browser."""
+    got = _run(
+        f"""
+globalThis.draftFromNote = null; globalThis.draftNoteId = null; globalThis.draftNoteLabel = "";
+globalThis.renderDraftTarget = () => {{}};
+globalThis.saveDraftLocally = () => {{ if (!draftFromNote) prefs.set("writingRoomDraft", boxes["draft-text"].value); else prefs.remove("writingRoomDraft"); }};
+globalThis.Event = class {{}};
+const boxes = {{}};
+for (const id of ["draft-text", "draft-thoughts"]) boxes[id] = {{ id, value: "", dispatchEvent: () => saveDraftLocally() }};
+boxes["draft-thoughts"].value = {json.dumps(already)};
+document.getElementById = (id) => boxes[id] || null;
+sealed = {{ "draft-text": "{PROBE}", "@desk-from": JSON.stringify({{ from: 7, note: 7, label: "A private note" }}) }};
+await typedWords("restore");
+if (draftFromNote !== 7) throw new Error("source lost: " + draftFromNote);
+if (boxes["draft-text"].value !== "{PROBE}") throw new Error("words not given back");
+"""
+    )
+    assert PROBE not in json.dumps(got["store"])

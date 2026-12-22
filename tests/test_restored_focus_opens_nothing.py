@@ -25,6 +25,6 @@ def test_restore_focus_flags_its_focus_and_gives_it_at_once():
 def test_the_tags_field_reads_the_flag_not_a_missing_related_target():
     js = app_js_text()
     handler = js[js.index("The app giving focus back"):]
-    handler = handler[:handler.index("function drawTagChips")]
+    handler = handler[:handler.index("input.addEventListener(\"keydown\"")]
     assert "restoreFocusTo.giving" in handler
     assert "relatedTarget" not in handler

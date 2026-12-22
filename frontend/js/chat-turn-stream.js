@@ -36,6 +36,7 @@
         skillFromStep: opts.skillFromStep,
         skillOnlyStep: opts.skillOnlyStep,
         skillStepText: opts.skillStepText,
+        skillCleanSig: opts.skillCleanSig,
         // Read live rather than captured at launch: a run that started
         // straight-through and is now being Resumed can still be switched to
         // step-by-step, and vice versa.
@@ -143,6 +144,7 @@
           // after it never ran.
           t.stoppedAtStep = typeof event.stopped_at === "number" ? event.stopped_at : null;
           t.pausedForManual = Boolean(event.paused);
+          t.cleanSig = event.clean_sig || null;
           // A skill that changed notes has just made the list on screen stale.
           if ((event.changes || []).length) loadEntries();
           chatScrollToEnd();

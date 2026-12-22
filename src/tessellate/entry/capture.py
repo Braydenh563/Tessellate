@@ -29,8 +29,10 @@ from tessellate.entry import (
     manager_private,
     manager_wiki,
     people,
+    private_files,
     private_space,
     private_tags,
+    private_words,
     tag_suggestions,
 )
 from tessellate.entry import meetings as meeting_shape
@@ -217,11 +219,15 @@ def _tidy_in_background(workspace_id: str) -> None:
 
 
 def _starts_sealed(session: Session, body) -> tuple[bool, bool]:
-    """INBOX 1695: (sealed, sealed by this note's own ask rather than its space)."""
+    """INBOX 1695: (sealed, sealed by this note's own ask rather than its space). A copy or a child of a private
+    note is private too, whatever was asked: its words come from that note."""
     if private_space.is_private_space(session, session.info.get("workspace_id")):
         return True, False
+    ids = (body.from_note_id, body.parent_id, *body.from_ids)
+    derived = private_words.made_from_private(session, ids, body.content if body.from_desk else None)
+    derived = derived or private_files.is_private_source(session, body.from_file)
     try:
-        ask = private_space.starts_private(body.private)
+        ask = private_space.starts_private(True if derived else body.private)
     except private_space.VaultLocked as locked:
         raise private_space.NeedsKey("Unlock the app first: the encryption key isn't loaded.") from locked
     return ask, ask

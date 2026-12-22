@@ -62,7 +62,7 @@
   //: Every kept copy of typed text this browser holds: each goes into the seal and off the
   //: device at a lock (L-documents-125: `doc-edit-drafts` stayed readable after Lock). A new
   //: kept-text key joins this list (tests/test_lock_seals_doc_drafts.py reads every prefs key).
-  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft"];
+  const KEPT_TEXT_KEYS = [EDIT_DRAFT, "doc-edit-drafts", "quickNoteDraft", "captureCardDraft", "diagram-drafts", "reminder-draft", "writingRoomDraft"];
   //: The two that can outgrow the seal (MAX_CHARS) on their own.
   const LARGE_KEYS = ["doc-edit-drafts", "diagram-drafts"];
   const fieldsOf = (ids) => ids.map((id) => document.getElementById(id)).filter((el) => el && el.value);
@@ -116,6 +116,10 @@
     //: same seal and off the device (INBOX 1747, row 26; L-documents-125).
     let kept = KEPT_TEXT_KEYS.filter((key) => prefs.get(key, ""));
     for (const key of kept) fields[`@${key}`] = prefs.get(key, "");
+    //: The desk's words came from a private note: that goes into the seal with them, never into the browser.
+    if (typeof draftFromNote !== "undefined" && draftFromNote && (fields["draft-thoughts"] || fields["draft-text"])) {
+      fields["@desk-from"] = JSON.stringify({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel });
+    }
     if (!found.length && !kept.length) return true;
     const seal = () => apiJson("/kept-words", { method: "PUT", body: JSON.stringify({ fields }), silent: true, ownsAuthErrors: true });
     try {
@@ -141,12 +145,28 @@
     return true;
   }
 
+  //: Where the desk's words came from is set before any box is refilled: a refill fires `input`, whose listener
+  //: stores the desk in this browser unless it knows the words are a private note's.
+  function takeDeskSource(fields, deskFree) {
+    if (!fields["@desk-from"]) return;
+    const refills = ["draft-thoughts", "draft-text"].some((id) => fields[id] && !document.getElementById(id)?.value);
+    if (!deskFree && !refills) return;
+    const desk = JSON.parse(fields["@desk-from"]);
+    if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = desk);
+    else draftFromNote ||= desk.from;
+    renderDraftTarget();
+    saveDraftLocally(); // with a private source set, this removes any copy already stored
+  }
+
   //: After an unlock: hand the sealed words back to fields that are still empty (never over
   //: something typed since), tell the fields, and offer the way to pick them up.
   async function restoreTypedWords() {
     const kept = await apiJson("/kept-words", { silent: true }).catch(() => null);
     const entries = Object.entries(kept?.fields || {});
+    //: Only onto a desk still empty: what it says belongs to the words coming back, not to newer ones.
+    const deskFree = !fieldsOf(["draft-thoughts", "draft-text"]).length;
     let back = 0;
+    takeDeskSource(kept?.fields || {}, deskFree);
     for (const [id, value] of entries) {
       if (id === `@${EDIT_DRAFT}`) {
         //: Back in this browser's store; the edit form offers it beside its note (note-edit-panels.js).

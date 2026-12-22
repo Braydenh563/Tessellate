@@ -110,6 +110,7 @@ const allEntries = {json.dumps(entries)};
 const editorDocumentCache = [];
 const editorFileCache = [];
 const editorMenuState = {{}};
+const editorServed = () => null;
 const stripFrontmatter = (content) => String(content || '');
 const mapBoardRows = () => [];
 const loadMapBoardIndex = () => {{}};

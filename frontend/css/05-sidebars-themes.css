@@ -270,65 +270,6 @@
    uses, above. */
 @media (max-width: 819.98px) {
 }
-/* PDF export prints the rendered preview and nothing else, the browser's own
-   "Save as PDF" then produces the file, which beats bundling a PDF engine.
-   `body.printing-doc` is now also set by a `beforeprint` listener
-   (documents.js), so a plain Ctrl+P from the editor prints the same page the
-   export button does rather than the whole application. What the printed page
-   *looks* like, its margins, its ink and where it may break, is the
-   `@media print` block in 09-editor.css, which loads after this file. */
-@media print {
-  /* **The page sits inside `<main id="app-main">` now**, so "every child of
-     body but the documents page" took the documents page with it: measured
-     2026-10-05 (`mmd2-1005-printprobe.js`), `#app-main` display none and a
-     long document printed as one blank page. The main is kept and its other
-     children go. */
-  body.printing-doc>*:not(#tab-documents):not(#app-main),
-  body.printing-doc ~ #nm-buddy-band,
-  body.printing-doc #nm-buddy-band,
-  body.printing-doc #app-main>*:not(#tab-documents),
-  body.printing-doc #tab-bar,
-  body.printing-doc .doc-sidebar,
-  body.printing-doc .doc-toolbar,
-  body.printing-doc .doc-dock,
-  body.printing-doc #doc-content,
-  body.printing-doc #doc-status,
-  body.printing-doc .scroll-top,
-  body.printing-doc #bg-art {
-    display: none;
-  }
-  /* The shell's own window-high, scroll-inside boxes, let go, so the
-     document runs on to as many pages as it needs. */
-  body.printing-doc,
-  body.printing-doc #app-main,
-  body.printing-doc #tab-documents,
-  body.printing-doc .doc-panes {
-    display: block !important;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-  }
-  body.printing-doc .doc-layout {
-    display: block;
-    padding: 0;
-  }
-  body.printing-doc .doc-main {
-    border: 0;
-    box-shadow: none;
-    background: none;
-    padding: 0;
-  }
-  body.printing-doc .doc-preview {
-    display: block !important;
-    max-height: none;
-    overflow: visible;
-    border: 0;
-    background: none;
-    padding: 0;
-    color: #000;
-  }
-}
-
 /* **44: above the top bar (40), under every menu (45), popover, panel and
    dialog** (INBOX 694, the owner: "the companion covers the attach popup").
    It was 50, which put it over each action menu (45), the dock's Attach
@@ -5691,17 +5632,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 .board-minimap-label-dark {
   fill: #12151c;
 }
-@media print {
-  /* A printed document is black ink on white, its link URLs a muted grey
-     (09-editor.css's print block holds the rest). */
-  body.printing-doc #doc-preview {
-    color: #000;
-  }
-  body.printing-doc #doc-preview a[href^="http"]::after {
-    color: #444;
-  }
-}
-
 /* A danger menu row's red wash and the graph popup thumbnail's white ground. */
 .menu-item.menu-danger:hover,
 .menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {

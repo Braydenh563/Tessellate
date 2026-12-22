@@ -5,12 +5,12 @@ Split out of routes_settings.py (K24); mounted in app.py beside that module's ro
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from tessellate.core import bundled, bundled_extras, bundled_updates, deps, egress, embedmodels, extras
 from tessellate.api import settings_apply
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
 
@@ -144,7 +144,7 @@ def take_newer_bundled(extra_id: str) -> dict:
 
 
 @router.get("/embedding-models")
-def list_embedding_models() -> dict:
+def list_embedding_models(request: Request) -> dict:
     """Which embedding models are on this machine, and what they cost.
 
     `can_download` is here rather than left for the client to infer: without
@@ -155,7 +155,7 @@ def list_embedding_models() -> dict:
     state = embedmodels.current()
     return {
         "models": embedmodels.status(),
-        "cache": str(embedmodels.cache_root()),
+        "cache": without_folders(request, str(embedmodels.cache_root())),
         "can_download": embedmodels.can_download(),
         "running": state.running,
         "downloading": state.model_id if state.running else "",
@@ -183,7 +183,7 @@ def _legacy_search_files(backend: str, model: str) -> dict:
 
 
 @router.get("/embedding-models/choices")
-def embedding_model_choices() -> dict:
+def embedding_model_choices(request: Request) -> dict:
     """Settings, Models' list (INBOX 700): every model on offer with its
     facts, which one search uses now, and a switch in progress."""
     from tessellate.core import embedswitch
@@ -214,10 +214,10 @@ def embedding_model_choices() -> dict:
         #: the packages), offered for removal once nothing needs them.
         "legacy": _legacy_search_files(backend, model),
         #: Where the built-in models are kept, said in words under the list.
-        "cache": str(embedmodels.cache_root()),
+        "cache": without_folders(request, str(embedmodels.cache_root())),
         #: Already on this computer, outside the catalogue (the owner's
         #: addendum): a read-only scan, offline.
-        "found": embedfind.found(deps.get_ollama(), listed),
+        "found": without_folders(request, embedfind.found(deps.get_ollama(), listed)),
         "current": {"backend": backend, "model": model},
         "switch": embedswitch.status(),
     }

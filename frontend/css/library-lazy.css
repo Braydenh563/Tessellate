@@ -8215,11 +8215,6 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-embed-board-edit {
   margin-block-start: var(--space-2);
 }
-@media print {
-  .doc-embed-board-edit {
-    display: none;
-  }
-}
 .doc-board-card {
   width: min(90rem, 96vw);
   height: min(54rem, 92dvh);
@@ -8316,13 +8311,6 @@ Every other embed in this editor draws an *object* through the renderer
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@media print {
-  .doc-embed-board-live,
-  .doc-board-live {
-    display: none;
-  }
-}
-
 /* A video in a document (`![name](/media/x.mp4)`, image-layout.js `imageLayout.video`): the browser's own controls, no wider
    than the column. The name line is for paper and exports (09-editor.css), not the screen. */
 .doc-video {
@@ -8542,131 +8530,6 @@ Every other embed in this editor draws an *object* through the renderer
    page's bottom edge. */
 #capture > :not(.capture-commit-row) :is(button, input, select, textarea, summary, [tabindex], [contenteditable]) {
   scroll-margin-bottom: calc(var(--control-h) + 2 * var(--space-2));
-}
-
-@media print {
-/* **The last of the chrome.** 05-sidebars-themes.css hides the tab bar, the
-     sidebar, the dock and the toolbar; it was written for the PDF export and
-     predates three of the things that now sit around the editor. Measured
-     with the rest of it gone: the status bar still printed at 1408x38 and the
-     breadcrumb row at 1408x24, both of them at the full width of the sheet
-     because the card around them had already been taken away. The find bar,
-     the writing panel and the phone bar are listed with them rather than
-     waiting to be found on a printed page. */
-  body.printing-doc #doc-tabs-row,
-  body.printing-doc #doc-statusbar,
-  body.printing-doc #doc-crumbs,
-  body.printing-doc #doc-prose-panel,
-  body.printing-doc .doc-phone-bar,
-  body.printing-doc #doc-title {
-    display: none !important;
-  }
-
-/* **The renderer's own chrome is not the document** (audit 1102 DX8). A code
-     block's and a table's bar ("JS", "Copy", "Save", "TABLE, header and 2
-     rows"), a remote picture's "not loaded, open link" note and a footnote's
-     "Back" link printed on paper, and the table's bar printed on page 1 with the table on page 2. The
-     HTML and Word exports drop the same three things (`DOC_EXPORT_STRIP` in
-     documents.js, which Word adds every button to) and
-     `tests/test_docs_1102_dx.py` pins that the lists agree, so the page and the file say the same words. */
-  body.printing-doc #doc-preview :is(.code-bar, .entry-image-note, a.md-fn-back) {
-    display: none !important;
-  }
-
-body.printing-doc #doc-preview {
-    max-width: 68ch;
-    margin-inline: auto;
-    /* 1.5 on screen is a reading line; on paper, where the eye returns across
-       a fixed column with no scrolling, a touch more leading is the
-       conventional answer, and it is the number the serif option already uses
-       on screen. */
-    line-height: 1.6;
-  }
-
-/* **A heading at the foot of a page is a heading on the wrong page.**
-     `break-after: avoid` keeps it with the text it names; two lines either
-     side of a break is the widow and orphan rule every typesetter uses and
-     the one thing a browser will do for free if it is asked. */
-  body.printing-doc #doc-preview h1,
-  body.printing-doc #doc-preview h2,
-  body.printing-doc #doc-preview h3,
-  body.printing-doc #doc-preview h4 {
-    break-after: avoid;
-    break-inside: avoid;
-  }
-
-body.printing-doc #doc-preview p,
-  body.printing-doc #doc-preview li {
-    orphans: 2;
-    widows: 2;
-  }
-
-/* A table, a code block, a quotation or an image split across a page break
-     is the shape that makes a printed document look like a mistake. Each is
-     small enough that keeping it whole costs at most a short page. */
-  body.printing-doc #doc-preview pre,
-  body.printing-doc #doc-preview blockquote,
-  body.printing-doc #doc-preview table,
-  body.printing-doc #doc-preview figure,
-  body.printing-doc #doc-preview img,
-  body.printing-doc #doc-preview :is(.code-block, .md-table-block, .callout, .md-mermaid) {
-    break-inside: avoid;
-  }
-
-/* An image that is taller than the page cannot be kept whole, and one wider
-     than the column runs off the edge of the sheet with no scrollbar to
-     rescue it. */
-  body.printing-doc #doc-preview img {
-    max-width: 100%;
-    max-height: 22cm;
-  }
-
-  /* **A code file on paper** (`docCodePrintFill`). The preview pane holds a
-     listing instead of a rendered page: the full width of the sheet (a 68ch
-     prose measure would wrap code at 68 columns), black on white, monospaced
-     at a size that fits about 90 columns on A4, a number column as wide as the
-     file's last line number, and each line kept whole across a page break.
-     Long lines wrap inside their own row, under the text and not the number. */
-  body.printing-doc.printing-code #doc-preview {
-    max-width: none;
-    margin-inline: 0;
-    line-height: 1.4;
-  }
-
-  /* The editor, its side panel and the run panel go: the listing is the page. */
-  body.printing-code #doc-source-wrap,
-  body.printing-code #doc-code-side,
-  body.printing-code .cm-run-panel {
-    display: none !important;
-  }
-
-  body.printing-doc .doc-code-print {
-    /* Named faces first, the generic last: the system-ui style keyword listed
-       first resolved to the sans face on Linux (the PDF embedded Inter). */
-    font-family: "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 9pt;
-    tab-size: 4;
-  }
-
-  body.printing-doc .doc-code-print-line {
-    display: grid;
-    grid-template-columns: 3ch minmax(0, 1fr);
-    column-gap: 1.5ch;
-    min-height: 1.4em;
-    break-inside: avoid;
-  }
-
-  body.printing-doc .doc-code-print-no {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.6;
-  }
-
-  body.printing-doc .doc-code-print-text {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
 }
 
 .doc-block-bar.hidden {
@@ -11025,82 +10888,7 @@ body.printing-doc #doc-preview p,
 
 /* --- the documents editor ------------------------------------------------ */
 
-/* The print step (DOCUMENTS_PLAN decision 7): a sheet of the page beside its
-   choices, each a name and what it can be on one line. The head and the foot
-   stay put and the middle scrolls, so Print is never below the window. */
-.card.doc-print-card {
-  width: min(48rem, calc(100vw - 2 * var(--space-8)));
-  overflow: hidden;
-}
-
-.doc-print-split {
-  display: grid;
-  gap: var(--space-5) var(--space-6);
-  flex: 1 1 auto;
-  min-height: 0;
-  margin-block: var(--space-3);
-  overflow: hidden auto;
-}
-
-.doc-print-form,
-.doc-print-extras:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.doc-print-row {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-}
-
-.doc-print-row > .seg {
-  justify-self: start;
-}
-
-/* On the names' own edge: a card's inset put the switch between the two columns. */
-.doc-print-form .setting-check {
-  padding-inline: 0;
-}
-
-/* A sentence about the row above it, so it stands under that row's choices. */
-.doc-print-says {
-  margin: calc(-1 * var(--space-1)) 0 var(--space-2);
-  padding-inline-start: calc(6.5rem + var(--space-3));
-}
-
-@media (min-width: 600px) {
-  .doc-print-split:has(> .doc-print-page:not(.hidden)) {
-    grid-template-columns: 11rem minmax(0, 1fr);
-  }
-
-  .doc-print-split > .doc-print-page {
-    align-self: start;
-    justify-self: center;
-    position: sticky;
-    top: 0;
-  }
-}
-
-@media (max-width: 599.98px) {
-  .doc-print-split > .doc-print-page {
-    justify-self: center;
-  }
-
-  .doc-print-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .doc-print-says {
-    padding-inline-start: 0;
-  }
-}
-
-/* A choice's name, here and in a map topic's markers popover. */
-.doc-print-label,
+/* A choice's name in a map topic's markers popover. */
 .wb-map-markers-label {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -15222,9 +15010,10 @@ input[type="color"].wb-mixed {
 /* Find and replace: one compact panel floating at the editor's top right (owner, 2026-12-20: three rows and 270 px at 1500 wide).
    The panel is built by docFindPanel (documents-cm-load.js) on the library's own search state, so this is layout and chrome only.
    It overlays the page instead of pushing it down, and the library measures its bottom edge as the scroll margin, so the current
-   match is never hidden under it. An opaque card: no blur to put on the glass-off list. */
-:is(.doc-editor, .note-surface) .cm-panels {
-  background: var(--card);
+   match is never hidden under it. The menus' opaque ground: no blur to put on the glass-off list. */
+/* `.cm-editor` in it, or the library's own light grey (245 on a white page) wins on order. */
+:is(.doc-editor, .note-surface) .cm-editor .cm-panels {
+  background: var(--modal-bg-opaque);
   border-color: var(--border);
   color: var(--text);
 }
@@ -15235,12 +15024,23 @@ input[type="color"].wb-mixed {
   /* The library's own sheet pins both edges, and the left one won: the panel sat over the words' start. */
   inset-inline-start: auto;
   inset-inline-end: var(--space-6);
-  inline-size: min(640px, calc(100% - var(--space-9)));
+  /* No wider than its row (the owner, 2026-12-22: 640px of it lay over a 640px column of text). */
+  inline-size: 27rem;
   /* Over the pinned scope lines (3), which covered its field (audit b3). */
   z-index: calc(var(--layer-raised) + 2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
+}
+
+/* A narrow pane (a phone, a split, a side by side): a row across the top, square to the edges, that the text starts below. */
+:is(.doc-editor, .note-surface) .cm-panels.cm-panels-top.cm-panels-narrow {
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: auto;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* The library's own layers (gutters 200, panels 300) stay inside the editor: the run panel painted over every dialog in the
@@ -15334,9 +15134,10 @@ input[type="color"].wb-mixed {
   background: var(--ghost-btn-bg-hover);
 }
 
-/* The chevron, the steps and the option toggles are quiet glyph buttons; a toggle that is on is filled with the accent. */
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle) {
+/* The chevron and the steps are quiet glyph buttons; the options button is filled with the accent while an option is on. */
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step) {
   padding: 0;
+  border-radius: var(--radius-sm);
   border-color: transparent;
   background: none;
   color: var(--muted);
@@ -15347,34 +15148,17 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step):hover,
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);
 }
 
-:is(.doc-editor, .note-surface) .cm-search .cm-search-toggle[aria-pressed="true"] {
+:is(.doc-editor, .note-surface) .cm-search .cm-search-options > .cm-search-on {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
   font-weight: 600;
-}
-
-:is(.doc-editor, .note-surface) .cm-search .cm-search-keep {
-  inline-size: auto;
-  padding-inline: var(--space-2);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
-  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
-  font-size: var(--text-sm);
-  line-height: 1;
-}
-
-:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph-word {
-  border-bottom: 2px solid currentcolor;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .kebab-opener {
@@ -15398,18 +15182,8 @@ input[type="color"].wb-mixed {
   position: static;
 }
 
-/* The folded options menu is for a phone; the three toggles and the scope menu are for the rest (L-documents-1346). */
-:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
-  display: none;
-}
-
-/* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
+/* A phone's 44px targets do not fit one line: the tools wrap under the field as a unit. */
 @media (max-width: 599.98px) {
-  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
-    inset-inline: var(--space-2);
-    inline-size: auto;
-  }
-
   /* Close sits in the field row's corner, so the tools are one row under the field: 159 to 108px at 390 (L-documents-1347). */
   :is(.doc-editor, .note-surface) .cm-search {
     position: relative;
@@ -15428,21 +15202,13 @@ input[type="color"].wb-mixed {
     justify-content: flex-end;
   }
 
-  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
-    display: inline-block;
-  }
-
-  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools :is(.cm-search-toggle, .menu-wrap:not(.cm-search-fold)) {
-    display: none;
-  }
-
   :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
     grid-column: 1 / -1;
     justify-content: flex-end;
   }
 }
 
-/* The text starts below the floating panel (its height, set by docFindPanel), so the first lines scroll clear of it. */
+/* The text starts below the floating panel (its height with the Replace row, set by docFindPanel), so the first lines scroll clear of it. */
 :is(.doc-editor, .note-surface) .cm-editor {
   --doc-find-clear: var(--space-4);
 }
@@ -16070,7 +15836,7 @@ input[type="color"].wb-mixed {
 #doc-preview > ol {
   padding-inline-start: var(--space-8);
 }
-#doc-preview li > ul, #doc-preview li > ol {
+#doc-preview li > :is(ul, ol) {
   padding-inline-start: var(--space-8);
 }
 
@@ -17965,71 +17731,12 @@ input[type="color"].wb-mixed {
   cursor: col-resize;
 }
 
-/* L-documents-246: the print dialog's live preview sheet (size, orientation, margin, head and foot, style). */
-.doc-print-page {
-  align-self: center;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-  font-size: var(--text-sm);
-  line-height: 1;
-  color: var(--muted);
-}
-
-.doc-print-page-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-1);
-  overflow: hidden;
-}
-
-.doc-print-page-text > * {
-  display: block;
-  padding-block: var(--space-1);
-  border-radius: var(--radius-sm);
-  background: var(--border);
-}
-
-.doc-print-page-text > b {
-  width: 55%;
-  padding-block: var(--space-1);
-  background: var(--muted);
-}
-
-.doc-print-page[data-style="report"] .doc-print-page-text > b {
-  border-bottom: 1px solid var(--text);
-}
-
-.doc-print-page[data-style="academic"] .doc-print-page-text > i {
-  padding-block: var(--space-1);
-}
-
-.doc-print-page-head,
-.doc-print-page-foot {
-  padding-block: var(--space-1);
-  text-align: center;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* L-documents-240: the formatting bar is sticky at `--layer-stuck + 1`, and the dock's own
    menus sat in a lower layer, so every open dock menu (the ... menu, the view menu) was
    drawn under the bar. The dock stands above the bar for as long as one of its menus is open. */
 .doc-dock:has(.doc-dock-menu[open]) {
   position: relative;
   z-index: calc(var(--layer-stuck) + 2);
-}
-
-/* L-documents-251: page one's foot sits on the outer side when the pages are mirrored. */
-.doc-print-page[data-mirror="true"] .doc-print-page-foot {
-  text-align: end;
 }
 
 /* L-documents-254: the columns property's select wears the property field's own look. */
