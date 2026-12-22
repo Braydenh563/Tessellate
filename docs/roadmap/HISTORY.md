@@ -57400,6 +57400,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-3233** `general` open, S: A note that holds a command's words stands above the command in the palette. From bug hunt 2026-12-22. Evidence: write a note with a command's name in it, Ctrl+K, type the command's name: the note is first and Enter opens it Built: tests/test_palette_command_leads_l3233.py
 - [x] **L-general-3231** `general` open, S: Two changes to the skills list within 2.5 seconds are one undo. From bug hunt 2026-12-22. Evidence: Settings, Skills: delete one skill and duplicate another at once, Ctrl+Z undoes both; settings-data.js Built: tests/test_undo_apart_l3231.py
 - [x] **L-general-3232** `general` open, S: A 'could not save' toast stays after the save has gone through. From bug hunt 2026-12-22. Evidence: fail one save, let the retry succeed: the error toast is still up beside 'Saved' Built: tests/test_toast_outlives_cause_l3232.py
 - [x] **L-general-3402** `general` open, S: Three tests are red on the hub branch. From w-tasksthree 2026-12-22. Evidence: Red at base aa33d0ed: test_a11y_wcag22 task checkbox name; test_hunt_daily_1222 test_the_more_line_never_dims_a_new_undo_out_of_reach (both cases, stub lacks what toastYield now reads) Built: fixed at the cause on hub13-12: reader mask, undo contract, repo query, clock, accent, hover twins, stubs that followed moved code
