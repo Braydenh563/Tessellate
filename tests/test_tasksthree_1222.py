@@ -35,3 +35,22 @@ def test_the_tasks_add_line_keeps_a_repeat_said_without_a_time(recurring):
         ".then((r) => console.log(JSON.stringify([r.text, r.recurring, r.due && r.due.getDate(), r.due && r.due.getHours()])));"
     )
     assert json.loads(out) == ["Water the fern", recurring, 9, 9]
+
+
+# 2908. Undo on a notice takes the pressed button with it: the row it brought back takes the focus.
+@needs_node
+@pytest.mark.parametrize(("path", "part"), [("/tick", ".task-check input"), ("/delete", ".task-title")])
+def test_undo_on_a_task_notice_focuses_the_row_it_brought_back(path, part):
+    send = _function(frontend_text("tasks-view.js"), "async function send(")
+    refocus = _function(frontend_text("list-kit.js"), "function listRefocus(")
+    out = _node(
+        "const body = {}; const asked = []; let after; const focused = [];\n"
+        "const document = { body, activeElement: body };\n"
+        "const $ = () => ({ querySelector: (s) => ({ focus: () => focused.push(s) }) });\n"
+        "const apiJson = async () => ({ before: 'a', content: 'b', reminders: [] }); const loadTasks = async () => {};\n"
+        "const pushEntriesPutUndo = async (label, notes, settle) => { after = settle; return {}; };\n"
+        f"{refocus}\n{send}\n"
+        f"send({{ entry_id: 4 }}, '{path}', {{ line: 2 }}, 'x').then(() => after('after')).then(() => asked.push(focused.length))"
+        ".then(() => after('before')).then(() => console.log(JSON.stringify([asked, focused])));"
+    )
+    assert json.loads(out) == [[0], [f'[data-project="4"] [data-line="2"] {part}']]

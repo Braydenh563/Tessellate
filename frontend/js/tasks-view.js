@@ -26,6 +26,7 @@
     const settle = async (key) => {
       for (const r of saved.reminders || []) await apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...r[key], restore: true }) });
       await loadTasks();
+      if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path === "/tick" ? ".task-check input" : ".task-title"}`));
     };
     const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
     //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.

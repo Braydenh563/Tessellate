@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tasks and Goals: Undo (the notice or Ctrl+Z) puts the focus back on the row or card it brought back; it fell to the page.
 - Tasks: a repeat said without a time ("every friday") in the add line is kept, due at nine on its first day; it was dropped with its words.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
