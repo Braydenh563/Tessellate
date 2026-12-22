@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
+- Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
+- Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
+- Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
+- Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 - Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
 - Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
 - Composer: "key points of X" no longer adds that no note mentions "key".
