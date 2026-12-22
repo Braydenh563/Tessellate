@@ -50,6 +50,31 @@
     return tick >= 10000 ? `${Math.round(tick / 1000)}k` : tick.toLocaleString();
   }
 
+  //: **The axis**: from nought for a count; for a number the person keeps (`chart.floor`, ai/kept_numbers_ask.py)
+  //: around its own values, so 1.2 to 0.7 is a slope and not a line along the top. `chart.tick` "clock" marks
+  //: minutes and seconds.
+  const ASK_CLOCK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
+  function askChartClock(seconds) {
+    const two = (n) => String(n).padStart(2, "0");
+    const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.round(seconds % 60)];
+    return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+  }
+
+  function askChartAxis(chart) {
+    if (!chart.floor) return { ticks: askChartTicks(Math.max(1, ...chart.rows.map((r) => r.value))), said: askChartTickLabel };
+    const values = chart.rows.flatMap((r) => (Number.isFinite(r.value2) ? [r.value, r.value2] : [r.value]));
+    const [low, high] = [Math.min(...values), Math.max(...values)];
+    const raw = (high - low || Math.abs(high) || 1) / 3;
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    const steps = chart.tick === "clock" ? ASK_CLOCK_STEPS : [1, 2, 2.5, 5, 10].map((m) => m * mag);
+    const step = steps.find((s) => s >= raw) || steps[steps.length - 1];
+    const from = Math.floor(low / step + 1e-9);
+    const to = Math.max(from + 1, Math.ceil(high / step - 1e-9));
+    //: Counted in steps, then rounded: 0.1 added three times is 0.30000000000000004.
+    const ticks = Array.from({ length: to - from + 1 }, (_, i) => +((from + i) * step).toPrecision(10));
+    return { ticks, said: chart.tick === "clock" ? askChartClock : (tick) => (tick >= 10000 ? askChartTickLabel(tick) : tick.toLocaleString(undefined, { maximumFractionDigits: 3 })) };
+  }
+
   //: How wide a label is drawn, from the axis text's own font; a cached
   //: canvas, as the SVG is built before it is placed.
   function askChartTextWidth(text) {
@@ -92,6 +117,7 @@
     } else if (chart.by === "day" || chart.by === "week") {
       when = new Date(`${row.label}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
     }
+    if (row.text) return `${when}: ${row.text}`;
     const [one, many] = chart.unit || ["note", "notes"];
     return `${when}: ${row.value.toLocaleString()} ${row.value === 1 ? one : many}`;
   }
@@ -194,19 +220,18 @@
   function askChartSvg(chart, width = ASK_CHART_W, shown = width) {
     if (chart.kind === "pie") return askChartPieSvg(chart, width);
     const rows = chart.rows;
-    const max = Math.max(1, ...rows.map((r) => r.value));
-    const ticks = askChartTicks(max);
-    const top = ticks[ticks.length - 1] || 1;
+    const { ticks, said } = askChartAxis(chart);
+    const [base, top] = [ticks[0], ticks[ticks.length - 1] || 1];
     const { top: pt, right: pr, bottom: pb, left: pl } = ASK_CHART_PAD;
     const plotW = width - pl - pr;
     const plotH = ASK_CHART_H - pt - pb;
-    const y = (value) => pt + plotH - (value / top) * plotH;
+    const y = (value) => pt + plotH - ((value - base) / (top - base)) * plotH;
     const svg = askChartSvgEl("svg", { viewBox: `0 0 ${width} ${ASK_CHART_H}`, class: "ask-chart-svg", role: chart.interactive ? "group" : "img" });
-    svg.setAttribute("aria-label", `${chart.title}, as a ${chart.kind} chart; the table below has the numbers`);
+    svg.setAttribute("aria-label", `${chart.title}, as a ${chart.kind} chart; the ${chart.bare ? "list" : "table"} below has the numbers`);
     for (const tick of ticks) {
       svg.appendChild(askChartSvgEl("line", { x1: pl, x2: width - pr, y1: y(tick), y2: y(tick), class: "ask-chart-grid" }));
       const text = askChartSvgEl("text", { x: pl - 6, y: y(tick) + 4, "text-anchor": "end", class: "ask-chart-axis" });
-      text.textContent = askChartTickLabel(tick);
+      text.textContent = said(tick);
       svg.appendChild(text);
     }
     const slot = plotW / Math.max(1, rows.length);
@@ -218,26 +243,38 @@
     const every = Math.max(1, Math.ceil(rows.length / Math.floor(plotW / (isBar ? 36 : 54))));
     const barW = Math.max(2, Math.min(48, slot * 0.7));
     //: A scatter puts each mark at its label's number (the x), the others in equal slots.
-    const xs = rows.map((row, i) => (chart.kind === "scatter" && Number.isFinite(Number(row.label)) ? Number(row.label) : i));
-    const [xLow, xHigh] = chart.kind === "scatter" ? [Math.min(...xs), Math.max(...xs)] : [0, Math.max(1, rows.length - 1)];
-    const xAt = (i) => (chart.kind === "scatter" ? pl + 8 + ((xs[i] - xLow) / (xHigh - xLow || 1)) * (plotW - 16) : pl + slot * i + slot / 2);
+    //: So does a kept number's line, at its day: two readings a day apart and two a month apart are not one gap.
+    const dated = Boolean(chart.floor && chart.by === "day" && rows[0].label !== rows[rows.length - 1].label);
+    const placed = chart.kind === "scatter" || dated;
+    const xs = rows.map((row, i) => (dated ? Date.parse(row.label) / 864e5 : placed && Number.isFinite(Number(row.label)) ? Number(row.label) : i));
+    const [xLow, xHigh] = placed ? [Math.min(...xs), Math.max(...xs)] : [0, Math.max(1, rows.length - 1)];
+    const xAt = (i) => (placed ? pl + 8 + ((xs[i] - xLow) / (xHigh - xLow || 1)) * (plotW - 16) : pl + slot * i + slot / 2);
     if (chart.kind === "line" || chart.kind === "area") {
       const points = rows.map((row, i) => `${xAt(i).toFixed(1)},${y(row.value).toFixed(1)}`).join(" ");
       if (chart.kind === "area") svg.appendChild(askChartSvgEl("polygon", { points: `${xAt(0).toFixed(1)},${pt + plotH} ${points} ${xAt(rows.length - 1).toFixed(1)},${pt + plotH}`, class: "ask-chart-area" }));
       svg.appendChild(askChartSvgEl("polyline", { points, class: "ask-chart-line" }));
+      //: A blood pressure's lower number: the same line, quieter.
+      const second = rows.map((row, i) => (Number.isFinite(row.value2) ? `${xAt(i).toFixed(1)},${y(row.value2).toFixed(1)}` : "")).filter(Boolean);
+      if (second.length > 1) svg.appendChild(askChartSvgEl("polyline", { points: second.join(" "), class: "ask-chart-line", "stroke-opacity": 0.5 }));
     }
+    let labelled = -Infinity;
     rows.forEach((row, i) => {
       const cx = xAt(i);
-      if (i % every === 0 && (chart.kind !== "scatter" || i === 0 || i === rows.length - 1)) {
+      const last = i === rows.length - 1;
+      const room = !dated || last || (cx - labelled >= 60 && xAt(rows.length - 1) - cx >= 60);
+      if ((dated || i % every === 0) && room && (chart.kind !== "scatter" || i === 0 || last)) {
+        labelled = cx;
         //: 20 below the floor, so a name reaching back under the axis clears
         //: the "0" tick's 12px line box (statistics row 3, 320 and 390).
         const text = askChartSvgEl("text", { x: cx, y: ASK_CHART_H - pb + 20, "text-anchor": "middle", class: "ask-chart-axis" });
-        text.textContent = askChartFit(askChartLabel(chart, row.label), chart.kind === "scatter" ? 80 : slot * every - 6);
+        if (dated && last) text.setAttribute("text-anchor", "end");
+        text.textContent = askChartFit(askChartLabel(chart, row.label), placed ? 80 : slot * every - 6);
         svg.appendChild(text);
       }
       const mark = isBar
         ? askChartSvgEl("rect", { x: cx - barW / 2, y: y(row.value), width: barW, height: Math.max(0, pt + plotH - y(row.value)), rx: 3, class: "ask-chart-bar" })
         : askChartSvgEl("circle", { cx, cy: y(row.value), r: rows.length > 40 ? 1.5 : 3, class: "ask-chart-dot" });
+      const under = Number.isFinite(row.value2) && !isBar ? [askChartSvgEl("circle", { cx, cy: y(row.value2), r: rows.length > 40 ? 1.5 : 3, class: "ask-chart-dot", "fill-opacity": 0.6 })] : [];
       if (!chart.interactive) {
         const tip = askChartSvgEl("title");
         tip.textContent = `${row.label}: ${row.value}`;
@@ -257,7 +294,7 @@
       //: On a touch screen the hit area is at least 44 px wide and overlaps its neighbours;
       //: `askChartWire` hands a press to the nearest mark.
       const hit = Math.max(slot, askChartCoarse() ? (44 * width) / shown : 0);
-      group.append(askChartSvgEl("rect", { x: cx - hit / 2, y: pt, width: hit, height: plotH, class: "ask-chart-hit" }), mark);
+      group.append(askChartSvgEl("rect", { x: cx - hit / 2, y: pt, width: hit, height: plotH, class: "ask-chart-hit" }), ...under, mark);
       svg.appendChild(group);
     });
     return svg;
@@ -287,7 +324,7 @@
     for (const row of chart.rows) {
       const tr = body.insertRow();
       tr.insertCell().textContent = askChartWhen(row.label);
-      tr.insertCell().textContent = String(row.value);
+      tr.insertCell().textContent = row.text || String(row.value);
     }
     //: A total for counts only (a custom `columns` chart is not notes counted), and for more than one row.
     if (!chart.columns && chart.rows.length > 1) {
@@ -440,10 +477,12 @@
     save.classList.add("quiet");
     //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
     //: "can I see more statistics? can there be a button for it?"); never on Statistics itself.
-    const door = chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
+    //: A number the person keeps opens its own sheet: every reading, and a box to add today's.
+    const door = chart.series ? [smallButton("ph:hash All readings", `Open every reading of ${chart.title}`, () => openKeptNumbers(chart.series))] : chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
     door.forEach((button) => button.classList.add("quiet", "ask-chart-stats"));
-    head.append(title, total, ...door, ...(svg ? [save] : []));
-    host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.interactive && chart.onPick ? [askChartChips(chart)] : []), askChartTable(chart));
+    //: `bare`: the sheet it is drawn in has the title over it and the readings under it.
+    head.append(...(chart.bare ? [] : [title]), total, ...door, ...(svg ? [save] : []));
+    host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.interactive && chart.onPick ? [askChartChips(chart)] : []), ...(chart.bare ? [] : [askChartTable(chart)]));
     host.classList.remove("hidden");
     if (!svg) return;
     if (chart.interactive) askChartWire(host, chart);
@@ -478,7 +517,8 @@
     //: Hit areas overlap on a touch screen, so a pointer goes to the mark nearest it, not the topmost.
     const groupOf = (event) => {
       const hit = event.target.closest?.(".ask-chart-pt");
-      if (!hit || !askChartCoarse() || !(event.clientX >= 0)) return hit;
+      //: A dated line's marks crowd where the readings did, so it too.
+      if (!hit || !(askChartCoarse() || chart.floor) || !(event.clientX >= 0)) return hit;
       const away = (group) => Math.abs(event.clientX - askChartMid(group));
       return [...host.querySelectorAll(".ask-chart-pt")].reduce((near, group) => (away(group) < away(near) ? group : near), hit);
     };

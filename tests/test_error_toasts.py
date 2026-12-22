@@ -288,6 +288,9 @@ FAULTS = {
     'whiteboard-format.js': {
         'err?.message || "The picture could not be saved to the Library."': 'the Save to Library request failed (the server gave no message)',
     },
+    'kept-numbers.js': {
+        'voiceLine("failed", "read the numbers in your notes")': 'the numbers request failed',
+    },
     'entity-page.js': {
         'voiceLine("failed", "load the people and things in your notes")': 'the entities request failed',
     },

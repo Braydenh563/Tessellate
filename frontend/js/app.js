@@ -1216,7 +1216,7 @@ const LAZY_MODULES = {
   //: The dashboard's Boards & maps widget (INBOX 553(d)): see dash-boards.js.
   dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/link-types.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
   onboarding: ["/js/onboarding.js"],
@@ -1582,7 +1582,7 @@ const LAZY_ENTRY_POINTS = {
   ocrEngine: ["ocrEngineMount"],
   extraNotice: ["extraNoticeMount"],
   quickAccess: ["quickAccessEdit"],
-  inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
+  inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openKeptNumbers", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
   graph: [

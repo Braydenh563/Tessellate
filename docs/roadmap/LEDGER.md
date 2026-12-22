@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 13 | 1 | 5 | 59 | 14 |
+| all | 0 | 36 | 2 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -110,6 +110,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
+- [ ] **L-general-2783** `general` open, S: Numbers you keep: read several dated lines inside one log note as several readings. From Numbers you keep, step 1. Evidence: a log note with a dated line a day (Mon 82.4, Tue 82.1) gives at most one reading, dated by the note
+- [ ] **L-general-2784** `general` open, S: Opening a note from another tab before Notes was ever drawn scrolls past its card. From Numbers you keep, checked in the browser 2026-12-22. Evidence: flashEntry on a fresh load with 69 notes, 1440x900: the card settles at top -187px; the second open lands at 435px
 
 ## Owner calls
 

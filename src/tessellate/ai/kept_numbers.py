@@ -62,7 +62,7 @@ _COUNTER = frozenset(
 _SYNONYM = {"bp": "blood pressure", "slept": "sleep", "sleeping": "sleep", "weigh": "weight", "weighed": "weight", "weighs": "weight", "ran": "run",
             "running": "run", "walk": "walked", "hr": "heart rate", "temp": "temperature"}
 _NAMED = {("sleep",): "Sleep", ("weight",): "Weight"}
-_RUN = frozenset(("run", "runs"))
+RUN_WORDS = frozenset(("run", "runs"))
 _ACTIVITY = frozenset("swim swam row rowed cycle cycled ride rode bike biked walk walked hike hiked ski skied".split())
 #: What besides a distance makes "1:45" a stopwatch time and not a clock.
 _TIMED = frozenset("plank parkrun lap laps marathon mile hold sit crossword sprint erg sudoku cube hang wordle".split())
@@ -138,6 +138,15 @@ class Series:
     def clocked(self) -> bool:
         return self.dimension == "time" and self.unit == ":"
 
+    def of(self, readings: list[Reading]) -> Series:
+        """This series over some of its readings (a month's)."""
+        return replace(self, readings=readings)
+
+    def shown(self, reading: Reading) -> str:
+        """A reading as it was written, its unit added when the person left it out ("81.2" is 81.2kg)."""
+        whole = self.unit in ("", ":") or self.dimension in ("pair", "money") or any(not (c.isdigit() or c in " .,") for c in reading.said)
+        return reading.said if whole else self.say(reading.values)
+
     def say(self, values: tuple[float, ...]) -> str:
         """A value as this person writes it: "130/80", "33:10", "82.4kg"."""
         if self.dimension == "pair":
@@ -204,6 +213,14 @@ def _tokens(text: str) -> tuple[list[str], str]:
         start, end = (match.start() if not meaning else start), match.end()
         meaning += _SYNONYM.get(low, low).split()
     return meaning, " ".join(_POSSESSIVE.sub("", text[start:end]).replace(":", " ").split())
+
+
+def name_words(text: str) -> list[str]:
+    """The words of a name in one spelling, a distance kept whole: "Ran 5k" is run and 5k, "BP" blood and pressure."""
+    out: list[str] = []
+    for word in text.split():
+        out += [word.lower()] if word[:1].isdigit() else _tokens(word)[0]
+    return out
 
 
 @dataclass
@@ -335,7 +352,7 @@ def _is_name(meaning: list[str], distance: str) -> bool:
 
 def _key(meaning: list[str], distance: str, clocked: bool) -> tuple[str, ...]:
     """What a reading is of, whatever the order: "Ran 5k" and "5k time" are both the 5k."""
-    dropped = (_RUN if distance else frozenset()) | (_CLOCKED if clocked else frozenset())
+    dropped = (RUN_WORDS if distance else frozenset()) | (_CLOCKED if clocked else frozenset())
     return tuple(sorted(t for t in (*meaning, distance) if t and t not in dropped))
 
 

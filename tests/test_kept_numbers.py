@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from tessellate.ai import kept_numbers as kn
+from tests._clock import cpu_time
 
 NOW = datetime(2026, 12, 21, 20, 0)
 
@@ -162,11 +163,9 @@ def test_the_readings_as_a_list_to_copy():
     assert text.splitlines() == ["Dad BP", "17 December: 148/92", "19 December: 142/88", "21 December: 139/86"]
 
 
-def test_ten_thousand_notes_are_read_in_a_moment():
-    import time
-
+def test_three_thousand_notes_are_read_in_a_moment():
     many = [{"id": i, "content": f"A long day at work, {i % 50} things to do and the shop at 5. " * 4 + f"\nWeight {80 + i % 5}.{i % 9}kg", "created_at": NOW - timedelta(hours=i)} for i in range(3000)]
     kn.read(many)
-    began = time.perf_counter()
-    assert len(kn.read(many)) == 1
-    assert time.perf_counter() - began < 0.5  # read once, then from the memo
+    with cpu_time() as cpu:
+        assert len(kn.read(many)) == 1
+    assert cpu.took < 0.5, cpu.why  # read once, then from the memo

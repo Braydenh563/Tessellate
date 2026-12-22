@@ -1,0 +1,150 @@
+"""Asking after a number the person keeps ("what is dad's blood pressure"): `ai/kept_numbers_ask.py`.
+
+The rule under test is as much about silence: a question whose words are not all a kept number's name and an asking
+word is somebody else's question, and gets None.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timedelta
+
+import pytest
+
+from tessellate.ai import kept_numbers, kept_numbers_ask
+
+NOW = datetime(2026, 12, 21, 20, 0)
+NOTES: list[dict] = []
+
+
+def _write(days: int, text: str) -> None:
+    NOTES.append({"id": len(NOTES) + 1, "content": text, "created_at": NOW - timedelta(days=days)})
+
+
+for _days, _text in [(28, "Dad BP 148/92"), (20, "Dad BP 142/88, took it after lunch"), (9, "Dad BP 139/86"), (2, "Dad BP 136/84")]:
+    _write(_days, _text)
+for _days, _text in [(29, "Boiler pressure 1.2"), (18, "Boiler pressure 0.9 again"), (7, "Boiler pressure 0.8"), (0, "Boiler pressure 0.7")]:
+    _write(_days, _text)
+for _days, _text in [(27, "Ran 5k 33:10"), (17, "Ran 5k 32:20, wet"), (6, "Ran 5k 31:55")]:
+    _write(_days, _text)
+for _days, _text in [(5, "Slept 6 hours"), (3, "Slept 7.5 hours"), (1, "Slept 5 hours")]:
+    _write(_days, _text)
+for _days, _text in [(25, "Weight 82.4kg"), (11, "Weight 81.8kg"), (4, "Weight 81.2")]:
+    _write(_days, _text)
+for _days, _text in [(24, "Rent £900"), (12, "Rent £900"), (3, "Rent £950")]:
+    _write(_days, _text)
+SERIES = kept_numbers.read(NOTES)
+
+
+def ask(question: str) -> kept_numbers_ask.Answer | None:
+    return kept_numbers_ask.answer(SERIES, question, NOW)
+
+
+def text(question: str) -> str:
+    """The answer as it reads, its links as their words."""
+    got = ask(question)
+    assert got is not None, question
+    return re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", got.text)
+
+
+@pytest.mark.parametrize("question", ["what is dad's blood pressure", "what's Dad's BP?", "dad's latest blood pressure", "what was dads bp last"])
+def test_the_value_now_is_the_latest_reading_with_its_day_and_its_ends(question):
+    got = ask(question)
+    assert got.text.startswith("**Dad BP** was 136/84 on "), got.text
+    assert "4 readings since" in got.text
+    assert "[" in got.text and "(#/notes/4)" in got.text
+
+
+def test_a_name_that_sits_inside_one_kept_number_is_that_number():
+    assert text("what is the blood pressure").startswith("**Dad BP**")
+    assert text("how is the pressure in the boiler").startswith("**Boiler pressure**")
+
+
+def test_a_name_two_numbers_share_is_not_guessed():
+    assert ask("what is the pressure") is None
+
+
+@pytest.mark.parametrize("question", ["how has the boiler pressure changed", "is the boiler pressure going down", "boiler pressure over time", "how's the boiler pressure been"])
+def test_a_change_is_said_from_the_first_to_the_latest_and_drawn(question):
+    got = ask(question)
+    assert "from 1.2 on" in text(question) and "to 0.7 today" in text(question)
+    assert [r["value"] for r in got.chart["rows"]] == [1.2, 0.9, 0.8, 0.7]
+    assert got.chart["by"] == "day"
+
+
+@pytest.mark.parametrize("question", ["show my 5k times", "list my 5k times", "all my 5k times", "my 5k times", "what are my 5k times"])
+def test_the_readings_are_listed_newest_first_as_they_were_written(question):
+    got = ask(question)
+    lines = [line for line in text(question).splitlines() if line.startswith("- ")]
+    assert [line.split(": ")[-1] for line in lines] == ["31:55", "32:20", "33:10"], got.text
+    assert len(got.rows) == 3
+
+
+def test_a_chart_is_a_chart():
+    got = ask("chart of dad's blood pressure")
+    assert [(r["value"], r["value2"], r["text"]) for r in got.chart["rows"]][-1] == (136, 84, "136/84")
+    assert ask("graph my weight").chart["title"] == "Weight"
+
+
+@pytest.mark.parametrize(("question", "start"), [
+    ("what's my fastest 5k", "Your fastest **5k** is 31:55, on "),
+    ("what is my best 5k time", "Your fastest **5k** is 31:55, on "),
+    ("slowest 5k", "Your slowest **5k** is 33:10, on "),
+    ("what was dad's highest blood pressure", "The highest **Dad BP** is 148/92, on "),
+    ("when was the boiler pressure lowest", "The lowest **Boiler pressure** is 0.7, today"),
+])
+def test_an_end_is_named_with_its_day(question, start):
+    assert text(question).startswith(start), text(question)
+
+
+@pytest.mark.parametrize(("question", "said"), [
+    ("average sleep", "6.17 hours"),
+    ("how much do I sleep on average", "6.17 hours"),
+    ("what is dad's average blood pressure", "141/88"),
+    ("average 5k time", "32:28"),
+])
+def test_an_average_is_the_plain_mean(question, said):
+    assert said in text(question), text(question)
+
+
+def test_how_i_sleep_and_weigh_are_the_numbers_kept():
+    assert text("what have I been sleeping like").startswith("**Sleep** ")
+    assert text("how much do I weigh").startswith("**Weight** was 81.2kg on ")
+
+
+def test_a_time_named_keeps_only_its_readings():
+    got = ask("what was dad's blood pressure in november")
+    assert "148/92" in got.text and "136/84" not in got.text
+    got = ask("average sleep this week")
+    assert got is not None
+    #: Nothing in the time named: said so, with the latest instead, never a wrong month's number as if it were right.
+    got = ask("what was dad's blood pressure in march")
+    assert got.text.startswith("No **Dad BP** is written down in March."), got.text
+    assert "136/84" in got.text
+
+
+@pytest.mark.parametrize("question", [
+    "what is a normal blood pressure",
+    "is dad's blood pressure too high",
+    "why is the boiler pressure dropping",
+    "what did the plumber say about the boiler pressure",
+    "how do I raise the boiler pressure",
+    "remind me to check the boiler pressure",
+    "what is my goal weight",
+    "write a poem about sleep",
+    "boiler pressure",
+    "sleep",
+    "what is dad's phone number",
+    "how much is the rent",
+    "who ran the 5k",
+    "note Dad BP 140/90",
+    "",
+])
+def test_any_other_question_is_somebody_elses(question):
+    assert ask(question) is None, ask(question)
+
+
+def test_nothing_is_called_good_bad_or_normal():
+    for question in ("what is dad's blood pressure", "how has dad's blood pressure changed", "average sleep", "my 5k times"):
+        words = set(text(question).lower().replace(".", " ").split())
+        assert not words & {"good", "bad", "normal", "high", "low", "healthy", "better", "worse", "improved", "great"}

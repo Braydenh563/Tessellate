@@ -167,7 +167,7 @@ function featureCatalog() {
       { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
-      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" },
+      { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
       { name: "Kinds of link", desc: "Say what a link is (Part of, Cites, your own), with its name from the other end.", reveal: "relation-types" },
       { name: "Note types", desc: "Meeting, Book, your own: a kind of note with its fields, kept at the top of each note.", reveal: "note-types" },
       { name: "Timeline", desc: "Everything you have made, in order, as a grid or a branching line.", tab: "timeline" },
@@ -386,6 +386,7 @@ function paletteCommands() {
     // board you have to be on already.
     { label: "ph:tray Suggestions: links, disagreements, names and link types", reveal: "suggestions" },
     { label: "ph:users People and things in my notes", reveal: "entities" },
+    { label: "ph:hash Numbers I keep in my notes", reveal: "kept-numbers" },
     { label: "ph:tag Kinds of link: Part of, Cites and your own", reveal: "relation-types" },
     { label: "ph:list-bullets Note types: Meeting, Book and their fields", reveal: "note-types" },
     { label: "ph:scales Tensions: find where I disagreed with myself", reveal: "tensions" },

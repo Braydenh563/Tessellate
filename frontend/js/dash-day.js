@@ -25,6 +25,7 @@
         showNotesSection("questions");
       },
       changed: () => switchTab("notes"),
+      numbers: (line) => openKeptNumbers(line.key),
       quiet: async (line) => {
         await switchTab("notes");
         showCategoryNotes(line.category);

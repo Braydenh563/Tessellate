@@ -326,6 +326,66 @@
   font-size: var(--text-sm);
 }
 
+/* Numbers you keep (kept-numbers.js): the box that adds today's, then every
+   reading as one row: its day, the number, the words it was written in. */
+.kept-add {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: var(--space-4) 0;
+}
+.kept-add input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.kept-add-status {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.kept-add-status:empty {
+  display: none;
+}
+.kept-add + .entity-section {
+  margin-top: var(--space-5);
+}
+.kept-readings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kept-reading {
+  display: grid;
+  grid-template-columns: 7rem minmax(4.5rem, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2);
+  text-align: start;
+  font-size: var(--text-sm);
+}
+.kept-said {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kept-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kept-away {
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+  min-height: var(--target-min);
+}
+@media (max-width: 599.98px) {
+  .kept-reading {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .kept-words {
+    grid-column: 1 / -1;
+  }
+}
+
 /* The contact book (L-general-747, contacts.js): the Library tab's rows are the
    Recordings rows' shape (one surface tile, a name, a quiet line and the log's
    size); a contact's sheet is the entity page's sections, with a section head

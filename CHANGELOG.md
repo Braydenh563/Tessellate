@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Numbers you keep: `ai/kept_numbers.py` reads a number written down again and again (blood pressure, a 5k time, boiler pressure, hours slept) out of ordinary notes as one series, with no model.
+- Numbers you keep, the page: a sheet per number (its line, every reading opening its note, a box for today's, Copy as a list, Put away with Undo), a group in a note's Connections, a line in the Digest at a new lowest or highest, a Guide topic, and charts whose axis runs round the values.
+- Numbers you keep, answered: Chat and Ask say how a number has gone, its latest, lowest and highest from the readings, with a chart and their notes, no model (`ai/kept_numbers_ask.py`, `/kept-numbers`).
 - **Two readings are not one note twice**: "Boiler pressure 0.7" and "Boiler pressure 0.8" were warned about as repeats and offered to be merged; the figure now counts.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
