@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 0 | 0 | 9 | 3 |
+| graph | 0 | 2 | 0 | 0 | 9 | 2 |
 | chat | 0 | 4 | 7 | 0 | 51 | 11 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 1 | 0 | 0 | 2 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 8 | 2 | 5 | 59 | 10 |
-| all | 0 | 20 | 9 | 6 | 231 | 29 |
+| all | 0 | 19 | 9 | 6 | 231 | 28 |
 
 ## Dispatch
 
@@ -471,4 +471,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-ui-modernisation-2861** `ui-modernisation` open, S: Reveal a newly added row in every add-row list (properties, checklist, table rows) as focusAddedRow does, one helper. From owner 2026-12-21 (hub 12), bug 10. Evidence: contacts.js focusAddedRow:484 does focus plus nearestScrollParent.reveal; note-properties.js:116 addRow, checklist and table-row adders do not reveal the new row
 - [ ] **L-graph-2600** `graph` open, M: Graph layout switch: the first whole frame of Tree after Radial is one 690 ms task. From w-graph3-1221, row 2134. Evidence: radial to tree switch at 2,000 notes, 1x: one 690 ms task with no script in it (profile: raster of one wide solid edge stroke on the visible canvas, painted whole not in bands); graphlayoutswitch.js
 - [ ] **L-graph-2601** `graph` open, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js
-- [ ] **L-graph-2602** `graph` open, S: Graph payload and unreached audit ids at 2,000 notes: /graph 1.62 MB and /graph/projection 0.43 s (audit, authenticated; not remeasured here), hover p95 67 ms, drag, lasso, legend filters, groups, saved views, export, dark theme not driven. From w-graph3-1221 (L-graph-2138 split).

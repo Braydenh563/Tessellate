@@ -1202,6 +1202,8 @@ def _slim_note(node: dict) -> None:
         if isinstance(node.get(key), str) and "." in node[key]:
             head, _, tail = node[key].partition(".")
             node[key] = head + tail.lstrip("0123456789")
+    if "updated_at" in node and node["updated_at"] == node.get("created_at"):
+        del node["updated_at"]  # never changed since it was made: `graphFill` copies it back
     if isinstance(node.get("centrality"), float):
         node["centrality"] = float(f"{node['centrality']:.6g}")
 

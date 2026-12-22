@@ -19,6 +19,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: the first draw builds one screenful of cards, not twelve (L-general-780; first layout at 4x on 300 notes: 26 to 20 ms at 1440, 25 to 18 ms at 390, rendered elements restyled 1,236 to 871 and 1,228 to 519).
 - Slash menu: the Convert units row shows /convert, which finds it (it showed /calc, which lists the calculator row only). The menu already leads with up to four recently used rows.
 - Code editor: a key in a long code file no longer copies the whole text to look for a p5 sketch; the answer is kept per unchanged block (L-documents-2581, partly).
+- Graph: drag, lasso, legend filter, groups, saved views, export and hover driven at 2,000 notes with no fault found (L-graph-2602 closed).
+- Graph: the slim `/graph` payload says an unchanged note's time once (`updated_at` only when it differs; `graphFill` puts it back): 2,000 new notes, 905 to 832 KB raw, 117 to 112 KB gzipped.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16166, test files 4973, tests 32635, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16166, test files 4973, tests 32636, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -7000,26 +7000,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:603 |
-| `focusGraphNode` | frontend/js/graph-render.js:277 |
-| `gcFitFloor` | frontend/js/graph-render.js:531 |
+| `fitGraphToView` | frontend/js/graph-render.js:604 |
+| `focusGraphNode` | frontend/js/graph-render.js:278 |
+| `gcFitFloor` | frontend/js/graph-render.js:532 |
 | `graphCalmScheme` | frontend/js/graph-render.js:153 |
 | `graphEndpoint` | frontend/js/graph-render.js:195 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
 | `graphFill` | frontend/js/graph-render.js:221 |
-| `graphFitClear` | frontend/js/graph-render.js:577 |
-| `graphFitFrame` | frontend/js/graph-render.js:551 |
+| `graphFitClear` | frontend/js/graph-render.js:578 |
+| `graphFitFrame` | frontend/js/graph-render.js:552 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:328 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:329 |
 | `graphLocalQuery` | frontend/js/graph-render.js:186 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:256 |
-| `graphNodeById` | frontend/js/graph-render.js:249 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:309 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:257 |
+| `graphNodeById` | frontend/js/graph-render.js:250 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:310 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:363 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:364 |
 | `renderGraph` | frontend/js/graph-render.js:157 |
 
 ### frontend/js/graph-search.js (9)
@@ -17660,19 +17660,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/from-notes` | POST | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:48 |
 | `/grammar/languagetool` | POST | `post_languagetool` | src/tessellate/api/routes_spelling.py:78 |
 | `/graph` | GET | `graph` | src/tessellate/api/routes_graph.py:764 |
-| `/graph/local/{entry_id}` | GET | `graph_local` | src/tessellate/api/routes_graph.py:1334 |
+| `/graph/local/{entry_id}` | GET | `graph_local` | src/tessellate/api/routes_graph.py:1336 |
 | `/graph/match` | GET | `graph_match` | src/tessellate/api/routes_graph.py:420 |
 | `/graph/path` | GET | `graph_path` | src/tessellate/api/routes_graph_paths.py:26 |
 | `/graph/pin/{node_id}` | PUT | `pin_node` | src/tessellate/api/routes_graph_paths.py:282 |
 | `/graph/pins` | PUT | `pin_nodes` | src/tessellate/api/routes_graph_paths.py:339 |
 | `/graph/projection` | GET | `graph_projection` | src/tessellate/api/routes_graph_projection.py:111 |
-| `/graph/structure` | GET | `graph_structure` | src/tessellate/api/routes_graph.py:1417 |
-| `/graph/topics/edits` | PUT | `set_topic_edits` | src/tessellate/api/routes_graph.py:1563 |
-| `/graph/topics/merge` | POST | `merge_topics` | src/tessellate/api/routes_graph.py:1546 |
-| `/graph/topics/name` | PUT | `name_topic` | src/tessellate/api/routes_graph.py:1520 |
-| `/graph/topics/of` | GET | `graph_topics_of` | src/tessellate/api/routes_graph.py:1482 |
-| `/graph/topics/remove` | POST | `remove_topic` | src/tessellate/api/routes_graph.py:1555 |
-| `/graph/topics/summary` | POST | `topic_summary` | src/tessellate/api/routes_graph.py:1591 |
+| `/graph/structure` | GET | `graph_structure` | src/tessellate/api/routes_graph.py:1419 |
+| `/graph/topics/edits` | PUT | `set_topic_edits` | src/tessellate/api/routes_graph.py:1565 |
+| `/graph/topics/merge` | POST | `merge_topics` | src/tessellate/api/routes_graph.py:1548 |
+| `/graph/topics/name` | PUT | `name_topic` | src/tessellate/api/routes_graph.py:1522 |
+| `/graph/topics/of` | GET | `graph_topics_of` | src/tessellate/api/routes_graph.py:1484 |
+| `/graph/topics/remove` | POST | `remove_topic` | src/tessellate/api/routes_graph.py:1557 |
+| `/graph/topics/summary` | POST | `topic_summary` | src/tessellate/api/routes_graph.py:1593 |
 | `/graph/unpin-all` | POST | `unpin_all_nodes` | src/tessellate/api/routes_graph_paths.py:367 |
 | `/greeting` | GET | `greeting` | src/tessellate/api/routes_insights.py:188 |
 | `/groups` | GET | `list_groups` | src/tessellate/api/routes_groups.py:40 |
@@ -31928,10 +31928,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `TopicEditsBody` | src/tessellate/api/routes_graph.py:1536 |
-| `TopicIdsBody` | src/tessellate/api/routes_graph.py:1532 |
-| `TopicNameBody` | src/tessellate/api/routes_graph.py:1515 |
-| `TopicSummaryBody` | src/tessellate/api/routes_graph.py:1571 |
+| `TopicEditsBody` | src/tessellate/api/routes_graph.py:1538 |
+| `TopicIdsBody` | src/tessellate/api/routes_graph.py:1534 |
+| `TopicNameBody` | src/tessellate/api/routes_graph.py:1517 |
+| `TopicSummaryBody` | src/tessellate/api/routes_graph.py:1573 |
 | `_add_attachment_nodes` | src/tessellate/api/routes_graph.py:689 |
 | `_add_degree` | src/tessellate/api/routes_graph.py:996 |
 | `_add_document_nodes` | src/tessellate/api/routes_graph.py:503 |
@@ -31944,12 +31944,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_add_unresolved_nodes` | src/tessellate/api/routes_graph.py:652 |
 | `_age_days` | src/tessellate/api/routes_graph.py:52 |
 | `_build_graph` | src/tessellate/api/routes_graph.py:1097 |
-| `_build_structure` | src/tessellate/api/routes_graph.py:1686 |
-| `_build_topics` | src/tessellate/api/routes_graph.py:1647 |
+| `_build_structure` | src/tessellate/api/routes_graph.py:1688 |
+| `_build_topics` | src/tessellate/api/routes_graph.py:1649 |
 | `_cached` | src/tessellate/api/routes_graph.py:135 |
-| `_category_of` | src/tessellate/api/routes_graph.py:1674 |
+| `_category_of` | src/tessellate/api/routes_graph.py:1676 |
 | `_centrality` | src/tessellate/api/routes_graph.py:374 |
-| `_extractive_summary` | src/tessellate/api/routes_graph.py:1577 |
+| `_extractive_summary` | src/tessellate/api/routes_graph.py:1579 |
 | `_graph_entries` | src/tessellate/api/routes_graph.py:807 |
 | `_graph_fingerprint` | src/tessellate/api/routes_graph.py:114 |
 | `_iso_or_none` | src/tessellate/api/routes_graph.py:803 |
@@ -31958,40 +31958,40 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_layer_members` | src/tessellate/api/routes_graph.py:303 |
 | `_layer_similarity_edges` | src/tessellate/api/routes_graph.py:318 |
 | `_link_edges` | src/tessellate/api/routes_graph.py:922 |
-| `_load_entries` | src/tessellate/api/routes_graph.py:1221 |
-| `_local_topology` | src/tessellate/api/routes_graph.py:1226 |
-| `_local_walk` | src/tessellate/api/routes_graph.py:1282 |
+| `_load_entries` | src/tessellate/api/routes_graph.py:1223 |
+| `_local_topology` | src/tessellate/api/routes_graph.py:1228 |
+| `_local_walk` | src/tessellate/api/routes_graph.py:1284 |
 | `_mark_board_nodes` | src/tessellate/api/routes_graph.py:575 |
 | `_note_nodes` | src/tessellate/api/routes_graph.py:840 |
 | `_note_texts` | src/tessellate/api/routes_graph.py:198 |
 | `_note_vectors` | src/tessellate/api/routes_graph.py:294 |
-| `_path_node` | src/tessellate/api/routes_graph.py:1406 |
+| `_path_node` | src/tessellate/api/routes_graph.py:1408 |
 | `_payload_key` | src/tessellate/api/routes_graph.py:710 |
 | `_preview` | src/tessellate/api/routes_graph.py:241 |
-| `_ring_edges` | src/tessellate/api/routes_graph.py:1268 |
-| `_save_edits` | src/tessellate/api/routes_graph.py:1541 |
+| `_ring_edges` | src/tessellate/api/routes_graph.py:1270 |
+| `_save_edits` | src/tessellate/api/routes_graph.py:1543 |
 | `_similarity_edges` | src/tessellate/api/routes_graph.py:248 |
-| `_slim` | src/tessellate/api/routes_graph.py:1209 |
+| `_slim` | src/tessellate/api/routes_graph.py:1211 |
 | `_slim_note` | src/tessellate/api/routes_graph.py:1195 |
 | `_stamp_layer_nodes` | src/tessellate/api/routes_graph.py:1016 |
 | `_tags_of` | src/tessellate/api/routes_graph.py:60 |
 | `_thread_edges` | src/tessellate/api/routes_graph.py:985 |
-| `_topics_laid` | src/tessellate/api/routes_graph.py:1454 |
+| `_topics_laid` | src/tessellate/api/routes_graph.py:1456 |
 | `_vector_fingerprint` | src/tessellate/api/routes_graph.py:287 |
 | `_word_count` | src/tessellate/api/routes_graph.py:705 |
 | `_words` | src/tessellate/api/routes_graph.py:191 |
 | `graph` | src/tessellate/api/routes_graph.py:765 |
-| `graph_local` | src/tessellate/api/routes_graph.py:1335 |
+| `graph_local` | src/tessellate/api/routes_graph.py:1337 |
 | `graph_match` | src/tessellate/api/routes_graph.py:421 |
-| `graph_structure` | src/tessellate/api/routes_graph.py:1418 |
-| `graph_topics_of` | src/tessellate/api/routes_graph.py:1483 |
-| `merge_topics` | src/tessellate/api/routes_graph.py:1547 |
-| `name_topic` | src/tessellate/api/routes_graph.py:1521 |
-| `remove_topic` | src/tessellate/api/routes_graph.py:1556 |
+| `graph_structure` | src/tessellate/api/routes_graph.py:1420 |
+| `graph_topics_of` | src/tessellate/api/routes_graph.py:1485 |
+| `merge_topics` | src/tessellate/api/routes_graph.py:1549 |
+| `name_topic` | src/tessellate/api/routes_graph.py:1523 |
+| `remove_topic` | src/tessellate/api/routes_graph.py:1558 |
 | `reset_graph_cache` | src/tessellate/api/routes_graph.py:161 |
-| `set_topic_edits` | src/tessellate/api/routes_graph.py:1564 |
-| `topic_summary` | src/tessellate/api/routes_graph.py:1592 |
-| `topics_now` | src/tessellate/api/routes_graph.py:1466 |
+| `set_topic_edits` | src/tessellate/api/routes_graph.py:1566 |
+| `topic_summary` | src/tessellate/api/routes_graph.py:1594 |
+| `topics_now` | src/tessellate/api/routes_graph.py:1468 |
 
 ### src/tessellate/api/routes_graph_paths.py (16)
 
@@ -40117,7 +40117,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32635)
+## Tests (32636)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42460,7 +42460,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_size_key.py | 5 |
 | tests/test_graph_skins.py | 3 |
 | tests/test_graph_slices_1514.py | 4 |
-| tests/test_graph_slim.py | 4 |
+| tests/test_graph_slim.py | 5 |
 | tests/test_graph_slim_l_graph_111.py | 3 |
 | tests/test_graph_small_dot_contrast_l102.py | 2 |
 | tests/test_graph_style_no_relayout.py | 2 |
