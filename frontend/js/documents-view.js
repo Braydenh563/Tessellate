@@ -178,8 +178,6 @@ function docCmKeymap(CM) {
     //: And a fresh remark's Enter steps past its closing marker (DX24).
     { key: "Enter", run: (view) => docAnnotateSelection.end(view) },
     { key: "Mod-Enter", run: (view) => docTableCtrlEnter(view) },
-    { key: "ArrowDown", run: (view) => docTableKeyMove(view, "ArrowDown") },
-    { key: "ArrowUp", run: (view) => docTableKeyMove(view, "ArrowUp") },
     ...docTableKeyMove.cell.keys,
     //: A markdown document moves a block, not a line (`docBlockMoveEdit`); a
     //: code file declines and the default line move answers.

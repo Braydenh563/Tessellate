@@ -512,6 +512,7 @@
     })),
   };
   docTableKeyMove.cell.keys = [
+    ...["ArrowDown", "ArrowUp"].map((key) => ({ key, run: (view) => docTableKeyMove(view, key) })),
     ...["Home", "End"].map((key) => ({
       key,
       run: (view) => docTableKeyMove.cell.edge(view, key === "End", false),
