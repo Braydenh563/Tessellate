@@ -65,6 +65,13 @@
     const count = press?.parts[0].textContent.trim().match(/^\d+ of \d+/)?.[0];
     return `ph:list-checks Evidence${count ? `: ${count} from your notes` : ""}`;
   }
+  //: A phone's one line has no room for the words: a count in place of them, never "E…" (audit b1).
+  function footShortLabel(label) {
+    const text = label.replace(/^ph:\S+ /, "");
+    if (text.startsWith("Sources: ")) return `Sources ${(text.match(/\d+/g) || []).reduce((sum, n) => sum + Number(n), 0)}`;
+    const count = text.match(/^Evidence: (\d+ of \d+)/)?.[1];
+    return count ? `Evidence ${count}` : "";
+  }
   let answerFootCount = 0;
 
   //: A fold's chip says what its summary says, icon included.
@@ -130,6 +137,14 @@
       if (button.dataset.label !== label) {
         button.dataset.label = label;
         setLabel(button, label);
+        const short = footShortLabel(label);
+        button.toggleAttribute("data-short", Boolean(short));
+        if (short) {
+          const span = document.createElement("span");
+          span.className = "answer-foot-short";
+          span.textContent = short;
+          button.append(span);
+        }
       }
       //: The parts' own heads, hidden while the chip stands for one part,
       //: are the title: their words and the search mode the chip leaves out.
