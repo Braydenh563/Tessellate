@@ -987,6 +987,7 @@ let chatTimerBox = null;
 function releaseChatComposer({ announce = true } = {}) {
   //: Called by every way out of a chat: the page it read is that chat's.
   chatWeb.lastUrl = null;
+  releaseChatComposer.opening = null; // a new chat too is newer than one still being fetched
   chatQueue.leave();
   //: A file staged on the unsent message is that message's, not the next chat's (the hub, 2026-11-22:
   //: switching chats with one staged must discard it and leave no document). It was carried to the

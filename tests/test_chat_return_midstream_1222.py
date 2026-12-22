@@ -27,7 +27,7 @@ const scope = {
   chatQueue: { finishing: new Set(), live: new Map(), enter() {} },
   $: (id) => (id === "chat-messages" ? pane : el()),
   show: (id) => (shown[id] = true), hide: (id) => (shown[id] = false),
-  ensureModule: async () => true, chatLeaveHeld: () => false, lazyScript: async () => {},
+  ensureModule: async () => true, releaseChatComposer: Object.assign(() => {}, {}), chatLeaveHeld: () => false, lazyScript: async () => {},
   apiJson: async () => READS.shift(),
   addBubble: (role, text) => (pane.children.push({ text }), {}),
   replaySavedAssistantMessage: (m, q) => { pane.children.push({ text: m.content }); scope.chatConv.turns.push({ question: q, answer: m.content }); },

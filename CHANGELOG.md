@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: opening a second chat while the first is still loading stays on the second. The slow one took the screen back when it arrived, over a new chat too.
 - Chat: messages waiting under an answer stay with their chat. Opening another chat listed them there and sent them into it; now they are back when you come back, and held if the answer has ended since.
 - Chat: an answer still being written for one chat writes nothing into another. "The model is writing…" stood under a new, empty chat for good, a failed chat's red line stayed under the next one, and a typed yes in the next chat ran what the chat before had offered.
 - Chat: coming back to a chat whose answer is still being written shows the question once with Stop and the timer, and the next question knows that answer; it drew the question twice with an empty answer between and could not be stopped. Two chats can be answered at once and each is come back to.

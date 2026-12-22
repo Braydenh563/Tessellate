@@ -402,15 +402,18 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
 //: The saved chat, with the lazy file that draws it in; an answer that ended while it was read left a half-written row
 //: in what was read, so it is read again once that turn is saved.
 openConversation.read = async (id) => {
+  //: The last chat asked for wins: a slow one answered late took the screen from the one opened after it.
+  const mine = (releaseChatComposer.opening = {});
+  const wanted = (row) => (releaseChatComposer.opening === mine ? row : null);
   const saving = () => [...chatQueue.finishing].some((c) => c.id === id);
   const streaming = [...chatQueue.live.keys()].some((c) => c.id === id); // answer-kit.js may not be in yet
   const full = await apiJson(`/conversations/${id}`).catch(() => null);
   if (!full) return null;
   //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
   if (!(await ensureModule("chatTurn"))) return lazyLoadFailed(), null;
-  if (!(streaming || saving()) || isStreamingConversation(id)) return full;
+  if (!(streaming || saving()) || isStreamingConversation(id)) return wanted(full);
   while (saving()) await new Promise((go) => setTimeout(go, 60));
-  return apiJson(`/conversations/${id}`).catch(() => full);
+  return wanted(await apiJson(`/conversations/${id}`).catch(() => full));
 };
 async function openConversation(id, turn = null) {
   //: A leave held for a reply is resumed on the same turn the call named.
