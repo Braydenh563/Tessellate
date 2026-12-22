@@ -173,7 +173,7 @@ def test_no_sheet_hides_things_by_a_shared_state_name_alone() -> None:
     found = []
     for sheet in sorted((JS_DIR.parent / "css").glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
-        for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", text):
+        for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text):
             if "display: none" not in body:
                 continue
             bare = selector

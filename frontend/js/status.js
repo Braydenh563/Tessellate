@@ -1377,11 +1377,11 @@ function integrityWords() {
 
 //: At boot and, once the start's own backup has had time to run, every six hours while the page is open.
 function watchBackups(wait = 120000) {
-  apiJson("/backups/integrity", { silent: true }).then(noteDamagedNotebook).catch(() => {});
+  apiJson("/backups/integrity", { silent: true }).then(watchBackups.say).catch(() => {});
   setTimeout(watchBackups, wait, 6 * 3600 * 1000);
 }
 
-function noteDamagedNotebook(check) {
+watchBackups.say = (check) => {
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
   const words = check?.ok === false ? integrityWords() : check?.stale_backup;
   if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on
@@ -1390,7 +1390,7 @@ function noteDamagedNotebook(check) {
     go: { settings: "data", focus: "backup-now" },
     sticky: true,
   });
-}
+};
 
 //: The second button of every "Moved to the bin." notice: the bin is the
 //: Library with "Include the bin" ticked (`library-bin` in REVEAL_TARGETS), so

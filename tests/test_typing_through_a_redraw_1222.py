@@ -19,9 +19,10 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 SCRIPT = """
 const noteWindow = {}; let noteFormDirty = true, noteFormDraft = { id: 1, base: "h1" };
-const allEntries = [{ id: 1, content_hash: "h1" }], li = { id: "form" }, calls = [];
+const allEntries = [{ id: 1, content_hash: "h1" }], li = { id: "form", querySelector: () => held }, calls = [];
+let focusBodyAfterRender = null; const renderEditForm = {};
 const scroller = { scrollTop: 40 };
-const held = { scrollTop: 7, focus: () => calls.push("focus"), closest: (q) => (q === "li" ? li : scroller),
+const held = { scrollTop: 7, focus: () => calls.push("focus"), matches: () => true, closest: (q) => (q.includes("data-id") ? li : scroller),
   selectionStart: 3, selectionEnd: 5, setSelectionRange: (...at) => calls.push(at) };
 """
 
@@ -37,22 +38,24 @@ def _run(body: str):
 
 def test_the_form_being_typed_in_is_kept_with_its_caret_and_scroll():
     got = _run("""
-const kept = noteWindow.typing(held, held, 1); held.scrollTop = scroller.scrollTop = 0; kept.back();
+const kept = noteWindow.typing(held, 1); held.scrollTop = scroller.scrollTop = 0; kept.back();
 console.log(JSON.stringify([kept.li.id, calls, held.scrollTop, scroller.scrollTop]));""")
     assert got == ["form", ["focus", [3, 5]], 7, 40]
 
 
 def test_a_form_with_nothing_typed_or_a_note_changed_since_is_drawn_afresh():
     got = _run("""
-const seen = []; const ask = () => seen.push(noteWindow.typing(held, held, 1) === null);
+const seen = []; const ask = () => { seen.push(noteWindow.typing(held, 1) === null && focusBodyAfterRender === 1); focusBodyAfterRender = null;
+};
 noteFormDirty = false; ask(); noteFormDirty = true; allEntries[0].content_hash = "h2"; ask();
 allEntries[0].content_hash = "h1"; noteFormDraft = null; ask(); noteFormDraft = { id: 2, base: "h1" }; ask();
+noteFormDraft = { id: 1, base: "h1" }; seen.push(noteWindow.typing(held, null) === null && noteWindow.typing(null, 1) === null, focusBodyAfterRender);
 console.log(JSON.stringify(seen));""")
-    assert got == [True, True, True, True]
+    assert got == [True, True, True, True, True, None]
 
 
 def test_the_redraw_puts_the_kept_form_in_and_lets_go_of_it():
     source = (JS_DIR / "notes-list-view.js").read_text(encoding="utf-8")
     draw = source[source.index("function renderEntries(") : source.index("// --- note-list keyboard navigation")]
-    assert "typing && entry.id === editing ? typing.li :" in draw
+    assert "typing?.row(entry) ||" in draw
     assert draw.index("typing.back()") < draw.rindex("typing = null;")
