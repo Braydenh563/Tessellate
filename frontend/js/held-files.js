@@ -330,8 +330,8 @@
   document.addEventListener("server-back", retry);
   window.addEventListener("online", retry);
   document.addEventListener("typed-words-back", () => heldFilesRestore());
-  const lock = document.getElementById("lock-overlay");
-  if (lock) new MutationObserver(() => (locked() ? (ring = null) : heldFilesRestore())).observe(lock, { attributes: true, attributeFilter: ["class"] });
+  //: The lock screen came or went (phone-shell.js watches it): the key leaves memory, or the files come back.
+  document.addEventListener("lockscreen", () => (locked() ? (ring = null) : heldFilesRestore()));
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack });

@@ -1,4 +1,6 @@
-"""One way into the Library for a file, which says where the file went (L-general-3342, 3344).
+"""Source text: the wiring (each door calls the one module) is read; the module itself runs in node, as no browser runs here.
+
+One way into the Library for a file, which says where the file went (L-general-3342, 3344).
 
 Create's "Upload a file" always opened Files, whose picker took no picture; the command palette had no upload;
 a picture pasted on the Library did nothing and said nothing. library-add-files.js is what they all call now.

@@ -322,7 +322,7 @@ def found_media(session: Session, ids: list[int] | None, limit: int, suffixes: f
     stmt = select(MediaUpload).where(MediaUpload.board_only == False).order_by(MediaUpload.created_at.desc())  # noqa: E712
     if ids is not None:
         stmt = stmt.where(MediaUpload.id.in_(ids or [0]))
-    named = or_(*(MediaUpload.filename.ilike(f"%{suffix}") for suffix in sorted(suffixes)))
+    named = or_(*(MediaUpload.filename.iendswith(suffix, autoescape=True) for suffix in sorted(suffixes)))
     return list(session.scalars(stmt.where(named if having else ~named).limit(limit)))
 
 

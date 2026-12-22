@@ -329,6 +329,14 @@
     return topics.join(" · ");
   }
 
+  const itemThumb = (item) => (item?.kind !== "image" ? "" : item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
+
+  //: What pressing the card's Open does for an address in the Library.
+  function itemDoor(word, id, label, item) {
+    if (word === "image") return () => openUpload(id, label);
+    return item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
+  }
+
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
   async function kindPeekSource(href, label) {
     const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
@@ -344,9 +352,7 @@
     const kind = item?.kind === "map" || item?.kind === "file" ? item.kind : word;
     let content = item?.preview || "";
     if (kind === "map") content = (await mapWords(id)) || content;
-    const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
-    const open = word === "image" ? () => openUpload(id, label) : item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
-    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
+    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb: itemThumb(item), open: itemDoor(word, id, label, item) };
   }
 
   //: A read address as the peek's own fields: its tile, title, words, facts and door.
