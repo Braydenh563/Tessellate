@@ -947,16 +947,18 @@ def _place(path: str) -> str:
 
 
 def _second_sentence(question: str, body: str, said: str) -> str:
-    """One more sentence of the topic that shares a word with the question
-    and is not the one already said, else ""."""
+    """One more sentence of the topic, the one sharing most words with the question
+    (the first of equals) and not the one already said, else ""."""
     wanted = {w for w in _WORD.findall(question.lower()) if w not in _STOP and len(w) > 2}
+    best, most = "", 0
     for line in help_sentences(body):
         if line == said or said.startswith(line) or line in said or len(line.split()) > SECOND_SENTENCE_WORDS:
             continue
         have = set(_WORD.findall(line.lower()))
-        if any(h == w or (min(len(h), len(w)) >= 5 and (h.startswith(w) or w.startswith(h))) for w in wanted for h in have):
-            return line
-    return ""
+        shared = sum(any(h == w or (min(len(h), len(w)) >= 5 and (h.startswith(w) or w.startswith(h))) for h in have) for w in wanted)
+        if shared > most:
+            best, most = line, shared
+    return best
 
 
 def _guide_lead(question: str, topics: list[dict]) -> str:

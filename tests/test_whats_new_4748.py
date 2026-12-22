@@ -17,7 +17,7 @@ def test_the_guide_answers_with_the_list_and_a_way_there(client, asked):
 
 def test_the_palette_the_notice_and_the_reveal_share_one_door():
     assert '"whats-new": { settings: "about", el: "changelog-fold"' in frontend_text("reveal-targets.js")
-    assert 'reveal: "whats-new"' in frontend_text("app-features.js")
+    assert 'reveal: "whats-new"' in frontend_text("palette-objects.js")
     assert 'revealFeature("whats-new")' in frontend_text("update-dialogs.js")
     assert sum(t["id"] == "whats-new" for t in help_chat.HELP_TOPICS) == 1
 

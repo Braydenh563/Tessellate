@@ -45,7 +45,7 @@ def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
     js = frontend_text("navigation-tabs.js")
     lazy = js[js.index("function showLazyNotesSection") : js.index("function showNotesSection")]
     assert "tab.parentNode.scrollLeft = tab.offsetLeft - 40" in lazy
-    assert "drawing = showLazyNotesSection(name) || drawing;" in js
+    assert "const drawing = showLazyNotesSection(name);" in js
 
 
 def test_the_brief_puts_what_is_open_before_the_notes():

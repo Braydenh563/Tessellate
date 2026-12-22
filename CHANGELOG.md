@@ -3,6 +3,10 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.
 - Documents: one menu in all four places, with Tags and Move to category; "Delete document" reads "Move to bin".
@@ -11,10 +15,6 @@ project follows a "waves and phases" development history (see the milestones
 - Links: [[Note#Heading]] finds the note and its heading; Ctrl+click or middle-click opens a link in its own window.
 - Dates from another year show the year.
 - Keys: Ctrl+P on an open document opens Print or export; saving the clipboard as a note is now Alt+Shift+C, so Ctrl+Shift+V only pastes plain text.
-below). Versioning is `0.x` while the app stabilises.
-
-## [Unreleased]
-
 - Print the calendar, your tasks and your reminders: Print is in the calendar's Options and in the ⋯ menus of Tasks and Reminders, with the pages shown first. A month prints as a grid, and tasks have boxes to tick by hand.
 - Tasks from Todoist, or from any CSV with a name, a date and a project, come in under Settings, Import & export: a note for each project, its dates as reminders, and one Undo. (L-general-4746)
 - The desktop app's Print and Save as PDF no longer say "not found" on a fresh start.
