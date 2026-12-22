@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Split editor on a phone puts the two halves one above the other; side by side each was too narrow to read.
 - Sources or Evidence pressed at the foot of a chat scrolls to what it opened, which was wholly below the pane on a phone.
 - An answer that matched only a saved chat says "Sources: 1 chat", not an empty "Sources:", and "the second one" after nothing was found no longer reads back the question the answer asked.
 - A list inside a list is drawn as one, in notes, documents, answers and shape labels: a point under step 1 no longer takes the number 2, and a tick strikes its own task only.
