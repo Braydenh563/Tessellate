@@ -286,7 +286,5 @@
 
 .screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
 
-@media (prefers-reduced-motion: reduce) {
-  .screensaver-view,
-  .screensaver-hint { transition: none; }
-}
+[data-motion="reduced"] .screensaver-view,
+[data-motion="reduced"] .screensaver-hint { transition: none; }
