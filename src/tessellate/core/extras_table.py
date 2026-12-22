@@ -127,6 +127,9 @@ EXTRAS: tuple[Extra, ...] = (
         #: Its engine is named here: from 2.0 on the package leaves the choice open and asks for none.
         packages=("rapidocr", "onnxruntime"),
         module="rapidocr",
+        former=("rapidocr-onnxruntime",),
+        former_note="An older version of RapidOCR is installed. It reads, but More reading "
+        "languages need the current one: choose Reinstall in this row's menu to upgrade.",
         #: Measured 2026-12-22 (the lock's cp313 win_amd64 wheels): 115 MB, 77 MB of it new
         #: beside what the app already has (ONNX Runtime, numpy, Pillow).
         size="~115 MB, about 77 MB new",

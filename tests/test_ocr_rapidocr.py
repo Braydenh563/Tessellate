@@ -509,3 +509,57 @@ def test_a_saved_language_that_keeps_tesseract_is_said_where_the_engine_is_chose
     assert ocr.engine_status()["language_note"] == note
     both["ocr_engine"] = "tesseract"
     assert ocr.engine_status()["language_note"] == ""
+
+
+# --- the older package, and what is stopped before files go --------------------
+
+
+def _only(monkeypatch, *modules: str) -> None:
+    real = extras.importlib.util.find_spec
+    hidden = ocr_rapid.MODULES
+    monkeypatch.setattr(
+        extras.importlib.util,
+        "find_spec",
+        lambda name, *a: object() if name in modules else (None if name in hidden else real(name, *a)),
+    )
+    monkeypatch.setattr(ocr_rapid, "_here", lambda name: name in (*modules, "onnxruntime"))
+
+
+def test_the_older_package_counts_offers_the_upgrade_and_goes_on_remove(monkeypatch):
+    row = extras.EXTRAS_BY_ID["rapidocr"]
+    _only(monkeypatch, "rapidocr_onnxruntime")
+    status = extras._status_row(row)
+    assert status["installed"] is True
+    assert "older version" in status["caveat"] and "Reinstall" in status["caveat"]
+    assert "rapidocr-onnxruntime" in extras._removable_names(row)
+    _only(monkeypatch, "rapidocr")
+    assert extras._status_row(row)["caveat"] == row.caveat
+
+
+def test_the_older_package_is_not_said_to_read_the_added_languages(monkeypatch):
+    monkeypatch.setattr(ocr_rapid.extra_downloads, "is_installed", lambda pack: True)
+    _only(monkeypatch, "rapidocr_onnxruntime")
+    assert ocr_rapid.packs_here() == []
+    _only(monkeypatch, "rapidocr")
+    assert ocr_rapid.packs_here()
+
+
+@pytest.mark.parametrize("extra_id", ["rapidocr", "ocr", "ocr-lang-greek"])
+def test_the_readers_are_stopped_before_their_files_are_removed(monkeypatch, extra_id):
+    """Windows cannot delete a library a reading process still has loaded."""
+    order: list[str] = []
+
+    class Done:
+        def __init__(self, command, **kwargs):
+            order.append("pip")
+            self.stdout = []
+
+        def wait(self):
+            return 0
+
+    monkeypatch.setattr(extras.parse_guard, "stop_all", lambda: order.append("stop"))
+    monkeypatch.setattr(extras.subprocess, "Popen", Done)
+    monkeypatch.setattr(extras.extra_downloads, "uninstall", lambda extra: order.append("delete"))
+    extra = extras.EXTRAS_BY_ID[extra_id]
+    (extras._run_download_uninstall if extra.kind == "download" else extras._run_uninstall)(extra)
+    assert order[0] == "stop" and len(order) == 2

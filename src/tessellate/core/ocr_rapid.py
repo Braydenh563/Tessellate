@@ -148,7 +148,9 @@ def missing() -> tuple[str, str, str]:
 
 
 def packs_here() -> list[ocr_packs.Pack]:
-    """The language packs on disk, in the table's order."""
+    """The language packs on disk, in the table's order; none under the 1.x package, which cannot use them."""
+    if not _here(MODULES[0]) and _here(MODULES[1]):
+        return []
     return [pack for pack in ocr_packs.PACKS if extra_downloads.is_installed(pack)]
 
 
