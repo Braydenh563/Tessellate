@@ -1218,8 +1218,6 @@ const LAZY_MODULES = {
   helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
   //: Atlas's mood cues and bold small-size brows (atlas.js `atlasSheet`).
   atlasFaces: ["/css/atlas-lazy.css"],
-  //: A selection's Move to space (batch-space.js's header).
-  batchSpace: ["/js/batch-space.js"],
   undoKit: ["/js/undo-kit.js"],
   //: Settings, Tasks (chat-tasks.js's header).
   sharedIntake: ["/js/shared-intake.js"],
@@ -1510,7 +1508,6 @@ const LAZY_ENTRY_POINTS = {
   companionMenu: ["nameMarkBuddyMenu", "openNameMarkViewer", "mountBuddyPresets"],
   //: Opened, asked or drawn for their effect; `openHelpChat`'s close is read by no caller.
   helpChat: ["openHelpChat", "toggleHelpChat", "askAtlas", "renderAtlasStarters"],
-  batchSpace: ["batchMoveToSpace", "rmSpace", "moveNotesToSpace", "moveThingsToSpace"],
   notifications: ["openNotifications"],
   webClip: ["runWebSearch", "renderWebSearchHistory", "startSearxng"],
   sharedIntake: ["takeSharedIntake"],

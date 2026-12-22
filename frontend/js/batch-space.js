@@ -1,7 +1,7 @@
 // batch-space.js: a selection's Move to space (WORLD_CLASS_PLAN row 30,
 // section 5), its space picker and its Undo. Out of skills.js on 2026-10-05
 // to leave the boot (tests/test_boot_budget.py): it runs only from the
-// selection bar's More menu. Loaded by `LAZY_MODULES.batchSpace` (app.js),
+// selection bar's More menu. Loaded by `LAZY_MODULES.batchSpace` (lazy-entries.js),
 // whose stand-ins for `batchMoveToSpace` and `rmSpace` fetch it and calls the real one.
 
 //: **Move the selection to another space** (WORLD_CLASS_PLAN 5 item 5, INBOX

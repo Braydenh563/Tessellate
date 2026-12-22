@@ -326,7 +326,7 @@ def test_tags_have_a_place_in_the_notes_sidebar():
     # A press opens the row to the most used tags, and its last row is the manager: Tags sits among the places, and
     # opened a tool (L-general-4620).
     assert 'sheetRow("ph:hash Tags"' in side and 'foldSide("tags")' in side
-    assert "openTagsSheet()" in _function(_read("sidebar-more.js"), "tagRows")
+    assert "openTagsSheet()" in _function(_js_scope.unwrapped(_read("sidebar-more.js")), "tagRows")
     panel = _read("tag-manager.js")
     for name in ("openTagsSheet", "renameTagEverywhere", "removeTagsEverywhere", "mergeTagsInto"):
         assert f"function {name}(" in panel, name
