@@ -191,6 +191,27 @@ window.wireNotesRail = function wireNotesRail() {
     syncNotesRailToggle();
 };
 
+//: Why a rename's links may not be rewritten at all (`wiki_names.offer`).
+const WIKI_BLOCKED = {
+  private: "a private name is not written into other notes.",
+  unwritable: "a link can't hold a name with |, # or brackets in it.",
+  taken: "something else already has the new name.",
+};
+
+//: What a rewrite leaves as it is: said beside the offer and again after it.
+function wikiLeftAlone(found) {
+  const kept = [found.private && nounCount(found.private, "private item"), found.boxes && nounCount(found.boxes, "board text box", "board text boxes")].filter(Boolean);
+  const locked = found.locked ? "Locked private notes were not looked through." : "";
+  return [kept.length ? `Left as written: ${kept.join(" and ")}.` : "", locked].filter(Boolean).join(" ");
+}
+
+//: When there is nothing to offer: why, or what is still written elsewhere.
+function sayWikiLeft(offer) {
+  if (offer.blocked) return toast(`Links to [[${offer.old}]] were left: ${WIKI_BLOCKED[offer.blocked]}`);
+  const left = wikiLeftAlone(offer);
+  if (left) toast(`[[${offer.old}]] is still written elsewhere. ${left}`);
+}
+
 //: GRAPH_PLAN 518: a rename that leaves notes or documents writing the old
 //: [[name]] offers to rewrite them as the new one. `saved.wiki_rename` comes
 //: with a note's save; a board or document rename passes `saved.renamed_from`
@@ -201,14 +222,15 @@ async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
     : saved?.wiki_rename;
   const notes = offer?.notes || 0;
   const documents = offer?.documents || 0;
-  if (!notes && !documents) return;
   const count = (n, d) => [n && nounCount(n, "note"), d && nounCount(d, "document")].filter(Boolean).join(" and ");
-  toastAction(`${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]].`, `Rename to [[${offer.new}]]`, async () => {
+  if (offer && (offer.blocked || !(notes + documents))) return sayWikiLeft(offer);
+  toastAction(`${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]]. ${wikiLeftAlone(offer)}`.trim(), `Rename to [[${offer.new}]]`, async () => {
+    if (notes + documents > 200) toast(`Updating links in ${count(notes, documents)}.`); // a few seconds
     try {
       const done = await apiJson(`${base}/wiki-rename`, { method: "POST", body: JSON.stringify({ old: offer.old }) });
       const who = count(done.notes.length, done.documents.length);
       pushWikiRenameUndo(base, offer.old, done, who);
-      toast(`Updated ${who}.`);
+      toast(`Updated ${who}. ${wikiLeftAlone(done)}`.trim());
       await loadEntries().catch(() => {});
     } catch (error) {
       toast(error.message || voiceLine("failed", "update those links"), true);

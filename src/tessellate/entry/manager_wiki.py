@@ -9,7 +9,8 @@ import re
 from datetime import timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
-from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, like_escape, utcnow
+from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, utcnow
+from tessellate.repo.references import like_part
 from tessellate.entry.manager import create_entry
 from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
@@ -56,7 +57,7 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     #: `escape=` beside it is what makes the escaped pattern mean anything.
     vault_clauses = []
     for suffix in (".md", ".markdown"):
-        stem = like_escape(wanted)
+        stem = like_part(wanted)
         vault_clauses.append(Entry.source_path.ilike(f"{stem}{suffix}", escape=LIKE_ESCAPE))
         vault_clauses.append(Entry.source_path.ilike(f"%/{stem}{suffix}", escape=LIKE_ESCAPE))
     vault = session.scalars(
@@ -77,7 +78,7 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     #: `name%` never saw past the `#`, so `[[Name]]` linked to nothing. The
     #: SQL narrows (raw start, or a heading marker then the name); the
     #: opening line with its marker stripped decides.
-    escaped = like_escape(wanted)
+    escaped = like_part(wanted)
     candidates = session.scalars(
         select(Entry)
         .where(
@@ -127,12 +128,12 @@ def resolve_links_to(session: Session, entry: Entry) -> int:
         select(Entry).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.id != entry.id,
-            Entry.content.ilike(f"%[[{like_escape(name)}]]%", escape=LIKE_ESCAPE),
+            Entry.content.ilike(f"%[[{like_part(name)}]]%", escape=LIKE_ESCAPE),
         )
     ).all()
     made = 0
     for holder in holders:
-        if find_by_wiki_name(session, name) is entry and create_link(session, holder, entry, origin="wiki"):
+        if f"[[{name}]]" in (holder.content or "").lower() and find_by_wiki_name(session, name) is entry and create_link(session, holder, entry, origin="wiki"):
             made += 1
     return made
 
@@ -169,11 +170,6 @@ def sync_wiki_links(session: Session, entry: Entry) -> list[str]:
     for link in stale:
         delete_link(session, link)
     return unresolved
-
-
-def _wiki_name_pattern(name: str) -> re.Pattern:
-    """`[[name]]`, `[[name|alias]]` and `[[name#part]]`, any case."""
-    return re.compile(r"\[\[\s*" + re.escape(name.strip()) + r"\s*(?=[\]|#])", re.IGNORECASE)
 
 
 # ROADMAP.md's onboarding item: "seeded example notes so the graph, timeline

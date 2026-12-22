@@ -523,3 +523,15 @@ class WikiRenameIn(BaseModel):
     old: str = Field(min_length=1, max_length=120)
     #: Count the links that would change, and change nothing.
     preview: bool = False
+
+
+class WikiRestoreIn(BaseModel):
+    id: int
+    revision_id: int
+
+
+class WikiUndoIn(BaseModel):
+    """What a `[[name]]` rewrite answered with, handed back to undo it."""
+
+    notes: list[WikiRestoreIn] = Field(default_factory=list, max_length=20000)
+    documents: list[WikiRestoreIn] = Field(default_factory=list, max_length=20000)

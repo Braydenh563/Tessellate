@@ -9,7 +9,12 @@ from __future__ import annotations
 from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, WhiteboardNode, WhiteboardObject
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, WhiteboardNode, WhiteboardObject, like_escape
+
+
+def like_part(name: str) -> str:
+    """`name` inside a LIKE pattern; "%" when it has letters SQLite cannot case-fold (ASCII only)."""
+    return like_escape(name) if name.isascii() else "%"
 
 
 def boards_holding_cards(session: Session, wanted: set[int]) -> list[tuple[int, int | None, Entry]]:
@@ -96,6 +101,21 @@ def entries_holding(session: Session, like: str) -> list[Entry]:
             .order_by(Entry.id)
         )
     )
+
+
+def sealed_entries(session: Session) -> list[Entry]:
+    """Live private notes and boards."""
+    return list(session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(True))))
+
+
+def board_objects(session: Session) -> list[str]:
+    """Every freeform board object's JSON, on any board that is neither binned nor private."""
+    query = (
+        select(WhiteboardObject.data)
+        .outerjoin(Entry, Entry.id == WhiteboardObject.board_id)
+        .where(or_(Entry.id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(False)))
+    )
+    return list(session.scalars(query))
 
 
 def has_private(session: Session) -> bool:

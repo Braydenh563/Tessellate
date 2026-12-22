@@ -224,8 +224,9 @@ function pushWikiRenameUndo(base, old, done, who) {
   return pushUndo(
     `Renamed [[${old}]] in ${who}`,
     async () => {
-      for (const note of notes) await api(`/entries/${note.id}/history/${note.revision_id}/restore`, { method: "POST" });
-      for (const doc of documents) await api(`/documents/${doc.id}/revisions/${doc.revision_id}/restore`, { method: "POST" });
+      if (notes.length + documents.length > 200) toast("Putting the links back.");
+      const back = await apiJson("/entries/wiki/undo", { method: "POST", body: JSON.stringify({ notes, documents }) });
+      if (back.restored < notes.length + documents.length) toast("Some were left as they are: binned or made private since.");
       await settle();
     },
     async () => {

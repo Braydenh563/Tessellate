@@ -9,7 +9,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from tessellate.api.schemas import WikiRenameIn
+from tessellate.api.schemas import WikiRenameIn, WikiUndoIn
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text, wiki_names
 from tessellate.repo import notes as notes_repo
@@ -18,15 +18,14 @@ from tessellate.repo.content import BOARDS, DOCUMENTS, NOTES
 router = APIRouter(tags=["links"])
 
 
-def _nameable(name: str) -> bool:
-    return bool(name) and len(name) <= 120 and "]" not in name and "[" not in name
-
-
-def _answer(session: Session, body: WikiRenameIn, new: str, kind: str, item_id: int) -> dict:
+def _answer(session: Session, body: WikiRenameIn, new: str, item) -> dict:  # noqa: ANN001
     if body.preview:
-        found = wiki_names.offer(session, body.old, new, kind=kind, item_id=item_id)
+        found = wiki_names.offer(session, body.old, new, item)
         return found or {"old": body.old, "new": new, "notes": 0, "documents": 0}
-    return wiki_names.rewrite(session, body.old, new, kind=kind, item_id=item_id)
+    done = wiki_names.rewrite(session, body.old, new, item)
+    if done is None:
+        raise HTTPException(status_code=422, detail="Those links can't be rewritten to that name.")
+    return done
 
 
 @router.post("/entries/{entry_id}/wiki-rename")
@@ -39,9 +38,7 @@ def wiki_rename(entry_id: int, body: WikiRenameIn, session: Session = Depends(ge
     entry = (BOARDS if row is not None and row.is_board else NOTES).writable(session, entry_id)
     first = (manager_text.readable_content(entry) or "").strip().split("\n", 1)[0]
     new = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    if not _nameable(new):
-        raise HTTPException(status_code=422, detail="This note's first line can't be a [[name]].")
-    return _answer(session, body, new, "board" if entry.is_board else "note", entry.id)
+    return _answer(session, body, new, entry)
 
 
 @router.post("/documents/{document_id}/wiki-rename")
@@ -49,9 +46,17 @@ def document_wiki_rename(document_id: int, body: WikiRenameIn, session: Session 
     """The same for a renamed document (audit 1222 b2)."""
     document = DOCUMENTS.writable(session, document_id)
     new = (document.title or "").strip()
-    if not _nameable(new):
-        raise HTTPException(status_code=422, detail="This title can't be a [[name]].")
-    return _answer(session, body, new, "document", document.id)
+    return _answer(session, body, new, document)
+
+
+@router.post("/entries/wiki/undo")
+def wiki_undo(body: WikiUndoIn, session: Session = Depends(get_session)) -> dict:
+    """Put back every note and document one rewrite changed, in one go."""
+    return wiki_names.undo(
+        session,
+        [(row.id, row.revision_id) for row in body.notes],
+        [(row.id, row.revision_id) for row in body.documents],
+    )
 
 
 @router.get("/entries/wiki/missing")

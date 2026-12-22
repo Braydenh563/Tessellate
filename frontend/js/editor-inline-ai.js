@@ -36,13 +36,13 @@ async function offerBinnedWikiTarget(found) {
     const settle = async (path, method) => {
       await api(path, { method });
       if (kind === "note") await refreshEntries([id]);
+      else if (kind === "board") await loadMapBoardIndex(true);
       else editorDocumentCache = null;
     };
     const restore = () => settle(`/bin/${kind}/${id}/restore`, "POST");
     await restore();
-    offerUndo(`Restored “${title}”`, voiceLine("done", `Restored “${title}”`), () => settle(`/${kind === "note" ? "entries" : "documents"}/${id}`, "DELETE"), restore);
-    if (kind === "note") flashEntry(id);
-    else openDocument(id);
+    offerUndo(`Restored “${title}”`, voiceLine("done", `Restored “${title}”`), () => settle(`/${kind === "document" ? "documents" : "entries"}/${id}`, "DELETE"), restore);
+    ({ note: flashEntry, board: openWhiteboardBoard, document: openDocument })[kind](id);
   } catch (error) {
     toast(error.message || voiceLine("failed", "restore that"), true);
   }

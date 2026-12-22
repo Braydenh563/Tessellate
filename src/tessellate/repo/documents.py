@@ -29,6 +29,7 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
+from tessellate.repo.references import like_part
 from tessellate.repo import NotFound
 
 logger = logging.getLogger(__name__)
@@ -344,7 +345,7 @@ def titled(session: Session, name: str, *, deleted: bool = False) -> list[Docume
     where = Document.deleted_at.is_not(None) if deleted else Document.deleted_at.is_(None)
     query = (
         select(Document)
-        .where(where, Document.is_private.is_(False), Document.title.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE))
+        .where(where, Document.is_private.is_(False), Document.title.ilike(f"%{like_part(name)}%", escape=LIKE_ESCAPE))
         .order_by(Document.id)
     )
     with including_binned(session):
@@ -353,13 +354,18 @@ def titled(session: Session, name: str, *, deleted: bool = False) -> list[Docume
 
 
 def writing(session: Session, like: str) -> list[Document]:
-    """Every editable document (not binned, shelved or private) whose text matches."""
+    """Every document that is neither binned nor private (shelved ones too) whose text matches."""
     return list(session.scalars(
         select(Document).where(
-            Document.deleted_at.is_(None), Document.archived_at.is_(None), Document.is_private.is_(False),
+            Document.deleted_at.is_(None), Document.is_private.is_(False),
             Document.content.ilike(like, escape=LIKE_ESCAPE),
         ).order_by(Document.id)
     ))
+
+
+def sealed(session: Session) -> list[Document]:
+    """Private documents that are not in the bin."""
+    return list(session.scalars(select(Document).where(Document.deleted_at.is_(None), Document.is_private.is_(True))))
 
 
 def has_private(session: Session) -> bool:

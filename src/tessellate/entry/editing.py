@@ -113,17 +113,9 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     """Set when the opening line changed and other notes link to the old name."""
     if not old_name or manager_wiki.wiki_opening(entry.content) == old_name:
         return None
-    # Spelt as the holders wrote it, the opening line as the note does.
     first = (entry.content or "").strip().split("\n", 1)[0]
     new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    holders = wiki_names.holders(session, old_name, kind="note", item_id=entry.id)
-    found = [*holders[0], *holders[1]]
-    if not found or not new_name:
-        return None
-    spelt = re.search(r"\[\[\s*(" + re.escape(old_name) + r")", found[0].content, re.IGNORECASE)
-    old = spelt.group(1) if spelt else old_name
-    documents = {"documents": len(holders[1])} if holders[1] else {}
-    return {"old": old, "new": new_name, "notes": len(holders[0]), **documents}
+    return wiki_names.offer(session, old_name, new_name, entry)
 
 
 #: What a words filing is worth once an edit took its words away: under the review

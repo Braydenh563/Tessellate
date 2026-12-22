@@ -9,6 +9,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: Link to another note no longer lists the note itself.
 - Links: a link to something in the bin offers Restore, and while private notes are locked a link that finds nothing says they were not looked through.
 - Links: renaming a document, board or map offers to rewrite the [[links]] to it, and renaming a note now rewrites them in documents too, with one Undo.
+- Links: a rename never writes a private name elsewhere, or a new name that a link cannot hold or something else already has, and says why.
+- Links: a rename rewrites only the links that read as that item, leaves code, private notes and board text boxes as written (and says so), and matches accented names in any case.
+- Links: the rewrite and its Undo are each one step, all or nothing (2,000 notes in about 6 seconds).
 - Links: making one mind map private no longer breaks Connections and "Referenced by" for every note.
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
