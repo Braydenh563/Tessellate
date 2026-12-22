@@ -273,7 +273,11 @@ def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
 def test_the_heatmap_scroller_is_a_tab_stop_with_a_ring():
     """axe `scrollable-region-focusable` (serious, 2026-10-10): `.heatmap`
     scrolls sideways and held nothing focusable."""
-    dash = _function(frontend_text("dashboard.js"), "renderHeatmapWidget")
+    cards = frontend_text("dashboard-cards.js")
+    # The days grid is its own helper now, drawn for the dashboard and Statistics alike.
+    assert "renderHeatmapWidget.grid(" in _function(cards, "renderHeatmapWidget")
+    dash = cards[cards.index("renderHeatmapWidget.grid = function") :]
+    dash = dash[: dash.index("\n};\n")]
     assert "grid.tabIndex = 0;" in dash
     assert 'grid.setAttribute("aria-label"' in dash
     # The ring is the base `:focus-visible` rule's, not a heatmap rule: a tab

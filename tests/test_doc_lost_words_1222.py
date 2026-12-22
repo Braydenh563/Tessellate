@@ -26,7 +26,7 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 OWN = (
     "currentDoc docDirty docs apiJson apiPagedList docOpenSeq docLoadSeen docSaveQueue docEditSeq docSaveTimer docConflictPending "
     "docText saveDocument ensureDocumentExists forgetDocEditLocally docResetDocument docRememberPositionNow docDropIfUntouched "
-    "ensureModule ensureDocEditor loadDocuments pushUndo toastUndo undoAction toast confirmDialog showNoDocument $ "
+    "ensureModule ensureDocEditor loadDocuments tabFirstRead pushUndo toastUndo undoAction toast confirmDialog showNoDocument $ "
     "screen server log stub wait type"
 ).split()
 
@@ -75,6 +75,7 @@ async function apiJson(path, { method = "GET" } = {}) {
   return { id: n, title: "d" + n, content: server.rows.get(n) };
 }
 const apiPagedList = async () => (await wait(2), [...server.rows.keys()].filter((id) => !server.gone.has(id)).map((id) => ({ id })));
+const tabFirstRead = { take: () => null };
 const docText = () => screen.text;
 const docResetDocument = (text) => { screen.text = text; };
 async function saveDocument() {
