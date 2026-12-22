@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Import: the Markdown export comes back in as the .zip it is (Import files takes a .zip, and the preview lists the notes in it); notes that were in the bin go back to the bin, not among your notes.
 - Import: choosing files or a folder again after an import was cut off no longer doubles the last note, and a folder of your own export brings in only what is missing.
+- Sync: the last-synced line and the folder sheet say what stayed on this computer and why (reminders, saved links, recordings, chats, contacts and goals do not travel yet), how many links came in, and what waits for an unlock.
 - Sync: a note you made private stays private when the other computer still has it readable, and none of its words are left in History or the activity log on either one; before, they were written there in the clear and called a conflict.
 - Sync: notes keep the day they were made and edited, where they came from (a web clip stays a clip), and whether they are a draft. Notes synced before this get them back at the next sync.
 - Sync: the links between notes travel, with their reasons, kinds and properties; so do replies. A link removed on one computer goes on the other, and a link on a private note stays sealed on both. Before, every link was left behind.
