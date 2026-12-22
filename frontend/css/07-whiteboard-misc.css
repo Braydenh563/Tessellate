@@ -14291,6 +14291,7 @@ input[type="file"]:active::file-selector-button {
   left: var(--stay-left);
   width: var(--stay-width);
   height: var(--stay-height);
+  margin: 0;
   clip-path: inset(var(--stay-cut));
   z-index: 1;
 }

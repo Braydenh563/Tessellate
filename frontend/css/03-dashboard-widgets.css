@@ -3048,7 +3048,11 @@ button.answer-figure-open {
   background: url("/favicon.svg") top / 64px no-repeat;
 }
 
+/* Its room is kept: the mark is drawn a moment later, and the words beside it moved 80px over. */
 #about-emblem {
+  flex: none;
+  inline-size: 64px;
+  block-size: 64px;
   margin-bottom: var(--space-4);
 }
 

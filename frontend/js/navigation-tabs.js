@@ -47,11 +47,13 @@ pageArrives.fade = (to) => {
 //: The page being left is held where it stands (a section: cut to what its page was showing of it).
 pageArrives.stay = (from) => {
   if (from.classList.contains("page-staying")) return;
-  const box = from.getBoundingClientRect(), page = from.closest(".tab-page")?.getBoundingClientRect() || box;
+  const box = from.getBoundingClientRect(), page = from.closest(".tab-page, .modal-content")?.getBoundingClientRect() || box;
   for (const side of ["top", "left", "width", "height"]) from.style.setProperty(`--stay-${side}`, `${box[side]}px`);
   from.style.setProperty("--stay-cut", `${Math.max(0, page.top - box.top)}px -100vw ${Math.max(0, box.bottom - page.bottom)}px`);
   from.classList.add("page-staying");
 };
+//: Whether `el` is in a page being left that is still on screen: it is not to change.
+pageArrives.holds = (el) => [...pageArrives.live].some((a) => a.held && a.from?.contains(el));
 //: What was drawn for another space arrives again as a first visit does (space-swap.js).
 pageArrives.anew = () => { for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived; };
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {

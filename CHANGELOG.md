@@ -30,6 +30,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
+- Settings: the section you are leaving stays exactly where it was until the next one is ready (it went down up to 161px on a phone), and About's emblem no longer pushes the words beside it over.
 - Opening the app on a slow computer or server: the Dashboard's reads leave together instead of one after another, and until they are in it shows its own last arrangement under the real greeting, then everything at once.
 - Settings: each section opens whole. Skills, Packages, Templates, Tasks and six more showed first and then moved under the pointer as their lists came in (Skills by 1,738px).
 - Loading: the outline of a slow page is that page's own last shape, on every page and at your window's width.

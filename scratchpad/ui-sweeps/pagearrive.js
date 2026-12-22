@@ -42,10 +42,15 @@ function record() {
   // The placeholders' sweep of light is not an arrival: the last `@keyframes` of a name wins, so these empty ones still it.
   const still = new CSSStyleSheet(); still.replaceSync('@keyframes shimmer {} @keyframes skeleton-breathe {} #toast-box { display: none !important }'); document.adoptedStyleSheets = [still];
   const name = (n) => (!n ? '?' : n.id ? '#' + n.id : typeof n.className === 'string' && n.className ? '.' + n.className.split(' ')[0] : n.nodeName);
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) log.shifts.push({ under: +getComputedStyle(document.querySelector('.tab-page:not(.hidden) > .tab-placeholder') || document.head).opacity > 0.9 && !!document.querySelector('.tab-page:not(.hidden) > .tab-placeholder'), t: performance.timeOrigin + e.startTime, v: e.value, on: (e.sources || []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)}`) }); }).observe({ type: 'layout-shift', buffered: true });
+  // A pane held while it is left (`.page-staying`) goes from in the flow to fixed: on a phone the browser calls that a shift
+  // though every part of it is where it was. So its parts are measured before the press, and only one that went is counted.
+  const at = (n) => { const r = n.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)}`; };
+  const stood = (n) => { const el = n?.nodeType === 1 ? n : n?.parentElement; return !!el?.closest('.page-staying') && log.was?.get(el) === at(el); };
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.sources?.length || !e.sources.every((s) => stood(s.node))) log.shifts.push({ under: +getComputedStyle(document.querySelector('.tab-page:not(.hidden) > .tab-placeholder') || document.head).opacity > 0.9 && !!document.querySelector('.tab-page:not(.hidden) > .tab-placeholder'), t: performance.timeOrigin + e.startTime, v: e.value, on: (e.sources || []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)}`) }); }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) log.long.push({ t: performance.timeOrigin + e.startTime, d: e.duration }); }).observe({ type: 'longtask', buffered: true });
   log.watch = (sel) => {
     log.first = log.lift = log.clear = null;
+    log.was = new Map([...document.querySelectorAll('.settings-section:not(.hidden), .settings-section:not(.hidden) *')].map((el) => [el, at(el)]));
     const own = (log.run = {});
     const look = () => {
       if (own !== log.run) return;
@@ -229,7 +234,7 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
       //: Left from a quiet page: Reminders has the least of its own to move.
       await page.evaluate((away) => { location.hash = away; }, name === 'reminders' ? '#/timeline' : '#/reminders');
       await page.waitForTimeout(CPU > 1 || API ? 1700 : 700); // the page left is still: its own late rows are not the next one's
-      if (name.startsWith('set-')) { await page.evaluate(() => openSettingsModal('general')); await page.waitForTimeout(CPU > 1 || API ? 3000 : 1500); }
+      if (name.startsWith('set-')) { await page.evaluate(() => openSettingsModal('general')); await page.waitForTimeout(CPU > 1 || API ? 3000 : 1500); await page.evaluate((s) => document.querySelector(`#settings-nav button[data-section="${s}"]`)?.scrollIntoView({ block: 'center' }), name.slice(4)); await page.waitForTimeout(200); }
       await arrival(name, visit, KEY[name] || (name.startsWith('set-') && `#settings-${name.slice(4)} > :not(.hidden)`) || (name.startsWith('lib-') ? '.library-view-section:not(.hidden) :is(li, .library-card, .card, .empty-state, tr, [data-id])' : '#tab-' + name), go(to));
       if (visit === 'back' && /^(dashboard|notes|timeline|reminders|library)$/.test(name)) { // and the same page in another space, and back
         await page.waitForTimeout(1500);

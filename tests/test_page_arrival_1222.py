@@ -147,6 +147,16 @@ def test_a_section_of_a_window_arrives_alone_and_the_window_stays_up():
     assert out == [False, "general", "skills"]
 
 
+def test_a_page_held_while_it_is_left_stays_where_it_was():
+    """A Settings section has a margin: taken out of the flow it went down 9.6px, and out past the window's edge."""
+    css = (JS_DIR.parent / "css/07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert "margin: 0;" in css.split("\n.page-staying {", 1)[1].split("}", 1)[0]
+    phone = (JS_DIR.parent / "css/settings-controls-lazy.css").read_text(encoding="utf-8")
+    assert "#settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child)" in phone
+    assert "if (!pageArrives.holds(h))" in frontend_text("js/phone-settings-jump.js")
+    assert 'from.closest(".tab-page, .modal-content")' in TABS.split("pageArrives.stay = ", 1)[1].split("\n};", 1)[0]
+
+
 def test_a_settings_section_comes_with_what_it_reads():
     """Skills showed its form, then its list came in over it and put the form 1,738px down."""
     show = frontend_text("js/settings.js").split("function showSettingsSection(", 1)[1].split("\n}\n", 1)[0]
