@@ -15088,6 +15088,10 @@ sheet-host.doc-history-dialog {
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
 }
+/* The lines a program reads belong to Output, not to the other tabs. */
+.cm-run-panel:has(.cm-panel-tab[data-tab="output"][aria-selected="false"]) .cm-run-stdin-wrap {
+  display: none;
+}
 
 /* The status bar spans the editor's width for every kind of file: a code
    file's editor is no longer capped, so the 78ch cap the bar kept (from when it

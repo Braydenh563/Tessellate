@@ -212,7 +212,7 @@ function docRunShowStdin(show) {
   docRun.stdinWrap.classList.toggle("hidden", !show);
   docRun.stdinButton.setAttribute("aria-expanded", String(show));
   docRun.view.requestMeasure();
-  if (show) docRun.stdin.focus();
+  if (show) docRunShowTab("output"), docRun.stdin.focus();
 }
 
 //: Preview live, remembered for every document (a preference, not a

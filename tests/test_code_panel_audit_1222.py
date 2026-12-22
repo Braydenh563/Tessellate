@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 from tessellate.api import run_sandbox
 from tessellate.core import jobruns
@@ -154,3 +157,29 @@ def test_a_phones_gutter_is_the_number_column():
     block = css[css.index("**A phone's gutter is the number column**") :][:1600]
     assert ".cm-gutter:is(.cm-debug-gutter, .cm-gutter-lint) {\n    position: absolute;" in block
     assert "content: none;\n    background: var(--error-soft);" in block
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+def test_alert_and_confirm_answer_in_a_script():
+    """A worker has neither, so `alert("hi")` was a ReferenceError. Alert prints; confirm reads the Input box."""
+    page = (ROOT / "src/tessellate/api/run_sandbox_assets/sandbox_page.html").read_text(encoding="utf-8")
+    shim = re.search(r"var promptShim = (.*);\n    var src", page).group(1)
+    script = (
+        "const lines=['y','no'];const self={};const out=[];const console_={log:(m)=>out.push(String(m))};"
+        f"new Function('self','console',{shim})(self,console_);"
+        "self.alert('hi');out.push(String(self.confirm('a?')),String(self.confirm('b?')),String(self.prompt()));"
+        "process.stdout.write(JSON.stringify(out));"
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == ["hi", "a? yes", "b? no", "true", "false", "null"]
+
+
+def test_the_input_box_shows_on_the_output_tab_only():
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert '.cm-run-panel:has(.cm-panel-tab[data-tab="output"][aria-selected="false"]) .cm-run-stdin-wrap {' in css
+
+
+def test_the_log_limiter_adds_no_line_to_a_run():
+    """It is written into the first line of the script, so a second line moved every log's "Line N" by 27."""
+    assert "\n" not in run_sandbox.LOG_LIMIT
+    assert run_sandbox.LOG_LIMIT.startswith("function mmLimit(send)")

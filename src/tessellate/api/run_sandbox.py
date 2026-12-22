@@ -110,8 +110,9 @@ _SQL_WORKER = f"var ROW_CAP = {SQL_ROW_CAP};\n" + _asset("sql_worker.js")
 #: stop has the frame and the variables it was raised with. Watches and
 #: conditions are evaluated natively over the frame's values (read-only by
 #: intent); timers run as the interpreter's own tasks.
-LOG_LIMIT = _asset("log_limit.js")
-_JS_DEBUG_WORKER = LOG_LIMIT + "self.postMessage = mmLimit(self.postMessage.bind(self));\n" + _asset("js_debug_worker.js")
+#: One line: it goes into the first line of a script, so the document's numbering holds.
+LOG_LIMIT = " ".join(line.strip() for line in _asset("log_limit.js").splitlines() if not line.startswith("//"))
+_JS_DEBUG_WORKER = LOG_LIMIT + "\nself.postMessage = mmLimit(self.postMessage.bind(self));\n" + _asset("js_debug_worker.js")
 
 #: The runner. **One protocol for every language** (DOCUMENTS_PLAN 23, D1):
 #: the app sends `{type: "run", mmRun, kind, source, path, stdin, tests,
@@ -229,6 +230,7 @@ PY_RUNNER = _asset("py_runner.py.txt")
 _PY_WORKER = (
     "const RUNNER = " + json.dumps(PY_RUNNER) + ";\n"
     + LOG_LIMIT
+    + "\n"
     + _asset("py_worker.js")
 )
 
