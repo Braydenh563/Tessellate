@@ -91,6 +91,8 @@ class EntryCreate(BaseModel):
     tags: list[str] = Field(default_factory=list, max_length=200)
     #: The note these words were taken from (a duplicate, a selection): private, and this one starts private.
     from_note_id: int | None = None
+    #: The picture or file these words were read from ("/files/12", "/media/x.png"): private, and so is this.
+    from_file: str | None = Field(default=None, max_length=500)
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
 

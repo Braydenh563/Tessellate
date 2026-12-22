@@ -591,7 +591,7 @@ onSurface("ocr", () => {
       const body = `${heading}\n\n${picture}${text}`;
       const created = await apiJson("/entries", {
         method: "POST",
-        body: JSON.stringify({ content: body, defer_filing: true }),
+        body: JSON.stringify({ content: body, defer_filing: true, from_file: raw }),
       });
       $("ocr-workspace").classList.add("hidden");
       announceSavedNote(created, "", { message: "Saved as a note.", undoLabel: "Saved a picture's text as a note" });

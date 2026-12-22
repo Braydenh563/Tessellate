@@ -44,6 +44,7 @@ its own WAL connection, which never waits for the writer), so there is no invers
 from __future__ import annotations
 
 import logging
+import re
 import threading
 from pathlib import Path
 from types import SimpleNamespace
@@ -137,6 +138,26 @@ _WANTED_MEDIA = text(
     "SELECT m.filename, m.in_private_note OR COALESCE((SELECT s.is_private FROM spaces s "
     "WHERE s.id = COALESCE(m.workspace_id, 'default')), 0) FROM media_uploads m WHERE m.id = :id"
 )
+
+
+_SOURCE = re.compile(r"\A/(files|media)/(?:pdf-page/)?([^/?#]+)")
+
+
+def is_private_source(session: Session, url: str | None) -> bool:
+    """Whether the picture or file at `url` belongs to something private: its note is, or it is sealed on disk."""
+    found = _SOURCE.match(url or "")
+    if not found:
+        return False
+    kind, name = found.groups()
+    if kind == "files":
+        row = session.get(Attachment, int(name)) if name.isdecimal() else None
+        entry = session.get(Entry, row.entry_id) if row is not None else None
+        if entry is not None and entry.is_private:
+            return True
+        path = _path(row.stored_name) if row is not None else None
+    else:
+        path = _path(name, "media")
+    return path is not None and path.is_file() and sealed_files.is_sealed(path)
 
 
 def media_names(content: str | None) -> set[str]:

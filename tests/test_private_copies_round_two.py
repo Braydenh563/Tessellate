@@ -119,6 +119,16 @@ def test_words_read_from_a_readable_notes_file_stay_readable(client, session):
     assert not session.get(Entry, made.json()["id"]).is_private
 
 
+def test_words_read_from_a_picture_a_private_note_shows_start_private(client, session):
+    sent = client.post("/media/upload", files={"file": ("p.png", io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"0" * 64), "image/png")})
+    assert sent.status_code in (200, 201), sent.text
+    url = sent.json()["url"]
+    _note(client, f"A scan\n\n![p]({url})", private=True)
+    made = client.post("/entries", json={"content": "Text read from it", "from_file": url})
+    session.expire_all()
+    assert session.get(Entry, made.json()["id"]).is_private is True
+
+
 @pytest.mark.parametrize("locked_at_export", [False, True])
 def test_a_folder_export_brings_the_reminders_words_back(client, session, locked_at_export):
     note = _note(client)
