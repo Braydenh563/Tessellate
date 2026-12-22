@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tessellate.ai import ask_claim, ask_focus, composer_digest_lines, composer_digest_members, composer_jokes, composer_small, composer_suggest
+from tessellate.ai import ask_claim, ask_focus, composer_digest, composer_digest_lines, composer_digest_members, composer_jokes, composer_small, composer_suggest
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -187,3 +187,11 @@ def test_a_name_that_starts_small_on_purpose_keeps_it_at_the_head_of_an_answer(t
 def test_a_study_question_is_not_labelled_a_joke(body, label):
     [view] = composer_small._views([{"id": 1, "source_id": 1, "title": "Kept", "content": f"# Kept\n\n{body}", "tags": []}])
     assert composer_jokes.context_facts(view)[0].label == label
+
+
+def test_the_only_review_of_its_kind_is_still_said_with_several_notes_read():
+    texts = ["# Dune Part Two\n\nWatched Dune Part Two, 7/10. Loved: the sound. Didn't: the middle dragged.", "# Gym\n\nLeg day on Monday.", "# Groceries\n\nBuy milk."]
+    notes = [{"id": i, "source_id": i, "title": t[2:].split("\n")[0], "content": t, "tags": ["film"] if i == 0 else [], "category": "Notes",
+              "created_at": "2026-12-12T09:00:00", "updated_at": "2026-12-12T09:00:00"} for i, t in enumerate(texts)]
+    said = composer_digest.answer("what did I think of Dune?", notes, today=NOW.date())["text"]
+    assert "It's your only film review so far." in said and "Of the notes I read" not in said, said
