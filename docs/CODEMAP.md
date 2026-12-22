@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10343, frontend ids 3108, CSS sections 559, backend routes 885, backend modules 16292, test files 4989, tests 32732, plan headings 683, app scripts 44, boot scripts 59, script files 672.
+Counts: frontend functions 10343, frontend ids 3108, CSS sections 559, backend routes 885, backend modules 16292, test files 4989, tests 32733, plan headings 683, app scripts 44, boot scripts 59, script files 672.
 
 ## Frontend functions (10343)
 
@@ -2549,9 +2549,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyCleanAnywhere` | frontend/js/avatars-spots.js:196 |
 | `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:217 |
 | `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:239 |
+| `nameMarkBuddyRestSpot` | frontend/js/avatars-spots.js:172 |
 | `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:286 |
 | `nameMarkBuddySelector` | frontend/js/avatars-spots.js:249 |
-| `nameMarkBuddySettle` | frontend/js/avatars-spots.js:172 |
 | `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:271 |
 | `nameMarkBuddySpots` | frontend/js/avatars-spots.js:230 |
 | `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:334 |
@@ -6693,28 +6693,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:564 |
-| `gcBoxResized` | frontend/js/graph-canvas-render.js:633 |
+| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:581 |
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:650 |
 | `gcBridgeCat` | frontend/js/graph-canvas-render.js:21 |
 | `gcCellsWidth` | frontend/js/graph-canvas-render.js:177 |
-| `gcFrameSaved` | frontend/js/graph-canvas-render.js:585 |
+| `gcFrameSaved` | frontend/js/graph-canvas-render.js:602 |
 | `gcHideOrphans` | frontend/js/graph-canvas-render.js:68 |
-| `gcIndex` | frontend/js/graph-canvas-render.js:543 |
+| `gcIndex` | frontend/js/graph-canvas-render.js:560 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:171 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:642 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:659 |
 | `gcMapTopics` | frontend/js/graph-canvas-render.js:12 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:81 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:115 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:155 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:39 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:90 |
-| `gcSimRange` | frontend/js/graph-canvas-render.js:595 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:612 |
 | `gcStatsIdle` | frontend/js/graph-canvas-render.js:182 |
-| `gcTreeRefits` | frontend/js/graph-canvas-render.js:625 |
-| `gcVisitHolds` | frontend/js/graph-canvas-render.js:616 |
-| `gcVisitKey` | frontend/js/graph-canvas-render.js:604 |
-| `gcYield` | frontend/js/graph-canvas-render.js:536 |
-| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:186 |
+| `gcTreeRefits` | frontend/js/graph-canvas-render.js:642 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:633 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:621 |
+| `gcYield` | frontend/js/graph-canvas-render.js:553 |
+| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:203 |
 
 ### frontend/js/graph-canvas-scene.js (26)
 
@@ -25604,21 +25604,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `EngineError` | src/tessellate/ai/llama_server.py:44 |
-| `_free_port` | src/tessellate/ai/llama_server.py:157 |
-| `_healthy` | src/tessellate/ai/llama_server.py:163 |
-| `_unpack` | src/tessellate/ai/llama_server.py:92 |
-| `binary_path` | src/tessellate/ai/llama_server.py:84 |
-| `download` | src/tessellate/ai/llama_server.py:114 |
-| `folder` | src/tessellate/ai/llama_server.py:48 |
-| `manifest_path` | src/tessellate/ai/llama_server.py:54 |
-| `pin` | src/tessellate/ai/llama_server.py:66 |
-| `remove` | src/tessellate/ai/llama_server.py:151 |
-| `running` | src/tessellate/ai/llama_server.py:171 |
-| `start` | src/tessellate/ai/llama_server.py:176 |
-| `status` | src/tessellate/ai/llama_server.py:218 |
-| `stop` | src/tessellate/ai/llama_server.py:205 |
-| `write_template` | src/tessellate/ai/llama_server.py:58 |
+| `EngineError` | src/tessellate/ai/llama_server.py:45 |
+| `_free_port` | src/tessellate/ai/llama_server.py:158 |
+| `_healthy` | src/tessellate/ai/llama_server.py:164 |
+| `_unpack` | src/tessellate/ai/llama_server.py:93 |
+| `binary_path` | src/tessellate/ai/llama_server.py:85 |
+| `download` | src/tessellate/ai/llama_server.py:115 |
+| `folder` | src/tessellate/ai/llama_server.py:49 |
+| `manifest_path` | src/tessellate/ai/llama_server.py:55 |
+| `pin` | src/tessellate/ai/llama_server.py:67 |
+| `remove` | src/tessellate/ai/llama_server.py:152 |
+| `running` | src/tessellate/ai/llama_server.py:175 |
+| `start` | src/tessellate/ai/llama_server.py:180 |
+| `status` | src/tessellate/ai/llama_server.py:222 |
+| `stop` | src/tessellate/ai/llama_server.py:209 |
+| `write_template` | src/tessellate/ai/llama_server.py:59 |
 
 ### src/tessellate/ai/loose_match.py (3)
 
@@ -40305,7 +40305,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32732)
+## Tests (32733)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43104,7 +43104,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_live_span_reveal.py | 9 |
 | tests/test_live_widget_edge_dx5.py | 1 |
 | tests/test_live_widget_hold_1547.py | 2 |
-| tests/test_llama_server_873.py | 6 |
+| tests/test_llama_server_873.py | 7 |
 | tests/test_load_failed_1028b.py | 3 |
 | tests/test_load_order_guard.py | 3 |
 | tests/test_local_service_h4.py | 9 |
