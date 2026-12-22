@@ -139,6 +139,39 @@
     );
   }
 
+  function dueField(project, cur) {
+    const due = document.createElement("input");
+    due.type = "datetime-local";
+    const at = cur.due_at ? parseServerTime(cur.due_at) : null;
+    if (at) due.value = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    due.addEventListener("change", async () => {
+      const when = due.value ? new Date(due.value) : null;
+      if (!when || Number.isNaN(when.getTime())) return;
+      if (cur.reminder_id) await moveDue(cur, when);
+      else await setDue(project, cur, when);
+    });
+    return due;
+  }
+
+  function subTaskFields(project, cur) {
+    const subs = part("ul", "goal-items task-sub-list");
+    for (const kid of cur.children || []) subs.append(part("li", "muted", kid.text));
+    const sub = document.createElement("input");
+    sub.type = "text";
+    sub.maxLength = 300;
+    sub.placeholder = "Add a sub-task";
+    sub.setAttribute("aria-label", "Add a sub-task");
+    sub.addEventListener("keydown", async (event) => {
+      if (event.key !== "Enter" || !sub.value.trim()) return;
+      event.preventDefault();
+      const text = sub.value.trim();
+      sub.value = "";
+      await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
+      subs.append(part("li", "muted", text));
+    });
+    return [subs, sub];
+  }
+
   //: The details sheet: every field saves as it is left, each one an edit of the note with its Undo.
   function openDetails(project, task, projects = tasksView.projects || []) {
     const cur = { ...task };
@@ -163,18 +196,7 @@
           await change(() => send(project, "/rename", { ...named(cur), new_text: next }, "Renamed a task"), "rename that");
           cur.text = next;
         });
-        const due = document.createElement("input");
-        due.type = "datetime-local";
-        if (cur.due_at) {
-          const when = parseServerTime(cur.due_at);
-          if (when) due.value = new Date(when.getTime() - when.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        }
-        due.addEventListener("change", async () => {
-          const when = due.value ? new Date(due.value) : null;
-          if (!when || Number.isNaN(when.getTime())) return;
-          if (cur.reminder_id) await moveDue(cur, when);
-          else await setDue(project, cur, when);
-        });
+        const due = dueField(project, cur);
         const level = document.createElement("select");
         for (const [value, label] of PRIORITIES) level.append(new Option(label, value));
         level.value = cur.priority || "normal";
@@ -203,21 +225,7 @@
         const open = smallButton("ph:note Open the note", "Show the note this task is written in", () => { close(); flashEntry(project.entry_id); });
         const drop = smallButton("ph:trash Delete", "Take it out of the note", async () => { close(); await removeTask(project, cur); });
         drop.classList.add("danger");
-        const subs = part("ul", "goal-items task-sub-list");
-        for (const kid of cur.children || []) subs.append(part("li", "muted", kid.text));
-        const sub = document.createElement("input");
-        sub.type = "text";
-        sub.maxLength = 300;
-        sub.placeholder = "Add a sub-task";
-        sub.setAttribute("aria-label", "Add a sub-task");
-        sub.addEventListener("keydown", async (event) => {
-          if (event.key !== "Enter" || !sub.value.trim()) return;
-          event.preventDefault();
-          const text = sub.value.trim();
-          sub.value = "";
-          await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
-          subs.append(part("li", "muted", text));
-        });
+        const [subs, sub] = subTaskFields(project, cur);
         card.append(field("Task", title), field("Due", due), field("Priority", level), field("Project", where), field("Notes", notes), field("Sub-tasks", part("div", "task-subs")), subs, sub, part("div", "task-details-actions"));
         card.querySelector(".task-subs").remove();
         card.querySelector(".task-details-actions").append(open, drop);
@@ -533,6 +541,46 @@
     listAddOpen($("tasks-list").querySelector(".task-project .list-add"));
   }
 
+  function rowTask(row) {
+    const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
+    const task = project && findTask(project, row.dataset.line);
+    return task ? [project, task] : [];
+  }
+
+  //: Alt+arrows on a title or its grip: the task changes places with the sibling that way.
+  function moveByKey(row, down) {
+    const rows = siblings(row);
+    const other = rows[rows.indexOf(row) + (down ? 1 : -1)];
+    const [project, task] = rowTask(row);
+    const target = other && project && findTask(project, other.dataset.line);
+    if (task && target) moveTask(project, task, target, down);
+  }
+
+  //: Keys on a task's title: x ticks, Delete takes it out (its Undo is the toast's), arrows move between tasks.
+  function taskKeys(event) {
+    const arrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+    const held = event.target.closest?.(".task-title, .task-grip");
+    if (held && event.altKey && arrow) {
+      event.preventDefault();
+      moveByKey(held.closest(".task-row"), event.key === "ArrowDown");
+      return;
+    }
+    const title = event.target.closest?.(".task-title");
+    if (!title || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (arrow) {
+      event.preventDefault();
+      const all = [...$("tasks-list").querySelectorAll(".task-title")];
+      all[all.indexOf(title) + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
+    } else if (event.key === "x") {
+      event.preventDefault();
+      title.closest(".task-row").querySelector(".task-check input").click();
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      const [project, task] = rowTask(title.closest(".task-row"));
+      if (task) removeTask(project, task);
+    }
+  }
+
   function initTasksView() {
     if (tasksView.ready || !$("tasks")) return;
     tasksView.ready = true;
@@ -551,38 +599,7 @@
       tasksView.compose = true;
       loadTasks();
     });
-    //: Keys on a task's title: x ticks, Delete takes it out (its Undo is the toast's), arrows move between tasks.
-    $("tasks-list").addEventListener("keydown", (event) => {
-      const held = event.target.closest?.(".task-title, .task-grip");
-      if (held && event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
-        event.preventDefault();
-        const row = held.closest(".task-row");
-        const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
-        const rows = siblings(row);
-        const other = rows[rows.indexOf(row) + (event.key === "ArrowDown" ? 1 : -1)];
-        const task = project && findTask(project, row.dataset.line);
-        const target = other && project && findTask(project, other.dataset.line);
-        if (task && target) moveTask(project, task, target, event.key === "ArrowDown");
-        return;
-      }
-      const title = event.target.closest?.(".task-title");
-      if (!title || event.ctrlKey || event.metaKey || event.altKey) return;
-      const all = [...$("tasks-list").querySelectorAll(".task-title")];
-      const at = all.indexOf(title);
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        all[at + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
-      } else if (event.key === "x") {
-        event.preventDefault();
-        title.closest(".task-row").querySelector(".task-check input").click();
-      } else if (event.key === "Delete" || event.key === "Backspace") {
-        event.preventDefault();
-        const row = title.closest(".task-row");
-        const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
-        const task = project && findTask(project, row.dataset.line);
-        if (task) removeTask(project, task);
-      }
-    });
+    $("tasks-list").addEventListener("keydown", taskKeys);
     //: n anywhere on the tab, when no field has the keys, is a new task.
     document.addEventListener("keydown", (event) => {
       if (event.key !== "n" || event.ctrlKey || event.metaKey || event.altKey || $("tasks").classList.contains("hidden")) return;

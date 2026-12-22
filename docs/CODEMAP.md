@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10337, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16160, test files 4964, tests 32618, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10342, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16161, test files 4964, tests 32618, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10337)
+## Frontend functions (10342)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -10574,43 +10574,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `taskRunLinesText` | frontend/js/task-steps.js:44 |
 | `taskSteps` | frontend/js/task-steps.js:17 |
 
-### frontend/js/tasks-view.js (33)
+### frontend/js/tasks-view.js (38)
 
 | Name | File:line |
 |---|---|
-| `addLine` | frontend/js/tasks-view.js:377 |
+| `addLine` | frontend/js/tasks-view.js:385 |
 | `addUnder` | frontend/js/tasks-view.js:107 |
-| `arrange` | frontend/js/tasks-view.js:464 |
+| `arrange` | frontend/js/tasks-view.js:472 |
 | `change` | frontend/js/tasks-view.js:36 |
 | `createDue` | frontend/js/tasks-view.js:84 |
-| `dueChip` | frontend/js/tasks-view.js:229 |
-| `emptyState` | frontend/js/tasks-view.js:445 |
+| `dueChip` | frontend/js/tasks-view.js:237 |
+| `dueField` | frontend/js/tasks-view.js:142 |
+| `emptyState` | frontend/js/tasks-view.js:453 |
 | `ensureNote` | frontend/js/tasks-view.js:64 |
-| `findTask` | frontend/js/tasks-view.js:246 |
-| `focusSpot` | frontend/js/tasks-view.js:457 |
+| `findTask` | frontend/js/tasks-view.js:254 |
+| `focusSpot` | frontend/js/tasks-view.js:465 |
 | `inView` | frontend/js/tasks-view.js:45 |
-| `initTasksView` | frontend/js/tasks-view.js:536 |
+| `initTasksView` | frontend/js/tasks-view.js:584 |
 | `isInbox` | frontend/js/tasks-view.js:61 |
-| `loadTasks` | frontend/js/tasks-view.js:497 |
+| `loadTasks` | frontend/js/tasks-view.js:505 |
+| `moveByKey` | frontend/js/tasks-view.js:551 |
 | `moveDue` | frontend/js/tasks-view.js:98 |
-| `moveTask` | frontend/js/tasks-view.js:241 |
+| `moveTask` | frontend/js/tasks-view.js:249 |
 | `named` | frontend/js/tasks-view.js:120 |
-| `newProject` | frontend/js/tasks-view.js:523 |
-| `openDetails` | frontend/js/tasks-view.js:143 |
+| `newProject` | frontend/js/tasks-view.js:531 |
+| `openDetails` | frontend/js/tasks-view.js:176 |
 | `part` | frontend/js/tasks-view.js:57 |
-| `projectCard` | frontend/js/tasks-view.js:399 |
-| `readTask` | frontend/js/tasks-view.js:343 |
-| `refocus` | frontend/js/tasks-view.js:472 |
+| `projectCard` | frontend/js/tasks-view.js:407 |
+| `readTask` | frontend/js/tasks-view.js:351 |
+| `refocus` | frontend/js/tasks-view.js:480 |
 | `remind` | frontend/js/tasks-view.js:76 |
 | `removeTask` | frontend/js/tasks-view.js:122 |
+| `rowTask` | frontend/js/tasks-view.js:544 |
 | `send` | frontend/js/tasks-view.js:22 |
 | `setDue` | frontend/js/tasks-view.js:90 |
 | `shown` | frontend/js/tasks-view.js:53 |
-| `siblings` | frontend/js/tasks-view.js:247 |
-| `submitTask` | frontend/js/tasks-view.js:358 |
-| `taskGrip` | frontend/js/tasks-view.js:250 |
+| `siblings` | frontend/js/tasks-view.js:255 |
+| `subTaskFields` | frontend/js/tasks-view.js:156 |
+| `submitTask` | frontend/js/tasks-view.js:366 |
+| `taskGrip` | frontend/js/tasks-view.js:258 |
+| `taskKeys` | frontend/js/tasks-view.js:560 |
 | `taskMenu` | frontend/js/tasks-view.js:126 |
-| `taskRow` | frontend/js/tasks-view.js:302 |
+| `taskRow` | frontend/js/tasks-view.js:310 |
 
 ### frontend/js/tidy.js (23)
 
@@ -18270,7 +18275,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16160)
+## Backend modules (16161)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29016,15 +29021,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_tool_group` | src/tessellate/ai/tools/tool_table.py:49 |
 | `call_example` | src/tessellate/ai/tools/tool_table.py:1412 |
 
-### src/tessellate/ai/tools/tool_tasks.py (5)
+### src/tessellate/ai/tools/tool_tasks.py (6)
 
 | Name | File:line |
 |---|---|
 | `_complete_reminder` | src/tessellate/ai/tools/tool_tasks.py:72 |
-| `_edit_tasks` | src/tessellate/ai/tools/tool_tasks.py:82 |
+| `_edit_tasks` | src/tessellate/ai/tools/tool_tasks.py:107 |
 | `_list_tasks` | src/tessellate/ai/tools/tool_tasks.py:28 |
 | `_match` | src/tessellate/ai/tools/tool_tasks.py:58 |
 | `_status` | src/tessellate/ai/tools/tool_tasks.py:24 |
+| `_task_edit` | src/tessellate/ai/tools/tool_tasks.py:82 |
 
 ### src/tessellate/ai/tools/tool_turn.py (13)
 
@@ -45481,12 +45487,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:122 |
+| Needs hardware | docs/roadmap/LEDGER.md:121 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:115 |
+| Owner calls | docs/roadmap/LEDGER.md:114 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45669,7 +45675,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:341 |
+| Plan session briefs | docs/roadmap/LEDGER.md:340 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45727,27 +45733,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:357 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:441 |
+| chat | docs/roadmap/LEDGER.md:356 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:440 |
 | documents | docs/roadmap/LEDGER.md:74 |
 | documents | docs/roadmap/LEDGER.md:82 |
-| documents | docs/roadmap/LEDGER.md:381 |
+| documents | docs/roadmap/LEDGER.md:380 |
 | general | docs/roadmap/LEDGER.md:95 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:345 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:453 |
+| graph | docs/roadmap/LEDGER.md:344 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:452 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:78 |
 | mindmap | docs/roadmap/LEDGER.md:84 |
-| mindmap | docs/roadmap/LEDGER.md:393 |
+| mindmap | docs/roadmap/LEDGER.md:392 |
 | timeline | docs/roadmap/LEDGER.md:88 |
-| timeline | docs/roadmap/LEDGER.md:417 |
+| timeline | docs/roadmap/LEDGER.md:416 |
 | ui-modernisation | docs/roadmap/LEDGER.md:86 |
-| ui-modernisation | docs/roadmap/LEDGER.md:405 |
+| ui-modernisation | docs/roadmap/LEDGER.md:404 |
 | whiteboard | docs/roadmap/LEDGER.md:70 |
-| whiteboard | docs/roadmap/LEDGER.md:369 |
+| whiteboard | docs/roadmap/LEDGER.md:368 |
 | world-class | docs/roadmap/LEDGER.md:90 |
-| world-class | docs/roadmap/LEDGER.md:429 |
+| world-class | docs/roadmap/LEDGER.md:428 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
