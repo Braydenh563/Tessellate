@@ -148,3 +148,21 @@ def test_several_topics_duplicate_as_topics_not_as_loose_roots() -> None:
     wbDuplicateSelection().then(() => console.log(JSON.stringify({{ calls, selected: [...wbMultiSelection] }})));
     """)
     assert got == {"calls": ["one step", "copy 2", "copy 3"], "selected": ["object:12", "object:13"]}
+
+
+def test_a_branch_brought_back_by_undo_keeps_its_place_among_its_siblings() -> None:
+    """It came back with a new id and siblings sort by id, so the next tidy or reopen put it last."""
+    got = _node(f"""
+    const window = {{ currentBoardId: 1 }}, sent = [], wbState = {{ objects: [] }};
+    let next = 90;
+    const apiJson = async (path, init) => {{
+      const body = JSON.parse(init.body);
+      if (init.method === "PUT") sent.push(body.data);
+      return {{ id: init.method === "POST" ? next++ : 0, kind: "topic", data: {{}}, ...body }};
+    }};
+    const wbMapRestoreLinks = async () => {{}}, wbRestoreLinks = async () => new Map(), wbRemapUndoIds = () => {{}};
+    {_function("whiteboard-map-tidy.js", "wbMapRestoreRows")}
+    const rows = [{{ id: 5, parent_id: 1, kind: "topic", data: {{ content: "a" }} }}, {{ id: 6, parent_id: 5, kind: "topic", data: {{ content: "b", order: 2.5 }} }}];
+    wbMapRestoreRows(rows).then(() => console.log(JSON.stringify(sent.map((d) => d.order))));
+    """)
+    assert got == [5, 2.5]

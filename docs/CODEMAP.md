@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32617, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -12788,22 +12788,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbMapColumnPositions` | frontend/js/whiteboard-map-tidy.js:254 |
-| `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:250 |
-| `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:477 |
+| `wbMapColumnPositions` | frontend/js/whiteboard-map-tidy.js:255 |
+| `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:251 |
+| `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:478 |
 | `wbMapRestoreRows` | frontend/js/whiteboard-map-tidy.js:18 |
-| `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:408 |
-| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:757 |
-| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:735 |
-| `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:394 |
-| `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:176 |
-| `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:185 |
-| `wbTidyDistance` | frontend/js/whiteboard-map-tidy.js:142 |
-| `wbTidyExecuteShifts` | frontend/js/whiteboard-map-tidy.js:164 |
-| `wbTidyFirstWalk` | frontend/js/whiteboard-map-tidy.js:114 |
-| `wbTidyMoveSubtree` | frontend/js/whiteboard-map-tidy.js:154 |
-| `wbTidyNextLeft` | frontend/js/whiteboard-map-tidy.js:146 |
-| `wbTidyNextRight` | frontend/js/whiteboard-map-tidy.js:150 |
+| `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:409 |
+| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:758 |
+| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:736 |
+| `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:395 |
+| `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:177 |
+| `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:186 |
+| `wbTidyDistance` | frontend/js/whiteboard-map-tidy.js:143 |
+| `wbTidyExecuteShifts` | frontend/js/whiteboard-map-tidy.js:165 |
+| `wbTidyFirstWalk` | frontend/js/whiteboard-map-tidy.js:115 |
+| `wbTidyMoveSubtree` | frontend/js/whiteboard-map-tidy.js:155 |
+| `wbTidyNextLeft` | frontend/js/whiteboard-map-tidy.js:147 |
+| `wbTidyNextRight` | frontend/js/whiteboard-map-tidy.js:151 |
 
 ### frontend/js/whiteboard-map-waypoints.js (22)
 
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32616)
+## Tests (32617)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40548,7 +40548,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_calc_widget_436.py | 12 |
 | tests/test_calculator_equations.py | 10 |
 | tests/test_callout_chip_note_box_1206.py | 2 |
-| tests/test_canvas_hunt_1222.py | 9 |
+| tests/test_canvas_hunt_1222.py | 10 |
 | tests/test_cap_cut_sentence_l953.py | 5 |
 | tests/test_capability_chips_l468.py | 1 |
 | tests/test_capability_model_facts_l790.py | 1 |
