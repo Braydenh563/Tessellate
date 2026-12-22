@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 12 | 2 | 5 | 59 | 14 |
+| all | 0 | 35 | 3 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -110,6 +110,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
+- [ ] **L-general-2783** `general` open, S: A long desk act can hold off the ten-minute sit. From w-l2540-1222. Evidence: behaviour.py YIELD_TO_SIT holds three acts; go_fishing begun at 579 s held the sit to 628 s against IDLE_SIT 600 + 5. Ending any overrunning act at engine.py _do_act fixes it but re-draws test_overlay_life_1670 walk seed 2 (away 0.277 against 0.25)
+- [ ] **L-general-2784** `general` open, S: Five companion tests fail on the hub branch. From w-l2540-1222. Evidence: fail on a46ac16: test_companion_motion.py (3 tests: perches top edges, run of words, never drawn before its place), test_companion_perch_1674.py::test_a_resting_choice_never_settles_on_a_tab_own_perch, test_overlay_afield_287.py back by the same side[1]
 
 ## Owner calls
 
@@ -472,7 +474,7 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-2400** `chat` open, S: Composer slot readers: rent and meeting-time answers from the wrong note not reproduced. From worker w-chat3x-1221. Evidence: L-chat-2228 rent and meeting-time cases gave the right note and slot in 8 synthetic notebooks (tests/test_composer_audit1221.py pass); needs the audit's own notes
 - [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
-- [ ] **L-general-2540** `general` open, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it
+- [ ] **L-general-2540** `general` partly, S: Bring the desk Mind's stretch to within 4 hours of the table. From L-general-685 remainder. Evidence: stretch shows in 12 of 12 seeded hours against the table's 7 (a chain follower, rest_head then stretch); RARITY in behaviour.py does not reach it. Worker w-l2540-1222 2026-12-22, not landed (no code change): an own weight 0.12 to 0.22 on stretch before RARITY, with the rest_head chain ending rest_head, yawn (or removed), gives 9 to 11 hours of 12 at 0.16 to 0.18, but every value breaks a seed-bound bar (nearest: test_overlay_life_1670 float, seed 1 away 0.283 against 0.25). Needs a hub call on re-drawing that bar's seeds
 - [ ] **L-documents-2580** `documents` open, S: Re-measure the layout shift when a Python file opens without the Python package. From w-code2-1221 from L-documents-2129. Evidence: findings-code F15: a Python-runner banner shifted layout 61 px when it showed; the notice is now a status-bar chip (L-documents-1545), re-measure: editor top 103 to 137 px on opening a py file with the package missing (w-code2-1221, unexplained)
 - [ ] **L-documents-2581** `documents` open, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU
 - [ ] **L-ui-modernisation-2861** `ui-modernisation` open, S: Reveal a newly added row in every add-row list (properties, checklist, table rows) as focusAddedRow does, one helper. From owner 2026-12-21 (hub 12), bug 10. Evidence: contacts.js focusAddedRow:484 does focus plus nearestScrollParent.reveal; note-properties.js:116 addRow, checklist and table-row adders do not reveal the new row
