@@ -159,6 +159,8 @@ const shape = (ops) => ops.map((o) => o.op).join('');
   check('words/one can be skipped', docDiffApply(apart.ops, apart.hunks, [0], '') === 'I recieved a parcel on Monday from the shop.', '');
   const long = both('The bridge was closed because of the storm last week. Ana will call.', 'Heavy weather shut that crossing seven days ago. Ana will call.');
   check('words/a rewritten sentence is one change, not confetti', long.hunks.length === 1 && long.ops.length === 3, JSON.stringify(long.ops));
+  const cut = both('In order to win the the race we basically train.', 'To win the race we train.');
+  check('words/a short text with words cut shows each cut', cut.hunks.length >= 3, JSON.stringify(cut.ops));
   check('words/the same text is no change', both('a b', 'a b').hunks.length === 0, '');
   const big = 'word '.repeat(9000);
   const at = Date.now();

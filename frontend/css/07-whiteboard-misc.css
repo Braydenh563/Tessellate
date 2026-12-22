@@ -13798,7 +13798,15 @@ input[type="file"]:active::file-selector-button {
 
 @media (max-width: 819.98px), (pointer: coarse) {
   :root {
-    --dialog-head-btn-size: 2.75rem;
+    /* The touch floor, not a text size: in rem, three of these left a 390px head's title 85px at 200% text. */
+    --dialog-head-btn-size: 44px;
+  }
+  .dialog-head {
+    --target-min: 44px;
+  }
+  .dialog-head > .graph-help-toggle {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -15583,6 +15591,7 @@ header#top-bar[data-scrolled="1"],
   .timeline-bucket-head,
   .note-edit-foot,
   #capture .capture-commit-row,
+  #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {
@@ -15594,6 +15603,7 @@ header#top-bar[data-scrolled="1"],
     .timeline-bucket-head::before,
     .note-edit-foot::before,
     #capture .capture-commit-row::before,
+    #improve-card > .space-dialog-actions::before,
     .timeline-table thead th::before,
     .doc-prose-panel > .doc-prose-head::before,
     .dgm-dock:has(> .dgm-addsplit) .dgm-more::before {
@@ -15616,6 +15626,7 @@ header#top-bar[data-scrolled="1"],
   .timeline-bucket-head,
   .note-edit-foot,
   #capture .capture-commit-row,
+  #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {

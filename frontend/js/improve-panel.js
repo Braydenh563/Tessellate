@@ -33,7 +33,15 @@
     return { whole, from, to, part };
   }
 
-  function openImprove(host) {
+  const unapplied = () => improve.versions.some((one) => !one.used) || $("improve-original").value.trim() !== improve.opened;
+
+  //: Pressed again while it is minimised or docked: the same note's unapplied work comes back as it was, and work on
+  //: another note is asked about before it goes.
+  async function openImprove(host) {
+    if (!$("improve-overlay").classList.contains("hidden")) {
+      $("improve-overlay").dispatchEvent(new Event("panel-open", { bubbles: true }));
+      if ((improve.host === host && (improve.run || unapplied())) || !(await closeImprove())) return;
+    }
     const { whole, from, to, part } = improveRange(surfaceOf(host));
     const text = whole.slice(from, to).trim();
     improve = { ...FRESH, host, whole, from, to, opened: text, versions: [] };
@@ -49,7 +57,8 @@
     (text ? document.querySelector('input[name="improve-mode"]:checked') : $("improve-original")).focus();
   }
 
-  function improveSay(text, error = false) {
+  function improveSay(text, error = false, setup = false) {
+    $("improve-setup").classList.toggle("hidden", !setup);
     setLabel($("improve-status"), text);
     $("improve-status").classList.toggle("error", error);
   }
@@ -157,7 +166,7 @@
     improveSync();
     const said = await improveRequest(run, { text, ask, custom, original })
       .then((body) => mine === improve && improveTake(body, text, ask ? before : null))
-      .catch((error) => mine === improve && [run.signal.aborted ? "Stopped." : error.message, !run.signal.aborted]);
+      .catch((error) => mine === improve && (run.signal.aborted ? ["Stopped."] : [error.message, true, Boolean(ask) && !isPrivate() && aiIsOff(true)]));
     if (mine !== improve) return;
     mine.run = null;
     improveSay(...said);
@@ -219,8 +228,7 @@
   //: Asks only when a version or an edit made here would be lost. Resolves to whether it closed.
   async function closeImprove(sure = false) {
     if (improve.asking) return false;
-    const unapplied = improve.versions.some((one) => !one.used) || $("improve-original").value.trim() !== improve.opened;
-    if (sure !== true && unapplied) {
+    if (sure !== true && unapplied()) {
       improve.asking = true;
       const go = await confirmDialog("Close without using this?\n\nThe note stays as it is.", { confirmLabel: "Close", cancelLabel: "Keep editing", danger: false });
       improve.asking = false;
@@ -252,7 +260,7 @@
   press("improve-below", () => applyImprove(true));
   press("improve-back", () => improveStep(-1));
   press("improve-forward", () => improveStep(1));
-  press("improve-need-setup", async () => (await closeImprove()) && openSettingsModal("models"));
+  for (const id of ["improve-need-setup", "improve-setup"]) press(id, async () => (await closeImprove()) && openSettingsModal("models"));
   press("improve-copy", async () => {
     if (await copyToClipboard($("improve-result").value, $("improve-copy"))) version().used = true;
   });

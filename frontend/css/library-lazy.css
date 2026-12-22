@@ -8440,7 +8440,8 @@ Every other embed in this editor draws an *object* through the renderer
   border-radius: var(--radius-sm);
   text-decoration: none;
 }
-.doc-diff-flow del {
+/* Struck as well as red: colour alone cannot say which words went. */
+.doc-diff-flow del.diff-removed {
   text-decoration: line-through;
 }
 .doc-diff-change > del + ins {

@@ -643,41 +643,43 @@ document.addEventListener("keydown", (e) => {
   }
   //: A dialog opened from an overlay takes its own Escape: the recovery key's also ended the welcome behind it.
   if (e.key === "Escape" && document.querySelector("dialog:modal")) return;
-  if (e.key === "Escape" && $("onboarding-overlay")?.classList.contains("hidden") === false) {
+  //: Shown, and not minimised to its pill: Escape in the note behind asked to close a window nobody could see.
+  const inFront = (id) => Boolean(document.getElementById(id)?.matches(":not(.hidden, [data-panel-min])"));
+  if (e.key === "Escape" && inFront("onboarding-overlay")) {
     closeOnboarding();
     return;
   }
-  if (e.key === "Escape" && !$("features-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("features-overlay")) {
     closeFeatures();
     return;
   }
-  if (e.key === "Escape" && document.getElementById("graph-new")?.classList.contains("hidden") === false) {
+  if (e.key === "Escape" && inFront("graph-new")) {
     closeGraphNewNote();
     return;
   }
-  if (e.key === "Escape" && document.getElementById("graph-popup")?.classList.contains("hidden") === false) {
+  if (e.key === "Escape" && inFront("graph-popup")) {
     closeGraphPopup(true);
     return;
   }
-  if (e.key === "Escape" && !$("sketch-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("sketch-overlay")) {
     //: As the palette: an Escape that closed the pad's '?' leaves the pad.
     if (!e.helpPopoverSpent) closeSketch();
     return;
   }
-  if (e.key === "Escape" && !$("meeting-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("meeting-overlay")) {
     closeMeetingRecorder();
     return;
   }
-  if (e.key === "Escape" && !$("improve-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("improve-overlay")) {
     closeImprove();
     return;
   }
-  const plain = e.key === "Escape" && document.querySelector("#connections-overlay:not(.hidden), #history-overlay:not(.hidden)");
+  const plain = e.key === "Escape" && $(["connections-overlay", "history-overlay"].find(inFront));
   if (plain) {
     plain.classList.add("hidden");
     return;
   }
-  if (e.key === "Escape" && !$("shortcuts-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("shortcuts-overlay")) {
     closeShortcuts();
     return;
   }
@@ -686,19 +688,19 @@ document.addEventListener("keydown", (e) => {
   // Escape wiring here: every other overlay in this list works with
   // Escape, so these four were the exception rather than a deliberate
   // choice (Nielsen's "user control and freedom").
-  if (e.key === "Escape" && settingsModalOpen()) {
+  if (e.key === "Escape" && settingsModalOpen() && inFront("settings-modal")) {
     closeSettingsModal();
     return;
   }
-  if (e.key === "Escape" && document.getElementById("doc-ai-panel")?.classList.contains("hidden") === false) {
+  if (e.key === "Escape" && inFront("doc-ai-panel")) {
     closeDocAiPanel();
     return;
   }
-  if (e.key === "Escape" && !$("extract-panel").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("extract-panel")) {
     closeExtractPreview();
     return;
   }
-  if (e.key === "Escape" && !$("binned-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("binned-overlay")) {
     closeBinnedReader();
     return;
   }

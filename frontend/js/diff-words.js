@@ -18,7 +18,8 @@
     const size = (ops) => ops.reduce((n, entry) => n + (entry.op === " " ? entry.text.trim().length : 0), 0);
     if (a.length * b.length <= DIFF_WORDS_MAX_CELLS) {
       const ops = docDiffParts(a, b);
-      const longer = Math.max(a.join("").length, b.join("").length);
+      //: Counted as `size` counts, without the spaces: with them a short text with a few words cut read as rewritten.
+      const longer = Math.max(...[a, b].map((list) => list.join("").replace(/\s+/g, "").length));
       if (size(ops) >= longer * 0.4 || !longer) return docDiffRuns(ops);
     }
     return docDiffRuns(docDiffParts(sentences(before), sentences(after)));

@@ -766,7 +766,8 @@ select optgroup {
      had grown with none written down; `tests/test_ui_recipes.py` holds every
      track to these two, the pill in the chat dock, the bar's own corner in a
      `.dock`, and 0 for the one full-bleed strip. */
-  --radius-choice: calc(var(--radius) * 0.5 + var(--radius-md));
+  /* Never tighter than a segment's corner plus the padding round it: at 200% text the padding doubles and the corners were 8.8 round 4.8 with 8 between. */
+  --radius-choice: max(calc(var(--radius) * 0.5 + var(--radius-md)), calc(var(--radius-md) + var(--space-1)));
   --radius-strip: var(--radius-lg);
   /* A control inside a fully round container (a pill, a round well): fully
      round too, so its hover fill, pressed fill and focus ring sit inside the

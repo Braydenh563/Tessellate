@@ -1,6 +1,7 @@
 /* The Improve writing panel's own layout, loaded with improve-panel.js. Its strip, head, marks and foot are the shared recipes (DESIGN.md). */
 
 #improve-overlay {
+  container-type: inline-size;
   position: fixed;
   inset: 0;
   /* See #sketch-overlay's comment: same tier, same reason. Both moved to
@@ -111,20 +112,21 @@
 }
 
 #improve-ask-row {
-  flex-wrap: nowrap;
   align-items: stretch;
   gap: var(--space-2);
 }
 
 #improve-ask-row > input {
-  flex: 1 1 auto;
+  flex: 1 1 12rem;
+  width: auto;
   min-width: 0;
   margin: 0;
 }
 
 #improve-ask-row > button {
-  flex: none;
+  flex: 0 1 auto;
   margin: 0;
+  white-space: normal;
 }
 
 /* No `min-height`: the touch floor (44) has to win over it, and an id would beat the floor. */
@@ -132,6 +134,30 @@
 #improve-card input[type="text"] {
   height: var(--control-h);
   padding-block: 0;
+}
+
+/* The card scrolls on a phone once there is a suggestion; the way to use it stays in view, unless large text
+   makes the foot three rows, which would cover what it acts on (the stuck-ground list, 07-whiteboard-misc.css). */
+#improve-card > .space-dialog-actions {
+  position: sticky;
+  /* Flush with the card's edge (sticky stops at the padding, and the text went by under the buttons). Narrower than
+     20rem the first part goes far below zero, so it never sticks. */
+  bottom: calc(min(0px, (100cqi - 20rem) * 100) - var(--card-pad-y));
+  z-index: var(--layer-stuck);
+  padding-block: var(--space-3);
+}
+
+#improve-card {
+  scroll-padding-block-end: 5rem;
+}
+
+/* Two fixed words: at large text they take a second line rather than an ellipsis. */
+#improve-card .dialog-head-title {
+  white-space: normal;
+}
+
+#improve-setup {
+  align-self: flex-start;
 }
 
 /* Beside the two that use the suggestion, trying again is the quiet one at the start of the row. */

@@ -32,6 +32,8 @@ def test_both_texts_are_fields_and_the_lock_empties_them():
 
 def test_it_opens_on_an_empty_note():
     opening = _function("openImprove")
+    #: The one way out is a panel that is up already, with work in it.
+    opening = opening[opening.index("improveRange(") :]
     assert "return" not in opening, "nothing in the note is a reason not to open"
     assert "toast(" not in opening
 
@@ -77,3 +79,21 @@ def test_the_shared_undo_leaves_newer_words_alone():
     put = _function("editorPutUndoable", editor)
     assert 'execCommand("insertText"' in put and "offerUndo(" in put
     assert "nothing was undone" in put
+
+
+def test_opening_it_again_never_drops_unapplied_work():
+    """Pressed while it was minimised, the panel reset itself behind the pill and a hand-edited suggestion was lost."""
+    body = _function("openImprove")
+    assert '"panel-open"' in body and "improve.host === host" in body
+    assert body.index("await closeImprove()") < body.index("improve = {")
+
+
+def test_escape_leaves_a_minimised_window_alone():
+    code = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    assert ':not(.hidden, [data-panel-min])' in code
+    assert 'e.key === "Escape" && inFront("improve-overlay")' in code
+
+
+def test_a_removed_word_is_struck_not_only_red():
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert ".doc-diff-flow del.diff-removed {\n  text-decoration: line-through;" in css
