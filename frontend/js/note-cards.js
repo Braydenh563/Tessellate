@@ -587,9 +587,9 @@ async function showNoteInGraph(id, options = {}) {
 
 //: One door into the chat for any object: a note, a document, a board, a
 //: file. Named, so the agent's own tools find it.
-function askAtlasAboutThing(kind, name) {
+async function askAtlasAboutThing(kind, name) {
   const label = String(name || "").trim().slice(0, 80) || `this ${kind}`;
-  switchTab("chat");
+  await switchTab("chat");
   const input = $("chat-input");
   if (!input) return;
   input.value = `Tell me about my ${kind} "${label}" and what it connects to.`;

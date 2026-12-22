@@ -31,11 +31,14 @@ function runShortcut(id) {
       if (overlay?.classList.contains("hidden")) openFinder();
       else closeFinder();
     },
-    search: () => {
+    //: Awaited: `switchTab` reveals the page a turn later, and a box that is
+    //: still hidden cannot take the focus.
+    search: async () => {
       if (prefs.get("activeTab", null) === "chat") {
         $("chat-input").focus();
       } else {
-        switchTab("notes");
+        await switchTab("notes");
+        showNotesSection("browse");
         $("note-search").focus();
       }
     },
@@ -93,8 +96,8 @@ function runShortcut(id) {
       const surface = editorSurfaceFor(document.activeElement);
       if (surface && isEditorSurface(surface)) inlineAiOpen(surface);
     },
-    newChat: () => {
-      switchTab("chat");
+    newChat: async () => {
+      await switchTab("chat");
       newChatConversation();
       $("chat-input")?.focus();
     },
