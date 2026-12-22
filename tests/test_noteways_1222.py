@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -137,3 +139,21 @@ def test_ctrl_k_knows_the_everyday_words():
     rows = [" ".join(re.findall(r'(?:label|keywords): "([^"]*)"', line)).lower() for line in source.splitlines() if "label:" in line]
     for word in ("bold", "move to another space", "share", "copy link", "groups"):
         assert any(all(part in row for part in word.split()) for row in rows), word
+
+
+def test_enter_carries_a_note_list_on_and_a_paste_takes_the_mark():
+    """L-general-4655, L-general-4642."""
+    boot = (ROOT / "frontend/js/editor-boot.js").read_text(encoding="utf-8")
+    rule = boot[boot.index("//: note-list-keys") : boot.index("//: end note-list-keys")]
+    probe = """
+const cases = [["- milk", 6], ["1. a", 4], ["- [x] done", 10], ["- milk\\n- ", 9], ["plain", 5], ["```\\n- a", 7]];
+console.log(JSON.stringify([
+  ...cases.map(([v, p]) => noteListKeys.enter(v, p)),
+  noteListKeys.paste("- [ ] ", 6, "milk\\neggs\\nbread"),
+  noteListKeys.paste("", 0, "milk\\neggs"),
+]));
+"""
+    stub = "const document = { addEventListener() {} }; const EDITOR_SURFACES = {};\n"
+    out = json.loads(subprocess.run(["node", "-"], input=stub + rule + probe, capture_output=True, text=True, check=True).stdout)
+    assert [c and c["text"] for c in out] == ["\n- ", "\n2. ", "\n- [ ] ", "", None, None, "milk\n- [ ] eggs\n- [ ] bread", None]
+    assert out[3]["from"] == 7
