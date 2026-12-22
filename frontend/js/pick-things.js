@@ -160,8 +160,7 @@
 
   //: What `editorLinkMatches` adds after the notes, documents, boards and files it found. Not in a prompt (chat, an
   //: agent's task, a skill): there a link is context, and only what the server reads is offered.
-  pickLibraryItemDialog.linkRows = (name, found) => {
-    const query = String(name || "").trim().toLowerCase();
+  pickLibraryItemDialog.linkRows = (name, found, query = String(name || "").trim().toLowerCase()) => {
     if (!query || ["chat", "agent", "skill"].includes(editorSurfaceKind(editorMenuState.textarea))) return [];
     loadThings(() => editorMenuState.open && editorMenuState.trigger === "[[" && editorRefreshMenu());
     if (!read.rows) return [];
