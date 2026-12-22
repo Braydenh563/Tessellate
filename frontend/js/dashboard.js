@@ -1044,7 +1044,7 @@ const QUICK_START = [
 //: a shortcut). Every tab is one click away in the tab bar.
 const QUICK_GO = [
   { icon: "ph:toolbox", label: "Tools & features", hint: "Everything the app can do, searchable", run: () => openFeatures() },
-  { icon: "ph:command", label: "Commands", hint: "The command palette (Ctrl+K)", run: () => openPalette() },
+  { icon: "ph:command", label: "Commands", get hint() { return shortcutTitle("The command palette", "palette"); }, run: () => openPalette() },
 ];
 
 //: How many recently-run skills get a row in the menu. Two: a skill you ran

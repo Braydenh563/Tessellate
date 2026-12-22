@@ -180,19 +180,6 @@ document.addEventListener("keydown", (e) => {
 
 let spacesCache = [];
 
-//: The two headers every hand-built request needs, for a call that has to
-//: replace `api()`'s defaults (a FormData body must not carry its JSON
-//: Content-Type). Passing a headers object holding only the token replaced
-//: the space header too, so a document imported through the chat's paperclip
-//: landed in the default space whatever space was open (audit 2026-10-05).
-//: `tests/test_auth_headers_space.py` fails on a literal that drops it.
-function authHeaders() {
-  return {
-    "X-Auth-Token": authToken(),
-    "X-Workspace-ID": activeSpaceId(),
-  };
-}
-
 //: Swaps the data in place, no reload (`swapSpace`, a stand-in that loads
 //: space-swap.js on the first switch): the tray and Undo carry across spaces (INBOX 1520, audit 1031 Z1).
 function setActiveSpace(id) {

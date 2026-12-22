@@ -206,7 +206,7 @@
     const to = from + dir;
     if (to < 0 || to >= keys.length) return announce(`${ref.title} is already ${dir < 0 ? "first" : "last"}.`);
     if (!objReorderCommit(hit.def, ref, keys, from, to, byKey)) return announce(`${ref.title} is already in that place for this sort.`);
-    if (byKey) announce(`Moved ${ref.title} to place ${to + 1} of ${keys.length}. Ctrl+Z undoes it.`);
+    if (byKey) announce(`Moved ${ref.title} to place ${to + 1} of ${keys.length}. ${keysOr("undo", "Undo")} takes it back.`);
   }
 
   //: The list is drawn again after a move, sometimes twice (a document list

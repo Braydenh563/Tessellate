@@ -163,6 +163,7 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "settings-wiring.js:captureShortcutKey": "asked only while `capturingShortcut` is set, which only a key row drawn by shortcut-sheet.js, the file it is in, sets",
     "phone-shell.js:ocrArrangeActions": "ocrPhonePage is called by the open workspace, or by a band change while it is open (initOcrPhonePage's check), and only the libraryOcr bundle opens it",
     "chat.js:compressChatContext": "the menu row awaits `lazyScript(\"/js/chat-late.js\")`, the file it is in, and says so when that fails (bug hunt 2026-12-22)",
     "usage-ledger.js:compressChatContext": "the size popover's button awaits the same file the same way (bug hunt 2026-12-22)",
@@ -604,12 +605,12 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "obj-reorder.js:libraryMediaSort": "a surface's `all()` runs for a reorder inside a list the Library drew (#library-images-grid holds tiles only after library.js ran)",
     "quickadd.js:renderPalette": "behind `!$(\"palette-overlay\").classList.contains(\"hidden\")`: only openPalette shows it, and its stand-in loads app-palette.js",
     "reveal-targets.js:libraryKind": "a reveal target's `open` runs after `module: \"library\"` has loaded the library bundle (the target table's own rule)",
-    "shortcut-sheet.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-fixed.js:renderDocShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:renderLibrary": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:renderLibraryFilters": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
-    "shortcut-sheet.js:renderWbShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-fixed.js:renderWbShortcutSheet": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:setDocView": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
-    "shortcut-sheet.js:wbCommandsLive": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
+    "shortcut-fixed.js:wbCommandsLive": "typeof-guarded; the section says where its rows come from when the library bundle is not in (the note beside it)",
     "reveal-targets.js:wbExportBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "reveal-targets.js:wbNewUntitledBoard": "a reveal target: `await switchTab(target.tab)` (line 563), revealDocument, revealBoard or revealBoardsGallery has loaded the library bundle first",
     "run-core.js:docCsvTableHtml": "the run bundle is fetched only by documents-code.js (`ensureModule(\"run\")`, runDocument), which defines it",

@@ -120,9 +120,8 @@ def test_ctrl_r_and_f5_reload_the_desktop_window():
     body = js.split('window.addEventListener("keydown", (e) => {', 1)[1].split("\n});", 1)[0]
     assert "!window.pywebview || e.defaultPrevented" in body and "location.reload()" in body
     assert 'e.key !== "F5"' in body and 'e.key.toLowerCase() !== "r"' in body
-    for page in ("index.html", "surfaces/settings.html"):
-        html = (ROOT / "frontend" / page).read_text(encoding="utf-8")
-        assert re.search(r"<kbd>F5</kbd>(</span>)?<span>Reload the app</span>", html), page
+    #: Both lists of fixed keys are drawn from this one table (tests/test_shortcut_words.py).
+    assert '["Ctrl R / F5", "Reload the app"]' in frontend_text("shortcut-fixed.js")
 
 
 def test_the_logs_live_badge_is_a_button_that_pauses():

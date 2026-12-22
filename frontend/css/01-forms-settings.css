@@ -2059,6 +2059,7 @@ button.chip::after,
    centred, so the row of pills keeps its density and a click 2px above or
    below still lands. Never shorter than the chip itself. */
 .chip-interactive::after,
+.setting-keys::after,
 .entry-more::after,
 .entry-links-more::after,
 #entry-list .menu-wrap > button::after {

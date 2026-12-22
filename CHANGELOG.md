@@ -3,6 +3,12 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Settings: a setting with a shortcut (Theme, Corner companion, Other devices) shows its keys beside its name; press them to change them.
+- Shortcuts: a shortcut can have no keys (Remove keys, or Backspace while setting it), and Back to default says so when another action has taken them.
+- Shortcuts: help, tooltips, toasts, menus and Tools and features say the keys you have set, not the ones the app came with, and change with them at once; on a Mac they read ⌘, ⌥ and ⇧.
+- Shortcuts: the keys that cannot be changed are one list, the same in Settings and the ? sheet; Settings had half of them.
+- Shortcuts: Tab leaves a shortcut you are changing instead of becoming it, and the focus stays on the row after you set, remove or reset its keys.
+- Command palette: Undo and Redo show their keys.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

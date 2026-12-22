@@ -121,8 +121,8 @@ def test_the_toolbar_arrow_keys_are_written_down_in_help_and_both_shortcut_lists
     # 21: Left and Right move inside a toolbar; the Guide and both key lists say so.
     from tessellate.ai import help_chat
 
-    index = (JS.parent / "index.html").read_text()
-    assert index.count("Move between a formatting toolbar's buttons") == 2
+    sheet = (JS / "shortcut-fixed.js").read_text(encoding="utf-8")  # one table, drawn in both lists
+    assert sheet.count("Move between a formatting toolbar's buttons") == 1
     body = " ".join(topic.get("body", "") for topic in help_chat.HELP_TOPICS)
     assert "A formatting toolbar, here or in a document, is one Tab stop" in body and "Left and Right move between its buttons" in body
 
