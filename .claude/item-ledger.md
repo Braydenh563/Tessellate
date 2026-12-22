@@ -137,3 +137,5 @@ date | item | type | rung | rework | note
 2026-11-04 | 1649 composer app requests | bugfix | sonnet | 1 | 
 2026-11-04 | overlay gaps: click-away, runner death, panel follows drop, first-open right click | feature | sonnet | 1 | 
 2026-12-22 | private notes' write side, reviewed twice | security | opus | 1 | 
+2026-12-22 | tags, categories and properties on every kind (w-tagsall) | feature | opus | 1 | 
+2026-12-22 | Library pages redesign (w-libpages) | design | opus | 1 | 

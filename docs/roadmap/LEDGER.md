@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 295 | 1 | 7 | 17 | 296 |
-| all | 0 | 482 | 8 | 10 | 66 | 490 |
+| general | 0 | 296 | 1 | 7 | 17 | 297 |
+| all | 0 | 483 | 8 | 10 | 66 | 491 |
 
 ## Dispatch
 
@@ -426,6 +426,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4758** `general` open, M: Measure what a power cut can take: the last commits before it may be lost, though the file stays whole. From w-soak-1222. Evidence: PRAGMA synchronous=NORMAL with WAL; kill -9 cannot show it, a power cut needs a virtual disk that drops unsynced writes
 - [ ] **L-general-4759** `general` open, S: A clock years ahead empties the undo bin: Undo of a picture or file deleted that day then fails. From w-soak-1222. Evidence: core/undo_bin.py prune goes by the file's age with time.time(); clock_sight.believable is not asked
 - [ ] **L-general-4760** `general` open, M: A private space's category and note group names lie readable in the database file. From w-securitythree-1222, found while closing L-general-3833, 2026-12-22. Evidence: Category.name and NoteGroup.name (core/database.py) are not in _SEALED_COLUMNS, so the file on disk shows them while the space is locked; read from the code, no route shows them. Both are matched and kept unique by name in SQL, so sealing needs a compare in Python as Conversation.folder has.
+- [ ] **L-general-4800** `general` open, S: A save that fails while offline shows the same notice twice (seen in Capture): one notice, with Try again. From INBOX 2026-12-22.
 
 ## Owner calls
 
