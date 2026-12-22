@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Ctrl+Z in the editor takes back a restored version, a rename or an attached link when that is the newest step, as the history panel promises; it reached only the typing.
 - Documents: leaving a document binned elsewhere runs on the list's own event, one shared name fewer; the word menu's learned weights are listed among the writes with no Undo.
 - Documents: History keeps the text from before you sat down to write. Each autosave wrote over the last kept version, so two saves into today yesterday's page was nowhere; an AI edit and a restore each keep a version of their own too.
 - Tests: the document save, conflict, lock, word-menu and file-type harnesses carry what the code now calls (`docEolApply`, `docTuneSeen`, the retry offer's own function, the `DOC_CM_STREAM` table); what they check is unchanged.

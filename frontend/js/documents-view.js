@@ -107,6 +107,12 @@ docViewState.tableFilter = {
 //: kept, because the key is written in the same breath.
 
 function docRedoChord(CM) {
+  //: Ctrl+Z in the editor walks the one timeline the status bar's pair does: a version restored or a rename newer than the
+  //: last typing goes first. The chord used to reach the editor's own history only, so "Ctrl+Z takes it back" did nothing.
+  const step = (dir) => {
+    if (appStackIsNewer(dir)) return dir === "undo" ? performUndo() : performRedo();
+    return dir === "undo" ? docUndo() : docRedo();
+  };
   const listKinds = { Digit7: "ol", Digit8: "ul", Digit9: "task" };
   return CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
     keydown: (event, view) => {
@@ -124,14 +130,13 @@ function docRedoChord(CM) {
       const mine = typeof docCmView !== "undefined" && view === docCmView;
       if (key === "z" && event.shiftKey) {
         event.preventDefault();
-        if (mine) docRedo();
+        if (mine) step("redo");
         else CM.commands.redo(view);
         return true;
       }
       if (mine && !event.shiftKey && (key === "z" || key === "y")) {
         event.preventDefault();
-        if (key === "z") docUndo();
-        else docRedo();
+        step(key === "z" ? "undo" : "redo");
         return true;
       }
       return false;
