@@ -74,9 +74,9 @@
 
   //: One object's hash (`routeHashFor("note", 12)` is `#/notes/12`), or "" for
   //: a kind with no address or an id that is not a number. With a search index `source`, a picture or a file is
-  //: addressed by the table its id is in (L-general-551): an attachment is a `file`, an upload an `image`, and an
-  //: upload that is no picture has no Library card, so no address.
-  const ROUTE_SOURCE_KINDS = { attachments: "file", attachment_images: "file", media_images: "image", media: "" };
+  //: addressed by the table its id is in (L-general-551): an attachment is a `file`, an upload an `image`,
+  //: a PDF or a video among them.
+  const ROUTE_SOURCE_KINDS = { attachments: "file", attachment_images: "file", media_images: "image", media: "image" };
   function routeHashFor(kind, id, source) {
     const object = ROUTE_OBJECTS[Object.hasOwn(ROUTE_SOURCE_KINDS, source) ? ROUTE_SOURCE_KINDS[source] : kind];
     return object && /^\d+$/.test(String(id)) ? routeHash({ tab: object.tab, section: object.prefix + id }) : "";
@@ -213,7 +213,7 @@
   //: Open a view named by an address that has no entry behind it: a pasted
   //: link, a bookmark, a hash typed by hand, a reload. A fresh visit, opened by
   //: the same code the history walk uses, replacing the address it came from.
-  async function routerOpen(entry) {
+  async function routerOpen(entry, boot) {
     if (!entry) return false;
     routerReplacing = true;
     try {
@@ -221,7 +221,8 @@
       const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\d+)$/.exec(entry.section || "");
       if (item) {
         await ensureModule("replyKit");
-        await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);
+        if (boot) await openCitationPeek.restore(item[1], item[2]);
+        else await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);
         return true;
       }
       await openHistoryEntry(entry);
@@ -263,7 +264,7 @@
       ensureModule("quickNote").then(() => openHistoryEntry(entry));
       return false;
     }
-    return routerOpen(entry);
+    return routerOpen(entry, true);
   }
   Object.assign(window, { appAddressHash, appAddressLabel, appLinkMenuItem, copyObjectAddress, routeEntry, routeHash, routeHashFor, routerGo, routerOnVisit, routerPaintTitle, routerRestore });
 })();

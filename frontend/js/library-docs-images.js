@@ -595,8 +595,8 @@ function setLibraryMediaKind(kind) {
   if (input) {
     input.accept =
       libraryMediaKind === "files"
-        ? "application/pdf,text/plain,text/markdown,text/csv,application/json"
-        : "image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon,image/heic,image/heif,image/tiff,image/apng";
+        ? "application/pdf,video/mp4,video/webm,text/plain,text/markdown,text/csv,application/json"
+        : "image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon";
   }
 }
 

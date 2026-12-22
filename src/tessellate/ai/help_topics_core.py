@@ -361,19 +361,19 @@ HELP_TOPICS: list[dict] = [
         "id": "files-images",
         "keywords": ("image", "photo", "caption", "ocr", "vision", "scan", "pdf", "file upload"),
         "body": (
-            "Every image is read automatically, up to three ways: an AI caption of what it shows, a vision-model "
-            "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
-            "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
-            "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide "
-            "window shows the file you point at beside the list, with its first page, its words and where it is used. A "
-            "picture placed on a board or map is the exception: it stays on the board, "
-            "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save "
-            "beside Library in Format (then it is filed and read like any other). Captions, under "
-            "More there, draws a saved picture's caption as one muted line under it: on a "
-            "board, under the pictures in a note's popup in the Graph and its timeline "
-            "view, and the popup's menu has the same Show picture captions switch. A "
-            "file attached to a note says nothing."
+            "Every image is read automatically, up to three ways: an AI caption of what it shows, a vision-model transcription of"
+            " any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. While one runs, "
+            "the picture's tile and the open viewer show a Reading or Captioning chip. The viewer says how sure Tesseract was of "
+            "its text. Add a picture or file by pasting it on the Library, dropping it in the window, or Upload a file in the "
+            "command palette. One pasted into something not saved yet stays on this device, through a reload, until you save. A "
+            "scanned PDF is rasterised page-by-page and read by an OCR model (no Tesseract needed); you can pick the model or "
+            "leave it automatic. In Files, Text opens the words read from a file and Read this reads it; a wide window shows the "
+            "file you point at beside the list, with its first page, its words and where it is used. A picture placed on a board "
+            "or map is the exception: it stays on the board, unlisted, unsearched and unread, until you right-click it and choose"
+            " Library, Add to the image library, or press Save beside Library in Format (then it is filed and read like any "
+            "other). Captions, under More there, draws a saved picture's caption as one muted line under it: on a board, under "
+            "the pictures in a note's popup in the Graph and its timeline view, and the popup's menu has the same Show picture "
+            "captions switch. A file attached to a note says nothing."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

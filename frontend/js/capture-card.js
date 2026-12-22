@@ -351,10 +351,13 @@
   function keepCaptureDraft() {
     const draft = captureCardDraft();
     const words = draft.title.trim() || draft.body.trim() || draft.tags.trim() || draft.items.some((item) => item.trim());
-    if (words) prefs.set(CAPTURE_DRAFT_KEY, JSON.stringify(draft));
+    draft.files = captureCard.pictures.length + captureCard.files.length; // held beside it (held-files.js): the bar's line says a draft waits
+    if (words || draft.files) prefs.set(CAPTURE_DRAFT_KEY, JSON.stringify(draft));
     else prefs.remove(CAPTURE_DRAFT_KEY);
     captureDraftCue();
   }
+
+  captureCard.keepDraft = keepCaptureDraft; // capture-stage.js: a picture alone is a draft too
 
   //: A held draft is said where it will reopen: the bar's own line (L-general-487).
   function captureDraftCue() {

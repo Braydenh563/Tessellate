@@ -42,6 +42,16 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Chat names the pictures and files it left out when a message is full; the extra ones went without a word.
+- The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
+- Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.
+- Find anything: an uploaded PDF or video opens itself; it opened the Library with nothing in it picked out.
+- A picture or file pasted, dropped or picked into a note, card, quick note, chat box, document, board or reminder that is not saved yet is still there after a reload, a closed tab or a spell offline. It is kept on this device, locked with the notebook, until it is saved or removed.
+- A picture pasted into the note editor shows as the picture; it read as a line of Markdown until the note was saved.
+- Library, All lists the PDFs and videos you upload, with their menu, Delete and Undo; they were only under Files.
+- Uploading says where each file went ("under Images", "under Files") with Show when that list is not on screen. Create, Upload a file opens the list that has it, and the command palette has Upload a file.
+- Library: a picture or file pasted on the page is added, and a HEIC or TIFF picture is told to be saved as a JPEG or PNG first.
+- A picture put into a note you are saving as private is sealed as it arrives: it was readable on disk until the note was saved, and a picture over 1 MB passed through the system's temporary folder.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

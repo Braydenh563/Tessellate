@@ -38,12 +38,21 @@
     const clean = String(url || "").trim();
     if (!clean || clean.startsWith("//")) return null;
     if (clean.startsWith("/")) return clean;
+    //: A picture waiting for its note is drawn from this tab's own bytes (`mediaSrc`), or stays words until they are back.
+    if (clean.startsWith("staged:")) return stagedImageByUrl(clean) ? clean : null;
     try {
       const parsed = new URL(clean, window.location.href);
       return parsed.origin === window.location.origin ? parsed.href : null;
     } catch {
       return null;
     }
+  };
+
+  //: Every staged picture in the text as one step for the caret and one press of Backspace.
+  const stagedAtoms = (Decoration, doc) => {
+    if (!captureStagedImages.length) return Decoration.none;
+    const found = [...docStr(doc).matchAll(/!\[[^\]\n]*\]\((staged:[^)\n]+)\)/g)].filter((hit) => stagedImageByUrl(hit[1]));
+    return Decoration.set(found.map((hit) => Decoration.replace({}).range(hit.index, hit.index + hit[0].length)));
   };
 
   //: The callout kinds the rest of the app already renders (`CALLOUT_KINDS` in
@@ -140,7 +149,9 @@
           //: at the end of a note whose last line was the picture, so the
           //: line revealed as source and the picture went, which read as an
           //: image that never rendered. A widget after the source keeps it.
-          if (widgetRevealed(node.from, node.to)) {
+          //: Not for a staged one: its address means nothing to a reader and goes when the note is saved (L-general-3345),
+          //: so the picture stands for it wherever the caret is, and moves and deletes as one (`stagedAtoms`).
+          if (!src.startsWith("staged:") && widgetRevealed(node.from, node.to)) {
             ranges.push(
               Decoration.widget({ widget: new DocImageWidget(src, text.slice(2, close), true), side: 1 }).range(node.to)
             );
@@ -392,24 +403,18 @@
           return false;
         }
         if (name === "FencedCode") {
-          //: **The two fence lines are the block's padding, not two rows of
-          //: it.** Reported with a screenshot: "the md rendering on the live
-          //: view ... especially for codeblocks", a fenced block drawn as a
-          //: dark slab with an empty numbered row above and below the code.
+          //: **The two fence lines are the block's padding, not two rows of it.** Reported with a screenshot: "the md
+          //: rendering on the live view ... especially for codeblocks", a fenced block drawn as a dark slab with an
+          //: empty numbered row above and below the code.
           //:
-          //: Measured on a four-line Python block: five rows of 26px each,
-          //: two of them empty, so 52 of 130 pixels of the block said
-          //: nothing. That is INBOX 198's doing and INBOX 198 was right: the
-          //: backticks and the language word are syntax, and syntax is what
-          //: this view hides. What it did not do was give the now-empty
-          //: lines a height to match what was left on them, which is
-          //: nothing.
+          //: Measured on a four-line Python block: five rows of 26px each, two of them empty, so 52 of 130 pixels of
+          //: the block said nothing. That is INBOX 198's doing and INBOX 198 was right: the backticks and the
+          //: language word are syntax, and syntax is what this view hides. What it did not do was give the now-empty
+          //: lines a height to match what was left on them, which is nothing.
           //:
-          //: So they keep the tint, since they are part of the block, and
-          //: shrink to the padding a code block would have had anyway. The
-          //: language goes on the opening line as an attribute the theme
-          //: draws in the corner: outside the text flow, so it takes no row,
-          //: and it is the one thing the hidden `” ```python ”` was still
+          //: So they keep the tint, since they are part of the block, and shrink to the padding a code block would
+          //: have had anyway. The language goes on the opening line as an attribute the theme draws in the corner:
+          //: outside the text flow, so it takes no row, and it is the one thing the hidden `” ```python ”` was still
           //: telling you.
           const first = doc.lineAt(node.from);
           const last = doc.lineAt(node.to);
@@ -430,20 +435,15 @@
                 : line.from === last.from
                 ? "cm-md-fence-close"
                 : "";
-            //: The rounded corners are the block's shape and stay whatever
-            //: the caret is doing; only the height and the label are tied to
-            //: whether the row has text on it.
+            //: The rounded corners are the block's shape and stay whatever the caret is doing; only the height and
+            //: the label are tied to whether the row has text on it.
             //:
-            //: **And to whether the line numbers are on** (INBOX 262). A
-            //: gutter draws one element per line at that line's own height
-            //: while the number inside keeps the editor's line-height, so a
-            //: row collapsed to half a line leaves its digit standing 26px
-            //: tall in an 8px box. Measured with the gutter on: "6 paints
-            //: 18px into 7" and "8 paints 18px into 9", the pair in the
-            //: report's screenshot. One row, one number, in line with the
-            //: text it counts is the contract the gutter makes, so where
-            //: the two disagree the gutter wins and the fence keeps its
-            //: row.
+            //: **And to whether the line numbers are on** (INBOX 262). A gutter draws one element per line at that
+            //: line's own height while the number inside keeps the editor's line-height, so a row collapsed to half a
+            //: line leaves its digit standing 26px tall in an 8px box. Measured with the gutter on: "6 paints 18px
+            //: into 7" and "8 paints 18px into 9", the pair in the report's screenshot. One row, one number, in line
+            //: with the text it counts is the contract the gutter makes, so where the two disagree the gutter wins
+            //: and the fence keeps its row.
             const quiet = edge && !revealed && !gutterOn ? " cm-md-fence-quiet" : "";
             ranges.push(Decoration.line({ class: `cm-md-fence${edge ? ` ${edge}` : ""}${quiet}` }).range(line.from));
             if (edge === "cm-md-fence-open" && !revealed) {
@@ -737,25 +737,19 @@
         );
         return;
       }
-      //: **The target's own heading marker is markup here too.** Reported
-      //: twice: "note links have inline md not rendered or suppressed", then
-      //: "document reference links still show inline md" with a screenshot of
-      //: this editor drawing `# Girl with bell` inside the link chip. The
-      //: button renderers were fixed by cleaning their label
-      //: (`wikiLinkLabel`, app.js); here the text is the document's own
-      //: content, so nothing can be rewritten, only hidden.
+      //: **The target's own heading marker is markup here too.** Reported twice: "note links have inline md not
+      //: rendered or suppressed", then "document reference links still show inline md" with a screenshot of this
+      //: editor drawing `# Girl with bell` inside the link chip. The button renderers were fixed by cleaning their
+      //: label (`wikiLinkLabel`, app.js); here the text is the document's own content, so nothing can be rewritten,
+      //: only hidden.
       //:
-      //: Which is exactly what the two lines below already do to `[[` and
-      //: `]]`: they are syntax rather than words, they are concealed while
-      //: the caret is elsewhere, and `rangeRevealed` gives every character
-      //: back the moment you edit the link. The `# ` the `[[` picker copied
-      //: out of the target note's first line is the same kind of thing, and
-      //: it is the only part of a link's text that is never the note's name.
+      //: Which is exactly what the two lines below already do to `[[` and `]]`: they are syntax rather than words,
+      //: they are concealed while the caret is elsewhere, and `rangeRevealed` gives every character back the moment
+      //: you edit the link. The `# ` the `[[` picker copied out of the target note's first line is the same kind of
+      //: thing, and it is the only part of a link's text that is never the note's name.
       //:
-      //: The mark starts after it so the chip is drawn around the words
-      //: alone; `data-doc-wiki` keeps the whole spec, because that is what
-      //: the resolver matches against and every link ever written is in that
-      //: form.
+      //: The mark starts after it so the chip is drawn around the words alone; `data-doc-wiki` keeps the whole spec,
+      //: because that is what the resolver matches against and every link ever written is in that form.
       const marker = /^#{1,6}[ \t]*/.exec(name);
       const markerLength = marker ? marker[0].length : 0;
       //: **`[[Target|Shown]]`: only the shown words are drawn** (the bar is
@@ -1387,38 +1381,31 @@
           return true;
         }
         update(update) {
-          //: Selection as well as document and viewport: the whole idea of this
-          //: view is that markers appear when the caret enters what they mark,
-          //: so a caret move is a repaint. Focus too, since the markers are
-          //: down entirely while the editor is not focused (`focused` in
-          //: `build`): without this the reveal would wait for the first caret
-          //: move after a click rather than happening on the click.
+          //: Selection as well as document and viewport: the whole idea of this view is that markers appear when the
+          //: caret enters what they mark, so a caret move is a repaint. Focus too, since the markers are down
+          //: entirely while the editor is not focused (`focused` in `build`): without this the reveal would wait for
+          //: the first caret move after a click rather than happening on the click.
           //:
-          //: And the line numbers, because one decoration reads them
-          //: (`cm-md-fence-quiet`, whose note in the theme says why). Toggling
-          //: them reaches the engine as a compartment reconfigure, which is an
-          //: update with none of the four flags above set, so without this the
-          //: fence rows kept whichever shape they were built with and the
-          //: collision came back the moment the numbers went on. Compared as a
-          //: value rather than sniffed out of `update.transactions`: the
-          //: preference is what the decoration actually depends on, and a
-          //: reconfigure that does not change it should not cost a rebuild.
+          //: And the line numbers, because one decoration reads them (`cm-md-fence-quiet`, whose note in the theme
+          //: says why). Toggling them reaches the engine as a compartment reconfigure, which is an update with none
+          //: of the four flags above set, so without this the fence rows kept whichever shape they were built with
+          //: and the collision came back the moment the numbers went on. Compared as a value rather than sniffed out
+          //: of `update.transactions`: the preference is what the decoration actually depends on, and a reconfigure
+          //: that does not change it should not cost a rebuild.
           //:
-          //: And the parse. The markdown parser works in slices, so a viewport
-          //: that moves into a long document (a jump, a dragged scrollbar, a
-          //: search hit) can arrive somewhere the tree has not reached yet; the
-          //: build then reads the partial tree, finds no headings, and draws
-          //: plain text. The parser catching up sets none of the flags above,
-          //: so the lines stayed raw until the next keystroke or scroll. Measured
-          //: (`doclonglive.js`): in a 21k-word document a jump to 30% drew its
-          //: heading as `### Section`, still so 2.5s later. Compared as the
-          //: tree object, a pointer check, so a keystroke inside a stable tree
-          //: costs nothing extra.
+          //: And the parse. The markdown parser works in slices, so a viewport that moves into a long document (a
+          //: jump, a dragged scrollbar, a search hit) can arrive somewhere the tree has not reached yet; the build
+          //: then reads the partial tree, finds no headings, and draws plain text. The parser catching up sets none
+          //: of the flags above, so the lines stayed raw until the next keystroke or scroll. Measured
+          //: (`doclonglive.js`): in a 21k-word document a jump to 30% drew its heading as `### Section`, still so
+          //: 2.5s later. Compared as the tree object, a pointer check, so a keystroke inside a stable tree costs
+          //: nothing extra.
           const gutterOn = docFenceGutterOn();
           if (update.docChanged && !update.focusChanged && gutterOn === this.gutterOn && this.patch(update)) return;
           const other = update.docChanged || update.viewportChanged || update.focusChanged
             || gutterOn !== this.gutterOn
-            || syntaxTree(update.startState) !== syntaxTree(update.state);
+            || syntaxTree(update.startState) !== syntaxTree(update.state)
+            || update.transactions?.some((tr) => tr.isUserEvent("redraw")); // a staged picture's bytes came back (held-files.js)
           if (!other && !update.selectionSet) return;
           //: **A caret move rebuilds only when it flips a reveal** (INBOX 1473
           //: b). With marks per span, most moves stay inside one span or
@@ -1432,7 +1419,10 @@
       },
       {
         decorations: (plugin) => plugin.decorations,
-        provide: (plugin) => CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
+        provide: (plugin) => [
+          CM.state.Prec.lowest(EditorView.decorations.of((view) => view.plugin(plugin)?.cells || Decoration.none)),
+          EditorView.atomicRanges.of((view) => stagedAtoms(Decoration, view.state.doc)),
+        ],
         eventHandlers: {
           mousedown: docLiveMousedown,
         },

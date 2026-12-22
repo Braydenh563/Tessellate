@@ -46,7 +46,7 @@ from tessellate.core import (
 from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
-from tessellate.entry import manager
+from tessellate.entry import manager, private_files
 from tessellate.entry import manager_text
 from tessellate.entry import manager_purge
 from tessellate.repo import uploads as uploads_repo
@@ -1234,20 +1234,15 @@ def upload_media(
     board: bool = Form(False),
     pasted: bool = Form(False),
     trust_svg: bool = Form(False),
+    private: bool = Form(False),
     session: Session = Depends(get_session),
 ) -> dict:
-    """General file/image upload for drag-and-drop in markdown (documents &
-    notes), and for the Library's own direct "Upload images" button.
+    """Upload for a picture put into a note, document, board or chat, and for the Library's own Upload button.
 
-    `direct` distinguishes the two: a note, document or chat composer
-    upload is *staged*: it may be discarded before ever being saved or
-    sent, so nothing runs on it here (see `direct` below) and OCR/
-    captioning/vision-OCR instead fire when whatever referenced it is
-    actually committed (`core/media_process.py`, called from the note,
-    document and conversation save routes). The Library's own upload
-    button sends `direct=True`: there is no separate "save" step for it: 
-    the upload itself *is* the commit, the third case named directly
-    ("uploaded directly to the library").
+    Without `direct` it is *staged*: it may be discarded before what names it is saved or sent, so nothing
+    reads it here; OCR and captions run when that is committed (`core/media_process.py`, from the note,
+    document and conversation save routes). The Library's button sends `direct=True`: the upload is the
+    commit. `private`: for a note being saved private, so its bytes are sealed as they land (L-general-3340).
     """
     media_dir = deps.get_config().data_dir / "media"
     media_dir.mkdir(parents=True, exist_ok=True)
@@ -1257,16 +1252,18 @@ def upload_media(
     if suffix not in MEDIA_SUFFIXES:
         raise HTTPException(
             status_code=415,
-            detail=(
-                "Only images, PDFs and MP4 or WebM video can be dropped in here. "
-                "Use the note's attachments for anything else."
-            ),
+            detail=f"{suffix[1:].upper()} pictures cannot be shown here. Save it as a JPEG or PNG and add that."
+            if suffix in {".heic", ".heif", ".tif", ".tiff", ".jfif", ".apng"}
+            else "Only images, PDFs and MP4 or WebM video can be dropped in here. Use the note's attachments for anything else.",
         )
+    sealed = private_files.lands_sealed(session, private)
+    if sealed is None:
+        raise HTTPException(status_code=409, detail="Unlock first.")
     stored_name = f"{uuid.uuid4().hex}{suffix}"
     destination = media_dir / stored_name
 
     #: Same guard, same measured reason as the attachment upload above.
-    size = _write_upload(file, destination, sealed_files.wanted(session, None))
+    size = _write_upload(file, destination, sealed)
 
     try:
         if suffix != ".svg":
@@ -1282,8 +1279,9 @@ def upload_media(
     #: Library and nothing reads it until Save to Library (K18).
     #: `pasted`: a picture pasted or dropped into a document or a chat is private to it the same way,
     #: unless Settings files pasted pictures in the Library (L-documents-256, L-chat-1108).
-    private = pasted and not deps.get_config().get_preference("file_pasted_pictures", False)
-    upload = uploads_repo.create_upload(session, stored_name, original_name, size, (board or private) and not direct)
+    unfiled = pasted and not deps.get_config().get_preference("file_pasted_pictures", False)
+    upload = uploads_repo.create_upload(session, stored_name, original_name, size, (board or unfiled) and not direct)
+    private_files.landed(session, upload, private)
     photo_stamp(upload, destination)
     session.commit()
     session.refresh(upload)

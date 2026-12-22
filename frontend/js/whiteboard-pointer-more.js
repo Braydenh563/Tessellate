@@ -160,11 +160,7 @@
         formData.append("file", file);
         //: Board-only until Save to Library: not listed, not read, not captioned (K18).
         formData.append("board", "true");
-        const uploaded = await apiJson("/media/upload", {
-          method: "POST",
-          headers: authHeaders(),
-          body: formData,
-        });
+        const uploaded = await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData }));
         await wbPlaceImageUrl(uploaded.url, x, y, wbPictureAltFromName(file.name));
       } catch (err) {
         //: No server (L-whiteboard-109): the bytes stay on this tab and go up with the picture's create.

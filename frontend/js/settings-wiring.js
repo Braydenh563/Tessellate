@@ -1443,7 +1443,8 @@ function renderEntryAttachmentChips(boxId = "entry-content", hostId = "entry-att
     return;
   }
   const pattern = /!?\[([^\]]{0,200})\]\(((?:\/media\/|\/files\/|staged:)[^)\s]{1,500})\)/g;
-  const matches = [...textarea.value.matchAll(pattern)];
+  //: A staged picture whose bytes are not back yet after a reload has nothing to draw (held-files.js redraws then).
+  const matches = [...textarea.value.matchAll(pattern)].filter(([, , url]) => !url.startsWith(STAGED_URL_PREFIX) || stagedImageByUrl(url));
   const staged = textarea.id === "entry-content" ? captureStagedFiles : [];
   const sig = matches.map(([markdown, , url]) => `${markdown}\u0000${stagedImageByUrl(url) ? 1 : 0}`)
     .concat(staged.map((file) => `${file.name}\u0000${file.size}`)).join("\u0001");
@@ -1465,6 +1466,7 @@ function renderEntryAttachmentChips(boxId = "entry-content", hostId = "entry-att
 //: waiting for Save changes: they are drawn in the same row now.
 function renderCaptureFiles() {
   renderEntryAttachmentChips();
+  heldFilesKeep("capture", [...captureStagedImages, ...captureStagedFiles.map((file) => ({ file }))]); // through a reload (held-files.js)
   //: The clear button counts staged files as something to clear (field-clear.js).
   if (typeof fieldClearSyncAll === "function") fieldClearSyncAll();
 }
@@ -1565,50 +1567,22 @@ onSurface("notes", () => {
   });
 });
 
-//: A staged picture's bytes live in this tab and nowhere else, so a restored
-//: draft cannot show one, the Blob went with the page that made it. Left in,
-//: the note would carry `![x](staged:img-…)` forever: a dead link that Save
-//: would happily write to disk, since the rewrite only knows about images
-//: staged in *this* session.
-//:
-//: Removed rather than kept-and-warned, because there is nothing the reader
-//: can do about it and nothing to recover, the picture was never uploaded.
-//: The line below says so once, so a vanished screenshot is explained rather
-//: than mysterious.
-const STAGED_IN_DRAFT = /!\[[^\]\n]{0,200}\]\(staged:[^)\n]{1,120}\)\n?/g;
-
-// Restore an unsaved draft on load.
+// Restore an unsaved draft on load. A picture in it is an address (`staged:<key>`) whose bytes held-files.js puts
+// back; one that cannot be is taken out of the words there, and named, so no note is ever saved with a dead address.
 onSurface("notes", () => {
     const stored = prefs.get("captureDraft", null);
     if (!stored) return;
-    const draft = stored.replace(STAGED_IN_DRAFT, "");
-    const lostImages = draft !== stored;
-    //: A draft that is only blank lines (older builds saved those, and removing
-    //: a staged image can leave nothing else) restores as nothing, so the
-    //: box stays empty and its placeholder shows.
-    if (!draft.trim()) {
-      prefs.remove("captureDraft");
-      if (lostImages) toast("Your restored draft only held images that were never uploaded, so it was cleared.");
-      return;
-    }
+    //: A draft that is only blank lines (older builds saved those) restores as nothing, so the box stays empty and
+    //: its placeholder shows.
+    if (!stored.trim()) return prefs.remove("captureDraft");
     const box = $("entry-content");
-    box.value = draft;
+    box.value = stored;
     autoGrow(box); // a long restored draft shouldn't arrive in a one-line box
-    $("entry-count").textContent = captureCountText(draft);
+    $("entry-count").textContent = captureCountText(stored);
     renderEntryAttachmentChips();
     const status = $("save-status");
     if (status) status.textContent = "Restored your unsaved draft.";
-    //: A toast rather than the status line for the images, because this runs at
-    //: module load, before the lock screen is even answered, and every status
-    //: line written here is overwritten by the boot sequence that follows.
-    //: Measured: the line came back empty in a driven browser. `toast` queues
-    //: and shows once the app is up, which is when there is somebody to read it.
-    if (lostImages) {
-      toast(
-        "Your restored draft mentioned images that were never uploaded, they " +
-          "could not come back, so those lines were removed.",
-      );
-    }
+    if (stored.includes(`](${STAGED_URL_PREFIX}`)) ensureModule("heldFiles");
 });
 
 //: The title and the tags are the draft too (INBOX 434): measured, a reload
@@ -1750,6 +1724,7 @@ document.addEventListener("dragleave", (e) => {
 //: image pasted into Capture and a file dropped on it both vanished. The
 //: listeners run in the capture phase, ahead of the editor's own handling.
 function fileDropBox(el) {
+  if (el?.closest?.(".capture-card")) return null; // the card stages its own (capture-stage.js); taken here they went to the Library unsaved
   if (el?.tagName === "TEXTAREA") return el;
   //: The document editor is neither a textarea nor a note surface; documents-embeds.js
   //: answers for it (`docFileDropBox`, docdog-1026).
@@ -1777,15 +1752,8 @@ document.addEventListener("drop", async (e) => {
   }
 
   if (box.id === "command-palette-input") return agentStageFiles(Array.from(e.dataTransfer.files));
-  if (box.id === "chat-input") {
-    const files = Array.from(e.dataTransfer.files);
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length) await attachImageFiles(images);
-    if (images.length < files.length) {
-      toast("Only images can be attached to a chat message right now.", "info");
-    }
-    return;
-  }
+  //: A picture or a file, as the paperclip takes them: a PDF was turned away here and taken there.
+  if (box.id === "chat-input") return attachChatFiles(e.dataTransfer.files);
 
   const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/") || f.type.startsWith("application/") || f.type.startsWith("text/") || f.type.startsWith("video/") || f.type.startsWith("audio/"));
   if (!files.length) return;
@@ -1815,14 +1783,7 @@ document.addEventListener("paste", async (e) => {
 
   if (box.id === "command-palette-input") return agentStageFiles(files);
 
-  if (box.id === "chat-input") {
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length) await attachImageFiles(images);
-    if (images.length < files.length) {
-      toast("Only images can be attached to a chat message right now.", "info");
-    }
-    return;
-  }
+  if (box.id === "chat-input") return attachChatFiles(files);
 
   await handleFileUpload(box, files);
 }, true);

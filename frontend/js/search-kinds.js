@@ -82,8 +82,8 @@
   //: an action, a saved search and the rest have no drop, so they carry nothing.
   const DRAG_AS = { note: "note", document: "document", diagram: "diagram", board: "board", map: "map", image: "image", file: "file", code: "document", study: "document", meeting: "note" };
   //: A picture or a file drags as the table its id is in (L-general-552), as it opens (L-general-551): an attachment and an
-  //: upload can share id 1, and an upload that is no picture has no card to drop.
-  const DRAG_SOURCE = { attachments: "file", attachment_images: "file", media_images: "image", media: null };
+  //: upload can share id 1, and one that is no picture is an `upload` (obj-ref.js).
+  const DRAG_SOURCE = { attachments: "file", attachment_images: "file", media_images: "image", media: "upload" };
   function dragKey(hit) {
     let kind = hit.source === "snippets" ? null : DRAG_AS[hit.kind];
     if ((kind === "image" || kind === "file") && Object.hasOwn(DRAG_SOURCE, hit.source)) kind = DRAG_SOURCE[hit.source];
@@ -92,11 +92,10 @@
 
   //: **A file or a picture opens its own item** (L-general-551): an attachment and an upload can both be id 1, so the
   //: hit's index source picks the table (router.js `routeHashFor`), read as a reply's link is (citation-peek.js
-  //: `kindLibraryItem`). An upload that is no picture has no card, so the Library opens; a row with no source (a turn
-  //: saved before rows named one) keeps the card flash.
+  //: `kindLibraryItem`). An id that is not one keeps the card flash.
   function openUpload(hit) {
     const address = routeHashFor(hit.kind, hit.id, hit.source);
-    if (!address) return hit.source ? switchTab("library") : flashLibraryItem(hit.kind, hit.id);
+    if (!address) return flashLibraryItem(hit.kind, hit.id);
     return ensureModule("replyKit").then(() => openCitationPeek.openAddress(address));
   }
 
