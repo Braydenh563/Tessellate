@@ -1248,7 +1248,7 @@ const LAZY_MODULES = {
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js"],
+  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js", "/js/clock-panel.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
   //: Translate this, the offline translator's sheet (translate.js's header).
@@ -1584,7 +1584,7 @@ const LAZY_ENTRY_POINTS = {
   ocrEngine: ["ocrEngineMount"],
   extraNotice: ["extraNoticeMount"],
   quickAccess: ["quickAccessEdit"],
-  inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openKeptNumbers", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
+  inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
   //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.
@@ -1611,8 +1611,5 @@ function installStandIns(table) {
   }
 }
 installStandIns(LAZY_ENTRY_POINTS);
-//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js).
-//: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
-//: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
 whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000));

@@ -500,7 +500,7 @@
       else startFocusTimer();
     }, false);
     toggle.id = "focus-timer-toggle";
-    const reset = smallButton("ph:arrow-counter-clockwise", "Reset the timer", () => {
+    const reset = smallButton("ph:arrow-counter-clockwise Reset", "Reset the timer", () => {
       focusTimer.remaining = 0;
       focusTimer.mode = "focus";
       focusTimer.total = focusTimer.focusTotal;

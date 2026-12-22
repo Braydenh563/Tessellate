@@ -13,6 +13,29 @@ below). Versioning is `0.x` while the app stabilises.
 - Numbers you keep, answered: a how-to, "what did I read" and a total are left to their own readers, and "my" is never answered with another person's number.
 - Numbers you keep: a note made private empties what was read of it, the numbers are read again behind the page, and the first reading after an unlock opens no shut private space.
 - **Two readings are not one note twice**: "Boiler pressure 0.7" and "Boiler pressure 0.8" were warned about as repeats and offered to be merged; the figure now counts.
+- Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
+- Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
+- Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
+- Documents: the Suggestions panel shows more than one row on a phone.
+- Chat: a contact among an answer's sources is counted ("Sources: 1 contact") and has its own glyph.
+- Chat and Ask: "which pdfs deal with the lighthouse", "any targets to do with running", "who do I know at Acme" and the same shape for every kind answer with the items, linked; contacts and saved links are listed when named alone ("my bookmarks" is the Library's links, no longer pinned notes).
+- Ask and Chat: a reminder, goal, document, board, file, picture, recording or bookmark an answer names is a link to it and a Matching records row.
+- Addresses: a reminder, goal, saved link and contact each have their own app link, and Find anything opens that one item rather than its list.
+- Ask: a reminder's Matching records card says when it is due and has Done and Tomorrow.
+- Chat: a reminder among an answer's Sources is the same card, with its due time, Done and Tomorrow.
+- Contacts: found by Ask, Chat, Find anything and the AI's lister, which now also lists saved links; a private contact stays out.
+- Links: a goal or saved link opens on its own card, a recording or bookmark named in an answer is linked, and a board an empty answer links keeps its record.
+- Reminders: a clock time cut from the words takes its "at" or "by" with it ("golf at 1am at the park" was kept as "golf at at the park").
+- Clock: each timer and stopwatch is a card with the time large and centred and equal, worded buttons (44px); Stop is a cross in the card's head, away from Pause (owner, 2026-12-22: "these buttons being really thin is wierd").
+- Clock: with two or more timers each is a short card with its buttons beside the time, so New timer stays in reach at three.
+- Clock: the panel scrolls to its bottom edge, and the resize grip no longer takes a row or covers anything.
+- Clock: the alarm form's time sits beside its clock icon, an alarm's switch has no grey box behind it, the window shows the clock icon, and a row says "Today, in 2 h" without repeating its time.
+- Clock: a timer draws a ring (or a bar when there are several), takes +1 min, and when it runs out its card stays with Restart, +1 min and Dismiss.
+- Clock: stopwatch laps are a table of split and total with the fastest and slowest named; Reset offers Undo; Space, L and R work on the open tab.
+- Clock: alarms are a list with an on/off switch, repeat days, the next ring in words, Edit and Delete, and Snooze 10 min and Dismiss while ringing; an alarm set before this is picked up.
+- Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
+- Focus timer: Reset is a worded button beside Start, like the Clock's.
+- Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
@@ -125,12 +148,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind map outline: a clicked topic no longer shows a caret and a field ring as if it were being edited; the ring comes back with the keyboard (owner, 2026-12-22).
 - Mind maps: the branch lines are redrawn when a topic's shape, icon, text size or weight changes from its toolbar, so they meet the new edge (owner, 2026-12-22).
 - New contact: the form opens tall enough for its fields and its buttons stay under the scrolling part, in view (owner, 2026-12-22).
+- Panels: one position menu in every window's head docks it left, right or bottom, fills the window, puts it back or stops it moving the app aside; a dock keeps the width or height its inner edge is dragged to, through a resize and a reload; docked and narrow dialogs lay their contents out to fit instead of cutting them off (owner, 2026-12-22).
 - Panels: the top edge is easier to catch, 12px deep and 8px beyond a dialog's edge (owner, 2026-12-22).
 - Keyboard: `t` then a letter works from an empty Chat or Ask box, which takes the caret on arrival and used to swallow it (owner, 2026-12-22).
 - The animated logo is never drawn with its top piece missing: it lands once per screen and is visible all the way (owner, 2026-12-22).
 - Settings: the jump row is one line that sticks under the page's bar, scrolls sideways (arrows, wheel, swipe) and keeps the section in view centred; Expand all no longer selects the last section (owner, 2026-12-22).
 - Desktop app: Ctrl+R and F5 reload the window (owner, 2026-12-22).
 - Logs: the live badge opens a small menu that says what it means and pauses, resumes or retries (owner, 2026-12-22).
+- Chat: going into and out of a private chat is one crossfade of the chat pane (the switch, End, New chat on an empty one, and Discard), a second press mid-way wins, and reduced motion changes at once; a phone's head no longer grows 18px, and Discard no longer toasts "Still answering" about the chat it threw away.
+- Chat: a private chat looks like its own place: an emblem headed Off the record, what is not saved and what still is, End private chat, and a quiet dashed composer and marks in both themes.
+- Settings, About and Models: the note, file and reminder counts, the search index, the model latency and "This computer" are tiles instead of one run-on line each.
+- Settings, General: What you use draws the most used tabs and commands as count cards that open them, and the unused ones as chips with "Show all"; the Statistics page lists "Not used lately" the same way (owner, 2026-12-22: "could this be shown better in cards??").
+- Settings: a "Go to Notes" style palette row is no longer counted as a feature of its own when its tab is already counted, so it stops showing as unused beside a tab used daily.
+- Notifications: where they are not allowed yet, the Reminders tab (once something is open) and Settings, General have Allow, which raises the browser's own prompt; where blocked, How to allow gives this browser's steps only (Chromium: a settings address to copy), and on this computer (Windows, macOS) a button opens the system's notification settings; the line goes by itself and says so when allowed (owner, 2026-12-22).
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
 - Codemap regenerated.
 - Tests: the folder rename field's ring exception is listed, the new-map focus and the night sky glow branch are pinned as written.

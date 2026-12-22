@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_items, composer_records, composer_show, composer_study_base
+from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base
 
 log = logging.getLogger(__name__)
 
@@ -658,7 +658,7 @@ def not_a_list(typed: str) -> bool:
     records list of the kind named."""
     from tessellate.ai import composer_holding
 
-    return random_asked(typed) or composer_holding.asked(typed) is not None
+    return random_asked(typed) or composer_kind_asks.lists_alone(typed) or composer_holding.asked(typed) is not None
 
 
 def random_asked(typed: str) -> bool:
@@ -742,7 +742,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), composer_show.show_something(session, typed, now), surprised(session, typed, now), about(session, typed)):
+    for said in (composer_kind_asks.listing(session, typed), ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), composer_show.show_something(session, typed, now), surprised(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None

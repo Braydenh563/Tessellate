@@ -227,7 +227,6 @@ EXPECTED = {
         '"That topic\'s link is not a web address."',
     ],
     'whiteboard-map-strip.js': [
-        '"A topic\'s link has to be an http, https or mailto address."',
         '"That file is not a picture."',
     ],
     #: Moved with their commands out of whiteboard-map.js (L-whiteboard-49).

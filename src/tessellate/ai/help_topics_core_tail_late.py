@@ -171,5 +171,25 @@ TAIL_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
+        {
+            "id": "board-files",
+            "keywords": (
+                "open a file from a board",
+                "open a picture on a board",
+                "link a shape to a file",
+                "link to a document from a map",
+                "files on a note card",
+                "put a library file on a board",
+            ),
+            "body": (
+                "Files on boards and maps. A note card on a board shows its note's files; press one to open it in the "
+                "viewer over the board. Double-click a picture to see it whole, or right-click anything that stands for "
+                "a note, picture, file or link and choose Open. To place something already in your library, use Insert, "
+                "A document or file: a PDF arrives as its first page, anything else as a card with its name. Link in an "
+                "item's menu ties a shape, or a map topic, to a note, document, file, picture, web page or app link; "
+                "its mark opens it, and Remove the link takes it off."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
     ]
 )

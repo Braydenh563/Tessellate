@@ -1021,10 +1021,11 @@ function releaseChatComposer({ announce = true } = {}) {
   }
 }
 
-//: A private chat with messages asks before it is left (chat-private.js).
+//: A private chat with messages asks before it is left; New chat on an empty one only crossfades (chat-private.js).
 function chatLeaveHeld(retry) {
-  if (!chatConv.private || !(chatConv.turns.length || chatStreaming?.conv === chatConv)) return false;
-  chatPrivateLeave(retry);
+  const full = chatConv.turns.length || chatStreaming?.conv === chatConv;
+  if (!chatConv.private || !(full || retry === newChatConversation)) return false;
+  chatPrivateLeave(retry, full);
   return true;
 }
 

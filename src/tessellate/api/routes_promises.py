@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises
-from tessellate.api import routes_note_tasks
+from tessellate.api import paging, routes_note_tasks
 from tessellate.repo import promises as promise_rows
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text, task_lines
@@ -24,14 +24,20 @@ router = APIRouter(prefix="/promises", tags=["promises"])
 
 @router.get("")
 def list_promises(
+    response: Response,
     state: Literal["open", "quiet", "settled", "dropped"] = "open",
     person: str = Query(default="", max_length=200),
     limit: int = Query(default=50, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
+    cursor: str | None = paging.cursor_param(),
     session: Session = Depends(get_session),
 ) -> dict:
     """`{mine, theirs, totals, counts, people}`: a page of each column, the one to look at first first."""
-    return promises.listing(session, state, person, limit=limit, offset=offset)
+    start = paging.start(cursor, offset)
+    found = promises.listing(session, state, person, limit=limit, offset=start)
+    #: The two columns page together, so there is a next page while the longer one goes on.
+    paging.finish(response, start, limit, max(found["totals"].values()))
+    return found
 
 
 class Word(BaseModel):
