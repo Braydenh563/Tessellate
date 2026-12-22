@@ -91,6 +91,8 @@ def on() -> bool:
     try:
         from tessellate.core import deps
 
+        if deps._config is None:  # asking must not build the app state (and its data folder)
+            return True
         return bool(deps.get_config().get_preference(SWITCH_KEY, True))
     except Exception:  # noqa: BLE001  # no app state: nothing has been switched off
         log.debug("adapt.on: no app state: on", exc_info=True)

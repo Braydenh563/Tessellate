@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import importlib
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt
+from tessellate.ai import adapt, adapt_feeds
 from tessellate.core.deps import get_session
 
 # The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
@@ -19,6 +20,11 @@ router = APIRouter(prefix="/adapt", tags=["adapt"])
 
 class TextBody(BaseModel):
     text: str = Field(max_length=500)
+
+
+class SignalBody(BaseModel):
+    kind: str = Field(max_length=40, pattern=r"^[a-z_]+$")
+    action: Literal["more", "less"]
 
 
 class SwitchBody(BaseModel):
@@ -44,6 +50,11 @@ def overview(session: Session = Depends(get_session)) -> dict:
 @router.put("/switch")
 def switch(body: SwitchBody) -> dict:
     return {"on": adapt.set_on(body.on)}
+
+
+@router.post("/signal")
+def signal(body: SignalBody) -> dict:
+    return {"kept": adapt_feeds.pace(body.kind, body.action)}
 
 
 @router.patch("/{source}/{item}")
