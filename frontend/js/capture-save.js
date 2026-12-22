@@ -285,7 +285,7 @@ function filedByText(saved) {
 //: (quick-note.js) and the box cleared; staged pictures and files go with it
 //: (IndexedDB, L-world-class-115). When storage refuses, the words stay, saying
 //: why. Answers whether it said anything.
-async function heldOffline(error, body, contentBox, titleBox) {
+async function heldOffline(error, body, contentBox, titleBox, sent) {
   if (!(error instanceof TypeError)) return false;
   const status = $("save-status");
   if (!(await noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles }))) {
@@ -293,13 +293,26 @@ async function heldOffline(error, body, contentBox, titleBox) {
     status.classList.add("error");
     return true;
   }
-  clearStagedImages();
+  const left = heldOffline.left(sent);
+  clearStagedImages(left.content);
+  resetCaptureForm(contentBox, titleBox, left);
   captureStagedFiles = [];
-  resetCaptureForm(contentBox, titleBox);
   focusCaptureBox();
   status.textContent = "Saved on this device. It goes into your notebook as soon as the server answers.";
   return true;
 }
+
+//: What the form holds as a save starts, for `heldOffline.left` when it ends.
+heldOffline.form = () => ({ content: $("entry-content").value, title: $("entry-title")?.value || "", tags: $("entry-tags").value });
+
+//: What is in the form beside what was `sent`. The box takes keys while the save is away, so words added after
+//: the sent ones stay as the next note, and text changed any other way stays whole: nothing typed is dropped.
+heldOffline.left = (sent) => {
+  const now = heldOffline.form();
+  const left = Object.fromEntries(Object.keys(now).map((key) => [key, now[key] === sent[key] ? "" : now[key]]));
+  if (left.content.startsWith(sent.content)) left.content = left.content.slice(sent.content.length).trimStart();
+  return left;
+};
 
 async function saveEntry() {
   const contentBox = $("entry-content");
@@ -307,6 +320,7 @@ async function saveEntry() {
   const status = $("save-status");
   const button = $("save-btn");
 
+  const sent = heldOffline.form();
   const content = withTitle(contentBox.value.trim(), titleBox?.value);
   if (!content) {
     //: No exclamation mark (the copy rule), and it clears itself the moment
@@ -366,7 +380,6 @@ async function saveEntry() {
     const stagedUrls = await commitCaptureImages();
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
-    clearStagedImages();
     status.textContent = filedByText(saved);
     //: Which note this line is about: three notes saved in a row each poll
     //: for their own filing, and the first answer used to overwrite the
@@ -401,7 +414,9 @@ async function saveEntry() {
           `to an existing note, “${saved.similar.preview}”`
       );
     }
-    resetCaptureForm(contentBox, titleBox);
+    const left = heldOffline.left(sent);
+    clearStagedImages(left.content);
+    resetCaptureForm(contentBox, titleBox, left);
     focusCaptureBox();
     await refreshEntries([saved.id]);
     loadSuggestions(); // new categories → fresher recommended questions
@@ -412,7 +427,7 @@ async function saveEntry() {
     // teleporting away after each one would fight that.
     offerJumpToNewNote(saved, status);
   } catch (error) {
-    if (await heldOffline(error, payload, contentBox, titleBox)) return;
+    if (await heldOffline(error, payload, contentBox, titleBox, sent)) return;
     status.textContent = error.message;
     status.classList.add("error");
   } finally {
@@ -434,6 +449,7 @@ async function saveEntryAsDraft() {
   const status = $("save-status");
   const button = $("save-draft-btn");
 
+  const sent = heldOffline.form();
   const content = withTitle(contentBox.value.trim(), titleBox?.value);
   if (!content) {
     //: No exclamation mark (the copy rule), and it clears itself the moment
@@ -461,9 +477,10 @@ async function saveEntryAsDraft() {
     const stagedUrls = await commitCaptureImages();
     payload.content = rewriteStagedUrls(content, stagedUrls);
     const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) });
-    clearStagedImages();
     status.textContent = "Saved as a draft, find it later under Drafts in the sidebar.";
-    resetCaptureForm(contentBox, titleBox);
+    const left = heldOffline.left(sent);
+    clearStagedImages(left.content);
+    resetCaptureForm(contentBox, titleBox, left);
     focusCaptureBox();
     // A draft is still a note with an id, so staged files attach to it the
     // same way. Doing this here rather than in `resetCaptureForm` is what
@@ -473,7 +490,7 @@ async function saveEntryAsDraft() {
     pushEntryCreateUndo(saved, "Saved a draft note");
     await refreshEntries([saved.id]);
   } catch (error) {
-    if (await heldOffline(error, payload, contentBox, titleBox)) return;
+    if (await heldOffline(error, payload, contentBox, titleBox, sent)) return;
     status.textContent = error.message;
     status.classList.add("error");
   } finally {

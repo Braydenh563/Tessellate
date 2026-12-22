@@ -428,10 +428,16 @@ async function saveSkillList(skills) {
     method: "PUT",
     body: JSON.stringify({ skills }),
   });
+  await saveSkillList.shown();
+}
+//: Every list of skills, drawn from what is saved now: after a save, and after its Undo (settings-data.js), which left the
+//: Library's cards and `skillsCache` as they were, for the next save to write back.
+saveSkillList.shown = async () => {
   await loadSkills();
   renderSkillSettings();
   loadChatSkills();
-}
+  if ($("skills-dashboard-list")?.checkVisibility?.()) window.renderSkillsDashboard?.();
+};
 
 // --- Wave M: share skills/personas as JSON ------------------------------------------
 

@@ -605,7 +605,6 @@ function docDebugStopped(data) {
   //: One word in the head: the line and why are the Debug tab's first row.
   docRunSetStatus("Paused", true);
   docRunShowTab("debug");
-  docDebugRender();
 }
 
 //: A run is about to start: a debug one turns the session on, any other
@@ -623,7 +622,6 @@ function docDebugBegin(prepared) {
   }
   if (prepared.message?.dom) docRunRow("info", "This script uses the page: Debug runs it against a stand-in document, so nothing is drawn.", null);
   docRunShowTab("debug");
-  docDebugRender();
 }
 
 //: The session is over: finished, stopped or ended by an error. `quiet`

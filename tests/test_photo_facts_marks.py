@@ -5,6 +5,7 @@ EXIF date taken and GPS, and the rating and flag, on the Library's pictures and 
 from __future__ import annotations
 
 import io
+import re
 from datetime import datetime
 
 from PIL import Image
@@ -159,7 +160,9 @@ def test_the_filter_and_sorts_are_wired_and_not_stored():
 def test_the_viewer_shows_the_date_taken_as_written_and_the_place():
     """The EXIF date has no zone, so it is built from its own digits and never passed through a Date parse of the string."""
     assert "new Date(+day[1], +day[2] - 1, +day[3])" in _LB
-    assert _LB.count("facts.push(...window.openLightbox.photoFacts(item)") == 2  # the image panel and the document panel
+    #: One info panel, drawn by `renderInfo` when a file is shown and again when its row answers.
+    assert _LB.count("facts.push(...window.openLightbox.photoFacts(item)") == 1
+    assert len(re.findall(r"^\s+renderInfo\(item, ok\);", _LB, re.M)) == 2
 
 
 def test_the_migration_adds_and_removes_the_five_columns_on_both_tables(tmp_path):

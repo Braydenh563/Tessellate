@@ -1058,6 +1058,7 @@ def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] 
 READING_WPM = 220
 _ATX = lazy_compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$")
 _SETEXT = lazy_compile(r"^\s*(=+|-{2,})\s*$")
+_PROPERTIES = lazy_compile(r"\A---[ \t\r]*\n(?:.*\n)*?---[ \t\r]*(?:\n|\Z)")
 _NOT_PARAGRAPH = lazy_compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)")
 
 
@@ -1107,18 +1108,17 @@ def _heading_at(lines: list[str], index: int, found: list[dict], max_level: int)
 def outline(text: str, max_level: int = 6, limit: int | None = None) -> list[dict]:
     """`{line, level, text}` for each heading, `line` zero-based: `#` headings
     to `max_level`, and the underlined (setext) form, as the editor draws
-    them; a `#` inside a fenced block is code, not a heading."""
+    them; a `#` inside a fenced block is code, not a heading, and the
+    properties block at the top (`---` to `---`) is not text at all."""
     found: list[dict] = []
     fenced = False
     lines = str(text or "").split("\n")
-    for index, line in enumerate(lines):
+    properties = _PROPERTIES.match(str(text or ""))
+    skip = len(properties.group().splitlines()) if properties else 0
+    for index, line in enumerate(lines[skip:], skip):
         if line.strip().startswith(("```", "~~~")):
             fenced = not fenced
-            continue
-        if fenced:
-            continue
-        heading = _heading_at(lines, index, found, max_level)
-        if heading is not None:
+        elif not fenced and (heading := _heading_at(lines, index, found, max_level)):
             found.append(heading)
         if limit and len(found) >= limit:
             break

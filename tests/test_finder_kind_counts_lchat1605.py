@@ -25,6 +25,6 @@ def test_a_one_page_search_counts_its_hits(client, session):
 def test_the_finder_chips_read_the_routes_counts_when_there_is_a_next_page():
     from pathlib import Path
 
-    js = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "search.js").read_text(encoding="utf-8")
-    assert "hits.length && !finderState.more ? {} : { ...(body.found || {}) }" in js
-    assert "if (!finderState.more) for (const hit of hits)" in js
+    js = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "search-kinds.js").read_text(encoding="utf-8")
+    assert "hits.length && !body.more ? {} : { ...(body.found || {}) }" in js
+    assert "if (!body.more) for (const hit of hits)" in js

@@ -559,6 +559,7 @@ function paletteCommands() {
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
     { label: "ph:lightbulb Settings, What it learned", reveal: "settings:learned", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
+    { label: "ph:sliders-horizontal Settings, Adapt to me", reveal: "settings:adapt", keywords: "adaptation habits learned order reset", about: "Everything the app has adapted to you, to edit, remove or reset." },
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
     { label: "ph:heartbeat Health", reveal: "settings:about", keywords: "integrity check last backup last error data folder size status storage disk space files", about: "How the notebook is: last backup, last error, what is running, size, integrity." },
     { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage what you use week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },

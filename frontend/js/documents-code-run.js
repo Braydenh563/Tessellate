@@ -14,6 +14,8 @@ function docRunShowTab(id, focus = false) {
     docRun.panes.get(tab).classList.toggle("hidden", !on);
   }
   if (id === "problems") docProblemsRender();
+  //: Drawn as it is shown: a panel built on this tab (Ctrl+Shift+D, a document opened again) had five lit actions and four empty lists.
+  if (id === "debug") docDebugRender();
   docRun.dom.dispatchEvent(new CustomEvent("mm-panel-tab", { detail: id }));
   docRun.view.requestMeasure();
   if (focus) (id === "console" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
@@ -269,6 +271,8 @@ function docRunSetStatus(text, running, outcome = "") {
   if (!docRun) return;
   docRun.status.textContent = text;
   docRun.running = running;
+  //: Stop goes dead under the press: the focus moves to Run again beside it, or the next key went to the page.
+  if (!running && document.activeElement === docRun.stopButton) docRun.stopButton.previousElementSibling?.focus();
   docRun.stopButton.disabled = !running;
   if (!running) docRunJobEnd(docRun, outcome);
 }
@@ -581,8 +585,14 @@ function docRunClose() {
 //: and nothing else, so the one install prompt is the notice's (L-documents-294).
 function docRunPythonMissing() {
   if (!docRun) return;
-  docRunRow("info", "Running Python files needs the Python runner.", null);
+  const text = "Running Python files needs the Python runner.";
+  docRunRow("info", text, null);
   docRunSetStatus("", false);
+  //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
+  if (docRun.debug) {
+    DOC_DEBUG.said = text;
+    docDebugEnded("done", true);
+  } else docRunShowTab("output");
 }
 
 //: The ten seconds, from now, for run `id`.

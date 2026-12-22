@@ -548,11 +548,12 @@ async function bulkDeleteLibraryBoards() {
   ) {
     return;
   }
-  let deleted = 0;
+  //: The ones that went, not the first few ticked: a refused one stays out of Undo.
+  const binned = [];
   for (const board of boards) {
     try {
       await apiJson(`/entries/${board.id}`, { method: "DELETE" });
-      deleted++;
+      binned.push(board.id);
     } catch (err) {
       toast(err.message, true);
     }
@@ -560,13 +561,13 @@ async function bulkDeleteLibraryBoards() {
   libraryBoardsSelection.clear();
   //: A board is a note, so this was always the bin; now it says so and has
   //: Undo (INBOX 537).
-  const binned = boards.slice(0, deleted).map((board) => board.id);
+  const deleted = binned.length;
   const move = (bin) => async () => {
     for (const id of binned) await apiJson(bin ? `/entries/${id}` : `/entries/${id}/restore`, { method: bin ? "DELETE" : "POST" });
     if (typeof renderLibraryBoardsGallery === "function") renderLibraryBoardsGallery();
   };
   if (deleted) {
-    const action = pushUndo(`Deleted ${deleted} boards`, move(false), move(true));
+    const action = pushUndo(`Deleted ${nounCount(deleted, "board")}`, move(false), move(true));
     toastAction(`Moved ${nounCount(deleted, "board")} to the bin.`, "Undo", async () => {
       settleUndoFromToast(action);
       await move(false)();
@@ -673,14 +674,6 @@ async function renderBookmarks() {
     clearSkeletons(list);
   }
   surfaceRecovered(empty);
-  // A reload can drop a link that was ticked (deleted from its own ⋯, or by
-  // the bulk action just below), same prune renderLibraryDocuments does for
-  // libraryDocsSelection, and for the same reason: otherwise the bar's count
-  // goes on including a row that no longer exists.
-  const liveLinkIds = new Set(bookmarksCache.map((b) => b.id));
-  for (const id of [...libraryLinksSelection.keys()]) {
-    if (!liveLinkIds.has(id)) libraryLinksSelection.delete(id);
-  }
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
   nounCount.dock("library-links", bookmarksCache.length, "bookmark");
   //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
@@ -688,7 +681,6 @@ async function renderBookmarks() {
   LinkShelf.applyView();
   renderBookmarkGroupChips();
   filterBookmarks();
-  syncSelectbarCount("library-links", libraryLinksSelection.size);
 }
 
 function clearLibraryLinksSelection() {
@@ -747,37 +739,38 @@ renderBookmarks.file = {
 };
 
 async function deleteBookmarksWithUndo(links) {
-  const kept = links.map((b) => ({
-    url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
-    pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
-  }));
-  let deleted = 0;
+  const kept = [];
   for (const bookmark of links) {
     try {
       await apiJson(`/bookmarks/${bookmark.id}`, { method: "DELETE" });
-      deleted++;
+      const b = bookmark;
+      kept.push({
+        url: b.url, title: b.title, note: b.note, group_name: b.group_name, tags: b.tags || [],
+        pinned: Boolean(b.pinned), is_read: Boolean(b.is_read), icon: b.icon || "", color: b.color || "",
+      });
     } catch (err) {
       toast(err.message, true);
     }
   }
+  const deleted = kept.length;
   libraryLinksSelection.clear();
   const failed = links.length - deleted;
   if (failed) toast(`${nounCount(failed, "bookmark")} couldn't be deleted.`, true, { action: ["Reload the list", renderBookmarks] });
   await renderBookmarks();
   if (!deleted) return;
+  // Undo makes new rows, so Redo takes those by id: by address it took a second copy that was never deleted.
+  let made = [];
   const restore = async () => {
+    made = [];
     for (const body of kept) {
-      await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
+      const back = await apiJson("/bookmarks", { method: "POST", body: JSON.stringify(body) }).catch((e) => toast(e.message, true));
+      if (back) made.push(back.id);
     }
     await renderBookmarks();
   };
   const noun = deleted === 1 ? "bookmark" : "bookmarks";
   const action = pushUndo(`Deleted ${deleted} ${noun}`, restore, async () => {
-    // Redo finds the links again by address: their ids changed on restore.
-    const urls = new Set(kept.map((b) => b.url));
-    for (const live of bookmarksCache.filter((b) => urls.has(b.url))) {
-      await apiJson(`/bookmarks/${live.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-    }
+    for (const id of made) await apiJson(`/bookmarks/${id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
     await renderBookmarks();
   });
   toastAction(deleted === 1 ? "Bookmark deleted." : `${deleted} bookmarks deleted.`, "Undo", async () => {

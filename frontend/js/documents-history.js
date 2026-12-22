@@ -389,10 +389,14 @@
     empty.classList.add("hidden");
     dialog.showModal();
     list.appendChild(loadingLine("Loading the history…", "li"));
+    const id = String(currentDoc.id);
+    dialog.dataset.docId = id;
     let entries;
     try {
-      entries = await apiJson(`/documents/${currentDoc.id}/revisions`);
+      entries = await apiJson(`/documents/${id}/revisions`);
+      if (dialog.dataset.docId !== id) return;
     } catch (error) {
+      if (dialog.dataset.docId !== id) return;
       list.replaceChildren();
       const failed = document.createElement("li");
       failed.className = "muted";
@@ -716,6 +720,16 @@
     docHistoryContent.clear();
     docHistoryOpenDiff = null;
     $("doc-history-story")?.classList.add("hidden");
+  });
+
+  //: The panel does not block the page, so another document can open behind it: it kept listing the first one's versions,
+  //: and Restore, View and Changes asked the new document for them. It follows the document on screen, and closes with none.
+  document.addEventListener("doc-shown", (event) => {
+    const dialog = $("doc-history-dialog");
+    if (!dialog?.open || String(event.detail?.id || "") === dialog.dataset.docId) return;
+    $("doc-history-story")?.classList.add("hidden");
+    if (event.detail) openDocHistory();
+    else dialog.close();
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

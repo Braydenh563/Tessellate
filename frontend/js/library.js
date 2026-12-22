@@ -10,7 +10,7 @@
 async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   const grid = $("library-images-grid");
   const empty = $("library-images-empty");
-  if (!grid) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   const gen = ++libraryImagesGen;
   //: The grid is rebuilt from scratch on every render, so the view class has
   //: to be re-applied with it, the toggle is a property of the list, not of
@@ -48,6 +48,7 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   // regardless of its real mime.
   const attachments = await apiPagedList("/files/gallery", 200, { silent: true }).catch(() => []);
   if (gen !== libraryImagesGen) return;
+  if (renderLibraryImagesGallery.waits(grid, ifUnchanged)) return;
   clearSkeletons(grid);
   // **These two loops are load-bearing and were once silently lost.**
   // Reported: "none of the images and sketches are in the images library
@@ -71,12 +72,14 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     item.caption = item.caption || "";
     item.vision_ocr_text = item.vision_ocr_text || "";
   }
-  libraryImagesCache = [...(images || []), ...(attachments || [])];
+  const rows = [...(images || []), ...attachments];
   libraryImagesLoaded = true;
-  const fingerprint = libraryImagesFingerprint(libraryImagesCache);
+  const fingerprint = libraryImagesFingerprint(rows);
   const unchanged = fingerprint === libraryImagesSignature;
   libraryImagesSignature = fingerprint;
+  //: Kept before the cache is replaced: the tiles on screen act on the rows they were built from.
   if (unchanged && ifUnchanged === "skip") return;
+  libraryImagesCache = rows;
   if (!images && !attachments?.length) {
     grid.replaceChildren();
     if (!images && empty) surfaceFailed(empty, "your images", renderLibraryImagesGallery);
@@ -86,6 +89,22 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
   surfaceRecovered(empty);
   filterLibraryImagesGallery();
 }
+
+//: Every tile is rebuilt by a draw, so one asked for while a name, a description or a reading is being typed on
+//: a card waits for that field to close: an upload finishing took the field away and saved the half-typed name.
+//: Also true when there is no grid to draw.
+renderLibraryImagesGallery.waits = (grid, ifUnchanged) => {
+  if (!grid) return true;
+  const field = grid.querySelector(".library-image-caption-input, .library-image-rename-input, .library-image-ocr-input");
+  if (!field) return false;
+  const look = () => (field.isConnected ? wait() : renderLibraryImagesGallery({ ifUnchanged }));
+  const wait = () => {
+    clearTimeout(renderLibraryImagesGallery.waiting);
+    renderLibraryImagesGallery.waiting = setTimeout(look, 300);
+  };
+  wait();
+  return true;
+};
 
 // Filters `libraryImagesCache` against the search box's own value: the
 // filename *and* any OCR text found on the image (ROADMAP.md item 30d), so
@@ -263,12 +282,7 @@ function filterLibraryImagesGallery() {
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
   $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
-    ? ofKind.filter(
-        (i) =>
-          (i.original_name || "").toLowerCase().includes(query) ||
-          (i.ocr_text || "").toLowerCase().includes(query) ||
-          (i.caption || "").toLowerCase().includes(query)
-      )
+    ? ofKind.filter((i) => [i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)))
     : ofKind;
   //: Sorted last, on a copy. A copy because `ofKind` can *be*
   //: `libraryImagesCache` when nothing is filtered, and sorting in place would
@@ -276,6 +290,7 @@ function filterLibraryImagesGallery() {
   //: lightbox's own "N of M" and its prev/next, which index into the array
   //: this function hands them.
   const images = [...matched].sort(LIBRARY_MEDIA_SORTS[libraryMediaSort()]);
+  if (toggleLibrarySelection.keep(libraryMediaSelection, images, mediaRowKey)) syncLibraryMediaSelectbar();
   grid.replaceChildren();
   if (!ofKind.length) {
     empty?.classList.remove("hidden");
@@ -472,7 +487,8 @@ filterLibraryImagesGallery.steps = {
       const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
         toast(err.message, true)
       );
-      if (gone) pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
+      if (!gone) return; // refused, and said so: the tile stays
+      pushTokenUndo(`Deleted “${image.original_name}”`, [libraryMediaBinItem(image, endpoint, gone)], libraryMediaRepaint(answer.checked));
       //: The notes on screen are now out of date by exactly the edit the
       //: server just made, so they are refetched rather than left showing a
       //: picture that is gone from both the disk and the note.
@@ -811,7 +827,8 @@ filterLibraryImagesGallery.steps = {
       const cancel = () => finish(image.caption);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.caption || "")) return cancel();
+        const saved = image.caption || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           const updated = await analyseMediaRow(image, "caption", { text: next });
@@ -820,7 +837,7 @@ filterLibraryImagesGallery.steps = {
             caption_edited: updated.caption_edited,
           });
         } catch (error) {
-          setCaptionState(image.caption);
+          setCaptionState(saved);
           toast(error.message || voiceLine("failed", "save that caption"), true);
         }
       };
@@ -842,6 +859,7 @@ filterLibraryImagesGallery.steps = {
     const { captionBtn, captionText, image, setCaptionState, startEditingCaption, syncProvenance } = t;
     captionText.addEventListener("click", startEditingCaption);
     captionText.addEventListener("keydown", (event) => {
+      if (event.target !== captionText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingCaption();

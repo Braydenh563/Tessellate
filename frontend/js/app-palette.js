@@ -127,12 +127,20 @@
   //: opener, and a command that navigates (Recordings, Dictate, Count words, Translate) left it there, on a tab
   //: button of the page it had just left. Once the run has settled, a focus still on the opener, the tab bar or
   //: the body moves into the topmost open dialog or popup, else the shown page's first control.
+  //: Looked at again while a board or document arrives, until a key or a press; a hidden first control takes no focus.
   function paletteSettleFocus() {
-    setTimeout(() => {
-      if (document.activeElement !== document.body && !document.activeElement?.closest("#tab-bar")) return;
-      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter((el) => el.getClientRects().length && !el.closest("#palette-overlay"));
-      (open.pop() || document.querySelector("main [role=tabpanel]:not(.hidden)"))?.querySelector("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")?.focus({ preventScroll: true });
-    }, 350);
+    const own = new AbortController();
+    for (const kind of ["keydown", "pointerdown"]) document.addEventListener(kind, () => own.abort(), { capture: true, signal: own.signal });
+    const settle = (waits) => setTimeout(() => {
+      if (own.signal.aborted) return;
+      const lost = document.activeElement === document.body || document.activeElement?.closest("#tab-bar");
+      const drawn = (el) => el.getClientRects().length && !el.closest("#palette-overlay");
+      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter(drawn);
+      const page = lost && (open.pop() || [...document.querySelectorAll("main [role=tabpanel]:not(.hidden)")].find(drawn));
+      if (page) [...page.querySelectorAll("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")].find(drawn)?.focus({ preventScroll: true });
+      if (waits.length) settle(waits); else own.abort();
+    }, waits.shift());
+    settle([350, 650, 1000]);
   }
 
   async function openPalette(opts) {
@@ -170,7 +178,7 @@
     //: typing starts at once (the list is drawn right after, in the same turn).
     $("palette-input").focus();
     const first = early?.enter && paletteMatches(typed)[0];
-    if (first) return paletteRun(first);
+    if (first) return paletteEnter(first);
     //: The rest-state list kept from the last close is reused when the same rows would be drawn (L-general-521: a
     //: rebuilt window was +599 nodes, 270 ms of a 4x open); a typed query, or any row that moved, draws afresh.
     const kept = paletteView.query === "" && !typed && paletteView.rows.length && paletteView.rows.length <= PALETTE_WINDOW + PALETTE_WINDOW / 2 && paletteMatches("");
@@ -351,9 +359,9 @@
     //: commands (guesses by the search model) would only sit above it.
     const noteRows = paletteObjectRows(typed);
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
-    //: Three words or more is a note's opening, not a command's name: its notes lead (audit 1031 N13).
-    const sentence = noteRows.length && typed.split(/\s+/).length > 2;
-    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff];
+    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention it.
+    const lead = [typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
+    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
@@ -462,19 +470,18 @@
     if (!paletteGen.actsAsked) {
       paletteGen.actsAsked = true;
       apiJson("/read/acts", { silent: true })
-        .then((got) => {
-          paletteGen.acts = got.rows || [];
-          paletteRefresh();
-        })
+        .then((got) => { paletteGen.acts = got.rows || []; paletteRefresh(); })
         .catch(() => {});
     }
-    return (paletteGen.acts || []).map((act) => ({
-      group: "Say it in Chat",
-      label: `ph:lightning ${act.label}`,
-      about: act.help,
-      keywords: act.example,
-      run: () => paletteStartAct(act.stem || `${String(act.example || "").split(" ")[0]} `),
-    }));
+    const typed = $("palette-input").value.trim();
+    return (paletteGen.acts || []).map((act) => {
+      //: The verb is the row's other word, never the example's nouns: "harbor" put Delete a tag over the Harbor notes.
+      const verb = String(act.example || "").split(" ")[0];
+      const stem = act.stem || `${verb} `;
+      //: A sentence that begins as the act does goes to Chat as typed: only the act's first words did, the rest was lost.
+      const said = typed.split(/\s+/).length > 2 && [verb, stem.split(" ")[0]].some((w) => typed.toLowerCase().startsWith(`${w.toLowerCase()} `));
+      return { group: "Say it in Chat", label: `ph:lightning ${act.label}`, about: act.help, keywords: `${verb} ${act.stem || ""}`, run: () => paletteStartAct(said ? typed : stem) };
+    });
   }
 
   //: **What the typed sentence would do** (CHAT_PLAN B24: "remind me Tuesday 9am
@@ -604,7 +611,7 @@
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
     if (named.includes(phrase) || words.every((w) => named.includes(w))) return 2;
     if (things && meaningHolds(things, named)) return 2;
-    const about = `${named} ${paletteText(row.about)} ${paletteText(row.body)}`;
+    const about = `${named} ${paletteText(row.about).replace(/ for example: .*/, "")} ${paletteText(row.body)}`;
     if (words.every((w) => about.includes(w)) || (things && meaningHolds(things, about))) return 1;
     //: All but one of two or more things in its name ("what the ai remembers
     //: about me" is What it remembers): loose, so three at most, last.
@@ -660,7 +667,7 @@
     if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5 })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5, loose: s.score === 1 && !s.picked })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words
@@ -911,11 +918,22 @@
     } else if (event.key === "Enter") {
       const match = paletteShown()[paletteIndex];
       if (!match) return;
-      //: The row may focus an editor (New note), and the Enter went on into
-      //: it: measured, every note started from here began with a blank line.
+      //: The row may focus an editor (New note), and the Enter went on into it as a blank line.
       event.preventDefault();
-      paletteRun(match);
+      paletteEnter(match);
     }
+  }
+
+  //: **Enter pressed before a sentence was read waits for its reading**, under a second: "remind me to water plants
+  //: tomorrow at 9am" entered in one go ran the row that stood first until the reading came, and no reminder was made.
+  function paletteEnter(match) {
+    const input = $("palette-input"), asked = input.value;
+    if (paletteIndex || match.group === "Do it" || match.group === "Answer" || asked.trim().split(/\s+/).length < 3) return paletteRun(match);
+    Promise.race([quickAddSlots(input).catch(() => null), new Promise((done) => setTimeout(done, 900))]).then(() => {
+      if ($("palette-overlay").classList.contains("hidden") || input.value !== asked) return;
+      const first = paletteIndex ? paletteShown()[paletteIndex] : paletteMatches(asked)[0];
+      if (first) paletteRun(first);
+    });
   }
 
   // Reported live: arrowing past the visible rows left the selection off
