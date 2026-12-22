@@ -9837,3 +9837,18 @@ def test_a_form_in_an_answer_is_the_form_card():
     assert 'className = "field"' in js and "tool-confirm chat-form" in js
     assert "innerHTML" not in js and "insertAdjacentHTML" not in js
     assert 'lazyScript("/js/ask-form.js")' in (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+
+
+def test_a_filing_field_wears_its_label_above_its_row() -> None:
+    """Capture's labels sat in a loose left column with their controls wrapped raggedly under them (design pass,
+    2026-12-22). Each `.capture-field` is a label, then one row, and the label names what is under it."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    fields = re.findall(r'<div class="capture-field(?: [^"]*)?"([^>]*)>\s*<(label|span)([^>]*)>[^<]+</\2>\s*<div class="capture-field-row', page)
+    assert len(fields) == len(re.findall(r'class="capture-field[ "]', page)) == 3
+    for field, tag, label in fields:
+        assert "capture-field-label" in label
+        if tag == "label":
+            assert 'for="' in label
+        else:
+            named = re.search(r'id="([^"]+)"', label).group(1)
+            assert 'role="group"' in field and f'aria-labelledby="{named}"' in field

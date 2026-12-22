@@ -3595,9 +3595,6 @@ mark.lightbox-hit {
 .select-check {
   accent-color: var(--accent);
 }
-.entry-list li.selectable {
-  border-left: 3px solid var(--accent-soft);
-}
 /* An .action-menu that has to open somewhere other than down-and-right.
    The default (`right: 0; top: calc(100% + 4px)`) suits a kebab sitting in a
    card near the top of a page; the text-selection kebab can appear anywhere,

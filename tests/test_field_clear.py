@@ -151,3 +151,12 @@ def test_an_empty_box_turned_right_to_left_by_the_browser_reads_left_to_right_ag
     )
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
     assert json.loads(out) == ["auto", "auto", "rtl", None, "auto"]
+
+
+def test_the_inline_clear_stands_outside_the_line_gutter():
+    """The gutter's wrap is a row, so an anchor put in it stood left of the text: "Clear the note" measured x 256
+    where the box starts at 291 (1440), whenever the gutter mounted before this lazy file (2026-12-22)."""
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "field-clear.js").read_text(encoding="utf-8")
+    assert '(field.closest(".gutter-wrap") || field).before(anchor);' in src

@@ -1575,10 +1575,10 @@ input.md-task-inline:disabled,
 }
 /* The notes list's cards only (the owner: "at least 4 note cards above the
    fold" at 1093x614), not reminders, backups or sessions, and not the rows
-   view's own tuned padding. --space-2 each way: the owner at release, "a
+   view's own tuned padding. --space-3 each way: the owner at release, "a
    slightly larger top margin". */
 #entry-list:not(.is-rows) li {
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-5);
   /* 0.15rem read as cards touching (the owner at release: "a slightly
      larger gap between notes"). */
   margin-bottom: var(--space-3);
@@ -1586,6 +1586,13 @@ input.md-task-inline:disabled,
      token for border, fill and corner). */
   background: var(--card);
   border-radius: var(--radius-lg);
+}
+/* A laptop's short window keeps the tight card: four whole notes above the
+   fold at 1093x614 is the owner's gate (L-ui-modernisation-504). */
+@media (min-width: 600px) and (max-height: 720px) {
+  #entry-list:not(.is-rows) li {
+    padding-block: var(--space-2);
+  }
 }
 /* The edge at (0,1,1), so a thread child's own edge still wins. */
 .entry-list:where(#entry-list:not(.is-rows)) li {
@@ -2747,24 +2754,17 @@ button:not(.ghost) > .spinner {
   color: var(--ink);
 }
 /* A connection is its chip and one quiet menu (INBOX 319). The menu's
-   opener is the recipe's own `.icon-only` small button, shown on approach
-   like the rest of a card's actions and always on touch. */
+   opener is the recipe's own `.icon-only` small button: always drawn on
+   touch, and with a mouse laid over the pill's end while the pill is pointed
+   at, so at rest a pill ends where its words do (it kept 24px blank). */
 .link-connection {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
 }
-#entry-list .link-connection > .menu-wrap {
-  opacity: 0;
-  transition: opacity var(--ui-base) var(--ease-out);
-}
-#entry-list li:hover .link-connection > .menu-wrap,
-#entry-list li:focus-within .link-connection > .menu-wrap {
-  opacity: 1;
-}
-
 #entry-list .link-connection {
+  position: relative;
   gap: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -2896,17 +2896,6 @@ li.link-source {
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
-}
-/* The Capture form's pre-save tag-suggestion row (app.js's
-   scheduleCaptureTagSuggestions) sits between the tags input and the
-   "Add to document" row below it: `.recent`'s own margin-top gives it a
-   gap above, but nothing gave it one below, so it read as glued to the row
-   after it. Scoped to this one id rather than widening `.recent` itself,
-   which other pages reuse (the reevaluate tag row, the dashboard's "recent"
-   box, the graph legend) in layouts already spaced by their own next
-   sibling's margin. */
-#entry-tag-suggestions {
-  margin-bottom: var(--space-3);
 }
 /* --- Ask history: the personal-notes-browser panel (§ROADMAP item 6) ------
    Every notes-only question the Ask box has answered, searchable and

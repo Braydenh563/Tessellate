@@ -1710,15 +1710,12 @@ math .math-xcancel {
   margin-bottom: 0;
 }
 
-.notes-tidy > .tab-badge {
-  position: absolute;
-  /* Above the glyph, not on it: at -space-1 the 12px badge reached 3px into the broom's 15.6px box
-     (45 of 293 px2 at 1440, audit H-2); lifted so its bottom edge is at or above the glyph's top. */
-  top: calc(-1 * var(--space-3));
-  right: calc(-1 * var(--space-1));
+#notes-tidy > .tab-badge {
+  /* Beside the word, in the row: hung off the glyph's corner it crossed the
+     dock's edge, and a broom with a floating "41" said nothing. */
   margin-left: 0;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   pointer-events: none;
 }
 
