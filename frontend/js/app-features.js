@@ -1,10 +1,6 @@
-// app-features.js: the rows "Tools and features" lists, as data. Moved out
-// of dashboard.js (Brief bootdiet, 2026-10-10): about 195 lines of strings the
-// first screen never reads. Lazy (app.js `LAZY_MODULES.appPalette`); the
-// palette's bundle names it too, so `paletteFeatureRows` always finds it, and
-// `openFeatures`, Quick access and `paletteAbouts` (below) wait
-// for it. It is not a `LAZY_ENTRY_POINTS` stand-in on purpose: its callers read
-// the array straight away, and a stand-in returns a promise.
+// app-features.js: the rows "Tools and features" lists, the palette's registry and the Quick access row that reads it,
+// as data the first screen never needs. Lazy (app.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
+// `openFeatures` and `paletteAbouts` (below) wait for it. Not a `LAZY_ENTRY_POINTS` stand-in: callers read the array at once.
 //: What the palette caught from the field it was opened over (`paletteCaught`,
 //: app-palette.js, lazy): nothing yet when that file is not in, so a caller
 //: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
@@ -280,12 +276,9 @@ function catalogueRun(row) {
   return { ...row, run };
 }
 
-//: **Every palette row is in the catalogue** (audit 1031 Z3): "Count words",
-//: "Translate this", "Private chat", "Open the bin" and about fifty more were
-//: in the palette and not in "Tools and features", which is the answer to
-//: "where is". The rows the hand-written groups above have no line for (by
-//: name, or by the place they reveal) join one derived group, so a command
-//: added to `paletteCommands` is listed with no second edit.
+//: **Every palette row is in the catalogue** (audit 1031 Z3): about fifty ("Count words", "Open the bin") were
+//: in the palette and not in "Tools and features". Rows the groups above have no line for (by name, or by the
+//: place they reveal) join one derived group, so a command added to `paletteCommands` needs no second edit.
 function featureCommandRows(groups) {
   const names = new Set();
   const places = new Map();
@@ -355,10 +348,8 @@ function renderToolShortcutList(list) {
 //: The palette's filter rows (a property of `paletteCommands`, not a shared name): the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
 paletteCommands.filterRows = function () {
   return [
-    ["ph:star Show favourites", "is:favourite"],
-    ["ph:tag Show untagged notes", "is:untagged"],
-    ["ph:lock Show private notes", "is:private"],
-    ["ph:link Show linked notes", "is:linked"],
+    ["ph:star Show favourites", "is:favourite"], ["ph:tag Show untagged notes", "is:untagged"],
+    ["ph:lock Show private notes", "is:private"], ["ph:link Show linked notes", "is:linked"],
     ["ph:check-square Show filings to check", "is:review"],
   ].map(([label, query]) => ({
     label,
@@ -367,13 +358,6 @@ paletteCommands.filterRows = function () {
   }));
 };
 
-//: **The palette's registry, and the Quick access row that reads it** (boot diet
-//: 3, 2026-11-01): `paletteCommands` and the dashboard's Quick access draw were
-//: 5 KB and 3 KB gzipped of boot script that only a dashboard draw, the palette
-//: and the lists of what the app can do read. `renderQuickLinks` is a
-//: `LAZY_ENTRY_POINTS` stand-in (bundle `featureRows`, nobody reads its return),
-//: so the dashboard draws the tiles once this file is in, as it did before when
-//: it waited for `featureCatalog`.
 //: The bell's count in words, for the palette's Open notifications row (L693).
 function notificationsUnreadSaid() {
   const readAt = notificationsReadAt();
@@ -381,6 +365,16 @@ function notificationsUnreadSaid() {
   const n = storedNotifications().filter((item) => isNotificationUnread(item, readAt, forced)).length;
   return n ? `${n} unread.` : "All caught up.";
 }
+
+//: Paper, lists brought in, notes brought back, what changed. Here: Quick access loads this file without palette-objects.
+paletteCommands.keepRows = () => [
+  { label: "ph:newspaper What's new", reveal: "whats-new", keywords: "whats what is new what changed changes changelog release notes latest features after update version history", about: "What changed in each version, newest first." },
+  { label: "ph:printer Print the calendar", reveal: "timeline-print", keywords: "print month week day paper pdf hard copy planner wall", about: "The month, week or day on screen, on paper or as a PDF." },
+  { label: "ph:printer Print the tasks", reveal: "tasks-print", keywords: "print to do list todo checklist paper pdf hard copy", about: "Notes, Tasks as a list with boxes to tick by hand." },
+  { label: "ph:printer Print the reminders", reveal: "reminders-print", keywords: "print reminders list due paper pdf hard copy", about: "The reminders you see, by when they are due." },
+  { label: "ph:check-square Bring in a task list", reveal: "set-import-tasks", keywords: "import todoist tasks csv to do list asana ticktick from another app", about: "A Todoist export, or any CSV with a name, a date and a project." },
+  { label: "ph:clock-counter-clockwise Take one note back from a backup", reveal: "set-backups", keywords: "restore recover lost old note look inside backup previous version", about: "Look inside, in a backup’s menu, finds the note and brings it back." },
+];
 
 //: The dashboard hero's own menu (dash-hero.js), from anywhere.
 paletteCommands.hero = () =>
@@ -464,7 +458,7 @@ function paletteCommands() {
     { label: "ph:lightning Quick note", about: "A note saved without leaving this page.", chord: "quickNote", act: () => openQuickNote() },
     { label: "ph:clipboard-text Paste as a note", about: "What you copied, saved as a new note.", chord: "pasteNote", act: () => pasteClipboardAsNote() },
     { label: "ph:file-text New document", reveal: "doc-new", chord: "newDocument" },
-    { label: "ph:upload-simple Upload a file", keywords: "add picture image photo pdf video import library", about: "A picture, a PDF or any file, added to your Library.", act: () => ensureModule("libraryAdd").then(() => addLibraryFiles.pick()) },
+    { label: "ph:calendar-plus Import a calendar (.ics)", keywords: "ics calendar import events outlook google apple reminders file", about: "Events from another calendar become reminders, with Undo.", reveal: "reminders-import-ics" }, { label: "ph:calendar-blank Export reminders to a calendar (.ics)", keywords: "ics calendar export download events", about: "Every open reminder in this space, one file.", reveal: "reminders-export-ics" }, { label: "ph:clock-counter-clockwise Restore a full backup", keywords: "restore backup recover bundle zip everything back", about: "Bring back a whole notebook from a backup file.", reveal: "restore-bundle" }, { label: "ph:power Start with the computer", keywords: "startup autostart boot login sign in launch automatically", about: "Run in the background when you sign in, so reminders ring.", reveal: "start-with" }, { label: "ph:text-aa Text size", keywords: "font size bigger smaller larger zoom accessibility", about: "How big the app's words are drawn.", reveal: "text-size" }, { label: "ph:upload-simple Upload a file", keywords: "add picture image photo pdf video import library", about: "A picture, a PDF or any file, added to your Library.", act: () => ensureModule("libraryAdd").then(() => addLibraryFiles.pick()) },
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },

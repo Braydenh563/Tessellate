@@ -700,7 +700,12 @@
   wire("pref-week-start").addEventListener("change", (e) => setPreference("week_start", e.target.value));
   for (const [id, key] of [["pref-briefing-frequency", "briefing_frequency"], ["pref-briefing-time", "briefing_time"]]) wire(id).addEventListener("change", (e) => e.target.value && setPreference(key, e.target.value));
   wire("pref-date-order").addEventListener("change", (e) => setPreference("date_order", e.target.value));
-  wire("pref-time-format").addEventListener("change", (e) => setPreference("time_format", e.target.value));
+  //: The lists already on screen are drawn again in the new form (L-general-4738).
+  wire("pref-time-format").addEventListener("change", (e) =>
+    setPreference("time_format", e.target.value).then(() => {
+      loadReminders();
+      window.paintTimeline?.();
+    }));
   wire("pref-before-includes-day").addEventListener("change", (e) => setPreference("before_includes_day", e.target.checked));
   wire("pref-birthday").addEventListener("change", (e) => setPreference("birthday", e.target.value));
   wire("pref-season-hemisphere").addEventListener("change", (e) => setPreference("season_hemisphere", e.target.value));

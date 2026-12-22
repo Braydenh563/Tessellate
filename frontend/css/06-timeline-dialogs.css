@@ -3454,6 +3454,10 @@ aside[data-resizable="1"] {
   flex-shrink: 0;
   gap: var(--space-2);
 }
+/* The strip's own margin gives back its ring room, so the list's sort heads stood against the chips on a phone (0px, gaps.js). */
+.timeline-recall.timeline-recall {
+  margin-block-end: var(--space-1);
+}
 .timeline-recall.is-held {
   min-height: calc(max(var(--control-h), var(--target-min)) + 2 * var(--ring-room));
 }
@@ -3563,6 +3567,8 @@ aside[data-resizable="1"] {
   color: var(--muted);
 }
 .timeline-day-num {
+  /* A minimum width lets a tight row squeeze the circle under its number (3px over at 1024 in a wide system font). */
+  flex: none;
   display: inline-grid;
   place-items: center;
   min-width: var(--space-8);

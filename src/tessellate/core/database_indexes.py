@@ -166,6 +166,8 @@ class IndexesMixin:
         # foreign keys too: deleting a category looks both tables up by it.
         ("ix_documents_category_id", "documents (category_id)"),
         ("ix_media_uploads_category_id", "media_uploads (category_id)"),
+        ("ix_attachments_category_id", "attachments (category_id)"),
+        ("ix_recordings_category_id", "recordings (category_id)"),
         # `Attachment.entry_id`, same gap: an unindexed ForeignKey, searched
         # both singly (a note opening its own attachments) and via `IN (...)`
         # over a page of notes (`/library`'s thumbnail lookup,

@@ -441,7 +441,7 @@
     if (!texts.length) return;
     const content = texts.length === 1 ? texts[0] : texts.map((t) => `- ${t.replace(/\n+/g, " ")}`).join("\n");
     try {
-      const note = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content, tags: [] }) });
+      const note = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content, tags: [], defer_filing: true }) });
       wbPushUndo({ action: "noteMade", entryId: note.id });
       await refreshEntries([note.id]).catch(() => {});
       toast("Note made.", "info", { action: ["Open it", () => flashEntry(note.id)] });

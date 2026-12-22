@@ -1406,6 +1406,9 @@ body.graph-fullscreen-on .sidebar-panel {
   font-size: var(--text-sm);
   margin: var(--space-2) 0 0;
 }
+.palette-hint-more {
+  margin-inline-start: var(--space-1);
+}
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {
   header {

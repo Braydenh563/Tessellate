@@ -14,7 +14,7 @@ CSS = (ROOT / "frontend" / "css" / "file-preview-lazy.css").read_text(encoding="
 
 
 def test_the_pane_loads_after_the_list_and_only_for_files():
-    assert 'LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/file-preview.js"];' in app_js_text()
+    assert 'LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];' in app_js_text()
     view = frontend_text("library-docs-images.js")
     assert 'if (files) setTimeout(() => ensureModule("filePreview"), 0);' in view
     assert "filterLibraryImagesGallery.drawn?.(images);" in frontend_text("library.js")

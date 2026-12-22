@@ -211,6 +211,7 @@ HELP_TOPICS: list[dict] = [
             "digest",
             "my day",
             "what changed today",
+            "how do i see what changed",  # longer than the release list's "what changed"
             "quiet topics",
         ),
         "body": (
@@ -566,7 +567,7 @@ HELP_TOPICS: list[dict] = [
             "model by task",
         ),
         "body": (
-            "You do not need to use a model: without one, Atlas answers from your notes. Connect one in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
+            "You do not need to use a model: without one, Atlas answers from your notes. Connect a model in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
             "## Connect one\n- Any OpenAI-compatible server works, not just Ollama, LM Studio, llama-server, Jan, vLLM.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"

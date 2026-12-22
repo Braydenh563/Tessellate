@@ -75,8 +75,10 @@
       SEMANTIC_NOTICE.note = null;
       return;
     }
-    if (SEMANTIC_NOTICE.shown) return;
+    //: Asked once: unanswered, it covered the corner at every start (L-general-4742). Settings keeps the switch.
+    if (SEMANTIC_NOTICE.shown || (!moved && prefs.get("semantic-offer-shown", null))) return;
     SEMANTIC_NOTICE.shown = true;
+    prefs.set("semantic-offer-shown", "1");
     const note = document.createElement("div");
     note.className = "toast semantic-install-toast";
     const text = document.createElement("span");

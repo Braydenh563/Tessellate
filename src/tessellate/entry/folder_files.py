@@ -140,11 +140,30 @@ def kept(session, spaces: dict, gone: set[int], leave_private: bool) -> Kept:  #
     return Kept(*out, held_back=sum(map(len, rows)) - sum(map(len, out)))
 
 
+def take_note_files(session, entry: database.Entry, text: str, archive: zipfile.ZipFile, taken: set[str]) -> str:  # noqa: ANN001
+    """The note's pictures and attached files into the zip, and its words pointed at them (L-general-4798).
+    A file that does not open (a private one, the vault locked) is left, and its address with it."""
+    data = deps.get_config().data_dir
+    for name in set(manager_text.MEDIA_NAME_RE.findall(text)):
+        member = f"media/{name}"
+        if member in taken or copy_plain(archive, data / "media" / name, member):
+            taken.add(member)
+    text = pointed(text, "note/", {m.removeprefix("media/") for m in taken if m.startswith("media/")})
+    links = []
+    for row in session.scalars(select(database.Attachment).where(database.Attachment.entry_id == entry.id).order_by(database.Attachment.id)):
+        #: A private note's file keeps its stored name: the real one says what it is about.
+        shown = row.stored_name if entry.is_private else re.sub(r"[^\w.-]+", "-", row.filename).strip("-.") or row.stored_name
+        member = f"attachments/{row.id}-{shown}"
+        if copy_plain(archive, deps.get_config().uploads_dir / row.stored_name, member):
+            links.append(f"- [{shown}](../{member})")
+    return f"{text}\nFiles:\n" + "\n".join(links) + "\n" if links else text
+
+
 def _category_names(session) -> dict:  # noqa: ANN001
     return {c.id: c.name for c in session.scalars(select(database.Category))}
 
 
-def _copy(archive: zipfile.ZipFile, path: Path, member: str) -> bool:
+def copy_plain(archive: zipfile.ZipFile, path: Path, member: str) -> bool:
     """The file's plain bytes into the zip, a step at a time. False when it is gone or does not open."""
     if not path.is_file():
         return False
@@ -167,7 +186,7 @@ def _files_out(archive: zipfile.ZipFile, folder: str, records: list[dict], missi
     for record in records:
         member = f"{folder}{record['filename']}"
         archive.writestr(f"{member}.json", json.dumps(record, ensure_ascii=False, indent=1))
-        if not _copy(archive, _where(folder) / Path(record["filename"]).name, member):
+        if not copy_plain(archive, _where(folder) / Path(record["filename"]).name, member):
             missing.append(member)
     return len(records)
 

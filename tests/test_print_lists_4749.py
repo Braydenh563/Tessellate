@@ -153,7 +153,7 @@ def test_each_menu_has_print_and_its_file_loads_on_the_press():
     assert 'printLists: ["printList"]' in entries
     for name in ("timeline-print", "tasks-print", "reminders-print"):
         assert f'"{name}": {{' in frontend_text("reveal-targets.js")
-        assert f'reveal: "{name}"' in frontend_text("palette-objects.js")
+        assert f'reveal: "{name}"' in frontend_text("app-features.js")
 
 
 def test_a_sheets_own_start_is_not_kept_for_the_next_document():

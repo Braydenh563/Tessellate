@@ -27,5 +27,8 @@ def test_save_file_itself_confirms_on_both_paths():
     body = (JS / "skills.js").read_text(encoding="utf-8")
     start = body.index("async function saveFile(")
     body = body[start : body.index("\n}\n", start)]
-    assert "toastAction(`Saved to ${saved.path}`" in body
+    #: The desktop's toast is `saveFile.tell`, shared with the print dialog, just above.
+    assert "saveFile.tell(saved);" in body
+    tell = (JS / "skills.js").read_text(encoding="utf-8").split("saveFile.tell = (saved) => {", 1)[1].split("\n};", 1)[0]
+    assert "toastAction(`Saved to ${saved.path}`" in tell
     assert "Downloaded ${filename} to your browser's downloads" in body

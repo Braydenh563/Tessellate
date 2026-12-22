@@ -51,7 +51,7 @@
         const d = stance.y - y + (stance.alt || 0) * 10;
         //: A little along the edge is still "below": the nearest free place
         //: within 96px of where it was let go.
-        const spot = fits(stance) ? stance : nameMarkBuddyStepAside({ ...stance }, nameMarkBuddyYoursObstacles(obstacles, { ...stance, edge }));
+        const spot = fits(stance) ? stance : nameMarkBuddyStepAside({ ...stance, edge }, nameMarkBuddyYoursObstacles(obstacles, { ...stance, edge }));
         if (Math.abs(spot.x - sx) > 96 || !fits(spot)) continue;
         if (!fall || d < fall.d) fall = { kind: "yours", ...spot, edge, d, falls: true };
       }

@@ -33,6 +33,9 @@ def test_slim_leaves_out_the_defaults_and_full_is_unchanged(client):
     linked = client.post(f"/entries/{a['id']}/links", json={"target_id": b["id"]})
     assert linked.status_code == 200
     with deps.get_db().session() as session:
+        #: Linking touches the source; a second ticking over between the two writes made `alpha` look edited.
+        made = session.get(Entry, a["id"])
+        made.updated_at = made.created_at
         row = session.get(Entry, b["id"])
         row.graph_pin_x, row.graph_pin_y, row.pinned = 1.5, 2.5, True
         session.commit()

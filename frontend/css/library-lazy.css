@@ -6523,7 +6523,6 @@ textarea.has-gutter {
   }
   .wb-map-strip .stepper-unit {
     min-width: 1.5rem;
-    padding-inline: 0;
   }
 }
 
@@ -16112,8 +16111,8 @@ input[type="color"].wb-mixed {
 }
 /* The documents list's head holds its controls beside "Recent" on ONE row at every sidebar width (the owner,
    2026-11-11: the tools had wrapped under the word at 260; before that, 2026-11-05, they had to never overlap).
-   Narrower sidebars shed, in order: the New word (under 16rem of sidebar content), then the help, template and
-   diagram buttons into the head's ⋯ (under 14.5rem), so the row never wraps and never overlaps. */
+   Narrower sidebars shed, in order: the help, template and diagram buttons into the head's ⋯ (up to 18.25rem
+   of sidebar content), then the New word (under 14rem), so the row never wraps at normal text. */
 #doc-sidebar-list > .sidebar-head {
   flex-wrap: nowrap;
 }
@@ -16748,7 +16747,7 @@ input[type="color"].wb-mixed {
 .doc-sidebar .doc-head-more {
   display: none;
 }
-@container doc-sidebar (width <= 16rem) {
+@container doc-sidebar (width <= 18.25rem) {
   .doc-sidebar .doc-head-more {
     display: inline-flex;
   }
@@ -16895,7 +16894,10 @@ input[type="color"].wb-mixed {
   flex: 0 1 auto;
   min-width: 0;
   gap: var(--space-1);
-  margin-inline-end: var(--space-2);
+  /* The strip clips (it scrolls sideways), so a crumb's focus ring gets its room inside, and the row keeps its height. */
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
+  margin-inline-end: calc(var(--space-2) - var(--ring-room));
 }
 .doc-crumbs > .doc-crumb {
   min-width: 0;
@@ -18077,6 +18079,7 @@ input[type="color"].wb-mixed {
 .library-image-frame ~ .library-image-actions {
   grid-area: 2 / 1 / span 2;
   place-self: start end;
+  margin-block-start: var(--space-1);
   opacity: 0;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
@@ -18101,6 +18104,7 @@ input[type="color"].wb-mixed {
 
 .library-image-meta {
   grid-area: 3 / 1;
+  margin-block-start: var(--space-1);
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -18170,8 +18174,12 @@ button.library-image-text:is(:hover, :focus-visible) {
   min-width: 0;
 }
 
+.library-image-frame ~ .library-image-fields {
+  margin-block-start: var(--space-1);
+}
+
 .library-image-frame ~ .library-image-fields .library-image-caption {
-  padding-block: var(--space-1) 0;
+  padding-block: 0;
   font-size: var(--text-sm);
 }
 
@@ -18187,7 +18195,7 @@ button.library-image-text:is(:hover, :focus-visible) {
   .library-image-frame ~ .library-image-meta {
     flex-wrap: wrap;
     align-self: start;
-    row-gap: 0;
+    row-gap: var(--space-1);
   }
 }
 
@@ -18677,7 +18685,8 @@ button.library-image-text:is(:hover, :focus-visible) {
 @media (min-width: 1100px) {
   /* A group's sticky head stops under the bar, not behind it: with groups side by side it says which one you are in. */
   .library-view-section .contents-heading {
-    top: 2.75rem;
+    /* The bar's own height (a control, its padding and edge) and the least gap above and below it: a typed height left the head 6px under it. */
+    top: calc(var(--control-h) + 1rem + 2px + 2 * var(--space-1));
   }
 }
 

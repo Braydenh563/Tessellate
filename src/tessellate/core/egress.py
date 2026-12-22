@@ -441,7 +441,7 @@ def _hook(event: str, args: tuple) -> None:
         return
     if _lock_state["on"]:
         _refuse_if_locked(event, args)
-    if event == "socket.connect":
+    if event == "socket.connect" and args:
         for watcher in _connect_watchers:
             watcher(args[0])
     try:

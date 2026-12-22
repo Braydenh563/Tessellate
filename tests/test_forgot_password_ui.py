@@ -42,8 +42,8 @@ def test_the_link_shows_on_the_unlock_only():
     """By the overlay's mode, in CSS (app.js is at its gzip ratchet), and the
     open card takes the lock card's place."""
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    assert '#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-screensaver, #lock-forgot-card),' in css
-    assert "#lock-overlay:has(#lock-forgot-card:not(.hidden)) #lock-card {\n  display: none;" in css
+    off = "".join(f'#lock-overlay:not([data-mode="unlock"]) {one},\n' for one in ("#lock-forgot", "#lock-screensaver", "#lock-forgot-card"))
+    assert off + "#lock-overlay:has(#lock-forgot-card:not(.hidden)) #lock-card {\n  display: none;" in css
 
 
 def test_the_card_offers_both_paths_and_the_command():

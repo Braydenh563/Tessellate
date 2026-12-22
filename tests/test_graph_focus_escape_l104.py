@@ -37,5 +37,5 @@ def test_escape_on_the_map_leaves_focus_mode_before_it_leaves_the_map():
 
 def test_the_help_says_so():
     body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "graph")
-    assert "and Show all, or Esc on the map, returns." in body
-    assert "the chip by the count says which note." in body
+    assert "Show all, or Esc on the map, returns." in body
+    assert "the chip beside the count names it." in body

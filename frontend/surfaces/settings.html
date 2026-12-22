@@ -3156,7 +3156,7 @@
                 </select>
               </div>
               <div class="setting-row">
-                <div class="setting-label">
+                <div class="setting-label" data-synonyms="format date">
                   <span><label for="pref-date-order">Dates like 3/4 mean</label></span>
                   <small class="muted">In searches, questions and answers.</small>
                 </div>
@@ -4510,6 +4510,15 @@
                   <input id="import-memorymap-file" type="file" accept=".zip" class="hidden"
                   aria-label="Choose a notebook folder export" title="Choose a notebook folder export">
                   <button id="import-memorymap" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a Tessellate folder</button>
+                </div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>A calendar (.ics)</span>
+                  <small class="muted">Its events become reminders, with Undo. The same as in Reminders.</small>
+                </div>
+                <div class="row setting-control">
+                  <button id="import-calendar" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a calendar</button>
                 </div>
               </div>
               <p id="import-app-status" class="status" role="status" aria-live="polite"></p>
@@ -6125,7 +6134,7 @@
                   </div>
                 </div>
                 <div class="setting-row is-act" id="start-with-row">
-                  <div class="setting-label">
+                  <div class="setting-label" data-synonyms="startup autostart boot login">
                     <span id="start-with-name">Start with this computer</span>
                     <small class="muted">In the background when you sign in, with no window, so reminders still ring.</small>
                   </div>

@@ -108,6 +108,17 @@ def code_literal_urls() -> list[str]:
     return list(found)
 
 
+def screensaver_urls(entries_js: str, list_js: str) -> list[str]:
+    """The screensaver's files are named by word, not by path: the drawing set in lazy-entries.js
+    and each scene's `files` in screensaver-list.js. Both loaders build `/js/screensaver-<word>.js`."""
+    draw = re.search(r"LAZY_MODULES\.screensaverDraw = \[([^\]]*)\]\.map", entries_js)
+    scenes = re.findall(r'"files": \[([^\]]*)\]', list_js)
+    if not draw or not scenes:
+        raise ValueError("the screensaver's file words were not found in lazy-entries.js and screensaver-list.js")
+    words = re.findall(r'"([a-z0-9-]+)"', ",".join([draw[1], *scenes]))
+    return [f"/js/screensaver-{word}.js" for word in dict.fromkeys(words)]
+
+
 def page_urls(html: str) -> list[str]:
     return list(dict.fromkeys(_PAGE_REF.findall(html)))
 
@@ -117,6 +128,7 @@ def asset_urls() -> list[str]:
     app_js = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
     entries_js = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     urls = lazy_module_urls(app_js, entries_js) + code_literal_urls() + list(EXTRA_ASSETS)
+    urls += screensaver_urls(entries_js, (FRONTEND / "js" / "screensaver-list.js").read_text(encoding="utf-8"))
     # The other pages (the capture window, the web clipper) and theirs.
     for page in sorted(FRONTEND.glob("*.html")):
         if page.name == "index.html":

@@ -6700,6 +6700,7 @@ select {
 /* A finished job's Logs button stays top right on one line (BACKLOG). */
 #task-history .entry-meta {
   flex-wrap: nowrap;
+  margin-block-end: var(--space-1);
 }
 
 /* --- one line of facts: a note's meta row -----------------------------------

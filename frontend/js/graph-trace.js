@@ -732,6 +732,13 @@ function graphColourMode() {
   return GRAPH_COLOUR_RULES.includes(value) ? value : "category";
 }
 
+//: Until a colouring is chosen, fewer than two categories colour by first tag: one grey said nothing (L-general-4732).
+graphColourMode.first = (nodes) => {
+  if (prefs.get("graph-colour", null)) return;
+  const used = new Set(nodes.map((n) => n.category).filter((c) => c && c !== "Uncategorised"));
+  $("graph-colour").value = used.size < 2 && nodes.some((n) => n.tags?.length) ? "tag" : "category";
+};
+
 // --- Groups: a saved search painted one colour (GRAPH_PLAN Phase 3) -------------
 const GRAPH_GROUPS_KEY = "graph-groups";
 

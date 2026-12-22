@@ -4,7 +4,8 @@ from tests._app_js import frontend_text
 
 
 def _tail():
-    js = frontend_text("library.js")
+    # The one file that holds it: the joined library.js goes on into files that load scripts for their own reasons.
+    js = frontend_text("library-contents-more.js")
     return js[js.index("//: **The first document open's bytes come before the open**") :]
 
 

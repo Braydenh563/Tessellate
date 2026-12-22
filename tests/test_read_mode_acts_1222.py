@@ -107,10 +107,14 @@ def test_a_wrapped_item_hangs_under_its_words():
     css = (CSS_DIR / "01-forms-settings.css").read_text(encoding="utf-8")
     rule = css.split("\n.md-task {")[1].split("}")[0]
     assert "padding-inline-start: 1.6em;" in rule
-    assert (
-        "margin-inline-start: -1.6em;"
-        in css.split(".md-task > :is(input:first-child, .cm-md-task-hit:first-child, ul, ol) {")[1].split("}")[0]
-    )
+    #: One line each: `:where(x):is(x, …)` is that child itself.
+    pulled = ",\n".join((
+        ".md-task > :where(input:first-child):is(input:first-child, .cm-md-task-hit:first-child)",
+        ".md-task > .cm-md-task-hit:first-child",
+        ".md-task > :where(ul):is(ul, .cm-md-task-hit:first-child)",
+        ".md-task > :where(ol):is(ol, .cm-md-task-hit:first-child)",
+    ))
+    assert "margin-inline-start: -1.6em;" in css.split(pulled + " {")[1].split("}")[0]
 
 
 @node

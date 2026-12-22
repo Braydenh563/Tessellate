@@ -62,12 +62,13 @@ def test_every_board_is_listed_with_its_kind_and_items(ask, client, question):
 
 
 @pytest.mark.parametrize(("question", "said"), [
-    ("how many boards do I have", "Three boards."), ("how many boards have I made", "Three boards."),
-    ("number of boards", "Three boards."), ("how many boards are there", "Three boards."), ("count my boards", "Three boards."),
-    ("how many mind maps do I have", "One mind map."), ("how many mind maps have I made", "One mind map."),
-    ("how many whiteboards do I have", "Two whiteboards."), ("how many whiteboards have I made", "Two whiteboards."),
+    ("how many boards do I have", "You have 2 boards and 1 mind map."), ("how many boards have I made", "You have 2 boards and 1 mind map."),
+    ("number of boards", "You have 2 boards and 1 mind map."), ("how many boards are there", "You have 2 boards and 1 mind map."), ("count my boards", "You have 2 boards and 1 mind map."),
+    ("how many mind maps do I have", "You have 1 mind map."), ("how many mind maps have I made", "You have 1 mind map."),
+    ("how many whiteboards do I have", "You have 2 boards."), ("how many whiteboards have I made", "You have 2 boards."),
 ])
 def test_a_count_of_boards_says_the_kind_asked(ask, client, question, said):
+    # The sentence is the Statistics page's (owner, 2026-12-22: one number in both boxes): every kind the word holds.
     _boards(client)
     _has(ask(question), (said,), ())
 

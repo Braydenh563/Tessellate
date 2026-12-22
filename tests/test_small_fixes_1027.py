@@ -103,8 +103,9 @@ def test_a_connector_drag_never_leaves_the_delete_target_up():
     and a card dropped on the target is still deleted."""
     js = frontend_text("whiteboard.js")
     assert 'd._gesture = d._dragOriginalD == null ? null : wbBeginGesture(() => wbRestoreMove("sketch", d), true);' in js
-    net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):][:160]
-    assert "if (wbGesture?.move) wbGesture = null;" in net and "wbTrashHide();" in net
+    net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):].split("}), true);", 1)[0]
+    #: Only when a drag has made the target: its file may not be in yet on a press while the board loads.
+    assert "if (wbGesture?.move) wbGesture = null;" in net and "\n  if (wbTrash.el) wbTrashHide();\n" in net
 
 
 def test_board_thumbnails_are_not_faded_by_the_minimap_card_fill():

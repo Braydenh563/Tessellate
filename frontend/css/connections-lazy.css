@@ -83,6 +83,7 @@
 .connection-rows > .doc-backlink-context,
 .connection-rows > .doc-backlink-foot {
   padding-left: calc(var(--space-3) + 1.25rem + var(--space-3));
+  margin-block: var(--space-1);
 }
 
 .connection-rows > .doc-backlink-foot {

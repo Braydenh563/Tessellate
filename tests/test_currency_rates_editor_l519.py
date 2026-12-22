@@ -54,7 +54,7 @@ def test_settings_has_the_editor_and_says_where_it_is():
     for needed in ('id="currency-rates-date"', 'id="currency-rates-text"', 'id="currency-rates-save"', 'data-help-for="currency-rates-help"'):
         assert needed in section
     js = (ROOT / "frontend" / "js" / "settings-sections.js").read_text(encoding="utf-8")
-    assert "showSettingsSection.loadCurrencyRates();" in js and 'writeCurrencyRates("", "PUT"' in js and "apiJson(`/utilities/rates" in js
+    assert "comes(showSettingsSection.loadCurrencyRates());" in js and 'writeCurrencyRates("", "PUT"' in js and "apiJson(`/utilities/rates" in js
     assert "currencyRatesUndo(" in js[js.index("async function saveCurrencyRates") :] and "offerUndo(" in js[js.index("function currencyRatesUndo") :]
     topics = help_more_text()
     assert "currency names its source, set in Settings, Search and index." in topics

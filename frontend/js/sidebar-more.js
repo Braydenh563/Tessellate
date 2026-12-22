@@ -67,7 +67,9 @@
   const rowOf = (name) => [...$("category-list").children].find((li) => (li.dataset.category || li.dataset.nest) === name);
 
   function groupRow(name, count) {
-    const li = drawSidebar.filterRow($("category-list"), `ph:folder-simple ${name}`, count, activeCategory === name, `Every note in ${name}`, () => drawSidebar.pick(name));
+    const li = drawSidebar.filterRow($("category-list"), name, count, activeCategory === name, `Every note in ${name}`, () => drawSidebar.pick(name));
+    //: A family's own row is a category too, so it wears the category's mark, not a folder.
+    li.querySelector(".category-name").prepend(categoryMark(name, "ph category-row-dot ph-lead"));
     li.dataset.nest = name;
     return li;
   }
