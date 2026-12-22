@@ -20212,3 +20212,29 @@ input[type="color"].wb-mixed {
     grid-column: 1 / -1;
   }
 }
+
+/* Bookmarks and Contents in a wide window (DESIGN.md, "A wide list of short rows"): a row's name and its ⋯ were 1,600px
+   apart. Bookmarks run across in columns; Contents puts whole sections side by side, each still read down. */
+@media (min-width: 1100px) {
+  .bookmark-list:not(.is-cards),
+  .bookmark-list:not(.is-cards) .bookmark-site-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+  .bookmark-list:not(.is-cards) .bookmark-site {
+    grid-column: 1 / -1;
+  }
+  /* A group's sticky head stops under the bar, not behind it: with groups side by side it says which one you are in. */
+  .library-view-section .contents-heading {
+    top: 2.75rem;
+  }
+  /* Only with something to pack: four sections, or seven rows in one. A short index stays one column. */
+  .contents-outline:has(> :nth-child(4), > .contents-section > .contents-list > :nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+}

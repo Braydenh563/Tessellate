@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
+| ui-modernisation | 0 | 12 | 0 | 0 | 26 | 12 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| all | 0 | 64 | 7 | 7 | 232 | 71 |
 
 ## Dispatch
 
@@ -99,6 +99,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 - [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 - [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
+- [ ] **L-ui-modernisation-2950** `ui-modernisation` open, S: Library Recordings and Contacts with one to three things leave most of a wide window bare: a preview pane as Files has, once the owner has used that one. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050 with 1 and 3 items: Recordings 82 and 71%, Contacts 81 and 70%, Images 87 and 83%, Boards 83 and 85%
+- [ ] **L-ui-modernisation-2951** `ui-modernisation` open, M: Chat, a short Timeline and short Notes keep a reading measure in a wide window; what their sides could hold is the owner's choice. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050: Chat 72 to 75%, Timeline 81, 72, 59, 45% and Notes 77, 68, 57, 43% with 0, 1, 3, 30 items; a Library tab with nothing in it 83 to 89%
+- [ ] **L-ui-modernisation-2952** `ui-modernisation` open, S: Contents with one long group is still one wide column: its rows need to run down in columns without a scroll back up. From empty-space sweep, 2026-12-22. Evidence: frontend/css/library-lazy.css, .contents-outline:has(...): 30 notes in one category and 30 documents make two columns, a single group makes one 1,770px wide
 
 ## timeline
 
