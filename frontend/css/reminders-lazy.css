@@ -358,7 +358,7 @@ li.priority-low .reminder-text {
   .reminder-edit > .row {
     position: sticky;
     bottom: 0;
-    z-index: 1;
+    z-index: var(--layer-stuck);
   }
   /* Its own ground, so a field scrolling under it is not read through the gaps. */
   .reminder-form > #reminder-add {
