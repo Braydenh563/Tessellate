@@ -481,13 +481,7 @@ onSurface("graph", () => {
     if (prefs.get("graph-autofit", null) !== "0") graphAutoFitDone = false;
     //: **The switch says it is working** (L-graph-2134): a big map's new shape is a second of main-thread work,
     //: and the picker gave no sign. The thin line under the count (`#graph-stats[aria-busy]`) is set now, ahead
-    //: of the work, and held past the fetch's own clearing until the drawing has landed.
-    const stats = $("graph-stats");
-    renderGraphCanvas.layoutBusy(stats, true);
-    try {
-      await renderGraph();
-    } finally {
-      renderGraphCanvas.layoutBusy(stats, false);
-    }
+    //: of the work, by the map's own code (`renderGraphCanvas.held`); without the bundle, the stand-in.
+    await (window.renderGraphCanvas?.held || renderGraph)();
   });
 });

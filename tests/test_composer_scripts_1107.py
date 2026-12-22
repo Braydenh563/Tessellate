@@ -18,6 +18,13 @@ SCRIPTS = {
     "vague ask then slot": [("what is the wifi password", ["plumtree42"]), ("and the bike lock code", ["4821"])],
     "sign-off": [("when is the concert", ["27 March"]), ("thanks", []), ("where is it", ["Enmore"])],
     "correction": [("which is cheaper, netflix or icloud", ["iCloud"]), ("no, I meant netflix or spotify", ["Spotify"])],
+    #: L-chat-1907 slice 2: acts, the app's own features and vague asks.
+    "an act, then back to the notes": [("pin my vet note", ["Vet"]), ("thanks", []), ("when is milo's vaccination", ["20 February"])],
+    "a reminder is offered, not set": [("remind me on friday to call mum", ["call mum"]), ("what reminders do I have", ["no reminders"])],
+    "a feature, then another": [("how do I export my notes", ["Settings"]), ("where are the settings", ["gear"])],
+    "a vague topic, then more": [("anything about japan?", ["Tokyo"]), ("anything more?", ["all your notes say"])],
+    "the dentist thing": [("the dentist thing", ["8 January"]), ("when is it", ["8 January"])],
+    "a count, then the newest": [("how many notes do I have", ["40"]), ("what did I add last", ["19 December"])],
 }
 
 

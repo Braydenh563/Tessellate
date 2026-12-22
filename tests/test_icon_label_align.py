@@ -43,7 +43,7 @@ def test_the_gap_is_measured_from_the_live_font_and_remeasured_on_a_font_change(
     body = body[: body.index("\n}\n")]
     assert '"1cap"' in body, "the cap height comes from the font, not a constant"
     assert '"--ph-cap-dy"' in body
-    assert "document.fonts?.ready?.then(measureLabelOptics)" in js
+    assert 'document.fonts?.addEventListener?.("loadingdone", measureLabelOptics)' in js
     apply = js[js.index("function applyAppearance("):]
     apply = apply[: apply.index("\n}\n")]
     assert apply.index("root.dataset.font =") < apply.index("measureLabelOptics();")

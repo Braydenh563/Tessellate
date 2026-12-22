@@ -36,8 +36,8 @@ def test_the_palette_caught_box_is_live_only_while_the_palette_runs_a_row() -> N
     run = palette.split("function paletteRun(", 1)[1].split("\n}\n", 1)[0]
     assert "paletteCaught.live = true" in run and "paletteCaught.live = false" in run
     assert "finally" in run, "a row that throws must not leave the caught box live"
-    panes = _read("settings-panes.js")
-    now = panes.split("function paletteCaughtNow()", 1)[1].split("\n}\n", 1)[0]
+    features = _read("app-features.js")
+    now = features.split("function paletteCaughtNow()", 1)[1].split("\n}\n", 1)[0]
     assert ".live" in now, "outside a palette run there is no caught box"
 
 

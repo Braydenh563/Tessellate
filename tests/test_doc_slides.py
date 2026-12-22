@@ -96,6 +96,9 @@ def test_the_download_row_is_in_the_menu_the_palette_and_the_code_file_hide() ->
     assert '$("doc-export-slides").addEventListener("click", exportDocumentHtml.slides);' in docs
     assert "docExportHtmlRun(true)" in docs
     # a code file has no headings to cut into slides: the row hides with the prose-only ones
-    sync = docs[docs.index("function docSyncExportRows(") :].split("\n  }\n")[0]
-    assert '$("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ' in sync
-    assert "docSyncExportRows(type);" in docs
+    sync = docs[docs.index("function syncDocFileType(") :].split("\n}\n")[0]
+    # its own function since 428bdb9973, called on every type sync; 9df28f9986 (L-documents-2128) hides it for plain
+    # text and CSV too, which have no headings either
+    assert "docSyncExportRows(type);" in sync
+    rows = docs[docs.index("function docSyncExportRows(") :].split("\n}\n")[0]
+    assert '$("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));' in rows

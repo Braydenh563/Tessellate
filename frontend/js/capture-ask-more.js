@@ -171,6 +171,7 @@ function resetCaptureForm(contentBox, titleBox) {
   captureDocuments.clear();
   renderCaptureDocuments();
   clearCaptureTagSuggestions();
+  $("capture").dispatchEvent(new Event("reset")); //: new guesses for the next note (capture-guess.js)
   // NOT cleared here: `captureStagedFiles`. `saveEntry` hands the list to
   // `uploadStagedFiles`, which takes ownership of it and empties it itself.
   // Clearing here as well would race that and silently drop the attachments
@@ -264,6 +265,20 @@ function scrollEditingEntryIntoView(id) {
   // Fallback: page-level scroll, only if no scrolling ancestor found.
   const rect = li.getBoundingClientRect();
   if (rect.top < 0) window.scrollBy(0, rect.top - 8);
+}
+
+// Which page (1-based) a note lands on in the Notes list's *current*
+// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
+// pagination) always answers page 1, since there is only one. Returns null
+// for a note the current filters would hide entirely (a category filter
+// excluding it, say): a page number for a note that isn't in the list
+// would be a lie, not an answer.
+function resolveNotePage(id) {
+  if (notesPageSize === "all") return 1;
+  const order = orderedNotesForCurrentView();
+  const index = order.findIndex(([entry]) => entry.id === id);
+  if (index === -1) return null;
+  return Math.floor(index / Number(notesPageSize)) + 1;
 }
 
 async function flashEntry(id, { terms = [] } = {}) {

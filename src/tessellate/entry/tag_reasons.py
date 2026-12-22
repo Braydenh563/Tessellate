@@ -12,6 +12,8 @@ import hashlib
 import threading
 from collections import OrderedDict, namedtuple
 
+from tessellate.core import text_memo
+
 
 def reasons(content: str, tags: list[str]) -> dict[str, str]:
     """Each offered tag's one line for its chip (decision 5: each explained).
@@ -80,3 +82,4 @@ class _ReasonsCache:
 
 
 _cached_reasons = _ReasonsCache(REASONS_CACHE_ROWS)
+text_memo.register(_cached_reasons.cache_clear)

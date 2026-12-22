@@ -3768,13 +3768,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 @media (hover: hover) {
-.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
 
 @media (hover: none) {
-.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
@@ -3817,13 +3817,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 @media (hover: hover) {
-.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
 
 @media (hover: none) {
-.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
@@ -9999,6 +9999,16 @@ Every other embed in this editor draws an *object* through the renderer
   bottom: 0;
   z-index: var(--layer-stuck);
   padding-block: var(--space-2);
+}
+/* The guesses under Save (capture-guess.js). None while the note is private: it takes no guess, and they
+   are back when it is not. Save sends only the ones that show (capture-save.js). */
+#capture-defaults::before {
+  content: "Guessed:";
+  color: var(--muted);
+}
+#capture-defaults:empty,
+.capture-commit-row:has(> #entry-private[aria-pressed="true"]) + #capture-defaults {
+  display: none;
 }
 /* **The foot never hides what has the focus** (the wrapzoom sweep, 1280 by
    720: the form is 685px in a 608px page, so at rest the stuck foot lay over

@@ -64,7 +64,7 @@
     //: One item that stands for something: a note card, a picture, a PDF, a linked shape, a topic from the library (whiteboard-pdf.js).
     source: () => Boolean(wbFmtState.pdf?.opener()),
     //: A selected part that was placed from the library, and one placed linked (library-more.js `copies`).
-    libraryCopy: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).length > 0,
+    libraryCopy: () => wbCommandSelectionCount() > 0 && !!(wbFmtState.libraryMore ?? wbLibCopiesWarm()) && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).length > 0,
     libraryLinked: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).some((c) => c.ref.linked),
     tree: () => wbTidyEdges(wbSelectionEntries()).length > 0,
     layout: () => Boolean(wbFmtState.layoutMore?.canLayout()),
@@ -217,8 +217,8 @@
     // The library (decision 25, whiteboard-library.js)
     { id: "open-library", group: "Library", icon: "ph:shapes", label: "Open the library", menu: "Shapes, icons and frames…", keys: "", surface: "both", run: () => wbOpenSidebar("library") },
     { id: "save-selection", group: "Library", icon: "ph:bookmark-simple", label: "Save to the library…", keys: "Ctrl+Shift+S", surface: "board", needs: "selection", run: () => wbSaveSelectionToLibrary() },
-    { id: "update-from-library", group: "Library", icon: "ph:arrows-clockwise", label: "Update from the library", keys: "", surface: "board", needs: "libraryCopy", run: () => wbFmtState.libraryMore.copies.update() },
-    { id: "unlink-library", group: "Library", icon: "ph:link-break", label: "Unlink from the library", keys: "", surface: "board", needs: "libraryLinked", run: () => wbFmtState.libraryMore.copies.unlink() },
+    { id: "update-from-library", group: "Library", icon: "ph:arrows-clockwise", label: "Update from the library", keys: "", surface: "board", needs: "libraryCopy", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.copies.update()) },
+    { id: "unlink-library", group: "Library", icon: "ph:link-break", label: "Unlink from the library", keys: "", surface: "board", needs: "libraryLinked", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.copies.unlink()) },
     { id: "save-branch", group: "Library", icon: "ph:tree-structure", label: "Save this branch to the library…", keys: "Ctrl+Shift+S", surface: "map", needs: "topic", run: () => wbSaveBranchToLibrary() },
     { id: "boundary-set", group: "Edit", icon: "ph:selection", label: "Draw a boundary round the selected topics", keys: "", surface: "map", needs: "topicset", run: () => wbMapLazy.boundaryDraw() },
     { id: "fold-level-1", group: "View", icon: "ph:list-dashes", label: "Show the trunks only", keys: "Alt+1", surface: "map", run: () => wbMapFoldToLevel(1) },
@@ -273,7 +273,7 @@
     { id: "edit-ports", group: "Arrange", icon: "ph:crosshair-simple", label: "Edit connection points: press the outline to add one, a point to take it out", menu: "Edit connection points", keys: "Alt+Shift+Q", surface: "board", needs: "swappable", run: () => wbFmtState.drawMore.editPorts() },
     { id: "edit-points", group: "Arrange", icon: "ph:polygon", label: "Edit the points of a shape: drag one, press the outline to add one", menu: "Edit shape points", keys: "", surface: "board", needs: "polygon", run: () => wbFmtState.shapeMore.editPoints() },
     { id: "reset-ports", group: "Arrange", icon: "ph:arrow-counter-clockwise", label: "Connection points back to the standard ones", menu: "Reset connection points", keys: "", surface: "board", needs: "swappable", run: () => wbFmtState.drawMore.resetPorts() },
-    { id: "replace-library", group: "Arrange", icon: "ph:swap", label: "Replace the shape with one from the library, keeping its words and connectors", menu: "Replace with a library shape…", keys: "", surface: "board", needs: "swappable", run: () => wbFmtState.libraryMore.open({ mode: "replace" }) },
+    { id: "replace-library", group: "Arrange", icon: "ph:swap", label: "Replace the shape with one from the library, keeping its words and connectors", menu: "Replace with a library shape…", keys: "", surface: "board", needs: "swappable", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.open({ mode: "replace" })) },
     { id: "change-shape", group: "Arrange", icon: "ph:shapes", label: "Change the shape to another kind…", menu: "Change the shape…", keys: "", surface: "board", needs: "swappable", run: () => wbOpenShapeSwapMenu() },
     { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", menu: "Shrink text to fit", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
     { id: "vote", group: "Edit", icon: "ph:circle", label: "Add a vote dot to the selected items", menu: "Add a vote dot", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(1) },
@@ -319,7 +319,7 @@
     { id: "insert-note", group: "Insert", icon: "ph:note-pencil", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
     { id: "insert-file", group: "Insert", icon: "ph:file-text", label: "A document or file from the library", menu: "A document or file…", keys: "", surface: "board", run: () => wbFmtState.pdf.fromLibrary() },
     //: MINDMAP_PLAN decision 44: a sticker, or (dropped on a topic) its icon.
-    { id: "shape-picker", group: "Insert", icon: "ph:magnifying-glass", label: "Shape picker: search the library and place a shape at the pointer", menu: "Shape picker…", keys: "", surface: "board", run: () => wbFmtState.libraryMore.open({ mode: "place" }) },
+    { id: "shape-picker", group: "Insert", icon: "ph:magnifying-glass", label: "Shape picker: search the library and place a shape at the pointer", menu: "Shape picker…", keys: "", surface: "board", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.open({ mode: "place" })) },
     { id: "insert-sticker", group: "Insert", icon: "ph:smiley-sticker", label: "Emoji and icon stickers", menu: "Emoji and icons…", keys: "", surface: "both", run: () => wbOpenStickerPicker() },
     // Tools
     { id: "tool-select", group: "Tools", icon: "ph:cursor", label: "Select tool", keys: "V", surface: "both", run: wbTool("select") },

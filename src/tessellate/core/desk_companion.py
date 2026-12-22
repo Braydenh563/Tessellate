@@ -1599,6 +1599,15 @@ class DeskCompanion:
         finally:
             _lock.release()
 
+    def preload(self) -> None:
+        """Read the saved look's frames off the main thread at app start (L-general-2324)."""
+        if self._overlay_factory is not None and enabled():
+            from tessellate.core.overlay import preload
+
+            saved = _pref(LOOK_PREF, None)
+            look = saved if _drawable_look(saved) else "masculine"
+            self._dispatch("overlay-preload", lambda: preload.preload(look))
+
     def sync(self) -> None:
         """Show it when it is due (on, and the main window minimised or in the tray), else hide it."""
         if not _lock.acquire(timeout=LOCK_WAIT):
@@ -1807,6 +1816,8 @@ def attach(
     followed = _follow(main_window, companion)
     with _lock:
         _active = companion
+    if overlay_factory == "auto":
+        companion.preload()
     #: At start, so a log with no later companion line still says it was wired (INBOX 1633).
     logger.info("desk companion: attached (on=%s, follows %s)", enabled(), ", ".join(followed))
     return companion

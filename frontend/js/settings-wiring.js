@@ -521,6 +521,7 @@ onSurface("notes", () => {
     $(id).addEventListener("keydown", (e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && (e.preventDefault(), saveEntry()));
   }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
+  $("capture").addEventListener("focusin", () => lazyScript("/js/capture-guess.js"), { once: true }); //: the Guessed chips
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
   });
@@ -1820,15 +1821,6 @@ function rewriteStagedUrls(content, urlByKey) {
     out = out.split(stagedImageUrl(key)).join(url);
   }
   return out;
-}
-
-function clearStagedImages() {
-  for (const image of captureStagedImages) {
-    //: An object URL is a document-lifetime reference to the bytes; dropping
-    //: the array alone leaks them for as long as the tab is open.
-    if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
-  }
-  captureStagedImages = [];
 }
 
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.

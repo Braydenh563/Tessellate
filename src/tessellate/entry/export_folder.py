@@ -192,6 +192,8 @@ class _Related:
     #: Where a person also put each note, and its groups (L-world-class-172, 173): note id to names.
     also_in: dict = field(default_factory=dict)
     groups: dict = field(default_factory=dict)
+    #: What the person said of each note's promises: note id to marks (`repo/promises.py`).
+    promise_marks: dict = field(default_factory=dict)
 
 
 def _grouped(rows: list, key: str) -> dict:
@@ -207,13 +209,14 @@ def _related(session) -> _Related:  # noqa: ANN001
     from tessellate.core.database import Attachment, Category, DocumentLink, EntryLink, Reminder, Space
 
     from tessellate.core.database import Entry
-    from tessellate.repo import memberships
+    from tessellate.repo import memberships, promises
 
     reminders = list(session.scalars(select(Reminder).order_by(Reminder.id)))
     every = list(session.execute(select(Entry.id, Entry.category_id)))
     return _Related(
         also_in=memberships.also_in_bulk(session, every),
         groups=memberships.groups_bulk(session, [e.id for e in every]),
+        promise_marks=promises.carried(session),
         category={c.id: c.name for c in session.scalars(select(Category))},
         attachments=_grouped(list(session.scalars(select(Attachment).order_by(Attachment.id))), "entry_id"),
         links=_grouped(list(session.scalars(select(EntryLink).order_by(EntryLink.id))), "source_entry_id"),
@@ -246,6 +249,7 @@ def note_record(entry, related: _Related, uploads_dir: Path) -> dict:  # noqa: A
     ]
     record["links"] = [_link_record(link) for link in related.links.get(entry.id, [])]
     record["reminders"] = [_reminder_record(r) for r in related.reminders.get(entry.id, [])]
+    record["promise_marks"] = [] if sealed else related.promise_marks.get(entry.id, [])
     return record
 
 
@@ -750,7 +754,9 @@ def _write_attachments(session, entry, note, uploads_dir: Path) -> None:  # noqa
 
 def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
     from tessellate.core.database import EntryLink, Reminder
+    from tessellate.repo import promises
 
+    promises.take_in(session, entry.id, record.get("promise_marks"))
     for link in record.get("links") or []:
         target = idmap.get(link.get("target_entry_id"))
         if target is None:

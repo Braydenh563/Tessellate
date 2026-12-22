@@ -10904,12 +10904,15 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    opened. Until it and their first draw are in (`tabPlaceholder`,
    navigation.js), the page's own markup waits hidden under one skeleton
    the size of the page; then the skeleton fades as the page fades in, over
-   `--motion-base`, so loading is never shown raw. Opacity only. */
+   `--motion-base`, so loading is never shown raw. Opacity only. The page's
+   direct children are named (`.tab-part`, set by `tabPlaceholder`): `> :not()`
+   or `> *` here makes each change of the page's class restyle its whole
+   subtree (582 elements, 21ms at 4x CPU on Library: L-general-780). */
 .tab-page.tab-loading {
   position: relative;
 }
 
-.tab-page.tab-revealing > :not(.tab-placeholder) {
+.tab-page.tab-revealing > .tab-part {
   transition: opacity var(--ui-base) var(--ease-out);
 }
 /* --- Find anything -----------------------------------------------------------
@@ -15237,7 +15240,7 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-.tab-page.tab-loading > :not(.tab-placeholder) {
+.tab-page.tab-loading > .tab-part {
   opacity: 0;
 }
 

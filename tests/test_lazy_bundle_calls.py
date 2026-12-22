@@ -111,7 +111,9 @@ def _entry_points() -> dict[str, set[str]]:
     #: lazy-entries.js's own stand-ins: `installStandIns({...})` blocks, and
     #: `installCharacterStandIns([...])` for the characters bundle.
     extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    for text in re.findall(r"installStandIns\(\{(.*?)\n\}\);", extra, re.S):
+    #: The board sidebar's doors, installed by the board bundle.
+    extra += (FRONTEND / "js" / "whiteboard-library-state.js").read_text(encoding="utf-8")
+    for text in re.findall(r"^ *installStandIns\(\{(.*?)\}\);$", extra, re.S | re.M):
         for name, names in re.findall(r"^\s*(\w+):\s*\[(.*?)\]", text, re.M | re.S):
             out.setdefault(name, set()).update(re.findall(r'"(\w+)"', names))
     for names in re.findall(r"installCharacterStandIns\(\[(.*?)\]", extra, re.S):
@@ -529,7 +531,6 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "categories-panel.js:manageCountButton": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageRecent": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageSorted": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
-    "chat-turn.js:commitStagedDocuments": "stand-in installed by lazy-entries.js (installStandIns) for the chatDocs bundle; the call is awaited",
     "chat-turn.js:docSurfaceById": "typeof-guarded with a designed fallback (the textarea's own text) when documents.js has never loaded",
     "chat-turn.js:setAtlasMood": "typeof-guarded cue: a mood is stale a moment later, and there is no face to move before the characters arrive",
     "doc-agent-review.js:docCmView": "documents.js defines it; tool-consent.js fetches doc-agent-review.js only when an edit_document card names currentDoc, the document documents.js has open, so documents.js has run",

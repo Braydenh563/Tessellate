@@ -110,6 +110,43 @@ def test_a_pinned_download_installs_starts_answers_and_stops(served, tmp_path):
     assert removed["downloaded"] is False
 
 
+def test_the_health_probe_never_leaves_this_computer(monkeypatch):
+    """A proxy in the environment, or an answer that redirects, sent the old `urlopen` probe elsewhere."""
+    seen = []
+
+    class Elsewhere(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            seen.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    class Redirects(Elsewhere):
+        def do_GET(self):  # noqa: N802
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{elsewhere.server_port}/moved")
+            self.end_headers()
+
+    elsewhere = ThreadingHTTPServer(("127.0.0.1", 0), Elsewhere)
+    engine = ThreadingHTTPServer(("127.0.0.1", 0), Redirects)
+    for server in (elsewhere, engine):
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    for name in ("http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{elsewhere.server_port}")
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    try:
+        assert llama_server._healthy(engine.server_port) is False
+        assert llama_server._healthy(elsewhere.server_port) is True
+    finally:
+        for server in (elsewhere, engine):
+            server.shutdown()
+            server.server_close()
+    assert seen == ["/health"], "only the probe asked of its own port, no proxied or redirected request"
+
+
 def test_an_unsafe_pin_is_ignored(served):
     blob, _, _ = served
     _pin("http://example.com/x.tar.gz", blob)

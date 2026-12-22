@@ -206,7 +206,7 @@ GLOW = """  if (gcHexToRgb(colour)) {
 def test_the_node_gets_a_shaded_core_and_a_rim_and_the_glow_is_unchanged():
     sprite = _fn("gcNodeSprite")
     assert GLOW in sprite
-    # The night sky skin (L-graph-117) is its own branch; the default glow is Brief 100's.
+    # Unchanged in the plain skin; 32a3e0d419 (L-graph-117) gave the Night sky skin a wider, brighter light of its own.
     assert 'const glow = skin === "sky" ? Math.round(r * (hub ? 1.6 : 1.1)) + 3 : hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;' in sprite
     assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, gcSkinColour(colour, skin));")
     core = _fn("gcPaintCore")

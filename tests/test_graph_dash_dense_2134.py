@@ -59,8 +59,10 @@ def test_the_layout_switch_sets_the_busy_line_before_its_work_and_holds_it():
     nav = app_js_text()
     handler = nav[nav.index('$("graph-layout").addEventListener("change"') :]
     handler = handler[: handler.index("\n  });")]
-    assert handler.index("renderGraphCanvas.layoutBusy(stats, true)") < handler.index("await renderGraph()")
-    assert "renderGraphCanvas.layoutBusy(stats, false)" in handler
+    assert "await (window.renderGraphCanvas?.held || renderGraph)();" in handler
     render = canvas_text()
-    assert 'stats.setAttribute("aria-busy", "true")' in render and "delete stats.dataset.layoutBusy" in render
+    # With the map's code since the busy line is the map's own region (test_spinner_recipe.py), not in the boot scripts.
+    held = render[render.index("renderGraphCanvas.held = async () => {") :].split("\n};")[0]
+    assert held.index('stats.setAttribute("aria-busy", "true")') < held.index("await renderGraph()") < held.index("finally")
+    assert held.index("finally") < held.index("delete stats.dataset.layoutBusy") < held.index("gcStatsIdle(stats)")
     assert "!stats.dataset.layoutBusy" in render and "gcStatsIdle(stats)" in render

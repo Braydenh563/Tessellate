@@ -7110,7 +7110,7 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     rule = anatomy[anatomy.index("\n.pane-tabs {") :].split("}", 1)[0]
     assert "overflow-x: auto" in rule and "flex-wrap" not in rule
     assert "data-tall" not in css and "data-tall" not in panes
-    # The strip itself lives in settings-pane-tools.js since the size cap moved it (2026-12-22).
+    # the strip is in the pane tools, reached through the kit (its file was over the size bound)
     tools = (ROOT / "frontend" / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")
     strip = tools[tools.index("SettingsControlsKit.paneTabsStrip = (nav) => {") :].split("\n  };\n", 1)[0]
     # the scroll row recipe: the fades, the arrows, and a box that sticks with both
@@ -8790,7 +8790,7 @@ def test_the_capture_strip_recipe_holds() -> None:
     assert extras.index('"ph:plus Insert"') < extras.index("doc-toolbar-pair"), (
         "the row folds from its end, so Insert must come before the Undo and Indent pairs"
     )
-    assert "document.fonts?.ready?.then(fitDocToolbars)" in docs, "a late font must refit the strip"
+    assert 'document.fonts?.addEventListener?.("loadingdone", fitDocToolbars)' in docs, "a late font must refit the strip"
     #: The note's Live, Source and Read switch (L-documents-53) sat in the strip as a `.seg` well: 40px
     #: tall beside 32px tools, every segment filled and the chosen one rimmed (the owner: a grey pill that
     #: pushed Insert to a hidden line). In the strip it is the strip's own buttons, the chosen one in the
@@ -9827,3 +9827,11 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_form_in_an_answer_is_the_form_card():
+    """L-chat-2239: a chat form is drawn from a spec with `.field`, as text, and only ever by ask-form.js."""
+    js = (ROOT / "frontend" / "js" / "ask-form.js").read_text(encoding="utf-8")
+    assert 'className = "field"' in js and "tool-confirm chat-form" in js
+    assert "innerHTML" not in js and "insertAdjacentHTML" not in js
+    assert 'lazyScript("/js/ask-form.js")' in (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")

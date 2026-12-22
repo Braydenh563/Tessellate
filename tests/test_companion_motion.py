@@ -1260,7 +1260,8 @@ def test_perches_are_top_edges_outside_card_content_and_measured_for_words() -> 
     inside = _fn("nameMarkBuddyInsideCard")
     assert "cb.height > innerHeight * 0.6" in inside and "box.top > cb.top + 6" in inside
     choose = _fn("nameMarkBuddyChoose")
-    assert "const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(" in choose
+    # The samples and every line of the page, the larger of the two, since eca29b7710 (L-ui-modernisation-2029).
+    assert "const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs));" in choose
     assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyFewest(tab, rest)")
     words = _fn("nameMarkBuddyWordsUnder") + AV[AV.index("  rootWords(root) {") : AV.index("\n  },", AV.index("  rootWords(root) {"))]  # the walk moved to its helper (INBOX 1575)
     assert "seen < 400" in words and "nameMarkBuddyScroller(root)" in words

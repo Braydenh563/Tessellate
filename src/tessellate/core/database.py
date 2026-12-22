@@ -287,7 +287,7 @@ def _stamp_edited_at(session, flush_context, instances):
 #: (review of PR 222). Request threads share it, hence the lock.
 _writes: dict[type, int] = {}
 _writes_lock = threading.Lock()
-_WRITTEN = "tessellate_written_models"
+WRITTEN_MODELS = "tessellate_written_models"
 
 
 def writes(model: type) -> int:
@@ -310,17 +310,17 @@ def _bump_writes(models) -> None:  # noqa: ANN001
 def _count_writes(session, flush_context, instances):
     models = {type(obj) for obj in (*session.new, *session.dirty, *session.deleted)}
     _bump_writes(models)
-    session.info.setdefault(_WRITTEN, set()).update(models)
+    session.info.setdefault(WRITTEN_MODELS, set()).update(models)
 
 
 @event.listens_for(Session, "after_commit")
 def _count_committed_writes(session):
-    _bump_writes(session.info.pop(_WRITTEN, ()))
+    _bump_writes(session.info.pop(WRITTEN_MODELS, ()))
 
 
 @event.listens_for(Session, "after_rollback")
 def _forget_uncommitted_writes(session):
-    session.info.pop(_WRITTEN, None)
+    session.info.pop(WRITTEN_MODELS, None)
 
 
 def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
@@ -1811,6 +1811,7 @@ class BoardLibraryMark(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
+from tessellate.core.database_models_promises import PromiseMark  # noqa: E402, F401
 from tessellate.core.database_models_review import ReviewCard  # noqa: E402, F401
 from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved whole)
     AuditLog,
