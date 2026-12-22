@@ -12,6 +12,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Security: a document left private when its space was turned ordinary ('Keep it private') no longer reaches the model: attached to a chat, open behind 'Summarise this', named by its title, listed or read by a tool. A chat inside an open private space still reads that space.
 - Security: a file or picture that only a private note holds is left out of a chat too, locked or not.
 - Chat: attaching a private note says 'That note is private. Private notes stay out of chat', where it answered from other notes; Attach counts private notes and documents instead of offering them.
+- Chat: an attached note, document or file is what the answer is read from: 'what is the hydration' with the method attached no longer answers another note's figure. A question about something it does not hold, or past it, still searches.
+- Chat: the Evidence trail says 'Read only what you attached' only when nothing else was read; otherwise 'Read what you attached, then searched your notes'.
 - Chat: 'what does my private note say' is answered by the app, model or none: 'I never read private notes. You have 1', with a link to it.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

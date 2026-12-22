@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16168, test files 4965, tests 32636, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16171, test files 4966, tests 32641, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16168)
+## Backend modules (16171)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19020,6 +19020,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_span` | src/tessellate/ai/ask_slot.py:101 |
 | `read` | src/tessellate/ai/ask_slot.py:59 |
 | `said` | src/tessellate/ai/ask_slot.py:146 |
+
+### src/tessellate/ai/attached_ask.py (1)
+
+| Name | File:line |
+|---|---|
+| `only` | src/tessellate/ai/attached_ask.py:24 |
 
 ### src/tessellate/ai/autonomous.py (42)
 
@@ -29510,18 +29516,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `warm` | src/tessellate/ai/warm_reads.py:30 |
 | `warm_in_background` | src/tessellate/ai/warm_reads.py:55 |
 
-### src/tessellate/ai/why.py (8)
+### src/tessellate/ai/why.py (9)
 
 | Name | File:line |
 |---|---|
-| `_answer_say` | src/tessellate/ai/why.py:98 |
+| `_answer_say` | src/tessellate/ai/why.py:109 |
 | `_lane_say` | src/tessellate/ai/why.py:63 |
-| `_search_say` | src/tessellate/ai/why.py:74 |
+| `_search_say` | src/tessellate/ai/why.py:82 |
 | `_secs` | src/tessellate/ai/why.py:59 |
-| `lines` | src/tessellate/ai/why.py:129 |
-| `numbered_cites` | src/tessellate/ai/why.py:188 |
-| `says_web_failed` | src/tessellate/ai/why.py:124 |
-| `web_failed_tail` | src/tessellate/ai/why.py:119 |
+| `_where_say` | src/tessellate/ai/why.py:74 |
+| `lines` | src/tessellate/ai/why.py:140 |
+| `numbered_cites` | src/tessellate/ai/why.py:199 |
+| `says_web_failed` | src/tessellate/ai/why.py:135 |
+| `web_failed_tail` | src/tessellate/ai/why.py:130 |
 
 ### src/tessellate/ai/wiring.py (4)
 
@@ -30316,27 +30323,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `run` | src/tessellate/api/chat_service_parts.py:271 |
 | `stream` | src/tessellate/api/chat_service_parts.py:198 |
 
-### src/tessellate/api/chat_service_retrieve.py (17)
+### src/tessellate/api/chat_service_retrieve.py (18)
 
 | Name | File:line |
 |---|---|
-| `_activity` | src/tessellate/api/chat_service_retrieve.py:125 |
-| `_attached_then` | src/tessellate/api/chat_service_retrieve.py:309 |
-| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:135 |
-| `_context_note` | src/tessellate/api/chat_service_retrieve.py:262 |
-| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:325 |
-| `_cs` | src/tessellate/api/chat_service_retrieve.py:36 |
-| `_from_records` | src/tessellate/api/chat_service_retrieve.py:95 |
-| `_local_day` | src/tessellate/api/chat_service_retrieve.py:255 |
-| `_placed` | src/tessellate/api/chat_service_retrieve.py:246 |
-| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:160 |
-| `_resolve_plan` | src/tessellate/api/chat_service_retrieve.py:42 |
-| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:204 |
-| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:357 |
-| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:220 |
-| `_runs` | src/tessellate/api/chat_service_retrieve.py:108 |
-| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:173 |
-| `_worked_out` | src/tessellate/api/chat_service_retrieve.py:71 |
+| `_activity` | src/tessellate/api/chat_service_retrieve.py:126 |
+| `_attached_then` | src/tessellate/api/chat_service_retrieve.py:310 |
+| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:136 |
+| `_context_note` | src/tessellate/api/chat_service_retrieve.py:263 |
+| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:326 |
+| `_cs` | src/tessellate/api/chat_service_retrieve.py:37 |
+| `_from_records` | src/tessellate/api/chat_service_retrieve.py:96 |
+| `_local_day` | src/tessellate/api/chat_service_retrieve.py:256 |
+| `_placed` | src/tessellate/api/chat_service_retrieve.py:247 |
+| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:161 |
+| `_resolve_plan` | src/tessellate/api/chat_service_retrieve.py:43 |
+| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:205 |
+| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:363 |
+| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:221 |
+| `_runs` | src/tessellate/api/chat_service_retrieve.py:109 |
+| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:174 |
+| `_texts` | src/tessellate/api/chat_service_retrieve.py:358 |
+| `_worked_out` | src/tessellate/api/chat_service_retrieve.py:72 |
 
 ### src/tessellate/api/chat_service_scope.py (10)
 
@@ -40122,7 +40130,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32636)
+## Tests (32641)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40376,6 +40384,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_attach_pair_one_shape_l441.py | 1 |
 | tests/test_attach_radius_l441.py | 1 |
 | tests/test_attached_no_model_a44.py | 2 |
+| tests/test_attached_note_first_1222.py | 5 |
 | tests/test_attached_siblings_1221.py | 3 |
 | tests/test_attached_when_summary_982.py | 4 |
 | tests/test_attachment_cards.py | 15 |

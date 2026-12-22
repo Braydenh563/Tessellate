@@ -71,6 +71,14 @@ def _lane_say(say, lane: str, matched: int, when: str | None, told_none: bool) -
     return True
 
 
+def _where_say(mode: str, scoped: bool) -> tuple[str, bool]:
+    """What was read, from the record of it and not from what was attached: "attached + hybrid" read
+    that and then searched, under a line that said only the notes pointed at were read (audit 1222 A1)."""
+    if mode.startswith("attached +"):
+        return "Read what you attached, then searched your notes", False
+    return ("Read only the notes you pointed it at", True) if scoped else ("Searched your notes", False)
+
+
 def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False) -> bool:
     """The "searched" line, when the question went to the notes. Whether it did.
 
@@ -79,11 +87,14 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
     retrieval = intent in ("notes",) or matched > 0
     if not retrieval:
         return False
-    lane = str(mode or "").rsplit("+", 1)[-1]
+    lane = str(mode or "").rsplit("+", 1)[-1].strip()
+    if lane == "attached":
+        say("searched", "Read only what you attached, and searched nothing else.")
+        return True
     if matched and not scoped and _lane_say(say, lane, matched, when, told_none):
         return True
-    how = SEARCHES.get(str(mode or "").rsplit("+", 1)[-1].rsplit("_recent", 1)[0], "")
-    where = "Read only the notes you pointed it at" if scoped else "Searched your notes"
+    how = SEARCHES.get(lane.rsplit("_recent", 1)[0], "")
+    where, scoped = _where_say(str(mode or ""), scoped)
     #: The first question after a launch reads words while the search
     #: model loads behind it, rather than waiting for it (27 s, measured).
     later = "; the search by meaning was still loading, so it read words only" if loading else ""
