@@ -475,6 +475,8 @@
   font-weight: 600;
 }
 #conversation-list .conv-title {
+  min-height: var(--target-min);
+  justify-content: center;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3907,6 +3909,15 @@ mark.lightbox-hit {
   min-width: var(--target-min);
   height: var(--target-min);
   translate: -50% -50%;
+  z-index: 1;
+}
+/* A mark's own box is above any neighbour's reach: two side by side, the later
+   one's covered the earlier figure whole (0 of 14 px of it took a tap). */
+.answer-citation-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 /* The mark whose peek is open stays lit, so the card's caret has something
    visibly its own to point at. */

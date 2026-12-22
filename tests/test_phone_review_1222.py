@@ -1,0 +1,30 @@
+"""Four phone findings from a review of the running app (2026-12-22)."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from tests._css_paths import css_text
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _rule(css: str, selector: str) -> str:
+    bodies = re.findall(r"(?:^|\n|\})\s*" + re.escape(selector) + r"\s*\{([^}]*)\}", css)
+    assert bodies, selector
+    return "\n".join(bodies)
+
+
+def test_the_contact_and_chat_rows_stand_at_the_touch_floor():
+    """Read from the CSS: a 390px press measured 41.6 and 38px, and no unit test renders."""
+    css = css_text()
+    assert "min-height: max(var(--row-h), var(--target-min))" in _rule(css, ".contacts-row-open")
+    assert "min-height: var(--target-min)" in _rule(css, "#conversation-list .conv-title")
+
+
+def test_a_citation_marks_own_figure_is_never_under_its_neighbours_hit_box():
+    """Read from the CSS: hit testing needs a browser; the stacking order is what fixed it."""
+    css = css_text()
+    assert "z-index: 1" in _rule(css, ".answer-citation-link::after")
+    assert "z-index: 2" in _rule(css, ".answer-citation-link::before")

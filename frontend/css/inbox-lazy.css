@@ -344,7 +344,7 @@
   align-items: flex-start;
   gap: var(--space-1);
   width: 100%;
-  min-height: var(--row-h);
+  min-height: max(var(--row-h), var(--target-min));
   padding: var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
