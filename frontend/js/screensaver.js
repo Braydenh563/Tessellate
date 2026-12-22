@@ -1,240 +1,108 @@
-// screensaver.js: the screensaver's scenes (L-documents-264, 265 and 312; L-general-562 and 3386). `screensaverScene`
-// draws one into a layer and hands back `rest` (nothing moves any more), `wake` (the window is seen again, or not) and
-// `stop`; screensaver-control.js starts and ends it, and Settings draws a small one from the same record.
+// screensaver.js: runs one scene of the screensaver (L-general-4650; before it L-documents-264, 265 and 312). A scene is
+// a place from `screensaverPlaces` (screensaver-lake.js and its like): what it paints, what it draws each frame, where
+// the companion can go. `screensaverScene` puts one into a layer and hands back `rest` (nothing moves any more), `wake`
+// (the window is seen again, or not) and `stop`; screensaver-control.js starts and ends it, and Settings draws the
+// preview and the small pictures from the same record.
 //
-// Companion home: a room on the page's own colours with the companion in it: the same element the large view borrows
-// (`nameMarkBuddyVisit`, moved in and put back), walking between spots with its own stride and doing its idle acts
-// there. Companion at rest is the same room with a figure that has no loops; reduced motion draws every scene so. The
-// constellation and the clock are drawn once and again when the picture changes. No frame loop anywhere: what is timed
-// draws inside `afterFrames`, which a hidden window or a sleeping display never answers.
+// Behind the companion is one canvas and before it another, so grass, rain and mist pass in front of it. Frames are the
+// screen's own while they come in time; when they do not, the picture gets smaller, then fewer a second (`pace`). A
+// hidden window has none at all. Reduced motion, the preview's small pictures and "still picture" draw one frame.
 (() => {
-  const WALK_PX_S = 64; // the companion's own stride is unhurried
-  //: How long it stays between two things, by how much is to move: it does the place's act for `ACT_MS` at most and is at
-  //: rest for the remainder, when none of its loops run. That share is the scene's cost: walking or in an act the figure
-  //: takes 40 to 50% of a core drawn in software, at rest 4%.
-  const REST_MS = { calm: [60000, 110000], usual: [30000, 55000], lively: [10000, 18000] };
-  const ACT_MS = 7000;
-  const GLINT_MS = { calm: 14000, usual: 7000, lively: 3000 };
-  const AGAIN_MS = 5 * 60 * 1000; // a new arrangement of the same stars, so no star burns in
+  const { dice, cloth, sheet, cells, clamp } = screensaverPaint;
   const still = () => AvatarKit.nameMarkMotionStill();
   const piece = (tag, name, words = "") => Object.assign(document.createElement(tag), { className: `screensaver-${name}`, textContent: words });
-
-  //: The part of the day the room is drawn in: the chosen one, or the hour's.
-  function dayPart(rec) {
-    if (rec.hour !== "auto") return rec.hour;
-    const hour = new Date().getHours();
-    return hour < 6 || hour >= 21 ? "night" : hour < 9 ? "dawn" : hour < 18 ? "day" : "dusk";
-  }
-  //: Whose figure: "" is the companion chosen in Appearance.
-  const seedOf = (rec) => ({ atlas: "Atlas", me: window.userMarkSeed?.() || "You" })[rec.who] || "";
+  const SPEEDS = { calm: 0.6, usual: 1, lively: 1.7 };
 
   // --- the time ----------------------------------------------------------------
-  //: Painted on the minute. In the clock scene it also moves a little each time, so its figures do not burn in.
-  function clock(layer, rec, run) {
-    const big = rec.scene === "clock";
-    if (!big && !rec.time) return;
-    const box = piece("div", big ? "clock" : "time");
-    const time = piece("span", "hours");
-    const date = piece("span", "date");
+  //: Painted on the minute over a scene, in the ink that reads there: the picture under it is measured, dark or light
+  //: words chosen, and a shade put behind them as deep as 4.5 to 1 still asks for.
+  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const INK = { light: [1, 1.05], dark: [0.011, 0.061] };
+  function inkFor(pixels) {
+    let [low, high] = [1, 0];
+    for (let i = 0; i < pixels.length; i += 4) {
+      const lum = 0.2126 * linear(pixels[i] / 255) + 0.7152 * linear(pixels[i + 1] / 255) + 0.0722 * linear(pixels[i + 2] / 255);
+      [low, high] = [Math.min(low, lum), Math.max(high, lum)];
+    }
+    const onDark = INK.light[1] / 4.9 - 0.05; // light words need no more than this under them
+    const onLight = INK.dark[1] * 4.9 - 0.05; // dark ones no less
+    //: A shade over a colour mixes in the screen's own values, not in light: found by trying.
+    const veil = (from, to, enough) => {
+      const s = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+      for (let a = 0; a < 0.95; a += 0.05) if (enough(linear(s(from) * (1 - a) + to * a))) return a;
+      return 0.95;
+    };
+    const [dark, pale] = [veil(high, 0.03, (v) => v <= onDark), veil(low, 0.98, (v) => v >= onLight)];
+    return pale < dark ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
+  }
+  function clock(kit) {
+    const { view, rec, run } = kit;
+    if (!rec.time || run.small) return;
+    const box = piece("div", "time");
+    const [time, date] = [piece("span", "hours"), piece("span", "date")];
     box.append(time, date);
-    layer.append(box);
+    view.append(box);
+    const probe = cloth(12, 6);
+    const read = () => {
+      const { canvas } = kit.back;
+      const [vw, vh] = [view.clientWidth, view.clientHeight];
+      if (!vw || kit.back.lost) return;
+      const [kx, ky] = [canvas.width / vw, canvas.height / vh];
+      probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, 12, 6);
+      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, 12, 6).data);
+      box.dataset.ink = ink;
+      box.style.setProperty("--veil", veil.toFixed(2));
+    };
     const paint = () => {
       const now = new Date();
       time.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
       date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
-      const turn = now.getMinutes() / 60 * Math.PI * 2;
-      if (big && !run.preview) box.style.translate = `${Math.round(Math.cos(turn) * 6)}cqw ${Math.round(Math.sin(turn * 2) * 8)}cqh`;
-      layer.dataset.time = dayPart(rec);
+      //: Read inside a frame, while the picture is still there to read.
+      kit.read = read;
+      if (run.quiet) kit.once?.();
       run.later("clock", 60000 - (now.getTime() % 60000) + 20, () => afterFrames(() => run.on && paint(), 1));
     };
+    kit.readClock = read;
     paint();
   }
 
-  // --- the room ----------------------------------------------------------------
-  //: What the companion does at each prop (L-general-562, the activity set): lies on the rug, reads by the lamp, looks out of the window. The acts are the app's own (avatars-acts.js), so their look, cooldown and ease-back are not remade here.
-  const USES = { rug: "lie", lamp: "read", window: "look" };
-  //: Where a prop's centre is from the figure's own centre (the figure's translate is from there), kept inside the walk's bounds.
-  function propX(name, layer, bounds) {
-    const box = layer.querySelector(`.screensaver-${name}`)?.getBoundingClientRect();
-    return box ? Math.round(Math.min(bounds.max, Math.max(bounds.min, box.left + box.width / 2 - layer.clientWidth / 2))) : null;
-  }
-
-  //: Atlas's own rest, held whatever its setting is while the scene is up. Asked at each step: its file may come after the scene.
-  function resting(run) {
-    const rest = globalThis.atlasTailCalm?.rest;
-    if (!rest || run.resting) return;
-    const was = rest.shed;
-    run.resting = rest.shed = true;
-    run.ends.push(() => (rest.shed = was));
-  }
-
-  //: One step of the day: walk to a prop and use it (or to a free spot), stand there a while, again.
-  function step(at) {
-    const { layer, figure, buddy, bounds, run, stay } = at;
-    resting(run);
-    const from = Number(figure.dataset.x || 0);
-    //: Two steps in three go to a prop other than the one it is at.
-    const names = Object.keys(USES).filter((name) => name !== figure.dataset.use);
-    const use = Math.random() < 0.67 ? names[Math.floor(Math.random() * names.length)] : "";
-    const spot = use ? propX(use, layer, bounds) : null;
-    const to = spot ?? Math.round(bounds.min + Math.random() * (bounds.max - bounds.min));
-    const dx = to - from;
-    if (Math.abs(dx) < 40) return run.later("step", 1500, () => step(at));
-    AvatarKit.nameMarkBuddyWay(buddy, dx > 0 ? "1" : "-1");
-    buddy.dataset.turn = dx > 0 ? "r" : "l";
-    buddy.classList.add("nmb-walking");
-    nmb.tempoNow?.();
-    const walk = figure.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: Math.abs(dx) / WALK_PX_S * 1000, easing: "linear", fill: "forwards" });
-    run.walk = walk;
-    walk.onfinish = () => {
-      figure.dataset.x = String(to);
-      buddy.classList.remove("nmb-walking");
-      delete buddy.dataset.turn;
-      walk.commitStyles?.();
-      walk.cancel();
-      run.walk = null;
-      const ms = stay[0] + Math.random() * (stay[1] - stay[0]);
-      if (spot === null) delete figure.dataset.use;
-      else {
-        figure.dataset.use = use;
-        nameMarkBuddyAct(USES[use], ACT_MS);
-      }
-      run.later("step", ms, () => step(at));
+  // --- the pace -----------------------------------------------------------------
+  //: How big the picture is and how often it is drawn. It starts at what the screen has (a machine that draws in
+  //: software starts at half), and takes one step down when frames have been late for a while; never back up, so it does
+  //: not hunt between two.
+  const SHARES = [1, 0.8, 0.65, 0.5];
+  const LATE_MS = 24;
+  function pacer(kit, most) {
+    const soft = /swiftshader|llvmpipe|software|basic render/i.test(softName(kit.back));
+    const pace = { share: soft ? 0.5 : 1, gap: 0, late: 0, seen: 0, sum: 0, frames: 0, ms: 0, step: soft ? 3 : 0 };
+    pace.full = Math.min(most, window.devicePixelRatio || 1);
+    pace.note = (ms) => {
+      if (ms > 250) return false;
+      pace.seen += 1;
+      pace.sum += ms;
+      if (pace.seen < 45) return false;
+      const mean = pace.sum / pace.seen;
+      pace.seen = pace.sum = 0;
+      const slow = mean > Math.max(LATE_MS, pace.gap * 1.35);
+      pace.late = slow ? pace.late + 1 : 0;
+      if (pace.late < 2) return false;
+      pace.late = 0;
+      if (pace.step < SHARES.length - 1) pace.share = SHARES[(pace.step += 1)];
+      else if (pace.gap < 60) pace.gap = pace.gap ? 60 : 32; // 30 a second, then about 16
+      return true;
     };
+    return pace;
+  }
+  function softName(stage) {
+    const info = stage.gl?.getExtension("WEBGL_debug_renderer_info");
+    return info ? String(stage.gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
   }
 
-  //: The companion itself, brought in from its perch; `guest` is another figure than the one chosen in Appearance (or
-  //: one for a screen that has none), drawn on the same element and gone with the scene.
-  function borrow(figure, guest) {
-    if (guest || !document.getElementById("nm-buddy")) {
-      nmb.guest = guest || "Atlas";
-      syncNameMarkBuddy();
-    }
-    const buddy = document.getElementById("nm-buddy");
-    buddy?.classList.remove("nmb-away");
-    const home = buddy && nameMarkBuddyVisit(figure);
-    if (!home) return null;
-    //: The scene says what it does and when: the large view's own beat (an act every 2.5 to 6 seconds) is off, and between
-    //: acts it is at rest whatever "Motion at rest" says (`resting`), since this may run all night.
-    nmb.visit.staged = true;
-    clearTimeout(nmb.timer);
-    //: The visit makes the lock no cover for the companion; its flag is read now, not on the next perch check.
-    AvatarKit.nameMarkBuddyCoverCheck();
-    //: Standing on the floor, in the stride's own pose (the large view floats it; here there is ground).
-    nmb.pose = "stand";
-    buddy.dataset.legs = nmb.legs = "";
-    buddy.dataset.pose = "stand";
-    return { buddy, home };
-  }
-  function giveBack(lent) {
-    lent.buddy.classList.remove("nmb-walking");
-    delete lent.buddy.dataset.turn;
-    lent.home();
-    if (nmb.guest) {
-      nmb.guest = "";
-      syncNameMarkBuddy();
-    }
-    //: The lock is a cover again the moment the companion is back on its perch.
-    AvatarKit.nameMarkBuddyCoverCheck();
-  }
-  //: A figure of its own, for the scene at rest and the small one in Settings. At rest it has no loops: a figure's
-  //: stylesheet ones are gated on `.nm-live` (characters-lazy.css, atlas-lazy.css), so that comes off, and Atlas's own by
-  //: script (its rings, tail and blinks, 29 of them) ask `atlasMotionOK`, which `data-still` answers.
-  function stand(figure, seed, run) {
-    figure.replaceChildren(characterFor(seed).figure());
-    if (!run.quiet) return;
-    figure.querySelectorAll(".nm-live").forEach((el) => el.classList.remove("nm-live"));
-    figure.querySelectorAll(".atl-figure-box").forEach((box) => (box.dataset.still = "1"));
-  }
-
-  function room(layer, rec, run) {
-    //: A window whose sky follows the hour, a rug under the stride, a lamp that lights at dusk and night (L-documents-312).
-    layer.dataset.time = dayPart(rec);
-    const figure = document.createElement("span");
-    figure.className = "nm-viewer-figure screensaver-figure";
-    layer.append(...["floor", "window", "rug", "lamp"].map((name) => piece("div", name)), figure);
-    const seed = seedOf(rec) || document.getElementById("nm-buddy")?.dataset.seed || "Atlas";
-    //: Never past the edge: the figure is 140px wide and its trails reach a little further.
-    const reach = Math.round(Math.max(0, Math.min(layer.clientWidth * 0.38, layer.clientWidth / 2 - 95)));
-    const bounds = { min: -reach, max: reach };
-    figure.dataset.x = String(run.preview ? 0 : Math.round((Math.random() * 2 - 1) * reach));
-    figure.style.translate = `${figure.dataset.x}px 0`;
-    const lent = run.quiet ? null : borrow(figure, seedOf(rec));
-    if (!lent) return stand(figure, seed, run);
-    run.later("step", 2500, () => step({ layer, figure, buddy: lent.buddy, bounds, run, stay: REST_MS[rec.moves] }));
-    run.ends.push(() => giveBack(lent));
-    run.rests.push(() => stand(figure, seed, run));
-  }
-
-  // --- the notebook constellation ------------------------------------------------
-  //: The dashboard's own sky (dash-art-sky.js) from the numbers kept for it, no name on any of it; a made-up one while
-  //: there are none. `p` is the little of p5 its layout asks for.
-  function sums(seed) {
-    let at = seed;
-    const roll = () => (at = (at * 1664525 + 1013904223) % 4294967296) / 4294967296;
-    return { TWO_PI: Math.PI * 2, random: (a = 1, b = null) => (b === null ? roll() * a : a + roll() * (b - a)) };
-  }
-  function madeUp() {
-    const p = sums(7);
-    return { hues: [225, 160, 35, 330], stars: Array.from({ length: 44 }, (_, i) => [i % 4, Math.round(p.random(40, 900)), i % 3 ? [Math.max(0, i - 4)] : []]) };
-  }
-  function drawSky(canvas, dark, seed) {
-    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
-    if (!width || !height) return [];
-    const art = dashArtStill.sky;
-    const kept = prefs.json("screensaver-sky", {});
-    const { hues, stars } = kept.stars?.length > 2 ? kept : madeUp();
-    const notes = stars.map(([cat, length, links], id) => ({ id, cat, length, links, created_at: 0 }));
-    const groups = hues.map((hue, cat) => ({ name: String(cat), hue, notes: notes.filter((note) => note.cat === cat) })).map((group) => ({ ...group, count: group.notes.length }));
-    const p = sums(seed);
-    const { clusters, stars: placed } = art.layout(p, groups.filter((group) => group.count), width, height);
-    //: No star under the time.
-    const time = canvas.parentElement.querySelector(".screensaver-time");
-    const near = (at, start, size) => at > start - 24 && at < start + size + 24;
-    const under = (star) => time && near(star.baseX, time.offsetLeft, time.offsetWidth) && near(star.baseY, time.offsetTop, time.offsetHeight);
-    for (const star of placed) Object.assign(star, { x: star.baseX, y: star.baseY, vis: under(star) ? 0 : 1, lit: 1, drawSize: star.size });
-    const scale = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.floor(width * scale);
-    canvas.height = Math.floor(height * scale);
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(art.artGround(p, clusters, width, height, hues[0], dark, scale), 0, 0);
-    ctx.scale(scale, scale);
-    art.artDrawLines(ctx, placed, 1, dark);
-    art.artDrawStars(ctx, placed, 0, dark);
-    return placed;
-  }
-  function sky(layer, rec, run) {
-    const canvas = piece("canvas", "sky");
-    layer.append(canvas);
-    const dark = rec.colours === "night" || document.documentElement.dataset.mode === "dark";
-    let seed = Date.now() % 100000;
-    let stars = drawSky(canvas, dark, seed);
-    if (run.quiet) return;
-    const again = () => run.later("sky", AGAIN_MS, () => afterFrames(() => {
-      if (!run.on) return;
-      stars = drawSky(canvas, dark, (seed += 1));
-      again();
-    }, 1));
-    again();
-    //: One star at a time brightens and fades: a small element, its opacity only.
-    const glint = piece("span", "glint");
-    layer.append(glint);
-    const shine = () => run.later("glint", GLINT_MS[rec.moves], () => afterFrames(() => {
-      const star = run.on && stars[Math.floor(Math.random() * stars.length)];
-      if (!star) return;
-      glint.style.translate = `${Math.round(star.x)}px ${Math.round(star.y)}px`;
-      run.glint = glint.animate([{ opacity: 0 }, { opacity: 0.9 }, { opacity: 0 }], { duration: 2400, easing: "ease-in-out" });
-      shine();
-    }, 1));
-    shine();
-  }
-
-  // --- one scene -------------------------------------------------------------------
-  const SCENES = { home: room, still: room, sky, clock: () => {} };
+  // --- a scene -------------------------------------------------------------------
   //: The timers by name, so a scene at rest keeps the clock's and drops the others; a hidden window has none.
-  function running(rec, preview) {
+  function running(rec, { preview, small }) {
     return {
-      on: true, preview, quiet: preview || rec.scene === "still" || still(), ends: [], rests: [], walk: null, glint: null, due: new Map(),
+      on: true, preview, small, quiet: small || rec.scene === "still" || still(), ends: [], rests: [], due: new Map(),
       later(name, ms, fn) {
         clearTimeout(this.due.get(name)?.id);
         this.due.set(name, { fn, id: document.hidden || !this.on ? 0 : setTimeout(fn, ms) });
@@ -247,30 +115,168 @@
       },
     };
   }
-  function screensaverScene(layer, rec, { preview = false } = {}) {
-    const run = running(rec, preview);
-    layer.dataset.kind = run.quiet && !preview && rec.scene === "home" ? "still" : rec.scene;
-    if (rec.colours === "night") layer.dataset.colours = "night";
+
+  //: What a place is given to work with. `view` is measured in units of a thousandth of its height.
+  function kitFor(layer, view, rec, run) {
+    const canvases = ["back", "front"].map((name) => piece("canvas", name));
+    view.append(...canvases);
+    const flat = Boolean(screensaverScene.flat);
+    const seed = screensaverScene.seed || Math.floor(Math.random() * 1e9);
+    const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
+    kit.back = screensaverStage(canvases[0], { flat });
+    kit.front = screensaverStage(canvases[1], { flat, clear: true });
+    kit.measure = () => {
+      const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
+      kit.unit = h / 1000;
+      for (const stage of [kit.back, kit.front]) stage.size(w, h, (kit.pace?.share || 1) * (kit.pace?.full || 1));
+      kit.size = kit.back.view;
+    };
+    kit.measure();
+    return kit;
+  }
+
+  //: The place's pictures, one to a frame, so the page never waits long for paint: `[name, width, height, draw, share]`.
+  //: Painted again, the same, when the context comes back.
+  async function painted(kit) {
+    const { run, place } = kit;
+    const fine = clamp(kit.view.clientHeight * (kit.pace.full || 1) / 1000, 0.25, 1.35);
+    const small = { picture: kit.back.picture(sheet()), name: "small" };
+    kit.sheet = small;
+    kit.frontSheet = { picture: kit.front.picture(sheet()), name: "small" };
+    const jobs = place.paint(kit);
+    for (let i = 0; i < jobs.length; i += 1) {
+      const [name, width, height, draw, { front = false, share = 1 } = {}] = jobs[i];
+      const at = cloth(width, height, fine * share);
+      draw(at.ctx, dice(kit.seed + i * 7919), width, height);
+      if (!run.on) return false;
+      const stage = front ? kit.front : kit.back;
+      kit.pictures[name] = Object.assign(stage.picture(at.canvas, kit.pictures[name]), { w: width, h: height });
+      if (!run.small) await new Promise((go) => afterFrames(go, 1));
+      if (!run.on) return false;
+    }
+    return true;
+  }
+
+  function loop(kit) {
+    const { run, pace, world, place } = kit;
+    let [last, id, due] = [0, 0, 0];
+    const draw = (dt) => {
+      const began = performance.now();
+      kit.t += dt * kit.speed;
+      world?.step(kit.t, dt * kit.speed, kit.size, place.line);
+      kit.dt = dt;
+      place.camera(kit, dt);
+      kit.guest?.frame(kit.t, dt);
+      kit.back.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
+      place.frame(kit, kit.t, dt * kit.speed);
+      kit.back.end();
+      if (kit.read) {
+        kit.read();
+        kit.read = null;
+      }
+      kit.front.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
+      place.fore?.(kit, kit.t, dt * kit.speed);
+      kit.front.end();
+      pace.frames += 1;
+      pace.ms += performance.now() - began;
+    };
+    const tick = (now) => {
+      id = 0;
+      if (!run.on || run.quiet || document.hidden) return;
+      id = requestAnimationFrame(tick);
+      if (kit.back.lost || (pace.gap && now < due)) return;
+      due = now + pace.gap - 4;
+      const ms = last ? now - last : 16;
+      last = now;
+      if (pace.note(ms)) kit.measure();
+      draw(Math.min(0.1, ms / 1000));
+    };
+    kit.go = () => {
+      last = 0;
+      if (!id && run.on && !run.quiet && !document.hidden) id = requestAnimationFrame(tick);
+    };
+    kit.halt = () => {
+      cancelAnimationFrame(id);
+      id = 0;
+    };
+    kit.once = (dt = 0) => draw(dt);
+  }
+
+  //: A place that has none of its own: it follows the companion a little late, and drifts by itself without one.
+  function camera(kit, dt) {
+    const { cam, guest, place, size, wide } = kit;
+    const room = Math.max(0, wide - size[0]);
+    const drift = Math.sin(kit.t * 0.021 + kit.seed % 7) * 0.5 + 0.5;
+    const goal = guest ? guest.x + guest.facing * size[0] * 0.05 - size[0] * (place.keep || 0.5) + Math.sin(kit.t * 0.05) * 40 : room * drift;
+    const to = clamp(goal, 0, room);
+    if (cam.x === null || cam.fresh === undefined) cam.x = to;
+    cam.fresh = false;
+    cam.v = (cam.v || 0) + ((to - cam.x) * 0.16 - (cam.v || 0)) * Math.min(1, dt * 0.9);
+    cam.x = clamp(cam.x + cam.v * dt, 0, room);
+    cam.y = Math.sin(kit.t * 0.037) * 4;
+  }
+
+  async function begin(kit) {
+    const { run, rec, layer } = kit;
+    const place = (kit.place = screensaverPlaces[kit.kind](kit));
+    kit.wide = Math.max(place.wide || 0, kit.size[0]);
+    place.camera ??= camera;
+    if (place.world !== false) kit.world = screensaverWorld(rec, kit.seed, place.world || {});
+    kit.pace = pacer(kit, run.small ? 1 : 1.5);
+    if (kit.world && screensaverScene.hold) kit.world.hold(...screensaverScene.hold);
+    kit.measure();
+    kit.world?.step(0, 0, kit.size, place.line);
+    if (!(await painted(kit))) return;
+    if (rec.who !== "none" && place.spots) kit.guest = screensaverGuest(kit);
+    loop(kit);
+    const remake = async () => {
+      kit.pictures = {};
+      if (!kit.back.lost && !kit.front.lost && (await painted(kit))) kit.guest?.again();
+      kit.go();
+    };
+    kit.back.onback = kit.front.onback = remake;
+    layer.dataset.ready = "1";
+    clock(kit);
+    //: A still is the place a while in: things have had time to be somewhere.
+    if (run.quiet) for (let i = 0; i < 40; i += 1) kit.world?.step((kit.t += 1), 1, kit.size, place.line);
+    kit.once(run.quiet ? 0.016 : 0);
+    if (run.quiet) kit.once(0.016);
+    kit.go();
+  }
+
+  function screensaverScene(layer, rec, { preview = false, small = false } = {}) {
+    const run = running(rec, { preview, small });
+    layer.dataset.kind = rec.scene;
     const view = piece("div", "view");
     view.setAttribute("aria-hidden", "true");
     layer.prepend(view);
-    clock(view, rec, run);
-    SCENES[rec.scene](view, rec, run);
+    const kit = kitFor(layer, view, rec, run);
+    kit.kind = rec.scene;
+    const begun = begin(kit);
+    const sized = new ResizeObserver(() => {
+      kit.measure();
+      if (kit.place) kit.wide = Math.max(kit.place.wide || 0, kit.size[0]);
+      if (run.quiet) kit.once?.();
+      kit.read = kit.readClock;
+    });
+    sized.observe(view);
     const halt = (keep) => {
       run.drop(keep);
-      run.walk?.cancel();
-      run.glint?.cancel();
-      run.ends.splice(0).forEach((fn) => fn());
+      kit.halt?.();
+      run.ends.splice(0).reverse().forEach((fn) => fn());
     };
+    screensaverScene.now = kit;
     return {
+      kit,
+      ready: begun,
       rest() {
         run.quiet = true;
         halt("clock");
         run.rests.splice(0).forEach((fn) => fn());
       },
       wake(on) {
-        if (on) run.walk?.play();
-        else run.walk?.pause();
+        if (!on) kit.halt?.();
+        else kit.go?.();
         for (const [name, one] of [...run.due]) {
           clearTimeout(one.id);
           one.id = 0;
@@ -280,10 +286,13 @@
       stop() {
         run.on = false;
         halt();
+        sized.disconnect();
+        kit.back.stop();
+        kit.front.stop();
+        if (screensaverScene.now === kit) screensaverScene.now = null;
       },
     };
   }
-  //: What a scene needs fetched before it is drawn.
-  screensaverScene.ready = (rec) => Promise.all([ensureModule("companionMenu"), rec.scene === "sky" && ensureModule("dashArt")]);
+  window.screensaverPlaces ??= {};
   Object.assign(window, { screensaverScene });
 })();

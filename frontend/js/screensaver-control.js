@@ -9,13 +9,15 @@
   const KEY = "screensaver";
   const SKY = "screensaver-sky";
   const NOW = "screensaver-now";
-  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual" };
+  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual", saver: true, saverScene: "clock", shuffle: false, mix: "" };
+  const scenes = () => window.screensaverScenes;
   const CHOICES = {
-    scene: ["home", "still", "sky", "clock"],
+    scene: scenes().map((scene) => scene.id),
+    saverScene: scenes().filter((scene) => scene.group === "saver").map((scene) => scene.id),
     where: ["lock", "open"],
-    hour: ["auto", "dawn", "day", "dusk", "night"],
-    who: ["current", "atlas", "me"],
-    colours: ["look", "night"],
+    hour: ["auto", "passing", "dawn", "day", "dusk", "night"],
+    who: ["current", "atlas", "me", "none"],
+    colours: ["look", "theme", "night"],
     moves: ["calm", "usual", "lively"],
   };
   //: Minutes: the wait before it starts (never 0), and until it dims (0 is never).
@@ -115,6 +117,34 @@
     return (await typedWords("typed")).some(typed) ? "writing" : "";
   }
 
+  // --- which scene -----------------------------------------------------------------
+  //: The files a scene is drawn by: the shared ones, the companion's, and its own.
+  async function fetchScene(id) {
+    const own = scenes().find((scene) => scene.id === id).files;
+    for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
+    await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw")]);
+    await Promise.all(own.map((name) => ensureModule(`screensaver-${name}`)));
+  }
+  //: The ones ticked for the shuffle; all but the battery savers until some are.
+  const ticked = (rec) => {
+    const own = rec.mix.split(" ").filter((id) => CHOICES.scene.includes(id));
+    return own.length ? own : scenes().filter((scene) => scene.group !== "saver").map((scene) => scene.id);
+  };
+  //: "" where the browser does not say (Firefox, Safari), or how the device is powered.
+  const battery = async () => {
+    const at = await navigator.getBattery?.().catch(() => null);
+    return at ? (at.charging ? "plugged" : "battery") : "";
+  };
+  //: The scene to show now: a battery saver on battery, else the next of the shuffle (never the one shown last), else the one chosen.
+  let shuffled = "";
+  async function sceneNow(rec) {
+    const kind = (id) => scenes().find((scene) => scene.id === id).group;
+    if (rec.saver && (await battery()) === "battery") return kind(rec.scene) === "saver" ? rec.scene : rec.saverScene;
+    if (!rec.shuffle) return rec.scene;
+    const open = ticked(rec).filter((id) => id !== shuffled);
+    return (shuffled = open[Math.floor(Math.random() * open.length)] || rec.scene);
+  }
+
   // --- starting and ending -----------------------------------------------------
   let opening = false;
   const refusal = () => (recording() ? "Not while something is being recorded." : presenting() ? "Not while you are presenting." : "");
@@ -133,7 +163,8 @@
     opening = true;
     const from = last;
     try {
-      await screensaverScene.ready(rec);
+      rec.scene = await sceneNow(rec);
+      await fetchScene(rec.scene);
     } finally {
       opening = false;
     }
@@ -293,6 +324,9 @@
       return now ? start(true) : arm(since);
     },
     canLock,
+    battery,
+    ticked,
+    fetch: fetchScene,
     //: Lock's own menu, at its button.
     menu: (at) => {
       const box = at.getBoundingClientRect();
