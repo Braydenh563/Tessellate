@@ -47,7 +47,7 @@
     t.groundingSupport = t.draftEvent.support || null;
     t.composedNext = t.previewNext || [];
     renderAnswerGrounding(t.groundingHolder, t.groundingSentences, t.meta.raw_results || [], t.bubble.querySelectorAll(".bubble-answer"), t.question, null, t.groundingSupport);
-    t.keptDraft = true;
+    t.keptDraft = { cutWords: false }; // a whole answer: nothing to continue
   }
 
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
@@ -299,7 +299,8 @@
         pausedForManual: t.pausedForManual,
         ranOutOfRounds: t.ranOutOfRounds,
         hasTools: toolEvents.length,
-        cutWords: Boolean(answerRaw) && !t.keptDraft, // a plain stopped answer offers Continue (E60)
+        cutWords: Boolean(answerRaw), // a plain stopped answer offers Continue (E60)
+        ...t.keptDraft,
         useTools: effectiveUseTools,
       };
       Kit.appendRunResumeControls(bubble, { ...resumeState, timeline });

@@ -95,6 +95,13 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
     return True
 
 
+def _cited(used: int, matched: int, composed: bool) -> str:
+    """How many of the notes found the answer cites, in words."""
+    if not used:
+        return "Cited none of them by line" if composed else "It names none of them, so check it against them"
+    return "Cited the one note found" if matched == 1 else f"Cited {used} of the {matched}"
+
+
 def _answer_say(say, composed: bool, model, matched: int, used: int, context: bool) -> None:
     """Who wrote the answer, and whether it was handed the app's own."""
     if composed:
@@ -172,11 +179,7 @@ def lines(
     if kind in SHAPES and not (matched == 1 and kind in ("overview", "likes")):
         say("answered", f"Shaped as {SHAPES[kind]}.")
     if retrieval and matched:
-        if matched == 1 and used:
-            cited = "Cited the one note found"
-        else:
-            cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line" if composed else "It names none of them, so check it against them"
-        say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
+        say("done", f"{_cited(used, matched, composed)}{'; the rest are in the column beside it' if used and used < matched else ''}.")
     if web_failed:
         say("searched", WEB_FAILED_LINE)
     took = marks.get("done", 0.0)

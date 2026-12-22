@@ -23,3 +23,9 @@ def split(text: str) -> tuple[str, str] | None:
 
 def not_done_line(second: str) -> str:
     return f"That was two things. I took the first. Not done yet: “{second}”."
+
+
+def one_act(asked: str) -> bool:
+    """Something was asked and it is one act: "tag it as urgent and pin it" is two, and the registry reads one, so
+    its card would replace the model's call for the other."""
+    return bool(asked) and not split(asked)

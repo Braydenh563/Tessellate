@@ -1120,8 +1120,7 @@ def exact_act_instead(session: Session, state: _TurnState, name: str, now) -> tu
     card keeps its own card; any other write call waits on the registry's, once. `now` is the plan clock."""
     from tessellate.ai import act_registry, two_acts
 
-    #: "tag it as urgent and pin it" is two acts: the registry reads one, so its card would replace the call for the other.
-    if not state.asked or act_registry.proposer is None or two_acts.split(state.asked):
+    if act_registry.proposer is None or not two_acts.one_act(state.asked):
         return None
     if state.act_card is None:
         card = {}

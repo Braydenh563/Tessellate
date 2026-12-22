@@ -45,7 +45,8 @@ def test_the_memory_stream_cannot_grow_past_its_budget(session):
 def test_a_rule_with_no_room_is_passed_over_and_said(ai_client, session):
     """One long rule dropped every older one, and Settings counted all seven as always sent."""
     for content in ("Use metric units", "Call me Sam", *(f"Rule {n} " + "x" * 190 for n in range(5))):
-        assert ai_client.post("/memory", json={"content": content}).status_code == 201
+        saved = ai_client.post("/memory", json={"content": content})
+        assert saved.status_code == 201
     persona = memory.persona_with_memory(session, "P.")
     assert persona.count("USER PREFERENCE") == 4 and "Use metric units" in persona and "Call me Sam" in persona
     rows = ai_client.get("/memory").json()["preferences"]
@@ -54,7 +55,8 @@ def test_a_rule_with_no_room_is_passed_over_and_said(ai_client, session):
 
 def test_a_rule_said_again_is_refused(ai_client):
     ai_client.post("/memory", json={"content": "Always answer in British English"})
-    assert ai_client.post("/memory", json={"content": "always answer in  british english."}).status_code == 409
+    again = ai_client.post("/memory", json={"content": "always answer in  british english."})
+    assert again.status_code == 409
 
 
 def test_an_over_long_preference_is_refused(session):

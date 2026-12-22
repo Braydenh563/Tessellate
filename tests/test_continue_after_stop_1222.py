@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from tessellate.api import chat_turn
+from tessellate.api import chat_carry
 from tessellate.entry import manager
 from tests._app_js import frontend_text
 
@@ -46,7 +46,7 @@ def test_the_rest_is_added_to_the_words_so_far(ai_client, fake_ollama, asked):
     assert said == "The garden beans need netting next week, before the pigeons come."
     sent = asked[-1]
     assert sent[-2] == {"role": "assistant", "content": "The garden beans need"}
-    assert sent[-1]["content"] == chat_turn.CARRY_ON
+    assert sent[-1]["content"] == chat_carry.CARRY_ON
     assert QUESTION in sent[-3]["content"], "the question that was asked is the one the notes were read for"
     assert "pigeons" in sent[-3]["content"], "with its notes"
     assert not [e for e in events if e["type"] == "composed_preview"], "the stopped answer is what is on screen"

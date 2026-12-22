@@ -230,17 +230,21 @@ def confirm_resolves(name: str, arguments: dict, session: Session | None = None)
     return _NONE not in _sentence(name, arguments, session)
 
 
+def _outside(name: str, arguments: dict) -> str:
+    """An outside server's tool (L-chat-2033): the card names the server, the tool and what it was given."""
+    parts = name.split("__", 2)
+    server, tool = (parts[1], parts[2]) if len(parts) == 3 else ("?", name)
+    given = "; ".join(f"{k}: {_q(v)}" for k, v in list(arguments.items())[:3] if not str(k).startswith("__"))
+    return f"Run {tool} on the outside server {server}" + (f" ({given})" if given else "")
+
+
 def _sentence(name: str, arguments: dict, session: Session | None) -> str:
     from tessellate.ai.tools.tool_run import check_arguments
 
     arguments, _problem = check_arguments(name, dict(arguments or {}))
     label = _LABELS.get(name)
     if label is None and name.startswith("mcp__"):
-        #: An outside server's tool (L-chat-2033): the card names the server, the tool and what it was given.
-        parts = name.split("__", 2)
-        server, tool = (parts[1], parts[2]) if len(parts) == 3 else ("?", name)
-        given = "; ".join(f"{k}: {_q(v)}" for k, v in list((arguments or {}).items())[:3] if not str(k).startswith("__"))
-        return f"Run {tool} on the outside server {server}" + (f" ({given})" if given else "")
+        return _outside(name, arguments or {})
     if label is None:
         words = name.replace("_", " ")
         return f"{words[:1].upper()}{words[1:]}"

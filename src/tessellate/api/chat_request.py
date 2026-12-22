@@ -332,7 +332,7 @@ class ChatRequest(BaseModel):
     peek: bool = False
     #: One id per send (E70, L682): a repeated POST gets the first turn's result (`ai/turn_once.py`); a "Try again" is a new id.
     turn_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
-    #: The words of a stopped answer Continue carries on from; `question` is still the one asked (`chat_turn._carry_on`).
+    #: The words of a stopped answer Continue carries on from; `question` is still the one asked (`chat_carry`).
     continue_from: str | None = Field(default=None, max_length=20_000)
     #: "Try again" (CHAT_PLAN decision 34): the how-many-th retry, so a composed answer is worded anew. 0 for a first ask.
     attempt: int = Field(default=0, ge=0, le=10_000)

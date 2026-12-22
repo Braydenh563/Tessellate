@@ -121,6 +121,19 @@ def _draft(req: _StreamRequest, prepared: dict) -> dict | None:
         return None
 
 
+def _not_for_the_composer(req: _StreamRequest, prepared: dict) -> bool:
+    """The turns `_assist` leaves alone (its docstring), and a continued answer: its own words are on screen."""
+    return bool(
+        req.skill
+        or prepared["stats"] is not None
+        or not prepared["notes"]
+        or not intent.needs_retrieval(prepared["intent"])
+        or req.images_raw
+        or req.body.continue_from
+        or librarian.PICTURE_ASK.search(req.question or "")
+    )
+
+
 def _assist(req: _StreamRequest, prepared: dict) -> None:
     """The composer's two parts in a turn a model answers (CHAT_PLAN, "the
     composer everywhere" 9 and 10; the owner, 2026-10-06: "ai should still be
@@ -140,15 +153,7 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
     """
     prepared["model_notes"] = [] if _unmatched_recents(req, prepared) else prepared["notes"]
     prepared["preview"] = None
-    if (
-        req.skill
-        or prepared["stats"] is not None
-        or not prepared["notes"]
-        or not intent.needs_retrieval(prepared["intent"])
-        or req.images_raw
-        or req.body.continue_from  # the stopped answer is on screen, not a draft
-        or librarian.PICTURE_ASK.search(req.question or "")
-    ):
+    if _not_for_the_composer(req, prepared):
         return
     recent = str(prepared.get("search_mode") or "").endswith("recent")
     embed = _composer_embed()

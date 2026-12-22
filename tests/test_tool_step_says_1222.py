@@ -1,4 +1,6 @@
-"""A tool step says what happened, in words (audit 2026-12-22 b1 harness): a refused or failed call was
+"""Source text: the row is drawn by page JS; the server half below runs for real.
+
+A tool step says what happened, in words (audit 2026-12-22 b1 harness): a refused or failed call was
 "Finished 1 step" with a tick under its code name, and a call that only waits for the person was "Used a tool"."""
 
 from __future__ import annotations

@@ -34,12 +34,7 @@
     // and passing the panel's order in makes the third thing on screen agree too.
     Kit.addInlineCitations(answerEl, sentences, rawResults, orderedSources);
     target.replaceChildren();
-    if (!sentences || !sentences.length) {
-      //: None of it backed is a count too: the evidence view with every sentence marked.
-      if (support?.sentences) return evidenceFoot(target, [], rawResults, answerEl, support, new Map());
-      target.classList.add("hidden");
-      return;
-    }
+    if (!sentences?.length) return noneBacked(target, rawResults, answerEl, support);
     //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
     const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
     const byNote = new Map(); // citeKey -> { noteId, kind, said: sentences[] }
@@ -104,6 +99,15 @@
       }
     }
     evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor);
+  }
+
+  //: Whether an answer has anything for `renderAnswerGrounding`: rows, or a model's count of none.
+  renderAnswerGrounding.due = (rows, support) => Boolean(rows.length || (support?.sentences && support.by_model !== false));
+
+  //: None of it backed is a count too: the evidence view with every sentence marked.
+  function noneBacked(target, rawResults, answerEl, support) {
+    if (support?.sentences) return evidenceFoot(target, [], rawResults, answerEl, support, new Map());
+    target.classList.add("hidden");
   }
 
   function evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor) {

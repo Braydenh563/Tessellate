@@ -24,7 +24,7 @@ from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assis
 from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
+from tessellate.api import chat_carry, chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
@@ -247,36 +247,12 @@ def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
     return memory.with_recalled(_notes_prompt(req, prepared), prepared.get("recalled", ""))
 
 
-CARRY_ON = (
-    "Your last answer was cut off. Write only what comes after its last word, starting with the next word. "
-    "Repeat none of it, and do not say that you are continuing."
-)
-#: How much of a stopped answer the model is shown again: its end is what it carries on from.
-_CARRY_CHARS = 6000
-
-
-def _carry_on(req: _StreamRequest) -> tuple[str, list[dict]]:
-    """Continue on a stopped answer: its words so far, sent first so one answer grows, and the two messages that ask
-    for the rest. The search still reads the question that was asked: "Continue from where you stopped" went out as a
-    question of its own, and the notes were searched for "stopped" and "finished" (audit 2026-12-22 a1 harness).
-    A last word with no stop after it may be half a word, so the model writes it again."""
-    cut = req.body.continue_from or ""
-    if not cut.strip():
-        return "", []
-    ended = cut.rstrip()[-1] in ".!?:"
-    before = (cut if cut[-1].isspace() else f"{cut} ") if ended else re.sub(r"\S+$", "", cut) or f"{cut} "
-    return before, [{"role": "assistant", "content": before.strip()[-_CARRY_CHARS:]}, {"role": "user", "content": CARRY_ON}]
-
-
-def _cap_cut(stats: dict | None, said: list[str], before: str = "") -> tuple[list[str], list[dict]]:
-    """A reply the token cap cut ends at its last full sentence, not mid-word (L-chat-953), and a model that began a
-    continued answer (`before`) over again is heard once: the pieces as they now stand and the `answer_final` that
-    replaces what streamed, or none."""
-    text = "".join(said)
-    again = "".join(said[1:]).lstrip() if before else ""
-    whole = again if again and again.startswith(before.strip()[:40]) else text
-    whole = to_last_sentence(whole) if stats and stats.get("cut_at_cap") else whole
-    return ([whole], [{"type": "answer_final", "text": whole}]) if whole != text else (said, [])
+def _cap_cut(stats: dict | None, said: list[str], cut: str | None = None) -> tuple[list[str], list[dict]]:
+    """A reply the token cap cut ends at its last full sentence, not mid-word (L-chat-953), and a continued answer
+    (`cut`) is heard once: the pieces as they now stand and the `answer_final` that replaces what streamed, or none."""
+    text = chat_carry.heard_once(cut, said)
+    whole = to_last_sentence(text) if stats and stats.get("cut_at_cap") else text
+    return ([whole], [{"type": "answer_final", "text": whole}]) if whole != "".join(said) else (said, [])
 
 
 def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
@@ -328,14 +304,11 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
         #: The notes' tokens before and after the composer cut them, so the
         #: saving is a number on every turn rather than a claim.
         composition_tokens["notes_brief"] = prepared["brief"]
-    before, more = _carry_on(req)
-    streamed_any = bool(before)
-    said: list[str] = [before] if before else []
+    streamed_any = False
+    said: list[str] = []
     stats = None
-    if before:
-        yield {"type": "answer", "delta": before}
     try:
-        for piece in req.ollama.chat_stream(req.model_manager.chat_model(), [*messages, *more], req.mode):
+        for piece in chat_carry.pieces(req, messages):
             if "thinking_delta" in piece:
                 yield {"type": "thinking", "delta": piece["thinking_delta"]}
             elif "stats" in piece:
@@ -345,7 +318,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 streamed_any = True
                 said.append(piece["content_delta"])
                 yield {"type": "answer", "delta": piece["content_delta"]}
-        said, cut = _cap_cut(stats, said, before)
+        said, cut = _cap_cut(stats, said, req.body.continue_from)
         yield from cut
         if chat_degrade.falls_back("".join(said), prepared, req.question or "", messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))

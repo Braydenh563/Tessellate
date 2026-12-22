@@ -1,4 +1,6 @@
-"""Stop before the model's first word keeps the answer from the notes already on screen, and that answer is drawn
+"""Source text: the stage runs in node, cut out of the page's script, since no Python drives a Stop.
+
+Stop before the model's first word keeps the answer from the notes already on screen, and that answer is drawn
 through the answer renderer (audit 2026-12-22 a1 harness, fake transport)."""
 
 from __future__ import annotations

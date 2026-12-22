@@ -52,6 +52,11 @@
   }
 
 
+  //: An answer nothing backs is saved with no rows, not with none asked: its count of none comes back on a reload.
+  function groundingToSave(t) {
+    return t.groundingSentences?.length || t.groundingSupport ? t.groundingSentences || [] : null;
+  }
+
   // The row the finished turn is saved as: its answer and everything a reload redraws it from.
   function chatTurnPayload(t, turnRecord) {
     const { opts, question, sentAttachments, sentImages, sentDocuments, sentFiles, sentBoards, followupOf, sentPersona, bubble, timeline, toolEvents, effectiveUseTools, answerRaw, thinkingRaw, elapsedMs, resumeState, model } = t;
@@ -112,7 +117,7 @@
       // The "Grounded in" chips' own data: same reasoning as raw_results
       // just above. Only meaningful alongside raw_results (renderAnswerGrounding
       // looks note content up in it), so there's nothing to persist without it.
-      sentence_grounding: t.groundingSentences?.length || t.groundingSupport ? t.groundingSentences || [] : null,
+      sentence_grounding: groundingToSave(t),
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
       chart: t.chart || null, panels: t.panels || null,
