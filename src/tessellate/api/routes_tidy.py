@@ -5,7 +5,9 @@ total); `GET /tidy/{key}` lists one; `POST /tidy/{key}/apply` acts on the ids
 ticked and answers with one `undo_id`; `POST /tidy/undo/{id}` puts a run
 back; `GET /tidy/history` is the recent runs; `PUT /tidy/auto` switches a
 review's automatic run; `POST /tidy/{key}/dismiss` drops rows for good and
-`.../undismiss` brings them back; `POST /tidy/link-reasons/run` queues the
+`.../undismiss` brings them back;
+`GET /tidy/shelves` proposes categories for the unfiled notes and
+`POST /tidy/shelves/apply` makes them (`entry/shelves.py`); `POST /tidy/link-reasons/run` queues the
 whole-notebook reason pass as a durable job, and `.../stop` asks it to stop.
 """
 
@@ -22,7 +24,7 @@ from tessellate.core import deps, jobs, jobruns
 from tessellate.core.config import user_now
 from tessellate.core.database import writes_total
 from tessellate.core.deps import get_session
-from tessellate.entry import tidy
+from tessellate.entry import shelves, tidy
 
 router = APIRouter(prefix="/tidy", tags=["tidy"])
 _SUMMARY_MEMO: dict = {}
@@ -49,6 +51,15 @@ class ApplyBody(BaseModel):
 
 class DismissBody(BaseModel):
     ids: list[str] = Field(default_factory=list, max_length=2000)
+
+
+class ShelfBody(BaseModel):
+    name: str = Field(max_length=80)
+    ids: list[int] = Field(default_factory=list, max_length=2000)
+
+
+class ShelvesBody(BaseModel):
+    groups: list[ShelfBody] = Field(default_factory=list, max_length=40)
 
 
 class AutoBody(BaseModel):
@@ -112,6 +123,20 @@ def tidy_link_reasons_run(request: Request) -> dict:
     workspace = request.headers.get("X-Workspace-ID") or "default"
     jobs.enqueue("tidy-link-reasons", tidy.respecify_all, workspace, dedupe_key=("tidy-link-reasons", workspace))
     return {"queued": True}
+
+
+@router.get("/shelves")
+def tidy_shelves(session: Session = Depends(get_session)) -> dict:
+    """Categories proposed for the unfiled notes (`entry/shelves`). Reads only."""
+    return shelves.suggest(session)
+
+
+@router.post("/shelves/apply")
+def tidy_shelves_apply(body: ShelvesBody, session: Session = Depends(get_session)) -> dict:
+    with jobruns.job_run("tidy", origin="you") as run:
+        result = shelves.apply(session, [g.model_dump() for g in body.groups])
+        run.result = result["message"]
+    return result
 
 
 @router.get("/{key}")
