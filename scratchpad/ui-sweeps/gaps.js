@@ -236,6 +236,7 @@ const INSTALL = ([joinedList, rowList]) => {
             add('touching', 'v', dy, a.el, b.el, el);
           } else if (dx > -0.3 * wide && dy < 0) {
             if (-dy < 0.3 * tall) continue;
+            if (stuck(a.el, el) !== stuck(b.el, el)) continue;
             if (b.left >= a.left ? a.cuts.r || b.cuts.l : b.cuts.r || a.cuts.l) continue;
             if (inSentence(a.el, b.el) || (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && [a.el, b.el].every((e) => e.nodeType === 3 || inline(e)))) continue;
             add('touching', 'h', dx, a.el, b.el, el);
@@ -323,6 +324,7 @@ const CSS_ID = (id) => id.replace(/([^\w-])/g, '\\$1');
 const TABS = ['dashboard', 'notes', 'chat', 'graph', 'timeline', 'reminders', 'documents', 'library'];
 const LIBRARY = ['documents', 'docs', 'whiteboard', 'media', 'recordings', 'skills', 'links', 'contents'];
 
+const t0 = Date.now();
 const found = new Map();
 let measured = 0, pressed = 0;
 
@@ -560,7 +562,6 @@ async function sweep(W) {
 }
 
 (async () => {
-  const t0 = Date.now();
   for (const w of WIDTHS) await sweep(w);
   const rows = [...found.values()].sort((a, b) => a.kind.localeCompare(b.kind) || b.places.size - a.places.size);
   for (const kind of ['touching', 'edge', 'cut']) {
