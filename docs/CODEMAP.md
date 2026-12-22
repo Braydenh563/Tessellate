@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10342, frontend ids 3107, CSS sections 559, backend routes 879, backend modules 16209, test files 4972, tests 32739, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10342, frontend ids 3107, CSS sections 559, backend routes 879, backend modules 16209, test files 4972, tests 32740, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10342)
 
@@ -17593,13 +17593,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/drop` | POST | `drop` | src/tessellate/api/routes_review.py:108 |
 | `/due` | GET | `reminders_due` | src/tessellate/api/routes_reminders.py:306 |
 | `/embedding-backend` | POST | `set_embedding_backend` | src/tessellate/api/routes_models.py:1345 |
-| `/embedding-models` | GET | `list_embedding_models` | src/tessellate/api/routes_settings_extras.py:143 |
-| `/embedding-models/choices` | GET | `embedding_model_choices` | src/tessellate/api/routes_settings_extras.py:182 |
-| `/embedding-models/legacy/{item_id}` | DELETE | `remove_legacy_search_files` | src/tessellate/api/routes_settings_extras.py:303 |
-| `/embedding-models/pull` | POST | `pull_embedding_model` | src/tessellate/api/routes_settings_extras.py:246 |
-| `/embedding-models/use` | POST | `use_embedding_model` | src/tessellate/api/routes_settings_extras.py:223 |
-| `/embedding-models/{model_id}` | DELETE | `remove_embedding_model` | src/tessellate/api/routes_settings_extras.py:319 |
-| `/embedding-models/{model_id}/download` | POST | `download_embedding_model` | src/tessellate/api/routes_settings_extras.py:283 |
+| `/embedding-models` | GET | `list_embedding_models` | src/tessellate/api/routes_settings_extras.py:145 |
+| `/embedding-models/choices` | GET | `embedding_model_choices` | src/tessellate/api/routes_settings_extras.py:184 |
+| `/embedding-models/legacy/{item_id}` | DELETE | `remove_legacy_search_files` | src/tessellate/api/routes_settings_extras.py:309 |
+| `/embedding-models/pull` | POST | `pull_embedding_model` | src/tessellate/api/routes_settings_extras.py:248 |
+| `/embedding-models/use` | POST | `use_embedding_model` | src/tessellate/api/routes_settings_extras.py:225 |
+| `/embedding-models/{model_id}` | DELETE | `remove_embedding_model` | src/tessellate/api/routes_settings_extras.py:325 |
+| `/embedding-models/{model_id}/download` | POST | `download_embedding_model` | src/tessellate/api/routes_settings_extras.py:285 |
 | `/enrol/begin` | POST | `enrol_begin` | src/tessellate/api/routes_hello.py:99 |
 | `/enrol/finish` | POST | `enrol_finish` | src/tessellate/api/routes_hello.py:142 |
 | `/entries/{entry_id}/also-in` | PUT | `set_also_in` | src/tessellate/api/routes_groups.py:89 |
@@ -17625,12 +17625,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/extract/commit` | POST | `extract_commit` | src/tessellate/api/routes_entries.py:1098 |
 | `/extract/preview` | POST | `extract_preview` | src/tessellate/api/routes_entries.py:1052 |
 | `/extras` | GET | `list_extras` | src/tessellate/api/routes_settings_extras.py:20 |
-| `/extras/bulk` | POST | `bulk_extras` | src/tessellate/api/routes_settings_extras.py:59 |
-| `/extras/{extra_id}/bundled` | POST | `switch_bundled_extra` | src/tessellate/api/routes_settings_extras.py:92 |
-| `/extras/{extra_id}/install` | POST | `install_extra` | src/tessellate/api/routes_settings_extras.py:68 |
-| `/extras/{extra_id}/newer` | GET | `check_newer_bundled` | src/tessellate/api/routes_settings_extras.py:123 |
-| `/extras/{extra_id}/newer` | POST | `take_newer_bundled` | src/tessellate/api/routes_settings_extras.py:130 |
-| `/extras/{extra_id}/uninstall` | POST | `uninstall_extra` | src/tessellate/api/routes_settings_extras.py:81 |
+| `/extras/bulk` | POST | `bulk_extras` | src/tessellate/api/routes_settings_extras.py:61 |
+| `/extras/{extra_id}/bundled` | POST | `switch_bundled_extra` | src/tessellate/api/routes_settings_extras.py:94 |
+| `/extras/{extra_id}/install` | POST | `install_extra` | src/tessellate/api/routes_settings_extras.py:70 |
+| `/extras/{extra_id}/newer` | GET | `check_newer_bundled` | src/tessellate/api/routes_settings_extras.py:125 |
+| `/extras/{extra_id}/newer` | POST | `take_newer_bundled` | src/tessellate/api/routes_settings_extras.py:132 |
+| `/extras/{extra_id}/uninstall` | POST | `uninstall_extra` | src/tessellate/api/routes_settings_extras.py:83 |
 | `/feature-model` | POST | `set_feature_model` | src/tessellate/api/routes_models.py:1197 |
 | `/feature-models/reset` | POST | `reset_feature_models` | src/tessellate/api/routes_models.py:1247 |
 | `/file-types` | GET | `list_file_types` | src/tessellate/api/routes_documents.py:381 |
@@ -32941,26 +32941,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `BundledBody` | src/tessellate/api/routes_settings_extras.py:88 |
-| `EmbeddingChoiceBody` | src/tessellate/api/routes_settings_extras.py:165 |
-| `EmbeddingPullBody` | src/tessellate/api/routes_settings_extras.py:242 |
-| `ExtrasBulkBody` | src/tessellate/api/routes_settings_extras.py:50 |
-| `_legacy_search_files` | src/tessellate/api/routes_settings_extras.py:170 |
-| `_newer` | src/tessellate/api/routes_settings_extras.py:108 |
-| `bulk_extras` | src/tessellate/api/routes_settings_extras.py:60 |
-| `check_newer_bundled` | src/tessellate/api/routes_settings_extras.py:124 |
-| `download_embedding_model` | src/tessellate/api/routes_settings_extras.py:284 |
-| `embedding_model_choices` | src/tessellate/api/routes_settings_extras.py:183 |
-| `install_extra` | src/tessellate/api/routes_settings_extras.py:69 |
-| `list_embedding_models` | src/tessellate/api/routes_settings_extras.py:144 |
+| `BundledBody` | src/tessellate/api/routes_settings_extras.py:90 |
+| `EmbeddingChoiceBody` | src/tessellate/api/routes_settings_extras.py:167 |
+| `EmbeddingPullBody` | src/tessellate/api/routes_settings_extras.py:244 |
+| `ExtrasBulkBody` | src/tessellate/api/routes_settings_extras.py:52 |
+| `_legacy_search_files` | src/tessellate/api/routes_settings_extras.py:172 |
+| `_newer` | src/tessellate/api/routes_settings_extras.py:110 |
+| `bulk_extras` | src/tessellate/api/routes_settings_extras.py:62 |
+| `check_newer_bundled` | src/tessellate/api/routes_settings_extras.py:126 |
+| `download_embedding_model` | src/tessellate/api/routes_settings_extras.py:286 |
+| `embedding_model_choices` | src/tessellate/api/routes_settings_extras.py:185 |
+| `install_extra` | src/tessellate/api/routes_settings_extras.py:71 |
+| `list_embedding_models` | src/tessellate/api/routes_settings_extras.py:146 |
 | `list_extras` | src/tessellate/api/routes_settings_extras.py:21 |
-| `pull_embedding_model` | src/tessellate/api/routes_settings_extras.py:247 |
-| `remove_embedding_model` | src/tessellate/api/routes_settings_extras.py:320 |
-| `remove_legacy_search_files` | src/tessellate/api/routes_settings_extras.py:304 |
-| `switch_bundled_extra` | src/tessellate/api/routes_settings_extras.py:93 |
-| `take_newer_bundled` | src/tessellate/api/routes_settings_extras.py:131 |
-| `uninstall_extra` | src/tessellate/api/routes_settings_extras.py:82 |
-| `use_embedding_model` | src/tessellate/api/routes_settings_extras.py:224 |
+| `pull_embedding_model` | src/tessellate/api/routes_settings_extras.py:249 |
+| `remove_embedding_model` | src/tessellate/api/routes_settings_extras.py:326 |
+| `remove_legacy_search_files` | src/tessellate/api/routes_settings_extras.py:310 |
+| `switch_bundled_extra` | src/tessellate/api/routes_settings_extras.py:95 |
+| `take_newer_bundled` | src/tessellate/api/routes_settings_extras.py:133 |
+| `uninstall_extra` | src/tessellate/api/routes_settings_extras.py:84 |
+| `use_embedding_model` | src/tessellate/api/routes_settings_extras.py:226 |
 
 ### src/tessellate/api/routes_settings_logs.py (7)
 
@@ -34696,75 +34696,75 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `DownloadState` | src/tessellate/core/embedmodels.py:161 |
-| `_arrival_problem` | src/tessellate/core/embedmodels.py:766 |
-| `_begin_download` | src/tessellate/core/embedmodels.py:906 |
-| `_build_from_hub` | src/tessellate/core/embedmodels.py:1086 |
-| `_clear_directory` | src/tessellate/core/embedmodels.py:1123 |
-| `_declared_bytes` | src/tessellate/core/embedmodels.py:416 |
-| `_dir_size` | src/tessellate/core/embedmodels.py:623 |
-| `_downloaded_health` | src/tessellate/core/embedmodels.py:470 |
-| `_file_size` | src/tessellate/core/embedmodels.py:425 |
-| `_folder_for` | src/tessellate/core/embedmodels.py:207 |
-| `_format_refusal` | src/tessellate/core/embedmodels.py:1024 |
-| `_human_size` | src/tessellate/core/embedmodels.py:647 |
-| `_in_use` | src/tessellate/core/embedmodels.py:1171 |
-| `_log` | src/tessellate/core/embedmodels.py:728 |
-| `_looks_like_a_dropped_connection` | src/tessellate/core/embedmodels.py:762 |
-| `_model_dir` | src/tessellate/core/embedmodels.py:253 |
-| `_read_json` | src/tessellate/core/embedmodels.py:520 |
-| `_round_download` | src/tessellate/core/embedmodels.py:317 |
-| `_run_download` | src/tessellate/core/embedmodels.py:783 |
-| `_sha256_of` | src/tessellate/core/embedmodels.py:592 |
-| `_shares_onnx_folder` | src/tessellate/core/embedmodels.py:343 |
-| `_snapshot_missing` | src/tessellate/core/embedmodels.py:443 |
-| `_snapshots` | src/tessellate/core/embedmodels.py:215 |
-| `_spawn_download` | src/tessellate/core/embedmodels.py:926 |
-| `_torch_files` | src/tessellate/core/embedmodels.py:308 |
-| `_typed_build` | src/tessellate/core/embedmodels.py:223 |
-| `_unlink_weights` | src/tessellate/core/embedmodels.py:396 |
-| `_weights_floor` | src/tessellate/core/embedmodels.py:435 |
-| `at_pin` | src/tessellate/core/embedmodels.py:233 |
+| `_arrival_problem` | src/tessellate/core/embedmodels.py:768 |
+| `_begin_download` | src/tessellate/core/embedmodels.py:911 |
+| `_build_from_hub` | src/tessellate/core/embedmodels.py:1092 |
+| `_clear_directory` | src/tessellate/core/embedmodels.py:1129 |
+| `_declared_bytes` | src/tessellate/core/embedmodels.py:418 |
+| `_dir_size` | src/tessellate/core/embedmodels.py:625 |
+| `_downloaded_health` | src/tessellate/core/embedmodels.py:472 |
+| `_file_size` | src/tessellate/core/embedmodels.py:427 |
+| `_folder_for` | src/tessellate/core/embedmodels.py:209 |
+| `_format_refusal` | src/tessellate/core/embedmodels.py:1030 |
+| `_human_size` | src/tessellate/core/embedmodels.py:649 |
+| `_in_use` | src/tessellate/core/embedmodels.py:1177 |
+| `_log` | src/tessellate/core/embedmodels.py:730 |
+| `_looks_like_a_dropped_connection` | src/tessellate/core/embedmodels.py:764 |
+| `_model_dir` | src/tessellate/core/embedmodels.py:255 |
+| `_read_json` | src/tessellate/core/embedmodels.py:522 |
+| `_round_download` | src/tessellate/core/embedmodels.py:319 |
+| `_run_download` | src/tessellate/core/embedmodels.py:785 |
+| `_sha256_of` | src/tessellate/core/embedmodels.py:594 |
+| `_shares_onnx_folder` | src/tessellate/core/embedmodels.py:345 |
+| `_snapshot_missing` | src/tessellate/core/embedmodels.py:445 |
+| `_snapshots` | src/tessellate/core/embedmodels.py:217 |
+| `_spawn_download` | src/tessellate/core/embedmodels.py:932 |
+| `_torch_files` | src/tessellate/core/embedmodels.py:310 |
+| `_typed_build` | src/tessellate/core/embedmodels.py:225 |
+| `_unlink_weights` | src/tessellate/core/embedmodels.py:398 |
+| `_weights_floor` | src/tessellate/core/embedmodels.py:437 |
+| `at_pin` | src/tessellate/core/embedmodels.py:235 |
 | `backend_name` | src/tessellate/core/embedmodels.py:75 |
-| `build_for` | src/tessellate/core/embedmodels.py:238 |
-| `bundled_copy` | src/tessellate/core/embedmodels.py:257 |
-| `cache_health` | src/tessellate/core/embedmodels.py:457 |
-| `cache_root` | src/tessellate/core/embedmodels.py:189 |
-| `can_download` | src/tessellate/core/embedmodels.py:660 |
-| `cancel` | src/tessellate/core/embedmodels.py:706 |
+| `build_for` | src/tessellate/core/embedmodels.py:240 |
+| `bundled_copy` | src/tessellate/core/embedmodels.py:259 |
+| `cache_health` | src/tessellate/core/embedmodels.py:459 |
+| `cache_root` | src/tessellate/core/embedmodels.py:191 |
+| `can_download` | src/tessellate/core/embedmodels.py:662 |
+| `cancel` | src/tessellate/core/embedmodels.py:708 |
 | `catalogue` | src/tessellate/core/embedmodels.py:88 |
-| `current` | src/tessellate/core/embedmodels.py:702 |
-| `disk_size_of` | src/tessellate/core/embedmodels.py:291 |
-| `downloaded_whole` | src/tessellate/core/embedmodels.py:465 |
-| `engine_moved` | src/tessellate/core/embedmodels.py:323 |
-| `fetch` | src/tessellate/core/embedmodels.py:550 |
-| `hub_metadata` | src/tessellate/core/embedmodels.py:994 |
-| `hub_refusal` | src/tessellate/core/embedmodels.py:1037 |
-| `hub_token` | src/tessellate/core/embedmodels.py:582 |
-| `is_downloaded` | src/tessellate/core/embedmodels.py:284 |
-| `legacy_files` | src/tessellate/core/embedmodels.py:351 |
-| `model_folder` | src/tessellate/core/embedmodels.py:248 |
-| `on_download_finished` | src/tessellate/core/embedmodels.py:861 |
-| `parse_typed_name` | src/tessellate/core/embedmodels.py:978 |
-| `pooling_of` | src/tessellate/core/embedmodels.py:528 |
+| `current` | src/tessellate/core/embedmodels.py:704 |
+| `disk_size_of` | src/tessellate/core/embedmodels.py:293 |
+| `downloaded_whole` | src/tessellate/core/embedmodels.py:467 |
+| `engine_moved` | src/tessellate/core/embedmodels.py:325 |
+| `fetch` | src/tessellate/core/embedmodels.py:552 |
+| `hub_metadata` | src/tessellate/core/embedmodels.py:1000 |
+| `hub_refusal` | src/tessellate/core/embedmodels.py:1043 |
+| `hub_token` | src/tessellate/core/embedmodels.py:584 |
+| `is_downloaded` | src/tessellate/core/embedmodels.py:286 |
+| `legacy_files` | src/tessellate/core/embedmodels.py:353 |
+| `model_folder` | src/tessellate/core/embedmodels.py:250 |
+| `on_download_finished` | src/tessellate/core/embedmodels.py:863 |
+| `parse_typed_name` | src/tessellate/core/embedmodels.py:984 |
+| `pooling_of` | src/tessellate/core/embedmodels.py:530 |
 | `prefix_for` | src/tessellate/core/embedmodels.py:82 |
-| `reinstall` | src/tessellate/core/embedmodels.py:866 |
-| `remove` | src/tessellate/core/embedmodels.py:1094 |
-| `remove_legacy` | src/tessellate/core/embedmodels.py:369 |
-| `repair` | src/tessellate/core/embedmodels.py:938 |
-| `repair_title` | src/tessellate/core/embedmodels.py:932 |
-| `reset_for_tests` | src/tessellate/core/embedmodels.py:1179 |
+| `reinstall` | src/tessellate/core/embedmodels.py:868 |
+| `remove` | src/tessellate/core/embedmodels.py:1100 |
+| `remove_legacy` | src/tessellate/core/embedmodels.py:371 |
+| `repair` | src/tessellate/core/embedmodels.py:944 |
+| `repair_title` | src/tessellate/core/embedmodels.py:938 |
+| `reset_for_tests` | src/tessellate/core/embedmodels.py:1185 |
 | `resolve_choice` | src/tessellate/core/embedmodels.py:150 |
-| `set_in_use_check` | src/tessellate/core/embedmodels.py:1166 |
-| `set_token_source` | src/tessellate/core/embedmodels.py:577 |
-| `size_in_words` | src/tessellate/core/embedmodels.py:655 |
-| `snapshot_path` | src/tessellate/core/embedmodels.py:501 |
-| `snapshot_state` | src/tessellate/core/embedmodels.py:264 |
-| `start` | src/tessellate/core/embedmodels.py:883 |
-| `start_newer` | src/tessellate/core/embedmodels.py:899 |
-| `start_typed` | src/tessellate/core/embedmodels.py:1058 |
-| `status` | src/tessellate/core/embedmodels.py:671 |
-| `weights_differ` | src/tessellate/core/embedmodels.py:600 |
-| `width_of` | src/tessellate/core/embedmodels.py:539 |
+| `set_in_use_check` | src/tessellate/core/embedmodels.py:1172 |
+| `set_token_source` | src/tessellate/core/embedmodels.py:579 |
+| `size_in_words` | src/tessellate/core/embedmodels.py:657 |
+| `snapshot_path` | src/tessellate/core/embedmodels.py:503 |
+| `snapshot_state` | src/tessellate/core/embedmodels.py:266 |
+| `start` | src/tessellate/core/embedmodels.py:885 |
+| `start_newer` | src/tessellate/core/embedmodels.py:903 |
+| `start_typed` | src/tessellate/core/embedmodels.py:1064 |
+| `status` | src/tessellate/core/embedmodels.py:673 |
+| `weights_differ` | src/tessellate/core/embedmodels.py:602 |
+| `width_of` | src/tessellate/core/embedmodels.py:541 |
 
 ### src/tessellate/core/embedmodels_table.py (4)
 
@@ -40179,7 +40179,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32739)
+## Tests (32740)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40637,7 +40637,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bundled_pins_2900.py | 11 |
 | tests/test_bundled_search_2901.py | 27 |
 | tests/test_bundled_updates_2904.py | 21 |
-| tests/test_bundled_upgrade_2908.py | 19 |
+| tests/test_bundled_upgrade_2908.py | 20 |
 | tests/test_calc_fit_1622.py | 5 |
 | tests/test_calc_panel_1102.py | 13 |
 | tests/test_calc_redesign_1584.py | 11 |

@@ -11,6 +11,7 @@ import types
 import pytest
 
 from tessellate.ai import vad
+from tessellate.api import settings_apply
 from tessellate.core import bundled, bundled_extras, deps, embedmodels, extra_downloads, extras
 from tests import _fake_fastembed
 from tests._fake_fastembed import BGE
@@ -149,6 +150,25 @@ def test_search_by_meaning_starts_once_the_files_are_back(broken, hub):  # noqa:
     _fake_fastembed.snapshot(hub, rev=embedmodels.EMBED_MODELS_BY_REPO[BGE].onnx.revision)
     assert service.embed_text("a note") is not None
     assert service.last_error is None
+
+
+def test_fetching_the_missing_files_starts_search_when_they_land(broken, served, hub, monkeypatch):  # noqa: F811
+    """No restart and no first search to wait for: the model loads and the notes are read."""
+    started = []
+    revision = embedmodels.EMBED_MODELS_BY_REPO[BGE].onnx.revision
+    monkeypatch.setattr(embedmodels, "can_download", lambda: True)
+    monkeypatch.setattr(embedmodels, "fetch", lambda repo, build=None: _fake_fastembed.snapshot(hub, rev=revision))
+    monkeypatch.setattr(embedmodels, "_arrival_problem", lambda model: "")
+    monkeypatch.setattr(embedmodels, "_spawn_download", lambda model: started.append(model))
+    monkeypatch.setattr(settings_apply, "search_by_meaning_switched", lambda on: started.append(on))
+    assert served.post("/embedding-models/bge-small/download").json()["started"] is True
+    assert served.get("/extras").json()["model_downloading"] is True
+    embedmodels._run_download(started.pop())
+    assert started == [True]
+    assert "is back" in embedmodels.current().step
+    after = served.get("/extras").json()
+    assert after["model_downloading"] is False
+    assert next(row for row in after["extras"] if row["id"] == "semantic")["damaged"] is False
 
 
 def test_another_models_error_is_its_own(broken):

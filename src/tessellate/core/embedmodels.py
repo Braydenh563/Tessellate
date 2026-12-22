@@ -178,6 +178,8 @@ class DownloadState:
     repair: bool = False
     #: What to do once a newer version's files have all matched (`start_newer`).
     landed: Callable[[], None] | None = None
+    #: The step's last words after `landed`, in place of "Pick it under ...".
+    landed_words: str = ""
 
 
 _state = DownloadState()
@@ -807,7 +809,7 @@ def _run_download(model: EmbedModel) -> None:
                 if _state.landed is not None:
                     _state.landed()
                     _state.outcome = "completed"
-                    _state.step = f"The newer {model.label} is in use. Your notes don't need indexing again."
+                    _state.step = _state.landed_words
                     return
                 _state.outcome = "completed"
                 _state.step = (
@@ -880,8 +882,9 @@ def reinstall(model_id: str) -> tuple[bool, str]:
     return start(model_id)
 
 
-def start(model_id: str) -> tuple[bool, str]:
-    """Begin a download. Returns (started, message). Never raises on a bad id."""
+def start(model_id: str, landed: Callable[[], None] | None = None) -> tuple[bool, str]:
+    """Begin a download. Returns (started, message). Never raises on a bad id.
+    `landed` runs once the files are here, for a model search is waiting for."""
     model = EMBED_MODELS_BY_ID.get(model_id)
     if model is None:
         return False, "No such embedding model."
@@ -893,18 +896,20 @@ def start(model_id: str) -> tuple[bool, str]:
             "arrives with “Search by meaning” in Settings, Packages. Install "
             "that first."
         )
-    return _begin_download(replace(model, onnx=build_for(model.repo)))
+    build = replace(model, onnx=build_for(model.repo))
+    return _begin_download(build, landed=landed, words=f"{model.label} is back, and search by meaning uses it.")
 
 
 def start_newer(pin: bundled.Pin, landed: Callable[[], None]) -> tuple[bool, str]:
     """Fetch the search model at a newer pin; `landed` runs once every file matched
     its hash, before anything reads the new copy."""
     model = EMBED_MODELS_BY_ID[pin.id]
-    return _begin_download(replace(model, onnx=at_pin(model.onnx, pin)), landed=landed)
+    words = f"The newer {model.label} is in use. Your notes don't need indexing again."
+    return _begin_download(replace(model, onnx=at_pin(model.onnx, pin)), landed=landed, words=words)
 
 
 def _begin_download(
-    model: EmbedModel, repair: bool = False, landed: Callable[[], None] | None = None
+    model: EmbedModel, repair: bool = False, landed: Callable[[], None] | None = None, words: str = ""
 ) -> tuple[bool, str]:
     with _lock:
         if _state.running:
@@ -919,6 +924,7 @@ def _begin_download(
         _state.started = time.time()
         _state.cancel_requested = False
         _state.landed = landed
+        _state.landed_words = words
     _spawn_download(model)
     return True, f"{repair_title(model.label) if repair else 'Downloading ' + model.label}."
 

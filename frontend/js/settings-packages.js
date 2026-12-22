@@ -62,7 +62,7 @@
 
     // Poll only while something is running, and only while the panel is open.
     clearTimeout(packagesUi.poll);
-    if (body.running && settingsModalOpen() && currentSettingsSection === "extras") {
+    if ((body.running || body.model_downloading) && settingsModalOpen() && currentSettingsSection === "extras") {
       packagesUi.poll = setTimeout(renderExtras, 1500);
     }
 
