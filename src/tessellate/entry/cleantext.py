@@ -40,8 +40,8 @@ def strip_invisible(text: str | None) -> str:
 
 def unaccented(text: str) -> str:
     """`text` without the accents of Latin, Greek and Cyrillic letters ("Luís" as "Luis"), as the search index
-    reads it. A mark that makes another letter (Japanese, Thai, Hindi) stays. `foldAccents` in notes-list-load.js
-    is the same rule for the rows on the page."""
+    reads it. A mark that makes another letter (Japanese, Thai, Hindi) stays. `foldText` in notes-list.js
+    drops the same marks from the rows on the page."""
     if text.isascii():
         return text
     return unicodedata.normalize("NFC", _ACCENTS.sub("", unicodedata.normalize("NFD", text)))

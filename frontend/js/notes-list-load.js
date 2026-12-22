@@ -74,18 +74,13 @@ const notesListIdle = () => new Promise((done) => (window.requestIdleCallback ? 
 //: note's text, tags and categories again. Kept per row object and rebuilt when what it was folded
 //: from changes; `warmNoteFilterIndex` folds the list at idle after a load, before the first key.
 const _noteFolds = new WeakMap();
-//: Words are compared in lower case without their accents, as Find anything does ("luis" finds "Luís"): the same rule as
-//: `unaccented` (entry/cleantext.py). Latin, Greek and Cyrillic marks only; a mark that makes another letter stays.
-function foldAccents(text) {
-  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
-}
 function noteFold(entry) {
   const key = `${entry.is_private ? 1 : 0}\u0001${(entry.tags || []).join("\u0001")}\u0002${entry.category || ""}\u0001${(entry.also_in || []).join("\u0001")}`;
   const kept = _noteFolds.get(entry);
   if (kept && kept.of === entry.content && kept.key === key) return kept; // the text is compared, never joined: 2,000 notes a draw
-  const content = entry.is_private ? "" : foldAccents(entry.content || "");
-  const tags = (entry.tags || []).map(foldAccents);
-  const category = foldAccents([entry.category, ...(entry.also_in || [])].join("\n"));
+  const content = entry.is_private ? "" : foldText(entry.content || "");
+  const tags = (entry.tags || []).map(foldText);
+  const category = foldText([entry.category, ...(entry.also_in || [])].join("\n"));
   const fold = { key, of: entry.content, content, tags, category, haystack: `${content} ${tags.join(" ")}` };
   _noteFolds.set(entry, fold);
   return fold;
@@ -323,16 +318,22 @@ async function refreshEntries(ids) {
   const generation = _entriesLoadGeneration;
   let rows;
   let total;
+  const touched = new Set(wanted);
+  //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
+  const read = (some) => api(`/entries?ids=${some.join(",")}${some.includes(appState.get("note")) ? "" : "&preview=300"}`);
   try {
-    //: A note being edited is read whole, the rest as a preview (a row with `content_truncated` holds a part: `fullEntry`).
-    const response = await api(`/entries?ids=${wanted.join(",")}${wanted.includes(appState.get("note")) ? "" : "&preview=300"}`);
+    const response = await read(wanted);
     rows = await response.json();
     total = Number(response.headers.get("X-Total-Count"));
+    const also = linkNeighbours(wanted, rows).slice(0, REFRESH_ENTRIES_MAX);
+    if (also.length) {
+      rows.push(...(await (await read(also)).json()));
+      for (const id of also) touched.add(id);
+    }
   } catch {
     return loadEntries(); // which says what went wrong, where the list is
   }
   if (generation !== _entriesLoadGeneration || !entriesComplete) return; // a full read took over
-  const touched = new Set(wanted);
   const next = allEntries.filter((entry) => !touched.has(entry.id));
   next.push(...rows);
   next.sort(entryListOrder);
@@ -340,7 +341,7 @@ async function refreshEntries(ids) {
   allEntries = next;
   publishNotes(allEntries);
   noteEngine.body.q = noteEngine.body.pending = "";
-  for (const id of wanted) {
+  for (const id of touched) {
     referenceCountsCache.delete(id);
     reminderCountsCache.delete(id);
   }

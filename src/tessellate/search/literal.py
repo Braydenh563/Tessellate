@@ -4,17 +4,24 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 
 from sqlalchemy import LargeBinary, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
-from tessellate.entry.cleantext import unaccented
 
 #: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.
 _LITERAL_TERM = re.compile(r'(-?)"([^"]+)"|(\S+)')
 #: Past this many terms a filter box is a paste, and every term still narrows: the rest are dropped.
 _LITERAL_TERMS_MAX = 24
+#: What `_fold` drops: combining accents, and the commas between thousands.
+_DROPPED = re.compile(r"[\u0300-\u036f]|(?<=\d),(?=\d{3}(?!\d))")
+
+
+def _fold(text: str) -> str:
+    """Text as the filter compares it: the page's `foldText` (notes-list.js), so "luis" finds "Luís" and "18500" "18,500"."""
+    return unicodedata.normalize("NFC", _DROPPED.sub("", unicodedata.normalize("NFD", text))).lower()
 
 
 def _literal_terms(q: str) -> tuple[list[str], list[str]]:
@@ -23,14 +30,23 @@ def _literal_terms(q: str) -> tuple[list[str], list[str]]:
     for sign, phrase, word in _LITERAL_TERM.findall(q[:2000])[:_LITERAL_TERMS_MAX]:
         if word.startswith("-") and len(word) > 1:
             sign, word = "-", word[1:]
-        term = unaccented((phrase or word).strip().lower())
+        term = _fold((phrase or word).strip())
         if term and term != "-":
             (unwanted if sign else wanted).append(term)
     return wanted, unwanted
 
 
-def _like(column, term: str):  # noqa: ANN001, ANN202
-    return column.like(f"%{like_escape(term)}%", escape=LIKE_ESCAPE)
+def _may_hold(column, term: str):  # noqa: ANN001, ANN202
+    """A row SQL cannot rule out: it holds the term as typed, or folding may change it (a byte past ASCII, or a
+    number with a comma when the term has a digit)."""
+    held = [
+        column.like(f"%{like_escape(term)}%", escape=LIKE_ESCAPE),
+        func.length(cast(column, LargeBinary)) != func.length(column),
+        column.contains("\\u", autoescape=True),  # a tag's accent is an escape in its JSON
+    ]
+    if any(c.isdigit() for c in term):
+        held.append(column.op("GLOB")("*[0-9],[0-9][0-9][0-9]*"))
+    return or_(*held)
 
 
 def match_ids(session: Session, q: str) -> list[int] | None:
@@ -55,20 +71,16 @@ def match_ids(session: Session, q: str) -> list[int] | None:
         Entry.is_board == False,  # noqa: E712
         Entry.archived_at.is_(None),
     )
-    #: SQLite's LIKE folds ASCII case only and no accents, so it narrows by the ASCII terms, keeps every note with a
-    #: letter outside ASCII (more bytes than characters; an escape in the tags' JSON), and Python decides.
-    beyond_ascii = or_(
-        func.length(Entry.content) != func.length(cast(Entry.content, LargeBinary)), Entry.tags.contains("\\u", autoescape=True)
-    )
+    #: SQLite's LIKE folds ASCII case only, so it narrows by the ASCII terms and `_fold` decides.
     for term in (t for t in wanted if t.isascii()):
-        query = query.where(or_(_like(Entry.content, term), _like(Entry.tags, term), beyond_ascii))
+        query = query.where(or_(_may_hold(Entry.content, term), _may_hold(Entry.tags, term)))
     found = []
     for entry_id, content, tags in session.execute(query):
         try:
             tag_text = " ".join(str(tag) for tag in json.loads(tags or "[]"))
         except (TypeError, ValueError):
             tag_text = ""
-        held = unaccented(f"{content or ''} {tag_text}".lower())
+        held = _fold(f"{content or ''} {tag_text}")
         if all(term in held for term in wanted) and not any(term in held for term in unwanted):
             found.append(entry_id)
     return sorted(found)

@@ -60,6 +60,7 @@ def _with_clock(text: str, phrase: str, due: datetime, now: datetime) -> tuple[d
 def parse_relative(text: str, now: datetime) -> dict | None:
     """A reminder from an "in ..." phrase ("in 20 minutes", "in 1.5 hours",
     "in 6 months"), with no model involved."""
+    text = recognise_reminders.said_plainly(text)
     found = relative_delta(text)
     if found is not None:
         due, phrase = ahead(now, found[0]), found[1]

@@ -122,8 +122,8 @@ def test_folding_keeps_marks_that_make_another_letter():
 @needs_node
 def test_the_rows_fold_accents_as_the_server_does():
     got = _node(f"""
-{_function("notes-list-load.js", "foldAccents")}
-process.stdout.write(JSON.stringify(["Luís Çelik café", "が ก็ 한국"].map(foldAccents)));
+{_function("notes-list.js", "foldText")}
+process.stdout.write(JSON.stringify(["Luís Çelik café", "が ก็ 한국"].map(foldText)));
 """)
     assert got == ["luis celik cafe", "が ก็ 한국"]
 

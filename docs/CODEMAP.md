@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10679, frontend ids 3131, CSS sections 549, backend routes 908, backend modules 17336, test files 5241, tests 34470, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10680, frontend ids 3131, CSS sections 549, backend routes 908, backend modules 17339, test files 5243, tests 34481, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10679)
+## Frontend functions (10680)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -264,64 +264,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `rowWindowSpacers` | frontend/js/row-window.js:96 |
 | `windowRows` | frontend/js/row-window.js:263 |
 
-### frontend/js/notes-list.js (54)
+### frontend/js/notes-list.js (56)
 
 | Name | File:line |
 |---|---|
-| `appendInline` | frontend/js/notes-list.js:1248 |
-| `appendInlineRun` | frontend/js/notes-list.js:1011 |
-| `appendPictureBox` | frontend/js/notes-list.js:940 |
-| `appendPlainText` | frontend/js/notes-list.js:1567 |
-| `attachmentCard` | frontend/js/notes-list.js:677 |
-| `attachmentFacts` | frontend/js/notes-list.js:646 |
-| `attachmentKind` | frontend/js/notes-list.js:637 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1329 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1349 |
-| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1265 |
+| `appendInline` | frontend/js/notes-list.js:1268 |
+| `appendInlineRun` | frontend/js/notes-list.js:1031 |
+| `appendPictureBox` | frontend/js/notes-list.js:960 |
+| `appendPlainText` | frontend/js/notes-list.js:1587 |
+| `attachmentCard` | frontend/js/notes-list.js:697 |
+| `attachmentFacts` | frontend/js/notes-list.js:666 |
+| `attachmentKind` | frontend/js/notes-list.js:657 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1349 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1369 |
+| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1285 |
 | `engineQueryIds` | frontend/js/notes-list.js:278 |
 | `entryNeedsReview` | frontend/js/notes-list.js:302 |
-| `expandAngleAutolinks` | frontend/js/notes-list.js:886 |
-| `fileCard` | frontend/js/notes-list.js:752 |
+| `expandAngleAutolinks` | frontend/js/notes-list.js:906 |
+| `fileCard` | frontend/js/notes-list.js:772 |
 | `fillCategoryOptions` | frontend/js/notes-list.js:165 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
+| `foldText` | frontend/js/notes-list.js:352 |
 | `heldNoteControl` | frontend/js/notes-list.js:88 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1588 |
-| `highlightInto` | frontend/js/notes-list.js:1615 |
-| `isRemoteImage` | frontend/js/notes-list.js:946 |
-| `isRenderableUrl` | frontend/js/notes-list.js:597 |
-| `linkAppAddresses` | frontend/js/notes-list.js:900 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1608 |
+| `highlightInto` | frontend/js/notes-list.js:1635 |
+| `isRemoteImage` | frontend/js/notes-list.js:966 |
+| `isRenderableUrl` | frontend/js/notes-list.js:617 |
+| `linkAppAddresses` | frontend/js/notes-list.js:920 |
+| `linkNeighbours` | frontend/js/notes-list.js:338 |
 | `liveQueryIds` | frontend/js/notes-list.js:229 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1467 |
-| `matchesSearch` | frontend/js/notes-list.js:471 |
-| `matchesTagCount` | frontend/js/notes-list.js:448 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1487 |
+| `matchesSearch` | frontend/js/notes-list.js:491 |
+| `matchesTagCount` | frontend/js/notes-list.js:468 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:326 |
-| `noteEditedTime` | frontend/js/notes-list.js:1651 |
+| `noteEditedTime` | frontend/js/notes-list.js:1686 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
-| `noteQueryIsEmpty` | frontend/js/notes-list.js:430 |
-| `noteRowFor` | frontend/js/notes-list.js:1717 |
-| `noteSemanticLoaded` | frontend/js/notes-list.js:465 |
-| `noteSortName` | frontend/js/notes-list.js:1655 |
-| `notesScroller` | frontend/js/notes-list.js:1698 |
+| `noteQueryIsEmpty` | frontend/js/notes-list.js:450 |
+| `noteRowFor` | frontend/js/notes-list.js:1752 |
+| `noteSemanticLoaded` | frontend/js/notes-list.js:485 |
+| `noteSortName` | frontend/js/notes-list.js:1690 |
+| `notesScroller` | frontend/js/notes-list.js:1733 |
 | `openNoteEditor` | frontend/js/notes-list.js:110 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1824 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1790 |
-| `parseNoteQuery` | frontend/js/notes-list.js:336 |
-| `readableUrl` | frontend/js/notes-list.js:916 |
-| `remoteImageNote` | frontend/js/notes-list.js:950 |
-| `renderInlineMarkdown` | frontend/js/notes-list.js:967 |
-| `renderNoteInline` | frontend/js/notes-list.js:1481 |
-| `renderWindowed` | frontend/js/notes-list.js:1728 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1859 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1825 |
+| `parseNoteQuery` | frontend/js/notes-list.js:356 |
+| `readableUrl` | frontend/js/notes-list.js:936 |
+| `remoteImageNote` | frontend/js/notes-list.js:970 |
+| `renderInlineMarkdown` | frontend/js/notes-list.js:987 |
+| `renderNoteInline` | frontend/js/notes-list.js:1501 |
+| `renderWindowed` | frontend/js/notes-list.js:1763 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:193 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1357 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1377 |
 | `restoreFocusTo` | frontend/js/notes-list.js:72 |
 | `restoreNoteControl` | frontend/js/notes-list.js:96 |
-| `safeHref` | frontend/js/notes-list.js:861 |
+| `safeHref` | frontend/js/notes-list.js:881 |
 | `showNotesFilter` | frontend/js/notes-list.js:313 |
-| `sortEntries` | frontend/js/notes-list.js:1659 |
+| `sortEntries` | frontend/js/notes-list.js:1694 |
 | `swapNoteRows` | frontend/js/notes-list.js:140 |
-| `unlatex` | frontend/js/notes-list.js:796 |
-| `wikiForms` | frontend/js/notes-list.js:1294 |
-| `wikiStem` | frontend/js/notes-list.js:1313 |
+| `unlatex` | frontend/js/notes-list.js:816 |
+| `wikiForms` | frontend/js/notes-list.js:1314 |
+| `wikiStem` | frontend/js/notes-list.js:1333 |
 
 ### frontend/js/notes-list-view.js (29)
 
@@ -357,41 +359,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:74 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:54 |
 
-### frontend/js/notes-list-load.js (31)
+### frontend/js/notes-list-load.js (30)
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list-load.js:184 |
+| `_loadEntries` | frontend/js/notes-list-load.js:179 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:773 |
-| `ensureCardCounts` | frontend/js/notes-list-load.js:561 |
-| `ensureMapChipsFor` | frontend/js/notes-list-load.js:615 |
-| `ensureOneCardCount` | frontend/js/notes-list-load.js:572 |
-| `entriesFirstPage` | frontend/js/notes-list-load.js:166 |
-| `entryListOrder` | frontend/js/notes-list-load.js:305 |
-| `foldAccents` | frontend/js/notes-list-load.js:79 |
-| `loadEntries` | frontend/js/notes-list-load.js:170 |
-| `noteFold` | frontend/js/notes-list-load.js:82 |
-| `noteTopicChip` | frontend/js/notes-list-load.js:484 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:774 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:562 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:616 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:573 |
+| `entriesFirstPage` | frontend/js/notes-list-load.js:161 |
+| `entryListOrder` | frontend/js/notes-list-load.js:300 |
+| `loadEntries` | frontend/js/notes-list-load.js:165 |
+| `noteFold` | frontend/js/notes-list-load.js:77 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:485 |
 | `notesListIdle` | frontend/js/notes-list-load.js:71 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:766 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:667 |
-| `notesRailSync` | frontend/js/notes-list-load.js:678 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:708 |
-| `paintEntriesProgress` | frontend/js/notes-list-load.js:105 |
-| `referenceCountChip` | frontend/js/notes-list-load.js:413 |
-| `referenceCountText` | frontend/js/notes-list-load.js:401 |
-| `refreshEntries` | frontend/js/notes-list-load.js:313 |
-| `reminderCountChip` | frontend/js/notes-list-load.js:456 |
-| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:138 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:726 |
-| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:153 |
-| `scheduleNotesRail` | frontend/js/notes-list-load.js:693 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:779 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:767 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:668 |
+| `notesRailSync` | frontend/js/notes-list-load.js:679 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:709 |
+| `paintEntriesProgress` | frontend/js/notes-list-load.js:100 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:414 |
+| `referenceCountText` | frontend/js/notes-list-load.js:402 |
+| `refreshEntries` | frontend/js/notes-list-load.js:308 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:457 |
+| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:133 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:727 |
+| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:148 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:694 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:780 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:715 |
-| `topicRepeatsTag` | frontend/js/notes-list-load.js:478 |
-| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:94 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:716 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:479 |
+| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:89 |
 
 ### frontend/js/capture-ask.js (9)
 
@@ -8676,8 +8677,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `openEntryHistory` | frontend/js/note-history.js:8 |
-| `toggleThenAndNow` | frontend/js/note-history.js:265 |
-| `undoSkillRun` | frontend/js/note-history.js:346 |
+| `toggleThenAndNow` | frontend/js/note-history.js:264 |
+| `undoSkillRun` | frontend/js/note-history.js:345 |
 
 ### frontend/js/note-panels.js (11)
 
@@ -14389,11 +14390,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `capture` | frontend/surfaces/notes.html:114 |
 | `capture-anywhere-box` | frontend/surfaces/settings.html:3297 |
 | `capture-anywhere-help` | frontend/surfaces/settings.html:3303 |
-| `capture-bar` | frontend/surfaces/notes.html:1268 |
-| `capture-bar-input` | frontend/surfaces/notes.html:1271 |
-| `capture-bar-list` | frontend/surfaces/notes.html:1275 |
-| `capture-bar-picture` | frontend/surfaces/notes.html:1276 |
-| `capture-bar-row` | frontend/surfaces/notes.html:1269 |
+| `capture-bar` | frontend/surfaces/notes.html:1269 |
+| `capture-bar-input` | frontend/surfaces/notes.html:1272 |
+| `capture-bar-list` | frontend/surfaces/notes.html:1276 |
+| `capture-bar-picture` | frontend/surfaces/notes.html:1277 |
+| `capture-bar-row` | frontend/surfaces/notes.html:1270 |
 | `capture-clear` | frontend/surfaces/notes.html:294 |
 | `capture-command` | frontend/surfaces/settings.html:3326 |
 | `capture-command-copy` | frontend/surfaces/settings.html:3327 |
@@ -14915,7 +14916,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `embedding-offline-note` | frontend/surfaces/settings.html:649 |
 | `embedding-ollama-note` | frontend/surfaces/settings.html:649 |
 | `emblem-template` | frontend/index.html:301 |
-| `empty-message` | frontend/surfaces/notes.html:1285 |
+| `empty-message` | frontend/surfaces/notes.html:1286 |
 | `entries-heading` | frontend/surfaces/notes.html:1118 |
 | `entries-heading-label` | frontend/surfaces/notes.html:1118 |
 | `entry-attach-existing` | frontend/surfaces/notes.html:287 |
@@ -14927,7 +14928,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `entry-count` | frontend/surfaces/notes.html:295 |
 | `entry-document-adder` | frontend/surfaces/notes.html:322 |
 | `entry-document-chips` | frontend/surfaces/notes.html:327 |
-| `entry-list` | frontend/surfaces/notes.html:1279 |
+| `entry-list` | frontend/surfaces/notes.html:1280 |
 | `entry-preview-toggle` | frontend/surfaces/notes.html:267 |
 | `entry-private` | frontend/surfaces/notes.html:343 |
 | `entry-read` | frontend/surfaces/notes.html:214 |
@@ -15686,7 +15687,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `nav-group-you` | frontend/index.html:2193 |
 | `new-chat-btn` | frontend/surfaces/notes.html:660 |
 | `new-notes-private-row` | frontend/surfaces/settings.html:5577 |
-| `no-match-message` | frontend/surfaces/notes.html:1291 |
+| `no-match-message` | frontend/surfaces/notes.html:1292 |
 | `note-font` | frontend/surfaces/settings.html:2261 |
 | `note-font-row` | frontend/surfaces/settings.html:2256 |
 | `note-outbox-notice` | frontend/surfaces/notes.html:196 |
@@ -15716,18 +15717,18 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `notes-new-note` | frontend/surfaces/notes.html:1220 |
 | `notes-open-archived` | frontend/surfaces/notes.html:1188 |
 | `notes-open-bin` | frontend/surfaces/notes.html:1190 |
-| `notes-page-next` | frontend/surfaces/notes.html:1283 |
-| `notes-page-prev` | frontend/surfaces/notes.html:1281 |
+| `notes-page-next` | frontend/surfaces/notes.html:1284 |
+| `notes-page-prev` | frontend/surfaces/notes.html:1282 |
 | `notes-page-size` | frontend/surfaces/notes.html:1203 |
-| `notes-page-status` | frontend/surfaces/notes.html:1282 |
-| `notes-pagination` | frontend/surfaces/notes.html:1280 |
-| `notes-rail` | frontend/surfaces/notes.html:1308 |
-| `notes-rail-body` | frontend/surfaces/notes.html:1343 |
-| `notes-rail-close` | frontend/surfaces/notes.html:1317 |
-| `notes-rail-count` | frontend/surfaces/notes.html:1311 |
-| `notes-rail-help` | frontend/surfaces/notes.html:1322 |
-| `notes-rail-subject` | frontend/surfaces/notes.html:1342 |
-| `notes-rail-title` | frontend/surfaces/notes.html:1310 |
+| `notes-page-status` | frontend/surfaces/notes.html:1283 |
+| `notes-pagination` | frontend/surfaces/notes.html:1281 |
+| `notes-rail` | frontend/surfaces/notes.html:1309 |
+| `notes-rail-body` | frontend/surfaces/notes.html:1344 |
+| `notes-rail-close` | frontend/surfaces/notes.html:1318 |
+| `notes-rail-count` | frontend/surfaces/notes.html:1312 |
+| `notes-rail-help` | frontend/surfaces/notes.html:1323 |
+| `notes-rail-subject` | frontend/surfaces/notes.html:1343 |
+| `notes-rail-title` | frontend/surfaces/notes.html:1311 |
 | `notes-rail-toggle` | frontend/surfaces/notes.html:1199 |
 | `notes-refresh` | frontend/surfaces/notes.html:1184 |
 | `notes-subtabs` | frontend/surfaces/notes.html:93 |
@@ -18756,7 +18757,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17336)
+## Backend modules (17339)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28237,66 +28238,68 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `told_as_past` | src/tessellate/ai/recognise_questions.py:411 |
 | `without_event_window_tail` | src/tessellate/ai/recognise_questions.py:544 |
 
-### src/tessellate/ai/recognise_reminders.py (56)
+### src/tessellate/ai/recognise_reminders.py (58)
 
 | Name | File:line |
 |---|---|
 | `_add_months` | src/tessellate/ai/recognise_reminders.py:88 |
-| `_asked_for_a_day` | src/tessellate/ai/recognise_reminders.py:306 |
-| `_blanked` | src/tessellate/ai/recognise_reminders.py:465 |
+| `_asked_for_a_day` | src/tessellate/ai/recognise_reminders.py:354 |
+| `_blanked` | src/tessellate/ai/recognise_reminders.py:513 |
 | `_clock_start` | src/tessellate/ai/recognise_reminders.py:238 |
-| `_day_beside` | src/tessellate/ai/recognise_reminders.py:416 |
+| `_day_beside` | src/tessellate/ai/recognise_reminders.py:464 |
 | `_day_fits` | src/tessellate/ai/recognise_reminders.py:77 |
-| `_days_named` | src/tessellate/ai/recognise_reminders.py:422 |
-| `_due_words` | src/tessellate/ai/recognise_reminders.py:405 |
-| `_gone` | src/tessellate/ai/recognise_reminders.py:505 |
-| `_has_clock` | src/tessellate/ai/recognise_reminders.py:472 |
-| `_is_time_words` | src/tessellate/ai/recognise_reminders.py:645 |
-| `_its_repeat` | src/tessellate/ai/recognise_reminders.py:460 |
+| `_days_named` | src/tessellate/ai/recognise_reminders.py:470 |
+| `_due_words` | src/tessellate/ai/recognise_reminders.py:453 |
+| `_from_hour` | src/tessellate/ai/recognise_reminders.py:316 |
+| `_gone` | src/tessellate/ai/recognise_reminders.py:553 |
+| `_has_clock` | src/tessellate/ai/recognise_reminders.py:520 |
+| `_is_time_words` | src/tessellate/ai/recognise_reminders.py:693 |
+| `_its_repeat` | src/tessellate/ai/recognise_reminders.py:508 |
 | `_keep_due_day` | src/tessellate/ai/recognise_reminders.py:262 |
-| `_kinds_said` | src/tessellate/ai/recognise_reminders.py:592 |
+| `_kinds_said` | src/tessellate/ai/recognise_reminders.py:640 |
 | `_known_day` | src/tessellate/ai/recognise_reminders.py:156 |
 | `_lead_prep` | src/tessellate/ai/recognise_reminders.py:244 |
-| `_names_a_kind` | src/tessellate/ai/recognise_reminders.py:631 |
-| `_names_a_topic` | src/tessellate/ai/recognise_reminders.py:621 |
-| `_not_its_day` | src/tessellate/ai/recognise_reminders.py:388 |
-| `_not_understood` | src/tessellate/ai/recognise_reminders.py:476 |
-| `_off_its_repeat` | src/tessellate/ai/recognise_reminders.py:431 |
-| `_on_one_day` | src/tessellate/ai/recognise_reminders.py:571 |
-| `_only_topics` | src/tessellate/ai/recognise_reminders.py:639 |
+| `_names_a_kind` | src/tessellate/ai/recognise_reminders.py:679 |
+| `_names_a_topic` | src/tessellate/ai/recognise_reminders.py:669 |
+| `_not_its_day` | src/tessellate/ai/recognise_reminders.py:436 |
+| `_not_understood` | src/tessellate/ai/recognise_reminders.py:524 |
+| `_off_its_repeat` | src/tessellate/ai/recognise_reminders.py:479 |
+| `_on_one_day` | src/tessellate/ai/recognise_reminders.py:619 |
+| `_only_topics` | src/tessellate/ai/recognise_reminders.py:687 |
 | `_reminder_instant` | src/tessellate/ai/recognise_reminders.py:199 |
 | `_reminder_words` | src/tessellate/ai/recognise_reminders.py:217 |
-| `_repeat_and_alert` | src/tessellate/ai/recognise_reminders.py:660 |
+| `_repeat_and_alert` | src/tessellate/ai/recognise_reminders.py:708 |
 | `_repeat_instant` | src/tessellate/ai/recognise_reminders.py:187 |
 | `_rule_parts` | src/tessellate/ai/recognise_reminders.py:71 |
-| `_said_later` | src/tessellate/ai/recognise_reminders.py:395 |
-| `_says_clock` | src/tessellate/ai/recognise_reminders.py:369 |
+| `_said_later` | src/tessellate/ai/recognise_reminders.py:443 |
+| `_says_clock` | src/tessellate/ai/recognise_reminders.py:417 |
 | `_spoken_instant` | src/tessellate/ai/recognise_reminders.py:162 |
 | `_start_lead` | src/tessellate/ai/recognise_reminders.py:253 |
 | `_start_of` | src/tessellate/ai/recognise_reminders.py:178 |
-| `_time_said_first` | src/tessellate/ai/recognise_reminders.py:373 |
-| `_trim_dangling` | src/tessellate/ai/recognise_reminders.py:596 |
-| `_two_days` | src/tessellate/ai/recognise_reminders.py:439 |
-| `_two_times` | src/tessellate/ai/recognise_reminders.py:451 |
-| `_what_to_ask` | src/tessellate/ai/recognise_reminders.py:490 |
-| `_whole` | src/tessellate/ai/recognise_reminders.py:545 |
-| `asked` | src/tessellate/ai/recognise_reminders.py:514 |
-| `bare_event` | src/tessellate/ai/recognise_reminders.py:682 |
-| `both_reminders` | src/tessellate/ai/recognise_reminders.py:550 |
-| `clock_only` | src/tessellate/ai/recognise_reminders.py:700 |
-| `day_only` | src/tessellate/ai/recognise_reminders.py:705 |
+| `_time_said_first` | src/tessellate/ai/recognise_reminders.py:421 |
+| `_trim_dangling` | src/tessellate/ai/recognise_reminders.py:644 |
+| `_two_days` | src/tessellate/ai/recognise_reminders.py:487 |
+| `_two_times` | src/tessellate/ai/recognise_reminders.py:499 |
+| `_what_to_ask` | src/tessellate/ai/recognise_reminders.py:538 |
+| `_whole` | src/tessellate/ai/recognise_reminders.py:593 |
+| `asked` | src/tessellate/ai/recognise_reminders.py:562 |
+| `bare_event` | src/tessellate/ai/recognise_reminders.py:730 |
+| `both_reminders` | src/tessellate/ai/recognise_reminders.py:598 |
+| `clock_only` | src/tessellate/ai/recognise_reminders.py:748 |
+| `day_only` | src/tessellate/ai/recognise_reminders.py:753 |
 | `first_of` | src/tessellate/ai/recognise_reminders.py:124 |
 | `kept_repeat` | src/tessellate/ai/recognise_reminders.py:65 |
 | `next_occurrence` | src/tessellate/ai/recognise_reminders.py:103 |
 | `on_its_repeat` | src/tessellate/ai/recognise_reminders.py:138 |
-| `parse_reminder_text` | src/tessellate/ai/recognise_reminders.py:316 |
+| `parse_reminder_text` | src/tessellate/ai/recognise_reminders.py:364 |
 | `repeat_in` | src/tessellate/ai/recognise_reminders.py:147 |
-| `scheduled_for_later` | src/tessellate/ai/recognise_reminders.py:692 |
+| `said_plainly` | src/tessellate/ai/recognise_reminders.py:322 |
+| `scheduled_for_later` | src/tessellate/ai/recognise_reminders.py:740 |
 | `stored_repeat` | src/tessellate/ai/recognise_reminders.py:49 |
-| `two_said` | src/tessellate/ai/recognise_reminders.py:582 |
-| `wake_me` | src/tessellate/ai/recognise_reminders.py:535 |
-| `what_to_ask` | src/tessellate/ai/recognise_reminders.py:523 |
-| `window_start` | src/tessellate/ai/recognise_reminders.py:286 |
+| `two_said` | src/tessellate/ai/recognise_reminders.py:630 |
+| `wake_me` | src/tessellate/ai/recognise_reminders.py:583 |
+| `what_to_ask` | src/tessellate/ai/recognise_reminders.py:571 |
+| `window_start` | src/tessellate/ai/recognise_reminders.py:333 |
 
 ### src/tessellate/ai/recognise_repeats.py (20)
 
@@ -28529,29 +28532,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_drop_please` | src/tessellate/ai/reminder_parser.py:208 |
-| `_extract_json` | src/tessellate/ai/reminder_parser.py:136 |
-| `_is_reminder_word` | src/tessellate/ai/reminder_parser.py:349 |
-| `_names_reminder` | src/tessellate/ai/reminder_parser.py:359 |
-| `_no_time` | src/tessellate/ai/reminder_parser.py:132 |
-| `_task_before` | src/tessellate/ai/reminder_parser.py:463 |
+| `_drop_please` | src/tessellate/ai/reminder_parser.py:209 |
+| `_extract_json` | src/tessellate/ai/reminder_parser.py:137 |
+| `_is_reminder_word` | src/tessellate/ai/reminder_parser.py:350 |
+| `_names_reminder` | src/tessellate/ai/reminder_parser.py:360 |
+| `_no_time` | src/tessellate/ai/reminder_parser.py:133 |
+| `_task_before` | src/tessellate/ai/reminder_parser.py:464 |
 | `_tidy` | src/tessellate/ai/reminder_parser.py:38 |
-| `_unslanged` | src/tessellate/ai/reminder_parser.py:458 |
-| `_wished` | src/tessellate/ai/reminder_parser.py:474 |
+| `_unslanged` | src/tessellate/ai/reminder_parser.py:459 |
+| `_wished` | src/tessellate/ai/reminder_parser.py:475 |
 | `_with_clock` | src/tessellate/ai/reminder_parser.py:48 |
-| `_without_trailing_hedges` | src/tessellate/ai/reminder_parser.py:280 |
-| `canonical_ask` | src/tessellate/ai/reminder_parser.py:365 |
-| `heard` | src/tessellate/ai/reminder_parser.py:248 |
-| `in_passing` | src/tessellate/ai/reminder_parser.py:483 |
+| `_without_trailing_hedges` | src/tessellate/ai/reminder_parser.py:281 |
+| `canonical_ask` | src/tessellate/ai/reminder_parser.py:366 |
+| `heard` | src/tessellate/ai/reminder_parser.py:249 |
+| `in_passing` | src/tessellate/ai/reminder_parser.py:484 |
 | `parse_relative` | src/tessellate/ai/reminder_parser.py:60 |
-| `parse_reminder` | src/tessellate/ai/reminder_parser.py:148 |
-| `read_by_rule` | src/tessellate/ai/reminder_parser.py:97 |
-| `reminder_head` | src/tessellate/ai/reminder_parser.py:405 |
-| `says_no_time` | src/tessellate/ai/reminder_parser.py:122 |
-| `session_ask` | src/tessellate/ai/reminder_parser.py:398 |
-| `unhedged` | src/tessellate/ai/reminder_parser.py:259 |
-| `without_conditions` | src/tessellate/ai/reminder_parser.py:292 |
-| `worded` | src/tessellate/ai/reminder_parser.py:302 |
+| `parse_reminder` | src/tessellate/ai/reminder_parser.py:149 |
+| `read_by_rule` | src/tessellate/ai/reminder_parser.py:98 |
+| `reminder_head` | src/tessellate/ai/reminder_parser.py:406 |
+| `says_no_time` | src/tessellate/ai/reminder_parser.py:123 |
+| `session_ask` | src/tessellate/ai/reminder_parser.py:399 |
+| `unhedged` | src/tessellate/ai/reminder_parser.py:260 |
+| `without_conditions` | src/tessellate/ai/reminder_parser.py:293 |
+| `worded` | src/tessellate/ai/reminder_parser.py:303 |
 
 ### src/tessellate/ai/reminder_suggest.py (6)
 
@@ -41787,13 +41790,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `is_old_shape` | src/tessellate/search/index_store.py:97 |
 | `revert` | src/tessellate/search/index_store.py:159 |
 
-### src/tessellate/search/literal.py (3)
+### src/tessellate/search/literal.py (4)
 
 | Name | File:line |
 |---|---|
-| `_like` | src/tessellate/search/literal.py:32 |
-| `_literal_terms` | src/tessellate/search/literal.py:20 |
-| `match_ids` | src/tessellate/search/literal.py:36 |
+| `_fold` | src/tessellate/search/literal.py:22 |
+| `_literal_terms` | src/tessellate/search/literal.py:27 |
+| `_may_hold` | src/tessellate/search/literal.py:39 |
+| `match_ids` | src/tessellate/search/literal.py:52 |
 
 ### src/tessellate/search/lock_message.py (2)
 
@@ -42196,7 +42200,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34470)
+## Tests (34481)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45594,6 +45598,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_sidebar_owed_l499.py | 2 |
 | tests/test_notes_sidebar_roles_327.py | 1 |
 | tests/test_notes_sidebar_wired.py | 1 |
+| tests/test_notes_small_faults_1222.py | 6 |
 | tests/test_notes_spy_after_frame_1111.py | 1 |
 | tests/test_notes_token_scoped_603.py | 7 |
 | tests/test_notesui_1103.py | 4 |
@@ -46216,6 +46221,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_outcome_triage.py | 4 |
 | tests/test_reminder_owner_phrasings_1122.py | 7 |
 | tests/test_reminder_parse_route_1222.py | 7 |
+| tests/test_reminder_phrase_grid_1222.py | 5 |
 | tests/test_reminder_phrases_1222.py | 19 |
 | tests/test_reminder_place_872.py | 4 |
 | tests/test_reminder_poll_shared.py | 3 |
@@ -47850,12 +47856,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:184 |
+| Needs hardware | docs/roadmap/LEDGER.md:186 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:167 |
+| Owner calls | docs/roadmap/LEDGER.md:169 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -48038,7 +48044,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:404 |
+| Plan session briefs | docs/roadmap/LEDGER.md:406 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -48096,27 +48102,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:420 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:504 |
+| chat | docs/roadmap/LEDGER.md:422 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:506 |
 | documents | docs/roadmap/LEDGER.md:75 |
 | documents | docs/roadmap/LEDGER.md:101 |
-| documents | docs/roadmap/LEDGER.md:444 |
+| documents | docs/roadmap/LEDGER.md:446 |
 | general | docs/roadmap/LEDGER.md:116 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:408 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:516 |
+| graph | docs/roadmap/LEDGER.md:410 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:518 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:92 |
 | mindmap | docs/roadmap/LEDGER.md:103 |
-| mindmap | docs/roadmap/LEDGER.md:456 |
+| mindmap | docs/roadmap/LEDGER.md:458 |
 | timeline | docs/roadmap/LEDGER.md:110 |
-| timeline | docs/roadmap/LEDGER.md:480 |
+| timeline | docs/roadmap/LEDGER.md:482 |
 | ui-modernisation | docs/roadmap/LEDGER.md:105 |
-| ui-modernisation | docs/roadmap/LEDGER.md:468 |
+| ui-modernisation | docs/roadmap/LEDGER.md:470 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:432 |
+| whiteboard | docs/roadmap/LEDGER.md:434 |
 | world-class | docs/roadmap/LEDGER.md:112 |
-| world-class | docs/roadmap/LEDGER.md:492 |
+| world-class | docs/roadmap/LEDGER.md:494 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

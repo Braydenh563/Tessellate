@@ -80,7 +80,7 @@ def _node(script: str):
 
 def test_the_filters_and_counts_of_light_rows_are_the_whole_lists(client, session):
     _notebook(client, session)
-    names = ("parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch")
+    names = ("foldText", "parseNoteQuery", "noteQueryIsEmpty", "noteFold", "matchesSearch")
     source = "\n".join(
         [_piece(rf"^const {name} =.*?;\n") for name in ("LIVE_QUERY_RE", "ENGINE_QUERY_RE", "TAG_COUNT_RE", "_noteFolds", "_noteQueryParsed")]
         + [_piece(rf"^function {name}\(.*?^\}}\n") for name in names]
