@@ -242,11 +242,11 @@
       //: A row whose own name holds a thing ranks above one that holds it only
       //: in its helper copy, and the thing's own name above another word for it.
       score += 4 * meaningCloseness(alts, lower);
-      //: Among help topics, one whose keywords hold the words as typed outranks
+      //: Among help topics, one whose title or keywords hold the words as typed outranks
       //: one whose text merely contains them ("suggested downloads" is the model
       //: topic's phrase). Settings rows have no keywords, and are listed first anyway.
       const phrase = words.join(" ");
-      if (row.keys.includes(phrase)) score += 3;
+      if (row.keys && `${lower} ${row.keys}`.includes(phrase)) score += 3;
       else if (row.haystack.includes(phrase)) score += 1;
       //: `data-synonyms` on a setting is the word people use for it ("phone" for
       //: Other devices): a whole-word hit there outranks one inside another word

@@ -88,7 +88,6 @@
  "shell-reminders.js::reminderItem": 183,
  "table-block.js::buildTableBlock": 359,
  "timeline-scrubber.js::arrow": 275,
- "utility-tools.js::arrow": 332,
  "whiteboard-bar.js::wbUpdateSelectionBar": 279,
  "whiteboard-comments.js::wbOpenComments": 186,
  "whiteboard-ctxmenu.js::wbBuildContextMenu": 471,

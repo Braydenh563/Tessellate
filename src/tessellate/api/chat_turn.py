@@ -24,7 +24,7 @@ from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assis
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade, chat_pool_linked, chat_ranking, chat_recent
+from tessellate.api import chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
@@ -635,11 +635,15 @@ def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[s
     #: empty column (L-chat-1100, 16 of 152 battery asks).
     if prepared.get("quiz_turn"):
         return  # a quiz names its own sources (L-chat-690)
+    #: A reminder, a goal or a document the words name becomes a link to it, and so a record below.
+    if (named := chat_named_links.link_names(req.session, t.answer_text)) != t.answer_text:
+        t.answer_text = named
+        yield _event({"type": "answer_final", "text": named})
     #: A tool read lists no search hits (`_meta_event`): only the notes its words link are its records.
     shown = [] if prepared.get("tool_read") else prepared["raw_results"]
     have = {row.id for row in shown if getattr(row, "kind", None) is None}
-    more = chat_pool_linked.linked_rows(req.session, t.answer_text, have)
-    more += chat_ranking.ranked_rows(req.session, prepared["stats"], have | {row.id for row in more})
+    more = chat_pool_linked.linked_rows(req.session, t.answer_text, have, shown)
+    more += chat_ranking.ranked_rows(req.session, prepared["stats"], have | {row.id for row in more if getattr(row, "kind", None) is None})
     if more:
         rows = [*shown, *more]
         #: A counted answer stays "stats" with its ranked rows beside it: the rows illustrate the count,

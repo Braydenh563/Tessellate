@@ -40,10 +40,12 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
-#settings-modal .settings-section .suggested-hardware-row > p {
-  flex: 1 1 14rem;
+#settings-modal .settings-section .suggested-hardware-row > div {
+  flex: 1 1 18rem;
   min-width: 0;
-  margin: 0;
+}
+#settings-modal .settings-section #suggested-hardware p {
+  margin: 0 0 var(--space-2);
 }
 #settings-modal .settings-section .suggested-hardware-row > button {
   flex: 0 0 auto;

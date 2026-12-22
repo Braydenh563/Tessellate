@@ -501,12 +501,12 @@ MORE_TOPICS: list[dict] = [
             "Settings, General, What you use counts each tab you open and each "
             "command you run from the palette, on this computer only, in a small "
             "file in your data folder: names and dates, never what you typed, "
-            "and never sent anywhere (there is no telemetry). It lists your most "
-            "used tabs and commands and the ones not used in 90 days, and the "
-            "command palette lists the commands you use most first. Once a week, "
-            "after the ledger is 90 days old, the dashboard's day lines add one "
-            "unused feature with Try it and not now. Clear the counts forgets "
-            "every one."
+            "and never sent anywhere (there is no telemetry). Your most used tabs "
+            "and commands are cards that open them, those not used in 90 days are "
+            "chips with Show all, and the command palette lists the commands you "
+            "use most first. Once a week, after the ledger is 90 days old, the "
+            "dashboard's day lines add one unused feature with Try it and not now. "
+            "Clear the counts forgets every one."
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
     },
@@ -613,8 +613,8 @@ MORE_TOPICS: list[dict] = [
             "A private chat is a chat that is not kept. Start one from the gear "
             "under the message box (Private chat), from the chat's ⋯ menu "
             "(Private chat), or from the command palette (Ctrl+K, Private chat). "
-            "A Private mark in the chat's head says it is on, and the empty chat "
-            "says: Private chat. Nothing here is saved or remembered. While it "
+            "A Private mark in its head says it is on and dashed edges mark the box. "
+            "Empty, it says Off the record, what is kept, and End private chat. While it "
             "is on, the chat is not saved in the chat list and does not come "
             "back after a reload, the question is not offered again under Ask "
             "again, the notes it read are not counted as used, and the AI "
@@ -623,7 +623,7 @@ MORE_TOPICS: list[dict] = [
             "new about you. It still answers from your notes, and Agent mode "
             "still works on them. New chat, opening another chat, Delete this "
             "chat or closing the page asks once to discard a private chat that "
-            "has messages; the same switch ends an empty one. Save this chat as "
+            "has messages; the switch or New chat ends an empty one. Save this chat as "
             "a document, in the chat's ⋯ menu, keeps a copy if you want one."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
@@ -676,34 +676,21 @@ MORE_TOPICS: list[dict] = [
             "lock screen timers", "show reminders on the lock screen",
         ),
         "body": (
-            "The Clock is one window for timers, a stopwatch and alarms. Chat opens "
-            "it for \"set a timer for 25 minutes\". Open it from the command palette (Ctrl+K): Start a timer, Start a "
-            "stopwatch or Set an alarm, or from the \"/\" menu in Chat, or by "
-            "pressing the timer chip in the status bar, which opens the panel "
-            "and never stops the clock. Type a length in the palette, such as "
-            "timer 10 minutes, 90s timer or countdown 2h, and Enter starts it. "
-            "Drag its title bar to move it or its corner to resize it. "
-            "Timer: press 5, 10, 15, 25 or 45 minutes, or type a length (10, "
-            "90s, 1h30m or 1:30) and press Start. Several timers can run at "
-            "once, each with Pause, Resume, Reset and Stop in the Running list "
-            "(a stopped one comes back with Undo), and they survive a reload. "
-            "When one runs out it says so, notifies and chimes (Sound at the "
-            "end turns the chime off). Stopwatch: Start counts up, Lap writes "
-            "down the time so far and the lap, Pause holds it and Reset puts it "
-            "back to its start. Alarm: pick a time and a label and press Set "
-            "alarm; it makes an ordinary reminder, today or tomorrow. The "
-            "Dashboard's Clock widget (Customise, Widgets) draws the same tabs "
-            "on the page, over the same running clocks; the Stopwatch widget "
-            "is the stopwatch alone (Start, Pause, Lap, Reset, with the laps "
-            "listed) and the Alarm widget is the alarm alone (a time and a label, kept as a reminder). The "
-            "Dashboard's Focus timer is a separate ring timer: 5, 15, 25, 50 or "
-            "60 minutes, or type any length from 1 to 180 (minus and plus step "
-            "one minute below 10 and five above), a chime at the end, Breaks, "
-            "and the minutes focused today. While the app is locked nothing is "
-            "announced; a timer that ran out speaks after you unlock. Settings, "
-            "Account & security, Show timers and reminders on the lock screen "
-            "(off by default) lists timers and the next few reminders by "
-            "title and time, except private notes', never a note's text."
+            "The Clock is one window for timers, a stopwatch and alarms. Open it from the command palette (Ctrl+K): Start a timer, "
+            "Start a stopwatch or Set an alarm; or ask Chat to \"set a timer for 25 minutes\", or press the timer chip in the "
+            "status bar, which never stops the clock. The palette also takes a length, such as timer 10 minutes or 90s timer. "
+            "Timer: press 5 to 45 minutes, or type a length (10, 90s, 1h30m, 1:30) and a name, then Start. Each card has Pause or "
+            "Resume, +1 min, Reset and a cross that stops it; several run at once and survive a reload. A finished one notifies and "
+            "chimes (Sound at the end turns that off) and offers Restart, +1 min and Dismiss. Stopwatch: Start, Lap (split and "
+            "total, fastest and slowest named), Pause and Reset. Space starts and pauses, L laps, R resets. Alarm: a time, a label "
+            "and repeat days (none rings once), then Set alarm. Each row has an on/off switch, when it next rings, Edit, Delete, "
+            "and while ringing Snooze 10 min and Dismiss. An alarm is an ordinary reminder, and its changes undo. The Dashboard's "
+            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each. The "
+            "Dashboard's Focus timer is a separate ring: 5, 15, 25, 50 or 60 minutes, or any length from 1 to 180 (minus and plus "
+            "step one minute below 10 and five above), a chime, Breaks, and today's focused minutes. While the app is locked "
+            "nothing is announced; a timer that ran out speaks after you unlock. Settings, Account & security, Show timers and "
+            "reminders on the lock screen (off by default) lists timers and the next few reminders by title and time, except "
+            "private notes', never a note's text."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -1176,6 +1163,7 @@ TOPIC_META: dict[str, dict] = {
     "board-library-saving": {"title": "Saving to the board's library", "path": "A board, Ctrl+Shift+S or right-click, Library"},
     "board-templates": {"title": "Board and map templates", "path": "Library tab, Boards & maps, New's arrow, From a template"},
     "board-format": {"title": "The board's Format panel", "path": "A board, Ctrl+Shift+P or the selection's More menu"},
+    "board-files": {"title": "Files on boards and maps", "path": "A board or map, a note card's file or an item's right-click menu, Open"},
     "board-connectors": {"title": "Connector bends, connection points and importing diagrams", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG"},
     "board-drawio": {"title": "draw.io files, CSV and libraries, and draw.io templates", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG; the Library panel menu"},
     "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Layout; Import"},
@@ -1298,8 +1286,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
-        "what-is-board", "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-connectors", "board-drawio", "board-diagram-tools", "board-interchange", "board-draw-io-keys", "board-workshop", "board-paste", "board-pdf", "board-frame-binds", "board-suggest-name", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons",
-        "board-comments", "sticky-notes",
+        "what-is-board", "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-files", "board-connectors", "board-drawio", "board-diagram-tools", "board-interchange", "board-draw-io-keys", "board-workshop", "board-paste", "board-pdf", "board-frame-binds", "board-suggest-name", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons", "board-comments", "sticky-notes",
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
