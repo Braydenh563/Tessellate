@@ -113,7 +113,7 @@
     const low = fragment.toLowerCase();
     if (dir.people.some((p) => p.names.some((n) => mentionKey(n).toLowerCase().startsWith(low)))) return true;
     const words = fragment.trim().split(" ");
-    if (/\s$/.test(fragment) || words.length > 5) return false;
+    if (/\s$/.test(fragment) || words.length > 8) return false;
     return capitalised(fragment) || (words.length === 2 && !dir.spans(`@${fragment}`).length);
   }
 
@@ -143,9 +143,9 @@
     const taken = hidden || dir.people.some((p) => p.contact && fold(p.name) === fold(name));
     const joins = name && dir.people.find((p) => !p.contact && p.names.some((n) => fold(n) === fold(name)));
     const make = name && !taken ? { name, joins: joins || null } : null;
-    //: Making somebody is taken by Enter only for a name written as one, and never while asking a question or
-    //: after a name that already means somebody ("@Ada Went").
-    const ready = contacts.length || people.length || (make && !question && capitalised(name) && !dir.spans(`@${name}`).length);
+    //: Making somebody is taken by Enter only for a full name written as one ("see you @Monday" ends a line far more
+    //: often than it names a person), never while asking a question or after a name that means somebody ("@Ada Went").
+    const ready = contacts.length || people.length || (make && !question && /\s/.test(name) && capitalised(name) && !dir.spans(`@${name}`).length);
     return { contacts, people, make, hidden: hidden || null, start: ready ? 0 : -1 };
   }
   // MENTION-MENU-END
@@ -209,6 +209,20 @@
 
   const redrawContacts = () => void (ensureModule.ready.has("contacts") && renderContacts());
 
+  /** Undo in the text that takes the mention away takes the contact with it, while the contact is still only a name. */
+  function unmakeOnUndo(surface, text, unmake) {
+    const box = surface.el;
+    const has = () => String(surface.value || "").includes(text);
+    const pressed = (event) => {
+      if (event.key.toLowerCase() !== "z" || event.shiftKey || !(event.ctrlKey || event.metaKey) || !has()) return;
+      setTimeout(() => box.isConnected && !has() && (stop(), unmake()));
+    };
+    const stop = () => box.removeEventListener("keydown", pressed, true);
+    box.addEventListener("keydown", pressed, true);
+    setTimeout(stop, 60000);
+    return stop;
+  }
+
   /** Make the contact while the person goes on writing: the mention is there at once, the name goes to the book,
       and the toast has the rest (details, or taking it all back). */
   async function makeMentioned(surface, { name, joins }) {
@@ -224,29 +238,32 @@
     }
     const changed = () => (mentionRefresh(), redrawContacts());
     changed();
-    const undo = async () => {
+    const undo = async (gone) => {
       await api(`/contacts/${made.id}?unmade=true`, { method: "DELETE" });
       changed();
-      const cleared = swapMention(surface, at, text, "");
+      const cleared = gone === true || swapMention(surface, at, text, "");
       toast(cleared ? "Contact removed." : `Contact removed. The words “@${name}” stay where you wrote them.`);
     };
     const action = pushUndo(`Made the contact “${name}”`, undo, async () => {
       made = await post();
       changed();
     });
-    toastAction(`“${name}” is a contact now.`, "Add details", async () => openContactEditor(await apiJson(`/contacts/${made.id}`)), {
+    const takeBack = async (gone) => {
+      stop();
+      settleUndoFromToast(action);
+      try {
+        await undo(gone);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+    const stop = unmakeOnUndo(surface, text, async () => {
+      const now = await apiJson(`/contacts/${made.id}`, { silent: true }).catch(() => null);
+      if (now && now.updated_at === made.updated_at && !action.undoneAt) (said && dismissToast(said), takeBack(true));
+    });
+    const said = toastAction(`“${name}” is a contact now.`, "Add details", async () => openContactEditor(await apiJson(`/contacts/${made.id}`)), {
       record: false,
-      also: {
-        label: "Undo",
-        run: async () => {
-          settleUndoFromToast(action);
-          try {
-            await undo();
-          } catch (error) {
-            toast(error.message, true);
-          }
-        },
-      },
+      also: { label: "Undo", run: () => takeBack() },
     });
   }
 
@@ -255,7 +272,7 @@
     group: person.contact ? "Contacts" : "People in your notes",
     icon: person.contact ? "ph:address-book" : "ph:user",
     label: person.name,
-    about: [person.detail || (person.contact ? "No details yet" : ""), person.names.length > 1 ? `also ${person.names.slice(1).join(", ")}` : ""].filter(Boolean).join(" · "),
+    about: [person.contact ? person.detail || "No details yet" : `Named in ${person.detail}, not a contact yet`, person.names.length > 1 ? `also ${person.names.slice(1).join(", ")}` : ""].filter(Boolean).join(" · "),
     run: (surface) => putMention(surface, personText(surface, person)),
   });
 

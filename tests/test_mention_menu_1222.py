@@ -83,6 +83,7 @@ def test_contacts_come_first_then_the_people_only_the_notes_name():
         ("Grace Hopper", "Grace Hopper", 0),
         ("Grace Hopper.", "Grace Hopper", 0),  # the full stop ended the sentence
         ("todo", "todo", -1),  # a word nobody has: offered, but Enter stays the writer's
+        ("Monday", "Monday", -1),  # "see you @Monday" + Enter made a contact called Monday (audit, 2026-12-22)
     ],
 )
 def test_a_new_contact_is_offered_unless_one_has_the_name(typed, make, start):
@@ -130,7 +131,7 @@ def test_an_at_sign_that_starts_a_word_opens_the_menu(text):
 @needs_node
 @pytest.mark.parametrize(
     ("text", "fragment"),
-    [("met @Ada Lo", "Ada Lo"), ("@Grace Hopper", "Grace Hopper"), ("@Ludwig van B", "Ludwig van B"), ("@O'Neil", "O'Neil")],
+    [("met @Ada Lo", "Ada Lo"), ("@Grace Hopper", "Grace Hopper"), ("@Ludwig van B", "Ludwig van B"), ("@Ana Maria de la Cruz Diaz Ortega", "Ana Maria de la Cruz Diaz Ortega"), ("@O'Neil", "O'Neil")],
 )
 def test_a_name_of_several_words_keeps_it_open(text, fragment):
     assert _token(text) == fragment
@@ -195,3 +196,20 @@ def test_a_boards_plain_words_show_links_as_words():
 def test_a_question_shows_its_mentions():
     """Source text: the person's own bubble is plain text, so it asks for the chips itself."""
     assert 'if (role === "user") drawMentions(body);' in frontend_text("chat-turn.js")
+
+
+def test_the_keys_stay_the_writers_until_a_row_is_lit():
+    """Source text: with nobody lit, Up, Home and End moved the highlight onto "New contact" and the next Enter made one."""
+    assert 'if (editorMenuState.index < 0 && event.key !== "ArrowDown") return editorCloseMenu();' in frontend_text("editor-selection-bar.js")
+
+
+def test_undoing_the_text_takes_the_contact_back():
+    """Source text: Ctrl+Z took the mention away and left the contact behind; one with anything added to it stays."""
+    menu = frontend_text("mention.js")
+    assert "unmakeOnUndo(surface, text, async () => {" in menu
+    assert "now.updated_at === made.updated_at && !action.undoneAt" in menu
+
+
+def test_a_row_that_is_no_choice_is_not_an_option():
+    """Source text: "Somebody new" was counted among the people by a screen reader."""
+    assert 'role: items.length ? "presentation" : "option"' in frontend_text("editor.js")

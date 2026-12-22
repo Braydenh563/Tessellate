@@ -29,6 +29,8 @@ document.addEventListener(
     //: the `[[` picker.
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       if (!items.length) return;
+      //: No row is lit (somebody new under "@"): only Down goes into the list, the rest move the caret as in any text.
+      if (editorMenuState.index < 0 && event.key !== "ArrowDown") return editorCloseMenu();
       event.preventDefault();
       const last = items.length - 1;
       const next =

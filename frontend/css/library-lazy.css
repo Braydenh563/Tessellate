@@ -1931,6 +1931,12 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   padding: 0;
   pointer-events: none;
 }
+
+/* The accent ring is the fill's own colour on a solid topic. */
+.wb-map-text .wiki-link:focus-visible,
+.wb-text-content:not(.wb-text-md) .wiki-link:focus-visible {
+  outline-color: currentColor;
+}
 .wb-selected :is(.wb-map-text, .wb-text-content) .wiki-link {
   pointer-events: auto;
 }

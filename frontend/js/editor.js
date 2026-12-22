@@ -1152,6 +1152,7 @@ function editorRenderMenu() {
   if (!items.length && !note) return editorCloseMenu();
 
   list.ariaLabel = trigger === "@" ? "People to mention" : "Insert a block, or link to a note";
+  list.dataset.trigger = trigger;
   list.replaceChildren();
   let lastGroup = null;
   items.forEach((item, position) => {
@@ -1212,8 +1213,9 @@ function editorRenderMenu() {
     list.appendChild(row);
   });
   if (note) {
-    const said = richPickerRow({ ...note, className: "editor-menu-empty" });
-    said.setAttribute("aria-disabled", "true");
+    //: Under real rows it is not a choice to be counted; alone it is what the listbox holds.
+    const said = richPickerRow({ ...note, className: "editor-menu-empty", role: items.length ? "presentation" : "option" });
+    if (!items.length) said.setAttribute("aria-disabled", "true");
     list.appendChild(said);
   }
 

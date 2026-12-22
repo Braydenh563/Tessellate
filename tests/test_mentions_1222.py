@@ -184,7 +184,8 @@ def test_a_contact_made_private_is_not_offered_as_somebody_the_notes_name(client
     """The person entity outlives the sealing, so its name came back under "People in your notes"."""
     made = _contact(client, "Secret Friend")
     _note(client, "Tea with [[@Secret Friend]]")
-    assert client.post(f"/contacts/{made['id']}/privacy", json={"private": True}).status_code == 200
+    said = client.post(f"/contacts/{made['id']}/privacy", json={"private": True})
+    assert said.status_code == 200
     assert _people(client)["people"] == []
     vault.close()
     assert _people(client) == {"people": [], "sealed": [], "unchecked": True}

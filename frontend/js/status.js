@@ -1374,6 +1374,7 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
   note.toastKept = true;
   toastStack(box, () => box.appendChild(note));
+  return note;
 }
 
 //: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS

@@ -839,6 +839,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   color: var(--accent-text);
   font: inherit;
   font-weight: 600;
+  text-align: start;
   padding: 0 0.3em;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1187,6 +1188,15 @@ button.map-chip:focus-visible {
   white-space: nowrap;
   font-size: var(--text-xs);
   color: var(--muted);
+}
+/* Two people can share the start of a name: "@" rows wrap to a second line instead of being cut. */
+#editor-menu-list[data-trigger="@"] :is(.rich-picker-label, .rich-picker-about) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .rich-picker-hit {
   background: none;
