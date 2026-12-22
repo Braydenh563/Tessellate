@@ -593,7 +593,7 @@
   //: The files to send, or null when the person closed the preview. The rows
   //: are read here (the first 400 characters of each), since a markdown file
   //: has nothing the server knows that the browser does not.
-  async function markdownPreview(files, status) {
+  async function markdownPreview(files, status, skipped) {
     if (!(await ensureModule("appImport"))) return files;
     const shown = files.slice(0, 1000);
     const rows = await Promise.all(shown.map(async (file, at) => {
@@ -604,7 +604,7 @@
       const body = heading ? text.slice(heading[0].length) : text;
       return { key: String(at), title: heading ? heading[1].trim() : name.split("/").pop(), snippet: body.replace(/\s+/g, " ").trim().slice(0, 140), already: false };
     }));
-    const left = await importPreview({ label: "your files", rows, more: files.length - shown.length });
+    const left = await importPreview({ label: "your files", rows, more: files.length - shown.length, skipped });
     if (left === null) {
       status.textContent = "Nothing was imported.";
       return null;
@@ -628,17 +628,18 @@
     //: sending it lets an imported vault keep its tree (`Entry.source_path`) and its
     //: `[[wiki links]]`. A vault holds far more than markdown (`.obsidian/`, images,
     //: PDFs); filtering here keeps the request from being mostly "skipped" files.
-    const chosen = [...input.files].filter((file) =>
-      /\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name),
-    );
+    //: The test and the words are app-import.js's; without it (a failed load) the names alone are checked.
+    const { chosen, skipped } = (await ensureModule("appImport"))
+      ? await pickedMarkdown([...input.files])
+      : { chosen: [...input.files].filter((file) => /\.(md|markdown|txt)$/i.test(file.name)), skipped: "" };
+    input.value = "";
     if (!chosen.length) {
-      status.textContent = "No markdown files in that folder.";
+      status.textContent = `No notes to import. ${skipped}`;
       return;
     }
-    input.value = "";
     //: The preview step (INBOX 1520, S36): each file's name and first words, a
     //: tick on each; the files left unticked are never sent.
-    const keep = await markdownPreview(chosen, status);
+    const keep = await markdownPreview(chosen, status, skipped);
     if (!keep) return;
     //: One request takes at most this many files (`MAX_IMPORT_FILES`; the multipart
     //: reader refuses a thousand), so a folder of thousands goes in batches and
@@ -667,6 +668,7 @@
         `Imported ${nounCount(total.imported, "note")}.` +
         //: Passed over because the same file and text are already a note.
         (total.already ? ` ${total.already} already in your notebook, left as they are.` : "") +
+        (skipped ? ` ${skipped}` : "") +
         (total.skipped.length ? ` Skipped: ${total.skipped.slice(0, 20).join("; ")}${total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : ""}` : "");
       undoImport(total, status);
       loadEntries().catch(() => {});
