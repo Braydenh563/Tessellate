@@ -163,13 +163,18 @@
 
 /* Settings, Account, Screensaver: the scene chosen, running, over the grid of them all. */
 .screensaver-panel {
-  display: grid;
-  gap: var(--space-3);
+  container-type: inline-size;
   margin-block: var(--space-3);
 }
 
+.screensaver-choose { display: grid; gap: var(--space-3); }
+
+.screensaver-stand { display: contents; }
+
+/* The preview stays in sight while the grid under it is gone through, where the window has the height for both. */
 .screensaver-preview {
   position: relative;
+  z-index: 1;
   overflow: hidden;
   width: 100%;
   max-width: 560px;
@@ -183,6 +188,25 @@
   position: absolute;
   z-index: 0;
   cursor: auto;
+}
+
+@media (min-height: 40rem) {
+  .screensaver-preview { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+
+  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-4) + min(56cqi, 330px)); }
+}
+
+/* Room for two columns: what is chosen beside what there is. */
+@container (min-width: 60rem) {
+  .screensaver-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+
+  .screensaver-stand { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); display: grid; gap: var(--space-3); }
+
+  .screensaver-preview { position: relative; max-width: none; }
+
+  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+
+  .screensaver-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
 
 /* A date of four pixels is noise. */
@@ -200,7 +224,7 @@
 
 .screensaver-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   gap: var(--space-3);
 }
 

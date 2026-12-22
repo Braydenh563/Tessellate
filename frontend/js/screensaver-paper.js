@@ -296,9 +296,13 @@ void main(){ vec2 d = at - sun; float a = atan(d.y, d.x); float r = length(d) * 
     function flock(stage, pic, t, dt) {
       for (const one of S.sheep) {
         one.wait -= dt;
+        //: They keep off one another and off whoever is sitting there.
+        const by = [kit.guest, ...S.sheep].find((other) => other && other !== one && Math.abs(other.x - one.x) < 96);
+        if (by) Object.assign(one, { go: 1, wait: Math.max(one.wait, 1), way: by.x > one.x || (by.x === one.x && S.sheep.indexOf(by) > S.sheep.indexOf(one)) ? -1 : 1 });
         if (one.wait < 0) Object.assign(one, one.go ? { go: 0, wait: roll.of(6, 30) } : { go: 1, wait: roll.of(2, 7), way: one.x > 2000 ? -1 : one.x < 260 ? 1 : roll() < 0.5 ? 1 : -1 });
         if (one.go) one.x += one.way * dt * 20;
         const hop = one.go ? Math.abs(Math.sin(t * 5 + one.x * 0.02)) * 7 : 0;
+        stage.sprite(kit.sheet, kit.cells.glow, one.x - kit.cam.x, front(one.x) + 6, 96 - hop * 3, 16, 0, [0.1, 0.12, 0.08], 0.34);
         stage.layer(pic.sheep, [one.x - kit.cam.x - 42 * one.way, front(one.x) - 44 - hop, 84 * one.way, 56], plain);
       }
     }

@@ -10,14 +10,14 @@
   const hillAt = (x) => 842 - 34 * Math.sin((x - 300) * 0.0013) - 10 * Math.sin(x * 0.0051 + 1) + ease(2200, 2700, x) * 14;
 
   //: Curtains of light: each hangs from a slow fold, its rays run along it, and most of the sky has none.
-  const AURORA_FS = `in vec2 uv; out vec4 o; uniform sampler2D noise; uniform float time, power, turn;
+  const AURORA_FS = `in vec2 uv; out vec4 o; uniform sampler2D noise; uniform float time, power, turn, wide;
 void main(){ vec3 c = vec3(0.0);
-  for (int i = 0; i < 3; i++) { float s = float(i) * 1.7 + turn; float x = uv.x * 1.5 + s;
+  for (int i = 0; i < 3; i++) { float s = float(i) * 1.7 + turn; float x = uv.x * 1.5 * wide + s;
     float fold = texture(noise, vec2(x * 0.1 + time * 0.0021, s * 0.37 + time * 0.0012)).r;
-    float foot = 0.4 + (fold - 0.5) * 1.1 + float(i) * 0.06; float up = foot - uv.y;
+    float foot = 0.4 + (fold - 0.5) * 0.8 + float(i) * 0.06; float up = foot - uv.y;
     float ray = smoothstep(0.32, 0.72, texture(noise, vec2(x * 0.8 + fold * 1.4 + time * 0.004, s + time * 0.003)).g);
     float there = smoothstep(0.4, 0.68, texture(noise, vec2(x * 0.06 - time * 0.0019, s * 0.7 + 0.3)).r);
-    float b = smoothstep(0.0, 0.03, up) * exp(-max(up, 0.0) * mix(8.5, 3.4, ray)) * (0.3 + ray) * there;
+    float b = smoothstep(-0.01, 0.075, up) * exp(-max(up, 0.0) * mix(8.5, 3.4, ray)) * (0.3 + ray) * there;
     c += b * mix(vec3(0.16, 0.72, 0.42), vec3(0.46, 0.2, 0.44), smoothstep(0.08, 0.42, up)); }
   c *= power * smoothstep(0.72, 0.5, uv.y); o = vec4(c, 0.0); }`;
 
@@ -175,7 +175,7 @@ void main(){ vec3 c = vec3(0.0);
     return {
       wide: WIDE, line: LINE, S,
       world: { sky: ["clear", "fair", "mist"], hour: "night" },
-      start: () => ({ x: roll.of(1050, 1500) }),
+      start: () => ({ x: FIRE + (roll() < 0.5 ? -roll.of(180, 280) : roll.of(180, 260)) }), // clear of the fire
       ground: (x) => ({ y: hillAt(x) + 26, size: 0.9 }),
       lamps: ({ cam }) => [
         { x: FIRE - cam.x, y: 800, reach: 480, power: beat(), colour: [1.5, 0.72, 0.28] },
@@ -275,7 +275,7 @@ void main(){ vec3 c = vec3(0.0);
         stage.copy(pic.milky, [size[0] * 0.5 - 760 - t * 0.12 % 240 - cam.x * 0.02, -70, 1500, 760], { tone: [1, 1, 1, 0.85 * world.stars], add: 1 });
         S.stars(stage, world.stars * 1.5);
         const p = power();
-        if (p > 0.02) stage.low("aurora", [420, 260], () => stage.draw("aurora", AURORA_FS, { power: p * 0.95, turn: S.spin }, undefined, {}, (ctx) => {
+        if (p > 0.02) stage.low("aurora", [420, 260], () => stage.draw("aurora", AURORA_FS, { power: p * 0.95, turn: S.spin, wide: size[0] / 1600 }, undefined, {}, (ctx) => {
           const g = ctx.createLinearGradient(0, 100, 0, 420);
           g.addColorStop(0, "rgba(90,50,90,0)");
           g.addColorStop(0.8, `rgba(60,170,110,${0.28 * p})`);

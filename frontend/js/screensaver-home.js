@@ -355,7 +355,8 @@
     const { S, inside, lampOn, beat, day } = me;
     return {
       wide: WIDE, line: 640, S,
-      start: () => ({ x: roll.of(900, 1700) }),
+      //: A narrow view holds one thing at a time: it opens on the fire.
+      start: () => ({ x: kit.size[0] < 900 ? roll.of(1540, 1640) : roll.of(900, 1700) }),
       ground: () => ({ y: FEET, size: 0.94 }),
       light: ({ world }) => {
         const d = world.light.amb.map((v, i) => v * 0.62 + world.light.key[i] * 0.2);

@@ -101,8 +101,9 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
       S.last = roll.pick(kinds);
       S.all = PICTURES[S.last](roll, roll.pick(BOXES), kit.size[0]).slice(0, MOST);
       let due = 1.5;
-      S.all.forEach((one) => { one.at = due; due += one.secs * roll.of(0.22, 0.42); });
-      Object.assign(S, { at: t, still: due + roll.of(60, 110), shift: [roll() * 9, roll() * 9] });
+      S.all.forEach((one) => { one.secs *= 0.7; one.at = due; due += one.secs * roll.of(0.2, 0.36); });
+      //: The first sheet is one somebody has been at for a while: an empty one says nothing.
+      Object.assign(S, { at: S.at < 0 ? t - due * 0.55 : t, still: due + roll.of(60, 110), shift: [roll() * 9, roll() * 9] });
     }
     return {
       world: false, line: 700, S, wide: 0, ink: "dark",
@@ -112,7 +113,7 @@ ${NAMES.map((i) => `  lay(b${i}, c${i}, w${i}, col);`).join("\n")}
       frame(k, t) {
         //: Paint is slow: twelve pictures a second are plenty, and the rest of the machine's time is left alone.
         k.pace.gap = Math.max(k.pace.gap, 80);
-        if (k.run.quiet && !S.all.length) { fresh(t); S.at = t - S.still * 0.8; }
+        if (k.run.quiet && !S.all.length) { fresh(t); S.at = t - S.still + 4; }
         if (t - S.at > S.still + 14) fresh(t);
         const age = t - S.at;
         const values = { fresh: ease(S.still + 13, S.still, age), wideness: k.size[0], shift: S.shift };

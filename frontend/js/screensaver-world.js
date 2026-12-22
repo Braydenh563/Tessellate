@@ -46,7 +46,7 @@
   const TURN_S = 75; // from one weather to the next
 
   //: `rec.hour` and `rec.colours` are the person's choices, `seed` what makes this start its own.
-  function screensaverWorld(rec, seed, { sky: choose = Object.keys(SKIES), hour: held } = {}) {
+  function screensaverWorld(rec, seed, { sky: choose = Object.keys(SKIES), hour: held, moonlit = 1 } = {}) {
     const roll = dice(seed);
     const now = new Date();
     const yearAt = (now.getMonth() + now.getDate() / 31) / 12;
@@ -110,7 +110,8 @@
       const moonUp = moonHour < 12 ? Math.sin(moonHour / 12 * Math.PI) : -0.4;
       const across = (k) => view[0] * (0.12 + 0.76 * k);
       world.sun = { x: across((hour - 6) / 13.6), y: line - sunUp * line * 0.86, up: sunUp };
-      world.moon = { x: across(moonHour / 12), y: line - moonUp * line * 0.8, up: moonUp };
+      //: The moon keeps to the side the time is not on: behind the date it was a smudge, and the date hard to read.
+      world.moon = { x: view[0] * (0.1 + (view[0] < 900 ? 0.2 : 0.46) * moonHour / 12), y: line - moonUp * line * 0.8, up: moonUp };
       const lamp = night > 0.6 ? world.moon : world.sun;
       const veil = 1 - cloud * 0.72;
       world.night = night;
@@ -122,13 +123,15 @@
       world.sky = {
         top: mix(it.top, flat, dull * 0.8), mid: mix(it.mid, flat, dull * 0.75), low: mix(it.low, mix(flat, it.low, 0.35), dull * 0.8), glow: it.glow,
         cloudL: grey(it.cloudL, dull * 0.75).map((v) => v * (1 - dull * 0.2)), cloudD: grey(it.cloudD, dull * 0.6),
-        sun: [lamp.x, lamp.y, clamp((night > 0.6 ? 0.28 : 1) * veil * ease(-0.2, 0.02, lamp.up)), 0],
+        sun: [lamp.x, lamp.y, clamp((night > 0.6 ? 0.28 * moonlit : 1) * veil * ease(-0.2, 0.02, lamp.up)), 0],
         cloud: [cloud, 0.22, 0.0011 + world.wind * 0.0009, 1], aurora: [0, 0, 0, 0], river: [0, 0, 0, 0], time: world.drift + t,
       };
+      //: Over water the moon does more (`moonlit`): it comes twice.
+      const lift = 1 + (moonlit - 1) * night * (0.45 + 0.55 * veil);
       const low = 1 - clamp(lamp.up * 1.6);
       const side = Math.sign(view[0] / 2 - lamp.x) || 1;
       world.light = {
-        amb: grey(it.amb, dull * 0.5).map((v) => v * (1 + dull * 0.06)), key: grey(it.key, dull * 0.6).map((v) => v * (1 - cloud * 0.62)), air: mix(it.air, grey(it.air, 0.8), dull),
+        amb: grey(it.amb, dull * 0.5).map((v) => v * (1 + dull * 0.06) * lift), key: grey(it.key, dull * 0.6).map((v) => v * (1 - cloud * 0.62) * lift), air: mix(it.air, grey(it.air, 0.8), dull),
         rim: [-side * 0.8, 1, (0.25 + low * 0.75) * veil * ease(-0.25, 0.05, lamp.up)], rimC: night > 0.6 ? [0.4, 0.48, 0.62] : mix(it.glow, [1, 0.95, 0.85], 0.4),
         season: [ease(0.68, 0.82, world.year) * (1 - ease(0.88, 0.93, world.year)), Math.max(ease(0.87, 0.95, world.year), 1 - ease(0.13, 0.24, world.year)) * 0.85, world.lying, 0],
       };

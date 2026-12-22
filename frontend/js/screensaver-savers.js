@@ -62,6 +62,7 @@
   //: come back to where they were together, so it is nowhere twice and holds no pixel for more than its own length.
   const TAIL = 300;
   const path = (n, seed) => [0.5 + 0.3 * Math.sin(n * 0.0212 + seed) + 0.15 * Math.sin(n * 0.0497 + seed * 2.3), 0.5 + 0.27 * Math.sin(n * 0.0171 + seed * 1.7) + 0.16 * Math.cos(n * 0.0413 + seed)];
+  const ROOM = 0.3; // of the height, the time's own: the line never goes through it
   function line(kit) {
     const { view, run } = kit;
     const el = canvas(kit, "back");
@@ -73,7 +74,9 @@
     const seed = (Date.now() % 100000) / 700;
     const ink = kit.tint([214, 196, 160]);
     const wide = Math.max(1.2, h * 0.0026) * share;
-    const at = (i) => path(i, seed).map((v, k) => v * (k ? el.height : el.width));
+    const below = seed % 2 < 1; // the line under the time, or over it
+    const own = kit.rec.time || kit.rec.logo ? ROOM : 0;
+    const at = (i) => path(i, seed).map((v, k) => (k ? (v * (1 - own) + (below ? own : 0)) * el.height : v * el.width));
     const stroke = (i, colour, thick) => {
       ctx.beginPath();
       ctx.moveTo(...at(i - 1));
@@ -105,23 +108,74 @@
       run.later("line", 1000, each);
     };
     if (!run.quiet) run.later("line", 1000, each);
-    //: Out of the line's way: the corner it is farthest from.
-    kit.placed = (roll, box) => {
-      const [free, tall] = [w - box.offsetWidth, h - box.offsetHeight];
-      const [x, y] = path(n, seed);
-      return [free * (x > 0.5 ? roll.of(0.05, 0.3) : roll.of(0.7, 0.95)), tall * (y > 0.5 ? roll.of(0.06, 0.24) : roll.of(0.76, 0.92))];
+    //: In its own part of the screen, somewhere else in it each minute.
+    kit.placed = (dicing, box) => {
+      const [free, tall] = [w - box.offsetWidth, Math.max(0, h * (own - 0.05) - box.offsetHeight)];
+      return [free * dicing.of(0.05, 0.95), (below ? 0.02 : 1 - own + 0.05) * h + tall * dicing.of(0.1, 0.95)];
     };
     clock(kit, { small: true, onminute: () => { if (run.quiet) { n += 60; whole(); } } });
   }
 
-  //: One ember, breathing about once in five seconds, a step each second; now and then a spark.
+  //: What is left of a fire: a heap of broken coals, back row first, each with its edges, its cracks and its ash.
+  function coals(roll) {
+    return Array.from({ length: 13 }, (_, i) => {
+      const row = i < 6 ? 0 : i < 10 ? 1 : 2;
+      const [many, at] = [[6, 4, 3][row], [i, i - 6, i - 10][row]];
+      const sides = 6 + Math.floor(roll() * 3);
+      const turned = roll() * P.TAU;
+      return {
+        x: 0.5 + ((at + 0.5) / many - 0.5) * [0.62, 0.42, 0.3][row] + roll.near(0.02), y: 0.6 + [0.02, 0.09, 0.15][row] - (row ? 0 : 0.06 * (1 - Math.abs(at - 2.5) / 2.5)) + roll.near(0.012), beat: roll() * 9,
+        edge: Array.from({ length: sides }, (__, k) => { const [a, out] = [turned + k / sides * P.TAU, roll.of(0.75, 1.12) * [0.075, 0.07, 0.062][row]]; return [Math.cos(a) * out * 1.18, Math.sin(a) * out * 0.82]; }),
+        crack: [roll.of(-0.3, 0.3), roll.of(-0.3, 0.3)],
+      };
+    });
+  }
+  function embers(on, size, lumps, heatOf) {
+    const s = (v) => v * size;
+    for (const { x, y, edge, beat, crack } of lumps) {
+      const heat = Math.min(1.2, heatOf(beat));
+      const path = (k) => { on.beginPath(); edge.forEach(([ex, ey]) => on.lineTo(s(x + ex * k), s(y + ey * k))); on.closePath(); };
+      glow(on, s(x), s(y + 0.03), s(0.12), [255, 110, 34], 0.3 * heat);
+      path(1);
+      on.fillStyle = css([30 + 34 * heat, 14 + 8 * heat, 11]);
+      on.fill();
+      //: Each face by how it is turned: the ones that look down are lit by the coals under them.
+      edge.forEach(([ax, ay], k) => {
+        const [bx, by] = edge[(k + 1) % edge.length];
+        const down = Math.max(0, (ay + by) / 2 / 0.06);
+        on.beginPath();
+        on.moveTo(s(x + ax), s(y + ay));
+        on.lineTo(s(x + bx), s(y + by));
+        on.lineTo(s(x + bx * 0.5 + crack[0] * 0.02), s(y + by * 0.5));
+        on.lineTo(s(x + ax * 0.5 + crack[0] * 0.02), s(y + ay * 0.5));
+        on.fillStyle = css([44 + 150 * heat * down, 20 + 46 * heat * down, 14 + 8 * down], 0.9);
+        on.fill();
+      });
+      on.strokeStyle = css([255, 132 + 40 * heat, 58], Math.min(1, 0.3 + 0.6 * heat));
+      on.lineWidth = Math.max(0.8, s(0.0055) * (0.5 + heat * 0.5));
+      on.lineJoin = "round";
+      on.beginPath();
+      on.moveTo(s(x + edge[0][0] * 0.94), s(y + edge[0][1] * 0.94));
+      on.lineTo(s(x + crack[0] * 0.05), s(y + crack[1] * 0.04));
+      on.lineTo(s(x + edge[3][0] * 0.94), s(y + edge[3][1] * 0.94));
+      on.moveTo(s(x + crack[0] * 0.05), s(y + crack[1] * 0.04));
+      on.lineTo(s(x + edge[5][0] * 0.7), s(y + edge[5][1] * 0.7));
+      on.stroke();
+      //: Ash where nothing has fallen on it.
+      path(0.42);
+      on.fillStyle = css([112, 104, 100], 0.2);
+      on.fill();
+    }
+  }
+
+  //: The heap, breathing about once in five seconds, a step each second; now and then a spark.
   function dim(kit) {
     const { view, run } = kit;
     const el = canvas(kit, "ember");
     const size = Math.round((view.clientHeight || 600) * 0.26);
     const at = cloth(size, size, 1);
     const roll = dice(Date.now() & 0xffff);
-    const lumps = Array.from({ length: 9 }, () => [roll.near(0.17), roll.near(0.05), roll.of(0.05, 0.11), roll() * 9]);
+    const lumps = coals(roll);
     [el.width, el.height] = [size, size];
     [el.style.width, el.style.height] = [`${size}px`, `${size}px`];
     const ctx = el.getContext("2d");
@@ -131,11 +185,7 @@
       on.clearRect(0, 0, size, size);
       const breath = still() ? 0.6 : 0.55 + 0.3 * Math.sin(beat * 1.25) + 0.15 * Math.sin(beat * 0.37);
       glow(on, size / 2, size / 2, size * 0.48, [120, 34, 10], 0.24 + 0.2 * breath);
-      for (const [x, y, r, p] of lumps) {
-        const heat = Math.max(0, breath + 0.4 * Math.sin(beat * 0.6 + p));
-        disc(on, size * (0.5 + x), size * (0.52 + y), size * r, css([38 + 150 * heat, 12 + 44 * heat, 8 + 10 * heat]), size * r * 0.62);
-        glow(on, size * (0.5 + x), size * (0.51 + y), size * r * 0.8, [255, 150, 62], 0.55 * heat);
-      }
+      embers(on, size, lumps, (p) => Math.max(0, breath + 0.4 * Math.sin(beat * 0.6 + p)));
       if (beat % 23 > 20) disc(on, size * (0.5 + 0.02 * (beat % 23)) - size * 0.4, size * (0.4 - 0.05 * (beat % 23 - 20)), 1.6, "rgb(255,170,90)");
       ctx.clearRect(0, 0, size, size);
       ctx.drawImage(at.canvas, 0, 0, size, size);
@@ -207,8 +257,12 @@
       ctx.stroke();
     },
     dim(ctx, w, h) {
-      glow(ctx, w * 0.62, h * 0.7, h * 0.3, [120, 34, 10], 0.6);
-      for (const [x, y, r] of [[0, 0, 0.05], [-0.06, 0.01, 0.035], [0.05, 0.015, 0.04]]) { disc(ctx, w * 0.62 + x * h, h * (0.7 + y), h * r, css([170, 52, 18]), h * r * 0.6); glow(ctx, w * 0.62 + x * h, h * (0.69 + y), h * r, [255, 160, 70], 0.7); }
+      const size = h * 0.62;
+      ctx.save();
+      ctx.translate(w * 0.6 - size / 2, h * 0.3);
+      glow(ctx, size / 2, size * 0.66, size * 0.46, [120, 34, 10], 0.5);
+      embers(ctx, size, coals(dice(7)), (p) => 0.7 + 0.3 * Math.sin(p));
+      ctx.restore();
     },
     logo(ctx, w, h) {
       const at = new Image();

@@ -460,13 +460,22 @@ async function phone(out) {
     await start(page, { scene, hour: 'night' });
     await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
     out[scene] = await page.evaluate(async () => {
-      const kit = screensaverScene.now, at = [];
+      const kit = screensaverScene.now, at = [], first = kit.guest.x;
       for (let i = 0; i < 600; i += 1) { kit.once(0.1); at.push((kit.guest.x - kit.cam.x) / kit.size[0]); }
       const time = document.querySelector('body > .screensaver .screensaver-time');
-      return { from: +Math.min(...at).toFixed(2), to: +Math.max(...at).toFixed(2), ink: time.dataset.ink, shade: Number(time.querySelector('.screensaver-shade').style.opacity) };
+      const { left } = time.getBoundingClientRect();
+      const moon = Math.max(...Array.from({ length: 48 }, (_, i) => { const hour = kit.world.hour; kit.world.step(kit.world.time + i * 30, 30, kit.size, 560); return kit.world.moon.up > 0 && hour ? (kit.world.moon.x + 36) * kit.unit : 0; }));
+      return { first, moon: Math.round(moon), left: Math.round(left), from: +Math.min(...at).toFixed(2), to: +Math.max(...at).toFixed(2), ink: time.dataset.ink, shade: Number(time.querySelector('.screensaver-shade').style.opacity) };
     });
     await page.keyboard.press('k'); await wait(page, 200);
   }
+  //: One line, and whether it goes through the time that stands over it.
+  await start(page, { scene: 'line' }); await wait(page, 1500);
+  out.crossed = await page.evaluate(() => {
+    const canvas = document.querySelector('body > .screensaver canvas.screensaver-back'), box = document.querySelector('body > .screensaver .screensaver-saver').getBoundingClientRect(), k = canvas.width / innerWidth;
+    const px = (x, y, w, h) => canvas.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), Math.round(w * k), Math.round(h * k)).data.filter((v, i) => i % 4 === 0 && v > 60).length;
+    return [px(box.left, box.top, box.width, box.height), px(0, 0, innerWidth, innerHeight) > 50];
+  });
   await browser.close();
 }
 

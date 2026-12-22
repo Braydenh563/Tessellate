@@ -231,9 +231,18 @@ def test_a_wait_out_of_range_says_the_range(live: dict) -> None:
 def test_on_a_phone_the_companion_stays_in_view_and_a_night_sky_stays_dark(live: dict) -> None:
     """The view followed a walk as late as on a wide screen, so on a phone it went off the edge; and one star behind the
     time put a pale fog over the night, the shade chosen by the brightest point and not by the picture."""
-    got = live["phone"]
+    got = {k: v for k, v in live["phone"].items() if k != "crossed"}
     assert {k: v for k, v in got.items() if v["from"] < 0.2 or v["to"] > 0.8} == {}
     assert {k: v["ink"] for k, v in got.items() if k != "paper"} == dict.fromkeys(["home", "lake", "night", "sky", "deep", "tiles"], "light")
+
+
+def test_nothing_stands_behind_the_time_or_in_the_fire(live: dict) -> None:
+    """On a phone the moon rose behind the date, the single line ran through the hours, and by night the companion began
+    in the middle of the campfire (at 1290)."""
+    got = live["phone"]
+    assert {k: (v["moon"], v["left"]) for k, v in got.items() if k in ("lake", "night", "tiles") and v["moon"] > v["left"]} == {}
+    assert abs(got["night"]["first"] - 1290) > 150
+    assert got["crossed"] == [0, True]
 
 
 def test_a_start_leaves_nothing_behind(live: dict) -> None:

@@ -391,8 +391,10 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
         }
         S.motes.draw(stage, (1 - day()) * 0.8, sheet);
         const near = { sway: [64, 0.003, 0.4, 1.4], dim: 0.42, fog: [0.12, 0, 1] };
-        stage.layer(pic.kelpNear, [-150 - cam.x * 0.12, 190, 520, 900], near);
-        stage.layer(pic.kelpNear, [size[0] - 270 - (cam.x - (WIDE - size[0])) * 0.12, 330, 520, 900], near);
+        //: On a phone they would meet in the middle, over the companion: there they stand half out of it.
+        const tight = clamp((1000 - size[0]) / 540) * 190;
+        stage.layer(pic.kelpNear, [-150 - tight - cam.x * 0.12, 190, 520, 900], near);
+        stage.layer(pic.kelpNear, [size[0] - 270 + tight * 0.5 - (cam.x - (WIDE - size[0])) * 0.12, 330, 520, 900], near);
         stage.layer(pic.rockNear, [size[0] * 0.44 - (cam.x - 600) * 0.5, 850, 640, 210], { dim: 0.42, fog: [0.1, 0, 1] });
       },
     };

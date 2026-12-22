@@ -206,6 +206,7 @@
     const { S, plant, lampLit } = me;
     return {
       wide: WIDE, line: LINE + 14, mirror: true, S, plant,
+      world: { moonlit: 1.75 },
       start: () => ({ x: roll.of(700, 1500) }),
       ground: (x) => {
         const on = x > DECK[0] - 60 && x < DECK[1];
@@ -335,7 +336,7 @@
         const { sky, light } = world;
         const lampAt = world.night > 0.6 ? world.moon : world.sun;
         const rings = S.rings.now();
-        stage.water({ line: LINE + 8, deep: sky.top.map((v, i) => v * 0.45 + light.amb[i] * 0.07), near: mix([0.03, 0.07, 0.08], sky.mid.map((v) => v * 0.34), 0.55), glint: world.night > 0.6 ? [0.62, 0.68, 0.8] : mix(sky.glow, [1, 0.96, 0.88], 0.5), sun: [lampAt.x, lampAt.y, sky.sun[2] * ease(-0.05, 0.08, lampAt.up), 0], rough: 0.5 + wind * 0.55 + world.rain * 0.4, rings, ice: ease(0.55, 0.9, world.lying) * 0.8 });
+        stage.water({ line: LINE + 8, deep: sky.top.map((v, i) => v * 0.45 + light.amb[i] * 0.07), near: mix([0.03, 0.07, 0.08], sky.mid.map((v) => v * 0.34), 0.55), glint: world.night > 0.6 ? [0.86, 0.94, 1.08] : mix(sky.glow, [1, 0.96, 0.88], 0.5), sun: [lampAt.x, lampAt.y, sky.sun[2] * ease(-0.05, 0.08, lampAt.up), 0], rough: 0.5 + wind * 0.55 + world.rain * 0.4, rings, ice: ease(0.55, 0.9, world.lying) * 0.8 });
         S.rings.rain(stage, world.rain, LINE + 40, 990);
         const row = ((t * 5.2 + 300) % 3600) - 300;
         stage.layer(pic.boat, [row + far(0.6), LINE + 62 + Math.sin(t * 0.8) * 1.5, 112, 54], { rim: 0.6, season: false });
@@ -360,7 +361,9 @@
         stage.layer(pic.bank, [-cam.x, 560, WIDE, 440], { rim: 0.5 });
         stage.layer(pic.jetty, deck, { rim: 0.8, season: false });
         stage.layer(pic.lantern, [DECK[1] - 70 - cam.x, DECK[2] - 84, 40, 100], { own: lampLit() * 0.7, season: false });
-        if (lampLit() > 0.02) stage.sprite(k.sheet, cells.glow, DECK[1] - 61 - cam.x, DECK[2] - 52, 210, 210, 0, [1, 0.68, 0.3], 0.42 * lampLit() * (0.94 + 0.06 * Math.sin(t * 6.3)), 1);
+        if (lampLit() > 0.02) stage.sprite(k.sheet, cells.glow, DECK[1] - 61 - cam.x, DECK[2] - 52, 300, 300, 0, [1, 0.68, 0.3], 0.55 * lampLit() * (0.94 + 0.06 * Math.sin(t * 6.3)), 1);
+        //: And in the water beside it, drawn long.
+        if (lampLit() > 0.02) for (const [dy, wide, a] of [[70, 120, 0.4], [130, 80, 0.26], [180, 60, 0.16]]) stage.sprite(k.sheet, cells.glow, DECK[1] - 40 - cam.x + Math.sin(t * 1.3 + dy) * 5, DECK[2] + dy, wide, 26, 0, [1, 0.62, 0.26], a * lampLit(), 1);
         stage.layer(pic.tree, [TREE - 380 - cam.x, bankAt(TREE) - 618, 760, 640], { sway: [3 + wind * 7, 0.006, 0.9, 2.2], rim: 0.7 });
         plant.wet = Math.max(0, plant.wet - dt * 0.08);
         plant.grown = clamp(plant.grown + plant.wet * dt * 0.012 + world.rain * dt * 0.0012 - (world.season === "winter" ? dt * 0.002 : 0), 0.12, 1);

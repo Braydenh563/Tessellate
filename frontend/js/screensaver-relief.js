@@ -14,7 +14,12 @@ void main(){ vec2 p = at / 150.0 + shift; float far = length(p - origin); float 
   vec3 n = normalize(vec3(-slope, 1.0)); float lit = max(dot(n, sun), 0.0); float dark = 0.0; vec2 way = -sun.xy / sun.z * 0.11;
   for (int i = 1; i < 6; i++) { float s = float(i) / 5.0; dark = max(dark, smoothstep(0.0, 0.2, high(p - way * s * 2.4, turned) - h - s)); }
   vec3 t = tiling(turned > 0.5 ? to : from, p); vec3 col = mix(vec3(0.955, 0.94, 0.915), glaze, step(0.8, t.z) * 0.75); col *= 0.97 + 0.045 * t.z; float g = texture(noise, at * 0.011).b * 0.6 + texture(noise, at * 0.0027).r * 0.4; col *= 0.965 + 0.06 * g;
-  float pane = smoothstep(-0.25, 0.75, sin(dot(at, sun.yx * vec2(1.0, -1.0)) * 0.0021 + time * 0.011 + 1.4 * texture(noise, at * 0.00023 + time * 0.0004).r)) * strong + 1.0 - strong;
+  // A tall window's light on the wall, slanted and slow, with a branch outside it: what makes it morning and not wallpaper.
+  vec2 r = vec2(dot(at, vec2(0.9, 0.44)), dot(at, vec2(-0.34, 0.94))); vec2 w = vec2(mod(r.x + time * 2.2, 1240.0) - 620.0, r.y - 330.0 + 60.0 * sin(time * 0.013));
+  float soft = 26.0; float win = (1.0 - smoothstep(410.0 - soft, 410.0 + soft, abs(w.x))) * (1.0 - smoothstep(390.0 - soft, 390.0 + soft, abs(w.y)));
+  vec2 bar = abs(mod(w + vec2(136.0, 130.0), vec2(273.0, 260.0)) - vec2(136.5, 130.0)); win *= smoothstep(2.0, 20.0, 136.5 - bar.x) * smoothstep(2.0, 20.0, 130.0 - bar.y);
+  vec2 blow = vec2(sin(time * 0.31), cos(time * 0.23)) * 0.012; float leaf = texture(noise, at * vec2(0.0021, 0.0013) + blow).r * 0.6 + texture(noise, at * vec2(0.0062, 0.0041) + blow * 2.3).g * 0.4;
+  float pane = mix(1.0 - strong, 1.0 + 0.2 * strong, win * mix(1.0, smoothstep(0.4, 0.56, leaf), smoothstep(-260.0, 330.0, w.x) * 0.8));
   float open = clamp(0.62 + 0.38 * h + 4.0 * min(t.x, 0.06), 0.0, 1.0); vec3 c = col * (shade * open + light * lit * (1.0 - 0.86 * dark) * pane); o = vec4(c, 1.0); }`;
 
   screensaverPlaces.relief = (kit) => {
@@ -40,7 +45,7 @@ void main(){ vec2 p = at / 150.0 + shift; float far = length(p - origin); float 
         const flat = 0.66 + 0.24 * low;
         const sun = [Math.cos(a) * flat, Math.sin(a) * flat, Math.sqrt(1 - flat * flat)];
         const warm = P.mix([1.02, 1.0, 0.96], [1.08, 0.94, 0.8], ease(0.5, 1, low));
-        k.back.draw("relief", RELIEF_FS, { wave: S.wave, strong: 0.42, from: S.from, to: S.to, origin: S.origin, shift: drift, sun, light: warm.map((v) => v * 0.47 / Math.max(0.42, sun[2])), shade: P.mix([0.52, 0.52, 0.56], [0.53, 0.5, 0.53], low), glaze }, undefined, {}, (ctx) => {
+        k.back.draw("relief", RELIEF_FS, { wave: S.wave, strong: 0.6, from: S.from, to: S.to, origin: S.origin, shift: drift, sun, light: warm.map((v) => v * 0.47 / Math.max(0.42, sun[2])), shade: P.mix([0.52, 0.52, 0.56], [0.53, 0.5, 0.53], low), glaze }, undefined, {}, (ctx) => {
           ctx.fillStyle = "#cfcac0";
           ctx.fillRect(0, 0, k.size[0], 1000);
           for (let y = 0; y < 1000; y += 100) for (let x = 0; x < k.size[0]; x += 100) { ctx.fillStyle = `rgba(80,72,70,0.3)`; ctx.fillRect(x + 8 - sun[0] * 12, y + 8 - sun[1] * 12, 88, 88); ctx.fillStyle = (x + y) % 300 ? "#f0ece3" : P.css(glaze.map((v) => v * 255)); ctx.fillRect(x + 6, y + 6, 88, 88); }

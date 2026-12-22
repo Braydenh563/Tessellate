@@ -32,7 +32,7 @@ void main(){ float down = at.y - ${EYE}.0; float z = 300.0 / down; vec2 p = vec2
   col *= 0.9 + 0.22 * (texture(noise, p * 0.11).r + texture(noise, p * 0.9).g * 0.5 - 0.5);
   float joint = smoothstep(0.018 - blur * 0.5, 0.034 + blur, tile.x); float bevel = smoothstep(0.03, 0.085, tile.x);
   col = mix(col * vec3(0.5, 0.47, 0.45), col * (0.93 + 0.07 * bevel), mix(1.0, joint, exp(-blur * 3.0)));
-  col *= 1.0 - tilt * 0.42 * (side * s > 0.0 ? 1.0 : 0.25); col = mix(col, vec3(0.045, 0.035, 0.035), gap * tilt);
+  col *= 1.0 - tilt * 0.42 * (side * s > 0.0 ? 1.0 : 0.25); col = mix(col, (a0 + a2 + b0 + b2) * 0.115 + vec3(0.05, 0.04, 0.03), gap * tilt);
   float n = texture(noise, p * 0.05 + 0.3).r; float puddle = wet * smoothstep(0.42, 0.62, n);
   vec3 lit = light; for (int i = 0; i < 2; i++) { vec4 l = i == 0 ? lampA : lampB; vec2 d = (at - l.xy) / vec2(l.z, l.z * 0.42); lit += lampC * l.w * exp(-dot(d, d) * 2.2); }
   col *= lit; float gloss = pow(1.0 - clamp(down / 460.0, 0.0, 1.0), 2.0);
@@ -193,7 +193,7 @@ void main(){ float down = at.y - ${EYE}.0; float z = 300.0 / down; vec2 p = vec2
       lamps: ({ cam }) => LAMPS.map((x) => ({ x: x - cam.x, y: 400, reach: 430, power: lampOn(), colour: [1.25, 0.8, 0.4] })),
       lightOn: (guest) => { const near = Math.max(0, 1 - Math.min(...LAMPS.map((x) => Math.abs(x - guest.x))) / 520); return kit.world.lit([1, 1, 1], 0.72).map((v, i) => v + near * lampOn() * [0.5, 0.33, 0.17][i]); },
       spots: [
-        { id: "rim", x: WELL - 150, y: 800, pose: "sit", secs: [24, 60], acts: ["look", "tea", "daydream"], when: () => 1.6 },
+        { id: "rim", x: WELL - 150, y: 822, pose: "sit", secs: [24, 60], acts: ["look", "tea", "daydream"], when: () => 1.6 },
         { id: "hop", x: 1560, secs: [12, 20], acts: ["dance", "juggle"], when: (w) => 1.4 - w.rain * 2, on: () => turn(1560) },
         { id: "study", x: 940, secs: [16, 30], acts: ["puzzle", "crouch", "sketch"], when: (w) => 1.5 - w.rain * 2, on: () => turn(940) },
         { id: "tree", x: 760, secs: [30, 70], acts: (w) => (w.night > 0.6 ? ["nap", "stars"] : ["read", "nap"]), when: () => 1.2 },
