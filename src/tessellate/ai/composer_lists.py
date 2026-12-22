@@ -299,9 +299,24 @@ def without_ask(question: str) -> tuple[str, str] | None:
     left = re.sub(r"^(?:the\s+word\s+|the\s+|my\s+)", "", q[found.end() :].strip(" ,\"'"), flags=re.I)
     if not left or len(left.split()) > 4 or len(kept.split()) > 5:
         return None
-    if all(w in _METADATA_WORDS for w in re.findall(r"[a-z]+", left.lower()) if w not in ("a", "an", "any", "no", "the")):
+    if _is_metadata(left):
         return None
     return kept, left
+
+
+def _is_metadata(words: str) -> bool:
+    return all(w in _METADATA_WORDS for w in re.findall(r"[a-z]+", words.lower()) if w not in ("a", "an", "any", "no", "the"))
+
+
+#: "notes without links", "notes have no category", "any untagged notes": the end names what a note carries.
+_LACKS = lazy_compile(r"\bnotes?\b.*?\b(?:without|missing|with no|(?:have|has) no) (?P<what>[a-z ]{3,30})$|\b(?:untagged|untitled) notes?$", re.I)
+
+
+def lacks_metadata(question: str) -> bool:
+    """Whether a question is about notes that carry no tag, title, category or link: none of those is a word to say
+    the notes leave out."""
+    found = _LACKS.search(_q(question).strip(" ?.!"))
+    return bool(found) and (not found.group("what") or _is_metadata(found.group("what")))
 
 
 def kind(question: str) -> str | None:

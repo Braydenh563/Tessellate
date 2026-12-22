@@ -963,6 +963,7 @@
   display: none;
 }
 .log-live-btn:hover > .log-live,
+.log-live-btn:focus-visible > .log-live,
 .log-live-menu[open] .log-live {
   background: color-mix(in srgb, currentColor 20%, transparent);
 }

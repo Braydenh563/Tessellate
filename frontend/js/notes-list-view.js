@@ -426,6 +426,7 @@ function renderEntries(appendOnly = false) {
   //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
   const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
   $("empty-message").classList.toggle("hidden", !notebookEmpty);
+  $("browse").classList.toggle("is-notebook-empty", notebookEmpty);
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
 

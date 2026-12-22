@@ -15919,11 +15919,11 @@ header#top-bar[data-scrolled="1"],
 /* With no note yet there is nothing to filter, sort, pick or tidy, and the
    page's own New note is the one to press: the dock keeps its name and its
    menu (Archived, the bin). */
-#browse:has(#empty-message:not(.hidden)) > .dock > .dock-find,
-#browse:has(#empty-message:not(.hidden)) > .dock > .dock-arrange,
-#browse:has(#empty-message:not(.hidden)) > .dock #select-btn,
-#browse:has(#empty-message:not(.hidden)) > .dock #notes-tidy,
-#browse:has(#empty-message:not(.hidden)) > .dock #notes-new-note {
+#browse.is-notebook-empty > .dock > .dock-find,
+#browse.is-notebook-empty > .dock > .dock-arrange,
+#browse.is-notebook-empty > .dock #select-btn,
+#browse.is-notebook-empty > .dock #notes-tidy,
+#browse.is-notebook-empty > .dock #notes-new-note {
   display: none;
 }
 
