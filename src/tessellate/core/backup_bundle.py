@@ -94,6 +94,7 @@ KEPT_ON_RESTORE = frozenset(
         "backup_copy_dir",
         "voice_model",
         "tools_enabled",
+        "mcp_writes_enabled",
         "update_channel",
         "update_beta",
         "semantic_auto_install",
