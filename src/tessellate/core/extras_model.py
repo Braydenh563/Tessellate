@@ -11,7 +11,7 @@ from tessellate.core.extras_translate_data import (
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
 )
-from tessellate.core import extra_downloads
+from tessellate.core import bundled, extra_downloads
 from tessellate.core.extra_downloads import Download
 
 
@@ -25,7 +25,9 @@ CAPTIONS_MODEL_VERSION = "hf-5359861-tiny.en-q5_1"
 NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
 
 
-VAD_MODEL_VERSION = "silero-v5.1.2-6478567"
+#: From the one pins file: this model also comes with the app (LEDGER 2900).
+VAD_PIN = bundled.pins()[bundled.SPEECH_MODEL]
+VAD_MODEL_VERSION = f"silero-{VAD_PIN.version}-{VAD_PIN.revision[:7]}"
 
 
 @dataclass(frozen=True)
