@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16164, test files 4964, tests 32619, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -17382,7 +17382,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (876)
+## Backend routes (877)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17423,7 +17423,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `timeline` | src/tessellate/api/routes_timeline.py:448 |
 |  | GET | `today` | src/tessellate/api/routes_resurface.py:106 |
 |  | POST | `add_server` | src/tessellate/api/routes_mcp_servers.py:41 |
-|  | POST | `chat` | src/tessellate/api/routes_chat.py:57 |
+|  | POST | `chat` | src/tessellate/api/routes_chat.py:85 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
 |  | POST | `create_bookmark` | src/tessellate/api/routes_bookmarks.py:197 |
 |  | POST | `create_category` | src/tessellate/api/routes_categories.py:179 |
@@ -17656,6 +17656,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/folder` | POST | `sync_folder` | src/tessellate/api/routes_folder_sync.py:38 |
 | `/followups` | POST | `chat_followups` | src/tessellate/api/routes_chat_meta.py:123 |
 | `/forget` | POST | `forget` | src/tessellate/api/routes_hello.py:200 |
+| `/form/submit` | POST | `submit_form` | src/tessellate/api/routes_chat.py:57 |
 | `/from-notes` | POST | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:48 |
 | `/grammar/languagetool` | POST | `post_languagetool` | src/tessellate/api/routes_spelling.py:78 |
 | `/graph` | GET | `graph` | src/tessellate/api/routes_graph.py:764 |
@@ -17997,7 +17998,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stop` | POST | `stop` | src/tessellate/api/routes_bench.py:282 |
 | `/stop` | POST | `stop` | src/tessellate/api/routes_llama_server.py:41 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:48 |
-| `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:63 |
+| `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:91 |
 | `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:626 |
 | `/suggest-tags` | POST | `suggest_tags_for_draft` | src/tessellate/api/routes_entries.py:316 |
 | `/suggested` | GET | `suggested` | src/tessellate/api/routes_models.py:938 |
@@ -18265,7 +18266,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16148)
+## Backend modules (16164)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24630,6 +24631,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_pairs` | src/tessellate/ai/forgotten_connection.py:54 |
 | `pick` | src/tessellate/ai/forgotten_connection.py:80 |
 
+### src/tessellate/ai/forms.py (14)
+
+| Name | File:line |
+|---|---|
+| `Refused` | src/tessellate/ai/forms.py:25 |
+| `_day` | src/tessellate/ai/forms.py:130 |
+| `_due_step` | src/tessellate/ai/forms.py:189 |
+| `_field` | src/tessellate/ai/forms.py:46 |
+| `_options` | src/tessellate/ai/forms.py:64 |
+| `_plan_steps` | src/tessellate/ai/forms.py:174 |
+| `_value` | src/tessellate/ai/forms.py:90 |
+| `_words` | src/tessellate/ai/forms.py:29 |
+| `check` | src/tessellate/ai/forms.py:33 |
+| `due` | src/tessellate/ai/forms.py:151 |
+| `plan_week` | src/tessellate/ai/forms.py:134 |
+| `said` | src/tessellate/ai/forms.py:201 |
+| `steps` | src/tessellate/ai/forms.py:162 |
+| `values` | src/tessellate/ai/forms.py:76 |
+
 ### src/tessellate/ai/frame_refs.py (14)
 
 | Name | File:line |
@@ -29997,7 +30017,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `no_panel` | src/tessellate/api/chat_related.py:25 |
 | `reasons` | src/tessellate/api/chat_related.py:47 |
 
-### src/tessellate/api/chat_request.py (40)
+### src/tessellate/api/chat_request.py (41)
 
 | Name | File:line |
 |---|---|
@@ -30005,14 +30025,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ChatResponse` | src/tessellate/api/chat_request.py:764 |
 | `ChatTurn` | src/tessellate/api/chat_request.py:73 |
 | `CommandRunBody` | src/tessellate/api/chat_request.py:867 |
-| `CompressBody` | src/tessellate/api/chat_request.py:971 |
+| `CompressBody` | src/tessellate/api/chat_request.py:978 |
 | `FollowupBody` | src/tessellate/api/chat_request.py:44 |
+| `FormSubmitBody` | src/tessellate/api/chat_request.py:876 |
 | `PlanRun` | src/tessellate/api/chat_request.py:106 |
 | `RememberBody` | src/tessellate/api/chat_request.py:40 |
 | `ScreenBody` | src/tessellate/api/chat_request.py:119 |
-| `ToolExecuteBody` | src/tessellate/api/chat_request.py:977 |
+| `ToolExecuteBody` | src/tessellate/api/chat_request.py:984 |
 | `_StreamRequest` | src/tessellate/api/chat_request.py:800 |
-| `_Turn` | src/tessellate/api/chat_request.py:877 |
+| `_Turn` | src/tessellate/api/chat_request.py:884 |
 | `_apply_open` | src/tessellate/api/chat_request.py:508 |
 | `_apply_open_note_ask` | src/tessellate/api/chat_request.py:534 |
 | `_apply_open_this` | src/tessellate/api/chat_request.py:551 |
@@ -30024,12 +30045,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_chat_model_sees_images` | src/tessellate/api/chat_request.py:654 |
 | `_check_refs` | src/tessellate/api/chat_request.py:352 |
 | `_composed` | src/tessellate/api/chat_request.py:860 |
-| `_event` | src/tessellate/api/chat_request.py:913 |
+| `_event` | src/tessellate/api/chat_request.py:920 |
 | `_first_more_is_this` | src/tessellate/api/chat_request.py:395 |
 | `_image_caption_context` | src/tessellate/api/chat_request.py:677 |
 | `_in_full` | src/tessellate/api/chat_request.py:855 |
 | `_linked_labels` | src/tessellate/api/chat_request.py:61 |
-| `_meta_event` | src/tessellate/api/chat_request.py:917 |
+| `_meta_event` | src/tessellate/api/chat_request.py:924 |
 | `_named_note` | src/tessellate/api/chat_request.py:427 |
 | `_nothing_open` | src/tessellate/api/chat_request.py:566 |
 | `_open_surface` | src/tessellate/api/chat_request.py:496 |
@@ -30039,7 +30060,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_resolve_skill` | src/tessellate/api/chat_request.py:736 |
 | `_small_model_mode` | src/tessellate/api/chat_request.py:715 |
 | `_titled_note` | src/tessellate/api/chat_request.py:483 |
-| `_with_hunks_skipped` | src/tessellate/api/chat_request.py:1003 |
+| `_with_hunks_skipped` | src/tessellate/api/chat_request.py:1010 |
 | `take_up_offer` | src/tessellate/api/chat_request.py:464 |
 
 ### src/tessellate/api/chat_said.py (57)
@@ -31129,13 +31150,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_category_icon` | src/tessellate/api/routes_categories.py:386 |
 | `split_category` | src/tessellate/api/routes_categories.py:226 |
 
-### src/tessellate/api/routes_chat.py (3)
+### src/tessellate/api/routes_chat.py (4)
 
 | Name | File:line |
 |---|---|
-| `chat` | src/tessellate/api/routes_chat.py:59 |
-| `chat_stream` | src/tessellate/api/routes_chat.py:65 |
+| `chat` | src/tessellate/api/routes_chat.py:87 |
+| `chat_stream` | src/tessellate/api/routes_chat.py:93 |
 | `run_command` | src/tessellate/api/routes_chat.py:40 |
+| `submit_form` | src/tessellate/api/routes_chat.py:58 |
 
 ### src/tessellate/api/routes_chat_folders.py (8)
 
@@ -40087,7 +40109,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32619)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40692,6 +40714,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_followups.py | 14 |
 | tests/test_chat_followups_race.py | 2 |
 | tests/test_chat_foot_1706.py | 7 |
+| tests/test_chat_forms.py | 12 |
 | tests/test_chat_generative_l948.py | 5 |
 | tests/test_chat_ghost_l141.py | 4 |
 | tests/test_chat_goals_l290.py | 7 |

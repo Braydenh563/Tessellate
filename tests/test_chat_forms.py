@@ -103,3 +103,32 @@ def test_an_ask_form_says_its_answers_and_runs_nothing():
     clean = forms.values(spec, {"a": "Sam"})
     assert forms.steps(card, clean, NOW) == []
     assert forms.said(spec, clean) == "T\n- Name: Sam"
+
+
+def _park(card):
+    from tessellate.ai import consent_store
+
+    return consent_store.park({"label": card["form"]["title"], "steps": [], "skipped": [], **card})
+
+
+def test_submit_runs_the_act_once(client):
+    card = forms.plan_week([("Call Sam", None)], [datetime(2030, 1, 2).date()], "this week")
+    key = _park(card)
+    bad = client.post("/chat/form/submit", json={"consent_id": key, "values": {"day_0": "nope"}})
+    assert bad.status_code == 400
+    sent = {"consent_id": key, "values": {"day_0": "2030-01-02", "time_0": "10:00", "week_note": True}}
+    done = client.post("/chat/form/submit", json=sent)
+    assert done.status_code == 200, done.text
+    assert done.json()["ok"] and done.json()["undo"] and done.json()["reply"] == ""
+    assert [r["text"] for r in client.get("/reminders").json()] == ["Call Sam"]
+    assert client.post("/chat/form/submit", json=sent).status_code == 409
+
+
+def test_submit_of_an_ask_form_hands_the_words_back(client):
+    key = _park({"form": forms.check(_spec(label="Name"))})
+    done = client.post("/chat/form/submit", json={"consent_id": key, "values": {"a": "Sam"}}).json()
+    assert done["reply"] == "T\n- Name: Sam" and done["undo"] == []
+
+
+def test_submit_needs_a_parked_form(client):
+    assert client.post("/chat/form/submit", json={"consent_id": "nothing", "values": {}}).status_code == 409

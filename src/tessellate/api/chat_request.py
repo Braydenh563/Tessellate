@@ -873,6 +873,13 @@ class CommandRunBody(BaseModel):
     skipped: list[dict] = Field(default_factory=list, max_length=60)
 
 
+class FormSubmitBody(BaseModel):
+    """A form card's answers (L-chat-2239): the card's id and a value per field."""
+
+    consent_id: str = Field(max_length=40)
+    values: dict = Field(default_factory=dict, max_length=60)
+
+
 @dataclass
 class _Turn:
     """What one streamed turn carries from its stages to the next. The stages
