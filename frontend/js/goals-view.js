@@ -7,7 +7,7 @@
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
 (() => {
-  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0 };
+  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0, added: null };
   const TERMS = [["short", "Short term"], ["medium", "Medium term"], ["long", "Long term"], ["someday", "Someday"]];
   const REPEATS = [["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
 
@@ -131,16 +131,18 @@
       copy = await make();
       await loadGoals();
     });
-    //: The copy is open, so a Finished view (or a Goals/Lists filter of the other kind) would hide it: Show goes back to All
-    //: through its own change handler, which sets state and kind and draws the face (there is no "open" option: `value = "open"`
-    //: left Show blank, measured 2026-12-06).
-    const show = document.getElementById("goals-show");
-    if (show && (goalsView.state === "done" || (goalsView.kind && goalsView.kind !== goal.kind))) {
-      show.value = "";
-      show.dispatchEvent(new Event("change", { bubbles: true }));
-      return;
-    }
+    showKind(goal.kind, goal.term);
     await loadGoals();
+  }
+
+  //: What was just made is open, so a Finished view, a Goals or Lists filter of the other kind or another term would hide it:
+  //: the filter in the way goes back to All (there is no "open" option: `value = "open"` left Show blank, measured 2026-12-06).
+  function showKind(kind, term = "") {
+    if (goalsView.state === "done" || (goalsView.kind && goalsView.kind !== kind)) {
+      $("goals-show").value = goalsView.kind = "";
+      goalsView.state = "open";
+    }
+    if (goalsView.term && goalsView.term !== (term || "none")) $("goals-term").value = goalsView.term = "";
   }
 
   async function removeGoal(goal) {
@@ -153,6 +155,8 @@
     let current = null;
     const again = async () => {
       current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items, term: gone.term, repeat: gone.repeat, period_start: gone.period_start, history: gone.history });
+      //: A finished one comes back finished, not into the open list.
+      if (gone.done_at) await send(`/${current.id}`, "PATCH", { done: true });
       await loadGoals();
     };
     const redo = async () => {
@@ -161,6 +165,16 @@
     };
     offerUndo(`Deleted a ${gone.kind}`, `Deleted “${gone.title}”.`, again, redo);
     await loadGoals();
+  }
+
+  //: One press takes a step out, so it takes one to put it back: the same step, in its place (its id is given back).
+  async function removeItem(goal, item) {
+    const path = `/${goal.id}/items`;
+    await change(async () => {
+      const gone = await send(`${path}/${item.id}`, "DELETE");
+      const back = () => send(path, "POST", { text: gone.text, done: gone.done, id: gone.id }).then(loadGoals);
+      offerUndo(`Removed a ${goal.kind === "goal" ? "step" : "line"}`, `Removed “${gone.text}”.`, back, () => send(`${path}/${gone.id}`, "DELETE").then(loadGoals));
+    }, "remove that");
   }
 
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
@@ -173,7 +187,7 @@
     const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
     const text = evidenceSpan("task-title", item.text, "label");
     text.htmlFor = id;
-    const drop = smallButton("ph:x", `Remove “${item.text}”`, () => change(() => send(`/${goal.id}/items/${item.id}`, "DELETE"), "remove that"));
+    const drop = smallButton("ph:x", `Remove “${item.text}”`, () => removeItem(goal, item));
     drop.classList.add("quiet");
     const actions = evidenceSpan("task-actions");
     actions.append(drop);
@@ -187,12 +201,17 @@
     return listAddLine({
       label,
       ariaLabel: `Add to ${goal.title}`,
-      key: String(goal.id),
+      key: `goal-${goal.id}`,
       onSubmit: (field) => {
         const text = field.value.trim();
         if (!text) return;
         field.value = "";
-        change(() => send(`/${goal.id}/items`, "POST", { text }), "add that");
+        goalsView.added = goal.id;
+        field.keepDraft("");
+        change(() => send(`/${goal.id}/items`, "POST", { text }).catch((error) => {
+          field.keepDraft(text);
+          throw error;
+        }), "add that");
       },
     });
   }
@@ -201,15 +220,16 @@
     const li = document.createElement("li");
     li.className = "goal-card";
     li.dataset.goal = goal.id;
-    const head = evidenceSpan("goal-head", "", "div");
     const icon = document.createElement("i");
-    icon.className = `ph ${goal.kind === "goal" ? "ph-target" : "ph-list-checks"} ph-lead`;
+    icon.className = `ph ${goal.kind === "goal" ? "ph-target" : "ph-list-checks"}`;
     icon.setAttribute("aria-hidden", "true");
-    const title = evidenceSpan("goal-title", goal.title, "h3");
     const { total, done, percent } = goal.progress;
-    const facts = [total ? `${done} of ${total} done` : "No items yet", goal.target_date && `by ${targetWords(goal.target_date)}`, goal.term && `${goal.term === "someday" ? "someday" : `${goal.term} term`}`, goal.repeat && `repeats ${goal.repeat}`, goal.done_at && "finished"].filter(Boolean).join(", ");
-    head.classList.add("task-project-head");
-    head.append(icon, title, evidenceSpan("goal-facts muted", facts), listBar(100, percent, `${goal.title}: ${facts}`), goalMenu(goal));
+    //: A day already gone on an open goal is said, not just shown as a date.
+    const late = goal.target_date && !goal.done_at && goal.target_date < new Date().toLocaleDateString("sv");
+    const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
+    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
+    const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
+    const head = listHead({ lead: icon, title: goal.title, facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -236,13 +256,28 @@
     for (const [kind, label] of actions) {
       const add = document.createElement("button");
       add.type = "button";
-      add.className = "ghost small";
+      add.className = kind === "goal" || actions.length === 1 ? "small" : "ghost small";
       add.dataset.emptyAction = `new-${kind}`;
       setLabel(add, label);
       add.addEventListener("click", () => makeOne(kind));
       li.appendChild(add);
     }
     return li;
+  }
+
+  function refocus(list, spot) {
+    const card = list.querySelector(`[data-goal="${spot.goal}"]`);
+    if (!card) return;
+    if (spot.add) return listAddOpen(card.querySelector(".list-add"));
+    //: A step taken out leaves the focus on the last one, else on the add line, never nowhere.
+    (card.querySelector(`[data-item="${spot.item}"] input`) || [...card.querySelectorAll("[data-item] input")].at(-1) || card.querySelector(".list-add-open"))?.focus();
+  }
+
+  //: The step just added from a card's line is the card's last item.
+  function revealNewItem(list) {
+    if (!goalsView.added) return;
+    nearestScrollParent.revealAdded([...list.querySelectorAll(`[data-goal="${goalsView.added}"] [data-item]`)].at(-1));
+    goalsView.added = null;
   }
 
   async function loadGoals() {
@@ -262,11 +297,8 @@
     const held = document.activeElement;
     const spot = held && list.contains(held) ? { goal: held.closest("[data-goal]")?.dataset.goal, item: held.closest("[data-item]")?.dataset.item, add: !!held.closest(".list-add-form") } : null;
     list.replaceChildren(...reply.goals.map(goalCard));
-    if (spot) {
-      const card = list.querySelector(`[data-goal="${spot.goal}"]`);
-      if (spot.add) listAddOpen(card?.querySelector(".list-add"));
-      else card?.querySelector(`[data-item="${spot.item}"] input`)?.focus();
-    }
+    if (spot) refocus(list, spot);
+    revealNewItem(list);
     if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind));
     const counts = reply.counts || {};
     for (const option of $("goals-show").options) {
@@ -280,6 +312,7 @@
     if (kind === "goal") return newGoalDialog();
     const title = await promptDialog("Name the list", "", { confirmLabel: "Add" });
     if (!title || !title.trim()) return;
+    showKind(kind);
     await change(() => send("", "POST", { title: title.trim(), kind }), `add that ${kind}`);
     listAddOpen($("goals-list").querySelector(".goal-card .list-add"));
   }
@@ -312,7 +345,7 @@
     });
     row.append(input, remove);
     $("goal-new-steps").appendChild(row);
-    input.focus();
+    nearestScrollParent.revealAdded(row, input);
   }
 
   //: New goal (the owner, 2026-12-13): a sheet with the name, an optional term and target day and first steps. Repeat is a list's, so it is not here.
@@ -332,8 +365,17 @@
           return;
         }
         const items = [...$("goal-new-steps").querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean).map((text) => ({ text }));
+        //: Closed only once it is kept: a save that failed threw the name and its steps away with the dialog.
+        if (form.dataset.saving) return;
+        form.dataset.saving = "1";
+        const made = await send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, items }).catch((error) => {
+          $("goal-new-error").textContent = error.message || voiceLine("failed", "add that goal");
+        });
+        delete form.dataset.saving;
+        if (!made) return;
         dialog.close();
-        await change(() => send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, items }), "add that goal");
+        showKind("goal", made.term);
+        await loadGoals();
         listAddOpen($("goals-list").querySelector(".goal-card .list-add"));
       });
     }

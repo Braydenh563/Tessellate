@@ -144,6 +144,11 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # download on the first save, unasked): off means nothing is fetched and
     # search stays on keywords, and Settings, Packages keeps its manual Install.
     "semantic_auto_install": False,
+    # Packages that came with the app and the person turned off, by id
+    # (`core/bundled.py`); written by `POST /extras/{id}/bundled`.
+    # None until then or the first start of an app that carries them, which keeps an
+    # earlier No to search by meaning (`core/bundled_extras.settle_earlier_answer`).
+    "bundled_off": None,
     # Re-rank a search's top hits with the helper model (search/rerank.py). Off: one short model call per search.
     "search_rerank_enabled": False,
     # The one-time question has been answered, either way (the same ask-once
@@ -608,6 +613,12 @@ def loaded_user_now() -> datetime:
     there are no settings to read."""
     deps = sys.modules.get("tessellate.core.deps")
     return user_now(deps.peek_config() if deps else None)
+
+
+def loaded_users_clock(stored: datetime) -> datetime:
+    """A stored moment (UTC, naive or not) on the same clock as `loaded_user_now`."""
+    deps = sys.modules.get("tessellate.core.deps")
+    return on_users_clock(deps.peek_config() if deps else None, stored if stored.tzinfo else stored.replace(tzinfo=timezone.utc))
 
 
 def user_now(config: "ConfigManager | None") -> datetime:

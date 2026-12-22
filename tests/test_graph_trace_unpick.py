@@ -53,7 +53,7 @@ def test_a_second_click_on_either_end_unpicks_it() -> None:
 
 
 def test_every_chip_has_its_own_clear_button() -> None:
-    body = GRAPH[GRAPH.index("const chip = (node, role, which)") :]
+    body = GRAPH[GRAPH.index("const chip = (node, which)") :]
     body = body[: body.index("\n  };")]
     assert "att-chip-x" in body and "unpickTraceEnd(which)" in body
 
@@ -108,7 +108,7 @@ def test_escape_takes_back_the_last_picked_end_while_tracing() -> None:
 
 def test_the_map_keys_pick_and_unpick_a_trace_end_like_a_click() -> None:
     enter = RENDER[RENDER.index('if (event.key === "Enter" || event.key === " ") {') :]
-    enter = enter[: enter.index("openGraphPopup(")]
+    enter = enter[: enter.index("gcClickNode(")]
     assert "traceModeActive" in enter and "pickTraceEnd(current)" in enter
     first = RENDER.index("if (traceEscape()) {")
     assert first < RENDER.index("box.blur();", first)

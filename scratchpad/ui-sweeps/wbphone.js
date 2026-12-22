@@ -128,7 +128,11 @@ async function newBoard(page, name, type) {
       canvas: r(canvas),
       rail: r(rail),
       railCoverPct: cb.width * cb.height ? Math.round((over / (cb.width * cb.height)) * 100) : 0,
-      groupHidden: !visible(document.getElementById('wb-tool-group')),
+      // The redesigned phone bar keeps the group and shows only its
+      // `data-wb-quick` tools beside More, so the group itself is visible: what
+      // must not be on the board is any other tool of the 31.
+      groupExtra: [...document.querySelectorAll('#wb-tool-group button')].filter(visible)
+        .filter((el) => !el.closest('[data-wb-quick]')).map((el) => el.dataset.tool || el.id || el.className),
       tools: tools.length,
       smallTools: small.length,
       smallSample: small.slice(0, 5),
@@ -139,7 +143,7 @@ async function newBoard(page, name, type) {
   });
   console.log('board at ' + WIDTH + '   ', JSON.stringify(shape));
   check(shape.pageOverflow <= 0, `the page scrolls ${shape.pageOverflow}px sideways at ${WIDTH}`);
-  check(shape.groupHidden, 'the 31-button tool group is still on the board at phone width');
+  check(shape.groupExtra.length === 0 && shape.tools <= 8, `the whole tool group is still on the board at phone width: ${shape.tools} buttons, not quick: ${shape.groupExtra}`);
   check(shape.rail[3] <= 60, `the tools panel is ${shape.rail[3]}px tall`);
   check(shape.sheetOpener, 'there is no opener for the tools sheet');
 

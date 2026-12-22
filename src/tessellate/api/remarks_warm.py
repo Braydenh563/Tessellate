@@ -15,8 +15,9 @@ import time
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-from tessellate.core import jobs
+from tessellate.core import jobs, text_memo
 from tessellate.core.config import user_now
+from tessellate.core.read_scope import rescope, scope
 from tessellate.core.database import writes_total as _writes_total
 from tessellate.core.database_models_more import ActivityRun, JobRun, JobRunLog
 
@@ -33,13 +34,14 @@ def writes_total() -> int:
 #: Seconds without a write before the build starts.
 WARM_QUIET = 1.5
 MEMO: dict = {}
+text_memo.register(MEMO.clear)
 _lock = threading.Lock()
 _worker: threading.Thread | None = None
 _here = threading.local()
 
 
 def memo_key(session: Session, now) -> tuple:  # noqa: ANN001
-    return (str(session.get_bind().url), writes_total(), now.date(), now.hour * 12 + now.minute // 5)
+    return (scope(session), writes_total(), now.date(), now.hour * 12 + now.minute // 5)
 
 
 def found_for(session: Session, now) -> list:  # noqa: ANN001
@@ -47,9 +49,11 @@ def found_for(session: Session, now) -> list:  # noqa: ANN001
     from tessellate.api import remarks_proactive
 
     key = memo_key(session, now)
-    if MEMO.get("key") != key:
-        MEMO.update(key=key, found=remarks_proactive.build(session, now.date(), now)[:6])
-    return MEMO["found"]
+    found = MEMO.get("found")
+    if MEMO.get("key") != key or found is None:
+        found = remarks_proactive.build(session, now.date(), now)[:6]
+        MEMO.update(key=key, found=found)
+    return found
 
 
 @event.listens_for(Session, "after_commit")
@@ -83,9 +87,11 @@ def _warm_others(session: Session) -> None:
     after a save reads them (cold at 1,200 notes: 924 ms and 430 ms)."""
     from tessellate.api import routes_duplicates, routes_graph, routes_graph_projection
 
-    if "projection" in routes_graph._cache:
+    if held := routes_graph._cache.get("projection"):
+        rescope(session, held[0][0])
         routes_graph_projection.graph_projection(session, routes_graph_projection.MAX_PROJECTED)
     if "key" in routes_duplicates._GROUPS_MEMO:
+        rescope(session, routes_duplicates._GROUPS_MEMO["key"][0])
         routes_duplicates._groups(session, routes_duplicates._GROUPS_MEMO["key"][2])
 
 
@@ -103,6 +109,9 @@ def _warm() -> None:
             seen = writes_total()
         config = deps.get_config()
         with deps.get_db().session() as session:
+            #: Built as the last request read it: this session names no space, so it read every one of them.
+            if "key" in MEMO:
+                rescope(session, MEMO["key"][0])
             if "key" in MEMO and config.get_preference("personal_wording", True) is not False:
                 found_for(session, user_now(config))
             _warm_others(session)

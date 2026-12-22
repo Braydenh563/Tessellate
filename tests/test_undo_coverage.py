@@ -502,7 +502,7 @@ EXEMPT: dict[str, str] = {
     "capture-stage.js:attachCaptureFiles": "send: part of saving the capture card; attaches the staged files to the note just made; the note's own Undo (announceSavedNote) takes the note and its files back",
     "quick-note.js:createNoteSafely": "inverse: the one door for saving a new note; each caller offers the saved note's Undo (announceSavedNote, pushEntryCreateUndo, the paste toast's Bin); a held note is not on the server yet",
     "chat-turn.js:offerReminder": "read: reads a reminder out of the message (/reminders/suggest); the chip that makes one pushes Undo",
-    "lightbox-view.js:openLightbox": "auth: a two-minute link to one file for the system browser; no user data",
+    "lightbox-view.js:openTab": "auth: a two-minute link to one file for the system browser; no user data",
     "diagram-ai.js:ask": "read: asks /drafts/diagram-ask for a change to show as a preview; nothing is written until Apply",
     "diagram-ai-kinds.js:ask": "read: the same /drafts/diagram-ask preview for a mind map, timeline or sequence; Apply is the one write, with its Undo",
     "diagram-ai.js:applyPreview": "board: the change goes in through the builder's own history (h.commit, Ctrl+Z); the POST only names the saved version",
@@ -570,6 +570,7 @@ EXEMPT: dict[str, str] = {
     "whiteboard-pdf.js:upload": "board: the PDF is placed by wbCreateObject inside one wbRecordGesture, so Undo takes the pages back; the file stays on disk like a placed picture",
     "whiteboard-pointer-more.js:wbPlaceUploadedImage":"board: the image is placed by wbCreateObject, which pushes the board's create step; the file stays in the Library",
     "whiteboard-textedit.js:wbApplyHistoryEntry": "inverse: applies the board history's own undo and redo",
+    "whiteboard-map-notes.js:wbWriteNoteText": "board: its callers push the board history step, or are that step",
     "whiteboard.js:openWhiteboardBoard": "board: the bind sync moves cards to match notes edited elsewhere, the notes' state, not a user edit to undo",
     "whiteboard-pan.js:wbInitPanPart8": "board: the background image is set through wbSetBackground, which pushes the board step; the file stays in the Library",
     "whiteboard-instances.js:store": "board: uploads a picture for a board item (Replace picture, a fill, a topic's picture, one kept offline); the address swap is that item's own board Undo step, the file stays in the Library",
@@ -580,7 +581,7 @@ EXEMPT: dict[str, str] = {
     "library-ocr-regions.js:ocrRunRegion": "read: reads a region of a picture, shows the text for review",
     "chat-edit.js:chatTooLong": "send: saves an over-long message as a note on the person's own click so it can be asked about; deleting it in Notes is the way back",
     "chat-edit.js:regenerateFrom": "send: cuts the turns after the question it re-asks, as Regenerate always replaced them; asks first when an answer wrote",
-    "chat.js:compressChatContext": "read: asks the model to shorten the chat's context; writes nothing",
+    "chat-late.js:compressChatContext": "read: asks the model to shorten the chat's context; writes nothing",
     "graph-layout.js:graphPinSave": "inverse: the one door for pin writes; each caller pushes its pin step (graphPinStep) and graphSetPin replays it for Undo and Redo",
     "whiteboard-clipboard.js:wbRestoreLinks": "inverse: draws a deleted item's links again for the board history's own Undo",
     "whiteboard-map-tidy.js:wbMapRestoreRows": "inverse: puts back a deleted branch for the board history's own Undo and Redo",
@@ -595,6 +596,7 @@ EXEMPT: dict[str, str] = {
     "meetings.js:meetingTakeFlush": "job: uploads the audio chunks of a take in progress; Discard is the take's own undo",
     "gesture-kit.js:toggleDictation": "read: transcribes speech into the box being typed in",
     "documents-md-actions.js:docImageUpload": "send: uploads the picked image; the embed it writes is in the document's own undo (Ctrl+Z takes it out)",
+    "documents-complete.js:docTuneSave": "board: what the word menu learned from the words typed; no setting anyone changed",
     "documents-suggest.js:docAiReview": "read: asks the model to check a document, shows a result",
     "documents-history.js:docHistoryStory": "read: asks for an account of the newest versions' changes (readOnly); nothing is written",
     "documents-check-ai.js:claims": "read: asks which sentences the notes back (claim check), shows a result",
@@ -665,7 +667,7 @@ EXEMPT: dict[str, str] = {
     "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
     "library-render.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
     "library-ocr-readers.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
-    "lightbox-read.js:buildMoreMenu": "read: menu of analysis actions on a picture",
+    "lightbox-read.js:lightboxJobs": "read: menu of analysis actions on a picture",
     "lightbox-actions.js:reevaluateEntry": "read: asks the model to re-check a note, applied through renderReevaluateResult",
     "entry-card.js:renderInlineAction": "read: asks the model about a note",
     "margin-reader.js:marginAsk": "read: reads or asks the model; shows a result, writes nothing",
@@ -687,6 +689,7 @@ EXEMPT: dict[str, str] = {
     "questions-view.js:initQuestionsView": "job: starts or stops work or a model; deletes no user data",
     "quickadd.js:noteOffersFetch": "read: reads or asks the model; shows a result, writes nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
+    "reminder-notify.js:openSystemSettings": "settings: opens the system's own settings window; the app changes nothing",
     "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:restartMemoryMap": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",
@@ -907,8 +910,9 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     assert "settingsRepaintDock(body)" in data, "an Undo of a dock switch must repaint it"
     #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
+    #: documents-complete.js: what the word menu learned while typing, which nobody set and nobody could undo.
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
-    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+    assert opted == {"dash-hero.js", "dashboard.js", "documents-complete.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
 
 
 def test_the_feature_model_reset_reads_its_count_and_can_be_undone():

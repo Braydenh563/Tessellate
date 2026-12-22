@@ -245,15 +245,41 @@
   //: `pushUndo` puts it on the app-wide stack (Ctrl+Z, the status bar's Undo)
   //: and `toastAction` offers it at once, which is when people notice.
   //: `documents-undone`: the Library lists documents and diagrams too and redraws only on its own actions, so an undo or redo of one (toast, Ctrl+Z, status bar) left a row gone or old until the tab was re-entered (dgmlive2 1108); library.js listens.
-  async function deleteDocumentWithUndo(doc, ask = false) {
-    //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
-    if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
-    //: Words typed inside the autosave pause are saved first, or Undo restores the text from before them (L-documents-273).
-    if (currentDoc?.id === doc.id && docDirty) {
-      clearTimeout(docSaveTimer);
-      await saveDocument({ silent: true });
-    }
-    await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
+  //: The document on screen has gone (binned, archived): the editor lets go of it and the next `loadDocuments` opens
+  //: another. Its last open counts as settled, or the loader took it for a request still under way, opened nothing, and
+  //: typing into the text left on screen made a second document of it.
+  function docLetGo(id) {
+    if (currentDoc?.id !== id) return;
+    clearTimeout(docSaveTimer);
+    docDirty = false;
+    currentDoc = null;
+    docLoadSeen.seq = docOpenSeq;
+  }
+  //: Words typed inside the autosave pause go to the server before the document leaves it, or Undo brings back the text from before them (L-documents-273).
+  async function docFlushBeforeLeaving(id) {
+    if (currentDoc?.id !== id || !docDirty) return;
+    clearTimeout(docSaveTimer);
+    await saveDocument({ silent: true });
+  }
+  //: The open document was binned from somewhere else (the Library, another window): left on screen, every word typed
+  //: into it was refused with "This document is in the bin". Words not saved yet keep it there, to be copied out.
+  async function docLeaveIfGone() {
+    const id = currentDoc?.id;
+    if (!id || docDirty || docs.some((doc) => doc.id === id)) return;
+    const seq = docOpenSeq;
+    const gone = await apiJson(`/documents/${id}`, { silent: true }).then(() => false, (error) => error.status === 404);
+    if (!gone || seq !== docOpenSeq || docDirty) return;
+    docLetGo(id);
+    await loadDocuments();
+  }
+  document.addEventListener("docs-landed", docLeaveIfGone);
+  async function deleteDocumentWithUndo(doc) {
+    const bin = async () => {
+      await docFlushBeforeLeaving(doc.id);
+      await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
+      docLetGo(doc.id);
+    };
+    await bin();
     const title = doc.title || "Untitled";
     const action = pushUndo(
       `Moved “${title}” to the bin`,
@@ -263,8 +289,8 @@
         document.dispatchEvent(new Event("documents-undone"));
       },
       async () => {
-        await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
-        await loadDocuments();
+        await bin();
+        await loadDocuments(currentDoc?.id);
         document.dispatchEvent(new Event("documents-undone"));
       }
     );
@@ -311,12 +337,14 @@
     const saved = await docPutFields(doc.id, { title: next });
     offerUndo(`Renamed “${clipText(before, 40)}”`, `Renamed to “${clipText(next, 40)}”.`, () => put(before), () => put(next));
     await settle(saved, next);
+    offerWikiRename(null, { renamed_from: before }, `/documents/${doc.id}`);
   }
 
   async function archiveDocumentWithUndo(doc) {
     const archive = async () => {
+      await docFlushBeforeLeaving(doc.id);
       await apiJson(`/documents/${doc.id}/archive`, { method: "PUT" });
-      if (currentDoc?.id === doc.id) currentDoc = null;
+      docLetGo(doc.id);
       await loadDocuments(currentDoc?.id);
     };
     await archive();
@@ -344,7 +372,7 @@
       `Created “${clipText(doc.title || "Untitled", 40)}”`,
       async () => {
         await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
-        if (currentDoc?.id === doc.id) currentDoc = null;
+        docLetGo(doc.id);
         await loadDocuments(currentDoc?.id);
       },
       async () => {
@@ -380,7 +408,7 @@
     //: mention this document by [[title]], and that connection only becomes
     //: visible once it is no longer filed under it.
     renderDocBacklinks();
-    loadEntries();
+    refreshEntries([noteId]);
   }
 
   async function unlinkDocNoteWithUndo(note) {
@@ -448,6 +476,7 @@
   //: Ctrl+Z puts back, byte for byte, the text and title that were on screen.
   async function restoreDocVersionWithUndo(entry) {
     const docId = currentDoc.id;
+    await docFlushBeforeLeaving(docId); //: or the version the restore keeps misses the words typed last.
     const before = { content: docText(), title: $("doc-title").value.trim() || undefined, revision_source: "restore" };
     const restore = async () =>
       docShowSaved(await apiJson(`/documents/${docId}/revisions/${entry.id}/restore`, { method: "POST" }));
@@ -463,16 +492,20 @@
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
     if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
-      const doomed = currentDoc;
-      currentDoc = null;
-      await deleteDocumentWithUndo(doomed);
-      await loadDocuments();
+      await deleteDocumentWithUndo(currentDoc);
+      await loadDocuments(currentDoc?.id);
     }
     document.dispatchEvent(new Event("doc-menu-done"));
   }
 
+  //: A document that did not open: a 404 ("gone") is not here to try again.
+  function docOpenFailed(doc, id) {
+    if (doc === "gone") return toastAction("That document is not here. It may be in the bin.", GO_TO_BIN.label, GO_TO_BIN.run);
+    toast(voiceLine("failed", "open that document", "the one on screen is unchanged"), true, { action: ["Try again", () => openDocument(id)] });
+  }
+
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo, docOpenFailed });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

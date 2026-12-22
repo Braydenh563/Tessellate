@@ -86,7 +86,7 @@ def test_381_graph_dock_takes_the_shared_dock_padding():
 def test_375_keyboard_opened_popups_take_focus_in():
     """Keyboard opened popups take focus in: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     assert "openNavHistoryMenu.focusFirst = function" in js("navigation.js")
-    assert "openNavHistoryMenu.focusFirst(anchorEl, menu)" in js("navigation.js")
+    assert "openNavHistoryMenu.focusFirst(anchorEl, menu)" in js("nav-history.js")
     assert "openNavHistoryMenu.focusFirst(button, menu)" in js("spaces-find.js")
     assert "openNavHistoryMenu.focusFirst(button, panel)" in js("chat-attach.js")
 

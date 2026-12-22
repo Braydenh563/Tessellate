@@ -11,7 +11,8 @@ from pathlib import Path
 from tests._css_paths import FORMER_10, sheets
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = sheets(*FORMER_10)
+#: The Reminders page's rules left the boot sheets for its own lazy one (2026-12-22).
+CSS = sheets(*FORMER_10) + (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
 CLEAN = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
 
 

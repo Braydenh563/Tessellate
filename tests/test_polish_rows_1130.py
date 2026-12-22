@@ -14,7 +14,8 @@ def _css(name: str) -> str:
 def test_the_voice_hint_and_its_question_mark_share_one_hint_row() -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     at = html.index('data-help-for="composer-voice-help"')
-    assert 'class="muted setting-hint-row"' in html[at - 400 : at], "the ? sat on a line of its own at 960x540 at 2x"
+    # The words moved from the muted hint line to the setting's own label (Settings redesign, 2026-12-21).
+    assert 'class="setting-hint-row"' in html[at - 400 : at], "the ? sat on a line of its own at 960x540 at 2x"
 
 
 def test_the_question_mark_centres_on_the_labels_last_line() -> None:

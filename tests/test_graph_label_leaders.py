@@ -12,7 +12,7 @@ from pathlib import Path
 
 from tests.test_graph_label_clarity import CANVAS, PLACE, _box, _function, _run
 
-FAR = "".join(_function(CANVAS, n) for n in ("gcLabelFar", "gcLabelLeads", "gcLeadSpot", "gcLabelCallouts", "gcDiscMiddle", "gcLeadHits"))
+FAR = "".join(_function(CANVAS, n) for n in ("gcLabelFar", "gcLabelLeads", "gcLeadSpot", "gcLeadHits"))
 ROOT_JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 # Under, above, right and left of the dot at (0, 0) taken, and the ring with them.
 NEAR = [{"left": -60, "right": 60, "top": -24, "bottom": 24}]

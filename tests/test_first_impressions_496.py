@@ -40,7 +40,9 @@ def test_the_timeline_vocabulary_is_one_set_of_words():
 def test_a_narrow_dock_never_clips_its_title_and_a_pointer_phone_reserves_no_empty_row():
     css = (Path(__file__).resolve().parents[1] / "frontend/css/07-whiteboard-misc.css").read_text()
     assert ".dock .dock-identity {\n    flex: 1 1 auto;\n    min-width: 0;" in css
-    assert "@media (hover: hover) and (max-width: 599.98px) {\n  #reminder-groups .entry-meta > .entry-actions {\n    grid-area: when;" in css
+    #: The row's ⋯ stands in the row's own line on a phone, so no line is kept for hover actions (2026-12-22).
+    rows = (Path(__file__).resolve().parents[1] / "frontend/css/reminders-lazy.css").read_text()
+    assert "@media (hover: none), (max-width: 599.98px) {\n  #reminder-groups .entry-actions > button {\n    display: none;" in rows
 
 
 def test_a_gist_that_is_the_notes_own_opening_is_not_drawn_twice():

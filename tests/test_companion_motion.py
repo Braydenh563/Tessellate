@@ -1138,7 +1138,7 @@ def test_it_never_perches_in_a_run_of_words() -> None:
     assert 'child.closest("p, blockquote, pre, h1, h2, h3, h4, h5, h6")' in walk
     assert '!cs.display.startsWith("inline")' in walk
     choose = _fn("nameMarkBuddyChoose")
-    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "nameMarkBuddyFewest(rest)" in choose  # the last resorts compete on words (L-ui-modernisation-1360), not by order
+    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "nameMarkBuddyFewest(tab, rest)" in choose  # the last resorts compete on words (L-ui-modernisation-1360), not by order
 
 
 def test_the_lab_keeps_what_you_pick_and_no_cap_is_worn_upright() -> None:
@@ -1260,8 +1260,9 @@ def test_perches_are_top_edges_outside_card_content_and_measured_for_words() -> 
     inside = _fn("nameMarkBuddyInsideCard")
     assert "cb.height > innerHeight * 0.6" in inside and "box.top > cb.top + 6" in inside
     choose = _fn("nameMarkBuddyChoose")
-    assert "const words = nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs);" in choose
-    assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyFewest(rest)")
+    # The samples and every line of the page, the larger of the two, since eca29b7710 (L-ui-modernisation-2029).
+    assert "const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs));" in choose
+    assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyFewest(tab, rest)")
     words = _fn("nameMarkBuddyWordsUnder") + AV[AV.index("  rootWords(root) {") : AV.index("\n  },", AV.index("  rootWords(root) {"))]  # the walk moved to its helper (INBOX 1575)
     assert "seen < 400" in words and "nameMarkBuddyScroller(root)" in words
 

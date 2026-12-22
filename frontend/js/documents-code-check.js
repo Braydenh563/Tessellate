@@ -597,11 +597,24 @@ function docP5Source() {
     detail: args ? `${args} p5` : "p5",
     boost: 1,
   }));
+  //: **Remembered per rope node** (L-documents-2581): the check runs on every completion
+  //: query, and testing the whole text built a 10,000-line string again on each key.
+  //: CodeMirror shares untouched nodes between edits, so only the edited path is read.
+  //: A leaf ends on a line break, so `function` and `setup` split over one is missed.
+  const seen = new WeakMap();
+  const sketch = (text) => {
+    let found = seen.get(text);
+    if (found === undefined) {
+      found = text.children ? text.children.some(sketch) : DOC_P5_SKETCH.test(text.toString());
+      seen.set(text, found);
+    }
+    return found;
+  };
   return (context) => {
     if (context.matchBefore(/\.\w*$/)) return null;
     const word = context.matchBefore(/[A-Za-z_]\w*/);
     if (!word || (word.from === word.to && !context.explicit)) return null;
-    if (!DOC_P5_SKETCH.test(docStr(context.state.doc))) return null;
+    if (!sketch(context.state.doc)) return null;
     return { from: word.from, options, validFor: /^\w*$/ };
   };
 }
@@ -614,6 +627,8 @@ function docNativeSnippets(CM, ext) {
       const list = CM.autocomplete.ifNotIn(quiet, CM.autocomplete.completeFromList(docCodeSnippetOptions(CM, key)));
       return (context) => (context.matchBefore(/\.\w*$/) ? null : list(context));
     };
+    //: The names a script starts from; their members follow the dot (`docJsMemberSource`).
+    const globals = CM.autocomplete.completeFromList(`${Object.keys(DOC_JS_MEMBERS).join(" ")} document window fetch setTimeout setInterval Promise Map Set Date`.split(" ").map((label) => ({ label, type: "variable", boost: -1 })));
     docNativeSnippetCache = {
       py: [
         CM.python.pythonLanguage.data.of({ autocomplete: source("py") }),
@@ -621,6 +636,7 @@ function docNativeSnippets(CM, ext) {
       ],
       js: [
         CM.javascript.javascriptLanguage.data.of({ autocomplete: source("js") }),
+        CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, (context) => (context.matchBefore(/\.\w*$/) ? null : globals(context))) }),
         CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, docP5Source()) }),
         CM.javascript.javascriptLanguage.data.of({ autocomplete: CM.autocomplete.ifNotIn(quiet, docJsMemberSource()) }),
       ],

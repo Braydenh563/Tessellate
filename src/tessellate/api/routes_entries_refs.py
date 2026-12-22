@@ -108,7 +108,7 @@ def _board_row(board_id: int, board: Entry) -> dict:
 
 def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, list[dict]]:
     """Everything that points at each of these notes: documents, notes,
-    boards, maps. Four statements for the whole page, whatever its size.
+    boards, maps. Five statements for the whole page, whatever its size.
 
     INBOX 246, the owner's second sentence: "I want it to show in notes if
     they are attached to or referenced in/by a document, note, whiteboard, or
@@ -148,16 +148,34 @@ def _reference_rows_batch(session: Session, entries: list[Entry]) -> dict[int, l
     distinct = sorted(set(label_of.values()))
     document_hits = _document_mentions(session, distinct)
     note_hits = _note_mentions(session, distinct)
+    linked = _linked_rows(session, {entry.id for entry in entries})
     for entry in entries:
         rows = list(result.get(entry.id, []))
         label = label_of.get(entry.id)
         if label is not None:
             rows += _mention_rows(entry.id, label, document_hits[label], note_hits[label])
-            #: Links before mentions, so the rows someone chose come first, and the
-            #: boards before both because they are exact.
-            rows.sort(key=lambda row: {"on it": 0, "links to it": 1, "mentions it": 2}[row["how"]])
+        #: A link row in the database outranks what the text scan found for the same note.
+        by_link = linked.get(entry.id, [])
+        ids = {row["id"] for row in by_link}
+        rows = [row for row in rows if row["kind"] != "note" or row["id"] not in ids] + by_link
+        #: Links before mentions, so the rows someone chose come first, and the
+        #: boards before both because they are exact.
+        rows.sort(key=lambda row: {"on it": 0, "links to it": 1, "mentions it": 2}[row["how"]])
         result[entry.id] = rows[:REFERENCE_ROWS_MAX]
     return result
+
+
+def _linked_rows(session: Session, wanted: set[int]) -> dict[int, list[dict]]:
+    """Per note, a row for each note linked to it, whatever the text says (audit 1222 b1)."""
+    from tessellate.entry.manager_text import plain_label
+
+    found: dict[int, dict[int, dict]] = {}
+    for target_id, note_id, content in references_repo.notes_linking_to(session, wanted) if wanted else []:
+        rows = found.setdefault(target_id, {})
+        if note_id != target_id and len(rows) < REFERENCE_SOURCES_MAX:
+            label = plain_label(content, 60) or "Untitled note"
+            rows[note_id] = {"kind": "note", "id": note_id, "label": label, "how": "links to it"}
+    return {target_id: list(rows.values()) for target_id, rows in found.items()}
 
 
 def _document_mentions(session: Session, distinct: list[str]) -> dict[str, list[tuple[int, str, str]]]:

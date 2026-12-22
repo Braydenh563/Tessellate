@@ -481,7 +481,7 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     """UX review 1031 item 1: at 390 the label did not shrink and the row was
     524.7px wide in a 263.6px one; the "?" fell to its own line."""
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#settings-modal .help-head > .check-row {") :][:120]
+    rule = css[css.index("#settings-modal .help-head > .setting-check {") :][:120]
     #: The owner, 2026-12-13: a '?' sits right after its words, so the label is
     #: as wide as its words (`flex: 0 1 auto`), not the row (`1 1 0`); what this
     #: guards, that it shrinks and wraps rather than push the "?" off, is kept.
@@ -845,3 +845,15 @@ def test_the_overlay_quick_panel_stays_an_ordinary_window(prefs):
     options = webview.made[0].options
     assert options["transparent"] is False and options["shadow"] is True
     assert options["url"].endswith("?card=1&overlay=1")
+
+
+def test_a_cancelled_drag_lets_go_of_the_window() -> None:
+    """Source text: the drag runs in the pywebview window, which no test opens.
+
+    A `pointercancel` or a lost capture sends no `pointerup`, and the pet kept
+    dragging the window on a bare hover (measured in a browser with a stub api:
+    one more `drag_to` after the cancel).
+    """
+    script = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
+    for event in ("pointercancel", "lostpointercapture"):
+        assert f'pet.addEventListener("{event}", abandon)' in script

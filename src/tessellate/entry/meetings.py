@@ -166,6 +166,21 @@ def is_meeting(content: str, tags: list[str] | None = None) -> bool:
     return bool(kind) and kind.strip().lower() == MEETING_TYPE.lower()
 
 
+def blank_preview(content: str) -> str:
+    """A card's line for a meeting with nothing written, in place of its empty headings; "" for any other note."""
+    if not is_meeting(content):
+        return ""
+    start, lines = _body_offset(content)
+    for line in lines[start:]:
+        said = _LABELLED.match(line)
+        if said and said.group(1).strip().lower() in _ATTENDEE_LABELS:
+            continue
+        if line.strip() and not _HEADING.match(line) and not _is_placeholder(line.rstrip()):
+            return ""
+    people = attendees(content)
+    return "No notes yet" + (f" · with {', '.join(people)}" if people else "")
+
+
 def _section_of(heading_text: str) -> str | None:
     return _SECTION_ALIASES.get(heading_text.strip().rstrip(":").lower())
 
@@ -336,6 +351,9 @@ def meeting_date(content: str) -> str:
     return values[0] if values else ""
 
 
+_ATTENDEE_LABELS = ("attendees", "present", "in attendance", "who was there")
+
+
 def attendees(content: str) -> list[str]:
     found, _ = note_properties.split(content or "")
     listed = [v for v in found.get("attendees") or [] if v]
@@ -345,7 +363,7 @@ def attendees(content: str) -> list[str]:
     start, lines = _body_offset(content)
     for index in range(start, len(lines)):
         said = _LABELLED.match(lines[index])
-        if said and said.group(1).strip().lower() in ("attendees", "present", "in attendance", "who was there"):
+        if said and said.group(1).strip().lower() in _ATTENDEE_LABELS:
             return [n.strip() for n in re.split(r",|\band\b|;", said.group(2).strip(" .")) if n.strip()]
     return []
 

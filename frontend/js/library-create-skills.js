@@ -619,7 +619,7 @@ function skillCard(skill, lastRun) {
   // chat itself. (startSkill(skill.name) was the earlier bug here, a name
   // string where a skill object was expected, and no `values` at all.)
   run.addEventListener("click", () => runSkill(skill));
-  footer.appendChild(run);
+  footer.append(run, skillCard.gate(skill, run));
 
   // A built-in has nothing to edit, it is defined in the app, not in your
   // preferences: so offering Edit on one would open a form that cannot save.
@@ -644,7 +644,7 @@ function skillCard(skill, lastRun) {
     },
   ];
   if (!skill.builtin) {
-    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSkillWithUndo(skill)), danger: true, group: "danger" });
+    items.push({ ...makeMenuItem("ph:trash Delete", "Delete this skill", () => deleteSavedSkill(skill)), danger: true, group: "danger" });
   }
   const more = kebabMenu(items, `Actions for ${skill.name}`);
   more.classList.add("skill-card-more");
@@ -652,17 +652,19 @@ function skillCard(skill, lastRun) {
 
   card.append(header, desc);
   if (facts.children.length) card.append(facts, ...panels);
-  card.append(when, skillCard.gate(skill, run), footer);
+  card.append(when, footer);
   return card;
 }
 //: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
 skillCard.gate = function skillCardGate(skill, run) {
   //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
-  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason on the card and not
-  //: only in a tooltip (L-chat-294).
-  const gate = document.createElement("p");
-  gate.className = "skill-card-gate muted text-xs";
-  gate.textContent = "Needs a model: it writes in its own words. Connect one in Settings, Models.";
+  //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
+  //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
+  const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
+  gate.classList.add("quiet", "skill-card-gate");
+  gate.setAttribute("aria-haspopup", "dialog");
+  gate.dataset.needsModel = "This skill writes in its own words";
+  gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.
   const syncGate = () => {
@@ -739,31 +741,14 @@ async function duplicateSkill(skill) {
   renderSkillsDashboard();
 }
 
-//: Delete, with Undo on the toast like every other delete in the Library: the
-//: skill list is one preference, so putting it back is saving the list as it
-//: was.
-async function deleteSkillWithUndo(skill) {
-  const before = customSkills();
+//: Delete. The saved list is a setting, so its own notice carries the Undo and the one step on the stack
+//: (`noteSettingChange`, settings-data.js): a second step of its own made the next Ctrl+Z delete the skill again.
+async function deleteSavedSkill(skill) {
   try {
-    await saveSkillList(before.filter((s) => s.name !== skill.name));
+    await saveSkillList(customSkills().filter((s) => s.name !== skill.name));
   } catch (error) {
     toast(error.message, true);
-    return;
   }
-  await renderSkillsDashboard();
-  const restore = async () => {
-    await saveSkillList(before).catch((e) => toast(e.message, true));
-    await renderSkillsDashboard();
-  };
-  const action = pushUndo(`Deleted the skill “${skill.name}”`, restore, async () => {
-    await saveSkillList(before.filter((s) => s.name !== skill.name)).catch((e) => toast(e.message, true));
-    await renderSkillsDashboard();
-  });
-  toastAction(`Deleted “${skill.name}”.`, "Undo", async () => {
-    settleUndoFromToast(action);
-    await restore();
-    toast(voiceLine("done", `Restored “${skill.name}”`));
-  });
 }
 
 //: How many 18.75rem columns the skills grid holds at its width (the card's

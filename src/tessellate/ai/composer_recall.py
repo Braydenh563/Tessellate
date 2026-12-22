@@ -113,14 +113,14 @@ def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], sai
         out.t("recall_no_notes").asked(said).t("recall_but_made").m(out.count(len(docs))).t("recall_doc_end" if len(docs) == 1 else "recall_docs_end")
         return
     lead = "recall_a_changed" if any(v.note.get("changed_in_window") for v in notes) else "recall_a"
+    #: A window read through a cut pool counts the notes it holds (L-general-468), a document beside them or not (audit 1222 c1).
+    whole = _overview().pooled(len(notes))
     if docs and notes:
-        out.t(lead).m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
+        out.t(lead).m(out.count(whole)).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")
         out.m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     elif docs:
         out.t("recall_made").m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     else:
-        #: A window read through a cut pool counts the notes it holds (L-general-468).
-        whole = _overview().pooled(len(notes))
         out.t(lead).m(out.count(whole)).t("recall_note" if whole == 1 else "recall_notes").asked(said)
 
 
@@ -233,7 +233,8 @@ def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, 
         out.t("line", "bullet")
         _recall_row(out, view)
     if len(inside) > RECALL_NOTES:
-        whole = _overview().pooled(len(inside))
+        documents = sum(v.kind == "document" for v in inside)
+        whole = _overview().pooled(len(inside) - documents) + documents
         out.t("para", "recall_more_a").m(out.count(whole - RECALL_NOTES)).t("recall_more_b")
         for view in inside[RECALL_NOTES:]:
             out.listed(view)

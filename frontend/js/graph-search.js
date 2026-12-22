@@ -57,12 +57,17 @@ function graphPreviewLower(node) {
   return node._lc;
 }
 
+//: In its words, or the word is one of its tags (audit b3: `thesis` found half of what `#thesis` did).
+function graphNodeHolds(node, word) {
+  return graphPreviewLower(node).includes(word) || (node.tags || []).some((tag) => String(tag).toLowerCase() === word);
+}
+
 function graphNodeMatches(node, query) {
   const held = graphPhrase.q === query && Boolean(graphPhrase.words?.has(node.id));
   if (graphPhrase.ids && graphPhrase.q === query) {
-    return graphPhrase.ids.has(node.id) && (!graphPhrase.rest || held || graphPreviewLower(node).includes(graphPhrase.rest));
+    return graphPhrase.ids.has(node.id) && (!graphPhrase.rest || held || graphNodeHolds(node, graphPhrase.rest));
   }
-  return !query || held || graphPreviewLower(node).includes(query);
+  return !query || held || graphNodeHolds(node, query);
 }
 
 //: The notes `query` lights: `list` newest first (the order Enter walks them
@@ -78,10 +83,6 @@ function graphSearchFor(nodes, query) {
   g.list.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")) || a.id - b.id);
   g.ids = query ? new Set(g.list.map((n) => n.id)) : null;
   return g;
-}
-
-function graphSearchNodes() {
-  return (typeof gcTab !== "undefined" && gcTab.nodes) || graphNodesRef || [];
 }
 
 //: "No matches", "1 match", "134 matches": the count beside the box (G11).
@@ -115,10 +116,17 @@ graphSearch.hiddenText = (n) => (n ? `${nounCount(n, "match", "matches")} hidden
 //: The set for what is in the box now, and the count said beside it. The count
 //: stays empty while a phrase that may be a filter is still being read.
 function graphSearchRefresh(query) {
-  const found = graphSearchFor(graphSearchNodes(), query);
+  const found = graphSearchFor((typeof gcTab !== "undefined" && gcTab.nodes) || graphNodesRef || [], query);
   const box = $("graph-search-count");
   const text = !query || (graphPhrase.waiting && !found.list.length) ? "" : graphSearch.positionText(found.at, found.list.length);
-  if (box && box.textContent !== text) box.textContent = text;
+  if (box && box.textContent !== text) {
+    //: The word apart from the number: a phone's bar draws "4" and reads "4 matches" aloud.
+    const [, number, word] = text.match(/^(\d+)( .+)$/) || [null, text, ""];
+    const said = document.createElement("span");
+    said.className = "graph-search-word";
+    said.textContent = word;
+    box.replaceChildren(number, said);
+  }
   const hiddenBox = $("graph-search-hidden");
   const hiddenText = !query || graphPhrase.waiting ? "" : graphSearch.hiddenText(graphSearch.hiddenCount(found));
   if (hiddenBox && hiddenBox.textContent !== hiddenText) hiddenBox.textContent = hiddenText;

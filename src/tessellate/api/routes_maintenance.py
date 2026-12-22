@@ -8,6 +8,8 @@ the read included; a phone sees the refusal and the buttons say so.
 from __future__ import annotations
 
 import logging
+import os
+import subprocess
 import sys
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -16,12 +18,19 @@ from pydantic import BaseModel
 from tessellate.api.routes_files import reveal_folder
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, doctor, maintenance, netbind
+from tessellate.core.subproc import NO_WINDOW
 from tessellate.search import websearch
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["maintenance"])
 
 _HOST = [Depends(this_computer_only)]
+
+#: Linux has no one command for this across its desktops, so it has no entry.
+NOTIFICATION_SETTINGS = {
+    "win32": "ms-settings:notifications",
+    "darwin": "x-apple.systempreferences:com.apple.preference.notifications",
+}
 
 
 def _data_dir():  # noqa: ANN202
@@ -82,6 +91,27 @@ def open_logs_folder() -> dict:
     folder = maintenance.logs_dir(_data_dir())
     reveal_folder(folder, "the launcher logs")
     return {"path": str(folder)}
+
+
+@router.post("/system/open-notification-settings", dependencies=_HOST)
+def open_notification_settings() -> dict:
+    """The system's own notification page, on this computer. The address is
+    a constant per system and nothing from the request reaches it."""
+    uri = NOTIFICATION_SETTINGS.get(sys.platform)
+    if uri is None:
+        raise HTTPException(status_code=404, detail="This system has no notification settings page to open.")
+    try:
+        if sys.platform == "win32":
+            os.startfile(uri)
+        else:
+            subprocess.Popen(["open", uri], creationflags=NO_WINDOW)
+    except OSError as exc:
+        logger.warning("couldn't open the notification settings", exc_info=True)
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't open the notification settings. Find them in your system's settings.",
+        ) from exc
+    return {"opened": True}
 
 
 @router.post("/system/desktop-shortcut", dependencies=_HOST)

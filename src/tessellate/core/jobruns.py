@@ -104,7 +104,7 @@ WATCH_ONLY_KINDS: dict[str, str] = {
 #: (`ai-call`, `model-info`). Everything else is "background". The server says
 #: it on every running and finished row so the panel, the Tasks history fold and
 #: the bell read one field and keep no list of their own.
-USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run"})
+USER_KINDS = frozenset({"generation", "ai-call", "model-info", "transcription", "ocr", "run", "code-run"})
 
 
 def lane_of(kind: str) -> str:
@@ -701,12 +701,10 @@ def note_finished(
     run.finish()
 
 
-def mark_interrupted(db=None) -> int:  # noqa: ANN001
-    """At startup: a row still "running" belongs to a process that is gone.
-
-    Without this a job killed with the app would say "Running…" for ever,
-    the one state the screen could never correct on its own.
-    """
+def mark_interrupted(db=None, *, restored: bool = False) -> int:  # noqa: ANN001
+    """At startup and after a restore (`restored`): a row still "running" has no
+    process, and the screen could never correct it. A restored backup row says
+    running inside its own snapshot, so the file is the proof it finished."""
     db = _database(db)
     if db is None:
         return 0
@@ -718,8 +716,11 @@ def mark_interrupted(db=None) -> int:  # noqa: ANN001
         with db.session() as session:
             rows = list(session.scalars(select(JobRun).where(JobRun.status == "running")))
             for row in rows:
+                if restored and row.kind == "backup":
+                    row.status = "ok"
+                    continue
                 row.status = "failed"
-                row.error = "The app closed before this finished."
+                row.error = "It was still running when this backup was taken." if restored else "The app closed before this finished."
                 # No `finished_at`: nobody knows when it ended, and stamping the
                 # start-up time made "Last run 26 min ago" of a run from days
                 # before (B66). The line then reads the run's own start.

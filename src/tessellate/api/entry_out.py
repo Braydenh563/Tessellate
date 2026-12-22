@@ -12,7 +12,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_gist, filing_certainty
+from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
 from tessellate.core import cjk
 from tessellate.api.edit_conflicts import content_hash
 from tessellate.api.schemas import (
@@ -29,6 +29,11 @@ from tessellate.entry import service as entry_service
 from tessellate.repo import memberships, relation_types
 
 
+def _paced_tags(offered: list[str]) -> list[str]:
+    """As many suggested tags as the learned pace allows (never under one)."""
+    return offered[: adapt_feeds.limit("tag", len(offered))] if len(offered) > 1 else offered
+
+
 def to_out(
     session: Session,
     entry,  # noqa: ANN001
@@ -42,6 +47,7 @@ def to_out(
     attachments: list | None = None,
     transcribed: bool | None = None,
     member: tuple[list[str], list[str]] | None = None,
+    live_offers: set[int] | None = None,
 ) -> EntryOut:
     # Decrypted here if private and the vault is open, every read of a
     # note's text goes through this one helper.
@@ -88,7 +94,7 @@ def to_out(
             entry.ai_confidence, user_filed=bool(getattr(entry, "user_filed", False))
         ),
         tag_suggest_off=bool(getattr(entry, "tag_suggest_off", False)),
-        suggested_tags=(offered := tag_suggestions.open_suggestions(entry)),
+        suggested_tags=(offered := _paced_tags(tag_suggestions.open_suggestions(entry))),
         suggested_tag_reasons=tag_reasons.reasons(content, offered),
         #: Never a private note's: derived from its text, as its suggestions
         #: are (tests/test_private_suggested_tags.py).
@@ -126,16 +132,16 @@ def to_out(
         filed_by=filed_by,
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
-        filing_offer=_offer(session, entry, made_links),
+        filing_offer=_offer(session, entry, made_links, live_offers),
     )
 
 
-def _offer(session: Session, entry, made_links: list[LinkOut]) -> dict | None:  # noqa: ANN001
+def _offer(session: Session, entry, made_links: list[LinkOut], live: set[int] | None) -> dict | None:  # noqa: ANN001
     """The filing offer as the card shows it (`filing_offer.shown`), None when it offers nothing."""
     if not (getattr(entry, "filing_offer", "") or ""):
         return None
     linked = {link.entry_id for link in made_links}
-    shown = filing_offer.shown(session, entry, linked)
+    shown = filing_offer.shown(session, entry, linked, live)
     return shown if shown["title"] or shown["links"] else None
 
 
@@ -186,9 +192,11 @@ def attachment_outs(attachments: list) -> list[AttachmentOut]:
     ]
 
 
-def to_out_bulk(session: Session, entries: list) -> list[EntryOut]:
+def to_out_bulk(session: Session, entries: list, light: bool = False) -> list[EntryOut]:
     """`to_out` for a whole list-endpoint page in a fixed number of queries
-    instead of ~4 per entry (ROADMAP.md #0 priority, item 1)."""
+    instead of ~4 per entry (ROADMAP.md #0 priority, item 1). `light` leaves
+    each row's links and filing offer out, with `links_total` and `trimmed`
+    to say so."""
     ids = [e.id for e in entries]
     category_names = manager.bulk_category_names(session, entries)
     dates_by_id = manager.entry_dates_bulk(session, ids)
@@ -197,20 +205,34 @@ def to_out_bulk(session: Session, entries: list) -> list[EntryOut]:
     attachments_by_id = manager_purge.attachments_for_entries_bulk(session, ids)
     heard = provenance.transcribed_ids(session, ids)
     also_in, in_groups = memberships.bulk(session, entries)
-    return [
+    live_offers = set() if light else filing_offer.live_ids(session, entries)
+    rows = [
         to_out(
             session,
             e,
             category_name=category_names.get(e.category_id, manager.UNCATEGORISED),
             dates=dates_by_id.get(e.id, []),
             documents=documents_by_id.get(e.id, []),
-            links=links_by_id.get(e.id, []),
+            links=[] if light else links_by_id.get(e.id, []),
             attachments=attachments_by_id.get(e.id, []),
             transcribed=e.id in heard,
             member=(also_in.get(e.id, []), in_groups.get(e.id, [])),
+            live_offers=live_offers,
         )
         for e in entries
     ]
+    if light:
+        for row, e in zip(rows, entries, strict=True):
+            _lighten(row, len(links_by_id.get(e.id, [])), filing_offer.waiting(e))
+    return rows
+
+
+def _lighten(row: EntryOut, links: int, offer: bool) -> None:
+    """A row of the list's background pages: how many links it has, and that something was left out. The card that
+    is drawn reads the row whole (`?ids=`)."""
+    row.filing_offer = None
+    if links or offer:
+        row.links_total, row.trimmed = links, True
 
 
 _TASK_OPEN = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ \t]\]", re.M)

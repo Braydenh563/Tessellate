@@ -61,9 +61,14 @@ def test_the_notes_with_images_answer_names_titles_and_the_chip_opens_the_title(
 def test_a_record_card_shows_its_picture_whole_beside_the_words_and_never_in_the_clamped_text():
     """Source text: the box and the DOM move are drawn by the browser; the measured heights are in the commit report."""
     js = frontend_text("reply-kit.js")
-    assert 'body.after(more, ...body.querySelectorAll(":scope > img.entry-row-thumb"))' in js
+    #: L-chat-2422: the thumb leaves the text (or the title) before the clamp is read, whether or not a toggle is added.
+    assert 'body.after(...body.querySelectorAll(":scope > img.entry-row-thumb"))' in js
+    assert 'body.after(...li.querySelectorAll(":scope > .entry-title > img.entry-row-thumb"))' in js
     css = (ROOT / "frontend/css/reply-kit-lazy.css").read_text(encoding="utf-8")
     assert "li.record-card > .entry-content .cm-md-figure" in css
+    #: L-chat-2422: the card's own inline pictures, not only an editor figure; 110px of one held "Show more" on a short note.
+    assert "li.record-card > .entry-content .thumb-wrap" in css and "li.record-card > .entry-content img.entry-inline-image" in css
+    assert "!body.textContent.trim()) return;" in js
     assert "li.record-card > .entry-row-thumb" in css and "object-fit: contain" in css
 
 

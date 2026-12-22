@@ -384,11 +384,17 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length, ...(framed ? { made: framed } : {}) } : null;
     const msg = card.closest(".msg.assistant");
     const send = () => {
-      const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant")].indexOf(msg);
+      const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")].indexOf(msg);
       if (chatConv.id === null || index < 0 || !Number.isInteger(event.act_slot)) return;
       return apiJson(`/conversations/${chatConv.id}/turns/${index}/acts/${event.act_slot}`, { method: "PUT", silent: true, body: JSON.stringify({ outcome, consent_id: event.consent_id || event.offer_id || "", label: event.label, ...extra }) }).catch((e) => toast(e.message));
     };
     return msg.saving ? void msg.saving.push(send) : send();
+  };
+  //: The turn is saved: what waited goes out, and a card pressed from here on is saved at once.
+  chatHistoryToSend.saved = (msg) => {
+    const waiting = msg.saving || [];
+    msg.saving = null;
+    for (const send of waiting) send();
   };
 
   // The persona name to label assistant bubbles with (falls back to "Assistant").
@@ -401,6 +407,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     actions = actions.filter(Boolean);
     const row = document.createElement("div");
     row.className = "msg-actions";
+    //: One Tab stop per message (L-chat-2425): the arrows walk it, by the app's one toolbar helper (the file holding it only declares).
+    row.setAttribute("role", "toolbar");
+    row.setAttribute("aria-label", "Message actions");
     const make = (action) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -446,6 +455,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       if (spoken >= 0) more.querySelectorAll(":scope > .action-menu > .menu-item, :scope > .action-menu > .menu-group > .menu-item")[spoken].dataset.speak = "1";
       row.appendChild(more);
     }
+    lazyScript("/js/documents-mermaid.js").then((ok) => ok && wireToolbarRoving(row));
     return row;
   }
 
@@ -496,7 +506,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const row = document.createElement("div");
     row.className = "msg-meta muted";
     //: 0. Stopped, first (W1).
-    if (stopped) row.appendChild(metaItem("Stopped"));
+    if (stopped) row.appendChild(metaItem("Stopped", { kind: "stopped" }));
 
     // 1. What it cost. First, because it is the only field anyone looks for
     //    while actually using the app.
@@ -651,8 +661,12 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: answer is exactly the thing a local-first notebook should not do.
   //: `said` is what the bubble reads (AI22): the person's own act ("Make it shorter"),
   //: not the long instruction and not a repeat of the first question.
-  function rewriteAnswerWith(instruction, said) {
-    if (chatController) return toast("Wait for the current answer to finish.");
+  //: Pressed on an answer further up, that one is quoted and named: "your last answer" rewrote another one.
+  function rewriteAnswerWith(instruction, said, bubble = null) {
+    if (chatQueue.busy()) return toast("Wait for the current answer to finish.");
+    const last = [...$("chat-messages").querySelectorAll(".msg.assistant")].at(-1);
+    const words = bubble && bubble !== last ? String(bubble.answerText || "").slice(0, 8000) : "";
+    if (words) instruction = `${instruction.replace("your last answer", "this earlier answer of yours")}\n\n<<<\n${words}\n>>>`;
     sendChatMessage(instruction, { displayText: said });
   }
 
@@ -821,7 +835,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     mark.className = "msg-user-mark";
     mark.setAttribute("aria-hidden", "true");
     mark.dataset.userMark = "18";
-    afterCharacters(() => mark.appendChild(nameMark(userMarkSeed(), 18)), () => plainHead(mark, userMarkSeed()));
+    afterCharacters(() => mark.replaceChildren(nameMark(userMarkSeed(), 18)), () => plainHead(mark, userMarkSeed()));
     return mark;
   }
 
@@ -956,7 +970,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         if (grounded?.size && ["document", "diagram", "code"].includes(entry.kind) && !quotes.has(entry.id)) continue;
         const doc = ["document", "diagram", "code"].includes(entry.kind) && entry.kind_source !== "snippets";
         const key = doc ? null : `${entry.kind}:${entry.kind_source}:${entry.id}`;
-        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry) });
+        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry), record: entry });
         continue;
       }
       if (grounded?.size && !grounded.has(entry.id)) continue;
@@ -1159,11 +1173,32 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
   }
 
+  //: A source note's own files, three named and the rest counted; null with none.
+  function chatSourceFiles(entry) {
+    const files = (entry?.attachments || []).filter((file) => !file.is_image);
+    if (!files.length) return null;
+    const strip = document.createElement("span");
+    strip.className = "chat-source-files";
+    for (const file of files.slice(0, 3)) {
+      const chip = document.createElement("span");
+      chip.className = "chip chat-source-file";
+      setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
+      chip.title = file.filename || "";
+      strip.appendChild(chip);
+    }
+    if (files.length > 3) {
+      const more = document.createElement("span");
+      more.className = "chip chat-source-file muted";
+      chipWords(more, `+${files.length - 3}`);
+      strip.appendChild(more);
+    }
+    return strip;
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
-    //: numbers on these rows are the same numbers the inline citations used.
-    //: Two derivations of "the same" order is how they drift apart, which is
-    //: what INBOX 81's second half is about.
+    //: numbers on these rows are the numbers the inline citations used (two
+    //: derivations of "the same" order drift apart: INBOX 81's second half).
     const sources = input.sources || chatSourcesFrom(input);
     if (!sources.length) return null;
     //: **The number on a card is the number in the answer**, which stops being
@@ -1183,10 +1218,13 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: The heading counts by kind, "4 notes · 2 files", rather than saying
     //: "6 sources". A reader deciding whether to open this wants to know what
     //: is in it, and the breakdown is the same length as the total was.
-    const counts = CHAT_SOURCE_GROUPS.map((g) => {
+    //: A contact's row is said here, in lazy code: the table itself loads at boot, where there is no room.
+    const groups = [...CHAT_SOURCE_GROUPS, { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }];
+    const counts = groups.map((g) => {
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;
     }).filter(Boolean);
+    if (!counts.length) return null; // never a bare "Sources:" (it stood under a consent card)
     const how = sourcesFoundBy(input, sources);
     setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
     summary.title = "What this answer drew on";
@@ -1203,7 +1241,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       grid.setAttribute("role", "region");
       grid.setAttribute("aria-label", "Sources");
     }
-    const icons = Object.fromEntries(CHAT_SOURCE_GROUPS.map((g) => [g.key, g.icon]));
+    const icons = Object.fromEntries(groups.map((g) => [g.key, g.icon]));
     sources.forEach((source, index) => {
       if (row) return grid.appendChild(row(source, icons, numbering.indexOf(source) + 1));
       //: Three shapes, one card. A web source is an anchor, a local one that
@@ -1302,25 +1340,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         Kit.deactivateControls(snippet);
         if (text) card.appendChild(snippet);
       }
-      const files = (source.entry?.attachments || []).filter((file) => !file.is_image);
-      if (files.length) {
-        const strip = document.createElement("span");
-        strip.className = "chat-source-files";
-        for (const file of files.slice(0, 3)) {
-          const chip = document.createElement("span");
-          chip.className = "chip chat-source-file";
-          setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
-          chip.title = file.filename || "";
-          strip.appendChild(chip);
-        }
-        if (files.length > 3) {
-          const more = document.createElement("span");
-          more.className = "chip chat-source-file muted";
-          chipWords(more, `+${files.length - 3}`);
-          strip.appendChild(more);
-        }
-        card.appendChild(strip);
-      }
+      const files = chatSourceFiles(source.entry);
+      if (files) card.appendChild(files);
       //: A web card says where it is from; a note's kind is its icon already, and
       //: the bare word "note" under it was a line of its own (INBOX 1496).
       if (source.url) {
@@ -1331,6 +1352,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       }
       grid.appendChild(card);
     });
+    clickableResult.amongSources(grid, sources, numbering, row);
     body.appendChild(grid);
     chatKeptPagesRow(body, sources);
     details.appendChild(body);
@@ -1475,9 +1497,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return chain;
   }
 
-  //: True when the conversation being opened is the one still being written to.
+  //: The turn still being written into the conversation being opened, or nothing.
   function isStreamingConversation(id) {
-    return Boolean(chatController && chatStreaming && chatStreaming.conv.id === id);
+    return [...chatQueue.live.values()].find((turn) => turn.conv.id === id);
   }
 
   //: Put the in-flight turn back on screen, still streaming.
@@ -1487,14 +1509,20 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: stream has written since is already in them and whatever it writes next
   //: lands in front of the reader. That is the difference between the reported
   //: "the response only shows after it is completed" and watching it arrive.
-  function reattachStreamingTurn() {
-    if (!chatStreaming) return false;
+  //: The composer goes with it: Stop is this turn's again, a message sent now waits in the queue, and Try again asks
+  //: this question. Without that the answer could not be stopped and a second one started over it.
+  function reattachStreamingTurn(live) {
     const host = $("chat-messages");
     clearChatEmptyState();
-    for (const node of chatStreaming.nodes) host.appendChild(node);
-    if (chatController) host.setAttribute("aria-busy", "true"); // streaming again in view
+    for (const node of live.nodes) host.appendChild(node);
+    chatStreaming = live;
+    chatController = live.controller;
+    lastChatQuestion = live.question;
+    host.setAttribute("aria-busy", "true"); // streaming again in view
+    hide("chat-send");
+    show("chat-stop");
+    ChatTurnKit.mountChatTimer(live.nodes.at(-1));
     chatScrollToEnd();
-    return true;
   }
 
   // A plan the model drew for the last request, run the way a skill is run

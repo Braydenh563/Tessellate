@@ -270,7 +270,7 @@
           clearPending();
           showWaiting(recordsHolder, Kit.renderAgentQuestion, event);
           status.textContent = "Waiting for your answer…";
-          chatAwaitingAgentAnswer = true;
+          chatAwaitingAgentAnswer = viewing() || chatAwaitingAgentAnswer; // only the chat on screen is typed into
           t.asked = true;
           t.askedQuestion = event.question;
         },
@@ -305,7 +305,7 @@
           const label = "ph:arrows-in Suggested compressing the earlier messages";
           timeline.tool(toolChip(label, true));
           toolEvents.push({ label, ok: true });
-          showCompressReview(event, event.turns);
+          if (viewing()) showCompressReview(event, event.turns); // it would be applied to the chat on screen
           status.textContent = "Waiting for you to review the summary…";
           chatScrollToEnd();
         },
@@ -334,7 +334,7 @@
           //: the turn: on a long agent run the window fills round by round, and
           //: the number is only useful while there is still a decision to make
           //: about it.
-          renderChatContextMeter(event);
+          if (t.viewing()) renderChatContextMeter(event);
           // An agent turn reports once per round, so these accumulate: output
           // tokens and generation time add up, while the prompt size is the
           // largest context the model was given rather than the sum.

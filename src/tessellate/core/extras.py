@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import egress, extra_downloads, jobs, ocr, parse_guard
+from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -515,6 +515,7 @@ class InstallState:
     #: its package missing) rather than a person pressing Install, so the
     #: interface can say so and offer "Don't install" (routes_tasks, `auto`).
     auto: bool = False
+    landed: Callable[[], None] | None = None  # see `start`
 
 
 #: One at a time, process-wide. Two pips against one environment is a way to
@@ -581,6 +582,8 @@ def is_installed(extra: Extra) -> bool:
     A download extra has no module: it is installed when its folder holds
     the pinned version (`extra_downloads.is_installed`), a disk look.
     """
+    if bundled.extra_bundled(extra.id):
+        return not bundled.switched_off(extra.id)
     if extra.kind == "download":
         return extra_downloads.is_installed(extra)
     try:
@@ -645,6 +648,7 @@ def _status_row(extra: Extra) -> dict:
         "installing": _state.running and _state.extra_id == extra.id,
         "step": _state.step if _state.running and _state.extra_id == extra.id else "",
         "fraction": _state.fraction if _state.running and _state.extra_id == extra.id else None,
+        **bundled_extras.facts(extra, frozen_extras_dir()),
     }
 
 
@@ -700,12 +704,14 @@ def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
 
 
 def _read_footprint(extra: Extra) -> tuple[str, int | None]:
+    if bundled.extra_bundled(extra.id):
+        return bundled_extras.footprint(extra)
     if extra.kind == "download":
         folder = extra_downloads.folder(extra)
         if not folder.is_dir():
             return "", None
         total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
-        return extra.version, total
+        return extra_downloads.version_here(extra), total
     target = frozen_extras_dir()
     wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
     found = _found_distributions(wanted, target)
@@ -724,7 +730,7 @@ def installed_bytes() -> int:
     total = 0
     for extra in EXTRAS:
         try:
-            if is_installed(extra):
+            if is_installed(extra) and not bundled.extra_bundled(extra.id):
                 total += footprint(extra)[1] or 0
         except Exception:  # noqa: BLE001  # a number for a bar must never fail the page
             _logger.debug("couldn't weigh %s", extra.id, exc_info=True)
@@ -777,7 +783,7 @@ def removal_locked(extra: Extra) -> str:
     """
     if extra.id == "desktop" and getattr(sys, "frozen", False):
         return "The desktop window is how the packaged app opens, so it stays. Reinstall it if it misbehaves."
-    return ""
+    return bundled_extras.removal_refusal(extra, frozen_extras_dir())
 
 
 def _no_build(extra: Extra) -> bool:
@@ -1347,6 +1353,8 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
     downloads afresh and replaces the folder whole."""
     try:
         extra_downloads.install(extra, _state)
+        if _state.landed is not None:
+            _state.landed()
         _state.outcome = "completed"
         _state.step = f"{extra.label} installed. It works now, offline."
     except extra_downloads.DownloadFailed as exc:
@@ -1404,7 +1412,7 @@ def _claim(extra: Extra, step: str) -> None:
     _state.log = []
     _state.started = time.time()
     _state.cancelled = False
-    _state.auto = False
+    _state.auto, _state.landed = False, None
 
 
 def _busy() -> bool:
@@ -1441,7 +1449,9 @@ def _run_single(worker, extra: Extra, *args: object) -> None:  # noqa: ANN001
         _forget_footprints()
 
 
-def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[bool, str]:
+def start(
+    extra_id: str, reinstall: bool = False, auto: bool = False, newer: Extra | None = None, landed: Callable[[], None] | None = None
+) -> tuple[bool, str]:
     """Begin an install. Returns (started, message).
 
     Never raises on a bad id, the id comes from a request, and an unknown one
@@ -1450,10 +1460,13 @@ def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[b
     `reinstall` is the escape hatch for the state this cannot detect: the module
     imports, so the app reports it installed, and it does not actually work.
     Detection is `find_spec`, which answers "is it there", not "is it sound".
-    """
-    extra = EXTRAS_BY_ID.get(extra_id)
+
+    `newer` is the same entry at a later pin, never a caller's (`bundled_updates`);
+    `landed` runs once its files matched their hashes."""
+    extra = newer or EXTRAS_BY_ID.get(extra_id)
     if extra is None:
         return False, "No such extra."
+    extra = newer or bundled_extras.current(extra)
     refused = _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
     if refused:
         return False, refused
@@ -1464,7 +1477,7 @@ def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[b
         if is_installed(extra) and not reinstall:
             return False, f"{extra.label} is already installed."
         _claim(extra, "starting pip…" if extra.kind == "pip" else "Starting the download…")
-        _state.auto = auto
+        _state.auto, _state.landed = auto, landed
     worker = _run_download_install if extra.kind == "download" else _run_install
     _dispatch(_run_single, worker, extra, reinstall, name=extra.label)
     return True, f"{'Reinstalling' if reinstall else 'Installing'} {extra.label}."
@@ -1513,9 +1526,9 @@ def _install_refusal(extra: Extra, reinstall: bool) -> str:
         return f"{extra.label} isn't ready to install yet. {extra.unavailable}"
     if unavailable_reason(extra):
         return f"{extra.label} can't be installed here. {unavailable_reason(extra)}"
-    if reinstall:
+    if reinstall and not bundled.extra_bundled(extra.id):
         return _loaded_in_process_reason(extra)
-    return ""
+    return bundled_extras.install_refusal(extra, reinstall)
 
 
 def remove(extra_id: str) -> tuple[bool, str]:
@@ -1865,6 +1878,7 @@ def download_ready(extra_id: str) -> Path | None:
     imports anything to find out. Here rather than in `extra_downloads` so
     that module never imports this one (CodeQL 429 to 431: an import cycle)."""
     extra = EXTRAS_BY_ID.get(extra_id)
+    extra = bundled_extras.current(extra) if extra is not None else None
     if extra is None or extra.kind != "download" or not extra_downloads.is_installed(extra):
         return None
     return extra_downloads.folder(extra)

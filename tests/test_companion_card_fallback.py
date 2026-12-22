@@ -1,6 +1,6 @@
 """The desk companion's fallback card window (owner, 2026-12-21: an opaque white box with a taskbar
 thumbnail where the see-through figure should be). The real window is the owner's to check on Windows
-(LEDGER blocked-hardware row); these hold the logic: an overlay that cannot even import falls back
+(its own LEDGER row); these hold the logic: an overlay that cannot even import falls back
 with its reason logged, and the card window asks to be see-through, keyed on a colour, with no frame."""
 
 from __future__ import annotations

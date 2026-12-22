@@ -68,7 +68,7 @@ def test_no_staying_file_names_a_deferred_symbol_except_a_stand_in():
 
 def test_the_lists_render_time_pieces_live_in_reads():
     reads = _code("library-ocr-reads.js")
-    for sym in ("libraryMediaSelection", "mediaReading", "mediaHasBeenRead", "mediaReadingBadge",
+    for sym in ("libraryMediaSelection", "mediaReading", "mediaHasBeenRead",
                 "mediaReadingSummary", "ocrRailKey", "ocrSiblingCache", "ocrTileSteps"):
         assert re.search(r"^(?:function|const|let) " + sym + r"\b", reads, re.M), sym
     assert "...ocrTileSteps" in _code("library.js")

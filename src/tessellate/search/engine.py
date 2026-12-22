@@ -43,9 +43,7 @@ import functools
 
 import importlib
 import itertools
-import json
 import logging
-import re
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -57,15 +55,16 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import variants
 from tessellate.core import cjk
-from tessellate.core.database import LIKE_ESCAPE, Attachment, EmbeddingRecord, Entry, EntryLink, Reminder, like_escape
+from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.search import chunks as search_chunks, derived_is
+from tessellate.search import chunks as search_chunks, date_words, derived_is
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
+from tessellate.search import query_habits
 from tessellate.search import related_pass, rerank, search_manager, title_rank
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
@@ -727,7 +726,7 @@ def _title_terms(asked) -> list[str]:  # noqa: ANN001
     """The words of every `title:` the query carried, as match terms."""
     words: list[str] = []
     for value in asked.filters["title"]:
-        words.extend(word for word in query_understanding.search_terms(value) if word not in words)
+        words.extend(word for word in query_understanding.search_terms(value, numbers=True) if word not in words)
     return words
 
 
@@ -1050,7 +1049,8 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     if not words:
         # Reachable when a filter alone selected the row (`kind:document`
         # with no words). Saying so beats an empty line that reads like a bug.
-        words = ["matched your filters"]
+        #: A word of an unsegmented script is found as a substring, which bm25 does not score (`_substring_rows`).
+        words = [_explain_words(0.0, row, terms)[1] if _mentions(row, terms) else "matched your filters"]
     return words
 
 
@@ -1177,10 +1177,10 @@ def _plan_terms(q: str, asked) -> tuple:  # noqa: ANN001
     # `kind:document` to the index as the two words "kind" and "document",
     # which match nothing and turn a filter into an empty page.
     subject = asked.subject or ("" if (asked.has_operators or asked.has_range) else q)
-    terms = query_understanding.search_terms(subject)
+    terms = query_understanding.search_terms(subject, numbers=True)
     for phrase in asked.phrases:
         terms.extend(
-            word for word in query_understanding.search_terms(phrase) if word not in terms
+            word for word in query_understanding.search_terms(phrase, numbers=True) if word not in terms
         )
     return subject, terms
 
@@ -1233,7 +1233,7 @@ def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
     held = memberships.groups_bulk(session, ids)
     return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS
-            and wanted <= {n.casefold() for n in held.get(row["ref_id"], [])}]
+            and wanted <= {n.replace('"', "").casefold() for n in held.get(row["ref_id"], [])}]
 
 
 _COUNTED = {
@@ -1286,11 +1286,31 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
     if strict:
         #: Every word as a prefix and nothing looser: no "any of them", no typo fix, no meaning.
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
-    rows = _keyword_pass(session, terms, asked, wanted_kinds, space, depth)
+    rows, terms = _by_words(session, terms, asked, wanted_kinds, space, depth)
     rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
+
+
+def _by_words(session: Session, terms: list, asked, kinds: list, space, depth: int) -> tuple[list[dict], list]:  # noqa: ANN001
+    """The rows the words find, and the words that found them. Before any one word is enough: every word with its
+    numbers ("week 2"), every word without them, then every word with its slips put right, as chat's search does
+    ("gardn tools" listed whatever says "tools" under "Showing results for garden tools")."""
+    named = query_habits.without_lone_digits(terms)
+    words = named or terms
+    for tried in (terms, words) if words != terms else (terms,):
+        rows = _keyword_pass(session, tried, asked, kinds, space, depth, ("all", "prefix"))
+        if rows:
+            return rows, tried
+    fixed = search_manager._corrected_terms(session, words) if len(words) > 1 else words  # noqa: SLF001
+    if fixed != words:
+        rows = _keyword_pass(session, fixed, asked, kinds, space, depth, ("all", "prefix"))
+        if rows:
+            return rows, fixed
+    if terms and not named:
+        return [], terms  # "1:5:5" is not every note with a 5 in it
+    return _keyword_pass(session, words, asked, kinds, space, depth, ("any",)), words
 
 
 def _having(session: Session, rows: list, wanted_has: list) -> list:
@@ -1406,65 +1426,6 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
     return title_rank.listed([(scored, level) for scored, level in made if scored is not None])
 
 
-#: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.
-_LITERAL_TERM = re.compile(r'(-?)"([^"]+)"|(\S+)')
-#: Past this many terms a filter box is a paste, and every term still narrows: the rest are dropped.
-_LITERAL_TERMS_MAX = 24
-
-
-def _literal_terms(q: str) -> tuple[list[str], list[str]]:
-    """The words and phrases `q` must hold and the ones it must not, lowercased, as typed."""
-    wanted, unwanted = [], []
-    for sign, phrase, word in _LITERAL_TERM.findall(q[:2000])[:_LITERAL_TERMS_MAX]:
-        if word.startswith("-") and len(word) > 1:
-            sign, word = "-", word[1:]
-        term = (phrase or word).strip().lower()
-        if term and term != "-":
-            (unwanted if sign else wanted).append(term)
-    return wanted, unwanted
-
-
-def _like(column, term: str):  # noqa: ANN001, ANN202
-    return column.like(f"%{like_escape(term)}%", escape=LIKE_ESCAPE)
-
-
-def match_ids(session: Session, q: str) -> list[int] | None:
-    """Every live note whose text or tags hold each word and phrase of `q` as
-    written (any case, inside a word too: "oadmap" finds "roadmap", "zeta150"
-    finds "zeta1500") and none of its `-words` (INBOX 1525 review).
-
-    The Notes list's filter box is a literal text filter over the whole
-    bodies its rows only hold the start of, never a question: no dates
-    ("roadmap yesterday" asks for both words), no scopes, no stop words
-    dropped ("the" is a word). The same rule as the list's own substring
-    match, so the two agree on what each can see. Private notes are not read
-    here (the list matches them on their own text). None when `q` names no
-    term, so the caller keeps its own answer.
-    """
-    wanted, unwanted = _literal_terms(q)
-    if not (wanted or unwanted):
-        return None
-    query = select(Entry.id, Entry.content, Entry.tags).where(
-        Entry.is_private == False,  # noqa: E712
-        Entry.is_deleted == False,  # noqa: E712
-        Entry.is_board == False,  # noqa: E712
-        Entry.archived_at.is_(None),
-    )
-    #: SQLite's LIKE folds ASCII case only, so it narrows by the ASCII terms and Python's `lower` decides.
-    for term in (t for t in wanted if t.isascii()):
-        query = query.where(or_(_like(Entry.content, term), _like(Entry.tags, term)))
-    found = []
-    for entry_id, content, tags in session.execute(query):
-        try:
-            tag_text = " ".join(str(tag) for tag in json.loads(tags or "[]"))
-        except (TypeError, ValueError):
-            tag_text = ""
-        held = f"{content or ''} {tag_text}".lower()
-        if all(term in held for term in wanted) and not any(term in held for term in unwanted):
-            found.append(entry_id)
-    return sorted(found)
-
-
 def _asks_for_something(terms: list, asked) -> bool:  # noqa: ANN001
     return bool(terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.groups or asked.tag_count is not None or asked.has_range)
 
@@ -1474,6 +1435,12 @@ def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool
     whether `limit` decided how many rows were read (only a filter with no
     words reads `max(depth, limit)` rows; words read `depth` whatever is asked)."""
     asked = query_understanding.understand(q)
+    read = functools.partial(_ranked_as, session, q, ctx, limit, hybrid, kinds, depth)
+    return date_words.with_the_words(q, asked, read) if date_words.names_a_date(q, asked) else read(asked)
+
+
+def _ranked_as(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int, asked) -> tuple[list[Scored], list, bool]:  # noqa: ANN001
+    """`_ranked` for one reading of the query."""
     subject, terms = _plan_terms(q, asked)
     context = ctx or {}
     space = _search_space(session, context, asked)

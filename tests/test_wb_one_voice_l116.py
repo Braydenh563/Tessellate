@@ -22,7 +22,11 @@ def test_an_export_is_not_announced_twice():
 def test_gif_is_off_with_a_reason_when_there_are_no_pen_strokes():
     export = (JS / "whiteboard-export.js").read_text()
     assert 'unavailable: () => (wbFmtState.inkReplay?.strokes?.().length ? "" : "Needs pen strokes' in export
-    assert 'button.dataset.blocked === "1"' in export
+    # The formats are a list built once per opening (2026-12-22), so the reason itself turns the row
+    # off and stands in it, where it was a hover title alone.
+    rows = export.split("function wbExportFormatList(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'const why = format.unavailable?.() || "";' in rows and "button.disabled = Boolean(why);" in rows
+    assert "if (why) button.title = why;" in rows and "about.textContent = why ?" in rows
 
 
 def test_copy_group_ungroup_and_undo_use_the_live_region():

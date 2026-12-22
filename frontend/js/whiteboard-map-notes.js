@@ -22,20 +22,67 @@
     }
   };
 
+  //: A note's text written from a board goes only over the text it was read as (`wrote`), so
+  //: a step or panel from before a link rename or another window's edit never puts old words
+  //: back. `{ was, now }` as stored, or null when the note was left.
+  async function wbWriteNoteText(entryId, content, wrote) {
+    const put = (base) => apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
+    const current = await apiJson(`/entries/${entryId}`);
+    if (wrote !== undefined && current.content !== wrote) {
+      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => put().then(() => loadEntries()));
+      return null;
+    }
+    const saved = await put(current.content_hash);
+    return { was: current.content, now: saved.content };
+  }
+  wbMapOpenNote.write = wbWriteNoteText;
+
+  //: A card's words saved over the text its editor opened on (`opened`, its note). A newer
+  //: text asks: "mine" saves over it, "theirs" shows it, "Not now" keeps the typed words.
+  //: `{ was, now }` when saved, `{ now }` for theirs, `{ held }` (the newer text) for Not now.
+  async function wbSaveCardText(opened, id, text) {
+    let base = opened.content_hash;
+    let was = opened.content;
+    for (;;) {
+      try {
+        const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: text, base_hash: base }) });
+        return { was, now: saved.content };
+      } catch (error) {
+        if (!isEditConflict(error)) throw error;
+        const current = error.detail.current;
+        const answer = await editConflictPrompt({ noun: "note", mine: text, theirs: current.content || "" });
+        if (answer !== "mine") return answer === "theirs" ? { now: current.content } : { held: current.content };
+        base = current.content_hash;
+        was = current.content;
+      }
+    }
+  }
+  wbMapOpenNote.saveCard = wbSaveCardText;
+
+  //: A board history step that puts a note's words back.
+  wbMapOpenNote.unstep = async (entry, to) => {
+    const done = await wbWriteNoteText(entry.entryId, entry.content, entry.wrote);
+    if (done) to.push({ action: "note", entryId: entry.entryId, content: done.was, wrote: done.now });
+    await refreshEntries([entry.entryId]);
+  };
+
   //: Save a note node's text to the notebook: one Undo step on the notebook's
   //: history, the cards refreshed, and the map's labels re-read so the node
   //: carries the note's new first line.
   wbMapOpenNote.save = async (entryId, before, after) => {
     //: On the board's own history, where Ctrl+Z is read while a board is open.
-    const write = (content) => async () => {
-      await apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content }) });
+    const write = async (content, wrote) => {
+      const done = await wbWriteNoteText(entryId, content, wrote);
+      if (!done) return null;
       await refreshEntries([entryId]);
       await wbRefreshMapState();
       renderWhiteboardNow();
+      return done;
     };
     try {
-      await write(after)();
-      wbPushCall("Edited a note from the map", write(before), write(after));
+      const done = await write(after, before);
+      if (!done) return;
+      wbPushCall("Edited a note from the map", () => write(done.was, done.now), () => write(done.now, done.was));
       wbAnnounce("Note saved.");
     } catch (err) {
       toast(err.message || "That note could not be saved.", true);
@@ -232,13 +279,18 @@
         noteMark.setAttribute("aria-label", "Open the note behind this topic");
       }
     }
+    wbMapPaintLinkMark(node, data);
+  }
+
+  function wbMapPaintLinkMark(node, data) {
     const href = typeof data.link === "string" ? data.link : "";
     const link = wbMapCache.part(node, "link", Boolean(href));
     if (link) {
       link.hidden = !href;
       if (href) {
-        link.title = `Open ${href}`;
-        link.setAttribute("aria-label", `Open the page this topic links to`);
+        const app = href.startsWith("#/");
+        link.title = `Open ${app ? appAddressLabel(href) : href}`;
+        link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");
       }
     }
   }
@@ -255,6 +307,7 @@
 
   function wbMapOpenLink(d) {
     const href = d.data?.link;
+    if (href && routeEntry(href)) return wbItemLink.open(href);
     if (!href || !WB_MAP_LINK_SCHEMES.test(String(href).trim())) {
       toast("That topic's link is not a web address.", "info");
       return;

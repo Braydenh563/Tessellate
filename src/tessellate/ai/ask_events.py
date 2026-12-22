@@ -7,29 +7,30 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, ask_slot
+from tessellate.ai import ask_claim, ask_compare, ask_field, ask_focus, ask_sentence, ask_shape, ask_slot
 
 
-def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None) -> list[dict] | None:  # noqa: ANN001
+def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None, frame_of=None) -> list[dict] | None:  # noqa: ANN001
     """`said` as the turn's events, with a model or none (CHAT_PLAN decision 75): the answer, the note
     it quoted as its grounding, and the frame before with that note leading, so the next "it" is the
-    same subject."""
+    same subject. `frame_of`: the composer's frame of a question read once, handed in by the chat route
+    (this module does not reach into the composer, tests/test_composer_boundary.py)."""
     from tessellate.ai import grounding
 
     text = ask_focus.said(session, question, history, now)
     frame = ask_focus._framed(history)
-    if not text and words is None:
+    if not text and (words is None or frame_of is None):
         return None
     if not text:
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
-        judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words)
+        readers = (ask_compare, ask_shape, ask_claim, ask_field, ask_sentence, ask_slot)
+        judged = next((found for reader in readers if (found := reader.said(session, question, now, words))), None)
         if judged is None:
             return None
-        text, frame = judged[0], {"note_ids": [judged[1]], "subject": judged[2], "refs": []}
-    led, quote = _LINKED.search(text), _QUOTED.search(text)
-    rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []
-    if led:
+        text, frame = judged[0], frame_of(question, judged[1], judged[2])
+    rows = _rows(text)
+    if rows:
         frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
     cited = [{"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if rows else []
     return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
@@ -38,3 +39,17 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
 #: The note an answer names (`_cited`) and the sentence it quotes, read back for the grounding row.
 _LINKED = re.compile(r"\]\(#/notes/(\d+)\)")
 _QUOTED = re.compile(r"“([^”]+)”")
+#: A line shown as the note wrote it: a quoted line or a list item.
+_SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
+
+
+def _rows(text: str) -> list[dict]:
+    """The grounding rows of an answer: each sentence it quotes with the note named after it, else the lines it shows."""
+    led = [int(i) for i in _LINKED.findall(text)]
+    quoted = _QUOTED.findall(text)
+    if not led:
+        return []
+    if quoted:
+        return [{"note_id": i, "sentence": q} for i, q in zip(led, quoted, strict=False)]
+    shown = [m["said"] for m in _SHOWN.finditer(text)]
+    return [{"note_id": led[0], "sentence": s} for s in shown or [text]]

@@ -31,6 +31,15 @@ class Due:
         return self.today + self.overdue
 
 
+def wall(moment: datetime, now: datetime) -> datetime:
+    """A stored moment on `now`'s own clock, as a naive wall time. The day a reminder
+    falls on is the person's: read in UTC, an evening in New York counted today's as
+    overdue and "due at 6pm" as 11pm. A `now` with no zone is on the rows' own clock."""
+    if now.tzinfo is None:
+        return _naive(moment)
+    return (moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)).astimezone(now.tzinfo).replace(tzinfo=None)
+
+
 def _naive(moment: datetime) -> datetime:
     return moment.astimezone(timezone.utc).replace(tzinfo=None) if moment.tzinfo else moment
 
@@ -39,18 +48,18 @@ def _get(row, key: str):  # noqa: ANN001, ANN202
     return row.get(key) if isinstance(row, dict) else getattr(row, key, None)
 
 
-def day_of(row) -> date | None:  # noqa: ANN001
+def day_of(row, now: datetime) -> date | None:  # noqa: ANN001
     """The day an open reminder is due, or None for a done one or one with no time."""
     due = _get(row, "due_at")
     if _get(row, "done") or not isinstance(due, datetime):
         return None
-    return _naive(due).date()
+    return wall(due, now).date()
 
 
 def of(rows, now: datetime) -> Due:  # noqa: ANN001
     """The counts for `rows` (reminder objects or dicts) at `now`."""
-    today = _naive(now).date()
-    days = [d for r in rows if (d := day_of(r)) is not None]
+    today = wall(now, now).date()
+    days = [d for r in rows if (d := day_of(r, now)) is not None]
     return Due(today=sum(d == today for d in days), overdue=sum(d < today for d in days), later=sum(d > today for d in days))
 
 

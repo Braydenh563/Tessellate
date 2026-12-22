@@ -54,6 +54,13 @@ SETTING_NAMES = (
     ("personas", r"(?:using )?(?:the )?personas?(?: voices?)?"),
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
+#: `app_howto.standalone` ("how do I make a mind map" names its own process), set when app_howto is imported (Chat's
+#: route does), for the composer's lists, which then leave the question to the Guide (L-chat-1907).
+def standalone_howto(question):  # noqa: ANN001, ARG001
+    """Replaced by `app_howto.standalone` when that module is imported."""
+    return False
+
+
 #: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
 #: Settings `setting_asks` reads (web search is a server pref with its own card), so "turn off web search" is not a phone verb either.
 SETTING_WORDS = "|".join([*(pattern for _key, pattern in SETTING_NAMES), r"web ?search(?:ing)?"])
@@ -558,7 +565,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     #: "what can the reminders tab do": about the part, Help's (L-chat-256), not a list of them.
     #: The checklist lines of the notes (L-general-1007), not the reminders the line below calls tasks.
     ("list_tasks", r"\bchecklist (?:tasks|items|boxes)\b|\btasks\b.*\b(?:in|across) my notes\b"),
-    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b"),
+    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b|\b(?:rename|delete|remove) the .+ task\b|\b(?:set|change) the priority of the .+ task\b"),
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
     #: The Atlas names, not the notes that mention them (L-chat-1652); "who is Sam" is the entity card's, not a list.
@@ -675,3 +682,7 @@ def act_topic(intent: str) -> dict:
         "badge": {"label": "Chat", "tab": "chat"},
         "body": f"Say it in Chat: “{act.example}”. {act.help}",
     }
+
+
+#: Said when a reminder is asked for with no words and no time; the reply that follows is read as both.
+ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."

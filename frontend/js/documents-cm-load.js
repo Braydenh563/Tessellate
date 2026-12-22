@@ -459,15 +459,17 @@
     //: **A long file opens without its grammar** (L-documents-1340): the first Lezer parse of a 5,000-line file ran inside the open's task (51 to 88 ms). Built empty here, the language is one reconfigure a task later, and the parse then runs on its own 20 ms budget and the idle worker's slices.
     const deferLanguage = text.length > DOC_LANGUAGE_DEFER_CHARS && docView !== "plain";
     docCmLanguageKey.grammarLate = deferLanguage;
+    //: Named before the state is built: the breakpoints' field reads it as it is made, and a document coming back with its
+    //: history got the last document's (none), which the next key then wrote over its own.
+    docHistoryOwner = id;
     let state = null;
     if (kept && kept.doc === text && field) {
       try {
         state = CM.state.EditorState.fromJSON(kept, { extensions: docCmExtensions(CM) }, { history: field });
       } catch { state = null; }
     }
-    docHistoryOwner = id;
     docResetCount += 1;
-    docCmView.setState(state || CM.state.EditorState.create({ doc: text, extensions: docCmExtensions(CM) }));
+    docCmView.setState(state || CM.state.EditorState.create({ doc: text, selection: { anchor: docFrontmatterParse.bodyStart(text) }, extensions: docCmExtensions(CM) }));
     docCmStateBuilt();
     if (deferLanguage) {
       //: The flag holds until then, so the open's own syncs (`docCmSyncFileType`) see the compartment as what it is and send nothing.
@@ -543,6 +545,8 @@
     //: watched too, so a prompt that turns into a real lock still purges.
     //: Kept (audit 1028 D37), and let go before a second one is made.
     docWatchLock.observer?.disconnect();
+    //: Lock loads the page afresh, so the editor can arrive while the lock screen still fades over a document opened after the password: that lock is spent.
+    docWatchLock.locked = !overlay.classList.contains("hidden") && overlay.dataset.mode !== "prompt";
     docWatchLock.observer = new MutationObserver(() => {
       if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));
       if (overlay.dataset.mode === "prompt") return;

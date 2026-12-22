@@ -96,10 +96,11 @@ def test_the_control_exists_and_says_what_it_will_do():
     )
 
 
-def test_the_picker_still_groups_only_when_both_kinds_are_there():
+def test_the_picker_groups_by_the_kinds_that_are_there():
     """The other half of the decision, so a later change cannot quietly make
-    every board list carry a heading that says nothing."""
-    assert "mapsPresent && boardsPresent" in WHITEBOARD_JS, (
-        "the board picker no longer gates its optgroups on both kinds being "
-        "present, or the check has been renamed"
-    )
+    every board list carry a heading that says nothing. A lone group said nothing
+    while each row began "Mind map · "; since the design pass of 2026-12-22 a row is
+    its name and an icon, so the group is where the kind is said in words, and only
+    a kind with no board has no group."""
+    assert 'if (!boards.some((b) => (b.type === "map") === (key === "map"))) continue;' in WHITEBOARD_JS
+    assert "opt.textContent = board.title;" in WHITEBOARD_JS

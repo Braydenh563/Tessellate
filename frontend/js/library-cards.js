@@ -158,7 +158,6 @@ function libraryCard(item) {
   // The 2-line clamp above cuts a long title off mid-word with no way to read
   // the rest short of opening the card, a native tooltip costs nothing.
   title.title = cleanTitle;
-  top.append(icon, title);
   if (item.pinned) {
     //: **The same flag means two different things here**, and this card is
     //: the one place both kinds land side by side. A pinned *chat* is kept at
@@ -170,8 +169,11 @@ function libraryCard(item) {
     setLabel(pin, isChat ? "ph:push-pin" : "ph:star");
     if (!isChat) pin.firstElementChild?.classList.add("star-fill");
     pin.title = isChat ? "Pinned" : "Favourite";
-    top.appendChild(pin);
+    pin.className = "library-card-pin";
+    //: Inside the title, before its words, so a card and a row both keep it beside the name they are about.
+    title.prepend(pin);
   }
+  top.append(icon, title);
   card.appendChild(top);
 
   // A chat's title *is* its first question, so its preview would be the same
@@ -189,6 +191,8 @@ function libraryCard(item) {
   //: card whose words are all in its title gets two more lines of title
   //: (`.library-card-whole`), so a one-sentence note is read to its end.
   card.classList.toggle("library-card-whole", !shownPreview && cleanTitle !== item.title);
+  //: In Rows a title with no preview takes the preview's column too.
+  card.classList.toggle("library-card-bare", !shownPreview);
   if (shownPreview) {
     const preview = document.createElement("p");
     preview.className = "library-card-preview";
@@ -530,7 +534,7 @@ onSurface("library", () => {
     }
     closeBinnedReader();
     loadLibrary();
-    loadEntries();
+    refreshEntries([id]);
   });
 });
 onSurface("library", () => {

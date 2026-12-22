@@ -111,10 +111,9 @@ MID_TOPICS.extend(
                 "capture) is kept on this device rather than lost, and is sent by "
                 "itself when the server is back. It sits at the top of the notes "
                 "list as a card marked Waiting to save, and a notice above Capture "
-                "counts what is waiting, with Try now to send it at once. A note "
-                "sent twice is still saved once. An edit left unsaved in a note's "
+                "counts what is waiting, with Try now to send it at once. A note sent twice is still saved once. An edit left unsaved in a note's "
                 "form is kept on this device too: after a reload or a closed "
-                "window, a message offers Open them to carry on. A document's "
+                "window, a message offers Open them to carry on; a private note's edit is kept sealed with the notebook instead. A document's "
                 "last words before a reload are kept the same way, and Put them "
                 "back returns them when that document opens. On a board, a drawing, shape, card, new note card (a card's arrow or a branch, with its note), "
                 "text box, picture, picture change or move made while the server is away stays put (new ones faded) and is sent once it is back, while the tab is open."
@@ -148,8 +147,8 @@ MID_TOPICS.extend(
                 "search models", "model for the chat tab", "switch the model", "which model",
             ),
             "body": (
-                "The model picker beside the Chat, Ask and Writing boxes opens with a "
-                "search, then Pinned and Recent models, then one row per source "
+                "The model picker (in Chat, the gear under the box, or the model's name in the "
+                "header; in Ask and Writing, beside the box) opens with a search, then Pinned and Recent models, then one row per source "
                 "with its count (On this computer, 4 models): press a row to fold "
                 "or open it. Every model has a pin that lifts it to the top. The "
                 "arrows move, Enter chooses (in the search, the first match) and "
@@ -165,7 +164,7 @@ MID_TOPICS.extend(
                 "group chats", "group my chats", "tidy my chats", "fork tree", "forks of a chat", "branch icon",
             ),
             "body": (
-                "The Chats list beside the chat shows your latest saved chats. "
+                "The Chats list beside the chat shows your latest saved chats, under New chat. "
                 "The search box above it finds a chat by its title or by anything "
                 "said in it and lists up to 32 matches. The sort and group button beside it sorts by Recent, "
                 "Oldest, Name or Most messages, groups by day or week or shows One list, and "
@@ -353,6 +352,7 @@ MID_TOPICS.extend(
                 "tags used once", "look alike tags", "near duplicate", "duplicate notes",
                 "find duplicates", "uncategorised", "short notes", "empty notes",
                 "old reminders", "stale reminders", "without the ai", "without ai",
+                "sort into categories", "sort my notes", "organise my notes", "organize my notes", "no category",
                 "bulk", "housekeeping", "apply automatically",
                 "categories that overlap", "category names", "similar categories",
                 "patterns", "confirm a pattern", "not right", "wrong pattern", "insight",
@@ -369,7 +369,8 @@ MID_TOPICS.extend(
                     "links (Remove links), Tags Atlas added (tags written by Atlas or a background pass, "
                     "never changed by you, that fit their note poorly; Remove tags), Tags used once (Remove "
                     "tags), Tags that look alike (Merge tags), Notes without a category (Move notes, to the "
-                    "category their words point to), Near-duplicate notes (Merge notes), Categories that "
+                    "category their words point to; Sort into categories, also in the command palette, "
+                    "groups them into named categories you can rename or untick), Near-duplicate notes (Merge notes), Categories that "
                     "overlap (Merge categories), Category names (Rename), Empty or very short notes (Move to "
                     "bin) and Reminders long past (Mark done). Each review's description says what its button"
                     " will change. A row's cross dismisses it for good (Undo restores it). Tick the rows "
@@ -377,9 +378,7 @@ MID_TOPICS.extend(
                     "Undo puts the batch back, from the toast, Ctrl+Z or Recent runs. Apply automatically "
                     "runs a review after each note is filed; merging, renaming, binning and removing tags "
                     "used once never run on their own. Links to explain also has Add reasons to all in the "
-                    "background, a job you can stop in Settings, Background tasks. The command palette and "
-                    "Tools and features open Tidy too, and new links already say what their notes share when "
-                    "they can. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
+                    "background, a job you can stop in Settings, Background tasks. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
                     " September), each with Confirm, which keeps it as your own word from then on, and Not "
                     "right, which never shows it or anything like it again;"
                 )
@@ -581,8 +580,8 @@ MID_TOPICS.extend(
                 "place; New folder makes one. Duplicates appears when the same "
                 "address is saved twice (a www, a trailing slash or tracking marks "
                 "do not make it different) and Keep one of each deletes the extra "
-                "copies. Selecting several offers Move to folder, Mark read and "
-                "Pin; pinned links lead every order but By site, and every delete "
+                "copies. Pin is in a link's menu; selecting several offers Move to folder, "
+                "Mark read and Pin; pinned links lead every order but By site, and every delete "
                 "has Undo. In a note or document, the / menu's Bookmark link "
                 "inserts a saved bookmark as a link. The ... menu's Import "
                 "bookmarks file adds the links of a file your browser exported, "
@@ -652,19 +651,23 @@ MID_TOPICS.extend(
                 "pinch to zoom", "swipe pictures", "download a picture",
                 "open in a new tab", "picture details", "copy an image", "copy image",
                 "copy a picture", "save a picture",
+                "play a video", "where is this picture used",
             ),
             "body": (
                 "A picture or file opens in the viewer. The bar at the top names "
-                "it and says where you are (2 of 5), with Copy text when it has "
-                "a reading, Download, Open in a new tab, Details (the size, the "
-                "caption and the text read off it, shown or hidden), the '?' "
-                "and the ⋯ (rename, delete, see the text on the page). The bar at "
-                "the foot zooms: out, in, back to fit, 1:1 for actual size, and "
+                "it and says where you are (2 of 5), with Download, Details, the ⋯ "
+                "and Close. Details opens a panel beside the file (under it on a "
+                "phone): its size, when it was added, where it is used, your mark, "
+                "the caption and the text read off it. The ⋯ has the rest: copy the "
+                "picture or its text, export the text, open in a new tab, describe "
+                "or read it with AI, see the text on the page, rename and delete. "
+                "The foot zooms: out, in, back to fit, 1:1 for actual size, and "
                 "Rotate; the percentage between out and in is a field: type 150 and Enter, "
                 "or open its arrow for 25 to 400 and Fit. A PDF adds its page stepper, and its 'Page 3 of 12' "
                 "is a field too: type 7 and Enter to jump to page 7, or open its arrow for a list of pages. "
                 "On a trackpad, pinch to zoom. With more than one file a "
-                "filmstrip above it jumps to any of them. Scroll zooms where the "
+                "filmstrip beside it jumps to any of them. A video or a sound file "
+                "plays here. Scroll zooms where the "
                 "pointer is, drag moves a zoomed picture, double-click switches "
                 "between fit and actual size. Keys: Left and Right, plus and "
                 "minus, 0, 1, R, I, Ctrl+C (copy the picture), Escape. Right-click a picture here, "
@@ -740,7 +743,9 @@ MID_TOPICS.extend(
                 "Under a finished answer, Chat and Ask both offer Next questions. A question sent from one of them shows a Follow-up of line above it: each earlier question in the chain, as a link. In "
                 "Chat a link scrolls to that question and lights it; in Ask, which shows one answer at a time, it opens that earlier answer under the line, and a second press folds it. The line is saved "
                 "with the chat, so it is there when the chat is reopened. A question you type yourself starts a new chain. A short follow-up you type (what about running?, and Oppenheimer?, the second "
-                "one) is answered like a first question; no, the data structures one stays chosen for the next shorter; and tell me more, once everything is said, says that is all your notes hold. When "
+                "one) is answered like a first question; no, the data structures one stays chosen for the next shorter; and tell me more, once everything is said, says that is all your notes hold. After a trip, when do we leave?, how "
+                "long is it? and how much will it cost? are asked of that trip's note; who owns it?, and the to-do list? and the second one work the same way, and where did you get that? names the note. "
+                "Remind me to call him keeps the name of the person you were asking about. When "
                 "one word means two things in your notes (python the code, python the snake), the answer takes the newer and offers one chip for the other. A question the answer itself suggests (ask me "
                 '"...", Try "...") joins them, and its quoted words in the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your own most used categories and '
                 "tags. A chip that reads Open “title” opens that note or document at once, with or without a model, and so does typing it. With a note open, a hello, what is next, or an answer drawn on "
@@ -772,7 +777,7 @@ MID_TOPICS.extend(
                 "Why this answer, inside Evidence, opens the lines that "
                 "made it, each with the seconds since you asked: what the "
                 "question was read as, what was searched and how many notes "
-                "matched, who wrote it (Atlas from your notes with no model, "
+                "matched, how much of each a model was sent, who wrote it (Atlas from your notes with no model, "
                 "or the model by name, and whether it was handed the app's "
                 "own answer as a fact), the shape it took, how many of the "
                 "matching notes it cites, and how long it took. "
@@ -948,7 +953,7 @@ MID_TOPICS.extend(
                 "(chat and filing, bigger machines, search, images, reading "
                 "text), each with its size on disk, the memory it asks for, what "
                 "it is good at and whether it fits this computer, and one "
-                "starting pick per group. A line above the cards shows the "
+                "starting pick per group. Tiles above the cards show the "
                 "memory, free memory and graphics card it detected, and Edit "
                 "corrects them when they are wrong; the badges use the "
                 "corrected numbers and the memory free now. One button downloads it (it waits until Ollama is "
@@ -1049,27 +1054,27 @@ MID_TOPICS.extend(
                 "forget panel position",
             ),
             "body": (
-                "On a computer with a mouse, any panel "
+                "With a mouse, any panel "
                 "with a title row (the agent, Find anything, Statistics, Settings "
                 "and the rest) can sit where you want it: drag its head to move it "
-                "and drag any edge or corner to resize it from that side. "
-                "The head always stays on screen, and the content scrolls inside "
-                "when the panel is small. A moved or docked panel drops the backdrop, "
+                "and any edge or corner to resize it. "
+                "The head always stays on screen, and the content scrolls inside. "
+                "A moved or docked panel drops the backdrop, "
                 "so the app beside it works. A click outside shuts a centred "
                 "panel not typed in. Each panel remembers its place and size "
                 "on this computer; Settings, Appearance, Panels open where you left "
                 "them, is the switch (off, every panel opens in the middle), and "
-                "the arrow button in a head names it. That button (Put back in "
-                "the middle), a double-click on the head or Home puts a panel back. A "
-                "double-click on the corner mark puts only the size back. A saved "
-                "place that no longer fits opens in the middle. "
+                "the window button in a head (Panel position) opens a menu: dock "
+                "left, right or bottom, fill the window, put back in the "
+                "middle, as a double-click on the head does, or turn remembering off. A "
+                "double-click on the corner mark puts only the size back. "
                 "Drag the head to a screen edge to dock it: a faint outline shows "
                 "the zone, and letting go fills it (the left or right half, the "
                 "bottom half, a quarter at a bottom corner or the top left and "
                 "right, or the whole window at the top middle). A panel docked to "
                 "the left or right half also moves the app aside, so the page "
-                "fills the space beside it; the columns button in the panel's "
-                "head, or Settings, Appearance, Move the app aside for a docked "
+                "fills the space beside it, and dragging the dock's inner edge sets "
+                "how deep it is; Move the app aside in that menu, or Settings, Appearance, Move the app aside for a docked "
                 "panel, turns that off (a corner dock and a panel with room "
                 "short of 640 pixels beside it never move the app). A head reads: "
                 "its buttons, help, more, minimise, Close. The minus "
@@ -1098,8 +1103,8 @@ MID_TOPICS.extend(
                 "the page so a focused control stays in view. Settings, Keyboard "
                 "shortcuts has Single-key shortcuts: turn it off so speech input "
                 "or a stray key cannot set off m, / or ? and the other keys with "
-                "no Ctrl or Alt. A toast steps aside, fading and letting clicks "
-                "through, while the focused control is under it. For a screen "
+                "no Ctrl or Alt. A toast moves clear of the field in use, Send and the page title; with no room it "
+                "fades and lets clicks through. For a screen "
                 "reader every tab has one main landmark, editors and panels have "
                 "names, and resize grips say how wide a panel is. After Notes or "
                 "the Library loads or you filter it, one polite line says how "
@@ -1107,7 +1112,7 @@ MID_TOPICS.extend(
                 "Appearance has High contrast, Motion, Interface animations, "
                 "Text size and Zoom. Every slider's number is a field: Tab to it, "
                 "type a value, Enter applies it, Esc puts it back, and the arrow "
-                "keys step it (Shift for ten)."
+                "keys step it (Shift for ten). A message's buttons are one Tab stop: Left, Right, Home and End move among them."
             ),
             "badge": {"label": "Appearance", "section": "appearance"},
         },
@@ -1163,15 +1168,15 @@ MID_TOPICS.extend(
                 "text size for some words", "different font for some words", "colour some words", "highlight colour on a board",
             ),
             "body": (
-                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
+                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open what this card shows, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
-                "corner. A text box (T) is words on the board, with no fill and a "
-                "faint dashed edge. Select a sticky and its bar starts with a Paper "
+                "corner. A text box (T) is words on the board, with no fill and no edge; a "
+                "dashed one shows while it is empty, pointed at or selected. Select a sticky and its bar starts with a Paper "
                 "button that drops down seven papers (yellow, orange, pink, purple, blue, green, grey); any other "
                 "colour, and a text box's own fill or edge, are under the bar's ... "
                 "menu, Box. The folded corner can be switched off for one note (Format "
                 "panel, Folded corner) or as the board's default (View, Folded sticky "
-                "corners). The Format panel's Fill opacity (0, 25, 50, 75, 100) makes a "
+                "corners). Opacity under Fill in the Format panel (0 to 100) makes a "
                 "sticky's or text box's fill solid or see-through. Each change is one Undo step. Typing in either, / offers "
                 "lists, a to-do, headings, links and an emoji, and [[ links a note. "
                 "To format part of the text while typing, select words: the "
@@ -1181,7 +1186,7 @@ MID_TOPICS.extend(
                 "selected words only, kept in the text as {{size=24|words}}; its "
                 "last button opens the Format panel's Text tab for the whole box. "
                 "The box keeps "
-                "markdown and shows it rendered once you finish (Format panel, "
+                "markdown and shows it rendered once you finish (the bar's ... menu, "
                 "Rendered markdown, to see the marks)."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1282,12 +1287,12 @@ MID_TOPICS.extend(
                 "greyed and the line beside it goes there), and input() (prompt() in JS) reads its "
                 "lines from the panel's Input box. HTML, CSS (over a sample page), "
                 "SVG and a p5.js sketch (New from a template, p5.js sketch) show as "
-                "a page, and a CSV or TSV as a read-only table (Run, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "
+                "a page, and a CSV or TSV as a read-only table (Preview, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of only "
                 "tests (describe, it and expect in JavaScript or TypeScript; "
                 "unittest or test_ functions in Python) runs its tests, each "
-                "listed with its time and a failure underlined on its line; Run "
-                "tests in the panel asks for them. The palette has Run the "
-                "selected lines and Run the cell at the caret (between # %% "
+                "listed with its time and failures underlined; beside a "
+                "program, only Run tests runs them. The palette runs the "
+                "selected lines and the cell at the caret (between # %% "
                 "markers). Stop ends a run; one still going after two seconds is "
                 "listed in Activity, whose Stop ends it too. Beside Output, "
                 "Problems lists every underline and Tests each test; the Console "
@@ -1307,7 +1312,8 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Grid edits a CSV or TSV as cells: Tab and the arrows move, Enter goes down, "
-                "Add and Delete row and column act on the cell you are in, and Ctrl+Z undoes. "
+                "Add and Delete row and column act on the cell you are in (Delete is in the "
+                "bar's ⋯ menu), and Ctrl+Z undoes. "
                 "A column's name sorts the view (A to Z, Z to A, then the file's own order) "
                 "and never changes the file; the column's ⋯ menu has Sort the file, which "
                 "rewrites the rows and can be undone. Filters adds a box under each name that "
@@ -1344,7 +1350,7 @@ MID_TOPICS.extend(
                 "continues and Shift+F5 stops; the same five are buttons at the "
                 "top of the tab. An error nothing catches stops on the line that "
                 "raised it, with its traceback and the frame's variables. A Python "
-                "file of tests, and a JavaScript or TypeScript one, debugs through its tests: a breakpoint inside one "
+                "file of only tests, and a JavaScript or TypeScript file with tests, debugs through its tests: a breakpoint inside one "
                 "stops there, and the Tests tab lists each result. Python's "
                 "input() asks in the panel mid-run. Python debugging needs a window "
                 "that gives SharedArrayBuffer (the app's own does); JavaScript is "
@@ -1382,8 +1388,8 @@ MID_TOPICS.extend(
                 "links to Settings. Explain, Write tests, Refactor and the selection "
                 "bar's Ask row (Ctrl+J) stay on screen, disabled, and a press says why. "
                 "The Snippets tab lists the "
-                "built-in library and your own snippets, this file's language "
-                "first (Show every language for the rest); the search matches "
+                "built-in library and your own snippets: Yours first, then this file's "
+                "language (Show every language for the rest); the search matches "
                 "names, tags and languages, and #io matches the tag io. A row "
                 "inserts at the caret, or drag a row into the text and it lands where a "
                 "bar shows; one Ctrl+Z takes it out; built-in rows "

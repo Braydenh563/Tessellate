@@ -72,7 +72,9 @@ def test_the_status_bar_picks_the_code_line_the_way_the_chord_guard_does():
     block = _function(DOCS_JS, "renderDocCounts")
     assert "docIsCodeFile()" in block and "docCodeCountsText(" in _function(DOCS_JS, "renderDocCodeCounts")
     # docIsCodeFile is the previewable test docProseChord makes, less the
-    # prose-like txt and csv, which keep their word counts.
+    # prose-like txt and csv; a csv takes the line counts by its own name (the
+    # design pass, 2026-12-22: a table said "4 words, under a min").
+    assert 'docFileType().ext === "csv"' in block
     assert "!type.previewable" in _function(DOCS_JS, "docIsCodeFile")
     assert "previewable" in _function(DOCS_JS, "docProseChord")
 
@@ -140,10 +142,10 @@ def test_the_printed_code_is_monospaced_with_numbers_and_keeps_a_line_whole():
 def test_the_recording_waveform_is_taller_than_a_touch_target_and_stays_on_tokens():
     css = _css("meetings-lazy.css")
     rule = re.search(r"\n\.recording-wave \{[^}]*\}", css).group(0)
-    assert "height: calc(var(--control-h-touch) * 1.6)" in rule
+    #: One height at every width since 2026-12-22 (it was 1.6 wide, 1.2 on a phone): the name and its facts beside it.
+    assert "height: calc(var(--control-h-touch) * 1.2)" in rule
+    assert css.count("\n  height: calc(var(--control-h-touch)") == 1
     assert not re.search(r"height:\s*\d+px", rule)
-    phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.recording-wave \{[^}]*\}", css)
-    assert phone and "calc(var(--control-h-touch) * 1.2)" in phone.group(0)
 
 
 def test_zip_and_slides_rows_follow_the_file_type_l_documents_2128():

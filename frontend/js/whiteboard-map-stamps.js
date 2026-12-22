@@ -382,7 +382,7 @@
 
   function wbAiItemText(kind, item) {
     if (kind === "object") return String(item.data?.content || "").trim();
-    if (kind === "node") return (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === item.entry_id)?.content?.trim().slice(0, 300) || "";
+    if (kind === "node") return (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === item.entry_id && !e.is_private)?.content?.trim().slice(0, 300) || "";
     const parsed = wbSketchParsedData(item);
     return typeof parsed?.label === "string" ? parsed.label.trim() : "";
   }

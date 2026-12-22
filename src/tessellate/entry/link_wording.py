@@ -40,6 +40,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from tessellate.core.sentence_end import SENTENCE_END
+
 #: A reason longer than this reads as a paragraph in a tooltip.
 MAX_CHARS = 80
 
@@ -341,7 +343,7 @@ def _clues(a: PairNote, b: PairNote, counts: Counts) -> list[str]:
 #: The quoted pair's two sentences are cut to this many characters each, so
 #: both fit the reason's cap; a cut is marked and is always the line's start.
 PAIR_QUOTE = 31
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE_END = re.compile(SENTENCE_END + r"\s+|\n+")
 
 
 def _sentences(text: str) -> list[str]:

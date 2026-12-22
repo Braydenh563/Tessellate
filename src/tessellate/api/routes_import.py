@@ -32,7 +32,8 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, filing_background, import_report, manager
+from tessellate.entry import app_import, export_folder, filing_background, import_report, importer, manager
+from tessellate.entry.cleantext import import_path
 
 #: Files in one request: a vault picked as a folder is many files.
 MAX_FILES = 5000
@@ -171,17 +172,32 @@ def _summary(written: dict, label: str) -> str:
 
 
 def _excluded(text: str) -> set[str]:
-    """The keys the preview's person unticked: a JSON list, refused whole when
-    it is anything else, before a byte is read or written."""
-    if not text:
-        return set()
     try:
-        keys = json.loads(text)
-    except ValueError:
-        keys = None
-    if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
-        raise HTTPException(status_code=422, detail="The list of notes to leave out did not read.")
-    return set(keys)
+        return importer.unticked(text)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="The list of notes to leave out did not read.") from exc
+
+
+@router.post("/import/markdown/preview")
+def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get_session)) -> dict:
+    """The notes in the picked zips, for the preview: the browser reads a loose .md itself, a zip it cannot."""
+    from tessellate.api import routes_settings_transfer as transfer
+
+    rows, more, skipped = [], 0, []
+    known = transfer._already_imported(session)
+    try:
+        for name, text, refusal, key in importer.markdown_files(files, transfer.MAX_IMPORT_BYTES):
+            meta, body = ({}, "") if refusal else transfer._parse_frontmatter(text)
+            if not body.strip():
+                skipped.append(f"{name}: {refusal or 'empty'}")
+            elif len(rows) >= importer.PREVIEW_ROWS:
+                more += 1
+            else:
+                already = transfer._already_in(session, known, meta, body, import_path(name, "imported.md"))
+                rows.append(importer.preview_row(key, name, body, already))
+    except importer.TooManyNotes as exc:
+        raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
+    return {"notes": rows, "more": more, "skipped": skipped[:50]}
 
 
 def _refuse_open_private_while_locked(source: str, notes: list) -> None:

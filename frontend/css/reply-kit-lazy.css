@@ -689,8 +689,8 @@ button.reply-by {
      lets the invisible hit area reach the target floor (L-ui-modernisation-352). */
   overflow: clip;
   overflow-clip-margin: padding-box calc((var(--target-min) - 1.5rem) / 2);
-  /* Painted 24px, not 20 (L-chat-2224: the audit measured 173x20 and 148x20 on touch); a touch pointer paints the
-     whole floor, since the clipped overhang did not reach it there. */
+  /* Painted 24px, not 20 (L-chat-2224: the audit measured 173x20 and 148x20 on touch); a touch pointer has the
+     whole floor as its own box, since the clipped overhang did not reach it there. */
   min-block-size: 1.5rem;
 }
 /* `.chip.item-label` (07-whiteboard-misc.css) sets min-height 1.5em + 2px at three classes; this matches it. */
@@ -700,6 +700,9 @@ button.reply-by.chip.item-label {
 @media (pointer: coarse) {
   button.reply-by.chip.item-label {
     min-block-size: var(--target-min);
+    /* The finger's 44px, painted 24: the rest is a clear edge of the button, so the badge stays a chip. */
+    border-block: calc((var(--target-min) - 1.5rem) / 2) solid transparent;
+    background-clip: padding-box;
   }
 }
 
@@ -737,7 +740,9 @@ button.reply-by.chip.item-label {
     linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
 }
 
-:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure {
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .thumb-wrap,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content img.entry-inline-image {
   display: none;
 }
 

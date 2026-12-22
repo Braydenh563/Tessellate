@@ -673,7 +673,7 @@ function renderGraphViews() {
   select.replaceChildren();
   const blank = document.createElement("option");
   blank.value = "";
-  blank.textContent = views.length ? "Saved views…" : "No saved views";
+  blank.textContent = "Choose a view";
   select.appendChild(blank);
   for (const view of views) {
     const option = document.createElement("option");
@@ -681,19 +681,7 @@ function renderGraphViews() {
     option.textContent = view.name;
     select.appendChild(option);
   }
-  select.disabled = !views.length;
-  //: **A disabled control says why it is disabled.** Found by the vibecoded
-  //: sweep (`scratchpad/ui-sweeps/vibecheck.js`), which counts exactly this:
-  //: a greyed control with no title and no described-by leaves the reader
-  //: with no way to find out what would turn it back on, which reads as the
-  //: app being broken rather than as nothing having been saved yet.
-  const why = "Save a view first: the Save this view row in this menu";
-  select.title = views.length ? "Jump to a saved view" : why;
-  const remove = document.getElementById("graph-view-delete");
-  if (remove) {
-    remove.disabled = !views.length;
-    remove.title = views.length ? "Delete the view chosen above" : why;
-  }
+  for (const id of ["graph-views-section", "graph-view-delete"]) $(id)?.classList.toggle("hidden", !views.length);
 }
 
 function initGraphViews() {
@@ -1134,12 +1122,6 @@ function graphCaptureSettings() {
   return out;
 }
 
-function graphSettingsEqual(a, b) {
-  return Object.keys(GRAPH_DEFAULTS).every(
-    (key) => JSON.stringify(a[key]) === JSON.stringify(b[key])
-  );
-}
-
 //: Every control is set the way a person would set it: its value, then the
 //: event its own handler listens for, so each one persists through the path it
 //: already has. **Silently** (L-graph-58): `graphLate.applying` makes
@@ -1195,7 +1177,8 @@ function graphApplySettings(settings) {
 async function graphResetToDefaults() {
   const before = graphCaptureSettings();
   const pins = graphPinnedRows();
-  if (graphSettingsEqual(before, GRAPH_DEFAULTS) && !pins.length) {
+  const same = Object.keys(GRAPH_DEFAULTS).every((key) => JSON.stringify(before[key]) === JSON.stringify(GRAPH_DEFAULTS[key]));
+  if (same && !pins.length) {
     toast("The map is already on its default settings.");
     return;
   }
@@ -1227,12 +1210,7 @@ document.getElementById("graph-options-reset")?.addEventListener("click", graphR
 // re-fetches from /graph, which is what actually clears fx/fy, the same
 // path #graph-refresh already uses, so a freshly unpinned layout settles
 // through the ordinary simulation rather than a special-cased one.
-for (const id of ["graph-unpin-all", "graph-unpin-all-menu"]) document.getElementById(id)?.addEventListener("click", async (event) => {
-  // The first rides the Physics fold's own `<summary>` (index.html), so a
-  // press on it is also a press on the disclosure. `preventDefault` cancels
-  // the summary's activation behaviour and nothing else: a `type="button"`
-  // has no default action of its own to lose. The second is the ⋯ menu's.
-  event.preventDefault();
+document.getElementById("graph-unpin-all-menu")?.addEventListener("click", async () => {
   document.getElementById("graph-more-menu")?.removeAttribute("open");
   try {
     const { rows, count } = await graphUnpinAllNow();
@@ -1249,87 +1227,30 @@ for (const id of ["graph-unpin-all", "graph-unpin-all-menu"]) document.getElemen
 });
 
 // --- the graph's controls on a phone: one sheet (moved from wiring.js) -------------------------------
-// UI_MODERNISATION_PLAN Phase 11 item 4, "the docks as one bottom sheet with
-// the colour rule, groups and views". At 390 the Graph tab answers a question
-// about the map in one of three places: the gear's floating panel (physics,
-// what to show, time, groups, the minimap, suggest links), the View menu
-// (layout, the colour rule, Trace, the legend) and the ⋯ menu (saved views,
-// export). Each opens *over* the 362x653 map it is about, and the first of
-// them covers 42% of it.
-//
-// One sheet instead, from the gear, holding all three in that order: what the
-// map is, then what it shows, then what is saved. The same elements, moved in
-// while it is open and put back on close, so every handler, every id and every
-// saved preference is the one that was already there; nothing about this
-// surface is built twice. Above 600 the gear opens its panel and the ⋯ is a
-// menu.
-//
-// The two `<details>` are hidden by the stylesheet below 600 rather than
-// emptied, because what is in them moves and comes back: an opener whose menu
-// is somewhere else is an opener that opens nothing.
-
-//: `#graph-options` moves as itself, keeping its class, so the rules written
-//: for `.graph-options .dock-menu-section` still reach its sections inside
-//: the sheet; the two menus' children move into a holder wearing the menu
-//: list's own classes, for the same reason. What is deliberately left behind
-//: is the folded arrange zone: below 1100 `foldDockArrange` parks the View
-//: menu *inside* the ⋯ menu's list, so taking that list's children whole
-//: would bring an emptied View menu into the sheet under the rows that came
-//: out of it.
-function graphControlsSheetParts() {
-  const moreList = document.querySelector("#graph-more-menu .dock-menu-list");
-  const options = $("graph-options");
-  const groups = [];
-  if (options) groups.push({ holder: "options", nodes: [options] });
-  if (moreList) {
-    groups.push({
-      holder: "menu",
-      nodes: [...moreList.children].filter(
-        (el) => !el.classList.contains("dock-arrange") && !el.classList.contains("dock-arrange-label")
-      ),
-    });
-  }
-  return groups.filter((group) => group.nodes.length);
-}
+// UI_MODERNISATION_PLAN Phase 11 item 4. At 390 the Options panel floated over 42% of the map it is about, so
+// below 600 the gear opens it as a sheet. The same element, moved in while it is open and put back on close:
+// every handler, id and saved preference is the one that was already there. The ⋯ stays a menu at every width.
 
 function openGraphControlsSheet(opener) {
   if (graphSheetClose) return;
-  const groups = graphControlsSheetParts();
-  if (!groups.length) return;
-  // Where each node came from, taken before anything moves: a node's parent
-  // and the sibling it sat in front of are what put it back exactly.
-  const home = [];
-  for (const group of groups) {
-    for (const node of group.nodes) home.push({ node, parent: node.parentNode, next: node.nextSibling });
-  }
   const panel = $("graph-options");
-  const wasHidden = panel ? panel.classList.contains("hidden") : true;
+  const home = { parent: panel.parentNode, next: panel.nextSibling };
+  const wasHidden = panel.classList.contains("hidden");
   opener?.setAttribute("aria-expanded", "true");
   graphSheetClose = openSheet({
-    label: "Map controls",
+    label: "Map options",
     name: "graph",
     returnFocus: opener,
     build: (card) => {
       const body = document.createElement("div");
       body.className = "graph-controls-body";
-      for (const group of groups) {
-        if (group.holder === "options") {
-          for (const node of group.nodes) {
-            node.classList.remove("hidden");
-            body.appendChild(node);
-          }
-          continue;
-        }
-        const holder = document.createElement("div");
-        holder.className = "doc-dock-menu-list dock-menu-list";
-        for (const node of group.nodes) holder.appendChild(node);
-        body.appendChild(holder);
-      }
+      panel.classList.remove("hidden");
+      body.appendChild(panel);
       card.appendChild(body);
     },
     onClose: () => {
-      for (const spot of home) spot.parent.insertBefore(spot.node, spot.next);
-      if (panel && wasHidden) panel.classList.add("hidden");
+      home.parent.insertBefore(panel, home.next);
+      if (wasHidden) panel.classList.add("hidden");
       graphSheetClose = null;
       opener?.setAttribute("aria-expanded", "false");
     },
@@ -1402,7 +1323,8 @@ onSurface("graph", () => {
   $("graph-trace-toggle").addEventListener("click", () => {
     const open = $("graph-trace").classList.contains("hidden");
     setTracePanelOpen(open);
-    if (open && !graphSheetClose) setGraphOptionsOpen(false);
+    //: The next press is on the map, so nothing stands over it: on a phone that is the sheet Trace was pressed in.
+    if (open) graphSheetClose ? graphSheetClose() : setGraphOptionsOpen(false);
   });
   $("graph-highlight-clear").addEventListener("click", () => {
     graphHighlightIds = null;
@@ -1489,7 +1411,9 @@ onSurface("graph", () => {
     saveGraphNewNote();
   });
   $("graph-popup").addEventListener("keydown", (e) => {
-    if (!graphLate.saveChord(e)) return;
+    //: A one-line box takes Enter as save; the note's text keeps it (audit a3).
+    const tagsEnter = e.target.id === "graph-popup-tags" && e.key === "Enter" && !e.isComposing;
+    if (!tagsEnter && !graphLate.saveChord(e)) return;
     e.preventDefault();
     saveGraphPopup();
   });

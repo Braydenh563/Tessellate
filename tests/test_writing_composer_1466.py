@@ -59,10 +59,10 @@ def test_prose_to_bullets_drops_a_repeat_and_a_sentence_that_says_nothing():
     ("bullets", "expected"),
     [
         ("- met supplier Monday\n- price up 5 percent\n- use old stock first\n- ask for a discount",
-         "Met supplier Monday. Also, price up 5 percent. Use old stock first. Finally, ask for a discount."),
+         "Met supplier Monday. Price up 5 percent. Use old stock first. Ask for a discount."),
         ("1. Preheat the oven\n2. Mix the flour and eggs\n3. Bake for 20 minutes",
          "First, preheat the oven. Then mix the flour and eggs. Finally, bake for 20 minutes."),
-        ("* Fence is broken\n* Shed roof leaks", "Fence is broken. Also, shed roof leaks."),
+        ("* Fence is broken\n* Shed roof leaks", "Fence is broken. Shed roof leaks."),
         ("- First call the bank\n- Then cancel the card\n- Finally order a new one",
          "First, first call the bank."),
     ],
@@ -229,7 +229,7 @@ def _stream(response) -> list[dict]:
     ("body", "has"),
     [
         ({"thoughts": PROSE[0], "kind": "bullets"}, "- We met with the supplier on Monday"),
-        ({"thoughts": "- the gate is open\n- the fence is broken\n- the roof leaks", "kind": "expand"}, "Also, the fence is broken."),
+        ({"thoughts": "- the gate is open\n- the fence is broken\n- the roof leaks", "kind": "expand"}, "The gate is open. The fence is broken."),
         ({"draft": PROSE[0], "kind": "rewrite", "tone": "plain"}, "We met with the supplier"),
         ({"draft": PROSE[0], "kind": "note", "instruction": "add a summary"}, "**Summary:**"),
         ({"draft": "1. Boil water\n2. Add pasta\n3. Drain", "kind": "note", "instruction": "make a flowchart"}, "```mermaid\nflowchart TD"),

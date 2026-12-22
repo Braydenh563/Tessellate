@@ -8,7 +8,6 @@ shapes those fixes depend on from being undone by a later edit.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_08, sheets
@@ -26,8 +25,9 @@ def _rule(css: str, selector: str) -> str:
 def test_a_note_cards_task_line_is_a_box_not_brackets():
     """'- [x] Beta invite list' was the card's own text, dash and brackets
     included (qa1005-polish.js `tasks`: 1 card, then 0, with 4 boxes)."""
-    src = frontend_text("notes-list.js")
-    body = src[src.index("function renderNoteText") : src.index("// The inline half")]
+    src = frontend_text("notes-list-late.js")
+    start = src.index("function renderNoteText")
+    body = src[start : src.index("\n}\n", start)]
     assert r"/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/" in body
     assert 'item.className = "entry-task"' in body and "box.disabled = true" in body
     #: The break after the task stays in the text the next flush renders.
@@ -52,13 +52,12 @@ def test_the_empty_states_atlas_offer_has_no_floating_rule():
 def test_a_reminders_actions_are_centred_on_its_first_line():
     """Centred on the whole row, the strip sat 11px low on a reminder with a
     linked note and the top of the time showed (qa1005-polish.js
-    `reminders`: 6 rows to 0)."""
-    css = sheets(*FORMER_08)
-    # The rules sit in the hover, wide-window block of the file each went to (UI plan 13b).
-    blocks = [css[m.end() : css.index("\n}\n", m.end())] for m in re.finditer(r"@media \(hover: hover\) and \(min-width: 600px\) \{\n", css)]
-    assert any(re.search(r"#reminder-groups li \.entry-meta \{\s*position: relative;", block) for block in blocks)
-    block = next(b for b in blocks if "  #reminder-groups li .entry-meta > .entry-actions {" in b)
-    assert "right: 0;" in _rule(block, "  #reminder-groups li .entry-meta > .entry-actions")
+    `reminders`: 6 rows to 0). The strip is a column of the row's grid now, so nothing lies over
+    the time; its margin centres it on the title's line (2026-12-22)."""
+    css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "grid-template-columns: auto minmax(0, 1fr) auto;" in _rule(css, "#reminder-groups .entry-meta")
+    strip = _rule(css, "#reminder-groups .entry-actions")
+    assert "margin-block: calc((1.4 * var(--text-md)" in strip and "position: absolute" not in strip
 
 
 def test_the_library_draws_its_view_switch_and_board_placeholders_before_data():
@@ -102,8 +101,9 @@ def test_a_settings_text_field_wraps_rather_than_shrinks():
     css = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
     rule = _rule(css, '#settings-modal .settings-section .row > input:is([type="text"], [type="search"], [type="password"], [type="url"])')
     assert "min-width: min(100%, 15rem)" in rule
+    #: The template's description says so in a label above it, which nothing cuts off.
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'placeholder="What it\'s for (optional)"' in html
+    assert '<label class="stacked-label" for="template-description">What it is for (optional)</label>' in html
 
 
 def test_a_note_cards_connection_pill_is_one_line():

@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
+from tessellate.ai import act_registry, activity, commands, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, consent_store, forms, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -73,13 +73,13 @@ _FORGETTING = re.compile(
 
 
 def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str:
-    """The insights reader's dated changes of mind, then each subject a newer
+    """The insights reader's dated changes of mind (a plan left open is none: audit 1222 b1), then each subject a newer
     note replaced (`supersede.changes`, the pairing answers are read through), L-chat-8."""
     from tessellate.ai import insights, supersede
 
     subject = supersede.ask_subject(question)
     #: A named subject keeps only its own changes (L-chat-245): the words in the line or in either note.
-    lines = [i.text for i in insights.from_session(session, now.date(), limit=12) if i.rule in ("contrast", "drift") and supersede.about(subject, i.text)][:4]
+    lines = [i.text for i in insights.from_session(session, now.date(), limit=12) if i.rule == "contrast" and supersede.about(subject, i.text)][:4]
     lines += [supersede.changes_line(r, now.date()) for r in supersede.changes(_notes(session)) if supersede.about(subject, str(r.older.get("content")), str(r.newer.get("content")))][-4:]
     if not lines and subject:
         return f"I found no change of mind about {subject} in your dated notes."
@@ -91,6 +91,12 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
 #: A change asked for that no act parses ("please edit board item for me") is the model's tool to park, never a
 #: records query for boards "about me" (tests/test_harness_l565.py).
 _CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
+
+
+def _figures_first(session: Session, question: str, *, now: datetime, bare: str) -> list[dict] | None:
+    """A number the person keeps ("dad's blood pressure", "my 5k times"), whose every word is its name or an asking word;
+    then money's own words: a change over time, a month pivot, a total with its months (L-chat-628)."""
+    return number_events(session, question, now=now) or money_events(session, question, now=now, bare=bare)
 
 
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
@@ -107,9 +113,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: One board picked (lane P), what documents hold (lane NT), a quiz or deck "on my golf notes" (L-chat-758): no list.
     if composer_kinds.not_rows(question):
         return None
-    #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
-    if (money := money_events(session, question, now=now, bare=bare)) is not None:
-        return money
+    if (figures := _figures_first(session, question, now=now, bare=bare)) is not None:
+        return figures
     if composer_extra.more_asks(question) or composer_mermaid.asks(question):
         return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
@@ -203,7 +208,8 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
         return None  # the tool's, not a find of saved views (L-chat-990)
     try:
         #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
-        found = composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+        found = (composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+                 or composer_kinds.composer_kind_asks.events(session, typed, now))
     except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
         log.exception("chat: the kinds reader failed")
         return None
@@ -232,6 +238,9 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return kinds
     if (decided := record_events(session, typed, now=now, bare=bare, ask=ask)) is not None:
         return decided
+    #: A kind and a subject the records reader has no table for: "any targets to do with running" (L-chat-2880).
+    if (found := composer_kinds.composer_kind_asks.events(session, typed, now)) is not None:
+        return found
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
@@ -331,11 +340,20 @@ def _reply_events(reply: Reply) -> list[dict]:
         out.append({"type": "offer", "offer": reply.offer})
     if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
+    if card := forms.build(getattr(reply, "form", None)):
+        out.append(_form_event(card))
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):
         out.append(_cites_event(reply.cites))
     return out
+
+
+def _form_event(card: dict) -> dict:
+    """A form card as an act card (`renderActCard`): parked whole, its values the only thing sent back."""
+    label = card["form"]["title"]
+    key = consent_store.park({"label": label, "steps": [], "skipped": [], **card})
+    return {"type": "act", "label": label, "steps": [], "skipped": [], "items": [], "notice": commands.CONFIRM_NOTICE, "form": card["form"], "consent_id": key}
 
 
 def _cites_event(rows: list[dict]) -> dict:
@@ -453,6 +471,21 @@ def topic_events(session: Session, question: str) -> list[dict] | None:
     return [{"type": "answer", "delta": reply}] if reply else None
 
 
+def number_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """A number written down again and again, answered from its readings with its chart (`ai/kept_numbers_ask.py`), or None."""
+    from tessellate.ai import kept_numbers_store
+
+    try:
+        got = kept_numbers_store.answer(session, question, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the kept numbers reader failed")
+        return None
+    if got is None:
+        return None
+    drawn = [{"type": "chart", "chart": got.chart}] if got.chart else []
+    return [{"type": "answer", "delta": got.text}, *drawn, _cites_event(got.rows)]
+
+
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
     """The money in the notes queried as rows ("groceries by month", "biggest expense in November", L-chat-628),
     as an answer event, or None: the composer's answer with no model, the model's facts with one (decision 75)."""
@@ -547,6 +580,19 @@ def _hello_or_aside(typed: str, voice: str, recent: list[str], seed: str, histor
     return [{"type": "answer", "delta": own}] if own else None
 
 
+def _with_sources(session: Session, history: list[dict]) -> list[dict]:
+    """`history` with the notes each answer's frame names, by title, so "where did you get that" can say the note an
+    answer quoted without naming it. The ids are client input: only notes that can still be read are named."""
+    from tessellate.repo import visible_notes
+
+    out = list(history)
+    for i, turn in list(enumerate(history))[-3:]:
+        ids = ((turn or {}).get("frame") or {}).get("note_ids") or []
+        titles = {row.id: _turn_label(row.content) for row in visible_notes.by_ids(session, ids)} if ids else {}
+        out[i] = {**turn, "sources": [titles[n] for n in ids if titles.get(n)]} if titles else turn
+    return out
+
+
 def talk_events(session: Session, typed: str, history: list[dict], seed: str, question: str, voice: str = "natural", persona: tuple[str, ...] = ()) -> list[dict] | None:
     """The turn when it is about the talk itself (`ai/composer_chat`: a feeling,
     "shorter", "which is higher") or about Atlas ("do you have feelings"), read
@@ -559,7 +605,7 @@ def talk_events(session: Session, typed: str, history: list[dict], seed: str, qu
     recent = [str(t.get("answer") or "") for t in history][-phrasing.RECENT :]
     if (hello := _hello_or_aside(typed, voice, recent, seed, history, persona)) is not None:
         return hello
-    said = composer_chat.reply(typed, history, seed)
+    said = composer_chat.reply(typed, _with_sources(session, history), seed)
     if said is None and (remark := composer_remark.reply(typed, history, seed, voice)) is not None:
         #: A remark gets a human line and, when a note clearly bears on it, one link (INBOX 1749).
         said = composer_remark.with_link(remark[0], remark[1], lambda word: note_bearing(session, word), seed, voice)
@@ -592,7 +638,7 @@ def welcome_line(session: Session, now: datetime, *, question: str = "", voice: 
         facts = greeting_compose.NotebookFacts()
         total = len(notes)
     #: The count is `due_summary`'s: today's and the overdue are said apart, as the dashboard says them.
-    counted = due_summary.of(_reminders(session), now)
+    counted = due_summary.of(_reminders(session), now.replace(tzinfo=None))
     last = study.title_of(notes[0]["content"]) if notes else ""
     mood = composer_compose.mood_of(question, voice=voice, seed=seed, said=said or [], intent="welcome")
     #: In Chat the last note is a link the client opens (INBOX 1485: "didnt

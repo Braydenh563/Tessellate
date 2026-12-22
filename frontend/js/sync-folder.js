@@ -4,7 +4,7 @@
 // this computer (a USB stick, a Syncthing or cloud-drive folder) and a sync passphrase, the same on every computer;
 // Sync now reads the other computers' encrypted files there and writes this one's (`POST /sync/folder`,
 // entry/folder_sync.py, the home network's apply path). The passphrase is typed each time and never stored.
-// Private notes never go into the folder. The result line says what came in; the group's one last-synced line
+// Private notes never go into the folder. The result line says what came in and what stayed here (`left`); the group's one last-synced line
 // follows by the `sync-folder-done` event (settings-rows.js).
 (() => {
   function field(labelText, control) {
@@ -19,9 +19,10 @@
   function summary(done) {
     const parts = [];
     if (done.applied) parts.push(`${nounCount(done.applied, "change")} brought in`);
+    if (done.links) parts.push(`${nounCount(done.links, "link")} between notes`);
     if (done.conflicts) parts.push(`${nounCount(done.conflicts, "change")} made on both, the other words kept in History`);
     if (done.unreadable) parts.push(`${nounCount(done.unreadable, "file")} could not be opened (check the passphrase)`);
-    const wrote = `Wrote ${nounCount(done.shared, "note")}.`;
+    const wrote = `Wrote ${nounCount(done.shared, "note")}.${done.left ? ` ${done.left}` : ""}`;
     const failed = done.error ? ` ${done.error}` : "";
     if (!done.peers && !done.unreadable) return `No other computer has written here yet. ${wrote}`;
     const head = `Read ${nounCount(done.peers, "other computer")}`;
@@ -32,7 +33,7 @@
     const last = await apiJson("/sync/folder", { silent: true }).catch(() => ({ folder: "" }));
     openSheet({
       label: "Sync through a folder",
-      sub: "Notes, documents, boards and files travel through a folder you choose, encrypted. Private notes stay where they are.",
+      sub: "Notes with their links, documents, boards and files travel through a folder you choose, encrypted. Private notes, reminders, saved links, recordings and chats stay where they are.",
       name: "sync-folder",
       build: (card) => {
         const folder = document.createElement("input");

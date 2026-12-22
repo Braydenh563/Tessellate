@@ -1097,11 +1097,10 @@ def d3_report(scripts: dict[str, str]) -> Report:
 
 
 def p5_report(scripts: dict[str, str]) -> Report:
-    used: set[str] = set()
-    for text in scripts.values():
-        if "new p5(" in text:
-            used |= set(re.findall(r"(?<![\w.])p\.(\w+)", text))
-            used |= {f"class:{n}" for n in re.findall(r"\bp5\.([A-Z]\w+)", text)}
+    #: The app draws nothing with p5 itself since 2026-12-22 (the constellation is plain canvas): it is there for a
+    #: person's own sketch, so what counts is what the code editor offers in one (`DOC_P5_NAMES`).
+    table = re.search(r"const DOC_P5_NAMES = \[(.*?)^\];", scripts["documents-code-check.js"], re.M | re.S)
+    used = set(re.findall(r'\["(\w+)", "', table[1])) if table else set()
     available = list(P5_FUNCTIONS) + [f"class:{n}" for n in P5_CLASSES]
     called = [n for n in available if n in used]
     return Report(
@@ -1210,14 +1209,15 @@ def collect() -> dict[str, Report]:
 def third_party_libraries() -> list[str]:
     """The Library column of docs/THIRD_PARTY.md's tables.
 
-    The "Optional downloads" section is skipped: those are never in the
-    repository, so there is no vendored copy to count.
+    The "Optional downloads" and "Comes with the installers" sections are
+    skipped: those are never in the repository, so there is no vendored copy
+    to count.
     """
     names = []
     downloads = False
     for line in _read(THIRD_PARTY).splitlines():
         if line.startswith("## "):
-            downloads = line.startswith("## Optional downloads")
+            downloads = line.startswith(("## Optional downloads", "## Comes with the installers"))
         if (
             not downloads
             and line.startswith("| ")

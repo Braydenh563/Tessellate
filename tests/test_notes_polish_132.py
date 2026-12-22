@@ -20,7 +20,8 @@ def test_a_short_first_line_names_the_file_and_is_not_made_a_heading(client):
     #: so the export is the note as written, not "# Buy milk" over a repeat.
     made = client.post("/entries", json={"content": "Buy milk\nand eggs too"}).json()
     response = client.get(f"/entries/{made['id']}/export.md")
-    assert response.text == "Buy milk\nand eggs too" and "Buy-milk" in response.headers["content-disposition"].replace(" ", "-")
+    #: The front matter above them is the export's metadata (audit a1), not a heading.
+    assert response.text.split("---\n\n", 1)[1] == "Buy milk\nand eggs too\n" and "Buy-milk" in response.headers["content-disposition"].replace(" ", "-")
 
 
 def test_search_with_no_hits_counts_zero_per_kind(client):

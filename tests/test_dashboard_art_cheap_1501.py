@@ -22,32 +22,33 @@ import pytest
 
 #: Moved from dashboard.js (INBOX 1530 d), read at the margin: one IIFE, indented two spaces.
 SOURCE = re.sub(r"(?m)^  ", "", (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dash-art.js").read_text(encoding="utf-8"))
+#: What paints: moved to dash-art-sky.js with the 2026-12-22 redesign.
+SKY = re.sub(r"(?m)^  ", "", (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dash-art-sky.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
 def _top(kind: str, name: str) -> str:
-    match = re.search(rf"^{kind} {name}\b.*?^(?:\}}|\);|;)\s*$", SOURCE, re.S | re.M)
-    assert match, f"{name} is gone from dash-art.js"
+    match = re.search(rf"^{kind} {name}\b.*?^(?:\}}|\);|;)\s*$", SKY, re.S | re.M)
+    assert match, f"{name} is gone from dash-art-sky.js"
     return match.group(0)
 
 
 def _node(body: str):
     parts = [
         "const ART_CSS = new Map();",
-        re.search(r"^const artCss = .*?^};", SOURCE, re.S | re.M).group(0),
-        re.search(r"^const ART_LINK = .*$", SOURCE, re.M).group(0),
-        re.search(r"^const ART_LINE_STEP = .*$", SOURCE, re.M).group(0),
-        re.search(r"^const ART_TWINKLE_STEPS = .*$", SOURCE, re.M).group(0),
-        re.search(r"^const artBucket = .*?^};", SOURCE, re.S | re.M).group(0),
-        "const artCoreLight = () => 50;",
+        re.search(r"^const artCss = .*?^};", SKY, re.S | re.M).group(0),
+        re.search(r"^const ART_LINE_STEP = .*$", SKY, re.M).group(0),
+        re.search(r"^const ART_TWINKLE_STEPS = .*$", SKY, re.M).group(0),
+        re.search(r"^const artBucket = .*?^};", SKY, re.S | re.M).group(0),
+        "const artCoreLight = () => 50; const artGlow = () => ({});",
         _top("function", "artDrawLines"),
         _top("function", "artDrawStars"),
         """
 class Path2D { constructor() { this.n = 0; } moveTo() {} lineTo() { this.n += 1; } arc() { this.n += 1; } }
-const calls = { stroke: 0, fill: 0, segments: 0, styles: new Set() };
+const calls = { stroke: 0, fill: 0, glows: 0, segments: 0, styles: new Set() };
 const ctx = {
   set strokeStyle(v) { calls.styles.add(v); }, set fillStyle(v) { calls.styles.add(v); },
-  set lineWidth(v) {},
+  set lineWidth(v) {}, set globalAlpha(v) {}, drawImage() { calls.glows += 1; },
   stroke(p) { calls.stroke += 1; calls.segments += p.n; }, fill(p) { calls.fill += 1; calls.segments += p.n; },
 };
 """,
@@ -58,61 +59,77 @@ const ctx = {
 
 
 @needs_node
-def test_every_near_pair_is_a_line_but_the_strokes_are_one_per_colour_step():
+def test_every_joined_star_is_a_line_but_the_strokes_are_one_per_colour_step():
+    """A line per star joined (a figure's shortest lines, not every near pair as it was), still in one path a colour."""
     out = _node(
         """
 const dots = [];
-for (let i = 0; i < 80; i++) dots.push({ x: (i % 10) * 20, y: Math.floor(i / 10) * 20, vis: 1, hue: i % 2 ? 120 : 200 });
+for (let i = 0; i < 80; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: i % 2 ? 120 : 200, to: i > 1 ? dots[i - 2] : null });
 artDrawLines(ctx, dots, 1, false);
-let near = 0;
-for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++)
-  if (Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) < 70) near += 1;
-process.stdout.write(JSON.stringify({ near, calls: { stroke: calls.stroke, segments: calls.segments } }));
+process.stdout.write(JSON.stringify({ stroke: calls.stroke, segments: calls.segments }));
 """
     )
-    assert out["near"] > 200, "the grid has hundreds of near pairs"
-    assert out["calls"]["segments"] == out["near"], "no pair is lost to the bucketing"
-    assert out["calls"]["stroke"] <= 2 * 16, "one stroke per hue and alpha step, not per line"
+    assert out["segments"] == 78, "no line is lost to the bucketing"
+    assert out["stroke"] == 2, "one stroke per hue and alpha step, not per line"
 
 
 @needs_node
-def test_a_hidden_line_layer_draws_nothing_and_stars_are_two_fills_per_colour_step():
+def test_a_hidden_line_layer_draws_nothing_and_stars_are_one_fill_per_colour_step():
     out = _node(
         """
-artDrawLines(ctx, [{ x: 0, y: 0, vis: 1, hue: 10 }, { x: 5, y: 5, vis: 1, hue: 10 }], 0, true);
+const a = { x: 0, y: 0, vis: 1, lit: 1, hue: 10 };
+artDrawLines(ctx, [a, { x: 5, y: 5, vis: 1, lit: 1, hue: 10, to: a }], 0, true);
 const none = calls.stroke;
 const dots = [];
-for (let i = 0; i < 100; i++) dots.push({ x: i, y: i, vis: 1, hue: (i % 4) * 90, phase: i * 0.1, drawSize: 3 });
+for (let i = 0; i < 100; i++) dots.push({ x: i, y: i, vis: 1, lit: 1, hue: (i % 4) * 90, phase: i * 0.1, drawSize: 3 });
 artDrawStars(ctx, dots, 1.5, true);
-process.stdout.write(JSON.stringify({ none, fills: calls.fill, arcs: calls.segments }));
+process.stdout.write(JSON.stringify({ none, fills: calls.fill, arcs: calls.segments, glows: calls.glows }));
 """
     )
     assert out["none"] == 0, "lines at zero strength (mid-glide) draw nothing"
-    assert out["arcs"] == 200, "a halo and a core for each of the 100 stars"
-    assert out["fills"] <= 2 * 4 * (12 + 1), "two fills per hue and twinkle step, not 200"
+    assert out["arcs"] == 100 and out["glows"] == 100, "a core and a glow for each of the 100 stars"
+    assert out["fills"] <= 4 * (12 + 1), "one fill per hue and twinkle step, not 100"
+
+
+@needs_node
+def test_a_figure_joins_every_star_it_is_given_by_the_shortest_lines():
+    out = json.loads(
+        subprocess.run(
+            ["node", "-e", _top("function", "artFigure") + """
+const stars = [[0, 0], [10, 0], [20, 0], [20, 9], [100, 9]].map(([baseX, baseY], i) => ({ baseX, baseY, i }));
+artFigure(stars);
+process.stdout.write(JSON.stringify(stars.map((s) => s.to?.i ?? null)));
+"""],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    )
+    assert out == [None, 0, 1, 2, 3]
 
 
 def test_the_scene_draws_through_the_batches_and_no_colour_is_built_per_shape():
     scene = SOURCE[SOURCE.index("const scene = (t, settled = false) => {") : SOURCE.index("p.regenerate = ")]
     assert "artDrawLines(ctx, particles, lines, dark)" in scene
     assert "artDrawStars(ctx, leaving.concat(particles), t, dark)" in scene
-    assert "ctx.arc(" not in scene and "ctx.stroke()" not in scene, "a shape drawn on its own is the cost this removed"
+    assert "createRadialGradient" not in scene and "ctx.arc(" not in scene and "ctx.stroke()" not in scene, "a shape drawn on its own is the cost this removed"
 
 
 def test_the_sketch_draws_only_while_attended_and_wakes_on_the_card():
-    sketch = SOURCE[SOURCE.index("const sketch = (p) =>") : SOURCE.index("artInstance = live ? new p5(sketch, holder)")]
+    sketch = SOURCE[SOURCE.index("const sketch = (p) =>") : SOURCE.index("artInstance = artStill(sketch, holder)")]
     assert "let attendUntil = performance.now() + ART_SETTLE_MS;" in sketch
     draw = sketch[sketch.index("p.draw = () => {") :]
     # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
     rule = SOURCE[SOURCE.index("function artShouldRest(") :][:300]
     assert "performance.now() > attendUntil" in rule
     assert "artShouldRest(" in draw[:400] and "attendUntil)" in draw[:400] and "rest();" in draw[:400]
-    assert "!glide && !fade" in draw[:400], "a glide or a fade in hand keeps the loop"
+    assert "!glide && !fade && !camera.moving" in draw[:400], "a glide, a fade or a closer look in hand keeps the loop"
+    # The listeners moved to `artAttention` (function size ratchet, 2026-12-22), which answers with what takes them off.
+    heard = SOURCE[SOURCE.index("function artAttention(") :][:500]
+    assert "const unattend = artAttention(holder, attend);" in sketch
     for event in ("pointerenter", "pointermove", "focusin", "touchstart"):
-        assert f'"{event}"' in sketch
+        assert f'"{event}"' in heard
     regen = sketch[sketch.index("p.regenerate = () => {") :]
     assert "attend();" in regen[:120], "Regenerate wakes a resting sketch"
     # The listeners go with the sketch: a theme change mounts a new one on the same holder.
-    assert "holder.removeEventListener(type, attend)" in sketch
+    assert "holder.removeEventListener(type, attend)" in heard and "unattend();" in sketch[sketch.index("p.remove = ") :]
     assert 6000 <= int(re.search(r"^const ART_ATTEND_MS = (\d+);", SOURCE, re.M).group(1)) <= 12000
     assert int(re.search(r"^const ART_SETTLE_MS = (\d+);", SOURCE, re.M).group(1)) <= 2500, "a visit to the tab mounts a sketch; its glimpse stays short"

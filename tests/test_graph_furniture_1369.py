@@ -88,7 +88,9 @@ def test_a_slide_drops_a_tool_hint_still_up() -> None:
     assert present.index("wbFmtState.hints?.dropToolHints();", added) < present.index("function ", added)
     hints = (JS / "whiteboard-hints.js").read_text(encoding="utf-8")
     body = hints[hints.index("function dropToolHints") :]
-    assert "TOOL_HINTS" in body and "dismissToast(note)" in body and "dropToolHints };" in hints
+    # The hint is a line over the dock since 1222 (it was a toast), so dropping it hides that line.
+    assert 'getElementById("wb-tool-hint")?.classList.add("hidden")' in body[: body.index("\n  }\n")]
+    assert "dropToolHints };" in hints
 
 
 def test_the_phone_template_offer_shows_four_tiles() -> None:

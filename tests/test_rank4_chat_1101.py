@@ -12,5 +12,5 @@ def test_hr2_a_failed_turn_names_its_cause_and_offers_retry_and_settings():
     start = src.index("if (!t.stopped && !t.handoff && !t.asked) {")
     branch = src[start : src.index("chatScrollToEnd();", start)]
     assert "t.failure ||" in branch, "the note says why the turn failed"
-    assert 'openSettingsModal("models")' in branch and "regenerateLastAnswer()" in branch
+    assert 'openSettingsModal("models")' in branch and "regenerateLastAnswer(bubble)" in branch
     assert "t.failure = said" in src

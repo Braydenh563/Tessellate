@@ -48,11 +48,13 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_entries_reevaluate", "router", LOCKED, "/entries"),
     Row("routes_entries_offer", "router", LOCKED, "/entries"),
     Row("routes_entries", "router", LOCKED, "/entries"),
+    Row("routes_wiki", "router", LOCKED, "/entries /documents"),  # [[name]] links, both kinds
     Row("routes_mentions", "router", LOCKED, "/entries"),
     Row("routes_meetings", "router", LOCKED, "/entries /meetings"),
     Row("routes_inbox", "router", LOCKED, "/suggestions"),
     Row("routes_entities", "router", LOCKED, "/entities"),
     Row("routes_relations", "router", LOCKED, "/relation-types"),
+    Row("routes_kept_numbers", "router", LOCKED, "/kept-numbers"),
     Row("routes_kept_words", "router", LOCKED, "/kept-words"),
     Row("routes_properties", "router", LOCKED, "/entries /note-types"),
     Row("routes_property_table", "router", LOCKED, "/property-table"),
@@ -131,10 +133,12 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_usage", "capture_router", LOCKED, "/capture"),
     Row("routes_questions", "router", LOCKED, "/questions"),
     Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
+    Row("routes_promises", "router", LOCKED, "/promises"),  # what is owed, both ways, read from the notes
     Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),
     Row("routes_insights_merge", "router", LOCKED, "/insights"),
+    Row("routes_insights_sky", "router", LOCKED, "/insights"),
     Row("routes_graph", "router", LOCKED, "/graph"),
     Row("routes_graph_paths", "router", LOCKED, "/graph"),  # the path finder and the pins of the graph (L-world-class-914)
     Row("routes_graph_projection", "router", LOCKED, "/graph"),

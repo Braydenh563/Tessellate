@@ -14,7 +14,7 @@ import logging
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor, librarian
+from tessellate.ai import adapt_feeds, janitor, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.core import deps
 from tessellate.core.database import EmbeddingRecord
@@ -88,6 +88,14 @@ def _discard_tags(entry, discard: list[str], restore: list[str]) -> dict[str, st
     return restored
 
 
+def _answered(entry, offered: dict, take: list[str], discard: list[str], restore: list[str]) -> list[int]:  # noqa: ANN001
+    """How many offered tags were taken, turned down and brought back: pacing counts answers to what
+    was offered, not tags typed by hand (L-general-2321)."""
+    gone = {tag.casefold() for tag in tag_suggestions.json_tags(entry.discarded_tags)}
+    asked = ((offered.keys(), take), (offered.keys(), discard), (gone, restore))
+    return [len(set(known) & {tag.strip().casefold() for tag in tags}) for known, tags in asked]
+
+
 def answer_tags(
     session: Session, entry, *, take: list[str], discard: list[str], restore: list[str], mute: bool | None  # noqa: ANN001
 ) -> None:
@@ -97,6 +105,8 @@ def answer_tags(
     if mute is not None:
         entry.tag_suggest_off = mute
     offered = {tag.casefold(): tag for tag in tag_suggestions.json_tags(entry.suggested_tags)}
+    said = _answered(entry, offered, take, discard, restore)
+    private = bool(getattr(entry, "is_private", False))
     taken = [offered.get(tag.casefold(), tag.strip()) for tag in take if tag.strip()]
     if taken:
         have = manager.entry_tags(entry)
@@ -108,6 +118,7 @@ def answer_tags(
     kept_folded = {tag.casefold() for tag in kept}
     entry.suggested_tags = json.dumps(kept + [tag for key, tag in restored.items() if key not in kept_folded])
     session.commit()
+    adapt_feeds.tags(*said, private=private)
 
 
 def add_context(session: Session, entry, text: str) -> str | None:  # noqa: ANN001

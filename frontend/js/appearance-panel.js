@@ -287,6 +287,8 @@
     if (APPEARANCE_PANEL.open) return;
     if (!APPEARANCE_PANEL.el) appearanceBuild();
     APPEARANCE_PANEL.open = true;
+    //: The phone's floating button stands over the panel's tiles (07 css).
+    document.body.classList.add("appearance-open");
     //: Settings is the other way in; the app has to be visible behind the panel.
     if (settingsModalOpen()) closeSettingsModal();
     appearanceHost();
@@ -303,6 +305,7 @@
   function closeAppearancePanel() {
     if (!APPEARANCE_PANEL.open) return;
     APPEARANCE_PANEL.open = false;
+    document.body.classList.remove("appearance-open");
     APPEARANCE_PANEL.timers.forEach(clearTimeout);
     //: A theme held under its Apply and Cancel notice ends with the panel, as it
     //: does with Settings.

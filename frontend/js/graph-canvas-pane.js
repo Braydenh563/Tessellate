@@ -585,6 +585,7 @@
     if (own) graphMinimapQueuePaint(); //: its arcs are flattened with these
     if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
     const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
+    graphZoomFloor(svg, zoomBehavior, a.scale);
     //: The names are seated after this frame: centre the drawing on them too (`gcBalanceFit`, L-graph-91),
     //: once the camera has arrived.
     const balance = () => {

@@ -248,7 +248,7 @@
     for (const [topic, points] of byTopic) {
       if (points.length < 24) continue;
       const hull = d3.polygonHull(points);
-      if (!hull) continue;
+      if (!hull || !GC.gcSitsTogether(hull, points.length / 8, s.nodes)) continue;
       const top = hull.reduce((a, b) => (b[1] < a[1] ? b : a));
       const text = names.get(topic) || "";
       shapes.push({
@@ -357,22 +357,25 @@
     });
     ctx.restore();
     if (tree.source === "words") {
-      //: In screen pixels, along the bottom.
       ctx.save();
       ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
       ctx.font = `12px ${GC.s.gcTokens.font}`;
       ctx.fillStyle = GC.s.gcTokens.muted;
-      ctx.textBaseline = "bottom";
-      //: Centred between the legend (left) and the zoom strip (right), the short form when it does not fit.
+      ctx.textBaseline = "bottom"; // screen px, clear of the legend, zoom strip and corner map
       const long = "Placed by shared words, not meaning. Install the search model in Settings for the real map.";
-      const room = s.dims.w - 400 - 200;
-      const text = ctx.measureText(long).width <= room ? long : "Placed by shared words, not meaning.";
+      const text = ctx.measureText(long).width <= s.dims.w - 24 ? long : "Placed by shared words, not meaning.";
       ctx.textAlign = "center";
-      ctx.fillText(text, 400 + room / 2, s.dims.h - 10);
+      ctx.fillText(text, s.dims.w / 2, gcNoticeBase(s.dims, ctx.measureText(text).width, GC.gcOverlayBoxes(s, { x: 0, y: 0, k: 1 })));
       ctx.restore();
     }
   }
 
+  //: Above whatever floats along the bottom: it assumed a 400px legend (audit a3, c3).
+  function gcNoticeBase(dims, width, boxes) {
+    let base = dims.h - 10;
+    for (const b of [...boxes].sort((a, b) => b.top - a.top)) if (b.left < (dims.w + width) / 2 && b.right > (dims.w - width) / 2 && b.top < base && b.bottom > base - 14) base = b.top - 6;
+    return base;
+  }
   //: GRAPH_PLAN KG6: a topic's card. A summary is asked for, never fetched on
   //: its own (a model pass); cached here and on the server by its notes; Stop
   //: abandons the ask. With no model the server answers from the shared terms.
@@ -687,7 +690,7 @@
       if (rect) items.push({ label: "ph:corners-out Frame it", title: "Zoom to this category", run: () => frame(rect, s) });
       const meta = typeof categoryMeta !== "undefined" && category ? categoryMeta.get(category) : null;
       if (meta && category !== "Uncategorised") items.push(...categoryMenuItems(meta));
-      openMenuAtPoint(items, `Actions for ${category || "Unfiled"}`, clientX, clientY);
+      openMenuAtPoint(items, `Actions for ${category || "Unfiled"}`, clientX, clientY, document.getElementById("graph-box"));
     }
     //: The shown hover card as a box in world units, for the names to keep off.
     function cardBoxes(s, t) {

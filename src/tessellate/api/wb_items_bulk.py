@@ -83,14 +83,16 @@ def _drop_links_to(db: Session, board_id: int | None, doomed: set[tuple[str, int
 
 
 @router.post("/items/delete-many")
-@events.writes("whiteboard_object", "deleted")
 def delete_items(body: ItemsDeleteMany, db: Session = Depends(get_session)) -> dict:
     """Delete a selection in one request and one transaction.
 
     A map topic takes its whole branch (the single route's rule, `_subtree`), and every link
     that ends on something deleted goes with it. The answer holds the rows that went, so one
     Undo can make them again: `deleted` (objects, branches included), `links` (the cross-links
-    that went with them) and the ids of the cards and sketches."""
+    that went with them) and the ids of the cards and sketches.
+
+    Not `events.writes`, nor is `restore-many`: the board's History replays one row per item, and
+    folding a selection into one row kept all but the first of them in every later moment."""
     _require_board(db, body.board_id)
     nodes = _on_board(db, WhiteboardNode, body.nodes, body.board_id, "node")
     sketches = _on_board(db, WhiteboardSketch, body.sketches, body.board_id, "sketch")
@@ -115,7 +117,6 @@ def delete_items(body: ItemsDeleteMany, db: Session = Depends(get_session)) -> d
 
 
 @router.post("/items/restore-many")
-@events.writes("whiteboard_object", "created")
 def restore_items(body: ItemsRestoreMany, db: Session = Depends(get_session)) -> dict:
     """Make a set of items again in one request (the Undo of a bulk delete, the Redo of a bulk add).
 

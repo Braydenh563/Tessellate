@@ -30,7 +30,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 WRITE = re.compile(
     r"\bwb(?:SaveNode|SaveObject|SaveSketchProps|SaveSketchD|SaveRow)\s*\("
     r"|\bapiJson\([^;]*?method:\s*[\"'](?:PUT|PATCH)[\"']"
-    r"|\bwbMapSetNodeStyle\((?![^;]*\brows\b)"
+    r"|\bwbMapSetNodeStyle(?:\.look)?\((?![^;]*\brows\b)"
 )
 #: A loop's opening: its head is read by balance, not by `[^)]*`, so a head
 #: holding a call (`of es.entries()`) still reaches the body (review 1101).

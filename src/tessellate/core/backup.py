@@ -23,7 +23,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import clock
+from tessellate.core import backup_turn, clock
 from tessellate.core import paths
 from tessellate.core.logbuffer import safe_value
 
@@ -308,6 +308,7 @@ class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
     before this is raised, so a caller treats it as "no backup was made"."""
 
 
+@backup_turn.alone
 def backup_now(  # noqa: ANN001
     db_path: Path,
     data_dir: Path,

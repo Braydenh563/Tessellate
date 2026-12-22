@@ -17,11 +17,14 @@ from tessellate.ai import adapt_store as store
 NAME = "answers"
 STYLES = ("shorter", "longer", "plainer")
 AFTER = 3
-_EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": []}
+#: Three recent acts at one hour, with room for the days they are spread over (two never reach it).
+NEEDED = 2.5
+#: `chosen` is the style the person typed on the Adapt page: its reason is that, not the three asks.
+EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": [], "chosen": None}
 
 
 def _data(data_dir: Path) -> dict:
-    return {**_EMPTY, **store.read(data_dir, NAME, {})}
+    return {**EMPTY, **store.read(data_dir, NAME, {})}
 
 
 def record_ask(data_dir: Path, style: str, now: datetime) -> dict:
@@ -67,26 +70,27 @@ def record_reminder(data_dir: Path, action: str, now: datetime) -> bool:
 
 
 def suggest_hours(data_dir: Path, now: datetime, limit: int = 2) -> list[int]:
-    """Hours reminders were acted on, best first; a snooze counts against its hour. Needs 3 decayed acts."""
+    """Hours reminders were acted on, best first; a snooze counts against its hour. Needs three recent acts."""
     score: dict[int, float] = {}
     if not store.is_on(data_dir):
         return []
     for t in _data(data_dir)["times"]:
         w = store.decay(1.0, t["at"], now) * (1.0 if t["action"] == "done" else -0.5)
         score[t["hour"]] = score.get(t["hour"], 0.0) + w
-    return [h for h, s in sorted(score.items(), key=lambda p: (-p[1], p[0])) if s >= 3][:limit]
+    return [h for h, s in sorted(score.items(), key=lambda p: (-p[1], p[0])) if s > NEEDED][:limit]
 
 
 def list_items(data_dir: Path, now: datetime) -> list[dict]:
     rows = []
-    d = default_style(data_dir)
+    data = _data(data_dir)
+    d = data["default"]
     if d:
         rows.append(
             {
                 "id": "style",
                 "label": "Answer length",
                 "value": d,
-                "why": "You asked for answers this way three times.",
+                "why": "You chose this." if data["chosen"] == d else "You asked for answers this way three times.",
             }
         )
     rows.extend(
@@ -104,14 +108,14 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
 def edit(data_dir: Path, item_id: str, value: str) -> None:
     if item_id == "style" and value in STYLES:
         data = _data(data_dir)
-        data["previous"], data["default"] = data["default"], value
+        data["previous"], data["default"], data["chosen"] = data["default"], value, value
         store.write(data_dir, NAME, data)
 
 
 def remove(data_dir: Path, item_id: str) -> None:
     data = _data(data_dir)
     if item_id == "style":
-        data["default"], data["previous"], data["asks"] = None, None, []
+        data["default"], data["previous"], data["asks"], data["chosen"] = None, None, [], None
     else:
         data["times"] = [t for t in data["times"] if f"hour:{t['hour']}" != item_id]
     store.write(data_dir, NAME, data)

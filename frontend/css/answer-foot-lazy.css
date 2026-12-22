@@ -195,6 +195,11 @@
 /* The agent asking before a change (L-world-class-181, tool-consent.js): drawn only in a chat
    turn, so it rides this sheet. The suggested edit is `docRenderDiff`'s; the few rules the
    library sheet gives it elsewhere are repeated here under the card, which loads no library. */
+/* An address or a search on the card is what would be sent, so it wraps and is read whole: a long one ran 1,130px
+   past a 342px card. */
+.tool-consent > p {
+  overflow-wrap: anywhere;
+}
 .tool-consent-why {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
@@ -238,7 +243,7 @@
 }
 
 /* **On a phone the foot is one line** (L-chat-542): the chips and the stats line wrapped to two rows (77px under a
-   one-line answer at 390). The chips keep their words and shrink to fit; the stats line keeps its time, and the
+   one-line answer at 390). The chips keep their words and shrink to fit; the stats line keeps its time and "Stopped", and the
    rest of it (mode, clock) is in its title and in the Why trail. */
 @media (max-width: 599.98px) {
   .answer-foot-bar {
@@ -253,7 +258,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .answer-foot-bar > .msg-meta > :not(.msg-meta-time) {
+  .answer-foot-bar > .msg-meta > :not(.msg-meta-time, .msg-meta-stopped) {
     display: none;
   }
 }
@@ -298,5 +303,9 @@
 @media (max-width: 599.98px) and (pointer: coarse) {
   #chat-messages {
     gap: var(--space-4);
+  }
+  /* What came with a question gives back the list's gap (02-chat-graph.css); with this one it slid under the bubble. */
+  #chat-messages > .msg-attachments {
+    margin-block-end: 0;
   }
 }

@@ -41,4 +41,4 @@ def test_a_failed_link_does_not_mark_its_row_done():
 
 def test_the_links_help_line_names_it():
     line = next(h for h in INBOX.split("const INBOX_HELP = [", 1)[1].split("];", 1)[0].splitlines() if h.strip().startswith('"Links:'))
-    assert "Link all above 70%" in line
+    assert "Link N above 70%" in line  # the button carries its count now (audit b3)

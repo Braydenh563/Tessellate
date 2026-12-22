@@ -26,6 +26,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_records, realise
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
 
 #: The words that say a question is about decisions; never part of its subject.
@@ -43,7 +44,7 @@ _PICK = re.compile(
 _ACT = re.compile(r"\b(?:decided|agreed) to (?P<a>[^,;]{3,120})", re.I)
 _MOVE = re.compile(r"^(?P<s>.{2,60}?)\s+(?:moves?|moved|changes?|changed|goes|went|shifts?|shifted|is|are|will be)\s+(?:to\s+)?(?P<v>.{2,80})$", re.I)
 _CHANGED = re.compile(r"^\s*(?:changed (?:my|our) mind|back to|switch(?:ed)? (?:back )?to|on second thought)", re.I)
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _STOP = frozenset("the my our a an of for to".split())
 
 

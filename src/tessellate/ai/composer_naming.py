@@ -25,6 +25,34 @@ _THIRD_PERSON = lazy_compile(r"(?:is|has|was|[a-z]{2,}[^su\W]s)\b")
 _PROPER = lazy_compile(r"[A-Z][a-z'’-]+(?: [A-Z][a-z'’-]+)?")
 
 
+#: What happened somewhere the writer was, as the last word of a label's own noun: "Data structures lab", "Japan trip";
+#: never a note about one ("Training log", "Notes for the trip", audit 1222).
+_EVENT_HEAD = lazy_compile(
+    r"(?:lab|practical|session|workout|training|game|match|meeting|appointment|trip|visit|shift|run|ride|swim)(?:\s+\w{1,3})?", re.I)
+_AFTER_NOUN = lazy_compile(r"\s+(?:with|at|to|for|on|in|of|from|about|and)\b", re.I)
+_OWN_ARTICLE = lazy_compile(r"(?:the|a|an|this|my|your)\b", re.I)
+
+
+def an_event(label: str) -> bool:
+    """Whether `label` names something one is at: "gym session", "Meeting with Sam"."""
+    words = _AFTER_NOUN.split(label.strip(), maxsplit=1)[0].split()
+    return any(_EVENT_HEAD.fullmatch(" ".join(words[-n:])) for n in (1, 2) if len(words) >= n)
+
+
+def your_note(label: str) -> str:
+    """The note a label names: "your boiler note", "your note “the weird note”", "your meeting notes"; never
+    "your the weird note note" (audit 1222)."""
+    if _OWN_ARTICLE.match(label):
+        return f"your note “{label}”"
+    return f"your {label}" if re.search(r"\bnotes?$", label, re.I) else f"your {label} note"
+
+
+def own_words(label: str, bodies: list[str]) -> str:
+    """A labelled line of a note with no title, whole and as written: "you wrote “Bees: worth rereading”"."""
+    said = ". ".join(b.strip().rstrip(".") for b in bodies)
+    return f"you wrote “{label.strip()}: {said}”"
+
+
 def person_led(label: str, body: str) -> str:
     """"Jonas climbs at the Northside gym" for a note that reads "Jonas: climbs
     at the Northside gym"; "" when the label is not a name or the body does
@@ -71,3 +99,37 @@ def says_again(label: str, question: str) -> bool:
     """A label the lead says again ("Cloud computing on 24 November"): not a day name ("Sunday: call Mum" is its own),
     not one the question names."""
     return bool(_LABELLED.fullmatch(label or "")) and label.strip().capitalize() not in calendar.day_name and not set(label.lower().split()) & set(clean(question).lower().split())
+
+
+def opened(label: str, opening: str, clauses: list[str], bodies: list[str]) -> str:
+    """The line of a title-less note named by its own first words, which are not said twice ("“harbor standup: Mia
+    says…” says Mia says…") and are never the subject of a clause ("“Bees: worth rereading” has worth rereading",
+    audit 1222): the label and what follows are the note's own line, quoted when no clause fits it."""
+    if clauses[0].startswith("says "):
+        return f"{label.strip()}: " + ". ".join([clauses[0].removeprefix("says "), *(b[:1].upper() + b[1:] for b in bodies[1:])])
+    if clauses[0].startswith("has "):
+        #: A clipped quote is never the subject (L-chat-481).
+        return (noted(label, clauses[0]) if len(clauses) == 1 else "") or own_words(label, bodies)
+    return joined(f"{opening} {clauses[0]}".lstrip(), clauses)
+
+
+def joined(line: str, clauses: list[str]) -> str:
+    for clause in clauses[1:]:
+        line += (", though " if clause.startswith("you were still") else ", and ") + clause
+    return line
+
+
+def note_says(named: str, label: str, bodies: list[str]) -> str:
+    """Nothing in the words is something done there: the note says them, nobody wrote them "at the Japan trip" (audit 1222)."""
+    if not named:
+        return own_words(label, bodies)
+    return f"{named} says “{'. '.join(b.rstrip('.') for b in bodies)}”"
+
+
+def line_of(frame: str, opening: str, label: str, clauses: list[str], bodies: list[str], named: str) -> str:
+    """A labelled line under its frame: the note's words where nothing in them was done there, else the clauses."""
+    if frame == "did" and clauses[0].startswith("you wrote"):
+        return note_says(named, label, bodies)
+    if frame == "noted" and opening.startswith("“"):
+        return opened(label, opening, clauses, bodies)
+    return joined(f"{opening} {clauses[0]}".lstrip(), clauses)

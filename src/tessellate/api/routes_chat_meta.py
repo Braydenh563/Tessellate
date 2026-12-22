@@ -108,8 +108,8 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     return _fill(candidates, asked)
 
 
-@router.get("/welcome", response_model=dict[str, str])
-def chat_welcome(session: Session = Depends(get_session)) -> dict[str, str]:
+@router.get("/welcome", response_model=dict)
+def chat_welcome(session: Session = Depends(get_session)) -> dict:
     """The empty Chat's persona line and one notebook fact (`chat_welcome.welcome_card`, L-chat-773)."""
     from tessellate.ai import greeting_voice, persona_scope
     from tessellate.api import chat_welcome

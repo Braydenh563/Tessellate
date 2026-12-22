@@ -168,7 +168,7 @@ async function feel(page, label, sel, openFn) {
     const head = panelHeadOf(panel);
     const grip = panel.querySelector(":scope > .panel-grip");
     const r = (el) => { const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height, r: b.right, b: b.bottom }; };
-    const reset = panel.querySelector(".panel-reset");
+    const reset = panel.querySelector(".panel-place");
     return { panel: r(panel), head: r(head), grip: grip ? r(grip) : null, resetShown: reset ? !reset.hidden && reset.getClientRects().length > 0 : null, cursorHead: getComputedStyle(head).cursor, cursorGrip: grip ? getComputedStyle(grip).cursor : null, userSelect: getComputedStyle(head).userSelect, moving: panel.classList.contains("panel-moving"), cursorMoving: getComputedStyle(head).cursor, active: document.activeElement ? (panel.contains(document.activeElement) ? "inside" : document.activeElement.tagName) : "none", sel: String(getSelection()), scrim: panel.closest("[data-panel-moved]") !== null };
   }, sel);
   const tag = (s) => `${label}: ${s}`;
@@ -196,7 +196,7 @@ async function feel(page, label, sel, openFn) {
   check(tag("the grip shows a resize cursor"), hov.cursorGrip === "nwse-resize", hov.cursorGrip);
   check(tag("reset button hidden at the default place"), hov.resetShown === false, hov.resetShown);
   // Focus kept: focus a control, drag the head by 60px, focus must stay inside.
-  await page.evaluate((hostId) => { const p = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head")); (p.querySelector("input, select, textarea, button:not(.panel-grip):not(.panel-reset)"))?.focus(); }, sel);
+  await page.evaluate((hostId) => { const p = panelId.sweep.panelOf(document.getElementById(hostId).querySelector(".dialog-head")); (p.querySelector("input, select, textarea, button:not(.panel-grip):not(.panel-place)"))?.focus(); }, sel);
   const f0 = (await info()).active;
   // Head drag: pointer down, 1px, then 120px.
   const hp0 = await headPoint();

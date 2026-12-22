@@ -31,13 +31,15 @@ function runShortcut(id) {
       if (overlay?.classList.contains("hidden")) openFinder();
       else closeFinder();
     },
-    search: () => {
-      if (prefs.get("activeTab", null) === "chat") {
-        $("chat-input").focus();
-      } else {
-        switchTab("notes");
-        $("note-search").focus();
-      }
+    //: The page's own box where it has one (the graph's highlight), else Notes'. The focus waits for
+    //: the switch: asked before it, the field was still hidden and the caret went nowhere (audit a3).
+    search: async () => {
+      const tab = prefs.get("activeTab", null);
+      if (tab === "chat") return $("chat-input").focus();
+      if (tab === "graph") return $("graph-search").focus();
+      await switchTab("notes");
+      showNotesSection("browse");
+      $("note-search").focus();
     },
     //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
     //: the app's.
@@ -93,15 +95,19 @@ function runShortcut(id) {
       const surface = editorSurfaceFor(document.activeElement);
       if (surface && isEditorSurface(surface)) inlineAiOpen(surface);
     },
-    newChat: () => {
-      switchTab("chat");
+    newChat: async () => {
+      await switchTab("chat");
       newChatConversation();
       $("chat-input")?.focus();
     },
     // The one shortcut whose whole value is being reachable in a hurry: a
     // local model three minutes into the wrong answer is the moment nobody
     // wants to go looking for a button.
-    stopAI: () => chatController?.abort(),
+    stopAI: () => {
+      if ($("stop-btn")?.offsetParent || !chatController) return stopAnswer(); // Ask's, on screen or the only one
+      chatQueue.held = true; // as Stop and Escape: the queue waits
+      chatController.abort();
+    },
     agentMode: () => {
       switchTab("chat");
       const toggle = $("tools-toggle");

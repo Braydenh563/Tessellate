@@ -30,7 +30,7 @@ import re
 from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
     current_rates,
 )
-from tessellate.core import cjk, clock
+from tessellate.core import cjk, clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -515,7 +515,7 @@ def kind_of(question: str) -> str | None:
 #: The day is part of the key too (a date question reads it).
 #: The web setting is part of the key: "search the web for ..." reads as a
 #: question about the app only while it is off, and the person can flip it.
-@functools.lru_cache(maxsize=128)
+@text_memo.lru(128)
 def _kind_of_cached(question: str, web: bool, today: date) -> str | None:
     return _kind_of(_heard(question))
 
@@ -1058,6 +1058,7 @@ def _swap_answer(found: re.Match, a: str, b: str, now: datetime) -> list[tuple] 
 READING_WPM = 220
 _ATX = lazy_compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$")
 _SETEXT = lazy_compile(r"^\s*(=+|-{2,})\s*$")
+_PROPERTIES = lazy_compile(r"\A---[ \t\r]*\n(?:.*\n)*?---[ \t\r]*(?:\n|\Z)")
 _NOT_PARAGRAPH = lazy_compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)")
 
 
@@ -1107,18 +1108,17 @@ def _heading_at(lines: list[str], index: int, found: list[dict], max_level: int)
 def outline(text: str, max_level: int = 6, limit: int | None = None) -> list[dict]:
     """`{line, level, text}` for each heading, `line` zero-based: `#` headings
     to `max_level`, and the underlined (setext) form, as the editor draws
-    them; a `#` inside a fenced block is code, not a heading."""
+    them; a `#` inside a fenced block is code, not a heading, and the
+    properties block at the top (`---` to `---`) is not text at all."""
     found: list[dict] = []
     fenced = False
     lines = str(text or "").split("\n")
-    for index, line in enumerate(lines):
+    properties = _PROPERTIES.match(str(text or ""))
+    skip = len(properties.group().splitlines()) if properties else 0
+    for index, line in enumerate(lines[skip:], skip):
         if line.strip().startswith(("```", "~~~")):
             fenced = not fenced
-            continue
-        if fenced:
-            continue
-        heading = _heading_at(lines, index, found, max_level)
-        if heading is not None:
+        elif not fenced and (heading := _heading_at(lines, index, found, max_level)):
             found.append(heading)
         if limit and len(found) >= limit:
             break

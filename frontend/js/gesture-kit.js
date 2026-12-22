@@ -180,8 +180,14 @@
   // Editing questions has worked for a while; answers were fixed forever, so a
   // model that got one detail wrong left you regenerating the whole thing and
   // hoping. Editing in place keeps the rest of the thread intact.
-  function editChatAnswer(handles, turnIndex, current) {
+  function editChatAnswer(handles) {
     if (handles.bubble.querySelector(".answer-editor")) return; // already open
+    //: An edit is of the answer as saved, its latest version, so the pager goes there first.
+    const versions = handles.bubble.versions;
+    if (versions?.length > 1) assistantMessageActions.pager(handles.bubble, versions);
+    //: Read when they are used: an answer deleted above moves this one up, and an earlier edit changed its words.
+    const current = handles.bubble.answerText;
+    const turnNow = () => [...$("chat-messages").querySelectorAll(".msg.assistant:not([data-unsaved])")].indexOf(handles.bubble);
     const editor = document.createElement("div");
     editor.className = "answer-editor";
     const box = document.createElement("textarea");
@@ -206,6 +212,7 @@
         toast("An empty answer isn't a correction: delete the message instead.", "info");
         return;
       }
+      const turnIndex = turnNow();
       if (chatConv.id) {
         const priorAnswer = chatConv.turns[turnIndex]?.answer;
         const chatId = chatConv.id;
@@ -230,6 +237,8 @@
         }
       }
       if (chatConv.turns[turnIndex]) chatConv.turns[turnIndex].answer = next;
+      handles.bubble.answerText = next;
+      if (versions?.length) versions[versions.length - 1].text = next;
       finish(next);
       if (!handles.bubble.querySelector(".edited-marker")) {
         handles.bubble.insertBefore(
@@ -373,7 +382,8 @@
         );
       }
       toast(`Saved ${nounCount(result.notes.length, "note")}.`);
-      await loadEntries();
+      //: A link can end at a note already here ("existing:12"), whose own list of links it joins.
+      await refreshEntries([...madeIds, ...links.map((l) => Number(l.target_ref.split(":")[1]))]);
     } catch (error) {
       status.classList.add("error");
       status.textContent = error.message;
@@ -591,7 +601,7 @@
     }
     const make = () => apiJson("/entries", { method: "POST", body: JSON.stringify({ content, defer_filing: true }) });
     try {
-      const created = await make();
+      let created = await make();
       pushUndo(
         "Recorded a thought",
         async () => {
@@ -599,8 +609,8 @@
           await refreshEntries([created.id]);
         },
         async () => {
-          await make();
-          await loadEntries();
+          created = await make();
+          await refreshEntries([created.id]);
         }
       );
       await refreshEntries([created.id]);

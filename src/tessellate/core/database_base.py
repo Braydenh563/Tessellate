@@ -11,12 +11,17 @@ from sqlalchemy import (
     String,
     Text,
     TypeDecorator,
+    event,
 )
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
+    Session,
     mapped_column,
 )
+
+from tessellate.core import text_memo
 
 
 
@@ -352,3 +357,26 @@ def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode
         return thread
     key = LinkReason.key_source()  # the vault's key by the seam, never an import of it (a cycle)
     return crypto.encrypt(key, json.dumps(thread)) if key is not None else None
+
+
+#: `session.info` key: something was sealed in this transaction.
+_SEALED_NOW = "sealed_now"
+
+
+@event.listens_for(Session, "after_flush")
+def _row_sealed(session, flush_context):  # noqa: ANN001, ANN202
+    for obj in (*session.new, *session.dirty):
+        if getattr(obj, "is_private", False) and sa_inspect(obj).attrs["is_private"].history.has_changes():
+            session.info[_SEALED_NOW] = True
+
+
+@event.listens_for(Session, "after_commit")
+def _forget_sealed_words(session):  # noqa: ANN001, ANN202
+    """After the commit, not at the seal: until then another request still reads the plain text, and keeps it."""
+    if session.info.pop(_SEALED_NOW, False):
+        text_memo.forget()
+
+
+@event.listens_for(Session, "after_soft_rollback")
+def _seal_taken_back(session, previous_transaction):  # noqa: ANN001, ANN202
+    session.info.pop(_SEALED_NOW, None)

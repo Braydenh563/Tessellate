@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import sentence_end
+
 #: Fillers: dropped wherever they stand as words of their own.
 _FILLERS = re.compile(
     r"\b(?:basically|actually|literally|really|very|just|kind of|sort of|you know|i mean|"
@@ -40,6 +42,15 @@ _PHRASES = {
     "was able to": "could", "has the ability to": "can", "make a decision": "decide", "take into account": "consider",
 }
 _PHRASE_RE = re.compile(r"\b(" + "|".join(re.escape(p) for p in sorted(_PHRASES, key=len, reverse=True)) + r")\b", re.I)
+
+
+_WIKI = re.compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
+
+
+def unlinked(text: str) -> str:
+    """"Check [[Reading list]] later" as "Check Reading list later"; an
+    alias ("[[Trips|the trip note]]") is said as the alias."""
+    return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
 
 
 def _cap(text: str) -> str:
@@ -66,6 +77,15 @@ _NAMES = (
     "buddhist hindu catholic"
 ).split()
 _NAME_RE = re.compile(r"\b(" + "|".join(_NAMES) + r")\b", re.I)
+
+#: Days and the months that are no other word, and a month's short name after a day number ("14 jan").
+_CALENDAR = re.compile(
+    r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|september|october|november|december)\b",
+    re.I,
+)
+_DAY_MONTH = re.compile(r"(?<=\d )(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b")
+#: Names that are as often a word: never capitalised on sight.
+_WORD_NAMES = frozenset("will may mark rose bill grace hope april june art rob pat frank dawn joy miles guy jack sue max sunny".split())
 
 #: A contraction typed without its apostrophe. "ill", "well", "its", "were"
 #: and "id" are words of their own and are never touched.
@@ -136,6 +156,8 @@ def same(a: str, b: str) -> bool:
 def _fix_line(line: str) -> str:
     line = _SHORT_RE.sub(lambda m: _like(m.group(1), _SHORT[m.group(1).lower()]), line)
     line = _NAME_RE.sub(lambda m: m.group(1).capitalize(), line)
+    line = _CALENDAR.sub(lambda m: m.group(1).capitalize(), line)
+    line = _DAY_MONTH.sub(lambda m: m.group(1).capitalize(), line)
     line = _APOSTROPHE_RE.sub(lambda m: _like(m.group(1), _APOSTROPHES[m.group(1).lower()]), line)
     return _DOUBLED.sub(lambda m: m.group(1), line)
 
@@ -215,6 +237,7 @@ def formally(text: str) -> str:
 def _formal_line(line: str) -> str:
     """Fillers and wordy phrases out of one line, its first letter raised."""
     said = " ".join(concise(_FILLERS.sub("", line)).split())
+    said = re.sub(r"\?{2,}", "?", re.sub(r"!{2,}", "!", said))
     said = re.sub(r" ([,.;:!?])", r"\1", said)
     #: A filler that ended a clause leaves its comma before the full stop ("the 3rd year, you know." -> "year,."): the comma goes (L-chat-1103).
     said = re.sub(r",+(?=[.;:!?]|$)", "", said)
@@ -225,22 +248,19 @@ def _formal_line(line: str) -> str:
     return lead + said[:1].upper() + said[1:]
 
 
-#: A full stop that is not a sentence's end: a title, an initial, "e.g.".
-_ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "mr.", "mrs.", "ms.", "dr.", "st.", "approx.")
+def named(text: str, names) -> str:  # noqa: ANN001
+    """The notebook's people given their capitals, outside code."""
+    words = {part.lower(): part for name in names for part in name.split() if part[:1].isupper() and len(part) > 2}
+    words = {low: part for low, part in words.items() if low not in _WORD_NAMES}
+    if not words:
+        return text
+    pattern = re.compile(r"(?<![\w@#./])(" + "|".join(map(re.escape, words)) + r")(?![\w@./])")
+    out: list[str] = []
+    for code, lines in _segments(text):
+        out.extend(lines if code else [pattern.sub(lambda m: words[m.group(1)], line) for line in lines])
+    return "\n".join(out)
 
 
 def sentences(text: str) -> list[str]:
     """The sentences of a run of prose, in order, as written."""
-    folded = " ".join((text or "").split())
-    if not folded:
-        return []
-    out: list[str] = []
-    buf = ""
-    for piece in re.split(r"(?<=[.!?])\s+", folded):
-        buf = f"{buf} {piece}".strip() if buf else piece
-        if buf.split()[-1].lower() not in _ABBREVIATIONS and not re.search(r"\b[A-Z]\.$", buf):
-            out.append(buf)
-            buf = ""
-    if buf:
-        out.append(buf)
-    return [s for s in out if s.strip()]
+    return sentence_end.sentences(" ".join((text or "").split()))

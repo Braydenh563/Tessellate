@@ -175,6 +175,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:squares-four On these boards and maps", data.boards, boardRow, ["board", "boards"]],
           ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
           ["ph:users People and projects it names", data.names, nameRow, ["name", "names"]],
+          ["ph:hash Numbers you keep", data.numbers, numberRow, ["number", "numbers"]],
         ]
       : [
           ["ph:note Notes attached", data.notes, noteRow, ["note", "notes"]],
@@ -239,11 +240,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     both.appendChild(foot);
     return both;
   }
-  function docRow(doc) {
-    return row(`ph:file-text ${doc.title}`, `Open “${doc.title}”`, () =>
-      openDocumentFromNote(doc.id), doc.file_type ? String(doc.file_type) : "Document"
-    );
-  }
+  function docRow(doc) { return row(`ph:file-text ${doc.title}`, `Open “${doc.title}”`, () => openDocumentFromNote(doc.id), doc.file_type ? String(doc.file_type) : "Document"); }
   function boardRow(board) {
     // `kind` is "board" or "map" from the one reader the Referenced-by row
     // uses (INBOX 246): a map is a different surface and gets its own icon.
@@ -258,6 +255,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const kind = entity.kind ? entity.kind[0].toUpperCase() + entity.kind.slice(1) : "Name";
     return row(`${icon} ${entity.name}`, `Open the page for ${entity.name}`, () => openEntityPage(entity.id), kind);
   }
+  //: A number written down again and again, with what this note says of it (kept-numbers.js).
+  function numberRow(n) { return row(`ph:hash ${n.label}`, `Open every reading of ${n.label}`, () => ensureModule("inbox").then(() => openKeptNumbers(n.key)), `${n.said}, one of ${n.count}`); }
   function bookmarkRow(mark) {
     return row(`ph:bookmark-simple ${mark.title || mark.url}`, `Open ${mark.url}`, () =>
       window.open(safeHref(mark.url), "_blank", "noopener,noreferrer"), mark.url
@@ -330,7 +329,7 @@ async function drawNotesRail(entry, key) {
     }
     const [links, near, back] = await Promise.all([
       apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
-      apiJson(`/resurface/near/${entry.id}`, { silent: true }).catch(() => null),
+      apiJson(`/resurface/near/${entry.id}?limit=12`, { silent: true }).catch(() => null),
       apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null),
     ]);
     answer = { links: withBacklinks(links, back, entry.id), near };
@@ -353,13 +352,15 @@ async function drawNotesRail(entry, key) {
   const shown = buildConnectionGroups(body, "entries", answer.links);
   //: Forgotten takes days: a note written minutes ago is not slipping away
   //: (dog3-1026 row 14, "Forgotten" on notes seconds old).
-  const nearItems = ((answer.near && answer.near.items) || []).filter((item) => (item.age_days || 0) >= 3);
+  //: Nor is one already joined to this note: it is listed above (twelve are asked for, so three can be left).
+  const joined = new Set([...(answer.links.outgoing || []), ...(answer.links.incoming || [])].map((link) => link.id));
+  const nearItems = ((answer.near && answer.near.items) || []).filter((item) => (item.age_days || 0) >= 3 && !joined.has(item.id)).slice(0, 3);
   if (nearItems.length) body.appendChild(notesRailNearGroup(nearItems));
   //: One chip, the panel head's one fact: how many things this note is
   //: joined to. The forgotten notes are suggestions, not connections, so they
   //: are not counted in it.
   //: Unlinked mentions are offers, not links, so they are not counted.
-  const linked = shown - (answer.links.mentions || []).length;
+  const linked = shown - (answer.links.mentions || []).length - (answer.links.numbers || []).length;
   count.textContent = linked === 1 ? "1 link" : `${linked} links`;
   //: "0 links" over a list of suggestions read as a contradiction; the
   //: empty line below says it once there is nothing at all (dog3-1026 row 14).

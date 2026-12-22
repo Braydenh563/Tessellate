@@ -85,7 +85,10 @@
       run: () => applyMarkdown("h5") },
     { id: "h6", icon: "ph:text-h-six", label: "Heading 6", keys: "Ctrl+Alt+6", prose: true,
       run: () => applyMarkdown("h6") },
-    { id: "comment", icon: "ph:chat-teardrop-text", label: "Comment on the selection", keys: "Ctrl+/", prose: true,
+    { id: "comment", icon: "ph:chat-teardrop-text", label: "Comment on the selection", prose: true,
+      run: () => applyMarkdown("annotate") },
+    //: Ctrl+/ wraps the whole paragraph line in `<!-- -->`; it was listed as the remark above.
+    { id: "hide-line", icon: "ph:eye-slash", label: "Hide the line as a comment", keys: "Ctrl+/", prose: true,
       run: () => toggleDocComment(docSurface()) },
     { id: "indent", icon: "ph:text-indent", label: "Indent the line or list item", keys: "Tab", run: null },
     { id: "outdent", icon: "ph:text-outdent", label: "Outdent the line or list item", keys: "Shift+Tab", run: null },
@@ -459,7 +462,6 @@
     paint();
     shell.open((line) => {
       if (line === null || line === undefined) return;
-      if (docView === "rendered") setDocView("live", { persist: false });
       jumpToDocLine(line);
     });
   }
@@ -595,6 +597,8 @@
   }
   //: **The parse in slices, not in one task** (L-documents-292). The parser only works ahead of the view by about 100,000 characters, so a 5,000-line file is never whole on its own, and asking for the whole tree here ran the rest of the parse as one task of up to 50 ms. 10 ms at a time the work is kept (the parse context is shared), the rows stay as they are, and the walk comes once the tree is whole.
   function docOutlineParsePending() {
+    //: A file with no grammar (a CSV) has no tree to wait for: the wait ran its whole four seconds with the last document's trail on screen.
+    if (!docCmView.state.facet(window.CM6.language.language)) return false;
     const waits = (renderDocOutline.waits || 0) + 1;
     if (waits <= 200 && !window.CM6.language.ensureSyntaxTree(docCmView.state, docCmView.state.doc.length, 10)) {
       renderDocOutline.waits = waits;
@@ -627,6 +631,10 @@
       (filterBox.closest(".search-field") || filterBox).classList.toggle("hidden", !wanted);
     }
   };
+  //: A code file has no headings to write: its outline is its functions and classes.
+  renderDocOutline.emptyWords = () => (docFileType().previewable
+    ? "Headings you write appear here, and each one jumps to its place in the document."
+    : "Functions, classes and other named parts appear here, and each one jumps to its line.");
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -722,7 +730,7 @@
       empty.classList.toggle("hidden", headings.length > 0);
       empty.textContent = headings.length
         ? ""
-        : "Headings you write appear here, and each one jumps to its place in the document.";
+        : renderDocOutline.emptyWords();
     }
     docOutlineRows = [];
     //: Built off the page and put in once (L-documents-26): the pass over a 20k-word document's
@@ -856,6 +864,26 @@
   //: document being rewritten around it.
   let docOutlineFocusKey = "";
   let docOutlineDragIndex = -1;
+  //: The source line at the top of the rendered page, from the line each block
+  //: carries. Halved rather than walked: this runs on scroll, and a long
+  //: document has thousands of blocks in reading order.
+  function docPreviewTopLine() {
+    const preview = $("doc-preview");
+    const blocks = preview?.children || [];
+    const edge = (preview?.getBoundingClientRect().top || 0) + 8;
+    let low = 0;
+    let high = blocks.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (blocks[mid].getBoundingClientRect().bottom <= edge) low = mid + 1;
+      else high = mid;
+    }
+    for (let at = Math.min(low, blocks.length - 1); at >= 0; at -= 1) {
+      const line = Number(blocks[at].dataset.srcLine) - docPreviewLineShift;
+      if (Number.isFinite(line)) return Math.max(0, line);
+    }
+    return 0;
+  }
   //: The first line of the document that is on screen, zero-based.
   //:
   //: CodeMirror is asked where the top-left of its own scroller lands, which is
@@ -873,6 +901,9 @@
     if (box.kind === "codemirror") {
       const view = box.view;
       const rect = view.scrollDOM.getBoundingClientRect();
+      //: Read view: the editor is hidden and measures nothing, and the page
+      //: being read is the preview, so the place is asked of that instead.
+      if (rect.height < 1) return docPreviewTopLine();
       const pos = view.posAtCoords({ x: rect.left + 4, y: rect.top + 4 }, false);
       const at = Math.max(0, Math.min(Number(pos) || 0, view.state.doc.length));
       return view.state.doc.lineAt(at).number - 1;

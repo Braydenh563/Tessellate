@@ -23,4 +23,5 @@ def test_tonight_around_seven_is_seven_tonight(said):
 
 
 def test_the_fields_take_the_touch_floor_the_buttons_take():
-    assert 'field.style.height = "max(var(--control-h), var(--target-min))";' in JS
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "height: max(var(--control-h-body), var(--target-min));" in css

@@ -90,4 +90,4 @@ def test_the_edit_forms_alert_is_set_and_cleared_through_the_same_put(client):
     form = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "reminder-edit.js").read_text(encoding="utf-8")
     body = form[form.index("function reminderEditForm("):]
     assert "alert_minutes: Number(alertSelect.value)" in body and "alert_minutes: alertNow" in body
-    assert "recurringSelect, alertSelect, importanceSelect]" in body and "wrap.append(textInput, fields, descriptionInput, placeInput, peopleInput, row)" in body
+    assert 'editField("Alert", alertSelect)' in body

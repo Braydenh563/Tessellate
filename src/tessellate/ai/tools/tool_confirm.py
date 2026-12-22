@@ -144,7 +144,8 @@ _LABELS = {
     "edit_board_item": lambda a, n: f"Change {a.get('kind', 'item')} #{a.get('item_id', _NONE)} on the board",
     "delete_board_item": lambda a, n: f"Take {a.get('kind', 'item')} #{a.get('item_id', _NONE)} off the board",
     "read_url": lambda a, n: f"Open {a.get('url', 'a web page')}",
-    "web_search": lambda a, n: f"Search the web for {_q(a.get('query'))}",
+    #: Whole, never cut at `_SHOWN`: these words leave the computer, so the yes is to all of them.
+    "web_search": lambda a, n: f"Search the web for “{' '.join(str(a.get('query') or '?').split())}”",
     **{name: (lambda f: lambda a, n: f(a))(fn) for name, fn in _common.BROWSER_CONFIRMS.items()},
 }
 

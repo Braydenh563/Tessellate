@@ -218,17 +218,19 @@ def streak(subject: str, notes: list[dict], today: date) -> Insight | None:
     return Insight("streak", _fill("streak", slots), ids, slots)
 
 
-#: The subject just before a plan's words: a pronoun for someone else, or a
-#: name ("Daniel wants to ...").
-_OTHERS_PLAN = re.compile(r"(?:\b(?:[Hh]e|[Ss]he|[Tt]hey|[Ww]e)|\b(?!I\b)[A-Z][a-z]+)\s+$")
+#: What may stand before a plan's words when the writer is its subject and left unsaid ("Still need to call mum", "- [ ] want to ...").
+_UNSAID = re.compile(r"^\W*(?:\[[ x]\]\s*)?(?:(?:still|also|really|just|then|maybe|probably|definitely|now|next|first|so|but|and|or|today|tomorrow)\b\W*)*$", re.I)
+_WRITER = re.compile(r"(?:^|\W)I(?:['\u2019](?:m|ve|d|ll))?(?:\s+\w+){0,2}\s*$")
 
 
 def _own_plan(note: dict, fact) -> bool:  # noqa: ANN001
     """A plan the writer stated. "He wants to try the crag" is another
-    person's, said as the writer's ("this plan: wants to try ...", INBOX 1301 D5)."""
+    person's (INBOX 1301 D5), and "every paragraph has to earn its place" is a rule, no plan (audit 1222 b1)."""
     if fact.kind != "plan" or fact.mode != "asserted":
         return False
-    return not _OTHERS_PLAN.search(str(note.get("content") or "")[: fact.start])
+    before = str(note.get("content") or "")[: fact.start]
+    clause = re.split(r"[.!?:;,\n]|\s(?:and|but|so)\s", before)[-1]
+    return bool(_UNSAID.match(clause) or _WRITER.search(clause))
 
 
 def _followed_up(notes: list[dict], note: dict, written: date, words: list[str]) -> bool:

@@ -417,6 +417,7 @@ Tessellate/
 │   │   ├── extractor.py     # free text -> AI-drafted, linked notes
 │   │   ├── links.py         # the reason two notes are linked
 │   │   ├── relations.py     # pairs worth linking, every reason with its confidence (KG2)
+│   │   ├── kept_numbers.py  # numbers written down again and again, read as series (no model)
 │   │   ├── entities.py      # people, places, things (opt-in)
 │   │   ├── reminder_parser.py # "call mum tomorrow evening" -> a due_at
 │   │   ├── captioning.py · vision_ocr.py · docreader.py # an image read
@@ -588,6 +589,7 @@ gate** (`routes_auth.require_unlock`). Routers are grouped by feature area:
 | `routes_auth` | `/auth` | first-run password setup, unlock, lock, change password, account state |
 | `routes_hello` | `/auth/hello` | Unlock with Windows Hello on this computer: enrol, forget, begin and unlock (a WebAuthn PRF wrap of the vault key, `core/webauthn.py` and `core/hellostore.py`) |
 | `routes_origin_handoff` | `/origin-handoff` | a one-shot carry of the page's saved browser settings from `127.0.0.1` to `localhost`, since the desktop window opens `localhost` for Windows Hello |
+| `routes_kept_numbers` | `/kept-numbers`, `/kept-numbers/one`, `/line`, `/away` | the numbers written down again and again (`ai/kept_numbers.py`, no model): the list, one with its readings and chart, a new reading worded as the person words it, and which are put away |
 | `routes_kept_words` | `/kept-words` | the fields typed but not saved when the notebook locks, sealed with the vault key and handed back after the next unlock |
 | `routes_entries` | `/entries` | create/read/edit/soft-delete notes, links, related, restore. `POST /entries` takes an optional `client_key`: the offline outbox's resend of a save whose answer was lost returns the first note instead of making a second (`_already_delivered`, in memory, 512 keys). `POST /entries/{id}/suggested-tags` takes or discards the tags filing suggested |
 | `routes_entries_links` · `routes_entries_history` · `routes_entries_relations` · `routes_entries_reevaluate` | `/entries` | split out of `routes_entries` (K24), same paths: a note's Connections and link routes; references, then-and-now and history; link suggestions and tensions; re-evaluate. `routes_entries_refs` holds the referenced-by scan they share |
@@ -1387,7 +1389,8 @@ its JSON API, and `websearch.probe_searxng` returns True against it.
   (default `llama3.2`). Talked to over the local REST API via
   `ai/ollama_client.py`. Used by the janitor, librarian, and agent.
 - **Embeddings:** default `BAAI/bge-small-en-v1.5` via `fastembed` (its ONNX
-  build, `Qdrant/bge-small-en-v1.5-onnx-Q`, downloaded after a yes). **Nothing user-facing may hard-code that
+  build, `Qdrant/bge-small-en-v1.5-onnx-Q`, carried by the installers and the
+  Docker image (`core/bundled.py`), downloaded after a yes from source). **Nothing user-facing may hard-code that
   name**: it was `all-MiniLM-L6-v2` once, and the Models screen went on
   saying so long after it changed, so the only way to find out what was
   really running was to watch it download in the log. Ask

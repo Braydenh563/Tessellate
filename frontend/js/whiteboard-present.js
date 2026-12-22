@@ -42,7 +42,7 @@
           frameId: f.id, title: () => wbFrameTitle(frame()),
           box: () => {
             const now = frame();
-            return now ? { x: now.x, y: now.y - 28, w: now.width, h: now.height + 28 } : null;
+            return now ? wbStartPresenting.slide(now) : null;
           },
         };
       });
@@ -67,7 +67,7 @@
       steps,
       at: startAt,
       wasFull: host.classList.contains("wb-fullscreen"),
-      camera: d3.zoomTransform(container),
+      camera: d3.zoomTransform(container), fitted: wbFit.on,
       focus: document.activeElement,
       //: The tool's cursor is inline (`updateWbCursor`), which no sheet rule passes; lifted while presenting, put back after.
       cursor: container.style.cursor,
@@ -75,7 +75,6 @@
     container.style.cursor = "";
     toggleWhiteboardFullscreen(true);
     wbPresentLaserButton();
-    document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(wbPresentRingOn()));
     host.classList.add("wb-presenting");
     wbFmtState.hints?.dropToolHints();
     wbStartPresenting.notes.start();
@@ -164,6 +163,7 @@
     }
     wbPresent.pageField.set(at + 1);
     const box = steps[at].box();
+    wbStartPresenting.stage(steps[at].frameId == null ? null : box);
     const container = wbInstances.container();
     const rect = container.getBoundingClientRect();
     const side = wbStartPresenting.notes.room(rect.width); // the presenter panel's strip
@@ -261,8 +261,7 @@
   //: tldraw's): L or the bar's button; the pointer leaves a short trail that
   //: fades by CSS (`wb-laser-fade`), so no frame loop runs for it, and it draws nothing on the board. Beside the
   //: button a small `kebabMenu` sets how it looks (INBOX 1577): the trail on or off, the ring's pulse on or off
-  //: (1628), a look (dot, trail, ring, spotlight) and a colour from the board's palette, kept in this browser like
-  //: the board's other display choices (`prefs`, key `wb-laser`). The looks animate with transform and opacity only,
+  //: (1628), a look (dot, trail, ring, spotlight) and a colour from the board's palette (`prefs`, key `wb-laser`), under the outline's own switch. The looks animate with transform and opacity only,
   //: and under reduced motion the trail is off whatever was chosen.
   const wbLaser = {
     looks: { dot: "Dot", trail: "Trail", ring: "Ring", spotlight: "Spotlight" },
@@ -298,6 +297,8 @@
       if (!button) return;
       const now = wbLaser.prefs();
       const items = [
+        { label: `Outline what I point at: ${wbPresentRingOn() ? "on" : "off"}`, keys: "O", group: "ring", run: () => wbPresentRingToggle() },
+        { heading: "Laser pointer", group: "trail" },
         { label: now.trail ? "Trail: on" : "Trail: off", group: "trail", run: () => wbLaser.set({ trail: !now.trail }) },
         //: Only the ring pulses, so the row shows while the ring is the look.
         ...(now.look === "ring" ? [{ label: now.pulse ? "Pulse: on" : "Pulse: off", group: "trail", run: () => wbLaser.set({ pulse: !now.pulse }) }] : []),
@@ -311,7 +312,7 @@
           })),
         },
       ];
-      const fresh = kebabMenu(items, "Laser pointer options");
+      const fresh = kebabMenu(items, "Presentation options");
       let wrap = document.getElementById("wb-present-laser-menu");
       if (!wrap) {
         wrap = fresh;
@@ -413,9 +414,10 @@
 
   function wbStopPresenting() {
     if (!wbPresent) return;
-    const { wasFull, camera, focus, cursor } = wbPresent;
+    const { wasFull, camera, fitted, focus, cursor } = wbPresent;
     wbStartPresenting.notes.end();
     wbPresentRingAt(null);
+    wbStartPresenting.stage(null);
     wbPresent = null;
     wbPresentLaser(false);
     const board = wbInstances.container();
@@ -432,9 +434,9 @@
     wbPresentApplyFold(false);
     document.getElementById("wb-present-bar")?.classList.add("hidden");
     if (!wasFull) toggleWhiteboardFullscreen(false);
-    //: Back to where the board was looked at from before.
     const container = wbInstances.container();
     if (container && camera) d3.select(container).call(wbZoom.transform, camera);
+    if ((wbFit.on = fitted)) wbRefitIfFitted(); // a panel may have shut since that view was fitted
     //: Only an element on screen: Present starts from a menu item, in a menu that
     //: has closed by now, and focusing it left focus on `<body>` (boardfix-1108).
     const back = focus && document.contains(focus) && focus.getClientRects().length ? focus : container;
@@ -463,8 +465,7 @@
   //: **A soft ring on what the pointer or Tab is on** (the same report: "maybe on hover a soft border can
   //: show to help draw attention ... which can be togglable"). One `.wb-present-ring` over the board, placed
   //: on the item's drawn box, so every kind (sticky, text, shape, ink, image, topic) gets the same corner; the
-  //: frame being shown is the slide, so it never rings. On unless turned off: O or the bar's button, kept in
-  //: this browser (`prefs`, like the bar's fold).
+  //: frame being shown is the slide, so it never rings. On unless turned off: O or the bar's menu, kept in this browser.
   const WB_PRESENT_RING_KEY = "wb-present-ring";
   function wbPresentRingOn() {
     return prefs.get(WB_PRESENT_RING_KEY, "1") === "1";
@@ -472,7 +473,7 @@
 
   function wbPresentRingToggle(on = !wbPresentRingOn()) {
     prefs.set(WB_PRESENT_RING_KEY, on ? "1" : "0");
-    document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(on));
+    wbLaser.menu();
     if (!on) wbPresentRingAt(null);
   }
 
@@ -634,7 +635,6 @@
     else if (button.id === "wb-present-next") wbPresentShow(wbPresent.at + 1);
     else if (button.id === "wb-present-end") wbStopPresenting();
     else if (button.id === "wb-present-laser") wbPresentLaser();
-    else if (button.id === "wb-present-ring") wbPresentRingToggle();
     else if (button.id === "wb-present-notes-btn") wbStartPresenting.notes.toggle();
     else if (button.id === "wb-study-show") wbMapStudyShow();
     else if (button.id === "wb-study-knew") wbMapStudyMark(true);

@@ -7,15 +7,6 @@
 
 // --- Wave N: tasks manager (see and quit background jobs) ---------------------------
 
-
-//: Who started a run, after its time: ", you started it" (INBOX 805).
-const TASK_ORIGIN_WORDS = {
-  you: "you started it",
-  schedule: "on its schedule",
-  "start-up": "at start-up",
-  app: "the app",
-};
-
 //: **The panel reads the jobs stream** (`GET /jobs/stream`), not a poll of
 //: its own: while Settings, Running jobs is open, its `tasks` event repaints
 //: the rows (one recipe, `renderTasks`) when they change, and its `runs`
@@ -34,17 +25,6 @@ function taskElapsed(seconds) {
   if (s < 3600) return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
   return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
 }
-
-// What has stopped, newest first. Separate from the running list on purpose:
-// mixing them means a finished job and a running one look alike at a glance,
-// and the question this screen answers most often is "is it still going?".
-const TASK_OUTCOMES = {
-  completed: { icon: "ph:check-circle", className: "" },
-  failed: { icon: "ph:warning", className: "task-failed" },
-  // Not an error. Reporting a user's own decision in red is how people learn
-  // to ignore red.
-  cancelled: { icon: "ph:x", className: "muted" },
-};
 
 
 // Model pickers (rewritten, Wave O). The old version let the status poll
@@ -509,11 +489,9 @@ const MIRRORED_UI_EXTRAS = [
   // temporal-dead-zone blank app the comment above already describes.
   "graph-fold-graph-physics",
   "graph-fold-graph-groups-section",
-  "graph-fold-graph-minimap-section",
   "graph-fold-graph-display",
   "graph-fold-graph-filter-section",
   "graph-fold-graph-toggle-group",
-  "graph-fold-graph-temporal",
   "wb-bg-color",
   //: The model picker's pins and recent picks (model-menu.js, INBOX 1477).
   "model-pins",

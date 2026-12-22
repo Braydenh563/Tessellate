@@ -138,6 +138,6 @@ def test_columns_have_a_names_room_at_the_zoom_they_are_framed_at():
 def test_every_dot_of_a_tree_asks_for_its_name():
     body = canvas_text().split("function gcAddLandmarkLabels(", 1)[1].split("\n}\n", 1)[0]
     ask = body.index('if (s.layoutKind === "tree") return gcAddEveryLabel(labelled, drawn);')
-    assert ask < body.index("GC_LABEL_LANDMARK_SHARE")
+    assert ask < body.index("if (k <= labelZoom")  # before the rule that names a share of a map
     every = canvas_text().split("function gcAddEveryLabel(", 1)[1].split("\n}\n", 1)[0]
     assert "for (const node of drawn) if (!node._dim" in every

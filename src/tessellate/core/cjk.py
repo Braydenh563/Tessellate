@@ -44,19 +44,21 @@ def word_count(text: str) -> int:
 
 #: The editor's `docPlainText` (frontend/js/documents-prose.js), step for step: prose only, so the markers that are
 #: not words (fences, front matter, comments, image and link targets, URLs, list and heading marks) are not counted.
+#: The last part of each is what a match cannot do without: a text holding none of them skips the scan, which is most
+#: of the time a 50,000-word document took to open.
 _PROSE_STEPS = tuple(
-    (lazy_compile(pattern, flags), sub)
-    for pattern, flags, sub in (
-        (r"\A---\n[\s\S]*?\n---\n", 0, ""),
-        (r"(```|~~~)[\s\S]*?(\1|\Z)", 0, " "),
-        (r"%%[\s\S]*?%%", 0, " "),
-        (r"!\[[^\[\]\n]*\]\([^()\n]*\)", 0, " "),
-        (r"\[([^\[\]\n]*)\]\([^()\n]*\)", 0, r"\1"),
-        (r"https?://\S+", 0, " "),
-        (r"^[ \t]*(?:[|:\- \t]{3,}|(?:[*_][ \t]*){3,})$", re.M, " "),
-        (r"^[ \t\n\r\f\v]{0,3}(#{1,6}|[-*+>]|\d+[.)])[ \t\n\r\f\v]+(\[[ xX]\][ \t\n\r\f\v]+)?", re.M, ""),
-        (r"^[ \t\n\r\f\v]{0,3}(?:>[ \t\n\r\f\v]*)*\[![\w-]+\][+-]?", re.M, ""),
-        (r"[*_~`=|]+", 0, " "),
+    (lazy_compile(pattern, flags), sub, needs)
+    for pattern, flags, sub, needs in (
+        (r"\A---\n[\s\S]*?\n---\n", 0, "", ("---\n",)),
+        (r"(```|~~~)[\s\S]*?(\1|\Z)", 0, " ", ("```", "~~~")),
+        (r"%%[\s\S]*?%%", 0, " ", ("%%",)),
+        (r"!\[[^\[\]\n]*\]\([^()\n]*\)", 0, " ", ("![",)),
+        (r"\[([^\[\]\n]*)\]\([^()\n]*\)", 0, r"\1", ("](",)),
+        (r"https?://\S+", 0, " ", ("http",)),
+        (r"^[ \t]*(?:[|:\- \t]{3,}|(?:[*_][ \t]*){3,})$", re.M, " ", tuple("|:-*_")),
+        (r"^[ \t\n\r\f\v]{0,3}(#{1,6}|[-*+>]|\d+[.)])[ \t\n\r\f\v]+(\[[ xX]\][ \t\n\r\f\v]+)?", re.M, "", tuple("#-*+>.)")),
+        (r"^[ \t\n\r\f\v]{0,3}(?:>[ \t\n\r\f\v]*)*\[![\w-]+\][+-]?", re.M, "", ("[!",)),
+        (r"[*_~`=|]+", 0, " ", tuple("*_~`=|")),
     )
 )
 _WORD_PUNCTUATION = lazy_compile(r"[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]")
@@ -66,7 +68,10 @@ def prose_word_count(text: str | None) -> int:
     """A document's words as the editor's dock counts them (L-chat-672): the prose only, then `word_count`'s rule.
     One count for the list, the card and the statistics; `word_count` stays for a note, which has no markup to leave out."""
     plain = str(text or "")
-    for pattern, sub in _PROSE_STEPS:
-        plain = pattern.sub(sub, plain)
+    for pattern, sub, needs in _PROSE_STEPS:
+        if any(need in plain for need in needs):
+            plain = pattern.sub(sub, plain)
+    if plain.isascii():
+        return len(plain.split())
     plain = _WORD_PUNCTUATION.sub(" ", plain)
     return len(_PER_CHARACTER.findall(plain)) + len(_PER_CHARACTER.sub(" ", plain).split())

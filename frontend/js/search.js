@@ -67,6 +67,7 @@ const FINDER_KINDS = [
   { key: "space", icon: "ph:circles-four", one: "space", many: "spaces" },
   { key: "view", icon: "ph:funnel", one: "saved search", many: "saved searches" },
   { key: "template", icon: "ph:file-dashed", one: "template", many: "templates" },
+  { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" },
   { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
 ];
 
@@ -110,10 +111,11 @@ const FINDER_OPEN = {
   template: () => openSettingsModal("templates"),
   study: (hit) => { switchTab("documents"); openDocument(hit.id); },
   meeting: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
-  goal: () => { switchTab("reminders"); document.querySelector('[data-section="goals"]')?.click(); },
+  goal: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("goal", hit.id)),
   file: (hit) => finderState.kinds.openUpload(hit),
   bookmark: (hit) => flashLibraryItem("link", hit.id),
-  reminder: () => switchTab("reminders"),
+  reminder: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("reminder", hit.id)),
+  contact: (hit) => ensureModule("captureAskMore").then(() => flashReminder.one("contact", hit.id)),
   recording: (hit) => ensureModule("meetings").then(() => openRecordings(hit.id)),
   //: A chat opens in Chat, an Ask turn in the Ask section (`finderState.kinds.openChat`, search-kinds.js).
   chat: (hit) => finderState.kinds.openChat(hit),
@@ -214,10 +216,11 @@ async function finderSearch(append = false) {
   //: everything. Actions are filtered here because the route has never heard
   //: of them.
   const kindParam = finderKind && finderKind !== "action" ? `&kind=${finderKind}` : "";
-  const body = await apiJson(
-    `/search?q=${encodeURIComponent(clipFor("search", query))}${kindParam}&limit=30&page=${finderState.page}`,
-    { silent: true }
-  ).catch(() => null);
+  const ask = `/search?q=${encodeURIComponent(clipFor("search", query))}`;
+  const [body, whole] = await Promise.all([
+    apiJson(`${ask}${kindParam}&limit=30&page=${finderState.page}`, { silent: true }).catch(() => null),
+    finderState.kinds.wholeFor(query, kindParam, `${ask}&limit=30&page=1`),
+  ]);
   clearTimeout(slow);
   if (run !== finderState.run) return; // a newer keystroke owns the screen now
   if (!body) {
@@ -240,30 +243,14 @@ async function finderSearch(append = false) {
     return;
   }
   //: The palette's file is lazy; in by now on any second search.
-  if (!(finderKind && finderKind !== "action")) await ensureModule("appPalette");
+  if (whole || !kindParam) await ensureModule("appPalette");
   if (run !== finderState.run) return;
   const actions = finderKind && finderKind !== "action" ? [] : finderActions(query);
   const hits = finderKind === "action" ? [] : body.hits || [];
   //: Atlas's face answers a search (INBOX 742: it barely changed): glad at
   //: something found, puzzled at nothing; the last of a burst only (atlas.js).
   if (finderKind !== "action") atlasOn(hits.length ? "found" : "nothing");
-  //: **A chip counts what this search found, not what the index holds.**
-  //: `body.counts` is the index's size per kind (the route says so), and
-  //: beside "3 results" a chip reading "Notes 46" was read as 46 matches.
-  //: Counted from an unfiltered page of hits, and kept while a kind filter
-  //: is on, so the other chips still say how many of theirs the query
-  //: found. A kind the index holds none of stays a zero either way.
-  if (!finderKind) {
-    //: Past the first page the route counts every kind the search reaches (`found`), so a kind's chip is not capped at one page (L-chat-1605).
-    const found = hits.length && !finderState.more ? {} : { ...(body.found || {}) };
-    if (!finderState.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
-    //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
-    found.action = actions.length;
-    for (const [kind, total] of Object.entries(body.counts || {})) {
-      if (!total) found[kind] = 0;
-    }
-    finderCounts = found;
-  }
+  finderState.kinds.tally(query, whole || (kindParam ? null : body));
   finderHits = [...hits, ...actions];
   finderRender();
   finderAnswerLine(query, run);
@@ -346,11 +333,14 @@ function finderRenderNothing(results) {
 
 function finderWhyNothing(query) {
   const kind = FINDER_KINDS.find((k) => k.key === finderKind);
-  //: Private notes are never indexed, so an empty answer is not the whole truth when the notebook holds some (W6).
-  const sealed = (finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? " Private notes are not searched." : "";
+  const sealed = finderSealed() && ` ${finderSealed()}`;
   if (kind) return `No ${kind.many} hold “${query}”.${sealed}`;
   return `No note, document, board, file, bookmark, reminder or chat holds “${query}”, and no part of the app is called that.${sealed}`;
 }
+
+//: Private notes are never indexed, so no answer about notes is the whole truth when the notebook holds some (W6):
+//: beside results as much as without any (b3: a note in an open private space, and "1 result" with no word on it).
+const finderSealed = () => ((finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? "Private notes are not searched." : "");
 
 async function finderOffer(button, query) {
   const run = finderState.run;
@@ -448,9 +438,10 @@ function finderRender() {
     return;
   }
   if (summary) {
+    const notices = [...finderState.notices, finderSealed()].filter(Boolean);
     summary.textContent = `${finderKind !== "action" && finderState.total > rows.length ? `${rows.length} of ${finderState.total} results` : nounCount(rows.length, "result")}${
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
-    }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
+    }${notices.length ? `. ${notices.join(" ")}` : ""}`;
   }
   const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
   const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));
@@ -627,7 +618,7 @@ function openFinder(prefill = "", opts = {}) {
   surfaceBuild("finder");
   const overlay = finderOverlay();
   if (!overlay) return;
-  if (typeof opts.kind === "string") finderKind = opts.kind;
+  finderKind = finderState.kinds.openKind(opts.kind);
   finderState.opener = document.activeElement;
   overlay.classList.remove("hidden");
   const input = document.getElementById("finder-input");

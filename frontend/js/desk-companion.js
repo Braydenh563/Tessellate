@@ -620,6 +620,16 @@
     else rest();
   });
 
+  //: A press the system takes away (a cancel, a lost capture) has no pointerup:
+  //: end the drag there, or the window follows the pointer with no button held.
+  const abandon = () => {
+    const done = press;
+    press = null;
+    if (done?.moved) ask("drag_end");
+  };
+  pet.addEventListener("pointercancel", abandon);
+  pet.addEventListener("lostpointercapture", abandon);
+
   pet.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     openMenu("context");

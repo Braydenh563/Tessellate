@@ -326,57 +326,186 @@
   font-size: var(--text-sm);
 }
 
-/* The contact book (L-general-747, contacts.js): the Library tab's rows are the
-   Recordings rows' shape (one surface tile, a name, a quiet line and the log's
-   size); a contact's sheet is the entity page's sections, with a section head
-   that can carry one action (Log). */
+/* Numbers you keep (kept-numbers.js): the box that adds today's, then every
+   reading as one row: its day, the number, the words it was written in. */
+.kept-add {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block: var(--space-4) 0;
+}
+.kept-add input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.kept-add-status {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.kept-add-status:empty {
+  display: none;
+}
+.kept-add + .entity-section {
+  margin-top: var(--space-5);
+}
+.kept-readings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kept-reading {
+  display: grid;
+  grid-template-columns: 7rem minmax(4.5rem, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2);
+  text-align: start;
+  font-size: var(--text-sm);
+}
+.kept-said {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kept-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kept-away {
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+  min-height: var(--target-min);
+}
+@media (max-width: 599.98px) {
+  .kept-reading {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+  .kept-words {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The contact book (L-general-747, contacts.js): the Library tab's rows are a
+   mark, the person over a line about them, the first way to reach them and
+   the last time you did, in columns the eye runs down; below 820px one under
+   the other. A contact's sheet is the entity page's sections, with a section
+   head that can carry one action (Log). */
 .contacts-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--row-gap);
-  margin: var(--space-4) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
+.contacts-row {
+  border-bottom: 1px solid var(--divider);
+}
+.contacts-empty > .empty-actions {
+  margin-top: var(--space-3);
+}
 .contacts-row-open {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 13rem);
+  align-items: center;
+  justify-items: start;
+  gap: var(--space-1) var(--space-4);
   width: 100%;
-  min-height: var(--row-h);
-  padding: var(--space-3);
-  border: 1px solid transparent;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-2);
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--surface-2);
+  background: none;
+  box-shadow: none;
   color: var(--text);
+  font-weight: 400;
   text-align: start;
 }
 .contacts-row-open:hover,
 .contacts-row-open:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--border);
+  background: var(--row-hover-bg);
 }
-.contacts-row-name {
+.contacts-avatar {
+  display: grid;
+  place-items: center;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
   font-weight: 600;
-  overflow-wrap: anywhere;
+}
+.contacts-row-who {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (hover: hover) {
+  .contacts-row-open:hover {
+    background: var(--surface-3);
+  }
+}
+
+.contacts-row-name {
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 .contacts-row-sub,
+.contacts-row-detail,
 .contacts-row-meta {
-  max-width: 100%;
-  overflow: hidden;
   font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: end;
 }
-.contacts-row-meta:empty,
-.contacts-row-sub:empty {
-  display: none;
+.contacts-row-detail {
+  grid-column: 3;
 }
+.contacts-row-meta {
+  grid-column: 4;
+}
+@media (max-width: 819.98px) {
+  .contacts-row-open {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .contacts-row-open > .contacts-row-detail,
+  .contacts-row-open > .contacts-row-meta {
+    grid-column: 2;
+  }
+  .contacts-avatar {
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+}
+
 .contact-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.contact-section-head > .entity-section-title {
+  margin: 0;
+}
+/* Facts under a heading, a hairline between them, not a box round each. */
+.contact-section > .inbox-row {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: 0;
+  font-size: var(--text-md);
+}
+.contact-section > .inbox-row:not(:last-child) {
+  border-bottom: 1px solid var(--divider);
+}
+.contact-section > .contact-detail {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.contact-section > .contact-detail > .entity-row-sub {
+  flex: 0 0 9rem;
+  overflow-wrap: anywhere;
 }
 .contact-description,
 .contact-log-text {
@@ -385,11 +514,16 @@
   overflow-wrap: anywhere;
 }
 .contact-detail-value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--target-min);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .contact-field {
   flex-direction: row;
+  align-items: baseline;
   gap: var(--space-3);
 }
 .contact-field-label {

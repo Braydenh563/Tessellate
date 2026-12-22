@@ -1,14 +1,25 @@
 (() => {
   // The phone tools sheet, the docked tool menus and the toggle gestures, carved from initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
+  //: A tool's name for a phone: no key, and a short word where the whole
+  //: name would not fit one line of a tile (still inside the full name).
+  const WB_TOOL_SHORT = {
+    "Upload an image onto the board": "Image",
+    "Emoji and icons": "Emoji",
+    "Sticky note": "Sticky",
+  };
+  function wbToolWord(button) {
+    const full = (button.getAttribute("aria-label") || button.title || "").replace(/\s*\(.*$/, "").replace(/ tool$/i, "").trim();
+    return WB_TOOL_SHORT[full] || full;
+  }
+
   function wbInitToolsSheet({ toolGroup, wbToolsOpenerSync, selectWbTool }) {
     // --- the tools as a sheet on a phone ---------------------------------------
     // UI_MODERNISATION_PLAN Phase 11 item 7, "creation tools in a sheet".
-    // Measured at 390x844 first: the rail is a 364x56 band under a 364x604
-    // canvas, and the band holds 835px of tools scrolled through a 358px
-    // window, so 16 of its 31 buttons were on screen at once and the Shapes
-    // section showed one of its seven. A row you scroll sideways to find a tool
-    // in is not a palette, and it is 56px of a 844px screen either way.
+    // The bar keeps the few tools a board is made with (`data-wb-quick` in the
+    // markup: Select, Sticky, Text, Shapes, Pen, Undo) and this button at its
+    // end opens the rest. It used to be the whole bar: one button that read
+    // "Select", 364px wide, with no sign it held 31 tools.
     //
     // What opens is `openSheet`, and what is in it is `#wb-tool-group` itself,
     // moved in and put back on close. That is the whole design: the delegated
@@ -22,12 +33,13 @@
     function wbSyncToolsOpener() {
       const label = document.getElementById("wb-tools-opener-label");
       if (!label || !toolGroup) return;
-      //: The opener says which tool is in hand, because on a phone it is the
-      //: only place the rail's own "active" mark can be read.
+      //: A tool the bar does not hold has nowhere else to show that it is in
+      //: hand, so the opener takes its name and its mark; else it says More.
       const active = toolGroup.querySelector("button[data-tool].active");
+      const away = Boolean(active) && !active.closest("[data-wb-quick]");
       //: The key in brackets is for a keyboard; on a phone it read "Select (V)".
-      const name = (active?.getAttribute("aria-label") || active?.title || "").split(" (")[0];
-      label.textContent = name ? name.replace(/ tool$/i, "") : "Tools";
+      label.textContent = away ? wbToolWord(active) : "More";
+      toolsOpener.classList.toggle("active", away);
     }
 
     function wbOpenToolsSheet() {
@@ -42,6 +54,9 @@
           const body = document.createElement("div");
           body.className = "wb-tools-palette";
           body.appendChild(toolGroup);
+          //: The folded lists lie open in the sheet: it is the room they were
+          //: folded for the want of, and a list inside a sheet is two taps.
+          for (const list of toolGroup.querySelectorAll(".wb-shape-menu")) list.classList.remove("hidden");
           card.appendChild(body);
           //: **A word under every icon** (audit 1028 U21: 31 icon-only tiles, and
           //: a touch screen has no tooltip to ask). The word is the button's own
@@ -49,18 +64,9 @@
           //: 2.5.3), and it is taken out again on close: the rail above 600px is
           //: icons by design.
           for (const button of toolGroup.querySelectorAll("button[aria-label], button[title]")) {
+            if (button.querySelector(".wb-tool-word")) button.classList.add("wb-tool-worded"); // a named row, drawn as a tile here
             if (button.textContent.trim()) continue;
-            const full = (button.getAttribute("aria-label") || button.title || "").replace(/\s*\(.*$/, "").replace(/ tool$/i, "").trim();
-            // A name too long for one line of a tile gets its short word; the short word is still inside the full name.
-            const short = {
-              "Upload an image onto the board": "Image",
-              "Emoji and icons": "Emoji",
-              "Lasso select": "Lasso",
-              "Sticky note": "Sticky",
-              "Straight link": "Straight",
-              "Curved link": "Curved",
-            };
-            const name = short[full] || full;
+            const name = wbToolWord(button);
             if (!name) continue;
             const word = document.createElement("span");
             word.className = "wb-tool-word";
@@ -89,11 +95,10 @@
           );
         },
         onClose: () => {
-          for (const word of wbToolsWords) {
-            word.parentElement?.classList.remove("wb-tool-worded");
-            word.remove();
-          }
+          for (const button of toolGroup.querySelectorAll(".wb-tool-worded")) button.classList.remove("wb-tool-worded");
+          for (const word of wbToolsWords) word.remove();
           wbToolsWords = [];
+          for (const list of toolGroup.querySelectorAll(".wb-shape-menu")) list.classList.add("hidden");
           home.parent.insertBefore(toolGroup, home.next);
           wbToolsSheetClose = null;
           toolsOpener?.setAttribute("aria-expanded", "false");
@@ -222,7 +227,7 @@
     }
     function wbWireToggleGestures(toggle, menu, getLastTool) {
       if (!toggle || !menu) return;
-      const picker = toggle.parentElement; // #wb-shape-picker / #wb-select-picker
+      const picker = toggle.parentElement; // the list's own .wb-shape-picker
       toggle.addEventListener("click", (e) => {
         e.stopPropagation();
         if (wbToggleCaretHit(toggle, e) || !getLastTool()) { // no tool picked yet: the first click opens the list (L-whiteboard-1586)
@@ -304,6 +309,7 @@
         }
       });
       document.addEventListener("click", (e) => {
+        if (menu.closest(".wb-tools-palette")) return; // open for as long as the sheet is
         if (!menu.classList.contains("hidden") && !picker.contains(e.target) && !menu.contains(e.target)) {
           wbCloseDockedMenu(menu, toggle);
         }

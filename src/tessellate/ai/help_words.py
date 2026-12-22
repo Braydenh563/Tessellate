@@ -153,7 +153,10 @@ def forgive(words: Iterable[str], vocabulary: Iterable[str], english: frozenset[
     return fixes
 
 
-def find_words(keywords) -> str:  # noqa: ANN001
-    """The keywords the search reads, less any whole-word part of another keyword ("ask" beside "ask questions"): same matches, fewer bytes."""
+def find_words(keywords, title: str = "") -> str:  # noqa: ANN001
+    """The keywords the search reads, less any whole-word part of another keyword ("ask" beside "ask questions") or of the
+    title, which every search reads beside them: same matches, fewer bytes. A topic keeps one at least: a row with no
+    keywords is read as a setting, not as help."""
     kept = list(dict.fromkeys(keywords))
-    return " ".join(k for k in kept if not any(k != o and f" {k.lower()} " in f" {o.lower()} " for o in kept))
+    new = [k for k in kept if f" {k.lower()} " not in f" {title.lower()} "] or kept[:1]
+    return " ".join(k for k in new if not any(k != o and f" {k.lower()} " in f" {o.lower()} " for o in new))

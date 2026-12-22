@@ -15,7 +15,6 @@ from tests._app_js import frontend_text
 import re
 from pathlib import Path
 
-from tests._css_paths import CSS_FILES
 from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,21 +75,29 @@ def test_the_board_menu_is_section_heads_and_plain_icon_rows_with_delete_last_an
     assert menu.count("wb-menu-danger") == 2
 
 
-def test_the_view_menu_is_two_columns_parted_by_hairlines():
-    """The map's View menu measured 785px in one column under four printed
-    heads (`mapviewmenu.js` holds it to 450): the groups are parted by a hairline,
-    not a heading. L-general-82 moved the intent from two columns to three on a
-    grid (a map's 28 rows were 667px in two), so the pin is the grid placement."""
-    html = index_html_text()
-    menu = _menu(html, "wb-view-menu")
-    assert 'class="wb-board-menu wb-menu-two-col hidden"' in menu
-    groups = re.findall(r'role="group" aria-label="([^"]+)"', menu)
-    assert groups == ["Panels", "Zoom", "Canvas", "Map"]
-    assert menu.count('<div class="wb-menu-col">') == 2
-    assert "wb-panel-group-label" not in menu
-    css = "\n".join(p.read_text(encoding="utf-8") for p in CSS_FILES)
-    assert ".wb-board-menu.wb-menu-two-col {\n  display: grid;\n  grid-template-columns: repeat(3," in css
-    assert ".wb-menu-two-col > .wb-menu-col {\n  display: contents;" in css
+def test_the_view_menu_is_three_columns_of_named_groups():
+    """Design pass 2026-12-22 moved the intent: with no heads and Zoom starting 10px
+    below its neighbours the menu read as three unaligned lists (a board and a map even
+    swapped Canvas and Map). Each column is now a real one and every group is named;
+    `mapviewmenu.js` still holds the height to 450."""
+    menu = _menu(index_html_text(), "wb-view-menu")
+    assert 'class="wb-board-menu wb-menu-cols hidden"' in menu
+    columns = menu.split('<div class="wb-menu-col">')[1:]
+    named = [re.findall(r'role="group" aria-label="([^"]+)"', column) for column in columns]
+    assert named == [["Panels"], ["Canvas", "Zoom"], ["Shapes", "Present", "Map"]]
+    assert re.findall(r'wb-panel-group-label">([^<]+)<', menu) == [name for column in named for name in column]
+    for name in ("Shapes", "Present"):
+        assert f'aria-label="{name}" data-wb-surface="board"' in menu, "a map never shows a head over no rows"
+    board = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
+    assert ".wb-board-menu.wb-menu-cols {\n  display: grid;\n  grid-template-columns: repeat(3," in board
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-board-menu .wb-menu-item,\n.wb-board-menu .wb-menu-row {\n  min-height: max(2.25rem, var(--target-min));" in lazy
     assert ".wb-board-menu .wb-menu-item.wb-menu-danger" in lazy
+
+
+def test_every_board_export_is_in_one_place():
+    """PlantUML and the board configuration sat under Insert, Diagram: an export is not a thing to insert."""
+    html = index_html_text()
+    share = html[html.index('data-wb-submenu-title="Share and export"') :].split("</div>", 1)[0]
+    for command in ("export-plantuml", "export-board-config", "import-board-config"):
+        assert f'data-wb-cmd="{command}"' in share and html.count(f'data-wb-cmd="{command}"') == 1

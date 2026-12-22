@@ -25,6 +25,7 @@
         showNotesSection("questions");
       },
       changed: () => switchTab("notes"),
+      numbers: (line) => ensureModule("inbox").then(() => openKeptNumbers(line.key)),
       quiet: async (line) => {
         await switchTab("notes");
         showCategoryNotes(line.category);
@@ -179,7 +180,7 @@
         .catch((error) => toast(error.message, true));
     const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, description: item.description, run: () => send(item.verdict) }));
     if (!pattern.confirmed_id) {
-      if (items.length) bit.appendChild(kebabMenu(items, "Is this pattern right?"));
+      bit.appendChild(kebabMenu([...items, ...adaptPace.rows("insight")], "Is this pattern right?"));
       return;
     }
     //: A confirmed one carries Edit, Not right and Remove (B9) where its pair was.

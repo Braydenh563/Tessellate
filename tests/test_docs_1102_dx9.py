@@ -55,3 +55,9 @@ def test_a_formula_is_word_maths_with_its_symbols_as_the_fallback():
 
 def test_the_new_helpers_are_properties_not_new_globals():
     assert "\nfunction docWordMath" not in WORD and "\nfunction docWordDiagram" not in WORD
+
+
+def test_word_writes_a_wiki_link_as_its_name():
+    """The .docx read "[[Portugal trip, overview]]": the holder skipped the pane's link pass."""
+    assert "wikiLinkLabel.layer(holder);" in WORD
+    assert 'holder.querySelectorAll("button.wiki-link, button.db-open")' in WORD

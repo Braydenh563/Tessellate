@@ -20,7 +20,7 @@
     const toggle = smallButton("ph:caret-down Transcript", "Show the transcript; a line plays from its moment", () => flip(toggle.getAttribute("aria-expanded") !== "true"));
     //: A mark opens it on its line (`recordingShowLine`).
     toggle.recordingOpen = () => flip(true);
-    toggle.classList.add("recording-transcript-toggle");
+    toggle.classList.add("recording-fold", "recording-transcript-toggle");
     toggle.setAttribute("aria-expanded", "false");
     return [toggle, list];
   }
@@ -111,7 +111,7 @@
         anchor = i;
         await recordingReady(audio);
         audio.currentTime = seg.start / 1000;
-        audio.play();
+        recordingReady.play(audio);
       });
       buttons.push(button);
       const copy = smallButton("ph:copy", "Copy this line", () => copyLines([i], false, copy));
@@ -378,7 +378,7 @@
         stop.classList.add("quiet");
         line.append(stop);
       }
-      li.querySelector(".recording-player").after(line);
+      li.querySelector(".recording-more").after(line);
     }
     const bar = line.querySelector("progress");
     if (rec.transcription.progress == null) bar.removeAttribute("value");

@@ -29,6 +29,8 @@ _MIDNIGHT = {"hour": 0, "minute": 0, "second": 0, "microsecond": 0}
 class Fact:
     kind: str  # overdue | due_today | thread | milestone
     text: str  # a whole sentence, no name
+    said: str = ""  # the clock time inside `text`, when there is one
+    at: str = ""  # and its moment, for the page to write its own way
 
 
 def _reminder_words(text: str) -> str:
@@ -57,20 +59,22 @@ def _clock(moment: datetime) -> str:
 
 
 def _due_today_fact(open_rows, today, now: datetime) -> Fact | None:  # noqa: ANN001
-    now_naive = due_summary._naive(now)  # noqa: SLF001
-    due = sorted((due_summary._naive(due_summary._get(r, "due_at")), r) for d, r in open_rows if d == today)  # noqa: SLF001
+    now_naive = due_summary.wall(now, now)
+    due = sorted(((due_summary.wall(due_summary._get(r, "due_at"), now), r) for d, r in open_rows if d == today), key=lambda x: x[0])  # noqa: SLF001
     if not due:
         return None
     at, row = next(((a, r) for a, r in due if a >= now_naive), due[0])
     title = _quoted(due_summary._get(row, "text"))  # noqa: SLF001
     if at.hour == 0 and at.minute == 0:
         return Fact("due_today", f"{title} is due today.")
-    return Fact("due_today", f"{title} {'is' if at >= now_naive else 'was'} due at {_clock(at)}{'' if at >= now_naive else ' today'}.")
+    text = f"{title} {'is' if at >= now_naive else 'was'} due at {_clock(at)}{'' if at >= now_naive else ' today'}."
+    #: The time apart too, so the page writes it its own way (the 12/24 hour setting).
+    return Fact("due_today", text, said=_clock(at), at=at.isoformat())
 
 
 def _reminder_fact(rows, now: datetime) -> Fact | None:  # noqa: ANN001
-    today = due_summary._naive(now).date()  # noqa: SLF001  # the rule every surface shares
-    open_rows = [(due_summary.day_of(r), r) for r in rows]
+    today = due_summary.wall(now, now).date()  # the rule every surface shares
+    open_rows = [(due_summary.day_of(r, now), r) for r in rows]
     open_rows = [(d, r) for d, r in open_rows if d is not None]
     #: The most recently overdue first: "yesterday" is a thing to do, last spring is a clean-up.
     late = sorted((x for x in open_rows if x[0] < today), key=lambda x: x[0], reverse=True)
@@ -87,7 +91,7 @@ def _thread_fact(session, now: datetime) -> Fact | None:  # noqa: ANN001
     from tessellate.core.database import Entry
     from tessellate.repo import voice
 
-    midnight = due_summary._naive(now).replace(**_MIDNIGHT)  # noqa: SLF001
+    midnight = due_summary._naive(now.replace(**_MIDNIGHT))  # noqa: SLF001
     rows = session.scalars(
         select(Entry).where(*voice.SHOWN, Entry.archived_at.is_(None), Entry.created_at < midnight, Entry.created_at >= midnight - timedelta(days=THREAD_DAYS))
         .order_by(Entry.created_at.desc()).limit(40)

@@ -16,7 +16,7 @@ import tessellate.ai.tools.tool_audit as tool_audit
 import tessellate.ai.tools.verify as verify
 from tessellate.ai.tools.tool_coerce import _coerce, _describe_param
 from sqlalchemy.orm import Session
-from tessellate.core import activity, deps, events
+from tessellate.core import activity, ai_reads, deps, events
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
@@ -174,7 +174,7 @@ def _run_handler(session: Session, name: str, args: dict, context_tokens: int | 
     try:
         outsider = agent or events.current_agent()
         actor = events.agent_actor(name, outsider) if outsider else _ai_actor(name, model)
-        with events.acting_as(actor):
+        with events.acting_as(actor), ai_reads.reading_for_ai(session):
             result = TOOLS[name].handler(session, args)
         # SEC-02: the call put a clipped or imported note's words in front
         # of the model; the agent taints the turn on this, as for a web read.

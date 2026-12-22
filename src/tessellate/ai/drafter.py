@@ -339,6 +339,7 @@ def compose(
     tone: str = "",
     length: str = "",
     sources: list[dict] | None = None,
+    names: tuple[str, ...] | list[str] = (),
     guide_text: str = "",
 ) -> tuple[str, str | None]:
     """(draft text, model's thinking or None).
@@ -379,6 +380,7 @@ def compose_stream(
     tone: str = "",
     length: str = "",
     sources: list[dict] | None = None,
+    names: tuple[str, ...] | list[str] = (),
     guide_text: str = "",
 ) -> Iterator[dict]:
     """The same pass as `compose`, delivered as it is written.
@@ -404,7 +406,7 @@ def compose_stream(
         yield {"type": "done", "draft": "", "thinking": "", "message": "", "ollama_running": True}
         return
     if not ollama.is_running():
-        yield {"type": "done", **composed(thoughts, draft, instruction=instruction, kind=kind, tone=tone, length=length, sources=sources)}
+        yield {"type": "done", **composed(thoughts, draft, instruction=instruction, kind=kind, tone=tone, length=length, sources=sources, names=names)}
         return
 
     model = model_manager.chat_model()
@@ -456,6 +458,7 @@ def composed(
     tone: str = "",
     length: str = "",
     sources: list[dict] | None = None,
+    names: tuple[str, ...] | list[str] = (),
     today=None,  # noqa: ANN001  # a date; the person's today when left out
 ) -> dict:
     """**The pass with no model** (INBOX 1466, CHAT_PLAN decision 75): what
@@ -467,7 +470,7 @@ def composed(
 
     done = composer_write.compose(
         kind=kind, thoughts=thoughts, draft=draft or "", instruction=instruction, tone=tone, length=length,
-        sources=sources, today=today or composer.user_today(),
+        sources=sources, today=today or composer.user_today(), names=names,
     )
     if done.shape == "diagram":
         text, said = composer_extra.more_drafted(instruction, sources) or composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)

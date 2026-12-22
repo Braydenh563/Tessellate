@@ -50,8 +50,10 @@ def test_a_request_asks_the_disk_before_the_frame_and_keeps_what_was_drawn():
 
 def test_the_lock_empties_the_kept_pictures():
     vault = frontend_text("vault-unlock.js")
+    settle = vault[vault.index("async function settleOpenEdits") : vault.index("async function keepTypedWords")]
+    assert 'indexedDB.deleteDatabase("memorymap-mermaid")' in settle
     keep = vault[vault.index("async function keepTypedWords") :]
-    assert 'indexedDB.deleteDatabase("memorymap-mermaid")' in keep[: keep.index("const found = typedFields()")]
+    assert "await settleOpenEdits();" in keep[: keep.index("const found = typedFields()")]
     assert '"memorymap-mermaid"' in DRAW
     assert "onversionchange" in DRAW
 

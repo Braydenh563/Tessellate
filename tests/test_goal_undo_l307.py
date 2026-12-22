@@ -93,3 +93,15 @@ def test_the_chat_undo_of_a_goal_keeps_its_term_and_ticks(session, day):
     goal = goals.find_by_words(session, "Learn Greek")
     assert goal.term == "long"
     assert [(i.text, i.done_at is not None) for i in goals.items_of(session, goal.id)] == [("Alphabet", True), ("Verbs", False)]
+
+
+def test_a_removed_step_comes_back_in_its_place(client):
+    """Undo of a step's x: the same id, so the same place in the list (hunt-daily 1222)."""
+    goal = client.post("/goals", json={"title": "Trip", "items": [{"text": "Book"}, {"text": "Pack"}, {"text": "Fly"}]}).json()
+    pack = goal["items"][1]
+    gone = client.delete(f"/goals/{goal['id']}/items/{pack['id']}").json()
+    back = client.post(f"/goals/{goal['id']}/items", json=gone).json()
+    assert [i["text"] for i in back["items"]] == ["Book", "Pack", "Fly"]
+    #: An id in use is not taken over.
+    again = client.post(f"/goals/{goal['id']}/items", json=gone).json()
+    assert [i["text"] for i in again["items"]] == ["Book", "Pack", "Fly", "Pack"]
