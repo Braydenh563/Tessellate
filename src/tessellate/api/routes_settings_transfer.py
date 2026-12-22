@@ -27,6 +27,7 @@ from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, parse
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
+from tessellate.repo import notes as notes_repo
 from tessellate.entry import importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file
 from tessellate.repo import categories as categories_repo
@@ -324,7 +325,8 @@ def export_board_folder(
     as SVG and PNG, and every note it links as Markdown, the same files the
     selection's Export writes, under `notes/`. One zip, one folder inside.
     `ids` is the note ids, comma separated; a browser that could not draw a
-    PNG sends none and still exports. Built on disk past 4 MB and streamed."""
+    PNG sends none and still exports. Built on disk past 4 MB and streamed.
+    A private note's file is left out: no board export carries its words."""
     try:
         note_ids = sorted({int(part) for part in ids.split(",") if part.strip()})
     except ValueError:
@@ -336,6 +338,8 @@ def export_board_folder(
     if png is not None:
         if not _check_upload(png, BOARD_PNG_MAX, "PNG", _is_png):
             raise HTTPException(status_code=422, detail="The PNG could not be read.")
+    private = {entry.id for entry in notes_repo.by_ids(session, note_ids) if entry.is_private}
+    note_ids = [i for i in note_ids if i not in private]
     #: The ASCII form: it names the download in a header, which is Latin-1.
     slug = paths.slug(name, 60, ascii_only=True, fallback="board")
     write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix)) if note_ids else None

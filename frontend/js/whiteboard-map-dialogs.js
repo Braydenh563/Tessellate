@@ -683,6 +683,8 @@ function wbMapLabel(obj) {
   if (obj.data?.caption) return obj.data.caption;
   const resolved = window.wbMapState?.labels?.get(obj.id);
   if (resolved) return resolved;
+  //: Before the labels arrive the words saved on the node answer, never a private note's.
+  if (obj.kind === "note" && typeof allEntries !== "undefined" && allEntries.some((e) => e.id === obj.data?.ref_id && e.is_private)) return "Private note";
   return obj.data?.content || `${obj.kind} ${obj.data?.ref_id ?? ""}`.trim();
 }
 

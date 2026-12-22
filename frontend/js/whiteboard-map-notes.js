@@ -9,6 +9,7 @@
     try {
       const entry = await apiJson(`/entries/${state.entryId}`);
       if (wbMapNoteState !== state) return;
+      if (entry.is_private) throw new Error("Private note: open it in Notes to read or edit it.");
       box.value = String(entry.content || "");
       state.before = box.value;
       state.loaded = true;

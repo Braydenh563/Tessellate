@@ -558,7 +558,7 @@
     // way real SVG does, a simplified rect + label stands in for the live
     // card, matching what the live card itself shows (raw content, truncated;
     // it has no private-note masking of its own to match either).
-    const exportEntriesById = new Map(allEntries.map((e) => [String(e.id), e]));
+    const exportEntriesById = wbBoardNotes();
     const drawNode = (node) => {
       if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node)) return;
       const entry = exportEntriesById.get(String(node.entry_id));
@@ -1353,7 +1353,7 @@
       //: "Folder with notes" was 4px wider than its tile in a 438px dialog (mapdepth2 mapxmind); tiles do not wrap.
       value: "folder", label: "Notes folder", scopes: ["selection", "whole"], picture: true,
       group: "Document", about: "Picture and notes",
-      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown.",
+      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown. Private notes are left out.",
       run: async function wbExportBoardFolder(scope) {
         const { scale, transparent } = wbExportPngPrefs();
         const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
