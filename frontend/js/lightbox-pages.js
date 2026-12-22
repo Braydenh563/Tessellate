@@ -200,6 +200,7 @@
         lb.docPageRows.set(index, {
           text: (page.text || "").trim(),
           model: page.model || "",
+          sure: body.sure?.[index] ?? null,
           caption: (page.caption || "").trim(),
           caption_model: page.caption_model || "",
         });

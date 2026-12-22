@@ -139,6 +139,12 @@ _WANTED_MEDIA = text(
 )
 
 
+def is_sealed(session: Session, kind: str, row_id: int) -> bool:
+    """Whether this file ("attachment" or "upload") is a private one: what is read from it is private too."""
+    found = session.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
+    return bool(found and found[1])
+
+
 def media_names(content: str | None) -> set[str]:
     """The `/media` uploads a note's readable text embeds."""
     return set(MEDIA_NAME_RE.findall(content or ""))

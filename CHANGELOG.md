@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
 - Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.
 - Find anything: an uploaded PDF or video opens itself; it opened the Library with nothing in it picked out.
 - A picture or file pasted, dropped or picked into a note, card, quick note, chat box, document, board or reminder that is not saved yet is still there after a reload, a closed tab or a spell offline. It is kept on this device, locked with the notebook, until it is saved or removed.
