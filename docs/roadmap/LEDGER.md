@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 4 | 0 | 0 | 26 | 4 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 26 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 3 | 2 | 5 | 60 | 5 |
-| all | 0 | 8 | 8 | 6 | 232 | 16 |
+| general | 0 | 4 | 2 | 5 | 60 | 6 |
+| all | 0 | 10 | 8 | 6 | 232 | 18 |
 
 ## Dispatch
 
@@ -82,6 +82,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2866** `ui-modernisation` open, M: A toast covers a chat's title on a short window and Send on a phone. From chat design pass 2026-12-22. Evidence: 844x390: the model notice is 480x150 of a 325px page, over the title and the welcome; at 390 wide it covers Send. The toast is a shared recipe
+- [ ] **L-ui-modernisation-2870** `ui-modernisation` open, S: Dashboard Alarm widget: keep Set alarm in view when an alarm is already listed. From clock redesign 2026-12-22. Evidence: 1440x900, one alarm: the widget body scrolls at 392px; Set alarm is below the fold (the panel is fine)
 
 ## timeline
 
@@ -100,6 +101,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1113** `general` blocked-hardware, M: Startup: the theme-boot frame takes 1003ms. From owner Windows lag run 2026-12-20 14:47-14:56Z (via hub 9). Evidence: theme-boot frame 1003ms on the owner's Windows run Measured 2026-12-21 (w-general13, Linux Chromium, 4x CPU, 5 cold loads of the lock screen, longtask observer): first-contentful-paint 302 to 388 ms; longest task before the lock screen is idle 51 to 94 ms (start 170 to 206 ms), none over 100 ms. The 1,003 ms theme-boot frame is not reproduced here, so it is a Windows-only cost (font, GPU or antivirus) that needs the owner's machine with lag-watch on; left open as blocked-hardware.
 - [ ] **L-general-1778** `general` blocked-hardware, L: Lag: a tab switch forces layout in a ResizeObserver callback and the tab onclick, and long style/layout frames with no script, on a real desktop (2560x1504 at dpi 192). From owner 2026-12-21 desktop log 00:35-00:57Z. Evidence: bundle.js ResizeObserverCallback 88-117ms (forced layout 68-103ms) on every tab switch; phone-shell.js tab onclick 75-116ms (forced layout 36-98ms); frames of 600-1224ms with no script over 5ms (style/layout); input 440-1056ms waiting on style; atlasTailFrame 2.3-3.4ms at 43-61/s Partly 2026-12-21 (w-general9, 43e7322b): once Settings has been open, its ResizeObservers fired on every tab switch; closed Settings is now skipped, 12 switches at 4x: forced 182 to 82 ms, RO 56 to 26; phone-shell tab onclick 53-62 ms with 0 forced at 4x (401 notes); left: switchTab's timer 28-33 ms forced per switch, the 600-1224 ms style frames not reproduced here. Partly 2026-12-21 (w-perf14, 2,000 notes, 2560x1504 dpr 2): the Graph warm's 8 bands each held 12 times the pixels they were sized for (timer tasks 34 to 300 ms at 4x); bands are now sized by device pixels (`gcBands`, 89 here), 10 to 31 ms each at 4x, a build's first band about 200 (it sizes the canvas). Left: the second Graph visit's input is still 585 to 845 ms at 4x, 1,151 at 6x, nearly all Commit (384 to 741 ms), which scales with canvas pixels under headless software compositing; needs the owner's GPU desktop to tell. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real Windows desktop (Win32 window, snap, job objects, notifications or the owner's own Windows trace); this Linux container has Chromium only, no Windows webview or OS shell.
 - [ ] **L-general-2321** `general` partly, M: Adaptive 2: suggestion pacing per kind learned from accept and dismiss (decayed), a Less of this and More of this control on every suggestion card, and quiet hours learned from when suggestions are ignored; shown and editable on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: learning.dismissal_counts and decayed exist; notes-lazy.js and entry-card.js have a less-of-this seed Partly 2026-12-22: accepts/dismisses feed pacing, More/Less of this on suggestion-inbox rows (merge, link type, tension), inbox page shrinks, listed on Adapt to me (ai/adapt_feeds.py, tests/test_adapt_feeds.py). Left: the control on other suggestion cards (resurface, insight, tags); quiet hours are learned and listed but nothing obeys them.
+- [ ] **L-general-2791** `general` open, S: Open Clock panel: re-read alarms as soon as a reminder is ticked or edited in Reminders. From clock redesign 2026-12-22. Evidence: ticked a snoozed repeating alarm over the API, panel open: the row re-read only on the next reminder list repaint (paintReminderList), not on loadReminders
 
 ## Owner calls
 

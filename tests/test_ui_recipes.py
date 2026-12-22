@@ -7367,7 +7367,7 @@ def test_a_text_field_beside_a_button_is_one_row_at_one_control_height():
     assert ".row.field-row > input" in names and ".row.field-row > button" in names and ".select-opener" in names
     padding = next(body for sel, body in _rules(css) if sel.strip() == ".row.field-row > input")
     assert "padding-block: 0" in padding
-    tools = frontend_text("utility-tools.js")
+    tools = frontend_text("clock-panel.js")
     assert 'clockEl("form", "row field-row clock-length")' in tools
 
 
@@ -9831,6 +9831,29 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
+    """DESIGN.md, "A clock, a timer or an alarm" (the owner, 2026-12-22): the buttons were four bare
+    icons, each alone at the left of a wide column. A press on a clock says its word, the buttons of a
+    card share one row in equal columns at a finger's height, and the cross that stops the clock is in
+    the card's head, not in that row."""
+    js = frontend_text("clock-panel.js")
+    css = (ROOT / "frontend" / "css" / "utilities-lazy.css").read_text(encoding="utf-8")
+    bare = re.findall(r'smallButton\("(ph:[\w-]+)"', js)
+    assert bare == ["ph:x"], f"an icon-only press in the Clock: {bare}"
+    head = js.split("function clockHead(", 1)[1].split("\n  }\n", 1)[0]
+    assert 'smallButton("ph:x", "Stop", onRemove)' in head
+    assert not re.search(r"clockActions\([^)]*\bremove\b", js)
+    row = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions")
+    assert "grid-auto-columns: minmax(0, 1fr)" in row
+    button = next(body for sel, body in _rules(css) if sel.strip() == ".clock-actions > button")
+    assert "min-height: max(2.75rem, 44px)" in button
+    assert 'clockEl("table", "clock-laps")' in js and '"Fastest" ? "ph-lightning" : "ph-hourglass"' in js
+    #: Two or more timers are short cards, their buttons quiet and in columns that hold still when a word changes.
+    assert "const compact = items.size > 1;" in js and 'main.classList.toggle("ghost", compact)' in js
+    short = next(body for sel, body in _rules(css) if sel.strip() == ".is-timer.is-compact > .clock-actions")
+    assert "grid-auto-columns: 4.5rem" in short
 
 
 def test_a_form_in_an_answer_is_the_form_card():

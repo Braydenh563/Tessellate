@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10438, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16507, test files 5021, tests 33117, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10465, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16507, test files 5022, tests 33133, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10438)
+## Frontend functions (10465)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3303,6 +3303,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stored` | frontend/js/clip.js:44 |
 | `token` | frontend/js/clip.js:51 |
 | `wordCount` | frontend/js/clip.js:25 |
+
+### frontend/js/clock-panel.js (27)
+
+| Name | File:line |
+|---|---|
+| `alarmForm` | frontend/js/clock-panel.js:497 |
+| `alarmItem` | frontend/js/clock-panel.js:442 |
+| `alarmPane` | frontend/js/clock-panel.js:574 |
+| `clockActions` | frontend/js/clock-panel.js:111 |
+| `clockEl` | frontend/js/clock-panel.js:46 |
+| `clockFace` | frontend/js/clock-panel.js:61 |
+| `clockHead` | frontend/js/clock-panel.js:102 |
+| `clockIcon` | frontend/js/clock-panel.js:78 |
+| `clockKeys` | frontend/js/clock-panel.js:615 |
+| `clockName` | frontend/js/clock-panel.js:54 |
+| `clockPanelBuild` | frontend/js/clock-panel.js:633 |
+| `clockPanelHelp` | frontend/js/clock-panel.js:708 |
+| `clockRing` | frontend/js/clock-panel.js:85 |
+| `clockSync` | frontend/js/clock-panel.js:232 |
+| `clockText` | frontend/js/clock-panel.js:69 |
+| `doneItem` | frontend/js/clock-panel.js:210 |
+| `lapsTable` | frontend/js/clock-panel.js:327 |
+| `openClockPanel` | frontend/js/clock-panel.js:28 |
+| `paintClockPanel` | frontend/js/clock-panel.js:733 |
+| `resetClock` | frontend/js/clock-panel.js:128 |
+| `say` | frontend/js/clock-panel.js:74 |
+| `timerForm` | frontend/js/clock-panel.js:247 |
+| `timerItem` | frontend/js/clock-panel.js:148 |
+| `timerPane` | frontend/js/clock-panel.js:303 |
+| `toggleClock` | frontend/js/clock-panel.js:117 |
+| `watchItem` | frontend/js/clock-panel.js:366 |
+| `watchPane` | frontend/js/clock-panel.js:416 |
 
 ### frontend/js/code-colour.js (4)
 
@@ -9010,8 +9042,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `popupGlyphFor` | frontend/js/popup-glyph.js:46 |
-| `popupGlyphHead` | frontend/js/popup-glyph.js:51 |
+| `popupGlyphFor` | frontend/js/popup-glyph.js:47 |
+| `popupGlyphHead` | frontend/js/popup-glyph.js:52 |
 
 ### frontend/js/private-spaces.js (15)
 
@@ -11114,24 +11146,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `countSelection` | frontend/js/utility-tools.js:409 |
-| `insertTemplate` | frontend/js/utility-tools.js:426 |
-| `paintUtilityChip` | frontend/js/utility-tools.js:58 |
-| `startStopwatch` | frontend/js/utility-tools.js:141 |
-| `startUtilityTimer` | frontend/js/utility-tools.js:135 |
-| `stopUtilityClock` | frontend/js/utility-tools.js:150 |
-| `utilityClockRun` | frontend/js/utility-tools.js:81 |
-| `utilityClockSeconds` | frontend/js/utility-tools.js:36 |
-| `utilityDrop` | frontend/js/utility-tools.js:111 |
-| `utilityEnsureTick` | frontend/js/utility-tools.js:94 |
-| `utilityOps` | frontend/js/utility-tools.js:189 |
-| `utilityRestore` | frontend/js/utility-tools.js:119 |
-| `utilityResume` | frontend/js/utility-tools.js:165 |
-| `utilitySave` | frontend/js/utility-tools.js:44 |
-| `utilitySelectedText` | frontend/js/utility-tools.js:401 |
-| `utilityShown` | frontend/js/utility-tools.js:52 |
-| `utilityTimeText` | frontend/js/utility-tools.js:25 |
-| `utilityTimerDone` | frontend/js/utility-tools.js:173 |
+| `countSelection` | frontend/js/utility-tools.js:653 |
+| `insertTemplate` | frontend/js/utility-tools.js:670 |
+| `paintUtilityChip` | frontend/js/utility-tools.js:60 |
+| `startStopwatch` | frontend/js/utility-tools.js:143 |
+| `startUtilityTimer` | frontend/js/utility-tools.js:137 |
+| `stopUtilityClock` | frontend/js/utility-tools.js:152 |
+| `utilityClockRun` | frontend/js/utility-tools.js:83 |
+| `utilityClockSeconds` | frontend/js/utility-tools.js:37 |
+| `utilityDrop` | frontend/js/utility-tools.js:113 |
+| `utilityEnsureTick` | frontend/js/utility-tools.js:96 |
+| `utilityOps` | frontend/js/utility-tools.js:194 |
+| `utilityRestore` | frontend/js/utility-tools.js:121 |
+| `utilityResume` | frontend/js/utility-tools.js:167 |
+| `utilitySave` | frontend/js/utility-tools.js:46 |
+| `utilitySelectedText` | frontend/js/utility-tools.js:644 |
+| `utilityShown` | frontend/js/utility-tools.js:54 |
+| `utilityTimeText` | frontend/js/utility-tools.js:24 |
+| `utilityTimerDone` | frontend/js/utility-tools.js:175 |
 
 ### frontend/js/value-field.js (11)
 
@@ -17530,7 +17562,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/ui-reveal-lazy.css | 142 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 65 |
-| frontend/css/utilities-lazy.css | 517 |
+| frontend/css/utilities-lazy.css | 893 |
 | frontend/css/value-field.css | 58 |
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
@@ -25296,8 +25328,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1352 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1346 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1339 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1333 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -40742,7 +40774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33117)
+## Tests (33133)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41489,6 +41521,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_clip_text.py | 1 |
 | tests/test_clipped_quote_stop_l469.py | 3 |
 | tests/test_clipped_readers_1525c.py | 14 |
+| tests/test_clock_alarms_1222.py | 15 |
 | tests/test_clock_panel_1551.py | 24 |
 | tests/test_clock_weekday.py | 5 |
 | tests/test_clock_widgets_1617.py | 5 |
@@ -45316,7 +45349,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 12 |
-| tests/test_ui_recipes.py | 381 |
+| tests/test_ui_recipes.py | 382 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
@@ -46176,12 +46209,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:111 |
+| Needs hardware | docs/roadmap/LEDGER.md:113 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:104 |
+| Owner calls | docs/roadmap/LEDGER.md:106 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46364,7 +46397,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:331 |
+| Plan session briefs | docs/roadmap/LEDGER.md:333 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46422,27 +46455,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:347 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:431 |
+| chat | docs/roadmap/LEDGER.md:349 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:433 |
 | documents | docs/roadmap/LEDGER.md:69 |
 | documents | docs/roadmap/LEDGER.md:79 |
-| documents | docs/roadmap/LEDGER.md:371 |
-| general | docs/roadmap/LEDGER.md:92 |
+| documents | docs/roadmap/LEDGER.md:373 |
+| general | docs/roadmap/LEDGER.md:93 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:335 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:443 |
+| graph | docs/roadmap/LEDGER.md:337 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:445 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:72 |
 | mindmap | docs/roadmap/LEDGER.md:81 |
-| mindmap | docs/roadmap/LEDGER.md:383 |
-| timeline | docs/roadmap/LEDGER.md:86 |
-| timeline | docs/roadmap/LEDGER.md:407 |
+| mindmap | docs/roadmap/LEDGER.md:385 |
+| timeline | docs/roadmap/LEDGER.md:87 |
+| timeline | docs/roadmap/LEDGER.md:409 |
 | ui-modernisation | docs/roadmap/LEDGER.md:83 |
-| ui-modernisation | docs/roadmap/LEDGER.md:395 |
+| ui-modernisation | docs/roadmap/LEDGER.md:397 |
 | whiteboard | docs/roadmap/LEDGER.md:66 |
-| whiteboard | docs/roadmap/LEDGER.md:359 |
-| world-class | docs/roadmap/LEDGER.md:88 |
-| world-class | docs/roadmap/LEDGER.md:419 |
+| whiteboard | docs/roadmap/LEDGER.md:361 |
+| world-class | docs/roadmap/LEDGER.md:89 |
+| world-class | docs/roadmap/LEDGER.md:421 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

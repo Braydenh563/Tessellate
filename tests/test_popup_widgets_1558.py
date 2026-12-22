@@ -61,7 +61,7 @@ def test_the_widget_list_is_driven_from_the_registry():
 
 
 def test_the_clock_and_the_calculator_mount_through_the_popups_own_build():
-    clock = _read("utility-tools.js")
+    clock = _read("clock-panel.js")  # the Clock's build moved there (the 2026-12-22 redesign)
     assert clock.count("function clockPanelBuild(") == 1
     assert "openClockPanel.inline = (tab, host, { only = false } = {}) =>" in clock
     assert "clockPanelBuild(host, tab, { inline: true, only })" in clock
@@ -75,8 +75,8 @@ def test_the_clock_and_the_calculator_mount_through_the_popups_own_build():
 
 
 def test_two_clock_views_do_not_share_ids_or_one_store():
-    clock = _read("utility-tools.js")
-    assert "clockMounts" in clock and "for (const view of clockMounts)" in clock
+    clock = _read("clock-panel.js")
+    assert "const mounts = new Set();" in clock and "for (const view of mounts)" in clock
     assert "clock-tab-${n}-${key}" in clock and "clock-panel-${n}-${key}" in clock
     # The old single store is gone: replace, do not layer.
     assert "clockPanel.list" not in clock and "clockPanel.empty" not in clock
