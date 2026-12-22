@@ -3765,13 +3765,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 @media (hover: hover) {
-.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
 
 @media (hover: none) {
-.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-item-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
@@ -3814,13 +3814,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 @media (hover: hover) {
-.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
 
 @media (hover: none) {
-.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, .ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.menu-wrap.doc-list-menu:where(:not(.action-menu.hidden, .help-popover.hidden, :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
@@ -4284,13 +4284,13 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 @media (hover: hover) {
-.wb-card.dragging:where(:not(.ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.wb-card.dragging:where(:not(:is(.doc-list-top, .bookmark-row) > :is(.doc-list-icon, .bookmark-mark), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }
 
 @media (hover: none) {
-.wb-card.dragging:where(:not(.ui-settle > :nth-child(2), .ui-settle > :nth-child(3), .ui-settle > :nth-child(4), .ui-settle > :nth-child(5), .ui-settle > :nth-child(6), .ui-settle > :nth-child(7), .ui-settle > :nth-child(n + 8), :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
+.wb-card.dragging:where(:not(:is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden)) {
   transition-delay: 0s;
 }
 }

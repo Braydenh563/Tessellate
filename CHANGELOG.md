@@ -18,6 +18,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: what the word suggestions learn while you type no longer raises a "Word tune" settings toast, history row and undo step (L-documents-2122).
 - Documents: re-measured the layout shift on opening a .py without the Python package: none (editor top 137 px before and after; L-documents-2580).
 - Editor: a note's slash menu finds every popup tool by the command its hint names (`/calc` lists Convert units beside the calculator).
+- Library: showing it restyles the page's own parts, not the whole pane (L-general-780; first show at 4x on 500 notes, medians of five: elements restyled 4,086 to 2,619, style work 259 to 226 ms).
+- Boot: no script forces a layout while it loads (L-world-class-2442). Reading `document.fonts.ready` settles the page's style and layout, so the tab strip, its indicator and the icon alignment wait for a frame or the `loadingdone` event (forced at script load at 4x: median 7 ms, worst 68 ms, now 0).
 - Notes: the first draw builds one screenful of cards, not twelve (L-general-780; first layout at 4x on 300 notes: 26 to 20 ms at 1440, 25 to 18 ms at 390, rendered elements restyled 1,236 to 871 and 1,228 to 519).
 - Slash menu: the Convert units row shows /convert, which finds it (it showed /calc, which lists the calculator row only). The menu already leads with up to four recently used rows.
 - Code editor: a key in a long code file no longer copies the whole text to look for a p5 sketch; the answer is kept per unchanged block (L-documents-2581, partly).

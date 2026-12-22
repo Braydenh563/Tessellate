@@ -1269,7 +1269,8 @@ afterFrames(() => setTimeout(function labelOpticsFirst() {
   labelOptics.booted = true;
   measureLabelOptics();
 }, 0), 1);
-document.fonts?.ready?.then(measureLabelOptics);
+//: The event, not `document.fonts.ready`: reading that forces the page's style and layout (L-world-class-2442).
+document.fonts?.addEventListener?.("loadingdone", measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
 function applyZoomVar() {

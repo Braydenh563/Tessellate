@@ -30,4 +30,5 @@ def test_the_write_phase_draw_starts_no_animation() -> None:
 
 def test_the_observer_animates_while_reading() -> None:
     assert "read: () => measure(glide)," in JS
-    assert "const place = (move) => draw(measure(move));" in JS
+    #: L-world-class-2442: the direct read-and-write (`place`) is gone; the observer's halves are the only way in.
+    assert "draw(measure(" not in JS
