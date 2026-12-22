@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32614, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32614)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42566,6 +42566,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_hover_grounds_have_a_radius.py | 1 |
 | tests/test_hover_invalidation_l367.py | 6 |
 | tests/test_howto_lead_l229.py | 3 |
+| tests/test_hunt_daily_1222.py | 7 |
 | tests/test_icon_buttons_are_named_s40.py | 1 |
 | tests/test_icon_conventions.py | 18 |
 | tests/test_icon_glyph_room.py | 3 |
