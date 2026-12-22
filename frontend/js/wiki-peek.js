@@ -20,14 +20,19 @@
         if (!citationPeekState.panel?.contains(event.relatedTarget)) scheduleCitationPeekClose();
       });
     }
+    const wanted = () => link.isConnected && (keyboard ? link === document.activeElement : link.matches(":hover"));
+    const show = (about) => {
+      openCitationPeek(link, { ...about, open: () => link.click() }, { pinned: false });
+      citationPeekState.panel?.setAttribute("aria-label", `Preview of ${about.title}`);
+    };
     timer = setTimeout(() => {
-      if (!link.isConnected || !(keyboard ? link === document.activeElement : link.matches(":hover"))) return;
+      if (!wanted()) return;
       //: Only a note previews: a board shows as its own chip and a document
       //: opens a pane, and a name with nothing behind it offers to make one.
       const target = resolveWikiTarget(link.dataset.wiki);
+      if (target?.kind === "person") return void mentionSays(link.dataset.wiki).then((said) => said && wanted() && show({ ...said, number: "" }));
       if (target?.kind !== "note") return;
-      openCitationPeek(link, { noteId: target.entry.id, number: "", entry: target.entry, title: link.textContent, what: "note", open: () => link.click() }, { pinned: false });
-      citationPeekState.panel?.setAttribute("aria-label", `Preview of ${link.textContent}`);
+      show({ noteId: target.entry.id, number: "", entry: target.entry, title: link.textContent, what: "note" });
     }, keyboard ? 0 : 350);
   }
 

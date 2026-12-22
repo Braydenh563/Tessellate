@@ -30,6 +30,7 @@
     }
     contentEl.classList.remove("wb-text-md");
     contentEl.textContent = raw;
+    wbTextLinks(contentEl);
   }
 
   //: A marker around `text[from, to)`, or taken off again when the run already
@@ -300,7 +301,7 @@
       contentEl.textContent = ownText;
     } else if (item) {
       contentEl.classList.remove("wb-text-md");
-      if (contentEl.textContent !== (item.data.content || "")) contentEl.textContent = item.data.content || "";
+      if (contentEl.firstElementChild || contentEl.textContent !== (item.data.content || "")) contentEl.textContent = item.data.content || "";
     }
     contentEl._wbPreEdit = false;
     //: **Plain text, so a line break stays a line break.** With
@@ -351,9 +352,9 @@
   //: date; a comment keeps links. Handed to editor.js's `EDITOR_CONTEXT_ROWS`
   //: with the surfaces, so they cost the boot nothing.
   const WB_EDITOR_CONTEXT_ROWS = {
-    board: ["bullets", "numbered", "checklist", "quote", "h1", "heading", "h3", "divider", "emoji", "wikilink", "bookmark-link", "link-card", "weblink", "math-inline", "equation", "stamp-date", "stamp-time", "stamp-datetime"],
-    topic: ["emoji", "wikilink", "bookmark-link", "weblink", "stamp-date", "stamp-time"],
-    comment: ["wikilink", "bookmark-link", "link-card", "weblink", "emoji", "stamp-date", "stamp-time"],
+    board: ["bullets", "numbered", "checklist", "quote", "h1", "heading", "h3", "divider", "emoji", "wikilink", "contact", "bookmark-link", "link-card", "weblink", "math-inline", "equation", "stamp-date", "stamp-time", "stamp-datetime"],
+    topic: ["emoji", "wikilink", "contact", "bookmark-link", "weblink", "stamp-date", "stamp-time"],
+    comment: ["wikilink", "contact", "bookmark-link", "link-card", "weblink", "emoji", "stamp-date", "stamp-time"],
   };
 
   function wbRegisterEditorContexts() {

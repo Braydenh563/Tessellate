@@ -1410,6 +1410,7 @@ function resolveWikiTarget(name) {
   //: two `find`s over it. The plain-opening match still wins over the
   //: marker-stripped one, which is what the two passes were for: it is
   //: remembered rather than searched for twice.
+  const titled = (forms) => forms.title.startsWith(needle) && /^[ \t\r]*(\n|$)/.test(forms.title.slice(needle.length));
   const noteNamed = () => {
     let note = null;
     let titleMatch = null;
@@ -1417,7 +1418,7 @@ function resolveWikiTarget(name) {
       if (entry.is_private || entry.is_board) continue;
       const forms = wikiForms(entry, needle.length);
       //: The note called exactly this beats one that only starts with it, as on the server.
-      if (forms.title.startsWith(needle) && /^[ \t\r]*(\n|$)/.test(forms.title.slice(needle.length))) {
+      if (titled(forms)) {
         note = entry;
         break;
       }
@@ -1427,7 +1428,9 @@ function resolveWikiTarget(name) {
     return note || titleMatch;
   };
   const note = noteNamed();
-  if (note) return { kind: "note", entry: note };
+  //: "@Ada" is a person (mention.js), unless something is titled exactly that.
+  const person = needle.startsWith("@");
+  if (note && (!person || titled(wikiForms(note, needle.length)))) return { kind: "note", entry: note };
   //: **The document list the documents editor holds, when this one is
   //: empty.** `editorDocumentCache` is filled only once the `[[` picker has
   //: been opened, so until then every `![[A document]]` in the Read view said
@@ -1450,9 +1453,9 @@ function resolveWikiTarget(name) {
     //: fallback `note` above already gets for exactly the same reason,
     //: and a link that is a genuine prefix of a longer title is a much
     //: likelier accident than two documents sharing one.
-    docList.find((d) => (d.title || "").trim().toLowerCase().startsWith(needle));
+    (!person && docList.find((d) => (d.title || "").trim().toLowerCase().startsWith(needle)));
   if (doc) return { kind: "document", doc };
-  return null;
+  return person ? { kind: "person", name } : null;
 }
 
 //: **Documents for a note card's embeds, fetched once** (review 1107): on the Notes tab nothing had filled the documents list yet
@@ -1508,13 +1511,14 @@ function renderNoteInline(element, text, terms) {
     link.dataset.wiki = name;
     const label = wikiLinkLabel(name);
     link.textContent = label;
-    link.title = `Go to the note starting "${label}"`;
+    link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
     link.addEventListener("click", (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);
       if (target && target.kind === "note") flashEntry(target.entry.id);
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
       else if (target && target.kind === "document") openDocument(target.doc.id);
+      else if (target) openMention(name);
       // Nothing by that name yet, offer to make it rather than dead-ending.
       // A link you typed on purpose is the clearest possible statement that
       // the thing should exist; making the user go and create it by hand, then

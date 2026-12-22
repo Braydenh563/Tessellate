@@ -202,7 +202,7 @@
           li.classList.toggle("is-done", box.checked);
           change(() => send(project, "/tick", { ...named(kid), done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
         }),
-        part("span", "task-title", kid.text)
+        part("span", "task-title", kid.text.replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"))
       );
       li.append(line);
       return li;
@@ -211,6 +211,7 @@
     const sub = document.createElement("input");
     sub.type = "text";
     sub.maxLength = 300;
+    sub.dataset.mention = "";
     sub.placeholder = "Add a sub-task";
     sub.setAttribute("aria-label", "Add a sub-task");
     sub.addEventListener("keydown", async (event) => {
@@ -245,6 +246,7 @@
         const title = document.createElement("input");
         title.type = "text";
         title.maxLength = 300;
+        title.dataset.mention = "";
         title.value = cur.text;
         title.setAttribute("aria-label", "Task");
         title.addEventListener("change", async () => {
@@ -398,7 +400,7 @@
     const title = document.createElement("button");
     title.type = "button";
     title.className = "task-title";
-    title.textContent = task.text || "Untitled task";
+    title.textContent = task.text.replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1") || "Untitled task";
     title.addEventListener("click", () => openDetails(project, task));
     //: The grip stands after the words, not before the check, so the checks keep the card's one left edge.
     line.append(label, title, taskGrip(project, task, li));

@@ -110,10 +110,14 @@ function editorSurfaceFor(box) {
 //: the first "/" of a session would always be the one that did nothing, which
 //: is the worst possible one to lose: it is the keystroke somebody presses to
 //: find out whether the feature exists.
+//: "@Ada" in drawn text is the chip that opens them (mention.js, fetched by the first text with a name after an "@").
+const drawMentions = (root, text = root.textContent) => /(?:^|[^\w.@/+%\\-])@\w/m.test(text) && mentionLayer(root);
+
 let editorSurfaceModulePending = null;
+//: An "@" just typed in any box brings the menu's files; they say whether the box takes a mention (`asSurface.mentions`).
 function editorEnsureSurfaceModule(box) {
   const el = box && box.nodeType === 1 ? box : null;
-  if (!el || !(el.id in EDITOR_SURFACES)) return;
+  if (!el || !(el.id in EDITOR_SURFACES || (el.matches("textarea, input[data-mention]") && el.value[el.selectionStart - 1] === "@"))) return;
   if (!editorSurfaceModulePending) {
     editorSurfaceModulePending = Promise.all([ensureModule("editor"), ensureModule("library")]).catch(() => false);
   }
@@ -439,6 +443,7 @@ const editorMenuState = {
   index: 0,
   start: 0, // index in textarea.value where the trigger token begins
   query: "", // what was typed after the trigger, for the highlight
+  passed: null, // where the "@" the writer closed with Escape stands
   byButton: null, // the "/" the Insert button wrote, so Escape can take it back out
 };
 
@@ -465,7 +470,7 @@ document.addEventListener("input", (event) => {
   if (typeof docEventFromCm === "function" && docEventFromCm(event.target)) return;
   const surface = editorSurfaceFor(event.target);
   if (typeof editorHandleInput !== "function") {
-    if (surface && editorSurfaceKind(surface)) editorEnsureSurfaceModule(event.target);
+    if (surface) editorEnsureSurfaceModule(event.target);
     return;
   }
   editorHandleInput(surface, event.inputType === "insertText");

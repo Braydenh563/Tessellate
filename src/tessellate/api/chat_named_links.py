@@ -36,8 +36,8 @@ SOURCES = {
 #: Listed when linked, never matched by name: a chat is named by its first question.
 _LISTED_ONLY = {"conversations": ("chat", "#/chat/")}
 _ADDRESS = re.compile(r"\]\((#/(?:reminders|notes/goals|docs|chat|library/(?:links|board|image|file|recording|contacts))/)(\d+)\)")
-#: Where no link goes: a fence, inline code, a link or picture, a tag, a web address, a heading.
-_KEPT = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`|!?\[[^\]\n]*\]\([^)\n]*\)|<[^>\n]+>|https?://\S+|^#{1,6} [^\n]*", re.S | re.M)
+#: Where no link goes: a fence, inline code, a [[link]], a link or picture, a tag, a web address, a heading.
+_KEPT = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`|\[\[[^\[\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|<[^>\n]+>|https?://\S+|^#{1,6} [^\n]*", re.S | re.M)
 #: A short name is linked only where it stands as a name: at the start of a row, cell,
 #: quote or bold run (or after "goal"/"reminder"), and followed by the end of one.
 _BEFORE = re.compile(r"(?:^|[-*|“\"(:]|\b(?:goal|reminder|document|board|file|recording|bookmark|map))[ \t]*$", re.M)
@@ -92,7 +92,9 @@ def link_names(session: Session, text: str) -> str:
             continue
         taken.append(spot)
         linked.add(address)
-        found.append((*spot, address))
+        start, end = spot
+        #: "@Ada Lovelace" is one link, not an "@" beside one.
+        found.append((start - (text[max(0, start - 1) : start] == "@"), end, address))
     for start, end, address in sorted(found, reverse=True):
         text = f"{text[:start]}[{text[start:end]}]({address}){text[end:]}"
     return text

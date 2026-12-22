@@ -223,6 +223,7 @@
     });
     if (!page) return null;
     if (done) toast(done);
+    window.mentionStale?.();
     renderContacts();
     return page;
   }
@@ -238,6 +239,7 @@
     const text = document.createElement("p");
     text.className = "contact-log-text";
     text.textContent = item.text;
+    drawMentions(text);
     const base = `/contacts/${page.id}/interactions/${item.id}`;
     const notes = document.createElement("div");
     notes.className = "row contact-log-notes";
@@ -413,8 +415,11 @@
         const log = smallButton("ph:plus Log", "Log what happened, with the day and its notes", () => openInteractionEditor(page, null));
         log.id = "contact-log-add";
         body.append(contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log));
-        body.append(contactSection("Events", page.events.map(contactEventRow), "No event or reminder names them."));
-        body.append(contactSection("Named in", page.named_in.map(contactNamedRow), "No visible note names them."));
+        const mention = (row) => mentionedInRow(row, () => contactClose?.());
+        const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
+        const listed = new Set(page.events.map((event) => event.id));
+        body.append(contactSection("Events", [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)], "No event or reminder names them."));
+        body.append(contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "No visible note, document or board names them."));
         card.appendChild(body);
       },
     });
@@ -638,6 +643,7 @@
           dirty = false;
           close();
           openContact(done.id);
+          offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
           nameRow,

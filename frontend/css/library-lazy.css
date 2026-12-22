@@ -1922,6 +1922,19 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   color: var(--accent-text);
 }
 
+/* A [[link]] or an "@Name" in a board's plain words (`wbTextLinks`): the item's own ink, for a fill may be any colour, and
+   only a picked item's links take the press, so the first press picks, drags or edits as on any other words. */
+.wb-map-text .wiki-link,
+.wb-text-content:not(.wb-text-md) .wiki-link {
+  background: none;
+  color: inherit;
+  padding: 0;
+  pointer-events: none;
+}
+.wb-selected :is(.wb-map-text, .wb-text-content) .wiki-link {
+  pointer-events: auto;
+}
+
 /* The icon slot's eleven and None are a palette, six to a row like the
    swatch picker's (DESIGN.md "A choice among colours"): two rows by design,
    not a run that wrapped, with More icons and emoji under them. */

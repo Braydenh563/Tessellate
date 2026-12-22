@@ -1733,7 +1733,7 @@ TAIL_TOPICS.extend(
                 "Renames it, edits Other names (the names it also goes by) and "
                 "Merges it into another, moving every mention; Undo in the toast, "
                 "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
-                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name in a note, a document or the chat box to pick a person Atlas has found, by name or other name.'
+                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name anywhere you write to pick a contact, or a person your notes name; the last row makes them a contact.'
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },

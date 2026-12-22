@@ -1155,6 +1155,7 @@
     const hard = long && /[\ud800-\udbff]/.test(text[BUBBLE_CLIP - 1]) ? BUBBLE_CLIP - 1 : BUBBLE_CLIP;
     const clipped = long ? `${text.slice(0, space > BUBBLE_CLIP * 0.8 ? space : hard).trimEnd()}\u2026` : text;
     body.textContent = long ? clipped : text;
+    if (role === "user") drawMentions(body);
     bubble.append(label, body);
     //: **A question past ten lines folds** (the owner, 2026-11-02, "auto collapse with the see more/see less
     //: at about like 10 lines", as Perplexity does): the body is the notes' clamp (`entry-clamped`, ten lines

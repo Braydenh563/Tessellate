@@ -199,7 +199,7 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     got = _node(f"""
     let pressed = false, asked = 0, release = null;
     const wbBuildMapNode = {{}}, text = {{}}, wbMapNodeSizeCache = new Map([[2, 44]]), out = [];
-    const wbMapInlineText = (el, words) => {{ el.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}};
+    const wbMapInlineText = (el, words) => {{ el.offsetHeight = words.length > 20 ? 73 : 44; }}, wbSaveObject = () => {{}}, wbTextLinks = () => {{}};
     const wbStacks = {{ undo: [] }}, wbMapCache = {{ defer: (fn) => fn() }}, wbMapTidy = {{ makeRoom: () => {{ asked += 1; }} }};
     const document = {{ querySelector: () => (pressed ? {{}} : null) }}, window = {{ addEventListener: (_name, fn) => {{ release = fn; }} }};
     {body}

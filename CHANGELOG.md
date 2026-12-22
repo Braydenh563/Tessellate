@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- @ mentions: typing `@` in any box you write in offers your contacts first, then the people your notes name, and New contact makes one in place, with Add details and Undo. It read only people already named in notes, and showed nothing until a second key.
+- @ mentions: a mention is a link in notes, documents, boards, comments, chat and reminders; it opens the contact, and hovering or focusing it shows who they are. A plain `@Name` from before works where one person has the name.
+- The / menu: Contact mentions somebody or makes a new contact; the page layout it used to insert is Contact template.
+- Boards: a topic, and a text box with its markdown off, show a link's words instead of `[[brackets]]`; the first press picks the item, the next opens the link.
+- Tasks and one-line previews show a link's words instead of its brackets.
 - Contacts: a contact's page lists the notes, documents, boards and reminders that mention it (`[[@Name]]`, or a plain `@Name` only one person has), and renaming a contact offers to change its mentions, with Undo.
 - Ask and Chat: a question that mentions a person reads the notes that name them.
 - Chat with no model running: a question that found a contact is answered; it was refused as "a character in it that can not be stored".

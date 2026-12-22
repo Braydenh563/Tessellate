@@ -190,5 +190,5 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     buffer.push(line);
     i++;
   }
-  flush(); noteRowGlance(element);
+  flush(); noteRowGlance(element); drawMentions(element, text);
 }

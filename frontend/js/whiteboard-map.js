@@ -1094,7 +1094,7 @@ function wbOutlineFocus(node, { caret = null, select = false } = {}) {
 //: inline drawing, the one a rename on the canvas ends with.
 function wbOutlineMirror(node, text) {
   const el = wbInstances.query(`.wb-object[data-id="${node.id}"] .wb-map-text`);
-  if (el && el !== document.activeElement) wbMapInlineText(el, text);
+  if (el && el !== document.activeElement) (wbMapInlineText(el, text), wbTextLinks(el));
 }
 
 //: The rename's save, as the canvas makes it: one Undo step for a real

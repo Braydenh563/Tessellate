@@ -447,7 +447,7 @@
           tr.appendChild(name);
           for (const key of columns) {
             const td = document.createElement("td");
-            td.textContent = ((e.properties || {})[key] || []).join(", ").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
+            td.textContent = ((e.properties || {})[key] || []).join(", ").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1");
             tr.appendChild(td);
           }
           tbody.appendChild(tr);

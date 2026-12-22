@@ -272,6 +272,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'mention.js': {
+        '"Your contacts could not be read. Try again."': 'the contacts request failed',
+    },
     'dash-hero.js': {
         'voiceLine("failed", "write a new greeting", "the old one stays")': 'the greeting request failed',
         '"The clock\'s look was not saved. Try again."': 'the preferences write failed',

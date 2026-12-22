@@ -507,6 +507,13 @@
     handlers.push(handler);
   }
 
+  //: **Where "@" mentions somebody**: every box a person writes in, but for the ones holding code, a rule for the AI or
+  //: data (`spellcheck` off says most of those). A new textarea is in without asking; a one-line field asks (`data-mention`).
+  const MENTION_BOXES = "textarea, input[data-mention]";
+  const NOT_MENTIONS = "[readonly], [spellcheck='false'], [data-no-mention], .chart-maker-box, .dgm-source, .library-image-ocr-input, #persona-list textarea, " +
+    "#doc-ai-result, #chat-compress-text, #persona-prompt, #skill-prompt, #skill-inputs, #guide-body, #guide-examples, #template-body, #pref-profile";
+  asSurface.mentions = (el) => el instanceof Element && el.matches(MENTION_BOXES) && !el.matches(NOT_MENTIONS);
+
   //: An element, a surface, or nothing, as a surface. Call sites handed an
   //: `event.target` need this; ones that already hold a surface pass through.
   function asSurface(box) {
@@ -522,7 +529,7 @@
     //: holds the textarea.
     const mounted = typeof noteSurfaceFor === "function" ? noteSurfaceFor(box) : null;
     if (mounted) return mounted;
-    return box instanceof HTMLTextAreaElement ? textareaSurface(box) : null;
+    return box instanceof HTMLTextAreaElement || asSurface.mentions(box) ? textareaSurface(box) : null;
   }
   // DOC-SURFACE-END
 

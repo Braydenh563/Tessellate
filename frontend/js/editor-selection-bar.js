@@ -38,14 +38,15 @@ document.addEventListener(
       editorSetActive(next, true);
       return;
     }
-    if (event.key === "Tab" && editorGroupStarts().length > 1) {
+    //: The people list is short: there Tab chooses too.
+    if (event.key === "Tab" && editorMenuState.trigger !== "@" && editorGroupStarts().length > 1) {
       event.preventDefault();
       event.stopPropagation();
       editorSetActive(editorNextGroupStart(event.shiftKey ? -1 : 1), true);
       return;
     }
     if (event.key === "Enter" || event.key === "Tab") {
-      if (!items.length) return;
+      if (!items[editorMenuState.index]) return;
       event.preventDefault();
       // stopPropagation as well as preventDefault: the capture box submits on
       // Ctrl+Enter and the document editor has its own Enter handling, and
@@ -58,6 +59,7 @@ document.addEventListener(
       event.preventDefault();
       event.stopPropagation();
       editorMenuState.takeBack();
+      if (editorMenuState.trigger === "@") editorMenuState.passed = editorMenuState.start;
       editorCloseMenu("escape");
     }
   },
@@ -632,19 +634,23 @@ editorFinishFence.takeBack = (textarea) => {
   return false;
 };
 
-//: **At-mention** (L-general-748): the people the notebook already knows (entities of kind person, found in notes),
-//: by name or alias, most named first. Read when the first "@" is typed (the next key finds the names) and again
-//: after a minute; a name picked is written as "@Name " and stays plain text, as a person typing it would have.
-function editorPeopleMatches(needle) {
-  const state = editorPeopleMatches;
-  if (Date.now() - (state.at || 0) > 60000) {
-    state.at = Date.now();
-    apiJson("/entities").then((rows) => {
-      state.rows = (Array.isArray(rows) ? rows : []).filter((row) => row.kind === "person" && row.name);
-    }, () => {});
-  }
-  const query = (needle || "").trim().toLowerCase();
-  return (state.rows || [])
-    .filter((row) => !query || [row.name, ...(row.aliases || [])].some((name) => String(name).toLowerCase().includes(query)))
-    .map((row) => ({ icon: "ph:user", label: row.name, about: `${row.notes} ${row.notes === 1 ? "note" : "notes"}`, markdown: `@${row.name} ` }));
+//: The index of the first row of each group, in order.
+function editorGroupStarts() {
+  const starts = [];
+  let last = null;
+  editorMenuState.items.forEach((item, i) => {
+    if (i === 0 || item.group !== last) starts.push(i);
+    last = item.group;
+  });
+  return starts;
+}
+
+function editorNextGroupStart(step) {
+  const starts = editorGroupStarts();
+  const at = editorMenuState.index;
+  let current = 0;
+  starts.forEach((start, i) => {
+    if (start <= at) current = i;
+  });
+  return starts[(current + step + starts.length) % starts.length];
 }
