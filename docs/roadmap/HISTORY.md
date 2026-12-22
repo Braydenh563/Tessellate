@@ -69609,6 +69609,8 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
     - (i) The owner, 2026-12-16 ~14:30Z (screenshot: Atlas by the dock, a small T-shaped stand at its left, one arm raised high): "what is atlas doing rn I cant tell". It is `nmb-act-leanedge` (leaning an elbow on a ledge, `atlas-body.js` `nmp-ledge`, `atlas-lazy.css:1263` to `1296`, the raised arm at -128deg meant to prop its head), but the elbow does not meet the ledge and the post reads as a stray stand. Redraw it so the elbow rests on the ledge and the free hand props the chin; then check every act reads at a glance (a contact sheet of all acts at the dock size, judged by a `blind-tester` naming each one), redraw the ones that miss, and give the companion a hover or long-press line naming what it is doing ("Leaning on a ledge"). Joins 1913 (d). LEDGER L-general-594.
 ## INBOX resolved, 2026-12-22
 
+1928. **Better animated backgrounds** (owner, 2026-12-22, typed in the screensaver session, verbatim): "See if you can
+    improve some of the existing animated backgrounds as well". Built 2026-12-22: Dusk, Ripples, Fireflies, Rain, Wander and Drift redrawn (`bg-art-nature.js`); Waves stays as it was, which the owner likes. 0.2 to 1.8 ms a frame.
 1927. **The logo in the screensavers** (owner, 2026-12-22, typed in the screensaver session, verbatim): "can the
     screensavers have the logo as well??" Built 2026-12-22: over the time in every scene, shown by default, with a switch (Settings, Screensaver), and a scene of its own ("Logo").
 1926. **Scenes as animated backgrounds** (owner, 2026-12-22, typed in the screensaver session, verbatim): "can you make

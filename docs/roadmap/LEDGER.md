@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 245 | 1 | 7 | 15 | 246 |
-| all | 0 | 426 | 8 | 10 | 63 | 434 |
+| general | 0 | 246 | 1 | 7 | 15 | 247 |
+| all | 0 | 427 | 8 | 10 | 63 | 435 |
 
 ## Dispatch
 
@@ -368,6 +368,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4665** `general` open, S: The full-screen picture viewer cannot rename or delete the picture. From audit2-b-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:294 (steps, numbers, cause, fix).
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
+- [ ] **L-general-5400** `general` open, S: The Ctrl+P hint in the dashboard's search box reads 4.35 to 1 in the light theme, under 4.5. From w-screensavertwo-1222, bgartcontrast.js. Evidence: kbd.dash-find-keys, 1440x900, light, the art off and on
 
 ## Owner calls
 

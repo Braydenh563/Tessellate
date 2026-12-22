@@ -17,6 +17,7 @@
   //: Painted on the minute over a scene, in the ink that reads there: the picture under it is measured, dark or light
   //: words chosen, and a shade put behind them as deep as 4.5 to 1 still asks for.
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const GRID = [32, 12]; // fine enough that a branch or a lit window behind the date is seen
   const INK = { light: [1, 1.05], dark: [0.011, 0.061] };
   function inkFor(pixels, wants) {
     let [low, high, tone] = [1, 0, 0];
@@ -53,14 +54,14 @@
     const shade = piece("span", "shade"); // behind the time, as deep as 4.5 to 1 still asks for
     box.append(shade, time, date);
     view.append(box);
-    const probe = cloth(12, 6, 1, { willReadFrequently: true });
+    const probe = cloth(...GRID, 1, { willReadFrequently: true });
     const read = () => {
       const { canvas } = kit.back;
       const [vw, vh] = [view.clientWidth, view.clientHeight];
       if (!vw || kit.back.lost) return;
       const [kx, ky] = [canvas.width / vw, canvas.height / vh];
-      probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, 12, 6);
-      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, 12, 6).data, kit.place.ink);
+      probe.ctx.drawImage(canvas, Math.max(0, box.offsetLeft * kx), Math.max(0, box.offsetTop * ky), box.offsetWidth * kx, box.offsetHeight * ky, 0, 0, ...GRID);
+      const { ink, veil } = inkFor(probe.ctx.getImageData(0, 0, ...GRID).data, kit.place.ink);
       box.dataset.ink = ink;
       shade.style.opacity = veil.toFixed(2);
     };

@@ -361,12 +361,12 @@
     mesh: ["Mesh gradient", "Slow colour fields"],
     microbes: ["Microbes", "An ecosystem grown from your name"],
     mycelium: ["Mycelium", "A network grown from your name"],
-    dusk: ["Dusk", "A sky and a slow glow"],
-    ripples: ["Ripples", "Rings on still water"],
-    fireflies: ["Fireflies", "Soft lights wandering"],
-    rain: ["Rain", "Fine streaks falling"],
-    wander: ["Wander", "Pen strokes that walk"],
-    drift: ["Drift", "Slow colour noise"],
+    dusk: ["Dusk", "Hills, mist and the last light"],
+    ripples: ["Ripples", "Rain and a strider on still water"],
+    fireflies: ["Fireflies", "A meadow after dark"],
+    rain: ["Rain", "Drops running down a window"],
+    wander: ["Wander", "A broad pen, writing nothing"],
+    drift: ["Drift", "Silk in slow air"],
   };
 
   //: Built once, then only marked; the previews are drawn when the cards are

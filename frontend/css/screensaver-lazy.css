@@ -52,7 +52,8 @@
 .screensaver-view > .screensaver-figure .nm-viewer-ledge { display: none; }
 
 /* The time, over any scene: screensaver.js reads the picture under it, picks dark or light words (`data-ink`) and how
-   deep a shade 4.5 to 1 still asks for behind them (`.screensaver-shade`). */
+   deep a shade 4.5 to 1 still asks for behind them. The shade is the corner of the picture itself, deeper or paler toward
+   its edge, so it has no outline of its own; the words' own soft edge is for the one bright leaf or star between them. */
 .screensaver-time {
   position: absolute;
   z-index: 1;
@@ -64,19 +65,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.screensaver-time { text-shadow: 0 0 0.12em color-mix(in srgb, black 55%, transparent), 0 0 0.5em color-mix(in srgb, black 50%, transparent); }
+
+.screensaver-time[data-ink="dark"] { text-shadow: 0 0 0.12em color-mix(in srgb, white 55%, transparent), 0 0 0.5em color-mix(in srgb, white 50%, transparent); }
+
 .screensaver-time[data-ink="light"] { color: white; }
 
 .screensaver-shade,
 .screensaver-time::before {
   position: absolute;
   z-index: -1;
-  inset: -45% -28%;
-  border-radius: 50%;
-  filter: blur(22px);
+  inset: -12cqh -8cqw -90% -70%;
+  mask-image: radial-gradient(100% 100% at 100% 0, black 58%, color-mix(in srgb, black 72%, transparent) 70%, color-mix(in srgb, black 25%, transparent) 86%, transparent);
   opacity: 0;
 }
 
-.screensaver-time .screensaver-hours { font-size: clamp(var(--text-h1), 5cqw, calc(var(--text-display) * 1.8)); line-height: 1; }
+/* Read from across a room on a big screen and at arm's length on a phone, and in Settings' small picture of it. */
+.screensaver-time .screensaver-hours { font-size: max(var(--text-h2), 3cqw + 3.6cqh); line-height: 1; }
+
+.screensaver-time .screensaver-date { font-size: max(var(--text-sm), 0.7cqw + 1cqh); }
 
 /* A postcard is a scene in a scene: its own canvases, no more than this much of the screen lit. */
 .screensaver-card,

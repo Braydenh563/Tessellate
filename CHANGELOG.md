@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Animated background: six redrawn. Dusk is hill country with mist and birds, Ripples a real water surface whose rings cross, Fireflies a meadow whose lights answer each other, Rain a window with drops that run, Wander a broad pen, Drift folded silk.
 - Companion: a figure that is gone no longer stays in memory. Every redraw of Atlas kept the old one, about a thousand nodes and thirty listeners each time.
 - Keyboard shortcuts: a letter or a browser's key such as F5 is taken with a line saying what that costs; Enter, Space, the arrows, M, T and Shift with a letter alone, which broke the page or did nothing, are refused with the reason.
 - Chat: a card waiting for Confirm says once that nothing has changed yet.
