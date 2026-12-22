@@ -1,7 +1,8 @@
-"""One rule for where a sentence ends (audit 1222: "GP: Dr." was the whole answer to "who is my GP").
+"""Source text: the lint at the end reads the readers' patterns, because a forty-first copy of the old split changes no
+answer a test would think to ask for. The rest asserts behaviour.
 
-The readers of a note's prose build their split from `core/sentence_end.py`; the lint at the end keeps a new one
-from splitting at every stop again.
+One rule for where a sentence ends (audit 1222: "GP: Dr." was the whole answer to "who is my GP"): the readers of a
+note's prose build their split from `core/sentence_end.py`.
 """
 
 from __future__ import annotations

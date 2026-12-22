@@ -27,7 +27,7 @@ _SPACED_DASH = lazy_compile(r"\s[-\u2013\u2014]\s")
 _ASIDE = lazy_compile(r"\s[-\u2013\u2014]\s[^-\u2013\u2014]*?\s[-\u2013\u2014]\s")
 #: One space, no loop: `brief` folds spaces before it splits, and CodeQL reads a `\s+` here as polynomial (PR 216).
 #: The cheap look at the next character comes first: a run of 50,000 stops is not each asked whether it is "Dr.".
-_SENTENCE_END = lazy_compile(r"(?<=[.!?])(?= [A-Z0-9\"“(])" + SENTENCE_END + " ")
+_SENTENCE_END = lazy_compile(r"(?= [A-Z0-9\"“(])" + SENTENCE_END + " ")
 _KEPT_RUN = lazy_compile(r"[^ ,;:]+")
 _CLAUSE_BREAK = lazy_compile(r",\s+(?=(?:and|but|so|because|which|then|while)\b)|;\s+|,\s+")
 #: Words a clause may not end on (cut after one, it dangles).
