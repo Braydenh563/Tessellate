@@ -375,13 +375,39 @@
     if (shouldStick) scrollLogToBottom();
   }
 
+  //: What the badge's menu says for each state, and its one row.
+  const LOG_LIVE_MENU = {
+    live: ["New records show here as they happen.", "ph:pause Pause live updates"],
+    paused: ["Paused. New records are kept and show when you resume.", "ph:play Resume live updates"],
+    offline: ["The app stopped answering. Trying again every two seconds.", "ph:arrow-clockwise Try again now"],
+    connecting: ["Connecting to the log.", "ph:pause Pause live updates"],
+  };
+
   function setLogLive(state, detail) {
     //: Not built until Logs is visited (L675); its markup starts paused.
     const pill = document.getElementById("log-live");
     if (!pill) return;
     setLabel(pill, detail);
     pill.dataset.state = state;
+    const [note, act] = LOG_LIVE_MENU[state];
+    $("log-live-note").textContent = note;
+    setLabel($("log-live-toggle"), act);
   }
+
+  //: Pausing closes the stream; the cursor stays, so resuming reads what was missed. The browser's own
+  //: records keep arriving in `logRecords`, and `renderActiveLogView.soon` leaves them undrawn while paused.
+  //: (wired beside the console's other controls, settings-controls-appearance.js)
+  renderLogs.toggleLive = () => {
+    $("log-live-menu").open = false;
+    const state = $("log-live").dataset.state;
+    if (state === "live" || state === "connecting") {
+      stopLogStream();
+      setLogLive("paused", "ph:pause paused");
+      return;
+    }
+    renderActiveLogView();
+    startLogStream();
+  };
 
   // NDJSON over fetch rather than an EventSource, for one blunt reason:
   // EventSource cannot set request headers, and this app authenticates with
@@ -442,7 +468,7 @@
     if (logScreenOpen) {
       logStreamRetry = setTimeout(startLogStream, 2000);
     } else {
-      setLogLive("paused", "paused");
+      setLogLive("paused", "ph:pause paused");
     }
   }
 
@@ -499,7 +525,7 @@
     // Said here rather than left to the stream's own exit path: a deliberate
     // abort returns early from there, so the pill would still read "● live"
     // with nothing behind it, a status that lies is worse than none.
-    setLogLive("paused", "paused");
+    setLogLive("paused", "ph:pause paused");
   }
 
   // The button copies what is ON SCREEN, not the whole buffer, so it has to say

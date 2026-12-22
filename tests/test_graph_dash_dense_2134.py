@@ -59,7 +59,8 @@ def test_the_layout_switch_sets_the_busy_line_before_its_work_and_holds_it():
     nav = app_js_text()
     handler = nav[nav.index('$("graph-layout").addEventListener("change"') :]
     handler = handler[: handler.index("\n  });")]
-    assert handler.index('stats.setAttribute("aria-busy", "true")') < handler.index("await renderGraph()")
-    assert "delete stats.dataset.layoutBusy" in handler
+    assert handler.index("renderGraphCanvas.layoutBusy(stats, true)") < handler.index("await renderGraph()")
+    assert "renderGraphCanvas.layoutBusy(stats, false)" in handler
     render = canvas_text()
+    assert 'stats.setAttribute("aria-busy", "true")' in render and "delete stats.dataset.layoutBusy" in render
     assert "!stats.dataset.layoutBusy" in render and "gcStatsIdle(stats)" in render
