@@ -205,7 +205,7 @@
  "navigation.js::renderMarkdown#0": 70,
  "note-cards.js::fitNoteMetas#0": 30,
  "notes-list-load.js::_loadEntries#0": 29,
- "notes-list-view.js::renderEntries#0": 44,
+ "notes-list-view.js::renderEntries#0": 40,
  "notes-list.js::appendInlineRun#0": 58,
  "notes-list.js::attachmentCard#0": 38,
  "notes-list.js::matchesSearch#0": 61,

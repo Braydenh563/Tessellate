@@ -316,6 +316,9 @@ FAULTS = {
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
     },
+    'whiteboard-pdf.js': {
+        'voiceLine("failed", "open that file")': 'reading the Library\'s list to open a linked file failed; it offers Try again',
+    },
     'documents-code-emmet.js': {
         '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',
     },

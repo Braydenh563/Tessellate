@@ -35,8 +35,7 @@ def test_the_index_reads_the_panel_body_as_appearance():
 
 
 def test_the_theme_button_names_its_door():
-    #: The title was shortened to "for more" by the title-length lint (762be5d0); the right-click door itself is unchanged.
-    assert "Right-click for more" in read("settings.js")
+    assert "Right-click for Appearance" in read("settings.js")
 
 
 def test_the_scroll_container_of_a_setting_row_is_declared():

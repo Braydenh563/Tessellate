@@ -671,7 +671,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "timer",
         "keywords": (
-            "timer", "countdown", "stopwatch", "pomodoro", "set a timer", "start a timer",
+            "timer", "clock panel", "countdown", "stopwatch", "pomodoro", "set a timer", "start a timer",
             "stop the timer", "time how long", "clock", "alarm", "set an alarm", "laps", "pause a timer",
             "lock screen timers", "show reminders on the lock screen",
         ),

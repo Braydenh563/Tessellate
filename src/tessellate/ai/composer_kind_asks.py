@@ -109,6 +109,8 @@ def listing(session: Session, typed: str) -> str | None:
         return None
     kind = asked[0]
     rows = _all_contacts(session) if kind == "contact" else _all_bookmarks(session)
+    if not rows and re.search(r"\bpeople\b", typed, re.I):
+        return None  # "my people" with no contacts kept: the people the notes name (`list_entities`)
     if not rows:
         return f"You have no {kind}s yet."
     return f"You have {_counted(kind, len(rows))}:\n\n" + _lines(rows)
