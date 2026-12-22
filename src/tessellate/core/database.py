@@ -313,6 +313,21 @@ def _count_writes(session, flush_context, instances):
     session.info.setdefault(WRITTEN_MODELS, set()).update(models)
 
 
+#: An execution option for a bulk update no reader of the rows shows (a count of reads): it retires no cache.
+UNCOUNTED = "uncounted_write"
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _count_bulk_writes(execute_state):
+    """`delete(Entry).where(...)` flushes no object, so the count above never saw it: Settings, Delete everything and
+    the bin's purge left the chat answering from the notes just deleted."""
+    if not (execute_state.is_update or execute_state.is_delete) or execute_state.execution_options.get(UNCOUNTED):
+        return
+    models = {mapper.class_ for mapper in execute_state.all_mappers}
+    _bump_writes(models)
+    execute_state.session.info.setdefault(WRITTEN_MODELS, set()).update(models)
+
+
 @event.listens_for(Session, "after_commit")
 def _count_committed_writes(session):
     _bump_writes(session.info.pop(WRITTEN_MODELS, ()))
