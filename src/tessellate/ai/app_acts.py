@@ -23,8 +23,8 @@ from tessellate.ai import act_registry, screensaver_asks, setting_asks
 from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples"})
-OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples"})
+INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates"})
+OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates"})
 
 _BOARD_WORD = r"(?:board|mind ?map|map)"
 _NO_NAME = frozenset({"a", "an", "the", "my", "this", "that", "it", "all", "every", "note", "notes"})
@@ -46,6 +46,12 @@ _STUDY_OPEN = lazy_compile(
     rf"{ACT_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
 
 _SEED = lazy_compile(rf"{ACT_LEAD}(?:add|load|insert|try|use|give me|put in|show me)\s+(?:me\s+)?(?:the |some |a |my |your )?(?:example|sample|demo|starter)\s+(?:notes?|notebook|data)(?:\s+(?:please|pls|now))?$", re.I)
+
+#: "Update rates" is the button's own words; anything longer has to say which rates.
+#: "rares" is a slip that is a word of its own, so the typo repair leaves it; after "exchange" it is nothing else.
+_RATES = lazy_compile(
+    rf"{_LEAD}(?:update(?: the)? rates|(?:update|refresh|get|fetch|download|renew)\s+(?:me\s+)?(?:the |my )?(?:(?:latest|newest|current|new|today['’]?s)\s+)?(?:exchange|currency|conversion)\s+(?:rates?|rares))"
+    r"(?:\s+from the (?:european central bank|ecb|bank))?(?:\s+(?:please|pls|now|today|for me))*$", re.I)
 
 _ON_OFF = r"(?P<on>on|off|of)"
 _TURN = (
@@ -213,6 +219,10 @@ def _read_seed(text: str) -> dict | None:
     return {"intent": "seed_examples"} if _SEED.match(text) else None
 
 
+def _read_rates(text: str) -> dict | None:
+    return {"intent": "update_rates"} if _RATES.match(text) else None
+
+
 def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
     from tessellate.ai import reminder_parser
 
@@ -224,7 +234,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export_many, _read_export, _read_study, _read_seed, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
+    for reader in (_read_board, _read_export_many, _read_export, _read_study, _read_seed, _read_rates, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -382,6 +392,14 @@ def _plan_seed(session: Session, c: dict) -> dict:
     return _say(c, "Add the example notes (a small sample notebook, tagged sample-notebook)", [{"name": "seed_examples", "arguments": {}}])
 
 
+def _plan_rates(c: dict) -> dict:
+    from tessellate.ai import currency_update
+
+    if refused := currency_update.locked():
+        return {"line": refused}
+    return _say(c, "Update the exchange rates: get today's list from the European Central Bank's site", [{"name": "update_rates", "arguments": {}}])
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
@@ -395,6 +413,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
         return _plan_study(session, parsed, c)
     if intent == "seed_examples":
         return _plan_seed(session, c)
+    if intent == "update_rates":
+        return _plan_rates(c)
     return _plan_setting(parsed, c)
 
 
@@ -525,9 +545,28 @@ def _unseed_examples(session: Session, args: dict) -> dict:
     return {"label": "Removed the example notes"}
 
 
+def _update_rates(session: Session, args: dict) -> dict:
+    from tessellate.ai import currency_rates, currency_update
+
+    before = currency_rates.table_of(currency_rates.current_own(), currency_rates.current_bank())
+    try:
+        changed, said = currency_update.update()
+    except (PermissionError, currency_update.Unavailable) as exc:
+        said = currency_update.locked() or currency_update.SENTENCES[getattr(exc, "code", "unreachable")]
+        return {"error": said, "said": said}
+    return {"label": said, "undo": {"tool": "restore_rates", "arguments": {"table": before}} if changed else None}
+
+
+def _restore_rates(session: Session, args: dict) -> dict:
+    from tessellate.ai import currency_update
+
+    currency_update.keep(args.get("table"))
+    return {"label": "Put the exchange rates back"}
+
+
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run one of `OWN_STEPS`; a refusal is `{"error"}`, as every step's."""
-    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study, "seed_examples": _seed_examples, "unseed_examples": _unseed_examples}[name](session, args)
+    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study, "seed_examples": _seed_examples, "unseed_examples": _unseed_examples, "update_rates": _update_rates, "restore_rates": _restore_rates}[name](session, args)
 
 
 __all__ = ["INTENTS", "OWN_STEPS", "SETTINGS", "plan", "read", "run_step", "json"]

@@ -206,10 +206,10 @@ def _validated_context_windows(value: object) -> dict[str, int | None]:
 
 
 def _validated_currency_rates(value: object) -> dict:
-    """The rates a person changed, each with its day; no usable one is the empty (built-in) table."""
+    """The rates a person changed and the bank's, each with its day; no usable one is the empty (built-in) table."""
     from tessellate.ai import currency_rates
 
-    return currency_rates.table_of(currency_rates.own_rates(value))
+    return currency_rates.cleaned(value)
 
 
 def _validated_birthday(value):  # noqa: ANN001, ANN202

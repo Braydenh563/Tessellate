@@ -52,7 +52,7 @@ from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_categor
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
 #: The intents `read` gives, each with its verb.
 _VERB_OF = {
-    "board_rename": "rename", "board_copy": "create", "note_export": "open", "notes_export": "open", "set_setting": "change", "study_open": "open", "seed_examples": "add", "fact_edit": "change", "goal_progress": "find", "doc_append": "add", "doc_replace": "change", "topic_rename": "rename", "topic_merge": "rename", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change", "reminder_rename": "rename", "goal_rename": "rename", "doc_rename": "rename",
+    "board_rename": "rename", "board_copy": "create", "note_export": "open", "notes_export": "open", "set_setting": "change", "study_open": "open", "seed_examples": "add", "update_rates": "change", "fact_edit": "change", "goal_progress": "find", "doc_append": "add", "doc_replace": "change", "topic_rename": "rename", "topic_merge": "rename", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change", "reminder_rename": "rename", "goal_rename": "rename", "doc_rename": "rename",
     "make_template": "create", "template_section": "change", "delete_template": "delete", "show_template": "open",
     "chat_sort": "change", "chat_group": "change", "chat_rename": "rename", "chat_pin": "pin", "chat_folder": "file", "contact_add": "add", "contact_log": "add",
     "reminder": "remind", "event": "add", "tag": "tag", "untag": "untag", "move": "file", "rename": "rename", "rename_tag": "rename", "rename_category": "rename", "create_category": "create", "delete_category": "delete", "merge_categories": "rename", "delete_tag": "delete", "edit_text": "rename", "to_reminders": "remind", "run_skill": "open", "delete_document": "delete", "delete_skill": "delete", "board_card": "add", "make_map": "create", "board_shape": "add", "board_library": "add", "board_link": "link", "board_move": "move", "board_words": "rename", "board_remove": "delete", "board_restore": "restore", "map_node": "add", "map_link": "link", "make_diagram": "create", "make_document": "create", "make_skill": "add", "check_learned": "open", "remember": "add", "restore": "restore", "pin": "pin",
@@ -84,7 +84,7 @@ RUNNABLE = frozenset(
     {"set_reminder", "add_event", "tag_note", "edit_note", "create_note", "delete_note", "restore_note", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "move_notes",
      "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "delete_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "set_display_name",
      "delete_document", "restore_document", "create_document", "edit_document", "edit_chats", "edit_contacts", "edit_goals", "delete_skill", "save_skill", "add_whiteboard_card", "delete_board_item", "restore_board_item", "map_from_note", "create_mindmap", "set_theme", "save_user_preference", "drop_preference",
-     "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document"}
+     "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document"}
 )
 
 _MAX_NOTES = 50
@@ -694,6 +694,8 @@ def summarise_done(labels: list[str], skipped: list[dict], say=None) -> str:  # 
     #: A tool's label may open with its icon ("ph:trash Moved note 13 ..."),
     #: which the page draws only at the start of a line: taken off here.
     done = "; ".join(re.sub(r"^ph:[\w-]+\s+", "", label).rstrip(".") for label in labels if label)
+    if not done and len(skipped) == 1 and skipped[0].get("said"):
+        return skipped[0]["said"]  # the step's own sentence says why, whole
     line = (say(done) if say else f"Done: {done}.") if done else "Nothing was changed."
     return f"{line} {not_done(skipped)}".strip()
 
@@ -1450,7 +1452,7 @@ def run(session: Session, steps: list[dict], skipped: list[dict] | None = None, 
         result = _run_one(session, name, args, tools)
         if "error" in result:
             reason = failure_reason(str(result["error"]))
-            failed.append({"id": args.get("note_id"), "reason": reason})
+            failed.append({"id": args.get("note_id"), "reason": reason, "said": result.get("said")})
             continue
         done.append((name, args, result))
         undo.extend(_undo_steps(act_steps.lock_undo(session, name, args, _step_undo(name, args, result))))
