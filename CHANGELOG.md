@@ -126,6 +126,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: an answer read from tasks or dates no longer fails when it is asked for in one piece.
 - Windows: leaving full screen from a maximised window leaves it maximised; it came back as a normal window bigger than the screen, and restored down to that size.
 - Settings opens, and moves between its sections, with about half the restyling: a hidden page's sizes are no longer thrown away and written again on every visit.
+- Zooming a page in the OCR workspace with a trackpad: a pinch goes as far as it does on a board and the graph (from fit to 300% took 254 small steps, now 42), holds the point under the pointer, and reaches 400%; a double-click goes from fit to 100% and back, and Ctrl with +, - and 0 zoom the page. The picture viewer's pinch goes at the same rate.
+- **OCR workspace, redesigned:** the picture and its text stand side by side at the same size (the text had a third of the room), with one tool row in the order of the work, one kebab, and one highlighted next step: Read, then Save.
+- OCR workspace: a word you point at or put the caret in is marked in the picture, and the other way round; words the reader was unsure of are underlined and F8 steps through them.
+- OCR workspace: corrections save themselves and say so, wait for the connection when there is none, and undo; closing the workspace threw them away.
+- OCR workspace: save what was read as a document too, find with next and previous, put one section or the page back to the reader's words, and undo reading a PDF page again.
+- OCR workspace on a phone: the picture keeps its size after a read, the page scrolls with one finger, the file is named, and Read, Copy, Ask and Save are under the thumb.
+- OCR workspace: a picture pasted into it is kept in the Library and opens there, and undo takes it away; a picture's right-click menu in a note, a document or a chat has See text on the page, and so does the picture viewer's Text part.
+- OCR workspace: outlines and underlines stand out on the paper in a dark theme too, Find keeps the text in view when nothing matches, a saved reading says "Saved as a note" and opens it, and a PDF opens at the page you left.
+- OCR workspace, keyboard and touch: Escape clears a search before it closes anything, Enter on an outline goes to its text, and tapping the end of a line no longer copies it.
+- Reading with Tesseract keeps the line breaks of a list or a whiteboard; lines that were each a paragraph ran together into one.
+- The link "From" a file in a note saved from a reading opens that file beside its text, at the page it was saved from; it opened the gallery and pointed at nothing.
+- Picture viewer: a picture attached to a note shows its details; the panel held only its size.
+- Library, Files: a tile's Text button no longer lies over the tile beside it, and where a picture is used is one short count.
+- Activity: after a reload the newest kept agent runs that fit are listed; with more than twelve the list stopped part way and could drop a run of this page.
+- Reading several pages of a PDF names the file in Activity by its own name, not its stored one.
+- Text reader: a word corrected in what was read is kept, for a picture and for a page of a PDF; reading a page again keeps the old reading in the bin.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

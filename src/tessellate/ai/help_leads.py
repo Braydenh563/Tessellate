@@ -250,6 +250,7 @@ TOPIC_LEADS: dict[str, str] = {
     "files-images": "Text in your pictures and scanned PDFs is read so you can search it.",
     "image-viewer": "Look at a picture or PDF up close, zoom, rotate and copy its text.",
     "ocr-workspace": "Read the text on an image or PDF and select, copy or find words in it.",
+    "ocr-correct": "Fix a word that was read wrong beside its picture, and keep the text.",
     "ocr-engine": "Check that the text reader works and pick the language it reads.",
     "object-move": "Put cards in your own order by dragging, or carry them to another place.",
     "archive": "Put things out of sight without deleting them, and bring them back any time.",

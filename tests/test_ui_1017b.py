@@ -6,6 +6,7 @@ measurements are in `scratchpad/ui-sweeps/ui1017-*.js`.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 
@@ -113,6 +114,9 @@ def test_the_ocr_workspace_base_rules_load_with_the_library_bundle():
     styles of the workspace's 139 elements were identical at 1440, 1024 and
     390 (`scratchpad/ui-sweeps/computeddump.js`)."""
     boot = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    assert "\n.ocr-head-right {" in lazy and "\n.ocr-head-right {" not in boot
-    assert "\n.ocr-head-top {" in boot, "shares an element with .dialog-head: moving it flipped the gap"
+    # The rebuilt workspace (OCR brief, 2026-12-22) has one sheet of its own,
+    # loaded with its scripts: no `.ocr-head` rule is left in either.
+    lazy = (ROOT / "frontend" / "css" / "ocr-lazy.css").read_text(encoding="utf-8")
+    library = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert "\n.ocr-head-right" in lazy
+    assert not re.search(r"\n\.ocr-(?:head|panes|page|rail|text|region)\b(?!-popover)", boot + library)

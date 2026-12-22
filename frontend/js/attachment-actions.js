@@ -150,12 +150,30 @@
     return img;
   }
 
+  //: A picture kept in the notebook opens beside the text in it, from wherever it is drawn: a document has no other door
+  //: (a click there edits), and a pasted picture is an upload like any. A PDF's page opens at that page. Null for a
+  //: picture kept nowhere (a sketch, an export), and in the viewer, whose own ⋯ has the row.
+  function pictureText(img, src) {
+    const path = img.closest(".lightbox") ? "" : new URL(src, location.href).pathname;
+    const [, paged, name, page] = /^\/media\/(pdf-page\/)?([^/]+)(?:\/(\d+))?$/.exec(path) || [];
+    const [, file, at] = /^\/files\/(\d+)(?:\/pdf-page\/(\d+))?$/.exec(path) || [];
+    if (!(name && Boolean(paged) === Boolean(page)) && !file) return null;
+    return async () => {
+      const row = await apiJson(file ? `/files/${file}/meta` : `/media/meta/${name}`).catch(() => null);
+      if (!row) return toast("That file is no longer in the Library.", "info");
+      const pdf = Boolean(paged || at);
+      return openOcrWorkspace({ ...row, _isAttachment: Boolean(file), _isImage: !pdf, url: file ? `/files/${file}` : `/media/${name}` }, [], Number(page || at || 0));
+    };
+  }
+
   function openPictureMenu(img, x, y) {
     //: A staged chip's picture has no alt: its name is the chip's.
     const chipName = img.closest(".att-chip")?.querySelector(".att-chip-name")?.textContent?.trim();
     const spec = { src: img.currentSrc || img.src, name: img.alt || chipName || (img.currentSrc || img.src).split("/").pop().split("?")[0] };
+    const beside = pictureText(img, spec.src);
     openMenuAtPoint(
       [
+        ...(beside ? [{ label: "ph:selection-all See text on the page", title: "Open this picture beside its text", run: beside }] : []),
         { label: "ph:image Copy image", title: "Put this picture on the clipboard", run: () => copyImage(imageSource(spec)) },
         {
           label: "ph:download-simple Save image",
@@ -205,7 +223,7 @@
       const many = spec.gallery?.();
       if (many?.items.length) return openLightbox(many.items, Math.max(0, many.index));
       return openLightbox(
-        [{ filename: attachmentLabel(spec), getUrl: () => (spec.thumb ? spec.thumb() : mediaSrc(spec.url)) }],
+        [{ filename: attachmentLabel(spec), about: spec.url, getUrl: () => (spec.thumb ? spec.thumb() : mediaSrc(spec.url)) }],
         0
       );
     },

@@ -930,7 +930,6 @@ body.scroll-top-visible #library-view-skills {
   }
 }
 
-
 /* Moved here by the other branch (L-world-class-364 and the lazy moves since): first, so they cascade as they did from the boot sheet that held them before this file. */
 /* --- moved from the boot sheets (L308): document rules no later boot or lazy rule competes with at equal
    specificity, in their old order, ahead of the blocks below as they were ahead of them in the cascade --- */
@@ -1792,39 +1791,6 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    in a later file. */
 .confirm-card.wb-proposal-card:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
   width: min(36rem, 94vw);
-}
-
-.ocr-box:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.ocr-box:focus-visible:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-}
-
-/* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-/* A row the filter kept, marked so the eye lands on it, not a colour change,
-   which would collide with `.is-active`'s own meaning (this is the region you
-   clicked), but a rule down the edge. */
-.ocr-region.is-found:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  border-left-width: 3px;
-  border-left-style: solid;
-}
-
-.ocr-region.is-found:where(:not(.ocr-region:hover, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  border-left-color: var(--accent);
-}
-
-.ocr-box.is-active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  border-width: 2.5px;
-  background: color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-/* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-.ocr-region:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  border-color: var(--accent);
-}
-
-.ocr-region.is-active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 .library-file-reading-head > .library-file-open-reading,
@@ -3440,40 +3406,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 .wb-present-count.wb-present-pick-slot.is-wide:where(:not(.dock [class*="help"][class*="icon-only"])) {
   width: auto;
-}
-
-/* A button, not a div: a region is clickable, and the thing that reads out
-   "region 3: Invoice total" to a screen reader has to be focusable. No
-   ground of its own, an opaque box over a scan hides the very thing it is
-   pointing at. */
-.ocr-box {
-  position: absolute;
-  /* Put back what `.ocr-boxes` gives up: the layer is transparent to the
-     pointer so a region drag can reach the layer beneath it, and the boxes are
-     the part that still has to be clickable. */
-  pointer-events: auto;
-  padding-right: 0;
-  border: 1.5px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  cursor: pointer;
-}
-
-.ocr-box:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-@media (max-width: 819.98px) {
-.ocr-box:where(:not(.sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail))) {
-  padding-left: 0;
-}
-}
-
-@media (min-width: 820px) {
-.ocr-box {
-  padding-left: 0;
-}
 }
 
 /* **A filled topic** (the owner: "the option to fill an individual node or
@@ -8057,27 +7989,6 @@ input.doc-title-input::placeholder {
   font-size: var(--text-xs);
 }
 
-/* --- the selection tick in Rows (INBOX 426 z, image 91) ---------------------
-   The tick's corner (top right, one ⋯ in from the edge) is the grid card's
-   corner. In Rows the ⋯ sits in the flow at the row's end and the date
-   right-aligned before it, so the tick landed on "2 weeks ago" and against
-   the ⋯ with no gap. In Rows it is centred on the row, a `--space-2` gap
-   before the ⋯, and the date track leaves it the room. */
-
-/* And its counterpart on the picture: a box whose row the filter dropped
-   fades rather than disappearing, because a page with half its boxes missing
-   reads as a failed read. */
-.ocr-box.is-dimmed {
-  opacity: 0.2;
-}
-
-/* A text file has no page raster to crop, so there is nothing here to outline
-   - and a crosshair over a wall of text promising a gesture that leads nowhere
-   is the affordance problem this workspace keeps fixing elsewhere. */
-.ocr-stage-text .ocr-select {
-  display: none;
-}
-
 /* Idle: gone, and out of the pointer's way, until a move brings it back.
    Never while the pointer is on it or the focus is in it, which is what lets
    Tab walk into a dock that had faded. Opacity only: a fade that moved or
@@ -8098,14 +8009,6 @@ input.doc-title-input::placeholder {
 .doc-selection-flash::selection {
   background: var(--accent);
   color: var(--on-accent);
-}
-
-/* The sections belonging to the page on screen, in the reading panel beside
-   it. A tone, not a border: this marks *where you are*, and the panel already
-   has a selected state (`.is-found`) that a second outline would compete
-   with. See `ocrRevealRegionsForPage` in library.js. */
-.ocr-region.is-current-page {
-  background: var(--surface-3);
 }
 
 .gutter-wrap {
@@ -8984,13 +8887,6 @@ body.printing-doc #doc-preview p,
     min-width: var(--target-min);
   }
 
-/* The rail's own tabs, which are 13x25 at this width: they only appear when
-     the rail does, and the rail is hidden here, but the switch above it is
-     not, and a tab you cannot hit is a list you cannot change. */
-  .sheet-card-page .ocr-rail-tab {
-    min-height: var(--target-min);
-  }
-
 }
 
 /* The document's name is the title field above it at every width, so the
@@ -9830,263 +9726,6 @@ body.printing-doc #doc-preview p,
   overflow-x: auto;
 }
 
-/* A page in the stack says which page it is. In one-page mode the header
-   answers that; scrolling past six slides, it has to be on the page. */
-.ocr-scroll-stage {
-  position: relative;
-}
-
-.ocr-scroll-tag {
-  position: absolute;
-  left: var(--space-2);
-  bottom: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--modal-bg-opaque);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.ocr-page.is-scroll {
-  display: block;
-}
-
-/* Says which of the two answers you are looking at: boxes the reader found,
-   or one blob of stored text with no positions at all. Weak-ground variant
-   for the fallback, because it is a statement about what is *missing*. */
-.ocr-source-weak {
-  background: var(--chip-bg);
-  color: var(--muted);
-}
-
-.ocr-rail-item {
-  display: flex;
-  flex-direction: column;
-  /* `min-width: 0` on a flex *item* that is itself a flex container: without
-     it the un-wrappable filename below sets this item's width, and a long
-     upload name (they are timestamps here) pushed the name straight out past
-     the rail's own edge: measured, the ellipsis never fired because there
-     was nothing constraining the box to ellipsise inside. */
-  min-width: 0;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  text-align: left;
-}
-
-.ocr-rail-item img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--chip-bg);
-}
-
-/* The outline panel (L-world-class-133): a heading's depth as its indent. */
-.ocr-outline-item[data-level="1"] { padding-inline-start: var(--space-4); }
-
-.ocr-outline-item[data-level="2"] { padding-inline-start: var(--space-6); }
-
-.ocr-outline-item[data-level="3"] { padding-inline-start: var(--space-8); }
-
-.ocr-rail-name {
-  max-width: 100%;
-  font-size: var(--text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .ocr-rail-item:hover {
-      border-color: var(--border);
-      color: var(--ink);
-    }
-}
-
-.ocr-rail-item.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-/* **Fit is sized in JS, not here, and that is deliberate.** A scan is portrait
-   and this pane is landscape, so width alone left the bottom of every page
-   below the fold: reported as the page being "cut off a bit". The obvious CSS
-   answer, `max-height: 100%` on the image, does nothing: a percentage height
-   resolves against the parent's *definite* height, and the stage's height is
-   `auto` (it is sized by the image inside it), so the constraint computes to
-   none. Measured that way first, the image came back 2272px tall in a 724px
-   pane. `object-fit: contain` would fit it, but the painted picture would then
-   be letterboxed inside a box the region overlay is positioned against, and
-   every box would land in the wrong place.
-   So `ocrFitStage` (library.js) measures the pane and sets the stage's width
-   in pixels. The overlay is percentage-positioned inside the stage, so it
-   follows exactly, at any size. */
-/* At Actual size nothing may clamp the page: `.ocr-stage`'s own
-   `max-width: 100%` capped an 800px scan to the pane's 757px, which is
-   neither fit nor actual, measured. */
-.ocr-page:not(.is-fit) .ocr-stage {
-  max-width: none;
-}
-
-.ocr-page:not(.is-fit) .ocr-stage img {
-  max-width: none;
-  width: 100%;
-}
-
-/* The rectangle as it is drawn. Deliberately the same accent-fill-plus-edge
-   `.ocr-box` uses: this is the same kind of object (a region on this page),
-   drawn by a person instead of by a reader, and a second visual language for
-   it would say they were different things. Dashed says "not committed yet". */
-.ocr-marquee {
-  position: absolute;
-  border: 1.5px dashed var(--accent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  pointer-events: none;
-}
-
-.ocr-region {
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-.ocr-region-head {
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-/* The confidence, when there is one. It used to carry `margin-left: auto` and
-   so happened to push the copy button to the right, which meant the copy
-   button's position depended on whether the reader reported a confidence.
-   See `ocrRenderRegions`: it is on the copy button now, where it belongs. */
-.ocr-region-conf {
-  font-variant-numeric: tabular-nums;
-}
-
-.ocr-region-copy {
-  margin-left: auto;
-}
-
-/* The reading itself: pre-wrap, because the line breaks are data, they are
-   where the reader said one line ended and the next began. */
-.ocr-region-text {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  /* It is editable (see ocrRenderRegions), so it has to read as editable on
-     approach without looking like a form field at rest, a page of ten regions
-     drawn as ten input boxes is a wall, not a reading. */
-  border-radius: var(--radius-sm);
-  padding: 2px var(--space-1);
-  margin-inline: calc(var(--space-1) * -1);
-  cursor: text;
-}
-
-.ocr-region-text:hover {
-  background: var(--chip-bg);
-}
-
-.ocr-region-text:focus {
-  outline: 2px solid var(--accent);
-  background: var(--inner);
-}
-
-/* A page can be *described* without being transcribed (Phase 7.3), which is a
-   state this paragraph had never had to render. Said plainly and not editable
-   - see `ocrRenderRegions` for why typing into it would be worse than nothing.
-   Quiet, because it is an absence, not a warning. */
-.ocr-region-text-empty {
-  color: var(--muted);
-  font-style: italic;
-  cursor: default;
-}
-
-.ocr-region-text-empty:hover,
-.ocr-region-text-empty:is(:focus-visible, :has(:focus-visible)) {
-  background: none;
-}
-
-/* **What the figures on this page show**, under what the page says (Phase 7.3:
-   "a place to show it… per page, not one line under a thumbnail").
-
-   A description and a transcription are different claims about the same page,
-   so this is a labelled block rather than more text appended to the reading, 
-   the same separation the Library tile's own fields already draw, and for the
-   same report ("I feel the image captions and ocr extractions should be
-   separated and labeled"). Tone, not a border: `--surface-3` is the step below
-   the panel this sits in, which is what the surface-tier rule in DESIGN.md
-   asks for instead of a line inside a line. */
-.ocr-region-caption {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-3);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-/* The chip is inline with the sentence rather than above it: this is one line
-   of prose with its provenance attached, not a section with a heading. */
-.ocr-region-caption-label {
-  margin-inline-end: var(--space-2);
-  vertical-align: baseline;
-}
-
-.ocr-other-reading {
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-.ocr-other-reading-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.ocr-other-reading-label {
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-
-.ocr-other-reading-delete {
-  margin-left: auto;
-}
-
-.ocr-other-reading-text {
-  margin: 0;
-  max-height: 12rem;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.ocr-region-result {
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-
-/* It takes focus when its answer arrives (see `ocrShowRegionResult`), and a
-   focus ring is the only thing that says so, the request takes seconds and
-   the reader has usually looked away by the time it lands. */
-.ocr-region-result:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 /* Items on the map. Cards, images/text boxes and ink are told apart by
    weight rather than by hue, so the map still reads for anyone who cannot
    separate the colours: the viewport rectangle below is the only thing
@@ -10114,55 +9753,6 @@ body.printing-doc #doc-preview p,
   outline: 3px solid var(--accent);
   outline-offset: 2px;
   box-shadow: var(--shadow-lg);
-}
-
-.ocr-rail-tab {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  /* The tab labels are one word each and the counts are short, but a notebook
-     with 1,000 files would still push the row wider than the rail. */
-  min-width: 0;
-  overflow: hidden;
-}
-
-.ocr-rail-tab:hover {
-  color: var(--ink);
-}
-
-.ocr-rail-tab.is-active {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-
-/* The count reads as a quantity rather than as part of the label, which is
-   what stops "Files 12" being mistaken for a filename. */
-.ocr-rail-tab-count {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.75;
-}
-
-/* A document has no thumbnail to fetch without rasterising it, and a broken
-   <img> in the rail reads as a missing file rather than as a PDF. */
-.ocr-rail-glyph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 3 / 4;
-  border-radius: var(--radius-sm);
-  background: var(--inner);
-  color: var(--muted);
-  font-size: var(--text-h2);
 }
 
 /* **A file's reading, in one line** (UI_MODERNISATION_PLAN Phase 7.5). Asked
@@ -10254,36 +9844,6 @@ body.printing-doc #doc-preview p,
 .wb-help-row-icon {
   color: var(--muted);
   padding-top: 0.15em;
-}
-
-/* A text file in the reader: the file's own words in the page pane, in the
-   same monospace the code blocks use, scrolling inside the stage. */
-.ocr-text-view {
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  max-width: 60rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--ink);
-}
-
-.ocr-stage.ocr-stage-text {
-  width: 100%;
-  height: auto;
-  background: var(--card);
-  border-radius: var(--radius-md);
-}
-
-/* A section you can click is a section that says so. */
-.ocr-region {
-  cursor: pointer;
-}
-
-.ocr-region:hover {
-  background: var(--surface-2);
 }
 
 .wb-map-node-body {
@@ -12223,219 +11783,6 @@ button.ghost.doc-template-choice.wb-template-choice {
   hyphens: auto;
 }
 
-/* --- The OCR workspace tool row (INBOX 717). Here rather than in the boot
-   sheets: the workspace only ever opens with library.js, which this file
-   arrives with. Linked after the boot sheets, so it wins the `.dock` and
-   `.ocr-head` ties it means to win (padding, the zoom strip buttons). --- */
-
-/* **One row of tools, on the dock grammar** (INBOX 717, the owner: "these
-   arent aligned ... they also go onto two rows"). Measured before at 1440: a
-   36px tool row of ten controls that scrolled sideways, then a 32px engine
-   line under it. The dock's own rules give it the zones, the height and the
-   quiet controls; what is the workspace's own is here: it never wraps and
-   never scrolls, because `ocrFitDock` folds the lowest-priority controls into
-   the ⋯ menu until the row fits, and no zone shrinks under its controls, so
-   an overflow is visible to that measurement rather than hidden inside a
-   squeezed zone. `overflow` stays visible: a focus ring on the first or last
-   control is never cut (test_ocr_workspace_717.py). */
-.ocr-dock {
-  --control-h: var(--control-h-lg);
-  flex-wrap: nowrap;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  min-width: 0;
-}
-
-/* (0,2,0), and after the boot sheets: the phone's `.dock > .dock-actions`
-   (flex 0 1 auto, min-width 0) shrank the zone under its controls, which
-   then ran out of its left edge where no measurement of the zone saw them. */
-.dock.ocr-dock > * {
-  flex: none;
-  min-width: auto;
-}
-
-/* The words never break inside a control (the measured defect the old row
-   recorded: a label wrapped inside a button sized for one line). */
-.ocr-dock :is(button, summary) {
-  white-space: nowrap;
-}
-
-/* Folded: offered as a row of the ⋯ menu instead (`ocrSyncToolsMenu`). A
-   zone whose every control has folded goes too, or its gap stays behind. Wins
-   by specificity: no folded control or zone changed display at any fold step
-   at 1440, 800 or 390 with or without !important (L-ui-modernisation-242). */
-.ocr-dock .is-folded,
-.ocr-dock > .dock-arrange:not(:has(> :not(.is-folded, .hidden))) {
-  display: none;
-}
-
-/* Tighter, before anything folds: Regions keeps its icon, its word goes (the
-   `.toolbar-word` recipe: hidden from the eye, kept for a screen reader). */
-/* The last step: Read keeps its words and loses its icon. */
-.ocr-dock.is-terse #ocr-read-page .ph-lead {
-  display: none;
-}
-
-.ocr-dock.is-tight .ocr-regions-toggle .toolbar-word,
-.ocr-dock.is-tightest .ocr-reader-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.ocr-dock.is-tight .ocr-regions-toggle {
-  width: var(--control-h);
-  padding-inline: 0;
-  justify-content: center;
-}
-
-.ocr-dock.is-tight .ocr-regions-toggle > .ph-lead {
-  margin-inline-end: 0;
-}
-
-/* A view toggle that is on carries the accent, the same "on is the accent"
-   rule a chosen segment follows. */
-.ocr-dock .ocr-regions-toggle[aria-pressed="true"] {
-  color: var(--accent-text);
-}
-
-.ocr-dock .ocr-regions-toggle[aria-disabled="true"],
-#ocr-read-page[aria-disabled="true"],
-:is(#ocr-copy-all, #ocr-to-chat, #ocr-to-note)[aria-disabled="true"] {
-  opacity: 0.6;
-}
-
-.ocr-dock .ocr-regions-toggle[aria-disabled="true"] {
-  color: var(--muted);
-}
-
-/* **Zoom, one strip** (the graph zoom's recipe: a button-cornered strip
-   padded by one step, its buttons plain inside it). One well rather than four
-   loose controls, so out, level, in and Fit read as one control. */
-.ocr-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  height: var(--control-h);
-  padding: 2px;
-  border-radius: var(--radius-md);
-  background: var(--field-inset);
-}
-
-.ocr-zoom > button {
-  height: calc(var(--control-h) - 4px);
-  min-height: 0;
-  margin: 0;
-  padding-block: 0;
-  border: 0;
-  border-radius: var(--radius-in-md);
-  background: none;
-  box-shadow: none;
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.ocr-zoom > button.icon-only {
-  width: calc(var(--control-h) - 4px);
-  padding-inline: 0;
-}
-
-.ocr-zoom > button:hover:not(:disabled),
-.ocr-zoom > button:is(:focus-visible, :has(:focus-visible)):not(:disabled) {
-  background: var(--ghost-btn-bg);
-}
-
-.ocr-zoom > button:disabled {
-  color: var(--muted);
-}
-
-/* The readout is a button (press it for 100%), and tabular figures keep 75%
-   to 125% from shuffling the buttons beside it. */
-.ocr-zoom > .ocr-zoom-level {
-  min-width: 3.4rem;
-  padding-inline: var(--space-2);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-sm);
-}
-
-.ocr-zoom > #ocr-zoom-fit[aria-pressed="true"] {
-  color: var(--accent-text);
-  background: var(--accent-soft);
-}
-
-/* **The reader button**: the engine's dot, the reader's name, a caret. The
-   dot is the status the big "is ready" badge used to be, at the size of a
-   status and not of a control. */
-.ocr-reader-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 15rem;
-}
-
-.ocr-reader-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ocr-engine-dot {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-md);
-  background: var(--muted);
-}
-
-.ocr-engine-dot.is-ok {
-  background: var(--ok);
-}
-
-.ocr-engine-dot.is-warn {
-  background: var(--warn);
-}
-
-.ocr-engine-dot.is-busy {
-  background: var(--accent);
-  animation: spinner-pulse 1.2s ease-in-out infinite;
-}
-
-:where(:root[data-motion="reduced"]) .ocr-engine-dot.is-busy {
-  animation: none;
-}
-
-/* The popover opens under its button and hangs left from its right edge: it
-   sits in the actions zone, near the dialog's right side. */
-.ocr-reader-menu > .dock-menu-list {
-  left: auto;
-  right: 0;
-  width: min(22rem, 86vw);
-  min-width: 0;
-}
-/* Under 600 the reader button sits near the dialog's left edge, so hanging
-   left from it put the picker and both installs past the screen's edge (2 to
-   3 controls at 390, 4 at 320; WORLD_CLASS_PLAN 28.4 row 4). There the
-   popover spans the window between the gutters, still under its button. */
-@media (max-width: 599.98px) {
-  .ocr-reader-menu > .dock-menu-list {
-    position: fixed;
-    left: var(--space-6);
-    right: var(--space-6);
-    width: auto;
-    max-height: 70dvh;
-    overflow-y: auto;
-  }
-}
-
-.ocr-reader-list .dock-menu-section > select,
-.ocr-reader-list .dock-menu-section > .select-shell {
-  width: 100%;
-  max-width: none;
-}
-
 /* **A split button** (DESIGN.md's index, INBOX 717): one filled action whose
    default press is the common case and whose caret holds the others. Two
    halves of one pill: the seam is a hairline in the filled colour's own ink,
@@ -12457,7 +11804,8 @@ button.ghost.doc-template-choice.wb-template-choice {
   padding-block: 0;
 }
 
-.split-button > .split-button-main:not(:last-child) {
+/* Only when there is a caret beside it: an empty slot left it square on one side. */
+.split-button > .split-button-main:has(+ .split-button-slot:not(:empty)) {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
@@ -12513,13 +11861,6 @@ button.ghost.doc-template-choice.wb-template-choice {
   border-color: var(--ghost-btn-border-hover);
 }
 
-/* The popover's own lines: the state, then the language over its select. */
-.ocr-reader-list .ocr-engine-line {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-2);
-}
-
 .ocr-engine-status {
   display: flex;
   align-items: center;
@@ -12533,209 +11874,6 @@ button.ghost.doc-template-choice.wb-template-choice {
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-1);
-}
-
-/* **The empty reading** (INBOX 717): what is here, the one press that fills
-   it, and the gesture nobody found. Quiet, one icon, near the pane's top: the
-   pane's first thing to read rather than one more status line. */
-.ocr-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-6) auto 0;
-  max-width: 22rem;
-  text-align: center;
-}
-
-.ocr-empty-icon {
-  font-size: var(--text-h1);
-  color: var(--muted);
-}
-
-.ocr-empty-title {
-  margin: 0;
-  font-weight: 600;
-}
-
-.ocr-empty-line {
-  margin: 0;
-  font-size: var(--text-sm);
-}
-
-.ocr-empty-actions {
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-/* A row reached by the arrows draws the one focus ring inside its own box:
-   the list scrolls, and a ring outside the row is cut by it (INBOX 685). */
-.ocr-region:focus-visible,
-.ocr-rail-item:focus-visible {
-  outline-offset: -2px;
-}
-
-/* **The reading's actions, one row** (INBOX 717). Describe, Clean up and
-   Delete are rows of the reading's ⋯ (`ocrSyncMoreMenu`); their buttons stay
-   in the markup for their state and handlers. Copy all, Ask and the ⋯ start
-   the row, Save as note ends it. In the narrow pane (the 20rem column
-   07-whiteboard-misc.css gives it below 1100; above, it is 26rem and the
-   words fit) Copy all and Ask keep their icons and give up their words, the
-   `.toolbar-word` recipe, rather than wrapping Save as note onto a second
-   line. Below 600 the actions are the phone's thumb bar, which has its own. */
-.ocr-regions-foot {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-}
-
-/* Wherever they are: below 600 the foot's buttons move to the thumb bar.
-   `button.ghost` is there because `button.ghost.danger` and `button.icon-only`
-   (both 0,2,1) outranked the bare class and showed #ocr-delete-reading as
-   flex; at (0,3,1) the rule wins without `!important` (L-ui-modernisation-266). */
-:is(.ocr-regions-foot, .ocr-phone-bar) > button.ghost.ocr-in-menu {
-  display: none;
-}
-
-.ocr-regions-foot > #ocr-to-note {
-  margin-left: auto;
-}
-
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  .ocr-regions-foot > :is(#ocr-copy-all, #ocr-to-chat) .toolbar-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .ocr-regions-foot > #ocr-copy-all,
-  .ocr-regions-foot > #ocr-to-chat {
-    width: var(--control-h);
-    padding-inline: 0;
-    justify-content: center;
-  }
-
-  .ocr-regions-foot > :is(#ocr-copy-all, #ocr-to-chat) > .ph-lead {
-    margin-inline-end: 0;
-  }
-}
-
-/* **Touch: one row still, and every stop a finger's size** (INBOX 717). The
-   phone's dock rule lets an actions zone wrap inside itself (a zone of many
-   actions takes a row of its own); this row folds instead, so it stays one
-   line (`ocrFitDock`), and its controls take the band's touch floor. */
-.dock.ocr-dock,
-.dock.ocr-dock > .dock-actions {
-  flex-wrap: nowrap;
-}
-
-.dock.ocr-dock > .dock-actions {
-  max-width: none;
-}
-
-@media (pointer: coarse), (max-width: 819.98px) {
-  .ocr-dock {
-    --control-h: max(var(--control-h-lg), var(--target-min));
-  }
-
-  .ocr-zoom {
-    padding: 0;
-  }
-
-  .ocr-zoom > button {
-    height: var(--control-h);
-  }
-
-  .ocr-zoom > button.icon-only {
-    width: var(--control-h);
-  }
-}
-
-/* The head on a phone: the title and the way back keep their room; the file
-   name (in the page's alt text and the reading's chip) gives it up, and the
-   page counter stops reserving 7.5rem for "Page 10 of 12". */
-@media (max-width: 599.98px) {
-  .sheet-card-page .ocr-file {
-    display: none;
-  }
-
-  .sheet-card-page .ocr-headline .dialog-head-title {
-    flex: none;
-  }
-
-  /* The reading's source chip is one line and gives way with an ellipsis: at
-     390 it wrapped to three ("Sections from / the reading / . a vision / model")
-     and stood 76px tall in a head whose other controls are 44px, pushing the
-     title off its centre line (`scratchpad/ui-sweeps/ocrphone.js`). The same
-     sentence is the line under the page, so nothing is lost. */
-  .sheet-card-page .ocr-source {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* The chip is an inline flex box (icon, then `.ph-text`), so the ellipsis
-     has to be on the text span: on the chip it ellipsises nothing, and the
-     span ran past the chip's edge (right=324 in a 320 screen). */
-  .sheet-card-page .ocr-source > .ph-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sheet-card-page .ocr-page-label {
-    min-width: 0;
-  }
-}
-
-/* Find, over the reading: the magnifier stays beside the field (it wrapped
-   above it at 390 once the field took the touch floor). */
-.ocr-find {
-  flex-wrap: nowrap;
-}
-
-/* **The rail's switch, one row** (INBOX 717). It wrapped, "Images 0" on one
-   line and "Files 11 Pages 3" on the next, in the 9rem rail. Equal columns,
-   each tab its word over its count, so three fit side by side. */
-.ocr-rail-switch {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-}
-
-.ocr-rail-tab {
-  flex-direction: column;
-  gap: 0;
-  padding: var(--space-1) 0;
-  line-height: 1.25;
-}
-
-.ocr-rail-tab:focus-visible {
-  outline-offset: -2px;
-}
-
-/* The not-installed sentence in the reader popover: a column there, so the
-   line's row basis (14rem) would be a 14rem-tall gap above Install. */
-.ocr-reader-list .ocr-engine-detail {
-  flex: none;
-}
-
-/* RapidOCR not installed: the line and its one action, under the picker. */
-.ocr-rapidocr-missing:not(.hidden) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
 }
 
 /* --- The Library's hover tick says what it is (INBOX 722) ---
@@ -13284,40 +12422,6 @@ i.wb-library-item-thumb {
   justify-content: center;
   min-width: var(--target-min);
   min-height: var(--target-min);
-}
-
-/* **Live Text in place** (WORLD_CLASS_PLAN 28.4 row 7): the words an optical
-   reader boxed, laid over the picture as transparent type, so a drag selects
-   them where they are printed. The layer takes no press; each word does, so a
-   drag that starts between words still outlines a region underneath. The
-   type is a share of the layer's height (`cqh`) and stretched to its box
-   (`--word-sx`, measured once), so a zoom moves nothing. */
-.ocr-live-text {
-  position: absolute;
-  inset: 0;
-  container-type: size;
-  pointer-events: none;
-}
-.ocr-live-word {
-  /* Set per word from script (its box's height, its stretch); these are the
-     values before that lands. */
-  --word-h: 0.02;
-  --word-sx: 1;
-  position: absolute;
-  pointer-events: auto;
-  cursor: text;
-  user-select: text;
-  -webkit-user-select: text;
-  color: transparent;
-  white-space: pre;
-  line-height: 1;
-  font-size: calc(var(--word-h) * 100cqh * 0.9);
-  transform-origin: left top;
-  transform: scaleX(var(--word-sx));
-}
-.ocr-live-word::selection {
-  color: transparent;
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* --- the document history, side by side (DOCUMENTS 24 row 4, Brief 76) ---
@@ -15156,121 +14260,12 @@ input[type="color"].wb-mixed {
   -webkit-backdrop-filter: none;
 }
 
-/* --- moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule
-   still names (a boot override would lose to a rule that loads after it). The workspace opens from the Library bundle (library.js `openOcrWorkspace`). --- */
-
-/* `:not(.sheet-card-page)`: this sheet loads after the boot CSS, so at equal
-   weight its width and height beat the phone page variant's (the reader was
-   374 by 776 in a 390 by 844 window, not the screen). */
-.ocr-card:not(.sheet-card-page) {
-  width: min(96vw, 1500px);
-  height: min(92vh, 1000px);
-}
-.ocr-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-/* On a phone the reader is the page variant of the sheet recipe, the whole screen; this file loads
-   after 10-responsive.css, so the card's own size above would otherwise win. */
-@media (max-width: 599.98px) {
-  .ocr-card.sheet-card-page {
-    width: 100%;
-    height: 100dvh;
-  }
-}
-
-.ocr-head-right {
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-}
-.ocr-pager {
-  align-items: center;
-  gap: var(--space-1);
-}
-.ocr-scroll {
-  display: flex;
-  flex-direction: column;
-  /* `safe` for the same reason `.ocr-page` needs it: centred content wider
-     than its scroll container overflows both ways, and the left overflow is
-     unreachable because a scroll container's origin is its left edge. */
-  align-items: safe center;
-  gap: var(--space-4);
-  width: 100%;
-  min-width: 0;
-}
-.ocr-find-count {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-.ocr-rail {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-right: var(--space-2);
-}
-.ocr-box-heading {
-  border-style: dashed;
-}
-/* Scrolls as one when the caption and the other readings above the list
-   leave it less than its floor (L806: the list was 0px at 1366x768). */
-.ocr-regions {
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  overscroll-behavior: contain;
-}
-.ocr-card .ocr-regions-foot {
-  position: sticky;
-  bottom: 0;
-  z-index: var(--layer-stuck);
-}
-/* A floor of the column's own height: the caption and the other readings
-   above crushed it to 0px at 1366x768 (L806); past it the column scrolls. */
-.ocr-region-list {
-  flex: none;
-  min-height: 40%;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.ocr-region-kind-heading {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-.ocr-engine:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
 .ocr-engine-lang-label {
   font-size: var(--text-sm);
 }
 .ocr-engine-progress {
   width: 10rem;
   margin: 0;
-}
-.ocr-edit-box {
-  width: 100%;
-  min-height: 12rem;
-  resize: vertical;
-}
-.ocr-edit-actions {
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.ocr-region-size {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 /* **A Library card off screen is not styled** (reveal-1018). The Library
@@ -19861,8 +18856,16 @@ input[type="color"].wb-mixed {
   white-space: nowrap;
 }
 
+/* The last fact gives way before it runs under Text. */
+.library-image-meta > span:last-of-type {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .library-image-text-chip {
   position: relative;
+  flex: none;
   height: auto;
   min-height: 1.5rem;
   margin-inline-start: auto;

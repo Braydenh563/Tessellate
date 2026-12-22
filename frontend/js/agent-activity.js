@@ -330,7 +330,8 @@
     }) }).catch((error) => console.warn("Activity: the run was not kept", error));
   }
 
-  //: The kept runs, once a page, ahead of any run that began since the reload.
+  //: The kept runs, once a page, ahead of any run that began since the reload: the newest that fit, so that
+  //: adding one never pushes a run of this page off the list.
   let agentRunsRestored = false;
   async function restoreAgentRuns() {
     if (agentRunsRestored) return;
@@ -338,8 +339,8 @@
     const body = await apiJson("/activity/runs", { silent: true }).catch(() => null);
     const list = $("agent-monitor-runs");
     const first = list?.firstElementChild;
-    for (const [index, kept] of (body?.runs || []).entries()) {
-      if (agentRuns.some((run) => run.id === kept.id)) continue;
+    const unseen = (body?.runs || []).filter((kept) => !agentRuns.some((run) => run.id === kept.id));
+    for (const [index, kept] of unseen.slice(Math.max(0, unseen.length - Math.max(0, AGENT_RUN_LIMIT - agentRuns.length))).entries()) {
       const run = addAgentRun({ kind: kept.kind, name: kept.name, icon: kept.icon, detail: kept.detail });
       if (!run) return;
       Object.assign(run, { id: kept.id, state: kept.state, startedAt: kept.started * 1000, endedAt: kept.ended * 1000 });

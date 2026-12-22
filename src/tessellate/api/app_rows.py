@@ -98,8 +98,9 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
     Row("routes_files_exports", "router", LOCKED, "/files /media"),  # exports and the media upload routes of files (L-world-class-914)
-    Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr /ocr-readers"),  # the OCR routes of files and media (K24)
+    Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr-readers"),  # the OCR routes of files and media (K24)
     Row("routes_files_readings", "router", LOCKED, "/files /media"),  # the reading-side routes of files and media (K24)
+    Row("routes_ocr_corrections", "router", LOCKED, "/files /media /ocr"),  # a corrected section or page of a reading
     Row("routes_reading_bin", "router", LOCKED, "/files /media /reading-bin"),  # bin, restore and purge a reading (split from the readings routes)
     # A plain `<img src>` (or a note's own inline `![]()` markdown) never
     # attaches the X-Auth-Token header, so only these routes also accept the

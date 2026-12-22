@@ -278,6 +278,9 @@ class BinnedReading(Base):
     text: Mapped[str] = mapped_column(Text, default="")
     caption: Mapped[str] = mapped_column(Text, default="")
     caption_model: Mapped[str] = mapped_column(String(200), default="")
+    #: A page's `PageRead.regions`: its boxes and the corrections made to
+    #: them, so Undo brings back the page as it was left, not as it was read.
+    regions: Mapped[str] = mapped_column(Text, default="")
     #: The file's name when it was binned, so the Bin can say what it was a
     #: reading of without a join to a row that may itself be gone.
     label: Mapped[str] = mapped_column(String(300), default="")

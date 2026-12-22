@@ -17,6 +17,32 @@ GAPS_META: dict[str, dict] = {}
 #: own. `tests/test_guide_gaps.py` holds the probe's table at 1.0.
 GAPS_TOPICS.extend([
     {
+        "id": "ocr-correct",
+        "keywords": (
+            "correct the text", "correct a word", "fix a misread word", "ocr is wrong", "wrong word in a scan",
+            "underlined words", "unsure words", "words to check", "save the reading", "save a scan as a note",
+            "save a scan as a document", "put the reading back", "undo a correction", "see a word in the picture",
+        ),
+        "body": (
+            "Correct what was read by typing in it: the OCR workspace shows the "
+            "picture on one side and its text on the other, and the text is "
+            "yours to change. Point at a word, or put the caret in it, and its "
+            "place is marked in the picture; point at a word in the picture and "
+            "its place in the text is marked. A dotted underline is a word the "
+            "reader was unsure of: F8 goes to the next one, Shift+F8 to the one "
+            "before. A correction saves itself and the line under the text says "
+            "so; with no connection it waits and saves when the app is back. "
+            "Ctrl+Z takes it back, Put back beside a changed section returns it "
+            "to what the reader read, and Undo my corrections in the tool row's "
+            "⋯ does the whole page. When it is "
+            "right, Save keeps it as a new note; the arrow beside Save keeps it as "
+            "a document or adds it to a note you have. The note names the file it "
+            "came from, and that link opens the picture beside its text again. On "
+            "a phone Read, Copy, Ask and Save are along the foot."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
         "id": "address-names",
         "keywords": ("custom domain", "domain name", "localhost", "tessellate.localhost", "short name", "reverse proxy",
                      "caddy", "nginx", "traefik", "my own domain", "address names", "allowed hosts", "rename localhost"),
@@ -562,3 +588,4 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}
+GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "The OCR workspace, the text beside the picture"}

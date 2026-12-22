@@ -8,7 +8,7 @@
 // installed" state is measured. Opens a three-page PDF and checks: one tool
 // row at its control height, every control on one centre line, nothing past
 // the row's edge, the reader dot and popover, Read's menu, the ⋯ menu's
-// Manage, rings not clipped, the arrows on the rail and the reading, a
+// Manage, rings not clipped, the arrows on the rail, the reading's one tab stop, a
 // re-read that keeps the page, and Ask attaching a chip with an empty
 // composer. MODE=smooth measures the interactions instead (see smooth()).
 // Prints PASS/FAIL lines and the numbers; exits 1 on a FAIL.
@@ -238,8 +238,9 @@ async function main() {
   }));
   if (!process.env.READY) {
     // Nothing can read here: the read says what to do, and Ask has nothing.
-    const said = await page.evaluate(() => document.getElementById("ocr-message").textContent);
-    check(`${TAG}: a read that cannot run says what to do`, /reader menu|Settings/.test(said), said);
+    const said = await page.evaluate(() => ["ocr-message", "ocr-empty"].map((id) => document.getElementById(id))
+      .filter((el) => el.checkVisibility()).map((el) => el.textContent).join(" "));
+    check(`${TAG}: a read that cannot run says what to do`, /reader menu|Settings|Install/.test(said), said);
     await browser.close();
     process.exit(failures ? 1 : 0);
   }
@@ -256,10 +257,10 @@ async function main() {
     document.getElementById("ocr-to-chat").click();
     await new Promise((r) => setTimeout(r, 900));
     watch.disconnect();
-    const chip = document.querySelector("#chat-selection-attachment .attachment-chip");
+    const chip = document.querySelector("#chat-selection-attachment .att-chip");
     return {
       composer: document.getElementById("chat-input").value,
-      chip: chip ? chip.textContent.trim().slice(0, 80) : "",
+      chip: chip ? chip.title.slice(0, 80) : "",
       toast: toasts.join(" | ").slice(0, 200),
       closed: document.getElementById("ocr-workspace").classList.contains("hidden"),
     };
@@ -391,29 +392,23 @@ async function smooth() {
   });
   check("a zoom step keeps the centre of the page", zoom.drift < 0.03, JSON.stringify(zoom));
 
-  // The arrows walk the reading's sections; Enter goes to its page.
+  // The text is typed in, so the arrows are the caret's. Its sections are one
+  // Tab stop, and a page's name over its text turns to that page.
   const keys = await page.evaluate(async () => {
     const list = document.getElementById("ocr-region-list");
-    const first = list.querySelector(".ocr-region");
-    first.focus();
-    first.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    const moved = document.activeElement?.dataset.index;
-    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
-    const end = document.activeElement?.dataset.page;
-    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const stops = [...list.querySelectorAll(".ocr-region-text[contenteditable]")].filter((r) => r.tabIndex === 0).length;
+    list.querySelector('.ocr-page-break[data-page="2"] .ocr-page-break-name').click();
     await new Promise((r) => setTimeout(r, 1200));
-    const stops = [...list.querySelectorAll(".ocr-region")].filter((r) => r.tabIndex === 0).length;
-    return { moved, end, page: ocrWorkspacePage, stops };
+    return { page: ocrWorkspacePage, stops };
   });
-  check("arrows walk the sections, one tab stop, Enter turns to the page",
-    keys.moved === "1" && keys.end === "2" && keys.page === 2 && keys.stops === 1, JSON.stringify(keys));
+  check("the text is one tab stop, and a page's name turns to it", keys.page === 2 && keys.stops === 1, JSON.stringify(keys));
 
-  // Typing in a section never turns the page.
+  // Typing in a section of the page on screen never turns the page.
   const typing = await page.evaluate(async () => {
-    const text = document.querySelector("#ocr-region-list .ocr-region-text");
+    const text = document.querySelector('#ocr-region-list .ocr-page-break[data-page="2"]').nextElementSibling.querySelector(".ocr-region-text[contenteditable]");
     text.focus();
     const at = ocrWorkspacePage;
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    text.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
     await new Promise((r) => setTimeout(r, 400));
     return { before: at, after: ocrWorkspacePage };
   });

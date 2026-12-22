@@ -1314,8 +1314,10 @@ filterLibraryImagesGallery.steps = {
     frame.className = "library-image-frame";
     frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)));
     const known = links.length || image.usage_incomplete;
-    const facts = metaLine([image.created_at ? relativeTime(image.created_at) : "", known ? usageFact : ""], "library-image-meta");
-    if (known) facts.lastChild.title = "Open the menu to go to any";
+    //: A tile's line also holds Text, so its use is a count ("1 use"; 186px, where the row's sentence
+    //: ran 32px under the button) and in full in the tooltip.
+    const facts = metaLine([image.created_at ? relativeTime(image.created_at) : "", known ? (links.length ? nounCount(links.length, "use") : usageFact) : ""], "library-image-meta");
+    if (known) facts.lastChild.title = `${usageFact}. Open the menu to go to any`;
     //: The reading opens the picture with its text (INBOX 279): a tile has no room for a transcription. Correcting one by hand
     //: is the menu's "Type the text in this picture", which mounts the editable panel through `revealReading`.
     if (mediaHasBeenRead(image)) {

@@ -204,7 +204,9 @@ def test_the_workspace_opens_at_the_page_on_screen():
     assert "const atPage = lb.docPageCount ? lb.docPage : 0;" in LIGHTBOX
     assert "window.openOcrWorkspace(target, [], atPage);" in LIGHTBOX
     library = frontend_text("library.js")
-    assert "function openOcrWorkspace(image, images, page = 0)" in library
+    # No page given opens a PDF where it was left (2026-12-22); the viewer always gives one.
+    assert "function openOcrWorkspace(image, images, page)" in library
+    assert "page ?? ocrPageLeft(image)" in library
     assert "ocrLoadPage(image, startPage)" in library
 
 

@@ -135,10 +135,8 @@ EXPECTED = {
     'library-render.js': [
         '"A note can\'t be linked to itself."',
     ],
-    'library-ocr-edit.js': [
-        'chosen.said',
+    'library-ocr-actions.js': [
         '"There is nothing to ask about yet. Read the page first."',
-        '"There is nothing to copy yet."',
         '"There is nothing to save yet."',
     ],
     'library.js': [
@@ -264,7 +262,7 @@ EXPECTED = {
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library-ocr-edit.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -387,6 +385,9 @@ FAULTS = {
     'library-docs-images.js': {
         '`${nounCount(failed, "document")} couldn\'t be deleted.`': 'a bulk delete partly failed',
     },
+    'library-ocr-actions.js': {
+        'words': 'a read that failed after its file was closed',
+    },
     'library-ocr-regions.js': {
         '"That region couldn\'t be cut out of the page."': 'cutting the region out of the page image failed',
     },
@@ -465,7 +466,6 @@ DYNAMIC = {
     #: The re-read's closing line (L-general-129): "no model" is a plain notice, a done job no flag.
     "lightbox-actions.js": {'result.outcome === "no_model" ? "info" : false'},
     "whiteboard-clipboard.js": {"Boolean(left)"},  # a clear that left items behind
-    'library-ocr-edit.js': {'described?.caption ? false : "info"'},
 }
 
 

@@ -880,9 +880,10 @@ def test_the_nested_surfaces_are_concentric():
 #: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
     "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
-    "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
-    "07-whiteboard-misc.css": 37, "09-editor.css": 3, "board-lazy.css": 1,
-    "library-lazy.css": 29, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
+    "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
+    # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
+    "library-lazy.css": 24, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
