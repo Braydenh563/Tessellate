@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 32 | 0 | 0 | 10 | 32 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 130 | 1 | 5 | 14 | 131 |
-| all | 0 | 297 | 8 | 8 | 62 | 305 |
+| general | 0 | 131 | 1 | 5 | 14 | 132 |
+| all | 0 | 298 | 8 | 8 | 62 | 306 |
 
 ## Dispatch
 
@@ -214,7 +214,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s
 - [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
-- [ ] **L-general-3301** `general` open, M: The desktop companion turns wrongly and floats when it lands (w-landing-1222). From owner 2026-12-22.
 - [ ] **L-general-3307** `general` open, L: Reliability soak: a working week, failures on purpose, backups proven (w-soak-1222). From owner 2026-12-22.
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3309** `general` open, L: Code health: one source per fact, repeated rules, dead code (w-codehealth-1222). From owner 2026-12-22.
@@ -241,6 +240,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3712** `general` open, S: Verify first: Create on a [[link]] whose target is a locked private note makes a second note, or says the locked one exists. From hub 13, 2026-12-22, found while merging.
 - [ ] **L-general-3713** `general` open, S: Verify first: GET /adapt can name a locked note's tag, depending on what ran before it. From hub 13, 2026-12-22, order-dependent test.
 - [ ] **L-general-3714** `general` open, S: Private links from a computer paired without a key wait with nothing said about it on either side. From hub 13, 2026-12-22, sync review.
+- [ ] **L-general-3762** `general` open, M: Companion thrown on a phone-width window: the next beat sends it off the place it landed; the landing should pick a place it may keep. From throwsettle1402.js (w-landing-1222). Evidence: 390x844, You, dashboard: 6 of 7 throws leave their landing within 0.6 s, up to 700 px (placeNameMarkBuddy from nameMarkBuddyBeat); the same before this work; 1280x720: 1 of 7, 183 px
+- [ ] **L-general-3763** `general` open, S: Companion hanging from the top bar stays over a note's words after a tab change (2170 px2 at 1440x900), and moves by a fade on some tab changes: perchtext fails. From perchtext.js (w-landing-1222). Evidence: scratchpad/ui-sweeps/perchtext.js fails on aad67701 too; not in the gate's list or stable.txt
 
 ## Owner calls
 

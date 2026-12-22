@@ -1,6 +1,5 @@
-"""The engine's pointer and input: noticing the cursor, press, drag, throw, release, click and the drop that follows (audit-1028 K24, moved whole out of engine.py).
-
-`InputMixin` holds the methods `Engine` inherits for `_notice` and `_input` and what they call. It reads only `engine_consts` and the sibling behaviour modules."""
+"""The engine's pointer and input: noticing the cursor, press, drag, throw, release, click and the drop that follows
+(audit-1028 K24). `InputMixin` holds `_notice` and `_input` and what they call; it reads only `engine_consts` and siblings."""
 
 from __future__ import annotations
 
@@ -17,14 +16,17 @@ from .engine_consts import (
     NOTICE_VERY_NEAR,
     PERCH_THROW,
     Perch,
+    SPIN_STEPS,
     THROW_MAX,
     THROW_MIN,
     THROW_WINDOW,
     TITLE_BAR,
     TRAIL_CAP,
-    UPSIDE_FRAME,
     stand_x,
 )
+
+#: States with nothing under the feet: a press let go without a drag goes on falling.
+MID_AIR = ("fly", "fall", "hop", "leap", "rise")
 
 
 class InputMixin:
@@ -61,12 +63,12 @@ class InputMixin:
                 self.y = max(self.y, self.current_monitor().area[1])
             frame = self._frame(now)
             drawn_x, drawn_y, _clip = self._display(frame)
-            #: Held by where it is drawn: the pointer keeps its place on the figure.
-            self.grab = (px - drawn_x, py - drawn_y)
+            self.grab = (px - drawn_x, py - drawn_y)  # by where it is drawn: the pointer keeps its place on the figure
             self.carrying = False
             self.shaken = False
             self.trail = [(now, px, py)]
             self.pre_press = self.state
+            self._catch()
             self.state = "pressed"
             self._touched(now)
         elif kind == "move" and self.press is not None:
@@ -101,8 +103,7 @@ class InputMixin:
             self._keep_on_screen()
 
     def _shake_due(self) -> bool:
-        """Whether to read the shake now: not once shaken or when reduced, and at most every `SHAKE_EVERY` s (a 1000 Hz
-        mouse would otherwise read it a thousand times a second, about 0.3 ms each)."""
+        """Whether to read the shake now: not once shaken or when reduced, at most every `SHAKE_EVERY` s (0.3 ms a read)."""
         if self.shaken or self.reduced or self.now - self.shake_read_at < extras.SHAKE_EVERY:
             return False
         self.shake_read_at = self.now
@@ -119,8 +120,8 @@ class InputMixin:
         del self.trail[:-TRAIL_CAP]
 
     def _held_frame(self) -> str:
-        """The picture a carried figure shows: the held pose, or the tumble turned half a circle when upside down."""
-        return UPSIDE_FRAME if self.upside else "held"
+        """The picture a carried figure shows: the held pose, or the tumble when it is turned over or still turning upright."""
+        return f"spin{round(self.angle / (math.tau / SPIN_STEPS)) % SPIN_STEPS}" if self._tilted() else "held"
 
     def _by_the_feet(self) -> bool:
         """Whether the press that began this carry was on the figure's feet (the lowest `1 - FEET_GRAB` of its body)."""
@@ -132,7 +133,7 @@ class InputMixin:
         window's middle, so the point the pointer holds moves to the opposite corner of the window with it."""
         if on == self.upside or (on and self.reduced):
             return
-        self.upside = on
+        self.upside, self.turning, self.angle = on, None, math.pi if on else 0.0
         w, h = self.size
         self.grab = (w - self.grab[0], h - self.grab[1])
 
@@ -153,7 +154,7 @@ class InputMixin:
         )
 
     def _keep_on_screen(self) -> None:
-        x0, x1, y0, y1 = self._ride_limits("held")
+        x0, x1, y0, y1 = self._ride_limits("body" if self._tilted() else "held")
         self.x = min(max(self.x, x0), x1)
         self.y = min(max(self.y, y0), y1)
 
@@ -223,8 +224,8 @@ class InputMixin:
                 self.notes.append(f"let go {abs(gap):.0f} px {'above' if gap > 0 else 'below'} a window top: out of reach (within {above:.0f} above or {below:.0f} below)")
 
     def _swirl(self, now: float, px: int, py: int) -> float:
-        """How much the pointer's path curled over the throw window, -1 to 1 (clockwise on screen positive):
-        the mean of the turn between each pair of steps. A straight flick is 0."""
+        """How much the pointer's path curled over the throw window, -1 to 1 (clockwise positive, a straight flick 0): the
+        mean turn between each pair of steps."""
         pts = [(x, y) for t, x, y in self.trail if t >= now - THROW_WINDOW] + [(px, py)]
         turns = []
         for a, b, c in zip(pts, pts[1:], pts[2:]):
@@ -278,10 +279,12 @@ class InputMixin:
         if self.pre_press in ("peek", "emerge") and self.peek_edge and not self.reduced:
             self._enter("emerge", now)  # a click brings a peeking figure out
         elif self.pre_press == "hang":
-            # INBOX 1690 c: the click opens the menu; the hanger keeps its grip
-            # (letting go here left a floater drifting mid-air beside the menu). It still answers the pat (1721 a).
+            # INBOX 1690 c: the click opens the menu; the hanger keeps its grip and still answers the pat (1721 a)
             self.state = "hang"
             self.ex.fire("pat", now)
+        elif self.pre_press in MID_AIR:  # let go again: it falls on, it does not stand and wave up there
+            self.perch = self.target = None
+            self._drop(now)
         else:
             self.mind.feel("happy", now)
             if now - self.last_click < 4.0 and not self.reduced:  # a second pat: it purrs
@@ -292,16 +295,13 @@ class InputMixin:
 
     def _drop(self, now: float) -> None:
         """Let go without a throw: sit at once when reduced, land when on the floor, else fall."""
-        if self.reduced:
-            # On the floor at once, without a fall: it would otherwise hang
-            # where it was let go, in mid-air, with nothing to bring it down.
+        if self.reduced:  # on the floor at once, without a fall: nothing else would bring it down from where it was let go
             self._place_on_floor()
             self.settled_now = True
             self._enter("sit", now)
-        elif self.y >= self.ground_y() - 0.5 and self.gait == "walk":
+        elif self.y >= self.ground_y() - 0.5 and not self._tilted():
             self._place_on_floor()
-            self.settled_now = True
-            self._enter("land", now)
+            self._settle(now)
         else:
             self._start_fall(0.0)
 

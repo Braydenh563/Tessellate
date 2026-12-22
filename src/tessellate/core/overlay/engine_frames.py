@@ -37,6 +37,8 @@ class FramesMixin:
     def _fixed_frame(self, s: str) -> str:
         if s == "held":
             return self._held_frame()
+        if s == "pressed" and self._tilted():
+            return self._held_frame()
         if s == "pressed" and self.pre_press == "hang":
             return "hang"  # a press on a hanger keeps the hang pose until it is dragged (INBOX 1690 c)
         return FRAME_OF[s]
@@ -80,7 +82,7 @@ class FramesMixin:
     def _flying_frame(self, now: float) -> str:
         """A bonk shows the startled hop only when the figure is not turning: a picture swap in the middle of a
         spin was the snap (INBOX 1683); the contact is felt in the turn rate instead."""
-        return "hop" if now < self.bonk_until and self.laid else self._fly_frame()
+        return "hop" if now < self.bonk_until and self.laid and not self.grounded else self._fly_frame()
 
     def _step_frame(self, now: float, s: str) -> str:
         if s == "card":
