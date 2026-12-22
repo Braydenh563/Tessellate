@@ -755,7 +755,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     musing.className = "progress-musing";
     musing.hidden = true;
     wrap.appendChild(musing);
-    let at = Math.floor(Math.random() * PROGRESS_MUSINGS.length);
+    let at = Math.floor(Math.random() * 10);
     const showMusing = () => {
       //: Skipped, not fatal: `livingInterval` below decides when this indicator
       //: is actually finished with, and a node mid-re-parent is not.
@@ -768,7 +768,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       //: restarts a CSS transition on an element that is already on screen;
       //: without the reflow the browser coalesces both writes and nothing
       //: animates at all.
-      musing.textContent = PROGRESS_MUSINGS[at % PROGRESS_MUSINGS.length];
+      const lines = progressMusings();
+      musing.textContent = lines[at % lines.length];
       musing.hidden = false;
       musing.classList.add("is-shown");
       progressFadeIn(musing, true);

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: the lines shown while you wait no longer say your notes are files on disk, and say nothing is sent anywhere only while the model is on this computer and web search is off.
 - Chat: "tag the boiler note as urgent and pin it" gets a card for each, never a tag called pin-it.
 - Chat: a model that makes the same call again is stopped at the repeat and answers from what it read, instead of after seven rounds.
 - Chat: a step that failed or was refused says so in words ("Could not open a private note") with a warning instead of a tick, and How this was answered no longer credits notes a model never named.

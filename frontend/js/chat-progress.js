@@ -439,8 +439,6 @@
   //: Lines shown while you wait are fixed facts about this app, not model
   //: whimsy: a fixed list cannot hallucinate a privacy claim.
   const PROGRESS_MUSINGS = [
-    "Everything here runs on your machine, nothing is sent anywhere.",
-    "Your notes are plain markdown on disk. You can read them without this app.",
     "Searching uses meaning and keywords together, then merges the two rankings.",
     "A note you never tagged is still findable, the links between notes count too.",
     "Private notes are held back from Atlas, even when it asks for them.",
@@ -451,6 +449,13 @@
     "Select text anywhere you can edit and ask Atlas about just that passage.",
   ];
 
+  //: Only while it is so: the model answers from this machine and web search is off.
+  const ALL_LOCAL_MUSING = "Everything here runs on your machine, nothing is sent anywhere.";
+  const progressMusings = () => {
+    const local = modelStatus?.is_local === true && prefsCache && !prefsCache.web_search_enabled;
+    return local ? [ALL_LOCAL_MUSING, ...PROGRESS_MUSINGS] : PROGRESS_MUSINGS;
+  };
+
   //: How long to wait before showing one. A turn that finishes in a second
   //: should never flash a sentence nobody had time to read.
   const MUSING_DELAY_MS = 2500;
@@ -459,5 +464,5 @@
   const MUSING_ROTATE_MS = 7000;
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { LIVING_INTERVAL_GRACE_TICKS, MUSING_DELAY_MS, MUSING_ROTATE_MS, PROGRESS_MUSINGS, Power, TOOL_VERB_IRREGULAR, batteryModeOn, progressPhaseText, typingDots, wireHorizontalWheelScrolling });
+  Object.assign(window, { LIVING_INTERVAL_GRACE_TICKS, MUSING_DELAY_MS, MUSING_ROTATE_MS, progressMusings, Power, TOOL_VERB_IRREGULAR, batteryModeOn, progressPhaseText, typingDots, wireHorizontalWheelScrolling });
 })();
