@@ -8,6 +8,7 @@ one dictated clip from a phone started a model download on the computer.
 
 from __future__ import annotations
 
+import os
 import sys
 import types
 
@@ -16,7 +17,7 @@ from fastapi.testclient import TestClient
 
 from tessellate.ai import voice
 from tessellate.api import routes_auth
-from tessellate.core import deps, lantrust, mcp_clients, vault
+from tessellate.core import backup, clock, deps, lantrust, mcp_clients, vault
 from tests.fakes import FakeEmbeddingService, FakeOllama
 
 PASSWORD = "testpassword123"
@@ -74,6 +75,60 @@ def test_a_phone_cannot_take_the_backups_or_the_record_of_what_it_did(here, phon
     assert sent.status_code == 201, "making one is still allowed"
     sent = here.delete(f"/backups/{name}")
     assert sent.status_code == 200
+
+
+def _names(client):
+    return [b["name"] for b in client.get("/backups").json()]
+
+
+def test_a_phone_cannot_push_the_owners_backups_out_by_making_more(here, phone, tmp_path):
+    """With three kept, four backups from a phone deleted every one the owner had, in the second folder too."""
+    second = tmp_path / "second"
+    second.mkdir()
+    deps.get_config().set_preference("backup_copy_dir", str(second))
+    sent = here.put("/backups/retention", json={"keep": 3, "confirm": True})
+    assert sent.status_code == 200
+    mine = [here.post("/backups").json()["name"] for _ in range(3)]
+    codes = [phone.post("/backups").status_code for _ in range(5)]
+    assert codes == [201, 201, 201, 429, 429]
+    assert set(mine) <= set(_names(here)) and len(_names(here)) == 6
+    assert set(mine) <= {p.name for p in second.iterdir()}
+    #: Nor do they count when the computer makes the next one.
+    fourth = here.post("/backups").json()["name"]
+    assert {*mine[1:], fourth} <= set(_names(here)) and mine[0] not in _names(here)
+    assert here.put("/backups/retention", json={"keep": 3}).json()["would_remove"] == 0
+
+
+def test_a_phone_can_make_one_again_a_day_later(here, phone):
+    first = [phone.post("/backups").json()["name"] for _ in range(3)]
+    folder = backup.backups_dir(deps.get_config().data_dir)
+    for name in first:
+        old = clock.utc().timestamp() - 25 * 3600
+        os.utime(folder / name, (old, old))
+    sent = phone.post("/backups")
+    assert sent.status_code == 201
+    left = _names(here)
+    assert len(left) == 3 and first[0] not in left
+    assert here.get("/backups").json()[0]["origin_words"] == "Made from another device"
+
+
+def test_a_skill_runs_copies_do_not_push_the_owners_backups_out(here, monkeypatch):
+    """The sibling: a skill run's silent copy, which any device can start, counted against the same number."""
+    config = deps.get_config()
+    mine = [here.post("/backups").json()["name"] for _ in range(2)]
+    monkeypatch.setattr(backup, "SKILL_SNAPSHOT_GAP_MINUTES", 0)
+    for _ in range(4):
+        assert backup.skill_snapshot(config.db_path, config.data_dir, 2)
+    origins = [b["origin"] for b in here.get("/backups").json()]
+    assert set(mine) <= set(_names(here)) and origins.count("skill") == 3
+
+
+def test_a_phones_backup_does_not_stand_in_for_the_daily_one(here, phone):
+    config = deps.get_config()
+    phone.post("/backups")
+    assert backup.backup_is_due(config.db_path, config.data_dir)
+    here.post("/backups")
+    assert not backup.backup_is_due(config.db_path, config.data_dir)
 
 
 @pytest.mark.parametrize("ends", ["remove", "lan off"])

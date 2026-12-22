@@ -789,12 +789,12 @@ def end_every_session() -> int:
     restored vault row could never unwrap again.
     """
     ended = len(_active_tokens)
-    reminder_token.rotate(get_config().data_dir)
     _active_tokens.clear()
     _media_tickets.clear()
     _owner_seen.clear()
     vault.revoke_all()
     vault.close()
+    reminder_token.rotate(get_config().data_dir)
     sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
     mcp_clients.revoke_all()  # and so is a tool's token
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):

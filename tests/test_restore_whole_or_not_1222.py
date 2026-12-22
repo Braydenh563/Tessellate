@@ -9,6 +9,7 @@ key) still writing private notes the restored vault could never open
 
 from __future__ import annotations
 
+import errno
 import io
 import os
 import zipfile
@@ -17,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.api import routes_auth
-from tessellate.core import backup_bundle, deps
+from tessellate.core import backup_bundle, deps, sync_state
 from tests.test_backup_bundle import _notes, _seed
 
 LIVE = b"%PDF-1.4 the newer live file, longer than the one in the zip" * 3
@@ -120,6 +121,86 @@ def test_a_file_that_cannot_be_put_back_is_counted_not_fatal(client):
     reply = _restore(client, good)
     assert reply.status_code == 200, reply.text
     assert reply.json()["skipped"] >= 1 and reply.json()["signed_out"] is True
+
+
+def _another_drive(monkeypatch, folder):
+    """A rename into `folder` from outside it fails, as it does when the folder is a mounted volume."""
+    real = os.replace
+
+    def replace(source, target):
+        inside = [os.path.realpath(p).startswith(f"{os.path.realpath(folder)}{os.sep}") for p in (source, target)]
+        if inside[0] != inside[1]:
+            raise OSError(errno.EXDEV, "Invalid cross-device link")
+        real(source, target)
+
+    monkeypatch.setattr(os, "replace", replace)
+
+
+def test_a_folder_on_another_drive_gets_its_files_back(client, monkeypatch):
+    _seed(client)
+    good = client.get("/export/backup").content
+    uploads = deps.get_config().data_dir / "uploads"
+    was = (uploads / "scan.pdf").read_bytes()
+    (uploads / "scan.pdf").write_bytes(LIVE)
+    _another_drive(monkeypatch, uploads)
+    reply = _restore(client, good)
+    assert reply.status_code == 200, reply.text
+    assert reply.json()["skipped"] == 0
+    assert (uploads / "scan.pdf").read_bytes() == was
+    assert not [p.name for p in uploads.iterdir() if p.name.startswith(".")]
+
+
+def test_a_full_other_drive_keeps_the_live_file_whole(client, monkeypatch):
+    _seed(client)
+    good = client.get("/export/backup").content
+    uploads = deps.get_config().data_dir / "uploads"
+    (uploads / "scan.pdf").write_bytes(LIVE)
+    _another_drive(monkeypatch, uploads)
+
+    def half(_source, target, **_kwargs):
+        with open(target, "wb") as sink:
+            sink.write(b"half")
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(backup_bundle.shutil, "copyfile", half)
+    reply = _restore(client, good)
+    assert reply.status_code == 200 and reply.json()["skipped"] >= 1
+    assert (uploads / "scan.pdf").read_bytes() == LIVE
+    assert not [p.name for p in uploads.iterdir() if p.name.startswith(".")]
+
+
+@pytest.mark.parametrize("step", ["end_every_session", "restored"])
+def test_the_notebook_is_opened_again_whatever_the_sign_out_meets(client, monkeypatch, step):
+    """A full disk while the sessions end: the swapped notebook must still be the one that is open."""
+    _seed(client)
+    name = client.post("/backups").json()["name"]
+    opened = []
+    real = deps.reload_db
+
+    def full(*_args, **_kwargs):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(deps, "reload_db", lambda: (opened.append(1), real())[1])
+    monkeypatch.setattr(*((routes_auth, step) if step == "end_every_session" else (sync_state, step)), full)
+    raw = TestClient(client.app, raise_server_exceptions=False)
+    reply = raw.post("/backups/restore", json={"name": name})
+    assert reply.status_code == 507
+    assert opened == [1]
+
+
+def test_a_full_disk_leaves_no_session_and_no_key(monkeypatch):
+    """What is in memory goes before anything is written: a write that fails cannot keep someone signed in."""
+
+    def full(*_args, **_kwargs):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(routes_auth.reminder_token, "rotate", full)
+    monkeypatch.setattr(routes_auth, "_active_tokens", {"old": 1.0})
+    closed = []
+    monkeypatch.setattr(routes_auth.vault, "close", lambda: closed.append(1))
+    with pytest.raises(OSError):
+        routes_auth.end_every_session()
+    assert not routes_auth._active_tokens and closed == [1]
 
 
 def test_settings_that_lie_about_their_size_are_left_out(tmp_path, monkeypatch):

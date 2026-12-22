@@ -11,6 +11,7 @@ import logging
 import os
 import shutil
 import tempfile
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -20,10 +21,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
+from tessellate.core import backup, backup_bundle, backup_records, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import is_another_device, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -33,6 +34,10 @@ router = APIRouter(tags=["settings"])
 #: sizeable).
 MIN_RETENTION = 1
 MAX_RETENTION = 100
+
+
+#: One device's backup at a time, so several at once cannot all find the same place free.
+_DEVICE_TURN = threading.Lock()
 
 
 def _retention(config) -> int:
@@ -139,7 +144,21 @@ def list_backups(elsewhere: bool = False) -> list[dict]:
 
 
 @router.post("/backups", status_code=201)
-def backup_now(session: Session = Depends(get_session)) -> dict:
+def backup_now(request: Request, session: Session = Depends(get_session)) -> dict:
+    """A backup on request. One from another device is kept apart from the person's own and only a few are
+    kept: a phone cannot delete a backup, so making more must not delete one either (audit w-security-1222)."""
+    if not is_another_device(request):
+        return _take_backup(session, "manual")
+    with _DEVICE_TURN:
+        if not backup_records.device_may_make_one(backup.backup_files(deps.get_config().data_dir)):
+            raise HTTPException(
+                status_code=429,
+                detail="Other devices have made three backups today. Make the next one on the computer Tessellate runs on.",
+            )
+        return _take_backup(session, "device")
+
+
+def _take_backup(session: Session, origin: str) -> dict:
     config = deps.get_config()
     #: A disk that is full, read-only or has a file where the backups folder
     #: should be is the person's to fix, so it is said in words (a 507 the
@@ -148,7 +167,7 @@ def backup_now(session: Session = Depends(get_session)) -> dict:
     #: this catches it, so the last-run line says the same thing.
     try:
         with jobruns.job_run("backup", origin="you") as run:
-            path = backup.backup_now(config.db_path, config.data_dir, _retention(config), run, origin="manual")
+            path = backup.backup_now(config.db_path, config.data_dir, _retention(config), run, origin=origin)
             run.result = f"saved {path.name}"
     except OSError as exc:
         raise HTTPException(
@@ -168,7 +187,7 @@ def set_retention(body: RetentionBody) -> dict:
     says how many would go (`would_remove`)."""
     config = deps.get_config()
     config.set_preference("backup_retention_count", body.keep)
-    stale = max(0, len(backup.backup_files(config.data_dir)) - body.keep)
+    stale = len(backup_records.past_keep(backup.backup_files(config.data_dir), body.keep))
     if not body.confirm:
         return {"keep": body.keep, "removed": 0, "would_remove": stale}
     return {"keep": body.keep, "removed": backup.prune(config.data_dir, body.keep), "would_remove": 0}
@@ -231,10 +250,12 @@ def _notebook_replaced(request: Request) -> Iterator[None]:
         try:
             yield
         finally:
-            if _which_file(config.db_path) != before:
-                routes_auth.end_every_session()
-                sync_state.restored(config.data_dir)  # what the backup lacks was not deleted here
-            deps.reload_db()
+            try:
+                if _which_file(config.db_path) != before:
+                    routes_auth.end_every_session()
+                    sync_state.restored(config.data_dir)  # what the backup lacks was not deleted here
+            finally:
+                deps.reload_db()
         jobruns.mark_interrupted(restored=True)
 
 
@@ -285,7 +306,7 @@ def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) 
     """Older backups swapped for a fresh one: a copy made before a note was made
     private holds its text. The new backup is taken and checked first, so a
     failure deletes nothing."""
-    fresh = backup_now(session)["name"]
+    fresh = _take_backup(session, "manual")["name"]
     data_dir = deps.get_config().data_dir
     deleted, kept_elsewhere = backup_tidy.delete_named(data_dir, body.names, fresh)
     return {"name": fresh, "deleted": deleted, "kept_elsewhere": kept_elsewhere}
