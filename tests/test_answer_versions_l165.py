@@ -62,7 +62,8 @@ def test_editing_a_regenerated_answer_edits_the_version_the_pager_opens_on(clien
     """The edit reached the answer and not its version, so the reopened chat drew the words from before it."""
     cid = client.post("/conversations", json=_turn()).json()["id"]
     client.put(f"/conversations/{cid}/turns/last", json=_turn(answer="second take", prior_versions=[_snap("first take")]))
-    assert client.put(f"/conversations/{cid}/turns/0/answer", json={"content": "mended"}).status_code == 200
+    edited = client.put(f"/conversations/{cid}/turns/0/answer", json={"content": "mended"})
+    assert edited.status_code == 200
     last = client.get(f"/conversations/{cid}").json()["messages"][-1]
     assert last["content"] == "mended"
     assert [v["text"] for v in last["versions"]] == ["first take", "mended"]

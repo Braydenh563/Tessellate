@@ -313,7 +313,7 @@ FAULTS = {
     'chat-turn-after.js': {
         'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
     },
-    'chat-attach.js': {
+    'chat-undo.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
     },
     'whiteboard-pdf.js': {

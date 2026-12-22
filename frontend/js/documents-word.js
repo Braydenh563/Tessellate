@@ -548,7 +548,7 @@
         //: comes back nested: its level is how deep its list stands in the page's own.
         const own = tag === "ol" ? instance || (ctx.lists += 1) : instance;
         const lvl = Math.min(depth, 8);
-        for (const li of [...el.children].filter((node) => node.tagName === "LI")) {
+        [...el.children].filter((node) => node.tagName === "LI").forEach((li) => {
           const holder = document.createElement("div");
           const nested = [];
           for (const part of li.childNodes) {
@@ -564,7 +564,7 @@
             wrap.append(list.cloneNode(true));
             out.push(...docWordBlocks(D, wrap, lvl + 1, ctx, own));
           }
-        }
+        });
       } else if (el.classList.contains("md-toc")) {
         ctx.toc = true;
         out.push(docWordToc(D));
