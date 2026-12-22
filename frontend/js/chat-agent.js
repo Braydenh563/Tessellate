@@ -25,8 +25,7 @@ const SCROLL_STICK_SLACK = 40; // px: a scrollbar rarely lands exactly at 0
 //: slack, so the next token dragged the reader back).
 
 function followReleased(element) {
-  const SCROLL_RELEASE_MS = 300;
-  return performance.now() - Number(element.dataset.releasedAt || 0) < SCROLL_RELEASE_MS;
+  return performance.now() - (element.dataset.releasedAt || 0) < 300; // ms
 }
 
 //: A nested scroller (code, table, fold) not at its top takes the wheel up itself.
@@ -64,14 +63,18 @@ function followBottom(element) {
   //: past the slack in between read as the reader leaving, so following
   //: stopped at the next heading, list or code block and the pane fell
   //: behind the writing (the jump button was the only way back).
+  //: Nor a shrink: Stop folds the run, the browser moves the pane up with it, and the row
+  //: under the answer had grown by the time the event came. A height that changed is ours.
   let lastTop = element.scrollTop;
+  let lastHeight = element.scrollHeight;
   element.addEventListener(
     "scroll",
     () => {
       const distance =
         element.scrollHeight - element.scrollTop - element.clientHeight;
-      const up = element.scrollTop < lastTop;
+      const up = element.scrollTop < lastTop && element.scrollHeight === lastHeight;
       lastTop = element.scrollTop;
+      lastHeight = element.scrollHeight;
       if (distance <= SCROLL_STICK_SLACK) {
         if (!followReleased(element)) element.dataset.stuck = "1";
         //: Past where the app holds a long answer, so the reader went to the end themselves.
@@ -105,7 +108,8 @@ function chatPositions() {
 
 function noteChatPosition(element, atEnd) {
   const id = chatConv?.id;
-  if (!id || (typeof chatStreaming !== "undefined" && chatStreaming)) return;
+  //: A pane kept at its end while an answer writes forgets the old place: leaving mid-answer reopened there.
+  if (!id || (chatStreaming && !atEnd)) return;
   clearTimeout(chatPositionTimer);
   chatPositionTimer = setTimeout(() => {
     const map = chatPositions();

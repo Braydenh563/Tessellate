@@ -1285,6 +1285,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 #chat-dock-more-btn[aria-expanded="true"],
+/* Web and Plan live in its panel on a phone, where nothing outside said they were on. */
+#chat-dock-more-btn:has(+ .chat-dock-more-panel :is(#chat-plan, #web-search-toggle)[aria-pressed="true"]),
 #chat-skills-btn[aria-expanded="true"],
 #persona-peek[aria-expanded="true"] {
   background-color: var(--accent-soft);

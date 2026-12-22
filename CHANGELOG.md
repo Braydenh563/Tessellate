@@ -62,6 +62,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Desktop companion: a cancelled drag lets go of the window; it followed the bare pointer afterwards.
 - Help and search: "Make a note private" opens the note menu's Manage group and rings the row; it opened the menu and stopped there.
 - Shortcuts: `/` from another page, New chat, Ask Atlas about a note or a selection, Translate and Remind me wait for the page before focusing on it; `/` left the search box unfocused, so typing went nowhere.
+- Chat: a chat left while it answers reopens at the answer, not where you had been reading before you asked.
+- Chat: stopping a run keeps the end in view; folding the run read as you scrolling up, so Resume was left below the screen.
+- Chat: shutting the web panel hands the focus back to Web, or on a phone to the options button; the X, and Escape on a phone, dropped it.
+- Phones: Skills in Chat's options opens in the sheet (it opened above the top of the screen), Run shuts the sheet, and the gear is lit while Web or Plan is on.
+- Deleting a chat folder that holds one chat says "It stays in your list".
+- Phones: Escape in a list's search clears the words first, then shuts the list; it shut at once and the list came back empty, with every chat seeming gone.
 - Split editor on a phone puts the two halves one above the other; side by side each was too narrow to read.
 - Sources or Evidence pressed at the foot of a chat scrolls to what it opened, which was wholly below the pane on a phone.
 - An answer that matched only a saved chat says "Sources: 1 chat", not an empty "Sources:", and "the second one" after nothing was found no longer reads back the question the answer asked.
