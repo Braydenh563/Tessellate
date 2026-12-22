@@ -57,7 +57,8 @@ function canvas(width, height) {
     stroke() { const r = ctx.lineWidth / 2; for (let i = 0; i < path.length; i++) { const [a, b] = [path[Math.max(0, i - 1)], path[i]]; const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1; for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n; const y = a[1] + (b[1] - a[1]) * k / n; box(x - r, y - r, 2 * r, 2 * r, mode === 'destination-out' ? 0 : 255); } } },
     clearRect(x, y, w, h) { box(x, y, w, h, 0); },
     fillRect(x, y, w, h) { if (mode !== 'destination-in') return box(x, y, w, h, 255); const was = px.slice(); px.fill(0); const [a, b] = at(x, y); const [c, d] = at(x + w, y + h); for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) if (i >= a && i < c && j >= b && j < d) px[j * width + i] = was[j * width + i]; },
-    drawImage() {}, getImageData(sx, sy, w, h) { const data = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) data[(j * w + i) * 4 + 3] = px[(sy + j) * width + sx + i]; return { data, width: w, height: h }; },
+    fillText(text, x, y) { box(x, y, text.length * 12, 20, 255); }, drawImage() {},
+    putImageData(img, sx, sy) { for (let j = 0; j < img.height; j++) for (let i = 0; i < img.width; i++) px[(sy + j) * width + sx + i] = img.data[(j * img.width + i) * 4 + 3]; }, getImageData(sx, sy, w, h) { const data = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) data[(j * w + i) * 4 + 3] = px[(sy + j) * width + sx + i]; return { data, width: w, height: h }; },
   };
   self.getContext = () => ctx;
   return self;
@@ -206,6 +207,36 @@ def test_a_page_that_is_not_one_of_ours_is_refused_whole(text):
 
 
 # --- the page as board items --------------------------------------------------------------
+
+
+def test_a_saved_page_keeps_nothing_a_person_blacked_out():
+    """The page goes into the picture's own file, and the picture goes to other people: what the ink hides must not be
+    readable there. A mark hidden whole is left out, words and handwriting partly hidden become the pixels still seen."""
+    got = _ink(
+        CANVAS + "const thick = (x1, x2) => ({ ...line(x1, 60, x2, 60), w: 60 });"
+        "const pencil = { t: 'pencil', c: '#000000', w: 4, pts: [[50, 60, 0.5], [250, 60, 0.5]] };"
+        "const text = { t: 'text', c: '#000000', s: 24, x: 50, y: 50, w: 100, h: 30, text: 'pin 1234' };"
+        "env.getStroke = null;"
+        "const kinds = (...ops) => ink.shown({ w: 960, h: 600, ops, under: null }, env).ops.map((o) => o.t);"
+        "return { gone: kinds(line(50, 60, 90, 60), thick(20, 200)), words: kinds(text, thick(130, 300)), blacked: kinds(text, thick(20, 300)),"
+        " struck: kinds(text, line(40, 60, 200, 60)), beside: kinds(text, thick(400, 500)), crossed: kinds(line(50, 60, 250, 60), line(150, 0, 150, 90)) };"
+    )
+    assert got == {
+        "gone": ["line"], "words": ["pic", "line"], "blacked": ["line"],
+        "struck": ["text", "line"], "beside": ["text", "line"], "crossed": ["line", "line"],
+    }
+
+
+def test_the_picture_under_the_ink_goes_to_the_board_first():
+    got = _ink(
+        "const under = { width: 480, height: 600 };"
+        "return ink.boardItems({ w: 960, h: 600, paper: '#ffffff', under, ops: [line(0, 0, 9, 9), { t: 'text', c: '#000000', s: 9, x: 1, y: 1, w: 1, h: 2, text: 'i' }] }, { alpha: 0.4 });"
+    )
+    picture = next(i for i in got if i.get("pic"))["object"]
+    assert (picture["x"], picture["width"], picture["height"]) == (240, 480, 600), "whole, in the middle, as the pad draws it"
+    order = [(i.get("sketch") or i["object"])["z"] for i in got]
+    assert sorted(set(order)) == sorted(order) and picture["z"] == sorted(order)[1], "above the paper, under every mark"
+    assert all(i["object"]["width"] >= 20 and i["object"]["height"] >= 20 for i in got if i.get("object")), "the least the board takes"
 
 
 def test_the_page_becomes_items_the_board_accepts():

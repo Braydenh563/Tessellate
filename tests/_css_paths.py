@@ -43,6 +43,8 @@ CSS_FILES = [
     #: Not linked by index.html: loaded with the Library bundle (app.js
     #: `LAZY_MODULES.library`), and so after every file above.
     CSS_DIR / "library-lazy.css",
+    #: A note's picture and its controls, on a card before the Library is open (`LAZY_MODULES.notePicture`).
+    CSS_DIR / "image-edit-lazy.css",
     #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
     CSS_DIR / "agent-runs-lazy.css",
     CSS_DIR / "slash-args-lazy.css",

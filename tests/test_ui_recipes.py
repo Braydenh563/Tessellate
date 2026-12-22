@@ -6931,7 +6931,7 @@ def test_the_shared_picture_control_is_in_the_index_and_the_guide() -> None:
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "`imageWireEdit`" in design and "image-layout.js" in design
     assert "`.cm-md-image-grip`" in design and "`.cm-md-image-align`" in design
-    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
     grip = css[css.index(".cm-md-image-grip {") : css.index("}", css.index(".cm-md-image-grip {"))]
     assert "width: 24px" in grip and "height: 24px" in grip, "a 24px hit area on every pointer"
     layout = unwrapped((ROOT / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8"))

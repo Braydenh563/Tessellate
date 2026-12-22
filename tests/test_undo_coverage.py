@@ -56,7 +56,8 @@ SEEDS = {
 #: Whole acts that do their write and put the step on the stack themselves, so
 #: a caller that hands them the work is covered.
 #: `announceSavedNote` pushes the made note's Undo itself (quick-note.js).
-WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
+#: `imageSaveNote` writes a changed picture into its note and pushes that step (image-layout.js).
+WRAPPERS = {"announceSavedNote", "imageSaveNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
 #: Closures that are the inverse of an act, named for it. They take the
 #: coverage of the function that owns them.
 INVERSE_NAMES = {

@@ -147,6 +147,7 @@
       saveLabel: "Add to note",
       saveTitle: "Add this drawing to the note",
       captionHint: "Caption (optional)",
+      more: [],
       save: addCaptureSketch,
     };
     return captureCard.sketchHost;

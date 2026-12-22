@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10446, frontend ids 3107, CSS sections 560, backend routes 876, backend modules 16148, test files 4965, tests 32635, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10455, frontend ids 3107, CSS sections 560, backend routes 876, backend modules 16148, test files 4965, tests 32639, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
-## Frontend functions (10446)
+## Frontend functions (10455)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1426 |
+| `ensureModule` | frontend/js/app.js:1427 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1615 |
-| `lazyAssetStamp` | frontend/js/app.js:1383 |
-| `lazyScript` | frontend/js/app.js:1401 |
+| `installStandIns` | frontend/js/app.js:1616 |
+| `lazyAssetStamp` | frontend/js/app.js:1384 |
+| `lazyScript` | frontend/js/app.js:1402 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1458 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1459 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1364 |
+| `whenScriptsLoaded` | frontend/js/app.js:1365 |
 
 ### frontend/js/prefs.js (9)
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:435 |
-| `charactersLost` | frontend/js/lazy-entries.js:444 |
-| `emblemHead` | frontend/js/lazy-entries.js:452 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:481 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:633 |
-| `lazyFiles` | frontend/js/lazy-entries.js:652 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:514 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:475 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:502 |
-| `onDomReady` | frontend/js/lazy-entries.js:526 |
-| `plainHead` | frontend/js/lazy-entries.js:458 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:466 |
-| `screensaverArm` | frontend/js/lazy-entries.js:614 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:541 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:568 |
+| `afterCharacters` | frontend/js/lazy-entries.js:437 |
+| `charactersLost` | frontend/js/lazy-entries.js:446 |
+| `emblemHead` | frontend/js/lazy-entries.js:454 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:483 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:636 |
+| `lazyFiles` | frontend/js/lazy-entries.js:655 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:516 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:477 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:504 |
+| `onDomReady` | frontend/js/lazy-entries.js:528 |
+| `plainHead` | frontend/js/lazy-entries.js:460 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:468 |
+| `screensaverArm` | frontend/js/lazy-entries.js:617 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:543 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:571 |
 
 ### frontend/js/att-chip.js (9)
 
@@ -2844,14 +2844,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addCaptureSketch` | frontend/js/capture-card-more.js:159 |
+| `addCaptureSketch` | frontend/js/capture-card-more.js:160 |
 | `askCaptureSuggestions` | frontend/js/capture-card-more.js:100 |
 | `captureBell` | frontend/js/capture-card-more.js:52 |
 | `captureSketchHost` | frontend/js/capture-card-more.js:144 |
 | `clearCaptureSuggestions` | frontend/js/capture-card-more.js:93 |
 | `mountCaptureDraw` | frontend/js/capture-card-more.js:135 |
 | `mountCaptureExtras` | frontend/js/capture-card-more.js:19 |
-| `openCaptureDraw` | frontend/js/capture-card-more.js:155 |
+| `openCaptureDraw` | frontend/js/capture-card-more.js:156 |
 | `paintCaptureBell` | frontend/js/capture-card-more.js:73 |
 | `renderCaptureSuggestions` | frontend/js/capture-card-more.js:108 |
 | `scheduleCaptureSuggestions` | frontend/js/capture-card-more.js:85 |
@@ -7357,20 +7357,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `imageAltWith` | frontend/js/image-layout.js:75 |
-| `imageApplyOptions` | frontend/js/image-layout.js:129 |
-| `imageEditTarget` | frontend/js/image-layout.js:361 |
-| `imageFocusEdit` | frontend/js/image-layout.js:449 |
-| `imageHoverEdit` | frontend/js/image-layout.js:445 |
-| `imageLayout` | frontend/js/image-layout.js:266 |
-| `imageLayoutRoot` | frontend/js/image-layout.js:108 |
-| `imageOptions` | frontend/js/image-layout.js:34 |
-| `imageOptionsFromAlt` | frontend/js/image-layout.js:97 |
-| `imageRefocus` | frontend/js/image-layout.js:429 |
-| `imageSaveNote` | frontend/js/image-layout.js:373 |
-| `imageWireAll` | frontend/js/image-layout.js:441 |
-| `imageWireEdit` | frontend/js/image-layout.js:162 |
-| `imageWirePicture` | frontend/js/image-layout.js:402 |
+| `imageAltWith` | frontend/js/image-layout.js:76 |
+| `imageApplyOptions` | frontend/js/image-layout.js:130 |
+| `imageEditTarget` | frontend/js/image-layout.js:364 |
+| `imageFocusEdit` | frontend/js/image-layout.js:475 |
+| `imageHoverEdit` | frontend/js/image-layout.js:471 |
+| `imageLayout` | frontend/js/image-layout.js:269 |
+| `imageLayoutRoot` | frontend/js/image-layout.js:109 |
+| `imageOptions` | frontend/js/image-layout.js:35 |
+| `imageOptionsFromAlt` | frontend/js/image-layout.js:98 |
+| `imageRefocus` | frontend/js/image-layout.js:455 |
+| `imageSaveNote` | frontend/js/image-layout.js:398 |
+| `imageWireAll` | frontend/js/image-layout.js:467 |
+| `imageWireEdit` | frontend/js/image-layout.js:163 |
+| `imageWirePicture` | frontend/js/image-layout.js:427 |
 
 ### frontend/js/improve-panel.js (5)
 
@@ -7922,11 +7922,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `lightboxDocPages` | frontend/js/lightbox-pages.js:5 |
 
-### frontend/js/lightbox-read.js (3)
+### frontend/js/lightbox-read.js (4)
 
 | Name | File:line |
 |---|---|
-| `lightboxMoreMenu` | frontend/js/lightbox-read.js:243 |
+| `lightboxMoreMenu` | frontend/js/lightbox-read.js:252 |
+| `lightboxNoteMenu` | frontend/js/lightbox-read.js:244 |
 | `lightboxPrivateMenu` | frontend/js/lightbox-read.js:231 |
 | `lightboxRead` | frontend/js/lightbox-read.js:5 |
 
@@ -10153,36 +10154,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `typed` | frontend/js/sketch-colour.js:346 |
 | `well` | frontend/js/sketch-colour.js:99 |
 
-### frontend/js/sketch-file.js (19)
+### frontend/js/sketch-file.js (24)
 
 | Name | File:line |
 |---|---|
-| `at` | frontend/js/sketch-file.js:145 |
-| `boardItems` | frontend/js/sketch-file.js:186 |
+| `at` | frontend/js/sketch-file.js:224 |
+| `boardItems` | frontend/js/sketch-file.js:268 |
 | `chunks` | frontend/js/sketch-file.js:34 |
 | `crc32` | frontend/js/sketch-file.js:22 |
-| `curve` | frontend/js/sketch-file.js:149 |
-| `finite` | frontend/js/sketch-file.js:96 |
+| `curve` | frontend/js/sketch-file.js:228 |
+| `finite` | frontend/js/sketch-file.js:175 |
 | `pack` | frontend/js/sketch-file.js:88 |
-| `path` | frontend/js/sketch-file.js:146 |
-| `points` | frontend/js/sketch-file.js:97 |
+| `path` | frontend/js/sketch-file.js:225 |
+| `placed` | frontend/js/sketch-file.js:264 |
+| `points` | frontend/js/sketch-file.js:176 |
 | `readPng` | frontend/js/sketch-file.js:71 |
-| `shapePath` | frontend/js/sketch-file.js:159 |
-| `shaped` | frontend/js/sketch-file.js:98 |
-| `sketchData` | frontend/js/sketch-file.js:169 |
+| `seen` | frontend/js/sketch-file.js:102 |
+| `shapePath` | frontend/js/sketch-file.js:238 |
+| `shaped` | frontend/js/sketch-file.js:177 |
+| `shown` | frontend/js/sketch-file.js:153 |
+| `sketchData` | frontend/js/sketch-file.js:248 |
+| `strip` | frontend/js/sketch-file.js:128 |
 | `tenth` | frontend/js/sketch-file.js:78 |
 | `tenths` | frontend/js/sketch-file.js:80 |
-| `unpack` | frontend/js/sketch-file.js:126 |
-| `validOp` | frontend/js/sketch-file.js:114 |
-| `validPage` | frontend/js/sketch-file.js:119 |
+| `underBox` | frontend/js/sketch-file.js:94 |
+| `unpack` | frontend/js/sketch-file.js:205 |
+| `validOp` | frontend/js/sketch-file.js:193 |
+| `validPage` | frontend/js/sketch-file.js:198 |
 | `writePng` | frontend/js/sketch-file.js:49 |
 
-### frontend/js/sketch-host.js (2)
+### frontend/js/sketch-host.js (3)
 
 | Name | File:line |
 |---|---|
+| `openOnBoard` | frontend/js/sketch-host.js:64 |
 | `parts` | frontend/js/sketch-host.js:8 |
-| `saveSketch` | frontend/js/sketch-host.js:41 |
+| `saveSketch` | frontend/js/sketch-host.js:82 |
 
 ### frontend/js/sketch-ink.js (33)
 
@@ -10222,157 +10229,158 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `weight` | frontend/js/sketch-ink.js:221 |
 | `whole` | frontend/js/sketch-ink.js:177 |
 
-### frontend/js/sketch-pad.js (129)
+### frontend/js/sketch-pad.js (130)
 
 | Name | File:line |
 |---|---|
-| `add` | frontend/js/sketch-pad.js:1185 |
-| `addPicture` | frontend/js/sketch-pad.js:573 |
-| `applyZoom` | frontend/js/sketch-pad.js:644 |
-| `arrange` | frontend/js/sketch-pad.js:347 |
-| `brushWidth` | frontend/js/sketch-pad.js:845 |
-| `build` | frontend/js/sketch-pad.js:316 |
-| `buildActions` | frontend/js/sketch-pad.js:219 |
-| `buildFoot` | frontend/js/sketch-pad.js:297 |
-| `buildHead` | frontend/js/sketch-pad.js:170 |
-| `buildHelp` | frontend/js/sketch-pad.js:180 |
-| `buildStage` | frontend/js/sketch-pad.js:280 |
-| `buildTools` | frontend/js/sketch-pad.js:203 |
-| `camel` | frontend/js/sketch-pad.js:340 |
-| `cancelDrag` | frontend/js/sketch-pad.js:1161 |
-| `cancelPolygon` | frontend/js/sketch-pad.js:998 |
-| `canvas` | frontend/js/sketch-pad.js:539 |
-| `change` | frontend/js/sketch-pad.js:1176 |
-| `chordKey` | frontend/js/sketch-pad.js:1302 |
-| `clampMenu` | frontend/js/sketch-pad.js:272 |
-| `clearInk` | frontend/js/sketch-pad.js:1232 |
-| `clearPreview` | frontend/js/sketch-pad.js:630 |
-| `closeOwnHelp` | frontend/js/sketch-pad.js:1294 |
-| `closePolygon` | frontend/js/sketch-pad.js:991 |
-| `commitText` | frontend/js/sketch-pad.js:1104 |
-| `composite` | frontend/js/sketch-pad.js:1008 |
-| `copyPicture` | frontend/js/sketch-pad.js:1420 |
-| `downloadPng` | frontend/js/sketch-pad.js:1430 |
-| `drawPolygonPreview` | frontend/js/sketch-pad.js:987 |
-| `dropText` | frontend/js/sketch-pad.js:1134 |
-| `endErase` | frontend/js/sketch-pad.js:929 |
-| `endShape` | frontend/js/sketch-pad.js:959 |
-| `endStroke` | frontend/js/sketch-pad.js:898 |
-| `env` | frontend/js/sketch-pad.js:598 |
-| `fallbackMenu` | frontend/js/sketch-pad.js:235 |
-| `fillAt` | frontend/js/sketch-pad.js:1018 |
-| `finishClose` | frontend/js/sketch-pad.js:1549 |
-| `fit` | frontend/js/sketch-pad.js:673 |
-| `fitZoom` | frontend/js/sketch-pad.js:666 |
-| `flatten` | frontend/js/sketch-pad.js:1403 |
-| `growText` | frontend/js/sketch-pad.js:1088 |
-| `h` | frontend/js/sketch-pad.js:139 |
-| `hand` | frontend/js/sketch-pad.js:636 |
-| `highlighterWidth` | frontend/js/sketch-pad.js:853 |
-| `icon` | frontend/js/sketch-pad.js:150 |
-| `iconButton` | frontend/js/sketch-pad.js:158 |
-| `inHand` | frontend/js/sketch-pad.js:1241 |
-| `labelSize` | frontend/js/sketch-pad.js:511 |
-| `load` | frontend/js/sketch-pad.js:547 |
-| `media` | frontend/js/sketch-pad.js:78 |
-| `mods` | frontend/js/sketch-pad.js:737 |
-| `moveErase` | frontend/js/sketch-pad.js:918 |
-| `moveRing` | frontend/js/sketch-pad.js:804 |
-| `moveShape` | frontend/js/sketch-pad.js:947 |
-| `moveStroke` | frontend/js/sketch-pad.js:869 |
-| `onCancelPointer` | frontend/js/sketch-pad.js:785 |
-| `onDouble` | frontend/js/sketch-pad.js:795 |
-| `onDown` | frontend/js/sketch-pad.js:741 |
-| `onDragOver` | frontend/js/sketch-pad.js:581 |
-| `onDrop` | frontend/js/sketch-pad.js:588 |
-| `onEscape` | frontend/js/sketch-pad.js:1284 |
-| `onKey` | frontend/js/sketch-pad.js:1249 |
-| `onLeave` | frontend/js/sketch-pad.js:790 |
-| `onMove` | frontend/js/sketch-pad.js:762 |
-| `onPicture` | frontend/js/sketch-pad.js:575 |
-| `onRoveFocus` | frontend/js/sketch-pad.js:450 |
-| `onTextKey` | frontend/js/sketch-pad.js:1096 |
-| `onUp` | frontend/js/sketch-pad.js:774 |
-| `onWheel` | frontend/js/sketch-pad.js:691 |
-| `open` | frontend/js/sketch-pad.js:1479 |
-| `openPicture` | frontend/js/sketch-pad.js:1498 |
-| `paintInk` | frontend/js/sketch-pad.js:622 |
-| `penPressure` | frontend/js/sketch-pad.js:858 |
-| `pickColour` | frontend/js/sketch-pad.js:1033 |
-| `pinch` | frontend/js/sketch-pad.js:698 |
-| `placeText` | frontend/js/sketch-pad.js:1074 |
-| `placeTextInHand` | frontend/js/sketch-pad.js:1128 |
-| `plainKey` | frontend/js/sketch-pad.js:1332 |
-| `pngBlob` | frontend/js/sketch-pad.js:1410 |
-| `point` | frontend/js/sketch-pad.js:731 |
-| `polygonDown` | frontend/js/sketch-pad.js:966 |
-| `polygonOp` | frontend/js/sketch-pad.js:985 |
-| `polygonPoint` | frontend/js/sketch-pad.js:980 |
-| `popPolygonPoint` | frontend/js/sketch-pad.js:1353 |
-| `putDown` | frontend/js/sketch-pad.js:1204 |
-| `queueStatus` | frontend/js/sketch-pad.js:1372 |
-| `redo` | frontend/js/sketch-pad.js:1224 |
-| `refreshRove` | frontend/js/sketch-pad.js:441 |
-| `render` | frontend/js/sketch-pad.js:603 |
-| `requestClose` | frontend/js/sketch-pad.js:1541 |
-| `reset` | frontend/js/sketch-pad.js:1515 |
-| `restorePrefs` | frontend/js/sketch-pad.js:1467 |
-| `roveItems` | frontend/js/sketch-pad.js:427 |
-| `roveKey` | frontend/js/sketch-pad.js:457 |
-| `rubLive` | frontend/js/sketch-pad.js:913 |
-| `saveNote` | frontend/js/sketch-pad.js:1441 |
-| `say` | frontend/js/sketch-pad.js:1383 |
-| `setDirty` | frontend/js/sketch-pad.js:1394 |
-| `setImage` | frontend/js/sketch-pad.js:572 |
-| `setMode` | frontend/js/sketch-pad.js:528 |
-| `setSize` | frontend/js/sketch-pad.js:517 |
-| `setStop` | frontend/js/sketch-pad.js:432 |
-| `setTool` | frontend/js/sketch-pad.js:484 |
-| `settled` | frontend/js/sketch-pad.js:1187 |
-| `shapeOp` | frontend/js/sketch-pad.js:936 |
-| `showBox` | frontend/js/sketch-pad.js:1367 |
-| `showHistory` | frontend/js/sketch-pad.js:1226 |
-| `showPos` | frontend/js/sketch-pad.js:1362 |
-| `sizeOf` | frontend/js/sketch-pad.js:953 |
-| `sketch` | frontend/js/sketch-pad.js:1415 |
-| `spBlob` | frontend/js/sketch-pad.js:557 |
-| `startErase` | frontend/js/sketch-pad.js:908 |
-| `startOn` | frontend/js/sketch-pad.js:1505 |
-| `startShape` | frontend/js/sketch-pad.js:943 |
-| `startStroke` | frontend/js/sketch-pad.js:862 |
-| `startText` | frontend/js/sketch-pad.js:1052 |
-| `step` | frontend/js/sketch-pad.js:1211 |
-| `stepZoom` | frontend/js/sketch-pad.js:685 |
-| `textPx` | frontend/js/sketch-pad.js:1046 |
-| `tidyHeld` | frontend/js/sketch-pad.js:891 |
-| `tintRing` | frontend/js/sketch-pad.js:823 |
-| `toggleFit` | frontend/js/sketch-pad.js:678 |
-| `touch` | frontend/js/sketch-pad.js:715 |
-| `trimUndo` | frontend/js/sketch-pad.js:1194 |
-| `typingIn` | frontend/js/sketch-pad.js:1277 |
-| `undo` | frontend/js/sketch-pad.js:1223 |
-| `untouch` | frontend/js/sketch-pad.js:722 |
-| `wireHelp` | frontend/js/sketch-pad.js:469 |
-| `withPicture` | frontend/js/sketch-pad.js:562 |
-| `wordButton` | frontend/js/sketch-pad.js:166 |
+| `add` | frontend/js/sketch-pad.js:1187 |
+| `addPicture` | frontend/js/sketch-pad.js:575 |
+| `applyZoom` | frontend/js/sketch-pad.js:646 |
+| `arrange` | frontend/js/sketch-pad.js:349 |
+| `brushWidth` | frontend/js/sketch-pad.js:847 |
+| `build` | frontend/js/sketch-pad.js:318 |
+| `buildActions` | frontend/js/sketch-pad.js:221 |
+| `buildFoot` | frontend/js/sketch-pad.js:299 |
+| `buildHead` | frontend/js/sketch-pad.js:171 |
+| `buildHelp` | frontend/js/sketch-pad.js:181 |
+| `buildStage` | frontend/js/sketch-pad.js:282 |
+| `buildTools` | frontend/js/sketch-pad.js:205 |
+| `camel` | frontend/js/sketch-pad.js:342 |
+| `cancelDrag` | frontend/js/sketch-pad.js:1163 |
+| `cancelPolygon` | frontend/js/sketch-pad.js:1000 |
+| `canvas` | frontend/js/sketch-pad.js:541 |
+| `change` | frontend/js/sketch-pad.js:1178 |
+| `chordKey` | frontend/js/sketch-pad.js:1304 |
+| `clampMenu` | frontend/js/sketch-pad.js:274 |
+| `clearInk` | frontend/js/sketch-pad.js:1234 |
+| `clearPreview` | frontend/js/sketch-pad.js:632 |
+| `closeOwnHelp` | frontend/js/sketch-pad.js:1296 |
+| `closePolygon` | frontend/js/sketch-pad.js:993 |
+| `commitText` | frontend/js/sketch-pad.js:1106 |
+| `composite` | frontend/js/sketch-pad.js:1010 |
+| `copyPicture` | frontend/js/sketch-pad.js:1432 |
+| `downloadPng` | frontend/js/sketch-pad.js:1442 |
+| `drawPolygonPreview` | frontend/js/sketch-pad.js:989 |
+| `dropText` | frontend/js/sketch-pad.js:1136 |
+| `endErase` | frontend/js/sketch-pad.js:931 |
+| `endShape` | frontend/js/sketch-pad.js:961 |
+| `endStroke` | frontend/js/sketch-pad.js:900 |
+| `env` | frontend/js/sketch-pad.js:600 |
+| `fallbackMenu` | frontend/js/sketch-pad.js:237 |
+| `fillAt` | frontend/js/sketch-pad.js:1020 |
+| `finishClose` | frontend/js/sketch-pad.js:1564 |
+| `fit` | frontend/js/sketch-pad.js:675 |
+| `fitZoom` | frontend/js/sketch-pad.js:668 |
+| `flatten` | frontend/js/sketch-pad.js:1405 |
+| `growText` | frontend/js/sketch-pad.js:1090 |
+| `h` | frontend/js/sketch-pad.js:140 |
+| `hand` | frontend/js/sketch-pad.js:638 |
+| `highlighterWidth` | frontend/js/sketch-pad.js:855 |
+| `icon` | frontend/js/sketch-pad.js:151 |
+| `iconButton` | frontend/js/sketch-pad.js:159 |
+| `inHand` | frontend/js/sketch-pad.js:1243 |
+| `keptBlob` | frontend/js/sketch-pad.js:1419 |
+| `labelSize` | frontend/js/sketch-pad.js:513 |
+| `load` | frontend/js/sketch-pad.js:549 |
+| `media` | frontend/js/sketch-pad.js:79 |
+| `mods` | frontend/js/sketch-pad.js:739 |
+| `moveErase` | frontend/js/sketch-pad.js:920 |
+| `moveRing` | frontend/js/sketch-pad.js:806 |
+| `moveShape` | frontend/js/sketch-pad.js:949 |
+| `moveStroke` | frontend/js/sketch-pad.js:871 |
+| `onCancelPointer` | frontend/js/sketch-pad.js:787 |
+| `onDouble` | frontend/js/sketch-pad.js:797 |
+| `onDown` | frontend/js/sketch-pad.js:743 |
+| `onDragOver` | frontend/js/sketch-pad.js:583 |
+| `onDrop` | frontend/js/sketch-pad.js:590 |
+| `onEscape` | frontend/js/sketch-pad.js:1286 |
+| `onKey` | frontend/js/sketch-pad.js:1251 |
+| `onLeave` | frontend/js/sketch-pad.js:792 |
+| `onMove` | frontend/js/sketch-pad.js:764 |
+| `onPicture` | frontend/js/sketch-pad.js:577 |
+| `onRoveFocus` | frontend/js/sketch-pad.js:452 |
+| `onTextKey` | frontend/js/sketch-pad.js:1098 |
+| `onUp` | frontend/js/sketch-pad.js:776 |
+| `onWheel` | frontend/js/sketch-pad.js:693 |
+| `open` | frontend/js/sketch-pad.js:1491 |
+| `openPicture` | frontend/js/sketch-pad.js:1510 |
+| `paintInk` | frontend/js/sketch-pad.js:624 |
+| `penPressure` | frontend/js/sketch-pad.js:860 |
+| `pickColour` | frontend/js/sketch-pad.js:1035 |
+| `pinch` | frontend/js/sketch-pad.js:700 |
+| `placeText` | frontend/js/sketch-pad.js:1076 |
+| `placeTextInHand` | frontend/js/sketch-pad.js:1130 |
+| `plainKey` | frontend/js/sketch-pad.js:1334 |
+| `pngBlob` | frontend/js/sketch-pad.js:1412 |
+| `point` | frontend/js/sketch-pad.js:733 |
+| `polygonDown` | frontend/js/sketch-pad.js:968 |
+| `polygonOp` | frontend/js/sketch-pad.js:987 |
+| `polygonPoint` | frontend/js/sketch-pad.js:982 |
+| `popPolygonPoint` | frontend/js/sketch-pad.js:1355 |
+| `putDown` | frontend/js/sketch-pad.js:1206 |
+| `queueStatus` | frontend/js/sketch-pad.js:1374 |
+| `redo` | frontend/js/sketch-pad.js:1226 |
+| `refreshRove` | frontend/js/sketch-pad.js:443 |
+| `render` | frontend/js/sketch-pad.js:605 |
+| `requestClose` | frontend/js/sketch-pad.js:1556 |
+| `reset` | frontend/js/sketch-pad.js:1530 |
+| `restorePrefs` | frontend/js/sketch-pad.js:1479 |
+| `roveItems` | frontend/js/sketch-pad.js:429 |
+| `roveKey` | frontend/js/sketch-pad.js:459 |
+| `rubLive` | frontend/js/sketch-pad.js:915 |
+| `saveNote` | frontend/js/sketch-pad.js:1453 |
+| `say` | frontend/js/sketch-pad.js:1385 |
+| `setDirty` | frontend/js/sketch-pad.js:1396 |
+| `setImage` | frontend/js/sketch-pad.js:574 |
+| `setMode` | frontend/js/sketch-pad.js:530 |
+| `setSize` | frontend/js/sketch-pad.js:519 |
+| `setStop` | frontend/js/sketch-pad.js:434 |
+| `setTool` | frontend/js/sketch-pad.js:486 |
+| `settled` | frontend/js/sketch-pad.js:1189 |
+| `shapeOp` | frontend/js/sketch-pad.js:938 |
+| `showBox` | frontend/js/sketch-pad.js:1369 |
+| `showHistory` | frontend/js/sketch-pad.js:1228 |
+| `showPos` | frontend/js/sketch-pad.js:1364 |
+| `sizeOf` | frontend/js/sketch-pad.js:955 |
+| `sketch` | frontend/js/sketch-pad.js:1427 |
+| `spBlob` | frontend/js/sketch-pad.js:559 |
+| `startErase` | frontend/js/sketch-pad.js:910 |
+| `startOn` | frontend/js/sketch-pad.js:1520 |
+| `startShape` | frontend/js/sketch-pad.js:945 |
+| `startStroke` | frontend/js/sketch-pad.js:864 |
+| `startText` | frontend/js/sketch-pad.js:1054 |
+| `step` | frontend/js/sketch-pad.js:1213 |
+| `stepZoom` | frontend/js/sketch-pad.js:687 |
+| `textPx` | frontend/js/sketch-pad.js:1048 |
+| `tidyHeld` | frontend/js/sketch-pad.js:893 |
+| `tintRing` | frontend/js/sketch-pad.js:825 |
+| `toggleFit` | frontend/js/sketch-pad.js:680 |
+| `touch` | frontend/js/sketch-pad.js:717 |
+| `trimUndo` | frontend/js/sketch-pad.js:1196 |
+| `typingIn` | frontend/js/sketch-pad.js:1279 |
+| `undo` | frontend/js/sketch-pad.js:1225 |
+| `untouch` | frontend/js/sketch-pad.js:724 |
+| `wireHelp` | frontend/js/sketch-pad.js:471 |
+| `withPicture` | frontend/js/sketch-pad.js:564 |
+| `wordButton` | frontend/js/sketch-pad.js:167 |
 
 ### frontend/js/sketch-page.js (15)
 
 | Name | File:line |
 |---|---|
-| `buildButton` | frontend/js/sketch-page.js:109 |
-| `buildPanel` | frontend/js/sketch-page.js:83 |
-| `choice` | frontend/js/sketch-page.js:81 |
-| `choose` | frontend/js/sketch-page.js:114 |
-| `fresh` | frontend/js/sketch-page.js:163 |
-| `live` | frontend/js/sketch-page.js:122 |
+| `buildButton` | frontend/js/sketch-page.js:108 |
+| `buildPanel` | frontend/js/sketch-page.js:82 |
+| `choice` | frontend/js/sketch-page.js:80 |
+| `choose` | frontend/js/sketch-page.js:113 |
+| `fresh` | frontend/js/sketch-page.js:162 |
+| `live` | frontend/js/sketch-page.js:121 |
 | `paint` | frontend/js/sketch-page.js:66 |
 | `parts` | frontend/js/sketch-page.js:9 |
-| `picked` | frontend/js/sketch-page.js:136 |
+| `picked` | frontend/js/sketch-page.js:135 |
 | `resized` | frontend/js/sketch-page.js:29 |
 | `ruled` | frontend/js/sketch-page.js:50 |
-| `settle` | frontend/js/sketch-page.js:128 |
-| `show` | frontend/js/sketch-page.js:143 |
+| `settle` | frontend/js/sketch-page.js:127 |
+| `show` | frontend/js/sketch-page.js:142 |
 | `sizeFor` | frontend/js/sketch-page.js:23 |
 | `sizeOf` | frontend/js/sketch-page.js:20 |
 
@@ -11325,7 +11333,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbUpdateSelectionBar` | frontend/js/whiteboard-bar.js:642 |
 | `wbWalkItems` | frontend/js/whiteboard-bar.js:223 |
 
-### frontend/js/whiteboard-boards.js (12)
+### frontend/js/whiteboard-boards.js (13)
 
 | Name | File:line |
 |---|---|
@@ -11335,6 +11343,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renameCurrentBoard` | frontend/js/whiteboard-boards.js:332 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
 | `wbBoardCountWords` | frontend/js/whiteboard-boards.js:302 |
+| `wbBoardWith` | frontend/js/whiteboard-boards.js:609 |
 | `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:533 |
 | `wbMakeBoard` | frontend/js/whiteboard-boards.js:407 |
 | `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:401 |
@@ -16886,7 +16895,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:12974 |
 | A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:14762 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:600 |
-| A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:15103 |
+| A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:14939 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1249 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15833 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8354 |
@@ -16900,7 +16909,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:450 |
 | BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5446 |
 | Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:6032 |
-| Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:14181 |
+| Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:14017 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:14335 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2249 |
 | Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4512 |
@@ -16998,12 +17007,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5718 |
 | THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5221 |
 | Technical mono: a cool graphite ground, monospace for the numbers and | frontend/css/05-sidebars-themes.css:3542 |
-| Templates (INBOX 715) | frontend/css/library-lazy.css:13344 |
+| Templates (INBOX 715) | frontend/css/library-lazy.css:13180 |
 | Text on accent-coloured surfaces (roadmap §7: colour contrast was listed as | frontend/css/05-sidebars-themes.css:3983 |
 | The Activity popup (the Tasks popup) | frontend/css/popup-anatomy-lazy.css:119 |
 | The Ask tab's records speak in the Notes list's voice (INBOX 510) | frontend/css/07-whiteboard-misc.css:1263 |
-| The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:14148 |
-| The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13633 |
+| The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:13984 |
+| The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13469 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:63 |
 | The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:12651 |
 | The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:15738 |
@@ -17078,8 +17087,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:14146 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:10584 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4288 |
-| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17547 |
-| a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:13241 |
+| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17383 |
+| a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:13077 |
 | a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/07-whiteboard-misc.css:9015 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5799 |
 | a named item in a Settings list: title, label, facts | frontend/css/07-whiteboard-misc.css:12852 |
@@ -17091,7 +17100,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a settings group that says what depends on what | frontend/css/07-whiteboard-misc.css:4308 |
 | a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3836 |
 | a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:13754 |
-| a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:13275 |
+| a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:13111 |
 | a stored file that is no longer stored | frontend/css/02-chat-graph.css:4224 |
 | a traced path (§9) | frontend/css/graph-lazy.css:5 |
 | a turn that is still working says so, for as long as it is | frontend/css/03-dashboard-widgets.css:4454 |
@@ -17105,7 +17114,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2017 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4365 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2981 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18668 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18504 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3313 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2759 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:95 |
@@ -17117,7 +17126,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:9530 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1413 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19887 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19723 |
 | boot splash | frontend/css/00-tokens-shell.css:3335 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1328 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2849 |
@@ -17139,8 +17148,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:2116 |
 | documents tab | frontend/css/04-chat-dock-appearance.css:3905 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:3002 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18780 |
-| drag to delete (INBOX 660) | frontend/css/library-lazy.css:13304 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18616 |
+| drag to delete (INBOX 660) | frontend/css/library-lazy.css:13140 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1824 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:373 |
 | empty states that sit where they should | frontend/css/06-timeline-dialogs.css:424 |
@@ -17184,17 +17193,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:397 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:15199 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
-| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:18267 |
+| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:18103 |
 | motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:15282 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:9497 |
-| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:18262 |
+| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:18098 |
 | motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:14906 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2632 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:15326 |
 | motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:15367 |
 | moved from 07-whiteboard-misc.css (L-world-class-1041): rules only an open board reads | frontend/css/board-lazy.css:230 |
-| moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16470 |
-| moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14912 |
+| moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16306 |
+| moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14748 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:8912 |
 | moved from the boot sheets (L308): document rules no later boot or lazy rule competes with at equal | frontend/css/library-lazy.css:1196 |
 | moved from the boot sheets (the boot CSS budget, test_boot_budget.py): rules only the Library | frontend/css/library-lazy.css:10219 |
@@ -17259,19 +17268,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space dialogs | frontend/css/07-whiteboard-misc.css:2041 |
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1836 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2015 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19751 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19587 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2724 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:908 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5641 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:696 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20351 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20187 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1647 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1351 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2550 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5071 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:21 |
-| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18583 |
+| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18419 |
 | the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:11449 |
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:11495 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:14087 |
@@ -17299,9 +17308,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bar's three zones | frontend/css/00-tokens-shell.css:2430 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1198 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4904 |
-| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:18165 |
+| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:18001 |
 | the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/board-lazy.css:835 |
-| the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:17154 |
+| the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:16990 |
 | the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8038 |
 | the bottom docks | frontend/css/07-whiteboard-misc.css:8916 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6642 |
@@ -17310,12 +17319,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1613 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3926 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8314 |
-| the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14850 |
+| the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14686 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:887 |
 | the composer, as one surface | frontend/css/04-chat-dock-appearance.css:5293 |
 | the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) | frontend/css/04-chat-dock-appearance.css:280 |
 | the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:6436 |
-| the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:17187 |
+| the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:17023 |
 | the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11606 |
 | the dashboard's greeting banner, on a phone | frontend/css/07-whiteboard-misc.css:10156 |
 | the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:10033 |
@@ -17326,16 +17335,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4237 |
 | the dock row below 1100 | frontend/css/07-whiteboard-misc.css:9100 |
 | the document editor's instruments | frontend/css/05-sidebars-themes.css:4522 |
-| the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:14666 |
+| the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:14502 |
 | the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:5098 |
 | the documents editor | frontend/css/library-lazy.css:13052 |
 | the documents sidebar's vertical budget (§41) | frontend/css/07-whiteboard-misc.css:1606 |
-| the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:14722 |
+| the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:14558 |
 | the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) | frontend/css/board-lazy.css:6 |
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4793 |
 | the field: the `.search-field` recipe, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1079 |
 | the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:14705 |
-| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:18206 |
+| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:18042 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3794 |
 | the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:14296 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:12321 |
@@ -17356,7 +17365,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5048 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12737 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7803 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19913 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19749 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1819 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:4889 |
@@ -17481,11 +17490,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/graph-lazy.css | 685 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
+| frontend/css/image-edit-lazy.css | 166 |
 | frontend/css/improve-lazy.css | 110 |
 | frontend/css/inbox-lazy.css | 435 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20594 |
+| frontend/css/library-lazy.css | 20430 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -40235,7 +40245,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32635)
+## Tests (32639)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44352,12 +44362,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_size_ramp_488.py | 2 |
 | tests/test_skeleton_memory_k1.py | 4 |
 | tests/test_sketch_brush_freehand_l107.py | 4 |
-| tests/test_sketch_ink_1222.py | 15 |
+| tests/test_sketch_ink_1222.py | 17 |
 | tests/test_sketch_margin_a11y_343.py | 2 |
 | tests/test_sketch_media.py | 15 |
 | tests/test_sketch_pad.py | 18 |
 | tests/test_sketch_recent_remove.py | 6 |
-| tests/test_sketch_redesign_1222.py | 13 |
+| tests/test_sketch_redesign_1222.py | 15 |
 | tests/test_sketch_ring_colour.py | 5 |
 | tests/test_sketch_swatch_1447.py | 5 |
 | tests/test_skill_card_gate_l294.py | 5 |

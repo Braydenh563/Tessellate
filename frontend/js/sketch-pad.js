@@ -32,6 +32,7 @@
     //: the note being written).
     saveLabel: "Save as note",
     saveTitle: "Save as a new note",
+    //: Null leaves the caption out, for a picture that already has one.
     captionHint: "Caption (becomes the note text)",
     //: (message, isError) => void. Null leaves the status line to say it.
     toast: null,
@@ -192,6 +193,7 @@
       ["Colours", "Ink is for lines, text and Fill, Fill colour for the inside of shapes: press one, then a colour. Add makes a colour of your own, or takes one from the page, and keeps it under Yours; its small x, or Delete on it, removes it."],
       ["Select", "press a mark, or drag a box round several. Drag to move, a corner to resize, Ctrl+C, X and V to copy, cut and paste. A picture pastes or drops in too."],
       ["Page", "the button at the foot sets its size, pattern and paper, and puts a picture under the ink."],
+      ["Later", "a saved sketch keeps its marks, without what you covered up: in its note, press the button on the picture, then Draw on this picture. More opens the sketch on a board."],
       ["Keys", "[ and ] size, X swaps the colours, + and - zoom, 0 fits, Ctrl+Z undoes, Ctrl+Shift+Z redoes, Ctrl+A selects all, Esc lets go."],
     ];
     const panel = h("div", { class: "help-body hidden sp-help", id: "sketch-help", role: "dialog", "aria-label": "About the sketch pad" },
@@ -297,7 +299,7 @@
   function buildFoot() {
     const saving = typeof S.host.save === "function";
     return h("div", { class: "sp-foot", "data-sp": "foot" },
-      saving ? h("input", { type: "text", maxlength: "200", class: "sp-caption", "data-sp": "caption", placeholder: S.host.captionHint, "aria-label": "Caption for this sketch" }) : null,
+      saving && S.host.captionHint ? h("input", { type: "text", maxlength: "200", class: "sp-caption", "data-sp": "caption", placeholder: S.host.captionHint, "aria-label": "Caption for this sketch" }) : null,
       h("span", { class: "status sp-message", role: "status", "data-sp": "message" }),
       h("span", { class: "sp-readout", "data-sp": "readout", "aria-hidden": "true" }),
       page.buildButton(),
@@ -1411,6 +1413,16 @@
     return new Promise((resolve) => flatten().toBlob(resolve, "image/png"));
   }
 
+  //: The picture with its page inside it (sketch-file.js), so it opens again as marks; the picture alone when the page is
+  //: more than KEEP characters, most of them other pictures. Download is always the picture alone: it is the one to send.
+  const KEEP = 6e6;
+  async function keptBlob() {
+    const blob = await pngBlob();
+    const text = ink.pack(ink.shown(S.doc, env()), (c) => c.toDataURL("image/png"));
+    if (text.length > KEEP) return blob;
+    return new Blob([ink.writePng(new Uint8Array(await blob.arrayBuffer()), text)], { type: "image/png" });
+  }
+
   //: The page as the host's own rows get it: its marks and the picture of it.
   function sketch() {
     putDown();
@@ -1448,7 +1460,7 @@
     say("Saving…");
     S.el.save.disabled = true;
     try {
-      await S.host.save(await pngBlob(), caption);
+      await S.host.save(await keptBlob(), caption);
       setDirty(false);
       if (S.el.caption) S.el.caption.value = "";
       say("");
@@ -1493,9 +1505,12 @@
     S.el.viewport.focus({ preventScroll: true });
   }
 
-  //: A picture handed in at the start: the page takes the shape nearest its own, and nothing is there to save until
-  //: something is drawn.
-  function openPicture(file) {
+  //: A picture handed in at the start. A saved sketch opens as the page it was; any other goes under the ink on the page
+  //: nearest its own shape. Either way nothing is there to save until something is drawn.
+  async function openPicture(file) {
+    const kept = ink.readPng(new Uint8Array(await file.arrayBuffer()));
+    const doc = kept && await ink.unpack(kept, load);
+    if (doc) return startOn(doc);
     return withPicture(file, (under) => {
       const { w, h: height } = parts.pages.sizeFor(under.width, under.height);
       startOn({ ...S.doc, w, h: height, under });

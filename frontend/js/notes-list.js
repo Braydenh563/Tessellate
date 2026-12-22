@@ -1067,7 +1067,7 @@ function appendInlineRun(element, text, terms, compact, options) {
         wrapper.className = "thumb-wrap";
         img.addEventListener("click", (e) => {
           e.stopPropagation();
-          openLightbox([{ filename: imageAlt || "Image", getUrl: () => mediaSrc(imageUrl) }], 0);
+          openLightbox([{ filename: imageAlt || "Image", getUrl: () => mediaSrc(imageUrl), draw: window.imageLayout?.draw(img) }], 0);
         });
         const dismissBtn = document.createElement("span");
         dismissBtn.className = "unlink";

@@ -90,6 +90,85 @@
     return JSON.stringify({ v: 1, w: doc.w, h: doc.h, paper: doc.paper, pattern: doc.pattern, under: doc.under ? toUrl(doc.under) : null, ops });
   }
 
+  //: Where the picture under the ink lies: whole, in the middle of the page.
+  function underBox(doc) {
+    const k = Math.min(doc.w / doc.under.width, doc.h / doc.under.height);
+    const [w, h] = [doc.under.width * k, doc.under.height * k];
+    return { x: (doc.w - w) / 2, y: (doc.h - h) / 2, w, h };
+  }
+
+  //: A picture without what the marks over it hide or the page's edge cuts off. **A face under a black box must not still
+  //: be in the file**: the person sees it gone, and a saved sketch is a picture they may hand to someone.
+  function seen(src, b, above, env) {
+    const over = above.filter((op) => ink.meets(ink.box(op), b));
+    if (!over.length && ink.holds({ x: 0, y: 0, ...env.page }, b)) return src;
+    const [w, h] = [src.width, src.height];
+    const onPicture = (ctx) => ctx.setTransform(w / b.w, 0, 0, h / b.h, (-b.x * w) / b.w, (-b.y * h) / b.h);
+    const cover = env.canvas(w, h).getContext("2d", { willReadFrequently: true });
+    onPicture(cover);
+    for (const op of over) ink.paint(cover, op, env);
+    const out = env.canvas(w, h);
+    const ctx = out.getContext("2d", { willReadFrequently: true });
+    onPicture(ctx);
+    ctx.beginPath();
+    ctx.rect(0, 0, env.page.w, env.page.h);
+    ctx.clip();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(src, 0, 0);
+    const [left, hides] = [ctx.getImageData(0, 0, w, h), cover.getImageData(0, 0, w, h).data];
+    //: Only full paint hides: a highlighter's band is seen through.
+    for (let i = 3; i < hides.length; i += 4) if (hides[i] > 250) left.data.fill(0, i - 3, i + 1);
+    ctx.putImageData(left, 0, 0);
+    return out;
+  }
+
+  //: The paint of `mark` that `cover` (the page's size, every mark above drawn on it) hides, cleared from it. What is
+  //: hidden: `all`, `some` that could be read, or nothing. Read as a cell of a text's line gone whole, or a quarter of a
+  //: stroke: a line across a word, or one stroke over another, changes neither.
+  function strip(mark, cover, op) {
+    const { ctx, canvas, box: b } = mark;
+    const [w, h] = [canvas.width, canvas.height];
+    const own = ctx.getImageData(0, 0, w, h);
+    const over = cover.getImageData(Math.round(b.x * ink.RES), Math.round(b.y * ink.RES), w, h).data;
+    const [across, down] = op.t === "text" ? [0.3 * op.s * ink.RES, 1.25 * op.s * ink.RES] : [w, h];
+    const cells = new Map();
+    for (let i = 3, n = 0; i < own.data.length; i += 4, n += 1) {
+      if (!own.data[i]) continue;
+      const key = Math.floor((n % w) / across) + 1e4 * Math.floor(n / w / down);
+      const cell = cells.get(key) || cells.set(key, { ink: 0, hid: 0 }).get(key);
+      cell.ink += 1;
+      if (over[i] <= 250) continue;
+      cell.hid += 1;
+      own.data[i] = 0;
+    }
+    ctx.putImageData(own, 0, 0);
+    const all = [...cells.values()];
+    if (all.every((c) => c.hid === c.ink)) return "all";
+    if (op.t === "text") return all.some((c) => c.hid === c.ink) ? "some" : "";
+    return ink.STROKES.has(op.t) && all.some((c) => c.hid * 4 >= c.ink) ? "some" : "";
+  }
+
+  //: The page as it may be kept in a file, only as far as it shows: a picture without its hidden part, a mark that is
+  //: hidden whole left out, and words or handwriting partly blacked out kept as the pixels still to be seen.
+  function shown(doc, env) {
+    const cover = env.canvas(doc.w * ink.RES, doc.h * ink.RES).getContext("2d", { willReadFrequently: true });
+    cover.setTransform(ink.RES, 0, 0, ink.RES, 0, 0);
+    const kept = [];
+    for (let i = doc.ops.length - 1; i >= 0; i -= 1) {
+      const op = doc.ops[i];
+      const above = doc.ops.slice(i + 1);
+      if (op.t === "pic") kept.unshift({ ...op, src: seen(op.src, op, above, env) });
+      else {
+        const mark = above.some((o) => ink.meets(ink.box(o), ink.box(op))) ? ink.alone(op, env) : null;
+        const hidden = mark ? strip(mark, cover, op) : "";
+        const left = hidden === "some" ? ink.taken(mark, env) : op;
+        if (hidden !== "all" && left) kept.unshift(left);
+      }
+      ink.paint(cover, op, env);
+    }
+    return { ...doc, ops: kept, under: doc.under && seen(doc.under, underBox(doc), doc.ops, env) };
+  }
+
   const HEX = /^#[0-9a-f]{6}$/i;
   const PICTURE = /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/;
   const MODES = new Set(["outline", "both", "fill"]);
@@ -181,6 +260,9 @@
     return out;
   }
 
+  //: An object's box as the board takes one: 20 at the least each way.
+  const placed = (b, z, [dx, dy] = [0, 0]) => ({ x: b.x, y: b.y, z, width: Math.max(20, Math.ceil(b.w) + dx), height: Math.max(20, Math.ceil(b.h) + dy) });
+
   //: The page as `POST /whiteboard/boards/{id}/paste` items, the paper behind as a plain sheet unless it is see-through. A
   //: picture's item carries its canvas in `pic`: the host uploads it and writes the address in.
   function boardItems(doc, highlighter) {
@@ -189,9 +271,10 @@
     const sketch = (data, z) => add({ sketch: { data: JSON.stringify(data), x: 0, y: 0, z } });
     if (doc.paper !== "none") sketch({ shape: "rect", color: doc.paper, width: 1, noStroke: true, fill: doc.paper, fillOpacity: 1, d: shapePath({ t: "rect", x: 0, y: 0, bw: doc.w, bh: doc.h }) }, 0);
     const later = [];
+    if (doc.under) later.push({ pic: doc.under, object: { kind: "image", ...placed(underBox(doc), 1), data: { alt: "The picture under a sketch" } } });
     doc.ops.forEach((op, i) => {
-      const z = i + 1;
-      const place = { x: op.x, y: op.y, z, width: Math.ceil(op.w) + (op.t === "text" ? 24 : 0), height: Math.ceil(op.h) + (op.t === "text" ? 16 : 0) };
+      const z = i + 2;
+      const place = placed(op, z, op.t === "text" ? [24, 16] : [0, 0]);
       if (op.t === "text") add({ object: { kind: "text", ...place, data: { content: op.text, color: op.c, font_size: Math.min(200, Math.round(op.s)) } } });
       else if (op.t === "pic") later.push({ pic: op.src, object: { kind: "image", ...place, data: { alt: "Part of a sketch" } } });
       else sketch(sketchData(op, highlighter), z);
@@ -200,5 +283,5 @@
     return items;
   }
 
-  Object.assign(ink, { writePng, readPng, pack, unpack, boardItems });
+  Object.assign(ink, { writePng, readPng, pack, unpack, shown, underBox, boardItems });
 })();

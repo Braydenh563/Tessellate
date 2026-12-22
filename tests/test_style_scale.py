@@ -882,7 +882,7 @@ LITERAL_HEIGHTS = {
     "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
     "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
     "07-whiteboard-misc.css": 37, "09-editor.css": 3, "board-lazy.css": 1,
-    "library-lazy.css": 29, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
+    "library-lazy.css": 28, "image-edit-lazy.css": 1, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")

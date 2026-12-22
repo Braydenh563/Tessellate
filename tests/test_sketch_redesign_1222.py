@@ -162,3 +162,25 @@ def test_a_stroke_is_never_fitted_out_from_under_the_pen():
     it took fitted the page again under the first stroke, which bent."""
     assert re.search(r"if \(S\.drag\) S\.refit = true;", PAD)
     assert "#sketch-card > button.panel-grip" in CSS
+
+
+def test_a_saved_sketch_opens_again_from_its_note():
+    """Save keeps the page inside the picture, the picture in the note offers Quick sketch, and the new picture takes the
+    old one's place as one undo step (`imageSaveNote`). The picture alone is what Download and Copy give."""
+    host = (JS / "sketch-host.js").read_text(encoding="utf-8")
+    layout = (JS / "image-layout.js").read_text(encoding="utf-8")
+    assert "S.host.save(await keptBlob()" in PAD and PAD.count("keptBlob()") == 2
+    kept = PAD[PAD.index("async function keptBlob()") :][:500]
+    assert "ink.shown(S.doc" in kept, "what the ink hides is taken out before the page is kept"
+    assert "ink.readPng(" in PAD[PAD.index("async function openPicture(") :][:300]
+    assert "ph:pencil-simple Draw on this picture" in layout and "SketchParts.inNote(put)" in layout
+    assert "imageSaveNote(img, target.id, { src: url })" in layout
+    assert "captionHint: null" in host[host.index("parts.inNote") :][:400], "the picture has its caption already"
+
+
+def test_a_notes_picture_controls_do_not_wait_for_the_library():
+    """The controls were in the Library's bundle, which loads on the way to the Library: a note's picture had neither its
+    size menu nor Draw until then."""
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert 'notePicture: ["/css/image-edit-lazy.css", "/js/image-layout.js"]' in entries
+    assert 'warmOnFirst(type, "li[data-id], [data-image-edit]", "notePicture")' in entries

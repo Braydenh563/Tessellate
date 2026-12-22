@@ -24,6 +24,7 @@
     contextMenu: (items, label, x, y, returnFocus) => openMenuAtPoint(items, label, x, y, returnFocus),
     wireHelp: (button, panel) => wireHelpPopover(button, panel),
     singleKeys: () => singleKeysOn(),
+    more: [{ label: "Open on a board", run: openOnBoard }],
     close: hideSketchOverlay,
   };
 
@@ -35,6 +36,46 @@
     if (!made.has(own)) made.set(own, { ...APP, ...own });
     return made.get(own);
   };
+
+  //: The picture as a form for `/media/upload`: the caller sends it, beside the step that Undo takes back.
+  parts.pictureForm = (blob) => {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const form = new FormData();
+    form.append("file", blob, `sketch-${stamp}.png`);
+    return form;
+  };
+
+  //: The host for a picture already in a note (image-layout.js `draw`): Save puts the new picture where the old one is.
+  //: `put(blob)` is false when the note was left as it was.
+  parts.inNote = (put) => ({
+    title: "Draw on a picture",
+    saveLabel: "Save to the note",
+    saveTitle: "Put this picture in the note in place of the one there",
+    captionHint: null,
+    more: [],
+    save: async (blob) => {
+      if (!(await put(blob))) throw new Error("The note was not changed. Download the sketch to keep it.");
+      toast("Saved to the note. Undo puts the earlier picture back.");
+    },
+  });
+
+  //: Open on a board: each mark an item of the board's own, on a new board, to carry on there (whiteboard-boards.js
+  //: `wbBoardWith`). The pad stays open with the sketch in it when that does not happen.
+  async function openOnBoard(sketch) {
+    if (!sketch.doc.ops.length && !sketch.doc.under) return toast("Draw something first.");
+    try {
+      const items = parts.ink.boardItems(sketch.doc, sketch.highlighter);
+      if (!(await ensureModule("boards"))) throw new Error(voiceLine("failed", "open the boards"));
+      for (const item of items.filter((i) => i.pic)) {
+        const blob = await new Promise((resolve) => item.pic.toBlob(resolve, "image/png"));
+        item.object.data.url = await wbInstances.outbox.upload(new File([blob], "sketch-picture.png", { type: "image/png" }));
+      }
+      const name = sketch.caption.slice(0, 100) || `Sketch: ${new Date().toLocaleDateString()}`;
+      return (await wbBoardWith(name, items)) && sketch.saved();
+    } catch (error) {
+      return toast(error.message || voiceLine("failed", "open the sketch on a board"), true);
+    }
+  }
 
   //: The pad hands over the finished picture (paper, picture and ink as one
   //: PNG) and the caption; a throw shows its message in the pad's status line.
@@ -51,14 +92,7 @@
     // exactly what dropping an image into the note editor already does, so
     // this is now the same path rather than a second one: the picture appears
     // inline in the note, in the gallery, and in `media_process`'s queue.
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    const form = new FormData();
-    form.append("file", blob, `sketch-${stamp}.png`);
-    const uploaded = await apiJson("/media/upload", {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-    });
+    const uploaded = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: parts.pictureForm(blob) });
     // The caption stays the note's own first line, it is what the person
     // typed and what the note is called. The image follows it.
     const entry = await apiJson("/entries", {

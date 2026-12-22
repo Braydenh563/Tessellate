@@ -71,9 +71,8 @@
     }
     if (pattern && doc.pattern !== "plain") ruled(ctx, doc);
     if (!doc.under) return;
-    const { width, height } = doc.under;
-    const k = Math.min(doc.w / width, doc.h / height);
-    ctx.drawImage(doc.under, (doc.w - width * k) / 2, (doc.h - height * k) / 2, width * k, height * k);
+    const b = parts.ink.underBox(doc);
+    ctx.drawImage(doc.under, b.x, b.y, b.w, b.h);
   }
 
   // The panel

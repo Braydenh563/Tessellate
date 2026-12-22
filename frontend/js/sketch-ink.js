@@ -460,6 +460,6 @@
   }
 
   Object.assign(parts, {
-    ink: { RES, STROKES, spBox, spSnap45, spLineEnds, spArrow, spBrushRing, spFloodMask, box, boxOf, union, holds, painted, touches, rub, erase, split, fit, tidy, paint },
+    ink: { RES, STROKES, spBox, spSnap45, spLineEnds, spArrow, spBrushRing, spFloodMask, box, boxOf, union, meets, holds, painted, alone, taken, touches, rub, erase, split, fit, tidy, paint },
   });
 })();

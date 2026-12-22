@@ -240,6 +240,15 @@
     return menu;
   }
 
+  //: A picture in a note a person can write in: drawing on it is the one thing done to it there (image-layout.js `draw`).
+  function lightboxNoteMenu(item, lb) {
+    const draw = () => {
+      lb.close();
+      item.draw();
+    };
+    return kebabMenu([{ label: "ph:pencil-simple Draw on this picture", title: "In Quick sketch, its marks kept", run: draw }, { label: "ph:image Copy image", title: "Put this picture on the clipboard", run: lb.copyPictureNow }], "More actions for this image");
+  }
+
   function lightboxMoreMenu(lb) {
 
     // **The AI/manage actions: gated on a media id, and only ever visible
@@ -451,7 +460,7 @@
       // `/media/{id}/caption` or `/media/{id}` DELETE would act on whatever
       // media row happens to share that number, or 404. This menu is media-
       // actions only; `item.kind` is how a document identifies itself.
-      moreMenu = item.id && !item.kind ? (item.private ? lightboxPrivateMenu(item, lb) : buildMoreMenu(item)) : null;
+      moreMenu = item.id && !item.kind ? (item.private ? lightboxPrivateMenu(item, lb) : buildMoreMenu(item)) : item.draw ? lightboxNoteMenu(item, lb) : null;
       if (moreMenu) lb.topActions.insertBefore(moreMenu, lb.closeBtn);
     };
   }
