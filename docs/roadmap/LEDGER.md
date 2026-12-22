@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 111 | 1 | 8 | 61 | 112 |
-| all | 0 | 170 | 8 | 10 | 233 | 178 |
+| general | 0 | 112 | 1 | 8 | 62 | 113 |
+| all | 0 | 171 | 8 | 10 | 234 | 179 |
 
 ## Dispatch
 
@@ -223,7 +223,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s
 - [ ] **L-general-3270** `general` open, S: Find anything does not find a number typed without its comma ("18500" misses "$18,500"). From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/search/literal.py:1; GET /search?q=18500 returned [] on 2026-12-22
 - [ ] **L-general-3271** `general` open, S: "tonight at 1" and "at 1 tonight" are read as 13:00 today, not 1am. From hub 13 audit work, 2026-12-22. Evidence: src/tessellate/ai/recognise.py:699; said at 10:00 on 2026-12-22, due 2026-12-22 13:00
-- [ ] **L-general-3301** `general` open, M: The desktop companion turns wrongly and floats when it lands (w-landing-1222). From owner 2026-12-22.
 - [ ] **L-general-3302** `general` open, M: Nicknames for contacts: Also called (w-nicknames-1222). From owner 2026-12-22.
 - [ ] **L-general-3303** `general` open, M: Promise and gift notes: reading and filing (w-gifts-1222). From owner 2026-12-22.
 - [ ] **L-general-3304** `general` open, M: Slow presses: style and layout after the handlers (w-lag-1222). From owner 2026-12-22.
@@ -248,6 +247,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
+- [ ] **L-general-3712** `general` open, M: Companion thrown on a phone-width window: the next beat sends it off the place it landed; the landing should pick a place it may keep. From throwsettle1402.js (w-landing-1222). Evidence: 390x844, You, dashboard: 6 of 7 throws leave their landing within 0.6 s, up to 700 px (placeNameMarkBuddy from nameMarkBuddyBeat); the same before this work; 1280x720: 1 of 7, 183 px
+- [ ] **L-general-3713** `general` open, S: Companion hanging from the top bar stays over a note's words after a tab change (2170 px2 at 1440x900), and moves by a fade on some tab changes: perchtext fails. From perchtext.js (w-landing-1222). Evidence: scratchpad/ui-sweeps/perchtext.js fails on aad67701 too; not in the gate's list or stable.txt
 
 ## Owner calls
 
@@ -483,6 +484,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2760** `general` blocked-hardware, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows
 - [ ] **L-general-2901** `general` blocked-hardware, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here
 - [ ] **L-general-3530** `general` blocked-hardware, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle
+- [ ] **L-general-3711** `general` blocked-hardware, S: Real Windows, desktop companion's landing: turn it on (Settings, Companion, on the desktop). (1) Drag it to the top of the screen, let go still: it touches the taskbar with its feet and stays on it. (2) Fling it up and sideways, soft then hard, ten times: it lands on the part that hits first, turns once the short way, is up within 3 s, no gap to the taskbar. (3) Same onto a window's top edge, and with the taskbar hidden (screen's bottom). (4) Catch it mid-fall and let go again. (5) Repeat 1 and 2 at 150% and 200% scale and at its smallest and largest size, then with Windows animations off (no tumble). Film any gap or wrong turn at 60 fps. From L-general-3301 (w-landing-1222). Evidence: stepped with a fixed clock only: tests naming the desk landing and tests/test_companion_ground_contact_1222.py; needs real Windows
 
 ## Plan session briefs
 
