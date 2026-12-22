@@ -289,6 +289,10 @@
 .notif-blocked {
   flex-wrap: wrap;
 }
+/* A browser's name belongs to the steps under it: a step to them, two to the browser before. */
+.notif-steps ol {
+  margin-block-start: calc(var(--space-1) - var(--space-4));
+}
 .notif-blocked > .notif-say {
   flex: 1 1 6rem;
 }
@@ -385,6 +389,7 @@ li.priority-low .reminder-text {
 #reminder-groups .entry-actions {
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-self: center;
   opacity: 1;
   align-items: center;
   margin-block: calc((1.4 * var(--text-md) - max(var(--button-min-h), var(--target-min))) / 2);

@@ -175,7 +175,7 @@
 }
 #appearance-panel .setting-label > span > .setting-scope,
 #appearance-panel .setting-label > span > .setting-reset,
-#appearance-panel .setting-label > span > .icon-only,
+#appearance-panel .setting-label > span:not(.setting-hint-row) > .icon-only,
 #appearance-panel .setting-hint-row > .setting-scope,
 #appearance-panel .setting-hint-row > .setting-reset {
   margin-inline-start: var(--space-2);
@@ -495,7 +495,7 @@
     width: auto;
   }
   #appearance-panel .setting-label > span > .graph-help-toggle {
-    margin-block: calc(var(--space-1) - var(--space-4));
+    margin-block: calc(var(--space-1) - var(--space-4)) calc(var(--space-1) - var(--space-2));
   }
 }
 #appearance-panel .settings-group :where(p):is(#task-history-box > p, .job-runs-never),

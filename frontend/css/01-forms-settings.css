@@ -3757,7 +3757,7 @@ html.modal-open body {
 }
 .log-list {
   list-style: none;
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding: var(--space-3);
   overflow-y: auto;
   font-family: ui-monospace, Consolas, monospace;
@@ -6487,7 +6487,7 @@ select {
 /* Beside the setting's name, in the line of its words. */
 #settings-modal .setting-label > span > .setting-scope,
 #settings-modal .setting-label > span > .setting-reset,
-#settings-modal .setting-label > span > .icon-only,
+#settings-modal .setting-label > span:not(.setting-hint-row) > .icon-only,
 #settings-modal .setting-hint-row > .setting-scope,
 #settings-modal .setting-hint-row > .setting-reset {
   margin-inline-start: var(--space-2);

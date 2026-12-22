@@ -519,7 +519,7 @@
     const grip0 = !st.grip || !st.grip.isConnected || st.grip.parentElement !== panel;
     const pinned = head0 && panelPinned(panel);
     const cs = grip0 && getComputedStyle(panel);
-    const pad = cs && [parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingBottom) || 0];
+    const pad = cs && [parseFloat(cs.paddingRight) || 0, parseFloat(cs.paddingBottom) || 0, /flex|grid/.test(cs.display) ? parseFloat(cs.rowGap) || 0 : 0];
     if (!panel.classList.contains("panel-movable-on")) {
       if (panelFull(panel)) { st.skip = true; return; }
       //: Not laid out yet (a panel touched while hidden): adopt it next time.
@@ -593,12 +593,15 @@
   //: and sticky `bottom`, capped at the grip's own size so a deep padding does
   //: not float it. Cards differ (20 by 16 on `.card`, 12.8 on a popup, 0 on the
   //: palette), which is why the CSS cannot say it.
-  function panelGripRoom(grip, [right, bottom]) {
+  function panelGripRoom(grip, [right, bottom, gap]) {
     //: The grip is at least 1.75rem, 25.4px at the 14.5px Small root: a padding under that never needs its size,
     //: which would lay the panel out again (L-ui-modernisation-265).
     const size = Math.max(right, bottom) > 25 ? grip.offsetHeight || 28 : 28;
     const cap = (v) => Math.max(0, Math.min(v, size));
     const pb = cap(bottom);
+    //: A panel that spaces its children by a gap would put one more over the grip's row; a sheet that pulls the
+    //: grip up itself (graph-lazy, utilities-lazy) has counted it.
+    if (gap && !parseFloat(getComputedStyle(grip).marginTop)) grip.style.marginTop = `${-gap}px`;
     grip.style.marginRight = `${-cap(right)}px`;
     grip.style.marginBottom = `${-pb}px`;
     grip.style.bottom = `${-pb}px`;

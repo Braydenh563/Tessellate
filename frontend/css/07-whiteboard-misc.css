@@ -1948,6 +1948,7 @@ dialog[data-panel-moved]::backdrop {
   color: inherit;
 }
 .space-dialog input[type="text"] {
+  display: block; /* inline, its margin and the next label's added up */
   width: 100%;
 }
 /* **At the right edge, which is what the markup has been asking for.** Every
@@ -1961,6 +1962,12 @@ dialog[data-panel-moved]::backdrop {
   justify-content: flex-end;
   margin-top: var(--space-5);
   gap: var(--space-2);
+}
+/* In a dialog laid out as a column with a gap, the gap is the space over the row. */
+.dash-widgets-dialog > .space-dialog-actions,
+.note-picker-panel > .space-dialog-actions,
+.extract-card > .space-dialog-actions {
+  margin-top: 0;
 }
 /* A third action (Manage templates, Choose a file) is quiet and waits at the start; the lone bordered secondary and the one filled button stay at the end. */
 .space-dialog-actions > .quiet:first-child {
@@ -1977,10 +1984,10 @@ dialog[data-panel-moved]::backdrop {
   margin-top: var(--space-2);
 }
 
-/* The Private switch card sat flush on the picker grid (0px, owner 2026-11-22 on #257): the same
-   section gap as a Settings group's. */
+/* The Private switch card sat flush on the picker grid (0px, owner 2026-11-22 on #257): the step
+   every field of the dialog keeps. */
 .space-icon-picker + input[type="hidden"] + .space-private-row {
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
 }
 
 /* **The card is bounded, so the feed scrolls inside it** (TIMELINE_PLAN Phase
@@ -2624,6 +2631,7 @@ dialog[data-panel-moved]::backdrop {
      sideways the moment the list grows past one screenful. */
   scrollbar-gutter: stable;
   padding-right: var(--space-2);
+  margin-inline-end: calc(-2 * var(--space-2)); /* the gutter and its room hang in the card's padding: rows end where the search box does */
 }
 .dash-widgets-group-label {
   margin: var(--space-5) 0 var(--space-2);

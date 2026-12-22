@@ -1293,7 +1293,7 @@
   }
   /* The '?' keeps its 44px reach without opening the lines of a name that wraps. */
   #settings-modal .setting-label > span > .graph-help-toggle {
-    margin-block: calc(var(--space-1) - var(--space-4)); /* a step short of the row's padding, so the hairline stays clear */
+    margin-block: calc(var(--space-1) - var(--space-4)) calc(var(--space-1) - var(--space-2)); /* a step clear of the hairline over it and of the field under it */
   }
 }
 /* A closing or lead line inside a list or a sub-group is the size every other line under a heading is. */

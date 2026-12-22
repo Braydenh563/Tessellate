@@ -359,8 +359,10 @@ async function sweep(W) {
     const t = Date.now();
     const run = () => page.evaluate(([root, too]) => { const r = root || document.body; return [...window.__gaps.audit(r), ...(too ? window.__gaps.rings(r) : [])]; }, [handle, rings]);
     let list = await run();
-    if (list.length) {
-      await wait(250);
+    //: The second look is late enough for a stylesheet of its own to have come (the Notes folds).
+    for (const ms of [250, 1500]) {
+      if (!list.length) break;
+      await wait(ms);
       const k = (f) => `${f.kind}${f.dir}${f.a}${f.b}${f.in}`;
       const again = new Set((await run()).map(k));
       list = list.filter((f) => again.has(k(f)));
@@ -482,6 +484,8 @@ async function sweep(W) {
   const opened = async (v) => {
     await page.evaluate(() => { window.closeSettingsModal && !document.getElementById('settings-modal').classList.contains('hidden') && closeSettingsModal(); }).catch(() => {});
     await v.open();
+    //: A panel in a script of its own opens when that has loaded, however long the machine takes.
+    if (v.layer) await page.waitForFunction(() => window.__gaps.layers().length, null, { timeout: 8000, polling: 100 }).catch(() => {});
     await wait(v.wait || 700);
   };
   const unfold = (root) => page.evaluate((sel) => { for (const d of (document.querySelector(sel) || document.body).querySelectorAll('details:not([open])')) if (d.checkVisibility()) d.open = true; }, root || '.tab-page.active, .tab-page:not(.hidden)');

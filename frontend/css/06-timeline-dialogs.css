@@ -881,10 +881,7 @@
    caution rather than an error: the log is working, it is just not the whole
    story, and a red banner would read as a fault in the app being diagnosed. */
 .log-dropped {
-  /* Measured live during a spacing audit: no margin-top meant this sat
-     flush against the toolbar row above it (0px gap) whenever it's
-     actually shown (dropped log lines during this session). */
-  margin: var(--space-3) 0 var(--space-3);
+  margin: 0 0 var(--space-4); /* the toolbar over it brings its own */
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--warn) 12%, transparent);

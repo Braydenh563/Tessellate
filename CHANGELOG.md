@@ -8,6 +8,10 @@ project follows a "waves and phases" development history (see the milestones
 - Help popovers: opening a section inside one no longer runs its lines out of the box; it is placed again for its new height.
 - Reminders at large text: a row's buttons wrap instead of covering its words, and a long date wraps with them.
 - An open document in a narrower window: Focus mode, help and More stand apart; they touched.
+- Settings on a phone: a setting's name sits nearer its own field than the line above it.
+- Reminders: the buttons that come in beside a reminder are centred in its row; they sat 1px under the line above.
+- Activity panel: the tabs, the headings and the empty line start on one edge, and an opened row's text starts under its title.
+- Dialogs: New space spaces its fields evenly, and Widgets, Attach and Extract notes no longer leave a double gap over their buttons.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
