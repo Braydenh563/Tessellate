@@ -146,3 +146,11 @@ def test_new_code_file_has_a_blank_file_first():
     block = source[start : source.index("// DOC-UNTITLED-END", start)]
     out = subprocess.run(["node", "-e", block + BLANK], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [True, True, False, "untitled.py", "untitled 3.py"]
+
+
+def test_a_phones_gutter_is_the_number_column():
+    """Four lanes took 108 of 390px: the breakpoint and problem lanes lie over the numbers and the fold lane goes."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    block = css[css.index("**A phone's gutter is the number column**") :][:1600]
+    assert ".cm-gutter:is(.cm-debug-gutter, .cm-gutter-lint) {\n    position: absolute;" in block
+    assert "content: none;\n    background: var(--error-soft);" in block

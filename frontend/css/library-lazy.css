@@ -14774,6 +14774,50 @@ i.wb-library-item-thumb {
   }
 }
 
+/* **A phone's gutter is the number column** (audit a3: four lanes took 108 of 390px). The breakpoint and problem lanes
+   lie over the numbers, so a tap on a number sets a breakpoint, its dot beside the figure, and a problem tints it. The
+   fold lane goes. */
+@media (pointer: coarse) and (max-width: 819.98px) {
+  /* Not `display: none`: the library's own `.cm-gutter` is `display: flex !important`. */
+  .doc-editor .cm-editor .cm-gutters .cm-foldGutter {
+    width: 0;
+    visibility: hidden;
+    overflow: hidden;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-lineNumbers .cm-gutterElement {
+    min-width: var(--target-min);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter:is(.cm-debug-gutter, .cm-gutter-lint) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: var(--target-min);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-debug-gutter {
+    z-index: 2;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-debug-gutter .cm-gutterElement {
+    justify-content: flex-start;
+    padding-inline-start: var(--space-1);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint {
+    pointer-events: none;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint .cm-gutterElement {
+    padding: 0;
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint .cm-lint-marker {
+    display: block;
+    width: 100%;
+    height: 100%;
+    content: none;
+    background: var(--error-soft);
+  }
+  .doc-editor .cm-editor .cm-gutters .cm-gutter-lint .cm-lint-marker-warning {
+    background: var(--warn-soft);
+  }
+}
+
 /* On a phone the lane keeps its 44px from the first paint (L-documents-286):
    it used to collapse until a breakpoint or the run panel appeared, so the
    first Run moved the code from x=85 to x=129 and cut its width by 44px. */
