@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: `ai/llama_server.py`'s health check is listed as loopback in the egress and outbound guards.
 - Tests: the caret readout (line ending suffix), the slides row (`docSyncExportRows`) and the stream-mode table pins follow the code.
 - Tests: the document save and conflict harnesses stub `docEolApply`, which the save now calls.
 - Companion: two functions were both named nameMarkBuddySettle; the resting-choice one is renamed, and its pins follow the words measure it now uses.
