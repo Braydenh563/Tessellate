@@ -499,7 +499,11 @@ function showNotesSection(name, { focus = false } = {}) {
     //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.
     ensureModule("library");
   }
-  if (name === "writing-room") draftSaveMenuInit(); else if (name === "ask") askReloadAnswer();
+  if (name === "writing-room") {
+    draftSaveMenuInit();
+    //: The split button's sheet is the Library's: without it Save and its caret stood apart until a box was clicked.
+    ensureModule("library");
+  } else if (name === "ask") askReloadAnswer();
   //: Questions (row 7) re-reads its list each time it is shown.
   if (name === "questions") {
     initQuestionsView();

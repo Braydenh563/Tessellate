@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Writing room: Draft stands at the end of the brief it runs, level with Save as note, and Copy, Insert and Save wait for a draft, so an empty desk has one filled button; the boxes and feet of the two panes share rows (the 100px gap under the thoughts where they stack is gone); quick starts are one scrolling line; Use notes has a row with its chips; Tags is Capture's field; the bar is one row on a phone (the model is in its More menu); Save and its caret stay joined on a fresh page (owner, 2026-12-22).
 - Capture: the box's tools (Template, Attach files, From library, Sketch, Dictate, Improve) sit at the box's foot beside Clear and the count; Tags and Filing are two fields side by side, each under its own label, stacked on a narrow card; where the note files, Private, Save as draft and Save share one row ending at the card's edge (owner, 2026-12-22).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

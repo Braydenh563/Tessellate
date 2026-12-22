@@ -2594,10 +2594,7 @@ dialog[data-panel-moved]::backdrop {
    about `!important`, not because the two are different. */
 .ask-composer > #draft-instruction,
 .ask-composer > #draft-instruction:focus,
-.ask-composer > #draft-instruction:focus-visible,
-.ask-composer > #draft-tags,
-.ask-composer > #draft-tags:focus,
-.ask-composer > #draft-tags:focus-visible {
+.ask-composer > #draft-instruction:focus-visible {
   flex: 1 1 auto;
   min-width: 0;
   outline: none;
@@ -3882,13 +3879,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   flex: 0 0 auto;
 }
 
-.draft-controls > button.ghost {
-  order: 1;
-  flex: 0 0 auto;
-}
-
-.draft-controls > button:not(.ghost) {
-  order: 3;
+.draft-controls > button {
   flex: 0 0 auto;
 }
 /* One height for everything on a field row. Reported directly, and not only
@@ -4812,10 +4803,6 @@ rect.board-minimap-card,
      the point it happens, rather than adding a second, competing rule. */
   .draft-columns {
     grid-template-columns: 1fr;
-  }
-  /* One column: the boxes are not beside each other, so the foot keeps its own height. */
-  .draft-columns:has(#draft-versions:not(.hidden)) .draft-foot {
-    min-height: calc(3 * var(--control-h) + 2 * (2 * var(--space-2) + 2px) + 2 * 0.4rem);
   }
   /* The attach row is a label, a select and five labelled buttons in about
      675px. Re-merging it with the commit row below is the one fix ruled out:
@@ -10091,12 +10078,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    Three of those four are wrapped, and the reason is the same in each: the
    free-text input declares no basis, so it holds its full intrinsic width and
    pushes whatever follows it onto the next line instead of giving up space.
-   A control that can shrink is the one that should.
-   The order is the other half. Both rows lead with their primary - "Draft
-   it" and "Save as note" are the first children - so the eye finds the
-   irreversible action first and the row reads right-to-left. `order` puts
-   the quiet actions first, the input in the middle taking the slack, and the
-   one filled button at the far end, without moving a line of markup. */
+   A control that can shrink is the one that should. */
 .draft-controls {
   display: flex;
   flex-wrap: wrap;
@@ -10226,7 +10208,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    compress instead of wrapping; the input is still the widest thing in it at
    both widths measured. */
 .draft-controls > input[type="text"] {
-  order: 2;
   flex: 1 1 6rem;
   min-width: 0;
 }
@@ -13190,10 +13171,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    choice about the surface, not the request). On a phone the header has no
    room for it beside its buttons: measured at 390, the Writing room
    dock's picker and Ask's History button were pushed off screen. Below 600
-   the picker takes its own full-width line under the header's buttons. */
+   Ask's picker takes its own full-width line under the header's buttons; the
+   Writing room's leaves the bar, one row, and is "Model for this feature" in
+   its More menu. */
 @media (max-width: 599.98px) {
-  #ask .ask-header-actions > .select-shell:has(#ask-feature-model),
   [data-dock-name="writing-room"] .dock-actions > .select-shell:has(#draft-feature-model) {
+    display: none;
+  }
+  #ask .ask-header-actions > .select-shell:has(#ask-feature-model) {
     order: 9;
     flex: 1 1 100%;
     min-width: 0;

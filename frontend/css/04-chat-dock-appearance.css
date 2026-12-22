@@ -3556,12 +3556,14 @@ span > .chip {
      beside it ran on. Stretched, both columns are the row's height and the
      boxes take the slack (below), which is where the space was wanted. */
   align-items: stretch;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .draft-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: var(--space-2);
   min-width: 0;
   /* The column's own control height, so the status line below can hold one
      without repeating the number. `.draft-controls` declares the same value
@@ -3574,40 +3576,65 @@ span > .chip {
    textareas were `rows="7"` and `rows="14"`, 189.2px and 330.3px measured,
    which is a fallback rather than a decision and never matched either the
    column or each other. The floor is four lines, the same reasoning as the
-   capture box's own `min-height`, and the pair below is what makes the two
-   footers equal so the two boxes end up equal too. */
+   capture box's own `min-height`. */
 .draft-column textarea {
   resize: vertical;
   flex: 1 1 auto;
-  min-height: 11rem;
+  min-height: max(11rem, 24vh);
   /* The app's textarea margin made a bare box 9.6px shorter than its mounted editor surface (no
      margin), so a focused thoughts box stood 294.8 beside a 285.2 draft (L-documents-73, real model). */
   margin: 0;
 }
 
-/* **The thoughts footer is as tall as the draft's, so the two boxes end on one line** (L303, L326:
-   measured at 1440x900 with both boxes mounted, the thoughts box was 326.8px and the draft box
-   294.8px, 32px apart, 65px with a model connected and the rule line hidden). The draft side stacks
-   two `.ask-composer` rows (refine, tags) and the actions: three controls, two rows' padding and
-   border, two gaps. The thoughts side has fewer lines, so its footer is held to that height and the
-   spare room sits under its status line, not between the box and its controls. */
+/* **The two boxes end on one line, and so do the two feet** (L303, L326, L888): head, box and foot are
+   three rows of `.draft-columns` both panes stand on (subgrid), so a foot with less in it is as tall as
+   the other and neither height is written down. Draft sits at the end of its foot, level with Save. */
+.draft-body,
 .draft-foot {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  min-height: calc(3 * var(--control-h) + 2 * (2 * var(--space-2) + 2px) + 2 * 0.4rem);
+  min-width: 0;
 }
 
-/* Each column's footer is two rows of the same heights: one optional field
-   (the AI instruction, the note's tags) then one line of actions. The status
-   line holds a control's height whether or not it has anything to say, so a
-   message arriving cannot shorten the box above it, and the two columns stay
-   level. */
-#draft-status {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-h);
+.draft-run-row {
+  flex-wrap: nowrap;
+  margin-top: auto;
+}
+.draft-run-row > p {
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
+}
+/* The line is a status or, with nothing to say, what the writer does by rule. */
+.draft-run-row > #draft-status:empty {
+  position: absolute;
+}
+#draft-status:not(:empty) + .draft-rule-line {
+  display: none;
+}
+/* A ghost starts its word where the fields above start their edge. */
+.draft-controls.draft-from-row {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+.draft-from-row > #draft-add-source {
+  padding-inline-start: 0;
+}
+.draft-from-row > .draft-sources {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.draft-run-row > button {
+  flex: 0 0 auto;
+}
+/* Nothing said and a model connected: Draft still ends the row. */
+.draft-run-row > #draft-cancel {
+  margin-left: auto;
+}
+.draft-run-row > #draft-cancel.hidden + #draft-compose {
+  margin-left: auto;
 }
 
 /* The instruction and the button that reads it are one surface, the
@@ -3639,11 +3666,9 @@ span > .chip {
    caret under its label; blur put it all back. Measured, then fixed. */
 .draft-refine-row.ask-composer > #draft-instruction,
 .draft-refine-row.ask-composer > #draft-instruction:focus,
-.draft-refine-row.ask-composer > #draft-instruction:focus-visible,
-.draft-tags-row.ask-composer > #draft-tags,
-.draft-tags-row.ask-composer > #draft-tags:focus,
-.draft-tags-row.ask-composer > #draft-tags:focus-visible {
+.draft-refine-row.ask-composer > #draft-instruction:focus-visible {
   flex: 1 1 6rem;
+  text-overflow: ellipsis;
 }
 
 /* The draft's actions end at the box's right edge, as the left column's Draft
@@ -3690,16 +3715,6 @@ span > .chip {
   }
 }
 
-/* The tags row's label is inside the surface, the way `.ask-composer-icon` is
-   in the Ask row: a word rather than a glyph, since "Tags" is not something an
-   icon says unambiguously. Its own width, not the capture form's 7rem label
-   column, because there is one label here and nothing under it to line up
-   with. */
-.draft-field-label {
-  flex: 0 0 auto;
-  padding-inline: var(--space-2);
-}
-
 /* Same control-height fix as `.capture-field-row` (07-whiteboard-misc.css):
    `Draft`/`Save as note` (40px), their `.ghost` neighbours (42px) and the
    instruction/tags inputs (45.19px, the global form-field rule) measured as
@@ -3738,9 +3753,13 @@ span > .chip {
    sit: `.library-chip` for the chips, `.chip` for a fact about the request,
    `.draft-controls`' own control height for the strip. Nothing here draws a
    new shape. */
+.draft-quickstarts > .library-chip {
+  flex: 0 0 auto;
+}
 .draft-quickstarts {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
   /* `.library-chip` takes its height from `--control-h`, and this row sits
@@ -3847,11 +3866,6 @@ span > .chip {
   min-height: var(--control-h);
   overflow-x: auto;
   scrollbar-width: none;
-}
-
-/* Side by side only: 08-consistency.css resets it in its 72rem one-column query (no new breakpoint). */
-.draft-columns:has(#draft-versions:not(.hidden)) .draft-foot {
-  min-height: calc(3 * var(--control-h) + 2 * (2 * var(--space-2) + 2px) + 3 * 0.4rem + var(--control-h));
 }
 
 .draft-versions-label {
@@ -5714,64 +5728,6 @@ input.doc-title-input:focus-visible {
    a rail open and fine at 820 without one (INBOX 694). The layout follows
    the dock's own width now, `@container chat-dock` at the end of
    10-responsive.css. */
-
-/* ============ THE WRITE WITH AI ROW, ON A NARROW COLUMN ==================
-   Reported: "when I clcik on the text box in the 'write with ai' subtab, the
-   structure goes all funky", with before and after pairs showing Undo, the
-   hint and Draft it on one row and then stacked.
-
-   **The focus is not what does it, and that is worth writing down.** Measured
-   at 1440, 1200, 1024, 900 and 820, in all four appearance settings (default,
-   Large text, Spacious, both), before and after clicking into the draft box:
-   the compose row is one line and 55px in every one of those twenty
-   measurements, focused or not. What does break it is width. At 390 the row
-   wraps to two lines and 103px, because an input, Stop, Undo and Draft it do
-   not fit a phone column.
-
-   So this is the phone fix rather than a focus fix, and it is the same shape
-   the chat composer already takes there: the field gets its own line and the
-   actions share the next, deliberately, rather than flex wrapping wherever it
-   happens to run out. An arbitrary wrap is what "funky" describes.
-
-   **449.98, not the 599.98 this app uses elsewhere, and the difference was
-   measured.** The usual phone breakpoint would also have taken the row apart
-   at 500, where it measured one line and 55px and needed no help: a regression
-   bought with a rule meant as a fix. It wraps on its own at 390 and not at
-   500, so the deliberate stack starts between them.
-
-   At 360 and 320 the two buttons still take a line each, so the row is three
-   bands rather than two. `flex: 1 1 0` on them was tried and measured: it
-   changed nothing at either width, so it is not here. Three deliberate bands
-   at phone widths is where this was left; the remaining question is why the
-   buttons will not share a line, and it is in agent-remaining. */
-@media (max-width: 449.98px) {
-  .draft-refine-row.ask-composer {
-    flex-wrap: wrap;
-  }
-
-  .draft-refine-row.ask-composer > #draft-instruction {
-    flex: 1 1 100%;
-    min-width: 0;
-    order: -1;
-  }
-
-  .draft-refine-row.ask-composer > button {
-    flex: 1 1 auto;
-  }
-
-  /* The tags field and its label, likewise: a label that sits beside its input
-     on a desktop column has nowhere to sit on a phone, and the caret dropping
-     to a second line under the word "Tags" is the second half of the report's
-     screenshots. */
-  .draft-tags-row {
-    flex-wrap: wrap;
-  }
-
-  .draft-tags-row > input {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-}
 
 /* --- the guided tour (DESIGN.md, "A guided tour step") -------------------------
    Three elements, three jobs, and keeping them apart is what makes the dim a

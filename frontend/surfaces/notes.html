@@ -302,7 +302,7 @@ Link to another note with [[its first few words]]."></textarea>
               <label for="entry-tags" class="capture-field-label">Tags</label>
               <div class="capture-field-row">
                 <input id="entry-tags" type="text" autocomplete="off"
-                  placeholder="Optional, comma separated (e.g. joke, work)">
+                  placeholder="Optional, e.g. joke, work">
               </div>
               <!-- A debounced read of the draft, before it is saved: press a chip to add its tag. Hidden until there is enough text to ask about. -->
               <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
@@ -348,7 +348,7 @@ Link to another note with [[its first few words]]."></textarea>
   it's right. The draft lives in the browser until you save it. -->
         <section class="card" id="writing-room">
           <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274). Before: ten controls in three heights, no dock, two filled buttons on one card, no quick starts,
-  no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar now; "Draft" is the single primary. -->
+  no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar; each pane ends in its own action, Draft under the thoughts and Save under the draft (owner, 2026-12-22). -->
           <div class="dock" data-dock-name="writing-room" role="toolbar"
             aria-label="Writing room controls">
             <div class="dock-identity">
@@ -371,8 +371,6 @@ Link to another note with [[its first few words]]."></textarea>
               <select id="draft-feature-model" class="small-select feature-model-select"
                 aria-label="Model for the Writing room"
                 title="Model that writes here" aria-description="The model that writes here, the same choice as the Writing room row in Settings, Models"><option value="">Inherited</option></select>
-              <button id="draft-cancel" class="ghost hidden" type="button"
-                title="Stop Atlas" aria-description="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
               <button id="draft-undo" class="ghost small" type="button" disabled
                 title="Nothing to undo yet"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
               <details class="doc-dock-menu dock-menu dock-more" id="draft-more-menu">
@@ -406,7 +404,6 @@ Link to another note with [[its first few words]]."></textarea>
                     title="Clear the desk" aria-description="Clear the desk: the thoughts, the draft and its earlier versions"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Discard this draft</button>
                 </div>
               </details>
-              <button id="draft-compose"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft</button>
             </div>
           </div>
           <div class="help-body hidden" id="draft-help-body" role="dialog" aria-label="What is this?">
@@ -439,8 +436,8 @@ Link to another note with [[its first few words]]."></textarea>
   what to write and a first line of thoughts; nothing runs until
   Draft is pressed. Built in app.js from one table so the chips and
   what they do cannot drift apart. -->
-          <div class="draft-quickstarts" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
-          <!-- **Four rows across two columns, the same row meaning the same in both** (a label, the box, one optional field, one line of actions); the boxes stretch (`flex: 1`), so neither leaves dead space. -->
+          <div class="draft-quickstarts edge-fade scroll-row" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
+          <!-- **Three rows across two columns** (`.draft-columns`, subgrid): the head, the box, the foot, so the two boxes and the two feet line up whatever each foot holds. -->
           <div class="draft-columns">
             <div class="draft-column">
               <div class="row space-between draft-column-head">
@@ -452,12 +449,13 @@ Link to another note with [[its first few words]]."></textarea>
                   <span id="draft-thoughts-count" class="muted"></span>
                 </span>
               </div>
-              <textarea id="draft-thoughts" data-autocorrect rows="7"
-                placeholder="Just get it down, order doesn't matter"></textarea>
+              <div class="draft-body">
+                <textarea id="draft-thoughts" data-autocorrect rows="7"
+                  placeholder="Just get it down, order doesn't matter"></textarea>
+              </div>
               <!-- **What to write, in what voice, at what length, from what.**
-  Three selects and an adder, the same shapes the chat dock's
-  own strip under its composer uses, rather than four controls
-  invented here. Each of these used to be something you had to
+  The same shapes the chat dock's own strip under its composer
+  uses, rather than controls invented here. Each of these used to be something you had to
   type into a free-text instruction and hope for. -->
               <div class="draft-foot">
               <div class="row draft-controls draft-desk-controls">
@@ -518,18 +516,26 @@ Link to another note with [[its first few words]]."></textarea>
                 </select>
                 <select id="draft-guide" class="small-select" aria-label="Writing guide"
                   title="Writing guide for this draft"><option value="">No writing guide</option></select>
-                <button id="draft-add-source" class="ghost small" type="button"
-                  title="Write from your notes" aria-description="Write from notes you already have, up to six of them"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Use notes</button>
               </div>
-              <!-- One chip per note handed to the drafter, each removable: a
-  chip is a fact about this request, and the X is how you take
-  the fact back. -->
-              <div class="row draft-sources hidden" id="draft-sources"
-                aria-label="Notes this draft is written from"></div>
-              <!-- One line on what the writer does with no model, shown only
-  then (writing-desk.js `syncDraftGate`). -->
-              <p id="draft-rule-line" class="muted draft-rule-line hidden">With no model the writer works by rule: tidy, notes by date, bullets and prose, plain or formal, diagrams.</p>
-              <p id="draft-status" class="status" role="status"></p>
+              <!-- What it is written from: the adder, then one chip per note
+  handed over. A chip is a fact about this request, and its X is
+  how you take the fact back. -->
+              <div class="row draft-controls draft-from-row">
+                <button id="draft-add-source" class="ghost" type="button"
+                  title="Write from your notes" aria-description="Write from notes you already have, up to six of them"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Use notes</button>
+                <div class="row draft-sources hidden" id="draft-sources"
+                  aria-label="Notes this draft is written from"></div>
+              </div>
+              <!-- What the last pass said, then Draft, the desk's primary, at the
+  end of the brief it runs. With no model and nothing said, the line is
+  what the writer does by rule (writing-desk.js `syncDraftGate`). -->
+              <div class="row draft-controls draft-run-row">
+                <p id="draft-status" class="status" role="status"></p>
+                <p id="draft-rule-line" class="muted draft-rule-line hidden">With no model the writer works by rule: tidy, bullets, prose, plain, formal, diagrams.</p>
+                <button id="draft-cancel" class="ghost hidden" type="button"
+                  title="Stop Atlas" aria-description="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+                <button id="draft-compose" type="button"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft</button>
+              </div>
               </div>
             </div>
             <div class="draft-column">
@@ -551,6 +557,7 @@ Link to another note with [[its first few words]]."></textarea>
                   <span id="draft-count" class="muted"></span>
                 </span>
               </div>
+              <div class="draft-body">
               <!-- Open while a pass runs and closed once it lands: the
   thinking is worth watching and not worth keeping. -->
               <div id="draft-thinking" class="hidden"></div>
@@ -570,6 +577,8 @@ Link to another note with [[its first few words]]."></textarea>
   the vendored Mermaid like a document's); the box above keeps
   the source, which is what a save keeps. -->
               <div id="draft-diagram" class="draft-diagram hidden" role="img" aria-label="Diagram preview"></div>
+              </div>
+              <div class="draft-foot">
               <div class="row draft-versions hidden" id="draft-versions"
                 aria-label="Earlier drafts"></div>
               <!-- The refine field and the button that reads it are one
@@ -584,31 +593,30 @@ Link to another note with [[its first few words]]."></textarea>
                 <button id="draft-refine" class="ghost" type="button"
                   title="Run this instruction over the draft"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Refine</button>
               </div>
-              <!-- Out of the action row and onto a labelled row of its own, so
-  the one field on this side of the panel stops being a fourth
-  weight in a line of buttons. The same `.ask-composer` surface
-  as the refine row above it, and for the same reason: both
-  rows are "one optional field". -->
-              <div class="row draft-controls draft-tags-row ask-composer">
-                <label for="draft-tags" class="muted draft-field-label">Tags</label>
-                <input id="draft-tags" type="text" maxlength="200"
-                  placeholder="Optional, comma separated (e.g. joke, work)">
+              <!-- The field Capture's Tags is (`.capture-field`): its label above it. -->
+              <div class="capture-field draft-tags-field">
+                <label for="draft-tags" class="capture-field-label">Tags</label>
+                <div class="capture-field-row">
+                  <input id="draft-tags" type="text" maxlength="200"
+                    placeholder="Optional, e.g. joke, work">
+                </div>
               </div>
               <!-- One row, one family: what to do with the finished draft.
-  Saving it is this panel's own primary, the way a dashboard
-  widget has one; the desk's primary is Draft, in the dock. -->
+  Off until there is one (`updateDraftCount`), so an empty desk has one
+  filled button, Draft. -->
               <div class="row draft-controls draft-actions-row">
-                <button id="draft-copy" class="ghost" type="button"
+                <button id="draft-copy" class="ghost" type="button" disabled
                   title="Copy the draft to the clipboard"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Copy</span></button>
-                <button id="draft-insert" class="ghost" type="button"
+                <button id="draft-insert" class="ghost" type="button" disabled
                   title="Add to the end of a note" aria-description="Add this draft to the end of a note you already have"><i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Insert into a note</span></button>
                 <!-- A split button (DESIGN.md): the press files a note; the caret
   keeps it as a draft instead (owner, 2026-10-17: a note saved
   here arrived as a draft). Hidden while carrying a note on. -->
                 <div id="draft-save-split" class="split-button draft-save-split">
-                  <button id="draft-save" class="split-button-main" type="button"><i class="ph ph-floppy-disk ph-lead" aria-hidden="true"></i> Save as note</button>
+                  <button id="draft-save" class="split-button-main" type="button" disabled><i class="ph ph-floppy-disk ph-lead" aria-hidden="true"></i> Save as note</button>
                   <span id="draft-save-menu-slot" class="split-button-slot"></span>
                 </div>
+              </div>
               </div>
             </div>
           </div>
