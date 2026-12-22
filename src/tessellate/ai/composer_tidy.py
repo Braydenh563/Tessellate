@@ -112,8 +112,6 @@ _WORD_NAMES = frozenset("will may mark rose bill grace hope april june art rob p
 
 #: A word typed twice, but for the two that are right that way ("she had had enough").
 _DOUBLED = re.compile(r"\b(?!(?:had|that)\b)(\w{2,})(\s+\1\b)+", re.I)
-#: A code fence and what is inside it is never touched.
-_FENCE = re.compile(r"^\s*(```|~~~)")
 _BULLET = re.compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?)(\S.*)$")
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s")
 
