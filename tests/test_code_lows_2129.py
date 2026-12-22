@@ -47,3 +47,30 @@ def test_over_limit_save_offers_no_retry():
 def test_references_menu_one_row_per_line():
     src = (JS / "documents-code-tools.js").read_text(encoding="utf-8")
     assert "One row per line" in src
+
+
+def test_a_failed_bare_assert_says_what_was_compared():
+    """"the assert on this line was false" said nothing to fix (audit b3#29).
+    Each side still runs once, and a written message is left alone."""
+    ns = _runner()
+    if ns is None:
+        return
+    rows = []
+    code = (
+        "calls = []\n"
+        "def count(x):\n    calls.append(1)\n    return len(x)\n\n"
+        "def test_eq():\n    assert count([]) == 1\n\n"
+        "def test_in():\n    assert 3 in [1, 2]\n\n"
+        "def test_none():\n    assert None is not None\n\n"
+        "def test_said():\n    assert 1 == 2, 'my words'\n\n"
+        "def test_bare():\n    assert False\n\n"
+        "def test_once():\n    assert count([1]) < 5\n    assert len(calls) == 2\n"
+    )
+    counts = ns["_mm_tests"](code, lambda *a: None, lambda *row: rows.append(row))
+    said = {row[0]: (row[1], row[3], row[4]) for row in rows}
+    assert said["test_eq"] == ("fail", "AssertionError: assert 0 == 1", 7)
+    assert said["test_in"][1] == "AssertionError: assert 3 in [1, 2]"
+    assert said["test_none"][1] == "AssertionError: assert None is not None"
+    assert said["test_said"][1] == "AssertionError: my words"
+    assert said["test_bare"][1] == "AssertionError: the assert on this line was false."
+    assert said["test_once"][0] == "pass" and counts == {"passed": 1, "failed": 5, "skipped": 0}

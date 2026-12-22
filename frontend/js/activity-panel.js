@@ -13,13 +13,14 @@
   const ACTIVITY_POLL_MS = 2000;
   const activityPoll = { timer: null };
 
-  function activityRunningShown() {
-    return !$("agent-monitor").classList.contains("hidden") && !$("activity-running").classList.contains("hidden");
+  //: The panel, not the Running tab: that tab's count shows from every tab.
+  function activityPanelShown() {
+    return !$("agent-monitor").classList.contains("hidden");
   }
 
   async function renderActivity() {
     clearTimeout(activityPoll.timer);
-    if (!activityRunningShown()) return;
+    if (!activityPanelShown()) return;
     const body = await apiJson("/activity", { silent: true }).catch(() => null);
     if (body) paintActivity(body);
     activityPoll.timer = setTimeout(renderActivity, ACTIVITY_POLL_MS);
@@ -234,8 +235,9 @@
     //: The broom and the log are the runs' own controls.
     $("agent-monitor-clear")?.classList.toggle("hidden", name !== "runs");
     $("agent-monitor-log-toggle")?.classList.toggle("hidden", name !== "runs");
-    if (name === "running") renderActivity();
-    if (name === "history") renderActivityHistory();
+    //: Both lists are read on every tab: each tab shows the other's count.
+    renderActivity();
+    renderActivityHistory();
   }
   window.setActivityTab = setActivityTab;
 

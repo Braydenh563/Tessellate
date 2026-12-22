@@ -51,6 +51,7 @@ from tessellate.core.extras_translate_data import (
 )
 
 from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, parse_guard
+from tessellate.core.extras_pip import PIP_OFFLINE_MESSAGE, _pip_reason  # noqa: F401 (read as extras.*)
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -79,66 +80,6 @@ from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers 
 #:    since the change: reproducing one (`tests/test_extras.py`) is what
 #:    found it. Both worker functions call `_logger` now.
 _logger = logging.getLogger("tessellate.extras")
-
-# Lines that are never the reason something failed, however last they are.
-#
-# Pip's parting "[notice] To update, run: ...python.exe -m pip install
-# --upgrade pip" is printed on almost every run and is always the last line, 
-# taking the last line unconditionally would report that instead of the
-# actual failure. Same list, same reasoning, as
-# `search/searxng_manager._NOT_A_REASON`.
-_NOT_A_REASON = (
-    "[notice]",
-    "to update, run",
-    "you should consider upgrading",
-    "warning: you are using pip version",
-)
-
-
-#: What pip (through urllib3 and the resolver) prints when it cannot reach
-#: the package index at all: no route, no name lookup, nothing listening.
-_OFFLINE_MARKERS = (
-    "newconnectionerror",
-    "failed to establish a new connection",
-    "temporary failure in name resolution",
-    "name or service not known",
-    "getaddrinfo failed",
-    "network is unreachable",
-)
-
-PIP_OFFLINE_MESSAGE = "Couldn't reach PyPI to download it. Check the internet connection, then try again."
-
-
-def _pip_reason(log: list[str], prefix: str) -> str:
-    """`prefix`, plus the most useful line pip actually printed.
-
-    Prefers a line that names an error, falls back to the last line that
-    isn't boilerplate, and falls back to `prefix` alone rather than guessing.
-    Mirrors `search/searxng_manager._reason`, which solved the same "the last
-    line is pip's update nag, not the failure" problem for the SearXNG
-    installer; extracted here rather than imported because the source is a
-    line list already split into `_state.log`, not a `CompletedProcess`.
-
-    **Offline is said as offline.** Without a network pip retries, then ends
-    on "Could not find a version that satisfies the requirement", which reads
-    as a package that does not exist; its retry lines name the real cause, so
-    those win, as one plain sentence (INBOX 595: a bulk install offline would
-    otherwise print that misleading line under every row).
-    """
-    if any(marker in line.lower() for line in log for marker in _OFFLINE_MARKERS):
-        return PIP_OFFLINE_MESSAGE
-    useful = [
-        line for line in log if not any(marker in line.lower() for marker in _NOT_A_REASON)
-    ]
-    if not useful:
-        return prefix
-    named = [
-        line
-        for line in useful
-        if line.lower().startswith(("error", "fatal", "exception")) or "error:" in line.lower()
-    ]
-    return f"{prefix}: {(named or useful)[-1]}"
-
 
 def find_system_python() -> str | None:
     """A real Python interpreter to hand to `subprocess`, or `None` if
@@ -565,6 +506,10 @@ class BulkState:
 
 _bulk = BulkState()
 
+#: A person's installs asked for while the installer was busy, in that order
+#: (`_next_queued`): the second was refused and forgotten.
+_queue: list[tuple[Extra, bool]] = []
+
 #: An installed extra's version and its own files' size, by id. Reading
 #: package metadata walks `sys.path`, and the Packages screen polls while
 #: anything runs, so it is read once and forgotten whenever an install or a
@@ -603,6 +548,17 @@ def is_installed(extra: Extra) -> bool:
     return found
 
 
+def _waiting(extra_id: str) -> bool:
+    """Waiting its turn, on its own or in a bulk action."""
+    return any(extra.id == extra_id for extra, _ in _queue) or (
+        _bulk.running and any(item["id"] == extra_id and item["outcome"] == "queued" for item in _bulk.items)
+    )
+
+
+def queued() -> bool:
+    return bool(_queue)
+
+
 def status(sizes: bool = True) -> list[dict]:
     """Every extra, with whether it is installed and whether it is installing,
     and once installed its version and the size of its own files. A screen that
@@ -616,9 +572,7 @@ def status(sizes: bool = True) -> list[dict]:
         row["bundles"] = [bundle.id for bundle in BUNDLES if extra.id in bundle.extras]
         #: Waiting its turn in a bulk action, so the row can say so rather
         #: than offering an Install that would be refused.
-        row["queued"] = _bulk.running and any(
-            item["id"] == extra.id and item["outcome"] == "queued" for item in _bulk.items
-        )
+        row["queued"] = _waiting(extra.id)
         rows.append(row)
     return rows
 
@@ -828,6 +782,8 @@ def cancel(_name: str = "") -> tuple[bool, str]:
     (`_roll_back`) and removes pip's temporary folder. The extras panel
     re-reads `is_installed` on its next poll and says "not installed".
     """
+    #: What waited is dropped with what is in hand: Quit means stop installing.
+    _queue.clear()
     if _bulk.running:
         #: A bulk action stops whole: the package in hand the way a single
         #: one stops (below), and none of the rest starts (`_run_bulk`).
@@ -1434,6 +1390,7 @@ def _dispatch(func, *args: object, name: str = "") -> None:  # noqa: ANN001
     """
     if jobs.enqueue("extras", func, *args, name=name):
         return
+    _queue.clear()
     _state.running = False
     _state.outcome = "failed"
     _state.step = "Tessellate is shutting down, so nothing was started."
@@ -1448,6 +1405,42 @@ def _run_single(worker, extra: Extra, *args: object) -> None:  # noqa: ANN001
         worker(extra, *args)
     finally:
         _forget_footprints()
+        _next_queued()
+
+
+def _not_now(extra: Extra, reinstall: bool, queues: bool) -> tuple[bool, str] | None:
+    """Refused or queued, or None to go ahead. The caller holds `_lock`."""
+    if _busy() and not queues:
+        return False, "Another install is already running."
+    if is_installed(extra) and not reinstall:
+        return False, f"{extra.label} is already installed."
+    if not _busy():
+        return None
+    if _state.running and _state.extra_id == extra.id:
+        return False, f"{extra.label} is already installing."
+    if _waiting(extra.id):
+        return False, f"{extra.label} is already waiting its turn."
+    _queue.append((extra, reinstall))
+    return True, f"Queued: {extra.label} installs when what is in hand has finished."
+
+
+def _next_queued() -> None:
+    """Start the next one waiting; asked again, the Offline lock may have gone on."""
+    with _lock:
+        if _busy() or not _queue:
+            return
+        extra, reinstall = _queue.pop(0)
+        done = is_installed(extra) and not reinstall  # something else got there first
+        refused = "" if done else _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
+        if not done:
+            _claim(extra, "starting pip…" if extra.kind == "pip" else "Starting the download…")
+        if refused:
+            _state.running, _state.outcome, _state.step = False, "failed", refused
+    if done or refused:
+        return _next_queued()
+    _release_captions_helper(extra)
+    worker = _run_download_install if extra.kind == "download" else _run_install
+    _dispatch(_run_single, worker, extra, reinstall, name=extra.label)
 
 
 def start(
@@ -1463,7 +1456,10 @@ def start(
     Detection is `find_spec`, which answers "is it there", not "is it sound".
 
     `newer` is the same entry at a later pin, never a caller's (`bundled_updates`);
-    `landed` runs once its files matched their hashes."""
+    `landed` runs once its files matched their hashes.
+
+    While another is in hand a person's request waits its turn; the app's own
+    (`auto`, `newer`) is refused, and its caller asks again."""
     extra = newer or EXTRAS_BY_ID.get(extra_id)
     if extra is None:
         return False, "No such extra."
@@ -1471,12 +1467,16 @@ def start(
     refused = _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
     if refused:
         return False, refused
+    queues = not auto and newer is None
+    with _lock:
+        answer = _not_now(extra, reinstall, queues)
+    if answer:
+        return answer
     _release_captions_helper(extra)
     with _lock:
-        if _busy():
-            return False, "Another install is already running."
-        if is_installed(extra) and not reinstall:
-            return False, f"{extra.label} is already installed."
+        answer = _not_now(extra, reinstall, queues)
+        if answer:
+            return answer
         _claim(extra, "starting pip…" if extra.kind == "pip" else "Starting the download…")
         _state.auto, _state.landed = auto, landed
     worker = _run_download_install if extra.kind == "download" else _run_install
@@ -1678,6 +1678,7 @@ def _run_bulk() -> None:
                 _forget_footprints()
     finally:
         _finish_bulk()
+        _next_queued()
 
 
 def _uninstall_skip(extra, installed: bool) -> str:  # noqa: ANN001
@@ -1829,6 +1830,7 @@ def reset_for_tests() -> None:
     """Process-global state, like the job registry, tests have to clear it or
     one test's install leaks into the next one's assertions."""
     global _state, _bulk
+    _queue.clear()
     _state = InstallState()
     _bulk = BulkState()
     _footprints.clear()

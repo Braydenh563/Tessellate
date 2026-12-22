@@ -1,5 +1,5 @@
 
-import sys, traceback
+import ast, operator, sys, traceback
 
 class _MMOut:
     encoding = "utf-8"
@@ -146,6 +146,35 @@ def _mm_line(exc):
     return line
 
 
+#: What a one-step comparison in an `assert` reads as, and what makes it hold.
+_MM_OPS = {
+    "Eq": ("==", operator.eq), "NotEq": ("!=", operator.ne),
+    "Lt": ("<", operator.lt), "LtE": ("<=", operator.le),
+    "Gt": (">", operator.gt), "GtE": (">=", operator.ge),
+    "Is": ("is", operator.is_), "IsNot": ("is not", operator.is_not),
+    "In": ("in", lambda a, b: a in b), "NotIn": ("not in", lambda a, b: a not in b),
+}
+
+
+def __mm_compare__(left, op, right):
+    sign, holds = _MM_OPS[op]
+    if not holds(left, right):
+        raise AssertionError(f"assert {_mm_show(left)} {sign} {_mm_show(right)}")
+
+
+class _MMAsserts(ast.NodeTransformer):
+    """`assert a == b` with no message says what `a` and `b` were: each side
+    still runs once, through `__mm_compare__`, on the same line."""
+
+    def visit_Assert(self, node):
+        test = node.test
+        if node.msg or not isinstance(test, ast.Compare) or len(test.ops) != 1:
+            return node
+        kind = ast.Constant(type(test.ops[0]).__name__)
+        call = ast.Call(ast.Name("__mm_compare__", ast.Load()), [test.left, kind, test.comparators[0]], [])
+        return ast.copy_location(ast.Expr(ast.copy_location(call, node)), node)
+
+
 def _mm_tests(code, emit, emit_test, offset=0, stopped=None):
     """Tests are a kind of run (D7): every `unittest.TestCase` in the
     document, and every plain `test*` function (pytest's shape, bare
@@ -160,10 +189,11 @@ def _mm_tests(code, emit, emit_test, offset=0, stopped=None):
     saved = sys.stdout, sys.stderr
     sys.stdout, sys.stderr = out, err
     counts = {"passed": 0, "failed": 0, "skipped": 0}
-    space = {"__name__": "__mm_tests__"}
+    space = {"__name__": "__mm_tests__", "__mm_compare__": __mm_compare__}
     try:
         try:
-            exec(compile("\n" * max(0, int(offset)) + code, "<document>", "exec"), space)
+            tree = ast.parse("\n" * max(0, int(offset)) + code, "<document>")
+            exec(compile(ast.fix_missing_locations(_MMAsserts().visit(tree)), "<document>", "exec"), space)
         except BaseException as exc:
             out.flush(); err.flush()
             emit("error", traceback.format_exception_only(type(exc), exc)[-1].strip(), _mm_line(exc), True)
