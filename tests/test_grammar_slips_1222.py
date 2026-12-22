@@ -41,3 +41,15 @@ def test_the_three_slips_are_caught_and_their_neighbours_are_not(tmp_path):
     assert not missed
     wrong = [(item["text"], item["findings"]) for item in got["clean"] if item["findings"]]
     assert not wrong
+
+
+def test_a_tables_padding_is_not_a_double_space(tmp_path):
+    """Audit b2: an empty cell, or a cell padded to line up, read as two spaces between words."""
+    fixture = tmp_path / "cells.json"
+    fixture.write_text(json.dumps({
+        "clean": [{"tag": "table", "text": "| Item  | Cost |\n| ----- | ---- |\n| Tiles |      |\n| Grout |  40  |"}],
+        "planted": [{"text": "Two  spaces here.", "expect": "  "}],
+    }), encoding="utf-8")
+    got = _run(fixture)
+    assert got["clean"][0]["findings"] == []
+    assert [f["rule"] for f in got["planted"][0]["findings"]] == ["double-space"]
