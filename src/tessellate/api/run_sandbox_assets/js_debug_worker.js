@@ -31,6 +31,11 @@
     if (v.class === "RegExp" || v.class === "Date") return String(v.data);
     if (v.gs) return "Generator {}";
     if (p.__st !== undefined) return "Promise { " + (p.__st === 0 ? "<pending>" : (p.__st === 2 ? "<rejected> " : "") + show(p.__v, depth + 1)) + " }";
+    if (p.__k) {
+      var size = Number(p.size) || 0, held = [];
+      for (var h = 0; h < Math.min(size, depth > 1 ? 0 : 30); h++) held.push(show(p.__k.properties[h], depth + 1) + (p.__v ? " => " + show(p.__v.properties[h], depth + 1) : ""));
+      return clip((p.__v ? "Map(" : "Set(") + size + ") {" + held.join(", ") + (held.length < size ? "..." : "") + "}");
+    }
     if (depth > 1) return v.class === "Array" ? "[...]" : "{...}";
     var parts = [];
     if (v.class === "Array") {
@@ -72,7 +77,10 @@
       for (var i = 0; i < Math.min(total, limit); i++) rows.push(row("[" + i + "]", p[i]));
     } else {
       if (v.gs) return null;
-      for (var k in p) {
+      if (p.__k) {
+        total = Number(p.size) || 0;
+        for (var h = 0; h < Math.min(total, limit); h++) rows.push(p.__v ? row(show(p.__k.properties[h], 1), p.__v.properties[h]) : row("[" + h + "]", p.__k.properties[h]));
+      } else for (var k in p) {
         if (!own(p, k) || (p.__st !== undefined && k.indexOf("__") === 0)) continue;
         total++;
         if (rows.length < limit) rows.push(row(k, p[k]));
@@ -131,7 +139,7 @@
         var s = find(k);
         if (!s) return undefined;
         var v = s.object.properties[k];
-        try { return interp.pseudoToNative(v); } catch (e) { return v; }
+        try { return nativeOf(v); } catch (e) { return v; }
       },
     });
     return Function("__mmScope", "with (__mmScope) { return (" + expr + "\n); }")(view);
@@ -151,7 +159,14 @@
     if (keys.length > limit) rows.push({ name: "...", value: (keys.length - limit) + " more", type: "" });
     return rows.length ? rows : null;
   }
+  function nativeOf(v) {
+    var p = v instanceof I.Object && v.properties;
+    if (!p || !p.__k) return interp.pseudoToNative(v);
+    var keys = interp.pseudoToNative(p.__k), values = p.__v && interp.pseudoToNative(p.__v);
+    return values ? new Map(keys.map(function (k, i) { return [k, values[i]]; })) : new Set(keys);
+  }
   function showNative(r) {
+    if (r instanceof Map || r instanceof Set) return clip((r instanceof Map ? "Map(" : "Set(") + r.size + ") " + JSON.stringify(Array.from(r)));
     if (typeof r === "string") return clip(JSON.stringify(r));
     if (r && typeof r === "object") { try { return clip(JSON.stringify(r)); } catch (e) { return clip(String(r)); } }
     return clip(String(r));
@@ -197,6 +212,7 @@
   function POLY() {
     var g = this;
     function drain(v, what) {
+      if (v != null && v.__k) v = v.entries();
       if (v == null) throw new TypeError("Debug steps " + what + " over an array or a string only, or a generator");
       if (typeof v.length === "number") return v;
       if (typeof v.next !== "function") throw new TypeError("Debug steps " + what + " over an array or a string only, or a generator");
@@ -207,6 +223,7 @@
     g.__spr = function (v) { return Array.prototype.slice.call(drain(v, "spread")); };
     g.__forOf = function (v) { return drain(v, "destructuring"); };
     g.__iter = function (v) {
+      if (v != null && v.__k) v = v.entries();
       if (v != null && typeof v.length !== "number" && typeof v.next === "function") return v;
       if (v == null || typeof v.length !== "number") throw new TypeError("Debug steps for...of over an array or a string only, or a generator");
       var i = 0;
@@ -381,6 +398,121 @@
     };
   }
 
+  //: What a run has and the interpreter, which is ES5, does not: the string, array, object, number and Math built-ins of
+  //: every current browser, Map and Set. ES5 again, read ahead of the program and never stepped into.
+  function BUILTINS() {
+    var g = this, A = Array.prototype, S = String.prototype;
+    function add(on, list) { for (var k in list) if (!(k in on)) Object.defineProperty(on, k, { value: list[k], writable: true, configurable: true, enumerable: false }); }
+    function same(a, b) { return a === b || (a !== a && b !== b); }
+    //: What `keys()` and its like answer: a list that a loop, a spread and `next()` all read.
+    function walk(list) { var i = 0; add(list, { next: function () { return i < list.length ? { value: list[i++], done: false } : { value: undefined, done: true }; } }); return list; }
+    function seek(xs, fn, self, back) {
+      for (var n = 0; n < xs.length; n++) { var i = back ? xs.length - 1 - n : n; if (fn.call(self, xs[i], i, xs)) return i; }
+      return -1;
+    }
+    function pad(s, to, by) { by = by === undefined ? " " : String(by); var out = ""; while (by && out.length < to - s.length) out += by; return out.slice(0, Math.max(0, to - s.length)); }
+    function flat(xs, depth, out) { xs.forEach(function (x) { if (Array.isArray(x) && depth > 0) flat(x, depth - 1, out); else out.push(x); }); return out; }
+    function at(xs, i) { i = Math.trunc(i) || 0; return i < 0 ? xs.length + i : i; }
+    function plain(s, what) { if (what instanceof RegExp) throw new TypeError("First argument must not be a regular expression"); return String(what); }
+    add(Math, {
+      trunc: function (x) { x = +x; return x < 0 ? Math.ceil(x) : Math.floor(x); }, sign: function (x) { x = +x; return x > 0 ? 1 : x < 0 ? -1 : x; },
+      cbrt: function (x) { var r = Math.round(Math.pow(Math.abs(x), 1 / 3)); r = r * r * r === Math.abs(x) ? r : Math.pow(Math.abs(x), 1 / 3); return x < 0 ? -r : r; },
+      log2: function (x) { var r = Math.log(x) * Math.LOG2E, n = Math.round(r); return Math.pow(2, n) === +x ? n : r; },
+      log10: function (x) { var r = Math.log(x) * Math.LOG10E, n = Math.round(r); return Math.abs(r - n) < 1e-13 ? n : r; },
+      hypot: function () { var t = 0; for (var i = 0; i < arguments.length; i++) t += arguments[i] * arguments[i]; return Math.sqrt(t); },
+    });
+    add(Number, {
+      EPSILON: Math.pow(2, -52), MAX_SAFE_INTEGER: 9007199254740991, MIN_SAFE_INTEGER: -9007199254740991, parseFloat: parseFloat, parseInt: parseInt,
+      isFinite: function (x) { return typeof x === "number" && isFinite(x); }, isNaN: function (x) { return typeof x === "number" && x !== x; },
+      isInteger: function (x) { return Number.isFinite(x) && Math.floor(x) === x; }, isSafeInteger: function (x) { return Number.isInteger(x) && Math.abs(x) <= 9007199254740991; },
+    });
+    add(S, {
+      repeat: function (n) { n = Math.trunc(n) || 0; if (n < 0) throw new RangeError("Invalid count value: " + n); var s = String(this), out = ""; while (n-- > 0) out += s; return out; },
+      includes: function (x, from) { return String(this).indexOf(plain(this, x), from) >= 0; },
+      startsWith: function (x, from) { x = plain(this, x); return String(this).substr(from || 0, x.length) === x; },
+      endsWith: function (x, end) { x = plain(this, x); var s = String(this).slice(0, end === undefined ? undefined : end); return x === "" || s.slice(-x.length) === x; },
+      padStart: function (to, by) { return pad(this, to, by) + this; }, padEnd: function (to, by) { return this + pad(this, to, by); },
+      trimStart: function () { return String(this).replace(/^\s+/, ""); }, trimEnd: function () { return String(this).replace(/\s+$/, ""); },
+      at: function (i) { return String(this)[at(this, i)]; },
+      codePointAt: function (i) { i = i || 0; var a = this.charCodeAt(i), b = this.charCodeAt(i + 1); if (a !== a) return undefined; return a >= 55296 && a < 56320 && b >= 56320 && b < 57344 ? (a - 55296) * 1024 + b - 56320 + 65536 : a; },
+      replaceAll: function (what, by) {
+        if (what instanceof RegExp) { if (!what.global) throw new TypeError("replaceAll must be called with a global RegExp"); return this.replace(what, by); }
+        var s = String(this);
+        return s.split(String(what)).reduce(function (out, part) { return out + (typeof by === "function" ? by(String(what), out.length, s) : String(by)) + part; });
+      },
+      matchAll: function (re) { var out = [], m, r = new RegExp(re.source, "g" + (re.ignoreCase ? "i" : "") + (re.multiline ? "m" : "")); while ((m = r.exec(this))) { out.push(m); if (m[0] === "") r.lastIndex++; } return walk(out); },
+    });
+    add(A, {
+      find: function (fn, self) { return this[seek(this, fn, self)]; }, findIndex: function (fn, self) { return seek(this, fn, self); },
+      findLast: function (fn, self) { return this[seek(this, fn, self, true)]; }, findLastIndex: function (fn, self) { return seek(this, fn, self, true); },
+      includes: function (x) { return seek(this, function (y) { return same(x, y); }) >= 0; }, at: function (i) { return this[at(this, i)]; },
+      fill: function (x, from, to) { var n = this.length; from = from === undefined ? 0 : at(this, from); to = to === undefined ? n : at(this, to); for (var i = from; i < to; i++) this[i] = x; return this; },
+      flat: function (depth) { return flat(this, depth === undefined ? 1 : depth, []); }, flatMap: function (fn, self) { return flat(this.map(fn, self), 1, []); },
+      toSorted: function (by) { return this.slice().sort(by); }, toReversed: function () { return this.slice().reverse(); },
+      "with": function (i, x) { var out = this.slice(); out[at(this, i)] = x; return out; },
+      keys: function () { return walk(Array.from(this, function (_, i) { return i; })); }, values: function () { return walk(this.slice()); },
+      entries: function () { return walk(Array.from(this, function (x, i) { return [i, x]; })); },
+    });
+    add(Array, {
+      of: function () { return A.slice.call(arguments); },
+      from: function (v, fn, self) {
+        var list = v != null && (v.__k || typeof v.length !== "number") && (v.__k || typeof v.next === "function") ? g.__spr(v) : v, out = [], n = list == null ? 0 : Number(list.length) || 0;
+        if (v == null) throw new TypeError(v + " is not iterable");
+        for (var i = 0; i < n; i++) out.push(fn ? fn.call(self, list[i], i) : list[i]);
+        return out;
+      },
+    });
+    add(Object, {
+      is: function (a, b) { return a === b ? a !== 0 || 1 / a === 1 / b : a !== a && b !== b; },
+      assign: function (to) { for (var i = 1; i < arguments.length; i++) if (arguments[i] != null) Object.keys(Object(arguments[i])).forEach(function (k) { to[k] = this[k]; }, arguments[i]); return to; },
+      entries: function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); }, values: function (o) { return Object.keys(o).map(function (k) { return o[k]; }); },
+      fromEntries: function (list) { var o = {}; g.__spr(list).forEach(function (pair) { o[pair[0]] = pair[1]; }); return o; },
+    });
+    add(String, { fromCodePoint: function () { return A.map.call(arguments, function (c) { return c < 65536 ? String.fromCharCode(c) : String.fromCharCode(55296 + ((c - 65536) >> 10), 56320 + ((c - 65536) & 1023)); }).join(""); } });
+    //: Map and Set hold their keys in order in `__k`; the place of a plain key is looked up by its type and text.
+    function hidden(on, name, value) { Object.defineProperty(on, name, { value: value, writable: true, configurable: true, enumerable: false }); }
+    function place(on, key) {
+      if (key === null || (typeof key !== "object" && typeof key !== "function")) { var i = on.__i[typeof key + ":" + key]; return i === undefined ? -1 : i; }
+      return on.__k.indexOf(key);
+    }
+    function sync(on) { hidden(on, "size", on.__k.length); return on; }
+    function put(on, key, value) {
+      var i = place(on, key);
+      if (i < 0) { i = on.__k.push(key) - 1; if (key === null || (typeof key !== "object" && typeof key !== "function")) on.__i[typeof key + ":" + key] = i; }
+      if (on.__v) on.__v[i] = value;
+      return sync(on);
+    }
+    function wipe(on, map) { hidden(on, "__k", []); hidden(on, "__i", Object.create(null)); if (map) hidden(on, "__v", []); return sync(on); }
+    var shared = {
+      has: function (key) { return place(this, key) >= 0; }, clear: function () { wipe(this, Boolean(this.__v)); },
+      "delete": function (key) {
+        var i = place(this, key);
+        if (i < 0) return false;
+        var keys = this.__k, values = this.__v; wipe(this, Boolean(values));
+        for (var j = 0; j < keys.length; j++) if (j !== i) put(this, keys[j], values && values[j]);
+        return true;
+      },
+      keys: function () { return walk(this.__k.slice()); }, values: function () { return walk((this.__v || this.__k).slice()); },
+      entries: function () { var v = this.__v; return walk(v ? this.__k.map(function (k, i) { return [k, v[i]]; }) : this.__k.slice()); },
+      forEach: function (fn, self) { for (var i = 0; i < this.__k.length; i++) fn.call(self, (this.__v || this.__k)[i], this.__k[i], this); },
+    };
+    function Map(list) {
+      if (!(this instanceof Map)) throw new TypeError("Constructor Map requires 'new'");
+      wipe(this, true);
+      if (list != null) g.__spr(list).forEach(function (pair) { put(this, pair[0], pair[1]); }, this);
+    }
+    function Set(list) {
+      if (!(this instanceof Set)) throw new TypeError("Constructor Set requires 'new'");
+      wipe(this, false);
+      if (list != null) g.__spr(list).forEach(function (x) { put(this, x); }, this);
+    }
+    add(Map.prototype, shared); add(Set.prototype, shared);
+    add(Map.prototype, { get: function (key) { var i = place(this, key); return i < 0 ? undefined : this.__v[i]; }, set: function (key, value) { return put(this, key, value); } });
+    add(Set.prototype, { add: function (x) { return put(this, x); } });
+    hidden(g, "Map", Map); hidden(g, "Set", Set); hidden(g, "WeakMap", Map); hidden(g, "WeakSet", Set); hidden(g, "globalThis", g);
+    hidden(g, "queueMicrotask", function (fn) { g.__micro(fn); });
+  }
+
   //: Generators (and async functions, which are generators a promise drives).
   //: The interpreter keeps its call stack as data, so a generator is a slice
   //: of it: `next` pushes the slice back above the call, `yield` takes it off
@@ -475,7 +607,7 @@
       var at = unhandled.indexOf(p);
       if (at >= 0) unhandled.splice(at, 1);
     }));
-    it.polyfills_.push("(" + POLY + ").call(this);");
+    it.polyfills_.push("(" + POLY + ").call(this);", "(" + BUILTINS + ").call(this);");
   }
 
   //: A file of tests (L314): the page's `describe`, `it`, `expect` harness
@@ -607,6 +739,17 @@
     it.polyfills_.push("(" + TESTS + ").call(this);");
   }
 
+  //: What was picked for the run, frozen all the way down as Run's own copy is: the interpreter keeps a property's flags itself.
+  function sealed(it, value) {
+    if (!(value instanceof I.Object)) return value;
+    Object.keys(value.properties).forEach(function (k) {
+      if (k !== "length") it.setProperty(value, k, sealed(it, value.properties[k]), { writable: false, enumerable: true, configurable: false });
+    });
+    value.preventExtensions = true;
+    Object.freeze(value.properties);
+    return value;
+  }
+
   function init(it, g) {
     var con = it.nativeToPseudo({});
     ["log", "info", "warn", "error", "debug"].forEach(function (k) {
@@ -617,9 +760,13 @@
       }));
     });
     it.setProperty(g, "console", con);
+    if (DATA) it.setProperty(g, "notebook", sealed(it, it.nativeToPseudo(DATA)), { writable: false, enumerable: true, configurable: false });
     coroutines(it, g);
     if (TESTS_ON) testsPoly(it, g);
     if (DOM) stubDocument(it, g);
+    //: The names `import` and `export` became, which the sandbox page gives a run.
+    //: Set on the global by name: what `import` and `export` become starts "use strict", where a `var` read ahead of the program is not declared.
+    if (MODULES) it.polyfills_.push("(function(g){" + MODULES + ";g.exports=exports;g.module=module;g.require=require})(this);");
   }
   //: Scripts that use the DOM debug against a stand-in: every element is a
   //: plain object whose methods do nothing and whose finders hand back
@@ -664,14 +811,16 @@
         if (live[j].node.type === "GenFrame_") { live[j].gen.done = true; live[j].gen.running = false; }
       }
     }
-    if (type === I.Completion.THROW && !thrown) {
+    //: An error thrown again on its way out of a `finally` is the one already seen; another one is new.
+    if (type === I.Completion.THROW && !(thrown && thrown.value === value)) {
+      thrown = null;
       var stack = this.getStateStack(), caught = false;
-      for (var i = 0; i < stack.length; i++) if (stack[i].node.type === "TryStatement") caught = true;
+      for (var i = 0; i < stack.length; i++) if (stack[i].node.type === "TryStatement" && stack[i].node.handler && !stack[i].doneBlock_) caught = true;
       if (!caught) {
         var fr = frames(stack);
         var text = "Uncaught " + show(value).replace(/^"|"$/g, "");
         var trace = fr.map(function (f) { return "    at " + f.name + (f.line ? " (line " + f.line + ")" : ""); }).join("\n");
-        thrown = { frames: fr, line: fr[0].line, text: text, trace: text + "\n" + trace };
+        thrown = { value: value, frames: fr, line: fr[0].line, text: text, trace: text + "\n" + trace };
       }
     }
     return unwind.call(this, type, value, label);
@@ -750,7 +899,7 @@
     }
     setTimeout(go, 0);
   }
-  var DOM = false, TESTS_ON = false, testsStarted = false;
+  var DATA = null, DOM = false, MODULES = "", TESTS_ON = false, testsStarted = false;
   self.onmessage = function (e) {
     var d = e.data || {};
     if (d.reply) {
@@ -775,7 +924,9 @@
     code = d.source;
     setBreaks(d.breaks || []);
     watches = (d.watches || []).map(String).slice(0, 50);
+    DATA = d.data || null;
     DOM = Boolean(d.dom);
+    MODULES = String(d.modules || "");
     TESTS_ON = Boolean(d.tests);
     testsStarted = false;
     unhandled = [];

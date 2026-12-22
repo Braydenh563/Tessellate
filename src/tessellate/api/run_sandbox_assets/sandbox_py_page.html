@@ -97,6 +97,7 @@
       lineOffset: Number(d.lineOffset) || 0,
       tests: Boolean(d.tests),
       stdin: String(d.stdin || ""),
+      data: d.data && typeof d.data === "object" ? JSON.stringify(d.data) : "",
       debug: Boolean(d.debug) && Boolean(shared),
       breaks: Array.isArray(d.breaks) ? d.breaks : [],
       watches: Array.isArray(d.watches) ? d.watches : [],

@@ -184,6 +184,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_document_story", "router", LOCKED, "/documents"),
     Row("routes_map_from_notes", "router", LOCKED, "/whiteboard"),
     Row("routes_documents_from_notes", "router", LOCKED, "/documents"),
+    Row("routes_run_data", "router", LOCKED, "/documents"),
     Row("routes_debug", "router", LOCKED, "/debug"),
     Row("routes_privacy", "router", LOCKED, "/privacy"),
     Row("routes_capabilities", "router", LOCKED, "/capabilities"),

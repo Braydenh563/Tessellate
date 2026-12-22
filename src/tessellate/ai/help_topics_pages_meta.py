@@ -30,7 +30,7 @@ PAGE_META: dict[str, dict] = {
     "recovery-keys": {"title": "Recovery key, resets and re-encrypting", "path": "Settings, Account & security"},
     "document-ai-edit": {"title": "Ask Atlas to edit a document", "path": "Library tab, Documents, the AI button, Edit"},
     "code-run-panel": {"title": "The run panel: problems, tests, console and debug", "path": "A code document, the panel under the editor"},
-    "code-snippets": {"title": "Snippets and your own sections", "path": "A code document, Snippets (beside Run; on a phone, the ⋯ menu)"},
+    "code-snippets": {"title": "Snippets and your own sections", "path": "A code document, the ⋯ menu, Snippets"},
     "documents-sidebar": {"title": "The documents list and outline sidebar", "path": "Library tab, Documents, the sidebar"},
     "documents-toolbar": {"title": "The document bar and file types", "path": "Library tab, Documents, the bar over the page"},
     "documents-more-menu": {"title": "The document's ⋯ menu", "path": "Library tab, Documents, the ⋯ menu in the bar"},

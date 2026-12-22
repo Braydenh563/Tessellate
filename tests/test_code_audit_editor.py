@@ -28,13 +28,13 @@ def test_assistant_clips_to_the_routes_cap_and_says_so():
 
 def test_prompt_dialog_checks_a_value_in_place():
     assert "check = null" in _read("dialogs.js")
-    assert "check: (text)" in _read("documents-code-tools.js")
+    assert "check: (typed)" in _read("documents-code-names.js")
 
 
-def test_rename_refuses_reserved_words_and_leaves_members_alone():
-    tools = _read("documents-code-tools.js")
-    assert "docRenameSymbol.reserved" in tools and "is a reserved word" in tools
-    assert 'text[ref.from - 1] === "."' in tools
+def test_rename_refuses_reserved_words():
+    """Source text: which uses it takes is run in test_code_names_1222.py."""
+    names = _read("documents-code-names.js")
+    assert "RESERVED.has(typed)" in names and "is a reserved word" in names
 
 
 def test_saving_a_snippet_under_a_taken_name_asks_replace_or_keep_both():

@@ -10,6 +10,7 @@ actions. The browser half is measured by `scratchpad/ui-sweeps/code-debug.js`.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -37,23 +38,23 @@ globalThis.navigator = globalThis.navigator || { userAgent: "node", platform: ""
 %(lower)s
 const lowerOnly = (src) => { try { const r = runDebugLower(src); return { code: r.code, dom: r.dom }; } catch (e) { return { error: e.message, line: e.line }; } };
 const sessions = [];
-async function session(src, breaks, watches, actions, tests) {
+async function session(src, breaks, watches, actions, tests, data, modules) {
   const lowered = runDebugLower(src);
   const got = [];
   return await new Promise((resolve) => {
     const self = {};
+    const late = setTimeout(() => resolve(got), 4000);
     const postMessage = (m) => {
       got.push(m);
       if (m.t === "stop") setTimeout(() => self.onmessage({ data: { reply: actions.shift() || { cmd: "stop" } } }), 0);
-      if (m.t === "done") resolve(got);
+      if (m.t === "done") { clearTimeout(late); resolve(got); }
     };
     //: A worker's globals, as the browser gives them: the interpreter's
     //: text at the top level (fresh per session), then the driver.
     globalThis.self = self;
     globalThis.postMessage = postMessage;
     vm.runInThisContext(%(interp)s + "\\n;" + %(worker)s);
-    self.onmessage({ data: { source: lowered.code, breaks, watches, dom: lowered.dom, tests: Boolean(tests) } });
-    setTimeout(() => resolve(got), 4000);
+    self.onmessage({ data: { source: lowered.code, breaks, watches, dom: lowered.dom, tests: Boolean(tests), data: data || null, modules } });
   });
 }
 (async () => {
@@ -529,3 +530,60 @@ def test_a_resumed_generator_or_async_frame_is_named_after_its_function():
     assert [s["line"] for s in stops] == [3, 8, 13]
     assert [s["stack"][0]["name"] for s in stops] == ["gen", "work", "run"], [s["stack"] for s in stops]
     assert all(f["name"] != "(anonymous)" for s in stops for f in s["stack"]), [s["stack"] for s in stops]
+
+
+_BUILTINS = """
+var out = [];
+out.push("ab".repeat(2), "abc".includes("b"), "abc".startsWith("ab"), "abc".endsWith("bc"), "7".padStart(3, "0"), "7".padEnd(2, "."), " a ".trimStart() + "|", "|" + " a ".trimEnd());
+out.push("a-b-a".replaceAll("a", "x"), "abc".at(-1));
+var xs = [3, 1, 2];
+out.push(xs.find(function (x) { return x < 3; }), xs.findIndex(function (x) { return x === 2; }), xs.findLast(function (x) { return x > 1; }), xs.includes(NaN), [NaN].includes(NaN), xs.at(-1));
+out.push([1, [2, [3]]].flat(), [1, 2].flatMap(function (x) { return [x, x]; }), new Array(2).fill(0), xs.toSorted(), xs);
+out.push(Object.entries({ a: 1 }), Object.values({ a: 1 }), Object.assign({}, { a: 1 }, null, { b: 2 }), Object.fromEntries([["k", 1]]), Object.is(NaN, NaN));
+out.push(Array.from({ length: 2 }, function (_, i) { return i; }), Array.from("hi"), Array.of(7), Number.isInteger(3), Number.isInteger("3"), Number.isNaN("x"), Math.trunc(-1.5), Math.sign(-2), Math.hypot(3, 4), Math.log2(8));
+var m = new Map([["a", 1]]); m.set("b", 2).set("a", 3); m.delete("zz");
+var s = new Set([1, 1, 2]); var key = {}; m.set(key, 4);
+out.push(m.size, m.get("a"), m.get(key), m.has("c"), s.size, s.has(2));
+for (var k in xs) out.push(k);
+console.log(JSON.stringify(out));
+"""
+
+
+def test_debug_has_the_built_ins_a_run_has():
+    """The interpreter is ES5: `"#".repeat` and `new Map()` stopped Debug on an exception that Run never had."""
+    out = _node({
+        "all": ["session", _BUILTINS, [], [], []],
+        "loops": ["session", "const m = new Map([['a', 1], ['b', 2]]);\nlet t = '';\nfor (const [k, v] of m) t += k + v;\nfor (const x of new Set([5, 5, 6])) t += x;\n"
+                  "m.forEach((v, k) => { t += k; });\nconsole.log(t, [...m.keys()].join(), [...m.values()].length, m.keys().next().value);\n", [], [], []],
+    })
+    logged = json.loads(next(m["text"] for m in out["all"] if m["t"] == "log"))
+    assert logged == [
+        "abab", True, True, True, "007", "7.", "a |", "| a", "x-b-x", "c",
+        1, 2, 2, False, True, 2, [1, 2, [3]], [1, 1, 2, 2], [0, 0], [1, 2, 3], [3, 1, 2],
+        [["a", 1]], [1], {"a": 1, "b": 2}, {"k": 1}, True, [0, 1], ["h", "i"], [7], True, False, False, -1, -1, 5, 3,
+        3, 3, 4, False, 2, True, "0", "1", "2",
+    ]
+    assert [m["text"] for m in out["loops"] if m["t"] == "log"] == ["a1b256ab a,b 2 a"]
+
+
+def test_an_error_in_a_for_of_stops_on_its_own_line():
+    """`for...of` is lowered to a try with only a `finally`, which catches nothing: the stop said the function's first line."""
+    out = _node({"loop": ["session", "function draw(rows) {\n  for (const r of rows) {\n    r.boom();\n  }\n}\ndraw([1]);\n", [], [], []],
+                 "swallowed": ["session", "function f() { try { null.a(); } finally { return 1; } }\nf();\nlet x = 1;\nx.nope();\n", [], [], []]})
+    stop = next(m for m in out["loop"] if m["t"] == "stop")
+    assert (stop["reason"], stop["line"]) == ("exception", 3)
+    stop = next(m for m in out["swallowed"] if m["t"] == "stop")
+    assert stop["line"] == 4 and "nope" in stop["text"]
+
+
+def test_a_module_debugs_and_its_plumbing_is_not_a_variable():
+    """`export` becomes `exports.x = x`: a run is given those names, and Debug stopped on "exports is not defined"."""
+    page = (ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets" / "sandbox_page.html").read_text(encoding="utf-8")
+    modules = re.search(r'var MODULES = "(.*)";', page).group(1)
+    assert 'modules: d.module ? MODULES : ""' in page
+    out = _node({"m": ["session", '"use strict";exports.size = 2; var size = 2;\nconsole.log(size + exports.size);\n', [{"line": 2}], [], [{"cmd": "continue"}], False, None, modules]})
+    stop = next(m for m in out["m"] if m["t"] == "stop")
+    assert stop["reason"] == "breakpoint" and [v["name"] for v in stop["locals"]] == ["size"]
+    assert [m["text"] for m in out["m"] if m["t"] == "log"] == ["4"]
+    core = (ROOT / "frontend" / "js" / "run-core.js").read_text(encoding="utf-8")
+    assert "module: RUN_MODULE_WORDS.test(" in core[core.index("async function runDebugScript") :][:1200]

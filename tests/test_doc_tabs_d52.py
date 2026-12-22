@@ -98,14 +98,13 @@ def test_the_x_closes_without_opening_and_delete_closes_the_focused_tab() -> Non
 
 def test_the_x_is_always_shown_and_full_strength_on_the_open_tab_hover_and_focus() -> None:
     """Intent moved (the design pass, 2026-12-22): a hidden x that kept its room left 40px holes between the names,
-    and a tab gave no sign it could close. It is always drawn, touch included, and full strength where it matters."""
+    and a tab gave no sign it could close. It is always drawn, touch included, and at full strength (2026-12-22):
+    at 0.6 it was 2.55:1 on the light card, under the 3:1 a control needs."""
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     start = css.index(".doc-tabs-row {")
     block = css[start : css.index("\n/*", start)]
     assert "doc-tab-end" not in block
-    rest = re.search(r"\.doc-tab-x \{[^}]*opacity: ([\d.]+);", block)
-    assert rest and float(rest.group(1)) >= 0.6
-    assert re.search(r'\.doc-tab:is\(\[aria-selected="true"\], :hover, :focus-visible\) \.doc-tab-x \{[^}]*opacity: 1;', block)
+    assert not re.search(r"\.doc-tab-x \{[^}]*opacity:", block)
     assert "!important" not in block
     #: WCAG 2.5.8: the x's box is at least 24px.
     assert re.search(r"\.doc-tab-x \{[^}]*width: max\(1\.5rem, 24px\);", block)

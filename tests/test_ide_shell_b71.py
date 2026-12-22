@@ -66,8 +66,8 @@ def test_the_head_is_a_dock_with_the_tabs_as_its_identity() -> None:
     assert '"cm-run-head dock"' in panel and '"dock-identity cm-run-identity"' in panel
     assert '"tabs-line cm-panel-tabs"' in panel and '"tablist"' in panel and '"tab"' in panel
     assert '"dock-actions cm-run-actions"' in panel
-    #: Worded ghosts first, the icon run (help, Close) last. L317 added the worded "Query as SQL" ghost for CSV.
-    assert "actions.append(made.live, made.stdinButton, made.tests, made.query, made.again, made.stopButton, made.clear, made.help, made.close)" in panel
+    #: Worded ghosts first, the icon run (help, Close) last. Run again and Input went to the dock's Run (w-dsgn-code-1222).
+    assert "actions.append(made.tests, made.query, made.live, made.stopButton, made.clear, made.help, made.close)" in panel
     #: A count is the dock's quiet `.dock-chip`, never a pill.
     assert '"dock-chip cm-panel-count"' in panel
 

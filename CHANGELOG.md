@@ -93,6 +93,29 @@ below). Versioning is `0.x` while the app stabilises.
 - Learned from your notes: a row can be confirmed or marked Not right, with Undo.
 - Settings, Privacy: Check my private notes says every private note, its files and its backups are sealed, or names what is not and seals it.
 - Settings, Import & export, Clear and forget lists what this browser keeps, with a Clear for each.
+- Code: Rename (F2) and Find uses (Shift+F12) take only the name the caret is on: a parameter, a loop's variable, a method and a property spelled alike are told apart in JavaScript, TypeScript and Python. Both are in a phone's More menu, and Ctrl+K finds them by "references" or "usages".
+- Code: going to an error's line on a phone no longer lands behind the output panel, or under the pinned lines.
+- Code: a JavaScript function with no body is a problem before the run, and an error past the last line names the last line.
+- Code: if the app was out of reach when a file first ran, the next run loads the runner again instead of failing until a reload.
+- Code: a run with a promise nobody caught ends "Stopped by an error."
+- Code: the lines pinned at the top show their own line numbers and their own indent.
+- Code: Notebook data can write the lines that read it, part of a file that misses a name offers to run the whole file, and an empty Tests tab shows what a test looks like.
+- Code: a new file without a name is called by its kind (`untitled.js`), and New code file starts on JavaScript, which runs with nothing to install.
+- Code: every way to run is behind the arrow beside Run: selected lines, a cell, tests, Debug, input lines and the time limit. The panel's own Run again is gone.
+- Code: the status line counts the problems, and pressing the count opens the list, with the panel open or closed.
+- Code: the panel's head shows only what its tab can do, in words, on one row on a phone; a problem or an error is a line with an icon, and pressing it goes there.
+- Code: Debug opens on one Start debugging button instead of five that do nothing.
+- Code: Notebook data, behind the arrow beside Run, lets the next run read one CSV file or the notes with a tag as `notebook`; private notes are left out and nothing can be changed. A console line that names something from a file not run yet offers to run it first.
+- Code: the Assistant panel no longer repeats Format, Run tests and Quick fix; Rename joins Find usages there.
+- Code: Debug has the built-ins a run has (`includes`, `find`, `Object.entries`, `padStart`, Map, Set and the rest), debugs a file with `export`, and stops on the line that raised the error inside a `for...of`.
+- Code: with nothing selected, Run this statement (the arrow beside Run) runs the whole statement the caret is in; whole lines selected no longer take the next one along, in a run or an ask.
+- Code: Shift+F5 stops any run, not only debugging, and Debug shows one Stop.
+- Code: on a phone all five panel tabs and Close are in sight at once; the status and the tab's buttons share the line under them.
+- Code: the focus stays where you were: on the tabs with the arrow keys, on the next file when a tab closes, in the editor after a menu.
+- Code: Find is in the ⋯ menu of a code file at every width.
+- Code: the Assistant panel's "About ..." line follows a selection made with the keyboard.
+- Documents on a phone: the ⋯ menu opens on the tools (Find, Format, Assistant, Go to line), not on filing, and a code file no longer lists AI edit beside Assistant.
+- Code: a JavaScript file with `export` or `import` runs, instead of "Unexpected token 'export'"; `url(x)` in CSS is no longer an error.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

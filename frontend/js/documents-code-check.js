@@ -5,10 +5,6 @@
 //: request is not made.
 const DOC_CHECK_MAX_CHARS = 200000;
 
-//: How long typing has to pause before a check runs. Long enough that a
-//: half-typed line is not underlined while it is being typed.
-const DOC_CHECK_DELAY_MS = 750;
-
 //: Languages whose grammar in the bundle is a Lezer grammar with honest
 //: error recovery, so an error node means the text does not parse.
 const DOC_CHECK_TREE = new Set(["js", "ts", "css"]);
@@ -192,9 +188,13 @@ function docTreeDiagnostics(CM, state) {
     CM.language.ensureSyntaxTree(state, state.doc.length, 200) || CM.language.syntaxTree(state);
   const found = [];
   const lines = new Set();
+  const plain = state.facet(CM.language.language)?.name === "javascript"; //: TypeScript has functions with no body (an overload), JavaScript none.
   tree.iterate({
     enter: (node) => {
-      if (!node.type.isError || found.length >= 50) return;
+      const bare = plain && /^(Function|Method)Declaration$/.test(node.name) && !node.node.getChild("Block");
+      if (!(node.type.isError || bare) || found.length >= 50) return;
+      //: The CSS grammar cannot read a one-letter address: `url(x)` is an error node, `url(ab)` is not (L-general-3255).
+      if (node.to - node.from === 1 && node.node.parent?.name === "CallLiteral" && state.doc.sliceString(node.to, node.to + 1) === ")") return;
       const line = state.doc.lineAt(node.from);
       if (lines.has(line.number)) return;
       lines.add(line.number);
@@ -203,7 +203,7 @@ function docTreeDiagnostics(CM, state) {
       found.push({
         ...range,
         severity: "error",
-        message: text ? `Unexpected “${text.split("\n")[0]}”` : "Something is missing here",
+        message: bare ? "This function has no body" : text ? `Unexpected “${text.split("\n")[0]}”` : "Something is missing here",
       });
     },
   });
@@ -793,6 +793,7 @@ const docNameScans = new WeakMap();
 //: documents already hold their own finding cards back the same way
 //: (`docOpenSuggestFor`).
 const DOC_LINT_CONFIG = {
-  delay: DOC_CHECK_DELAY_MS,
+  //: How long typing has to pause before a check runs: a half-typed line is not underlined while it is being typed.
+  delay: 750,
   tooltipFilter: (diagnostics) => (docPointerMenuOpen() ? [] : diagnostics),
 };

@@ -57,7 +57,7 @@ self.onmessage = async (e) => {
   //: A new document's panel: the console must not read the last document's
   //: variables, and the runtime itself stays loaded.
   if (e.data.forget) {
-    if (py) { try { py.runPython("_MM_NS.clear()"); } catch (err) { /* nothing to forget */ } }
+    if (py) { try { py.runPython("_MM_NS.clear(); _MM_DATA.clear()"); } catch (err) { /* nothing to forget */ } }
     return;
   }
   shared = e.data.sab instanceof SharedArrayBuffer ? e.data.sab : null;
@@ -81,6 +81,9 @@ self.onmessage = async (e) => {
       postMessage({ run, idle: true });
       return;
     }
+    //: What the person picked for this run, or nothing: a run without a pick has no `notebook`.
+    const give = p.globals.get("_mm_data");
+    try { give(String(e.data.data || "")); } finally { give.destroy(); }
     const t0 = performance.now();
     const emitTest = (name, state, ms, text, line) => post({
       t: "test", name: String(name), state: String(state), ms: Number(ms) || 0,

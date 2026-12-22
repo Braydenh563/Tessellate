@@ -473,12 +473,12 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The panel under the editor holds a run's output and the tools beside it.\n"
-            "## Tabs\n- Problems lists every underline and Tests each test.\n"
+            "## Tabs\n- Problems lists every underline: press a row to go to its line. The status line keeps the count, and pressing it opens the list.\n"
             "- Each test is listed with its time, and a failure is underlined on its line.\n"
             "- The Console (Ctrl+Shift+Y) evaluates a line in what the run left: Python for a .py file, JavaScript for the rest.\n"
             "- It runs in its own worker, apart from any page the file shows. Up recalls the last line.\n"
             "- Debug (F5, or the Debug tab's first button) runs to the first breakpoint. See Debugging code.\n"
-            "## Open and size it\n- The head's buttons are icons; point at one for its name.\n"
+            "## Open and size it\n- The head shows what its tab can do: Run tests on Tests, Live on a preview, Stop while a run is on.\n"
             "- Ctrl+J shows or hides the panel. Ctrl+Shift+M opens Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug.\n"
             "- Drag the top edge to set its height, which is kept for each tab."
         ),
@@ -529,7 +529,7 @@ PAGE_TOPICS: list[dict] = [
             "- Edit can show Live, Source, Split or Plain, which is just the text.\n"
             "- AI edit asks Atlas to rewrite the document or selection. Press the pill beside it to pick another model.\n"
             "- In Live, drag the grip beside the block under the pointer to move it, or press Alt+Up or Alt+Down.\n"
-            "- A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter), Go to line (Ctrl+G), Assistant and Snippets.\n"
+            "- A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter) with its menu, and Assistant. The ⋯ menu holds Go to line (Ctrl+G) and Snippets.\n"
             "- F1 opens the command list, each with its key.\n"
             "## On a phone\n- The bar at the foot holds Tab, Undo and the brackets instead of the writing buttons.\n"
             "- Snippets, Format and Assistant are the first rows of the ⋯ menu. Beside prose, Snippets reads Sections.\n"

@@ -1088,17 +1088,18 @@ MID_TOPICS.extend(
                 "run code", "run a file", "run python", "run javascript", "run typescript",
                 "typescript", "sql", "sqlite", "query", "p5", "p5.js", "sketch", "preview css",
                 "preview svg", "svg", "unit test", "unit tests", "run tests", "unittest",
-                "input()", "csv table", "query a csv", "run selection", "run cell", "output panel", "pyodide",
+                "input()", "notebook data", "read my notes from code", "csv table", "query a csv", "run selection", "run cell", "output panel", "pyodide",
             ),
             "body": (
-                "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes.\n"
+                "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"
                 "- SQL runs on a SQLite database made for the run, and each statement's result is a table.\n"
                 "- A CSV the query names is a table (Sales 2026.csv is sales_2026). Its panel's Query as SQL selects its first 50 rows.\n"
                 "- Python runs once installed in Settings, Packages. input() and prompt() read lines from the panel's Input box.\n"
-                "- The palette runs the selected lines and the cell at the caret (between # %% markers).\n"
+                "- The arrow beside Run runs the selected lines and the cell at the caret (between # %% markers).\n"
                 "- Stop ends a run; one still going after two seconds is listed in Activity, whose Stop ends it too.\n"
+                "## Notebook data\n- Notebook data, behind the arrow beside Run, lets the next run read a CSV file (notebook.csv) or a tag's notes (notebook.notes), read-only and without private notes. Add an example writes the lines that read it.\n"
                 "## Preview and tests\n- HTML, CSS (over a sample page), SVG and p5.js sketches show as a page; Live refreshes it as you type.\n"
                 "- A CSV or TSV shows as a read-only table (first 500 rows). Grid edits a CSV or TSV as cells.\n"
                 "- Add and Delete row and column, and Ctrl+Z undoes (see the CSV grid topic).\n"
@@ -1143,9 +1144,9 @@ MID_TOPICS.extend(
                 "Debug runs a JavaScript, TypeScript or Python document to its first breakpoint and stops there.\n"
                 "## Breakpoints\n- Click beside a line number (or press F9 on the line) for a breakpoint; right-click it to add a condition, and it stops only when that is true.\n"
                 "- A document keeps its breakpoints on this device after a reload.\n"
-                "## Start and step\n- Press F5, or Start debugging in the run panel's Debug tab. The stopped line is lit.\n"
+                "## Start and step\n- Press F5, Debug under the arrow beside Run, or Start debugging in the panel's Debug tab. The stopped line is lit.\n"
                 "- F10 steps over a line, F11 while debugging goes into a call, Shift+F11 out of the function.\n"
-                "- F5 continues and Shift+F5 stops. The same five are buttons at the top of the tab.\n"
+                "- F5 continues and Shift+F5 stops, a plain run too. While it runs, the same five are buttons at the top of the tab.\n"
                 "## What the tab shows\n- Variables shows the frame's names, then Globals. Lists, dicts and objects open three levels down, as does a Watch.\n"
                 "- Watch evaluates what you type at each stop. The Call stack rows go to their line, and Breakpoints lists them.\n"
                 "- An error nothing catches stops on the line that raised it, with its traceback and the frame's variables.\n"
@@ -1153,8 +1154,7 @@ MID_TOPICS.extend(
                 "- A breakpoint inside a test stops there, and the Tests tab lists each result.\n"
                 "- Python's input() asks in the panel mid-run.\n"
                 "- Python debugging needs a window with SharedArrayBuffer, which the app's own has.\n"
-                "- JavaScript is stepped by an ES5 interpreter, so newer syntax is rewritten for it.\n"
-                "- That covers let, const, arrows, classes, destructuring, spread, getters, async, await and generators.\n"
+                "- JavaScript is stepped by an ES5 interpreter, so newer syntax (classes, async, generators) is rewritten for it, and what it lacks (Map, Set) is added.\n"
                 "- A script that uses the page debugs against a stand-in document, so nothing is drawn."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1171,11 +1171,11 @@ MID_TOPICS.extend(
                 "meeting notes block", "insert a section", "save a section",
             ),
             "body": (
-                "Assistant and Snippets (beside Run, on a code document) open the code panel beside the editor, a sheet on a phone.\n"
+                "Assistant (beside Run, on a code document) and Snippets (in the ⋯ menu) open the code panel beside the editor, a sheet on a phone.\n"
                 "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the caret), Write tests, Refactor.\n"
                 "- Or type a question below them. Sent empty, it flags the field.\n"
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
-                "- With no model, Fix applies the quick fix, and Quick fix, Format, Run tests and Find usages work as they are.\n"
+                "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the caret and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
                 "- Any other goes to the needle extra when installed; otherwise a Needs a model line links to Settings.\n"
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"

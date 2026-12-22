@@ -85,7 +85,7 @@
   function docFillBlankTitle() {
     const field = $("doc-title");
     if (!currentDoc || field.value.trim()) return false;
-    field.value = /^untitled document \d+$/i.test(currentDoc.title || "") ? currentDoc.title : docNextName();
+    field.value = /^untitled document \d+$/i.test(currentDoc.title || "") ? currentDoc.title : docNextName(currentDoc.file_type || "md");
     return true;
   }
   let docSaveFailedSaid = false;

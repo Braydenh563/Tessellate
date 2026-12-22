@@ -303,7 +303,8 @@ def test_the_asks_that_need_a_model_say_so_and_fix_and_the_tools_do_not():
     #: Fix falls back to the quick fix, so it is never greyed.
     assert "data-needs-model" not in asks["fix"]
     tools = re.findall(r'data-assist-tool="(\w+)"', index)
-    assert tools == ["quick_fix", "format_code", "run_tests", "find_usages"]
+    #: The two with no other control in sight; Format and Run tests have theirs in the bar, and Fix is the quick fix (2026-12-22).
+    assert tools == ["find_usages", "rename_symbol"]
     #: Every tool the panel offers needle is one the browser can run.
     from tessellate.ai import code_assist
 
@@ -440,7 +441,8 @@ def test_the_panel_draws_a_row_with_children_as_a_disclosure():
     code = with_pieces("documents-code.js")
     row = _fn(code, "docDebugValueRow")
     assert 'createElement("details")' in row and "cm-debug-children" in row
-    assert code.count("row.children") >= 2
+    #: One place makes the rows of the locals and of the globals, with their children.
+    assert "row.children" in code.split("docDebugRender.rows = ", 1)[1].split("\n", 1)[0] and code.count("docDebugRender.rows(") >= 2
     theme = documents_text()
     assert '".cm-debug-children"' in theme
 
@@ -575,7 +577,7 @@ def test_a_csv_document_the_query_names_is_a_table():
     code = with_pieces("documents-code.js")
     prelude = "\n".join(
         [
-            "const DOC_SQL_CSV_ROWS = 3;",
+            "const DOC_SQL_CSV_ROWS = 3, DOC_SQL_CSV_CELLS = 1000;",
             _fn(code, "docSqlTableName"),
             _fn(code, "docSqlCsvRows").replace("cap = DOC_SQL_CSV_ROWS + 2", "cap = 5"),
             _fn(code, "docSqlCsvTable"),
@@ -626,6 +628,7 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
             hint,
             notice,
             _fn(core, "runIsJsx"),
+            re.search(r"const RUN_MODULE_WORDS = .*", core).group(0),
             "const runVendorScript = async () => SUCRASE;",
             "async " + _fn(core, "runStripTypes"),
             "const runBase = (r, kind) => ({ kind, source: String(r.source || ''), path: String(r.path || '') });",
@@ -646,6 +649,8 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
         " const r = await runJsRequest({ source: 'let x: number = 1;\\nconst el = <b>{x}</b>;', path: 'a.js' }).catch((e) => ({ error: e.message }));"
         " out.typed = r.error || r.source;"
         " out.ran = (await runJsRequest({ source: cases.returned })).source;"
+        " out.module = (await runJsRequest({ source: 'export function scale(v) {\\n  return v / 2;\\n}\\nconsole.log(scale(4));' })).source;"
+        " out.plain = (await runJsRequest({ source: 'const m = import(\\'x\\');\\nimport(\\'y\\');' })).source;"
         " process.stdout.write(JSON.stringify(out)); })();"
     )
     #: From a file: the bundle's text holds "pip", which the installer guard
@@ -660,6 +665,9 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
     #: Only the JSX pass: a type annotation in a .js file is still an error.
     assert got["typed"].startswith("Couldn't read this as JSX")
     assert "React.createElement" in got["ran"] and "<div>" not in got["ran"]
+    #: A module runs: `export` in a worker, which is a script, was "Unexpected token 'export'". Every line stays its own.
+    assert "export function" not in got["module"] and got["module"].count("\n") == 3
+    assert got["plain"].startswith("const m = import("), "a dynamic import is not a module's own word"
 
 
 # Row 1070: Python's standard library had no completion after a dot.

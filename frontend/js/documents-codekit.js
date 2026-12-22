@@ -746,7 +746,7 @@
       return { from: 0, to, text: state.sliceDoc(0, to), whole: false, clipped: true };
     }
     const from = state.doc.lineAt(sel.from).from;
-    const to = state.doc.lineAt(sel.to).to;
+    const to = state.doc.lineAt(Math.max(sel.from, sel.to - 1)).to; // a selection that ends at a line's start leaves it out
     return { from, to, text: state.sliceDoc(from, to), whole: false };
   }
 
@@ -955,27 +955,27 @@
 
   //: The deterministic tools: the editor's own commands, no model.
   const DOC_ASSIST_TOOL_NAMES = {
-    format_code: "Format", run_tests: "Run tests", run_file: "Run", find_usages: "Find usages",
+    format_code: "Format", run_tests: "Run tests", run_file: "Run", find_usages: "Find uses",
     quick_fix: "Quick fix", symbols: "the symbols in this file",
   };
 
   function docAssistTool(tool, args = {}, { keep = false } = {}) {
     if (!docCmView) return;
     if (!keep) docAssistAnswerArea();
-    //: On a phone the sheet covers the editor, where each tool shows its
-    //: result (a menu at the caret, the run panel): it goes first.
-    if (docKit.sheetClose) docKit.sheetClose();
+    //: On a phone the sheet covers the editor, where each tool shows its result: it goes first.
     if (tool === "find_usages" && args.name) docAssistCaretTo(String(args.name));
+    if ((tool === "find_usages" || tool === "rename_symbol") && !docWordAt(docCmView.state, docCmView.state.selection.main.head)) return docAssistSay("Put the caret on a name first.");
+    if (docKit.sheetClose) docKit.sheetClose();
     const run = {
       quick_fix: () => docOpenCodeFixes() || docAssistSay("No quick fix here: put the caret on an underline."),
       format_code: () => docFormatCode("auto"),
       run_tests: () => docRunCode({ mode: "test" }),
       run_file: () => docRunCode(),
-      find_usages: () => docShowReferences() || docAssistSay("Put the caret on a name first."),
+      find_usages: () => docShowReferences(),
+      rename_symbol: () => docShowReferences.rename(),
       symbols: () => docOpenSymbols(),
     }[tool];
-    //: After the press that asked has finished: the quick fixes and the uses
-    //: open as a menu at the caret, which that same click would close.
+    //: After the press that asked: the quick fixes and the uses open as a menu, which that same click would close.
     if (run) setTimeout(run, 0);
   }
 
@@ -996,7 +996,8 @@
     event.preventDefault();
     docAssistAsk("ask");
   });
-  $("doc-code-assist").addEventListener("pointerenter", docAssistSyncScope);
+  //: The line that says what an ask is about follows the selection, made by keys too (it waited for the pointer).
+  document.addEventListener("selectionchange", () => $("doc-code-assist").getBoundingClientRect().height && setTimeout(docAssistSyncScope, 0));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { docCodeSideClose, docCodeSideOpen, docCodeSideToggle, docKit });

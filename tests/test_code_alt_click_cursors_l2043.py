@@ -18,5 +18,5 @@ def test_alt_click_adds_a_range_and_the_column_drag_needs_shift() -> None:
 
 
 def test_rename_symbol_and_colour_swatches_exist() -> None:
-    assert "async function docRenameSymbol" in (JS / "documents-code-tools.js").read_text(encoding="utf-8")
+    assert "docShowReferences.rename = " in (JS / "documents-code-tools.js").read_text(encoding="utf-8")
     assert "cm-color-swatch" in (JS / "documents-code-emmet.js").read_text(encoding="utf-8")

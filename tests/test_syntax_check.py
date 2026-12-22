@@ -197,6 +197,10 @@ def test_the_json_locator_agrees_with_python_about_where():
                 while after < len(case) and case[after].isspace():
                     after += 1
                 allowed.add(after)
+            #: The locator names the comma itself (L-documents-2687), as 3.13 does; 3.12 names the closer after it.
+            before = case[: error.pos].rstrip()
+            if case[error.pos : error.pos + 1] in ("}", "]") and before.endswith(","):
+                allowed.add(len(before) - 1)
             assert at in allowed, f"{case!r}: node says {at}, python says {error.pos} ({error.msg})"
         else:
             assert at is None, f"{case!r} is valid JSON and the locator found an error at {at}"

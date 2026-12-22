@@ -7069,8 +7069,8 @@ input.doc-title-input::placeholder {
     justify-content: center;
   }
   /* The runner notice is the thing to act on: the line count gave way to it
-     (at 360 it was cut to 73 of its 92px). */
-  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-counts {
+     (at 360 it was cut to 73 of its 92px), and the indent does, which cut it and the problem count at 390. */
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > :is(#doc-counts, #doc-indent-slot) {
     display: none;
   }
 }
@@ -11532,13 +11532,13 @@ i.wb-library-item-thumb {
    is the line), the run's status beside them, then the actions. Each tab's
    pane fills the panel under the head; one shows at a time. */
 .cm-run-panel > .cm-run-head.dock {
-  /* Two rows wherever the tabs and the actions do not fit on one, whatever made the panel narrow. */
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0 var(--space-3);
   margin: 0;
   padding-block: 0;
   padding-inline: var(--space-2);
 }
+/* One row at every width: the tabs scroll before the actions wrap under them. */
 .cm-run-identity {
   display: flex;
   align-items: center;
@@ -11546,7 +11546,7 @@ i.wb-library-item-thumb {
   min-width: 0;
 }
 .cm-run-panel .cm-panel-tabs {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -11573,8 +11573,8 @@ i.wb-library-item-thumb {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
   justify-content: flex-end;
 }
 .cm-run-pane {
@@ -11671,29 +11671,47 @@ i.wb-library-item-thumb {
   min-height: var(--target-min);
 }
 
-/* The panel on a phone: the tabs take the head's first line, the status and
-   the actions, edge to edge at the target floor, the second. */
+/* The panel on a phone: the five tabs and Close on one row, all in sight at 360; what happened and what the tab can do
+   share the line under it, there only when it has something. The question mark goes: each empty tab says what fills it. */
 @media (max-width: 599.98px) {
+  .cm-run-panel > .cm-run-head.dock {
+    flex-wrap: wrap;
+    column-gap: 0;
+    padding-inline: 0;
+  }
   .cm-run-panel > .cm-run-head > .cm-run-identity {
-    flex: 1 1 100%;
+    flex: 1 0 calc(100% - var(--target-min));
+  }
+  .cm-run-panel .cm-panel-tabs {
+    flex: 1 1 auto;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .cm-run-panel .cm-panel-tabs > button {
+    padding-inline: var(--space-1);
   }
   .cm-run-panel > .cm-run-head > .cm-run-actions {
-    flex-wrap: nowrap;
-    gap: 0;
-    padding-inline: 0;
+    display: contents;
   }
-  /* Beside six buttons the status has 73px: two lines, not "Stopped…". */
-  .cm-run-panel > .cm-run-head .cm-run-status:not(:empty) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+  .cm-run-panel > .cm-run-head > .cm-run-actions > button {
+    order: 2;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-actions > .cm-run-close {
+    order: 0;
+  }
+  .cm-run-panel > .cm-run-head > .cm-run-status {
+    flex: 1 1 0;
+    order: 1;
+    padding-inline: var(--space-2);
     white-space: normal;
-    line-height: 1.3;
-    padding-inline: 0;
-    background: none;
   }
-  /* Stop with nothing running is a dead 44px the status needs. */
-  .cm-run-panel > .cm-run-head > .cm-run-actions > button:disabled {
+  .cm-run-panel > .cm-run-head > .cm-run-status:not(:empty) {
+    padding-block-end: var(--space-1);
+  }
+  .cm-run-panel > .cm-run-head .cm-run-help {
+    display: none;
+  }
+  .cm-run-stop > .toolbar-word {
     display: none;
   }
   /* The icon run's pull-together (a 4px overlap) is for a pointer; under a
@@ -11772,11 +11790,6 @@ i.wb-library-item-thumb {
 /* On a phone the lane keeps its 44px from the first paint (L-documents-286):
    it used to collapse until a breakpoint or the run panel appeared, so the
    first Run moved the code from x=85 to x=129 and cut its width by 44px. */
-
-/* The muted link over the error tint was 4.46:1; the row's own ink is not. */
-.cm-run-row.is-error .cm-run-line {
-  color: inherit;
-}
 
 /* A row's "Line N" link at the target floor, as every other control. */
 .cm-run-line {
@@ -11987,20 +12000,12 @@ sheet-host.doc-history-dialog {
 }
 
 /* --- the code panel, one compact header and a padded body (the owner,
-   2026-10-10: "the code ide and its panels need a design fix"). The status is
-   a chip (a fact: no edge, no hover) after the tabs; the actions are the
-   app's icon buttons at the row's right end; an empty pane says what fills it
+   2026-10-10: "the code ide and its panels need a design fix"). An empty pane says what fills it
    rather than standing blank. --- */
-.cm-run-panel .cm-run-status:not(:empty) {
-  flex: 0 1 auto;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--chip-bg);
-  line-height: 1.6;
-}
 .cm-run-log:empty::before {
   content: attr(data-empty);
   display: block;
+  white-space: pre-wrap;
   padding: var(--space-3) var(--space-3);
   color: var(--muted);
   font-family: var(--ui-font);
@@ -12759,6 +12764,26 @@ sheet-host.doc-history-dialog {
 
 /* On a phone the panel is moved into a sheet, outside `#tab-documents`, so
    its own Assistant tab follows the panel's class (`docKitSyncLabels`). */
+/* A code file's snippets are a tab of the panel Assistant opens, and a row of More: one door in the bar, not two. */
+#tab-documents.doc-is-code #doc-code-snippets-open {
+  display: none;
+}
+#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
+  display: flex;
+}
+/* The bar of a code file has no Find (prose has one in its strip), so More has it at every width. */
+#tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-find-toggle"] {
+  display: flex;
+}
+#tab-documents.doc-is-code .menu-sep.doc-phone-only {
+  display: block;
+}
+#doc-problems-chip[data-tone="error"] > .ph {
+  color: var(--error);
+}
+#doc-problems-chip[data-tone="warn"] > .ph {
+  color: var(--warn);
+}
 .doc-code-side.is-prose .doc-code-only {
   display: none;
 }
@@ -16463,22 +16488,12 @@ input[type="color"].wb-mixed {
   border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--text-sm);
-  opacity: 0.6;
-  transition: opacity var(--ui-base) var(--ease-out), background-color var(--ui-base) var(--ease-out);
-}
-.doc-tab:is([aria-selected="true"], :hover, :focus-visible) .doc-tab-x {
-  opacity: 1;
+  transition: background-color var(--ui-base) var(--ease-out);
 }
 .doc-tab-x:hover,
 .doc-tab-x:is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
   color: var(--ink);
-}
-/* No pointer to rest on it, so it is not faint: 0.6 is 2.55:1 on the light card. */
-@media (hover: none) {
-  .doc-tab .doc-tab-x {
-    opacity: 1;
-  }
 }
 /* At 600 to 819.98 Skill logs is a rail on the left (07-whiteboard-misc.css)
    and its opener rode over the "All" sub-tab at 768 (x 7 to 51 against

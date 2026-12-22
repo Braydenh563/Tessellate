@@ -75,7 +75,7 @@ def test_the_ids_did_not_move():
     js = documents_text()
     # Intent unchanged: an id documents.js builds itself at load (`.id = "doc-..."`, the boot element cap,
     # test_boot_diet3) is wired by construction, so it counts as present.
-    built = set(re.findall(r'\.id = "(doc-[a-z-]+)"', js))
+    built = set(re.findall(r'(?:\.id = |createElement\("[a-z]+"\), \{ id: )"(doc-[a-z-]+)"', js))
     for element_id in re.findall(r'\$\("(doc-[a-z-]+)"\)', js):
         assert f'id="{element_id}"' in HTML or element_id in built, element_id
 

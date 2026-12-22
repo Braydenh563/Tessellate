@@ -78,7 +78,7 @@ TOOL_NAMES = frozenset(t["function"]["name"] for t in TOOLS)
 
 NEEDS_MODEL = (
     "Explaining, fixing, writing tests and refactoring need a model. The "
-    "panel's tools work without one: Quick fix, Format, Run tests and Find usages."
+    "panel's Fix, Find uses and Rename work without one, and so do Format and Run tests."
 )
 
 _FENCE = re.compile(r"```[^\n`]*\n(.*?)```", re.S)

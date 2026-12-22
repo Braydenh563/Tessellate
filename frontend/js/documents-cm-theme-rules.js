@@ -11,8 +11,8 @@
     return {
       //: Run's output, under the editor: a head row of the dock's own
       //: small ghost buttons, then the page (an HTML file) above the log.
-      //: The log is code type, a hairline between rows, errors and
-      //: warnings in their own inks on their soft grounds.
+      //: The log is code type, a hairline between rows, the tone of an
+      //: error or a warning on its icon alone.
       ".cm-run-panel": {
         display: "flex",
         flexDirection: "column",
@@ -56,8 +56,10 @@
         borderBottom: "1px solid var(--border)",
         color: "var(--text)",
       },
-      ".cm-run-row.is-error": { color: "var(--error)", backgroundColor: "var(--error-soft)" },
-      ".cm-run-row.is-warn": { color: "var(--warn)", backgroundColor: "var(--warn-soft)" },
+      ".cm-run-row.is-error .cm-run-tone, .cm-run-test.is-fail > .ph": { color: "var(--error)" },
+      ".cm-run-row.is-warn .cm-run-tone": { color: "var(--warn)" },
+      ".cm-run-row.is-go": { cursor: "pointer" },
+      ".cm-run-row.is-go:hover": { backgroundColor: "var(--row-hover-bg)" },
       ".cm-run-row.is-info, .cm-run-row.is-debug": { color: "var(--muted)" },
       ".cm-run-text": { flex: "1", whiteSpace: "pre-wrap", overflowWrap: "anywhere" },
       ".cm-run-line": { color: "var(--muted)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" },
@@ -95,6 +97,18 @@
         padding: "var(--space-1) var(--space-2)",
         borderBottom: "1px solid var(--border)",
       },
+      //: What the next run may read, while something is picked (documents-code-data.js).
+      ".cm-run-hint": { fontFamily: "var(--ui-font)" },
+      ".cm-run-data": {
+        display: "flex",
+        alignItems: "center",
+        gap: "var(--space-2)",
+        padding: "var(--space-1) var(--space-3)",
+        borderBottom: "1px solid var(--border)",
+        fontFamily: "var(--ui-font)",
+        fontSize: "var(--text-sm)",
+      },
+      ".cm-run-data > span": { flex: "1", minWidth: "0", overflowWrap: "anywhere" },
       ".cm-run-stdin-label": { color: "var(--muted)", fontSize: "var(--text-sm)" },
       ".cm-run-stdin": { fontFamily: "var(--mono, ui-monospace, monospace)", fontSize: "var(--text-sm)", resize: "vertical", minHeight: "0" },
       //: input() asked mid-run (Brief 70): the prompt, then the field the
@@ -127,7 +141,6 @@
         fontFamily: "var(--mono, ui-monospace, monospace)",
         fontSize: "var(--text-sm)",
         color: "var(--error)",
-        backgroundColor: "var(--error-soft)",
         borderBottom: "1px solid var(--border)",
       },
     };
@@ -136,12 +149,9 @@
   //: The debugger's grid, hover docs and the colour swatch. Split out of docCmTheme by job.
   function docCmDebugRules() {
     return {
-      ".cm-debug-grid": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))" },
+      ".cm-debug-grid": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(13rem, 1fr))", gap: "var(--space-2) var(--space-4)", padding: "var(--space-2) var(--space-3)" },
       ".cm-debug-section": {
         minWidth: "0",
-        padding: "var(--space-1) var(--space-2)",
-        borderInlineEnd: "1px solid var(--border)",
-        borderBottom: "1px solid var(--border)",
       },
       ".cm-debug-title": { margin: "0 0 var(--space-1)", fontSize: "var(--text-sm)", fontWeight: "600", color: "var(--text)" },
       ".cm-debug-list": { listStyle: "none", margin: "0", padding: "0", fontSize: "var(--text-sm)" },
@@ -187,12 +197,22 @@
         boxShadow: "var(--shadow-sm)",
       },
       ".cm-sticky.hidden": { display: "none" },
-      ".cm-sticky-line": {
-        paddingLeft: "var(--sticky-pad, 0px)",
-        whiteSpace: "pre",
+      ".cm-sticky-line": { display: "flex", cursor: "pointer" },
+      ".cm-sticky-number": {
+        flex: "0 0 var(--sticky-gutter, 0px)",
+        boxSizing: "border-box",
+        paddingRight: "calc(var(--sticky-after, 0px) + var(--space-4))",
+        textAlign: "right",
+        fontSize: "0.8em",
+        fontVariantNumeric: "tabular-nums",
+        color: "var(--muted)",
+      },
+      ".cm-sticky-text": {
+        minWidth: "0",
         overflow: "hidden",
         textOverflow: "ellipsis",
-        cursor: "pointer",
+        whiteSpace: "pre",
+        textIndent: "calc(var(--sticky-shift, 0px) + var(--sticky-pad, 0px) + var(--sticky-steps, 0) * 2em)",
       },
       ".cm-sticky-line:hover": { backgroundColor: "var(--accent-soft)" },
       //: Shown whitespace (Alt+Z's neighbour in the menu): a dot per space and
