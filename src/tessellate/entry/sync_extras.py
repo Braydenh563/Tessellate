@@ -43,6 +43,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.entry import export_folder, import_spaces, private_board, sync_kinds, sync_links, sync_rows, sync_spaces
+from tessellate.entry.bin import including_binned
 from tessellate.entry.rows import _iso, _row
 from tessellate.entry.sync_segments import note_sid
 
@@ -293,13 +294,14 @@ def _rows(session: Session, names: Names, uploads: Path) -> Iterator[tuple[dict 
 
 
 def names_for(session: Session, data_dir: Path, device: str) -> Names:
-    return Names(session, device, sync_state.arrived(data_dir))
+    with including_binned(session):  # one in the bin keeps its name, or it would arrive again as new
+        return Names(session, device, sync_state.arrived(data_dir))
 
 
 def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]:
     """One line per document, board and file: kind, sid and the hash of its state."""
     names = names_for(session, data_dir, device)
-    with impersonate_workspace(session, ""):
+    with including_binned(session), impersonate_workspace(session, ""):
         return [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
 
@@ -328,7 +330,7 @@ def items(session: Session, data_dir: Path, device: str, kind: str, sids: list[s
     """The whole state of each asked item that is here and may leave."""
     names = names_for(session, data_dir, device)
     out = []
-    with impersonate_workspace(session, ""):
+    with including_binned(session), impersonate_workspace(session, ""):
         for sid in sids[:MAX_ITEMS]:
             row = _find_row(session, names, kind, sid)
             state = _state(session, names, kind, row, data_dir / "uploads") if row is not None else None

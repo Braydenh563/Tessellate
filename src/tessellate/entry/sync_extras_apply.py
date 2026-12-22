@@ -42,7 +42,7 @@ from tessellate.entry import (
     export_folder, import_spaces, manager, private_board, private_files, private_space, sync_extras, sync_keys, sync_kinds, sync_links,
     sync_rows, sync_spaces,
 )
-from tessellate.entry.bin import purge_document
+from tessellate.entry.bin import including_binned, purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, _hold_time, withdraw, withdraw_verdict
 
@@ -432,8 +432,11 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
             continue
         if not theirs or (line["kind"] == "file" and mine is not None):
             continue
-        if was == theirs or (mine is None and line["sid"].startswith(f"{me}:")):
-            continue  # changed or removed only here (one of this notebook's own is never fetched back)
+        if was == theirs:  # changed or removed only here: kept as agreed, or the next sync would bring theirs back
+            agreed[key] = was
+            continue
+        if mine is None and line["sid"].startswith(f"{me}:"):
+            continue  # one of this notebook's own is never fetched back
         out[line["kind"]].append(line["sid"])
         if mine is None or was == mine:
             force.add(line["sid"])
@@ -482,7 +485,7 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
     wanted, apply.force, agreed = _wanted(session, data_dir, me, peer, lines)
     hashes = {_key(x["kind"], x["sid"]): x["hash"] for x in lines}
     try:
-        with events.acting_as(f"sync:{peer}"), impersonate_workspace(session, ""):
+        with events.acting_as(f"sync:{peer}"), including_binned(session), impersonate_workspace(session, ""):
             for kind in ("document", "board"):
                 _apply_kind(session, link, apply, kind, wanted[kind], report, agreed, hashes)
                 if kind == "document":
