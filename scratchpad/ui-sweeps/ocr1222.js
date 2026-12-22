@@ -193,7 +193,7 @@ const layout = (page) => page.evaluate(() => {
   await kept.waitFor({ state: "visible", timeout: 6000 }).catch(() => {});
   check("a saved reading says so", await kept.isVisible(), await kept.textContent());
   await page.evaluate(() => performUndoNow());
-  await page.waitForTimeout(900);
+  await kept.waitFor({ state: "hidden", timeout: 6000 }).catch(() => {});
   check("and stops saying it once undone", !(await kept.isVisible()));
 
   if (process.env.SCRATCH) await page.screenshot({ path: `${process.env.SCRATCH}/ocr1222-${W}-${process.env.THEME || "light"}.png` });
