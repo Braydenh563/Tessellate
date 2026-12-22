@@ -1,15 +1,3 @@
-/* --- Wave N: improve-writing, link suggestions, tasks --------------------------- */
-
-.improve-box {
-  min-height: 6rem;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--input-bg);
-  white-space: pre-wrap;
-  font-size: var(--text-lg);
-}
-
 /* The suggestions inbox (GRAPH_PLAN KG9, suggestions-inbox.js): one sheet,
    a `.seg` of four kinds with their counts, and one scroller under it. A
    reading width wider than a sheet of choices: a link row holds a name pair,
@@ -399,10 +387,14 @@
 
 /* **A `.seg` alone on its line spans the row** (INBOX 1566: "the pill has been chucked there with no thought"):
    equal segments across the width, never a well pushed to one end beside empty space. */
+.seg-fill:is(.seg, .segmented-control) {
+  width: 100%;
+  margin-bottom: 0;
+}
+
 .seg.seg-fill {
   display: flex;
   width: 100%;
-  margin-bottom: 0;
 }
 
 .seg.seg-fill > button {
@@ -3598,10 +3590,45 @@ button.answer-figure-open {
      options, with the three of them huddled at the left end of it. */
   align-self: flex-start;
   background: var(--chip-bg);
-  border: 1px solid transparent;
   border-radius: var(--radius-choice);
   padding: var(--space-1);
   gap: var(--space-1);
+}
+
+/* **The mode strip of a dialog** (DESIGN.md, "A dialog's mode strip"; the owner, 2026-12-22, of Improve
+   writing: "is that tab pill in the popup consistent in design with the rest of the app??"). The radio form
+   alone on its row: the track is the row, the segments are equal and stretch to it, so the track's own
+   padding is the one inset on all four sides at any height, text size or density. Segments
+   share the row equally until a name needs more; names that cannot share a row wrap to a second. Improve writing and the document assistant both wear it; no panel restates it. */
+.segmented-control.seg-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  align-self: stretch;
+  min-height: var(--control-h);
+}
+.segmented-control.seg-fill > label {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: max-content;
+  padding-block: 0;
+  padding-inline: var(--space-2);
+  color: var(--ink);
+  text-align: center;
+}
+@media (max-width: 599.98px) {
+  .segmented-control.seg-fill > label {
+    padding-inline: var(--space-1);
+  }
+}
+.segmented-control.seg-fill > label > .ph {
+  color: var(--muted);
+}
+.segmented-control.seg-fill > label > input:checked + .ph {
+  color: inherit;
 }
 
 /* No glass-off well of its own (INBOX 621): it drew a card-white well with a
@@ -3616,11 +3643,8 @@ button.answer-figure-open {
   font-size: var(--text-md);
   font-weight: 500;
   color: var(--muted);
-  /* The one hand-picked inner radius in the app, now the token (INBOX 101).
-     It was `calc(var(--radius-md) - 0.15rem)`, which is 6px at the default
-     14px radius; `--radius-inner` is 6px there too, so this moves nothing
-     today and starts tracking the padding it is concentric to. */
-  border-radius: var(--radius-inner);
+  /* The track's corner less its padding: `--radius-inner` is a card's and is 0 at a small corner setting. */
+  border-radius: var(--radius-in-choice);
   /* Explicit properties, not `all`, `color`/`background` change on
      `:hover` below, plus `box-shadow` on the `:checked` state further down. */
   transition: color var(--ui-fast) var(--ease-out), background var(--ui-fast) var(--ease-out);
@@ -3661,6 +3685,12 @@ button.answer-figure-open {
 .segmented-control label:has(input[type="radio"]:checked) {
   color: var(--on-accent);
   background: var(--accent-surface);
+  font-weight: 600;
+}
+
+.segmented-control label:has(input[type="radio"]:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* --- choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) ---------

@@ -3,6 +3,8 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
+
 - A note saved in Capture while Tessellate cannot be reached is kept on the device and sent when it answers again; the first save of a session used to do nothing. The Dashboard's search box shows its shortcut again.
 - Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
 - Downloads: an address that starts on https is no longer followed to a plain http one.
@@ -12,7 +14,6 @@ project follows a "waves and phases" development history (see the milestones
 - Fixed: RapidOCR could never be installed in the Windows app: the package it asked for (`rapidocr-onnxruntime` 1.4.4) needs Python below 3.13.
 - Fixed: the language chosen for Tesseract did not reach the process that reads, so pages were read in its default language.
 - Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
-below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
@@ -20,6 +21,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.
 - Timeline on a phone: its controls take two rows again, not three.
+- Improve writing opens on an empty note, and both your text and the suggestion can be edited. Changes are marked with a button to leave each one out; ask for something different, step back to an earlier version, copy, insert below, or use it. Undo and Ctrl+Z take it back in one step, and only the selected part is changed when something is selected. Rewrite and Custom say they need a model before you start.
+- Improve writing, after a blind test: words in quotes are never changed (Proofread, "more formal"); Proofread takes out a doubled word, puts back a missing apostrophe, reads "could of" as "could have" and mends "a" to "an" before a word it put right; "more formal" keeps "definitely" and never drops a word after "not"; Insert below goes after the whole paragraph; a long paragraph shows each change on its own (25,000 characters, 1,200 changes, was one); a note changed meanwhile can be read again in the panel; typing after leaving a change out starts a new version, so Previous still has it.
+- Dialogs: the space under a dialog's heading is the same everywhere, and mode strips share one shape.
+- Make concise works with no model: wordy phrases to short ones, fillers and doubled words out, with names, numbers, quotes, links and code left alone. The document editor's Tighten uses the same rules, so it no longer cuts "just" or "kind of" where they mean something.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.

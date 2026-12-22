@@ -2519,43 +2519,75 @@
   </div>
 
   <!-- Whiteboard-lite: sketch → PNG attached to a new note -->
-  <!-- AI improve-writing: before/after, user approves -->
   <div id="improve-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Improve writing">
-    <div class="card" id="improve-card">
+    <div class="card modal-card improve-card" id="improve-card">
       <div class="dialog-head">
-        <h2 class="dialog-head-title"><i class="ph ph-pencil-line pop-glyph" aria-hidden="true"></i>Improve writing</h2>
+        <h2 class="dialog-head-title"><i class="ph ph-pencil-line pop-glyph" aria-hidden="true"></i><wbr>Improve writing</h2>
+        <button type="button" class="icon-only ghost small graph-help-toggle"
+          data-help-for="improve-help" aria-controls="improve-help" aria-expanded="false"
+          title="About Improve writing" aria-label="About Improve writing"><i class="ph ph-question" aria-hidden="true"></i></button>
         <span class="dialog-head-actions">
           <button id="improve-close" class="icon-only ghost small dialog-head-btn" type="button"
             title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="row" id="improve-modes">
-        <button class="ghost small improve-mode active" data-mode="proofread">Proofread</button>
-        <button class="ghost small improve-mode" data-mode="rewrite">Rewrite</button>
-        <button class="ghost small improve-mode" data-mode="concise">Make concise</button>
-        <button class="ghost small improve-mode" data-mode="custom">Custom…</button>
+      <div class="help-body hidden" id="improve-help" role="dialog" aria-label="About Improve writing">
+        <p>Proofread fixes spelling, doubled words, capitals and spacing. Make concise takes out wordy phrases and fillers. Both work with no model, and leave words in quotes alone.</p>
+        <p>Rewrite and Custom need a model.</p>
+        <p>Your note does not change until you press Use the suggestion or Insert below, and Undo takes that back in one step.
+          Leave out any change you do not want, edit either box, or ask for something different. The arrows go back to an earlier version.</p>
       </div>
-      <div class="row hidden" id="improve-custom-row">
+      <div id="improve-modes" class="segmented-control seg-fill" role="radiogroup" aria-label="What to do">
+        <label><input type="radio" name="improve-mode" value="proofread" checked>Proofread</label>
+        <label><input type="radio" name="improve-mode" value="concise">Make concise</label>
+        <label><input type="radio" name="improve-mode" value="rewrite">Rewrite</label>
+        <label><input type="radio" name="improve-mode" value="custom">Custom</label>
+      </div>
+      <p id="improve-need" class="hidden" role="status">
+        <span id="improve-need-text"></span>
+        <button id="improve-need-setup" class="ghost small" type="button">Set up a model</button>
+      </p>
+      <div class="hidden" id="improve-custom-row">
         <input id="improve-custom-input" type="text" maxlength="200" aria-label="How to change the text"
-          placeholder="e.g. make it sound more formal, or translate to French">
-        <button id="improve-custom-go" class="small">Go</button>
+          data-holds-notebook placeholder="Make it sound more formal, or translate it to French">
       </div>
-      <div class="improve-cols">
-        <div>
-          <h3>Your text</h3>
-          <div id="improve-original" class="improve-box"></div>
+      <div class="improve-cols" id="improve-cols">
+        <div class="improve-col">
+          <div class="improve-col-head">
+            <label for="improve-original">Your text</label>
+            <span id="improve-scope" class="muted hidden">Only the part you selected</span>
+          </div>
+          <textarea id="improve-original" rows="6" data-holds-notebook placeholder="Write or paste some text"></textarea>
         </div>
-        <div>
-          <h3>AI suggestion</h3>
-          <div id="improve-result" class="improve-box"></div>
+        <div class="improve-col hidden" id="improve-out">
+          <div class="improve-col-head">
+            <label for="improve-result" id="improve-result-label">Suggestion</label>
+            <span id="improve-versions" class="hidden" role="group" aria-label="Versions">
+              <button id="improve-back" class="icon-only ghost small" type="button" title="Earlier version" aria-label="Earlier version"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+              <span id="improve-version-at" role="status"></span>
+              <button id="improve-forward" class="icon-only ghost small" type="button" title="Later version" aria-label="Later version"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+            </span>
+            <button id="improve-copy" class="icon-only ghost small" type="button" title="Copy the suggestion" aria-label="Copy the suggestion"><i class="ph ph-copy" aria-hidden="true"></i></button>
+          </div>
+          <textarea id="improve-result" rows="6" data-holds-notebook></textarea>
         </div>
       </div>
       <p id="improve-status" class="status" role="status"></p>
-      <!-- The dialog foot (INBOX 599): Start or Try again, then the one
-           filled Use the suggestion, at the right. -->
+      <button id="improve-setup" class="ghost small hidden" type="button">Set up a model</button>
+      <button id="improve-reread" class="ghost small hidden" type="button">Read the note again</button>
+      <div id="improve-changes" class="hidden" role="group" aria-labelledby="improve-changes-head">
+        <p id="improve-changes-head" class="muted"></p>
+        <div id="improve-diff" data-holds-notebook></div>
+      </div>
+      <div class="row hidden" id="improve-ask-row">
+        <input id="improve-ask" type="text" maxlength="200" aria-label="What should be different" data-holds-notebook>
+        <button id="improve-ask-go" class="ghost" type="button">Suggest again</button>
+      </div>
+      <!-- The dialog foot (INBOX 599): one filled button, Start until there is a suggestion to use. -->
       <div class="row right space-dialog-actions">
-        <button id="improve-retry" class="ghost small">Start</button>
-        <button id="improve-apply" class="small">Use the suggestion</button>
+        <button id="improve-start" class="ghost quiet small" type="button">Start</button>
+        <button id="improve-below" class="ghost small hidden" type="button">Insert below</button>
+        <button id="improve-apply" class="small hidden" type="button">Use the suggestion</button>
       </div>
     </div>
   </div>

@@ -13796,7 +13796,15 @@ input[type="file"]:active::file-selector-button {
 
 @media (max-width: 819.98px), (pointer: coarse) {
   :root {
-    --dialog-head-btn-size: 2.75rem;
+    /* The touch floor, not a text size: in rem, three of these left a 390px head's title 85px at 200% text. */
+    --dialog-head-btn-size: 44px;
+  }
+  .dialog-head {
+    --target-min: 44px;
+  }
+  .dialog-head > .graph-help-toggle {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -13806,6 +13814,20 @@ input[type="file"]:active::file-selector-button {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--control-h-lg);
+}
+
+/* **What follows a head never touches it** (the owner, 2026-12-22, of Improve writing: "also no vertical gap").
+   No specificity, so a dialog's own spacing still wins. A paragraph under the head gives up the browser's own top
+   margin, which a flex card would add on top. A card whose rows already have a `gap` is on the list below: its gap is
+   the distance. DESIGN.md, "A dialog's head". */
+:where(.dialog-head) {
+  margin-bottom: var(--space-3);
+}
+:where(.dialog-head + p) {
+  margin-top: 0;
+}
+:where(.sheet-card, .note-picker-panel, .doc-ai-card, .wb-help-card, .dash-widgets-dialog, .confirm-card, .copy-fallback-card, .nm-viewer-card, .doc-board-card, .entry-pick-card, .wb-info-card, .improve-card) > :where(.dialog-head) {
+  margin-bottom: 0;
 }
 
 /* The title row: the name on the left, the one visible way out on the right
@@ -13877,18 +13899,6 @@ input[type="file"]:active::file-selector-button {
    from Cancel and Use this template. */
 #note-template-manage {
   margin-inline-end: auto;
-}
-
-/* Improve writing's two actions at one height (the owner at release: the
-   filled and the ghost button drew 40 and 42px side by side). No
-   `min-height` of its own: the small button's floor (`max(--target-min,
-   --button-min-h)`, 01-forms-settings.css) beats `height`, so under touch
-   both are 44 like every other dialog foot; an id-weight min-height here
-   held them at 32 (design-rows-1005, `improvefoot.js`). */
-#improve-apply,
-#improve-retry {
-  height: var(--control-h);
-  padding-block: 0;
 }
 
 /* Quick note: Clear sits at the left of its action row, the actions at the
@@ -15581,6 +15591,7 @@ header#top-bar[data-scrolled="1"],
   .timeline-bucket-head,
   .note-edit-foot,
   #capture .capture-commit-row,
+  #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {
@@ -15593,6 +15604,7 @@ header#top-bar[data-scrolled="1"],
     .timeline-bucket-head::before,
     .note-edit-foot::before,
     #capture .capture-commit-row::before,
+    #improve-card > .space-dialog-actions::before,
     .timeline-table thead th::before,
     .doc-prose-panel > .doc-prose-head::before,
     .dgm-dock:has(> .dgm-addsplit) .dgm-more::before {
@@ -15620,6 +15632,7 @@ header#top-bar[data-scrolled="1"],
   .timeline-bucket-head,
   .note-edit-foot,
   #capture .capture-commit-row,
+  #improve-card > .space-dialog-actions,
   .timeline-table thead th,
   .doc-prose-panel > .doc-prose-head,
   .dgm-dock:has(> .dgm-addsplit) .dgm-more {

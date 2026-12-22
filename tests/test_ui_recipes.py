@@ -3194,6 +3194,10 @@ SEG_OF_FOUR_PLACED: dict[str, str] = {
     #: were the one well of four that stayed (INBOX 670); INBOX 715 ("i dont
     #: like pills like that in popups") is later, and they are a
     #: `.tabs-line.popup-kinds` strip carrying their counts now.
+    #: Improve writing's four modes: the owner's brief of 2026-12-22 asks for this
+    #: strip as the app's shared one ("is that tab pill in the popup consistent in
+    #: design with the rest of the app??"), a setting for Start rather than a kind.
+    "improve-modes": "under Improve writing's head, spanning the dialog",
 }
 
 
@@ -10084,3 +10088,39 @@ def test_every_settings_list_draws_one_row() -> None:
             )
     # A phone: the row's words keep a line of their own width and its presses wrap under them (one word a line without).
     assert any("flex-wrap: wrap" in body for selector, body in rules if selector.strip() == ".memory-row")
+
+
+def test_a_dialogs_mode_strip_is_one_recipe() -> None:
+    """Owner, 2026-12-22: the chosen segment filled the track top to bottom, with
+    near-square corners in a round track and an outline of its own. One inset on
+    all four sides, concentric corners, no edge, and no panel restating it."""
+    css = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    page = "".join(p.read_text(encoding="utf-8") for p in [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))])
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css)
+    strips = ("improve-modes", "doc-ai-mode", "doc-ai-verb")
+    for name in strips:
+        tag = re.search(rf'<div[^>]*id="{name}"[^>]*>', page).group(0)
+        assert 'class="segmented-control seg-fill"' in tag, name
+        for selector, body in rules:
+            if not re.search("#" + name + r"\b", selector):
+                continue
+            restated = re.findall(r"(?<![\w-])(padding[\w-]*|border[\w-]*|box-shadow|background[\w-]*|height|min-height)\s*:", body)
+            assert not restated, f"{selector.strip()} restates the shared strip: {restated}"
+    base = re.search(r"(?m)^\.segmented-control \{([^}]*)\}", css).group(1)
+    assert "border: 0" in base or "border:" not in base, "an edge outside the padding makes the inset uneven"
+    label = re.search(r"(?m)^\.segmented-control label \{([^}]*)\}", css).group(1)
+    assert "border-radius: var(--radius-in-choice)" in label
+
+
+def test_every_dialog_head_has_room_under_it() -> None:
+    """Owner, 2026-12-22, "also no vertical gap": the head's buttons touched what
+    followed. One low-weight rule, so any dialog can still say otherwise."""
+    css = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("*.css")))
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    assert re.search(r":where\(\.dialog-head\) \{\s*margin-bottom: var\(--space-3\);", css)
+    listed = re.search(r":where\(([^()]*)\) > :where\(\.dialog-head\) \{\s*margin-bottom: 0;", css).group(1)
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css)
+    for card in (name.strip() for name in listed.split(",")):
+        own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
+        assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"

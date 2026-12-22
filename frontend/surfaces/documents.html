@@ -1015,7 +1015,7 @@
   document in a thread kept per document and never proposes a change. The same `.segmented-control`
   radio group as the verbs; its '?' is the help recipe. -->
         <div class="doc-ai-mode-row">
-          <div id="doc-ai-mode" class="segmented-control" role="radiogroup" aria-label="Edit the document or ask about it">
+          <div id="doc-ai-mode" class="segmented-control seg-fill" role="radiogroup" aria-label="Edit the document or ask about it">
             <label><input type="radio" name="doc-ai-mode" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
             <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i> Ask</label>
           </div>
@@ -1042,7 +1042,7 @@
   measured wrong was the fit: a 38px track beside a 42px field and
   40px buttons, and labels a size larger than the field under them.
   `role="radiogroup"` because the `aria-label` had nothing to label. -->
-        <div id="doc-ai-verb" class="segmented-control" role="radiogroup"
+        <div id="doc-ai-verb" class="segmented-control seg-fill" role="radiogroup"
           aria-label="What should Atlas do">
           <label><input type="radio" name="doc-ai-verb" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
           <label><input type="radio" name="doc-ai-verb" value="write"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Write</label>
