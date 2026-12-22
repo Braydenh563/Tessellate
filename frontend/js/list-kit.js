@@ -78,7 +78,7 @@
   const drafts = new Map();
 
   //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first use, for what the caller adds beside the field (chips, a preview).
-  function listAddLine({ label, ariaLabel, onSubmit, decorate, key = "", always = false }) {
+  function listAddLine({ label, ariaLabel, onSubmit, onLines, decorate, key = "", always = false }) {
     const root = el("div", "list-add");
     if (key) root.dataset.addKey = key;
     const open = el("button", "ghost small list-add-open");
@@ -109,6 +109,18 @@
       }
     };
     form.addEventListener("focusin", use);
+    //: **Pasted lines are one item each** (L-general-4676): a text input would run them together. Words already
+    //: in the field stay joined to the line they were pasted into, and a list's own marks are taken off.
+    field.addEventListener("paste", (event) => {
+      const said = event.clipboardData?.getData("text/plain") || "";
+      if (!onLines || !/\n\s*\S/.test(said.trim())) return;
+      event.preventDefault();
+      const whole = field.value.slice(0, field.selectionStart) + said.trim() + field.value.slice(field.selectionEnd);
+      const lines = whole.split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-*+•]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]?\]\s+)?/, "").trim()).filter(Boolean);
+      field.value = "";
+      field.dispatchEvent(new Event("input"));
+      onLines(lines);
+    });
     //: A press on the field's own ground (beside words that no longer fill it) is a press on the field.
     form.addEventListener("click", (event) => { if (event.target === form) field.focus(); });
     const show = () => {

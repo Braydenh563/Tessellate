@@ -50,6 +50,8 @@ ALLOWED = {
     #: The Tasks list: the server changes one line of the note it reads whole under the save lock (`_rewrite`,
     #: routes_note_tasks.py) and answers both whole texts, which are the Undo's two bodies.
     "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
+    "tasks-view.js:addLines": "the undo bodies are the whole text before the first line and after the last, as POST /note-tasks answered them",
+    "row-select.js:actTasks": "the undo bodies are the whole before and after texts /note-tasks answered for each picked line",
     #: New notes: the text is the person's, not a clipped row's.
     "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,

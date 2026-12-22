@@ -98,6 +98,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Backups: the copies in your second backup folder can be read by your account only, on macOS and Linux; copies already there are closed at the next backup.
 - Files: an upload that could not be saved leaves no stray file behind, and an undo that failed can be tried again.
 - Lock: the tray and the notes filter are sealed with your other typed words and come back after you unlock; their words stayed in the browser tab behind the lock screen.
+- Reminders: a day with no time is saved at once, at your usual hour (else 9:00); the row says the time was assumed and one press changes it. Double-click a reminder to edit it.
+- Reminders: tick one from the home widget, and snooze it 10 minutes from the bell's Came due line.
+- Tasks and lists: pasted lines become one item each, with one Undo. Click a list line's words to rename it; only the box ticks.
+- Tasks: right-click a task for its menu, search the list, and sort it by due date or priority.
+- Tasks, goal lines and reminders: Ctrl or Shift+click (or Select in a row's menu) picks several to finish, move or delete together.
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.

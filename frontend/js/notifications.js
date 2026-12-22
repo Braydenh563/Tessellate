@@ -105,6 +105,24 @@
   //: **Done on a reminder's row** (TIMELINE_PLAN, W7-3): the reminders tab's own
   //: complete route, so a repeating one rolls to its next time. The row stays,
   //: saying what happened, instead of offering the button a second time.
+  //: **Snooze from the bell** (L-general-4695): the reminder row's own snooze, Undo included.
+  function reminderSnoozeButton(item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost small quiet notif-cta";
+    button.textContent = "Snooze 10 min";
+    button.setAttribute("aria-label", `Snooze 10 minutes: ${item.title}`);
+    button.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      button.disabled = true;
+      await lazyScript("/js/reminder-edit.js");
+      await snoozeReminderTo({ id: item.reminderId, due_at: item.reminderDue, done: false }, new Date(Date.now() + 600000));
+      announce(`Snoozed for 10 minutes: ${item.title}`);
+      $("notif-close")?.focus();
+    });
+    return button;
+  }
+
   function reminderDoneButton(item) {
     const button = document.createElement("button");
     button.type = "button";
@@ -356,7 +374,7 @@
       foot.append(time);
       const cta = notificationActionButton(item);
       if (cta) foot.append(cta);
-      if (item.kind === "reminder" && item.reminderId && !item.reminderDone) foot.append(reminderDoneButton(item));
+      if (item.kind === "reminder" && item.reminderId && !item.reminderDone) foot.append(reminderDoneButton(item), reminderSnoozeButton(item));
       //: The third column of the row, centred on it (INBOX 874): not on the
       //: meta line, where a two-line row put them at its bottom.
       row.append(actions);

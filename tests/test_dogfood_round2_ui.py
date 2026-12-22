@@ -41,13 +41,11 @@ def test_a_title_ending_in_due_keeps_its_day_word():
     assert parse_reminder_text("buy milk friday 5pm", now)["text"] == "Buy milk"
 
 
-def test_quick_add_holds_a_day_that_asked_its_time():
-    # 7: "exam 12 dec" asks the time (decision 50: ask, never guess). The next
-    # phrase either answers it or is told what was left out.
+def test_quick_add_saves_a_day_with_no_time_and_drops_nothing():
+    """Source-read: the add is page code with a clock and a server, driven in the app.
+    7, superseded by L-general-4671: "exam 12 dec" is saved at once at the usual hour, the row saying so."""
     src = (JS / "quickadd.js").read_text()
-    assert "function qaHold" in src and "function qaResume" in src
-    assert "Left out “" in src
-    assert "09:00" not in src.split("function qaHold")[1].split("function quickAddClear")[0]
+    assert "function qaAssume" in src and "Left out “" not in src
     assert "reminder.duplicate" in src
 
 

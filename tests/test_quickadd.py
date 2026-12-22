@@ -219,7 +219,8 @@ def test_a_chip_pressed_off_is_not_saved(slots):
 
 
 def test_a_missing_slot_is_asked_never_guessed(slots):
-    assert slots["asks"]["due"] is None and slots["asks"]["missing"].startswith("What time on ")
+    #: A day with no time asks nothing: `qaAssume` gives it the usual hour as it is saved (L-general-4671).
+    assert slots["asks"]["due"] is None and slots["asks"]["missing"] == ""
     #: The reading's own 09:00 for a day alone is not taken (decision 50).
     assert slots["notGiven"]["due"] is None and slots["notGiven"]["chips"] == ["date"]
     #: Two hours in the words are a clock: the reading's start is taken, nothing is asked.

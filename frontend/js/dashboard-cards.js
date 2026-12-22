@@ -550,9 +550,31 @@ async function renderRemindersWidget(body) {
     //: Its words as inline Markdown (L-world-class-178: a reminder made from a note showed "**Sam**" raw).
     renderInlineMarkdown(ul.lastElementChild.querySelector(".dash-list-title"), reminder.text, [], true);
     ul.lastElementChild.classList.toggle("overdue", parseServerTime(reminder.due_at) < new Date());
+    renderRemindersWidget.check(ul.lastElementChild, reminder);
   }
   body.appendChild(ul);
 }
+
+//: The reminders list's own done check on the widget's row (L-general-4674). The row's button moves to the words,
+//: since a button cannot hold a checkbox.
+renderRemindersWidget.check = (li, reminder) => {
+  const words = li.querySelector(".dash-list-text");
+  words.tabIndex = 0;
+  words.setAttribute("role", "button");
+  li.removeAttribute("tabindex");
+  li.setAttribute("role", "group");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.className = "dash-check";
+  box.title = "Mark done";
+  box.setAttribute("aria-label", `Mark done: ${reminder.text}`);
+  for (const type of ["click", "keydown"]) box.addEventListener(type, (event) => event.stopPropagation());
+  box.addEventListener("change", async () => {
+    await loadReminders.tick(reminder, box);
+    renderDashboard();
+  });
+  li.prepend(box);
+};
 
 //: "Today, 4:00 PM", "Tomorrow, 9:00 AM", "Friday, 9:00 AM" inside a week, then the day by its date.
 function dashDueWords(iso, now = new Date()) {
