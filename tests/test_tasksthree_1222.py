@@ -54,3 +54,44 @@ def test_undo_on_a_task_notice_focuses_the_row_it_brought_back(path, part):
         ".then(() => after('before')).then(() => console.log(JSON.stringify([asked, focused])));"
     )
     assert json.loads(out) == [[0], [f'[data-project="4"] [data-line="2"] {part}']]
+
+
+# 3253. A deleted goal's Undo puts it back in its place, as it was, with its note links.
+def _linked_goal(client, session):
+    from tessellate.repo import goal_notes
+
+    note = client.post("/entries", json={"content": "Shoe sizes", "category": "Ideas"}).json()["id"]
+    old = client.post("/goals", json={"title": "Run", "items": [{"text": "shoes"}, {"text": "route"}]}).json()
+    client.post("/goals", json={"title": "Read"})
+    step = old["items"][0]["id"]
+    client.patch(f"/goals/{old['id']}/items/{step}", json={"done": True})
+    goal_notes.link(session, old["id"], note)
+    goal_notes.link(session, old["id"], note, step)
+    session.commit()
+    client.patch(f"/goals/{old['id']}", json={"done": True})
+    return old["id"]
+
+
+def _whole(client, goal_id):
+    goals = client.get("/goals?state=all").json()["goals"]
+    goal = next(g for g in goals if g["id"] == goal_id)
+    return [g["title"] for g in goals], goal
+
+
+def test_undoing_a_deleted_goal_puts_it_back_as_it_was(client, session):
+    goal_id = _linked_goal(client, session)
+    before = _whole(client, goal_id)
+    gone = client.delete(f"/goals/{goal_id}").json()
+    back = client.post("/goals", json=gone)
+    assert back.status_code == 201, back.text
+    assert _whole(client, goal_id) == before
+
+
+def test_the_chats_undo_of_a_deleted_goal_does_the_same(client, session):
+    from tessellate.ai import tools
+
+    goal_id = _linked_goal(client, session)
+    before = _whole(client, goal_id)
+    undo = tools.execute_tool(session, "edit_goals", {"action": "delete", "goal": "Run"})["undo"]
+    tools.execute_tool(session, undo["tool"], undo["arguments"])
+    assert _whole(client, goal_id) == before

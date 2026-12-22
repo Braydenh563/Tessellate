@@ -151,12 +151,10 @@
       return null;
     });
     if (!gone) return;
-    //: Undo makes it again (a new id), so Redo deletes that one.
+    //: The answer posted back is the goal as it was: its place, its steps and its note links (L-general-3253).
     let current = null;
     const again = async () => {
-      current = await send("", "POST", { title: gone.title, kind: gone.kind, target_date: gone.target_date, items: gone.items, term: gone.term, repeat: gone.repeat, period_start: gone.period_start, history: gone.history });
-      //: A finished one comes back finished, not into the open list.
-      if (gone.done_at) await send(`/${current.id}`, "PATCH", { done: true });
+      current = await send("", "POST", gone);
       await loadGoals();
       focusCard(current.id);
     };
