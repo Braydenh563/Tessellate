@@ -262,7 +262,7 @@
   //: **A warm part-way through the rest layer is left to its bands** (L-graph-1505): finishing them all on the
   //: first frame after a settle was a 146 ms task on 2,000 notes. Only while no hover, search or dimming asks.
   function gcWarmLeftToBands(s) {
-    if (s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s)) return false;
+    if (s.lasso || s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s)) return false;
     return s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm);
   }
 
@@ -623,6 +623,7 @@
       [s.labelLit, s.labelGhosts] = labels;
       s.paintMode = null;
     }
+    GC.gcDrawLassoOver(s, t);
     s.composed = true;
     s.shownCamera = { k: t.k, x: t.x, y: t.y };
     //: A composed frame that is still moving asks for itself like any other:

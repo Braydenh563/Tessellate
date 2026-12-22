@@ -71,7 +71,6 @@
 
   //: "!high" and "!low" are the priority marks written on the line, so they show before Enter as a chip.
   const MARK = /(?:^|\s)!(high|low)\b/i;
-  const PRIORITIES = [["normal", "Normal"], ["high", "High"], ["low", "Low"]];
 
   async function remind(project, task) {
     const said = await promptDialog("When is it due?", "", { confirmLabel: "Set", type: "datetime-local", required: true });
@@ -115,6 +114,12 @@
       yield task;
       yield* flatTasks(task.children);
     }
+  }
+
+  function prioritySelect() {
+    const level = document.createElement("select");
+    for (const [value, label] of [["normal", "Normal"], ["high", "High"], ["low", "Low"]]) level.append(new Option(label, value));
+    return level;
   }
 
   const named = (task) => ({ line: task.line, text: task.text });
@@ -167,7 +172,9 @@
       const text = sub.value.trim();
       sub.value = "";
       await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
-      subs.append(part("li", "muted", text));
+      const added = part("li", "muted", text);
+      subs.append(added);
+      nearestScrollParent.revealAdded(added);
     });
     return [subs, sub];
   }
@@ -197,8 +204,7 @@
           cur.text = next;
         });
         const due = dueField(project, cur);
-        const level = document.createElement("select");
-        for (const [value, label] of PRIORITIES) level.append(new Option(label, value));
+        const level = prioritySelect();
         level.value = cur.priority || "normal";
         level.addEventListener("change", () => change(() => send(project, "/priority", { ...named(cur), priority: level.value }, "Set a priority"), "set that priority"));
         const where = document.createElement("select");
@@ -357,8 +363,7 @@
       if (!Number.isNaN(when.getTime())) due = when;
       if (slots.title) text = slots.title.trim() || text;
     }
-    //: A mark typed in the words wins over the picker beside them.
-    const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form?.querySelector(".list-add-priority")?.value || "normal";
+    const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form.querySelector(".list-add-priority")?.value || "normal";
     text = text.replace(MARK, " ").replace(/\s+/g, " ").trim();
     return { text, due, level };
   }
@@ -381,7 +386,7 @@
     }, "add that");
   }
 
-  //: The add line is the shared one (list-kit.js); a priority picker sits beside the field (a "!high" typed sets it), and its words get the app's quick-add chips (dates and times, read as the reminder box reads them).
+  //: The add line is the shared one (list-kit.js); it takes a priority picker, which a mark typed in the words moves, and the app's quick-add chips (dates and times, read as the reminder box reads them).
   function addLine(project) {
     return listAddLine({
       label: "Add a task",
@@ -389,16 +394,17 @@
       key: String(project.entry_id),
       onSubmit: (field) => submitTask(project, field),
       decorate: (form, field) => {
-        const picker = document.createElement("select");
-        picker.className = "list-add-priority";
-        picker.setAttribute("aria-label", "Priority");
-        for (const [value, label] of PRIORITIES) picker.append(new Option(label, value));
+        const level = prioritySelect();
+        level.classList.add("list-add-priority");
+        level.setAttribute("aria-label", "Priority");
+        let typed = false;
         field.addEventListener("input", () => {
-          const typed = MARK.exec(field.value)?.[1]?.toLowerCase();
-          if (typed) picker.value = typed;
-          if (!field.value) picker.value = "normal";
+          const mark = MARK.exec(field.value)?.[1]?.toLowerCase();
+          if (mark) level.value = mark;
+          else if (typed) level.value = "normal";
+          typed = !!mark;
         });
-        form.append(picker);
+        form.append(level);
         quickAddAttach(field, "reminder", { after: form });
       },
     });
@@ -498,7 +504,7 @@
       const { project, text } = tasksView.added;
       tasksView.added = null;
       const rows = [...list.querySelectorAll(`[data-project="${project}"] .task-row`)].filter((row) => row.querySelector(".task-title")?.textContent === text);
-      nearestScrollParent.added(null, rows.at(-1));
+      nearestScrollParent.revealAdded(rows.at(-1));
     }
   }
 

@@ -178,10 +178,27 @@ function gcKeepStraight(s, nodes) {
     return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width;
   }
 
-  //: A layout switch holds the busy line to its own end (navigation-scroll.js); a fetch's clearing leaves it.
+  //: A layout switch holds the busy line to its own end (`renderGraphCanvas.held`); a fetch's clearing leaves it.
   function gcStatsIdle(stats) {
     if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy");
   }
+
+  //: A render the busy line is held over: set ahead of the work, and past the fetch's own clearing, until the drawing has landed.
+  renderGraphCanvas.held = async () => {
+    const stats = document.getElementById("graph-stats");
+    if (stats) {
+      stats.dataset.layoutBusy = "1";
+      stats.setAttribute("aria-busy", "true");
+    }
+    try {
+      await renderGraph();
+    } finally {
+      if (stats) {
+        delete stats.dataset.layoutBusy;
+        gcStatsIdle(stats);
+      }
+    }
+  };
 
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render

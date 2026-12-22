@@ -13,8 +13,7 @@ from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
 from tessellate.ai import (
     composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject,
-    factgraph, filed_name,
-    realise,
+    factgraph, filed_name, realise,
     recognise as recogniser, recognise_questions,
     when as when_words,
 )
@@ -22,6 +21,7 @@ from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led, weekday_alone
 from tessellate import data
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -1189,7 +1189,7 @@ _DEICTIC = frozenset(("today", "tonight", "yesterday"))
 _RELATIVE_TIME = re.compile(r"(?:tomorrow|yesterday)(?: at .+)?$|in \w+ (?:days?|weeks?)$|\w+ (?:days?|weeks?) ago$", re.I)
 
 
-@lru_cache(maxsize=4096)
+@text_memo.lru(4096)
 def _spans_at(text: str, written: date, tense: str | None = None) -> tuple:
     """The recogniser's first reading of each span in `text`, anchored at
     noon on the day the note was written (the one reader of date words and
@@ -1223,7 +1223,7 @@ _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)
 
 
 #: "the flights for Japan": one word asked as a part of the note another names (the follow-on's shape).
-_PART_ASK = lazy_compile(r"\bthe [a-z'-]+ (?:for|of|on) ", re.I)
+_PART_ASK = lazy_compile(r"\bthe [a-z'-]+ (?:for|of|on) |\bwhat does (?!i\b)[^?]+? (?:cover|want)\b", re.I)  # "what does X cover" asks one part (L-chat-1906)
 
 
 def asked_part(held: list[Fact], about: set[str], subject: set[str], asked: str | None = None) -> list[Fact]:

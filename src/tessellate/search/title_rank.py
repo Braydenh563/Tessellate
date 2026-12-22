@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import text_memo
 from tessellate.entry.properties import strip as strip_properties
 
 #: Nothing alike, the title starts with the words, the title is the words.
@@ -33,6 +34,13 @@ _NOT_WORD = re.compile(r"[\W_]+")
 def plain(text: str | None) -> str:
     """Lowercase words with one space between them: how a title and a query meet."""
     return _NOT_WORD.sub(" ", (text or "").lower()).strip()
+
+
+@text_memo.lru(4096)
+def flat(content: str) -> str:
+    """A note's text with each run of marks one space, for finding a phrase in it; kept by the text, as every
+    keyword search flattened every hit again (L-general-2440)."""
+    return re.sub(r"\W+", " ", content.lower())
 
 
 def tier(title: str | None, typed: str | None) -> int:

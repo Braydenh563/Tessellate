@@ -15,7 +15,7 @@ from tessellate.core.database import Entry
 from tessellate.entry import manager, manager_text, task_lines
 from tessellate.repo import reminders as reminder_repo
 
-ACTIONS = ("add", "tick", "untick", "park", "unpark", "rename", "priority", "delete")
+ACTIONS = ("add", "tick", "untick", "park", "unpark", "rename", "delete", "priority")
 #: Notes one list answers, and tasks one note shows; a notebook can hold hundreds of boxes.
 LIST_NOTES = 15
 LIST_TASKS = 40
@@ -79,29 +79,37 @@ def _complete_reminder(session: Session, entry: Entry, words: str) -> None:
     session.commit()
 
 
-def _task_edit(action: str, before: str, args: dict) -> tuple[str, str, str]:
-    """The note after `action`, the task's words, and how the change is labelled."""
-    if action == "add":
-        under = None
-        if args.get("under"):
-            parent = _match(before, args["under"])
-            under = (parent["line"], parent["text"])
-        words = " ".join(str(args.get("text") or "").split())
-        return task_lines.add(before, words, under), words, "ph:list-plus Added the task"
-    task = _match(before, args.get("task"))
-    line, said = task["line"], task["text"]
+def _added(before: str, args: dict) -> tuple[str, str, str]:
+    """The note with the new task, its words and the card's glyph and verb."""
+    under = None
+    if args.get("under"):
+        parent = _match(before, args["under"])
+        under = (parent["line"], parent["text"])
+    words = " ".join(str(args.get("text") or "").split())
+    return task_lines.add(before, words, under), words, "ph:list-plus Added the task"
+
+
+def _rename(before: str, task: dict, args: dict) -> tuple[str, str, str]:
+    after = task_lines.rename(before, task["line"], task["text"], task_lines.shown(str(args.get("text") or "")))
+    said = next(t["text"] for t in task_lines.flat(task_lines.parse(after)) if t["line"] == task["line"])
+    return after, said, "ph:pencil-simple Renamed to"
+
+
+def _changed(action: str, before: str, task: dict, args: dict) -> tuple[str, str, str]:
+    """The note with one task changed, the words it now says and the card's glyph and verb."""
+    line, words = task["line"], task["text"]
     if action == "rename":
-        new = " ".join(str(args.get("text") or "").split())
-        return task_lines.rename(before, line, said, new), task_lines.shown(new), "ph:pencil-simple Renamed to"
-    edits = {
-        "tick": (lambda: task_lines.tick(before, line, said, True), "ph:check-square Ticked"),
-        "untick": (lambda: task_lines.tick(before, line, said, False), "ph:square Unticked"),
-        "priority": (lambda: task_lines.prioritise(before, line, said, str(args.get("priority") or "")), "ph:flag Set the priority of"),
-        "delete": (lambda: task_lines.remove(before, line, said), "ph:trash Deleted"),
-        "park": (lambda: task_lines.park(before, line, said, True), "ph:moon Parked"),
-    }
-    edit, icon = edits.get(action, (lambda: task_lines.park(before, line, said, False), "ph:sun Took out of someday"))
-    return edit(), said, icon
+        return _rename(before, task, args)
+    if action == "delete":
+        return task_lines.remove(before, line, words), words, "ph:trash Deleted"
+    if action == "priority":
+        level = str(args.get("priority") or "").lower()
+        return task_lines.prioritise(before, line, words, level), words, f"ph:flag Set {level} priority on"
+    if action in ("tick", "untick"):
+        icon = "ph:check-square Ticked" if action == "tick" else "ph:square Unticked"
+        return task_lines.tick(before, line, words, action == "tick"), words, icon
+    icon = "ph:moon Parked" if action == "park" else "ph:sun Took out of someday"
+    return task_lines.park(before, line, words, action == "park"), words, icon
 
 
 def _edit_tasks(session: Session, args: dict) -> dict:
@@ -115,7 +123,11 @@ def _edit_tasks(session: Session, args: dict) -> dict:
         raise ToolError(f"Note #{entry.id} is a board, which has no task lines")
     before = manager_text.readable_content(entry)
     try:
-        after, said, icon = _task_edit(action, before, args)
+        if action == "add":
+            after, said, icon = _added(before, args)
+        else:
+            task = _match(before, args.get("task"))
+            after, said, icon = _changed(action, before, task, args)
     except ValueError as exc:
         raise ToolError(str(exc)) from exc
     except LookupError as exc:
@@ -142,7 +154,7 @@ LIST_TASKS_SPEC = ToolSpec(
 
 EDIT_TASKS_SPEC = ToolSpec(
     "edit_tasks",
-    "Add, tick, park, rename, prioritise or delete a checklist task in a note. A task is named by its words.",
+    "Add, tick, park, rename, delete or prioritise a checklist task in a note. A task is named by its words.",
     {
         "type": "object",
         "properties": {

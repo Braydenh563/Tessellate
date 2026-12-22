@@ -522,7 +522,10 @@
         const addButton = (label, title, list) => {
           const row = document.createElement("div");
           row.className = "row contact-form-add";
-          row.appendChild(smallButton(label, title, () => nearestScrollParent.added(list.add())));
+          row.appendChild(smallButton(label, title, () => {
+            const input = list.add();
+            nearestScrollParent.revealAdded(input.closest(".prop-row"), input);
+          }));
           return row;
         };
         const addDetail = addButton("ph:plus Add a detail", "A phone, an email, an address or a link", details);
@@ -567,9 +570,9 @@
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
-          contactFormActions(close, save, editing ? "Save" : "Keep contact"),
         );
-        card.appendChild(body);
+        //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
+        card.append(body, contactFormActions(close, save, editing ? "Save" : "Keep contact"));
         setTimeout(() => name.focus(), 0);
       },
     });
@@ -647,8 +650,8 @@
           close();
           openContact(page.id);
         };
-        body.append(dayRow, text, contactSection("Linked notes", [linked], "", link), contactFormActions(close, save, item ? "Save" : "Log it"));
-        card.appendChild(body);
+        body.append(dayRow, text, contactSection("Linked notes", [linked], "", link));
+        card.append(body, contactFormActions(close, save, item ? "Save" : "Log it"));
         setTimeout(() => text.focus(), 0);
       },
     });

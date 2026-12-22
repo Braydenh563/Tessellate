@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import events
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry.manager import entry_tags, log_action, mark_edited, note_is_sealed, record_revision, tags_from_json
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import NotFound
@@ -48,11 +49,9 @@ def _tag_fingerprint(session: Session) -> tuple:
     tag edit bumps it, and the live-entry count catches soft-delete/restore
     even on the rare row an edit doesn't touch. `writes(Entry)` tells two
     writes in one clock tick apart."""
-    deps = importlib.import_module("tessellate.core.deps")
-
     live = Entry.is_deleted == False  # noqa: E712
     count, newest = session.execute(select(func.count(Entry.id), func.max(Entry.updated_at)).where(live)).one()
-    return (str(deps.get_config().data_dir), count or 0, newest, writes(Entry))
+    return (scope(session), count or 0, newest, writes(Entry))
 
 
 def reset_tag_cache() -> None:

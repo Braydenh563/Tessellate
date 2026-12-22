@@ -320,6 +320,9 @@ def _tasks_edited(session: Session, args: dict, result: dict) -> str | None:
     want = {"tick": ("done", True), "untick": ("done", False), "park": ("someday", True), "unpark": ("someday", False)}.get(str(result.get("action")))
     if want and not any(t[want[0]] == want[1] for t in mine):
         return f"the task “{mine[0]['text'][:40]}” is not {result.get('action')}ed"
+    level = str(args.get("priority") or "").lower()
+    if result.get("action") == "priority" and not any(t["priority"] == level for t in mine):
+        return f"the task “{mine[0]['text'][:40]}” is not {level} priority"
     return None
 
 

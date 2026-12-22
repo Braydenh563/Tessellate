@@ -597,11 +597,24 @@ function docP5Source() {
     detail: args ? `${args} p5` : "p5",
     boost: 1,
   }));
+  //: **Remembered per rope node** (L-documents-2581): the check runs on every completion
+  //: query, and testing the whole text built a 10,000-line string again on each key.
+  //: CodeMirror shares untouched nodes between edits, so only the edited path is read.
+  //: A leaf ends on a line break, so `function` and `setup` split over one is missed.
+  const seen = new WeakMap();
+  const sketch = (text) => {
+    let found = seen.get(text);
+    if (found === undefined) {
+      found = text.children ? text.children.some(sketch) : DOC_P5_SKETCH.test(text.toString());
+      seen.set(text, found);
+    }
+    return found;
+  };
   return (context) => {
     if (context.matchBefore(/\.\w*$/)) return null;
     const word = context.matchBefore(/[A-Za-z_]\w*/);
     if (!word || (word.from === word.to && !context.explicit)) return null;
-    if (!DOC_P5_SKETCH.test(docStr(context.state.doc))) return null;
+    if (!sketch(context.state.doc)) return null;
     return { from: word.from, options, validFor: /^\w*$/ };
   };
 }

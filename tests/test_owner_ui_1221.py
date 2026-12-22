@@ -34,9 +34,8 @@ def test_an_empty_states_action_row_is_centred():
 
 def test_a_contact_row_added_is_revealed_with_room():
     """Owner 2026-12-21: a row added in the New contact dialog should stay in view. At 1280x600 the new row's bottom was 0.4px above its
-    scroller's edge by focus alone, 37px (one row of room) with `nearestScrollParent.reveal`,
-    which contacts.js reaches through the shared `.added` helper (L-ui-modernisation-2861)."""
+    scroller's edge by focus alone, 37px (one row of room) with `nearestScrollParent.reveal`, which `revealAdded` now calls."""
     from pathlib import Path
 
     js = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "contacts.js").read_text(encoding="utf-8")
-    assert "nearestScrollParent.added(" in js and ".add().focus()" not in js
+    assert "nearestScrollParent.revealAdded(" in js and ".add().focus()" not in js

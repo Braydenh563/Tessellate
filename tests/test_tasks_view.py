@@ -26,7 +26,9 @@ def test_the_sub_tab_and_its_section_are_a_pair():
 def test_the_view_is_lazy_and_shown_by_its_event():
     js = app_js_text()
     assert 'tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"]' in js
-    assert 'ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")))' in js
+    # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
+    assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
+    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)))" in js
     assert '"notes-tasks": { tab: "notes", open: () => showNotesSection("tasks")' in js
 
 
@@ -75,7 +77,17 @@ def test_a_task_moves_by_its_grip_and_by_alt_arrows():
     assert "Alt+Up" in index_html_text()
 
 
-def test_the_details_sheet_has_a_notes_field_and_the_add_row_a_priority_picker():
+def test_the_details_sheet_has_a_notes_field():
     view = frontend_text("tasks-view.js")
     assert 'document.createElement("textarea")' in view and '"/notes"' in view
-    assert 'picker.setAttribute("aria-label", "Priority")' in view
+
+
+def test_the_add_row_has_a_priority_picker():
+    view = frontend_text("tasks-view.js")
+    assert 'level.setAttribute("aria-label", "Priority")' in view
+    assert "priority picker" in next(t for t in help_chat.HELP_TOPICS if t["id"] == "note-tasks")["body"]
+
+
+def test_an_open_select_list_does_not_close_the_add_row():
+    #: The list is moved to the body on open, so focus leaves the row without the person leaving it.
+    assert 'held?.closest(".select-menu")' in frontend_text("list-kit.js")

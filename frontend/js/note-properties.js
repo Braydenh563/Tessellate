@@ -119,11 +119,10 @@
         }
         typeSelect.addEventListener("change", () => {
           for (const field of fieldsOf(typeSelect.value)) addRow(field.name, field.kind, null, true);
-          nearestScrollParent.added(null, list.lastElementChild);
         });
         const add = smallButton("ph:plus Add a property", "A new name and value", () => {
           addRow("", "text", null);
-          nearestScrollParent.added(list.lastElementChild?.querySelector(".prop-key"));
+          nearestScrollParent.revealAdded(list.lastElementChild, list.lastElementChild?.querySelector(".prop-key"));
         });
         const actions = document.createElement("div");
         actions.className = "row right space-dialog-actions";

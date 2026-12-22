@@ -1452,8 +1452,8 @@
             <p class="status hidden" id="adapt-status" role="status"></p>
             <div id="adapt-sources"></div>
             <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
-              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, what you told it to remember and how you asked it to answer.</p>
-              <p>Each row says why it exists. Edit changes it, Remove forgets that one, Reset forgets the whole group. The switch stops all learning and makes the app ignore what it learned. Private notes never feed it.</p>
+              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, what you told it to remember, how you asked it to answer, which suggested words you take, the category and tags it guesses for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
+              <p>Each row says why it exists. Edit changes it, Remove forgets that one, Reset forgets the whole group. Word suggestions and answer style sit together under your writing: add one, turn one up or down, or Reset all. The switch stops all learning and makes the app ignore what it learned. Private notes never feed it.</p>
             </div>
           </template>
           </section>
@@ -3154,6 +3154,7 @@
               </div>
               <ul class="shortcut-list">
                 <li><kbd>Esc</kbd><span>Close any dialog, menu, or overlay</span></li>
+                <li><kbd>Ctrl</kbd> <kbd>R</kbd> / <kbd>F5</kbd><span>Reload the app</span></li>
                 <li><kbd>←</kbd> <kbd>→</kbd><span>Move between tabs (when a tab is focused)</span></li>
                 <li><kbd>←</kbd> <kbd>→</kbd><span>Move between a formatting toolbar's buttons (Tab reaches the toolbar once)</span></li>
                 <li><kbd>Enter</kbd><span>Send a chat message, or run the selected command</span></li>
@@ -5795,7 +5796,15 @@
                 <button type="button" id="logs-help-toggle" class="icon-only ghost small graph-help-toggle"
                   data-help-for="logs-help" aria-controls="logs-help" aria-expanded="false"
                   title="About the log" aria-label="About the log"><i class="ph ph-question" aria-hidden="true"></i></button>
-                <span id="log-live" class="log-live" role="status">connecting…</span>
+                <!-- The state is a button, since it looks like one (owner, 2026-12-22): it says what
+                     the state means and holds the one thing to do about it. -->
+                <details class="doc-dock-menu dock-menu log-live-menu" id="log-live-menu">
+                  <summary class="doc-dock-menu-btn log-live-btn" title="Live updates"><span id="log-live" class="log-live" role="status">connecting…</span></summary>
+                  <div class="doc-dock-menu-list dock-menu-list">
+                    <p id="log-live-note" class="muted dock-menu-label log-live-note"></p>
+                    <button id="log-live-toggle" class="doc-dock-menu-item" type="button">Resume live updates</button>
+                  </div>
+                </details>
               </div>
               <div class="dock-group dock-find">
                 <div class="search-field dock-search">
@@ -5816,7 +5825,7 @@
                 <button type="button" id="logs-refresh" class="icon-only ghost small"
                   title="Read the log again now" aria-description="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
                 <div class="help-body hidden" id="logs-help" role="dialog" aria-label="About the log">
-                  <p>The app's own log, updating live. Filter the records by text, switch between a list and a terminal view, and use the three dots to narrow by which log and how serious. Records a filter hides are not deleted: Show them clears the filters, and scrolling up draws older ones. The circular arrow reads the log again now. Support bundle saves a zip of the log, your settings and the app's status, for a bug report. To send us what is slow or broken, open the three dots and press Copy diagnostics: one plain-text report (lag, errors, slow routes, how big your notebook is, no note text) to paste into a message, or Save diagnostics as file.</p>
+                  <p>The app's own log, updating live: press the live badge to pause it while you read, and again to carry on. Filter the records by text, switch between a list and a terminal view, and use the three dots to narrow by which log and how serious. Records a filter hides are not deleted: Show them clears the filters, and scrolling up draws older ones. The circular arrow reads the log again now. Support bundle saves a zip of the log, your settings and the app's status, for a bug report. To send us what is slow or broken, open the three dots and press Copy diagnostics: one plain-text report (lag, errors, slow routes, how big your notebook is, no note text) to paste into a message, or Save diagnostics as file.</p>
                 </div>
                 <details class="doc-dock-menu dock-menu dock-more" id="logs-more-menu">
                   <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>

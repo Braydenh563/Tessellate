@@ -128,7 +128,7 @@
     if (bottom) {
       for (let x = innerWidth - NMB_GUTTER - NMB_W; x >= NMB_GUTTER; x -= 96) fallbacks.push({ kind: "bar", pose: "sit", legs: "peek", x, y: bottom.top - NMB_SEAT, edge: { el: document.getElementById("status-bar"), type: "top", kind: "bar", y: bottom.top } });
     }
-    if (settling) return nameMarkBuddySettlePick(tab, obstacles, near, fallbacks, best);
+    if (settling) return nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best);
     const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: (bottom ? bottom.top : innerHeight) - NMB_FEET - NMB_GUTTER };
     fallbacks.push(corner);
     //: A peek is checked too now (`nameMarkBuddyHits`): its eyes were over
@@ -169,7 +169,7 @@
   //: the tuck behind the bottom bar, the window's small perch, then that card, each only when no words are under it by
   //: every line of the page (L-ui-modernisation-2029: five samples read a block under a point and missed 24 to 303
   //: square px); with none clean, the one over the fewest.
-  function nameMarkBuddySettlePick(tab, obstacles, near, fallbacks, best) {
+  function nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best) {
     kst.nmbCoverCache = new Map();
     const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
     const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX;

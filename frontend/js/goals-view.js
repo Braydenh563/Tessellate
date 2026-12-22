@@ -7,7 +7,7 @@
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
 (() => {
-  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0 };
+  const goalsView = { kind: "", state: "open", term: "", history: new Map(), ready: false, seq: 0, added: null };
   const TERMS = [["short", "Short term"], ["medium", "Medium term"], ["long", "Long term"], ["someday", "Someday"]];
   const REPEATS = [["daily", "Every day"], ["weekly", "Every week"], ["monthly", "Every month"]];
 
@@ -192,9 +192,8 @@
         const text = field.value.trim();
         if (!text) return;
         field.value = "";
-        change(() => send(`/${goal.id}/items`, "POST", { text }), "add that").then(() => {
-          nearestScrollParent.added(null, $("goals-list").querySelector(`[data-goal="${goal.id}"] .task-items`)?.lastElementChild);
-        });
+        goalsView.added = goal.id;
+        change(() => send(`/${goal.id}/items`, "POST", { text }), "add that");
       },
     });
   }
@@ -247,6 +246,13 @@
     return li;
   }
 
+  //: The step just added from a card's line is the card's last item.
+  function revealNewItem(list) {
+    if (!goalsView.added) return;
+    nearestScrollParent.revealAdded([...list.querySelectorAll(`[data-goal="${goalsView.added}"] [data-item]`)].at(-1));
+    goalsView.added = null;
+  }
+
   async function loadGoals() {
     const list = $("goals-list");
     if (!list) return;
@@ -269,6 +275,7 @@
       if (spot.add) listAddOpen(card?.querySelector(".list-add"));
       else card?.querySelector(`[data-item="${spot.item}"] input`)?.focus();
     }
+    revealNewItem(list);
     if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind));
     const counts = reply.counts || {};
     for (const option of $("goals-show").options) {
@@ -314,7 +321,7 @@
     });
     row.append(input, remove);
     $("goal-new-steps").appendChild(row);
-    input.focus();
+    nearestScrollParent.revealAdded(row, input);
   }
 
   //: New goal (the owner, 2026-12-13): a sheet with the name, an optional term and target day and first steps. Repeat is a list's, so it is not here.

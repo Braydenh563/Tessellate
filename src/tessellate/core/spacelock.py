@@ -18,6 +18,8 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from tessellate.core import text_memo
+
 #: The owner's answer: ten minutes idle, changeable in Settings.
 DEFAULT_IDLE_MINUTES = 10
 #: The preference that changes it (Settings, Privacy).
@@ -93,7 +95,7 @@ def opened(token: str | None) -> bool:
 
 
 #: Told which sessions' doors shut (None: every one), as `vault.ended_hooks`.
-shut_hooks: list[Callable[[list[str] | None], None]] = []
+shut_hooks: list[Callable[[list[str] | None], None]] = [lambda _tokens: text_memo.forget()]
 
 
 def _told_shut(tokens: list[str]) -> None:
