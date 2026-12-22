@@ -76,3 +76,15 @@ def test_reminders_from_before_are_sealed_at_the_first_unlock(client, session):
     private_log.hide_notes(session)  # both sweeps run after an unlock
     session.commit()
     assert WORDS not in _stored(session)
+
+
+def test_a_reminder_can_be_set_while_locked_and_is_sealed_at_the_next_unlock(client, session):
+    note = _note(client, private=True)
+    vault.close()
+    _remind(client, note)
+    assert WORDS.encode() not in _locked_export(client)
+    assert vault.open_with(session, "test-passphrase")
+    private_tags.seal_legacy(session)
+    private_log.hide_notes(session)
+    session.commit()
+    assert WORDS not in _stored(session)

@@ -1232,7 +1232,7 @@
   async function wbCopyAsImage() {
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
-      await withPrivateCards(scope, () => wbExportCopyImage(scope));
+      await askPrivateExport(scope, () => wbExportCopyImage(scope));
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the picture"), true);
     }
@@ -1245,7 +1245,7 @@
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
       if (!navigator.clipboard?.writeText) throw new Error("This browser cannot copy text. Export an SVG instead.");
-      await withPrivateCards(scope, async () => {
+      await askPrivateExport(scope, async () => {
         await navigator.clipboard.writeText(wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent }).svg);
         toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
       });
@@ -1589,7 +1589,7 @@
   //: The frame's own rows on its context menu (out of `wbBuildContextMenu`, function-size cap).
   wbExportFrame.rows = (frame, item) => {
     item("ph:frame-corners Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frame, "nesw"));
-    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => withPrivateCards("whole", () => wbExportMermaid.frame(frame)));
+    item("ph:tree-structure Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => askPrivateExport("whole", () => wbExportMermaid.frame(frame)));
     item("ph:export Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frame));
   };
 
@@ -1774,7 +1774,7 @@
       close();
       try {
         //: Card titles: ask about private ones first (the rest write none, or the server masks them).
-        await (chosen.map && chosen.drawsCards === false ? chosen.run(where) : withPrivateCards(where, () => chosen.run(where)));
+        await (chosen.map && chosen.drawsCards === false ? chosen.run(where) : askPrivateExport(where, () => chosen.run(where)));
       } catch (err) {
         toast(err.message || voiceLine("failed", "export the board"), true);
       }

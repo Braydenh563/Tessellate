@@ -506,7 +506,23 @@ async function offerFreshBackup(since = "") {
 
 //: **A private note goes out readable**, so the person says first how many and may leave them out (audit
 //: 2026-12-22). Resolves null for cancel, else whether to leave them out. `ids` narrows it to those notes.
+//: A board's pictures and text files carry its cards' words: there `ids` is the scope and `kind` draws it
+//: once the private ones are asked about, with `wbFmtState.leaveOut` holding the ones to leave out.
 async function askPrivateExport(ids = [], kind = "markdown", space = "") {
+  if (kind.call) {
+    const keys = ids === "selection" ? wbSelectedKeys() : null;
+    const hidden = new Set(allEntries.filter((e) => e.is_private).map((e) => e.id));
+    const found = [...new Set(wbState.nodes.filter((n) => hidden.has(n.entry_id) && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
+    const asked = found.length ? await askPrivateExport(found) : { leave: false };
+    if (!asked) return;
+    wbFmtState.leaveOut = asked.leave ? hidden : null;
+    try {
+      await kind();
+    } finally {
+      wbFmtState.leaveOut = null;
+    }
+    return;
+  }
   const { count } = await apiJson(`/export/private?${new URLSearchParams({ kind, ...(space && { space }), ...(ids.length && { ids: ids.join(",") }) })}`);
   if (!count) return { leave: false };
   const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
@@ -518,22 +534,6 @@ async function askPrivateExport(ids = [], kind = "markdown", space = "") {
   //: Locked, the file would hold the placeholder instead of the text.
   if (!answer.checked && !(await ensureVaultOpen())) return null;
   return { leave: Boolean(answer.checked) };
-}
-
-//: A board's pictures and text files carry its cards' words: `draw` runs once the private ones are
-//: asked about, and `wbFmtState.leaveOut` holds the ones to leave out while it does.
-async function withPrivateCards(scope, draw) {
-  const keys = scope === "selection" ? wbSelectedKeys() : null;
-  const hidden = new Set(allEntries.filter((e) => e.is_private).map((e) => e.id));
-  const ids = [...new Set(wbState.nodes.filter((n) => hidden.has(n.entry_id) && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
-  const asked = ids.length ? await askPrivateExport(ids) : { leave: false };
-  if (!asked) return;
-  wbFmtState.leaveOut = asked.leave ? hidden : null;
-  try {
-    await draw();
-  } finally {
-    wbFmtState.leaveOut = null;
-  }
 }
 
 //: Downloads need the auth header, so not a plain `<a href>`.

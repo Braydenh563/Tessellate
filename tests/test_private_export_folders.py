@@ -143,7 +143,7 @@ def test_the_board_and_the_settings_button_go_through_the_dialog():
     run = board[board.index("async function wbExportBoardFolder(") :][:2500]
     assert 'form.append("leave_private"' in run
     for name in ("async function wbCopyAsImage(", "async function wbCopyAsSvg(", "const send = async (chosen)"):
-        assert "withPrivateCards(" in board[board.index(name) :][:900], name
+        assert "askPrivateExport(" in board[board.index(name) :][:900], name
     assert 'downloadExport("folder")' in frontend_text("settings-controls.js")
 
 
@@ -187,9 +187,12 @@ const wbState = {{ nodes: {json.dumps(cards)} }};
 const allEntries = [{{ id: 7 }}, {{ id: 8, is_private: true }}, {{ id: 9 }}];
 const wbSelectedKeys = () => new Set();
 const wbMultiKey = (kind, id) => `${{kind}}:${{id}}`;
-async function askPrivateExport() {{ said.asked += 1; return {json.dumps(answer)}; }}
-{_function(source, "withPrivateCards")}
-withPrivateCards({json.dumps(scope)}, () => {{ said.left = [...(wbFmtState.leaveOut ?? [])]; }})
+const apiJson = async () => ({{ count: 1 }});
+const nounCount = () => "1 private note";
+const ensureVaultOpen = async () => true;
+async function confirmDialog() {{ said.asked += 1; return {json.dumps(None if answer is None else {"ok": True, "checked": answer["leave"]})}; }}
+{_function(source, "askPrivateExport")}
+askPrivateExport({json.dumps(scope)}, () => {{ said.left = [...(wbFmtState.leaveOut ?? [])]; }})
   .then(() => {{ said.after = wbFmtState.leaveOut ?? null; process.stdout.write(JSON.stringify(said)); }});
 """
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
@@ -212,7 +215,7 @@ def test_a_board_with_no_private_card_asks_nothing():
 def test_the_dialog_asks_for_every_format_that_writes_card_titles():
     board = frontend_text("whiteboard-export.js")
     send = board[board.index("const send = async (chosen)") :][:700]
-    assert "chosen.map && chosen.drawsCards === false ? chosen.run(where) : withPrivateCards(" in send
+    assert "chosen.map && chosen.drawsCards === false ? chosen.run(where) : askPrivateExport(" in send
     #: draw.io, outline and Mermaid draw no picture but write titles: none is exempt by name.
     assert "drawio" not in send
 
