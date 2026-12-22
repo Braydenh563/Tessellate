@@ -249,3 +249,16 @@ def test_a_start_leaves_nothing_behind(live: dict) -> None:
     """Every figure a scene had drawn stayed in memory by its waker (atlas-morph.js): 988 nodes and 33 listeners a start."""
     nodes, listeners = live["rest"]["left"]
     assert (nodes < 200, listeners < 15) == (True, True), (nodes, listeners)
+
+
+def test_a_scene_out_of_a_background_uses_the_backgrounds_own_drawing() -> None:
+    """Dusk hills, the meadow, the rain, the pond and the pen: one builder each, fetched before the scene that runs it."""
+    js = ROOT / "frontend" / "js"
+    builders = (js / "bg-art-nature.js").read_text(encoding="utf-8")
+    grown = [scene for scene in SCENES.values() if "from" in scene]
+    assert {scene["id"] for scene in grown} == {"dusk", "meadow", "rain", "pond", "pen"}
+    used = "".join((js / f"screensaver-{name}.js").read_text(encoding="utf-8") for name in ("nature", "pond"))
+    for name in ("dusk", "fireflies", "rain", "ripples", "wander"):
+        assert f'art(kit, "{name}"' in used
+        assert f"BG_ART_BUILDERS.{name} =" in builders or f"{name}(p, ctx)" in builders, name
+    assert all(scene["from"] == "bgArt" and scene["files"][0] == "art" for scene in grown)

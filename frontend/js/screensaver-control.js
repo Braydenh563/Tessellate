@@ -120,9 +120,9 @@
   // --- which scene -----------------------------------------------------------------
   //: The files a scene is drawn by: the shared ones, the companion's, and its own.
   async function fetchScene(id) {
-    const own = scenes().find((scene) => scene.id === id).files;
+    const { files: own, from } = scenes().find((scene) => scene.id === id);
     for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
-    await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw")]);
+    await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
     for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
   }
   //: The ones ticked for the shuffle; all but the battery savers until some are.
