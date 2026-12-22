@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16184, test files 4964, tests 32623, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16148)
+## Backend modules (16184)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25151,6 +25151,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `line` | src/tessellate/ai/job_line.py:24 |
 | `outcome` | src/tessellate/ai/job_line.py:17 |
+
+### src/tessellate/ai/kept_numbers.py (36)
+
+| Name | File:line |
+|---|---|
+| `Reading` | src/tessellate/ai/kept_numbers.py:94 |
+| `Series` | src/tessellate/ai/kept_numbers.py:119 |
+| `_Found` | src/tessellate/ai/kept_numbers.py:106 |
+| `_Span` | src/tessellate/ai/kept_numbers.py:210 |
+| `_adopt_bare` | src/tessellate/ai/kept_numbers.py:449 |
+| `_bare_ok` | src/tessellate/ai/kept_numbers.py:258 |
+| `_blank_dates` | src/tessellate/ai/kept_numbers.py:189 |
+| `_counted` | src/tessellate/ai/kept_numbers.py:267 |
+| `_distance` | src/tessellate/ai/kept_numbers.py:243 |
+| `_is_name` | src/tessellate/ai/kept_numbers.py:332 |
+| `_kept` | src/tessellate/ai/kept_numbers.py:425 |
+| `_key` | src/tessellate/ai/kept_numbers.py:336 |
+| `_label` | src/tessellate/ai/kept_numbers.py:441 |
+| `_lines` | src/tessellate/ai/kept_numbers.py:170 |
+| `_named` | src/tessellate/ai/kept_numbers.py:354 |
+| `_names_something` | src/tessellate/ai/kept_numbers.py:251 |
+| `_noun` | src/tessellate/ai/kept_numbers.py:346 |
+| `_one_series` | src/tessellate/ai/kept_numbers.py:430 |
+| `_opens` | src/tessellate/ai/kept_numbers.py:183 |
+| `_placed` | src/tessellate/ai/kept_numbers.py:287 |
+| `_placed_pair` | src/tessellate/ai/kept_numbers.py:280 |
+| `_reading` | src/tessellate/ai/kept_numbers.py:304 |
+| `_said_end` | src/tessellate/ai/kept_numbers.py:342 |
+| `_series` | src/tessellate/ai/kept_numbers.py:420 |
+| `_spans` | src/tessellate/ai/kept_numbers.py:218 |
+| `_tokens` | src/tessellate/ai/kept_numbers.py:196 |
+| `_with_measures` | src/tessellate/ai/kept_numbers.py:230 |
+| `as_list` | src/tessellate/ai/kept_numbers.py:513 |
+| `clock` | src/tessellate/ai/kept_numbers.py:161 |
+| `ends` | src/tessellate/ai/kept_numbers.py:472 |
+| `facts` | src/tessellate/ai/kept_numbers.py:467 |
+| `line_for` | src/tessellate/ai/kept_numbers.py:493 |
+| `plain` | src/tessellate/ai/kept_numbers.py:155 |
+| `read` | src/tessellate/ai/kept_numbers.py:402 |
+| `readings_in` | src/tessellate/ai/kept_numbers.py:374 |
+| `record` | src/tessellate/ai/kept_numbers.py:482 |
 
 ### src/tessellate/ai/kind_find.py (10)
 
@@ -40087,7 +40128,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32623)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42683,6 +42724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_kebab_sheet_scroll_never_closes.py | 2 |
 | tests/test_keep_answer_b12.py | 3 |
 | tests/test_kept_edit_restore_1102.py | 3 |
+| tests/test_kept_numbers.py | 16 |
 | tests/test_kept_suggestions.py | 13 |
 | tests/test_keydown_without_key.py | 1 |
 | tests/test_keys_sheet_context_l302.py | 3 |
