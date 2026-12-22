@@ -1,0 +1,55 @@
+"""Source text: the DOM half of "Since you wrote this" needs the running app, so its wiring is pinned here; the one
+piece of pure text work, where `Add to page` puts its line, runs in node.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tests._js_scope import unwrapped
+
+ROOT = Path(__file__).resolve().parents[1]
+JS = ROOT / "frontend" / "js"
+node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+
+def _insert(text: str, section: str, quote: str = "Q.", link: str = "N") -> str:
+    """The page as `Add to page` leaves it, run by node over the region the browser runs."""
+    source = unwrapped((JS / "documents-newer.js").read_text(encoding="utf-8"))
+    region = source[source.index("// DOC-NEWER-BEGIN") : source.index("// DOC-NEWER-END")]
+    call = json.dumps([text, section, quote, link])
+    script = f"{region}\nconst e = docNewerInsert(...{call}); const t = {json.dumps(text)};\nconsole.log(JSON.stringify(t.slice(0, e.at) + e.insert + t.slice(e.at)));"
+    out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr[-600:]
+    return json.loads(out.stdout)
+
+
+@node
+def test_add_to_page_carries_on_a_list_at_the_end_of_its_section():
+    page = "## Ships\n\n- one\n\n## Who\n\nText."
+    assert _insert(page, "Ships") == "## Ships\n\n- one\n- Q. [[N]]\n\n## Who\n\nText."
+
+
+@node
+def test_add_to_page_keeps_a_paragraph_apart_and_a_subsection_inside():
+    page = "## Ships\nText.\n### Detail\nMore.\n## Who\n"
+    assert _insert(page, "Ships") == "## Ships\nText.\n### Detail\nMore.\n\n- Q. [[N]]\n\n## Who\n"
+
+
+@node
+def test_add_to_page_ignores_a_heading_inside_a_fence_and_falls_back_to_the_end():
+    page = "```\n## Ships\n```\nText."
+    assert _insert(page, "Ships", link="") == page + "\n\n- Q."
+    assert _insert("", "") == "- Q. [[N]]"
+
+
+def test_the_page_is_wired_to_the_list():
+    assert "renderDocNewer();" in (JS / "documents-surface.js").read_text(encoding="utf-8")
+    panels = (JS / "documents-links-panels.js").read_text(encoding="utf-8")
+    assert "/newer" in panels and 'lazyScript("/js/documents-newer.js")' in panels
+    assert 'id="doc-newer"' in (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="utf-8")

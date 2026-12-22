@@ -116,17 +116,17 @@ function featureCatalog() {
     ]},
     // **Documents had no rows at all**, and the editor is one of the largest
     // surfaces in the app: blocks, an outline, breadcrumbs, a spelling and
-    // style check with its own dictionary, tables, properties, block links and
-    // embeds, version history. Every row below opens the control it names on
-    // the newest document (`revealDocument`, app.js), and with no document at
-    // all it rings New document instead: a document-scoped action with no
-    // document open is a row that would otherwise do nothing.
+    // style check with its own dictionary, tables, properties, block links,
+    // embeds, version history. Every row below opens the control it names on the
+    // newest document (`revealDocument`, app.js), and with no document it rings
+    // New document: a document-scoped row would otherwise do nothing.
     { group: "Documents", items: [
       { name: "New document", desc: "Long-form writing in Markdown, with live formatting as you type.", reveal: "doc-new" },
       { name: "Document templates", desc: "Start from a prefilled document instead of a blank page.", reveal: "doc-templates" },
       { name: "Code editor", desc: "A code file with highlighting, formatting and its own keys, kept beside your documents.", reveal: "doc-code" },
       { name: "Blocks and the “/” menu", desc: "Type / for headings, quotes, callouts, tables, columns and embeds.", reveal: "doc-insert" },
       { name: "Outline", desc: "Every heading as a list you can jump around by, marking where you are.", reveal: "doc-outline" },
+      { name: "Since you wrote this", desc: "Newer notes that bear on a document, ready to add under the right heading.", reveal: "doc-newer" },
       { name: "Breadcrumbs", desc: "The heading trail above the text says where in the document the caret is.", reveal: "doc-crumbs" },
       { name: "Find and replace", desc: "Search the document, step through matches, replace one or all.", reveal: "doc-find" },
       { name: "Focus mode", desc: "Hide everything but the text you are writing.", reveal: "doc-focus" },

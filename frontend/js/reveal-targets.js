@@ -377,6 +377,15 @@
       el: "doc-outline-wrap",
       fallback: "doc-sidebar",
     },
+    //: The section is only there when a note bears on the page; the sidebar's Outline is where it appears.
+    "doc-newer": {
+      open: async () => {
+        await revealDocument();
+        showDocSidebarSection("outline");
+      },
+      el: "doc-outline-wrap",
+      fallback: "doc-sidebar",
+    },
     "doc-crumbs": { open: revealDocument, el: "doc-crumbs", fallback: "doc-title" },
     //: CodeMirror's own search panel where the engine is mounted, the plain
     //: bar where it is not (`toggleDocFindBar` picks).

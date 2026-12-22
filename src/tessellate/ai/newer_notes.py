@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -148,16 +148,13 @@ def _flat(text: str) -> str:
     return " ".join((text or "").split()).casefold()
 
 
-def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note], limit: int = 8) -> list[Offer]:
-    """The notes among `notes` that bear on the page, the closest first."""
-    if not notes:
-        return []
+def _weights(corpus: Iterable[Note], titled: dict[str, str]) -> Callable[[str], float]:
+    """How much a shared word says: nothing once too many notes hold it, more the rarer it is."""
     seen_in: Counter[str] = Counter()
     total = 0
     for other in corpus:
         total += 1
         seen_in.update(_terms(other.text[:NOTE_CHARS]).keys())
-    titled = _terms(title)
 
     def weight(term: str) -> float:
         share = TITLE_SHARE if term in titled else RARE_SHARE
@@ -165,6 +162,29 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
             return 0.0
         return math.log((total + 1) / (seen_in[term] + 1))
 
+    return weight
+
+
+def _place(words: dict[str, str], sections: list, titled: dict[str, str], weight: Callable[[str], float]) -> tuple[float, str, list[str]]:
+    """(score, heading, shared words) for where a note's words bear hardest; no words when it bears nowhere."""
+    best: tuple[float, str, list[str]] = (0.0, "", [])
+    for name, terms in sections:
+        shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
+        #: At least one word from the heading's own text, unless this is the page as a whole.
+        if len(shared) < NEEDED or (name and not any(s in terms for s in shared)):
+            continue
+        score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared) + (0.01 if name else 0.0)
+        if score > best[0]:
+            best = (score, name, shared)
+    return best
+
+
+def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note], limit: int = 8) -> list[Offer]:
+    """The notes among `notes` that bear on the page, the closest first."""
+    if not notes:
+        return []
+    titled = _terms(title)
+    weight = _weights(corpus, titled)
     sections = [(name, _terms(body)) for name, body in _sections(title, content)]
     linked = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(content or "")}
     page = _flat(content)
@@ -173,17 +193,7 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
     for note in notes:
         text = note.text[:NOTE_CHARS]
         words = _terms(text)
-        best: tuple[float, str, list[str]] = (0.0, "", [])
-        for name, terms in sections:
-            shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
-            #: At least one word from the heading's own text, unless this is the page as a whole.
-            if len(shared) < NEEDED or (name and not any(s in terms for s in shared)):
-                continue
-            score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared if s in terms or s in titled)
-            score += 0.01 if name else 0.0
-            if score > best[0]:
-                best = (score, name, shared)
-        score, section, shared = best
+        score, section, shared = _place(words, sections, titled, weight)
         if not shared:
             continue
         link = _link_name(note.text)

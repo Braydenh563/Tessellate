@@ -161,10 +161,12 @@ def test_route_dismiss_and_caught_up_keep_the_page_quiet_without_touching_it(cli
     day(2)
     a = _make(client, "Harbor store review rejected the screenshots")
     b = _make(client, "Pricing comparison table confuses testers")
-    assert client.post(f"/documents/{doc}/newer", json={"skip": [a]}).status_code == 200
+    answer = client.post(f"/documents/{doc}/newer", json={"skip": [a]})
+    assert answer.status_code == 200
     assert _ids(client, doc) == [b]
     day(3)
-    assert client.post(f"/documents/{doc}/newer", json={"seen": True}).status_code == 200
+    answer = client.post(f"/documents/{doc}/newer", json={"seen": True})
+    assert answer.status_code == 200
     assert _ids(client, doc) == []
     #: Marking is not editing: the page keeps its own date and its place in the list.
     assert client.get(f"/documents/{doc}").json()["updated_at"] == stamp
@@ -191,4 +193,20 @@ def test_route_code_documents_have_nothing_to_offer(client, day):
 
 
 def test_route_404_for_no_such_document(client):
-    assert client.get("/documents/999999/newer").status_code == 404
+    answer = client.get("/documents/999999/newer")
+    assert answer.status_code == 404
+
+
+
+def test_each_mark_can_be_taken_back(client, day):
+    """Undo: a skipped note is offered again, and "Caught up" goes back to the mark before it."""
+    _seed_filler(client)
+    doc = _doc(client)
+    day(2)
+    a = _make(client, "Harbor store review rejected the screenshots")
+    client.post(f"/documents/{doc}/newer", json={"skip": [a]})
+    client.post(f"/documents/{doc}/newer", json={"unskip": [a]})
+    assert _ids(client, doc) == [a]
+    was = client.post(f"/documents/{doc}/newer", json={"seen": True}).json()["was"]
+    client.post(f"/documents/{doc}/newer", json={"at": was})
+    assert _ids(client, doc) == [a]

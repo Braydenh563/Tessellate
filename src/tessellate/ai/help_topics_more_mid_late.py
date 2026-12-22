@@ -221,5 +221,26 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "General", "section": "general", "target": "pref-word-tune-reset"},
         },
+        #: Since you wrote this: documents-newer.js, ai/newer_notes.py.
+        {
+            "id": "newer-notes",
+            "keywords": (
+                "since you wrote this", "newer notes", "caught up", "not about this",
+                "document out of date", "update my document", "what changed since I wrote this",
+                "notes written after this document",
+            ),
+            "body": (
+                "A document lists the notes written after it that share its words, "
+                "with no model: a chip in the status bar says how many, and opens "
+                "Since you wrote this in the Outline sidebar. Each row has the "
+                "note's sentence and the heading it belongs under. Add to page "
+                "writes that sentence and a link to the note there (Ctrl+Z takes it "
+                "back), Not about this never offers the note again, and Caught up "
+                "offers nothing written before now. Private, archived and attached "
+                "notes and notes the page already links are left out, and code "
+                "files have no list."
+            ),
+            "badge": {"label": "Documents", "tab": "documents"},
+        },
     ]
 )

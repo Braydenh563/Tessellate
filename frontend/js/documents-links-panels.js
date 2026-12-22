@@ -42,6 +42,25 @@
     if (!(await lazyScript("/js/documents-backlinks.js"))) return toast("The links panel could not be loaded.", true, { action: ["Try again", renderDocBacklinks] });
     if (token === docBacklinksToken) docBacklinksPaint(links, mentions);
   }
+  //: "Since you wrote this" (documents-newer.js): the chip and the section, when the server has a note to offer.
+  let docNewerToken = 0;
+  async function renderDocNewer() {
+    const chip = $("doc-newer");
+    if (!chip) return;
+    const token = ++docNewerToken;
+    chip.hidden = true; //: The last document's count never sits under this one's words.
+    chip.onclick = () => window.docNewerShow?.();
+    let body = null;
+    if (currentDoc?.id != null) {
+      body = await apiJson(`/documents/${currentDoc.id}/newer`, { silent: true }).catch(() => null);
+    }
+    if (token !== docNewerToken) return;
+    const notes = body?.notes || [];
+    //: Nothing now and nothing drawn before: the file is not fetched.
+    if (!notes.length && !window.docNewerPaint) return;
+    if (!(await lazyScript("/js/documents-newer.js"))) return;
+    if (token === docNewerToken) docNewerPaint(notes);
+  }
   // The notes this document draws on. Shown beside the outline because both
   // answer the same question, what is this document made of.
   function renderDocNotes() {
@@ -215,5 +234,5 @@
   }
 
   //: The file's surface: what other files call (L335).
-  Object.assign(window, { renderDocBacklinks, renderDocNotes, renderDocBookmarks, attachBookmarkToDocument });
+  Object.assign(window, { renderDocBacklinks, renderDocNewer, renderDocNotes, renderDocBookmarks, attachBookmarkToDocument });
 })();

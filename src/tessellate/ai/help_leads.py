@@ -178,6 +178,7 @@ TOPIC_LEADS: dict[str, str] = {
     "code-run": "Run a code document safely and see what it prints, away from the network.",
     "debugger": "Stop code at a line and look at its variables to find what goes wrong.",
     "code-panel": "Have code explained, fixed or tested, and keep snippets to reuse.",
+    "newer-notes": "A document lists the newer notes that bear on it, ready to add under the right heading.",
     "margin-reader": "Shows what your other notes say about the paragraph you are writing.",
     # Boards and maps
     "whiteboard": "A canvas to sketch freely and lay out note cards side by side.",

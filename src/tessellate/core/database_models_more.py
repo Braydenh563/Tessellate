@@ -36,13 +36,10 @@ class Document(Base, WorkspaceMixin, PermanentIds):
     file_type: Mapped[str] = mapped_column(String(20), default="md")
     #: The comment threads behind the inline `%%remark%%`s (author, time,
     #: replies, resolved), a JSON list kept beside the text and never in it
-    #: (core/docthreads.py). Additive; "" is none, as every older row reads.
-    #: The server default too, so a build from before the column can still
-    #: insert a document into a database this one created.
+    #: (core/docthreads.py). Additive; "" is none, as every older row reads. The server default too, so a
+    #: build from before the column can still insert a document into a database this one created.
     threads: Mapped[str] = mapped_column(SealedText(), default="", server_default=sql_text("''"))
-    #: Where "Since you wrote this" reads from (api/routes_documents_newer.py): {"at": when the person last said they
-    #: were caught up, "skip": [note ids that are not about this page]}. Numbers and a time, so never sealed.
-    newer_state: Mapped[str] = mapped_column(Text, default="", server_default=sql_text("''"))
+    newer_state: Mapped[str] = mapped_column(Text, default="", server_default=sql_text("''"))  # "Since you wrote this"
     #: Where the Graph holds this document's node in place, as a note's
     #: `graph_pin_x`/`graph_pin_y` do (B78: a document node can be pinned by
     #: double-click or drag, and had nowhere to keep it). Additive.

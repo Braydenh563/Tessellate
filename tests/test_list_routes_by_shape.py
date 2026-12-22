@@ -31,6 +31,7 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 BOUNDED = {
     "/mcp-servers": "the outside programs the person added by hand on this computer; a handful",
     "/guides": "the writing guides: four built in plus at most MAX_GUIDES (20) of the person's own",
+    "/documents/{document_id}/newer": "what bears on one page, cut at SHOWN (8)",
     "/adapt/capture/guess": "one category and at most MAX_TAGS (3) tags for the note being written",
     "/resurface/connection": "the day's one pair of notes, always two cards or none",
     "/read/fold-check": "the folds a search box asked about, cut at 40 pairs by the route",

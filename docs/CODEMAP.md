@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16506, test files 5021, tests 33091, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10429, frontend ids 3120, CSS sections 555, backend routes 895, backend modules 16525, test files 5023, tests 33112, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10415)
+## Frontend functions (10429)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5272,15 +5272,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paragraphs` | frontend/js/documents-languagetool.js:43 |
 | `touchedAt` | frontend/js/documents-languagetool.js:77 |
 
-### frontend/js/documents-links-panels.js (5)
+### frontend/js/documents-links-panels.js (6)
 
 | Name | File:line |
 |---|---|
-| `attachBookmarkToDocument` | frontend/js/documents-links-panels.js:129 |
+| `attachBookmarkToDocument` | frontend/js/documents-links-panels.js:148 |
 | `docInsertReferenceLink` | frontend/js/documents-links-panels.js:14 |
 | `renderDocBacklinks` | frontend/js/documents-links-panels.js:24 |
-| `renderDocBookmarks` | frontend/js/documents-links-panels.js:83 |
-| `renderDocNotes` | frontend/js/documents-links-panels.js:47 |
+| `renderDocBookmarks` | frontend/js/documents-links-panels.js:102 |
+| `renderDocNewer` | frontend/js/documents-links-panels.js:47 |
+| `renderDocNotes` | frontend/js/documents-links-panels.js:66 |
 
 ### frontend/js/documents-live-table.js (8)
 
@@ -5386,6 +5387,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRenderMermaidIn` | frontend/js/documents-mermaid.js:483 |
 | `openDiagramBuilder` | frontend/js/documents-mermaid.js:638 |
 | `wireToolbarRoving` | frontend/js/documents-mermaid.js:733 |
+
+### frontend/js/documents-newer.js (13)
+
+| Name | File:line |
+|---|---|
+| `docNewerInsert` | frontend/js/documents-newer.js:20 |
+| `docNewerPaint` | frontend/js/documents-newer.js:189 |
+| `docNewerShow` | frontend/js/documents-newer.js:198 |
+| `firstRows` | frontend/js/documents-newer.js:90 |
+| `headingWords` | frontend/js/documents-newer.js:7 |
+| `markAgain` | frontend/js/documents-newer.js:117 |
+| `newerAdd` | frontend/js/documents-newer.js:145 |
+| `newerHost` | frontend/js/documents-newer.js:51 |
+| `newerItem` | frontend/js/documents-newer.js:158 |
+| `newerSeen` | frontend/js/documents-newer.js:120 |
+| `newerSkip` | frontend/js/documents-newer.js:133 |
+| `paintCount` | frontend/js/documents-newer.js:103 |
+| `paintList` | frontend/js/documents-newer.js:92 |
 
 ### frontend/js/documents-notes.js (10)
 
@@ -9320,26 +9339,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `flashRevealed` | frontend/js/reveal-targets.js:762 |
-| `foldedText` | frontend/js/reveal-targets.js:683 |
-| `markNotePassage` | frontend/js/reveal-targets.js:712 |
-| `notePassageFor` | frontend/js/reveal-targets.js:669 |
-| `packagesNoticeOpen` | frontend/js/reveal-targets.js:749 |
-| `packagesNoticeTarget` | frontend/js/reveal-targets.js:735 |
-| `passageRange` | frontend/js/reveal-targets.js:698 |
+| `flashRevealed` | frontend/js/reveal-targets.js:771 |
+| `foldedText` | frontend/js/reveal-targets.js:692 |
+| `markNotePassage` | frontend/js/reveal-targets.js:721 |
+| `notePassageFor` | frontend/js/reveal-targets.js:678 |
+| `packagesNoticeOpen` | frontend/js/reveal-targets.js:758 |
+| `packagesNoticeTarget` | frontend/js/reveal-targets.js:744 |
+| `passageRange` | frontend/js/reveal-targets.js:707 |
 | `revealBoard` | frontend/js/reveal-targets.js:156 |
-| `revealBoardsGallery` | frontend/js/reveal-targets.js:568 |
+| `revealBoardsGallery` | frontend/js/reveal-targets.js:577 |
 | `revealDashWidget` | frontend/js/reveal-targets.js:175 |
 | `revealDetails` | frontend/js/reveal-targets.js:66 |
 | `revealDocument` | frontend/js/reveal-targets.js:146 |
 | `revealEntryMenu` | frontend/js/reveal-targets.js:83 |
-| `revealFeature` | frontend/js/reveal-targets.js:595 |
+| `revealFeature` | frontend/js/reveal-targets.js:604 |
 | `revealGraphOptions` | frontend/js/reveal-targets.js:136 |
-| `revealLibrarySub` | frontend/js/reveal-targets.js:577 |
+| `revealLibrarySub` | frontend/js/reveal-targets.js:586 |
 | `revealQuery` | frontend/js/reveal-targets.js:73 |
 | `revealStrip` | frontend/js/reveal-targets.js:128 |
 | `revealSubmenuFor` | frontend/js/reveal-targets.js:110 |
-| `revealUnfold` | frontend/js/reveal-targets.js:586 |
+| `revealUnfold` | frontend/js/reveal-targets.js:595 |
 | `revealWait` | frontend/js/reveal-targets.js:46 |
 
 ### frontend/js/router-overlays.js (5)
@@ -13718,7 +13737,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3118)
+## Frontend ids (3120)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14283,85 +14302,85 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `desktop-tray-row` | frontend/surfaces/settings.html:6466 |
 | `dismissed-list` | frontend/surfaces/settings.html:5025 |
 | `dismissed-toggle` | frontend/surfaces/settings.html:5024 |
-| `doc-ai` | frontend/surfaces/documents.html:274 |
-| `doc-ai-accept` | frontend/surfaces/documents.html:1131 |
-| `doc-ai-ask-block` | frontend/surfaces/documents.html:1099 |
-| `doc-ai-ask-head` | frontend/surfaces/documents.html:1100 |
-| `doc-ai-ask-menu` | frontend/surfaces/documents.html:1102 |
-| `doc-ai-cancel` | frontend/surfaces/documents.html:1130 |
-| `doc-ai-cancel-run` | frontend/surfaces/documents.html:1094 |
-| `doc-ai-close` | frontend/surfaces/documents.html:1023 |
-| `doc-ai-diff` | frontend/surfaces/documents.html:1125 |
-| `doc-ai-diff-block` | frontend/surfaces/documents.html:1123 |
-| `doc-ai-diff-head` | frontend/surfaces/documents.html:1124 |
-| `doc-ai-guide` | frontend/surfaces/documents.html:1083 |
-| `doc-ai-guide-row` | frontend/surfaces/documents.html:1081 |
-| `doc-ai-history` | frontend/surfaces/documents.html:1020 |
+| `doc-ai` | frontend/surfaces/documents.html:279 |
+| `doc-ai-accept` | frontend/surfaces/documents.html:1139 |
+| `doc-ai-ask-block` | frontend/surfaces/documents.html:1107 |
+| `doc-ai-ask-head` | frontend/surfaces/documents.html:1108 |
+| `doc-ai-ask-menu` | frontend/surfaces/documents.html:1110 |
+| `doc-ai-cancel` | frontend/surfaces/documents.html:1138 |
+| `doc-ai-cancel-run` | frontend/surfaces/documents.html:1102 |
+| `doc-ai-close` | frontend/surfaces/documents.html:1031 |
+| `doc-ai-diff` | frontend/surfaces/documents.html:1133 |
+| `doc-ai-diff-block` | frontend/surfaces/documents.html:1131 |
+| `doc-ai-diff-head` | frontend/surfaces/documents.html:1132 |
+| `doc-ai-guide` | frontend/surfaces/documents.html:1091 |
+| `doc-ai-guide-row` | frontend/surfaces/documents.html:1089 |
+| `doc-ai-history` | frontend/surfaces/documents.html:1028 |
 | `doc-ai-history-dialog` | frontend/index.html:1240 |
 | `doc-ai-history-empty` | frontend/index.html:1249 |
 | `doc-ai-history-list` | frontend/index.html:1248 |
-| `doc-ai-instruction` | frontend/surfaces/documents.html:1090 |
-| `doc-ai-mode` | frontend/surfaces/documents.html:1031 |
-| `doc-ai-mode-help` | frontend/surfaces/documents.html:1041 |
-| `doc-ai-model` | frontend/surfaces/documents.html:455 |
-| `doc-ai-model-pill` | frontend/surfaces/documents.html:272 |
-| `doc-ai-offline` | frontend/surfaces/documents.html:1106 |
-| `doc-ai-panel` | frontend/surfaces/documents.html:997 |
-| `doc-ai-result` | frontend/surfaces/documents.html:1128 |
-| `doc-ai-result-block` | frontend/surfaces/documents.html:1114 |
-| `doc-ai-run` | frontend/surfaces/documents.html:1093 |
-| `doc-ai-scope` | frontend/surfaces/documents.html:1079 |
-| `doc-ai-status` | frontend/surfaces/documents.html:1108 |
-| `doc-ai-thread` | frontend/surfaces/documents.html:1104 |
-| `doc-ai-title` | frontend/surfaces/documents.html:1008 |
-| `doc-ai-verb` | frontend/surfaces/documents.html:1058 |
-| `doc-ai-verb-help` | frontend/surfaces/documents.html:1064 |
-| `doc-assist-answer` | frontend/surfaces/documents.html:897 |
-| `doc-assist-form` | frontend/surfaces/documents.html:880 |
-| `doc-assist-hint` | frontend/surfaces/documents.html:888 |
-| `doc-assist-model-line` | frontend/surfaces/documents.html:895 |
-| `doc-assist-question` | frontend/surfaces/documents.html:881 |
-| `doc-assist-scope` | frontend/surfaces/documents.html:864 |
-| `doc-assist-send` | frontend/surfaces/documents.html:884 |
-| `doc-attach-bookmark` | frontend/surfaces/documents.html:200 |
-| `doc-autocorrect` | frontend/surfaces/documents.html:586 |
-| `doc-autocorrect-here` | frontend/surfaces/documents.html:591 |
-| `doc-autocorrect-here-row` | frontend/surfaces/documents.html:588 |
-| `doc-autocorrect-row` | frontend/surfaces/documents.html:583 |
-| `doc-back` | frontend/surfaces/documents.html:228 |
-| `doc-backlinks` | frontend/surfaces/documents.html:184 |
-| `doc-backlinks-wrap` | frontend/surfaces/documents.html:182 |
-| `doc-bookmarks` | frontend/surfaces/documents.html:199 |
-| `doc-bookmarks-wrap` | frontend/surfaces/documents.html:197 |
+| `doc-ai-instruction` | frontend/surfaces/documents.html:1098 |
+| `doc-ai-mode` | frontend/surfaces/documents.html:1039 |
+| `doc-ai-mode-help` | frontend/surfaces/documents.html:1049 |
+| `doc-ai-model` | frontend/surfaces/documents.html:460 |
+| `doc-ai-model-pill` | frontend/surfaces/documents.html:277 |
+| `doc-ai-offline` | frontend/surfaces/documents.html:1114 |
+| `doc-ai-panel` | frontend/surfaces/documents.html:1005 |
+| `doc-ai-result` | frontend/surfaces/documents.html:1136 |
+| `doc-ai-result-block` | frontend/surfaces/documents.html:1122 |
+| `doc-ai-run` | frontend/surfaces/documents.html:1101 |
+| `doc-ai-scope` | frontend/surfaces/documents.html:1087 |
+| `doc-ai-status` | frontend/surfaces/documents.html:1116 |
+| `doc-ai-thread` | frontend/surfaces/documents.html:1112 |
+| `doc-ai-title` | frontend/surfaces/documents.html:1016 |
+| `doc-ai-verb` | frontend/surfaces/documents.html:1066 |
+| `doc-ai-verb-help` | frontend/surfaces/documents.html:1072 |
+| `doc-assist-answer` | frontend/surfaces/documents.html:902 |
+| `doc-assist-form` | frontend/surfaces/documents.html:885 |
+| `doc-assist-hint` | frontend/surfaces/documents.html:893 |
+| `doc-assist-model-line` | frontend/surfaces/documents.html:900 |
+| `doc-assist-question` | frontend/surfaces/documents.html:886 |
+| `doc-assist-scope` | frontend/surfaces/documents.html:869 |
+| `doc-assist-send` | frontend/surfaces/documents.html:889 |
+| `doc-attach-bookmark` | frontend/surfaces/documents.html:205 |
+| `doc-autocorrect` | frontend/surfaces/documents.html:591 |
+| `doc-autocorrect-here` | frontend/surfaces/documents.html:596 |
+| `doc-autocorrect-here-row` | frontend/surfaces/documents.html:593 |
+| `doc-autocorrect-row` | frontend/surfaces/documents.html:588 |
+| `doc-back` | frontend/surfaces/documents.html:233 |
+| `doc-backlinks` | frontend/surfaces/documents.html:189 |
+| `doc-backlinks-wrap` | frontend/surfaces/documents.html:187 |
+| `doc-bookmarks` | frontend/surfaces/documents.html:204 |
+| `doc-bookmarks-wrap` | frontend/surfaces/documents.html:202 |
 | `doc-browse-all` | frontend/surfaces/documents.html:101 |
-| `doc-caret` | frontend/surfaces/documents.html:952 |
+| `doc-caret` | frontend/surfaces/documents.html:960 |
 | `doc-check-link-text` | frontend/index.html:2036 |
-| `doc-code-assist` | frontend/surfaces/documents.html:863 |
-| `doc-code-assist-open` | frontend/surfaces/documents.html:292 |
-| `doc-code-format` | frontend/surfaces/documents.html:282 |
-| `doc-code-run` | frontend/surfaces/documents.html:624 |
-| `doc-code-side` | frontend/surfaces/documents.html:818 |
-| `doc-code-side-close` | frontend/surfaces/documents.html:829 |
-| `doc-code-side-help` | frontend/surfaces/documents.html:832 |
-| `doc-code-side-resize` | frontend/surfaces/documents.html:817 |
-| `doc-code-side-tabs` | frontend/surfaces/documents.html:820 |
-| `doc-code-snippets` | frontend/surfaces/documents.html:899 |
-| `doc-code-snippets-open` | frontend/surfaces/documents.html:294 |
-| `doc-code-wrap` | frontend/surfaces/documents.html:532 |
-| `doc-code-wrap-row` | frontend/surfaces/documents.html:529 |
-| `doc-comments-wrap` | frontend/surfaces/documents.html:173 |
-| `doc-complete` | frontend/surfaces/documents.html:596 |
-| `doc-complete-list` | frontend/surfaces/documents.html:979 |
-| `doc-complete-row` | frontend/surfaces/documents.html:593 |
-| `doc-connections` | frontend/surfaces/documents.html:436 |
-| `doc-content` | frontend/surfaces/documents.html:797 |
-| `doc-copy-link` | frontend/surfaces/documents.html:449 |
-| `doc-copy-picture` | frontend/surfaces/documents.html:466 |
-| `doc-counts` | frontend/surfaces/documents.html:928 |
-| `doc-crumbs` | frontend/surfaces/documents.html:644 |
-| `doc-csv-grid` | frontend/surfaces/documents.html:286 |
-| `doc-delete` | frontend/surfaces/documents.html:614 |
-| `doc-diagram-seg` | frontend/surfaces/documents.html:315 |
+| `doc-code-assist` | frontend/surfaces/documents.html:868 |
+| `doc-code-assist-open` | frontend/surfaces/documents.html:297 |
+| `doc-code-format` | frontend/surfaces/documents.html:287 |
+| `doc-code-run` | frontend/surfaces/documents.html:629 |
+| `doc-code-side` | frontend/surfaces/documents.html:823 |
+| `doc-code-side-close` | frontend/surfaces/documents.html:834 |
+| `doc-code-side-help` | frontend/surfaces/documents.html:837 |
+| `doc-code-side-resize` | frontend/surfaces/documents.html:822 |
+| `doc-code-side-tabs` | frontend/surfaces/documents.html:825 |
+| `doc-code-snippets` | frontend/surfaces/documents.html:904 |
+| `doc-code-snippets-open` | frontend/surfaces/documents.html:299 |
+| `doc-code-wrap` | frontend/surfaces/documents.html:537 |
+| `doc-code-wrap-row` | frontend/surfaces/documents.html:534 |
+| `doc-comments-wrap` | frontend/surfaces/documents.html:178 |
+| `doc-complete` | frontend/surfaces/documents.html:601 |
+| `doc-complete-list` | frontend/surfaces/documents.html:987 |
+| `doc-complete-row` | frontend/surfaces/documents.html:598 |
+| `doc-connections` | frontend/surfaces/documents.html:441 |
+| `doc-content` | frontend/surfaces/documents.html:802 |
+| `doc-copy-link` | frontend/surfaces/documents.html:454 |
+| `doc-copy-picture` | frontend/surfaces/documents.html:471 |
+| `doc-counts` | frontend/surfaces/documents.html:933 |
+| `doc-crumbs` | frontend/surfaces/documents.html:649 |
+| `doc-csv-grid` | frontend/surfaces/documents.html:291 |
+| `doc-delete` | frontend/surfaces/documents.html:619 |
+| `doc-diagram-seg` | frontend/surfaces/documents.html:320 |
 | `doc-dictionary-add` | frontend/index.html:1969 |
 | `doc-dictionary-close` | frontend/index.html:1918 |
 | `doc-dictionary-count` | frontend/index.html:1924 |
@@ -14374,20 +14393,20 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-dictionary-list` | frontend/index.html:1975 |
 | `doc-dictionary-search` | frontend/index.html:1966 |
 | `doc-dictionary-title` | frontend/index.html:1902 |
-| `doc-dim-others` | frontend/surfaces/documents.html:557 |
-| `doc-dock-help` | frontend/surfaces/documents.html:365 |
-| `doc-dock-menu` | frontend/surfaces/documents.html:405 |
-| `doc-editor` | frontend/surfaces/documents.html:805 |
+| `doc-dim-others` | frontend/surfaces/documents.html:562 |
+| `doc-dock-help` | frontend/surfaces/documents.html:370 |
+| `doc-dock-menu` | frontend/surfaces/documents.html:410 |
+| `doc-editor` | frontend/surfaces/documents.html:810 |
 | `doc-empty` | frontend/surfaces/documents.html:99 |
-| `doc-export-docx` | frontend/surfaces/documents.html:490 |
-| `doc-export-html` | frontend/surfaces/documents.html:475 |
-| `doc-export-md` | frontend/surfaces/documents.html:461 |
-| `doc-export-pdf` | frontend/surfaces/documents.html:492 |
-| `doc-export-picture` | frontend/surfaces/documents.html:464 |
-| `doc-export-slides` | frontend/surfaces/documents.html:477 |
-| `doc-export-zip` | frontend/surfaces/documents.html:486 |
-| `doc-extract` | frontend/surfaces/documents.html:457 |
-| `doc-find-toggle` | frontend/surfaces/documents.html:730 |
+| `doc-export-docx` | frontend/surfaces/documents.html:495 |
+| `doc-export-html` | frontend/surfaces/documents.html:480 |
+| `doc-export-md` | frontend/surfaces/documents.html:466 |
+| `doc-export-pdf` | frontend/surfaces/documents.html:497 |
+| `doc-export-picture` | frontend/surfaces/documents.html:469 |
+| `doc-export-slides` | frontend/surfaces/documents.html:482 |
+| `doc-export-zip` | frontend/surfaces/documents.html:491 |
+| `doc-extract` | frontend/surfaces/documents.html:462 |
+| `doc-find-toggle` | frontend/surfaces/documents.html:735 |
 | `doc-focus-bar` | frontend/surfaces/documents.html:13 |
 | `doc-focus-exit` | frontend/surfaces/documents.html:35 |
 | `doc-focus-facts` | frontend/surfaces/documents.html:15 |
@@ -14397,16 +14416,16 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-focus-saved` | frontend/surfaces/documents.html:17 |
 | `doc-focus-sidebar` | frontend/surfaces/documents.html:23 |
 | `doc-focus-title` | frontend/surfaces/documents.html:14 |
-| `doc-focus-toggle` | frontend/surfaces/documents.html:402 |
+| `doc-focus-toggle` | frontend/surfaces/documents.html:407 |
 | `doc-focus-tools` | frontend/surfaces/documents.html:25 |
 | `doc-focus-words` | frontend/surfaces/documents.html:16 |
-| `doc-format-show` | frontend/surfaces/documents.html:270 |
-| `doc-format-toggle` | frontend/surfaces/documents.html:427 |
-| `doc-format-toggle-label` | frontend/surfaces/documents.html:428 |
-| `doc-goal-label` | frontend/surfaces/documents.html:935 |
+| `doc-format-show` | frontend/surfaces/documents.html:275 |
+| `doc-format-toggle` | frontend/surfaces/documents.html:432 |
+| `doc-format-toggle-label` | frontend/surfaces/documents.html:433 |
+| `doc-goal-label` | frontend/surfaces/documents.html:940 |
 | `doc-grammar-check` | frontend/index.html:2010 |
-| `doc-gutter` | frontend/surfaces/documents.html:796 |
-| `doc-history` | frontend/surfaces/documents.html:445 |
+| `doc-gutter` | frontend/surfaces/documents.html:801 |
+| `doc-history` | frontend/surfaces/documents.html:450 |
 | `doc-history-dialog` | frontend/index.html:1200 |
 | `doc-history-empty` | frontend/index.html:1233 |
 | `doc-history-filter` | frontend/index.html:1218 |
@@ -14414,48 +14433,50 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-history-name` | frontend/index.html:1226 |
 | `doc-history-story` | frontend/index.html:1231 |
 | `doc-history-story-btn` | frontend/index.html:1228 |
-| `doc-indent-slot` | frontend/surfaces/documents.html:957 |
+| `doc-indent-slot` | frontend/surfaces/documents.html:965 |
 | `doc-language` | frontend/index.html:1998 |
-| `doc-line-spacing` | frontend/surfaces/documents.html:520 |
-| `doc-line-spacing-label` | frontend/surfaces/documents.html:521 |
+| `doc-line-spacing` | frontend/surfaces/documents.html:525 |
+| `doc-line-spacing-label` | frontend/surfaces/documents.html:526 |
 | `doc-link-offers` | frontend/index.html:2043 |
 | `doc-list` | frontend/surfaces/documents.html:98 |
 | `doc-list-help` | frontend/surfaces/documents.html:89 |
 | `doc-load-failed` | frontend/surfaces/documents.html:100 |
-| `doc-map-headings` | frontend/surfaces/documents.html:459 |
-| `doc-margin` | frontend/surfaces/documents.html:808 |
-| `doc-margin-reader` | frontend/surfaces/documents.html:564 |
-| `doc-minimap` | frontend/surfaces/documents.html:542 |
-| `doc-minimap-row` | frontend/surfaces/documents.html:539 |
+| `doc-map-headings` | frontend/surfaces/documents.html:464 |
+| `doc-margin` | frontend/surfaces/documents.html:813 |
+| `doc-margin-reader` | frontend/surfaces/documents.html:569 |
+| `doc-minimap` | frontend/surfaces/documents.html:547 |
+| `doc-minimap-row` | frontend/surfaces/documents.html:544 |
 | `doc-new` | frontend/surfaces/documents.html:72 |
 | `doc-new-template` | frontend/surfaces/documents.html:84 |
 | `doc-new-type-slot` | frontend/surfaces/documents.html:74 |
-| `doc-notes` | frontend/surfaces/documents.html:191 |
-| `doc-notes-wrap` | frontend/surfaces/documents.html:189 |
-| `doc-outline` | frontend/surfaces/documents.html:150 |
+| `doc-newer` | frontend/surfaces/documents.html:949 |
+| `doc-newer-label` | frontend/surfaces/documents.html:950 |
+| `doc-notes` | frontend/surfaces/documents.html:196 |
+| `doc-notes-wrap` | frontend/surfaces/documents.html:194 |
+| `doc-outline` | frontend/surfaces/documents.html:155 |
 | `doc-outline-count` | frontend/surfaces/documents.html:109 |
-| `doc-outline-empty` | frontend/surfaces/documents.html:135 |
-| `doc-outline-filter` | frontend/surfaces/documents.html:146 |
+| `doc-outline-empty` | frontend/surfaces/documents.html:140 |
+| `doc-outline-filter` | frontend/surfaces/documents.html:151 |
 | `doc-outline-help` | frontend/surfaces/documents.html:114 |
-| `doc-outline-wrap` | frontend/surfaces/documents.html:129 |
-| `doc-page-view-label` | frontend/surfaces/documents.html:515 |
-| `doc-page-view-menu` | frontend/surfaces/documents.html:513 |
-| `doc-panes` | frontend/surfaces/documents.html:785 |
-| `doc-paste-special` | frontend/surfaces/documents.html:516 |
-| `doc-phone-bar` | frontend/surfaces/documents.html:743 |
-| `doc-phone-insert` | frontend/surfaces/documents.html:759 |
-| `doc-phone-turn` | frontend/surfaces/documents.html:757 |
-| `doc-preview` | frontend/surfaces/documents.html:914 |
-| `doc-prose` | frontend/surfaces/documents.html:938 |
-| `doc-prose-count` | frontend/surfaces/documents.html:940 |
+| `doc-outline-wrap` | frontend/surfaces/documents.html:134 |
+| `doc-page-view-label` | frontend/surfaces/documents.html:520 |
+| `doc-page-view-menu` | frontend/surfaces/documents.html:518 |
+| `doc-panes` | frontend/surfaces/documents.html:790 |
+| `doc-paste-special` | frontend/surfaces/documents.html:521 |
+| `doc-phone-bar` | frontend/surfaces/documents.html:748 |
+| `doc-phone-insert` | frontend/surfaces/documents.html:764 |
+| `doc-phone-turn` | frontend/surfaces/documents.html:762 |
+| `doc-preview` | frontend/surfaces/documents.html:919 |
+| `doc-prose` | frontend/surfaces/documents.html:943 |
+| `doc-prose-count` | frontend/surfaces/documents.html:945 |
 | `doc-prose-groups` | frontend/index.html:2016 |
-| `doc-prose-panel` | frontend/surfaces/documents.html:974 |
-| `doc-py-chip` | frontend/surfaces/documents.html:949 |
-| `doc-read-aloud` | frontend/surfaces/documents.html:612 |
-| `doc-read-stop` | frontend/surfaces/documents.html:946 |
+| `doc-prose-panel` | frontend/surfaces/documents.html:982 |
+| `doc-py-chip` | frontend/surfaces/documents.html:957 |
+| `doc-read-aloud` | frontend/surfaces/documents.html:617 |
+| `doc-read-stop` | frontend/surfaces/documents.html:954 |
 | `doc-replace-case` | frontend/index.html:1272 |
 | `doc-replace-dialog` | frontend/index.html:1256 |
-| `doc-replace-everywhere` | frontend/surfaces/documents.html:447 |
+| `doc-replace-everywhere` | frontend/surfaces/documents.html:452 |
 | `doc-replace-find` | frontend/index.html:1267 |
 | `doc-replace-list` | frontend/index.html:1276 |
 | `doc-replace-regex` | frontend/index.html:1271 |
@@ -14464,63 +14485,63 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-replace-title` | frontend/index.html:1260 |
 | `doc-replace-with` | frontend/index.html:1269 |
 | `doc-replace-word` | frontend/index.html:1273 |
-| `doc-saved` | frontend/surfaces/documents.html:241 |
-| `doc-serif` | frontend/surfaces/documents.html:567 |
+| `doc-saved` | frontend/surfaces/documents.html:246 |
+| `doc-serif` | frontend/surfaces/documents.html:572 |
 | `doc-sidebar` | frontend/surfaces/documents.html:47 |
 | `doc-sidebar-list` | frontend/surfaces/documents.html:61 |
 | `doc-sidebar-outline` | frontend/surfaces/documents.html:105 |
 | `doc-sidebar-tabs` | frontend/surfaces/documents.html:53 |
 | `doc-smart-punctuation` | frontend/index.html:2050 |
-| `doc-snippet-empty` | frontend/surfaces/documents.html:910 |
-| `doc-snippet-list` | frontend/surfaces/documents.html:909 |
-| `doc-snippet-save` | frontend/surfaces/documents.html:906 |
-| `doc-snippet-search` | frontend/surfaces/documents.html:903 |
-| `doc-source-wrap` | frontend/surfaces/documents.html:791 |
+| `doc-snippet-empty` | frontend/surfaces/documents.html:915 |
+| `doc-snippet-list` | frontend/surfaces/documents.html:914 |
+| `doc-snippet-save` | frontend/surfaces/documents.html:911 |
+| `doc-snippet-search` | frontend/surfaces/documents.html:908 |
+| `doc-source-wrap` | frontend/surfaces/documents.html:796 |
 | `doc-spelling-variant` | frontend/index.html:1984 |
 | `doc-stats-dialog` | frontend/index.html:1284 |
 | `doc-stats-list` | frontend/index.html:1292 |
 | `doc-stats-scope` | frontend/index.html:1291 |
-| `doc-status` | frontend/surfaces/documents.html:916 |
-| `doc-statusbar` | frontend/surfaces/documents.html:927 |
+| `doc-status` | frontend/surfaces/documents.html:921 |
+| `doc-statusbar` | frontend/surfaces/documents.html:932 |
 | `doc-storage-dialog` | frontend/index.html:1000 |
 | `doc-storage-path` | frontend/index.html:1011 |
-| `doc-storage-toggle` | frontend/surfaces/documents.html:208 |
-| `doc-suggest-accept-all` | frontend/surfaces/documents.html:608 |
-| `doc-suggest-menu` | frontend/surfaces/documents.html:986 |
-| `doc-suggest-mode` | frontend/surfaces/documents.html:604 |
-| `doc-suggest-next` | frontend/surfaces/documents.html:606 |
-| `doc-suggest-reject-all` | frontend/surfaces/documents.html:610 |
-| `doc-suggest-row` | frontend/surfaces/documents.html:601 |
-| `doc-suggest-status` | frontend/surfaces/documents.html:943 |
-| `doc-tabs` | frontend/surfaces/documents.html:642 |
-| `doc-tabs-row` | frontend/surfaces/documents.html:641 |
+| `doc-storage-toggle` | frontend/surfaces/documents.html:213 |
+| `doc-suggest-accept-all` | frontend/surfaces/documents.html:613 |
+| `doc-suggest-menu` | frontend/surfaces/documents.html:994 |
+| `doc-suggest-mode` | frontend/surfaces/documents.html:609 |
+| `doc-suggest-next` | frontend/surfaces/documents.html:611 |
+| `doc-suggest-reject-all` | frontend/surfaces/documents.html:615 |
+| `doc-suggest-row` | frontend/surfaces/documents.html:606 |
+| `doc-suggest-status` | frontend/surfaces/documents.html:951 |
+| `doc-tabs` | frontend/surfaces/documents.html:647 |
+| `doc-tabs-row` | frontend/surfaces/documents.html:646 |
 | `doc-template-dialog` | frontend/index.html:1026 |
 | `doc-template-list` | frontend/index.html:1043 |
 | `doc-template-preview` | frontend/index.html:1044 |
 | `doc-template-title` | frontend/index.html:1028 |
 | `doc-template-use` | frontend/index.html:1048 |
-| `doc-text-size` | frontend/surfaces/documents.html:518 |
-| `doc-text-size-label` | frontend/surfaces/documents.html:519 |
-| `doc-title` | frontend/surfaces/documents.html:230 |
-| `doc-toolbar` | frontend/surfaces/documents.html:650 |
-| `doc-toolbar-align` | frontend/surfaces/documents.html:710 |
-| `doc-toolbar-colour` | frontend/surfaces/documents.html:679 |
-| `doc-toolbar-insert` | frontend/surfaces/documents.html:727 |
-| `doc-toolbar-mode` | frontend/surfaces/documents.html:522 |
-| `doc-toolbar-mode-label` | frontend/surfaces/documents.html:524 |
-| `doc-type-slot` | frontend/surfaces/documents.html:958 |
-| `doc-typewriter` | frontend/surfaces/documents.html:560 |
-| `doc-view-menu` | frontend/surfaces/documents.html:316 |
-| `doc-view-seg` | frontend/surfaces/documents.html:302 |
-| `doc-vim` | frontend/surfaces/documents.html:547 |
-| `doc-vim-mode` | frontend/surfaces/documents.html:242 |
-| `doc-vim-row` | frontend/surfaces/documents.html:544 |
-| `doc-whitespace` | frontend/surfaces/documents.html:537 |
-| `doc-whitespace-row` | frontend/surfaces/documents.html:534 |
-| `doc-width-menu` | frontend/surfaces/documents.html:510 |
-| `doc-width-menu-label` | frontend/surfaces/documents.html:512 |
-| `doc-width-toggle` | frontend/surfaces/documents.html:736 |
-| `doc-word-goal` | frontend/surfaces/documents.html:934 |
+| `doc-text-size` | frontend/surfaces/documents.html:523 |
+| `doc-text-size-label` | frontend/surfaces/documents.html:524 |
+| `doc-title` | frontend/surfaces/documents.html:235 |
+| `doc-toolbar` | frontend/surfaces/documents.html:655 |
+| `doc-toolbar-align` | frontend/surfaces/documents.html:715 |
+| `doc-toolbar-colour` | frontend/surfaces/documents.html:684 |
+| `doc-toolbar-insert` | frontend/surfaces/documents.html:732 |
+| `doc-toolbar-mode` | frontend/surfaces/documents.html:527 |
+| `doc-toolbar-mode-label` | frontend/surfaces/documents.html:529 |
+| `doc-type-slot` | frontend/surfaces/documents.html:966 |
+| `doc-typewriter` | frontend/surfaces/documents.html:565 |
+| `doc-view-menu` | frontend/surfaces/documents.html:321 |
+| `doc-view-seg` | frontend/surfaces/documents.html:307 |
+| `doc-vim` | frontend/surfaces/documents.html:552 |
+| `doc-vim-mode` | frontend/surfaces/documents.html:247 |
+| `doc-vim-row` | frontend/surfaces/documents.html:549 |
+| `doc-whitespace` | frontend/surfaces/documents.html:542 |
+| `doc-whitespace-row` | frontend/surfaces/documents.html:539 |
+| `doc-width-menu` | frontend/surfaces/documents.html:515 |
+| `doc-width-menu-label` | frontend/surfaces/documents.html:517 |
+| `doc-width-toggle` | frontend/surfaces/documents.html:741 |
+| `doc-word-goal` | frontend/surfaces/documents.html:939 |
 | `doc-word-goal-dialog` | frontend/index.html:1329 |
 | `doc-word-goal-input` | frontend/index.html:1343 |
 | `doc-word-goal-submit` | frontend/index.html:1346 |
@@ -17507,7 +17528,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (893)
+## Backend routes (895)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -18298,6 +18319,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}/export.md` | GET | `export_markdown` | src/tessellate/api/routes_documents.py:1069 |
 | `/{document_id}/export.txt` | GET | `export_text` | src/tessellate/api/routes_documents.py:1100 |
 | `/{document_id}/export.zip` | GET | `export_bundle` | src/tessellate/api/routes_documents.py:1112 |
+| `/{document_id}/newer` | GET | `newer` | src/tessellate/api/routes_documents_newer.py:79 |
+| `/{document_id}/newer` | POST | `mark_newer` | src/tessellate/api/routes_documents_newer.py:107 |
 | `/{document_id}/notes` | POST | `attach_note` | src/tessellate/api/routes_documents.py:932 |
 | `/{document_id}/notes/{entry_id}` | DELETE | `detach_note` | src/tessellate/api/routes_documents.py:945 |
 | `/{document_id}/purge` | DELETE | `purge_document` | src/tessellate/api/routes_documents.py:888 |
@@ -18407,7 +18430,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16506)
+## Backend modules (16525)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26024,6 +26047,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick` | src/tessellate/ai/neighbours.py:42 |
 | `reads_whole` | src/tessellate/ai/neighbours.py:25 |
 
+### src/tessellate/ai/newer_notes.py (12)
+
+| Name | File:line |
+|---|---|
+| `Note` | src/tessellate/ai/newer_notes.py:60 |
+| `Offer` | src/tessellate/ai/newer_notes.py:67 |
+| `_flat` | src/tessellate/ai/newer_notes.py:147 |
+| `_key` | src/tessellate/ai/newer_notes.py:80 |
+| `_link_name` | src/tessellate/ai/newer_notes.py:140 |
+| `_place` | src/tessellate/ai/newer_notes.py:168 |
+| `_quote` | src/tessellate/ai/newer_notes.py:129 |
+| `_sections` | src/tessellate/ai/newer_notes.py:98 |
+| `_sentences` | src/tessellate/ai/newer_notes.py:119 |
+| `_terms` | src/tessellate/ai/newer_notes.py:87 |
+| `_weights` | src/tessellate/ai/newer_notes.py:151 |
+| `find` | src/tessellate/ai/newer_notes.py:182 |
+
 ### src/tessellate/ai/no_model_text.py (27)
 
 | Name | File:line |
@@ -31883,6 +31923,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `FromNotes` | src/tessellate/api/routes_documents_from_notes.py:32 |
 | `_section` | src/tessellate/api/routes_documents_from_notes.py:37 |
 | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:49 |
+
+### src/tessellate/api/routes_documents_newer.py (7)
+
+| Name | File:line |
+|---|---|
+| `NewerMark` | src/tessellate/api/routes_documents_newer.py:39 |
+| `_naive_utc` | src/tessellate/api/routes_documents_newer.py:57 |
+| `_notes` | src/tessellate/api/routes_documents_newer.py:69 |
+| `_since` | src/tessellate/api/routes_documents_newer.py:62 |
+| `_state` | src/tessellate/api/routes_documents_newer.py:49 |
+| `mark_newer` | src/tessellate/api/routes_documents_newer.py:108 |
+| `newer` | src/tessellate/api/routes_documents_newer.py:80 |
 
 ### src/tessellate/api/routes_drafts.py (16)
 
@@ -40712,7 +40764,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33091)
+## Tests (33112)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43819,6 +43871,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_new_note_called_1102.py | 3 |
 | tests/test_new_notes_recency_1102.py | 5 |
 | tests/test_new_untitled.py | 2 |
+| tests/test_newer_notes.py | 17 |
+| tests/test_newer_notes_page.py | 4 |
 | tests/test_newest_notes_clause_671.py | 1 |
 | tests/test_night_bar_614.py | 4 |
 | tests/test_night_card_grows.py | 1 |

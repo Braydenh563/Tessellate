@@ -41,6 +41,9 @@ class NewerMark(BaseModel):
     seen: bool = False
     #: Notes that are not about this page.
     skip: list[int] = Field(default_factory=list, max_length=SHOWN * 4)
+    #: The two undos: notes to offer again, and the mark to go back to ("" is none).
+    unskip: list[int] = Field(default_factory=list, max_length=SHOWN * 4)
+    at: str | None = Field(default=None, max_length=40)
 
 
 def _state(document: Document) -> dict:
@@ -105,10 +108,13 @@ def newer(document_id: int, session: Session = Depends(get_session)) -> dict:
 def mark_newer(document_id: int, body: NewerMark, session: Session = Depends(get_session)) -> dict:
     document = document_repo.get(session, document_id)
     state = _state(document)
+    was = str(state.get("at", ""))
     if body.seen:
-        state = {"at": utcnow().isoformat()}
-    else:
-        state["skip"] = (list(state.get("skip", [])) + body.skip)[-REMEMBERED:]
+        state["at"] = utcnow().isoformat()
+    elif body.at is not None:
+        state["at"] = body.at  # read back by `_since`, which ignores anything that is not a time
+    kept = [i for i in state.get("skip", []) if i not in body.unskip]
+    state["skip"] = (kept + body.skip)[-REMEMBERED:]
     document.newer_state = json.dumps(state)
     session.commit()
-    return {"ok": True}
+    return {"ok": True, "was": was}

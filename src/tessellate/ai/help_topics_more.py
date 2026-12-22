@@ -516,8 +516,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
     },
-    #: Brief 89: the Statistics page and the palette's small tools, each
-    #: written from the controls' own words (statistics.js, utility-tools.js).
+    #: Brief 89: the Statistics page and the palette's small tools, in the controls' words (statistics.js, utility-tools.js).
     {
         "id": "statistics",
         "keywords": (
@@ -1045,6 +1044,7 @@ TOPIC_META: dict[str, dict] = {
     "models": {"title": "Models", "path": "Settings, Models"},
     "model-bench": {"title": "Test my models", "path": "Settings, Models, Test my models", "target": "bench-box"},
     "margin-reader": {"title": "The margin reader", "path": "A document's menu, While you write, Margin reader"},
+    "newer-notes": {"title": "Since you wrote this", "path": "Library, Documents, the newer notes chip under a document"},
     "web-clipper-bookmark": {"title": "Clip a page from your browser", "path": "Settings, Import & export, Web clipper", "target": "web-clip-box"},
     "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import from another app", "target": "import-app-box"},
     "simple-mode": {"title": "Simple mode", "path": "Settings, General, Simple mode", "target": "simple-mode-box"},
@@ -1302,7 +1302,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
-        "debugger", "code-panel", "code-lint", "margin-reader",
+        "debugger", "code-panel", "code-lint", "margin-reader", "newer-notes",
     )),
     ("Boards and maps", (
         "what-is-board", "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-connectors", "board-drawio", "board-diagram-tools", "board-interchange", "board-draw-io-keys", "board-workshop", "board-paste", "board-pdf", "board-frame-binds", "board-suggest-name", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons",
