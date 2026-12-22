@@ -27,7 +27,7 @@ def _function(source: str, head: str) -> str:
 def _run(steps: str) -> dict:
     source = frontend_text("documents.js")
     body = "\n".join(
-        _function(source, head) for head in ("async function saveDocument(", "async function docSaveOnce(")
+        _function(source, head) for head in ("async function saveDocument(", "async function docSaveOnce(", "function docEolApply(")
     )
     script = (
         """
@@ -36,6 +36,7 @@ let docs = [currentDoc];
 let docDirty = true, docEditSeq = 0, docConflictOpen = false, docSaveTimer = null, docConflictPending = null;
 const docSaveQueue = { inFlight: null, again: null };
 const docsMadeThisSession = new Set(); // documents.js state docSaveOnce reads since audit 1028 U38
+let docEol = "\\n"; // the file's own line ending; the real docEolApply below reads it (4c71a170b0, L-documents-2125)
 const document = { dispatchEvent() {} }; // a save announces "doc-saved" for query blocks (L-documents-43)
 function renderDocComments() {} // the comments panel (documents-comments.js): what a save sends beside the text
 renderDocComments.threads = () => undefined;
