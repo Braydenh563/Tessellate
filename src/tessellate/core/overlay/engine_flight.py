@@ -157,15 +157,17 @@ class FlightMixin:
         """The side walls, met by the body as it is drawn now; returns the drawn box's top limit. A hard hit smacks
         (`_smack`); a soft one bounces; on the floor, or turned into the wall by its own spin, it stops."""
         x0, x1, y0, _y1 = self._ride_limits("body")
-        if self.wall:
-            self.x, self.vx = (x0 if self.wall < 0 else x1), 0.0
+        side = self.wall or (-1 if self.x < x0 else 1 if self.x > x1 else 0)
+        if not side:
             return y0
-        side = -1 if self.x < x0 else 1 if self.x > x1 else 0
-        if side and side * self.vx > 0 and not self.grounded and self._open_side(m, "left" if side < 0 else "right"):
-            self._smack(side, x0 if side < 0 else x1, x1 if side < 0 else x0, now)
-        elif side and (self.grounded or self._open_side(m, "left" if side < 0 else "right")):
-            self.x = min(max(self.x, x0), x1)
-            self.vx = 0.0 if self.grounded else self.vx
+        name, edge, far = ("left", x0, x1) if side < 0 else ("right", x1, x0)
+        if self.wall or self.grounded:
+            self.x, self.vx = edge, 0.0
+        elif self._open_side(m, name):
+            if side * self.vx > 0:
+                self._smack(side, edge, far, now)
+            else:
+                self.x = edge
         return y0
 
     def _smack(self, side: int, edge: float, far: float, now: float) -> None:

@@ -1,4 +1,6 @@
-"""The companion stays on a card that is drawn again with a state class on it (companionscroll in CI on aa33d0ed86).
+"""Source text: the follow loop's own lines are cut out and run in node, as the loop needs a whole page round it.
+
+The companion stays on a card that is drawn again with a state class on it (companionscroll in CI on aa33d0ed86).
 
 A Notes redraw replaces every row. The companion found its row again by path and exact class list, and a row comes back
 with `rail-subject` (the note the rail shows) or `row-shell` (out of view): it took its card for gone, and dissolved to a
