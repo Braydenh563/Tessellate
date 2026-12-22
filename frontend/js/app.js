@@ -1191,6 +1191,8 @@ const LAZY_MODULES = {
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
   iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
   vf: ["/css/value-field.css", "/js/value-field.js"],
+  //: The print dialog and the pages it shows (print-dialog.js's header).
+  printer: ["/css/print-lazy.css", "/css/value-field.css", "/css/print-dialog-lazy.css", "/js/value-field.js", "/js/print-pages.js", "/js/print-dialog.js"],
   //: Settings groups, each file's header says which (WORLD_CLASS_PLAN rows 21 to 27).
   modelBench: ["/js/model-bench.js"],
   //: The web panel: web-clip.js, and its search, result rows and recents (web-results.js).
@@ -1268,7 +1270,7 @@ const LAZY_MODULES = {
     "/js/documents-prose-fill.js",
     "/js/documents-spell.js",
     "/js/documents-languagetool.js",
-    "/js/documents-print.js",
+    "/css/print-lazy.css", "/js/print-pages.js", "/js/documents-print.js",
     "/js/documents-outline.js",
     "/js/documents-cm.js",
     "/js/documents-cm-widgets.js",

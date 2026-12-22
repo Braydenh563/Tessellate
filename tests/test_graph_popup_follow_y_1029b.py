@@ -51,7 +51,8 @@ def test_an_undragged_popup_leaves_room_to_follow_its_node_and_a_dragged_one_doe
 
 def test_the_placement_uses_the_cap_for_the_desktop_popup_only() -> None:
     body = _fn("placeGraphPopup")
-    assert "popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged)}px`;" in body
+    # Intent moved (2026-12-22): the cap also hears the height that shows a short note whole.
+    assert "popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged, " in body
     sheet = body[: body.index('popup.classList.remove("graph-popup-sheet");')]
     assert "graphPopupCap" not in sheet, "the phone sheet keeps its three quarters"
-    assert re.search(r"function graphPopupCap\(room, dragged\)", GRAPH)
+    assert re.search(r"function graphPopupCap\(room, dragged, whole = 0\)", GRAPH)

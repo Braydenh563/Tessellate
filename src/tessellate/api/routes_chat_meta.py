@@ -10,7 +10,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import consent_store, fence, followups, presets, tools
+from tessellate.ai import act_steps, consent_store, fence, followups, presets, tools
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_extra, chat_turn, once_routes
 from tessellate.api.chat_agent import _refuse_failed, _refuse_if_off
@@ -246,7 +246,7 @@ def execute_confirmed_tool(body: ToolExecuteBody, session: Session = Depends(get
     #: text written for the model, and CodeQL (#552, #553) follows any
     #: whole-result return to the exception text. The Confirm card reads
     #: `label`; `undo` lets a confirmed change be taken back.
-    undo = consent_store.signed(result.get("undo"))
+    undo = consent_store.signed(act_steps.lock_undo(session, body.name, arguments, result.get("undo")))
     return consent_store.remember(
-        body.consent_id, {"label": str(result.get("label") or ""), "undo": undo}
+        body.consent_id, {"label": str(result.get("label") or ""), "undo": undo, "redo_sig": consent_store.sign_call(body.name, arguments)}
     )

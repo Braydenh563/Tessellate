@@ -19,7 +19,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime, time
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import exc, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -276,7 +276,6 @@ CORRECT_MIN_LEN = 4
 # difflib ratio floor for treating a vocabulary word as the query word
 # misspelt: 0.8 is roughly one wrong letter in five, two in ten.
 CORRECT_CUTOFF = 0.8
-_ENDINGS = ("ing", "ed", "es", "s", "ly", "er", "ate", "ion")
 
 
 def is_exact_term(term: str) -> bool:
@@ -284,6 +283,15 @@ def is_exact_term(term: str) -> bool:
     a misspelling of "447" and does not begin "44710" (audit 1029 N5), so it
     is matched as typed, never prefix-expanded and never typo-corrected."""
     return any(char.isdigit() for char in term)
+
+
+def _vocabulary_at(session: Session, first: str) -> list[str] | None:
+    """The index's words that start with a letter; None for an older database without the vocab table."""
+    try:
+        rows = session.execute(text("SELECT term FROM entries_fts_vocab WHERE term >= :lo AND term < :hi"), {"lo": first, "hi": chr(ord(first) + 1)}).all()
+    except exc.SQLAlchemyError:
+        return None
+    return [row.term for row in rows]
 
 
 def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
@@ -297,27 +305,20 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
     that is actually in a note, so a wrong correction still lands on real
     text rather than inventing a match."""
     corrected: list[str] = []
+    own: frozenset | None = None
     for term in terms:
         #: A word of the language is not a typo (VC8): "casual" in a notebook that says "causal" is not searched as "causal".
         if len(term) < CORRECT_MIN_LEN or is_exact_term(term) or term in variants.english():
             corrected.append(term)
             continue
         #: A word a title, tag, file reading, category or entity holds is the person's (L-general-181).
-        if term in own_vocabulary.protected(session):
+        own = own_vocabulary.protected(session) if own is None else own
+        if term in own:
             corrected.append(term)
             continue
-        first = term[0]
-        try:
-            rows = session.execute(
-                text(
-                    "SELECT term FROM entries_fts_vocab "
-                    "WHERE term >= :lo AND term < :hi"
-                ),
-                {"lo": first, "hi": chr(ord(first) + 1)},
-            ).all()
-        except Exception:  # noqa: BLE001 - an older database without the vocab table
+        vocabulary = _vocabulary_at(session, term[0])
+        if vocabulary is None:
             return terms
-        vocabulary = [row.term for row in rows]
         if any(word.startswith(term) for word in vocabulary):  # held, or the start of a held word: "categor" finds "categories"
             corrected.append(term)
             continue
@@ -330,11 +331,10 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
     return corrected
 
 
-def _stemmed_forms(term: str) -> list[str]:
-    """The typed word as the index would hold it: with an ending off ("gardning" is "gardn" and "ing", one edit
-    from the stem "garden"), and the Porter stem's last "y" as "i" or dropped "e" ("holidai", "receiv")."""
-    bare = [term[: -len(end)] for end in _ENDINGS if term.endswith(end) and len(term) - len(end) >= CORRECT_MIN_LEN]
-    return bare + [w[:-1] + "i" for w in (term, *bare) if w.endswith("y")] + [w[:-1] for w in (term, *bare) if w.endswith("e")]
+def nearest_words(session: Session, terms: list[str]) -> dict[str, str]:
+    """Each term with the notebook's word it is, or is a slip from; a term near none is left out."""
+    long = [t for t in terms if len(t) >= CORRECT_MIN_LEN]
+    return {t: w for t, w in zip(long, _corrected_terms(session, long)) if w != t or _word_for_stem(session, t, t) == t}
 
 
 def _likeness(typed: str, whole: bool, word: str) -> float:
@@ -353,7 +353,7 @@ def _near_words(term: str, vocabulary: list[str]) -> list[str]:
     ("respir" for "respiraton"), so a stem is also compared with the typed
     word cut to just past the stem's length."""
     best, best_ratio = None, CORRECT_CUTOFF
-    bare = [(form, True) for form in _stemmed_forms(term)]
+    bare = [(form, True) for form in own_vocabulary.stemmed_forms(term, CORRECT_MIN_LEN)]
     for word in vocabulary:
         if abs(len(word) - len(term)) > 2 and not (len(word) >= CORRECT_MIN_LEN and len(word) < len(term)):
             continue

@@ -57,7 +57,7 @@ def test_an_arc_is_framed_without_the_minimap_unless_it_meets_it():
     pane = frontend_text("graph-canvas-pane.js")
     body = pane[pane.index("function gcFrameArc(") :]
     assert "gcFitInsets(gcTab, false)" in body
-    assert "meets(a.box)" in body and "gcFitInsets(gcTab, true)" in body
+    assert "over(a)" in body and "gcFitInsets(gcTab, true)" in body
 
 
 def test_the_arc_is_balanced_on_its_names_and_apex_when_the_camera_has_arrived():

@@ -1019,6 +1019,11 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
     if callable(toggle_fullscreen):
         toggle_fullscreen = window_fit.fullscreen_toggle(window)  # leaving keeps maximised
         window_hook.set_fullscreen_handler(toggle_fullscreen)
+    # A PDF or a print with no print window of Windows' own: WebView2 does both by itself (the owner, 2026-12-22).
+    if sys.platform == "win32":
+        from tessellate.core import print_hook, webview_print
+
+        print_hook.set_printer(webview_print.WebViewPrinter(window))
     # The handoff from start.bat's splash to this window. create_window has
     # returned, so this window is the one the user is about to be looking at;
     # the splash's job is over the moment it is.

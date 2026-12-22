@@ -29,6 +29,7 @@ TARGETS: dict[str, str] = {
     "first-steps": "dash-first-steps",
     "graph-display": "graph-options-toggle",
     "graph-options-help": "graph-options-toggle",
+    "graph-row-layouts": "graph-options-toggle",
     "quick-add": "reminder-magic",
 }
 

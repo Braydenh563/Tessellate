@@ -84,10 +84,13 @@
   //: (audit 1102 DX8, DX9): a code or table bar ("JS", "Copy", "Save"), a
   //: remote picture's "not loaded" note and a footnote's "Back" link are
   //: controls for the screen. The HTML export, the Word export
-  //: (documents-word.js adds `button`) and the print rule
-  //: (`body.printing-doc` in library-lazy.css) all drop these three, and
+  //: (documents-word.js adds `button`) and paper
+  //: (`docExportClean.paper`) all drop these three, and
   //: `tests/test_docs_1102_dx.py` pins that the lists agree.
   const DOC_EXPORT_STRIP = ".code-bar, .entry-image-note, a.md-fn-back, .code-actions, select, textarea, script, iframe, object, embed, i.ph, .ph-lead";
+
+  //: What a table of notes and a diagram carry only while the app runs them.
+  const DOC_EXPORT_LIVE = ".db-choose, .db-views, .db-body .menu-wrap, .md-mermaid-hit, .md-mermaid-as";
 
   //: **A control goes; the words it was wrapped around stay.** A `[[wikilink]]`
   //: renders as a `button.wiki-link` here, because in the app it opens the thing
@@ -95,6 +98,12 @@
   //: sentence: an exported page read "A link into the app: ." Measured, and it
   //: is the reason this is two rules rather than one selector.
   function docExportUnwrapControls(root) {
+    //: An embedded board or document is one card that is all button: the card stays, as a card with nothing to press.
+    for (const card of root.querySelectorAll("button.board-embed-open, button.embed-card")) {
+      const still = Object.assign(document.createElement("div"), { className: card.className });
+      still.append(...card.childNodes);
+      card.replaceWith(still);
+    }
     for (const node of [...root.querySelectorAll("button")]) {
       const words = (node.textContent || "").trim();
       //: A table of notes names each row by a button (`db-open`); the words are the row, so they stay as text like a wiki link does.
@@ -164,7 +173,20 @@
     for (const node of root.querySelectorAll(".dg-tools, .dg-params, .dg-edit, .db-edit, .db-bar button")) node.remove();
   };
 
+  //: The same for paper (documents-print.js), where the app's own stylesheet still applies: the controls go and the styles stay.
+  //: The icon font is there too, so a callout's badge and an icon written in the text are drawn.
+  docExportClean.paper = (root) => {
+    for (const node of root.querySelectorAll(`${DOC_EXPORT_STRIP}, ${DOC_EXPORT_LIVE}`)) if (!node.matches(".callout-icon > i, .md-inline-icon")) node.remove();
+    docExportClean.figures(root);
+    docExportUnwrapControls(root);
+    docExportPromoteHeadings(root);
+    for (const node of root.querySelectorAll("[aria-level]")) node.removeAttribute("aria-level");
+    return root;
+  };
+
   docExportClean.rest = (root) => {
+    //: A board's small picture is drawn by the app's own stylesheet, which a file does not have; its kind, name and count stay.
+    for (const node of root.querySelectorAll(".board-embed-picture")) node.remove();
     docExportUnwrapControls(root);
     docExportPromoteHeadings(root);
     for (const box of root.querySelectorAll('input:not([type="checkbox"])')) box.remove();
@@ -200,7 +222,7 @@
     }
     //: A saved file has no script (L-documents-98, measured in Chromium): a board card dragged there dropped nowhere, and the
     //: view switch and the Group by and Date in pickers were empty shells (a bare "Group by" label), so none of it goes in.
-    for (const node of root.querySelectorAll(".db-choose, .db-views, .db-body .menu-wrap")) node.remove();
+    for (const node of root.querySelectorAll(DOC_EXPORT_LIVE)) node.remove();
     for (const card of root.querySelectorAll(".db-card[draggable]")) card.removeAttribute("draggable");
     return root;
   };

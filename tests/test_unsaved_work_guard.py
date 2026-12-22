@@ -111,8 +111,9 @@ def test_note_edit_form_flag_is_reset_on_open_save_and_cancel() -> None:
     assert 'textarea.addEventListener("input", () => { noteFormDirty = true; });' in form
     # Tags are chips since INBOX 606: typing in the tag field, and adding or
     # removing a chip (`setTags`), both mark the form.
-    assert 'tagEntry.addEventListener("input", () => {\n    noteFormDirty = true;' in form
-    assert "tagsInput.value = [...new Set(tags)].join(\", \");\n    noteFormDirty = true;" in form
+    # The field is `tagChipsField` since 2026-12-22 (shared with the graph's card): `typed` and `changed` are its two calls.
+    assert "typed: () => { noteFormDirty = true; }," in form
+    assert "changed: () => {\n      noteFormDirty = true;" in form
     assert 'categorySelect.addEventListener("change", () => { noteFormDirty = true; });' in form
     # ...and cleared by both Save and Cancel.
     save_index = form.index('"Save changes"')

@@ -19,6 +19,7 @@
 .start-steps {
   display: grid;
   grid-auto-rows: minmax(3.5rem, auto);
+  row-gap: var(--space-1); /* room for a step's focus ring beside the line between two */
   min-width: 0;
 }
 .start-step {

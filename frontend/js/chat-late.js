@@ -25,9 +25,9 @@ function webReaderIsOpen() {
 // How many turns to leave alone at the end. Compressing the exchange you are
 // still in the middle of is how a summary loses the thing you are talking
 // about right now.
-const KEEP_RECENT_TURNS = 2;
 
 async function compressChatContext() {
+  const KEEP_RECENT_TURNS = 2;
   const conv = chatConv;
   const covered = conv.turns.length - KEEP_RECENT_TURNS;
   if (covered < 2) {

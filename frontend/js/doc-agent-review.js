@@ -203,8 +203,8 @@
         if (!result?.undo) return;
         pushUndo(
           String(result.label || "Edited the document").replace(/^ph:[\w-]+\s*/, ""),
-          () => exec({ name: result.undo.tool, arguments: result.undo.arguments }).then(show),
-          () => exec({ name: "edit_document", arguments: ran }).then(show)
+          () => exec({ name: result.undo.tool, arguments: result.undo.arguments, sig: result.undo.sig }).then(show),
+          () => exec({ name: "edit_document", arguments: ran, sig: result.redo_sig }).then(show)
         );
       },
     };

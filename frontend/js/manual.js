@@ -164,6 +164,37 @@
     topics.scrollTop = at && at.offsetTop - target.offsetTop > topics.clientHeight / 2 ? at.offsetTop : target.offsetTop;
   }
 
+  //: The topics that are shown, as paper takes them: one run of headings and lines, with nothing in it to press.
+  function manualPaper(parts) {
+    const page = document.createElement("div");
+    const title = Object.assign(document.createElement("h1"), { className: "doc-preview-title", textContent: MANUAL_TITLE });
+    page.append(title);
+    const heading = (tag, from) => Object.assign(document.createElement(tag), { textContent: from.textContent });
+    for (const { section, rows } of parts.sections) {
+      const shown = rows.filter((row) => !row.el.hidden);
+      if (!shown.length) continue;
+      page.append(heading("h1", section.querySelector("h3")));
+      for (const { el } of shown) {
+        page.append(heading("h2", el.querySelector("h4")));
+        for (const node of el.children) if (node.matches("p, img, h5, ul, ol")) page.append(node.cloneNode(true));
+      }
+    }
+    return page;
+  }
+  const MANUAL_TITLE = "Tessellate manual";
+  //: What the manual has none of.
+  const MANUAL_WITHOUT = ["comments", "suggestions", "tasks", "links"];
+
+  async function manualPrint(parts) {
+    if (!(await ensureModule("printer"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => manualPrint(parts)] });
+    //: Pictures are fetched as they come into view, and on paper every one is.
+    const page = manualPaper(parts);
+    const images = [...page.querySelectorAll("img")];
+    for (const img of images) img.loading = "eager";
+    const drawn = Promise.all(images.map((img) => img.decode().catch(() => {})));
+    return printDialog({ heading: "Print the manual", without: MANUAL_WITHOUT, live: () => drawn.then(() => page), facts: () => ({ title: MANUAL_TITLE }) });
+  }
+
   async function openManual(topicId = "", heading = "") {
     if (manualOpen.close) return manualOpen.show(topicId, heading);
     lazyScript("/css/manual-lazy.css");
@@ -188,7 +219,8 @@
     card.className = "card modal-card manual-card";
     const returnFocus = document.activeElement;
     const onKey = (event) => {
-      if (event.key !== "Escape") return;
+      //: The print dialog, over this one, takes its own Escape.
+      if (event.key !== "Escape" || [...document.querySelectorAll(".modal-overlay")].pop() !== overlay) return;
       event.preventDefault();
       event.stopPropagation();
       manualOpen.close?.();
@@ -201,11 +233,7 @@
       if (typeof overlayClosed === "function") overlayClosed("Manual", { stay: opts?.stay === true });
     };
     const head = dialogHead("Manual", () => manualOpen.close?.());
-    const print = smallButton("ph:printer", "Print the manual (what is shown)", () => {
-      document.body.classList.add("manual-print");
-      window.addEventListener("afterprint", () => document.body.classList.remove("manual-print"), { once: true });
-      window.print();
-    });
+    const print = smallButton("ph:printer", "Print the manual (what is shown)", () => manualPrint(parts));
     print.classList.add("icon-only", "dialog-head-btn");
     print.setAttribute("aria-label", "Print the manual");
     head.querySelector(".dialog-head-actions").prepend(print);

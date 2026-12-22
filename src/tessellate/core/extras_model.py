@@ -81,6 +81,10 @@ class Extra:
     version: str = ""
     #: Earlier releases the feature still reads: a copy of one counts as installed.
     older: tuple[str, ...] = ()
+    #: An earlier package of the same feature, still read where somebody has it: it counts as
+    #: installed, Remove takes it too, and `former_note` says how to move off it.
+    former: tuple[str, ...] = ()
+    former_note: str = ""
     #: The licence of what is downloaded, said on the card.
     licence: str = ""
     #: The name in a progress line ("Downloading Pyodide: 3.1 of 6.8 MB").

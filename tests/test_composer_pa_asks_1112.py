@@ -44,7 +44,8 @@ def notebook(client, session):
 
 def test_f8_a_typo_in_my_shopping_list_finds_the_shopping_note(notebook):
     said = notebook("wats on my shoping list")
-    assert "**Shopping**" in said and "Milk" in said, said
+    #: The list as the line without the slips has it (L-chat-3247), after how it was read.
+    assert "Shopping note" in said and "Milk" in said and said.endswith(notebook("what is on my shopping list")), said
     assert "Reading list" not in said, said
 
 

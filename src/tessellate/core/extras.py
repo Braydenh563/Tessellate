@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, parse_guard
+from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
 from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID, Bundle  # noqa: F401 (read as extras.*)
 from tessellate.core.extras_pip import PIP_OFFLINE_MESSAGE, _pip_reason  # noqa: F401 (read as extras.*)
 from tessellate.core.subproc import NO_WINDOW
@@ -412,6 +412,31 @@ _footprints: dict[str, tuple[str, int | None]] = {}
 _footprint_lock = threading.RLock()
 
 
+def _importable(module: str) -> bool:
+    try:
+        return importlib.util.find_spec(module) is not None
+    except (ImportError, ValueError):
+        # A half-installed package can raise here rather than returning None.
+        # "Not usable" is the honest answer either way.
+        return False
+
+
+def _own_packages(extra: Extra) -> list[str]:
+    """The distributions that are this entry's: the one it is about, its former names, the rest."""
+    first, *rest = [_requirement_name(package) for package in extra.packages]
+    return [first, *extra.former, *rest]
+
+
+def _caveat(extra: Extra, installed: bool) -> str:
+    #: The OCR caveat explains how the program gets installed; once it
+    #: can read, it is noise under a green "Installed".
+    if extra.id == "ocr" and installed:
+        return ""
+    if installed and extra.former and not bundled.extra_bundled(extra.id) and not _importable(extra.module):
+        return extra.former_note
+    return extra.caveat
+
+
 def is_installed(extra: Extra) -> bool:
     """Can this interpreter import it *right now*?
 
@@ -426,12 +451,7 @@ def is_installed(extra: Extra) -> bool:
         return not bundled.switched_off(extra.id)
     if extra.kind == "download":
         return extra_downloads.is_installed(extra)
-    try:
-        found = importlib.util.find_spec(extra.module) is not None
-    except (ImportError, ValueError):
-        # A half-installed package can raise here rather than returning None.
-        # "Not usable" is the honest answer either way.
-        return False
+    found = _importable(extra.module) or any(_importable(name.replace("-", "_")) for name in extra.former)
     #: **OCR is two halves, and the row said "Installed" for one** (INBOX 443
     #: (3)). `pytesseract` importing proves the Python wrapper, not the
     #: `tesseract` program, so the Packages row showed a green tick on a
@@ -478,9 +498,7 @@ def _status_row(extra: Extra) -> dict:
         "label": extra.label,
         "enables": extra.enables,
         "size": extra.size,
-        #: The OCR caveat explains how the program gets installed; once it
-        #: can read, it is noise under a green "Installed".
-        "caveat": "" if extra.id == "ocr" and installed else extra.caveat,
+        "caveat": _caveat(extra, installed),
         "unavailable": unavailable_reason(extra),
         #: No build for this computer, which waiting will not change (the
         #: chip says "Not for this computer", not "Not ready yet").
@@ -564,7 +582,7 @@ def _read_footprint(extra: Extra) -> tuple[str, int | None]:
         total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
         return extra_downloads.version_here(extra), total
     target = frozen_extras_dir()
-    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
+    wanted = [_canonical(name) for name in _own_packages(extra)]
     found = _found_distributions(wanted, target)
     if not found:
         return "", None
@@ -741,7 +759,7 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
     from importlib import metadata
 
     root = target.resolve()
-    wanted = {_canonical(_requirement_name(package)) for package in extra.packages}
+    wanted = {_canonical(name) for name in _own_packages(extra)}
     removed: list[str] = []
     stuck: list[str] = []
     touched_dirs: set[Path] = set()
@@ -816,12 +834,22 @@ def _shared_with_others(names: list[str], leaving: set[str]) -> set[str]:
 
 def _removable_names(extra: Extra) -> list[str]:
     """The entry's packages pip may remove: not those another project needs (logged)."""
-    names = [_requirement_name(package) for package in extra.packages]
+    names = _own_packages(extra)
     shared = _shared_with_others(names, {_canonical(name) for name in names})
     for name in names:
         if _canonical(name) in shared:
             _state.log.append(f"Kept {name}: another package needs it.")
     return [name for name in names if _canonical(name) not in shared]
+
+
+#: The extras whose files a reading process (`parse_guard`) may have loaded.
+_READER_IDS = frozenset({"rapidocr", "ocr", *(pack.id for pack in ocr_packs.PACKS)})
+
+
+def _stop_readers(extra: Extra) -> None:
+    """End the reading processes before their files are removed: Windows keeps an open library."""
+    if extra.id in _READER_IDS:
+        parse_guard.stop_all()
 
 
 def _run_uninstall(extra: Extra) -> None:
@@ -833,6 +861,7 @@ def _run_uninstall(extra: Extra) -> None:
     thing" must not quietly take five.
     """
     try:
+        _stop_readers(extra)
         target = frozen_extras_dir()
         if target is not None:
             _remove_from_frozen_target(extra, target)
@@ -1182,6 +1211,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # The readers' children started with the old sys.path and PATH:
             # the next file starts fresh ones that see the new package.
             parse_guard.stop_all()
+            ocr.forget_load_failure()
     except (OSError, subprocess.SubprocessError):
         # See `_run_uninstall`'s except block: same CodeQL
         # `py/stack-trace-exposure` shape, same fix: full detail to the log,
@@ -1243,6 +1273,7 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
 def _run_download_uninstall(extra: Extra) -> None:
     """Remove a download extra's folder."""
     try:
+        _stop_readers(extra)
         extra_downloads.uninstall(extra)
         _state.outcome = "completed"
         _state.step = f"{extra.label} removed."

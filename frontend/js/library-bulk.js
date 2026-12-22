@@ -28,7 +28,8 @@
         await after?.();
       };
       await after?.();
-      const text = `${label} on ${nounCount(out.changed, noun)}`;
+      const left = out.skipped ? `, ${nounCount(out.skipped, "private item")} skipped while locked` : "";
+      const text = `${label} on ${nounCount(out.changed, noun)}${left}`;
       const entry = pushUndo(text, undo, redo);
       toastAction(`${text}.`, "Undo", async () => {
         settleUndoFromToast(entry);

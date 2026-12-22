@@ -182,7 +182,7 @@ def test_a_null_answer_is_no_answer_not_every_note():
     text = with_pieces("notes-list.js") + with_pieces("notes-list-load.js")
     #: The ask moved into `literal`, which the pickers share (the `[[` menu, Attach notes); the rule is the same.
     body = text[text.index("  literal(slot, text, redraw) {") :][:600]
-    assert "ids: r.ids && new Set(r.ids)" in body and "new Set(r.ids) : true" not in body
+    assert "ids: r.ids && Object.assign(new Set(r.ids)," in body and "new Set(r.ids) : true" not in body
 
 
 @needs_node
