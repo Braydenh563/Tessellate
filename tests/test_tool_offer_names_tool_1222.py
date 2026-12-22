@@ -30,3 +30,13 @@ def test_search_and_index_does_not_call_a_missing_engine_in_use():
     picker = js[js.index("function renderEmbeddingPicker("):][:2000]
     assert picker.index("builtin_embedding_installed === false") < picker.index(': "in use"')
     assert "not installed" in picker
+
+
+def test_every_agent_mode_refusal_names_the_needle_extra_too():
+    """Audit 1222 a1: one truth about what Agent mode needs, wherever it is said."""
+    import re
+
+    from tests._app_js import app_js_text
+
+    said = re.findall(r"Agent mode needs a model[^\"`]*", app_js_text())
+    assert said and all("Needle extra" in line for line in said), said
