@@ -159,7 +159,7 @@
   function wbRenderSideMap() {
     const host = document.getElementById("wb-side-map-facts");
     if (!host || !wbIsMap()) return;
-    host.replaceChildren(wbMapStatsList(wbMapStats(wbMapIndex()), { tiles: true }));
+    host.replaceChildren(wbMapStatsList(wbMapStats(wbMapIndex()), { brief: true }));
     wbMapFoldToLevel.sync();
   }
 

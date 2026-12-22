@@ -15072,76 +15072,30 @@ sheet-host.doc-history-dialog {
 }
 
 /* **The "This map" tab** (INBOX 791, the owner: "this side tab looks a little
-   messy and needs a redesign"). The counts are two-across tiles (the number
-   over its label), the two sentences are lines under them, the actions are
-   one group of full-width quiet buttons, and the Library hint is the help
-   popover recipe, not a loose paragraph. */
-.wb-map-tiles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+   messy and needs a redesign"): what you can do first, in the menus' ink and
+   on one left edge, then what the map is made of, a word and its number a row. */
+.wb-map-stats.is-brief {
+  margin-block-start: var(--space-3);
+  padding: var(--space-4) var(--space-3) 0;
+  border-block-start: 1px solid var(--border);
 }
 
-.wb-map-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.wb-map-stat {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-}
-
-.wb-map-stat > dd {
-  margin: 0;
-  font-size: var(--text-h3);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.wb-map-stat > dt {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.wb-map-stat-line {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: var(--text-md);
-}
-
-.wb-map-stat-line > .muted {
-  font-size: var(--text-sm);
+.wb-map-stats.is-brief dd {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-side-actions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
+  gap: var(--space-1);
 }
 
 .wb-side-actions > button {
   justify-content: flex-start;
   width: 100%;
-}
-
-.wb-side-help {
-  justify-content: space-between;
-  margin-top: var(--space-4);
-}
-
-.wb-side-help > .muted {
-  font-size: var(--text-sm);
+  padding-inline: var(--space-3);
+  color: var(--ink);
 }
 
 /* **Each line end drawn in its own row** (INBOX 792, the owner: "improve these

@@ -1997,6 +1997,7 @@
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="library" data-help-for="wb-lib-keys" aria-controls="wb-lib-keys" aria-expanded="false" title="How the library works" aria-label="How the library works"><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="layers" data-help-for="wb-layers-keys" aria-controls="wb-layers-keys" aria-expanded="false" title="How layers work" aria-label="How layers work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="map" data-help-for="wb-side-map-help" aria-controls="wb-side-map-help" aria-expanded="false" title="Where are the templates?" aria-label="Where are the templates?" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three-vertical" aria-hidden="true"></i></button>
           <button type="button" id="wb-sidebar-close" class="ghost small icon-only dialog-head-btn" title="Close the sidebar" aria-label="Close the sidebar"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
@@ -2037,21 +2038,13 @@
   The facts are the stats dialog's list (`wbMapStatsList`); the
   three rows are the Board menu's map-wide actions. -->
         <section class="wb-side-section" data-side-panel="map" aria-label="This map" hidden>
-          <div id="wb-side-map-facts"></div>
           <div class="wb-side-actions" role="group" aria-label="Map actions">
             <button type="button" class="ghost small" id="wb-side-map-look"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> How this map looks…</button>
             <button type="button" class="ghost small" id="wb-side-map-expand"><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i> Open every folded branch</button>
             <button type="button" class="ghost small" id="wb-side-map-fold" title="Show the trunks only (Alt+1)"><i class="ph ph-arrows-in-line-vertical ph-lead" aria-hidden="true"></i> Fold every branch</button>
             <button type="button" class="ghost small" id="wb-side-map-tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Lay the map out again</button>
           </div>
-          <div class="row help-head wb-side-help">
-            <span class="muted">Where are the templates?</span>
-            <button type="button" class="icon-only ghost small graph-help-toggle"
-              data-help-for="wb-side-map-help" aria-controls="wb-side-map-help"
-              aria-expanded="false" title="Where are the templates?" aria-label="Where are the templates?">
-              <i class="ph ph-question" aria-hidden="true"></i>
-            </button>
-          </div>
+          <div id="wb-side-map-facts"></div>
           <div class="help-body hidden" id="wb-side-map-help" role="dialog" aria-label="Where are the templates?">
             <p>Templates are under the arrow beside New in the board list (From a template), and on a map that is still empty.</p>
           </div>
