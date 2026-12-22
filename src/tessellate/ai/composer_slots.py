@@ -378,7 +378,7 @@ def _first_did(views: list, verb: frozenset[str], obj):  # noqa: ANN001
     return next(filter(None, (said, task, _titled_sentence(views, verb, obj))), None)
 
 
-_OPEN_BOX = lazy_compile(r"^\s*[-*]\s*\[ \]\s*(.+)$", re.M)
+_OPEN_BOX = lazy_compile(r"^[^\S\n]*[-*]\s*\[ \]\s*(.+)$", re.M)
 
 
 def open_doings(content: str) -> list[str]:

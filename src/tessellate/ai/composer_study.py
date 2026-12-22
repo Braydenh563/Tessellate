@@ -264,7 +264,7 @@ def _summary_line(note: dict, today: date | None = None) -> str:
     return f"- {_link(note)}: {body}" if body else f"- {_link(note)}"
 
 
-_LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.+?)\s*$", re.M)
+_LIST_LINE = lazy_compile(r"^[^\S\n]*(?:[-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.+?)\s*$", re.M)
 
 
 def _items_line(content: str) -> str:

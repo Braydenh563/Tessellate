@@ -45,7 +45,7 @@ _FILE = re.compile(rf"(?<!!)\[([^\]\n]{{1,200}})\]\(({_OWN})\)")
 _FENCE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
 _SEP = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
 _CHECK = re.compile(r"^\s*[-*+] \[([ xX])\]\s+(.+)$")
-_HEADING = re.compile(r"^\s*#{1,6}\s+(.+?)\s*#*\s*$")
+_HEADING = re.compile(r"^\s*#{1,6}\s+(.+?(?<!\s)|\s)\s*(?:#{1,60}\s*)?$")
 _FIGURE_KIND = re.compile(r"^\s*(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|mindmap|timeline|journey|quadrantChart|gitGraph|xychart-beta)\b")
 
 

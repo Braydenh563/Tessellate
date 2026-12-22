@@ -74,7 +74,7 @@ _SECTION_ALIASES = {
     "transcript": NOTES,
 }
 
-_HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
+_HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?(?<![ \t])|[ \t])[ \t]*(?:#{1,60}[ \t]*)?$")
 #: A markdown task: `- [ ]`, `* [x]`, `1. [ ]`, the shape the editor writes
 #: and the Dashboard's Outstanding widget reads (`dashboard.js`).
 #: Only the marker is a regex; the words after it are read by hand
@@ -260,7 +260,7 @@ def action_items(content: str) -> list[dict]:
 #: "Decisions: ship Friday; hire Sam." and "Actions: Mia sends the deck." on one
 #: line, the way people type a meeting with no headings (G14 h: the sheet was
 #: empty for a note Ask read fine).
-_LABELLED = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([A-Za-z][A-Za-z ]{2,18}?)[ \t]*:[ \t]*(\S.*?)[ \t]*$")
+_LABELLED = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?([A-Za-z][A-Za-z ]{2,18}?)[ \t]*:[ \t]*(\S.*?(?<![ \t]))[ \t]*$")
 
 
 def _split_inline(value: str) -> list[str]:

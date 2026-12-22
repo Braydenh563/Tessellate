@@ -101,7 +101,7 @@ def _linked_notes(session: Session, result: dict) -> list[dict]:
     return chat_related.items(session, cited, name, _RELATED_LIMIT) if cited else []
 
 
-_CHECKLIST = re.compile(r"^\s*[-*+] \[[ xX]\]", re.M)
+_CHECKLIST = re.compile(r"^[^\S\n]*[-*+] \[[ xX]\]", re.M)
 
 
 def _first_cited_has_list(session: Session, result: dict) -> bool:

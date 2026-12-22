@@ -32,7 +32,7 @@ NAME_MAX = 90
 PAGE_ELSEWHERE = 30
 
 _UNSAFE = re.compile(r"[\[\]|#\s]+")
-_TARGET = re.compile(r"^\s*@\s*(?P<name>.*?)\s*(?:#(?P<id>\d{1,12}))?\s*$")
+_TARGET = re.compile(r"^\s*@\s*(?P<name>|.*?(?<!\s))\s*(?:#(?P<id>\d{1,12})\s*)?$")
 #: Code and addresses, a link, a bracket holding an @ (a citation, a link's words), then a bare @.
 _SCAN = re.compile(
     wiki_names._CODE + r"|\[\[(?P<inner>[^\[\]\n]{1,120})\]\]|\[[^\[\]\n]*@[^\[\]\n]*\]|(?<![\w.@/+%\\-])(?P<at>@)(?=\w)",

@@ -22,7 +22,7 @@ from tessellate.core.paths import bundle_root
 
 #: (on a Mac, the keys the person changed): the default is a page that changed nothing.
 _SCOPE: ContextVar[tuple[bool, dict[str, str]]] = ContextVar("shortcut_keys", default=(False, {}))
-_ROW = re.compile(r'^\s*(\w+):\s*\{\s*keys:\s*"([^"]+)",\s*label:\s*"([^"]+)"', re.M)
+_ROW = re.compile(r'^[^\S\n]*(\w+):\s*\{\s*keys:\s*"([^"]+)",\s*label:\s*"([^"]+)"', re.M)
 _TOKEN = re.compile(r"\{keys:(\w+)(?:\|([^}]+))?\}")
 #: Words that only bring the keys in: " (Ctrl+P)", " (or Ctrl+K)", ", or Ctrl+Z." and ", Alt+L)". They go with them.
 _ASIDE = re.compile(r" \((?:or )?\{keys:(\w+)\}\)|,? or \{keys:(\w+)\}(?=[),.;])|, \{keys:(\w+)\}(?=\))")

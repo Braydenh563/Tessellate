@@ -71,7 +71,7 @@ def _gist(text: object, size: int = 90) -> str:
     return cut_title(said, size) if said else ""
 
 
-_RULE = re.compile(r"^\|?[\s:|-]*-{2,}[\s:|-]*$")
+_RULE = re.compile(r"^(?:[\s:|]|-(?!-))*--[\s:|-]*$")
 
 
 def _table_gist(lines: list[str]) -> str:

@@ -185,7 +185,7 @@ def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bo
 
 
 #: "Rent 1800.", "Groceries: 420", "Eating out 160": a label and the amount it is given, one a line or sentence.
-_AMOUNT = re.compile(r"(?m)^\s*(?:[-*]\s+)?([A-Za-z][A-Za-z ]{1,30}?):?\s+[$£€]?(\d[\d,]*(?:\.\d+)?)\.?\s*$")
+_AMOUNT = re.compile(r"(?m)^[^\S\n]*(?:[-*]\s+)?([A-Za-z][A-Za-z ]{1,30}?):?\s+[$£€]?(\d[\d,]*(?:\.\d+)?)\.?\s*$")
 
 
 def amounts(out, own: list[list]) -> bool:  # noqa: ANN001  (the composer's answer)

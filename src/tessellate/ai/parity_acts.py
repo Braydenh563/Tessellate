@@ -63,7 +63,7 @@ def _in_note(src: str) -> tuple[str, str] | None:
 _LISTISH = frozenset({"items", "tasks", "todos", "to-dos", "checklist", "list", "lines", "bullets", "steps", "action items", "open items", "open tasks"})
 _SKILL = re.compile(rf"{ACT_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
 _NO_SKILL = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved"})
-_OPEN_ITEM = re.compile(r"^\s*[-*+]\s+\[ \]\s+(.+?)\s*$", re.M)
+_OPEN_ITEM = re.compile(r"^[^\S\n]*[-*+]\s+\[ \]\s+(.+?)\s*$", re.M)
 #: A section named for work to do: its plain bullets are open lines too ("Actions:", "## Next steps"), until a blank line (L-chat-500).
 _TASK_HEAD = re.compile(r"^\s*(?:#{1,6}\s*)?(?:actions?|action items|to-?do|to do|next steps|tasks)\s*:?\s*$", re.I)
 _PLAIN_BULLET = re.compile(r"^\s*[-*+]\s+(?!\[[xX ]\])(.+?)\s*$")

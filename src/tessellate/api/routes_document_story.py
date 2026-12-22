@@ -43,7 +43,7 @@ SUMMARY_CHARS = 900
 #: Up to this many lines a side, versions are compared exactly; past it difflib's junk heuristic keeps a
 #: pair of very long versions from a quadratic compare on the request's worker thread (review 6008801452).
 EXACT_DIFF_LINES = 4000
-_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$")
+_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(|.*?(?<!\s))\s*(?:#{1,60}\s*)?$")
 
 
 def _section_of(lines: list[str], index: int) -> str:
