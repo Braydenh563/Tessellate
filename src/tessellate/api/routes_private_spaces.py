@@ -169,6 +169,7 @@ def set_space_private(
         changed = 0 if body.keep_private else private_space.unseal_space_members(session, space.id)
         if body.keep_private:
             private_space.keep_members_private(session, space.id)
+            private_space.open_filing(session, space.id)
     manager.log_action(session, "edited", "space", None, f"space {space.id} private={body.private}")
     session.commit()
     if body.private:

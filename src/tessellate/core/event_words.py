@@ -22,6 +22,7 @@ PRIVATE_LABELS = {
     "reminder": "a private reminder",
     "conversation": "a private chat",
     "bookmark": "a private bookmark", "recording": "a private recording",
+    "category": "a private category", "group": "a private group",
 }
 PRIVATE_NOTE_LABEL = "a private note"
 #: A note's log lines whose `detail` is words: a file's name, the address it was clipped from, its old title.
@@ -46,9 +47,9 @@ def kept(session: Session, action: str, entity_type: str, entity_id: int | None,
 
 
 def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
-    from tessellate.core.database import Bookmark, Conversation, Document, Entry, Recording, Reminder, Space
+    from tessellate.core.database import Bookmark, Conversation, Category, Document, Entry, NoteGroup, Recording, Reminder, Space
 
-    model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording}.get(entity_type, Document)
+    model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording, "category": Category, "group": NoteGroup}.get(entity_type, Document)
     with session.no_autoflush:
         row = session.get(model, entity_id)
         if row is None:

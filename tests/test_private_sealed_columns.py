@@ -159,8 +159,8 @@ PLAIN = {
         whiteboard_nodes.workspace_id whiteboard_objects.kind whiteboard_objects.group_id whiteboard_objects.client_key
         whiteboard_objects.workspace_id whiteboard_sketches.group_id whiteboard_sketches.client_key
         whiteboard_sketches.workspace_id""",
-    _SHARED: """board_libraries.name categories.name categories.description goals.title goals.history goal_items.text
-        note_groups.name note_types.name relation_types.name relation_types.inverse spaces.name users.username
+    _SHARED: """board_libraries.name goals.title goals.history goal_items.text
+        note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
     _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path",
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text

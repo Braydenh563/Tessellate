@@ -56,7 +56,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     LinkReason,
     PackedText,
     SealedText,
-    SealedTitle,
+    SealedTitle, readable_name,
     PermanentIds, EventFields,
     WorkspaceMixin,
     _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
@@ -517,8 +517,8 @@ class Category(Base, WorkspaceMixin):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
-    description: Mapped[str | None] = mapped_column(Text, default=None)
+    name: Mapped[str] = readable_name(100)  # sealed in a private space, with the description (L-general-4760)
+    description: Mapped[str | None] = mapped_column(SealedText, default=None)
     #: The colour the person chose for this category (INBOX 441 (4)): a palette
     #: key the swatch picker offers ("teal") or a `#rrggbb` hex, validated in
     #: `routes_categories.py`. NULL is "automatic": every surface then draws
@@ -560,7 +560,7 @@ class NoteGroup(Base, WorkspaceMixin):
     __table_args__ = (UniqueConstraint("workspace_id", "name", name="uq_note_groups_workspace_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = readable_name(100)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -1844,7 +1844,7 @@ _SEALED_COLUMNS.update(
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags", "source_url", "source_title", "filing_proposal", "filing_offer"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         WhiteboardNode: ("comments",),  # L-whiteboard-204
-        Conversation: ("title", "messages", "folder"),
+        Conversation: ("title", "messages", "folder"), Category: ("name", "description"), NoteGroup: ("name",),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note", "group_name", "tags", "favicon", "excerpt", "page_text"),
@@ -1857,4 +1857,4 @@ _SEALED_COLUMNS.update(
 )
 
 
-_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment))
+_SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, Category, NoteGroup))

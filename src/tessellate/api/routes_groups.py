@@ -65,8 +65,8 @@ def rename_group(group_id: int, body: GroupBody, session: Session = Depends(get_
 def delete_group(group_id: int, session: Session = Depends(get_session)) -> dict:
     group = memberships.find_group(session, group_id)
     name = group.name
+    manager.log_action(session, "deleted", "group", group_id, name)  # while the row is there to say whose it is
     ids = memberships.delete_group(session, group_id)
-    manager.log_action(session, "deleted", "group", group_id, name)
     session.commit()
     #: The name and members let Undo make the group again (L-ui-modernisation-320).
     return {"deleted": True, "name": name, "ids": ids}

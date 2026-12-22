@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Backups: notes an older version saved after an update are kept as a backup of their own, and a notice says where; Look inside brings them in.
+- A private space's category and group names, and what a category is for, are encrypted in the notebook file.
+- A space can be deleted into one that has a group of the same name: both groups are kept.
 - Lock everywhere ends every session on a full disk too, and a lock ends old reminder buttons there as well.
 - A power cut takes at most the last second of saves; it could take the last half minute. An attached file is on the disk before its note names it.
 - Undo of a deleted chat turn or fact survives a day the computer's clock is wrong.

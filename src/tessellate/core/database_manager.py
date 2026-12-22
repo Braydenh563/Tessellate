@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from tessellate.core import concurrency, database_ids, txguard, wal_flush
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
+from tessellate.core.database_base import opened
 
 
 _logger = logging.getLogger("tessellate.database")
@@ -322,6 +323,7 @@ class DatabaseManager(IndexesMixin):
             # a note's text is left behind by ordinary writes (a page split, a
             # filing update) long before it is made private (SEC-03).
             dbapi_connection.execute("PRAGMA secure_delete=ON")
+            dbapi_connection.create_function("opened", 1, opened)  # `ReadableName`
 
         txguard.watch(self.engine)
         wal_flush.watch(self.engine)

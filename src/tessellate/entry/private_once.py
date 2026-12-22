@@ -16,7 +16,7 @@ from tessellate.core import vault
 
 _log = logging.getLogger(__name__)
 #: Its own name: a notebook the earlier, narrower pass marked ("private_copies") still gets this one.
-MARK = ("backfilled", "private_sealed_2")
+MARK = ("backfilled", "private_sealed_3")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
@@ -60,7 +60,7 @@ def _seal_left_readable(session) -> None:  # noqa: ANN001
     from tessellate.core import database
     from tessellate.entry.bin import including_binned
 
-    models = (database.Entry, database.Document, database.Bookmark, database.MediaUpload, database.Attachment, database.PageRead, database.BinnedReading, database.Recording, database.DocumentRevision)
+    models = (database.Entry, database.Document, database.Bookmark, database.MediaUpload, database.Attachment, database.PageRead, database.BinnedReading, database.Recording, database.DocumentRevision, database.Category, database.NoteGroup)
     with including_binned(session):
         for model in models:
             for row in session.scalars(select(model)):

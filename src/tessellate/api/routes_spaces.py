@@ -263,12 +263,15 @@ def _delete_space_moving(session: Session, space: Space, move_to: str) -> SpaceD
     forgotten: list[int] = []
     forgotten_documents: list[int] = []
     forgotten_contacts: list[int] = []
-    if space.is_private and not target.is_private:
+    opening = space.is_private and not target.is_private
+    if opening:
         from tessellate.entry import private_space
 
         private_space.unseal_space_files(session, space_id)
         forgotten, forgotten_documents, forgotten_contacts = private_space.forget_sealed_by_space(session, space_id)
     manifest = _move_space_contents(session, space_id, move_to)
+    if opening:
+        private_space.open_filing(session, move_to, manifest["moved"])
     space_repo.delete(session, space)
     session.commit()
     file_bin.leave_space(deps.get_config().data_dir, space_id, move_to)
