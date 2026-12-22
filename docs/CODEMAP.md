@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10852, frontend ids 3142, CSS sections 550, backend routes 913, backend modules 17501, test files 5275, tests 34815, plan headings 684, app scripts 44, boot scripts 59, script files 694.
+Counts: frontend functions 10852, frontend ids 3142, CSS sections 550, backend routes 913, backend modules 17501, test files 5276, tests 34826, plan headings 684, app scripts 44, boot scripts 59, script files 694.
 
 ## Frontend functions (10852)
 
@@ -640,44 +640,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:875 |
-| `curtainShell` | frontend/js/shell-reminders.js:1682 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1591 |
+| `clipText` | frontend/js/shell-reminders.js:876 |
+| `curtainShell` | frontend/js/shell-reminders.js:1683 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1592 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:438 |
-| `edgeFadeWire` | frontend/js/shell-reminders.js:475 |
+| `edgeFadeWire` | frontend/js/shell-reminders.js:476 |
 | `glideStrip` | frontend/js/shell-reminders.js:342 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1706 |
-| `loadReminders` | frontend/js/shell-reminders.js:973 |
-| `markScrollEdge` | frontend/js/shell-reminders.js:547 |
-| `markTabBarRecede` | frontend/js/shell-reminders.js:626 |
-| `notePreviewText` | frontend/js/shell-reminders.js:911 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1522 |
-| `onScrollEdge` | frontend/js/shell-reminders.js:662 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1348 |
-| `presetDate` | frontend/js/shell-reminders.js:1410 |
-| `previewBlocks` | frontend/js/shell-reminders.js:902 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1646 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1543 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1390 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1531 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1385 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1095 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1087 |
-| `reminderItem` | frontend/js/shell-reminders.js:1185 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1569 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1555 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1365 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1707 |
+| `loadReminders` | frontend/js/shell-reminders.js:974 |
+| `markScrollEdge` | frontend/js/shell-reminders.js:548 |
+| `markTabBarRecede` | frontend/js/shell-reminders.js:627 |
+| `notePreviewText` | frontend/js/shell-reminders.js:912 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1523 |
+| `onScrollEdge` | frontend/js/shell-reminders.js:663 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1349 |
+| `presetDate` | frontend/js/shell-reminders.js:1411 |
+| `previewBlocks` | frontend/js/shell-reminders.js:903 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1647 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1544 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1391 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1532 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1386 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1096 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1088 |
+| `reminderItem` | frontend/js/shell-reminders.js:1186 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1570 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1556 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1366 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:789 |
-| `setDue` | frontend/js/shell-reminders.js:1459 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:790 |
+| `setDue` | frontend/js/shell-reminders.js:1460 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:885 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1473 |
-| `syncEdgeFade` | frontend/js/shell-reminders.js:447 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1465 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:886 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1474 |
+| `syncEdgeFade` | frontend/js/shell-reminders.js:448 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1466 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:729 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -685,12 +685,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1403 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1485 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1149 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:836 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:862 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:853 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1404 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1486 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1150 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:837 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:863 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:854 |
 
 ### frontend/js/markdown.js (34)
 
@@ -736,39 +736,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `arrowNavTarget` | frontend/js/navigation.js:212 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1914 |
-| `chatMidStream` | frontend/js/navigation.js:1845 |
-| `closeNavHistoryMenu` | frontend/js/navigation.js:952 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1876 |
-| `entryLabel` | frontend/js/navigation.js:1049 |
-| `goToTabHistory` | frontend/js/navigation.js:1144 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1824 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1571 |
-| `insideClosedDetails` | frontend/js/navigation.js:1634 |
-| `loadSurface` | frontend/js/navigation.js:1359 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1930 |
+| `chatMidStream` | frontend/js/navigation.js:1861 |
+| `closeNavHistoryMenu` | frontend/js/navigation.js:968 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1892 |
+| `entryLabel` | frontend/js/navigation.js:1065 |
+| `goToTabHistory` | frontend/js/navigation.js:1160 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1840 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1587 |
+| `insideClosedDetails` | frontend/js/navigation.js:1650 |
+| `loadSurface` | frontend/js/navigation.js:1375 |
 | `mdAppLinkRow` | frontend/js/navigation.js:388 |
-| `menuOfOpener` | frontend/js/navigation.js:1656 |
-| `menuRowsOf` | frontend/js/navigation.js:1641 |
+| `menuOfOpener` | frontend/js/navigation.js:1672 |
+| `menuRowsOf` | frontend/js/navigation.js:1657 |
 | `mermaidSoon` | frontend/js/navigation.js:378 |
-| `openHistoryEntry` | frontend/js/navigation.js:1216 |
-| `openNavHistoryMenu` | frontend/js/navigation.js:990 |
+| `openHistoryEntry` | frontend/js/navigation.js:1232 |
+| `openNavHistoryMenu` | frontend/js/navigation.js:1006 |
 | `openRowMenu` | frontend/js/navigation.js:162 |
 | `openSelectionScope` | frontend/js/navigation.js:325 |
-| `paintTabHistory` | frontend/js/navigation.js:997 |
-| `placeDockMenuInWindow` | frontend/js/navigation.js:1430 |
-| `recordTabVisit` | frontend/js/navigation.js:1090 |
-| `recordingLive` | frontend/js/navigation.js:1852 |
+| `paintTabHistory` | frontend/js/navigation.js:1013 |
+| `placeDockMenuInWindow` | frontend/js/navigation.js:1446 |
+| `recordTabVisit` | frontend/js/navigation.js:1106 |
+| `recordingLive` | frontend/js/navigation.js:1868 |
 | `renderMarkdown` | frontend/js/navigation.js:405 |
-| `restoreSettingsScroll` | frontend/js/navigation.js:1195 |
-| `restoreTimelineView` | frontend/js/navigation.js:1204 |
-| `revealTab` | frontend/js/navigation.js:854 |
+| `restoreSettingsScroll` | frontend/js/navigation.js:1211 |
+| `restoreTimelineView` | frontend/js/navigation.js:1220 |
+| `revealTab` | frontend/js/navigation.js:868 |
 | `rowMenuAtEvent` | frontend/js/navigation.js:139 |
-| `stepTabHistory` | frontend/js/navigation.js:1134 |
-| `surfaceRecovered` | frontend/js/navigation.js:1337 |
-| `tabLabel` | frontend/js/navigation.js:1036 |
-| `usageCount` | frontend/js/navigation.js:1919 |
-| `usageFlush` | frontend/js/navigation.js:1923 |
-| `watchDockMenuPlacement` | frontend/js/navigation.js:1492 |
+| `stepTabHistory` | frontend/js/navigation.js:1150 |
+| `surfaceRecovered` | frontend/js/navigation.js:1353 |
+| `tabLabel` | frontend/js/navigation.js:1052 |
+| `usageCount` | frontend/js/navigation.js:1935 |
+| `usageFlush` | frontend/js/navigation.js:1939 |
+| `watchDockMenuPlacement` | frontend/js/navigation.js:1508 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
 ### frontend/js/navigation-tabs.js (14)
@@ -1048,7 +1048,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:134 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1611 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1612 |
 | `focusTabPage` | frontend/js/phone-shell.js:387 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:698 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:556 |
@@ -1058,7 +1058,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1127 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:742 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:865 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1638 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1639 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:899 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:1006 |
 | `openSheet` | frontend/js/phone-shell.js:1183 |
@@ -1470,47 +1470,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `accentInk` | frontend/js/settings.js:1047 |
 | `accentTone` | frontend/js/settings.js:1051 |
 | `activeAccent` | frontend/js/settings.js:591 |
-| `activePalette` | frontend/js/settings.js:1535 |
+| `activePalette` | frontend/js/settings.js:1540 |
 | `activeThemePreset` | frontend/js/settings.js:928 |
 | `appearancePref` | frontend/js/settings.js:945 |
-| `applyAppearance` | frontend/js/settings.js:1274 |
+| `applyAppearance` | frontend/js/settings.js:1279 |
 | `applyCustomAccent` | frontend/js/settings.js:1075 |
 | `applyCustomCss` | frontend/js/settings.js:1119 |
 | `applyCustomCssLegacy` | frontend/js/settings.js:1142 |
 | `applyEffectiveAccent` | frontend/js/settings.js:653 |
 | `applyPageBackground` | frontend/js/settings.js:1092 |
-| `applyResolvedMode` | frontend/js/settings.js:1380 |
-| `applyThemeChoice` | frontend/js/settings.js:1402 |
-| `applyZoomVar` | frontend/js/settings.js:1270 |
-| `bgArtOn` | frontend/js/settings.js:1559 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1553 |
-| `bgArtStyle` | frontend/js/settings.js:1572 |
+| `applyResolvedMode` | frontend/js/settings.js:1385 |
+| `applyThemeChoice` | frontend/js/settings.js:1407 |
+| `applyZoomVar` | frontend/js/settings.js:1275 |
+| `bgArtOn` | frontend/js/settings.js:1564 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1558 |
+| `bgArtStyle` | frontend/js/settings.js:1577 |
 | `bgLuma` | frontend/js/settings.js:1033 |
 | `bumpLogErrorBadge` | frontend/js/settings.js:438 |
 | `closeSettingsModal` | frontend/js/settings.js:356 |
 | `currentAccentHex` | frontend/js/settings.js:608 |
 | `currentPageBackground` | frontend/js/settings.js:1103 |
 | `effectiveDensity` | frontend/js/settings.js:1186 |
-| `effectiveTheme` | frontend/js/settings.js:1341 |
+| `effectiveTheme` | frontend/js/settings.js:1346 |
 | `hexRatio` | frontend/js/settings.js:1038 |
 | `hexToHsl` | frontend/js/settings.js:975 |
 | `hexToRgbParts` | frontend/js/settings.js:1015 |
 | `hslToHex` | frontend/js/settings.js:996 |
-| `jobDurationWords` | frontend/js/settings.js:1850 |
-| `jobRunLine` | frontend/js/settings.js:1861 |
+| `jobDurationWords` | frontend/js/settings.js:1855 |
+| `jobRunLine` | frontend/js/settings.js:1866 |
 | `lessTransparencyWanted` | frontend/js/settings.js:1166 |
 | `logLevelRank` | frontend/js/settings.js:416 |
-| `measureLabelOptics` | frontend/js/settings.js:1225 |
-| `noticePerfMode` | frontend/js/settings.js:1793 |
+| `measureLabelOptics` | frontend/js/settings.js:1230 |
+| `noticePerfMode` | frontend/js/settings.js:1798 |
 | `openSettingsModal` | frontend/js/settings.js:239 |
-| `paintJobLine` | frontend/js/settings.js:1892 |
+| `paintJobLine` | frontend/js/settings.js:1897 |
 | `perfModeOn` | frontend/js/settings.js:1172 |
-| `refreshJobRuns` | frontend/js/settings.js:1908 |
+| `refreshJobRuns` | frontend/js/settings.js:1913 |
 | `renderActiveLogView` | frontend/js/settings.js:431 |
 | `renderLogErrorBadge` | frontend/js/settings.js:444 |
-| `renderThemeToggle` | frontend/js/settings.js:1369 |
+| `renderThemeToggle` | frontend/js/settings.js:1374 |
 | `repaintThemeAtOnce` | frontend/js/settings.js:499 |
-| `resolvedTheme` | frontend/js/settings.js:1352 |
+| `resolvedTheme` | frontend/js/settings.js:1357 |
 | `scheduleThemeArt` | frontend/js/settings.js:518 |
 | `setSettingsPeek` | frontend/js/settings.js:209 |
 | `settingsLanding` | frontend/js/settings.js:229 |
@@ -1518,9 +1518,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `showSettingsSection` | frontend/js/settings.js:133 |
 | `smallMachine` | frontend/js/settings.js:1159 |
 | `sortLogRecords` | frontend/js/settings.js:422 |
-| `startBgArt` | frontend/js/settings.js:1577 |
-| `stopBgArt` | frontend/js/settings.js:1563 |
-| `taskLogButton` | frontend/js/settings.js:1770 |
+| `startBgArt` | frontend/js/settings.js:1582 |
+| `stopBgArt` | frontend/js/settings.js:1568 |
+| `taskLogButton` | frontend/js/settings.js:1775 |
 | `themeValue` | frontend/js/settings.js:938 |
 | `toggleTheme` | frontend/js/settings.js:530 |
 | `updatePeekAvailability` | frontend/js/settings.js:221 |
@@ -4758,48 +4758,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:796 |
-| `docCodeCompletionData` | frontend/js/documents-code-run.js:751 |
-| `docCodeCompletionSource` | frontend/js/documents-code-run.js:718 |
-| `docCodeTools` | frontend/js/documents-code-run.js:762 |
-| `docConsoleEval` | frontend/js/documents-code-run.js:104 |
-| `docConsoleKey` | frontend/js/documents-code-run.js:196 |
-| `docConsoleLang` | frontend/js/documents-code-run.js:96 |
-| `docConsoleMessage` | frontend/js/documents-code-run.js:165 |
-| `docConsoleOvertime` | frontend/js/documents-code-run.js:150 |
-| `docCsvTableHtml` | frontend/js/documents-code-run.js:655 |
-| `docNamesIn` | frontend/js/documents-code-run.js:705 |
+| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:798 |
+| `docCodeCompletionData` | frontend/js/documents-code-run.js:753 |
+| `docCodeCompletionSource` | frontend/js/documents-code-run.js:720 |
+| `docCodeTools` | frontend/js/documents-code-run.js:764 |
+| `docConsoleEval` | frontend/js/documents-code-run.js:106 |
+| `docConsoleKey` | frontend/js/documents-code-run.js:198 |
+| `docConsoleLang` | frontend/js/documents-code-run.js:98 |
+| `docConsoleMessage` | frontend/js/documents-code-run.js:167 |
+| `docConsoleOvertime` | frontend/js/documents-code-run.js:152 |
+| `docCsvTableHtml` | frontend/js/documents-code-run.js:657 |
+| `docNamesIn` | frontend/js/documents-code-run.js:707 |
 | `docPanelChord` | frontend/js/documents-code-run.js:44 |
 | `docPanelToggle` | frontend/js/documents-code-run.js:28 |
-| `docProblemsRender` | frontend/js/documents-code-run.js:72 |
-| `docRunAfterSave` | frontend/js/documents-code-run.js:252 |
-| `docRunArmTimeout` | frontend/js/documents-code-run.js:599 |
-| `docRunAsk` | frontend/js/documents-code-run.js:529 |
-| `docRunClear` | frontend/js/documents-code-run.js:343 |
-| `docRunClearTab` | frontend/js/documents-code-run.js:61 |
-| `docRunClose` | frontend/js/documents-code-run.js:590 |
-| `docRunExtension` | frontend/js/documents-code-run.js:259 |
-| `docRunJobArm` | frontend/js/documents-code-run.js:303 |
-| `docRunJobCall` | frontend/js/documents-code-run.js:296 |
-| `docRunJobEnd` | frontend/js/documents-code-run.js:332 |
-| `docRunLiveOn` | frontend/js/documents-code-run.js:230 |
-| `docRunLiveSchedule` | frontend/js/documents-code-run.js:243 |
-| `docRunRow` | frontend/js/documents-code-run.js:352 |
-| `docRunSend` | frontend/js/documents-code-run.js:570 |
-| `docRunSetLive` | frontend/js/documents-code-run.js:234 |
-| `docRunSetStatus` | frontend/js/documents-code-run.js:279 |
-| `docRunShowStdin` | frontend/js/documents-code-run.js:220 |
+| `docProblemsRender` | frontend/js/documents-code-run.js:74 |
+| `docRunAfterSave` | frontend/js/documents-code-run.js:254 |
+| `docRunArmTimeout` | frontend/js/documents-code-run.js:601 |
+| `docRunAsk` | frontend/js/documents-code-run.js:531 |
+| `docRunClear` | frontend/js/documents-code-run.js:345 |
+| `docRunClearTab` | frontend/js/documents-code-run.js:63 |
+| `docRunClose` | frontend/js/documents-code-run.js:592 |
+| `docRunExtension` | frontend/js/documents-code-run.js:261 |
+| `docRunJobArm` | frontend/js/documents-code-run.js:305 |
+| `docRunJobCall` | frontend/js/documents-code-run.js:298 |
+| `docRunJobEnd` | frontend/js/documents-code-run.js:334 |
+| `docRunLiveOn` | frontend/js/documents-code-run.js:232 |
+| `docRunLiveSchedule` | frontend/js/documents-code-run.js:245 |
+| `docRunRow` | frontend/js/documents-code-run.js:354 |
+| `docRunSend` | frontend/js/documents-code-run.js:572 |
+| `docRunSetLive` | frontend/js/documents-code-run.js:236 |
+| `docRunSetStatus` | frontend/js/documents-code-run.js:281 |
+| `docRunShowStdin` | frontend/js/documents-code-run.js:222 |
 | `docRunShowTab` | frontend/js/documents-code-run.js:6 |
-| `docRunShowTestMarks` | frontend/js/documents-code-run.js:515 |
-| `docRunStop` | frontend/js/documents-code-run.js:579 |
-| `docRunTable` | frontend/js/documents-code-run.js:412 |
-| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:481 |
-| `docRunTestRow` | frontend/js/documents-code-run.js:450 |
-| `docRunTestsDone` | frontend/js/documents-code-run.js:494 |
-| `docSqlCsvRows` | frontend/js/documents-code-run.js:627 |
-| `docSqlCsvTable` | frontend/js/documents-code-run.js:668 |
-| `docSqlCsvTables` | frontend/js/documents-code-run.js:689 |
-| `docSqlTableName` | frontend/js/documents-code-run.js:619 |
+| `docRunShowTestMarks` | frontend/js/documents-code-run.js:517 |
+| `docRunStop` | frontend/js/documents-code-run.js:581 |
+| `docRunTable` | frontend/js/documents-code-run.js:414 |
+| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:483 |
+| `docRunTestRow` | frontend/js/documents-code-run.js:452 |
+| `docRunTestsDone` | frontend/js/documents-code-run.js:496 |
+| `docSqlCsvRows` | frontend/js/documents-code-run.js:629 |
+| `docSqlCsvTable` | frontend/js/documents-code-run.js:670 |
+| `docSqlCsvTables` | frontend/js/documents-code-run.js:691 |
+| `docSqlTableName` | frontend/js/documents-code-run.js:621 |
 
 ### frontend/js/documents-code-tools.js (33)
 
@@ -9211,65 +9211,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `panelAdopt` | frontend/js/panel-movable.js:511 |
-| `panelApply` | frontend/js/panel-movable.js:288 |
-| `panelChip` | frontend/js/panel-movable.js:920 |
-| `panelClamp` | frontend/js/panel-movable.js:319 |
+| `panelAdopt` | frontend/js/panel-movable.js:512 |
+| `panelApply` | frontend/js/panel-movable.js:289 |
+| `panelChip` | frontend/js/panel-movable.js:921 |
+| `panelClamp` | frontend/js/panel-movable.js:320 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:846 |
-| `panelDock` | frontend/js/panel-movable.js:409 |
-| `panelFit` | frontend/js/panel-movable.js:386 |
-| `panelFull` | frontend/js/panel-movable.js:450 |
-| `panelGripDown` | frontend/js/panel-movable.js:689 |
-| `panelGripKey` | frontend/js/panel-movable.js:763 |
-| `panelGripRoom` | frontend/js/panel-movable.js:595 |
-| `panelHeadDown` | frontend/js/panel-movable.js:605 |
-| `panelHeadOf` | frontend/js/panel-movable.js:315 |
-| `panelHeadSettle` | frontend/js/panel-movable.js:832 |
-| `panelId` | frontend/js/panel-movable.js:273 |
-| `panelInset` | frontend/js/panel-movable.js:365 |
-| `panelKeyDelta` | frontend/js/panel-movable.js:198 |
-| `panelLayout` | frontend/js/panel-movable.js:247 |
-| `panelMinHost` | frontend/js/panel-movable.js:818 |
-| `panelMinKey` | frontend/js/panel-movable.js:1016 |
-| `panelMinPlace` | frontend/js/panel-movable.js:907 |
-| `panelMinTray` | frontend/js/panel-movable.js:893 |
-| `panelMinimise` | frontend/js/panel-movable.js:947 |
-| `panelModalSync` | frontend/js/panel-movable.js:872 |
-| `panelMovableOn` | frontend/js/panel-movable.js:252 |
-| `panelMoved` | frontend/js/panel-movable.js:421 |
-| `panelOf` | frontend/js/panel-movable.js:262 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:847 |
+| `panelDock` | frontend/js/panel-movable.js:410 |
+| `panelFit` | frontend/js/panel-movable.js:387 |
+| `panelFull` | frontend/js/panel-movable.js:451 |
+| `panelGripDown` | frontend/js/panel-movable.js:690 |
+| `panelGripKey` | frontend/js/panel-movable.js:764 |
+| `panelGripRoom` | frontend/js/panel-movable.js:596 |
+| `panelHeadDown` | frontend/js/panel-movable.js:606 |
+| `panelHeadOf` | frontend/js/panel-movable.js:316 |
+| `panelHeadSettle` | frontend/js/panel-movable.js:833 |
+| `panelId` | frontend/js/panel-movable.js:274 |
+| `panelInset` | frontend/js/panel-movable.js:366 |
+| `panelKeyDelta` | frontend/js/panel-movable.js:199 |
+| `panelLayout` | frontend/js/panel-movable.js:248 |
+| `panelMinHost` | frontend/js/panel-movable.js:819 |
+| `panelMinKey` | frontend/js/panel-movable.js:1017 |
+| `panelMinPlace` | frontend/js/panel-movable.js:908 |
+| `panelMinTray` | frontend/js/panel-movable.js:894 |
+| `panelMinimise` | frontend/js/panel-movable.js:948 |
+| `panelModalSync` | frontend/js/panel-movable.js:873 |
+| `panelMovableOn` | frontend/js/panel-movable.js:253 |
+| `panelMoved` | frontend/js/panel-movable.js:422 |
+| `panelOf` | frontend/js/panel-movable.js:263 |
 | `panelPinned` | frontend/js/panel-movable.js:153 |
-| `panelPreviewEl` | frontend/js/panel-movable.js:355 |
+| `panelPreviewEl` | frontend/js/panel-movable.js:356 |
 | `panelPushOn` | frontend/js/panel-movable.js:150 |
 | `panelPushSide` | frontend/js/panel-movable.js:162 |
 | `panelPushSync` | frontend/js/panel-movable.js:165 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1026 |
-| `panelReopen` | frontend/js/panel-movable.js:850 |
-| `panelReset` | frontend/js/panel-movable.js:454 |
-| `panelResetSize` | frontend/js/panel-movable.js:468 |
-| `panelRestore` | frontend/js/panel-movable.js:971 |
-| `panelRestoreOn` | frontend/js/panel-movable.js:195 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1027 |
+| `panelReopen` | frontend/js/panel-movable.js:851 |
+| `panelReset` | frontend/js/panel-movable.js:455 |
+| `panelResetSize` | frontend/js/panel-movable.js:469 |
+| `panelRestore` | frontend/js/panel-movable.js:972 |
+| `panelRestoreOn` | frontend/js/panel-movable.js:196 |
 | `panelSafe` | frontend/js/panel-movable.js:111 |
-| `panelSave` | frontend/js/panel-movable.js:480 |
-| `panelScrimLift` | frontend/js/panel-movable.js:309 |
-| `panelScrimOf` | frontend/js/panel-movable.js:306 |
-| `panelShowZone` | frontend/js/panel-movable.js:368 |
+| `panelSave` | frontend/js/panel-movable.js:481 |
+| `panelScrimLift` | frontend/js/panel-movable.js:310 |
+| `panelScrimOf` | frontend/js/panel-movable.js:307 |
+| `panelShowZone` | frontend/js/panel-movable.js:369 |
 | `panelShown` | frontend/js/panel-movable.js:159 |
 | `panelSnapZone` | frontend/js/panel-movable.js:69 |
 | `panelSpanAxis` | frontend/js/panel-movable.js:81 |
-| `panelSt` | frontend/js/panel-movable.js:280 |
-| `panelStoreFits` | frontend/js/panel-movable.js:240 |
-| `panelStoreParse` | frontend/js/panel-movable.js:204 |
-| `panelStoreRead` | frontend/js/panel-movable.js:215 |
-| `panelStoreWrite` | frontend/js/panel-movable.js:223 |
-| `panelSync` | frontend/js/panel-movable.js:425 |
-| `panelTitle` | frontend/js/panel-movable.js:821 |
-| `panelUnsnap` | frontend/js/panel-movable.js:415 |
-| `panelWatchOpen` | frontend/js/panel-movable.js:432 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1038 |
-| `panelZoneFor` | frontend/js/panel-movable.js:191 |
+| `panelSt` | frontend/js/panel-movable.js:281 |
+| `panelStoreFits` | frontend/js/panel-movable.js:241 |
+| `panelStoreParse` | frontend/js/panel-movable.js:205 |
+| `panelStoreRead` | frontend/js/panel-movable.js:216 |
+| `panelStoreWrite` | frontend/js/panel-movable.js:224 |
+| `panelSync` | frontend/js/panel-movable.js:426 |
+| `panelTitle` | frontend/js/panel-movable.js:822 |
+| `panelUnsnap` | frontend/js/panel-movable.js:416 |
+| `panelWatchOpen` | frontend/js/panel-movable.js:433 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1039 |
+| `panelZoneFor` | frontend/js/panel-movable.js:192 |
 | `panelZoneRect` | frontend/js/panel-movable.js:86 |
 
 ### frontend/js/panel-stacking.js (8)
@@ -9859,7 +9859,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `scrollRowArrows` | frontend/js/scroll-row.js:9 |
+| `scrollRowArrows` | frontend/js/scroll-row.js:11 |
 
 ### frontend/js/search-kinds.js (24)
 
@@ -10163,28 +10163,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:689 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:753 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:261 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:688 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:752 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:260 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:107 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:65 |
-| `paneTabsFollow` | frontend/js/settings-controls-panes.js:211 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:604 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:376 |
+| `paneTabsFollow` | frontend/js/settings-controls-panes.js:210 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:603 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:375 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:461 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:278 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:432 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:590 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:460 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:277 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:431 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:589 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:578 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:552 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:477 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:656 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:613 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:645 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:636 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:789 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:577 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:551 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:476 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:655 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:612 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:644 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:635 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:788 |
 
 ### frontend/js/settings-controls.js (22)
 
@@ -11312,24 +11312,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:7 |
 | `drawTimelineWindow` | frontend/js/timeline-scrubber.js:37 |
-| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:452 |
-| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:389 |
+| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:454 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:391 |
 | `paintTimelineTable` | frontend/js/timeline-scrubber.js:175 |
-| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:377 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:379 |
 | `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:230 |
-| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:406 |
-| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:432 |
-| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:428 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:408 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:434 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:430 |
 | `timelineForgetRows` | frontend/js/timeline-scrubber.js:32 |
-| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:500 |
-| `timelineKindName` | frontend/js/timeline-scrubber.js:268 |
-| `timelineRowKeys` | frontend/js/timeline-scrubber.js:512 |
-| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:470 |
+| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:502 |
+| `timelineKindName` | frontend/js/timeline-scrubber.js:270 |
+| `timelineRowKeys` | frontend/js/timeline-scrubber.js:514 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:472 |
 | `timelineScrubTo` | frontend/js/timeline-scrubber.js:81 |
 | `timelineSortValue` | frontend/js/timeline-scrubber.js:146 |
 | `timelineSortedRows` | frontend/js/timeline-scrubber.js:157 |
 | `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:207 |
-| `timelineTableRow` | frontend/js/timeline-scrubber.js:272 |
+| `timelineTableRow` | frontend/js/timeline-scrubber.js:274 |
 | `timelineViewMode` | frontend/js/timeline-scrubber.js:119 |
 | `timelineWatchRow` | frontend/js/timeline-scrubber.js:22 |
 
@@ -42648,7 +42648,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34815)
+## Tests (34826)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -46756,6 +46756,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_restore_drain_1031.py | 7 |
 | tests/test_restore_roundtrip.py | 2 |
 | tests/test_restored_focus_opens_nothing.py | 2 |
+| tests/test_restyle_once_1222.py | 11 |
 | tests/test_resurface_spec.py | 16 |
 | tests/test_retry_keeps_answer_1222.py | 1 |
 | tests/test_reveal_added_row.py | 2 |
@@ -48337,12 +48338,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:238 |
+| Needs hardware | docs/roadmap/LEDGER.md:240 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:227 |
+| Owner calls | docs/roadmap/LEDGER.md:229 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -48525,7 +48526,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1852 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:458 |
+| Plan session briefs | docs/roadmap/LEDGER.md:460 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -48583,27 +48584,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:66 |
-| chat | docs/roadmap/LEDGER.md:474 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:558 |
+| chat | docs/roadmap/LEDGER.md:476 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:560 |
 | documents | docs/roadmap/LEDGER.md:86 |
 | documents | docs/roadmap/LEDGER.md:112 |
-| documents | docs/roadmap/LEDGER.md:498 |
+| documents | docs/roadmap/LEDGER.md:500 |
 | general | docs/roadmap/LEDGER.md:142 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:462 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:570 |
+| graph | docs/roadmap/LEDGER.md:464 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:572 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:106 |
 | mindmap | docs/roadmap/LEDGER.md:114 |
-| mindmap | docs/roadmap/LEDGER.md:510 |
+| mindmap | docs/roadmap/LEDGER.md:512 |
 | timeline | docs/roadmap/LEDGER.md:136 |
-| timeline | docs/roadmap/LEDGER.md:534 |
+| timeline | docs/roadmap/LEDGER.md:536 |
 | ui-modernisation | docs/roadmap/LEDGER.md:116 |
-| ui-modernisation | docs/roadmap/LEDGER.md:522 |
+| ui-modernisation | docs/roadmap/LEDGER.md:524 |
 | whiteboard | docs/roadmap/LEDGER.md:81 |
-| whiteboard | docs/roadmap/LEDGER.md:486 |
+| whiteboard | docs/roadmap/LEDGER.md:488 |
 | world-class | docs/roadmap/LEDGER.md:138 |
-| world-class | docs/roadmap/LEDGER.md:546 |
+| world-class | docs/roadmap/LEDGER.md:548 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

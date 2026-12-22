@@ -228,8 +228,10 @@
   //: hidden) as well as from the opener, so turning the selection mode on under
   //: an open row re-spans it rather than leaving it a column short.
   function syncTimelineDetailSpans() {
-    const span = timelineTableColumnCount();
-    for (const cell of document.querySelectorAll(".timeline-detail-row > td")) {
+    //: Counting reads the layout of rows just built: owed only while a row is open.
+    const cells = document.querySelectorAll(".timeline-detail-row > td");
+    const span = cells.length ? timelineTableColumnCount() : 0;
+    for (const cell of cells) {
       if (cell.colSpan !== span) cell.colSpan = span;
     }
   }

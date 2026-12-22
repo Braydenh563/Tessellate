@@ -1528,7 +1528,8 @@ function initKeyboardInset() {
     // Clamped at zero: `offsetTop` is negative while a page is rubber-banding
     // on iOS, which would otherwise write a negative padding.
     const inset = Math.max(0, Math.round(covered));
-    root.style.setProperty("--keyboard-inset", `${inset}px`);
+    //: The same value restyles the whole document too, and a window resize lands here with 0 each time.
+    if (root.style.getPropertyValue("--keyboard-inset") !== `${inset}px`) root.style.setProperty("--keyboard-inset", `${inset}px`);
     // The class is what a bulky strip keys off to step aside (the no-model
     // notice above the composer, 10-responsive.css): a threshold, because a
     // few pixels of covered strip is a toolbar settling, not a keyboard.

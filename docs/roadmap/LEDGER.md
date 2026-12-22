@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 85 | 1 | 6 | 60 | 86 |
-| all | 0 | 143 | 8 | 8 | 232 | 151 |
+| general | 0 | 87 | 1 | 6 | 60 | 88 |
+| all | 0 | 145 | 8 | 8 | 232 | 153 |
 
 ## Dispatch
 
@@ -165,6 +165,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3212** `general` open, M: Duplicating a note blocks the page for a second and a half on a slow computer. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/entry-menu.js:448 fillEntryMenu.duplicate; long tasks 1,526 ms at 4x CPU, 4.9 s to quiet on 2,000 notes
 - [ ] **L-general-3213** `general` open, M: The first open of a board of 150 cards holds the page for 0.3 s in one step on a slow computer (1.5 s in all, half of it the Library's own idle warm). From hub 13 speed worker, 2026-12-22 (audit 1222 c3, row 35). Evidence: frontend/js/whiteboard.js:1406 openWhiteboardBoard draws every card, then wbRestoreOrFrameBoard lays them all out to frame them, in one task: 272 to 317 ms at 4x CPU, 63 ms unthrottled. The cards outside the frame could be built after the first paint
 - [ ] **L-general-3214** `general` open, M: Graph's first visit paints 2,000 notes whole twice on a slow computer, about 0.55 s each. From hub 13 speed worker, 2026-12-22 (audit 1222 c3, row 35). Evidence: frontend/js/graph-canvas-pane.js:415 gcRevealAfterBalance shows the map while gcSeatStart is still seating its names, whose end draws it again. Holding the reveal for the seating and the layout's end was tried: one paint in 2 runs of 6 at 4x, and the map showed 0.6 s later unthrottled, so it was not kept. Fetching the bundle in idle is ruled out by L-general-154, and is not the cost: no task held a script's parse
+- [ ] **L-general-3500** `general` open, M: Atlas on "Motion at rest: Always alive" (or mains) costs the main thread 433 to 676 ms of every second at idle at 4x CPU, against 5 to 80 when still (the default): 12.8 style passes a second over about 60 running animations (120 ms/s), 12 commits (148 ms/s), the morph's step (42 ms/s). The lite set does not engage, since the pacer keeps the frames between beats fast. One shared beat for the pacer, the morph and the tail, with no loop dropped, is the shape of a fix. From the owner's lag log, 2026-12-22 (w-lag-1222). Evidence: scratch traces at 1280x752, 2x, 4x CPU, Graph at rest, 2026-12-22
+- [ ] **L-general-3501** `general` open, S: Picking up and dropping an object restyles the whole page once each (about 800 elements): `html.obj-dragging body *` sets the cursor and user-select on every element. A narrower rule must keep the grabbing cursor over buttons and fields. From the owner's lag log, 2026-12-22 (w-lag-1222). Evidence: objmove-lazy.css, the html.obj-dragging rules
 - [ ] **L-general-3191** `general` open, L: Sync carries no recordings, chats, contacts or goals; the last-synced line only counts them. Reminders and saved links travel since 2026-12-22 (`entry/sync_rows.py`; a new kind is one `Kind` in `sync_kinds.py`). From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:13, 4 kinds
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap

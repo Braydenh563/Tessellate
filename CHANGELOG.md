@@ -92,6 +92,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Notebook constellation: a notebook with one category gets the whole sky, its oldest note on the left and its newest on the right.
 - Notebook constellation: Save PNG is 3200 pixels wide, enough to print.
 - Notebook constellation: Space looks closer at a category from the keyboard, and back.
+- A key pressed on another tab no longer waits for a hidden code file to be measured (134 to 320 ms a key in the owner's log).
+- Making the window shorter no longer redraws the dashboard's constellation and the graph's colours; only the density changes.
+- Settings, Account keeps its last facts while it asks again, instead of flashing grey rows on each visit.
+- Tabs, Settings panes and Library subtabs open with less work: a hidden page's sizes are no longer thrown away and written again on every visit, which restyled the whole page two or three times a press.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

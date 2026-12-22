@@ -7666,7 +7666,7 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
     # the arrows come with the fade, and only for the class
     fade = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
     sync = fade.split("function syncEdgeFade(", 1)[1].split("\n}\n", 1)[0]
-    assert 'bar.matches(".scroll-row")' in sync and "scrollRowArrows(bar, hidden > 1)" in sync
+    assert 'bar.matches(".scroll-row")' in sync and "scrollRowArrows(bar, hidden > 1" in sync
     # the arrows are a lazy file the first overflowing row fetches (`lazyScript`), not boot's weight
     assert 'lazyScript("/js/scroll-row.js")' in sync
     arrows = (ROOT / "frontend" / "js" / "scroll-row.js").read_text(encoding="utf-8")
@@ -9018,9 +9018,9 @@ def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
     block = block[: block.index("observeSize(panel, { read: panelRead, write: panelWrite });")]
     read, write = block.split("const panelWrite = ", 1)
     assert "offsetTop" in read and "borderBoxSize" in read
-    for writes in ("setProperty", "classList", "dispatchEvent", ".style."):
+    for writes in ("setProperty", "observeSize.vars", "classList", "dispatchEvent", ".style."):
         assert writes not in read, f"the read half writes ({writes})"
-    assert "setProperty" in write and 'classList.toggle("wb-rail-wrapped"' in write
+    assert "observeSize.vars(" in write and 'classList.toggle("wb-rail-wrapped"' in write
     menus = frontend_text("whiteboard-menus.js")
     assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
     assert "wb-panel-resize" not in menus + pan
