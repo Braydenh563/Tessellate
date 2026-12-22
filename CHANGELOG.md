@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: one failed refresh no longer empties the Images or Files gallery (the rows it had stay, and a first look that fails in part says so), and a bulk tag the server refuses keeps the tag sheet and the words typed in it.
 - Ask on a phone: the end of a long question stops before the Clear button instead of running under it, and Stop before the first word leaves no blank card.
 - Chat on a phone: the Chats sheet shows as many chats as fit and the link to all of them; it showed two over an empty sheet.
 - Chat and Ask: a pasted link or a long word wraps inside its bubble on a phone; it ran out of it and was cut off.
