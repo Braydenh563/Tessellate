@@ -13,19 +13,17 @@ import re
 
 from sqlalchemy import select
 
+from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"doc_append", "doc_replace"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
-_Q = "[“\"]?"
-_QE = "[”\"]?"
 _D = r"(?:the\s+|my\s+)?(?P<name>.+?)\s+(?:document|doc)"
-_ADD = lazy_compile(rf"{_LEAD}(?:add|append)\s+{_Q}(?P<text>.+?){_QE}\s+(?:to|onto|at the end of)\s+{_D}\W*$", re.I)
+_ADD = lazy_compile(rf"{ACT_LEAD}(?:add|append)\s+{QUOTE_OPEN}(?P<text>.+?){QUOTE_CLOSE}\s+(?:to|onto|at the end of)\s+{_D}\W*$", re.I)
 _REPLACE = lazy_compile(
-    rf"{_LEAD}(?:replace|swap)\s+{_Q}(?P<old>.+?){_QE}\s+with\s+{_Q}(?P<new>.+?){_QE}\s+(?:in|on|throughout)\s+{_D}\W*$", re.I)
+    rf"{ACT_LEAD}(?:replace|swap)\s+{QUOTE_OPEN}(?P<old>.+?){QUOTE_CLOSE}\s+with\s+{QUOTE_OPEN}(?P<new>.+?){QUOTE_CLOSE}\s+(?:in|on|throughout)\s+{_D}\W*$", re.I)
 _CHANGE = lazy_compile(
-    rf"{_LEAD}(?:change|rewrite)\s+{_Q}(?P<old>.+?){_QE}\s+(?:to|into)\s+{_Q}(?P<new>.+?){_QE}\s+(?:in|on|throughout)\s+{_D}\W*$", re.I)
+    rf"{ACT_LEAD}(?:change|rewrite)\s+{QUOTE_OPEN}(?P<old>.+?){QUOTE_CLOSE}\s+(?:to|into)\s+{QUOTE_OPEN}(?P<new>.+?){QUOTE_CLOSE}\s+(?:in|on|throughout)\s+{_D}\W*$", re.I)
 _MAX = 4000
 
 

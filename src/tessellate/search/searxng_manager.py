@@ -48,6 +48,7 @@ import threading
 import time
 from pathlib import Path
 
+from tessellate.core.extras_pip import NOT_A_REASON
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.search import websearch
@@ -309,21 +310,6 @@ def _port_clash(output: str) -> bool:
     return any(mark in lowered for mark in _PORT_CLASH_MARKS)
 
 
-# Lines that are never the reason something failed, however last they are.
-#
-# Reported with a screenshot: "Couldn't install SearXNG: [notice] To update,
-# run: …python.exe -m pip install --upgrade pip". That notice is pip's parting
-# advice, it is printed on almost every run, and it is always the last line, 
-# so taking the last line meant reporting it instead of the actual failure,
-# every single time an install went wrong. The user is then sent to fix pip,
-# which was never the problem.
-_NOT_A_REASON = (
-    "[notice]",
-    "to update, run",
-    "you should consider upgrading",
-    "warning: you are using pip version",
-)
-
 
 def _program(args: list[str]) -> str:
     """The name of the program a command runs ("docker"), not its full path."""
@@ -363,7 +349,7 @@ def _reason(result: subprocess.CompletedProcess, sentence: str) -> str:
     useful = [
         line
         for line in lines
-        if not any(marker in line.lower() for marker in _NOT_A_REASON)
+        if not any(marker in line.lower() for marker in NOT_A_REASON)
     ]
     if not useful:
         return sentence

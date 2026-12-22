@@ -58,8 +58,10 @@ import os
 import threading
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
+
+from tessellate.core import clock
 
 logger = logging.getLogger("tessellate.jobstore")
 
@@ -554,8 +556,7 @@ def _standing_lease(row, now) -> tuple[bool, float | None]:  # noqa: ANN001
     if row.owner == OWNER:
         return True, None
     lease_until = row.lease_until
-    if lease_until is not None and lease_until.tzinfo is None:
-        lease_until = lease_until.replace(tzinfo=timezone.utc)
+    lease_until = clock.aware_utc(lease_until)
     if lease_until is not None and lease_until > now:
         return True, (lease_until - now).total_seconds()
     return False, None

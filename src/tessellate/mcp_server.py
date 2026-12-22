@@ -44,7 +44,7 @@ from contextvars import ContextVar
 from typing import TextIO
 
 from tessellate.ai import tools, wiring
-from tessellate.core import deps, egress
+from tessellate.core import deps, egress, first_line
 
 wiring.register()
 logger = logging.getLogger(__name__)
@@ -270,7 +270,7 @@ def _run_tool(name: str, arguments: dict) -> dict:
 
 
 def _first_line(text: str, limit: int = 80) -> str:
-    line = next((row.strip() for row in str(text).splitlines() if row.strip()), "")
+    line = first_line.of(text)
     line = line.lstrip("#").strip()
     return line[:limit] or "Untitled note"
 
@@ -627,7 +627,7 @@ def skill_md(command: list[str], data_dir: str) -> str:
     import shlex
 
     rows = "\n".join(
-        f"- `{spec.name}`: {spec.description.strip().splitlines()[0]}" for spec in offered_tools()
+        f"- `{spec.name}`: {first_line.of(spec.description)}" for spec in offered_tools()
     )
     #: Shell-quoted, not wrapped in double quotes: a `"`, `$` or backtick in
     #: the folder or the interpreter's path broke out of them (review).

@@ -72,7 +72,7 @@ _WHITESPACE_RUN = lazy_compile(r"\s+")
 _NAMED_NOTES = lazy_compile(
     r"\b[Nn]otes?\s{1,3}#?(\d{1,2}(?:(?:\s{0,3},\s{0,3}(?:and\s{1,3})?|\s{1,3}and\s{1,3}|\s{0,3}&\s{0,3})#?\d{1,2}){0,9})"
 )
-_BRACKET_NUMBER = lazy_compile(r"\[(\d{1,2})\]")
+CITED = lazy_compile(r"\[(\d{1,2})\]")
 _DIGITS = lazy_compile(r"\d{1,2}")
 
 #: **How long a passage is** (CHAT_PLAN decision 2). Forty words is about two
@@ -522,7 +522,7 @@ class SentenceGrounder:
         numbers: list[int] = []
         for match in _NAMED_NOTES.finditer(sentence):
             numbers.extend(int(d) for d in _DIGITS.findall(match.group(1)))
-        numbers.extend(int(d) for d in _BRACKET_NUMBER.findall(sentence))
+        numbers.extend(int(d) for d in CITED.findall(sentence))
         return [
             self._by_number[n] for n in dict.fromkeys(numbers) if n in self._by_number
         ]

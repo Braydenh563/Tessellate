@@ -452,7 +452,7 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
 
 .clock-time {
   font-size: calc(var(--text-display) * 1.4);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   white-space: nowrap;
@@ -596,7 +596,7 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   margin: 0;
   padding-block: var(--space-4);
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .clock-empty,
@@ -722,7 +722,7 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
 
 .clock-alarm-time {
   font-size: var(--text-display);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -793,7 +793,7 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
 
 .clock-laps tr.is-fastest td:nth-child(2),
 .clock-laps tr.is-slowest td:nth-child(2) {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .clock-laps tr.is-fastest .clock-lap-mark {
@@ -880,7 +880,8 @@ li.clock-alarm-row > label.clock-switch.check-row:is(:hover, :has(:focus-visible
    alarms listed the form is behind New alarm, and open it takes the list's place, so Set alarm is in view. */
 .clock-alarm-new,
 .dash-body .has-alarms > .clock-alarm:not(.is-open),
-.dash-body .has-alarms:has(> .is-open) > .clock-list, .dash-body .has-alarms:has(> .is-open) > .clock-alarm-new {
+.dash-body .has-alarms:has(> .is-open) > .clock-list,
+.dash-body .has-alarms:has(> .is-open) > .clock-alarm-new {
   display: none;
 }
 .dash-body .has-alarms > .clock-alarm-new {

@@ -21,13 +21,18 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import NUMBERS
+from tessellate.core import clock
 from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
+from tessellate.core.listing import listed
+from tessellate.core.note_marks import NOTE_TARGET
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
+from tessellate.core.calendar_words import MONTHS_LOWER, day_said
 
 #: The person is asking about their own doings.
 _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
@@ -75,7 +80,6 @@ _KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "
 #: What "what did I finish" reads with no kind named: reminders, goals and their steps ticked off.
 _DONE_KINDS = frozenset({"reminder", "goal", "step"})
 _LIMIT = 30
-_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
 
 @dataclass
@@ -210,8 +214,7 @@ def _local(at: datetime | None, zone) -> datetime | None:  # noqa: ANN001
     """A stored instant (UTC) on the person's clock, without its offset."""
     if at is None:
         return None
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+    at = clock.aware_utc(at)
     return at.astimezone(zone).replace(tzinfo=None)
 
 
@@ -408,7 +411,7 @@ def _span(start: date, end: date, today: date) -> str:
 
 
 def _say_day(day: date, today: date) -> str:
-    return realise.localised_days(f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}")
+    return realise.localised_days(day_said(day, today))
 
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
@@ -416,11 +419,10 @@ _ARTICLE = {"note": "the note", "document": "the document", "board": "the board"
             "goal": "the goal", "step": "the step", "image": "the image", "file": "the file", "recording": "the recording"}
 #: An upload is added, not made.
 _ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
-_COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 def _n(count: int) -> str:
-    return _COUNT[count] if count < len(_COUNT) else str(count)
+    return NUMBERS[count] if count < len(NUMBERS) else str(count)
 
 
 def _clause(doing: str, kind: str, said: str) -> str:
@@ -492,7 +494,7 @@ def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
             said = "added" if doing == "made" and kinds[doing] <= set(_ADDED) else word
             parts.append(f"{said} {_n(distinct)} {noun}{times}")
     if len(parts) > 1:
-        return ", ".join(parts[:-1]) + " and " + parts[-1]
+        return listed(parts)
     return parts[0] if parts else ""
 
 
@@ -536,11 +538,8 @@ def _filtered(rows: list[_Event], asked: Asked) -> list[_Event]:
 def _head(asked: Asked, today: date) -> str:
     when = _window_said(asked)
     #: "In October (1 to 31 October)" says the month twice: a window that names its month needs no span.
-    named = any(m in (asked.phrase or "").lower() for m in _MONTH_NAMES)
+    named = any(m in (asked.phrase or "").lower() for m in MONTHS_LOWER)
     return f"{when[:1].upper()}{when[1:]}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
-
-
-_NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
 
 
 _HEADING = re.compile(r"^\s*#{1,6}\s")
@@ -578,7 +577,7 @@ def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
     from tessellate.ai import composer_read
     from tessellate.core.database import Entry
 
-    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))}
+    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := NOTE_TARGET.search(r[3]))}
     contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(set(found.values())))).all()) if found else {}
     said: dict[str, str] = {}
     for key, ident in found.items():
@@ -609,7 +608,7 @@ def _named_on(session: Session, day: date) -> list[str]:
     from tessellate.ai import composer_ahead, composer_read
     from tessellate.core.database import LIKE_ESCAPE, Entry
 
-    month = _MONTH_NAMES[day.month - 1]
+    month = MONTHS_LOWER[day.month - 1]
     like = [f"%{day.day} {month}%", f"%{day.day:02d} {month}%", f"%{month} {day.day}%", f"%{day.isoformat()}%"]
     entries = session.scalars(
         select(Entry).where(
@@ -701,14 +700,14 @@ def _theme_names(links: list[str], cap: int) -> str:
     more = len(links) - len(shown)
     if more:
         return ", ".join(shown) + f" and {_n(more)} more"
-    return ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else shown[0]
+    return listed(shown)
 
 
 def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
     """The made notes of `rows` as theme lines, or None when they are too few or no two share a theme."""
     from tessellate.core.database import Entry
 
-    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))]
+    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := NOTE_TARGET.search(r[3]))]
     if len(made) < _THEME_MIN_NOTES:
         return None
     contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_({i for _l, i in made}))).all())

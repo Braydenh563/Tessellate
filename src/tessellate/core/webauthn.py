@@ -37,7 +37,6 @@ from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 
 ES256 = -7
 RS256 = -257
-ALGORITHMS = (ES256, RS256)
 
 _UP = 0x01  # user present
 _UV = 0x04  # user verified (Windows Hello's face, finger or PIN)

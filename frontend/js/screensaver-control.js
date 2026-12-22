@@ -1,0 +1,308 @@
+// screensaver-control.js: the screensaver's one record and its one way in, `screensaverDo` (L-general-3386; the owner,
+// 2026-12-22: "more ways to be able to toggle and modify and manage it"). The shortcut, the palette, Find anything, the
+// App menu, the lock screen, Settings, a sentence in the chat and the AI's own tool all call it. Lazy: fetched when the
+// lock screen has stood a while, at the first start by hand, or soon after the app opens when something was chosen.
+//
+// The record is one object under the key `screensaver` on this device; only what differs from `USUAL` is kept, so the
+// usual settings keep no key. The scenes themselves are screensaver.js.
+(() => {
+  const KEY = "screensaver";
+  const SKY = "screensaver-sky";
+  const NOW = "screensaver-now";
+  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual" };
+  const CHOICES = {
+    scene: ["home", "still", "sky", "clock"],
+    where: ["lock", "open"],
+    hour: ["auto", "dawn", "day", "dusk", "night"],
+    who: ["current", "atlas", "me"],
+    colours: ["look", "night"],
+    moves: ["calm", "usual", "lively"],
+  };
+  //: Minutes: the wait before it starts (never 0), and until it dims (0 is never).
+  const MINUTES = { wait: [1, 60], dim: [0, 60] };
+
+  const byId = (id) => document.getElementById(id);
+  const lockMode = () => {
+    const lock = byId("lock-overlay");
+    return !lock || lock.classList.contains("hidden") ? "" : lock.dataset.mode;
+  };
+  const locked = () => lockMode() === "unlock";
+  //: Lock is offered once a password exists, which is what shows the bar's own button.
+  const canLock = () => byId("lock-btn")?.classList.contains("hidden") === false;
+
+  function fits(key, value) {
+    if (MINUTES[key]) return Number.isInteger(value) && value >= MINUTES[key][0] && value <= MINUTES[key][1];
+    return CHOICES[key] ? CHOICES[key].includes(value) : typeof value === typeof USUAL[key];
+  }
+  const sound = (patch) => Object.fromEntries(Object.entries(patch || {}).filter(([key, value]) => key in USUAL && fits(key, value)));
+
+  //: What is chosen, whole. "off" and "still" are how the one row there was before this kept its choice.
+  function record() {
+    const plain = { off: { on: false }, still: { scene: "still" } }[prefs.get(KEY, "")];
+    return { ...USUAL, ...sound(plain || prefs.json(KEY, {})) };
+  }
+
+  function keep(next) {
+    const own = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== USUAL[key]));
+    if (Object.keys(own).length) prefs.set(KEY, JSON.stringify(own));
+    else prefs.remove(KEY);
+    if (next.scene !== "sky") prefs.remove(SKY);
+    arm();
+    document.dispatchEvent(new CustomEvent("screensaver-changed"));
+  }
+  function change(patch) {
+    const was = record();
+    const now = { ...was, ...sound(patch) };
+    keep(now);
+    return { was, now };
+  }
+
+  // --- when it starts by itself ------------------------------------------------
+  let last = Date.now();
+  let timer = 0;
+  let listening = false;
+  let shown = null;
+  const noted = () => { last = Date.now(); };
+  const HANDS = ["keydown", "pointerdown", "pointermove", "wheel", "touchstart"];
+  function listen(on) {
+    if (on === listening) return;
+    listening = on;
+    for (const type of HANDS) document[on ? "addEventListener" : "removeEventListener"](type, noted, { capture: true, passive: true });
+  }
+  //: Asked again when the wait is over: the lock may have come or gone meanwhile, so nothing has to watch it.
+  const mayStart = (rec) => rec.on && !shown && (locked() || (rec.where === "open" && !lockMode()));
+  function arm(since = 0) {
+    clearTimeout(timer);
+    timer = 0;
+    if (since) last = Date.now() - since;
+    const rec = record();
+    const waits = mayStart(rec);
+    listen(waits);
+    skyKeep(rec);
+    if (!waits) return;
+    timer = setTimeout(due, Math.max(1000, rec.wait * 60000 - (Date.now() - last)));
+  }
+  async function due() {
+    timer = 0;
+    const rec = record();
+    if (mayStart(rec) && Date.now() - last >= rec.wait * 60000 - 50) {
+      if (!(await busy())) return void start(false);
+      noted(); //: the wait counts again from when what was going on is over
+    }
+    arm();
+  }
+
+  // --- what it never covers ----------------------------------------------------
+  const seen = (sel) => [...document.querySelectorAll(sel)].some((el) => el.getClientRects().length > 0);
+  const recording = () => recordingLive() || window.toggleLiveCaptions?.on?.() === true || window.toggleDictation?.on?.() === true;
+  const presenting = () => seen(".wb-presenting");
+  const playing = () => [...document.querySelectorAll("audio, video")].some((clip) => !clip.paused && !clip.ended) || window.speechSynthesis?.speaking === true || window.speakNatural?.playing?.() === true;
+  const timing = () => window.utilityOps?.timing?.() === true || window.renderFocusTimerWidget?.running?.() === true || seen("#wb-timer-bar:not(.hidden)");
+  const asking = () => Boolean(activeOverlay()) || seen("dialog[open]:not([data-panel-min]), .modal-overlay:not(.hidden):not([data-panel-min])");
+  function writing() {
+    const at = document.activeElement;
+    const open = at?.matches?.("textarea, input:not([type]), input[type=text]") && at.id !== "doc-editor" && at.value !== at.defaultValue;
+    return hasUnsavedWork() || chatMidStream() || open || seen(".row-editor.is-dirty");
+  }
+  //: A box with words in it on the page being looked at; a search is not writing.
+  const typed = (el) => el.getClientRects().length > 0 && !/search|query|find/.test(el.id);
+  //: Why it may not start by itself now, "" when it may. The lock screen has only its own window to ask about.
+  async function busy() {
+    if (document.hidden) return "hidden";
+    if (locked()) return "";
+    const why = Object.entries({ writing, recording, presenting, playing, timing, asking }).find(([, now]) => now());
+    if (why) return why[0];
+    return (await typedWords("typed")).some(typed) ? "writing" : "";
+  }
+
+  // --- starting and ending -----------------------------------------------------
+  let opening = false;
+  const refusal = () => (recording() ? "Not while something is being recorded." : presenting() ? "Not while you are presenting." : "");
+  //: Locks first, when that is chosen: the lock starts the page afresh, and the lock screen then starts the scene at once.
+  async function lockFirst() {
+    sessionStorage.setItem(NOW, "1");
+    await lockNow();
+    return true;
+  }
+  async function start(byHand = true) {
+    if (shown || opening || (lockMode() && !locked())) return Boolean(shown);
+    const no = byHand && !locked() ? refusal() : "";
+    if (no) return void toast(`The screensaver didn't start. ${no}`);
+    const rec = record();
+    if (rec.lock && canLock() && !lockMode()) return lockFirst();
+    opening = true;
+    const from = last;
+    try {
+      await screensaverScene.ready(rec);
+    } finally {
+      opening = false;
+    }
+    //: Somebody came back, or the lock went, while the scene's files were on their way.
+    if ((!byHand && last !== from) || (lockMode() && !locked())) return void arm();
+    show(rec);
+    return true;
+  }
+
+  function show(rec) {
+    clearTimeout(timer);
+    listen(false);
+    const layer = document.createElement("div");
+    layer.className = "screensaver";
+    layer.tabIndex = -1;
+    for (const [name, value] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", "Screensaver"]]) layer.setAttribute(name, value);
+    const hint = document.createElement("p");
+    hint.className = "screensaver-hint muted";
+    hint.setAttribute("role", "status");
+    layer.append(hint);
+    const lock = locked() ? byId("lock-overlay") : null;
+    const focus = document.activeElement;
+    document.body.appendChild(layer);
+    //: Above an open dialog too: the browser's own top layer, where the page's stacking order does not reach.
+    if (layer.showPopover) {
+      layer.popover = "manual";
+      layer.showPopover();
+    }
+    lock?.setAttribute("inert", "");
+    layer.focus({ preventScroll: true });
+    shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec, { byLock: Boolean(lock) }) };
+    //: Written once the line is on the page, so a screen reader hears it.
+    afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to ${lock ? "unlock" : "go back"}`; });
+    shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);
+    if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
+    letGo(); //: what was left of the press that ended the last one, or its timer would take these away
+    for (const type of TAKEN) window.addEventListener(type, onInput, { capture: true, passive: false });
+  }
+  //: Dimmed, nothing moves any more: it may be left on all night.
+  function rest() {
+    shown.layer.classList.add("is-dim");
+    shown.scene.rest();
+  }
+
+  function end() {
+    if (!shown) return;
+    const { layer, lock, focus, scene, quiet, dim } = shown;
+    shown = null;
+    clearTimeout(quiet);
+    clearTimeout(dim);
+    scene.stop();
+    layer.remove();
+    lock?.removeAttribute("inert");
+    //: A lock that came down under the scene (idle too long) has its own field.
+    const before = focus?.isConnected && focus !== document.body && (!locked() || byId("lock-overlay").contains(focus)) ? focus : null;
+    const back = before || (locked() ? byId("lock-password") : null);
+    if (back && document.activeElement !== back) back.focus({ preventScroll: true });
+    noted();
+    arm();
+  }
+
+  // --- any key, press or touch ends it, and does nothing else ------------------
+  //: Taken at the window before anything under the scene hears of it. A press ends it when it is let go, so its click
+  //: has nothing to land on; what is left of the press or the held key (`after`) goes the same way.
+  const TAKEN = ["keydown", "keypress", "keyup", "beforeinput", "pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mouseup", "click", "auxclick", "dblclick", "contextmenu", "wheel", "touchstart", "touchmove", "touchend"];
+  const STILL_MS = 1500; // the hand that started it is still on the mouse
+  const NUDGE_PX = 12;
+  let after = null;
+  const letGo = () => {
+    clearTimeout(after?.timer);
+    after = null;
+    for (const type of TAKEN) window.removeEventListener(type, onInput, { capture: true });
+  };
+  function finish(left) {
+    end();
+    after = { ...left, at: Date.now() };
+    letGoSoon();
+  }
+  //: A held key goes on until it is let go; a spinning wheel has a second at most.
+  function letGoSoon() {
+    clearTimeout(after.timer);
+    after.timer = setTimeout(letGo, after.key ? 1500 : Math.min(400, Math.max(0, 1200 - (Date.now() - after.at))));
+  }
+  //: Whether this event still belongs to the press or key that ended it.
+  function leftOver(event) {
+    //: A chord ends it by its first key (Alt); the rest of the chord is the same press, or the start's own keys would start it again.
+    if (event.type.startsWith("key") || event.type === "beforeinput") return Boolean(after.key) && (event.repeat || event.type !== "keydown" || (/^(Alt|Shift|Control|Meta)$/.test(after.key) && event.getModifierState(after.key)));
+    return !after.key && event.type !== "pointerdown";
+  }
+  function moved(event) {
+    if (shown.pressed) return;
+    if (Date.now() - shown.at < STILL_MS || !shown.from) shown.from = [event.clientX, event.clientY];
+    else if (Math.hypot(event.clientX - shown.from[0], event.clientY - shown.from[1]) >= NUDGE_PX) finish({});
+  }
+  //: What each event does while the scene is up; the ones not named are only taken.
+  const ENDS = {
+    keydown: (event) => event.repeat || finish({ key: event.key }),
+    pointerdown: () => { shown.pressed = true; },
+    pointerup: () => shown.pressed && finish({}),
+    pointercancel: () => shown.pressed && finish({}),
+    click: () => Date.now() - shown.at > 300 && finish({}), // pressed by an assistive tool: no pointer before it
+    wheel: () => finish({}),
+    pointermove: moved,
+  };
+  function onInput(event) {
+    if (!shown && !leftOver(event)) return void (event.type === "pointermove" || letGo());
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (shown) ENDS[event.type]?.(event);
+    else if (event.type === "keyup" && event.key === after.key) letGo();
+    else letGoSoon();
+  }
+
+  // --- the notebook constellation ----------------------------------------------
+  //: The lock screen cannot ask for the notes, so the sky's shape is kept while that scene is chosen: numbers only (how
+  //: long, linked to which, each category's colour), never a word, a name or a date. Taken again twice a day.
+  async function skyKeep(rec) {
+    if (rec.scene !== "sky" || lockMode() || Date.now() - (prefs.json(SKY, {}).at || 0) < 12 * 3600000) return;
+    await ensureModule("dashArt");
+    const notes = await apiJson("/insights/sky", { silent: true }).catch(() => null);
+    if (!notes || record().scene !== "sky") return;
+    const spot = new Map(notes.map((note, i) => [note.id, i]));
+    const names = [...new Set(notes.map((note) => note.category))];
+    prefs.set(SKY, JSON.stringify({
+      at: Date.now(),
+      hues: names.map((name) => ((Math.round(dashArtStill.hue(name)) % 360) + 360) % 360),
+      stars: notes.map((note) => [names.indexOf(note.category), note.length, note.links.map((id) => spot.get(id)).filter((i) => i !== undefined)]),
+    }));
+    document.dispatchEvent(new CustomEvent("screensaver-changed"));
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (shown) shown.scene.wake(!document.hidden);
+    else if (!document.hidden) noted();
+  });
+
+  const ACTS = {
+    read: record,
+    set: change,
+    start: () => start(true),
+    end,
+    //: Everything as it was made, handing back what it was so the caller can offer it again.
+    reset: () => change(USUAL).was,
+    settings: () => revealFeature("set-screensaver"),
+    //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
+    asked: (patch) => {
+      if (patch?.start) return start(true).then(() => [patch, patch]);
+      const { was, now } = change(patch?.reset ? USUAL : patch);
+      if (patch?.reset) return [was, now];
+      const only = (rec) => Object.fromEntries(Object.keys(patch || {}).filter((key) => key in USUAL).map((key) => [key, rec[key]]));
+      return [only(was), only(now)];
+    },
+    //: `since`: how long the lock screen has already stood. A start that locked first left its mark.
+    arm: (since) => {
+      const now = locked() && sessionStorage.getItem(NOW);
+      if (now) sessionStorage.removeItem(NOW);
+      return now ? start(true) : arm(since);
+    },
+    canLock,
+    //: Lock's own menu, at its button.
+    menu: (at) => {
+      const box = at.getBoundingClientRect();
+      const rows = [
+        { label: "ph:lock Lock now", run: lockNow },
+        { label: "ph:moon-stars Start screensaver", run: () => start(true) },
+        { label: "ph:sliders-horizontal Screensaver settings", run: ACTS.settings },
+      ];
+      openMenuAtPoint(rows, "Lock and screensaver", box.right, box.bottom, at);
+    },
+  };
+  Object.assign(window, { screensaverDo: (act, value) => ACTS[act](value) });
+})();

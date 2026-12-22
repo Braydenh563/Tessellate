@@ -161,22 +161,7 @@ function manageBookmarkGroups() {
   const list = document.createElement("div");
   list.className = "bookmark-groups-list";
 
-  const returnFocus = document.activeElement;
-  let settled = false;
-  const close = () => {
-    if (settled) return;
-    settled = true;
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    }
-  };
+  const { close, open } = dialogLife(overlay);
 
   const paint = () => {
     list.replaceChildren();
@@ -243,9 +228,7 @@ function manageBookmarkGroups() {
 
   card.append(dialogHead("Manage folders", close), blurb, list, footer);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, close);
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   card.querySelector("button")?.focus();
 }
 

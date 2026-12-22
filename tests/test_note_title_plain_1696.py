@@ -63,6 +63,7 @@ def _run(expression: str):
         _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
+        _grab(r"^const wikiLinks = \{.*?^\};\n", "wikiLinks"),
         _grab(r"^function notePreviewText\(content\) \{.*?^\}\n", "notePreviewText"),
         _grab(r"^function flattenNoteMarkdown\(md\) \{.*?^\}\n", "flattenNoteMarkdown"),
         _grab(r"^function clipText\(text, limit\) \{.*?^\}\n", "clipText"),

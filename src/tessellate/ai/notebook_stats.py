@@ -43,14 +43,17 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
+from tessellate.core import first_line
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
-from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.listing import listed
+from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, UNCATEGORISED, utcnow, writes
 from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -353,8 +356,7 @@ def _a_note_is_named(text: str, session: Session) -> bool:
     if not re.fullmatch(r"stat(?:istic)?s", word):
         return False
     for (content,) in session.execute(_visible(select(Entry.content))).all():
-        first = next((ln for ln in str(content or "").splitlines() if ln.strip()), "")
-        if first.lstrip("# ").strip().lower() == word:
+        if first_line.unmarked(content).strip().lower() == word:
             return True
     return False
 
@@ -457,7 +459,7 @@ def _bottom_categories(session: Session) -> StatAnswer:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
     low = min(n for _, n in rows)
     names = sorted(name for name, n in rows if n == low)
-    where = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    where = listed(names)
     return StatAnswer(
         "categories",
         f"The fewest notes, {low}, {'sits' if len(names) == 1 else 'sit'} in {where}.",
@@ -695,7 +697,7 @@ def _most_linked(session: Session) -> StatAnswer:
             continue  # binned or private since the link was made
         facts.append(
             {
-                "label": (row.content or "").strip().split("\n")[0][:60],
+                "label": first_line.of(row.content)[:60],
                 "count": counts[entry_id],
                 "id": row.id,
             }
@@ -727,14 +729,13 @@ def _orphans(session: Session) -> StatAnswer:
 
 #: Written out rather than computed from the locale: this string is spoken back
 #: to the user, and `%A` would follow the *server's* locale rather than theirs.
-_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
 def _busiest(session: Session) -> StatAnswer:
     rows = session.scalars(_visible(select(Entry.created_at))).all()
     if not rows:
         return StatAnswer("busiest", "There are no notes to look at yet.")
-    days = Counter(_WEEKDAYS[value.weekday()] for value in rows if value)
+    days = Counter(WEEKDAYS[value.weekday()] for value in rows if value)
     hours = Counter(value.hour for value in rows if value)
     day, day_n = days.most_common(1)[0]
     hour, _ = hours.most_common(1)[0]
@@ -1089,7 +1090,7 @@ def _coverage_parts(session: Session) -> tuple[list, list, list]:
         _visible(select(Category.name, func.count(Entry.id)).join(Category, Category.id == Entry.category_id).group_by(Category.name))
         .order_by(func.count(Entry.id).desc())
     ).all()
-    areas = [(name, n) for name, n in areas if name and name != "Uncategorised"][:6]
+    areas = [(name, n) for name, n in areas if name and name != UNCATEGORISED][:6]
     tags = Counter(tag for raw in session.scalars(_visible(select(Entry.tags))).all() for tag in set(_tags_of(raw)))
     top_tags = tags.most_common(6)
     return areas, top_tags, ([] if areas or top_tags else _common_words(session))
@@ -1160,7 +1161,7 @@ def _general_stats(session: Session) -> StatAnswer:
     months = Counter((value.year, value.month) for value in made)
     if len(months) > 1:
         (year, month), n = months.most_common(1)[0]
-        labelled.append(f"Your busiest month was {_MONTHS[month - 1]}{'' if year == made[-1].year else f' {year}'}, with {_plural(n, 'note')}.")
+        labelled.append(f"Your busiest month was {MONTHS[month - 1]}{'' if year == made[-1].year else f' {year}'}, with {_plural(n, 'note')}.")
     labelled.append(f"You also have {_plural(doc_total, 'document')} and {_plural(distinct_tags, 'distinct tag')}.")
     offer = {"kind": "open", "label": "Open Statistics for the full picture?", "surface": "statistics"}
     return StatAnswer(
@@ -1178,7 +1179,6 @@ def _general_stats(session: Session) -> StatAnswer:
     )
 
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
 def _span_words(made: list[datetime]) -> str:
@@ -1187,9 +1187,9 @@ def _span_words(made: list[datetime]) -> str:
         return ""
     first, last = made[0], made[-1]
     if first.date() == last.date():
-        return f", all from {first.day} {_MONTHS[first.month - 1]}"
+        return f", all from {first.day} {MONTHS[first.month - 1]}"
     year = first.year != last.year
-    said = [f"{d.day} {_MONTHS[d.month - 1]}{f' {d.year}' if year else ''}" for d in (first, last)]
+    said = [f"{d.day} {MONTHS[d.month - 1]}{f' {d.year}' if year else ''}" for d in (first, last)]
     return f", {said[0]} to {said[1]}"
 
 
@@ -1218,7 +1218,6 @@ def _month_keys(now: datetime, months: int = GROWTH_MONTHS) -> list[str]:
 
 #: The growth chart's range: the last 3 months, the last year, or since the
 #: first note (capped, so a decade of notes is still one chart).
-GROWTH_RANGES = ("3", "12", "all")
 GROWTH_ALL_MAX = 240
 
 

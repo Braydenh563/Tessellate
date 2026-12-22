@@ -17,14 +17,14 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import ask_claim, ask_focus, realise, recognise
+from tessellate.core.request_words import ASK_LEAD
 
-_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
 _END = r"[?.!\s]*$"
 _MORE = r"more|higher|bigger|larger|greater|dearer|pricier|over|above|longer|heavier|more expensive"
 _LESS = r"less|lower|smaller|fewer|cheaper|under|below|shorter|lighter|less expensive"
-_THAN = re.compile(rf"{_LEAD}(?:is|are|was|were|does|do|did)\s+(?P<what>.+?)\s+(?:cost(?:s|ing)?\s+)?(?P<way>more expensive|less expensive|{_MORE}|{_LESS})(?:\s+than)?\s+(?P<other>.+?){_END}", re.I)
-_WHICH = re.compile(rf"{_LEAD}(?:which|what)(?:\s+(?:one|\w+))??\s+(?:is|was|costs?|are)\s+(?:the\s+)?(?P<way>more expensive|less expensive|cheaper|cheapest|dearer|dearest|pricier|priciest|more|less|most expensive|least expensive|most|least)\s*[,:]?\s+(?:out of\s+|between\s+)?(?P<a>[^,?]+?),?\s+(?:or|and)\s+(?P<b>[^,?]+?){_END}", re.I)
-_TREND = re.compile(rf"{_LEAD}(?:is|are|has|have)\s+(?P<what>.+?)\s+(?:(?:been\s+)?(?:going|getting|gone|trending|coming|went|come|go)\s+)?(?P<way>up|down|higher|lower|rising|falling|dropping|dropped|risen|fallen|increasing|decreasing|increased|decreased){_END}", re.I)
+_THAN = re.compile(rf"{ASK_LEAD}(?:is|are|was|were|does|do|did)\s+(?P<what>.+?)\s+(?:cost(?:s|ing)?\s+)?(?P<way>more expensive|less expensive|{_MORE}|{_LESS})(?:\s+than)?\s+(?P<other>.+?){_END}", re.I)
+_WHICH = re.compile(rf"{ASK_LEAD}(?:which|what)(?:\s+(?:one|\w+))??\s+(?:is|was|costs?|are)\s+(?:the\s+)?(?P<way>more expensive|less expensive|cheaper|cheapest|dearer|dearest|pricier|priciest|more|less|most expensive|least expensive|most|least)\s*[,:]?\s+(?:out of\s+|between\s+)?(?P<a>[^,?]+?),?\s+(?:or|and)\s+(?P<b>[^,?]+?){_END}", re.I)
+_TREND = re.compile(rf"{ASK_LEAD}(?:is|are|has|have)\s+(?P<what>.+?)\s+(?:(?:been\s+)?(?:going|getting|gone|trending|coming|went|come|go)\s+)?(?P<way>up|down|higher|lower|rising|falling|dropping|dropped|risen|fallen|increasing|decreasing|increased|decreased){_END}", re.I)
 _UPWARD = frozenset("up higher rising risen increasing increased".split())
 _LOW = frozenset("less lower smaller fewer cheaper under below shorter lighter cheapest least".split())
 _FIGURE = re.compile(r"(?<![\w./])(?:(?P<sign>[£$€¥])\s?)?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:/(?P<n2>\d+(?:\.\d+)?))?(?![\w/])(?!\s?%)")
@@ -192,16 +192,20 @@ def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bo
     return f"{'Yes' if first else 'No'}. {ask_focus.opening(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
 
 
-def _days(sentence: str, now: datetime) -> list[tuple[int, date]]:
+#: "Rent goes up to $1,950 in January", written in December, is the January ahead.
+_TO_COME = re.compile(r"\b(?:will|goes (?:up|down)|rises to|drops to|increases to)\b", re.I)
+
+
+def _days(sentence: str, now: datetime, tense: str | None = None) -> list[tuple[int, date]]:
     """(where it is written, the day) of each date in a sentence, a range by its first day."""
-    spans = [(s.start, s.value[0] if isinstance(s.value, tuple) else s.value) for s in recognise.recognise(sentence, now=now) if s.rank == 0 and s.kind in ("date", "range")]
+    spans = [(s.start, s.value[0] if isinstance(s.value, tuple) else s.value) for s in recognise.recognise(sentence, now=now, tense=tense) if s.rank == 0 and s.kind in ("date", "range")]
     return [(at, d.date() if isinstance(d, datetime) else d) for at, d in spans if isinstance(d, date)]
 
 
-def _dated(sentence: str, now: datetime) -> list[tuple[date, Figure]]:
+def _dated(sentence: str, now: datetime, tense: str | None = None) -> list[tuple[date, Figure]]:
     """Each figure of a sentence with the day written beside it: "122/79 in December, was 128/82 in October", or the
     day before it where the sentence opens with one ("In October 128/82, in December 122/79")."""
-    days, figures = _days(sentence, now), _amounts(sentence, now)
+    days, figures = _days(sentence, now, tense), _amounts(sentence, now)
     if not days or not figures:
         return []
     edges = [f.at for f in figures]
@@ -224,7 +228,8 @@ def _readings(rows: list, about: list[str], written: dict[int, date], now: datet
     for note_id, content, title, sentence in rows:
         if not _holds(about, set(words(sentence)) | set(title)):
             continue
-        dated = _dated(sentence, now)
+        ahead = note_id in written and _TO_COME.search(sentence)
+        dated = _dated(sentence, datetime.combine(written[note_id], now.time()), "future") if ahead else _dated(sentence, now)
         if not dated and note_id in written and len(alone := _amounts(content, now)) == 1 and not _days(content, now):
             dated = [(written[note_id], figure) for figure in _amounts(sentence, now) if figure.value == alone[0].value]
         found += [(day, figure, sentence, note_id, content) for day, figure in dated]

@@ -17,23 +17,21 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"topic_rename", "topic_merge"})
 OWN_STEPS = frozenset({"rename_topic", "set_topic_edits"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
-_Q = "[“\"]?"
-_QE = "[”\"]?"
 _RENAME = (
-    lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?{_Q}(?P<old>.+?){_QE}\s+topic\s+(?:to|as)\s+{_Q}(?P<new>.+?){_QE}\W*$", re.I),
-    lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?topic\s+{_Q}(?P<old>.+?){_QE}\s+(?:to|as)\s+{_Q}(?P<new>.+?){_QE}\W*$", re.I),
-    lazy_compile(rf"{_LEAD}(?:call|name)\s+the\s+{_Q}(?P<old>.+?){_QE}\s+topic\s+{_Q}(?P<new>.+?){_QE}\W*$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:rename|retitle)\s+(?:the |my )?{QUOTE_OPEN}(?P<old>.+?){QUOTE_CLOSE}\s+topic\s+(?:to|as)\s+{QUOTE_OPEN}(?P<new>.+?){QUOTE_CLOSE}\W*$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:rename|retitle)\s+(?:the |my )?topic\s+{QUOTE_OPEN}(?P<old>.+?){QUOTE_CLOSE}\s+(?:to|as)\s+{QUOTE_OPEN}(?P<new>.+?){QUOTE_CLOSE}\W*$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:call|name)\s+the\s+{QUOTE_OPEN}(?P<old>.+?){QUOTE_CLOSE}\s+topic\s+{QUOTE_OPEN}(?P<new>.+?){QUOTE_CLOSE}\W*$", re.I),
 )
 _MERGE = (
-    lazy_compile(rf"{_LEAD}(?:merge|join|combine)\s+(?:the |my )?(?:topics?\s+)?{_Q}(?P<a>.+?){_QE}\s+(?:and|with|into)\s+(?:the |my )?{_Q}(?P<b>.+?){_QE}\s+topics?\W*$", re.I),
-    lazy_compile(rf"{_LEAD}(?:merge|join|combine)\s+(?:the |my )?{_Q}(?P<a>.+?){_QE}\s+topic\s+(?:and|with|into)\s+(?:the |my )?(?:topic\s+)?{_Q}(?P<b>.+?){_QE}\W*$", re.I),
-    lazy_compile(rf"{_LEAD}(?:merge|join|combine)\s+(?:the )?topics\s+{_Q}(?P<a>.+?){_QE}\s+(?:and|with)\s+{_Q}(?P<b>.+?){_QE}\W*$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:merge|join|combine)\s+(?:the |my )?(?:topics?\s+)?{QUOTE_OPEN}(?P<a>.+?){QUOTE_CLOSE}\s+(?:and|with|into)\s+(?:the |my )?{QUOTE_OPEN}(?P<b>.+?){QUOTE_CLOSE}\s+topics?\W*$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:merge|join|combine)\s+(?:the |my )?{QUOTE_OPEN}(?P<a>.+?){QUOTE_CLOSE}\s+topic\s+(?:and|with|into)\s+(?:the |my )?(?:topic\s+)?{QUOTE_OPEN}(?P<b>.+?){QUOTE_CLOSE}\W*$", re.I),
+    lazy_compile(rf"{ACT_LEAD}(?:merge|join|combine)\s+(?:the )?topics\s+{QUOTE_OPEN}(?P<a>.+?){QUOTE_CLOSE}\s+(?:and|with)\s+{QUOTE_OPEN}(?P<b>.+?){QUOTE_CLOSE}\W*$", re.I),
 )
 _NAME_CHARS = 80
 

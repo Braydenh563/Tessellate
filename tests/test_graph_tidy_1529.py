@@ -67,7 +67,7 @@ def test_the_switch_is_off_by_default_and_sent_to_the_worker():
     built = graph[graph.index("(function graphTidyRow() {") :]
     built = built[: built.index("\n})();\n")]
     assert 'box.id = "graph-tidy";' in built and "group.after(row)" in built and "checked" not in built
-    assert graph.index("(function graphTidyRow() {") < graph.index("graphRestoreSwitches();") < graph.index('$("graph-tidy")?.addEventListener')
+    assert graph.index("(function graphTidyRow() {") < graph.index("(function graphRestoreSwitches() {") < graph.index('$("graph-tidy")?.addEventListener')
     assert '"graph-tidy": false,' in graph
     assert '"graph-tidy"' in graph[graph.index("const GRAPH_STORED_OFF") :].split("\n", 1)[0]
     canvas = canvas_text()

@@ -16,13 +16,13 @@ from tessellate.ai import composer_subject, composer_verbuse, factgraph, realise
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
+from tessellate.core import note_marks
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
 _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going with|changed (?:my|our) mind|moves? to|moved to)\b", re.I)
 _CAPITAL = lazy_compile(r"\b[A-Z][a-z]{2,}\b")
 _SPLIT = lazy_compile(SENTENCE_END + r"\s+|\n+")
-_MARK = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
 #: Headings and boxed tasks are the note's shape and what is left, not what happened.
 _NOT_SAID = lazy_compile(r"^\s*(?:#|[-*+]\s+\[[ xX]\])")
 _CALENDAR = frozenset(
@@ -48,7 +48,7 @@ _RATING = lazy_compile(r"^\s*rat(?:ed|ing)\b", re.I)
 def _sentences(content: str) -> list[str]:
     out = []
     for part in _SPLIT.split(content or ""):
-        text = "" if _NOT_SAID.match(part) else _MARK.sub("", part).strip()
+        text = "" if _NOT_SAID.match(part) else note_marks.LIST_MARK.sub("", part).strip()
         if text:
             out.append(text)
     return out
@@ -146,8 +146,6 @@ def most_filed(ranked: list[tuple[str, int]]) -> list[tuple[str, int]]:
     return ranked[:1] if ranked[0][1] > ranked[1][1] else []
 
 
-_NOTE_ID = lazy_compile(r"\(#/notes/(\d+)\)")
-
 
 def recap_lead(session, rows: list, said: str, themed: bool) -> list[str]:  # noqa: ANN001
     """"summarise this month" said a log of reminders set: the recap's rows
@@ -160,7 +158,7 @@ def recap_lead(session, rows: list, said: str, themed: bool) -> list[str]:  # no
 
     if not themed:
         return []
-    ids = {int(m.group(1)) for _w, doing, kind, link in rows if doing == "made" and kind == "note" and (m := _NOTE_ID.search(link))}
+    ids = {int(m.group(1)) for _w, doing, kind, link in rows if doing == "made" and kind == "note" and (m := note_marks.NOTE_TARGET.search(link))}
     notes = [{"created_at": e.created_at, "content": e.content} for e in session.scalars(select(Entry).where(Entry.id.in_(ids))).all()] if ids else []
     lead = happened(notes, [r[3] for r in rows if r[1] == "done" and r[2] == "reminder"], said)
     return [lead, ""] if lead else []

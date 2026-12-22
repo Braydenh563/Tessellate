@@ -18,7 +18,6 @@ Every number comes from the notebook's own counts (`slash_more`,
 
 from __future__ import annotations
 
-import calendar
 import re
 from collections import Counter
 from contextvars import ContextVar
@@ -28,6 +27,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
@@ -127,7 +127,7 @@ def _bar(title: str, by: str, rows: list[dict]) -> dict | None:
 def _weekdays(session: Session) -> list[dict]:
     entry, visible = slash_more._notes()  # noqa: SLF001
     days = Counter(made.weekday() for made in session.scalars(select(entry.created_at).where(*visible)) if made)
-    return [{"name": calendar.day_name[i], "notes": days.get(i, 0)} for i in range(7)] if days else []
+    return [{"name": name, "notes": days.get(i, 0)} for i, name in enumerate(WEEKDAYS)] if days else []
 
 
 def drawing(session: Session, kind: str, today: date) -> dict | None:
@@ -148,16 +148,12 @@ def _chart_chip(kind: str) -> str:
 
 def _chart_reply(session: Session, kind: str, today: date, lead: str, others: list[str]) -> list[dict]:
     drawn = drawing(session, kind, today)
-    tail = f" I can also draw notes {_join([_CHART_WORDS[k] for k in others])}." if others else ""
+    tail = f" I can also draw notes {realise.listed([_CHART_WORDS[k] for k in others], 'or')}." if others else ""
     events: list[dict] = [{"type": "answer", "delta": f"{lead}{tail}"}]
     if drawn:
         events.append(drawn)
     asks = [*map(_chart_chip, others[:3]), "Notebook statistics"] if others else ["Notebook statistics", "What did I write this week?"]
     return [*events, {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks[:4]}}]
-
-
-def _join(parts: list[str]) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " or " + parts[-1]
 
 
 def _other_chart(session: Session, question: str, prev: Prev, today: date) -> list[dict] | None:

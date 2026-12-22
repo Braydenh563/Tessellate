@@ -28,6 +28,7 @@ import io
 import re
 from pathlib import Path
 
+from tests._design import design_text
 from tests._js_scope import unwrapped
 
 from tests._app_js import LAZY_PIECES, app_js_files
@@ -43,7 +44,7 @@ NOTES_LIST = frontend_text("notes-list.js")
 NOTE_CARDS = unwrapped((FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8"))
 SETTINGS_WIRING = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
 ACTIONS = FRONTEND / "js" / "attachment-actions.js"
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _all_js() -> str:

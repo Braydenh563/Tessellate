@@ -304,6 +304,7 @@
   //: chat's persona, or nobody. Draggable anywhere (its place is remembered),
   //: hidden by its own close button, and it says something when poked.
   function nameMarkBuddySeed() {
+    if (AvatarKit.nmb?.guest) return AvatarKit.nmb.guest; // the screensaver's own choice, while it is up
     const choice = typeof appearancePref === "function" ? appearancePref("avatar-buddy", "off") : "off";
     if (choice === "me") return typeof userMarkSeed === "function" ? userMarkSeed() : "You";
     //: The chat's persona, and Atlas when the chat speaks as the default

@@ -30,7 +30,7 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from tessellate.ai import own_words, variants
-from tessellate.ai.key_distance import _within, distance  # `distance` is what the other readers measure a slip with
+from tessellate.ai.key_distance import KEY_ROWS, _within, distance  # noqa: F401 - `distance` is what the other readers measure a slip with
 from tessellate.core.lazyre import lazy_compile
 
 

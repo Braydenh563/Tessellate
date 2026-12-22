@@ -6,13 +6,15 @@ from sqlalchemy.orm import Session
 
 from tessellate.repo import notes as notes_repo
 
-_STATS_BY = {"tags": "tag", "categories": "category", "subjects": "tag"}
+#: A counted answer's facts drawn as a bar of counts (decision 59, step 2):
+#: the stats kinds whose facts are a count per name, and what a bar names.
+STATS_BY = {"tags": "tag", "categories": "category", "subjects": "tag"}
 
 
 def stats_ranking(stats: dict) -> dict | None:
     """A ranked count as cards: a `panel` event `ranking`, one card per name with its count, its share and the date
     of its newest note (`stats_ranked.ranked`); None for a count with no share, which stays a chart."""
-    by = _STATS_BY.get(str(stats.get("kind") or ""))
+    by = STATS_BY.get(str(stats.get("kind") or ""))
     rows = [{k: f[k] for k in ("label", "count", "share", "newest") if k in f} for f in stats.get("facts") or [] if isinstance(f, dict) and "share" in f]
     if by is None or len(rows) < 2:
         return None

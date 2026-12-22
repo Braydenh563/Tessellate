@@ -631,7 +631,7 @@
     }
     const buddy = document.getElementById("nm-buddy");
     nameMarkBuddyState(buddy);
-    if (acting || !buddy || document.hidden || (nameMarkBuddyStill() && !nmb.fadeComes()) || (buddy.classList.contains("nmb-sleep") && !nmb.absent)) return;
+    if (acting || !buddy || nmb.visit?.staged || document.hidden || (nameMarkBuddyStill() && !nmb.fadeComes()) || (buddy.classList.contains("nmb-sleep") && !nmb.absent)) return;
     //: Calm (the owner: "fewer, longer, calmer behaviours at rest"):
     //: something every 20 to 60 seconds; between them it breathes and blinks
     //: on the compositor and nothing runs here. **In its large view, every 2.5

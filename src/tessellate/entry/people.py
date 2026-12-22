@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import vault
+from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
 from tessellate.entry import private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
@@ -155,7 +155,7 @@ def _hidden(session: Session, contact: Contact) -> bool:
 def _detail(contact: Contact) -> str:
     """One thing that tells two people of a name apart: the first detail, else the first line about them."""
     first = contacts_repo.row(contact)["first_detail"] or {}
-    return str(first.get("value") or (contact.description or "").strip().split("\n", 1)[0])[:80]
+    return str(first.get("value") or first_line.of(contact.description))[:80]
 
 
 def _unique(names: Iterable[str]) -> tuple[str, ...]:

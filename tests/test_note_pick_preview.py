@@ -49,6 +49,7 @@ def _excerpt(content: str) -> list[str]:
     head = re.search(r"^const NOTE_PICK_LINES.*?^function notePickThumb", preview, re.S | re.M).group(0).rsplit("//:", 1)[0]
     script = f"""
 {_constant("INLINE_MD", "notes-list.js")}
+{_constant("wikiLinks", "shell-reminders.js")}
 {_function("footnoteMarks", "markdown.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
 {_function("previewBlocks", "shell-reminders.js")}
@@ -72,6 +73,7 @@ const loadMapBoardIndex = () => {{}};
 // editorLinkMatches names a note by noteNamePlain (chat-attach.js, INBOX 820); its own tests cover the Markdown.
 const noteNamePlain = (content, limit = 0) => {{ const name = String(content).split('\\n').find((l) => l.trim()).replace(/^#+\\s*/, '').trim(); return limit ? name.slice(0, limit) : name; }};
 {_constant("INLINE_MD", "notes-list.js")}
+{_constant("wikiLinks", "shell-reminders.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
 const editorMenuState = {{}};
 const editorServed = () => null;

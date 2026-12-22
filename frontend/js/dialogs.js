@@ -79,28 +79,15 @@ function confirmDialog(message, options = {}) {
       card.appendChild(label);
     }
 
-    let settled = false;
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve(checkbox ? { ok: answer, checked: answer && !!extra?.checked } : answer);
-    };
-    const onKey = (event) => {
-      // Escape cancels and Enter confirms, but only while this dialog is up, 
-      // captured, so a keyboard shortcut elsewhere can't fire underneath it.
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(); // undefined, not false: leaving is not a "no" (X12)
-      } else if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
+    //: Escape and the backdrop answer undefined, not false: leaving is not a "no" (X12).
+    const { close, open } = dialogLife(overlay, (answer) => resolve(checkbox ? { ok: answer, checked: answer && !!extra?.checked } : answer), {
+      keys: (event) => {
+        if (event.key !== "Enter" || event.target.tagName === "BUTTON") return false;
         event.stopPropagation();
         close(true);
-      }
-    };
-
-    const returnFocus = document.activeElement;
+        return true;
+      },
+    });
     const cancel = smallButton(cancelLabel, cancelLabel, () => close(false));
     const go = smallButton(confirmLabel, confirmLabel, () => close(true), false);
     if (danger) go.classList.add("danger");
@@ -109,10 +96,7 @@ function confirmDialog(message, options = {}) {
     card.insertBefore(text, card.firstChild);
     card.appendChild(row);
     overlay.appendChild(card);
-    // Clicking the backdrop cancels, the way every other overlay here behaves.
-    wireBackdropClose(overlay, () => close());
-    document.addEventListener("keydown", onKey, true);
-    confirmDialog.host().appendChild(overlay);
+    open(confirmDialog.host());
     // Cancel takes focus, not the dangerous one: a stray Enter or Space
     // arriving with the dialog must not be the thing that deletes the notes.
     cancel.focus();
@@ -166,7 +150,6 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
       input.focus();
     }) : null;
 
-    let settled = false;
     const accept = () => {
       const text = input.value.trim();
       //: A blank required name, or the sentence `check(text)` returns, keeps the dialog open and is said on the page (L-world-class-948, menus.js).
@@ -175,41 +158,28 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
       if (input.checkValidity()) close(text);
       else promptDialog.says(input);
     };
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      // The shape changes only when a segment was asked for, so every existing
-      // caller keeps the bare string it has always awaited.
-      resolve(segment ? { text: answer, choice: chosen } : answer);
-    };
-    const onKey = (event) => {
-      // Captured, so a shortcut elsewhere cannot fire underneath the dialog.
-      // preventDefault, not just stopPropagation: close() hands focus back to
-      // the opener while this Enter is still in flight, and the browser would
-      // then click that button again and open a second, blank dialog.
-      //: **A key pressed in the date field's panel, or on a button, is not the dialog's** (the Goals Target day
-      //: check, 2026-12-06): this capture listener took the Enter of the typed phrase ("next friday") and saved the
-      //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
-      //: that only meant to shut the calendar cancelled the whole dialog.
-      const inPanel = !!event.target.closest?.(".timeline-monthpop");
-      if (event.key === "Escape" && inPanel) return;
-      if (event.key === "Enter" && (inPanel || event.target.closest?.("button"))) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        close("");
-      } else if (event.key === "Enter") {
+    // The shape changes only when a segment was asked for, so every existing
+    // caller keeps the bare string it has always awaited.
+    const { close, open } = dialogLife(overlay, (answer) => resolve(segment ? { text: answer, choice: chosen } : answer), {
+      leave: "",
+      keys: (event) => {
+        //: **A key pressed in the date field's panel, or on a button, is not the dialog's** (the Goals Target day
+        //: check, 2026-12-06): this capture listener took the Enter of the typed phrase ("next friday") and saved the
+        //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
+        //: that only meant to shut the calendar cancelled the whole dialog.
+        const inPanel = !!event.target.closest?.(".timeline-monthpop");
+        if (event.key !== "Enter") return inPanel;
+        if (inPanel || event.target.closest?.("button")) return true;
+        // preventDefault, not just stopPropagation: close() hands focus back to
+        // the opener while this Enter is still in flight, and the browser would
+        // then click that button again and open a second, blank dialog.
         event.preventDefault();
         event.stopPropagation();
         accept();
-      }
-    };
+        return true;
+      },
+    });
     //: Create with nothing typed said nothing (dog2 item 15).
-
-    const returnFocus = document.activeElement;
     const row = document.createElement("div");
     row.className = "row confirm-actions";
     row.append(
@@ -220,14 +190,41 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     if (segField) card.append(segField);
     card.append(row);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close(""));
-    document.addEventListener("keydown", onKey, true);
-    confirmDialog.host().appendChild(overlay);
+    open(confirmDialog.host());
     // The text, selected: a rename usually replaces the name rather than
     // editing it, and a caret at position 0 makes you clear it by hand first.
     input.focus();
     input.select();
   });
+}
+
+//: How a dialog built in a script opens and ends: over the page with the keyboard its own, then once only, by a button,
+//: Escape or the backdrop, with the focus back where it was. `done` gets the answer, `leave` is what Escape and the
+//: backdrop answer, and `keys(event)` sees each key first and returns true for one it dealt with.
+//: Captured, so a shortcut elsewhere cannot fire underneath the dialog.
+function dialogLife(overlay, done = () => {}, { leave, keys = () => false } = {}) {
+  const returnFocus = document.activeElement;
+  let ended = false;
+  const close = (answer) => {
+    if (ended) return;
+    ended = true;
+    document.removeEventListener("keydown", onKey, true);
+    overlay.remove();
+    returnFocus?.focus?.();
+    done(answer);
+  };
+  const onKey = (event) => {
+    if (keys(event) || event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    close(leave);
+  };
+  const open = (host = document.body) => {
+    wireBackdropClose(overlay, () => close(leave));
+    document.addEventListener("keydown", onKey, true);
+    host.appendChild(overlay);
+  };
+  return { close, open };
 }
 
 //: Shared by every overlay's backdrop-click-to-close.  Reported directly: "when I try to highlight text in text boxes in popup displays, the popup often just closes." `click` fires wherever the mouse went *up*, not where it went down, so starting a text selection inside the card and releasing outside it (a completely normal way to select the last word or two) fires a click whose target is the backdrop, which every one of these listeners used to read as "the backdrop was clicked" and close on. Recording where the *mousedown* started tells the two apart: a real backdrop click starts and ends on the backdrop; a selection drag starts inside the card. `alsoBackdrop` is a selector for elements that *look* like empty space even though they are not the overlay itself, a full-width layout column whose own box extends well past the thing it is centring.  Reported: "I cant click off the documents or images to close the lightbox and the close button doesnt work all the time." Measured with the viewer open on a 1440x900 window: `.lightbox-column` is **1396px wide and 134px tall**, so the whole horizontal band either side of the picture belongs to the column, not the backdrop. The four screen edges did close it, which is why this reads as intermittent rather than broken: whether a click "off the image" works depends on whether it landed above or beside it.  The elements named by the caller are the ones with no content of their own. `e.target === el` still has to hold for each: a click that lands on the picture, the caption, a button or any other real child is a click on that child, and closes nothing.

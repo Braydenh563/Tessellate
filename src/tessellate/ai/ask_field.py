@@ -18,13 +18,14 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import ask_claim, ask_focus, realise
+from tessellate.core.request_words import ASK_LEAD
 
-_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
-_WHO_ON = re.compile(rf"{_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
-_WHO_IS = re.compile(rf"{_LEAD}who(?:['’]s| is| are| was| were)\s+(?P<rest>(?:the|my|our)\s+.+?)[?.!\s]*$", re.I)
-_WHO_DOES = re.compile(rf"{_LEAD}who\s+(?P<verb>(?!is\b|was\b|does\b|has\b)[a-z]{{3,}}s)\s+(?P<rest>(?!to\b|me\b).+?)[?.!\s]*$", re.I)
-_HOW_MANY = re.compile(rf"{_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|do|did|can|will)\s+(?P<rest>.+?)\s+(?P<verb>[a-z]{{3,}})[?.!\s]*$", re.I)
+_WHO_ON = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
+_WHO_IS = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?P<rest>(?:the|my|our)\s+.+?)[?.!\s]*$", re.I)
+_WHO_DOES = re.compile(rf"{ASK_LEAD}who\s+(?P<verb>(?!is\b|was\b|does\b|has\b)[a-z]{{3,}}s)\s+(?P<rest>(?!to\b|me\b).+?)[?.!\s]*$", re.I)
+_HOW_MANY = re.compile(rf"{ASK_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|do|did|can|will)\s+(?P<rest>.+?)\s+(?P<verb>[a-z]{{3,}})[?.!\s]*$", re.I)
 #: The labels a group's people sit under, for "who is on the panel" and "who is working on Harbor".
 _GROUP = frozenset("team panel crew staff people member members attendee attendees present committee cast".split())
 _LABEL = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?:\*\*)?(?P<label>[A-Z][\w &/'’-]{0,40}?)(?:\*\*)?:(?:\*\*)?\s+(?P<value>\S.*?)(?=(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bProf)(?<!\bSt)[.!?](?:\s|$)|$)", re.M)
@@ -130,7 +131,7 @@ def _facts(session: Session, words: ask_claim.Words, asked: Asked) -> Iterator[F
 
     for row in visible_notes.all_rows(session, boards=False):
         content = row.content or ""
-        heading = next((line for line in content.splitlines() if line.strip()), "")
+        heading = first_line.of(content)
         title = set(words(heading)) | set(words(row.tags or ""))
         about = title | set(words(content))
         for reader in (_fields, _roles, _counts):

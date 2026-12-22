@@ -25,14 +25,14 @@ import re
 from datetime import datetime
 
 from tessellate.ai import fact_dates, recognise
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.sentence_end import SENTENCE_GAP
+from tessellate.entry.timewords import TENS
 
 _UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
     "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
     "seventeen": 17, "eighteen": 18, "nineteen": 19,
 }
-_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 #: Said as nothing at all: a figure of zero standing on its own.
 _NONE_WORDS = {"none", "nothing"}
 
@@ -102,7 +102,7 @@ _TOKEN = re.compile(r"[#/]?\d+(?:[.,:/-]\d+)*(?:st|nd|rd|th|am|pm|%)?|[a-z]+(?:[
 #: "10-12": two figures, where "2026-10-28" (two hyphens) and "9-10am" are
 #: dates and times.
 _RANGE = re.compile(r"(\d++(?:[.,]\d++)?)-(\d++(?:[.,]\d++)?)$")
-_NUMBER_WORD = re.compile(r"(" + "|".join(_TENS) + r")(?:-(" + "|".join(k for k in _UNITS if 0 < _UNITS[k] < 10) + r"))?$")
+_NUMBER_WORD = re.compile(r"(" + "|".join(TENS) + r")(?:-(" + "|".join(k for k in _UNITS if 0 < _UNITS[k] < 10) + r"))?$")
 
 
 def _value(token: str) -> str | None:
@@ -119,7 +119,7 @@ def _value(token: str) -> str | None:
         return "0"
     spoken = _NUMBER_WORD.match(token)
     if spoken:
-        return str(_TENS[spoken.group(1)] + (_UNITS[spoken.group(2)] if spoken.group(2) else 0))
+        return str(TENS[spoken.group(1)] + (_UNITS[spoken.group(2)] if spoken.group(2) else 0))
     return None
 
 
@@ -182,7 +182,7 @@ def _small_word(word: str, last: str) -> tuple[int, str] | None:
     if not ((word in _UNITS and _UNITS[word] > 0) or _NUMBER_WORD.match(word)):
         return None
     if last in ("", "hundred", "thousand", "and"):
-        return int(_value(word) or 0), ("tens" if word in _TENS else "small")
+        return int(_value(word) or 0), ("tens" if word in TENS else "small")
     if last == "tens" and word in _UNITS and _UNITS[word] < 10:
         return _UNITS[word], "small"
     return None
@@ -581,7 +581,7 @@ def _denies_facts(prose: str, facts: str, question: str) -> bool:
     itself says none, leave it to the figures check."""
     if not _MISS_WORDS.search(prose) or not says_nothing_found(prose, question) or not _FACT_ROW.search(facts):
         return False
-    return not _NEGATION.search(_SENTENCE.split(facts.strip(), maxsplit=1)[0].lower())
+    return not _NEGATION.search(SENTENCE_GAP.split(facts.strip(), maxsplit=1)[0].lower())
 
 
 _CLAUSE = re.compile(r"[.;!?\n]+")
@@ -675,7 +675,6 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 #: so a model saying "here is what I found" over it could not be caught; this one reads the negative itself.
 _NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
 _PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
-_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}
 _LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s", re.M)
 _MAX_SENTENCES = 3
@@ -704,7 +703,7 @@ def says_nothing_found(prose: str, question: str) -> bool:
     ("but your note on Tokyo says ..."). A reply that claims a find, answers from the model's own knowledge or adds a
     fact fails, and the engine's plain miss stands (the check errs towards refusing: a refused reply costs a model call)."""
     text = (prose or "").strip()
-    sentences = [s.strip() for s in _SENTENCE.split(text) if s.strip()]
+    sentences = [s.strip() for s in SENTENCE_GAP.split(text) if s.strip()]
     if not sentences or len(text) > _MAX_CHARS or len(sentences) > _MAX_SENTENCES or _LIST_LINE.search(text):
         return False
     if _invents(sentences, text, (question or "").lower()):

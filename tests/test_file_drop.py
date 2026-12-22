@@ -17,12 +17,14 @@ from tests._js_scope import unwrapped
 
 import pytest
 
+from tests._app_js import picture_name_js
+
 from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parents[1]
 DROP = _js_scope.unwrapped((ROOT / "frontend/js/file-drop.js").read_text(encoding="utf-8"))
 WIRING = (ROOT / "frontend/js/settings-wiring.js").read_text(encoding="utf-8")
-ADD = (ROOT / "frontend/js/library-add-files.js").read_text(encoding="utf-8")
+ADD = picture_name_js() + (ROOT / "frontend/js/library-add-files.js").read_text(encoding="utf-8")
 APP = (ROOT / "frontend/js/app.js").read_text(encoding="utf-8")
 
 

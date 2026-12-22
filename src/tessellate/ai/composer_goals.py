@@ -16,25 +16,25 @@ from datetime import date
 
 from tessellate.ai import realise, study
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core import request_words
 
-_LEAD = r"(?:(?:so|ok|okay|hey|and|please)[, ]+)*"
 _LIST = re.compile(
-    rf"^{_LEAD}(?:(?:what are|what're|which are|what|which|show(?: me)?|list|do i have|have i got|how are|how're|how am i doing (?:on|with)|how am i getting on (?:on|with)|tell me|give me|progress on|any progress on)\s+)?"
+    rf"^{request_words.LIST_LEAD}(?:(?:what are|what're|which are|what|which|show(?: me)?|list|do i have|have i got|how are|how're|how am i doing (?:on|with)|how am i getting on (?:on|with)|tell me|give me|progress on|any progress on)\s+)?"
     r"(?:(?:any|some|my|the|all|open|current|active)\s+)*(?:(?P<term>short|medium|long|someday)(?:[- ]term)?\s+)?goals?"
     r"(?: (?:do i have|have i got|are there|going|doing|so far|set|left))?\W*$", re.I)
 _ONE = re.compile(
-    rf"^{_LEAD}(?:what(?:['’]?s| is) left (?:on|for|in|to do (?:on|for))|what(?:['’]?s| is) next (?:on|for)|"
+    rf"^{request_words.LIST_LEAD}(?:what(?:['’]?s| is) left (?:on|for|in|to do (?:on|for))|what(?:['’]?s| is) next (?:on|for)|"
     r"how far (?:am i|along am i|have i got|have i gotten) (?:with|on)|what are the (?:open )?steps (?:for|on|in)|(?:any )?progress (?:on|for|with))"
     r"\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
 _NOTES = re.compile(
-    rf"^{_LEAD}(?:what|which)\s+notes\s+(?:are|do i have|have i got)\s+(?:on|for|in|linked to|attached to)\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
+    rf"^{request_words.LIST_LEAD}(?:what|which)\s+notes\s+(?:are|do i have|have i got)\s+(?:on|for|in|linked to|attached to)\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
 #: "what are my repeating lists", "show my weekly lists" (L-chat-303).
 _REPEATING = re.compile(
-    rf"^{_LEAD}(?:(?:what are|what're|which are|what|which|show me|show|list|do i have|have i got|tell me|give me)\s+)?"
+    rf"^{request_words.LIST_LEAD}(?:(?:what are|what're|which are|what|which|show me|show|list|do i have|have i got|tell me|give me)\s+)?"
     r"(?:(?:any|some|my|the|all|open|current)\s+)*(?:repeating|recurring|(?P<every>daily|weekly|monthly))\s+(?:to[- ]?do\s+)?lists?\W*$", re.I)
 #: "show my packing list", "what's on my groceries list": a Goals row of kind list, read before any note (L-chat-339).
 _SHOW_LIST = re.compile(
-    rf"^{_LEAD}(?:show(?: me)?|open|what(?:['’]?s| is) (?:on|in)|what(?:['’]?s| is) left on|read)\s+(?:my |the )?(?P<name>.+?)\s+list\W*$", re.I)
+    rf"^{request_words.LIST_LEAD}(?:show(?: me)?|open|what(?:['’]?s| is) (?:on|in)|what(?:['’]?s| is) left on|read)\s+(?:my |the )?(?P<name>.+?)\s+list\W*$", re.I)
 #: Steps listed for one goal; more are counted.
 _STEPS = 12
 

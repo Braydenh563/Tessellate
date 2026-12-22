@@ -350,26 +350,18 @@ function openLibraryCreatePicker() {
   list.className = "rich-picker-list library-create-list";
   list.setAttribute("role", "list");
 
-  const returnFocus = document.activeElement;
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      close();
-      return;
-    }
+  const { close, open } = dialogLife(overlay, undefined, {
     //: Up and Down walk the kinds (R6.6); Enter then makes the one in focus, not the first.
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    const rows = [field, ...list.querySelectorAll("button")];
-    event.preventDefault();
-    event.stopPropagation();
-    rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
-  };
+    keys: (event) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return false;
+      const rows = [field, ...list.querySelectorAll("button")];
+      event.preventDefault();
+      event.stopPropagation();
+      rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
+      return true;
+    },
+  });
 
   for (const kind of LIBRARY_CREATE_ORDER) {
     const entry = LIBRARY_CREATE_BY_KIND[kind];
@@ -410,9 +402,7 @@ function openLibraryCreatePicker() {
 
   card.append(head, text, quick, list);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => close());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   list.querySelector("button")?.focus();
 }
 

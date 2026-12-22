@@ -14,6 +14,7 @@ import calendar
 import re
 from datetime import date, timedelta
 
+from tessellate.core.calendar_words import day_said
 from tessellate.ai import realise, recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
@@ -41,7 +42,7 @@ _THAT_UNIT = lazy_compile(r"\b(?:(?:during|in|on|over|for|across|throughout) )?(
 
 
 def _said(day: date, today: date) -> str:
-    return realise.localised_days(f"{day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}"))
+    return realise.localised_days(day_said(day, today))
 
 
 def _months(day: date, count: int) -> date:

@@ -51,6 +51,7 @@ from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
 from tessellate.ai.sensitive_rules import holds_sensitive  # noqa: F401  # re-exported: callers and tests read it here
+from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
@@ -82,17 +83,10 @@ MIN_EXAMPLES = 2
 NEIGHBOURS = 7
 #: The category's own name in the note, as a vote.
 NAME_VOTE = 0.6
-#: To file, the winner needs this much summed similarity, this share of
-#: all the votes, and this many notes (or its name) behind it. Tuned on
-#: `scratchpad/filing_eval.py` for precision first: a wrong category is a
-#: note lost, an Uncategorised one is a note waiting.
+#: The least summed similarity at which the votes say anything about a category.
 MIN_VOTE = 0.35
-MIN_SHARE = 0.7
+#: How many notes the category's own name counts as behind it.
 MIN_SUPPORT = 2
-#: Or a clear lead: the winner has at least this many times the runner-up's
-#: vote. A note with one stray word shared with another category ("oil",
-#: "hot") split the share under MIN_SHARE while its own category won by far.
-MIN_LEAD = 2.0
 #: How many notes it reads, newest first; enough for any real notebook's
 #: vocabulary and bounded so a huge one stays fast.
 MAX_EXAMPLES = 4000
@@ -781,12 +775,8 @@ def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -
     if held:
         return sensitive_rules.waits_line(held)
     if len(choices) > 1:
-        return f"A close call between {_and_list([name for name, _ in choices])}, so it waits for you to choose."
+        return f"A close call between {listed([name for name, _ in choices])}, so it waits for you to choose."
     return NOT_SURE_WHY if choices else NO_WORDS_WHY
-
-
-def _and_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def candidates_line(call: FilingCall) -> str:

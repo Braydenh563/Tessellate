@@ -10,6 +10,7 @@ from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_10, sheets
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS_DIR = ROOT / "frontend" / "css"
@@ -82,7 +83,7 @@ def test_6_dock_search_is_the_docks_control_height():
     """The search was 32 (`--control-h-lg`) in a bar of 28s; DESIGN says 28."""
     body = _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dock .dock-search")
     assert "height: max(var(--control-h), var(--target-min))" in body
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "(32px, 44 under touch; refresh" not in design
 
 

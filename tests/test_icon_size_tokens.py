@@ -13,10 +13,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._design import design_text
+
 ROOT = Path(__file__).resolve().parents[1]
 CSS = sorted((ROOT / "frontend" / "css").glob("*.css"))
-#: A caret, an icon beside text (Phosphor's optical size), a larger one, an empty state's.
-ICON_SCALE = ("0.85em", "1.15em", "1.25em", "2.6rem")
+#: A caret, an icon beside text (Phosphor's optical size; `.ph` itself lands on an even pixel), a larger one, an empty state's.
+ICON_SCALE = ("0.85em", "1.15em", "round(1.15em, 2px)", "1.25em", "2.6rem")
 
 ICON_SELECTOR = re.compile(r"\.ph\b|-icon\b|caret\b|\[class\*=\"ph-\"\]")
 ALLOWED = re.compile(r"var\(--text-|^1em$|^inherit$")
@@ -57,7 +59,7 @@ def test_every_icon_size_is_a_token() -> None:
 
 
 def test_the_scale_is_written_down() -> None:
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "**Icon sizes are one scale**" in design and "tests/test_icon_size_tokens.py" in design
     for value in ICON_SCALE:
         assert value in design.split("**Icon sizes are one scale**")[1][:600], value

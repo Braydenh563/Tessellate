@@ -113,7 +113,14 @@ def test_no_network_and_no_app_imports():
                 names |= {a.name.split(".")[0] for a in node.names}
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names.add(node.module if node.module.startswith("tessellate.") else node.module.split(".")[0])
-        return names
+        return names - words
+
+    # The names of the months and days, and a list said in a sentence (2026-12-22): words every layer shares, held to
+    # the standard library with no I/O here, so nothing reaches past the computer through them.
+    words: set[str] = set()
+    assert imported("src/tessellate/core/calendar_words.py") <= {"__future__", "re", "datetime"}
+    assert imported("src/tessellate/core/listing.py") <= {"__future__", "collections", "collections.abc", "typing"}
+    words = {"tessellate.core.calendar_words", "tessellate.core.listing"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words
     # rides a ContextVar; both are stdlib with no I/O, so the intent stands.

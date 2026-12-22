@@ -27,6 +27,9 @@ ORDER = (Reminder.due_at, Reminder.id)
 #: The done ones, the last ticked first; one ticked before `done_at` was kept goes last.
 NEWEST_DONE = (Reminder.done_at.is_(None), Reminder.done_at.desc(), Reminder.due_at.desc(), Reminder.id.desc())
 
+#: What a reminder from a private space says, when it fires and in a list (INBOX 1727).
+PRIVATE_REMINDER = "A private reminder"
+
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
     return session.get(Reminder, reminder_id)

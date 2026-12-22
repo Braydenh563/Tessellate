@@ -43,7 +43,7 @@ def test_the_textarea_column_draws_no_box_and_smaller_figures():
     body = _rule(".doc-gutter")
     assert "border: 0;" in body and "border-radius: 0;" in body
     assert "background: transparent;" in body
-    assert "font-size: var(--text-xs);" in body
+    assert "font-size: var(--text-sm);" in body
     assert "font-variant-numeric: tabular-nums;" in body
     assert "text-align: right;" in body
     # The old box, gone for good.

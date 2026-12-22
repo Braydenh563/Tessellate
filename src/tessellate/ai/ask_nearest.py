@@ -14,6 +14,7 @@ from collections.abc import Callable
 from sqlalchemy.orm import Session
 
 from tessellate.ai import ask_claim, ask_focus, realise, study
+from tessellate.core.note_marks import FENCE
 
 #: A message that asks for something the notes could say, not an instruction or a remark.
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?:what|which|who|whose|whom|when|where|why|how|is|are|was|were|do|does|did|has|have|had|can|could|should|will|would|any)\b|\?\s*$", re.I)
@@ -22,7 +23,6 @@ _POLAR = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?:is|are|was|w
 _ASKING = frozenset("deal call look like work go going get thing things stuff mean kind sort say said tell know much many need want use happen come made make do doing best way ever still again next last right now today good bad new time long".split())
 #: The kind of answer wanted, which the note that gives it need not name: "the number for the dentist" is a number.
 _KINDS = frozenset("number phone email address date day time name place price cost decide choose plan agree happen".split())
-_FENCE = re.compile(r"^\s*(?:```|~~~)")
 _LONG = 600
 
 
@@ -36,7 +36,7 @@ def _blocks(content: str) -> list[str]:
     out: list[list[str]] = [[]]
     fenced = False
     for line in content.splitlines():
-        if _FENCE.match(line):
+        if FENCE.match(line):
             if not fenced:
                 out.append([])
             out[-1].append(line)
@@ -51,7 +51,7 @@ def _blocks(content: str) -> list[str]:
 
 
 def _is_code(block: str) -> bool:
-    return bool(_FENCE.match(block))
+    return bool(FENCE.match(block))
 
 
 def _leads(block: str) -> bool:

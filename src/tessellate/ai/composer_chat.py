@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import phrasing, recognise_questions
+from tessellate.ai import phrasing, realise, recognise_questions
 from tessellate.core.sentence_end import SENTENCE_END
 
 _END = r"[\s?.!]*$"
@@ -404,7 +404,7 @@ _REACTIONS = _reaction_pattern(_SURE_LINES + _SURE_NONE + _SOURCE_LINES + _SOURC
 
 def _named(names: list[str]) -> tuple[str, str]:
     quoted = [f"“{n}”" for n in names[:3]]
-    joined = quoted[0] if len(quoted) == 1 else ", ".join(quoted[:-1]) + " and " + quoted[-1]
+    joined = realise.listed(quoted)
     return joined, "note" if len(quoted) == 1 else "notes"
 
 

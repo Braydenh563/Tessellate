@@ -8,18 +8,18 @@ from __future__ import annotations
 from functools import lru_cache
 
 #: QWERTY neighbours: a slip to the next key is a cheaper edit than any other.
-_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
+KEY_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
 _NEAR: dict[str, set[str]] = {}
-for _r, _row in enumerate(_ROWS):
+for _r, _row in enumerate(KEY_ROWS):
     for _c, _key in enumerate(_row):
         near = _NEAR.setdefault(_key, set())
         for dr in (-1, 0, 1):
             rr = _r + dr
-            if 0 <= rr < len(_ROWS):
+            if 0 <= rr < len(KEY_ROWS):
                 for dc in (-1, 0, 1):
                     cc = _c + dc
-                    if (dr or dc) and 0 <= cc < len(_ROWS[rr]):
-                        near.add(_ROWS[rr][cc])
+                    if (dr or dc) and 0 <= cc < len(KEY_ROWS[rr]):
+                        near.add(KEY_ROWS[rr][cc])
 
 
 _SOUNDS = frozenset(frozenset(pair) for pair in ("dt", "bp", "gk", "sz", "ck", "cs", "fv"))

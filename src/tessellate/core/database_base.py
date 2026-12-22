@@ -21,7 +21,7 @@ from sqlalchemy.orm import (
     mapped_column,
 )
 
-from tessellate.core import text_memo
+from tessellate.core import clock, text_memo
 
 
 
@@ -72,7 +72,7 @@ class DateTime(TypeDecorator):
     def process_result_value(self, value: datetime | None, dialect):
         if value is None:
             return None
-        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+        return clock.aware_utc(value)
 
 
 class Base(DeclarativeBase):

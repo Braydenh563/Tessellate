@@ -15,9 +15,9 @@ question back last; any other answer keeps its words as they were.
 
 from __future__ import annotations
 
-import calendar
 import re
 
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import act_registry, personal, realise, recognise
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.core.lazyre import lazy_compile
@@ -50,7 +50,7 @@ _CARE_FOR = lazy_compile(
 )
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
 #: A month or a weekday is a date, not a typed name ("what is happening on 24 November", L-chat-557).
-_CALENDAR = {w.lower() for w in (*calendar.month_name[1:], *calendar.day_name)}
+_CALENDAR = {*MONTHS_LOWER, *WEEKDAYS_LOWER}
 #: A body paragraph that only says nothing was found: the lead's own no already said it (L-chat-557).
 _SAYS_NOTHING = lazy_compile(
     r"^(?:i can'?t find anything|(?:there is|there'?s) nothing|nothing (?:i found|in your notes)|none of your notes|"
@@ -132,10 +132,15 @@ def _how_to_unsaid(asked: str, result: dict, notes: list[dict]) -> bool:
     return not re.search(rf"\b{re.escape(found.group(1).lower())}", _shown_text(result, notes))
 
 
+def phone_only(asked: str) -> bool:
+    """A phone assistant's verb with no act here; "call Genevieve Gen" is a nickname (`nickname_words`), no call."""
+    return bool(NOT_AN_ACT.match(asked)) and not act_registry.names_a_nickname(asked)
+
+
 def kind(question: str, result: dict, notes: list[dict]) -> str:
     """"act", "world" or "" for an answer that stays as it was."""
     asked = " ".join((question or "").split()).strip(" ?.!")
-    if NOT_AN_ACT.match(asked):
+    if phone_only(asked):
         return "act"
     if ("phrase", "utility_weather") in (result.get("parts") or []) or result.get("text") == PHRASES["utility_weather"]:
         return "world"

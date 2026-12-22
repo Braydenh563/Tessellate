@@ -20,4 +20,4 @@ def test_list_rows_render_underscore_emphasis_and_drop_task_marks():
 def test_rediscover_unwraps_wiki_links():
     js = frontend_text("dashboard.js")
     line = next(row for row in js.splitlines() if "renderMarkdown(text, truncateMarkdownSafe(" in row)
-    assert r"\[\[" in line and '"$1"' in line
+    assert "wikiLinks.words(" in line

@@ -550,6 +550,7 @@
     "set-radius": { settings: "appearance", el: "radius-slider" },
     "set-background": { settings: "appearance", el: "bg-art-toggle" },
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
+    "set-screensaver": { open: () => openSettingsModal("account", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
@@ -601,6 +602,8 @@
     if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
     const folded = el?.closest("details.dock-menu:not([open])");
     if (folded) folded.open = true;
+    //: A Settings group is opened too: a control in a closed one still has a box, and was ringed where nobody sees it.
+    for (let fold = el?.closest("details.settings-fold"); fold; fold = fold.parentElement?.closest("details.settings-fold")) fold.open = true;
     const group = window.toolGroupOpen?.(el);
     return Boolean(folded || group);
   }

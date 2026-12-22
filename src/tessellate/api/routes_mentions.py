@@ -45,7 +45,6 @@ from tessellate.entry.mentions import (
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 
-_HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")
 
 
 #: **A name with a square bracket in it cannot be written as a `[[link]]`.**
@@ -70,11 +69,8 @@ def note_names(entry: Entry) -> list[str]:
     """
     if entry.is_private:
         return []
-    from tessellate.entry.properties import strip as strip_properties
-
-    first = strip_properties(entry.content or "").strip().split("\n", 1)[0]
     names: list[str] = []
-    opening = _HEADING_MARK.sub("", first).strip()
+    opening = manager_wiki.opening_name(entry.content)
     if 0 < len(opening) <= 120 and "[[" not in opening:
         names.append(opening)
     stem = (entry.source_path or "").rsplit("/", 1)[-1]

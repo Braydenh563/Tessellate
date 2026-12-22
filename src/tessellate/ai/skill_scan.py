@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from tessellate.core import first_line
 from tessellate.ai import tools
 from tessellate.ai.agent_events import _tool_event
 from tessellate.ai.tools._common import _readable
@@ -51,7 +52,7 @@ def _clip(line: str, width: int) -> str:
 
 
 def _first_line(text: str) -> str:
-    return _clip(next((part.strip() for part in text.splitlines() if part.strip()), ""), LINE_CHARS)
+    return _clip(first_line.of(text), LINE_CHARS)
 
 
 def _call(session, run, name: str, args: dict) -> tuple[dict, dict]:
