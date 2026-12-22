@@ -961,7 +961,7 @@ const POPUP_TOOLS = [
     id: "convert", name: "Convert units", icon: "ph:ruler", group: "Ask & chat", widget: "convert",
     keywords: "convert conversion unit units miles km kg pounds celsius fahrenheit litres currency",
     about: "Length, weight, temperature, volume and currency, with no model; the second tab of Calculator and equations.",
-    keys: "/calc", where: "Convert units, in Calculator and equations",
+    keys: "/convert", where: "Convert units, in Calculator and equations",
     guide: "calculator", open: () => ensureModule("replyKit").then(() => openCalculator("", "convert")),
   },
   {
