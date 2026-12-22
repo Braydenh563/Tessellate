@@ -14,11 +14,13 @@
   //: 1222): web search and the update check are off by default (`core/config.py`); a model is downloaded only
   //: where the install does not already carry it.
   const WELCOME = {
-    //: The setup screen before this one already said Welcome to Tessellate (2026-12-22).
+    //: The setup screen before this one already said Welcome to Tessellate (2026-12-22), and that the notes stay
+    //: here: the card says neither twice. What goes online is under its question, for whoever asks it.
     title: "Your notebook is ready",
-    text: "It files your notes by their words and finds them again when you ask. Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
+    text: "It files your notes by their words and finds them again when you ask.",
+    kept: "Your notes stay on this computer. Only model downloads, web search and the update check use the internet. Web search and the update check stay off until you turn them on.",
   };
-  const onboardingRun = { token: 0 };
+  const onboardingRun = { name: null };
 
   //: The recovery offer, present only while a fresh setup's password waits for it (account-recovery.js
   //: `offerRecoveryKey.pending`): a row on the card, not a slide of its own, and quiet, since Get started is the
@@ -107,15 +109,20 @@
     $("onboarding-title").textContent = WELCOME.title;
     $("onboarding-text").textContent = WELCOME.text;
     const box = $("onboarding-actions");
-    box.replaceChildren(...[...nameField(), recoveryButton()].filter(Boolean));
-    showWhere(++onboardingRun.token);
+    const kept = whereKept();
+    box.replaceChildren(...[...nameField(), ...kept, recoveryButton()].filter(Boolean));
+    sayFolder(kept[1]);
   }
 
-  //: Where the notes live, said once the folder is known (`/storage`); a failed read leaves the card as it is.
-  async function showWhere(token) {
+  //: The folder, once it is known (`/storage`); a failed read leaves the answer without it.
+  async function sayFolder(answer) {
     const storage = await apiJson("/storage", { silent: true }).catch(() => null);
-    if (!storage?.data_dir || token !== onboardingRun.token || $("onboarding-overlay").classList.contains("hidden")) return;
-    //: The raw path is one press away, not in the welcome's first read (L-chat-775).
+    if (storage?.data_dir) answer.textContent = `Your notes live at ${storage.data_dir}. ${WELCOME.kept}`;
+  }
+
+  //: The raw path and what goes online are one press away, not in the welcome's first read (L-chat-775). Drawn with
+  //: the card: it used to arrive after the folder was read and push the recovery key down under the pointer.
+  function whereKept() {
     const where = document.createElement("button");
     where.type = "button";
     where.className = "ghost disclosure-row";
@@ -123,11 +130,11 @@
     setLabel(where, "ph:caret-right Where are my notes kept?");
     const path = document.createElement("p");
     path.className = "muted onboarding-path hidden";
-    path.textContent = `Your notes live at ${storage.data_dir}.`;
+    path.textContent = WELCOME.kept;
     where.addEventListener("click", () => {
       where.setAttribute("aria-expanded", String(path.classList.toggle("hidden") === false));
     });
-    $("onboarding-actions").querySelector(".onboarding-name").after(where, path);
+    return [where, path];
   }
 
   //: **First run: one thing at a time** (the owner, 2026-10-10: "popups and
@@ -228,7 +235,8 @@
         //: "You can make a recovery key later"): at 390 they drew over the
         //: next question's card (337x47 px). Six seconds at most.
         await firstRunToastsGone(6000);
-        if (firstRunWelcomeDue()) continue;
+        //: Asked again: those waits are long enough for a tour or a dialog to have opened.
+        if (firstRunWelcomeDue() || firstRunSurfaceOpen()) continue;
         firstRun.waiting.sort((a, b) => a.rank - b.rank);
         const item = firstRun.waiting.shift();
         let answer;
@@ -283,6 +291,9 @@
     //: Closing the card, by any button, answers the tour question (`tourClose` writes the same key when the tour
     //: ends), so nothing offers it again by itself.
     prefs.set("tourDone", "1");
+    //: Sent now, not after the 15 s hold: "Get started", then the window closed inside it, and the next start in a
+    //: browser or window without this storage asked it all again (measured 2026-12-22, 1.2 s and 5 s).
+    flushUiState();
     focusBackTo(overlayReturnFocus, "#tab-bar [aria-selected='true']");
     //: Whatever waited for the welcome (the first start's update question).
     document.dispatchEvent(new CustomEvent("onboarding-closed", { detail: { tour: false } }));

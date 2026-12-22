@@ -1,7 +1,6 @@
 /* first-run-lazy.css: the dashboard's first steps (first-run.js, WORLD_CLASS_PLAN
-   25c), fetched with them. The tiles are 05-sidebars-themes.css's
-   `.start-step`; this adds the space under the card, its head row (count,
-   bar, fold, menu) and a done step. */
+   25c), fetched with them: the card's place, its rows, its head row (count,
+   bar, fold, menu) and a done step; then the welcome card. */
 
 .dash-first-steps:not(:empty) {
   margin-bottom: var(--space-6);
@@ -10,18 +9,86 @@
 #tab-dashboard:has(> .dash-first-steps > .first-steps) .dash-sub-bit[data-bit="first"] {
   display: none;
 }
+/* **A checklist, not three cards in a card** (2026-12-22): flat rows with a line between them, one step a row, the
+   mark in front saying whether it is done. They were three filled tiles of about 140px beside Quick capture, each
+   note broken over two or three lines. Where the card has the whole page the three stand side by side, still flat.
+   One row height for every step, so a tick moves nothing (INBOX 1301 D2): the name field's row is the tallest. */
+.dash-first-steps {
+  container: first-steps / inline-size;
+}
+.start-steps {
+  display: grid;
+  grid-auto-rows: minmax(3.5rem, auto);
+  min-width: 0;
+}
+.start-step {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: start;
+}
+.start-step:hover,
+.start-step:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-2);
+}
+.start-step > .start-step-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.start-step-icon {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-h3);
+  line-height: 1;
+}
+.start-step strong {
+  display: block;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.start-step .muted {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.3;
+}
+/* Where a press goes: a row that opens something ends in the caret, as Settings' rows do. */
+.start-step-go {
+  flex: none;
+  color: var(--muted);
+}
+@container first-steps (min-width: 1100px) {
+  .start-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--divider);
+  }
+  .start-step {
+    padding-inline: var(--space-4);
+    border-top: 0;
+  }
+  .start-step + .start-step {
+    border-inline-start: 1px solid var(--divider);
+  }
+}
 /* A done step stays readable and pressable (it still goes somewhere), but
    steps back so the next one is the one that stands out. */
-.start-step.is-done {
-  background: transparent;
-  border-color: var(--divider);
+.start-step.is-done strong {
+  color: var(--muted);
 }
 .start-step.is-done .start-step-icon {
   color: var(--ok);
 }
 /* The head row (INBOX 1301 D2): the name, "1 of 3 done", the bar, the fold
-   and the menu on one line; on a phone the bar takes its own line under the
-   name, so the row never squeezes the words. */
+   and the menu on one line; in a narrow card the bar takes its own line under
+   the name, so the row never squeezes the words. */
 /* Its sides are a Home widget's (`--panel-pad`), so its heading starts on the same edge as the cards
    under it (L-ui-modernisation-53: 27px against 30px, the census's one near miss on Home). */
 .first-steps {
@@ -47,7 +114,7 @@
   font-variant-numeric: tabular-nums;
 }
 .first-steps-progress {
-  flex: 1 1 8rem;
+  flex: 1 1 3rem;
   max-width: 16rem;
 }
 .first-steps-fold {
@@ -61,7 +128,9 @@
 .first-steps.is-folded .first-steps-fold .ph {
   transform: rotate(-90deg);
 }
-@media (max-width: 599.98px) {
+/* By the card's own width: beside Quick capture at 1024 it is as narrow as on a phone, and the menu dropped to a
+   line of its own. */
+@container first-steps (max-width: 599.98px) {
   /* The title names what the card is for (unslop 1103, 16): it may take two
      lines beside the two 44px buttons, and the count joins the bar below. */
   .first-steps-head {
@@ -94,38 +163,18 @@
 :where(:root[data-motion="reduced"]) .first-steps-fold .ph {
   transition: none;
 }
-/* Step one is a name field in the tile: the tile, not a button. */
+/* Step one is typed where it is asked: its words, then the field, on one line. */
 .start-step-form {
-  /* The glyph and the name on the field's own middle: a field is taller than a title. */
-  align-items: center;
   cursor: default;
-  /* A hover ground is a shape: the tile's own corner (INBOX 856). */
-  border-radius: var(--radius-md);
 }
-.start-step-form:hover,
-.start-step-form:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-2);
+/* The words keep their line and the field gives way: 'Add your name' broke in two at 390. */
+.start-step-form > .start-step-text {
+  flex: 1 0 auto;
 }
-/* The other tiles' shape: a title, then what goes under it. The row is tall
-   enough for the field (`.start-steps`, grid-auto-rows), so the card is one
-   height before and after the name is given (INBOX 1301 D2). */
-.start-step-form > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.start-step-form strong {
-  flex: 1 0 100%;
-}
-/* No form-field bottom margin: it was the 10px that made this tile taller. */
 .start-step-form input {
   block-size: max(var(--target-min), var(--control-h-lg)); /* the welcome's name field's height (.onboarding-name) */
   padding-block: 0;
-  text-overflow: ellipsis;
-  flex: 0 1 20rem;
+  flex: 0 1 12rem;
   min-width: 0;
   margin: 0;
 }
@@ -226,7 +275,7 @@
 }
 #onboarding-text {
   margin: 0;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .onboarding-actions {
   margin-top: var(--space-4);

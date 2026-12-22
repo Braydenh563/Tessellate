@@ -20,8 +20,9 @@ def test_the_data_path_sits_behind_a_press():
     assert 'caret-right Where are my notes kept?"' in js and "disclosure-row" in js.split("Where are my notes kept?")[0][-400:]
 
 
-def test_the_name_placeholder_fits_its_field():
+def test_the_name_field_is_named_beside_it_and_not_inside_it():
     from pathlib import Path
 
-    # "Type it": 49 px in the three-column card, so "Your first name" and "First name" both clip.
-    assert 'input.placeholder = "Type it"' in Path("frontend/js/first-run.js").read_text(encoding="utf-8")
+    # A row since 2026-12-22: its words are the label, where a placeholder had 49 px and clipped.
+    js = Path("frontend/js/first-run.js").read_text(encoding="utf-8")
+    assert "input.placeholder" not in js and 'label: "Add your name"' in js

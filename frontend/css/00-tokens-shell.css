@@ -3381,6 +3381,10 @@ summary.small.icon-button {
 }
 /* The splash's own failure line. Only ever created by the watchdog in
    index.html: a boot that works removes the splash before this can exist. */
+.boot-splash[data-failed] :is(.boot-splash-progress, .boot-splash-tip) {
+  display: none;
+}
+
 .boot-splash-error {
   max-width: 28rem;
   margin: var(--space-6) var(--space-6) 0;

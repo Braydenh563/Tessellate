@@ -450,6 +450,12 @@ the edge it lives on, and nothing moves to decorate.
   the name 24px on a 34px line; the bar 440 by 4. On the lock screen the
   title and field stand on the ground with no card; a password asked for
   over the app is still a card. Lint: `tests/test_opening.py`.
+- **A short checklist is rows of its card** (`.start-steps`, 2026-12-22):
+  one flat row a step, a line between, `ph:circle` or `ph:check-circle` in
+  front, a caret at the end when a press goes somewhere, and what is typed
+  typed in the row. Never a filled tile inside the card. Its words fit one
+  line at 390, so a tick changes no height; three abreast only from 1100px of
+  card. Lint: `tests/test_first_run_design_1222.py`.
 - **The companion arrives at its own size**: after the curtain lifts, by a
   move and a fade; an entrance never squashes or grows it (that was "the
   head goes large then small then large again"), and a keyframe
@@ -1680,7 +1686,7 @@ ratchets the counts so they cannot drift back.
   between groups. The two 60-control formatting strips (`.doc-toolbar`,
   `.note-toolbar`) are the one `--space-1` exception.
 - **One button radius**: `--radius-md`, from the base `button` rule. Tiles
-  (`.quick-link`, `.start-step`) are one recipe: `--card` fill,
+  (`.quick-link`) are one recipe: `--card` fill,
   `--glass-border`, `--radius-md`, no shadow, `--accent-soft` on hover; a tile
   inside a card is `--surface-2`.
 - **The interactive filter chip** (`.library-chip`, the chat composer's

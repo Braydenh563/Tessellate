@@ -595,6 +595,7 @@ function flushUiState() {
     method: "PUT",
     body: JSON.stringify({ ui_state: state }),
     silent: true,
+    keepalive: true, // the last one leaves as the window closes
   })
     .then(() => {
       uiStateOnServer = sending;
