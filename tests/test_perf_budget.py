@@ -99,10 +99,10 @@ def test_a_deliberate_regression_is_caught(notebook, monkeypatch):
 
     real = entry_out.to_out_bulk
 
-    def one_at_a_time(session, entries):
+    def one_at_a_time(session, entries, light=False):
         for entry in entries:
             session.get(type(entry), entry.id, populate_existing=True)
-        return real(session, entries)
+        return real(session, entries, light)
 
     monkeypatch.setattr(entry_out, "to_out_bulk", one_at_a_time)
     statements, _seconds, _status = _measure(notebook, "/entries?limit=60")

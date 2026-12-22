@@ -156,6 +156,58 @@ answerFilingOffer.chips = (entry, meta, rowOn, options) => {
   }
 };
 
+//: The same chips on a card already drawn (`rest`), where a whole draw puts them: after the suggested tags.
+answerFilingOffer.late = (entry, meta, rowOn, options) => {
+  const chips = document.createDocumentFragment();
+  answerFilingOffer.chips(entry, chips, rowOn, options);
+  if (!chips.childElementCount) return;
+  [...meta.querySelectorAll(":scope > :is(.suggested-tag, .note-meta-more)")].pop().after(chips);
+  fitNoteMetas([meta]);
+};
+
+//: **A row of the list's background pages says how many links it has, not which** (`trimmed`: `/entries?light=1`; links
+//: and offers were half of what a start downloaded, for cards nobody scrolled to). The card that draws one asks here:
+//: the cards of one draw are one read, with the list's next rows on both sides so a scroll finds theirs in. The
+//: answer fills the row itself, so a redraw asks nothing; a read that fails is asked again by the next draw.
+answerFilingOffer.rest = (entry, draw) => {
+  const { waiting } = answerFilingOffer.rest;
+  if (waiting.has(entry)) return waiting.get(entry).push(draw);
+  waiting.set(entry, [draw]);
+  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(answerFilingOffer.rest.read, 0);
+};
+Object.assign(answerFilingOffer.rest, {
+  waiting: new Map(),
+  asked: new Set(),
+  ahead: 50,
+  async read() {
+    const { waiting, asked, ahead } = answerFilingOffer.rest;
+    answerFilingOffer.rest.due = 0;
+    const rows = [...waiting.keys()].filter((entry) => !asked.has(entry)).slice(0, REFRESH_ENTRIES_MAX - ahead);
+    if (!rows.length) return;
+    const list = (noteWindow.items || []).map(([entry]) => entry);
+    const at = new Set(rows);
+    const first = list.findIndex((entry) => at.has(entry));
+    const bare = (entry) => entry.trimmed && !waiting.has(entry);
+    const near = first < 0 ? [] : [...list.slice(0, first).filter(bare).slice(-ahead / 2), ...list.slice(first).filter(bare).slice(0, ahead / 2)];
+    for (const entry of near) rows.push(entry), waiting.set(entry, []);
+    for (const entry of rows) asked.add(entry);
+    const whole = await apiJson(`/entries?ids=${rows.map((entry) => entry.id).join(",")}&preview=300`, { silent: true }).catch(() => []);
+    const byId = new Map(whole.map((row) => [row.id, row]));
+    for (const entry of rows) {
+      const draws = waiting.get(entry);
+      waiting.delete(entry);
+      asked.delete(entry);
+      const row = byId.get(entry.id);
+      if (!row) continue;
+      Object.assign(entry, { links: row.links, filing_offer: row.filing_offer });
+      delete entry.trimmed;
+      delete entry.links_total;
+      for (const draw of draws) draw();
+    }
+    if (waiting.size > asked.size) answerFilingOffer.rest.read();
+  },
+});
+
 //: True when a card's gist is just the note's own opening (compared as plain words), so it is drawn once (L-ui-modernisation-495).
 function gistRepeatsOpening(gist, content) {
   const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

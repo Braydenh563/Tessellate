@@ -576,7 +576,7 @@ def links_for_entry(session: Session, entry: Entry) -> list[tuple[EntryLink, Ent
     )
     result = []
     pending = []
-    for link in links:
+    for link in sorted(links, key=lambda link: link.id):
         other_id = (
             link.target_entry_id
             if link.source_entry_id == entry.id

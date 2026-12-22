@@ -220,9 +220,23 @@ def scrub(session: Session, entry_id: int) -> None:
         row.filing_offer = json.dumps(value)
 
 
-def shown(session: Session, entry, linked_ids: set[int]) -> dict:  # noqa: ANN001
+def waiting(entry) -> bool:  # noqa: ANN001
+    """Whether the record may still offer something, told without a query (`shown` says what)."""
+    if getattr(entry, "is_private", False) or not (getattr(entry, "filing_offer", "") or ""):
+        return False
+    kept = read(entry)
+    return bool(kept["title"] and not kept["title_dropped"]) or any(link["id"] not in kept["dropped"] for link in kept["links"])
+
+
+def live_ids(session: Session, entries: list) -> set[int]:
+    """Of every note `entries` offer a link to, the ones still there and not private: one read for a whole page."""
+    return _still_there(session, {link["id"] for entry in entries if waiting(entry) for link in read(entry)["links"]})
+
+
+def shown(session: Session, entry, linked_ids: set[int], live: set[int] | None = None) -> dict:  # noqa: ANN001
     """The record as the card shows it: no title once the note has one, no
-    link already made, none to a note gone since (binned, made private)."""
+    link already made, none to a note gone since (binned, made private).
+    `live` is `live_ids` of the page the note is on, so a page asks once."""
     from tessellate.entry import manager
 
     out = {"title": "", "links": []}
@@ -234,19 +248,22 @@ def shown(session: Session, entry, linked_ids: set[int]) -> dict:  # noqa: ANN00
     if kept["title"] and not kept["title_dropped"] and not manager_text.extract_title(entry.content or ""):
         out["title"] = kept["title"]
     wanted = [link for link in kept["links"] if link["id"] not in linked_ids and link["id"] not in kept["dropped"]]
-    out["links"] = _live(session, wanted)
+    out["links"] = _live(wanted, _still_there(session, {link["id"] for link in wanted}) if live is None else live)
     return out
 
 
-def _live(session: Session, wanted: list[dict]) -> list[dict]:
-    """The offered links whose notes are still there and not private, as the card shows them."""
-    if not wanted:
-        return []
-    live = {
+def _still_there(session: Session, ids: set[int]) -> set[int]:
+    if not ids:
+        return set()
+    return {
         row.id for row in session.query(Entry.id).filter(
-            Entry.id.in_([link["id"] for link in wanted]), Entry.is_deleted.is_(False), Entry.is_private.is_(False)
+            Entry.id.in_(ids), Entry.is_deleted.is_(False), Entry.is_private.is_(False)
         )
     }
+
+
+def _live(wanted: list[dict], live: set[int]) -> list[dict]:
+    """The offered links whose notes are still there and not private, as the card shows them."""
     return [
         {**{k: link.get(k) for k in ("id", "name", "type", "why")}, "type_label": _label(link.get("type"))}
         for link in wanted if link["id"] in live

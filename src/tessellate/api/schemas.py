@@ -440,8 +440,10 @@ class EntryOut(BaseModel):
     deleted_at: datetime | None = None  # set only in the recycle-bin view
     archived_at: datetime | None = None  # set only when archived (BACKLOG §30b)
     links: list[LinkOut] = Field(default_factory=list)
-    #: Set only by `GET /entries/{id}`, which caps `links` at 100 (L-general-120); None means all are listed.
+    #: Set by `GET /entries/{id}`, which caps `links` at 100 (L-general-120), and on a `trimmed` row; None means all are listed.
     links_total: int | None = None
+    #: A list row that left its links and its filing offer out (`GET /entries?light=1`): `?ids=` has them.
+    trimmed: bool = False
     attachments: list[AttachmentOut] = Field(default_factory=list)
     # Documents this note is attached to: [{"id": 3, "title": "Trip plan"}].
     documents: list["DocumentRefOut"] = Field(default_factory=list)
@@ -468,14 +470,12 @@ class EntryOut(BaseModel):
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
         if "links_total" in out and out["links_total"] is None:
             del out["links_total"]
-        if "filing_offer" in out and not out["filing_offer"]:
-            del out["filing_offer"]
         for key in ("kind", "kind_source", "kind_ref", "state"):
             if key in out and out[key] is None:
                 del out[key]
