@@ -22336,7 +22336,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `phrase_options` | src/tessellate/ai/composer_phrases.py:312 |
+| `phrase_options` | src/tessellate/ai/composer_phrases.py:313 |
 
 ### src/tessellate/ai/composer_plan.py (72)
 
