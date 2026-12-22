@@ -997,7 +997,9 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-sm);
 }
 
-.library-image-reading:not([open]) > .library-image-reading-body:where(:not(.card.collapsed> :not(:first-child))) {
+/* Only a picture's reading is a `<details>`. A file row's is a plain block its Text button shows and hides, and
+   without the element name this matched it for good: pressing Text opened an empty strip. */
+details.library-image-reading:not([open]) > .library-image-reading-body:where(:not(.card.collapsed> :not(:first-child))) {
   display: none;
 }
 
@@ -20146,6 +20148,11 @@ input[type="color"].wb-mixed {
   .library-view-section:has(> .dock-fab) {
     padding-bottom: calc(var(--target-min) + 2 * var(--space-5));
     scroll-padding-bottom: calc(var(--target-min) + var(--space-5) + var(--space-3));
+  }
+  /* An open board shares the section with its list, so the list's New would
+     float over the canvas, on top of the rail's "All tools". */
+  #wb-canvas-view:not(.hidden) ~ .dock-fab {
+    display: none;
   }
   .split-button.dock-fab {
     padding-inline: 0;
