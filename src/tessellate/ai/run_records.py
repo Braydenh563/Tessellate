@@ -20,6 +20,7 @@ from datetime import date
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import stopwatch_times
 from tessellate.core import clock
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: A sentence about a run: "Ran 5km", "a 10k run", "jogged", "parkrun", "race".
 _RUN_WORD = re.compile(r"\b(?:ran|run|runs|running|jog|jogs|jogged|jogging|parkrun|race|raced|tempo|intervals|long run)\b", re.I)
@@ -33,7 +34,7 @@ _RUN_TAGS = frozenset({"running", "run", "runs", "jogging", "parkrun", "strava"}
 #: "along the river", "around the park", "at Victoria Park", "in Hyde Park".
 _PLACE = re.compile(r"\b(?:along|around|round|through|at|in|by|on)\s+(?P<p>(?:the\s+)?[A-Za-z][A-Za-z' -]{1,40}?)(?=\s*(?:[,.;!?]|$|\s(?:with|and then|before|after|then)\b))", re.I)
 _PLACE_NOT = re.compile(r"^(?:the\s+)?(?:rain|sun|heat|cold|wind|morning|evening|afternoon|night|dark|snow|total|all|a\s+row|my\s+\w+|\w+\s+(?:pace|minutes?|mins?|hours?))$", re.I)
-_SPLIT = re.compile(r"\n+|(?<=[.!?])\s+(?=[A-Z])")
+_SPLIT = re.compile(r"\n+|" + SENTENCE_END + r"\s+(?=[A-Z])")
 
 
 @dataclass(frozen=True)

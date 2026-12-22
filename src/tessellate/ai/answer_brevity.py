@@ -16,6 +16,8 @@ import json
 import re
 from collections.abc import Iterable, Iterator
 
+from tessellate.core.sentence_end import SENTENCE_END
+
 COUNT, LINE, SHORT = "count", "line", "short"
 
 #: (pattern, replacement, the shape it asks for); each applied once, in turn, to the whole question.
@@ -64,7 +66,7 @@ def _again(question: str, text: str, history: Iterable[dict]) -> tuple[str, froz
     return (before, frozenset({shape})) if before else (question, frozenset())
 
 
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\[*“\"])")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+(?=[A-Z\[*“\"])")
 _ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(\[[^\]]+\]\([^)]*\)|\*\*[^*]+\*\*|[^:–]+?)(?=[:–,]|$)")
 _NUMBER = re.compile(r"\b(?:\d[\d,.]*|no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty(?:-\w+)?)\b", re.I)
 

@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import sentence_end
+
 #: Fillers: dropped wherever they stand as words of their own.
 _FILLERS = re.compile(
     r"\b(?:basically|actually|literally|really|very|just|kind of|sort of|you know|i mean|"
@@ -225,22 +227,6 @@ def _formal_line(line: str) -> str:
     return lead + said[:1].upper() + said[1:]
 
 
-#: A full stop that is not a sentence's end: a title, an initial, "e.g.".
-_ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "mr.", "mrs.", "ms.", "dr.", "st.", "approx.")
-
-
 def sentences(text: str) -> list[str]:
     """The sentences of a run of prose, in order, as written."""
-    folded = " ".join((text or "").split())
-    if not folded:
-        return []
-    out: list[str] = []
-    buf = ""
-    for piece in re.split(r"(?<=[.!?])\s+", folded):
-        buf = f"{buf} {piece}".strip() if buf else piece
-        if buf.split()[-1].lower() not in _ABBREVIATIONS and not re.search(r"\b[A-Z]\.$", buf):
-            out.append(buf)
-            buf = ""
-    if buf:
-        out.append(buf)
-    return [s for s in out if s.strip()]
+    return sentence_end.sentences(" ".join((text or "").split()))

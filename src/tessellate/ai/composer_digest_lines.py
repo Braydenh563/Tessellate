@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
     composer,
     composer_aliases,
@@ -441,7 +442,7 @@ def _cleaned_body(line_body: str, label: str) -> str:
     return _HERE_ARE.sub(lambda m: "you saved " + (m.group(1) or ""), line_body, count=1)
 
 
-_SENTENCE_BREAK = lazy_compile(r"[.!?] [A-Z]")
+_SENTENCE_BREAK = lazy_compile(r"[.!?]" + NOT_ABBREVIATED + r" [A-Z]")
 #: A line with "my" or "I" in it is reported ("Sara is your sister"), so only the rest is quoted whole.
 _FIRST_PERSON = lazy_compile(r"\b(?:my|me|mine|your|yours|i|i'm|i've|we|our)\b", re.I)
 _LIST_HEADING = lazy_compile(r"your .+? note lists \w+ (?:items|questions to ask)\b", re.I)

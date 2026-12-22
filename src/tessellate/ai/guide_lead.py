@@ -24,6 +24,7 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai.review_words import kind as review_kind
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: The miss line says nothing about a model: the model is not why there is no help.
 MISS = "I don't have help on that. Try a tab or feature name, or browse Settings, Help."
@@ -389,7 +390,7 @@ def short_opening(question: str, topic: dict) -> str:
     answered from the top of its topic, so that line leads."""
     if not _HOW_OR_WHERE.match(question or ""):
         return ""
-    first = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", str(topic.get("body") or "").strip(), maxsplit=1)[0]
+    first = re.split(SENTENCE_END + r"\s+(?=[A-Z\"“(])", str(topic.get("body") or "").strip(), maxsplit=1)[0]
     #: A heading ("Settings, Import & export.") has no verb and is not a line.
     return first if first.endswith(".") and 2 <= len(first.split()) < 5 and _SHORT_VERB.search(first) else ""
 

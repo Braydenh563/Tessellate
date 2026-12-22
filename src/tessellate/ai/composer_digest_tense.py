@@ -10,6 +10,7 @@ from tessellate.ai import (
     composer_ask,
     composer_stale,
     composer_story,
+    composer_subject,
     factgraph,
     realise,
     recognise as recogniser,
@@ -19,6 +20,7 @@ from tessellate.ai.composer_digest_sentences import (
     _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER, _verb_led
+from tessellate.core.sentence_end import SENTENCE_END
 
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
@@ -61,7 +63,7 @@ def _wrote(body: str, i: int) -> str:
     first = (re.match(r"[A-Za-z][\w'-]*", body) or [""])[0]
     if _WE.match(body):
         return _REPORTS[i % len(_REPORTS)] + body[:1].lower() + body[1:]
-    if first and (_did(first) or _past_verb(first)):
+    if first and (_did(first) or _past_verb(first)) and composer_subject.acted(body):
         return _as_you(body)
     if _CALENDAR_WORD.match(first.capitalize()) or (first.lower() in _IMPERATIVES and not (len(body.split()) >= 2 and body.split()[1].lower() in _NOUN_AFTER)):
         #: Quoted as written, capital and all: it is the note's sentence.
@@ -157,7 +159,7 @@ def _reported(body: str, i: int, written: date | None = None) -> str:
         said = f"you had{past.group(1)} {_PAST_PARTICIPLE.get(verb, verb)}" + said[past.end():]
     #: The note's later sentences were written that day too ("You need to
     #: finish your IT assignment, which is due on Friday"): shifted alike.
-    head, *rest = re.split(r"(?<=[.!?]) (?=You\b)", said)
+    head, *rest = re.split(SENTENCE_END + r" (?=You\b)", said)
     said = " ".join([_backshift(head)] + ["Y" + _backshift("y" + more[1:])[1:] for more in rest])
     return _REPORTS[i % len(_REPORTS)] + said
 
@@ -329,7 +331,7 @@ def said_then(view, body: str, today: date) -> tuple[str, str]:  # noqa: ANN001
     lead = _lead_day(view.written, today)
     first = re.match(r"[A-Za-z]+", body)
     #: "Finished your final assignment": the diary line's subject is the writer.
-    body = _as_you(body) if first and _did(first.group(0)) else body
+    body = _as_you(body) if first and composer_subject.subjectless(body) else body
     if not composer_stale.stale(body, view.written, today):
         said = composer_stale.natural(_fragment(body, _NAMES.get())).rstrip(" .")
         return f"{lead}{said}.", said

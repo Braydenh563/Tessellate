@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import realise
+from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry import properties
 
 #: One way through a line of tabs (CodeQL 2340s): the closing "#"s come off in `_heading_text`.
@@ -34,7 +35,7 @@ _BULLET = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?!\[[ xX]\])(.+)$")
 _CHECK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$")
 #: One space after a stop: the prose is folded to single spaces before the split, so no `\s+` run is left for
 #: CodeQL to read as polynomial (it ignores the lookbehind; composer_brief has the same fix).
-_SENTENCE_END = re.compile(r"(?<=[.!?]) (?=[A-Z0-9*\"“(\[])")
+_SENTENCE_END = re.compile(SENTENCE_END + r" (?=[A-Z0-9*\"“(\[])")
 _MARKUP = re.compile(r"(\*\*|__|\*|`)")
 _FOOTNOTE = re.compile(r"\[\^[^\]\n]{0,300}\]|<sup>[^<]{0,6}</sup>")
 #: A list marker with nothing after it ("-", "* ", "3."): an empty bullet.
@@ -200,7 +201,7 @@ def title_of(content: str, *, size: int = 80) -> str:
         text = clean(_TITLE_MARK.sub("", _heading_text(heading) if heading else line.strip(), count=1))
         if heading:
             return realise.cut_title(text, size)
-        first = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+        first = re.split(SENTENCE_END + r"\s", text, maxsplit=1)[0]
         return realise.cut_title(first.rstrip(".") if len(first.split()) >= 3 else text, size)
     return ""
 

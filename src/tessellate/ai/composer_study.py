@@ -53,6 +53,7 @@ from tessellate.ai.composer_study_base import (
     topic_notes,
 )
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 __all__ = ["deck_text_titled"]  # re-exported: routes_read reads it here
 
@@ -241,7 +242,7 @@ def _summary_line(note: dict) -> str:
     if len(parts) < 2:
         parts = study.summary(str(note.get("content") or ""), 1)
     body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
-    body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
+    body = " ".join(re.split(SENTENCE_END + r"\s+", body)[:4]) if len(parts) < 2 else body
     body = composer_frame.name_rest(note, body) or _items_line(str(note.get("content") or ""))
     #: A one-line note's name is all of it: the line is the name, never "Only a title" (L-chat-485).
     return f"- {_link(note)}: {body}" if body else f"- {_link(note)}"
