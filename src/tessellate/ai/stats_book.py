@@ -1,0 +1,463 @@
+"""The things the Statistics page counts, as the things themselves (owner, 2026-12-22).
+
+Every figure on the page, every bar and every answer of its ask box is the length (or the summed words, bytes or
+minutes) of one list of `Item`s from here, and what a figure opens is that same list: the number opened is the number
+shown because it is the same rows, not a second query that ought to agree.
+
+What counts as a note is what Chat counts ("how many notes do I have"): live, not in the bin or the archive, not a
+board, not a draft and never private. A private note is in no list here, and neither is anything read from one: its
+links, its files, its reminders, its promises.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
+from datetime import datetime, tzinfo
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from tessellate.ai import composer_frame, notebook_tasks
+from tessellate.ai.stat_answer import _tags_of
+from tessellate.ai.stats_period import Period
+from tessellate.core import filetypes
+from tessellate.core.database import (
+    Attachment, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryRevision, Goal, GoalItem,
+    Reminder, UNCATEGORISED, writes,
+)
+from tessellate.core.database_models_more import Document, MediaUpload, Recording
+from tessellate.core.read_scope import scope
+from tessellate.entry import manager
+from tessellate.repo import study as study_repo
+
+
+@dataclass(frozen=True, slots=True)
+class Item:
+    """One counted thing. `kind` and `id` are what a press opens; `note` is the note it was read from, whose category,
+    tags and names it shares; `weight` is its words, bytes or milliseconds where those are what is counted."""
+
+    kind: str
+    id: int | str
+    at: datetime | None = None
+    note: int = 0
+    weight: int = 1
+    title: str = ""
+    due: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NoteFacts:
+    category: str
+    tags: tuple[str, ...]
+    names: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Narrow:
+    """What a count is kept to: a category, a tag, a person or place, a word the note says, days of the week (0 is
+    Monday) and hours of the day."""
+
+    category: str = ""
+    tag: str = ""
+    name: str = ""
+    word: str = ""
+    weekdays: tuple[int, ...] = ()
+    hours: tuple[int, ...] = ()
+
+    @property
+    def of_note(self) -> bool:
+        return bool(self.category or self.tag or self.name or self.word)
+
+    @property
+    def of_time(self) -> bool:
+        return bool(self.weekdays or self.hours)
+
+
+class Book:
+    """The notebook as lists of items, read once and kept while nothing in it is written (`book`)."""
+
+    def __init__(self, session: Session, now: datetime):
+        self.now = now
+        self.zone: tzinfo = now.tzinfo
+        self.names: dict[str, str] = {}  # a person's or place's name: "person" or "place"
+        self.archived = 0
+        self._lists: dict[str, list[Item]] = {}
+        self._words: dict[str, frozenset[int]] = {}
+        self.facts: dict[int, NoteFacts] = {}
+        self._notes(session)
+        for load in (_links, _names, _revisions, _reminders, _goals, _documents, _boards, _files, _chats):
+            load(self, session)
+
+    def _notes(self, session: Session) -> None:
+        categories = dict(session.execute(select(Category.id, Category.name)).all())
+        base = manager.note_filter(select(Entry.id, Entry.content, Entry.tags, Entry.category_id, Entry.created_at, Entry.archived_at))
+        notes, open_boxes, ticked = [], [], []
+        for ident, content, raw, category, made, archived in session.execute(base.where(Entry.is_private.is_(False)).order_by(Entry.created_at, Entry.id)):
+            if archived is not None:
+                self.archived += 1
+                continue
+            at = self.local(made)
+            self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))))
+            notes.append(Item("note", ident, at, ident, composer_frame.note_words(content)))
+            for mark, text in _boxes(content):
+                (open_boxes if mark == " " else ticked).append(Item("note", ident, at, ident, title=text))
+        self._lists.update(notes=notes, tasks_open=open_boxes, tasks_done=ticked)
+
+    def local(self, at: datetime | None) -> datetime | None:
+        if at is None:
+            return None
+        return at.astimezone(self.zone) if at.tzinfo else at.replace(tzinfo=self.zone)
+
+    def put(self, key: str, items: Iterable[Item]) -> None:
+        self._lists[key] = list(items)
+
+    def all(self, key: str) -> list[Item]:
+        return self._lists.get(key, [])
+
+    def lazily(self, key: str, make: Callable[[], list[Item]]) -> list[Item]:
+        """A list that costs a real read, made the first time something asks for it."""
+        if key not in self._lists:
+            self._lists[key] = make()
+        return self._lists[key]
+
+    def saying(self, word: str, session: Session) -> frozenset[int]:
+        """The live notes whose text says `word`: the match Chat's own "how many notes mention" uses."""
+        found = self._words.get(word.lower())
+        if found is None:
+            said = re.compile(rf"(?<!\w){re.escape(word)}(?:s|es)?(?!\w)", re.I)
+            rows = session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(select(Entry.id).where(Entry.is_private.is_(False)))))
+            found = frozenset(ident for ident, content in rows if ident in self.facts and said.search(content or ""))
+            self._words[word.lower()] = found
+        return found
+
+
+def _boxes(content: str | None) -> list[tuple[str, str]]:
+    text = content or ""
+    if "[" not in text:
+        return []
+    out = []
+    for match in notebook_tasks.BOX.finditer(text):
+        line = text[match.end() : text.find("\n", match.end()) if text.find("\n", match.end()) >= 0 else len(text)]
+        out.append((match.group(1).lower(), line.strip()[:200]))
+    return out
+
+
+def _links(book: Book, session: Session) -> None:
+    rows = session.execute(select(EntryLink.id, EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.created_at)).all()
+    kept = [row for row in rows if row[1] in book.facts and row[2] in book.facts]
+    joined = Counter(end for row in kept for end in {row[1], row[2]})
+    book.put("links", (Item("link", ident, book.local(at), near, due=None, title=str(far)) for ident, near, far, at in kept))
+    book.put("unlinked", (item for item in book.all("notes") if item.id not in joined))
+    book.put("linked", (replace(item, weight=joined[item.id]) for item in book.all("notes") if item.id in joined))
+
+
+#: The kinds of name the page has a section for; a project or a thing is a subject like any other.
+NAME_KINDS = ("person", "place")
+
+
+def _names(book: Book, session: Session) -> None:
+    rows = session.execute(
+        select(EntityMention.entry_id, Entity.name, Entity.kind)
+        .join(Entity, Entity.id == EntityMention.entity_id)
+        .where(Entity.merged_into.is_(None), Entity.kind.in_(NAME_KINDS))
+    )
+    held: dict[int, list[str]] = {}
+    for note, name, kind in rows:
+        if note in book.facts:
+            book.names[name] = kind
+            held.setdefault(note, []).append(name)
+    for note, names in held.items():
+        book.facts[note] = replace(book.facts[note], names=tuple(sorted(set(names))))
+
+
+def _revisions(book: Book, session: Session) -> None:
+    """Edits, each as the note it changed and the words it added. `EntryRevision` keeps each text an edit replaced, so
+    an edit's gain is what came after it less what it replaced; a trim adds nothing. Rapid saves the app folded into
+    one are one edit here, so the words are a floor."""
+    words = {item.id: item.weight for item in book.all("notes")}
+    chain: dict[int, list[tuple[datetime | None, int]]] = {}
+    for note, at, content in session.execute(
+        select(EntryRevision.entry_id, EntryRevision.created_at, EntryRevision.content).order_by(EntryRevision.entry_id, EntryRevision.id)
+    ):
+        if note in words:
+            chain.setdefault(note, []).append((book.local(at), composer_frame.note_words(content)))
+    made = {item.id: item.at for item in book.all("notes")}
+    edits = []
+    for note, steps in chain.items():
+        after = [count for _, count in steps[1:]] + [words[note]]
+        edits += [Item("note", note, at, note, max(0, then - before)) for (at, before), then in zip(steps, after, strict=True)]
+    book.put("edited", edits)
+    book.put("words_added", (e for e in edits if e.weight and e.at and made[e.id] and e.at.date() > made[e.id].date()))
+
+
+def _reminders(book: Book, session: Session) -> None:
+    private_docs = set(session.scalars(select(Document.id).where(Document.is_private.is_(True))))
+    hidden = set(session.scalars(select(Entry.id).where(Entry.is_private.is_(True))))
+    made, done, late, on_time, still, overdue = [], [], [], [], [], []
+    for r in session.scalars(select(Reminder).order_by(Reminder.due_at, Reminder.id)):
+        if r.entry_id in hidden or r.document_id in private_docs:
+            continue
+        due, note = book.local(r.due_at), r.entry_id or 0
+        one = Item("reminder", r.id, book.local(r.created_at), note, title=r.text or "", due=due)
+        made.append(one)
+        if not r.done:
+            still.append(replace(one, at=due))
+            if due and due < book.now:
+                overdue.append(replace(one, at=due))
+            continue
+        ticked = replace(one, at=book.local(r.done_at))
+        done.append(ticked)
+        if ticked.at and due:
+            #: A day is the grain a person keeps a reminder to: ticked off that evening is not late.
+            (late if ticked.at.date() > due.date() else on_time).append(ticked)
+    book.put("reminders", made)
+    book.put("reminders_done", done)
+    book.put("reminders_late", late)
+    book.put("reminders_on_time", on_time)
+    book.put("reminders_open", still)
+    book.put("reminders_overdue", overdue)
+    book.put("reminders_due", (replace(item, at=item.due) for item in made))
+
+
+def _goals(book: Book, session: Session) -> None:
+    goals = session.scalars(select(Goal).order_by(Goal.id)).all()
+    named = {g.id: g.title for g in goals}
+    book.put("goals", (Item("goal", g.id, book.local(g.created_at), title=g.title) for g in goals))
+    book.put("goals_done", (Item("goal", g.id, book.local(g.done_at), title=g.title) for g in goals if g.done_at))
+    book.put("goals_open", (Item("goal", g.id, book.local(g.created_at), title=g.title) for g in goals if not g.done_at))
+    steps = session.scalars(select(GoalItem).where(GoalItem.done_at.is_not(None))).all()
+    book.put("steps_done", (Item("step", s.id, book.local(s.done_at), title=s.text, note=0, weight=1) for s in steps if s.goal_id in named))
+
+
+def _documents(book: Book, session: Session) -> None:
+    sets = {d.id for d in study_repo.marked_rows(session, live_only=False) if study_repo._is_set(d.properties)}
+    documents, code = [], []
+    rows = session.execute(
+        select(Document.id, Document.title, Document.file_type, Document.created_at, func.length(Document.content)).where(
+            Document.is_private.is_(False), Document.archived_at.is_(None)
+        ).order_by(Document.created_at, Document.id)
+    )
+    for ident, title, kind, at, size in rows:
+        if ident not in sets:
+            (code if filetypes.is_code(kind) else documents).append(Item("document", ident, book.local(at), title=title or "Untitled", weight=size or 0))
+    book.put("documents", documents)
+    book.put("code", code)
+
+
+_MAP = re.compile(r'"type":\s*"map"')
+
+
+def _boards(book: Book, session: Session) -> None:
+    from tessellate.entry import private_board  # noqa: PLC0415
+
+    rows = session.execute(
+        select(Entry.id, Entry.content, Entry.created_at, private_board.SETTINGS_COLUMN).where(
+            Entry.is_board.is_(True), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.archived_at.is_(None)
+        ).order_by(Entry.created_at, Entry.id)
+    )
+    boards, maps = [], []
+    for ident, content, at, settings in rows:
+        title = next(iter((content or "").strip().splitlines()), "").lstrip("# ")
+        (maps if _MAP.search(settings or "") else boards).append(Item("board", ident, book.local(at), title=title or "Untitled board"))
+    book.put("boards", boards)
+    book.put("maps", maps)
+
+
+def _files(book: Book, session: Session) -> None:
+    pictures, files = [], []
+    for ident, note, name, mime, size, at in session.execute(
+        select(Attachment.id, Attachment.entry_id, Attachment.filename, Attachment.mime, Attachment.size, Attachment.created_at)
+    ):
+        if note in book.facts:
+            (pictures if (mime or "").startswith("image/") else files).append(Item("file", ident, book.local(at), note, size or 0, name))
+    for up in session.scalars(select(MediaUpload).where(MediaUpload.in_private_note.is_(False), MediaUpload.board_only.is_(False))):
+        pictures.append(Item("image", up.id, book.local(up.created_at), 0, up.size_bytes or 0, up.original_name or up.filename))
+    _recordings(book, session)
+    book.put("pictures", pictures)
+    book.put("files", files)
+    book.put("storage", (*pictures, *files, *book.all("recordings")))
+
+
+def _recordings(book: Book, session: Session) -> None:
+    hidden = set(session.scalars(select(Entry.id).where(Entry.is_private.is_(True))))
+    kept = [r for r in session.scalars(select(Recording).where(Recording.source_id.is_(None))) if r.entry_id not in hidden]
+    kept_as = [Item("recording", r.id, book.local(r.created_at), 0, r.size_bytes or 0, (r.title or "").strip() or "Untitled recording") for r in kept]
+    book.put("recordings", kept_as)
+    book.put("minutes", (replace(item, weight=r.duration_ms or 0) for item, r in zip(kept_as, kept, strict=True)))
+
+
+def _chats(book: Book, session: Session) -> None:
+    rows = session.scalars(select(Conversation).order_by(Conversation.created_at, Conversation.id))
+    book.put("chats", (Item("chat", c.id, book.local(c.created_at), title=c.title or "Untitled chat") for c in rows if not getattr(c, "is_private", False)))
+
+
+def _promises(book: Book, session: Session, state: str) -> list[Item]:
+    from tessellate.ai import promises  # noqa: PLC0415
+
+    out = []
+    for one in promises.ledger(session).promises:
+        now = one.state(book.now.date())
+        if state and (now in ("open", "quiet")) != (state == "open") or state == "kept" and now != "settled":
+            continue
+        first = one.said[0]
+        if first.entry_id in book.facts:
+            out.append(Item("promise", one.id, book.local(one.settled_at if state == "kept" else first.at), first.entry_id, title=one.what))
+    return out
+
+
+# --- what is counted ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Thing:
+    """One thing the page counts. `said` is how a count of it is put, `{n}` the count with its noun: past for a stretch
+    of days, `held` for the whole notebook. `measure` is "count", or what the weights are. `through` names a list the
+    thing is drawn out of ("tags" come out of notes). `dated` says the day it is counted by."""
+
+    key: str
+    one: str
+    many: str
+    said: str
+    held: str = ""
+    measure: str = "count"
+    through: str = ""
+    noted: bool = False  # each item is read from a note, so a category, a tag or a word can narrow it
+    load: Callable[[Book, Session], list[Item]] | None = field(default=None, compare=False)
+
+    def noun(self, n: int) -> str:
+        return self.one if n == 1 else self.many
+
+
+_THINGS = (
+    Thing("notes", "note", "notes", "You wrote {n}", "You have {n}", noted=True),
+    Thing("words", "word", "words", "You wrote {n} in your notes", "Your notes hold {n}", "words", "notes", True),
+    Thing("edited", "note", "notes", "You edited {n}", "You have edited {n}", noted=True),
+    Thing("words_added", "word", "words", "You added {n} to older notes", "You have added {n} to older notes", "words", noted=True),
+    Thing("links", "link", "links", "You made {n} between your notes", "You have {n} between your notes", noted=True),
+    Thing("linked", "linked note", "linked notes", "You wrote {n}", "You have {n}", noted=True),
+    Thing("unlinked", "note with no link", "notes with no link", "You wrote {n}", "You have {n}", noted=True),
+    Thing("untagged", "note with no tag", "notes with no tag", "You wrote {n}", "You have {n}", through="notes", noted=True),
+    Thing("tags", "tag", "tags", "You used {n}", "You use {n}", through="notes", noted=True),
+    Thing("categories", "category", "categories", "You wrote in {n}", "Your notes are in {n}", through="notes", noted=True),
+    Thing("people", "person", "people", "Your notes name {n}", "Your notes name {n}", through="notes", noted=True),
+    Thing("places", "place", "places", "Your notes name {n}", "Your notes name {n}", through="notes", noted=True),
+    Thing("tasks_open", "open task", "open tasks", "The notes you wrote hold {n}", "Your notes hold {n}", noted=True),
+    Thing("tasks_done", "ticked task", "ticked tasks", "The notes you wrote hold {n}", "Your notes hold {n}", noted=True),
+    Thing("reminders", "reminder", "reminders", "You made {n}", "You have made {n}"),
+    Thing("reminders_done", "reminder", "reminders", "You finished {n}", "You have finished {n}"),
+    Thing("reminders_on_time", "reminder", "reminders", "You finished {n} on time", "You have finished {n} on time"),
+    Thing("reminders_late", "reminder", "reminders", "You finished {n} late", "You have finished {n} late"),
+    Thing("reminders_open", "open reminder", "open reminders", "You have {n} due", "You have {n}"),
+    Thing("reminders_overdue", "overdue reminder", "overdue reminders", "You have {n} due", "You have {n}"),
+    Thing("reminders_due", "reminder", "reminders", "You had {n} due", "You have had {n} due"),
+    Thing("goals", "goal", "goals", "You set {n}", "You have {n}"),
+    Thing("goals_done", "goal", "goals", "You finished {n}", "You have finished {n}"),
+    Thing("goals_open", "open goal", "open goals", "You set {n}", "You have {n}"),
+    Thing("steps_done", "goal step", "goal steps", "You finished {n}", "You have finished {n}"),
+    Thing("promises", "promise", "promises", "Your notes record {n}", "Your notes record {n}", noted=True, load=lambda b, s: _promises(b, s, "")),
+    Thing("promises_open", "open promise", "open promises", "Your notes record {n}", "Your notes record {n}", noted=True, load=lambda b, s: _promises(b, s, "open")),
+    Thing("promises_kept", "kept promise", "kept promises", "Your notes record {n}", "Your notes record {n}", noted=True, load=lambda b, s: _promises(b, s, "kept")),
+    Thing("documents", "document", "documents", "You made {n}", "You have {n}"),
+    Thing("code", "code file", "code files", "You made {n}", "You have {n}"),
+    Thing("boards", "board", "boards", "You made {n}", "You have {n}"),
+    Thing("maps", "mind map", "mind maps", "You made {n}", "You have {n}"),
+    Thing("pictures", "picture", "pictures", "You added {n}", "You have {n}"),
+    Thing("files", "file", "files", "You added {n}", "You have {n}"),
+    Thing("recordings", "recording", "recordings", "You made {n}", "You have {n}"),
+    Thing("minutes", "minute of recording", "minutes of recording", "You made {n}", "You have {n}", "minutes"),
+    Thing("storage", "", "", "The pictures, files and recordings you added take {n}", "Your pictures, files and recordings take {n}", "bytes"),
+    Thing("chats", "chat", "chats", "You started {n}", "You have {n}"),
+)
+THINGS = {thing.key: thing for thing in _THINGS}
+
+#: What a thing drawn out of notes shows of each: its own name, and the narrowing that keeps to it.
+_DRAWN: dict[str, tuple[str, Callable[[NoteFacts, Book], Iterable[str]]]] = {
+    "tags": ("tag", lambda facts, book: facts.tags),
+    "categories": ("category", lambda facts, book: (facts.category,)),
+    "people": ("name", lambda facts, book: (n for n in facts.names if book.names.get(n) == "person")),
+    "places": ("name", lambda facts, book: (n for n in facts.names if book.names.get(n) == "place")),
+}
+#: Many edits to one note are one note edited.
+_ONCE = frozenset(("edited",))
+
+
+def items(book: Book, session: Session, key: str, period: Period | None = None, narrow: Narrow = Narrow()) -> list[Item]:
+    """The items one count is of, in the order they happened. The one place a period or a narrowing is applied."""
+    thing = THINGS[key]
+    base = book.lazily(key, lambda: thing.load(book, session)) if thing.load else book.all(thing.through or key)
+    found = [item for item in base if _in_period(item, period) and _kept(item, narrow, book, session)]
+    if key == "untagged":
+        return [item for item in found if not book.facts[item.id].tags]
+    if key in _DRAWN:
+        kind, drawn = _DRAWN[key]
+        counts = Counter(name for item in found for name in drawn(book.facts[item.note], book))
+        return [Item(kind, name, weight=n, title=name) for name, n in ranked(counts)]
+    if key in _ONCE:
+        return list({item.id: item for item in found}.values())
+    return found
+
+
+def _in_period(item: Item, period: Period | None) -> bool:
+    return period is None or period.holds(item.at.date() if item.at else None)
+
+
+def _kept(item: Item, narrow: Narrow, book: Book, session: Session) -> bool:
+    return (not narrow.of_time or _at_that_time(item.at, narrow)) and (not narrow.of_note or _in_that_note(item.note, narrow, book, session))
+
+
+def _at_that_time(at: datetime | None, narrow: Narrow) -> bool:
+    return at is not None and (not narrow.weekdays or at.weekday() in narrow.weekdays) and (not narrow.hours or at.hour in narrow.hours)
+
+
+def _in_that_note(note: int, narrow: Narrow, book: Book, session: Session) -> bool:
+    facts = book.facts.get(note)
+    if facts is None:
+        return False
+    return (
+        (not narrow.category or facts.category == narrow.category)
+        and (not narrow.tag or narrow.tag in facts.tags)
+        and (not narrow.name or narrow.name in facts.names)
+        and (not narrow.word or note in book.saying(narrow.word, session))
+    )
+
+
+def ranked(counts: Counter) -> list[tuple[str, int]]:
+    """Most first, names in order where they tie, so the same notebook says the same thing twice."""
+    return sorted(counts.items(), key=lambda row: (-row[1], row[0].casefold()))
+
+
+def value(thing: Thing, found: list[Item]) -> int:
+    """What a list of items comes to in the thing's own measure."""
+    if thing.measure == "count":
+        return len(found)
+    total = sum(item.weight for item in found)
+    return round(total / 60000) if thing.measure == "minutes" else total
+
+
+#: Every table a list is read from: a write to any of them is a new book.
+_READ = (Entry, Category, EntryLink, EntryRevision, Entity, EntityMention, Reminder, Goal, GoalItem, Document, Attachment, MediaUpload, Recording, Conversation)
+_BOOKS: dict[tuple, tuple[tuple, Book]] = {}
+_BOOKS_MAX = 4
+
+
+def book(session: Session, now: datetime) -> Book:
+    """The notebook's lists as they stand, from memory while nothing they are read from has been written. A reminder
+    turns overdue on the minute, so the open ones are read again when the next is due."""
+    where = (scope(session), str(now.tzinfo))
+    seen = (tuple(writes(model) for model in _READ), session.execute(select(func.count(Entry.id), func.max(Entry.updated_at))).one(), now.date())
+    held = _BOOKS.get(where)
+    if held and held[0] == seen and not _due_since(held[1], now):
+        return held[1]
+    made = Book(session, now)
+    _BOOKS.pop(where, None)
+    while len(_BOOKS) >= _BOOKS_MAX:
+        _BOOKS.pop(next(iter(_BOOKS)))
+    _BOOKS[where] = (seen, made)
+    return made
+
+
+def _due_since(held: Book, now: datetime) -> bool:
+    return any(item.due and held.now <= item.due < now for item in held.all("reminders_open")) or now < held.now

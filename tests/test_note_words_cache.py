@@ -19,3 +19,9 @@ def test_a_huge_note_is_counted_but_not_kept():
     big = "word " * (composer_note_words_cache.KEPT_CHARS // 5 + 10)
     assert composer_frame.note_words(big) == composer_note_words_cache.KEPT_CHARS // 5 + 10
     assert composer_note_words_cache.kept.cache_info().currsize == 0
+
+
+def test_ticking_a_box_adds_no_word():
+    from tessellate.ai.composer_frame import note_words
+
+    assert note_words("# Jobs\n\n- [ ] sweep the path") == note_words("# Jobs\n\n- [x] sweep the path") == 3
