@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Add a note and Quick note: words, list items and pictures added while a save is away stay as the next note instead of going with the saved one, and a finished save no longer pulls the focus out of whatever you moved on to.
 - Add a note: switching a note to a to-do list and back no longer writes each line twice.
 - Notes: words typed while an open note is being saved keep its form open, a second Ctrl+Enter does not send it again, and a form opened on another note meanwhile stays. Take theirs leaves nothing of the refused edit behind.
 - Images and Files: a description or a text the server refused goes back to the saved words on the card; the refused words stayed as if saved.

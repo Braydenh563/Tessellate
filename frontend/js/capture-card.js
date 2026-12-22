@@ -449,10 +449,27 @@
     return withTitle(words, draft.title).trim();
   }
 
+  //: What the card holds beside what was `sent`: it takes keys while the save is away, so words added after the
+  //: sent ones, a field changed since and a file staged since stay as the next note. Null when there is nothing.
+  captureCard.late = (sent) => {
+    const now = captureCardDraft();
+    const words = (draft) => (draft.mode === "todo" ? captureItemsToLines(draft.items) : draft.body.trim());
+    const plain = (draft) => captureLinesToItems(words(draft)).join("\n");
+    const [was, is] = [words(sent), now.mode !== sent.mode && plain(now) === plain(sent) ? words(sent) : words(now)];
+    const late = {
+      words: is.startsWith(was) ? is.slice(was.length).trim() : is,
+      title: now.title === sent.title ? "" : now.title,
+      tags: now.tags === sent.tags ? "" : now.tags,
+      files: [...captureCard.pictures.filter((picture) => !picture.uploaded).map((picture) => picture.file), ...captureCard.files],
+    };
+    return late.words || late.title || late.tags || late.files.length ? late : null;
+  };
+
   async function saveCaptureCard() {
     if (captureCard.saving) return;
     //: A note made whose files did not all go: Save sends those again, it never writes a second note.
     if (captureCard.made) return retryCaptureFiles();
+    const draft = captureCardDraft();
     const text = captureCardContent();
     const held = captureCard.pictures.length + captureCard.files.length;
     if (!text && !held) {
@@ -466,7 +483,6 @@
     captureCardStatus("Saving…");
     try {
       await ensureModule("quickNote");
-      const draft = captureCardDraft();
       const pictures = captureCard.pictures.length ? await uploadCapturePictures() : "";
       //: A note of files alone is named by them: a note cannot be empty.
       const names = captureCard.files.map((file) => file.name).join(", ");
@@ -515,10 +531,23 @@
 
   //: What follows a save that was answered: the reminder the bell set goes on
   //: the saved note (a held note has no id yet, so it says so), then the card
-  //: is emptied and closed.
+  //: is emptied and closed, or left open on what was typed meanwhile. The focus
+  //: goes back to the bar only from the card: it may have moved on during the save.
   async function finishCaptureSave(result, draft) {
+    const late = captureCard.late(draft);
+    const { root } = captureCard;
+    const at = document.activeElement;
+    const focused = !at || at === document.body || root.contains(at);
     resetCaptureCard();
-    closeCaptureCard();
+    if (late) {
+      captureCardField("title").value = late.title;
+      captureCardField("tags").value = late.tags;
+      if (captureCard.mode === "todo") fillCaptureItems(captureLinesToItems(late.words));
+      else captureCardField("body").value = late.words;
+      if (late.files.length) addCaptureFiles(late.files);
+      keepCaptureDraft();
+      if (focused && !root.hidden) focusCaptureCard();
+    } else if (!root.hidden) closeCaptureCard(focused);
     if (captureCard.root.dataset.extras) syncCaptureExtras();
     if (result.queued) {
       toast(`Saved on this device. It goes into your notebook as soon as the server answers.${draft.due ? " Its reminder was not set: add it once the note is in." : ""}`);
