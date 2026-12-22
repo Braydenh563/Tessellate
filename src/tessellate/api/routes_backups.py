@@ -160,7 +160,7 @@ def backup_now(session: Session = Depends(get_session)) -> dict:
     return {"name": path.name}
 
 
-@router.put("/backups/retention")
+@router.put("/backups/retention", dependencies=[Depends(this_computer_only)])
 def set_retention(body: RetentionBody) -> dict:
     """How many backups to keep. The number is saved at once and every later backup
     obeys it; backups already past it are deleted only with `confirm` (L-general-644:
@@ -280,7 +280,7 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     return {"restored": body.name, "signed_out": True}
 
 
-@router.post("/backups/replace")
+@router.post("/backups/replace", dependencies=[Depends(this_computer_only)])
 def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) -> dict:
     """Older backups swapped for a fresh one: a copy made before a note was made
     private holds its text. The new backup is taken and checked first, so a
@@ -293,7 +293,7 @@ def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) 
 
 #: `:path`, so a name with a slash reaches the handler and is "not found" as on
 #: every other spelling, not a 405 from no route (audit 1031 BK9).
-@router.delete("/backups/{name:path}")
+@router.delete("/backups/{name:path}", dependencies=[Depends(this_computer_only)])  # the way back from what a phone did
 def delete_backup(name: str) -> dict:
     # Only a file inside backups/ dies; a name that reaches outside is "not found".
     path = backup.backup_path(name, deps.get_config().data_dir)
