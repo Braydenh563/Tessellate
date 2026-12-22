@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Settings: two quick changes to one list, such as deleting a skill and adding another, are two undos; a slider's ticks are still one.
 - Notices: "Couldn't save" goes as soon as the save goes through, and so do the lasting ones: a reading's corrections, a new device answered in Settings, other devices turned back on, the greeting, the clock and a map's pins.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
