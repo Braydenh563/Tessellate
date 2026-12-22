@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 
 from tessellate.ai import presets
 from tessellate.ai import recognise, recognise_reminders
+from tessellate.ai.recognise_days import ahead
 
 _PRIORITIES = ("low", "normal", "high")
 
@@ -61,7 +62,7 @@ def parse_relative(text: str, now: datetime) -> dict | None:
     "in 6 months"), with no model involved."""
     found = relative_delta(text)
     if found is not None:
-        due, phrase = now + found[0], found[1]
+        due, phrase = ahead(now, found[0]), found[1]
     else:
         months = recognise.relative_months(text, now)
         if months is None:
@@ -104,7 +105,7 @@ def read_by_rule(text: str, now: datetime) -> dict | None:
     heard_text = heard(text)
     parsed = parse_relative(heard_text, now)
     if parsed is None:
-        parsed = when.parse_reminder_text(heard_text, now)
+        parsed = recognise_reminders.asked(when.parse_reminder_text(heard_text, now))
     if parsed is None:
         return None
     parsed["text"] = worded(parsed["text"])

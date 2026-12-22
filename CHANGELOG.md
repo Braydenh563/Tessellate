@@ -4,6 +4,18 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: Quick add, a selection, Ask, chat and the assistant's reminder tool now read a date the same way, and each asks when it cannot be sure instead of saving 09:00.
+- Reminders: a time that has passed ("today at 5am", "on 1 January 2020") is asked about on every surface, never saved.
+- Reminders: 29 February is the next one there is, not 1 March or 1 February.
+- Reminders: "31st monthly", "monthly on the 15th" and "every month end" repeat on that day.
+- Reminders: "at 00:15", "quarter past midnight" and "7ish" are read as the times they say; "17.45 friday", "1800 tomorrow" and "at 3 or 4" are asked.
+- Reminders: "3-5pm friday" is for three o'clock on Friday.
+- Reminders: "on monday and tuesday" no longer repeats every week unless you say every.
+- Reminders: a repeat with an end or an exception ("until march", "for 4 weeks", "except bank holidays") is asked about, since the reminder could not keep it.
+- Reminders: "the monday after next" is the one after the coming one, and "friday after next" asks which when it could be two.
+- Reminders: "in 3 hours" is three hours away on the night the clocks change.
+- Assistant: a repeating reminder is first due on a day it repeats on, and a repeat it cannot keep is said, not dropped.
+- Spelling: a form with a number ("submit form B12") is no longer changed to "from B12".
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

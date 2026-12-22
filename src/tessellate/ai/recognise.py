@@ -34,7 +34,7 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import counted_days, dotted_clocks, in_part, parts_alone, said_half
+from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, window_opens
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
@@ -63,6 +63,7 @@ from tessellate.ai.recognise_windows import (
     _nearest,
     _nth_in_month,
     _shift_months,
+    _valid_day,
     find,
     span,
 )
@@ -416,6 +417,24 @@ def _iso(text: str, now: datetime) -> datetime | None:
     return parsed.replace(tzinfo=now.tzinfo) if parsed.tzinfo is None else parsed
 
 
+def _named_day(text: str, today: date) -> tuple[date, str] | None:
+    """"The 3rd of march", "march 3 2028": the day and the text left over."""
+    for pattern, day_group, month_group in ((_DAY_MONTH, 1, 2), (_MONTH_DAY, 2, 1)):
+        for found in pattern.finditer(text):
+            month = _MONTHS.get(found.group(month_group))
+            if month is None:
+                continue
+            #: The year said is the year meant ("1 january 2020" is gone, not next month); else the next that has the day.
+            year = re.match(r" ((?:19|20)\d\d)\b(?!:)", text[found.end():])
+            years = (int(year[1]),) if year else (today.year, today.year + 1)
+            number = int(found.group(day_group))
+            days = [date(y, month, number) for y in years if _valid_day(y, month, number)]
+            day = next((d for d in days if year or d >= today), None)
+            if day is not None:
+                return day, text.replace(found.group(0) + (year[0] if year else ""), " ")
+    return None
+
+
 def _day(text: str, now: datetime) -> tuple[date | None, str]:
     """The day the phrase names, if it names one, and the text left over."""
     today = now.date()
@@ -434,18 +453,8 @@ def _day(text: str, now: datetime) -> tuple[date | None, str]:
             return date(*(int(g) for g in found.groups())), text.replace(found.group(0), " ")
         except ValueError:
             return None, text
-    for pattern, day_group, month_group in ((_DAY_MONTH, 1, 2), (_MONTH_DAY, 2, 1)):
-        for found in pattern.finditer(text):
-            month = _MONTHS.get(found.group(month_group))
-            if month is None:
-                continue
-            try:
-                day = date(today.year, month, int(found.group(day_group)))
-            except ValueError:
-                continue
-            if day < today:
-                day = day.replace(year=today.year + 1)
-            return day, text.replace(found.group(0), " ")
+    if named := _named_day(text, today):
+        return named
     found = _WEEKDAY.search(text)
     if found:
         target = _WEEKDAYS[found.group(2)]
@@ -457,16 +466,16 @@ def _day(text: str, now: datetime) -> tuple[date | None, str]:
 
 def _clock(text: str) -> tuple[int, int, str | None] | None:
     """(hour, minute, "am"/"pm"/None) from the phrase, or None."""
+    spoken = next(filter(None, map(_spoken_clock, _rx("spoken_clock").finditer(text))), None)
+    if spoken and re.search(r"\b(?:noon|midday|midnight)\b", text):
+        return spoken  # "quarter past midnight", never the bare midnight in it
     if re.search(r"\b(?:noon|midday)\b", text):
         return 12, 0, "pm"
     if re.search(r"\bmidnight\b", text):
         return 24, 0, None
     eod = _end_of_day(text)
-    if eod:
-        return eod
-    spoken = next(filter(None, map(_spoken_clock, _rx("spoken_clock").finditer(text))), None)
-    if spoken:
-        return spoken
+    if eod or spoken:
+        return eod or spoken
     worded = next((m for m in _rx("word_clock").finditer(text) if _word_clock_ok(text, m)), None)
     if worded:
         return _word_clock(worded)
@@ -497,84 +506,6 @@ def _digit_clock(text: str) -> tuple[int, int, str | None] | None:
             continue
         return hour, minute, meridiem
     return None
-
-
-_SPOKEN_HOURS = {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-    "ten": 10, "eleven": 11, "twelve": 12,
-}
-_SPOKEN_MINUTES = {"half": 30, "quarter": 15, "five": 5, "ten": 10, "twenty": 20, "twenty-five": 25, "twenty five": 25}
-
-
-_HALF_LEAD = lazy_compile(r"(?:at|by|around|about) ")
-_HALF_ENDS = lazy_compile(r"\s*(?:$|[,.;!?]|(?:on|today|tomorrow|tonight|this|next|in the|every|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)")
-
-
-def _spoken_clock(found: re.Match) -> tuple[int, int, str | None] | None:
-    """(hour, minute, "am"/"pm"/None) of "half past 4", "a quarter to five",
-    "ten past 6pm": the clock as people say it aloud. "To" counts back from
-    the next hour, so "quarter to 5" is 4:45. "Half eight" is 8:30, when a
-    word before it or the end of the phrase after it says it is a time."""
-    minutes, direction, half, said, meridiem = found.groups()
-    if half and not (meridiem or _HALF_LEAD.match(found.group(0)) or (said != "one" and _HALF_ENDS.match(found.string, found.end()))):
-        return None
-    hour = int(said) if said.isdigit() else _SPOKEN_HOURS[said]
-    if not 1 <= hour <= 12:
-        return None
-    minute = 30 if half else _SPOKEN_MINUTES.get(minutes) or int(minutes)
-    if direction == "to":
-        minute, hour = 60 - minute, 12 if hour == 1 else hour - 1
-    return hour, minute, (meridiem or "").replace(".", "") or None
-
-
-_WORD_MINUTES = {
-    "fifteen": 15, "twenty": 20, "twenty-five": 25, "twenty five": 25, "thirty": 30, "thirty-five": 35,
-    "thirty five": 35, "forty": 40, "forty-five": 45, "forty five": 45, "fifty": 50, "fifty-five": 55,
-    "fifty five": 55,
-}
-#: Words after a bare word hour that make it a count, not a time ("at three
-#: people"); "at one" alone is never read (it is "at one point" as often).
-_NOT_A_CLOCK_NEXT = frozenset({"of", "more", "x", "people", "point", "time", "with", "another"})
-
-
-def _word_clock(found: re.Match) -> tuple[int, int, str | None] | None:
-    """(hour, minute, "am"/"pm"/None) of "3 o'clock", "at three", "at ten
-    thirty", "at 1530", "at 15h30". The figure forms are 24-hour notation, so
-    their hour is stated, never guessed: 1 to 11 is am, 12 is noon, 0 and
-    13 to 23 stand as written. The word and o'clock forms keep the bare-hour
-    rule (`_hour24`) unless they say am or pm."""
-    got = found.groupdict()
-    if got["o"] or got["w"]:
-        said = got["o"] or got["w"]
-        hour = int(said) if said.isdigit() else _SPOKEN_HOURS[said]
-        meridiem = (got["wa"] or "").replace(".", "") or None
-        return (hour, _WORD_MINUTES.get(got["wm"] or "", 0), meridiem) if 1 <= hour <= 12 else None
-    hour, minute = int(got["hh"] or got["h2"]), int(got["mm"] or got["m2"])
-    if hour > 23:
-        return None
-    return hour, minute, "am" if 1 <= hour <= 11 else "pm" if hour == 12 else None
-
-
-def _word_clock_ok(low: str, found: re.Match) -> bool:
-    """A bare word hour ("at three") is a time unless a count follows it
-    ("at three people"), and never "one" ("at one point")."""
-    got = found.groupdict()
-    if not got["w"] or got["wm"] or got["wa"]:
-        return True
-    rest = low[found.end():].split()
-    return got["w"] != "one" and not (rest and (rest[0].endswith("s") or rest[0] in UNITS or rest[0] in _NOT_A_CLOCK_NEXT))
-
-
-def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
-    if meridiem == "am":
-        return 0 if hour == 12 else hour
-    if meridiem == "pm":
-        return hour if hour == 12 else hour + 12
-    if hour > 12 or hour == 0:
-        return hour
-    if evening:
-        return hour if hour == 12 else hour + 12
-    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 _FROM_DAY = lazy_compile(
@@ -648,7 +579,7 @@ def _resolve_shortcut(text: str, now: datetime) -> datetime | None:
             return got
     relative = relative_delta(text)
     if relative is not None:
-        return _with_clock(now + relative[0], relative[1], text, now, relative[0] >= timedelta(days=1))
+        return _with_clock(ahead(now, relative[0]), relative[1], text, now, relative[0] >= timedelta(days=1))
     months = relative_months(text, now)
     if months is not None:
         return _with_clock(months[0], months[1], text, now, True)
@@ -709,9 +640,9 @@ def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, no
     which is the next such o'clock."""
     hour, minute, meridiem = clock
     if hour == 24:
-        return _midnight(day or now.date(), text, now)
+        return _midnight(day or now.date(), text, now) + timedelta(minutes=minute)
     hour = _part_hour(clock, part)
-    if day is None and meridiem is None and hour < 12:
+    if day is None and meridiem is None and 0 < hour < 12:
         # "at 9" with no day: the next 9 o'clock, morning or evening.
         #: "every morning at 7" is seven in the morning, never 19:00.
         for candidate in (hour,) if part == "morning" else (hour, hour + 12):
@@ -965,20 +896,20 @@ _SOURCES: dict[str, object] = {
     "iso_dt": r"\b\d{4}-\d{2}-\d{2}[t ]\d{2}:\d{2}(?::\d{2})?(?:z|[+-]\d{2}:?\d{2})?\b",
     "this_part": r"\bthis (morning|afternoon|evening)\b",
     "part_said": r"^ (?:in the (morning|afternoon|evening)|at (night))\b",
-    "clock": r"\b(noon|midday|midnight)\b|(?<![\d:.])\b(\d{1,2}):(\d{2})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?![\w:])|"
-             r"(?<![\d:.])\b(\d{1,2})\s?(am|pm|a\.m\.|p\.m\.)(?!\w)|\b(?:at|by|around|about)\s(\d{1,2})\b(?![:.,]\d)",
+    "clock": r"\b(noon|midday|midnight)\b|(?<![\d:.])\b(\d{1,2}):(\d{2})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?:-?ish)?(?![\w:])|"
+             r"(?<![\d:.])\b(\d{1,2})\s?(am|pm|a\.m\.|p\.m\.)(?:-?ish)?(?!\w)|\b(?:at|by|around|about)\s(\d{1,2})\b(?![:.,]\d)",
     #: "to" takes a word for its minutes ("the 5 to 7 train" is not a time) and
     #: never follows "from" or "between" ("open from ten to five" is a range).
     "spoken_clock": lambda: (
         r"(?:\b(?:at|by|around|about) )?(?<!from )(?<!between )\b(?:an? )?"
         r"(?:(half|quarter|five|ten|twenty-five|twenty five|twenty|\d{1,2}(?= past)) (past|to)|(half)) "
-        rf"(\d{{1,2}}|{'|'.join(_SPOKEN_HOURS)})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?![\w:])"
+        rf"(\d{{1,2}}|noon|midday|midnight|{'|'.join(_SPOKEN_HOURS)})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?![\w:])"
     ),
     #: Clocks said or written without a colon: "3 o'clock", "at three", "at ten
     #: thirty", "at 1530", "at 15h30". The figure forms need "at" (or the like),
     #: so "the 1530 train" and "1h30" (a duration) are not clocks.
     "word_clock": lambda: (
-        rf"(?<![\w:])(?:(?:(?:at|by|around|about) )?(?P<o>\d{{1,2}}|{'|'.join(_SPOKEN_HOURS)}) ?o['’]? ?clock"
+        rf"(?<![\w:])(?:(?:(?:at|by|around|about) )?(?P<o>\d{{1,2}}|{'|'.join(_SPOKEN_HOURS)}) ?(?:o['’]? ?clock|-?ish\b)"
         rf"|(?:at|by|around|about) (?P<w>{'|'.join(_SPOKEN_HOURS)})(?: (?P<wm>{'|'.join(sorted(_WORD_MINUTES, key=len, reverse=True))}))?"
         r"(?: ?(?P<wa>am|pm|a\.m\.|p\.m\.))?"
         r"|(?:at|by|around|about) (?P<hh>[01]\d|2[0-3])(?P<mm>[0-5]\d)(?: ?(?:h|hrs|hours))?"
@@ -1142,7 +1073,7 @@ def _without_edge(start: int, phrase: str, tense: str | None) -> tuple[int, str]
     """A reminder's or an action's "before 14 November" is due that day, not
     a stretch from 1970 (`span` reads edges for questions about the past)."""
     lead, _, rest = phrase.partition(" ")
-    if lead.lower() in ("before", "until", "till") and rest and tense != "past":
+    if rest and (lead.lower() in ("before", "until", "till") and tense != "past" or lead.lower() == "from" and tense == "future"):
         return start + len(lead) + 1, rest
     return start, phrase
 
@@ -1208,6 +1139,18 @@ def _pattern_cands(low: str, now: datetime) -> list[tuple]:
     return out
 
 
+def _window_beside(low: str, start: int, end: int) -> tuple | None:
+    """A window of the clock right after a day or right before it ("friday 3-5pm", "3 to 5pm friday"): its opening,
+    and where the words with it start and end. A reminder is for when the window opens."""
+    for found in _rx("time_range").finditer(low, max(0, start - 28), min(len(low), end + 28)):
+        after = found.start() >= end and re.fullmatch(r",? ?(?:(?:at|between) )?", low[end:found.start()])
+        if after or low[found.end():start] in (" ", " on ", ", "):
+            h1, m1, ap1, h2, _m2, ap2 = found.groups()
+            at = _hour_from(int(h1), int(m1 or 0), ap1 or window_opens(h1, h2, ap2))
+            return at and (at, min(start, found.start()), max(end, found.end()))
+    return None
+
+
 def _clock_trailing(low: str, end: int, at: time | None, evening: bool, bare_hours: bool) -> tuple:
     """A clock right after the day ("monday at 5pm"): the time and where it ends."""
     clock = _rx("clock_after").match(low[end:end + 24])
@@ -1224,6 +1167,12 @@ def _clock_leading(low: str, start: int, at: time | None, evening: bool) -> tupl
     if tail.endswith("first thing "):
         return time(9), start - len("first thing ")
     if at is None:
+        for name, read in (("spoken_clock", _spoken_clock), ("word_clock", _word_clock)):
+            #: "half past 7pm tomorrow": the whole clock, not the "7pm" at the end of it.
+            found = next((m for m in _rx(name).finditer(tail) if tail[m.end():] in (" ", " on ")), None)
+            said = read(found) if found and (name == "spoken_clock" or _word_clock_ok(tail, found)) else None
+            if said and (spoken := _hour_from(said[0] % 24, *said[1:], evening)) is not None:
+                return spoken, start - len(tail) + found.start()
         before = _rx("clock_before").search(tail)
         if before and before.group(0).strip():
             read = _clock_match(before, evening)
@@ -1240,12 +1189,16 @@ def _base_cand(base: tuple, low: str, now: datetime, bare_hours: bool) -> tuple:
     if after:
         part, end = after.group(1), end + after.end()
     evening = part in ("evening", "night", "tonight")
-    at, end = _clock_trailing(low, end, None, evening, bare_hours)
-    at, start = _clock_leading(low, start, at, evening)
+    window = _window_beside(low, start, end) if bare_hours else None
+    if window:
+        at, start, end = window
+    else:
+        at, end = _clock_trailing(low, end, None, evening, bare_hours)
+        at, start = _clock_leading(low, start, at, evening)
     at = in_part(at, part, low[start:end]) if at else time(_PARTS[part]) if part else None
     if at is None:
         return (start, end, "date", day, said, rank)
-    if at == time(0) and "midnight" in low[start:end]:
+    if at.hour == 0 and "midnight" in low[start:end]:
         return (start, end, "datetime", datetime.combine(day + timedelta(days=1), at, now.tzinfo), said, rank)
     return (start, end, "datetime", datetime.combine(day, at, now.tzinfo), said, rank)
 
@@ -1275,7 +1228,7 @@ def _spoken_cands(low: str) -> list[tuple]:
     out = []
     for found in _rx("spoken_clock").finditer(low):
         said = _spoken_clock(found)
-        at = _hour_from(*said) if said else None
+        at = _hour_from(said[0] % 24, *said[1:]) if said else None
         if at is not None:
             out.append((found.start(), found.end(), "time", at, "", 0))
     return out
@@ -1333,7 +1286,7 @@ def _time_range_cands(low: str) -> list[tuple]:
     out = []
     for found in _rx("time_range").finditer(low):
         h1, m1, ap1, h2, m2, ap2 = found.groups()
-        first = _hour_from(int(h1), int(m1 or 0), ap1 or (ap2 if int(h1) <= int(h2) else None))
+        first = _hour_from(int(h1), int(m1 or 0), ap1 or window_opens(h1, h2, ap2))
         last = _hour_from(int(h2), int(m2 or 0), ap2)
         if first and last and first < last:
             out.append((found.start(), found.end(), "range", (first, last, "time"), "", 0))
@@ -1351,7 +1304,7 @@ def _relative_cands(low: str, now: datetime, tense: str | None) -> list[tuple]:
     for found in (*_rx("relative").finditer(low), *_rx("from_now").finditer(low)):
         got = relative_delta(found.group(0))
         if got is not None:
-            out.append((found.start(), found.end(), "datetime", now + got[0], "", 0))
+            out.append((found.start(), found.end(), "datetime", ahead(now, got[0]), "", 0))
     return out
 
 
@@ -1368,7 +1321,7 @@ def _clock_after(low: str, end: int, evening: bool) -> tuple[time, int] | None:
     for name, read in (("spoken_clock", _spoken_clock), ("word_clock", _word_clock)):
         found = _rx(name).match(tail, lead)
         said = read(found) if found and (name == "spoken_clock" or _word_clock_ok(tail, found)) else None
-        at = _hour_from(*said, evening) if said else None
+        at = _hour_from(said[0] % 24, *said[1:], evening) if said else None
         if at is not None:
             return at, found.end()
     return None

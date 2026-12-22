@@ -18,9 +18,8 @@ from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
-from tessellate.ai.recognise_reminders import kept_repeat
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.ai.tools.reminder_rules import held_reminder, reminder_time
+from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
 
 def _create_note(session: Session, args: dict) -> dict:
@@ -423,7 +422,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
     if not text:
         raise ToolError("The reminder text is empty")
     now = user_now(deps.get_config())
-    due_at = reminder_time(args, now)
+    due_at, repeat = when_and_repeat(args, now)
     entry_id = args.get("note_id")
     if entry_id is not None:
         _require_note(session, {"note_id": entry_id})  # validates it exists
@@ -435,7 +434,6 @@ def _set_reminder(session: Session, args: dict) -> dict:
     held = held_reminder(session, text, due_at)
     if held:
         return held
-    repeat = kept_repeat(str(args.get("recurring") or ""))
     reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat, **reminder_detail.stored(args))
     session.add(reminder)
     session.flush()

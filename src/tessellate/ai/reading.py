@@ -291,7 +291,7 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
     ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
     if slots["due_at"] is None:
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder", question=ask or DATED_SURFACES[surface])
-    if surface != "timeline" and not any(s.rank == 0 and s.kind in _CLOCKED for s in spans):
+    if surface != "timeline" and not any(s.rank == 0 and (s.kind in _CLOCKED or s.kind == "range" and s.value[2] == "time") for s in spans):
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",

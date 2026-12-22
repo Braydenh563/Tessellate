@@ -75,7 +75,7 @@ _NUMBERS = {
 _ANCHORED = lazy_compile(
     r"^(\d{1,3}|half an|a couple of|a few|[a-z-]+) (minutes?|mins?|hours?|hrs?) (before|after) (.+)$"
 )
-_CLOCK = lazy_compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$)")
+_CLOCK = lazy_compile(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=\s|$|-?ish\b)")
 _ISO_DATE = lazy_compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _DAY_MONTH = lazy_compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)\b")
 _MONTH_DAY = lazy_compile(r"\b([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\b")
@@ -849,7 +849,7 @@ def _span_day_and_month(text: str, a: date, tense: str | None) -> Any:
     try:
         if year:
             return _one_day(date(year, month, int(day_word)))
-        options = [date(a.year + k, month, int(day_word)) for k in (-1, 0, 1)]
+        options = [date(a.year + k, month, int(day_word)) for k in (-1, 0, 1) if _valid_day(a.year + k, month, int(day_word))]
         #: With no tense the nearer year by days wins, a tie going to the past
         #: (notes mostly say what happened): "Flight on 20 October", written on
         #: 2 October, is 18 days on, not 347 days back (INBOX 1518).

@@ -83,7 +83,7 @@ def _read_when(rest: str, now: datetime, locale: str | None) -> tuple[str, dict 
     """`rest` with a "between 8 and 10" window read as its start, and the time and words it says (or None)."""
     rest, detail = reminder_detail.split(rest)
     rest, window = _clock_window(rest)
-    parsed = reminder_parser.parse_relative(rest, now) or when.parse_reminder_text(rest, now, locale=locale)
+    parsed = reminder_parser.parse_relative(rest, now) or recognise_reminders.asked(when.parse_reminder_text(rest, now, locale=locale))
     if parsed is not None:
         #: "with Sam", "location: ...", "mark it critical" (L-general-750, 751): the fields `set_reminder` takes, not words of the reminder.
         parsed = {**parsed, "text": (reminder_parser.without_conditions(parsed["text"]) or parsed["text"]) + window, **detail}
