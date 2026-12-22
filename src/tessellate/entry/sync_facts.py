@@ -114,6 +114,17 @@ def _held(entry: Entry) -> tuple:
             *(bool(getattr(entry, n)) for n in _FLAGS))
 
 
+def gone_here(session: Session, kind: str) -> set[int]:
+    """The ids of notes (`entry`), documents or rows this notebook's log says were deleted. One still here may be in it."""
+    kinds = (kind, "recycle_bin") if kind == "entry" else (kind,)
+    out: set[int] = set()
+    for i, payload in session.execute(select(AuditLog.entity_id, AuditLog.payload).where(
+            AuditLog.entity_type.in_(kinds), AuditLog.action.in_(("deleted", "purged")))):
+        ids = payload.get("ids") if isinstance(payload, dict) else None
+        out.update(ids if isinstance(ids, list) else [i] if i is not None else [])
+    return out
+
+
 def switched(private: bool, at: str | None = None) -> str:
     """The log line `marks` reads: made private or readable, `at` when that was on another computer."""
     return f"{_SWITCH}{private}" + (f" at {at}" if at else "")

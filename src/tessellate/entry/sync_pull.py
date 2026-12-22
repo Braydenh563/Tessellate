@@ -46,6 +46,8 @@ MAX_ROUNDS = 500
 
 class Transport(Protocol):
     name: str
+    #: Set by the pull: this computer's own notes are asked for too (`sync_state.restored`).
+    whole: bool
 
     def fetch(self, since: int, me: str) -> dict:
         """The segment after `since`, for the computer `me`; raises OSError when unanswered."""
@@ -94,6 +96,7 @@ def _fetch(link: Transport, since: int, me: str) -> dict:
 def _round(session: Session, data_dir: Path, link: Transport, me: str, totals: dict) -> bool:
     """One segment pulled and applied; True while the other computer has more."""
     row = sync_state.peer(data_dir, link.name)
+    link.whole = again = sync_state.behind(data_dir, link.name)
     segment = _fetch(link, row["cursor"], me)
     carries = segment.get("carries") if isinstance(segment.get("carries"), int) else 1
     if _again_from_the_start(row, segment):
@@ -102,7 +105,7 @@ def _round(session: Session, data_dir: Path, link: Transport, me: str, totals: d
         segment = _fetch(link, 0, me)
     since = row["cursor"]
     counts = apply_segment(session, me, segment, sync_keys.keys(data_dir), data_dir / "uploads",
-                           folder=bool(getattr(link, "withdraws", False)))
+                           folder=bool(getattr(link, "withdraws", False)), again=again)
     for key, count in counts.items():
         totals[key] += count
     held = row.get("held") if isinstance(row.get("held"), dict) else None
@@ -157,6 +160,8 @@ def pull_from(session: Session, data_dir: Path, link: Transport, via: str) -> di
     if not error:
         done["synced_at"] = time.time()
     sync_state.save_peer(data_dir, link.name, **done)
+    if not error and not totals["waiting"]:
+        sync_state.caught_up(data_dir, link.name)
     return {**totals, "error": error}
 
 

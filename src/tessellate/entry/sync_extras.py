@@ -106,9 +106,8 @@ class Names:
     def local(self, kind: str, sid: str) -> int | None:
         """The local id of `sid`, if it is here."""
         device, _, number = sid.partition(":")
-        if device == self.device:
-            return int(number) if number.isdigit() else None
-        return self.arrived.get(kind, {}).get(sid)
+        found = self.arrived.get(kind, {}).get(sid)  # one of this computer's own too, once it came back from another
+        return int(number) if found is None and device == self.device and number.isdigit() else found
 
 
 def mark(row: Document | Attachment) -> str:
@@ -330,11 +329,13 @@ def _told(line: dict[str, Any]) -> dict[str, Any]:
     return line if line["hash"] or line["kind"] == "file" else {**line, "hash": WITHHELD}
 
 
-def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
+def manifest(session: Session, data_dir: Path, device: str, folder: bool = False, peer: str = "") -> dict[str, Any]:  # noqa: PLR0913
     """The lines, and beside them the links between notes, the space each item is in and the kinds of row `sync_rows`
     carries (`sync_links`, `sync_spaces`; an older version reads past those)."""
     listed, names = [_told(x) for x in lines(session, data_dir, device)], names_for(session, data_dir, device)
     return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
+            #: A backup was put back here: a file missing from this list was not removed.
+            "behind": sync_state.behind(data_dir, peer),
             "links": sync_links.export(session, device, folder),
             "spaces": sync_spaces.export(session, names, folder, sync_state.spaces_with_peers(data_dir)),
             **{kind.name: sync_rows.export(session, data_dir, names, kind) for kind in sync_kinds.KINDS}}

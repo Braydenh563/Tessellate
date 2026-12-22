@@ -15,10 +15,15 @@ names, so an id purged before this ran is not handed out either.
 from __future__ import annotations
 
 import logging
+import sqlite3
+from contextlib import closing
+from pathlib import Path
 
 from sqlalchemy import MetaData
 from sqlalchemy.engine import Engine
 from sqlalchemy.schema import CreateTable
+
+from tessellate.core import clock
 
 _logger = logging.getLogger("tessellate.database")
 
@@ -133,3 +138,27 @@ def make_ids_permanent(engine: Engine, metadata: MetaData) -> list[str]:
             conn.exec_driver_sql("PRAGMA legacy_alter_table=OFF")
             conn.exec_driver_sql("PRAGMA foreign_keys=ON")
     return rebuilt
+
+
+def keep_ahead(replaced: Path, restored: Path) -> None:
+    """A backup about to take the place of `replaced` gives out no id that notebook gave out after it was made: the
+    paired computers know those rows by them, and read this notebook's log from the last line they saw (L-general-3385).
+    A replaced file that cannot be read has no ids to tell, and the backup goes in as it is."""
+    try:
+        with closing(sqlite3.connect(replaced)) as was:
+            ids = dict(was.execute("SELECT name, seq FROM sqlite_sequence"))
+            last = was.execute("SELECT max(id) FROM audit_log").fetchone()[0] or 0
+    except sqlite3.Error:
+        _logger.warning("the notebook being replaced could not be read; its ids are not kept")
+        return
+    with closing(sqlite3.connect(restored)) as now, now:
+        have = {name for (name,) in now.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "sqlite_sequence" in have:
+            known = dict(now.execute("SELECT name, seq FROM sqlite_sequence"))
+            now.executemany("UPDATE sqlite_sequence SET seq = ? WHERE name = ? AND seq < ?", [(n, k, n) for k, n in ids.items() if k in known])
+            now.executemany("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", [
+                (k, n) for k, n in ids.items() if k in have and k not in known])
+        if "audit_log" in have and last > (now.execute("SELECT max(id) FROM audit_log").fetchone()[0] or 0):
+            now.execute("INSERT INTO audit_log (id, action, entity_type, detail, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                        (last + 1, "restored", "backup", "a backup was put back", "system:restore",
+                         clock.naive_utc(clock.utc()).isoformat(" ", "microseconds")))

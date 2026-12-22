@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sync: after a backup is put back, the notes and pages it lost come again from the other computer, and new notes no longer take the place of them.
 - Sync: a note, document, board, reminder or saved link moved into a private space leaves the other computer too; a copy changed there is sealed there instead.
 - Sync: a document or board made private stays private when the other computer edits its readable copy, and its words from there go into History.
 - Sync: a reminder deleted for good goes to the bin on the other computer, and a saved link arrives on the notes and documents it is attached to.

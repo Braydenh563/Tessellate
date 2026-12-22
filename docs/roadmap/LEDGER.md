@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 218 | 1 | 7 | 17 | 219 |
-| all | 0 | 402 | 8 | 10 | 66 | 410 |
+| general | 0 | 217 | 1 | 7 | 17 | 218 |
+| all | 0 | 401 | 8 | 10 | 66 | 409 |
 
 ## Dispatch
 
@@ -216,7 +216,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3334** `general` open, S: The same thing has different icons: a note is ph:note or ph:note-pencil, a reminder ph:alarm, ph:bell or ph:bell-simple, a sketch ph:palette or ph:scribble-loop; pictures are Images or Photos. From w-together-1222 2026-12-22. Evidence: search.js:40; palette-objects.js:21; reply-kit.js:78; quickadd.js:604, 720; dashboard.js:1012; library.js:199; timeline.js:299
 - [ ] **L-general-3360** `general` open, S: Undo on a toast can't be pressed while the toast steps aside for the button just used: with Settings, Personas, Draft with Atlas at the foot of the window the toast is at is-yielding and a click on its Undo lands on the dialog (at 390 it works). Done when Undo can be pressed there without hiding the focused button. From Settings forms 2026-12-22. Evidence: frontend/js/status.js toastYield; measured at 1440 by 844
 - [ ] **L-general-3361** `general` open, S: Draft with Atlas for a persona has been read only with no model and with a stand-in: with a real local model, judge ten drafts for whether the voice follows the words, and time Stop. From Settings forms 2026-12-22. Evidence: src/tessellate/ai/persona_draft.py; tests/test_persona_draft_1222.py uses a stand-in model
-- [ ] **L-general-3385** `general` open, M: After a backup is put back, notes and edits newer than it do not come again from the paired computer: the cursor into its log is kept (documents, reminders and saved links do). By reading, not run. Evidence: src/tessellate/core/sync_state.py restored() leaves `cursor`
 - [ ] **L-general-3254** `general` open, S: [low] Code run panel on a 360px phone: the status is cut beside six 44px buttons. From w-codetwo-1222 (audit a3). Evidence: frontend/css/library-lazy.css phone .cm-run-status: 43px wide at 360, 'Stopped by an error.' cut after two lines (fits at 390)
 - [ ] **L-general-3255** `general` open, S: [low] CSS check underlines a valid one-letter unquoted url(). From w-codetwo-1222. Evidence: Problems on 'src: url(x)' inside @font-face: 'Unexpected x' at col 22; url(a.png) is clean
 - [ ] **L-general-3300** `general` open, S: A toast's buttons cannot be reached by Tab from a writing box (Tab indents there); give the newest toast a key. From ux audit of the @ menu, 2026-12-22. Evidence: frontend/js/status.js:1357: eight Tab presses in the note box never left the editor, and the toast lasts 8 s

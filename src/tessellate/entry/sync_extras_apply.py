@@ -499,6 +499,7 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
     Three-way, against the hash both had at the last sync: a removed row (a
     drawing rubbed out) changes no time, so the times alone would let the
     other side's older copy bring it back."""
+    again = sync_state.behind(data_dir, peer)
     here = {_key(x["kind"], x["sid"]): x for x in sync_extras.lines(session, data_dir, me)}
     base = sync_state.agreed(data_dir, peer)
     out: dict[str, list[str]] = {kind: [] for kind in sync_extras.KINDS}
@@ -514,11 +515,21 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
             continue  # nothing here to give up
         elif _only_here(line, mine, was):
             agreed[key] = was  # kept, or the next sync would bring theirs back
-        elif mine is not None or not line["sid"].startswith(f"{me}:"):  # one of this notebook's own is never fetched back
+        elif mine is not None or _may_return(session, me, line, again):
             out[line["kind"]].append(line["sid"])
             if _only_there(line, mine, was):
                 force.add(line["sid"])
     return out, force, agreed
+
+
+def _may_return(session: Session, me: str, line: dict, again: bool) -> bool:
+    """One of this notebook's own is not fetched back, but after a backup was put back, where the log does not say it
+    was deleted."""
+    device, _, number = line["sid"].partition(":")
+    if device != me:
+        return True
+    kind = "entry" if line["kind"] == "board" else line["kind"]
+    return again and number.isdigit() and int(number) not in sync_facts.gone_here(session, kind)
 
 
 def _agreed(line: dict, mine: str | None = None, taken: bool = True) -> dict:
@@ -597,7 +608,7 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
                 if kind == "document":
                     apply.link_parents()
             _apply_files(session, link, apply, wanted["file"][:MAX_FILES], report)
-            for sid in _gone_files(data_dir, me, peer, lines):
+            for sid in [] if answer.get("behind") is True else _gone_files(data_dir, me, peer, lines):
                 apply.remove_file(sid)
                 session.commit()
             links = sync_links.pull(session, me, answer.get("links"), both)

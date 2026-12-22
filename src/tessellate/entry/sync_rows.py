@@ -29,7 +29,7 @@ from tessellate.core.database import Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import import_spaces, manager, stay_home
 from tessellate.entry.bin import including_binned
-from tessellate.entry.sync_facts import iso, utc, when
+from tessellate.entry.sync_facts import gone_here, iso, utc, when
 from tessellate.entry.sync_segments import DAMAGED, WITHHELD_KEPT, SegmentError, _changed_here, digest
 
 FORMAT = 1
@@ -248,17 +248,19 @@ def _version(record: dict, at: datetime | None) -> str:
 
 
 class _Apply:
-    def __init__(self, session: Session, names: Any, peer: str, kind: Kind, landed: dict, base: dict) -> None:  # noqa: PLR0913
+    def __init__(self, session: Session, names: Any, peer: str, kind: Kind, landed: dict, base: dict, again: bool = False) -> None:  # noqa: PLR0913
         self.session, self.names, self.peer, self.kind, self.base = session, names, peer, kind, base
         self.here, self.landed = _Here(session, names, kind, landed), landed
         self.marks: list[tuple[str, str, int | None, str]] = []
+        #: This computer's own rows that a backup put back here lost, and its log does not say were deleted, may return.
+        self.ended = {f"{names.device}:{i}" for i in gone_here(session, kind.name)} if again else None
 
     def line(self, line: dict, twins: dict[str, int]) -> str:
         """One of their rows, by what each side held after the last sync (`base`: their version then, and ours)."""
         sid, theirs = line["sid"], _version(line, when(line["at"]))
         local, was = self.here.local(sid), self.base.get(sid)
         if local is None:
-            if was != _SHUT and (was is not None or sid in self.landed or sid.startswith(f"{self.names.device}:")):
+            if was != _SHUT and (was is not None or sid in self.landed or self._is_ended(sid)):
                 return "same"  # removed here since: it does not come back, from this computer or another
             twin = twins.pop(_hash(line), None)
             return self._adopt(line, theirs, twin) if twin is not None else self._write(line, theirs, None)
@@ -278,6 +280,9 @@ class _Apply:
             return "conflicts" if done == "applied" else done
         self.base[sid] = [theirs, mine, "ours"]
         return "conflicts"
+
+    def _is_ended(self, sid: str) -> bool:
+        return sid.startswith(f"{self.names.device}:") if self.ended is None else sid in self.ended
 
     @staticmethod
     def _only_there(was: list | None, mine: str, line: dict) -> bool:
@@ -380,7 +385,8 @@ def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object
     kept = sync_state.peer(data_dir, peer).get("rows")
     kept = kept if isinstance(kept, dict) else {}
     with including_binned(session):
-        apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}))
+        apply = _Apply(session, names, peer, kind, _landed(data_dir, kind), dict(kept.get(kind.name) or {}),
+                       sync_state.behind(data_dir, peer))
         listed = {x["sid"] for x in [*lines, *body.home]}
         #: Rows made here that the other computer has never had, by what they say.
         twins = {_hash(held.record): i for i, held in apply.here.held.items()

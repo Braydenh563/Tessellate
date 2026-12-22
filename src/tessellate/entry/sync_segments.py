@@ -178,17 +178,29 @@ def _changed(session: Session, since: int, top: int, peer: str) -> list[tuple[in
     ).all())
 
 
-def export_segment(session: Session, device: str, since: int, peer: str, reads: int = 2) -> dict[str, Any]:
-    """Every note changed after `since` in this notebook's log, for `peer`, whose version reads what `reads` carries."""
+def _not_its_own_deletes(session: Session, rows: list[tuple[int, int]], peer: str) -> list[tuple[int, int]]:
+    """Without the notes deleted here only because `peer` said so: its backup, put back since, holds them again."""
+    actors = dict(session.execute(select(AuditLog.id, AuditLog.actor).where(AuditLog.id.in_([at for _, at in rows]))).all())
+    here = set(session.scalars(select(Entry.id).where(Entry.id.in_([i for i, _ in rows]), Entry.deleted_at.is_(None))))
+    return [(i, at) for i, at in rows if i in here or actors[at] != sync_actor(peer)]
+
+
+def export_segment(session: Session, device: str, since: int, peer: str, reads: int = 2,  # noqa: PLR0913
+                   whole: bool = False) -> dict[str, Any]:
+    """Every note changed after `since` in this notebook's log, for `peer`, whose version reads what `reads` carries.
+    `whole`: what came from `peer` too, for one that put a backup back and lost it."""
     top = session.scalar(select(func.max(AuditLog.id))) or 0
     with impersonate_workspace(session, ""):  # every space: no request's view applies here
-        rows = _changed(session, max(since, 0), top, peer)
+        rows = _changed(session, max(since, 0), top, "" if whole else peer)
         more = len(rows) > MAX_NOTES
         rows = rows[:MAX_NOTES]
+        last = rows[-1][1] if rows else since
+        if whole:
+            rows = _not_its_own_deletes(session, rows, peer)
         log = sync_facts.marks(session, [i for i, _ in rows])
         told = [_sent(session, session.get(Entry, i), device, log[i], (since, peer, reads)) for i, _ in rows]
         notes = [note for note in told if note is not None]
-    upto = rows[-1][1] if more else max(top, since)
+    upto = last if more else max(top, since)
     return {"format": FORMAT, "carries": sync_facts.CARRIES, "device": device, "since": since, "upto": upto, "more": more,
             "notes": notes, "digest": digest(notes)}
 
@@ -219,7 +231,9 @@ def check(segment: object, me: str, folder: bool = False) -> list[dict]:
 def _find(session: Session, me: str, sid: str) -> Entry | None:
     device, _, local = sid.partition(":")
     if device == me:
-        return session.get(Entry, int(local)) if local.isdigit() else None
+        own = session.get(Entry, int(local)) if local.isdigit() else None
+        if own is not None and not (own.client_key or "").startswith(KEY_PREFIX):
+            return own  # else one of this computer's own that came back from another after a backup was put back
     return session.scalars(select(Entry).where(Entry.client_key == KEY_PREFIX + sid)).first()
 
 
@@ -501,8 +515,10 @@ def _apply_one(session: Session, me: str, peer: str, item: dict, both: sync_keys
 
 
 def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys | None = None,
-                  uploads: Path | None = None, folder: bool = False) -> dict[str, int]:
+                  uploads: Path | None = None, folder: bool = False, again: bool = False) -> dict[str, int]:  # noqa: PLR0913
     """Apply a checked segment, one committed note at a time; counts by outcome.
+    `again`: a backup was put back here, so a note of this computer's own that is missing comes back, unless the log
+    says it was deleted.
 
     `both` (the other computer's data key and this one's) reseals its private notes here; `uploads` is where a
     withdrawn note's files are deleted from.
@@ -511,9 +527,12 @@ def apply_segment(session: Session, me: str, segment: dict, both: sync_keys.Keys
     notes = check(segment, me, folder)
     peer = segment["device"]
     report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
+    ended = {f"{me}:{i}" for i in sync_facts.gone_here(session, "entry")} if again else set()
     with events.acting_as(sync_actor(peer)), impersonate_workspace(session, ""):
         for item in notes:
-            if item.get("closed") is True:
+            if item["sid"] in ended and _find(session, me, item["sid"]) is None:
+                report["same"] += 1
+            elif item.get("closed") is True:
                 report[close_copy(session, me, peer, item, uploads)] += 1
             elif item.get("withheld") is True:
                 report[withdraw(session, me, item, uploads) if item["sid"].partition(":")[0] == peer else "same"] += 1
