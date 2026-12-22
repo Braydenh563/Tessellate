@@ -1,4 +1,6 @@
-"""Notes and the Library do what a new person expects (audit2 gap 1, scratchpad/audit2-1222/a-gap1.md)."""
+"""Source text: most of these assert wiring in browser-only files (markup, listeners) that only a browser can drive; each was driven in one.
+
+Notes and the Library do what a new person expects (audit2 gap 1, scratchpad/audit2-1222/a-gap1.md)."""
 
 from __future__ import annotations
 
