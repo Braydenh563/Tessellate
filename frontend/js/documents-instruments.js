@@ -630,8 +630,7 @@
   $("doc-word-goal-input").addEventListener("keydown", (event) => event.key === "Enter" && (event.preventDefault(), $("doc-word-goal-submit").click()));
   $("doc-word-goal-submit").addEventListener("click", () => {
     if (!currentDoc) return;
-    //: The field's own limits say what is wrong (1031 DC9: a negative goal
-    //: closed the dialog with no goal and no word), the way the form does.
+    //: The field's own limits say what is wrong (1031 DC9: a negative goal closed the dialog with no word), as the form does.
     if (!$("doc-word-goal-input").reportValidity()) return;
     const goal = Math.max(0, Math.round(Number($("doc-word-goal-input").value)) || 0);
     setDocWordGoal(currentDoc.id, goal);
