@@ -187,6 +187,17 @@
     else toastAction(words, "Open", () => openOcrWorkspace(image, [], ocrUi.lastOpened?.page || 0));
   }
 
+  //: A button that goes busy loses the focus to the page: this puts it back.
+  function holdFocus(button) {
+    const had = document.activeElement === button;
+    return () => had && document.activeElement === document.body && button.focus({ preventScroll: true });
+  }
+
+  //: Said on the page itself, with the way back: a read replaced words someone had put right.
+  function sayReplaced(words) {
+    ocrUi.readNote = [words, "", ["ph:arrow-u-up-left Undo", "Put the earlier text back", () => performUndoNow()]];
+  }
+
   //: Every read goes through here: which reader can run, the line that says it
   //: is running, Stop, and how it ended. `ask(reader, signal)` is the request;
   //: the page is drawn again by `trackOcrRead` when it settles.
@@ -201,19 +212,25 @@
     const who = ocrReaderNameFor(chosen.reader);
     const label = `Reading ${what} with ${who}…`;
     ocrSay(label, "busy");
+    const refocus = holdFocus(button);
+    const corrected = ocrPageRegions().some((region) => region.original != null);
     $("ocr-empty").classList.add("hidden"); // it would say "nothing read yet" under that line
     setBusy(button, true);
     const controller = new AbortController();
     try {
       const answer = await trackOcrRead(image, label, ask(chosen.reader, controller.signal), controller);
       if (chosen.said) toast(chosen.said, "info");
-      return { answer, who, reader: chosen.reader };
+      return { answer, who, reader: chosen.reader, corrected };
     } catch (error) {
       if (error?.name === "AbortError") said(image, ocrUi.reading.has ? "Stopped. The reading from before is kept." : "Stopped before anything was read.", { keep: true });
       else said(image, readFailed(error, what), { failed: true, retry, keep: true });
       return null;
     } finally {
       setBusy(button, false);
+      refocus();
+      //: The Library's rows say what has been read, a stopped read's pages too: now, or on the way out.
+      if (isShowing(image)) ocrUi.galleryStale = true;
+      else renderLibraryImagesGallery();
     }
   }
 
@@ -228,16 +245,17 @@
     const kind = ocrIsLocal(done.reader) ? "ocr" : "vision-ocr";
     const row = done.answer;
     const after = ((kind === "ocr" ? row?.ocr_text : row?.vision_ocr_text) || "").trim();
-    if (after !== before[kind].trim()) {
+    //: `before` is what the page last loaded with: a correction made since is only in `was` (it had no way back).
+    if (done.corrected || after !== before[kind].trim()) {
       //: The reading that was there had boxes or corrections of its own, which
       //: its text alone does not bring back.
       const label = `Read with ${done.who}`;
       const redo = ocrTextWriter(image, kind, after, false, row?.vision_ocr_model || "");
-      if (was && was.source !== "reading" && kind === "ocr") ocrPushPageUndo(label, image, 0, was, redo);
+      if (was && (done.corrected || (was.source !== "reading" && kind === "ocr"))) ocrPushPageUndo(label, image, 0, was, redo);
       else pushUndo(label, ocrTextWriter(image, kind, before[kind], false, beforeModel), redo);
     }
     if (!isShowing(image)) said(image, after ? `Read ${nameOf(image)} with ${done.who}.` : `No text was found in ${nameOf(image)}.`);
-    renderLibraryImagesGallery();
+    else if (done.corrected) sayReplaced(`Read again with ${done.who}. Your corrections were replaced.`);
   }
 
   async function readPdfPage(image, page) {
@@ -260,6 +278,7 @@
     }
     if (!isShowing(image)) said(image, found ? `Read page ${page + 1} of ${nameOf(image)}.` : body.message || "Nothing was read.");
     else if (!found && body.message) ocrUi.readNote = [body.message];
+    else if (done.corrected && body.binned_id) sayReplaced(`Read again with ${done.who}. Your corrections to this page were replaced.`);
   }
 
   function ocrReadPage(event) {
@@ -293,8 +312,9 @@
     }
     const count = (done.answer.pages || []).filter((page) => (page.text || "").trim()).length;
     const words = count ? `Read ${nounCount(count, "page")} of ${nameOf(image)}.` : done.answer.message || "Nothing was read on those pages.";
-    if (isShowing(image)) ocrUi.readNote = [words];
-    else said(image, words);
+    if (!isShowing(image)) said(image, words);
+    else if (held.length) sayReplaced(`${words} ${held.length === 1 ? "The page" : `The ${held.length}`} read before ${held.length === 1 ? "was" : "were"} replaced.`);
+    else ocrUi.readNote = [words];
   }
 
   //: Stop in the Activity panel ends a long read between two pages, but its
@@ -426,6 +446,7 @@
   async function keep(run) {
     if (!ocrAllText()) return toast("There is nothing to save yet.", "info");
     const main = $("ocr-to-note");
+    const refocus = holdFocus(main);
     setBusy(main, true, "Saving…");
     try {
       await ocrFlushCorrections();
@@ -434,6 +455,7 @@
       ocrSay(error.status ? `Not saved. ${error.message}` : "Not saved: Tessellate can't be reached. Save again once it is back.", "error");
     } finally {
       setBusy(main, false);
+      refocus();
     }
     return undefined;
   }
@@ -454,8 +476,13 @@
     Object.assign(action, { undo: says(undo, null), redo: says(redo, now) });
   }
 
+  const isKept = () => Boolean(kept) && kept.key === ocrRailKey(ocrWorkspaceCurrent) && kept.text === ocrAllText();
+
+  //: A second press on text already saved opens the way to it, not a second copy.
+  const once = (what, save) => () => (isKept() && kept.what === what ? toastAction(`Already saved as a ${what}.`, "Open", kept.open) : save());
+
   function ocrSyncKept() {
-    const shown = Boolean(kept) && kept.key === ocrRailKey(ocrWorkspaceCurrent) && kept.text === ocrAllText();
+    const shown = isKept();
     const button = $("ocr-kept");
     button.classList.toggle("hidden", !shown);
     if (!shown) return;
@@ -465,15 +492,15 @@
 
   //: The workspace stays open: the next page is usually wanted too, and the
   //: toast has the way to what was made.
-  const ocrSaveNote = () => keep(async ({ title, content }) => {
+  const ocrSaveNote = once("note", () => keep(async ({ title, content }) => {
     const created = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${title}\n\n${content}`, defer_filing: true }) });
     const open = () => (closeOcrWorkspace(), flashEntry(created.id));
     keptAs("note", pushEntryCreateUndo(created, "Saved a picture's text as a note"), open);
     refreshEntries([created.id]).catch(() => {});
     toastAction("Saved as a note.", "Open", open, { go: { open: "entry", id: created.id } });
-  });
+  }));
 
-  const ocrSaveDocument = () => keep(async ({ title, content }) => {
+  const ocrSaveDocument = once("document", () => keep(async ({ title, content }) => {
     const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: `# ${title}\n\n${content}\n` }) });
     const open = () => {
       closeOcrWorkspace();
@@ -482,7 +509,7 @@
     };
     keptAs("document", pushUndo("Saved a picture's text as a document", () => api(`/documents/${doc.id}`, { method: "DELETE" }), () => api(`/documents/${doc.id}/restore`, { method: "POST" })), open);
     toastAction("Saved as a document.", "Open", open, { go: { open: "doc", id: doc.id } });
-  });
+  }));
 
   const ocrAppendToNote = () => keep(({ content }) => appendSelectionToNote(content, {
     jump: false, what: "the text", message: `Add the text of ${nameOf(ocrWorkspaceCurrent)} to which note?`,

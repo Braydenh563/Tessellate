@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| general | 0 | 41 | 1 | 5 | 60 | 42 |
+| all | 0 | 68 | 7 | 7 | 232 | 75 |
 
 ## Dispatch
 
@@ -140,6 +140,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3340** `general` open, M: A picture pasted into a note that is not saved yet is lost on reload: the draft keeps the words, and says afterwards that it only held images; upload it as it is pasted, or keep it in the draft. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/settings-wiring.js:1583
+- [ ] **L-general-3341** `general` open, S: A PDF uploaded to the Library is under Files and not under All, whose count says Everything. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/library-cards.js:406
+- [ ] **L-general-3342** `general` open, S: Uploading lands where the file is not listed: Create, Upload a file with a picture opens Files, and a PDF uploaded on Images stays on Images; open the tab that has it, or say where it went. The command palette has no upload. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/library-create-skills.js:278
+- [ ] **L-general-3343** `general` open, S: Reloading at a picture's address (#/library/image/N) shows the dashboard under the OCR workspace, and on a phone the file list without it. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/router.js:36
+- [ ] **L-general-3344** `general` open, S: Pasting a picture on Library, Images does nothing and says nothing, where the help there counts pasted pictures. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/surfaces/library.html:2534
+- [ ] **L-general-3345** `general` open, S: A picture pasted into the note editor reads as its raw Markdown (a staged: address) until the note is saved. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/capture-stage.js:34
+- [ ] **L-general-3346** `general` open, S: The picture viewer shows text the reader was 40% sure of with no word about it; the OCR workspace says so. From the OCR workspace's blind test, 2026-12-22. Evidence: frontend/js/lightbox-read.js:300
 
 ## Owner calls
 

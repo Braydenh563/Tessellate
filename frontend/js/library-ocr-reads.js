@@ -117,7 +117,8 @@ function ocrReadInFlight(image) {
 function ocrStopRead() {
   const record = ocrReadInFlight(ocrWorkspaceCurrent);
   if (!record || !record.controller) return false;
-  ocrUi.setAside.add(`${ocrRailKey(ocrWorkspaceCurrent)}:${ocrWorkspacePage}`);
+  //: Not looked at again by itself, unless it has a reading: that one stays, boxes and all (it said "hasn't been read" over its own text).
+  if (!ocrUi.reading.canUse) ocrUi.setAside.add(`${ocrRailKey(ocrWorkspaceCurrent)}:${ocrWorkspacePage}`);
   record.controller.abort();
   return true;
 }

@@ -143,3 +143,49 @@ def test_a_copy_button_waits_for_its_section_where_there_is_no_pointer() -> None
     """Invisible to the eye and still under the finger, it copied when the end of a line was tapped."""
     touch = CSS[CSS.index("@media (hover: none)") :]
     assert re.search(r"\.ocr-region-copy[^{]*\{[^}]*visibility: hidden", touch)
+
+
+def test_an_unread_page_keeps_its_number_in_the_files_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pages 2 and 4 read: the row's preview called them Page 1 and Page 2."""
+    from contextlib import nullcontext
+    from types import SimpleNamespace as Row
+
+    from tessellate.api import routes_files_ocr as rf
+
+    rows = [Row(source_id=7, page=1, text="Planting plan"), Row(source_id=7, page=2, text=" "), Row(source_id=7, page=3, text="Letters")]
+    monkeypatch.setattr(rf.deps, "get_db", lambda: Row(session=lambda: nullcontext(None)))
+    monkeypatch.setattr(rf.page_reads_repo, "for_sources", lambda *_: rows)
+    parts = [part.strip() for part in rf._page_read_text_map("upload", [7])[7].split("\f")]
+    assert parts == ["", "Planting plan", "", "Letters"]
+    preview = _js("library-readings.js")
+    assert "if (!pageText) return;" in preview and "Page ${index + 1}" in preview
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_range_that_names_no_page_is_asked_again() -> None:
+    """ "9-2, abc" read four pages of five and never said what it had skipped."""
+    source = _js("library-ocr-tools.js")
+    start = source.index("  function notAPage(")
+    body = source[start : source.index("\n  }\n", start) + 5]
+    asked = ["1-5", "1, 4-5", "3", "9-2, abc", "2, abc", "0", "6", "2-"]
+    out = subprocess.run(["node", "-e", f"{body};console.log(JSON.stringify({json.dumps(asked)}.map((s) => notAPage(s, 5) ?? null)))"],
+                         capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [None, None, None, "9-2", "abc", "0", "6", "2-"]
+
+
+def test_reading_again_over_a_correction_can_be_undone_and_says_so() -> None:
+    """Source text: the round trip needs a browser. The undo compared the new reading with the page as it was last loaded, so a
+    correction typed since was replaced with nothing on the undo stack to bring it back."""
+    actions = _js("library-ocr-actions.js")
+    assert "if (done.corrected || after !== before[kind].trim()) {" in actions
+    assert "Your corrections were replaced." in actions and "performUndoNow()" in actions
+
+
+def test_a_stopped_read_leaves_a_read_page_as_it_was() -> None:
+    """Source text: stopping "Read every page" said "Page 1 hasn't been read" over page 1's own text, and took its boxes."""
+    assert "if (!ocrUi.reading.canUse) ocrUi.setAside.add(" in _js("library-ocr-reads.js")
+
+
+def test_back_off_a_link_closes_what_the_link_opened() -> None:
+    """Source text: a note's link to a picture is an address of its own over the same tab entry; Back changed it and left the reader up."""
+    assert "if (to >= 0 && !delta && routerCloseTopOverlay()) return true;" in _js("router-overlays.js")

@@ -250,7 +250,10 @@
   //: Asked again only when the address has changed, so never twice over.
   function ocrFirstLook() {
     const image = ocrWorkspaceCurrent;
-    if (!image || ocrUi.reading.body?.source !== "none" || ocrUi.reading.canUse) return;
+    //: Text the local reader took at upload has no places yet: looking gives it them (it said "switch to Tesseract" under Tesseract).
+    const { body, canUse } = ocrUi.reading;
+    const unplaced = body?.source === "reading" && Boolean(image?.ocr_text) && !image.vision_ocr_text;
+    if (!image || !(unplaced || (body?.source === "none" && !canUse))) return;
     if (ocrReadInFlight(image) || ocrRegionsUrl(image, ocrWorkspacePage) === ocrUi.asked) return;
     if (ocrUi.setAside.has(`${ocrRailKey(image)}:${ocrWorkspacePage}`) || !ocrIsLocal(ocrReader())) return;
     ocrLoadPage(image, ocrWorkspacePage);
