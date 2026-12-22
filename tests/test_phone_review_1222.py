@@ -1,4 +1,6 @@
-"""Four phone findings from a review of the running app (2026-12-22)."""
+"""Source text: the rows, hit boxes and dock these pin are geometry only a browser renders.
+
+Four phone findings from a review of the running app (2026-12-22)."""
 
 from __future__ import annotations
 
