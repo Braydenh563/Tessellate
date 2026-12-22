@@ -424,7 +424,8 @@ api.stream = api;
 //
 // `GET /documents`, `GET /media`, `GET /reminders` and the rest each return a page and an `X-Total-Count` header saying how big the selection really is (INBOX 117; `GET /entries` has worked this way for longer, see `loadEntries`). A caller that needs every row asks for the next page until it has them all, which is the half that makes a cap safe: a cap with no offset makes everything past it permanently unreachable, and that is exactly the failure the old uncapped list was avoiding.
 //
-// **It lives here, immediately below `api()`, and that placement is the whole of a crash report.** It used to live in documents.js, whose own comment argued that "both call it from inside a function body, so load order is satisfied either way". That stopped being true the moment app.js called it from boot code: index.html loads app.js first and documents.js ten lines later, so `initNotesSubtabs` running at the bottom of this file reached a function that did not exist yet, and the Notes tab died with `ReferenceError: apiPagedList is not defined` before it drew anything. Six frontend files call this now; the file every one of them is loaded after is this one. `tests/test_frontend_load_order.py` is the rule, so the next shared helper cannot be put somewhere only some callers can see.
+// **It lives here, right below `api()`, because boot code calls it**: from documents.js, loaded ten lines later, the Notes
+// tab died with `ReferenceError: apiPagedList is not defined`. `tests/test_frontend_load_order.py` holds the rule.
 //
 // `options` is passed through to `api()` untouched (library.js wants `{ silent: true }`). A page that comes back empty ends the loop whatever the header says, so a stale or wrong total can never spin forever.
 async function apiPagedList(path, pageSize, options = {}) {

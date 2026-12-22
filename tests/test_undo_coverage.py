@@ -658,7 +658,6 @@ EXEMPT: dict[str, str] = {
     "embed-choices.js:embedPullTyped": "job: starts or stops work or a model; deletes no user data",
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
     "settings-panes.js:reportTimezone": "settings: the browser's own zone and locale, reported once at boot; the user chose nothing to undo (L-ui-modernisation-288)",
-    "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
     "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
     "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
     "help-chat-stream.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
@@ -770,7 +769,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 72, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
 
 
 def test_exempt_does_not_grow():

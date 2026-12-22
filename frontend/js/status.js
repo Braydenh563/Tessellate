@@ -173,7 +173,7 @@ const NOTIFICATION_LOG_KINDS = new Set(["task", "job"]);
 
 function isNotificationUnread(item, readAt = notificationsReadAt(), forced = forcedUnreadIds(), read = forcedReadIds()) {
   if (forced.has(item.id)) return true;
-  if (read.has(item.id) || NOTIFICATION_LOG_KINDS.has(item.kind)) return false;
+  if (read.has(item.id) || item.reminderDone || NOTIFICATION_LOG_KINDS.has(item.kind)) return false;
   return item.at > readAt;
 }
 

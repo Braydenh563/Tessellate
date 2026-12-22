@@ -9827,7 +9827,7 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
                    'setAttribute("data-holds-notebook"', "ensureVaultOpen()"):
         assert needed in js, needed
     assert ".style." not in js and "innerHTML" not in js
-    assert 'action === "new-contact"' in frontend_text("navigation.js")
+    assert '"new-contact": () => openContactEditor()' in frontend_text("navigation.js")
     entity = frontend_text("entity-page.js")
     assert "openContact(page.contact)" in entity and "openContactEditor({ name: page.name, entity_id: page.id })" in entity
     css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")

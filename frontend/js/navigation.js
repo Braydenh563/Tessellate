@@ -1752,51 +1752,43 @@ document.addEventListener("click", async (event) => {
   const clicks = { upload: "library-images-upload", "new-document": "library-docs-new" }; // actions that press a button of the tab
   if (emptyTab) await switchTab(emptyTab);
   if (emptySub) document.querySelector(`#library-subtabs button[data-target="${emptySub}"]`)?.click();
-  if (action === "tab") {
-    // Going there was the whole action.
-  } else if (action === "ask") {
-    $("chat-input")?.focus();
-  } else if (action === "new-chat") {
-    newChatConversation();
-    $("chat-input")?.focus(); // from an empty chat a new one changes nothing to see otherwise
-  } else if (action === "untagged") {
-    showNotesFilter("is:untagged");
-  } else if (action === "suggest-links") {
-    openSuggestionsInbox("links");
-  } else if (action === "capture") {
-    startNewNote();
-  } else if (action === "samples") {
-    if (await lazyScript("/js/first-run.js")) renderFirstSteps.addSamples(button);
-  } else if (action === "goals") {
-    showNotesSection("goals", { focus: true });
-  } else if (action === "reminder") {
-    // The form is a sheet on a phone; `openReminderCompose` knows which.
-    openReminderCompose();
-  } else if (action === "clear-filter") {
+  const acts = {
+    tab: () => {}, // going there was the whole action
+    ask: () => $("chat-input")?.focus(),
+    "new-chat": () => {
+      newChatConversation();
+      $("chat-input")?.focus(); // from an empty chat a new one changes nothing to see otherwise
+    },
+    untagged: () => showNotesFilter("is:untagged"),
+    "suggest-links": () => openSuggestionsInbox("links"),
+    capture: () => startNewNote(),
+    samples: async () => (await lazyScript("/js/first-run.js")) && renderFirstSteps.addSamples(button),
+    goals: () => showNotesSection("goals", { focus: true }),
+    reminder: () => openReminderCompose(), // the form is a sheet on a phone; it knows which
     // The same path as typing into the box and deleting it: the handler on
     // #note-search owns `noteSearch`, the Save-filter button and the render.
-    const search = $("note-search");
-    if (search) {
+    "clear-filter": () => {
+      const search = $("note-search");
+      if (!search) return;
       search.value = "";
       search.dispatchEvent(new Event("input", { bubbles: true }));
       search.focus();
-    }
-  } else if (action === "search-everything") {
-    openFinder($("note-search")?.value || "", { kind: "" });
-  } else if (clicks[action]) {
-    $(clicks[action])?.click();
-  } else if (action === "new-board") {
+    },
+    "search-everything": () => openFinder($("note-search")?.value || "", { kind: "" }),
     //: The Library tab loads library.js alone (FE-03(c)); this button's
     //: listener is the boards' bundle's, so it is waited for first
     //: (tests/test_new_document_opens_new.py).
-    await ensureModule("boards");
-    $("wb-boards-new")?.click();
-  } else if (action === "new-contact") {
-    openContactEditor();
-  } else if (action === "add-link") {
-    $("bookmark-form")?.classList.remove("hidden");
-    $("bookmark-url-input")?.focus();
-  }
+    "new-board": async () => {
+      await ensureModule("boards");
+      $("wb-boards-new")?.click();
+    },
+    "new-contact": () => openContactEditor(),
+    "add-link": () => {
+      $("bookmark-form")?.classList.remove("hidden");
+      $("bookmark-url-input")?.focus();
+    },
+  };
+  await (acts[action] || (() => $(clicks[action])?.click()))();
 });
 
 //: The lazy bundles a tab visit has already waited for (see the `inert` in
