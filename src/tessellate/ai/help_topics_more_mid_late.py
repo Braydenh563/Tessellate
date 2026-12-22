@@ -183,11 +183,14 @@ MID_LATE_TOPICS.extend(
             "keywords": (
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
                 "interaction log", "log a call", "people i know", "person record", "birthday",
+                "join contacts", "merge contacts", "join two contacts", "merge two contacts", "duplicate contact", "same person twice",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer.\n"
                 "## Make one\n- Use New contact, or Make a contact in a person's page menu, from names in your notes.\n"
                 "- A contact has a name, About line, Contact details and Fields you name, like a birthday.\n"
+                "- A name that is here already is said as you type it: Open shows that contact, Keep both keeps two.\n"
+                "- Join with another contact, in a contact's menu, makes two of one person into one, with Undo.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
                 "- Events lists reminders and events naming them. Named in the notes, documents and boards lists the rest.\n"

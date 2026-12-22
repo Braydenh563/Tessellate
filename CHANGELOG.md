@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Contacts: a name that is here already is said as you type it, with Open and Keep both. Join with another contact, in a contact's menu, makes two of one person into one: details, fields, log and other names, with Undo and Redo.
 - What's new, in Settings, About, opens from Ctrl+K and from the Guide ("what is new in this version?"), starts at the newest change, and is offered once after an update, in the installed app too.
 - Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.
 - Chat: when a word it looked up was mistyped, the answer says how it read the line and "As typed" under it asks again with your own spelling.

@@ -310,6 +310,7 @@
   function contactMenuItems(page) {
     return [
       !page.locked && { label: "ph:pencil-simple Edit", title: "Name, description, details and fields", run: () => openContactEditor(page) },
+      !page.is_private && { label: "ph:arrows-merge Join with another contact", title: "One person kept twice: bring the other one into this", run: () => joinContact(page) },
       //: The entity page lists only a name a visible note carries (sweep 1004), so no page to open before one does.
       page.entity_id && page.named_in?.length > 0 && {
         label: "ph:at Open their page",
@@ -584,6 +585,7 @@
         card.classList.add("inbox-card", "contact-card");
         card.addEventListener("input", () => (dirty = true));
         const leave = askBeforeLeaving(card, close, () => dirty, "this contact");
+        const keepWords = editing ? "Save" : "Keep contact";
         const body = document.createElement("div");
         body.className = "inbox-body contact-form";
         const nameRow = document.createElement("div");
@@ -632,6 +634,14 @@
           label.append(privateBox, " Private: sealed with your password, as a private note is");
           extra.push(label);
         }
+        //: A name that is here already is said while it is typed; keeping both stays one press.
+        const same = contactSameName(name, seed, async (id) => {
+          await leave();
+          if (!card.closest(".sheet-overlay:not(.sheet-leaving)")) openContact(id);
+        }, (found) => {
+          const keep = card.querySelector(".space-dialog-actions .accent");
+          if (keep) keep.textContent = found.length ? "Keep both" : keepWords;
+        });
         const save = async () => {
           const payload = {
             name: name.value.trim(),
@@ -649,6 +659,7 @@
             if (seed.entity_id) payload.entity_id = seed.entity_id;
             if (payload.is_private && !(await ensureVaultOpen())) return;
           }
+          if (!(await same.mayKeep())) return;
           const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, editing ? "Contact saved." : "Contact kept.");
           if (!done) return;
           dirty = false;
@@ -658,13 +669,14 @@
         };
         body.append(
           nameRow,
+          same.line,
           descRow,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
         );
         //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
-        card.append(body, contactFormActions(leave, save, editing ? "Save" : "Keep contact"));
+        card.append(body, contactFormActions(leave, save, keepWords));
         const first = newField ? fields.add() : name;
         setTimeout(() => first.focus(), 0);
       },
