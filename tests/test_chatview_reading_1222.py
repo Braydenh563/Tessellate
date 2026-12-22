@@ -168,3 +168,12 @@ def test_compress_is_gated_like_the_other_model_controls():
     assert "Object.assign(button.dataset, item.data)" in rows
     css = (ROOT / "frontend/css/05-sidebars-themes.css").read_text()
     assert ".action-menu .menu-item.ai-unavailable {" in css
+
+
+def test_switching_ask_or_agent_raises_no_settings_toast():
+    """The pressed button already shows the mode; the toast sat on it (audit a1)."""
+    for name, mark in (("status-bar.js", "async function setChatMode"), ("wiring.js", '$("tools-toggle").addEventListener("change"')):
+        body = (ROOT / "frontend/js" / name).read_text()
+        body = body[body.index(mark) :]
+        body = body[: body.index(".catch(")]
+        assert "noHistory: true" in body, name

@@ -320,6 +320,7 @@ async function setChatMode(mode) {
   // choice: the same preference the checkbox always wrote.
   await apiJson("/preferences", {
     method: "PUT",
+    noHistory: true, // the pressed button shows it; a settings toast sat on it
     body: JSON.stringify({ tools_enabled: agent }),
   }).catch(() => {});
 }
