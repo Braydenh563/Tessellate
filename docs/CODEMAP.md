@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10337, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4966, tests 32646, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4966, tests 32649, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10337)
+## Frontend functions (10338)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1759,12 +1759,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteAbouts` | frontend/js/app-features.js:30 |
 | `paletteCommands` | frontend/js/app-features.js:357 |
 | `paletteKeys` | frontend/js/app-features.js:16 |
-| `paletteRowParts` | frontend/js/app-features.js:724 |
+| `paletteRowParts` | frontend/js/app-features.js:725 |
 | `popupToolMaths` | frontend/js/app-features.js:291 |
-| `quickAccessCurrent` | frontend/js/app-features.js:692 |
-| `quickAccessItems` | frontend/js/app-features.js:683 |
-| `quickCatalogue` | frontend/js/app-features.js:661 |
-| `renderQuickLinks` | frontend/js/app-features.js:697 |
+| `quickAccessCurrent` | frontend/js/app-features.js:693 |
+| `quickAccessItems` | frontend/js/app-features.js:684 |
+| `quickCatalogue` | frontend/js/app-features.js:662 |
+| `renderQuickLinks` | frontend/js/app-features.js:698 |
 | `renderToolShortcutList` | frontend/js/app-features.js:307 |
 
 ### frontend/js/app-import.js (6)
@@ -1778,55 +1778,56 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `importReportSection` | frontend/js/app-import.js:216 |
 | `openImportReport` | frontend/js/app-import.js:250 |
 
-### frontend/js/app-palette.js (45)
+### frontend/js/app-palette.js (46)
 
 | Name | File:line |
 |---|---|
-| `closePalette` | frontend/js/app-palette.js:205 |
-| `openPalette` | frontend/js/app-palette.js:138 |
-| `paletteActRows` | frontend/js/app-palette.js:461 |
-| `paletteArrow` | frontend/js/app-palette.js:896 |
+| `closePalette` | frontend/js/app-palette.js:213 |
+| `openPalette` | frontend/js/app-palette.js:146 |
+| `paletteActRows` | frontend/js/app-palette.js:469 |
+| `paletteArrow` | frontend/js/app-palette.js:903 |
 | `paletteAskNotes` | frontend/js/app-palette.js:41 |
-| `paletteBase` | frontend/js/app-palette.js:406 |
-| `paletteDistance` | frontend/js/app-palette.js:737 |
-| `paletteDrawRows` | frontend/js/app-palette.js:808 |
-| `paletteEditorMatches` | frontend/js/app-palette.js:252 |
+| `paletteBase` | frontend/js/app-palette.js:414 |
+| `paletteDistance` | frontend/js/app-palette.js:744 |
+| `paletteDrawRows` | frontend/js/app-palette.js:815 |
+| `paletteEditorMatches` | frontend/js/app-palette.js:260 |
+| `paletteEnter` | frontend/js/app-palette.js:929 |
 | `paletteFeature` | frontend/js/app-palette.js:77 |
-| `paletteFeatureRows` | frontend/js/app-palette.js:437 |
-| `paletteFind` | frontend/js/app-palette.js:783 |
-| `paletteFuzzyScore` | frontend/js/app-palette.js:232 |
-| `paletteKeydown` | frontend/js/app-palette.js:906 |
-| `paletteLight` | frontend/js/app-palette.js:870 |
-| `paletteMatches` | frontend/js/app-palette.js:266 |
-| `paletteName` | frontend/js/app-palette.js:589 |
-| `paletteNearRows` | frontend/js/app-palette.js:763 |
-| `paletteNearest` | frontend/js/app-palette.js:714 |
-| `paletteNearestCommand` | frontend/js/app-palette.js:788 |
-| `paletteNearestRows` | frontend/js/app-palette.js:752 |
-| `palettePick` | frontend/js/app-palette.js:689 |
-| `palettePicks` | frontend/js/app-palette.js:670 |
-| `palettePool` | frontend/js/app-palette.js:412 |
-| `palettePrefixPicks` | frontend/js/app-palette.js:678 |
-| `paletteRanked` | frontend/js/app-palette.js:640 |
+| `paletteFeatureRows` | frontend/js/app-palette.js:445 |
+| `paletteFind` | frontend/js/app-palette.js:790 |
+| `paletteFuzzyScore` | frontend/js/app-palette.js:240 |
+| `paletteKeydown` | frontend/js/app-palette.js:913 |
+| `paletteLight` | frontend/js/app-palette.js:877 |
+| `paletteMatches` | frontend/js/app-palette.js:274 |
+| `paletteName` | frontend/js/app-palette.js:596 |
+| `paletteNearRows` | frontend/js/app-palette.js:770 |
+| `paletteNearest` | frontend/js/app-palette.js:721 |
+| `paletteNearestCommand` | frontend/js/app-palette.js:795 |
+| `paletteNearestRows` | frontend/js/app-palette.js:759 |
+| `palettePick` | frontend/js/app-palette.js:696 |
+| `palettePicks` | frontend/js/app-palette.js:677 |
+| `palettePool` | frontend/js/app-palette.js:420 |
+| `palettePrefixPicks` | frontend/js/app-palette.js:685 |
+| `paletteRanked` | frontend/js/app-palette.js:647 |
 | `paletteRecentPush` | frontend/js/app-palette.js:85 |
 | `paletteRecentRows` | frontend/js/app-palette.js:92 |
-| `paletteRefresh` | frontend/js/app-palette.js:429 |
-| `paletteRenderNow` | frontend/js/app-palette.js:939 |
+| `paletteRefresh` | frontend/js/app-palette.js:437 |
+| `paletteRenderNow` | frontend/js/app-palette.js:957 |
 | `paletteRun` | frontend/js/app-palette.js:105 |
-| `paletteScore` | frontend/js/app-palette.js:593 |
-| `paletteSettingRows` | frontend/js/app-palette.js:541 |
-| `paletteSettleFocus` | frontend/js/app-palette.js:130 |
-| `paletteShown` | frontend/js/app-palette.js:891 |
-| `paletteStartAct` | frontend/js/app-palette.js:528 |
-| `paletteTarget` | frontend/js/app-palette.js:417 |
-| `paletteText` | frontend/js/app-palette.js:223 |
-| `paletteTier` | frontend/js/app-palette.js:631 |
-| `paletteTypedActRows` | frontend/js/app-palette.js:486 |
-| `paletteVocab` | frontend/js/app-palette.js:616 |
-| `paletteWhy` | frontend/js/app-palette.js:703 |
-| `paletteWords` | frontend/js/app-palette.js:575 |
-| `renderPalette` | frontend/js/app-palette.js:834 |
-| `scrollPaletteToActive` | frontend/js/app-palette.js:927 |
+| `paletteScore` | frontend/js/app-palette.js:600 |
+| `paletteSettingRows` | frontend/js/app-palette.js:548 |
+| `paletteSettleFocus` | frontend/js/app-palette.js:131 |
+| `paletteShown` | frontend/js/app-palette.js:898 |
+| `paletteStartAct` | frontend/js/app-palette.js:535 |
+| `paletteTarget` | frontend/js/app-palette.js:425 |
+| `paletteText` | frontend/js/app-palette.js:231 |
+| `paletteTier` | frontend/js/app-palette.js:638 |
+| `paletteTypedActRows` | frontend/js/app-palette.js:493 |
+| `paletteVocab` | frontend/js/app-palette.js:623 |
+| `paletteWhy` | frontend/js/app-palette.js:710 |
+| `paletteWords` | frontend/js/app-palette.js:582 |
+| `renderPalette` | frontend/js/app-palette.js:841 |
+| `scrollPaletteToActive` | frontend/js/app-palette.js:945 |
 
 ### frontend/js/app-reset.js (5)
 
@@ -4886,22 +4887,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCanOutdent` | frontend/js/documents-edit-keys.js:100 |
 | `docCodeCommentAtCaret` | frontend/js/documents-edit-keys.js:262 |
 | `docCodeCommentRun` | frontend/js/documents-edit-keys.js:259 |
-| `docLineClipboardEvent` | frontend/js/documents-edit-keys.js:660 |
-| `docLineClipboardExtension` | frontend/js/documents-edit-keys.js:687 |
-| `docLineClipboardRange` | frontend/js/documents-edit-keys.js:648 |
-| `docLinePasteEvent` | frontend/js/documents-edit-keys.js:673 |
+| `docLineClipboardEvent` | frontend/js/documents-edit-keys.js:661 |
+| `docLineClipboardExtension` | frontend/js/documents-edit-keys.js:688 |
+| `docLineClipboardRange` | frontend/js/documents-edit-keys.js:649 |
+| `docLinePasteEvent` | frontend/js/documents-edit-keys.js:674 |
 | `docOrderedNumberAt` | frontend/js/documents-edit-keys.js:85 |
 | `docReplaceRange` | frontend/js/documents-edit-keys.js:43 |
 | `docSelectedLines` | frontend/js/documents-edit-keys.js:27 |
 | `docTableCaretTo` | frontend/js/documents-edit-keys.js:357 |
-| `docTableCellClick` | frontend/js/documents-edit-keys.js:538 |
+| `docTableCellClick` | frontend/js/documents-edit-keys.js:539 |
 | `docTableContext` | frontend/js/documents-edit-keys.js:273 |
 | `docTableCtrlEnter` | frontend/js/documents-edit-keys.js:380 |
 | `docTableDispatch` | frontend/js/documents-edit-keys.js:284 |
 | `docTableExit` | frontend/js/documents-edit-keys.js:375 |
 | `docTableGo` | frontend/js/documents-edit-keys.js:308 |
 | `docTableKeyMove` | frontend/js/documents-edit-keys.js:401 |
-| `docTablePasteEvent` | frontend/js/documents-edit-keys.js:586 |
+| `docTablePasteEvent` | frontend/js/documents-edit-keys.js:587 |
 | `docTableTabStep` | frontend/js/documents-edit-keys.js:344 |
 | `docTakeTabEscape` | frontend/js/documents-edit-keys.js:65 |
 | `indentDocSelection` | frontend/js/documents-edit-keys.js:105 |
@@ -6042,33 +6043,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:455 |
-| `docCmChanged` | frontend/js/documents-view.js:865 |
-| `docCmDrawFor` | frontend/js/documents-view.js:773 |
-| `docCmEditorName` | frontend/js/documents-view.js:438 |
-| `docCmExtensions` | frontend/js/documents-view.js:305 |
-| `docCmGutter` | frontend/js/documents-view.js:908 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:453 |
+| `docCmChanged` | frontend/js/documents-view.js:863 |
+| `docCmDrawFor` | frontend/js/documents-view.js:771 |
+| `docCmEditorName` | frontend/js/documents-view.js:436 |
+| `docCmExtensions` | frontend/js/documents-view.js:303 |
+| `docCmGutter` | frontend/js/documents-view.js:906 |
 | `docCmKeymap` | frontend/js/documents-view.js:171 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:879 |
-| `docCmLanguageKey` | frontend/js/documents-view.js:873 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:644 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:443 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:806 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:894 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:845 |
-| `docCmUpdate` | frontend/js/documents-view.js:467 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:835 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:890 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:585 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:739 |
-| `docIdeCall` | frontend/js/documents-view.js:288 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:877 |
+| `docCmLanguageKey` | frontend/js/documents-view.js:871 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:642 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:441 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:804 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:892 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:843 |
+| `docCmUpdate` | frontend/js/documents-view.js:465 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:833 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:888 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:583 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:737 |
+| `docIdeCall` | frontend/js/documents-view.js:286 |
 | `docProseChord` | frontend/js/documents-view.js:153 |
 | `docRedoChord` | frontend/js/documents-view.js:109 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:782 |
-| `docWatchAppearance` | frontend/js/documents-view.js:757 |
-| `ensureDocEditor` | frontend/js/documents-view.js:698 |
-| `mountDocEditor` | frontend/js/documents-view.js:667 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:945 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:780 |
+| `docWatchAppearance` | frontend/js/documents-view.js:755 |
+| `ensureDocEditor` | frontend/js/documents-view.js:696 |
+| `mountDocEditor` | frontend/js/documents-view.js:665 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:943 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -40090,7 +40091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32646)
+## Tests (32649)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42196,7 +42197,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_flow_pose_1683b.py | 7 |
 | tests/test_flow_reach_l_ui_100.py | 3 |
 | tests/test_focus_feedback_1029.py | 8 |
-| tests/test_focus_follows_338.py | 2 |
+| tests/test_focus_follows_338.py | 3 |
 | tests/test_focus_returns_l133.py | 3 |
 | tests/test_focus_ring_609.py | 2 |
 | tests/test_focus_timer.py | 7 |
@@ -43543,7 +43544,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_palette_act_rows_l656.py | 1 |
 | tests/test_palette_activity_tabs_l780.py | 2 |
 | tests/test_palette_contract.py | 3 |
-| tests/test_palette_coverage.py | 7 |
+| tests/test_palette_coverage.py | 9 |
 | tests/test_palette_guide_after_action_1449.py | 4 |
 | tests/test_palette_head_gap.py | 2 |
 | tests/test_palette_l693.py | 3 |
