@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 56 | 1 | 6 | 60 | 57 |
-| all | 0 | 92 | 7 | 8 | 232 | 99 |
+| general | 0 | 58 | 1 | 6 | 60 | 59 |
+| all | 0 | 94 | 7 | 8 | 232 | 101 |
 
 ## Dispatch
 
@@ -137,6 +137,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3120** `general` open, M: Graph: first paint at 500 notes takes about 2 s on a slow CPU. From audit a3 graph, w-graph-1222. Evidence: 500 notes, 325 links, CDP 4x: first canvas paint 1.9 to 2.3 s after pressing Graph; longest long task after it 73 ms; GC_SEAT_SLICE_NODES 300 changed neither
 - [ ] **L-general-3211** `general` open, M: The home page opens with about 50 requests, one of them (/goals) sent twice: fold the small home reads into one answer. From hub 13 speed worker, 2026-12-22. Evidence: scratchpad measure at start: 50 requests on 2,000 notes with four widgets shown; dashboard.js:522 and :753 ask /goals twice under cacheMs 4000
 - [ ] **L-general-3212** `general` open, M: Duplicating a note blocks the page for a second and a half on a slow computer. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/entry-menu.js:448 fillEntryMenu.duplicate; long tasks 1,526 ms at 4x CPU, 4.9 s to quiet on 2,000 notes
+- [ ] **L-general-3213** `general` open, M: The first open of a board of 150 cards holds the page for 0.3 s in one step on a slow computer (1.5 s in all, half of it the Library's own idle warm). From hub 13 speed worker, 2026-12-22 (audit 1222 c3, row 35). Evidence: frontend/js/whiteboard.js:1406 openWhiteboardBoard draws every card, then wbRestoreOrFrameBoard lays them all out to frame them, in one task: 272 to 317 ms at 4x CPU, 63 ms unthrottled. The cards outside the frame could be built after the first paint
+- [ ] **L-general-3214** `general` open, M: Graph's first visit paints 2,000 notes whole twice on a slow computer, about 0.55 s each. From hub 13 speed worker, 2026-12-22 (audit 1222 c3, row 35). Evidence: frontend/js/graph-canvas-pane.js:415 gcRevealAfterBalance shows the map while gcSeatStart is still seating its names, whose end draws it again. Holding the reveal for the seating and the layout's end was tried: one paint in 2 runs of 6 at 4x, and the map showed 0.6 s later unthrottled, so it was not kept. Fetching the bundle in idle is ruled out by L-general-154, and is not the cost: no task held a script's parse
 - [ ] **L-general-3190** `general` open, M: Sync does not carry spaces: a note from a space the other computer lacks lands in its default space. From w-sync-1222. Evidence: src/tessellate/entry/sync_segments.py:193, 1 space
 - [ ] **L-general-3191** `general` open, L: Sync carries no reminders, saved links, recordings, chats, contacts or goals; the last-synced line only counts them. From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:12, 6 kinds
 - [ ] **L-general-3192** `general` open, S: Two link changes do not sync: a reason the background audit rewrote (no log line), and a reply moved to another parent. From w-sync-1222. Evidence: src/tessellate/entry/manager_links.py:523, src/tessellate/entry/sync_links.py:243, 2 cases

@@ -202,3 +202,13 @@ noteEngine.bodyAnswered = () => {
   const same = shown?.length === rows.length && corrected === noteSearchCorrectionShown && rows.every((entry, i) => entry === shown[i]);
   if (!same || $("entry-list").dataset.stale) renderEntries.again();
 };
+
+//: The board index is in. Every page of a load asks for it, so one index is looked at once: each look was a whole draw.
+//: Only a link on screen that turns out to name a board draws the list again. This file comes with the card's, so
+//: before it is in no card is drawn, and the first draw reads the index itself.
+ensureMapChipsFor.landed = (generation) => {
+  if (generation !== _entriesLoadGeneration || ensureMapChipsFor.seen === mapBoardIndexCache) return;
+  ensureMapChipsFor.seen = mapBoardIndexCache;
+  const named = (link) => resolveWikiTarget(link.dataset.wiki)?.kind === "board";
+  if ([...$("entry-list").querySelectorAll(".wiki-link")].some(named)) renderEntriesWhenShown();
+};

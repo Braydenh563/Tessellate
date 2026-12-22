@@ -248,6 +248,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Search: a Japanese or Chinese search says where it matched (the title, the text), not "matched your filters".
 - Tidy: "File these into categories" opens in about 1 second instead of 11 on 3,000 unfiled notes, and at once when nothing has changed since.
 - Backups: a backup name too long for the disk is answered "could not be found" instead of an error.
+- The first visit to Notes draws the list once, not four times, when notes link to each other: on 2,000 notes a slow computer holds the page for about a third less time.
+- A big map gets ready for hovering in shorter steps after it opens, so a click or a tab change in that time no longer waits up to 0.2 s.
 - A big notebook draws its home page once on opening, not two or three times: the widgets that list notes catch up in place when the rest arrives, and a category colour repaints only what shows it.
 - Typing in Filter notes draws each card once a key: the index's answer no longer rebuilds the list to show the same notes, and a card's links keep their order once its note has been read whole.
 - Opening the app no longer downloads every note's links and filing suggestions: a card reads its own as it is drawn, so on 2,000 notes a start fetches 395 KB, not 732 KB. A card's links keep one order.
