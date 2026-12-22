@@ -133,7 +133,8 @@
   function dockTight(dock) {
     const zones = [...dock.children].filter(dockShown);
     if (zones.length < 2) return false;
-    const boxes = zones.map((el) => el.getBoundingClientRect());
+    //: A zone with nothing showing (Contacts' actions with no contacts) is 0px tall, not the lowest zone.
+    const boxes = zones.map((el) => el.getBoundingClientRect()).filter((b) => b.height);
     const firstRowBottom = Math.min(...boxes.map((b) => b.bottom));
     const lowest = Math.min(...boxes.map((b) => b.height));
     return boxes.some((b) => b.top >= firstRowBottom - 1 || b.height > lowest + 8)

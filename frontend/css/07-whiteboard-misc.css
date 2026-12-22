@@ -1345,31 +1345,17 @@ html.is-farewell {
 .memory-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
 .memory-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--inner);
 }
-.memory-row.is-off {
-  opacity: 0.7;
-}
+/* Off is the struck, muted words alone: fading the whole row took them to 3:1. */
 .memory-row.is-off .memory-text {
   text-decoration: line-through;
   color: var(--muted);
-}
-/* A suggestion the model made and nobody has answered yet. Marked rather than
-   dimmed: it is the one row on this screen that wants something from the
-   reader, and an unanswered proposal styled like a switched-off preference is
-   an unanswered proposal that stays unanswered. */
-.memory-row.is-proposed {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 .memory-proposed-tag {
   display: inline-flex;
@@ -1387,8 +1373,17 @@ html.is-farewell {
   font-size: var(--text-md);
   overflow-wrap: anywhere;
 }
+.memory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: auto;
+}
 .memory-text {
-  flex: 1;
+  /* Never narrower than a few words: its presses wrap under it on a phone (one word a line at 390 without this). */
+  flex: 1 1 14rem;
   min-width: 0;
   font-size: var(--text-md);
   /* A preference is capped at 200 characters, so it can wrap to two lines, 

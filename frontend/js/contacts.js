@@ -109,7 +109,7 @@
     let body = null;
     let want = Infinity;
     while (rows.length < want) {
-      const res = await api(`/contacts?limit=500&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
+      const res = await api(`/contacts?limit=500&sort=${prefs.get("contacts-sort", "az")}&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
       body = await res.json();
       const page = body.contacts || [];
       want = Number(res.headers.get("X-Total-Count")) || page.length;
@@ -123,6 +123,7 @@
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
+    if ($("contacts-sort")) $("contacts-sort").value = prefs.get("contacts-sort", "az");
     const turn = (renderContacts.turn = (renderContacts.turn || 0) + 1);
     const body = await contactPages(q).catch(() => null);
     //: A slower answer to an earlier search never replaces the later one's.
@@ -741,5 +742,10 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call.
+  SURFACES.wire("contacts-sort", "change", (event) => {
+    prefs.set("contacts-sort", event.target.value);
+    renderContacts();
+  });
+
   Object.assign(window, { openContact, openContactEditor, renderContacts });
 })();

@@ -2672,17 +2672,16 @@ button:not(.ghost) > .spinner {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
 }
 .exports-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
 }
 .exports-name {
-  flex: 1;
+  /* Its own line on a phone, the facts and the presses under it (126px of a 238px name at 390 otherwise). */
+  flex: 1 1 16rem;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

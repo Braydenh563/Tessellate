@@ -9932,3 +9932,55 @@ def test_a_filing_field_wears_its_label_above_its_row() -> None:
         else:
             named = re.search(r'id="([^"]+)"', label).group(1)
             assert 'role="group"' in field and f'aria-labelledby="{named}"' in field
+
+
+#: Settings lists of items a person can act on, and the class that marks one as a row where it is not an `li` of an
+#: `.entry-list`.
+SETTINGS_ROW_CLASSES = (".memory-row", ".exports-row")
+
+
+def test_every_settings_list_draws_one_row() -> None:
+    """DESIGN.md, "A row in a Settings list" (2026-12-22): Settings drew its lists four ways (Templates and Personas as
+    cards, memory rows as boxes, exports as tinted pills, the rest divided). One now: the list sits in a group, the
+    group is the card, and a row is a `--divider` hairline with no box or ground of its own."""
+
+    class Lists(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.stack: list[tuple[str, str]] = []
+            self.loose: list[str] = []
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            classes = (attrs.get("class") or "").split()
+            wanted = "entry-list" in classes or attrs.get("id") in ("memory-list", "exports-list")
+            if wanted and not any("settings-group" in c.split() for _, c in self.stack):
+                self.loose.append(attrs.get("id"))
+            if tag not in ("br", "hr", "img", "input", "meta", "link", "path"):
+                self.stack.append((tag, attrs.get("class") or ""))
+
+        def handle_endtag(self, tag):
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i][0] == tag:
+                    del self.stack[i:]
+                    break
+
+    page = Lists()
+    page.feed((ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8"))
+    assert page.loose == [], f"Settings lists outside a group draw cards: {page.loose}"
+
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    rules = list(_rules(css))
+    shared = [
+        body
+        for selector, body in rules
+        if "#settings-modal .settings-group" in selector and all(row in selector for row in SETTINGS_ROW_CLASSES)
+    ]
+    assert any("var(--divider)" in body for body in shared), "no one rule divides every Settings row"
+    for selector, body in rules:
+        if selector.strip() in SETTINGS_ROW_CLASSES:
+            assert not re.search(r"(?<![-\w])(border|border-radius|background)\s*:", body), (
+                f"{selector.strip()} draws a box of its own: {body.strip()}"
+            )
+    # A phone: the row's words keep a line of their own width and its presses wrap under them (one word a line without).
+    assert any("flex-wrap: wrap" in body for selector, body in rules if selector.strip() == ".memory-row")

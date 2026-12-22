@@ -1413,10 +1413,10 @@ def test_every_tab_column_takes_the_one_page_width():
     `.dash-head` was `display: contents`, so `.tab-page > *` missed it; since
     2026-12-22 the head is a panel and that rule holds it) and the
     Timeline's table gave Title about 2,000px. The page's one cap holds
-    both; the Graph and the Timeline's feed stay canvases."""
+    both, and since L-general-3131 (the owner, 2026-12-22) the Timeline's
+    feed too (rows ran 40 to 2510 at 2560); only the Graph stays a canvas."""
     text = _stylesheet()
     assert re.search(r"\.tab-page > \* \{\s*max-width: var\(--content-max\);", text)
     assert not re.search(r"\.dash-head \{[^}]*display: contents", text)
-    assert re.search(r"#tab-graph,\s*#tab-timeline:not\(\.is-table\) \{\s*--content-max: none;", text)
-    timeline = (FRONTEND_DIR / "js" / "timeline.js").read_text(encoding="utf-8")
-    assert '$("tab-timeline").classList.toggle("is-table", table);' in timeline
+    assert re.search(r"(?m)^#tab-graph \{\s*--content-max: none;", text)
+    assert not re.search(r"#tab-timeline[^{}]*\{[^}]*--content-max", text)

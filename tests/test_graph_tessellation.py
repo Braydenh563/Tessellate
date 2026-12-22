@@ -277,7 +277,8 @@ def test_the_help_names_the_view():
 
     text = help_core_text()
     assert "Tessellation" in text and "Cells" in text and "Hexes" in text
-    view_help = HTML[HTML.index('id="graph-view-help"') :][:1500]
+    #: The View's one help button is the Layout row's since L-ui-modernisation-2904, and these are its words.
+    view_help = HTML[HTML.index('id="graph-layout-help"') :][:2500]
     assert "Tessellation" in view_help and "Cells" in view_help and "Hexes" in view_help
 
 

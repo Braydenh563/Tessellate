@@ -553,6 +553,13 @@
     return `${parts.join(", ")}.`;
   }
 
+  //: A memory row's presses stay together at the row's end (DESIGN.md "A row in a Settings list").
+  const memoryActions = (...presses) => {
+    const box = Object.assign(document.createElement("span"), { className: "memory-actions" });
+    box.append(...presses.filter(Boolean));
+    return box;
+  };
+
   async function renderMemorySettings() {
     const list = $("memory-list");
     const empty = $("memory-empty");
@@ -626,7 +633,7 @@
           no.textContent = "No thanks";
           no.addEventListener("click", () => answer(false));
 
-          row.append(text, tag, yes, no);
+          row.append(text, tag, memoryActions(yes, no));
           return row;
         }
 
