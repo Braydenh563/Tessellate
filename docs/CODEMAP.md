@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10667, frontend ids 3137, CSS sections 550, backend routes 908, backend modules 17164, test files 5198, tests 34218, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10668, frontend ids 3137, CSS sections 550, backend routes 908, backend modules 17164, test files 5198, tests 34218, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10667)
+## Frontend functions (10668)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9921,11 +9921,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `textToInputs` | frontend/js/settings-controls-lan.js:512 |
 | `textToSteps` | frontend/js/settings-controls-lan.js:505 |
 
-### frontend/js/settings-controls-learned.js (25)
+### frontend/js/settings-controls-learned.js (26)
 
 | Name | File:line |
 |---|---|
 | `learnedAndFromYou` | frontend/js/settings-controls-learned.js:458 |
+| `learnedAround` | frontend/js/settings-controls-learned.js:370 |
 | `learnedBulk` | frontend/js/settings-controls-learned.js:217 |
 | `learnedCheckLine` | frontend/js/settings-controls-learned.js:636 |
 | `learnedCheckMark` | frontend/js/settings-controls-learned.js:668 |

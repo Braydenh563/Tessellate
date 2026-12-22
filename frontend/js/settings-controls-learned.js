@@ -361,15 +361,15 @@
     learnedSelected.clear();
     syncLearnedSelectbar();
     list.replaceChildren(...data.items.map(learnedRow));
-    if (empty) empty.classList.toggle("hidden", data.items.length > 0 || Boolean(q) || Boolean(kind));
-    if (count) {
-      if (!learnedTotal) count.textContent = q || kind ? "Nothing matches." : "";
-      else {
-        const from = learnedOffset + 1;
-        const to = learnedOffset + data.items.length;
-        count.textContent = `${from} to ${to} of ${learnedTotal}`;
-      }
-    }
+    const narrowed = Boolean(q || kind);
+    if (empty) empty.classList.toggle("hidden", data.items.length > 0 || narrowed);
+    learnedAround(count, data.items.length, narrowed);
+  }
+
+  //: What stands around the list: how many, the filter, the check and the pager.
+  function learnedAround(count, shown, narrowed) {
+    const none = narrowed ? "Nothing matches." : "";
+    if (count) count.textContent = learnedTotal ? `${learnedOffset + 1} to ${learnedOffset + shown} of ${learnedTotal}` : none;
     const prev = $("learned-prev");
     const next = $("learned-next");
     if (prev) prev.disabled = learnedOffset <= 0;
@@ -377,7 +377,7 @@
     //: The pager disappears rather than sitting there greyed out when one page
     //: is the whole table, which is every notebook until it is not.
     //: With nothing worked out there is nothing to filter or to check.
-    const bare = !learnedTotal && !q && !kind;
+    const bare = !learnedTotal && !narrowed;
     for (const id of ["learned-kind", "learned-check"]) $(id)?.closest(".row, .setting-row").classList.toggle("hidden", bare);
     $("learned-pager")?.classList.toggle("hidden", learnedTotal <= LEARNED_PAGE);
   }
