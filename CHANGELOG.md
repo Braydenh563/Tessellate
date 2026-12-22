@@ -4,6 +4,13 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Composer: a note with the question's words is shown, code and diagrams included, instead of "not in your notes" or "that's general knowledge".
+- Composer: a yes or no question whose note says the opposite is answered No with the line, and one the note does not settle says so.
+- Composer: "how much is left in the Harbor budget" takes the spent figure off that budget only, and a count with a unit price ("2 x £45") is multiplied.
+- Composer: "which is cheaper", "is X more than N" and "is X going up" are worked out from the figures in your notes, or left open when one is missing.
+- Composer: "who is Maya" leads with the note titled "Maya Fernandez", and "who is the plumber" or "who owns X" names someone only when a line says so.
+- Composer: "what is left on" and "what have I finished on" read a note's checklist, and "why did we" and "why was" give the reason the note gives.
+- Composer: "do I have any notes on tax" says when no note holds the word and the ones listed are only near in meaning.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").

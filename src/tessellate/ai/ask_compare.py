@@ -1,0 +1,194 @@
+"""A comparison of two figures the notes hold: "is rent more than 2000", "which is cheaper, Netflix or Spotify", "is my blood pressure going down".
+
+Each was answered with the line that holds the figures and no verdict, or with "general knowledge": nothing set
+the two numbers side by side. Here the question is read into what is compared and which way; the figure said of
+each side is read off the notes' sentences, and the answer gives the verdict with both figures and quotes the line.
+
+A verdict is given only when the figures are of one kind (one currency or none, one unit, one period) and, for a
+change over time, when the notes date both readings. Otherwise None: the turn goes on to the readers as before.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import ask_claim, ask_focus, realise, recognise
+
+_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
+_END = r"[?.!\s]*$"
+_MORE = r"more|higher|bigger|larger|greater|dearer|pricier|over|above|longer|heavier|more expensive"
+_LESS = r"less|lower|smaller|fewer|cheaper|under|below|shorter|lighter|less expensive"
+_THAN = re.compile(rf"{_LEAD}(?:is|are|was|were|does|do|did)\s+(?P<what>.+?)\s+(?:cost(?:s|ing)?\s+)?(?P<way>more expensive|less expensive|{_MORE}|{_LESS})(?:\s+than)?\s+(?P<other>.+?){_END}", re.I)
+_WHICH = re.compile(rf"{_LEAD}(?:which|what)(?:\s+(?:one|\w+))??\s+(?:is|was|costs?|are)\s+(?:the\s+)?(?P<way>more expensive|less expensive|cheaper|cheapest|dearer|dearest|pricier|priciest|more|less|most expensive|least expensive|most|least)\s*[,:]?\s+(?:out of\s+|between\s+)?(?P<a>[^,?]+?),?\s+(?:or|and)\s+(?P<b>[^,?]+?){_END}", re.I)
+_TREND = re.compile(rf"{_LEAD}(?:is|are|has|have)\s+(?P<what>.+?)\s+(?:(?:been\s+)?(?:going|getting|gone|trending|coming|went|come|go)\s+)?(?P<way>up|down|higher|lower|rising|falling|dropping|dropped|risen|fallen|increasing|decreasing|increased|decreased){_END}", re.I)
+_UPWARD = frozenset("up higher rising risen increasing increased".split())
+_LOW = frozenset("less lower smaller fewer cheaper under below shorter lighter cheapest least".split())
+_FIGURE = re.compile(r"(?<![\w./])(?:(?P<sign>[£$€¥])\s?)?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:/(?P<n2>\d+(?:\.\d+)?))?(?![\w/])(?!\s?%)")
+_PERIOD = re.compile(r"\b(?:a|an|per|each|every)\s+(day|week|fortnight|month|quarter|year)\b", re.I)
+
+
+@dataclass(frozen=True)
+class Figure:
+    """A number as a note writes it: its shown text, its value (two for "122/79"), its currency and its period."""
+
+    shown: str
+    value: tuple[float, ...]
+    sign: str
+    per: str
+    at: int
+
+
+def _figures(sentence: str) -> list[Figure]:
+    per = _PERIOD.search(sentence)
+    return [Figure(m.group().strip(), tuple(float(n.replace(",", "")) for n in (m["n"], m["n2"]) if n), m["sign"] or "", per[1].lower() if per else "", m.start())
+            for m in _FIGURE.finditer(sentence)]
+
+
+def _like(a: Figure, b: Figure) -> bool:
+    """One kind of figure: the same shape, no two currencies, no two periods."""
+    return len(a.value) == len(b.value) and not (a.sign and b.sign and a.sign != b.sign) and not (a.per and b.per and a.per != b.per)
+
+
+def _rows(session: Session, words: ask_claim.Words) -> list[tuple[int, str, tuple[str, ...], str]]:
+    return [(note_id, content, title, s) for note_id, content, title, sentences in ask_claim.notes(session, words) for s in sentences]
+
+
+def _holds(asked: list[str], said: set[str]) -> bool:
+    return bool(asked) and all(ask_claim.same(w, said) for w in asked)
+
+
+def _amounts(sentence: str, now: datetime) -> list[Figure]:
+    """The sentence's figures that are not part of a date or a time ("due on the 1st", "at 10:00")."""
+    dated = [(s.start, s.end) for s in recognise.recognise(sentence, now=now) if s.rank == 0 and s.kind in ("date", "time", "datetime", "range")]
+    return [f for f in _figures(sentence) if not any(a <= f.at < b for a, b in dated)]
+
+
+def _quoted(sentence: str) -> str:
+    said = realise.shift_person(sentence).rstrip(".")
+    return f"“{said[:1].upper() + said[1:]}”"
+
+
+def _capital(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def _than(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # noqa: ANN202
+    """"Is rent more than 2000": the one figure said of the thing, against the one asked."""
+    asked = _figures(m["other"])
+    if len(asked) != 1:
+        return _sides(m["what"], m["other"], m["way"], rows, now, words, polar=True)
+    about, found = words(m["what"]), []
+    for note_id, content, title, sentence in rows:
+        amounts = _amounts(sentence, now)
+        if len(amounts) == 1 and _like(amounts[0], asked[0]) and _holds(about, set(words(sentence)) | set(title)):
+            found.append((_holds(about, set(words(sentence))), amounts[0], sentence, note_id, content))
+    found.sort(key=lambda row: not row[0])
+    if not found or len({row[1].value for row in found if row[0] == found[0][0]}) > 1:
+        return None
+    _, figure, sentence, note_id, content = found[0]
+    if figure.value == asked[0].value:
+        verdict = f"No, it is exactly {figure.shown}"
+    else:
+        lower = figure.value < asked[0].value
+        verdict = f"{'Yes' if lower == (m['way'].lower().split()[0] in _LOW) else 'No'}, it is {figure.shown}"
+    return f"{verdict}: {_quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, " ".join(about)  # noqa: SLF001
+
+
+def _beside(sentence: str, stems: list[str], others: list[str], now: datetime, words: ask_claim.Words) -> Figure | None:
+    """The figure nearest after the name of one side, before the other side is named."""
+    named = [w for w in re.finditer(r"[\w'’]+", sentence) if any(ask_claim.same(s, set(words(w.group()))) for s in stems)]
+    if not named:
+        return None
+    end = named[-1].end()
+    other = next((w.start() for w in re.finditer(r"[\w'’]+", sentence) if w.start() > end and any(ask_claim.same(s, set(words(w.group()))) for s in others)), len(sentence))
+    after = [f for f in _amounts(sentence, now) if end <= f.at < other]
+    return after[0] if after else None
+
+
+def _sides(a: str, b: str, way: str, rows: list, now: datetime, words: ask_claim.Words, *, polar: bool = False):  # noqa: ANN202
+    """"Which is cheaper, Netflix or Spotify": the figure beside each name, one line that gives both before two."""
+    #: "The gym pass or the pool pass": what tells them apart is the name.
+    shared = set(words(a)) & set(words(b))
+    first, second = ([w for w in words(side) if w not in shared] for side in (a, b))
+    named = [(a, first, second), (b, second, first)]
+    if not first or not second:
+        return None
+    found: list[dict[int, tuple]] = []
+    for _, stems, others in named:
+        held = {}
+        for i, (note_id, content, title, sentence) in enumerate(rows):
+            if _holds(stems, set(words(sentence))) and (figure := _beside(sentence, stems, others, now, words)):
+                held[i] = (figure, sentence, note_id, content)
+        found.append(held)
+    both = sorted(set(found[0]) & set(found[1]))
+    if both:
+        one, two = found[0][both[0]], found[1][both[0]]
+    elif len(found[0]) == 1 and len(found[1]) == 1:
+        one, two = next(iter(found[0].values())), next(iter(found[1].values()))
+    else:
+        return None
+    if not _like(one[0], two[0]):
+        return None
+    return _side_verdict(a, b, way, one, two, polar=polar), one[2], f"{a} {b}"
+
+
+def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bool) -> str:
+    low = way.lower().split()[0] in _LOW
+    cites = f"{_quoted(one[1])}, {ask_focus._cited(one[2], one[3])}"  # noqa: SLF001
+    if two[2] != one[2] or two[1] != one[1]:
+        cites += f", and {_quoted(two[1])}, {ask_focus._cited(two[2], two[3])}"  # noqa: SLF001
+    if one[0].value == two[0].value:
+        return f"{'No, they' if polar else 'They'} are the same, {one[0].shown}: {cites}."
+    first = (one[0].value < two[0].value) == low
+    lead = ("Yes" if first else "No") if polar else _capital(a if first else b)
+    return f"{lead}. {_capital(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
+
+
+def _dated(sentence: str, now: datetime) -> list[tuple[date, Figure]]:
+    """Each figure of a sentence with the day written after it: "122/79 in December, was 128/82 in October"."""
+    days = [(s.start, s.value[0] if isinstance(s.value, tuple) else s.value) for s in recognise.recognise(sentence, now=now)
+            if s.rank == 0 and s.kind in ("date", "range") and isinstance(s.value[0] if isinstance(s.value, tuple) else s.value, date)]
+    figures, out = _amounts(sentence, now), []
+    for i, figure in enumerate(figures):
+        until = figures[i + 1].at if i + 1 < len(figures) else len(sentence)
+        day = next((d for at, d in days if figure.at < at < until), None)
+        if day:
+            out.append((day.date() if isinstance(day, datetime) else day, figure))
+    return out
+
+
+def _trend(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # noqa: ANN202
+    """"Is my blood pressure going down": two dated readings of the thing, the older against the newer."""
+    about, found = words(m["what"]), []
+    for note_id, content, title, sentence in rows:
+        if _holds(about, set(words(sentence)) | set(title)):
+            found += [(day, figure, sentence, note_id, content) for day, figure in _dated(sentence, now)]
+    found.sort(key=lambda row: row[0])
+    if len({row[0] for row in found}) < 2 or not all(_like(found[0][1], row[1]) for row in found):
+        return None
+    old, new = found[0], found[-1]
+    moves = {(y > x) - (y < x) for x, y in zip(old[1].value, new[1].value, strict=True)}
+    if len(moves) > 1:
+        return None
+    move, up = moves.pop(), m["way"].lower() in _UPWARD
+    verdict = "No, it is unchanged" if move == 0 else "Yes" if (move > 0) == up else "No, it went up" if move > 0 else "No, it went down"
+    text = f"{verdict}, from {old[1].shown} to {new[1].shown}: {_quoted(new[2])}, {ask_focus._cited(new[3], new[4])}"  # noqa: SLF001
+    if old[2] != new[2]:
+        text += f", and {_quoted(old[2])}, {ask_focus._cited(old[3], old[4])}"  # noqa: SLF001
+    return f"{text}.", new[3], " ".join(about)
+
+
+def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
+    """(the verdict and its figures, the note it quotes, what was compared), else None."""
+    asked = " ".join((question or "").split())
+    if m := _TREND.match(asked):
+        return _trend(m, _rows(session, words), now, words)
+    if m := _WHICH.match(asked):
+        return _sides(m["a"], m["b"], m["way"], _rows(session, words), now, words)
+    if m := _THAN.match(asked):
+        return _than(m, _rows(session, words), now, words)
+    return None

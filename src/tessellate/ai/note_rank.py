@@ -142,3 +142,31 @@ def lead(notes: list, question: str) -> list:
     """The notes with the ones that are most plainly about the subject
     first; the same list when the question names no subject."""
     return lead_by(notes, question)
+
+
+def _says_any(entries: list, notes: list[dict], query: str) -> bool:
+    """Whether a note found holds a word of the search, in its text, tags or category (a word and its plural are one)."""
+    from tessellate.search.query import search_terms
+
+    terms = [re.sub(r"(?:ies|es|s|y)$", "", t) if len(t) > 3 else t for t in search_terms(query)]
+    said = "\n".join([*(f"{e.content} {e.tags}" for e in entries), *(str(n.get("category") or "") for n in notes)]).lower()
+    return not terms or any(re.search(rf"\b{re.escape(t)}", said) for t in terms)
+
+
+def not_matches(entries: list, notes: list[dict], query: str, fell_back: bool) -> str:
+    """What a search result (`notes`, as told) says of itself when it found no note with the words, else ""."""
+    if fell_back:
+        return "Nothing matched. These are the newest notes, not matches: do not report them as found."
+    #: A related meaning is no mention: "notes on tax" listed the rent and a budget as notes about tax (audit 1222).
+    if entries and not _says_any(entries, notes, query):
+        return "None of these notes says the words searched for: they are the nearest in meaning. Say so."
+    return ""
+
+
+def found_lead(query: str, total: int, by_meaning: bool) -> str:
+    """How a list of notes a search found opens."""
+    from tessellate.ai.realise import count_noun
+
+    if query and by_meaning:
+        return f"No note says “{query}”. {'These are' if total > 1 else 'This is'} the nearest in meaning."
+    return f"I found {count_noun(total, 'note')}" + (f" about “{query}”." if query else ".")

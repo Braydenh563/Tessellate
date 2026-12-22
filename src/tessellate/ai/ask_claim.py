@@ -38,7 +38,11 @@ _DUE_ON = re.compile(r"\bdue(?=\s+(?:by|on)\b)", re.I)
 _SPLIT = re.compile(r"\s+(?P<mark>in|on|at|with|for|from|by|to|a|an)\s+(?=\S)", re.I)
 #: Words a yes or no question carries that the note need not: "do I need a calculator" meets "Bring a calculator".
 _WEAK = frozenset({"need", "have", "got", "get", "go", "going", "money", "really", "actually", "supposed", "meant", "bring", "take", "happen", "happening", "due"})
-_NOT = re.compile(r"\b(?:not|never|no longer|isn't|aren't|wasn't|don't|doesn't|won't|cancelled|canceled)\b|n't\b", re.I)
+_NOT = re.compile(r"\b(?:not|never|no longer|out of|isn't|aren't|wasn't|don't|doesn't|won't|cancelled|canceled)\b|n't\b", re.I)
+#: A question or a wish written down settles nothing: "asked whether we can add Apple Pay".
+_UNSETTLED = re.compile(r"\b(?:ask(?:s|ed|ing)?|wonder(?:s|ed|ing)?|check|see|decide|unsure|know)\s+(?:\w+\s+)?(?:whether|if)\b", re.I)
+#: "Priya says it is out of scope": the sentence is about what the one before it names.
+_LEANS = re.compile(r"\b(?:it|this|that|they|them)\b", re.I)
 #: The composer's stems of a text, handed in by the chat route: this module stays outside the composer's
 #: boundary (`tests/test_composer_boundary.py`), so it never imports it.
 Words = Callable[[str], list[str]]
@@ -202,7 +206,9 @@ def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...
         content = row.content or ""
         sentences = ask_focus._sentences(content)
         heading = next((line for line in content.splitlines() if line.strip()), "")
-        title = tuple(words(heading)) if heading.lstrip().startswith("#") or len(sentences) > 1 else ()
+        #: A first line that is the whole note is no title: every sentence was credited with every word of it (audit 1222).
+        whole = heading.strip() == content.strip()
+        title = tuple(words(heading)) if heading.lstrip().startswith("#") or (len(sentences) > 1 and not whole) else ()
         out.append((row.id, content, title, sentences))
     return out
 
@@ -215,7 +221,8 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     best = None
     for note_id, content, title, sentences in notes(session, words):
         for at, sentence in enumerate(sentences):
-            verdict = _verdict(words, claim, sentence, title, now)
+            before = tuple(words(sentences[at - 1])) if at and _LEANS.search(sentence) else ()
+            verdict = None if _UNSETTLED.search(sentence) else _verdict(words, claim, sentence, (*title, *before), now)
             if verdict is None:
                 continue
             if _BOX.match(sentence):

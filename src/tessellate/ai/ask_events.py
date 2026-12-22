@@ -7,7 +7,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, ask_sentence, ask_slot
+from tessellate.ai import ask_claim, ask_compare, ask_field, ask_focus, ask_sentence, ask_shape, ask_slot
 
 
 def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None) -> list[dict] | None:  # noqa: ANN001
@@ -23,8 +23,8 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
     if not text:
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
-        judged = (ask_claim.said(session, question, now, words) or ask_sentence.said(session, question, now, words)
-                  or ask_slot.said(session, question, now, words))
+        readers = (ask_compare, ask_shape, ask_claim, ask_field, ask_sentence, ask_slot)
+        judged = next((found for reader in readers if (found := reader.said(session, question, now, words))), None)
         if judged is None:
             return None
         text, frame = judged[0], {"note_ids": [judged[1]] if judged[1] else [], "subject": judged[2], "refs": []}

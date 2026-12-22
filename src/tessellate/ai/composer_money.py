@@ -17,7 +17,7 @@ import re
 from datetime import date
 from typing import NamedTuple
 
-from tessellate.ai import composer_money_goal, composer_money_scan
+from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan
 from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
 #: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
@@ -181,8 +181,10 @@ def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> li
             continue
         #: "Discounted from $150 to $68": what was paid is where the price went.
         pick = said[-1] if len(said) > 1 and _moved(clause, said) else said[0]
-        last = _what(clause, pick.at, pick.end, last) or _note_name(view)
-        found.append(Item(last, pick[2], pick[1], view, sentence))
+        #: "2 x £45" is £90 spent (audit 1222).
+        whole = arithmetic.times(clause, pick.at, pick[1]) if dimension == "money" else None
+        last = _what(clause, whole[2] if whole else pick.at, pick.end, last) or _note_name(view)
+        found.append(Item(last, pick[2], whole[1] if whole else pick[1], view, sentence))
     return found
 
 
@@ -359,7 +361,7 @@ def _note_name(view) -> str:  # noqa: ANN001
         return composer_lists._title(view)  # noqa: SLF001
     #: What it bought, unless that is a time or place ("bought in March") and no thing (R3-23).
     if (m := _BOUGHT.search(str(view.note.get("content") or ""))) and m.group("what").split()[0].lower() not in _WHEN_WORDS:
-        return m.group("what").strip()
+        return m.group("what").strip(" ,;:")
     #: "My phone is a Pixel 8" is the phone: the subject before its verb names the thing.
     if (subject := _SUBJECT.match(str(view.note.get("content") or "").strip())):
         return re.sub(r"^my\b", "your", subject.group(1), flags=re.I)
@@ -371,7 +373,7 @@ def _note_name(view) -> str:  # noqa: ANN001
     figure = re.search(r"\s\S*\d", named)
     if figure and figure.start() > 2:
         named, cut = named[: figure.start()], False
-    bare = " ".join(_FIGURE_IN_NAME.sub("", named).split())
+    bare = " ".join(_FIGURE_IN_NAME.sub("", named).split()).rstrip(" ,;:")
     #: Only the spending verb ("Spent") or a clause ("Prices: you spent", L-chat-478) names nothing.
     if not bare or not _VERB.sub("", bare) or re.search(r"\b(?:on|of|for|about|after|before)$|\byou\b", bare):
         return composer_frame.name_of(view.note)
@@ -967,18 +969,29 @@ def _goal_forms(goal: Item | None, dimension: str) -> frozenset:
     return frozenset()
 
 
+def _budget_of(ask: _Target, views: list) -> tuple[list[str], list]:
+    """The thing a money figure is for ("the Harbor budget") and the notes about it, when one of them sets that figure:
+    another thing's spending is not taken off it (audit 1222: the electricity bill came off Harbor's)."""
+    if ask.dimension != "money" or ask.value is not None:
+        return [], views
+    subject = [w for w in composer._words(_TARGET_WORD.sub(" ", ask.after)) if w not in ("left", "remain", "spend", "spent")]  # noqa: SLF001
+    own = [v for v in views if subject and all(st in v.words or st in v.title_words or st in v.filed_words for st in subject)]
+    return (subject, own) if own and _goal_in(own, ask.dimension, ask.noun) else ([], views)
+
+
 def _toward(out, ask: _Target, views: list, today: date) -> bool:  # noqa: ANN001
     """What is left of a goal, target or budget: the figure aimed at less the
     quantity the notes record, both cited."""
     win = _window_asked(ask.after, today, views)
     aim, goal = ask.value, None
+    subject, views = _budget_of(ask, views)
     if aim is None:
         goal = _goal_in(views, ask.dimension, ask.noun)
         if goal is None:
             out.lines.append(f"I found no {ask.noun} figure in your notes.")
             return True
         aim = goal.value
-    items = _items(views, win, [], dimension=ask.dimension, forms=ask.forms or _goal_forms(goal or _goal_in(views, ask.dimension, ask.noun, ask.value), ask.dimension))
+    items = _items(views, win, subject, dimension=ask.dimension, forms=ask.forms or _goal_forms(goal or _goal_in(views, ask.dimension, ask.noun, ask.value), ask.dimension))
     pool = items or ([goal] if goal else [])
     unit = _unit_of(pool, ask.dimension, ask.unit) if pool else ask.unit or _DEFAULT_UNIT[ask.dimension]
     left: list[Item] = []
