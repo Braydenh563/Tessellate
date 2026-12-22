@@ -192,9 +192,9 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
     (exported locked) are fine, they stay sealed."""
     from tessellate.core import vault
 
-    if source != "memorymap" or vault.key() is not None:
+    if vault.key() is not None:
         return
-    if any(n.record.get("is_private") and not n.record.get("sealed") for n in notes):
+    if any((n.record or {}).get("is_private") and not (n.record or {}).get("sealed") for n in notes):
         raise HTTPException(status_code=409, detail="Some of these notes are private. Unlock private notes, then import again.")
 
 

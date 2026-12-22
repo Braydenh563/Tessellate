@@ -257,6 +257,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 category=meta.get("category") or None,
                 created=meta.get("created"),
                 path=name,
+                record={"is_private": True} if meta.get("private") else None,
             )
         )
     _attach_referenced(result.notes, files)
@@ -589,8 +590,15 @@ def source_why(source_path: str | None, category: str) -> str:
     return f"It was kept under “{category}” in {label}." if label else ""
 
 
+def _scrub_if_sealed(session, made: list) -> None:  # noqa: ANN001
+    from tessellate.entry import manager_private
+
+    if any(entry.is_private for entry in made):
+        manager_private.scrub_private_leftovers(session)
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
-    from tessellate.entry import manager
+    from tessellate.entry import manager, manager_private
 
     kept = "" if note.category else kept_under(note)
     entry = manager.create_entry(
@@ -620,6 +628,8 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
     #: "Tomorrow" in a note from 2024 meant a day in 2024: the dated mentions
     #: are read once, on the day the note was written (`dates=False` above).
     manager.record_dates(session, entry)
+    if (note.record or {}).get("is_private"):
+        manager_private.set_private(session, entry, True)  # sealed before the first commit
     return entry
 
 
@@ -692,5 +702,6 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
         if done % progress.every == 0:
             session.commit()  # in batches, not one fsync per note
     session.commit()
+    _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
             "attachments": attached, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

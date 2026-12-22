@@ -713,10 +713,16 @@ def _startup_maintenance() -> None:
 
 
 def _rewrite_old_pages() -> None:
-    """A notebook from an earlier version, rewritten once (`backup.rewrite_old_pages`)."""
-    from tessellate.core import backup
+    """A notebook from an earlier version, rewritten once (`backup_tidy.rewrite_old_pages`)."""
+    from tessellate.ai import adapt_capture
+    from tessellate.core import backup_tidy
+    from tessellate.entry import private_tags
 
-    backup.rewrite_old_pages(deps.get_db().engine)
+    if not backup_tidy.rewrite_old_pages(deps.get_db().engine):
+        return
+    #: Once, with the rewrite: an earlier version kept a private note's tags in the capture defaults.
+    with deps.get_db().session() as session:
+        private_tags.forget_unshared(session, adapt_capture.stored_tags(deps.get_config().data_dir))
 
 
 def _mend_category_names() -> None:

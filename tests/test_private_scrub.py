@@ -17,7 +17,7 @@ import zipfile
 
 import pytest
 
-from tessellate.core import backup as backup_module
+from tessellate.core import backup as backup_module, backup_tidy
 from tessellate.core import deps, vault
 from tessellate.entry import manager_private
 
@@ -129,7 +129,8 @@ def test_sealing_many_notes_leaves_no_page_of_their_text(client):
     the text: only the sealing connection zeroed what it freed."""
     ids = _sixty_notes(client)
     for entry_id in ids[::3]:
-        assert client.post(f"/entries/{entry_id}/privacy", json={"private": True}).status_code == 200
+        sealed = client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+        assert sealed.status_code == 200
     assert _numbered_leaks(_database_bytes(), range(0, 60, 3)) == []
 
 
@@ -155,4 +156,4 @@ def test_an_older_notebook_is_rewritten_once(app_state):
     app_module._startup_maintenance()
     assert b"quokkatown" not in _database_bytes()
     #: Once: the file is marked, and the next start leaves it alone.
-    assert backup_module.rewrite_old_pages(deps.get_db().engine) is False
+    assert backup_tidy.rewrite_old_pages(deps.get_db().engine) is False

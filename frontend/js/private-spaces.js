@@ -138,6 +138,7 @@
     if (answer.status === 423 && (await unlock())) answer = await send();
     if (!answer.ok) throw new Error((await answer.json().catch(() => ({})))?.detail?.detail || "Couldn't change that space.");
     toast(on ? `${space.name} is private now.` : `${space.name} is an ordinary space now.`);
+    if (on) offerFreshBackup();
     return true;
   }
 

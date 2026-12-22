@@ -692,7 +692,7 @@ EXEMPT: dict[str, str] = {
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",
     "settings-controls-lan.js:submit": "auth: sign-in, recovery or lock; no user data",
     "settings-controls.js:submit": "auth: sign-in, recovery or lock; no user data",
-    "settings-data.js:backupNow": "job: starts or stops work or a model; deletes no user data",
+    "settings-data.js:backupNow": "job: takes a backup; the confirmed swap of older backup files for it is housekeeping, not user data",
     "settings-data.js:importDirectory": "job: starts or stops work or a model; deletes no user data",
     "settings-data.js:run": "job: a confirmed restore that snapshots the current notebook first; deleting a backup file is housekeeping",
     "settings-data.js:settingsHistoryApply": "settings: a setting with its own Reset or the settings history",

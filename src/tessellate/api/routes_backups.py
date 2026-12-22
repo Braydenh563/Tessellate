@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps
+from tessellate.core import backup, backup_bundle, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.api.this_computer import this_computer_only
@@ -37,6 +37,10 @@ MAX_RETENTION = 100
 
 def _retention(config) -> int:
     return int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
+
+
+class ReplaceBody(BaseModel):
+    names: list[str] = Field(max_length=1000)
 
 
 class RetentionBody(BaseModel):
@@ -247,6 +251,17 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     _recheck_data_folder()
     routes_auth.end_every_session()
     return {"restored": body.name, "signed_out": True}
+
+
+@router.post("/backups/replace")
+def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) -> dict:
+    """Older backups swapped for a fresh one: a copy made before a note was made
+    private holds its text. The new backup is taken and checked first, so a
+    failure deletes nothing."""
+    fresh = backup_now(session)["name"]
+    data_dir = deps.get_config().data_dir
+    deleted, kept_elsewhere = backup_tidy.delete_named(data_dir, [n for n in body.names if n != fresh])
+    return {"name": fresh, "deleted": deleted, "kept_elsewhere": kept_elsewhere}
 
 
 #: `:path`, so a name with a slash reaches the handler and is "not found" as on

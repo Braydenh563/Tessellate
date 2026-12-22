@@ -774,6 +774,7 @@
         refreshEntries(result.ids).catch(() => {});
       };
       if (result.ids?.length) offerUndo("Make all notes private", `${nounCount(result.sealed, "note")} made private.`, () => setAll(false), () => setAll(true));
+      if (result.ids?.length) offerFreshBackup();
     } catch (err) {
       status.classList.add("error");
       status.textContent = err.message || "Couldn't make the notes private.";

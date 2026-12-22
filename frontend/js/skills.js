@@ -486,6 +486,41 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
   }
 }
 
+//: A backup made before a note was sealed still has its text readable: say how many are kept and offer
+//: a fresh one in their place (`backupNow(names)`; the server takes it before it deletes). `since`: the note's
+//: `created_at`, so copies made before the note existed are left out.
+async function offerFreshBackup(since = "") {
+  try {
+    const at = (stamp) => Date.parse(/Z|[+-]\d\d:\d\d$/.test(stamp) ? stamp : `${stamp}Z`);
+    const held = (await apiJson("/backups", { silent: true })).filter((copy) => !since || at(copy.created_at) >= at(since));
+    if (!held.length) return;
+    const ask = `Replace older backups?\n\nKept backups made before this, with the text still readable in them: ${held.length}. A fresh backup is made first, then those are deleted.`;
+    if (!(await confirmDialog(ask, { confirmLabel: "Replace backups" }))) return;
+    const done = await backupNow(held.map((copy) => copy.name));
+    if (done.kept_elsewhere) toast(done.kept_elsewhere, "info");
+    else toast("Older backups replaced by a fresh one.");
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+//: **A private note goes out readable**, so the person says first how many and may leave them out (audit
+//: 2026-12-22). `ids` narrows it to the Notes selection. Downloads need the auth header, so not a plain `<a href>`.
+async function downloadExport(kind, ids = []) {
+  const query = new URLSearchParams(ids.length ? { ids: ids.join(",") } : {});
+  const { count } = await apiJson(`/export/private?${query}`);
+  if (count) {
+    const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
+      confirmLabel: "Export",
+      danger: false,
+      checkbox: { label: "Leave private notes out" },
+    });
+    if (!answer?.ok) return;
+    if (answer.checked) query.set("leave_private", "true");
+  }
+  await downloadFromApi(`/export/${kind}?${query}`, `tessellate-export.${kind === "markdown" ? "zip" : kind}`);
+}
+
 //: The browser's own download of a Blob: the one copy of the hidden-anchor
 //: click (audit FE-16 found it written out in four files). `saveFile` is the
 //: caller to use for an export, since it also covers the desktop window,

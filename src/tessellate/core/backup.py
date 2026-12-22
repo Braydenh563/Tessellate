@@ -241,28 +241,6 @@ def strip_leftovers(target: sqlite3.Connection) -> None:
     target.execute("VACUUM")
 
 
-#: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
-#: notebook restored from before is rewritten too.
-REWRITTEN = 0x54455331
-
-
-def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
-    """Rewrite a notebook from before every connection zeroed what it freed, once (SEC-03): its
-    free pages can still hold the text of notes made private since. True when it did the work.
-
-    `VACUUM` holds the write lock while it runs (0.5 s or less at 5,000 notes), so it is a startup
-    maintenance step, not a request. Busy or out of disk raises, and the next start tries again.
-    """
-    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
-        if connection.exec_driver_sql("PRAGMA application_id").scalar() == REWRITTEN:
-            return False
-        optimize_fts(connection)
-        connection.exec_driver_sql("VACUUM")
-        connection.exec_driver_sql(f"PRAGMA application_id = {REWRITTEN}")
-        connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
-    return True
-
-
 def snapshot(db_path: Path, destination: Path) -> None:
     """A consistent, cleaned copy of the live database at `destination`:
     SQLite's backup API (which reads through the WAL, unlike a file copy),

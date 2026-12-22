@@ -29,10 +29,9 @@ from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
-from tessellate.repo import categories as categories_repo
-from tessellate.repo import relation_types, relations
+from tessellate.repo import relation_types
+from tessellate.api.export_rows import export_rows
 from tessellate.api.routes_settings_audit import _csv_safe
-from tessellate.repo.content import walk as content_walk
 from tessellate.entry.cleantext import import_path
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
     _import_root_for, _inside, _PRIVATE, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
@@ -40,17 +39,6 @@ from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder impo
 from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
-
-
-def _export_rows(session: Session, kinds: tuple = ("note", "board")) -> tuple[list, list[Entry], list]:
-    """Everything the user owns, including binned entries, an export
-    should never silently drop data. The notes and boards come from the one
-    export walker (`repo/content.walk`), the folder export's own."""
-    categories = categories_repo.all_rows(session)
-    entries = [row for _adapter, row in content_walk(session, kinds)]
-    links = relations.all_rows(session)
-    return categories, entries, links
-
 
 
 @router.get("/export/backup")
@@ -77,10 +65,19 @@ def export_backup(background_tasks: BackgroundTasks):
     backup_bundle.build_zip(config.data_dir, config.db_path, Path(tmp_path))
     return FileResponse(tmp_path, media_type="application/zip", filename="tessellate_backup.zip", background=background_tasks)
 
-@router.get("/export/json")
+@router.get("/export/private")
+def export_private_count(
+    session: Session = Depends(get_session),
+    ids: str = Query(default="", max_length=6000),
+) -> dict:
+    """How many private notes an export would write readable, so the person is asked first."""
+    chosen = {int(part) for part in ids.split(",") if part.strip().isdigit()}
+    return {"count": sum(1 for e in export_rows(session)[1] if e.is_private and (not chosen or e.id in chosen))}
 
-def export_json(session: Session = Depends(get_session)) -> Response:
-    categories, entries, links = _export_rows(session)
+
+@router.get("/export/json")
+def export_json(session: Session = Depends(get_session), leave_private: bool = False) -> Response:
+    categories, entries, links = export_rows(session, leave_private=leave_private)
     payload = {
         "app": "Tessellate",
         "version": __version__,
@@ -154,7 +151,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
     )
 
 
-def build_markdown_export(session: Session, ids: list[int] | None = None) -> bytes:
+def build_markdown_export(session: Session, ids: list[int] | None = None, leave_private: bool = False) -> bytes:
     """The zip itself, as bytes, with nothing HTTP about it.
 
     Lifted out of the route below so `python -m tessellate --export PATH`
@@ -170,15 +167,22 @@ def build_markdown_export(session: Session, ids: list[int] | None = None) -> byt
     """
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        write_markdown_notes(session, ids, archive)
+        write_markdown_notes(session, ids, archive, leave_private=leave_private)
     return buffer.getvalue()
 
 
-def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "") -> None:
+def _flag_lines(entry: Entry) -> list[str]:
+    flags = (("pinned", entry.pinned), ("private", entry.is_private))
+    return [f"{flag}: true" for flag, on in flags if on]
+
+
+def write_markdown_notes(
+    session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "", leave_private: bool = False
+) -> None:
     """The export's .md files written into `archive` under `prefix`, and its
     audit line. The board folder writes them straight into its spool (review
     of #222): it used to build this zip in memory and copy it note by note."""
-    _categories, entries, _links = _export_rows(session, ("note",))  # not a board's stub, an empty note (L-general-660)
+    _categories, entries, _links = export_rows(session, ("note",), leave_private)  # not a board's stub, an empty note (L-general-660)
     #: A selection (WORLD_CLASS_PLAN 5 item 6, section 8 row 30): the same
     #: files the whole export writes, for these notes only.
     if ids is not None:
@@ -205,8 +209,7 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
             front.append(f"also-in: [{', '.join(also_in[entry.id])}]")
         if in_groups.get(entry.id):
             front.append(f"note-groups: [{', '.join(in_groups[entry.id])}]")
-        if entry.pinned:
-            front.append("pinned: true")
+        front += _flag_lines(entry)
         readable = manager_text.readable_content(entry)
         #: KG4: the note's own properties join the app's in one block.
         from tessellate.entry import properties as note_properties
@@ -227,16 +230,17 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
 def export_markdown(
     session: Session = Depends(get_session),
     ids: str = Query(default="", max_length=6000, description="Comma-separated note ids; empty for every note"),
+    leave_private: bool = False,
 ) -> Response:
     """A zip of Obsidian-friendly .md files: one file per note, one
     folder per category, YAML frontmatter carrying the metadata. Binned
     notes go under _recycle-bin/, exports never silently drop data. With
     `ids`, only those notes (the Notes selection's Export)."""
     chosen = [int(part) for part in ids.split(",") if part.strip().isdigit()] if ids.strip() else None
-    private = sum(1 for e in _export_rows(session)[1] if e.is_private and (chosen is None or e.id in chosen))
+    private = 0 if leave_private else sum(1 for e in export_rows(session)[1] if e.is_private and (chosen is None or e.id in chosen))
     headers = {"Content-Disposition": "attachment; filename=tessellate-markdown.zip", "X-Private-Notes": str(private)}
     return Response(
-        content=build_markdown_export(session, chosen),
+        content=build_markdown_export(session, chosen, leave_private),
         media_type="application/zip",
         headers=headers,
     )
@@ -387,8 +391,6 @@ MAX_IMPORT_BYTES = 1024 * 1024  # a single markdown note, not a novel
 MAX_IMPORT_FILES = 500
 
 
-
-
 def _exported_created(values: list[str] | None):
     """The `created:` the export wrote, as the naive UTC the database holds,
     or None when it is absent, unreadable, or in the future (a vault from
@@ -435,15 +437,15 @@ def _parse_frontmatter(text: str) -> tuple[dict, str]:
     stamp = _exported_created(found.get("created"))
     if stamp is not None:
         meta["created"] = stamp
-    if (found.get("pinned") or [""])[0].lower() == "true":
-        meta["pinned"] = True
+    for flag in ("pinned", "private"):
+        if (found.get(flag) or [""])[0].lower() == "true":
+            meta[flag] = True
     meta.update(frontmatter_keys.exported_memberships(found))
     kept = frontmatter_keys.unexported_lines(text[:end])
     body = body.lstrip("\n")
     if any(line.strip() for line in kept):
         return meta, "---\n" + "\n".join(kept) + "\n---\n" + body
     return meta, body
-
 
 
 class ImportDirectoryRequest(BaseModel):
@@ -525,13 +527,7 @@ def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str
     #: imports is a data-loss bug waiting to be reported, and a note has no separate title, its opening words
     #: *are* its name. The filename is preserved on `source_path` instead, where `find_by_wiki_name` reads it,
     #: so `[[wiki links]]` resolve without a single character of the note changing.
-    entry = manager.create_entry(
-        session,
-        body.strip(),
-        category_name=meta.get("category") or manager.UNCATEGORISED,
-        tags=meta.get("tags") or [],
-        ai_confidence=100 if meta.get("category") else 0,
-    )
+    entry = frontmatter_keys.create_from_file(session, meta, body.strip())
     #: Relative to the vault root, never absolute, see `Entry.source_path`. `as_posix` so a vault imported on
     #: Windows and one imported on Linux group identically.
     entry.source_path = relative
@@ -597,6 +593,10 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                 seen = known.get(relative)
                 if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
                     n["already"] += 1
+                    continue
+                if frontmatter_keys.locked_out(meta):
+                    logging.getLogger("tessellate.import").warning("skipped %s: %s", f.name, frontmatter_keys.LOCKED_PRIVATE)
+                    n["skipped"] += 1
                     continue
                 made.append(_note_from_vault_file(session, meta, body, relative))
                 n["imported"] += 1
@@ -703,13 +703,10 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         if (seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen)) or frontmatter_keys.is_own_note(session, meta.get("created"), body.strip()):  # or your own export again (L-general-660)
             already += 1
             continue
-        entry = manager.create_entry(
-            session,
-            body.strip(),
-            category_name=meta.get("category") or manager.UNCATEGORISED,
-            tags=meta.get("tags") or [],
-            ai_confidence=100 if meta.get("category") else 0,
-        )
+        if frontmatter_keys.locked_out(meta):
+            skipped.append(f"{name}: {frontmatter_keys.LOCKED_PRIVATE}")
+            continue
+        entry = frontmatter_keys.create_from_file(session, meta, body.strip())
         entry.source_path = relative
         if meta.get("category"):
             entry.user_filed = True  # the file said where it belongs
@@ -845,8 +842,8 @@ def _create_document_notes(session: Session, sections: list[str], source_name: s
 # web search (routes_websearch.py) and backups (routes_backups.py) moved out
 
 @router.get("/export/csv")
-def export_csv(session: Session = Depends(get_session)) -> Response:
-    _categories, entries, _links = _export_rows(session)
+def export_csv(session: Session = Depends(get_session), leave_private: bool = False) -> Response:
+    _categories, entries, _links = export_rows(session, leave_private=leave_private)
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(

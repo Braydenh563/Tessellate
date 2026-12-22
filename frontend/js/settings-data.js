@@ -517,7 +517,9 @@
     input.title = `Between ${storage.backup_retention_min} and ${storage.backup_retention_max}`;
   }
 
-  async function backupNow() {
+  //: Given names (Make private's offer), those older backups are swapped for the fresh one.
+  async function backupNow(older) {
+    if (Array.isArray(older)) return apiJson("/backups/replace", { method: "POST", body: JSON.stringify({ names: older }) });
     const status = $("backup-status");
     try {
       const made = await apiJson("/backups", { method: "POST" });

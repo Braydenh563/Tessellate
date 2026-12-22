@@ -385,7 +385,10 @@ GAPS_TOPICS.extend([
         "keywords": ("make a note private", "make note private", "make it private", "make private"),
         "body": (
             "Open the note's menu and pick Make private: the note is sealed with your vault password and leaves search, "
-            "the graph, the timeline, exports and Atlas until you open it again. Make readable takes it back. "
+            "the graph, the timeline and Atlas until you open it again. Make readable takes it back. "
+            "A backup made before still has the text: Make private counts them and offers a fresh one in their place. "
+            "An export says how many private notes it would write as readable text and can leave them out; "
+            "Markdown keeps the private mark. "
             "To keep many notes private, use a private space (Private spaces). Atlas cannot make a note private from Chat; use the menu."
         ),
         "badge": {"label": "Account & security", "section": "account"},
