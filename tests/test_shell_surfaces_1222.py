@@ -57,3 +57,9 @@ def test_a_sheets_title_and_its_help_take_the_room_together() -> None:
     css = _read(CSS / "07-whiteboard-misc.css")
     assert re.search(r"\.sheet-head > \.help-head \{\s*flex: 1 1 auto;", css)
     assert re.search(r"\.sheet-head > \.help-head > \.sheet-title \{\s*flex: 0 1 auto;", css)
+
+
+def test_a_toasts_repeat_count_never_breaks() -> None:
+    css = _read(CSS / "01-forms-settings.css")
+    rule = css.split(".toast-msg > .toast-count {", 1)[1].split("}", 1)[0]
+    assert "white-space: nowrap" in rule
