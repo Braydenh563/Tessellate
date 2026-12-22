@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10388, frontend ids 3122, CSS sections 558, backend routes 890, backend modules 16434, test files 5004, tests 32909, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10389, frontend ids 3122, CSS sections 558, backend routes 890, backend modules 16434, test files 5004, tests 32909, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
-## Frontend functions (10388)
+## Frontend functions (10389)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7332,36 +7332,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `helpChatReveal` | frontend/js/help-chat-stream.js:116 |
 | `helpChatStreamTurn` | frontend/js/help-chat-stream.js:12 |
 
-### frontend/js/help-chat.js (26)
+### frontend/js/help-chat.js (27)
 
 | Name | File:line |
 |---|---|
-| `askAtlas` | frontend/js/help-chat.js:694 |
-| `assistantHeadRow` | frontend/js/help-chat.js:858 |
-| `atlasStartersFor` | frontend/js/help-chat.js:843 |
-| `fillAskBox` | frontend/js/help-chat.js:672 |
-| `guideFirstControl` | frontend/js/help-chat.js:164 |
-| `guideLand` | frontend/js/help-chat.js:169 |
-| `guideOnScreen` | frontend/js/help-chat.js:159 |
-| `guideShown` | frontend/js/help-chat.js:146 |
-| `helpChatAppendRow` | frontend/js/help-chat.js:97 |
-| `helpChatChips` | frontend/js/help-chat.js:648 |
+| `askAtlas` | frontend/js/help-chat.js:698 |
+| `assistantHeadRow` | frontend/js/help-chat.js:862 |
+| `atlasStartersFor` | frontend/js/help-chat.js:847 |
+| `fillAskBox` | frontend/js/help-chat.js:676 |
+| `guideFirstControl` | frontend/js/help-chat.js:170 |
+| `guideLand` | frontend/js/help-chat.js:175 |
+| `guideOnScreen` | frontend/js/help-chat.js:165 |
+| `guideShown` | frontend/js/help-chat.js:152 |
+| `helpChatAppendRow` | frontend/js/help-chat.js:103 |
+| `helpChatChips` | frontend/js/help-chat.js:652 |
 | `helpChatFollow` | frontend/js/help-chat.js:90 |
 | `helpChatIsNearBottom` | frontend/js/help-chat.js:76 |
-| `helpChatNewChat` | frontend/js/help-chat.js:541 |
-| `helpChatOnScreenHelp` | frontend/js/help-chat.js:326 |
-| `helpChatOpenButton` | frontend/js/help-chat.js:118 |
+| `helpChatNewChat` | frontend/js/help-chat.js:545 |
+| `helpChatOnScreenHelp` | frontend/js/help-chat.js:332 |
+| `helpChatOpenButton` | frontend/js/help-chat.js:124 |
+| `helpChatPlace` | frontend/js/help-chat.js:98 |
 | `helpChatReaderMoved` | frontend/js/help-chat.js:86 |
-| `helpChatSetBusy` | frontend/js/help-chat.js:364 |
-| `helpChatStop` | frontend/js/help-chat.js:385 |
-| `openHelpChat` | frontend/js/help-chat.js:733 |
-| `renderAtlasStarters` | frontend/js/help-chat.js:611 |
-| `renderHelpChatAsks` | frontend/js/help-chat.js:665 |
-| `renderHelpChatGreeting` | frontend/js/help-chat.js:644 |
-| `renderHelpChatMenu` | frontend/js/help-chat.js:571 |
-| `renderHelpChatMessage` | frontend/js/help-chat.js:203 |
-| `submitHelpChatQuestion` | frontend/js/help-chat.js:401 |
-| `toggleHelpChat` | frontend/js/help-chat.js:728 |
+| `helpChatSetBusy` | frontend/js/help-chat.js:370 |
+| `helpChatStop` | frontend/js/help-chat.js:391 |
+| `openHelpChat` | frontend/js/help-chat.js:737 |
+| `renderAtlasStarters` | frontend/js/help-chat.js:615 |
+| `renderHelpChatAsks` | frontend/js/help-chat.js:669 |
+| `renderHelpChatGreeting` | frontend/js/help-chat.js:648 |
+| `renderHelpChatMenu` | frontend/js/help-chat.js:575 |
+| `renderHelpChatMessage` | frontend/js/help-chat.js:209 |
+| `submitHelpChatQuestion` | frontend/js/help-chat.js:407 |
+| `toggleHelpChat` | frontend/js/help-chat.js:732 |
 
 ### frontend/js/icon-picker-icons.js (2)
 
@@ -46003,12 +46004,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:108 |
+| Needs hardware | docs/roadmap/LEDGER.md:110 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:101 |
+| Owner calls | docs/roadmap/LEDGER.md:102 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46191,7 +46192,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:327 |
+| Plan session briefs | docs/roadmap/LEDGER.md:329 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46249,27 +46250,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:343 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:427 |
+| chat | docs/roadmap/LEDGER.md:345 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:429 |
 | documents | docs/roadmap/LEDGER.md:70 |
 | documents | docs/roadmap/LEDGER.md:77 |
-| documents | docs/roadmap/LEDGER.md:367 |
-| general | docs/roadmap/LEDGER.md:89 |
+| documents | docs/roadmap/LEDGER.md:369 |
+| general | docs/roadmap/LEDGER.md:90 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:331 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:439 |
+| graph | docs/roadmap/LEDGER.md:333 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:441 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:73 |
 | mindmap | docs/roadmap/LEDGER.md:79 |
-| mindmap | docs/roadmap/LEDGER.md:379 |
-| timeline | docs/roadmap/LEDGER.md:83 |
-| timeline | docs/roadmap/LEDGER.md:403 |
+| mindmap | docs/roadmap/LEDGER.md:381 |
+| timeline | docs/roadmap/LEDGER.md:84 |
+| timeline | docs/roadmap/LEDGER.md:405 |
 | ui-modernisation | docs/roadmap/LEDGER.md:81 |
-| ui-modernisation | docs/roadmap/LEDGER.md:391 |
+| ui-modernisation | docs/roadmap/LEDGER.md:393 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:355 |
-| world-class | docs/roadmap/LEDGER.md:85 |
-| world-class | docs/roadmap/LEDGER.md:415 |
+| whiteboard | docs/roadmap/LEDGER.md:357 |
+| world-class | docs/roadmap/LEDGER.md:86 |
+| world-class | docs/roadmap/LEDGER.md:417 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

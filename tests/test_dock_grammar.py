@@ -104,6 +104,7 @@ ON_THE_GRAMMAR = {
     # with a '?'; the rest get the same dock from `ensureSettingsPaneTitle`.
     "settings-account",
     "settings-adapt",
+    "settings-extras",
     "settings-learned",
     "settings-memory",
     # Personas, in the markup since its dock carries New persona.

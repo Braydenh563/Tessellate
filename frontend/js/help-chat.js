@@ -94,6 +94,12 @@ function helpChatFollow(list, row) {
   list.dataset.guideAt = String(list.scrollTop);
 }
 
+//: The finished answer replaces the row that streamed: a reader who had moved keeps their place, anyone else its first line.
+function helpChatPlace(list) {
+  const at = list && helpChatReaderMoved(list) ? list.scrollTop : null;
+  return (row) => (at === null ? helpChatFollow(list, row) : (list.scrollTop = at));
+}
+
 function helpChatAppendRow(row) {
   const list = $("help-chat-messages");
   if (!list || !row) return;
@@ -462,8 +468,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: A composed answer (no model) is not typed out word by word: it lands
     //: whole and takes the one reveal every surface shares (`finishReply`).
     const shown = result?.shown ?? (result?.composed ? content : await helpChatReveal(pending, content, signal));
-    const list = $("help-chat-messages");
-    const readerAt = list && helpChatReaderMoved(list) ? list.scrollTop : null;
+    const place = helpChatPlace($("help-chat-messages"));
     pending.remove();
     //: Stopped mid-reveal: what was shown stays, marked, and the history
     //: keeps the whole answer so a next question still makes sense to the model.
@@ -481,8 +486,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: The what-next line sits under the answer, not in it (audit 1028 E52), as in Chat.
     if (answerRow && result?.tip && !signal.aborted) answerRow.querySelector(".help-chat-prose")?.after(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: result.tip }));
     if (answerRow && result?.asks?.length && !signal.aborted) renderHelpChatAsks(answerRow, result.asks, result.asks_to);
-    if (readerAt === null) helpChatFollow(list, answerRow);
-    else list.scrollTop = readerAt;
+    place(answerRow);
     helpChatHistory.push({ role: "user", content: question });
     //: The conversation's held directives ride on the answer, sent back with the next question (`api/chat_held.py`).
     helpChatHistory.push({ role: "assistant", content, ...(result?.held ? { held: result.held } : {}) });
