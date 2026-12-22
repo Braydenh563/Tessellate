@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: Home from the end of a long list goes to the first note, not to the fiftieth.
 - Notifications: Undo can be pressed after you move a note to the bin on a phone. The next note taking the focus, or an older notice stacked behind, no longer fades the new one and lets taps through it.
 - Add a note and Quick note: words, list items and pictures added while a save is away stay as the next note instead of going with the saved one, and a finished save no longer pulls the focus out of whatever you moved on to.
 - Add a note: switching a note to a to-do list and back no longer writes each line twice.

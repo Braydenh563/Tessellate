@@ -91,8 +91,8 @@ function initEntryListKeyboardNav() {
         event.key === "Home" ? 0
           : event.key === "End" ? items.length - 1
             : Math.min(Math.max(index + (event.key === "ArrowDown" ? 1 : -1), 0), items.length - 1);
-      //: Into a run from below (ArrowUp, End) builds its last row.
-      const target = noteWindow.fill(items[nextIndex], nextIndex < index || event.key === "End");
+      //: Into a run from below (ArrowUp, End) builds its last row; Home is the list's first.
+      const target = noteWindow.fill(items[nextIndex], ["ArrowUp", "End"].includes(event.key));
       entryListSetStop(entryListItems(list), target);
       target.focus();
       // .focus() alone scrolls in most browsers, but not predictably, 
