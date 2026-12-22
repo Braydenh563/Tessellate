@@ -23,14 +23,14 @@
   const artClock = {
     epoch: performance.now(),
     //: Time stood still since `since` (0: none) is not the stars' time.
-    skip: (since) => {
-      if (since) artClock.epoch += performance.now() - since;
+    skip(since) {
+      if (since) this.epoch += performance.now() - since;
     },
   };
-  const artDriftMs = () => performance.now() - artClock.epoch;
+  const artDriftMs = (clock) => performance.now() - clock.epoch;
   //: The drift's angle. It stands still while the sketch rests (`rested`, when that began), so a
   //: repaint at rest (a star pointed at, a resize) moves nothing.
-  const artDriftAt = (rested) => (artDriftMs() - (rested ? performance.now() - rested : 0)) * 0.0003;
+  const artDriftAt = (rested, clock) => (artDriftMs(clock) - (rested ? performance.now() - rested : 0)) * 0.0003;
   //: Everything that says somebody is at the card; the answer stops listening.
   function artAttention(holder, attend) {
     const events = ["pointerenter", "pointermove", "focusin", "touchstart"];
@@ -570,6 +570,8 @@
       artHolder = holder;
     }
     const groups = view ? view.groups : artGroups;
+    //: The larger view rests and wakes on its own, so it keeps its own time.
+    const clock = view ? (view.clock ??= { ...artClock }) : artClock;
     const pixels = Math.ceil(window.devicePixelRatio) || 1;
     // data-mode is always resolved to light or dark, including under "System".
     const dark = resolvedTheme() === "dark";
@@ -611,6 +613,7 @@
       const arrange = () => {
         const next = compose(pixels);
         ({ clusters, ground } = next);
+        view?.shine(next.stars);
         return next.stars;
       };
       //: `settled` draws the arrangement the glide is heading for, whatever
@@ -637,7 +640,7 @@
         if (held && !settled) artRing(ctx, camera.sx(held.x), camera.sy(held.y), (held.drawSize / 2) * camera.zoom() + 5, dark);
         if (fade && !settled) artOver(ctx, fade.snap, 1 - Math.min(1, (now - fade.start) / ART_FADE_MS), width, height);
       };
-      const drift = () => artDriftAt(p.rested);
+      const drift = () => artDriftAt(p.rested, clock);
       const paint = () => scene(drift());
 
       //: The still path's change of picture: the old one fades off the new one.
@@ -718,7 +721,7 @@
       };
       const wake = () => {
         if (!p.rested) return;
-        artClock.skip(p.rested);
+        clock.skip(p.rested);
         p.rested = 0;
         if (!hiddenSince) p.loop();
       };
@@ -791,7 +794,7 @@
         if (!hiddenSince) return;
         //: A sketch that rested before it left the view keeps its rest's own count
         //: of the time away (`wake`), so the two are not added twice.
-        if (!p.rested) artClock.skip(hiddenSince);
+        if (!p.rested) clock.skip(hiddenSince);
         hiddenSince = 0;
         //: Back in view with the window gone: no frame is drawn, the canvas
         //: kept its last (a tab click costs the art nothing).
@@ -801,7 +804,7 @@
       sight.observe(holder);
       const unattend = artAttention(holder, attend);
       const touch = artStill.touch(holder, {
-        stars: () => particles,
+        stars: () => (view ? view.within(particles) : particles),
         clusters: () => clusters,
         zoom: camera.zoom,
         place: (point) => ({ x: camera.sx(point.x), y: camera.sy(point.y), width }),
@@ -818,7 +821,7 @@
       });
       p.remove = ((original) => () => {
         //: The time it stood still goes with it, so the next sketch (a theme change) draws these stars where they are.
-        artClock.skip(p.rested || hiddenSince);
+        clock.skip(p.rested || hiddenSince);
         observeSize.stop(holder, sizeJob);
         sight.disconnect();
         touch.stop();

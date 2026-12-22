@@ -46,7 +46,7 @@ let sheet = null;
 globalThis.openSheet = ({ build, onClose, ...rest }) => {
   const card = node("div"); const part = (name) => Object.assign(wired(node("div")), { className: name, after() {} });
   card.append(part("sheet-head"), part("sheet-title"), part("sheet-close"));
-  sheet = { rest, card, open: true }; build(card, () => { sheet.open = false; onClose(); });
+  sheet = { rest, card, open: true, close: () => { sheet.open = false; onClose(); } }; build(card, sheet.close);
 };
 const press = (label) => all.filter((x) => x.label?.includes(label)).at(-1);
 const enlarge = async () => { await press("Larger view").run(); const holder = one("art-holder-large"); Object.assign(holder, { clientWidth: 1200, clientHeight: 600, getBoundingClientRect: () => ({ left: 0, top: 0 }) }); return holder; };
@@ -218,3 +218,76 @@ pen.scale = (k) => drawn.push(k); art().focus("Garden"); run(2000); out.k = Math
 """
     )
     assert out["k"] == 1
+
+
+#: The larger view with its slider in hand: notes from today back to sixty days ago.
+UP = """
+fill("Work", 5, { days: 15, links: (i) => [(i + 1) % 5] }); fill("Home", 1); await draw(body); let big = null;
+const make = document.createElement; document.createElement = (t) => { const el = make(t); if (t === "div") Object.assign(el, { clientWidth: 1200, clientHeight: 600 }); return el; };
+await enlarge(); const holder = one("art-holder-large"); const range = all.filter((x) => x.type === "range").at(-1);
+const slide = (day) => { range.value = day; range.fire("input"); };
+const key = (k) => holder.fire("keydown", { key: k, preventDefault() {}, stopPropagation() {} });
+"""
+
+
+def test_a_note_not_written_yet_on_that_day_cannot_be_pointed_at_or_opened():
+    out = _run(
+        UP
+        + """
+slide(0); key("ArrowRight"); key("Enter"); out.first = out.opened; out.shut = !sheet.open;
+""",
+        view=True,
+    )
+    assert out == {"first": 4, "opened": 4, "shut": True}, "the only note there was, the oldest"
+
+
+def test_a_star_in_hand_is_let_go_when_the_sky_goes_back_before_it_or_grows():
+    out = _run(
+        UP
+        + """
+const tip = () => /is-on/.test(one("art-tip").className) ; const on = []; one("art-tip").classList.toggle = (c, v) => on.push(v);
+key("ArrowRight"); slide(0); out.back = on.join(); on.length = 0;
+slide(60); key("ArrowRight"); press("Watch it grow").run(); out.grows = on.join();
+const said = () => all.filter((x) => /art-time-said/.test(x.className)).at(-1).textContent; const was = said(); run(3000); out.moves = said() !== was;
+key("ArrowRight"); out.none = on.length;
+""",
+        view=True,
+    )
+    assert out == {"back": "true,false", "grows": "true,false", "moves": True, "none": 2}
+
+
+def test_a_day_is_the_day_the_slider_says_across_a_clock_change(monkeypatch):
+    monkeypatch.setenv("TZ", "Europe/London")
+    out = _run(DAYS.replace("20, 60]", "20, 80]") + "out.days = []; for (let d = 0; d < days.last; d++) { days.go(d); out.days.push(days.day()); }", view=True)
+    assert out["days"] == list(range(80))
+
+
+def test_a_sky_laid_out_again_on_a_past_day_keeps_that_weeks_shine():
+    out = _run(
+        UP.replace("await enlarge();", "observeSize = Object.assign((el, job) => { big = job; }, { stop() {} }); globalThis.observeSize = observeSize; await enlarge();")
+        + """
+let seen = null; slide(1);
+const real = Array.prototype.concat; Array.prototype.concat = function (...a) { if (a[0]?.[0]?.baseX !== undefined) seen = a[0]; return real.apply(this, a); };
+big.write({ width: 1000, height: 500 }); out.shine = seen.filter((s) => s.cat === "Work").map((s) => s.fresh).join("");
+""",
+        view=True,
+    )
+    assert out["shine"].endswith("1") and out["shine"][0] != "2", "the week it is showing, not this one"
+
+
+def test_the_larger_view_does_not_move_the_cards_clock():
+    out = _run(
+        UP
+        + """
+run(12000); const was = art().artStars().map((s) => s.x); out.rests = Boolean(art().rested);
+holder.fire("focusin"); run(12000); clock += 60000; sheet.close();
+all.find((x) => x.className === "art-holder").fire("focusin"); run(17); out.jump = Math.max(...art().artStars().map((s, i) => Math.abs(s.x - was[i]))) > 0.2;
+""",
+        view=True,
+    )
+    assert out == {"rests": True, "jump": False}
+
+
+def test_the_name_card_is_over_the_larger_sky_not_under_it():
+    css = (JS.parent / "css" / "dash-art-lazy.css").read_text(encoding="utf-8")
+    assert ".art-view > .art-holder > canvas" not in css, "a positioned canvas, added after the card, is painted over it"

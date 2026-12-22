@@ -317,7 +317,7 @@
   //: Every link of the star in hand, whichever of them are drawn at rest.
   function artDrawHeld(ctx, star, dark) {
     ctx.beginPath();
-    for (const other of star.near) artLine(ctx, star, other, star.bow);
+    for (const other of star.near) if (other.lit > 0.05) artLine(ctx, star, other, star.bow);
     ctx.lineWidth = 1.6;
     ctx.strokeStyle = artCss(star.hue, 80, dark ? 82 : 32, 0.95);
     ctx.stroke();

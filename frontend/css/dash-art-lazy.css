@@ -140,10 +140,6 @@
 .art-view > .art-holder {
   flex: 1 1 280px;
 }
-.art-view > .art-holder > canvas {
-  position: absolute;
-  inset: 0;
-}
 .art-time {
   display: flex;
   flex-wrap: wrap;

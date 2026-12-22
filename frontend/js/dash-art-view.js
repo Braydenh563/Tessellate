@@ -42,7 +42,8 @@
       playing: false,
       born: (star) => (days.at === null ? 1 : days.playing ? Math.min(1, Math.max(0, (days.at - made(star)) / ease)) : Number(made(star) <= days.at)),
       //: The slider's place: whole days since the first star's.
-      day: () => (days.at === null ? last : Math.min(last, Math.max(0, Math.floor((days.at - start) / DAY)))),
+      //: From midnight to midnight and rounded, as one of the days between may be an hour short or long.
+      day: () => (days.at === null ? last : Math.min(last, Math.max(0, Math.round((new Date(days.at).setHours(0, 0, 0, 0) - start) / DAY)))),
       //: By the calendar, not by twenty-four hours: a clock change moves midnight.
       go(day) {
         days.playing = false;
@@ -228,6 +229,7 @@
     state.changedDay = () => {
       const { days } = state;
       const stars = state.sky?.artStars() || [];
+      if (state.held() && (days.playing || days.born(state.held()) <= 0.5)) state.sky.stepBack();
       days.shine(stars);
       const day = days.day();
       const there = stars.filter((star) => days.at === null || made(star) <= days.at).length;
@@ -292,6 +294,9 @@
       //: A category is named from its first star.
       named: (name) => (state.days.at === null ? 1 : Math.max(0, ...(state.sky?.artStars() || []).filter((star) => star.cat === name).map(state.days.born))),
       growing: () => state.days.at !== null,
+      //: What can be pointed at: the notes there were on that day, and none while the sky is filling.
+      within: (stars) => (state.days.playing ? [] : stars.filter((star) => state.days.born(star) > 0.5)),
+      shine: (stars) => state.days.shine(stars),
       tick: () => state.days.tick(),
       over(ctx, sky) {
         held = sky.held;

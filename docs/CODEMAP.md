@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10695, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17165, test files 5198, tests 34218, plan headings 683, app scripts 44, boot scripts 59, script files 687.
+Counts: frontend functions 10695, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17165, test files 5198, tests 34224, plan headings 683, app scripts 44, boot scripts 59, script files 687.
 
 ## Frontend functions (10695)
 
@@ -3568,20 +3568,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `artBar` | frontend/js/dash-art-view.js:184 |
+| `artBar` | frontend/js/dash-art-view.js:185 |
 | `artDays` | frontend/js/dash-art-view.js:33 |
-| `artHelp` | frontend/js/dash-art-view.js:147 |
-| `artList` | frontend/js/dash-art-view.js:167 |
-| `artMore` | frontend/js/dash-art-view.js:338 |
-| `artMount` | frontend/js/dash-art-view.js:253 |
-| `artNameSign` | frontend/js/dash-art-view.js:81 |
-| `artNamed` | frontend/js/dash-art-view.js:107 |
-| `artNames` | frontend/js/dash-art-view.js:123 |
-| `artTime` | frontend/js/dash-art-view.js:218 |
-| `artViewKeys` | frontend/js/dash-art-view.js:266 |
+| `artHelp` | frontend/js/dash-art-view.js:148 |
+| `artList` | frontend/js/dash-art-view.js:168 |
+| `artMore` | frontend/js/dash-art-view.js:343 |
+| `artMount` | frontend/js/dash-art-view.js:255 |
+| `artNameSign` | frontend/js/dash-art-view.js:82 |
+| `artNamed` | frontend/js/dash-art-view.js:108 |
+| `artNames` | frontend/js/dash-art-view.js:124 |
+| `artTime` | frontend/js/dash-art-view.js:219 |
+| `artViewKeys` | frontend/js/dash-art-view.js:268 |
 | `el` | frontend/js/dash-art-view.js:27 |
 | `made` | frontend/js/dash-art-view.js:29 |
-| `open` | frontend/js/dash-art-view.js:279 |
+| `open` | frontend/js/dash-art-view.js:281 |
 
 ### frontend/js/dash-art.js (31)
 
@@ -17794,7 +17794,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/companion-throw-lazy.css | 54 |
 | frontend/css/companion-travel-lazy.css | 411 |
 | frontend/css/connections-lazy.css | 146 |
-| frontend/css/dash-art-lazy.css | 177 |
+| frontend/css/dash-art-lazy.css | 173 |
 | frontend/css/dash-hero-lazy.css | 293 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
@@ -41984,7 +41984,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34218)
+## Tests (34224)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43421,7 +43421,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_console_keeps_declarations_l282.py | 1 |
 | tests/test_console_stop_l293.py | 3 |
 | tests/test_constellation_glide_686.py | 11 |
-| tests/test_constellation_larger_1222.py | 11 |
+| tests/test_constellation_larger_1222.py | 17 |
 | tests/test_constellation_live_1222.py | 6 |
 | tests/test_constellation_modal_rest_1620.py | 2 |
 | tests/test_constellation_once_1110.py | 1 |
