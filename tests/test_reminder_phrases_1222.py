@@ -11,7 +11,8 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import commands, reading, recognise as rec, reminder_parser
+from tessellate.ai import commands, reading, recognise as rec, recognise_reminders as rec_reminders, reminder_parser
+from tessellate.entry import timewords
 
 NOW = datetime(2026, 12, 22, 3, 20)
 
@@ -207,3 +208,57 @@ def test_a_pointed_month_is_a_month_window(said, first, last):
 @pytest.mark.parametrize("said", ["the last may be late", "this may help", "this march was long", "the last october sale"])
 def test_a_verb_or_a_walk_is_no_month(said):
     assert not [s for s in rec.recognise(said, now=NOW, locale="en-GB", tense="past") if s.kind == "range"]
+
+
+#: Audit a3: an hour written 24-hour, with its zero, is that hour. "at 6:30" keeps the bare-hour guess.
+@pytest.mark.parametrize(("said", "words", "due"), [
+    ("Wake up call tomorrow at 05:30", "Wake up call", "2026-12-23 05:30"),
+    ("Airport taxi on 3 Jan at 04:10", "Airport taxi", "2027-01-03 04:10"),
+    ("gym 06:00", "Gym", "2026-12-22 06:00"),
+    ("call mum at 01:15", "Call mum", "2026-12-23 01:15"),
+    ("flight at 05:15 on friday", "Flight", "2026-12-25 05:15"),
+    ("swim between 05:00 and 06:00 tomorrow", "Swim", "2026-12-23 05:00"),
+    ("call mum at 6:30", "Call mum", "2026-12-22 18:30"),
+    ("film tonight at 08:30", "Film", "2026-12-22 20:30"),
+    ("tea this afternoon at 04:00", "Tea", "2026-12-22 16:00"),
+    ("meet at 03:00 pm", "Meet", "2026-12-22 15:00"),
+])
+def test_an_hour_written_with_its_zero_is_that_hour(said, words, due):
+    parsed = rec_reminders.parse_reminder_text(said, NOW)
+    assert (parsed["text"], parsed["due_at"]) == (words, _at(due)), said
+
+
+def test_a_repeat_and_a_run_together_clock_keep_the_early_hour():
+    assert rec_reminders.parse_reminder_text("pills every day at 05:30", NOW)["due_at"] == _at("2026-12-22 05:30")
+    assert commands.read("remind me to call bob at 0530 tomorrow", NOW)["due_at"] == _at("2026-12-23 05:30")
+
+
+def test_a_note_s_early_clock_is_the_morning():
+    """The date chip on a meeting note the app wrote itself: "date: 2026-12-22 03:50" said 3:50 PM."""
+    (found,) = timewords.find("date: 2026-12-22 03:50", NOW)
+    assert (found.time.hour, found.time.minute) == (3, 50)
+
+
+#: Audit a2: a day no calendar has is asked about, and its words leave the title.
+@pytest.mark.parametrize(("said", "words", "named"), [
+    ("lunch with Sam on 31 February at noon", "Lunch with Sam", "31 February"),
+    ("lunch on 31 June at noon", "Lunch", "31 June"),
+    ("call bob on feb 30th at 9am", "Call bob", "30 February"),
+    ("pay on 31/04 at 9", "Pay", "31 April"),
+    ("pay rent on 2027-02-30 at 9am", "Pay rent", "30 February"),
+    ("call on 29 feb at 3pm", "Call", "29 February in 2027"),
+])
+def test_a_day_no_calendar_has_is_asked_about(said, words, named):
+    parsed = rec_reminders.parse_reminder_text(said, NOW)
+    assert parsed["due_at"] is None and parsed["text"] == words, parsed
+    assert parsed["ask"] == f"There is no {named}. Which day should it remind you?"
+
+
+@pytest.mark.parametrize(("said", "due"), [
+    ("call on 29 feb 2028 at 3pm", "2028-02-29 15:00"),
+    ("pay on 31/12 at 9am", "2026-12-31 09:00"),
+    ("pay on 12/31 at 9am", "2026-12-31 09:00"),
+    ("split it 50/50 at 5pm", "2026-12-22 17:00"),
+])
+def test_a_real_day_or_a_fraction_is_not_asked_about(said, due):
+    assert rec_reminders.parse_reminder_text(said, NOW)["due_at"] == _at(due)

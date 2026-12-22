@@ -310,13 +310,14 @@ _CLOCK_BEFORE = lazy_compile(
 )
 
 
-def _hour24(hour: int, meridiem: str, evening: bool) -> int:
-    """The 24-hour hour a clock hour means with its am or pm, or without one."""
+def _hour24(hour: int, meridiem: str, evening: bool, written: bool = False) -> int:
+    """The 24-hour hour a clock hour means with its am or pm, or without one; `written` for one that is 24-hour as
+    it stands, with its zero ("05:30")."""
     if meridiem == "am":
         return 0 if hour == 12 else hour
     if meridiem == "pm":
         return hour if hour == 12 else hour + 12
-    if 1 <= hour <= 11 and (evening or hour <= 6):
+    if 1 <= hour <= 11 and (evening or (hour <= 6 and not written)):
         # The rule `ai/when` writes down: a bare 1 to 6 is afternoon, 7 to 11
         # morning, unless the phrase says evening or tonight.
         return hour + 12
@@ -337,7 +338,7 @@ def _clock(found: re.Match, evening: bool) -> time | None:
         return None  # a bare number with nothing saying it is a time
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening), minute)
+    return time(_hour24(hour, meridiem, evening, found.group("h").startswith("0")), minute)
 
 def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tuple[int, int], Mention]:
     """The mention widened to a clock said right after or right before it."""

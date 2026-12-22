@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: "the 15th of every month", "every 1st of the month" and "the last day of every month" repeat on that day; they were due today with a stray "of" in the title.
 - Reminders: "at 7 tonight", "a week on friday", "three days before christmas", "wake me at 6" and the other everyday wordings of the 22 December audits are read on the day and hour they say (`ai/recognise_days.py`, `ai/recognise_repeats.py`).
 - Reminders: words that name two days or two times, a repeat no reminder can keep ("every 2 hours") and "every second tuesday" are asked about before anything is saved, in Quick add, the form, the calendar's Add, a project's task line and Chat.
+- Reminders: "tomorrow at 05:30" is half past five in the morning, in a note's date chip too; an early hour written with its zero was read as the afternoon ("at 5:30" still is).
+- Reminders: a day no calendar has ("31 February", "31/04", "29 February" in 2027) is asked about; with a clock beside it, it was saved for today.
 - Quick add: a question belongs to the words in the box; it kept the date of the phrase before.
 - Quick add: a repeat with no time asks its time and takes "5pm" as the answer; the reminders form asks too, where "dentist tomorrow" was saved for its prefilled time today.
 - Tasks: a repeat said in a project's task line ("every monday and thursday at 6pm") is kept on its reminder; it was dropped.

@@ -13,7 +13,7 @@ import re
 from datetime import date, time, timedelta
 
 from tessellate.ai.recognise_around import _same_day_months_on
-from tessellate.ai.recognise_windows import _PARTS, _WEEKDAY_CODES, _amount, _month_end, find, span
+from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = "monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
@@ -128,6 +128,54 @@ def dotted_clocks(low: str) -> str:
     """"5.30pm" and "at 5.30" with the colon the clock readers look for: the same length, so offsets hold. A price
     or a measure ("at 5.30 each", "at 2.50") is left alone."""
     return _DOTTED.sub(lambda m: f"{m[1] or m[3]}:{m[2] or m[4]}", low) if "." in low else low
+
+
+def said_half(digits: str, half: str | None) -> str | None:
+    """"am", "pm", or None for a bare hour, whose half of the day is guessed. "24" for one written 24-hour, with its
+    zero ("05:30"): five in the morning, unless the phrase says evening (audit a3, 2026-12-22)."""
+    written = half is None and len(digits) == 2 and digits[0] == "0" and digits != "00"
+    return "24" if written else (half or "").replace(".", "") or None
+
+
+# --- a day no calendar has ---------------------------------------------------
+
+_MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_LEAD = r"\b(?:(?:on|by|for) )?(?:the )?"
+_DAY_AND_MONTH = lazy_compile(
+    rf"{_LEAD}(?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m1>{_MONTH})|(?P<m2>{_MONTH}) (?P<d2>\d{{1,2}})(?:st|nd|rd|th)?)\b(?![\d:])(?:,? (?P<y>(?:19|20)\d\d)\b)?"
+)
+_DATE_IN_FIGURES = lazy_compile(rf"{_LEAD}(?:(?P<y>\d{{4}})-(?P<m>\d\d)-(?P<d>\d\d)|(?P<a>\d{{1,2}})/(?P<b>\d{{1,2}})(?:/(?P<z>\d{{4}}|\d\d))?)(?![\d/])")
+
+
+def _said_date(found: re.Match) -> tuple[int, int, int | None] | None:
+    """(day, month, year or None) of a `_DAY_AND_MONTH` match; None for a count ("in may 40 roses")."""
+    year = found["y"]
+    if int(found["d1"] or found["d2"]) > (39 if found["d1"] else 31):
+        return None
+    return int(found["d1"] or found["d2"]), _MONTHS[found["m1"] or found["m2"]], int(year) if year else None
+
+
+def _figures_date(found: re.Match) -> tuple[int, int, int | None] | None:
+    """The same of a `_DATE_IN_FIGURES` match; None for a pair that is a date one way round, or a fraction ("50/50")."""
+    if found["y"]:
+        return int(found["d"]), int(found["m"]), int(found["y"])
+    month, day = sorted((int(found["a"]), int(found["b"])))
+    year = int(found["z"]) + (2000 if len(found["z"]) == 2 else 0) if found["z"] else None
+    return (day, month, year) if 1 <= month <= 12 and 28 < day <= 31 else None
+
+
+def no_such_day(low: str, today: date) -> tuple[int, int, str] | None:
+    """(start, end, the day named back) of a day no calendar has: "31 February", "31/04", "29 February" when neither
+    this year nor the next has one (audit a2, 2026-12-22: the clock beside it was saved for today)."""
+    for reader, pattern in ((_said_date, _DAY_AND_MONTH), (_figures_date, _DATE_IN_FIGURES)):
+        for found in pattern.finditer(low):
+            said = reader(found)
+            years = (said[2],) if said and said[2] else (today.year, today.year + 1)
+            if said and not (1 <= said[1] <= 12 and any(_valid_day(year, said[1], said[0]) for year in years)):
+                name = next(name for name, number in _MONTHS.items() if number == said[1]).capitalize() if 1 <= said[1] <= 12 else ""
+                year = f" in {said[2] or today.year + 1}" if (said[0], said[1]) == (29, 2) else ""
+                return found.start(), found.end(), f"{said[0]} {name}{year}" if name else found.group(0).split()[-1]
+    return None
 
 
 def in_part(at: time, part: str | None, words: str) -> time:

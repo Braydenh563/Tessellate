@@ -12,9 +12,11 @@ const ASKED = [
   ['stretch every 2 hours', 'every 2 hours'],
   ['pay rent on the 15th of every month', 'What time'],
   ['three days before Christmas', 'What time'],
+  ['lunch with Sam on 31 February at noon', 'There is no 31 February'],
 ];
 const SAVED = [
   ['call mum at 7 tonight', 'Call mum', '2026-12-22T19:00', 'none'],
+  ['wake up call tomorrow at 05:30', 'Wake up call', '2026-12-23T05:30', 'none'],
   ['gym every monday and thursday at 6pm', 'Gym', '2026-12-24T18:00', 'FREQ=WEEKLY;BYDAY=MO,TH'],
   ['take pills every weekday at 8am', 'Take pills', '2026-12-22T08:00', 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'],
   ['water the plants on the 15th of every month at 9am', 'Water the plants', '2027-01-15T09:00', 'monthly'],

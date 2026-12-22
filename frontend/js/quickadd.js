@@ -419,9 +419,9 @@
     const held = state?.held;
     if (!held || !slots || text === held.text) return slots;
     state.held = null;
-    //: Only a time was said (a recurrence names its own day, L-ui-modernisation-415): the reading's day is a guess, the held day is not.
+    //: Only a time was said (a recurrence names its own day, L-ui-modernisation-415): the reading's day is a guess, the held day is not. A line with a question of its own is no answer.
     const said = qaSpans(state).map((span) => span.kind);
-    if (slots.time && !slots.seconds && !slots.recurring && !said.some((kind) => ["date", "datetime", "recurrence"].includes(kind))) {
+    if (slots.time && !slots.ask && !slots.seconds && !slots.recurring && !said.some((kind) => ["date", "datetime", "recurrence"].includes(kind))) {
       const joined = { ...slots, date: held.date, recurring: held.recurring, title: /^(at )?\d{1,2}(:\d{2})?\s*(am|pm)?$/i.test(slots.title) ? held.title : slots.title || held.title, joined: true };
       joined.due = qaDue(joined);
       return joined;

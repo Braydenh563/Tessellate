@@ -38,7 +38,7 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import counted_days, dotted_clocks, in_part, parts_alone
+from tessellate.ai.recognise_days import counted_days, dotted_clocks, in_part, parts_alone, said_half
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
@@ -488,10 +488,10 @@ def _digit_clock(text: str) -> tuple[int, int, str | None] | None:
     """The first "9", "9:30" or "9pm" in the phrase that is a time."""
     for found in _CLOCK.finditer(text):
         hour, minute = int(found.group(1)), int(found.group(2) or 0)
-        meridiem = (found.group(3) or "").replace(".", "") or None
+        meridiem = said_half(found.group(1), found.group(3))
         # A bare number counts only as a time when something says it is one:
         # "at 9", "9:30", "9pm". "in 3 days" has numbers that are not hours.
-        if meridiem is None and found.group(2) is None:
+        if found.group(3) is None and found.group(2) is None:
             before = text[: found.start()]
             #: The last word before the number, not a `\s*$` search, which
             #: backtracks over a long run of spaces (CodeQL).
@@ -578,7 +578,7 @@ def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
         return hour
     if evening:
         return hour if hour == 12 else hour + 12
-    return hour + 12 if 1 <= hour <= 6 else hour
+    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 _FROM_DAY = lazy_compile(
@@ -1044,10 +1044,9 @@ def _clock_match(found: re.Match, evening: bool = False, *, bare_ok: bool = Fals
     hour, minute, meridiem = found.group(2), found.group(3), found.group(4)
     if hour is None:
         return None
-    meridiem = (meridiem or "").replace(".", "") or None
     if not (found.group(1) or minute or meridiem or bare_ok):
         return None
-    return _hour_from(int(hour), int(minute or 0), meridiem, evening)
+    return _hour_from(int(hour), int(minute or 0), said_half(hour, meridiem), evening)
 
 
 def _bare_hour(clock: re.Match, low: str, end: int) -> bool:

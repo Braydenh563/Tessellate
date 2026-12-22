@@ -20,7 +20,7 @@ from tessellate.ai.recognise import (
     resolve,
     strip_lead,
 )
-from tessellate.ai.recognise_days import in_part
+from tessellate.ai.recognise_days import in_part, no_such_day
 from tessellate.ai.recognise_repeats import says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
 from tessellate.core.lazyre import lazy_compile
@@ -250,7 +250,7 @@ def _keep_due_day(rest: str, cut_words: list[str]) -> str:
 #: count only when the sentence ends there or at a day word, so "between 1 and
 #: 5 October" stays a date range.
 _CLOCK_WINDOW = lazy_compile(
-    r"\b(?:between|from)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+(?:and|to|until|till)\s+(\d{1,2})(?::\d{2})?\s*(am|pm)?\b",
+    r"\b(?:between|from)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+(?:and|to|until|till)\s+(\d{1,2})(?::\d{2})?(?:\s*(am|pm))?\b",
     re.I,
 )
 _WINDOW_ENDS = lazy_compile(r"\s*(?:[,.;!?]|\Z|(?:tonight|tomorrow|today|morning|evening|night)\b)", re.I)
@@ -276,6 +276,16 @@ def window_start(text: str) -> str:
     return f"{text[:found.start()]}at {start}{half or ''}{text[found.end():]}"
 
 
+def _asked_for_a_day(text: str, missing: tuple[int, int, str]) -> dict:
+    """A reminder on a day no calendar has: asked which day, its words without that day ("lunch on 31 June at noon")."""
+    start, end, named = missing
+    left = f"{text[:start]} {text[end:]}"
+    spans = [s for s in recognise(left, now=datetime(2000, 1, 1), tense="future", bare_hours=True) if s.rank == 0]
+    rest, priority = _reminder_words(left, spans)
+    ask = f"There is no {named}. Which day should it remind you?"
+    return {"text": (rest[0].upper() + rest[1:])[:500], "due_at": None, "priority": priority, "source": "rule", "ask": ask}
+
+
 def parse_reminder_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
@@ -288,6 +298,8 @@ def parse_reminder_text(
     keeps itself, since an empty reminder is worse than a redundant one.
     """
     text = window_start(text)
+    if tense == "future" and (missing := no_such_day(text.lower(), now.date())):
+        return _asked_for_a_day(text, missing)
     spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = next((s for s in spans if s.kind == "recurrence"), None)
@@ -439,6 +451,17 @@ def what_to_ask(text: str, now: datetime) -> str:
     spans = [s for s in recognise(text, now=now, tense="future", bare_hours=True) if s.rank == 0]
     text, spans = _due_words(text, spans)
     return _what_to_ask(text, spans, next((s for s in spans if s.kind == "recurrence"), None), None, now)
+
+
+#: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
+_WAKE = lazy_compile(r"^(?:please )?wake me(?: up)?,? (?=(?:at|on|by|every|in|tomorrow|today|this|next)\b)(?P<when>.+)$", re.I)
+_BARE_HOUR = lazy_compile(r"\bat (1[0-2]|[1-9])(?=$|[ ,.])(?! ?(?:[ap]\.?m|o'?clock|:))", re.I)
+
+
+def wake_me(text: str) -> str:
+    """"wake me at 6" as the reminder it is; anything else as it stands."""
+    said = _WAKE.match(" ".join(text.split()))
+    return f"remind me to wake up {_BARE_HOUR.sub(lambda m: m[0] + 'am', said['when'])}" if said else text
 
 
 #: Between two reminders said in one sentence: "and", "and then", "and to", "and remind me to", "and again".

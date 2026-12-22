@@ -1058,8 +1058,6 @@ def ask_when_for(parsed: dict) -> str:
     for a day that does not exist (audit 1028 E26)."""
     if parsed.get("ask"):
         return parsed["ask"]
-    if parsed.get("impossible"):
-        return f"There is no {parsed['impossible']}. Which day should I remind you on?"
     if parsed.get("unreadable"):
         return f"{parsed['unreadable']}. When should I remind you?"
     if not (parsed.get("said") or parsed.get("text")):

@@ -11,6 +11,7 @@ from datetime import datetime
 from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, when
 from tessellate.ai.commands_when import _ahead
 from tessellate.ai.recognise_repeats import rule_words
+from tessellate.ai.recognise_windows import _MONTHS
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
@@ -130,7 +131,7 @@ def _fact_split(rest: str) -> list[str]:
 
 
 def _with_colons(rest: str) -> str:
-    return _BARE_CLOCK.sub(lambda m: f"{m[1]} {int(m[2])}:{m[3]}", rest)
+    return _BARE_CLOCK.sub(lambda m: f"{m[1]} {m[2]}:{m[3]}", rest)
 
 
 def _split_fact(rest: str) -> tuple[str, str]:
@@ -240,15 +241,6 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
     }
 
 
-_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
-_MONTH_DAYS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-_DAY_MONTH = lazy_compile(
-    r"\b(?:(?P<d1>\d{1,2})(?:st|nd|rd|th)?(?: of)? (?P<m1>%s)|(?P<m2>%s) (?P<d2>\d{1,2})(?:st|nd|rd|th)?)\b"
-    % ("|".join(_MONTH_NAMES), "|".join(_MONTH_NAMES)),
-    re.I,
-)
-
-
 #: "remind me to": the lead word alone says no task.
 _LEAD_ALONE = frozenset({"to", "about", "that", "for", "2"})
 _BAD_CLOCK = re.compile(r"\bat (\d{1,2}):(\d{2})\b(?!\s*(?:am|pm))", re.I)
@@ -268,24 +260,12 @@ def _unreadable_time(rest: str, parsed: dict | None, now: datetime) -> str:
     return ""
 
 
-def _impossible_day(text: str) -> str:
-    """"31 February" when `text` names a day its month does not have, else ""."""
-    for m in _DAY_MONTH.finditer(text):
-        day, month = int(m["d1"] or m["d2"]), (m["m1"] or m["m2"]).lower()
-        if not 1 <= day <= _MONTH_DAYS[_MONTH_NAMES.index(month)]:
-            return f"{day} {month.capitalize()}"
-    return ""
-
-
 def _reminder_gap(rest: str, parsed: dict | None, now: datetime) -> dict | None:
     """A reminder that cannot be set as said, asked rather than guessed
     (audit 1028 E26): only a time ("set a reminder for 5pm" stored "5pm" as
-    its words), or a day its month does not have ("31 February")."""
+    its words)."""
     if parsed is not None and parsed["text"].strip(" .,").lower() == rest.strip(" .,").lower():
         return {"intent": "reminder", "text": "", "said": "", "due_at": parsed["due_at"], "time_given": True, "no_subject": rest.strip(" .,")}
-    impossible = _impossible_day(rest) if parsed is None else ""
-    if impossible:
-        return {"intent": "reminder", "text": rest[:500], "said": rest[:500], "due_at": None, "time_given": False, "impossible": impossible}
     return None
 
 
@@ -446,7 +426,7 @@ def _move(text: str) -> dict | None:
 #: "change the dentist to 19 December": a day or clock time as the new value is a reschedule (L-chat-500).
 _CHANGE_TO = re.compile(r"^(?:change|switch|shift|set|make) (?:the |my )?(?P<what>.+?)(?: reminder)? (?:to|for) (?P<when>.+)$", re.I)
 _A_DAY = re.compile(
-    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTH_NAMES)}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
+    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTHS)}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
 )
 
 

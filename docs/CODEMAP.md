@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10336, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16200, test files 4965, tests 32632, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10336, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16204, test files 4965, tests 32638, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10336)
 
@@ -18267,7 +18267,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16200)
+## Backend modules (16204)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19447,78 +19447,78 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_bare_call` | src/tessellate/ai/commands.py:474 |
 | `_bare_event` | src/tessellate/ai/commands.py:503 |
 | `_card` | src/tessellate/ai/commands.py:657 |
-| `_clip` | src/tessellate/ai/commands.py:1294 |
+| `_clip` | src/tessellate/ai/commands.py:1292 |
 | `_colon_named` | src/tessellate/ai/commands.py:212 |
 | `_confirm` | src/tessellate/ai/commands.py:1045 |
-| `_deletes_all` | src/tessellate/ai/commands.py:1147 |
+| `_deletes_all` | src/tessellate/ai/commands.py:1145 |
 | `_duplicate_of` | src/tessellate/ai/commands.py:838 |
 | `_event_ask` | src/tessellate/ai/commands.py:497 |
 | `_every_act` | src/tessellate/ai/commands.py:433 |
-| `_filed_notes` | src/tessellate/ai/commands.py:1298 |
+| `_filed_notes` | src/tessellate/ai/commands.py:1296 |
 | `_has_note_saying` | src/tessellate/ai/commands.py:820 |
 | `_has_open_reminder` | src/tessellate/ai/commands.py:845 |
-| `_item` | src/tessellate/ai/commands.py:1256 |
+| `_item` | src/tessellate/ai/commands.py:1254 |
 | `_link` | src/tessellate/ai/commands.py:133 |
 | `_narrower` | src/tessellate/ai/commands.py:401 |
-| `_new_list_offer` | src/tessellate/ai/commands.py:1241 |
+| `_new_list_offer` | src/tessellate/ai/commands.py:1239 |
 | `_no_notes_to_tag_or_move` | src/tessellate/ai/commands.py:853 |
 | `_notes_about` | src/tessellate/ai/commands.py:585 |
 | `_now_for_plan` | src/tessellate/ai/commands.py:1020 |
 | `_object_of` | src/tessellate/ai/commands.py:548 |
-| `_one_steps` | src/tessellate/ai/commands.py:1169 |
+| `_one_steps` | src/tessellate/ai/commands.py:1167 |
 | `_open_reminder_at` | src/tessellate/ai/commands.py:828 |
 | `_other_splits` | src/tessellate/ai/commands.py:191 |
 | `_parity_helpers` | src/tessellate/ai/commands.py:1027 |
-| `_plan_delete_all` | src/tessellate/ai/commands.py:1152 |
+| `_plan_delete_all` | src/tessellate/ai/commands.py:1150 |
 | `_plan_event` | src/tessellate/ai/commands.py:801 |
 | `_plan_intent` | src/tessellate/ai/commands.py:965 |
 | `_plan_meeting` | src/tessellate/ai/commands.py:912 |
 | `_plan_new_note` | src/tessellate/ai/commands.py:890 |
 | `_plan_object` | src/tessellate/ai/commands.py:999 |
-| `_plan_one` | src/tessellate/ai/commands.py:1198 |
+| `_plan_one` | src/tessellate/ai/commands.py:1196 |
 | `_plan_one_reminder` | src/tessellate/ai/commands.py:765 |
-| `_plan_read` | src/tessellate/ai/commands.py:1312 |
+| `_plan_read` | src/tessellate/ai/commands.py:1310 |
 | `_plan_reminder` | src/tessellate/ai/commands.py:758 |
-| `_plan_similar` | src/tessellate/ai/commands.py:1276 |
+| `_plan_similar` | src/tessellate/ai/commands.py:1274 |
 | `_plan_tag_or_move` | src/tessellate/ai/commands.py:863 |
 | `_plan_task` | src/tessellate/ai/commands.py:742 |
 | `_plan_untag` | src/tessellate/ai/commands.py:922 |
 | `_read_folded` | src/tessellate/ai/commands.py:509 |
-| `_read_numbered` | src/tessellate/ai/commands.py:1261 |
+| `_read_numbered` | src/tessellate/ai/commands.py:1259 |
 | `_reminder_note` | src/tessellate/ai/commands.py:704 |
 | `_rename` | src/tessellate/ai/commands.py:166 |
 | `_rename_called` | src/tessellate/ai/commands.py:148 |
-| `_resolve_one` | src/tessellate/ai/commands.py:1123 |
-| `_run_one` | src/tessellate/ai/commands.py:1398 |
-| `_said` | src/tessellate/ai/commands.py:1098 |
+| `_resolve_one` | src/tessellate/ai/commands.py:1121 |
+| `_run_one` | src/tessellate/ai/commands.py:1396 |
+| `_said` | src/tessellate/ai/commands.py:1096 |
 | `_similar` | src/tessellate/ai/commands.py:301 |
 | `_skipped_said` | src/tessellate/ai/commands.py:675 |
 | `_slipped` | src/tessellate/ai/commands.py:374 |
 | `_split_allowed` | src/tessellate/ai/commands.py:626 |
-| `_start_meeting` | src/tessellate/ai/commands.py:1357 |
+| `_start_meeting` | src/tessellate/ai/commands.py:1355 |
 | `_starter_place` | src/tessellate/ai/commands.py:241 |
-| `_step_undo` | src/tessellate/ai/commands.py:1372 |
+| `_step_undo` | src/tessellate/ai/commands.py:1370 |
 | `_summarise` | src/tessellate/ai/commands.py:280 |
 | `_task_into_note` | src/tessellate/ai/commands.py:726 |
-| `_the_list_note` | src/tessellate/ai/commands.py:1231 |
-| `_the_titled` | src/tessellate/ai/commands.py:1103 |
+| `_the_list_note` | src/tessellate/ai/commands.py:1229 |
+| `_the_titled` | src/tessellate/ai/commands.py:1101 |
 | `_time_of` | src/tessellate/ai/commands.py:418 |
-| `_title_holds` | src/tessellate/ai/commands.py:1116 |
-| `_undo_steps` | src/tessellate/ai/commands.py:1421 |
+| `_title_holds` | src/tessellate/ai/commands.py:1114 |
+| `_undo_steps` | src/tessellate/ai/commands.py:1419 |
 | `_untag` | src/tessellate/ai/commands.py:101 |
 | `_voice` | src/tessellate/ai/commands.py:1033 |
 | `_which` | src/tessellate/ai/commands.py:639 |
-| `_which_note` | src/tessellate/ai/commands.py:1087 |
+| `_which_note` | src/tessellate/ai/commands.py:1085 |
 | `_words_as_typed` | src/tessellate/ai/commands.py:338 |
-| `ask_when` | src/tessellate/ai/commands.py:1075 |
+| `ask_when` | src/tessellate/ai/commands.py:1073 |
 | `ask_when_for` | src/tessellate/ai/commands.py:1056 |
-| `failure_reason` | src/tessellate/ai/commands.py:1391 |
+| `failure_reason` | src/tessellate/ai/commands.py:1389 |
 | `not_done` | src/tessellate/ai/commands.py:683 |
 | `parse` | src/tessellate/ai/commands.py:563 |
 | `plan` | src/tessellate/ai/commands.py:943 |
 | `read` | src/tessellate/ai/commands.py:442 |
 | `read_typed` | src/tessellate/ai/commands.py:352 |
-| `run` | src/tessellate/ai/commands.py:1428 |
+| `run` | src/tessellate/ai/commands.py:1426 |
 | `summarise_done` | src/tessellate/ai/commands.py:691 |
 
 ### src/tessellate/ai/commands_notes.py (28)
@@ -19554,41 +19554,40 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_word_notes` | src/tessellate/ai/commands_notes.py:244 |
 | `_wordless_note` | src/tessellate/ai/commands_notes.py:95 |
 
-### src/tessellate/ai/commands_reminders.py (31)
+### src/tessellate/ai/commands_reminders.py (30)
 
 | Name | File:line |
 |---|---|
-| `_as_typed_case` | src/tessellate/ai/commands_reminders.py:39 |
-| `_bare_reminder` | src/tessellate/ai/commands_reminders.py:45 |
-| `_before_without_a_time` | src/tessellate/ai/commands_reminders.py:92 |
-| `_both` | src/tessellate/ai/commands_reminders.py:152 |
-| `_change_to_day` | src/tessellate/ai/commands_reminders.py:453 |
-| `_clock_window` | src/tessellate/ai/commands_reminders.py:62 |
-| `_fact_split` | src/tessellate/ai/commands_reminders.py:110 |
-| `_gap_or_unread` | src/tessellate/ai/commands_reminders.py:185 |
-| `_impossible_day` | src/tessellate/ai/commands_reminders.py:271 |
-| `_move` | src/tessellate/ai/commands_reminders.py:428 |
-| `_move_category` | src/tessellate/ai/commands_reminders.py:411 |
-| `_move_or_reschedule` | src/tessellate/ai/commands_reminders.py:461 |
-| `_note_then_tags` | src/tessellate/ai/commands_reminders.py:384 |
-| `_read_when` | src/tessellate/ai/commands_reminders.py:81 |
-| `_read_when_or_fact` | src/tessellate/ai/commands_reminders.py:143 |
-| `_reminder` | src/tessellate/ai/commands_reminders.py:199 |
-| `_reminder_gap` | src/tessellate/ai/commands_reminders.py:280 |
-| `_repeat_of` | src/tessellate/ai/commands_reminders.py:53 |
-| `_split_fact` | src/tessellate/ai/commands_reminders.py:136 |
-| `_tag` | src/tessellate/ai/commands_reminders.py:292 |
-| `_tag_added` | src/tessellate/ai/commands_reminders.py:314 |
-| `_tag_hashed` | src/tessellate/ai/commands_reminders.py:364 |
-| `_tag_placed` | src/tessellate/ai/commands_reminders.py:333 |
-| `_tag_these` | src/tessellate/ai/commands_reminders.py:374 |
-| `_tag_with` | src/tessellate/ai/commands_reminders.py:351 |
-| `_unreadable_time` | src/tessellate/ai/commands_reminders.py:259 |
-| `_with_colons` | src/tessellate/ai/commands_reminders.py:132 |
-| `_without_dangling` | src/tessellate/ai/commands_reminders.py:33 |
-| `_without_lead` | src/tessellate/ai/commands_reminders.py:21 |
-| `both_planned` | src/tessellate/ai/commands_reminders.py:173 |
-| `set_step` | src/tessellate/ai/commands_reminders.py:165 |
+| `_as_typed_case` | src/tessellate/ai/commands_reminders.py:40 |
+| `_bare_reminder` | src/tessellate/ai/commands_reminders.py:46 |
+| `_before_without_a_time` | src/tessellate/ai/commands_reminders.py:93 |
+| `_both` | src/tessellate/ai/commands_reminders.py:153 |
+| `_change_to_day` | src/tessellate/ai/commands_reminders.py:433 |
+| `_clock_window` | src/tessellate/ai/commands_reminders.py:63 |
+| `_fact_split` | src/tessellate/ai/commands_reminders.py:111 |
+| `_gap_or_unread` | src/tessellate/ai/commands_reminders.py:186 |
+| `_move` | src/tessellate/ai/commands_reminders.py:408 |
+| `_move_category` | src/tessellate/ai/commands_reminders.py:391 |
+| `_move_or_reschedule` | src/tessellate/ai/commands_reminders.py:441 |
+| `_note_then_tags` | src/tessellate/ai/commands_reminders.py:364 |
+| `_read_when` | src/tessellate/ai/commands_reminders.py:82 |
+| `_read_when_or_fact` | src/tessellate/ai/commands_reminders.py:144 |
+| `_reminder` | src/tessellate/ai/commands_reminders.py:200 |
+| `_reminder_gap` | src/tessellate/ai/commands_reminders.py:263 |
+| `_repeat_of` | src/tessellate/ai/commands_reminders.py:54 |
+| `_split_fact` | src/tessellate/ai/commands_reminders.py:137 |
+| `_tag` | src/tessellate/ai/commands_reminders.py:272 |
+| `_tag_added` | src/tessellate/ai/commands_reminders.py:294 |
+| `_tag_hashed` | src/tessellate/ai/commands_reminders.py:344 |
+| `_tag_placed` | src/tessellate/ai/commands_reminders.py:313 |
+| `_tag_these` | src/tessellate/ai/commands_reminders.py:354 |
+| `_tag_with` | src/tessellate/ai/commands_reminders.py:331 |
+| `_unreadable_time` | src/tessellate/ai/commands_reminders.py:251 |
+| `_with_colons` | src/tessellate/ai/commands_reminders.py:133 |
+| `_without_dangling` | src/tessellate/ai/commands_reminders.py:34 |
+| `_without_lead` | src/tessellate/ai/commands_reminders.py:22 |
+| `both_planned` | src/tessellate/ai/commands_reminders.py:174 |
+| `set_step` | src/tessellate/ai/commands_reminders.py:166 |
 
 ### src/tessellate/ai/commands_targets.py (3)
 
@@ -26711,114 +26710,114 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Measure` | src/tessellate/ai/recognise.py:1834 |
+| `Measure` | src/tessellate/ai/recognise.py:1833 |
 | `Span` | src/tessellate/ai/recognise.py:847 |
-| `_alert_cands` | src/tessellate/ai/recognise.py:1382 |
-| `_anchored_cands` | src/tessellate/ai/recognise.py:1555 |
-| `_bare_hour` | src/tessellate/ai/recognise.py:1053 |
-| `_base_cand` | src/tessellate/ai/recognise.py:1240 |
+| `_alert_cands` | src/tessellate/ai/recognise.py:1381 |
+| `_anchored_cands` | src/tessellate/ai/recognise.py:1554 |
+| `_bare_hour` | src/tessellate/ai/recognise.py:1052 |
+| `_base_cand` | src/tessellate/ai/recognise.py:1239 |
 | `_clock` | src/tessellate/ai/recognise.py:462 |
-| `_clock_after` | src/tessellate/ai/recognise.py:1363 |
-| `_clock_cands` | src/tessellate/ai/recognise.py:1327 |
+| `_clock_after` | src/tessellate/ai/recognise.py:1362 |
+| `_clock_cands` | src/tessellate/ai/recognise.py:1326 |
 | `_clock_hm` | src/tessellate/ai/recognise.py:728 |
-| `_clock_leading` | src/tessellate/ai/recognise.py:1226 |
+| `_clock_leading` | src/tessellate/ai/recognise.py:1225 |
 | `_clock_match` | src/tessellate/ai/recognise.py:1035 |
-| `_clock_trailing` | src/tessellate/ai/recognise.py:1216 |
-| `_clock_value` | src/tessellate/ai/recognise.py:1311 |
+| `_clock_trailing` | src/tessellate/ai/recognise.py:1215 |
+| `_clock_value` | src/tessellate/ai/recognise.py:1310 |
 | `_clock_words` | src/tessellate/ai/recognise.py:893 |
-| `_contact_cands` | src/tessellate/ai/recognise.py:1510 |
-| `_count_cands` | src/tessellate/ai/recognise.py:1438 |
-| `_date_cands` | src/tessellate/ai/recognise.py:1265 |
-| `_date_range_cands` | src/tessellate/ai/recognise.py:1603 |
-| `_dated_class_cands` | src/tessellate/ai/recognise.py:1700 |
+| `_contact_cands` | src/tessellate/ai/recognise.py:1509 |
+| `_count_cands` | src/tessellate/ai/recognise.py:1437 |
+| `_date_cands` | src/tessellate/ai/recognise.py:1264 |
+| `_date_range_cands` | src/tessellate/ai/recognise.py:1602 |
+| `_dated_class_cands` | src/tessellate/ai/recognise.py:1699 |
 | `_day` | src/tessellate/ai/recognise.py:423 |
 | `_day_words` | src/tessellate/ai/recognise.py:889 |
 | `_digit_clock` | src/tessellate/ai/recognise.py:487 |
-| `_duration_cand` | src/tessellate/ai/recognise.py:1430 |
-| `_duration_cands` | src/tessellate/ai/recognise.py:1404 |
+| `_duration_cand` | src/tessellate/ai/recognise.py:1429 |
+| `_duration_cands` | src/tessellate/ai/recognise.py:1403 |
 | `_duration_words` | src/tessellate/ai/recognise.py:901 |
 | `_early_clock` | src/tessellate/ai/recognise.py:711 |
 | `_end_of_day` | src/tessellate/ai/recognise.py:480 |
-| `_ends_of` | src/tessellate/ai/recognise.py:1574 |
-| `_figure` | src/tessellate/ai/recognise.py:1425 |
+| `_ends_of` | src/tessellate/ai/recognise.py:1573 |
+| `_figure` | src/tessellate/ai/recognise.py:1424 |
 | `_first_day` | src/tessellate/ai/recognise.py:631 |
-| `_first_end` | src/tessellate/ai/recognise.py:1595 |
+| `_first_end` | src/tessellate/ai/recognise.py:1594 |
 | `_first_reading` | src/tessellate/ai/recognise.py:693 |
 | `_hour24` | src/tessellate/ai/recognise.py:572 |
 | `_hour_from` | src/tessellate/ai/recognise.py:1029 |
 | `_in_hours_minutes` | src/tessellate/ai/recognise.py:227 |
-| `_is_class_phrase` | src/tessellate/ai/recognise.py:1687 |
+| `_is_class_phrase` | src/tessellate/ai/recognise.py:1686 |
 | `_iso` | src/tessellate/ai/recognise.py:413 |
 | `_jsonable` | src/tessellate/ai/recognise.py:865 |
 | `_lower` | src/tessellate/ai/recognise.py:884 |
-| `_measure_cands` | src/tessellate/ai/recognise.py:1473 |
+| `_measure_cands` | src/tessellate/ai/recognise.py:1472 |
 | `_midnight` | src/tessellate/ai/recognise.py:774 |
 | `_money_names` | src/tessellate/ai/recognise.py:943 |
-| `_month_range_cands` | src/tessellate/ai/recognise.py:1627 |
-| `_name_cands` | src/tessellate/ai/recognise.py:1527 |
+| `_month_range_cands` | src/tessellate/ai/recognise.py:1626 |
+| `_name_cands` | src/tessellate/ai/recognise.py:1526 |
 | `_nearest_year` | src/tessellate/ai/recognise.py:366 |
 | `_num_words` | src/tessellate/ai/recognise.py:897 |
-| `_number_cands` | src/tessellate/ai/recognise.py:1548 |
-| `_numeric_dates` | src/tessellate/ai/recognise.py:1090 |
-| `_numeric_readings` | src/tessellate/ai/recognise.py:1072 |
+| `_number_cands` | src/tessellate/ai/recognise.py:1547 |
+| `_numeric_dates` | src/tessellate/ai/recognise.py:1089 |
+| `_numeric_readings` | src/tessellate/ai/recognise.py:1071 |
 | `_offset_from` | src/tessellate/ai/recognise.py:589 |
-| `_one_phrase` | src/tessellate/ai/recognise.py:1155 |
+| `_one_phrase` | src/tessellate/ai/recognise.py:1154 |
 | `_part_alone` | src/tessellate/ai/recognise.py:785 |
-| `_part_cand` | src/tessellate/ai/recognise.py:1258 |
+| `_part_cand` | src/tessellate/ai/recognise.py:1257 |
 | `_part_hour` | src/tessellate/ai/recognise.py:703 |
-| `_pattern_cands` | src/tessellate/ai/recognise.py:1197 |
-| `_phone_cands` | src/tessellate/ai/recognise.py:1496 |
-| `_phrase_cands` | src/tessellate/ai/recognise.py:1184 |
-| `_quantity_cands` | src/tessellate/ai/recognise.py:1454 |
-| `_range_start` | src/tessellate/ai/recognise.py:1584 |
-| `_read_as` | src/tessellate/ai/recognise.py:1640 |
-| `_reads_month_first` | src/tessellate/ai/recognise.py:1064 |
-| `_recognise` | src/tessellate/ai/recognise.py:1761 |
-| `_relative_cands` | src/tessellate/ai/recognise.py:1352 |
+| `_pattern_cands` | src/tessellate/ai/recognise.py:1196 |
+| `_phone_cands` | src/tessellate/ai/recognise.py:1495 |
+| `_phrase_cands` | src/tessellate/ai/recognise.py:1183 |
+| `_quantity_cands` | src/tessellate/ai/recognise.py:1453 |
+| `_range_start` | src/tessellate/ai/recognise.py:1583 |
+| `_read_as` | src/tessellate/ai/recognise.py:1639 |
+| `_reads_month_first` | src/tessellate/ai/recognise.py:1063 |
+| `_recognise` | src/tessellate/ai/recognise.py:1760 |
+| `_relative_cands` | src/tessellate/ai/recognise.py:1351 |
 | `_resolve_day` | src/tessellate/ai/recognise.py:668 |
 | `_resolve_shortcut` | src/tessellate/ai/recognise.py:646 |
 | `_rx` | src/tessellate/ai/recognise.py:931 |
-| `_settle_overlaps` | src/tessellate/ai/recognise.py:1744 |
+| `_settle_overlaps` | src/tessellate/ai/recognise.py:1743 |
 | `_settled` | src/tessellate/ai/recognise.py:734 |
-| `_spoken_cands` | src/tessellate/ai/recognise.py:1278 |
+| `_spoken_cands` | src/tessellate/ai/recognise.py:1277 |
 | `_spoken_clock` | src/tessellate/ai/recognise.py:517 |
 | `_still_tonight` | src/tessellate/ai/recognise.py:791 |
-| `_time_cands` | src/tessellate/ai/recognise.py:1348 |
-| `_time_range_cands` | src/tessellate/ai/recognise.py:1337 |
+| `_time_cands` | src/tessellate/ai/recognise.py:1347 |
+| `_time_range_cands` | src/tessellate/ai/recognise.py:1336 |
 | `_unit_names` | src/tessellate/ai/recognise.py:939 |
 | `_weeks_on_cands` | src/tessellate/ai/recognise.py:621 |
 | `_weeks_on_day` | src/tessellate/ai/recognise.py:605 |
 | `_with_clock` | src/tessellate/ai/recognise.py:764 |
-| `_with_part_said` | src/tessellate/ai/recognise.py:1289 |
-| `_without_edge` | src/tessellate/ai/recognise.py:1146 |
-| `_word_cands` | src/tessellate/ai/recognise.py:1298 |
+| `_with_part_said` | src/tessellate/ai/recognise.py:1288 |
+| `_without_edge` | src/tessellate/ai/recognise.py:1145 |
+| `_word_cands` | src/tessellate/ai/recognise.py:1297 |
 | `_word_clock` | src/tessellate/ai/recognise.py:544 |
 | `_word_clock_ok` | src/tessellate/ai/recognise.py:562 |
-| `alert_words` | src/tessellate/ai/recognise.py:1395 |
-| `amount_before` | src/tessellate/ai/recognise.py:1875 |
-| `amount_minutes` | src/tessellate/ai/recognise.py:1880 |
-| `as_of_then` | src/tessellate/ai/recognise.py:1808 |
+| `alert_words` | src/tessellate/ai/recognise.py:1394 |
+| `amount_before` | src/tessellate/ai/recognise.py:1874 |
+| `amount_minutes` | src/tessellate/ai/recognise.py:1879 |
+| `as_of_then` | src/tessellate/ai/recognise.py:1807 |
 | `asks_computed` | src/tessellate/ai/recognise.py:271 |
 | `asks_time` | src/tessellate/ai/recognise.py:283 |
-| `class_window` | src/tessellate/ai/recognise.py:1719 |
+| `class_window` | src/tessellate/ai/recognise.py:1718 |
 | `date_mentions` | src/tessellate/ai/recognise.py:340 |
-| `day_of_month` | src/tessellate/ai/recognise.py:1676 |
+| `day_of_month` | src/tessellate/ai/recognise.py:1675 |
 | `days_named` | src/tessellate/ai/recognise.py:380 |
 | `iso_figures` | src/tessellate/ai/recognise.py:407 |
 | `leap_year_asked` | src/tessellate/ai/recognise.py:314 |
-| `measures` | src/tessellate/ai/recognise.py:1850 |
-| `names_a_time` | src/tessellate/ai/recognise.py:1891 |
+| `measures` | src/tessellate/ai/recognise.py:1849 |
+| `names_a_time` | src/tessellate/ai/recognise.py:1890 |
 | `neighbour_day` | src/tessellate/ai/recognise.py:303 |
 | `now_scope` | src/tessellate/ai/recognise.py:818 |
 | `part_of_day` | src/tessellate/ai/recognise.py:825 |
-| `recognise` | src/tessellate/ai/recognise.py:1733 |
+| `recognise` | src/tessellate/ai/recognise.py:1732 |
 | `recurring_schedule` | src/tessellate/ai/recognise.py:803 |
 | `relative_delta` | src/tessellate/ai/recognise.py:188 |
 | `relative_months` | src/tessellate/ai/recognise.py:241 |
 | `resolve` | src/tessellate/ai/recognise.py:745 |
-| `says_shape` | src/tessellate/ai/recognise.py:1826 |
-| `spell_asked_days` | src/tessellate/ai/recognise.py:1115 |
-| `spell_numeric_days` | src/tessellate/ai/recognise.py:1123 |
+| `says_shape` | src/tessellate/ai/recognise.py:1825 |
+| `spell_asked_days` | src/tessellate/ai/recognise.py:1114 |
+| `spell_numeric_days` | src/tessellate/ai/recognise.py:1122 |
 | `strip_lead` | src/tessellate/ai/recognise.py:260 |
 | `tense_of` | src/tessellate/ai/recognise.py:916 |
 
@@ -26833,19 +26832,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `only_window_leftover` | src/tessellate/ai/recognise_around.py:77 |
 | `unit_around` | src/tessellate/ai/recognise_around.py:49 |
 
-### src/tessellate/ai/recognise_days.py (9)
+### src/tessellate/ai/recognise_days.py (13)
 
 | Name | File:line |
 |---|---|
 | `_day_at` | src/tessellate/ai/recognise_days.py:47 |
+| `_figures_date` | src/tessellate/ai/recognise_days.py:158 |
 | `_from_a_day` | src/tessellate/ai/recognise_days.py:65 |
 | `_in_two_weeks` | src/tessellate/ai/recognise_days.py:93 |
 | `_moved` | src/tessellate/ai/recognise_days.py:59 |
 | `_next_numbered` | src/tessellate/ai/recognise_days.py:81 |
+| `_said_date` | src/tessellate/ai/recognise_days.py:150 |
 | `counted_days` | src/tessellate/ai/recognise_days.py:99 |
 | `dotted_clocks` | src/tessellate/ai/recognise_days.py:127 |
-| `in_part` | src/tessellate/ai/recognise_days.py:133 |
-| `parts_alone` | src/tessellate/ai/recognise_days.py:145 |
+| `in_part` | src/tessellate/ai/recognise_days.py:181 |
+| `no_such_day` | src/tessellate/ai/recognise_days.py:167 |
+| `parts_alone` | src/tessellate/ai/recognise_days.py:193 |
+| `said_half` | src/tessellate/ai/recognise_days.py:133 |
 
 ### src/tessellate/ai/recognise_holidays.py (15)
 
@@ -26911,51 +26914,53 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `told_as_past` | src/tessellate/ai/recognise_questions.py:409 |
 | `without_event_window_tail` | src/tessellate/ai/recognise_questions.py:541 |
 
-### src/tessellate/ai/recognise_reminders.py (42)
+### src/tessellate/ai/recognise_reminders.py (44)
 
 | Name | File:line |
 |---|---|
 | `_add_months` | src/tessellate/ai/recognise_reminders.py:88 |
-| `_day_beside` | src/tessellate/ai/recognise_reminders.py:375 |
+| `_asked_for_a_day` | src/tessellate/ai/recognise_reminders.py:279 |
+| `_day_beside` | src/tessellate/ai/recognise_reminders.py:387 |
 | `_day_fits` | src/tessellate/ai/recognise_reminders.py:77 |
-| `_days_named` | src/tessellate/ai/recognise_reminders.py:381 |
-| `_due_words` | src/tessellate/ai/recognise_reminders.py:364 |
-| `_is_time_words` | src/tessellate/ai/recognise_reminders.py:524 |
+| `_days_named` | src/tessellate/ai/recognise_reminders.py:393 |
+| `_due_words` | src/tessellate/ai/recognise_reminders.py:376 |
+| `_is_time_words` | src/tessellate/ai/recognise_reminders.py:547 |
 | `_keep_due_day` | src/tessellate/ai/recognise_reminders.py:237 |
-| `_kinds_said` | src/tessellate/ai/recognise_reminders.py:471 |
+| `_kinds_said` | src/tessellate/ai/recognise_reminders.py:494 |
 | `_known_day` | src/tessellate/ai/recognise_reminders.py:138 |
 | `_lead_prep` | src/tessellate/ai/recognise_reminders.py:219 |
-| `_names_a_kind` | src/tessellate/ai/recognise_reminders.py:510 |
-| `_names_a_topic` | src/tessellate/ai/recognise_reminders.py:500 |
-| `_not_its_day` | src/tessellate/ai/recognise_reminders.py:347 |
-| `_off_its_repeat` | src/tessellate/ai/recognise_reminders.py:390 |
-| `_only_topics` | src/tessellate/ai/recognise_reminders.py:518 |
+| `_names_a_kind` | src/tessellate/ai/recognise_reminders.py:533 |
+| `_names_a_topic` | src/tessellate/ai/recognise_reminders.py:523 |
+| `_not_its_day` | src/tessellate/ai/recognise_reminders.py:359 |
+| `_off_its_repeat` | src/tessellate/ai/recognise_reminders.py:402 |
+| `_only_topics` | src/tessellate/ai/recognise_reminders.py:541 |
 | `_reminder_instant` | src/tessellate/ai/recognise_reminders.py:181 |
 | `_reminder_words` | src/tessellate/ai/recognise_reminders.py:199 |
-| `_repeat_and_alert` | src/tessellate/ai/recognise_reminders.py:539 |
+| `_repeat_and_alert` | src/tessellate/ai/recognise_reminders.py:562 |
 | `_repeat_instant` | src/tessellate/ai/recognise_reminders.py:169 |
 | `_rule_parts` | src/tessellate/ai/recognise_reminders.py:71 |
-| `_said_later` | src/tessellate/ai/recognise_reminders.py:354 |
-| `_says_clock` | src/tessellate/ai/recognise_reminders.py:328 |
+| `_said_later` | src/tessellate/ai/recognise_reminders.py:366 |
+| `_says_clock` | src/tessellate/ai/recognise_reminders.py:340 |
 | `_spoken_instant` | src/tessellate/ai/recognise_reminders.py:144 |
 | `_start_lead` | src/tessellate/ai/recognise_reminders.py:228 |
 | `_start_of` | src/tessellate/ai/recognise_reminders.py:160 |
-| `_time_said_first` | src/tessellate/ai/recognise_reminders.py:332 |
-| `_trim_dangling` | src/tessellate/ai/recognise_reminders.py:475 |
-| `_two_days` | src/tessellate/ai/recognise_reminders.py:398 |
-| `_two_times` | src/tessellate/ai/recognise_reminders.py:410 |
-| `_what_to_ask` | src/tessellate/ai/recognise_reminders.py:419 |
-| `bare_event` | src/tessellate/ai/recognise_reminders.py:561 |
-| `both_reminders` | src/tessellate/ai/recognise_reminders.py:448 |
-| `clock_only` | src/tessellate/ai/recognise_reminders.py:579 |
-| `day_only` | src/tessellate/ai/recognise_reminders.py:584 |
+| `_time_said_first` | src/tessellate/ai/recognise_reminders.py:344 |
+| `_trim_dangling` | src/tessellate/ai/recognise_reminders.py:498 |
+| `_two_days` | src/tessellate/ai/recognise_reminders.py:410 |
+| `_two_times` | src/tessellate/ai/recognise_reminders.py:422 |
+| `_what_to_ask` | src/tessellate/ai/recognise_reminders.py:431 |
+| `bare_event` | src/tessellate/ai/recognise_reminders.py:584 |
+| `both_reminders` | src/tessellate/ai/recognise_reminders.py:471 |
+| `clock_only` | src/tessellate/ai/recognise_reminders.py:602 |
+| `day_only` | src/tessellate/ai/recognise_reminders.py:607 |
 | `first_of` | src/tessellate/ai/recognise_reminders.py:124 |
 | `kept_repeat` | src/tessellate/ai/recognise_reminders.py:65 |
 | `next_occurrence` | src/tessellate/ai/recognise_reminders.py:103 |
-| `parse_reminder_text` | src/tessellate/ai/recognise_reminders.py:279 |
-| `scheduled_for_later` | src/tessellate/ai/recognise_reminders.py:571 |
+| `parse_reminder_text` | src/tessellate/ai/recognise_reminders.py:289 |
+| `scheduled_for_later` | src/tessellate/ai/recognise_reminders.py:594 |
 | `stored_repeat` | src/tessellate/ai/recognise_reminders.py:49 |
-| `what_to_ask` | src/tessellate/ai/recognise_reminders.py:437 |
+| `wake_me` | src/tessellate/ai/recognise_reminders.py:461 |
+| `what_to_ask` | src/tessellate/ai/recognise_reminders.py:449 |
 | `window_start` | src/tessellate/ai/recognise_reminders.py:259 |
 
 ### src/tessellate/ai/recognise_repeats.py (18)
@@ -27179,34 +27184,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stored` | src/tessellate/ai/reminder_detail.py:78 |
 | `stored_edit` | src/tessellate/ai/reminder_detail.py:129 |
 
-### src/tessellate/ai/reminder_parser.py (24)
+### src/tessellate/ai/reminder_parser.py (23)
 
 | Name | File:line |
 |---|---|
-| `_drop_please` | src/tessellate/ai/reminder_parser.py:203 |
-| `_extract_json` | src/tessellate/ai/reminder_parser.py:131 |
-| `_fallback` | src/tessellate/ai/reminder_parser.py:126 |
-| `_is_reminder_word` | src/tessellate/ai/reminder_parser.py:344 |
-| `_names_reminder` | src/tessellate/ai/reminder_parser.py:354 |
-| `_task_before` | src/tessellate/ai/reminder_parser.py:468 |
-| `_tidy` | src/tessellate/ai/reminder_parser.py:38 |
-| `_unslanged` | src/tessellate/ai/reminder_parser.py:463 |
-| `_wake_me` | src/tessellate/ai/reminder_parser.py:405 |
-| `_wished` | src/tessellate/ai/reminder_parser.py:479 |
-| `_with_clock` | src/tessellate/ai/reminder_parser.py:48 |
-| `_without_trailing_hedges` | src/tessellate/ai/reminder_parser.py:275 |
-| `canonical_ask` | src/tessellate/ai/reminder_parser.py:360 |
-| `heard` | src/tessellate/ai/reminder_parser.py:243 |
-| `in_passing` | src/tessellate/ai/reminder_parser.py:488 |
-| `parse_relative` | src/tessellate/ai/reminder_parser.py:60 |
-| `parse_reminder` | src/tessellate/ai/reminder_parser.py:143 |
-| `read_by_rule` | src/tessellate/ai/reminder_parser.py:99 |
-| `reminder_head` | src/tessellate/ai/reminder_parser.py:410 |
-| `says_no_time` | src/tessellate/ai/reminder_parser.py:120 |
-| `session_ask` | src/tessellate/ai/reminder_parser.py:393 |
-| `unhedged` | src/tessellate/ai/reminder_parser.py:254 |
-| `without_conditions` | src/tessellate/ai/reminder_parser.py:287 |
-| `worded` | src/tessellate/ai/reminder_parser.py:297 |
+| `_drop_please` | src/tessellate/ai/reminder_parser.py:200 |
+| `_extract_json` | src/tessellate/ai/reminder_parser.py:128 |
+| `_fallback` | src/tessellate/ai/reminder_parser.py:123 |
+| `_is_reminder_word` | src/tessellate/ai/reminder_parser.py:341 |
+| `_names_reminder` | src/tessellate/ai/reminder_parser.py:351 |
+| `_task_before` | src/tessellate/ai/reminder_parser.py:455 |
+| `_tidy` | src/tessellate/ai/reminder_parser.py:37 |
+| `_unslanged` | src/tessellate/ai/reminder_parser.py:450 |
+| `_wished` | src/tessellate/ai/reminder_parser.py:466 |
+| `_with_clock` | src/tessellate/ai/reminder_parser.py:47 |
+| `_without_trailing_hedges` | src/tessellate/ai/reminder_parser.py:272 |
+| `canonical_ask` | src/tessellate/ai/reminder_parser.py:357 |
+| `heard` | src/tessellate/ai/reminder_parser.py:240 |
+| `in_passing` | src/tessellate/ai/reminder_parser.py:475 |
+| `parse_relative` | src/tessellate/ai/reminder_parser.py:59 |
+| `parse_reminder` | src/tessellate/ai/reminder_parser.py:140 |
+| `read_by_rule` | src/tessellate/ai/reminder_parser.py:96 |
+| `reminder_head` | src/tessellate/ai/reminder_parser.py:397 |
+| `says_no_time` | src/tessellate/ai/reminder_parser.py:117 |
+| `session_ask` | src/tessellate/ai/reminder_parser.py:390 |
+| `unhedged` | src/tessellate/ai/reminder_parser.py:251 |
+| `without_conditions` | src/tessellate/ai/reminder_parser.py:284 |
+| `worded` | src/tessellate/ai/reminder_parser.py:294 |
 
 ### src/tessellate/ai/reminder_suggest.py (6)
 
@@ -38489,7 +38493,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Mention` | src/tessellate/entry/timewords.py:66 |
 | `_add_months` | src/tessellate/entry/timewords.py:96 |
-| `_clock` | src/tessellate/entry/timewords.py:326 |
+| `_clock` | src/tessellate/entry/timewords.py:327 |
 | `_count` | src/tessellate/entry/timewords.py:107 |
 | `_day_of_month` | src/tessellate/entry/timewords.py:167 |
 | `_happened` | src/tessellate/entry/timewords.py:268 |
@@ -38502,9 +38506,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_week_first` | src/tessellate/entry/timewords.py:79 |
 | `_weekday` | src/tessellate/entry/timewords.py:275 |
 | `_weekday_late` | src/tessellate/entry/timewords.py:173 |
-| `_with_clock` | src/tessellate/entry/timewords.py:342 |
+| `_with_clock` | src/tessellate/entry/timewords.py:343 |
 | `_written_date` | src/tessellate/entry/timewords.py:126 |
-| `find` | src/tessellate/entry/timewords.py:363 |
+| `find` | src/tessellate/entry/timewords.py:364 |
 
 ### src/tessellate/entry/topics.py (21)
 
@@ -40151,7 +40155,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32632)
+## Tests (32638)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43834,7 +43838,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_quick_note_reminder_held_l497.py | 2 |
 | tests/test_quickadd.py | 13 |
 | tests/test_quickadd_edit_642.py | 12 |
-| tests/test_quickadd_rows_415_447.py | 2 |
+| tests/test_quickadd_rows_415_447.py | 3 |
 | tests/test_quiz_gaps_685.py | 4 |
 | tests/test_quiz_half_1101.py | 4 |
 | tests/test_quiz_midrun_l757.py | 5 |
@@ -43954,7 +43958,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_notifier.py | 17 |
 | tests/test_reminder_outcome_triage.py | 4 |
 | tests/test_reminder_owner_phrasings_1122.py | 7 |
-| tests/test_reminder_phrases_1222.py | 13 |
+| tests/test_reminder_phrases_1222.py | 18 |
 | tests/test_reminder_place_872.py | 4 |
 | tests/test_reminder_poll_shared.py | 3 |
 | tests/test_reminder_priority_flag_605.py | 2 |

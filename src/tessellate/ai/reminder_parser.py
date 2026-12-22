@@ -18,8 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import presets
-from tessellate.ai import recognise
-from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import recognise, recognise_reminders
 
 _PRIORITIES = ("low", "normal", "high")
 
@@ -69,8 +68,6 @@ def parse_relative(text: str, now: datetime) -> dict | None:
             return None
         due, phrase = months
     due, phrase = _with_clock(text, phrase, due, now)
-    from tessellate.ai import recognise_reminders
-
     #: "in 20 minutes and pay rent on friday": two times are asked here too.
     ask = recognise_reminders.what_to_ask(text, now)
     return {
@@ -397,20 +394,10 @@ def session_ask(text: str) -> tuple[str, str] | None:
     return (what, found.group("when")) if what and what.lower().endswith(_SESSION_WORDS) else None
 
 
-#: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
-_WAKE = lazy_compile(r"^(?:please )?wake me(?: up)?,? (?=(?:at|on|by|every|in|tomorrow|today|this|next)\b)(?P<when>.+)$", re.I)
-_BARE_HOUR = lazy_compile(r"\bat (1[0-2]|[1-9])(?=$|[ ,.])(?! ?(?:[ap]\.?m|o'?clock|:))", re.I)
-
-
-def _wake_me(text: str) -> str:
-    said = _WAKE.match(" ".join(text.split()))
-    return f"remind me to wake up {_BARE_HOUR.sub(lambda m: m[0] + 'am', said['when'])}" if said else text
-
-
 def reminder_head(text: str) -> tuple[str, str | None]:
     """The text with a time said first moved last (where the time readers
     look), and the reminder phrase it opens with, or None."""
-    text = canonical_ask(_wake_me(text))
+    text = canonical_ask(recognise_reminders.wake_me(text))
     low = text.lower()
     cut = low.find(" remind me ")
     if 0 < cut <= 40 and low.startswith(_TIME_FIRST):
