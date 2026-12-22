@@ -7,7 +7,7 @@
 // vault's (`GET /kept-words/file-key`), held in memory and dropped at a lock. No key, no copy: the file stays in the
 // tab and the person is told. With sign-in off nothing in the notebook is sealed, and neither is this.
 //
-// A **slot** is one box's files: `capture`, `card` (the capture card), `quick`, `chat`, and `uploads` (files on their
+// A **slot** is one box's files: `capture`, `card` (the capture card), `quick`, `chat`, `agent` (the command palette), and `uploads` (files on their
 // way to a box that uploads at once: a document, a board, a reminder). Lazy (`LAZY_MODULES.heldFiles`); fetched soon
 // after boot, and at once when `heldFilesWaiting` says there is something to put back.
 
@@ -19,6 +19,7 @@
   const mine = new Map(); // slot -> Set of the keys this window put in or took back: only those are ever removed
   const by = `w-${Math.random().toString(36).slice(2, 10)}`; // this window, for `uploads` still on their way
   let ring = null; // the server's last answer about keys
+  let stale = false; // the space changed since: asked again, and the old answer serves only while the server is gone
   let chain = Promise.resolve();
   let order = 0;
   const stranded = new Map(); // "slot:key" -> [slot, key, file]: in this tab only, written once a key is to be had
@@ -53,6 +54,7 @@
       if (!(error instanceof TypeError)) ring = null; // answered, and no: locked
       return ring;
     }
+    stale = false;
     const open = async (text) => {
       if (!text || !crypto.subtle) return null;
       return crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt", "decrypt"]);
@@ -62,7 +64,7 @@
   }
 
   //: To seal with: the ones in memory while they serve, so a file is written before a slow or absent server answers.
-  const sealing = () => (ring?.needed && ring[ring.use] ? ring : keys());
+  const sealing = () => (ring?.needed && !stale && ring[ring.use] ? ring : keys());
 
   //: One file as it is stored. Null when it has to be sealed and cannot be.
   async function pack(file, held) {
@@ -87,6 +89,38 @@
       const open = ({ iv, box }) => crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, box);
       const about = JSON.parse(new TextDecoder().decode(await open(row.about)));
       return new File([await open(row.data)], about.name, { type: about.type, lastModified: about.at });
+    } catch {
+      return null; // another notebook's key
+    }
+  }
+
+  const toText = (bytes) => {
+    let out = "";
+    for (let at = 0; at < bytes.length; at += 32768) out += String.fromCharCode(...bytes.subarray(at, at + 32768));
+    return btoa(out);
+  };
+  const toBytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+
+  //: Words sealed the same way (kept-words.js, the outbox): `{ scope, iv, box }`, or null when they have to be sealed
+  //: and cannot be. With sign-in off nothing is: `{ scope: "", text }`.
+  async function sealWords(text) {
+    const held = await sealing();
+    if (!held) return null;
+    if (!held.needed) return { scope: "", text };
+    const key = held[held.use];
+    if (!key) return null;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
+    return { scope: held.use, iv: toText(iv), box: toText(new Uint8Array(box)) };
+  }
+
+  //: The words again, or null while their key is not to be had.
+  async function unsealWords(sealed) {
+    if (!sealed.scope) return sealed.text;
+    const key = (ring?.[sealed.scope] ? ring : await keys())?.[sealed.scope];
+    if (!key) return null;
+    try {
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: toBytes(sealed.iv) }, key, toBytes(sealed.box)));
     } catch {
       return null; // another notebook's key
     }
@@ -299,7 +333,7 @@
   async function sweep() {
     const rows = (await inTurn(() => run("readonly", (store) => store.getAll()))) || [];
     if (!rows.length) return prefs.remove(WAITING);
-    const box = document.getElementById("entry-content")?.value || prefs.get("captureDraft", "");
+    const box = document.getElementById("entry-content")?.value || window.keepWords?.read?.("captureDraft") || prefs.get("captureDraft", "");
     for (const row of rows) {
       if (row.slot !== "capture" || !row.key.startsWith("img-") || Date.now() - row.when < DAY_MS || box.includes(row.key)) continue;
       had("capture").delete(row.key);
@@ -333,8 +367,17 @@
   //: The lock screen came or went (phone-shell.js watches it): the key leaves memory, or the files come back.
   document.addEventListener("lockscreen", () => (locked() ? (ring = null) : heldFilesRestore()));
 
+  //: Another space, or the private ones shut: the key to seal with is asked for again (a file put into a private space
+  //: was sealed with the vault's key, the one the last space used).
+  document.addEventListener("spacechange", () => { stale = true; inTurn(keys); });
+  document.addEventListener("private-spaces-closed", () => {
+    if (ring) ring.space = null;
+    stale = true;
+    inTurn(keys);
+  });
+
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
-  Object.assign(heldFilesKeep, { back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack });
+  Object.assign(heldFilesKeep, { back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

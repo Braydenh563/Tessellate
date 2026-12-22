@@ -28,21 +28,48 @@
   const QUICK_NOTE_DRAFT_KEY = "quickNoteDraft";
   const NOTE_OUTBOX_RETRY_MS = 15000;
 
+  //: **A private note waits sealed** (L-general-3172): its row is `{ client_key, sealed }` and what it says is held
+  //: here, by `client_key`, while the notebook is open; a lock lets it go. One not opened yet is `shut`.
+  const outboxOpen = new Map();
+
   function noteOutbox() {
     try {
       const list = prefs.json(NOTE_OUTBOX_KEY, []);
-      return Array.isArray(list) ? list : [];
+      return (Array.isArray(list) ? list : []).map((item) => (item.sealed ? { ...item, ...(outboxOpen.get(item.client_key) || { shut: true }) } : item));
     } catch {
       return [];
     }
+  }
+
+  //: One held row, sealed first when its note is private. Null when it has to be and cannot be.
+  async function outboxRow({ client_key, edit_id, queued_at, ...body }, shut) {
+    if (!shut) return { ...body, client_key, edit_id, queued_at };
+    const sealed = (await ensureModule("heldFiles")) ? await heldFilesKeep.seal(JSON.stringify(body)).catch(() => null) : null;
+    if (!sealed) return null;
+    outboxOpen.set(client_key, body);
+    return { client_key, edit_id, queued_at, sealed };
+  }
+
+  //: What waits sealed, opened after a load or an unlock; a private one an older version left readable is sealed.
+  async function openNoteOutbox() {
+    for (const item of prefs.json(NOTE_OUTBOX_KEY, [])) {
+      if (item.sealed ? outboxOpen.has(item.client_key) : !noteIsPrivate(item)) continue;
+      if (!(await ensureModule("heldFiles"))) return;
+      const words = item.sealed && (await heldFilesKeep.unseal(item.sealed));
+      const row = item.sealed ? null : await outboxRow(item, true);
+      if (words) outboxOpen.set(item.client_key, JSON.parse(words));
+      if (row) writeNoteOutbox(noteOutbox().map((one) => (one.client_key === item.client_key ? row : one)));
+    }
+    renderPendingNoteRows();
   }
 
   //: Answers whether the list was written: a full or blocked storage is the
   //: one case the outbox cannot help, and the caller then keeps the words on
   //: screen instead of clearing them.
   function writeNoteOutbox(list) {
-    if (list.length) {
-      if (!prefs.set(NOTE_OUTBOX_KEY, JSON.stringify(list))) return false;
+    const rows = list.map(({ client_key, edit_id, queued_at, sealed, ...body }) => (sealed ? { client_key, edit_id, queued_at, sealed } : { ...body, client_key, edit_id, queued_at }));
+    if (rows.length) {
+      if (!prefs.set(NOTE_OUTBOX_KEY, JSON.stringify(rows))) return false;
     } else prefs.remove(NOTE_OUTBOX_KEY);
     renderNoteOutbox();
     renderPendingNoteRows();
@@ -62,21 +89,22 @@
   //: A staged picture is `![name](staged:key)`; with its bytes gone it is only its name.
   const stripStagedUrls = (text) => String(text || "").replace(/!\[([^[\]\n]*)\]\(staged:[^()\n]*\)/g, "[$1]");
 
-  const noteIsPrivate = (body) => body.private ?? Boolean(prefsCache?.new_notes_private);
+  const spaceIsPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  const noteIsPrivate = (body) => (body.private ?? Boolean(prefsCache?.new_notes_private)) || spaceIsPrivate(body.held_space ?? activeSpaceId());
 
   //: Hold a note for later. Answers whether it is held; with `held` ({images, files}) a promise of that.
   function noteOutboxAdd(body, held) {
     const key = body.client_key || newNoteClientKey();
-    const push = (extra) => {
-      const list = noteOutbox();
-      list.push({ ...body, ...extra, client_key: key, queued_at: Date.now() });
-      const written = writeNoteOutbox(list);
+    //: `held_space`: it goes into the space it was written in, wherever the person is when the server answers.
+    const push = async (extra) => {
+      const row = await outboxRow({ ...body, ...extra, held_space: activeSpaceId(), client_key: key, queued_at: Date.now() }, noteIsPrivate(body));
+      const written = Boolean(row) && writeNoteOutbox([...noteOutbox(), row]);
       scheduleNoteOutboxFlush();
       return written;
     };
     if (!held || !(held.images.length || held.files.length)) return push({});
-    return quickNoteFiles.put(key, held).then((stored) => {
-      if (stored && push({ blobs: true })) return true;
+    return quickNoteFiles.put(key, held).then(async (stored) => {
+      if (stored && (await push({ blobs: true }))) return true;
       stored && quickNoteFiles.drop(key);
       return false;
     });
@@ -86,14 +114,14 @@
   //: same retry, the same notice. One held edit per note: the newest words go
   //: out with the `base_hash` of the text the form first opened on, so a change
   //: made elsewhere meanwhile is still refused, not overwritten.
-  function noteEditOutboxAdd(id, body) {
-    const list = noteOutbox();
-    const earlier = list.find((item) => item.edit_id === id);
+  async function noteEditOutboxAdd(id, body, shut = false) {
+    const earlier = noteOutbox().find((item) => item.edit_id === id);
+    //: The one that waits is sealed and not open here: its `base_hash` is not to be had, so the form keeps the words.
+    if (earlier?.shut) return false;
     const held = { ...body, edit_id: id, client_key: earlier?.client_key || `e-${newNoteClientKey()}`, queued_at: Date.now() };
     if (earlier) held.base_hash = earlier.base_hash;
-    const next = list.filter((item) => item !== earlier);
-    next.push(held);
-    const written = writeNoteOutbox(next);
+    const row = await outboxRow(held, shut || Boolean(earlier?.sealed));
+    const written = Boolean(row) && writeNoteOutbox([...noteOutbox().filter((item) => item.client_key !== held.client_key), row]);
     scheduleNoteOutboxFlush();
     return written;
   }
@@ -133,14 +161,18 @@
     if (!noteOutbox().length || !authToken()) return Promise.resolve(0);
     noteOutboxFlushing = (async () => {
       let sent = 0;
+      await openNoteOutbox();
       for (const item of noteOutbox()) {
-        const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, ...payload } = item;
+        const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
+        //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
+        if (shut || (space !== undefined && space !== activeSpaceId() && spaceIsPrivate(space))) continue;
+        const headers = space === undefined || hasFiles || heldReminder ? {} : { "X-Workspace-ID": space };
         let files = [];
         let bytes = null;
         try {
           if (editId) {
             const { client_key: _key, ...edit } = payload;
-            await apiJson(`/entries/${editId}`, { method: "PUT", body: JSON.stringify(edit), silent: true });
+            await apiJson(`/entries/${editId}`, { method: "PUT", body: JSON.stringify(edit), silent: true, headers });
             writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
             sent += 1;
             refreshEntries([editId]).catch(() => {});
@@ -154,7 +186,7 @@
             const urls = await quickNoteFiles.upload(bytes.images, noteIsPrivate(payload));
             payload.content = stripStagedUrls(rewriteStagedUrls(payload.content, urls));
           }
-          const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload), silent: true });
+          const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload), silent: true, headers });
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
           hasFiles && (await quickNoteFiles.drop(item.client_key));
           if (files.length) await uploadStagedFiles(saved.id, files); // `/files`, each offered again if it fails
@@ -167,12 +199,13 @@
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
         } catch (error) {
           if (noteServerGone(error) || error.isLockout || !error.status || error.status >= 500 || error.status === 429) break;
+          if (error.status === 423) continue; // its private space is shut
           //: Answered and refused (a note over the size cap, say): resending
           //: would be refused forever, so the words go back where they can be
           //: fixed, Capture's box, after anything already in it.
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
           hasFiles && quickNoteFiles.drop(item.client_key);
-          returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message);
+          returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message, Boolean(item.sealed));
           if (bytes) quickNoteFiles.toCaptureAgain(bytes);
         }
       }
@@ -188,9 +221,13 @@
     return noteOutboxFlushing;
   }
 
-  function returnNoteToCapture(content, reason) {
+  function returnNoteToCapture(content, reason, shut) {
     const box = $("entry-content");
     if (!box || !content) return;
+    if (shut) { // a private note's words stay one's
+      prefs.set("captureDraftPrivate", true);
+      createNoteSafely.lock.sync($("entry-private"), true);
+    }
     box.value = box.value.trim() ? `${box.value}\n\n${content}` : content;
     box.dispatchEvent(new Event("input", { bubbles: true }));
     toastAction(`A note kept on this device was refused (${reason}). It is back in Capture.`, "Open Capture", () => startNewNote(), { go: { open: "capture" } });
@@ -227,6 +264,7 @@
     const rows = document.createDocumentFragment();
     //: Newest first, as the list is.
     for (const item of held.slice().reverse()) {
+      if (item.shut) item.content = "Private note";
       const li = document.createElement("li");
       li.className = "pending-note";
       li.dataset.pendingKey = item.client_key;
@@ -292,6 +330,7 @@
       const on = button.getAttribute("aria-pressed") !== "true";
       this.sync(button, on);
       if (key) prefs.set(key, on);
+      button.dispatchEvent(new Event("lock-toggled")); // its draft goes into the seal, or out of it
     },
   };
 
@@ -313,7 +352,7 @@
     if (!dialog.open) {
       let draft = "";
       try {
-        draft = prefs.get(QUICK_NOTE_DRAFT_KEY, null) || "";
+        draft = window.keepWords?.read?.(QUICK_NOTE_DRAFT_KEY) || prefs.get(QUICK_NOTE_DRAFT_KEY, null) || "";
       } catch {
         draft = "";
       }
@@ -326,7 +365,7 @@
             ? "Your unsaved words are back."
             : "",
       );
-      createNoteSafely.lock.sync($("quick-note-private"));
+      createNoteSafely.lock.sync($("quick-note-private"), Boolean(window.keepWords?.read?.(QUICK_NOTE_DRAFT_KEY)) || undefined);
       dialog.showModal();
     }
     //: The chips under the box (quickadd.js): a #tag is saved as a tag; a day
@@ -339,9 +378,7 @@
 
   function keepQuickNoteDraft() {
     try {
-      const text = quickNoteBox().value;
-      if (text.trim()) prefs.set(QUICK_NOTE_DRAFT_KEY, text);
-      else prefs.remove(QUICK_NOTE_DRAFT_KEY);
+      prefs.words(QUICK_NOTE_DRAFT_KEY, quickNoteBox().value, noteBoxPrivate($("quick-note-private")));
     } catch {
       // Storage blocked: the words are still in the box while it is open.
     }
@@ -550,6 +587,7 @@
     $("quick-note-save").addEventListener("click", saveQuickNote);
     $("quick-note-more").addEventListener("click", quickNoteToCapture);
     $("quick-note-private").addEventListener("click", (event) => createNoteSafely.lock.flip(event.currentTarget));
+    $("quick-note-private").addEventListener("lock-toggled", keepQuickNoteDraft);
     $("quick-note-close").addEventListener("click", () => $("quick-note").close());
   });
 
@@ -565,6 +603,13 @@
     //: Back on the network the browser knows about (a laptop's wifi), as well
     //: as the server answering again.
     window.addEventListener("online", () => flushNoteOutbox());
+    document.addEventListener("spacechange", () => flushNoteOutbox()); // a private space's go in from there
+    //: Its draft, opened after the dialog was: into the box if that is still empty.
+    document.addEventListener("words-back", ({ detail }) => {
+      if (detail.key !== QUICK_NOTE_DRAFT_KEY || !document.getElementById("quick-note")?.open || quickNoteBox().value) return;
+      quickNoteBox().value = detail.text;
+      if (detail.scope === "vault") createNoteSafely.lock.sync($("quick-note-private"), true);
+    });
     //: A modal dialog is drawn in the top layer, above the lock screen, so a
     //: lock closes Quick note (its words wait in storage, as Capture's draft
     //: does) rather than leaving them readable over it; an unlock sends
@@ -572,8 +617,9 @@
     const lock = $("lock-overlay");
     if (lock) {
       new MutationObserver(() => {
-        if (lock.classList.contains("hidden")) flushNoteOutbox();
-        else $("quick-note").close();
+        if (lock.classList.contains("hidden")) return void flushNoteOutbox();
+        outboxOpen.clear();
+        $("quick-note").close();
       }).observe(lock, { attributes: true, attributeFilter: ["class"] });
     }
     renderNoteOutbox();

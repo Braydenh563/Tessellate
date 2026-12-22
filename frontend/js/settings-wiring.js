@@ -1487,6 +1487,22 @@ function captureCountText(text) {
 //: that cleared it in the pause writes nothing. A pending write also goes when the page is
 //: hidden or closed; nothing pending, nothing written, so a window with an empty box never
 //: removes another window's draft.
+//: **A private note's draft is sealed** (L-general-3722), the title and the tags with it: `prefs.words`.
+const CAPTURE_DRAFT = [["entry-content", "captureDraft"], ["entry-title", "captureDraftTitle"], ["entry-tags", "captureDraftTags"]];
+
+//: Whether what is typed in a note's box will be a private note: its Private button says so (or will, once quick-note.js
+//: has wired it: `kept` is where a draft keeps the choice), or the space is a private one.
+function noteBoxPrivate(button, kept) {
+  if (spacesCache.find((space) => space.id === activeSpaceId())?.is_private) return true;
+  if (button && createNoteSafely.lock) return button.getAttribute("aria-pressed") === "true";
+  return prefs.has(kept) ? prefs.get(kept) === "true" : Boolean(prefsCache?.new_notes_private);
+}
+
+function keepCaptureWords(...ids) {
+  const shut = noteBoxPrivate($("entry-private"), "captureDraftPrivate");
+  for (const [id, key] of CAPTURE_DRAFT) if (!ids.length || ids.includes(id)) prefs.words(key, $(id).value, shut);
+}
+
 onSurface("notes", () => {
   const box = $("entry-content");
   const flush = () => {
@@ -1497,8 +1513,7 @@ onSurface("notes", () => {
     //: back holding three blank lines after a reload, which hid the empty
     //: placeholder). Newlines left behind by a removed image or a stray Enter
     //: must not be kept and restored as if they were writing.
-    if (box.value.trim()) prefs.set("captureDraft", box.value);
-    else prefs.remove("captureDraft");
+    keepCaptureWords("entry-content");
   };
   box.addEventListener("input", () => {
     clearTimeout(box.draftTimer);
@@ -1568,13 +1583,25 @@ onSurface("notes", () => { for (const [id, key] of [["entry-title", "captureDraf
   try {
     field.value ||= prefs.get(key, null) || "";
   } catch {}
-  field.addEventListener("input", () => {
-    try {
-      if (field.value.trim()) prefs.set(key, field.value);
-      else prefs.remove(key);
-    } catch {}
+  field.addEventListener("input", () => keepCaptureWords(id));
+  }
+  //: Private pressed or let go: the draft moves into the seal, or out of it.
+  $("entry-private")?.addEventListener("lock-toggled", () => keepCaptureWords());
+  //: The sealed draft of the last page (kept-words.js opens it): into its box if that is empty, the lock on with it.
+  document.addEventListener("words-back", ({ detail }) => {
+    const [id] = CAPTURE_DRAFT.find((one) => one[1] === detail.key) || [];
+    if (!id || $(id).value.trim()) return;
+    if (detail.scope === "vault") {
+      prefs.set("captureDraftPrivate", true);
+      createNoteSafely.lock?.sync($("entry-private"), true);
+    }
+    $(id).value = detail.text;
+    $(id).dispatchEvent(new Event("input", { bubbles: true }));
+    if (id === "entry-content") $("save-status").textContent = "Restored your unsaved draft.";
   });
-  } });
+  //: A private draft an older version left readable goes into the seal once there is a key.
+  document.addEventListener("words-open", () => noteBoxPrivate($("entry-private"), "captureDraftPrivate") && keepCaptureWords());
+  });
 
 onSurface("notes", () => {
   $("sketch-btn").addEventListener("click", () => openSketch());

@@ -68,7 +68,7 @@
       const at = cursorPosition + inserted.length;
       textarea.setSelectionRange(at, at);
       //: Kept at once, words and bytes: a crash inside the draft's own delay lost the line that names the picture (L-general-3340).
-      prefs.set("captureDraft", textarea.value);
+      keepCaptureWords("entry-content");
       renderCaptureFiles();
       toast(
         files.length === 1
