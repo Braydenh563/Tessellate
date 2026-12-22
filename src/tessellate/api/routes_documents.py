@@ -81,7 +81,7 @@ MAX_AI_EDIT_LOG_PER_DOCUMENT = 20
 SELECTION_EXCERPT_CHARS = 160
 
 
-class DocumentBody(bounds.FromNote):
+class DocumentBody(bounds.NulFree):
     title: str = Field(default="Untitled", min_length=1, max_length=200)
     content: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: A bare extension ("md", "py"), a dotted one or a filename. An unknown
@@ -90,6 +90,7 @@ class DocumentBody(bounds.FromNote):
     file_type: str = Field(default=filetypes.DEFAULT_FILE_TYPE, max_length=40)
     #: Made as a sub-page of this document (D14, `/subpage` and the kebab's New sub-page).
     parent_id: int | None = None
+    from_note_id: int | None = None  #: expanded from: a private note is refused
 
     @field_validator("file_type")
     @classmethod
@@ -570,9 +571,8 @@ def create_document(
     document = document_repo.create(
         session,
         title=body.title.strip() or "Untitled",
-        content=body.content,
+        content=body.content, from_note_id=body.from_note_id,
         file_type=filetypes.normalise(body.file_type),
-        from_note_id=body.from_note_id,
     )
     document.parent_id = parent_id
     log_action(session, "created", "document", document.id, private_space.audit_title(session, document))
