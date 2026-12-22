@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: going into and out of a private chat is one crossfade of the chat pane (the switch, End, New chat on an empty one, and Discard), a second press mid-way wins, and reduced motion changes at once; a phone's head no longer grows 18px, and Discard no longer toasts "Still answering" about the chat it threw away.
+- Chat: a private chat looks like its own place: an emblem headed Off the record, what is not saved and what still is, End private chat, and a quiet dashed composer and marks in both themes.
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

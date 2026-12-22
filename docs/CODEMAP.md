@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10334)
+## Frontend functions (10338)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -522,20 +522,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachLibraryFile` | frontend/js/chat-attach.js:209 |
 | `attachSelectionContext` | frontend/js/chat-attach.js:356 |
 | `attachedNotes` | frontend/js/chat-attach.js:409 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1120 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1121 |
 | `chatDockMoreOpen` | frontend/js/chat-attach.js:875 |
 | `chatLeaveHeld` | frontend/js/chat-attach.js:1026 |
 | `chatTidyTyped` | frontend/js/chat-attach.js:927 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1149 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1150 |
 | `clearSelectionAttachment` | frontend/js/chat-attach.js:380 |
 | `closeChatDockMore` | frontend/js/chat-attach.js:915 |
 | `closeExtractPreview` | frontend/js/chat-attach.js:56 |
 | `closeNotePicker` | frontend/js/chat-attach.js:859 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1094 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1154 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1095 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1155 |
 | `flattenNoteMarkdown` | frontend/js/chat-attach.js:438 |
 | `followupMatches` | frontend/js/chat-attach.js:969 |
-| `newChatConversation` | frontend/js/chat-attach.js:1037 |
+| `newChatConversation` | frontend/js/chat-attach.js:1038 |
 | `noteLabel` | frontend/js/chat-attach.js:415 |
 | `noteNamePlain` | frontend/js/chat-attach.js:479 |
 | `notePickerColumns` | frontend/js/chat-attach.js:719 |
@@ -551,7 +551,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openExtractPreview` | frontend/js/chat-attach.js:22 |
 | `openNotePicker` | frontend/js/chat-attach.js:821 |
 | `plainText` | frontend/js/chat-attach.js:457 |
-| `promptTitle` | frontend/js/chat-attach.js:1138 |
+| `promptTitle` | frontend/js/chat-attach.js:1139 |
 | `releaseChatComposer` | frontend/js/chat-attach.js:987 |
 | `renderAttachments` | frontend/js/chat-attach.js:485 |
 | `renderBoardAttachments` | frontend/js/chat-attach.js:266 |
@@ -562,7 +562,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sendChatMessage` | frontend/js/chat-attach.js:935 |
 | `setActiveChoice` | frontend/js/chat-attach.js:465 |
 | `setNotePickerSource` | frontend/js/chat-attach.js:794 |
-| `syncChatPrivate` | frontend/js/chat-attach.js:1032 |
+| `syncChatPrivate` | frontend/js/chat-attach.js:1033 |
 
 ### frontend/js/sidebar-resize.js (20)
 
@@ -3109,15 +3109,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatWeekStart` | frontend/js/chat-order.js:67 |
 | `sortConversations` | frontend/js/chat-order.js:45 |
 
-### frontend/js/chat-private.js (5)
+### frontend/js/chat-private.js (9)
 
 | Name | File:line |
 |---|---|
-| `chatPrivateEmpty` | frontend/js/chat-private.js:18 |
-| `chatPrivateLeave` | frontend/js/chat-private.js:58 |
-| `chatPrivateRepaint` | frontend/js/chat-private.js:31 |
-| `chatPrivateStart` | frontend/js/chat-private.js:39 |
-| `chatPrivateToggle` | frontend/js/chat-private.js:49 |
+| `chatPrivateEl` | frontend/js/chat-private.js:24 |
+| `chatPrivateEmpty` | frontend/js/chat-private.js:39 |
+| `chatPrivateIcon` | frontend/js/chat-private.js:31 |
+| `chatPrivateLeave` | frontend/js/chat-private.js:130 |
+| `chatPrivateRepaint` | frontend/js/chat-private.js:96 |
+| `chatPrivateShift` | frontend/js/chat-private.js:83 |
+| `chatPrivateStart` | frontend/js/chat-private.js:104 |
+| `chatPrivateToggle` | frontend/js/chat-private.js:117 |
+| `settle` | frontend/js/chat-private.js:77 |
 
 ### frontend/js/chat-steps.js (10)
 
@@ -17309,7 +17313,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/chat-folders-lazy.css | 85 |
 | frontend/css/chat-forks-lazy.css | 75 |
 | frontend/css/chat-order-lazy.css | 20 |
-| frontend/css/chat-private-lazy.css | 18 |
+| frontend/css/chat-private-lazy.css | 137 |
 | frontend/css/chip-bar-lazy.css | 6 |
 | frontend/css/chord-guide-lazy.css | 158 |
 | frontend/css/code-colour-lazy.css | 46 |
@@ -19155,19 +19159,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_lines` | src/tessellate/ai/briefing.py:80 |
-| `_loop` | src/tessellate/ai/briefing.py:172 |
+| `_loop` | src/tessellate/ai/briefing.py:178 |
 | `_on_schedule` | src/tessellate/ai/briefing.py:47 |
-| `asked` | src/tessellate/ai/briefing.py:116 |
-| `compose` | src/tessellate/ai/briefing.py:127 |
-| `config_now` | src/tessellate/ai/briefing.py:182 |
-| `configure` | src/tessellate/ai/briefing.py:201 |
+| `asked` | src/tessellate/ai/briefing.py:122 |
+| `compose` | src/tessellate/ai/briefing.py:133 |
+| `config_now` | src/tessellate/ai/briefing.py:188 |
+| `configure` | src/tessellate/ai/briefing.py:207 |
 | `due_slot` | src/tessellate/ai/briefing.py:67 |
 | `latest_slot` | src/tessellate/ai/briefing.py:55 |
-| `on_request` | src/tessellate/ai/briefing.py:122 |
+| `on_request` | src/tessellate/ai/briefing.py:128 |
 | `parse_time` | src/tessellate/ai/briefing.py:38 |
-| `start` | src/tessellate/ai/briefing.py:189 |
-| `stop` | src/tessellate/ai/briefing.py:209 |
-| `write_if_due` | src/tessellate/ai/briefing.py:134 |
+| `start` | src/tessellate/ai/briefing.py:195 |
+| `stop` | src/tessellate/ai/briefing.py:215 |
+| `write_if_due` | src/tessellate/ai/briefing.py:140 |
 
 ### src/tessellate/ai/budget.py (6)
 
@@ -27221,7 +27225,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `kind` | src/tessellate/ai/review_words.py:26 |
+| `kind` | src/tessellate/ai/review_words.py:29 |
 
 ### src/tessellate/ai/run_query.py (26)
 
@@ -40087,7 +40091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32616)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43694,7 +43698,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_card_comments_204.py | 5 |
 | tests/test_private_chat.py | 8 |
 | tests/test_private_chat_tools.py | 17 |
-| tests/test_private_chat_ui.py | 7 |
+| tests/test_private_chat_ui.py | 10 |
 | tests/test_private_derived_l1010.py | 2 |
 | tests/test_private_excerpt_l609.py | 6 |
 | tests/test_private_excerpt_writers_l665.py | 13 |
@@ -44980,6 +44984,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_webview2_detection.py | 8 |
 | tests/test_wedged_comma_1221.py | 3 |
 | tests/test_week_review_paths.py | 1 |
+| tests/test_weekly_brief_1222.py | 6 |
 | tests/test_welcome_footer_one_row_ui5.py | 2 |
 | tests/test_wheel_touch_passive.py | 2 |
 | tests/test_when.py | 37 |
