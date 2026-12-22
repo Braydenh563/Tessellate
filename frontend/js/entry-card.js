@@ -466,7 +466,9 @@
     }
     //: GRAPH_PLAN KG4: the note's properties, a quiet table under its title
     //: (the `---` block in its text, which the body below leaves out).
-    const props = Object.entries(entry.properties || {});
+    //: A meeting's When line says its date and people, and its chip says the type.
+    const glance = meetingGlance(entry);
+    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees)$/.test(key)));
     if (props.length) {
       const table = document.createElement("dl");
       table.className = "note-props";
@@ -505,7 +507,6 @@
       .split("\n")
       .filter((line) => line.trim() && !/^\s*!?\[[^\]]*\]\([^)]*\)\s*$/.test(line))
       .join("\n");
-    const glance = meetingGlance(entry);
     //: A row holding only a preview (`content_truncated`) is long by definition: there is more behind it.
     const isLong = !glance && (
       entry.content_truncated ||

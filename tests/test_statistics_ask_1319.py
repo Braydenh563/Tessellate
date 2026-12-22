@@ -250,3 +250,50 @@ def test_the_week_summary_names_a_tag_used_three_times(seeded):
         seeded.add(Entry(content="one two three", tags=json.dumps(["garden"]), created_at=_day(10, day)))
     seeded.commit()
     assert "Most used tag: garden (3 notes)" in _ask(seeded, "summarise my week").text
+
+
+@pytest.mark.parametrize(
+    "now, question, said",
+    [
+        (datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc), "how many notes did I write this month", "December 2026"),
+        (datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc), "how many notes did I write in December", "December 2026"),
+        (datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc), "how many notes did I write last December", "December 2025"),
+        (datetime(2027, 1, 5, 15, 0, tzinfo=timezone.utc), "how many notes did I write last month", "December 2026"),
+    ],
+)
+def test_december_is_counted_not_a_server_error(seeded, now, question, said):
+    """Audit b3 and c3: `_next_month` asked for month 13 on every December question."""
+    answer = stats_ask.ask(question, seeded, now, USAGE)
+    assert answer.kind == "month-count" and said in answer.text
+
+
+def test_missed_reminders_are_the_overdue_ones(seeded):
+    """Audit c3: "did I miss any reminders" answered with how many are open."""
+    seeded.add(Reminder(text="later", due_at=datetime(2026, 10, 20, 9, 0, tzinfo=timezone.utc)))
+    seeded.commit()
+    for question in ("did I miss any reminders", "how many reminders did I miss", "do I have overdue reminders"):
+        answer = _ask(seeded, question)
+        assert answer.kind == "reminder-count" and answer.facts[0]["count"] == 0, (question, answer.text)
+        assert "no overdue reminders" in answer.text
+    seeded.add(Reminder(text="Ring the tiler", due_at=datetime(2026, 10, 1, 9, 0, tzinfo=timezone.utc)))
+    seeded.commit()
+    answer = _ask(seeded, "did I miss any reminders")
+    assert answer.text == "You have 1 overdue reminder.", answer.text
+
+
+def test_a_words_question_for_a_period_counts_words(seeded):
+    """Audit a3 and b3: "how many words did I write this week" said a number of notes."""
+    for question in ("how many words did I write this week", "how many words have I written this week"):
+        answer = _ask(seeded, question)
+        #: Two notes this week (12 and 13 October), three words each.
+        assert "6 words" in answer.text and "2 notes" in answer.text, (question, answer.text)
+
+
+def test_no_internal_key_and_thousands_are_separated(seeded):
+    """Audit a3: "home:tab:graph (7)" and "1033 words" beside the table's "1,033"."""
+    usage = {"features": [{"name": "tab:documents", "count": 1100}, {"name": "home:tab:graph", "count": 7}]}
+    text = stats_ask.ask("what do I use most", seeded, NOW, usage).text
+    assert "1,100" in text and ":" not in text.split("most", 1)[1], text
+    seeded.add(Entry(content="word " * 1200, created_at=_day(10, 13)))
+    seeded.commit()
+    assert "1,212 words" in _ask(seeded, "summarise my month").text

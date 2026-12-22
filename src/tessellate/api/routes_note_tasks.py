@@ -13,12 +13,16 @@ when the reminder is completed.
 
 from __future__ import annotations
 
+from datetime import timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import promises_read
 from tessellate.api.edit_conflicts import one_save_at_a_time
 from tessellate.api.schemas import EntryUpdate
+from tessellate.core import config, deps
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, manager_text, private_space, task_lines
@@ -38,6 +42,8 @@ def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
         if reminder is not None and not task["done"]:
             task["reminder_id"] = reminder.id
             task["due_at"] = reminder.due_at.isoformat()
+        elif reminder is None and not task["done"]:
+            _day_in_words(task, entry)
     parked = task_lines.SOMEDAY_TAG in manager.entry_tags(entry)
     return {
         "entry_id": entry.id,
@@ -46,6 +52,16 @@ def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
         "counts": task_lines.counts(tasks, parked),
         "tasks": tasks,
     }
+
+
+def _day_in_words(task: dict, entry: Entry) -> None:
+    """"by Friday" in a task's words is its due day, read on the note's own day
+    as Promises reads it (audit b3)."""
+    made = entry.created_at
+    made = made if made.tzinfo else made.replace(tzinfo=timezone.utc)
+    day = promises_read.timed(task["text"], made.astimezone(config.user_now(deps.get_config()).tzinfo))[1]
+    if day is not None:
+        task["due_day"] = day.isoformat()
 
 
 def _due_by_words(session: Session, entry_ids: list[int]) -> dict[int, dict[str, object]]:

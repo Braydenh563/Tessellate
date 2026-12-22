@@ -293,7 +293,7 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     #: the day's, so the window is taken out before looking (L-world-class-937).
     bare = re.sub(re.escape(window[2].lower()) + r"\W*$", "", text) if window else text
     if window is not None and not _SUBJECT_AFTER.search(bare):
-        return _recent_count(session, window)
+        return _recent_words(session, window) if _WORDS_ASKED.search(text) else _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
         return _note_count(session)
     return None
@@ -792,6 +792,25 @@ def _recent_count(session: Session, window: tuple[datetime, datetime, str]) -> S
         "recent-count",
         f"You {'wrote' if over else 'have written'} {_plural(total, 'note')} {words}.",
         [{"label": words, "count": total, "source": f"created{_at(window)}"}],
+    )
+
+
+#: "how many words did I write this week" asks for words; "notes with the word" does not.
+_WORDS_ASKED = re.compile(r"\bhow many words\b|\bword ?count\b|\bwords (?:did|have) (?:i|we)\b")
+
+
+def _recent_words(session: Session, window: tuple[datetime, datetime, str]) -> StatAnswer:
+    """Words in the notes made in the window: the figure the Statistics table's row shows."""
+    start, end, words = window
+    texts = session.scalars(
+        _visible(select(Entry.content).where(Entry.created_at >= start, Entry.created_at <= end))
+    ).all()
+    total = sum(_words(text) for text in texts)
+    over = end.date() < _now().date()
+    return StatAnswer(
+        "recent-words",
+        f"You {'wrote' if over else 'have written'} {total:,} word{'' if total == 1 else 's'} in {_plural(len(texts), 'note')} {words}.",
+        [{"label": words, "count": total}, {"label": "notes", "count": len(texts), "source": f"created{_at(window)}"}],
     )
 
 

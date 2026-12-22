@@ -237,9 +237,11 @@
           const binned = meetingBinPair("note", made.id);
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: Straight into the note: the meeting is where the writing happens.
-          flashEntry(made.id);
+          await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
-          openNoteEditor(made.id);
+          await openNoteEditor(made.id);
+          //: After the editor's own focus frame, which was asked for first.
+          requestAnimationFrame(() => meetingCaretUnderNotes(made.id));
           toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
@@ -264,6 +266,14 @@
         requestAnimationFrame(() => titleInput.focus());
       },
     });
+  }
+
+  //: A meeting is written under Notes, so the caret starts on that empty line.
+  function meetingCaretUnderNotes(entryId) {
+    const box = noteRowFor(entryId)?.querySelector("textarea");
+    const surface = noteSurfaceIfAny(box) || box;
+    const at = surface?.value.indexOf("## Notes\n\n") ?? -1;
+    if (at >= 0) surface.setSelectionRange(at + 10, at + 10);
   }
 
   //: An action item's row: the box (done or not), the task and its owner, and
