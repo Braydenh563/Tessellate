@@ -698,6 +698,9 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         #: or was answered no): off by choice, never shown as an error
         #: (audit 1030 Y2).
         "semantic_off": bool(getattr(embeddings, "awaiting_consent", False)) or (manager.embedding_backend() != "ollama" and bundled.switched_off("semantic")),
+        #: It came with the app and was turned off in Settings, Packages: nothing
+        #: to install or allow, only to turn on again.
+        "semantic_turned_off": bundled.switched_off("semantic"),
         #: Set when the old engine's copy of the model is on this computer:
         #: the one-time question then says the engine moved (semantic-notice.js).
         #: Read only while the question is open: it is a folder listing.

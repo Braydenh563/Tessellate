@@ -1,4 +1,6 @@
-"""The frozen smoke's meaning-search check (LEDGER 2900), against canned answers:
+"""Source text: the workflow that runs the smoke is a file only GitHub executes.
+
+The frozen smoke's meaning-search check (LEDGER 2900), against canned answers:
 the real one runs on the built app with no network (release.yml, package-check.yml)."""
 
 from __future__ import annotations

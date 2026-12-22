@@ -162,8 +162,9 @@ def test_turning_it_off_drops_a_loaded_model(served):
 
 
 def test_only_a_bundled_row_can_be_turned_off(app_state, client):
-    assert client.post("/extras/semantic/bundled", json={"on": False}).status_code == 400
-    assert client.post("/extras/nothing/bundled", json={"on": False}).status_code == 400
+    for name in ("semantic", "nothing"):
+        answer = client.post(f"/extras/{name}/bundled", json={"on": False})
+        assert answer.status_code == 400
     assert deps.get_config().get_preference("bundled_off", []) == []
 
 

@@ -644,7 +644,7 @@ EXTRAS: tuple[Extra, ...] = (
         label="Speech detection, model (Silero VAD)",
         short_label="Speech detection model",
         enables="The small model that tells speech from silence and noise. It is read from this "
-        "computer's data folder; nothing is sent anywhere after the download.",
+        "computer; nothing is sent anywhere.",
         packages=(f"Silero VAD {VAD_PIN.version}",),
         module="",
         size="~2.2 MB download",

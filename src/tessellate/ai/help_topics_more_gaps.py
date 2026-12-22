@@ -416,3 +416,25 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["adapt"] = {"title": "Adapt to me", "path": "Settings, Adapt to me"}
+
+GAPS_TOPICS.append(
+    {
+        "id": "app-packages",
+        "keywords": (
+            "comes with the app", "came with the app", "turn off search by meaning", "newer version of a package",
+            "newer model", "update the model", "update bge small", "bundled model", "offline from the first launch",
+        ),
+        "body": (
+            "The installer carries search by meaning (the BGE Small model and ONNX Runtime) and speech detection, so both "
+            "work offline from the first launch with nothing to download. In Settings, Packages their rows say Comes with "
+            "the app, with version, size and licence. A row's ⋮ has Turn off (nothing is removed; Turn on brings it back, "
+            "and each has an Undo); Check for a newer version, which asks this project's page on GitHub only when you "
+            "press it and never while the Offline lock is on; Choose another model, for search; Download again, for the "
+            "speech model; and Remove your own copy, if you fetched one. A newer model is checked before it is used, the "
+            "one that came with the app stays, and your notes don't need indexing again. ONNX Runtime itself arrives with "
+            "an app update. A copy run from source has none of this: there the same rows have Install."
+        ),
+        "badge": {"label": "Packages", "section": "extras"},
+    }
+)
+GAPS_META["app-packages"] = {"title": "What comes with the app", "path": "Settings, Packages"}

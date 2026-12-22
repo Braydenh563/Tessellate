@@ -515,6 +515,7 @@ class InstallState:
     #: its package missing) rather than a person pressing Install, so the
     #: interface can say so and offer "Don't install" (routes_tasks, `auto`).
     auto: bool = False
+    landed: Callable[[], None] | None = None  # see `start`
 
 
 #: One at a time, process-wide. Two pips against one environment is a way to
@@ -1352,6 +1353,8 @@ def _run_download_install(extra: Extra, reinstall: bool = False) -> None:
     downloads afresh and replaces the folder whole."""
     try:
         extra_downloads.install(extra, _state)
+        if _state.landed is not None:
+            _state.landed()
         _state.outcome = "completed"
         _state.step = f"{extra.label} installed. It works now, offline."
     except extra_downloads.DownloadFailed as exc:
@@ -1409,7 +1412,7 @@ def _claim(extra: Extra, step: str) -> None:
     _state.log = []
     _state.started = time.time()
     _state.cancelled = False
-    _state.auto = False
+    _state.auto, _state.landed = False, None
 
 
 def _busy() -> bool:
@@ -1446,7 +1449,9 @@ def _run_single(worker, extra: Extra, *args: object) -> None:  # noqa: ANN001
         _forget_footprints()
 
 
-def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[bool, str]:
+def start(
+    extra_id: str, reinstall: bool = False, auto: bool = False, newer: Extra | None = None, landed: Callable[[], None] | None = None
+) -> tuple[bool, str]:
     """Begin an install. Returns (started, message).
 
     Never raises on a bad id, the id comes from a request, and an unknown one
@@ -1455,10 +1460,13 @@ def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[b
     `reinstall` is the escape hatch for the state this cannot detect: the module
     imports, so the app reports it installed, and it does not actually work.
     Detection is `find_spec`, which answers "is it there", not "is it sound".
-    """
-    extra = EXTRAS_BY_ID.get(extra_id)
+
+    `newer` is the same entry at a later pin, never a caller's (`bundled_updates`);
+    `landed` runs once its files matched their hashes."""
+    extra = newer or EXTRAS_BY_ID.get(extra_id)
     if extra is None:
         return False, "No such extra."
+    extra = newer or bundled_extras.current(extra)
     refused = _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
     if refused:
         return False, refused
@@ -1469,7 +1477,7 @@ def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[b
         if is_installed(extra) and not reinstall:
             return False, f"{extra.label} is already installed."
         _claim(extra, "starting pip…" if extra.kind == "pip" else "Starting the download…")
-        _state.auto = auto
+        _state.auto, _state.landed = auto, landed
     worker = _run_download_install if extra.kind == "download" else _run_install
     _dispatch(_run_single, worker, extra, reinstall, name=extra.label)
     return True, f"{'Reinstalling' if reinstall else 'Installing'} {extra.label}."
@@ -1870,6 +1878,7 @@ def download_ready(extra_id: str) -> Path | None:
     imports anything to find out. Here rather than in `extra_downloads` so
     that module never imports this one (CodeQL 429 to 431: an import cycle)."""
     extra = EXTRAS_BY_ID.get(extra_id)
+    extra = bundled_extras.current(extra) if extra is not None else None
     if extra is None or extra.kind != "download" or not extra_downloads.is_installed(extra):
         return None
     return extra_downloads.folder(extra)

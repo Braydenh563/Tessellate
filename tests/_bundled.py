@@ -7,7 +7,7 @@ import importlib.util
 from importlib.machinery import ModuleSpec
 from pathlib import Path
 
-from tessellate.core import bundled
+from tessellate.core import bundled, egress
 
 
 def lay_out(monkeypatch, root: Path, *, models: tuple[str, ...] = ("bge-small", "silero-vad")) -> Path:  # noqa: ANN001
@@ -20,6 +20,9 @@ def lay_out(monkeypatch, root: Path, *, models: tuple[str, ...] = ("bge-small", 
             with (folder / pin.folder / item.name).open("wb") as handle:
                 handle.truncate(item.size)
     monkeypatch.setenv(bundled.FOLDER_ENV, str(folder))
+    #: An app that starts with the Offline lock on turns it on for the whole
+    #: process; put back at the end, or the next test in this worker is offline.
+    monkeypatch.setitem(egress._lock_state, "on", False)
     real = importlib.util.find_spec
 
     def find_spec(name, package=None):  # noqa: ANN001, ANN202

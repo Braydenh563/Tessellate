@@ -1,4 +1,6 @@
-"""What the builds carry (LEDGER 2900): the engine whole, the models fetched and
+"""Source text: a build recipe (spec, workflow, installer script) runs only on a build machine.
+
+What the builds carry (LEDGER 2900): the engine whole, the models fetched and
 checked, the notices beside them. The specs are read as text and the collector is
 run on stand-in packages; the real build is packaging/frozen_smoke.py's to prove."""
 

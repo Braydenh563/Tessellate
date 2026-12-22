@@ -11,6 +11,7 @@ import logging
 import re
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from importlib import metadata
 from pathlib import Path
 
@@ -28,6 +29,19 @@ _ENGINE_FOLDERS = {
     "vad": ("onnxruntime",),
 }
 _LICENCES = {"semantic": "MIT and Apache-2.0", "vad": "MIT"}
+
+
+def current(extra):  # noqa: ANN001, ANN201
+    """A row's entry at the version in use: the newer speech model the person took
+    with Check for a newer version, else the one this app was built with."""
+    newer = bundled.adopted(bundled.model_for_extra(extra.id)) if bundled.model_for_extra(extra.id) else None
+    return at_pin(extra, newer) if newer is not None else extra
+
+
+def at_pin(extra, pin: bundled.Pin):  # noqa: ANN001, ANN201
+    item = pin.files[0]
+    download = replace(extra.downloads[0], url=pin.url(item), sha256=item.sha256, size=item.size)
+    return replace(extra, version=pin.marker, downloads=(download,))
 
 
 def _own_packages(extra, target: Path | None) -> bool:  # noqa: ANN001
@@ -90,8 +104,11 @@ def _engine_home() -> Path | None:
 def footprint(extra) -> tuple[str, int | None]:  # noqa: ANN001
     """(version, bytes) of what came with the app: the pinned version and the
     files themselves."""
-    pinned = bundled.pins().get(bundled.model_for_extra(extra.id))
-    if pinned is not None:
+    model = bundled.model_for_extra(extra.id)
+    if model:
+        newer = bundled.adopted(model)
+        taken = newer is not None and extra_downloads.is_installed(at_pin(extra, newer))
+        pinned = newer if taken else bundled.pins()[model]
         return pinned.version, pinned.size
     home, runtime = _engine_home(), bundled.runtime()
     total = sum(_folder_bytes(home / name) for name in _ENGINE_FOLDERS[extra.id]) if home else 0

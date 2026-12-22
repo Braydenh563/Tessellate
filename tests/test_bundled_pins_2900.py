@@ -1,4 +1,6 @@
-"""The models that come with the app (LEDGER 2900): one pins file, the build-time
+"""Source text: the licence notices and the git ignore are files with no behaviour to call.
+
+The models that come with the app (LEDGER 2900): one pins file, the build-time
 fetch that is checked against it, and where the app looks for what was bundled.
 
 The transport is a fake throughout: no test here reaches the network."""

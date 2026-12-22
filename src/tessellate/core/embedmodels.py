@@ -38,7 +38,7 @@ import shutil
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from tessellate.core import bundled, egress
@@ -176,6 +176,8 @@ class DownloadState:
     #: The app began this one itself because the files on disk were
     #: incomplete (`repair`), so the row says "Repairing", not "Downloading".
     repair: bool = False
+    #: What to do once a newer version's files have all matched (`start_newer`).
+    landed: Callable[[], None] | None = None
 
 
 _state = DownloadState()
@@ -228,12 +230,18 @@ def _typed_build(repo: str) -> OnnxBuild:
     return OnnxBuild(repo, model_file, (f"{model_file}_data",) if split else ())
 
 
+def at_pin(build: OnnxBuild, pin: bundled.Pin) -> OnnxBuild:
+    """`build` at a newer commit of the same repository, every file checked."""
+    return replace(build, revision=pin.revision, sha256=tuple((item.name, item.sha256) for item in pin.files))
+
+
 def build_for(repo: str) -> OnnxBuild:
     """The ONNX build a built-in model runs from: the catalogue's, or a typed
     repo's own files."""
     entry = EMBED_MODELS_BY_REPO.get(repo)
     if entry is not None and entry.onnx is not None:
-        return entry.onnx
+        newer = bundled.adopted(bundled.SEARCH_MODEL) if entry.id == bundled.SEARCH_MODEL else None
+        return at_pin(entry.onnx, newer) if newer is not None else entry.onnx
     return _typed_build(repo)
 
 
@@ -788,6 +796,11 @@ def _run_download(model: EmbedModel) -> None:
                     _state.outcome = "failed"
                     _state.step = problem
                     return
+                if _state.landed is not None:
+                    _state.landed()
+                    _state.outcome = "completed"
+                    _state.step = f"The newer {model.label} is in use. Your notes don't need indexing again."
+                    return
                 _state.outcome = "completed"
                 _state.step = (
                     f"{model.label} is on this machine. Pick it under Embedding "
@@ -872,10 +885,19 @@ def start(model_id: str) -> tuple[bool, str]:
             "arrives with “Search by meaning” in Settings, Packages. Install "
             "that first."
         )
-    return _begin_download(model)
+    return _begin_download(replace(model, onnx=build_for(model.repo)))
 
 
-def _begin_download(model: EmbedModel, repair: bool = False) -> tuple[bool, str]:
+def start_newer(pin: bundled.Pin, landed: Callable[[], None]) -> tuple[bool, str]:
+    """Fetch the search model at a newer pin; `landed` runs once every file matched
+    its hash, before anything reads the new copy."""
+    model = EMBED_MODELS_BY_ID[pin.id]
+    return _begin_download(replace(model, onnx=at_pin(model.onnx, pin)), landed=landed)
+
+
+def _begin_download(
+    model: EmbedModel, repair: bool = False, landed: Callable[[], None] | None = None
+) -> tuple[bool, str]:
     with _lock:
         if _state.running:
             return False, "Another model is already downloading."
@@ -888,6 +910,7 @@ def _begin_download(model: EmbedModel, repair: bool = False) -> tuple[bool, str]
         _state.log = []
         _state.started = time.time()
         _state.cancel_requested = False
+        _state.landed = landed
     _spawn_download(model)
     return True, f"{repair_title(model.label) if repair else 'Downloading ' + model.label}."
 

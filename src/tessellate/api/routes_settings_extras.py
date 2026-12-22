@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from tessellate.core import bundled_extras, deps, embedmodels, extras
+from tessellate.core import bundled_extras, bundled_updates, deps, egress, embedmodels, extras
 from tessellate.api import settings_apply
 from tessellate.api.this_computer import this_computer_only
 
@@ -42,6 +42,8 @@ def list_extras() -> dict:
         "outcome": state.outcome,
         "log": list(state.log),
         "bulk": bulk,
+        #: What needs the internet is greyed with the reason while it is on.
+        "offline_lock": egress.offline_lock(),
     }
 
 
@@ -101,6 +103,38 @@ def switch_bundled_extra(extra_id: str, body: BundledBody) -> dict:
         settings_apply.search_by_meaning_switched(body.on)
     label = extras.EXTRAS_BY_ID[extra_id].label
     return {"on": body.on, "message": f"{label} is {'on' if body.on else 'off'}."}
+
+
+def _newer(extra_id: str, act):  # noqa: ANN001, ANN202
+    """Run a check or an update, with each way it can be refused as a sentence."""
+    if not bundled_updates.offered(extra_id):
+        raise HTTPException(status_code=400, detail="That package didn't come with the app.")
+    try:
+        return act()
+    except egress.OfflineLockError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Offline lock is on: checking for a newer version needs the internet. Turn it off in Settings, Privacy.",
+        ) from exc
+    except bundled_updates.Unavailable as exc:
+        raise HTTPException(status_code=502, detail=bundled_updates.UNREADABLE) from exc
+
+
+@router.get("/extras/{extra_id}/newer", dependencies=[Depends(this_computer_only)])
+def check_newer_bundled(extra_id: str) -> dict:
+    """Ask the project whether it has published a newer version of a package that
+    came with the app. Runs only when a person presses the button."""
+    return _newer(extra_id, lambda: bundled_updates.check(extra_id)).as_dict()
+
+
+@router.post("/extras/{extra_id}/newer", dependencies=[Depends(this_computer_only)])
+def take_newer_bundled(extra_id: str) -> dict:
+    """Fetch the newer version the check above offered, checked against its hash
+    before the app reads it."""
+    started, message = _newer(
+        extra_id, lambda: bundled_updates.take(extra_id, lambda: deps.get_embeddings().drop_model())
+    )
+    return {"started": started, "message": message}
 
 
 # --- embedding models ---------------------------------------------------------

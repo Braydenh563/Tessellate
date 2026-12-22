@@ -86,6 +86,11 @@ class Pin:
         return next(item for item in self.files if item.name == name)
 
     @property
+    def marker(self) -> str:
+        """The version a downloaded copy is filed under: "silero-v6.3-63d4a2a"."""
+        return f"{self.id.split('-')[0]}-{self.version}-{self.revision[:7]}"
+
+    @property
     def size(self) -> int:
         return sum(item.size for item in self.files)
 
@@ -152,6 +157,53 @@ def _shipped() -> dict:
 def pins() -> dict[str, Pin]:
     """The pins this version of the app was built with."""
     return parse_pins(_shipped())
+
+
+#: Which newer copies the person fetched with Check for a newer version, in the
+#: data folder. Written by `adopt`, only after the files' hashes matched.
+UPDATES_FILE = "bundled-updates.json"
+
+
+def _updates_path() -> Path:
+    from tessellate.core.config import ConfigManager
+
+    return ConfigManager().data_dir / UPDATES_FILE
+
+
+def same_origin(newer: Pin, pin: Pin) -> bool:
+    """Whether two pins are one model from one place: a pin read from outside the
+    app may move a model to a later commit, never to another repository."""
+    return (newer.id, newer.host, newer.source, newer.folder) == (pin.id, pin.host, pin.source, pin.folder)
+
+
+def same_files(newer: Pin, pin: Pin) -> bool:
+    return {(item.name, item.path) for item in newer.files} == {(item.name, item.path) for item in pin.files}
+
+
+def adopted(pin_id: str) -> Pin | None:
+    """The newer pin the person took for this model, or None. An app whose own pin
+    is as late or later wins, so an app update is never held back by an old one."""
+    shipped = pins().get(pin_id)
+    try:
+        newer = parse_pins(json.loads(_updates_path().read_text(encoding="utf-8"))).get(pin_id)
+    except (OSError, ValueError):
+        return None
+    if shipped is None or newer is None or newer.pinned_on <= shipped.pinned_on:
+        return None
+    return newer if same_origin(newer, shipped) and same_files(newer, shipped) else None
+
+
+def adopt(raw: dict) -> None:
+    """Remember one checked pin, as the project published it."""
+    path = _updates_path()
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))["models"]
+        kept = [item for item in saved if isinstance(item, dict) and item.get("id") != raw["id"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        kept = []
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps({"models": [*kept, raw]}, indent=2), encoding="utf-8")
+    part.replace(path)
 
 
 def runtime() -> dict:

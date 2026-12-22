@@ -27,7 +27,7 @@ NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
 
 #: From the one pins file: this model also comes with the app (LEDGER 2900).
 VAD_PIN = bundled.pins()[bundled.SPEECH_MODEL]
-VAD_MODEL_VERSION = f"silero-{VAD_PIN.version}-{VAD_PIN.revision[:7]}"
+VAD_MODEL_VERSION = VAD_PIN.marker
 
 
 @dataclass(frozen=True)
