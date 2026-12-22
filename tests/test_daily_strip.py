@@ -58,8 +58,8 @@ def test_the_strip_reads_the_endpoint_written_for_it():
     assert "timelineDayPages(first, end)" in body
     assert "/entries/daily?through=${end}&days=${span}" in _function(TIMELINE, "async function timelineDayPages(")
     assert "TIMELINE_STRIP_DAYS = 7" in TIMELINE
-    # The window never passes today, and Today brings it home.
-    assert '$("timeline-days-later").disabled = end >= today' in body
+    # The window ends at the last day with something on it, today at the least (L-general-4722), and Today brings it home.
+    assert '$("timeline-days-later").disabled = end >= last' in body
     assert "timelineStripEnd = null" in TIMELINE[TIMELINE.index('$("timeline-jump-today")') :]
 
 
@@ -86,13 +86,13 @@ def test_the_guide_and_the_timeline_help_name_the_strip():
 
 def test_the_month_popover_is_the_popover_shell_with_a_roving_grid():
     """D6's overflow: the month label opens a calendar on the popover shell
-    (`wireHelpPopover`), days after today are not offered, a picked day moves
+    (`wireHelpPopover`), days after the last one with something on it are not offered, a picked day moves
     the strip and writes nothing, and the arrow keys walk the grid."""
     assert 'id="timeline-month-btn"' in HTML and 'aria-haspopup="dialog"' in HTML
     assert 'id="timeline-month-pop"' in HTML
     assert "wireHelpPopover(button, pop)" in TIMELINE
     day = _function(TIMELINE, "function renderTimelineMonthPop(")
-    assert "button.disabled = key > today" in day
+    assert "button.disabled = key > timelineMonth.last()" in day
     assert "POST" not in day and "method:" not in day
     jump = _function(TIMELINE, "function timelineJumpToDay(")
     assert "openDayPage" not in jump and "closeHelpPopovers()" in jump

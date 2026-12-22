@@ -6834,6 +6834,7 @@ PANEL_FIXED_JS = {
     "settings-controls-maintenance.js": "an anchored control overlay",
     "whiteboard-map-more.js": "a topic's audio player, an anchored popover",
     "whiteboard-map-stamps.js": "the affinity sort's confirm card (head from `dialogHead`), fixed like every confirm",
+    "timeline-cal-blocks.js": "the calendar's card for a reminder or event (head from `popoverHead`), an anchored popover",
     "menus-help.js": "the help card every script's '?' is built by (`helpCard`), an anchored popover",
     "sheets-selects.js": "the select popup",
     "skills.js": "an anchored panel",

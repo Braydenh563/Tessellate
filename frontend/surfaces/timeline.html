@@ -54,13 +54,13 @@
  at once. Switching is a repaint, not a reload. The old grid/line
  pair went with the grid view; this is the same control with the
  two views that earn a place. -->
-          <div class="seg seg-compact timeline-view-seg" id="timeline-view-seg" role="group" aria-label="Feed, table or calendar">
+          <div class="seg seg-compact timeline-view-seg" id="timeline-view-seg" data-dock-keep="1" role="group" aria-label="Feed, table or calendar">
             <button type="button" class="icon-only active" id="timeline-view-feed" data-timeline-view="feed" data-word="Feed" title="Feed: newest first, grouped by date" aria-label="Feed view"><i class="ph ph-list-dashes" aria-hidden="true"></i></button>
             <button type="button" class="icon-only" id="timeline-view-table" data-timeline-view="table" data-word="Table" title="Table: every column, sortable" aria-label="Table view"><i class="ph ph-table" aria-hidden="true"></i></button>
             <button type="button" class="icon-only" id="timeline-view-calendar" data-timeline-view="calendar" data-word="Calendar" title="Calendar: a month, a week or a day" aria-label="Calendar view"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
           </div>
           <details class="doc-dock-menu dock-menu" id="timeline-options-menu">
-            <summary class="ghost small doc-dock-menu-btn" title="Timeline options"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Options <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+            <summary class="ghost small doc-dock-menu-btn" title="Timeline options" aria-label="Options"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> <span class="timeline-options-word">Options</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-options" role="group" aria-label="Timeline display options">
               <div class="dock-menu-section timeline-scale-group" id="timeline-scale-group">
                 <label class="muted dock-menu-label" for="timeline-scale">Bucket by</label>

@@ -290,6 +290,134 @@
   min-height: calc(var(--cal-hour) * 4); /* four hour rows */
   overflow-y: auto;
 }
+/* **A day's timed rows are one layer over its hours** (timeline-cal-blocks.js): a block's top and height are its times,
+   an hour being a row and the gap under it. The layer takes no press of its own, so the ground between two blocks is
+   still the hour's; while something is dragged the blocks take none either, and the hour under one is where it drops. */
+.timeline-cal-hours {
+  position: relative;
+  grid-template-rows: repeat(24, var(--cal-hour));
+}
+.timeline-cal-layer {
+  position: absolute;
+  inset: 0;
+  grid-column: var(--column) / calc(var(--column) + 1);
+  grid-row: 1 / 25;
+  pointer-events: none;
+}
+.timeline-cal-layer .ghost.small.timeline-cal-block {
+  position: absolute;
+  top: calc(var(--at) * (var(--cal-hour) + var(--space-1)));
+  left: calc(var(--lane) * 100% / var(--lanes));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  width: calc(100% / var(--lanes) - 2px);
+  height: max(var(--cal-row), calc(var(--long) * (var(--cal-hour) + var(--space-1)) - var(--space-1)));
+  min-height: var(--cal-row);
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--modal-bg-opaque);
+  border-radius: var(--radius-sm);
+  /* Its tint over a solid ground: the hour lines are behind the block, not through it. */
+  background-color: var(--modal-bg-opaque);
+  background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.timeline-calendar[data-dragging] .timeline-cal-layer .timeline-cal-block {
+  pointer-events: none;
+}
+.timeline-cal-layer .ghost.small.timeline-cal-block.is-short {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 0;
+}
+.timeline-cal-layer .ghost.small.timeline-cal-block:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+.timeline-cal-layer .ghost.small.timeline-cal-block:is(.is-note, .is-meeting, .timeline-cal-more) {
+  background-image: linear-gradient(var(--surface-2), var(--surface-2));
+}
+.timeline-cal-layer .ghost.small.timeline-cal-block:is(:hover, :focus-visible) {
+  background-image: linear-gradient(var(--ghost-btn-bg-hover), var(--ghost-btn-bg-hover));
+}
+.timeline-cal-layer .ghost.small.timeline-cal-block.is-repeat {
+  background-image: none;
+}
+.timeline-cal-blockname,
+.timeline-cal-blockwhen {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timeline-cal-blockname {
+  flex: 0 1 auto;
+}
+.timeline-cal-blockwhen {
+  color: var(--muted);
+  font-weight: 400;
+}
+/* The foot: a grip over the block's last few pixels. */
+.timeline-cal-foot {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--space-2);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.timeline-cal-foot::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  width: var(--space-5);
+  border-top: 2px solid currentcolor;
+  margin-inline: auto;
+  opacity: 0;
+}
+.timeline-cal-block:is(:hover, :focus-visible) .timeline-cal-foot::after {
+  opacity: 0.6;
+}
+@media (hover: none) {
+  .timeline-cal-foot {
+    height: var(--space-3);
+  }
+  .timeline-cal-foot::after {
+    opacity: 0.6;
+  }
+}
+/* A coming time of a repeat: the same row, quieter, since only the next one can be moved or done. */
+.timeline-calendar .ghost.small.timeline-cal-item.is-repeat {
+  border: 1px dashed var(--border);
+  background-color: transparent;
+  color: var(--muted);
+}
+.timeline-cal-layer .ghost.small.timeline-cal-item.is-repeat {
+  background-color: var(--modal-bg-opaque);
+}
+.timeline-cal-card {
+  width: min(22rem, calc(100vw - var(--space-8)));
+}
+.timeline-cal-card > p {
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+.timeline-cal-card > .timeline-row-actions {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+}
+.timeline-cal-title > .ghost.small.timeline-cal-titlebtn {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
 .timeline-cal-week .ghost.small.timeline-cal-dayhead {
   justify-content: center;
   border-color: transparent;

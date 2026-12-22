@@ -191,40 +191,6 @@ function timelineRow(entry) {
   };
 }
 
-//: **An event is a reminder with an end, a place and people** (L-timeline-22, 23; TIMELINE_PLAN decision 27).
-//: One name for what the feed, the calendar and the detail share: the clock span, an hour a long event also
-//: covers, a moved event's end (it keeps its length, or the server refuses an end before the start), where
-//: and with whom (a name with a page opens it; names only, no contact book).
-const timelineEvent = {
-  //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
-  facts: (entry) => ({
-    event: Boolean(entry.event),
-    end: entry.end_at ? new Date(entry.end_at) : null,
-    location: entry.location || "",
-    people: Array.isArray(entry.people) ? entry.people : [],
-  }),
-  clock: (row, format = TIMELINE_ROW_TIME) => (row.event && row.end && !row.until ? `${format.format(row.when)} to ${format.format(row.end)}` : format.format(row.when)),
-  shift: (row, start) => (row.end ? { end_at: new Date(row.end.getTime() + new Date(start).getTime() - row.when.getTime()).toISOString() } : {}),
-  hourGhosts(rows, hour) {
-    const day = (moment) => timelineBucketKey(moment, "day");
-    const covers = (row) => row.event && row.end && day(row.end) === day(row.when) && hour > row.when.getHours() && (hour < row.end.getHours() || (hour === row.end.getHours() && row.end.getMinutes() > 0));
-    return rows.filter(covers).map((row) => ({ ...row, key: `${row.key}@h${hour}`, also: true, span: true, hourSpan: true }));
-  },
-  line(row) {
-    const start = `${TIMELINE_ROW_FULL_DATE.format(row.when)}, ${timelineEvent.clock(row)}`;
-    return row.location ? `${start}. At ${row.location}.` : `${start}.`;
-  },
-  people(people) {
-    const line = document.createElement("div");
-    line.className = "row timeline-row-actions";
-    for (const person of people) {
-      if (person.entity_id) line.appendChild(smallButton(`ph:user ${person.name}`, `Open the page for ${person.name}`, () => openEntityPage(person.entity_id)));
-      else line.appendChild(Object.assign(document.createElement("span"), { className: "tag", textContent: person.name }));
-    }
-    return line;
-  },
-};
-
 //: **A daily note is a convention, not a table** (TIMELINE_PLAN Phase 4,
 //: WORLD_CLASS_PLAN D6). Its first line is the day in ISO form, `# 2026-09-13`,
 //: which means a journal entry is an ordinary note: it is searchable, it is in
@@ -667,6 +633,7 @@ async function renderTimeline() {
       //: The strip, the recall row and the row gap's 0.3s ease all move Today.
       drawTimelineScrubber();
       if (!arrival) renderTimelineDayStrip({ fresh: true });
+      else $("timeline-days-later").disabled = timelineStripEnd >= timelineMonth.last(); // drawn before the rows said what is ahead
       if (!quiet) setTimeout(timelineScrollToToday, 700);
       //: **The two reads nobody is waiting for come after the first screen**
       //: (perf 1031 row 53: seven requests on open, the second page of rows and
@@ -1069,7 +1036,7 @@ function paintTimeline() {
   }
 }
 
-function paintTimelineFeed(rows) {
+function paintTimelineFeed(rows, agenda = null) {
   const feed = $("timeline-feed");
   const scale = timelineResolvedScale();
   const density = TIMELINE_DENSITY[scale];
@@ -1111,8 +1078,11 @@ function paintTimelineFeed(rows) {
   const todayKey = timelineBucketKey(new Date(), "day");
   const showsToday = !timelineFilter && !$("timeline-search").value.trim();
   let newer = null;
-  for (const bucket of showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets) {
-    const gap = newer && timelineSpans.gapMarker(newer, bucket.key, scale);
+  //: The calendar's agenda (`agenda`: its month's ends) is the days in the order they come, and its own month's only.
+  const ahead = showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets;
+  const inside = agenda ? ahead.filter((b) => b.rows.length || (b.key >= agenda.first && b.key <= agenda.last)).sort((a, b) => (a.key < b.key ? -1 : 1)) : ahead;
+  for (const bucket of inside) {
+    const gap = newer && !agenda && timelineSpans.gapMarker(newer, bucket.key, scale);
     if (gap) fragment.appendChild(gap);
     fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && scale === "day" && bucket.key === todayKey));
     newer = bucket.key;
@@ -1262,7 +1232,7 @@ function startDayNote(key) {
 //: opening it (or starting it: `openDayPage`). It is not in the dock: seven
 //: buttons would have made the dock's row the seven-control ceiling's whole
 //: budget, and a strip you scan is not a control you reach for. The
-//: arrows walk a week at a time; the window never passes today.
+//: arrows walk a week at a time, past today only while something is ahead.
 //:
 //: Which days are written comes from `GET /entries/daily` (the notes, by their
 //: heading, the endpoint written for exactly this) and from the Timeline for
@@ -1296,11 +1266,47 @@ function timelineDayLabel(key, has) {
   return { long, label: has === null ? long : `${long}, ${has ? "has a page" : "no page yet"}` };
 }
 
+//: The run of days written, a badge beside the strip.
+function timelineStreakPaint(journal) {
+  const streak = $("timeline-streak");
+  if (!streak) return;
+  //: Hidden under two days: one day is not a run.
+  const days = journal?.streak;
+  const said = Number.isFinite(days) && days >= 2 ? `${nounCount(days, "day")} in a row` : "";
+  //: A flame and the number are the phone's whole badge; the words stay for a reader and for the wide strip.
+  streak.replaceChildren();
+  if (said) {
+    const flame = document.createElement("i");
+    flame.className = "ph ph-flame timeline-streak-icon";
+    flame.setAttribute("aria-hidden", "true");
+    const count = document.createElement("b");
+    count.className = "timeline-streak-n";
+    count.setAttribute("aria-hidden", "true");
+    count.textContent = String(days);
+    const words = document.createElement("span");
+    words.className = "timeline-streak-words";
+    words.textContent = said;
+    streak.append(flame, count, words);
+  }
+  streak.classList.toggle("hidden", !said);
+}
+
+//: A day to come with something on it says so and shows it; its page is one more press, from there.
+function timelineDayAhead(button, face, long) {
+  const coming = timelineRows.filter((row) => timelineBucketKey(row.when, "day") === button.dataset.key).length;
+  if (!coming) return;
+  button.classList.add("is-written");
+  button.title = `Show what is on ${long}`;
+  button.setAttribute("aria-label", `${face}, ${long}, ${nounCount(coming, "thing")} ahead`);
+}
+
 async function renderTimelineDayStrip({ fresh = false } = {}) {
   const host = $("timeline-daystrip-days");
   if (!host) return;
   const today = timelineBucketKey(new Date(), "day");
-  if (!timelineStripEnd || timelineStripEnd > today) timelineStripEnd = today;
+  const last = timelineMonth.last();
+  if (!timelineStripEnd) timelineStripEnd = today;
+  if (timelineStripEnd > last) timelineStripEnd = last;
   const end = timelineStripEnd;
   const first = timelineDayShift(end, 1 - TIMELINE_STRIP_DAYS);
   if (fresh || timelineRenders.streak?.today !== today) {
@@ -1316,29 +1322,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
   if (journal === null) timelineRenders.streak = null; //: review of PR 222
   //: Stale answer: the person walked on while this was in flight.
   if (end !== timelineStripEnd) return;
-  const streak = $("timeline-streak");
-  if (streak) {
-    //: Hidden under two days: one day is not a run.
-    const days = journal?.streak;
-    const said = Number.isFinite(days) && days >= 2 ? `${nounCount(days, "day")} in a row` : "";
-    //: A flame and the number are the phone's whole badge; the words stay for a reader and for the wide strip.
-    streak.replaceChildren();
-    if (said) {
-      const flame = document.createElement("i");
-      flame.className = "ph ph-flame timeline-streak-icon";
-      flame.setAttribute("aria-hidden", "true");
-      const count = document.createElement("b");
-      count.className = "timeline-streak-n";
-      count.setAttribute("aria-hidden", "true");
-      count.textContent = String(days);
-      const words = document.createElement("span");
-      words.className = "timeline-streak-words";
-      words.textContent = said;
-      streak.append(flame, count, words);
-    }
-    streak.classList.toggle("hidden", !said);
-  }
-
+  timelineStreakPaint(journal);
   const lastDay = new Date(`${end}T00:00:00`);
   const firstDay = new Date(`${first}T00:00:00`);
   const monthFormat = { month: "long", year: "numeric" };
@@ -1346,7 +1330,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     firstDay.getMonth() === lastDay.getMonth()
       ? lastDay.toLocaleDateString(undefined, monthFormat)
       : `${firstDay.toLocaleDateString(undefined, { month: "short" })} to ${lastDay.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`;
-  $("timeline-days-later").disabled = end >= today;
+  $("timeline-days-later").disabled = end >= last;
 
   //: One Tab stop for the seven (INBOX 543): the day the focus is on, else
   //: today, else the last; the arrow keys walk them (`timelineDayKeys`).
@@ -1372,6 +1356,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     const face = `${day.toLocaleDateString(undefined, { weekday: "short" })} ${day.getDate()}`;
     button.setAttribute("aria-label", `${face}, ${label}`);
     button.title = has === false ? `Start the page for ${long}` : `Open the page for ${long}`;
+    if (key > today && !has) timelineDayAhead(button, face, long);
     const name = document.createElement("span");
     name.className = "timeline-day-name";
     //: A trailing space: the weekday and the number are read apart ("Fri 23").
@@ -1383,7 +1368,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     dot.className = "timeline-day-dot";
     dot.setAttribute("aria-hidden", "true");
     button.append(name, num, dot);
-    button.addEventListener("click", () => openDayPage(key));
+    button.addEventListener("click", () => (coming.length ? timelineCalendarCall("timelineCalendarOn", key) : openDayPage(key)));
     host.appendChild(button);
   }
   //: A day picked in the month popover lands here with the focus on it, so a
@@ -1395,7 +1380,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
 }
 
 //: The strip's keys: left and right a day, Home and End the ends; past an end
-//: the window walks a day (never past today) and the focus stays on the edge.
+//: the window walks a day (never past the last) and the focus stays on the edge.
 function timelineDayKeys(event) {
   const current = event.target.closest?.(".timeline-day");
   const moves = { ArrowLeft: -1, ArrowRight: 1, Home: -7, End: 7 };
@@ -1410,7 +1395,7 @@ function timelineDayKeys(event) {
     return;
   }
   const key = timelineDayShift(current.dataset.key, moves[event.key]);
-  if (key > timelineBucketKey(new Date(), "day")) return;
+  if (key > timelineMonth.last()) return;
   timelineStripEnd = timelineDayShift(timelineStripEnd, moves[event.key]);
   timelineMonth.focus = key;
   renderTimelineDayStrip();
@@ -1423,11 +1408,16 @@ function timelineDayKeys(event) {
 //: caret, closed by Escape, a press elsewhere or a second press), and what is
 //: in it is its own. A day does not open its page from here: it moves the
 //: strip to that day and focuses it, so the one way to open a page stays the
-//: strip's button. Days after today are not offered (the strip never passes
-//: today). The grid is a group of buttons with one Tab stop (roving), and the
+//: strip's button. Days after the last one with something on it are not offered. The grid is a group of buttons with one Tab stop (roving), and the
 //: arrow keys walk it: left and right a day, up and down a week, Home and End
 //: the week's ends, Page Up and Page Down a month.
-const timelineMonth = { shown: null, focus: null };
+const timelineMonth = {
+  shown: null,
+  focus: null,
+  //: The last day there is: today, or the last one with something on it (L-general-4722: with six things ahead the strip
+  //: stopped at today, so what is coming looked missing).
+  last: () => timelineRows.reduce((last, row) => (row.when > new Date(`${last}T23:59:59`) ? timelineBucketKey(row.when, "day") : last), timelineBucketKey(new Date(), "day")),
+};
 
 function timelineMonthStart(key) {
   return `${key.slice(0, 7)}-01`;
@@ -1440,11 +1430,10 @@ function timelineMonthShift(month, delta) {
 }
 
 function timelineJumpToDay(key) {
-  const today = timelineBucketKey(new Date(), "day");
   //: The picked day sits a few days in from the strip's right edge, so the
-  //: days around it show, unless that would pass today.
-  const ahead = timelineDayShift(key, 3);
-  timelineStripEnd = ahead > today ? today : ahead;
+  //: days around it show, unless that would pass the last one.
+  const [last, ahead] = [timelineMonth.last(), timelineDayShift(key, 3)];
+  timelineStripEnd = ahead > last ? last : ahead;
   timelineMonth.focus = key;
   closeHelpPopovers();
   renderTimelineDayStrip();
@@ -1459,7 +1448,7 @@ function renderTimelineMonthPop(month, focusKey) {
   const dayCount = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
   const title = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
   $("timeline-month-title").textContent = title;
-  $("timeline-month-next").disabled = timelineMonthShift(month, 1) > today;
+  $("timeline-month-next").disabled = timelineMonthShift(month, 1) > timelineMonth.last();
   const grid = $("timeline-month-grid");
   grid.setAttribute("aria-label", title);
   grid.replaceChildren();
@@ -1484,7 +1473,7 @@ function renderTimelineMonthPop(month, focusKey) {
     button.className = "ghost small timeline-monthday";
     button.dataset.key = key;
     button.textContent = String(n + 1);
-    button.disabled = key > today;
+    button.disabled = key > timelineMonth.last();
     button.classList.toggle("is-today", key === today);
     button.classList.toggle("is-in-strip", key >= stripFirst && key <= stripEnd);
     button.tabIndex = key === stop ? 0 : -1;

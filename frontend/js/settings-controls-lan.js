@@ -701,7 +701,7 @@
     showSkeletons(host, 2, "li");
     //: `lazyScript` answers false on a failed load; either failure is said,
     //: never shown as "None yet" (the review).
-    const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/confirmed-patterns.js")]);
+    const [data, ready] = await Promise.all([confirmedPages().catch(() => null), lazyScript("/js/status-late.js").then(() => lazyScript("/js/confirmed-patterns.js"))]);
     clearSkeletons(host);
     const empty = $("memory-confirmed-empty");
     if (empty) {

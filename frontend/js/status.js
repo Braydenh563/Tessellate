@@ -474,6 +474,31 @@ function setTitleView(view) {
   paintTitle();
 }
 
+//: A whole day is 00:00 to 23:59 of the last one (ai/event_times.py `whole_day`).
+reminderDueText.whole = (from, to) => {
+  if (!to || from.getHours() || from.getMinutes() || to <= from) return false;
+  const end = to.getHours() * 60 + to.getMinutes();
+  return end === 0 || end === 1439;
+};
+//: An event's times in words: "Wed 23 Dec, 9:00 AM to 12:00 PM", "Fri 25 Dec, all day", and both days of a longer one.
+reminderDueText.span = (start, end) => {
+  const [from, to] = [start, end].map((at) => (at instanceof Date ? at : parseServerTime(at)));
+  if (!to) return reminderDueText(from);
+  const day = (at) => at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const clock = (at) => at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  if (reminderDueText.whole(from, to)) {
+    const [first, last] = [day(from), day(new Date(to - 60000))]; // midnight ends the day before
+    return `${first === last ? first : `${first} to ${last}`}, all day`;
+  }
+  return to - from < 864e5 ? `${day(from)}, ${clock(from)} to ${clock(to)}` : `${reminderDueText(from)} to ${reminderDueText(to)}`;
+};
+reminderDueText.over = (r) => new Date((r.kind === "event" && r.end_at) || r.due_at);
+//: When it rings: its time, or nine in the morning for a whole day (core/reminder_notifier.py `_times`).
+reminderDueText.rings = (r) => {
+  const at = new Date(r.due_at);
+  return r.end_at && reminderDueText.whole(at, new Date(r.end_at)) ? at.getTime() + 9 * 36e5 : at.getTime();
+};
+
 //: **On time, not up to a minute late** (TIMELINE_PLAN 11 row 5): one
 //: timeout set to the soonest open reminder's due time, re-set by every
 //: check and every list load, so a reminder fires within a second of its
@@ -488,7 +513,7 @@ function armReminderTimer(list) {
   const now = Date.now();
   //: An early alert is a time of its own ("1 day before").
   const times = (list || []).filter((r) => !r.done).flatMap((r) => {
-    const due = new Date(r.due_at).getTime();
+    const due = reminderDueText.rings(r);
     return r.alert_minutes ? [due, due - r.alert_minutes * 60000] : [due];
   });
   const next = Math.min(...times.filter((t) => t > now));
@@ -519,7 +544,7 @@ function pollReminders() {
 
 //: What every tab does with a fresh list, the one that asked and the ones told.
 function paintReminderList(all) {
-  const due = all.filter((r) => !r.done && new Date(r.due_at).getTime() <= Date.now());
+  const due = all.filter((r) => !r.done && reminderDueText.rings(r) <= Date.now());
   armReminderTimer(all);
   updateReminderBadge(all);
   setTitleCount(due.length);
@@ -580,7 +605,7 @@ async function checkDueReminders() {
   //: own key, with how long is left; the due time is announced as before.
   const early = all
     .filter((r) => {
-      const at = new Date(r.due_at).getTime();
+      const at = reminderDueText.rings(r);
       return !r.done && r.alert_minutes && at > now && at - r.alert_minutes * 60000 <= now && !already.has(`e${r.id}`);
     })
     .map((r) => ({ ...r, id: `e${r.id}`, early: true, text: `${r.text}, ${relativeWhen(r.due_at)}` }));
@@ -1430,32 +1455,6 @@ function pushUndo(label, undo, redo) {
   redoStack.length = 0;
   renderUndoBar();
   return action;
-}
-
-//: **An insight line's two verdicts** (CHAT_PLAN decision 60): Confirm writes
-//: it as a fact the person vouched for ("Golf is a hobby of yours (confirmed
-//: by you, 10 October)"), said that way from the next answer on; Not right
-//: keeps it, and every near-variant of it, from being shown again. **One
-//: compact pair on the sentence's own row** (INBOX 782, the owner: "redesign
-//: the confirm and not right buttons ... and any other similar instances"): a
-//: check and a cross with their words, quiet at rest, right-aligned, drawn by
-//: `insightLine` for Chat and Tidy's Patterns and by `INSIGHT_VERDICT_ITEMS`
-//: for the dashboard's ⋯. `onDone(verdict, result)` lets the surface replace
-//: the line; a confirmed insight is drawn with no pair.
-const INSIGHT_VERDICT_ITEMS = [
-  { verdict: "confirm", label: "ph:check Confirm", title: "Right: say it as a fact", description: "This is right: say it as a fact from now on" },
-  { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
-];
-
-function insightVerdictItems({ rule, confirmed } = {}) {
-  const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
-  //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
-  const done = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
-  return rule === "drift" ? [...base, done] : base;
-}
-
-function insightSend(insight, verdict) {
-  return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the

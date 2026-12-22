@@ -1,6 +1,32 @@
 // status-late.js: functions of status.js that only lazy files call (L-general-153: boot bytes in functions nothing runs before a gesture).
 // Moved out for the boot gzip budget; listed first in every bundle (lazy-entries.js, app.js) that carries one of their callers.
 
+//: **An insight line's two verdicts** (CHAT_PLAN decision 60): Confirm writes
+//: it as a fact the person vouched for ("Golf is a hobby of yours (confirmed
+//: by you, 10 October)"), said that way from the next answer on; Not right
+//: keeps it, and every near-variant of it, from being shown again. **One
+//: compact pair on the sentence's own row** (INBOX 782, the owner: "redesign
+//: the confirm and not right buttons ... and any other similar instances"): a
+//: check and a cross with their words, quiet at rest, right-aligned, drawn by
+//: `insightLine` for Chat and Tidy's Patterns and by `INSIGHT_VERDICT_ITEMS`
+//: for the dashboard's ⋯. `onDone(verdict, result)` lets the surface replace
+//: the line; a confirmed insight is drawn with no pair.
+const INSIGHT_VERDICT_ITEMS = [
+  { verdict: "confirm", label: "ph:check Confirm", title: "Right: say it as a fact", description: "This is right: say it as a fact from now on" },
+  { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
+];
+
+function insightVerdictItems({ rule, confirmed } = {}) {
+  const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
+  //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
+  const done = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
+  return rule === "drift" ? [...base, done] : base;
+}
+
+function insightSend(insight, verdict) {
+  return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
+}
+
 //: One insight sentence with its pair on the same row: the words take the
 //: room, the pair sits at the end and wraps under them on a narrow screen.
 function insightLine(insight, text, onDone, extraClass = "", send = insightSend) {

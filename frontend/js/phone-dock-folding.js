@@ -94,7 +94,7 @@
     const holder = menu.closest(".dock-menu");
     if (fold) {
       const moving = [...zone.children].filter(
-        (child) => child !== holder && !child.classList.contains("dock-native-hidden")
+        (child) => child !== holder && !child.dataset.dockKeep && !child.classList.contains("dock-native-hidden")
       );
       if (!moving.length) return;
       const label = dockArrangeLabel(menu);

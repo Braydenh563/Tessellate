@@ -1,8 +1,49 @@
 // timeline-rows.js: a Timeline row's date column, out of timeline.js (its size cap).
 // Also the span of days the strip covers (moved from the scrubber for its size cap).
 // Classic script, loaded right after timeline.js (the `timeline` bundle, lazy-entries.js); everything else hangs on
-// `timelineRowElement`; `timelineDensitySpanOf` is the one shared name.
+// `timelineRowElement`; the shared names are `timelineDensitySpanOf` and `timelineEvent` (an event's row, for the feed,
+// the calendar and the detail).
 (() => {
+  //: **An event is a reminder with an end, a place and people** (L-timeline-22, 23; TIMELINE_PLAN decision 27).
+  //: One name for what the feed, the calendar and the detail share: the clock span, whether it is all day, what a move sends, where
+  //: and with whom (a name with a page opens it; names only, no contact book).
+  const timelineEvent = {
+    //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
+    //: Whole days, or a day and more, are all day: only that has a last day in the feed. An evening past midnight is a clock's.
+    facts(entry) {
+      const [from, end] = [timelineRowMoment(entry), entry.end_at ? new Date(entry.end_at) : null];
+      const allDay = Boolean(entry.all_day || (entry.event && end && (end - from >= 864e5 || reminderDueText.whole(from, end))));
+      return {
+        event: Boolean(entry.event), end, allDay, repeat: Boolean(entry.repeat),
+        until: entry.event && !allDay ? null : entry.until || null,
+        location: entry.location || "",
+        people: Array.isArray(entry.people) ? entry.people : [],
+      };
+    },
+    clock: (row, format = TIMELINE_ROW_TIME) => (row.allDay ? "All day" : row.event && row.end ? `${format.format(row.when)} to ${format.format(row.end)}` : format.format(row.when)),
+    //: What a move sends beside the start: nothing, since the server keeps the length; the end it had, to go back; and an
+    //: hour for a whole day dropped on an hour.
+    shift(row, start) {
+      const at = new Date(start);
+      if (!row.end) return {};
+      if (at.getTime() === row.when.getTime()) return { end_at: row.end.toISOString() };
+      return at.getHours() && reminderDueText.whole(row.when, row.end) ? { end_at: new Date(at.getTime() + 36e5).toISOString() } : {};
+    },
+    line(row) {
+      const start = reminderDueText.span(row.from || row.when, row.end);
+      return row.location ? `${start}. At ${row.location}.` : `${start}.`;
+    },
+    people(people) {
+      const line = document.createElement("div");
+      line.className = "row timeline-row-actions";
+      for (const person of people) {
+        if (person.entity_id) line.appendChild(smallButton(`ph:user ${person.name}`, `Open the page for ${person.name}`, () => openEntityPage(person.entity_id)));
+        else line.appendChild(Object.assign(document.createElement("span"), { className: "tag", textContent: person.name }));
+      }
+      return line;
+    },
+  };
+
   function timelineDensitySpanOf(density, head = -Infinity) {
     const days = Object.keys(density);
     if (!days.length) return null;
@@ -19,7 +60,7 @@
     const width = Math.max(newest - oldest, 86400000);
     return { newest, oldest: newest - width, width };
   }
-  Object.assign(window, { timelineDensitySpanOf });
+  Object.assign(window, { timelineDensitySpanOf, timelineEvent });
 
   //: **When, beside the mark and before the title.** At the row's far end the
   //: date sat 1,200px from the title it dates (1440), so a week read as a flat
