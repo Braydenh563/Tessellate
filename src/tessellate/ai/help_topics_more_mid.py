@@ -1290,7 +1290,7 @@ MID_TOPICS.extend(
                 "a page, and a CSV or TSV as a read-only table (Preview, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of only "
                 "tests (describe, it and expect in JavaScript or TypeScript; "
                 "unittest or test_ functions in Python) runs its tests, each "
-                "listed with its time and failures underlined; beside a "
+                "listed with its time and failures underlined (a failed Python assert says what it compared); beside a "
                 "program, only Run tests runs them. The palette runs the "
                 "selected lines and the cell at the caret (between # %% "
                 "markers). Stop ends a run; one still going after two seconds is "

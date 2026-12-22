@@ -207,7 +207,8 @@ def test_python_tests_are_unittest_discovery_and_plain_test_functions():
         ("test_plain", "fail"),
     ]
     assert tests[2][4] == 9 and "Lists differ" in tests[2][3]
-    assert tests[3][4] == 11 and "assert on this line was false" in tests[3][3]
+    #: A comparison now says its two sides (b3#29).
+    assert tests[3][4] == 11 and tests[3][3] == "AssertionError: assert 2 > 3"
     assert rows == []
 
 
