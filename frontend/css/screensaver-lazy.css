@@ -199,14 +199,19 @@
 }
 
 /* Room for two columns: what is chosen beside what there is. */
-@container (min-width: 820px) {
-  .screensaver-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
+@container (min-width: 600px) {
+  .screensaver-choose { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
 
   .screensaver-stand { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); display: grid; gap: var(--space-3); }
 
-  .screensaver-preview { position: relative; max-width: none; }
+  .screensaver-preview { position: relative; top: auto; max-width: none; }
 
   .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+
+}
+
+@container (min-width: 820px) {
+  .screensaver-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .screensaver-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }

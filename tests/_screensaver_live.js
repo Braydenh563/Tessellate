@@ -170,6 +170,13 @@ async function settings(out) {
   await page.locator("#screensaver-preview").scrollIntoViewIfNeeded(); await wait(page, 600);
   out.moves.unshift(await goes(1500));
   out.offered = await page.evaluate(() => [[...document.querySelectorAll("#screensaver-scene .screensaver-pick-card")].map((one) => one.dataset.scene), screensaverScenes.map((one) => one.id)]);
+  //: At each width, how far the preview lies over what is under it: its own line of words and the buttons.
+  out.over = [];
+  for (const [width, height] of [[2560, 1440], [390, 844], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.getElementById("screensaver-group").scrollIntoView({ block: "start" })); await wait(page, 500);
+    out.over.push(await page.evaluate(() => { const box = (id) => document.getElementById(id).getBoundingClientRect(); return Math.round(box("screensaver-preview").bottom - Math.min(box("screensaver-says").top, box("screensaver-start").top)); }));
+  }
   //: The arrow keys go along the scenes, and each is chosen as it is come to.
   await page.focus("#screensaver-scene [aria-checked=true]");
   await page.keyboard.press("ArrowRight"); await wait(page, 300);

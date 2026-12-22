@@ -145,6 +145,7 @@ def test_the_settings_group_shows_the_scene_and_goes_back_with_undo(live):
     assert got["open"] is True, "the link opens the group it lands in"
     #: The owner asked for a live preview (L-general-4650), so it moves; what holds still is one nobody can see.
     assert got["moves"] == [True, False], "the preview runs in view and rests out of it"
+    assert max(got["over"]) <= 0, "the preview covers its own words or buttons, at 2560, 390 or 1440"
     assert got["offered"][0] == got["offered"][1] == list(SCENES), "the grid is the one list"
     assert got["arrow"] == ["lake", "lake"], "an arrow key goes to the next scene and chooses it"
     assert json.loads(got["kept"]) == {"scene": "clock", "wait": 60, "on": False}
