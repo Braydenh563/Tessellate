@@ -405,6 +405,8 @@
     const rot = wbItemRotation(source.kind, item);
     const c = wbBoxCenter(box);
     const hw = (box.maxX - box.minX) / 2, hh = (box.maxY - box.minY) / 2;
+    //: On an item too small to hold its grips (`wb-tiny`) they stood over its neighbours; Alt+Shift+Arrow still copies.
+    group.setAttribute("display", hw * 2 * k < 40 || hh * 2 * k < 28 ? "none" : "inline");
     for (const at of group.children) {
       const name = at.dataset.dir;
       const dir = WB_CLONE_DIRS[name];

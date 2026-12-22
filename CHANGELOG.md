@@ -4,6 +4,10 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
+- Boards: black connectors are drawn white on a dark board, as black shapes are, and the colour swatch shows the colour you see.
+- Boards: presenting right after closing a panel no longer starts off the slide, and leaving it returns to a fitted view that still fits.
+- Boards: the copy arrows go away on an item too small to hold them, a phone's zoom buttons step aside for the pen's options, and the Edit menu fits a 768px window (label, comment and style are one row that opens).
 - Boards: on a phone the Format panel takes the lower half and the board slides up, so what you style stays in view; Copy, Paste and Save a look are words, not three icons.
 - Mind maps: This map in the sidebar leads with what you can do, then lists its counts as rows (Topics, Levels, Ends) in place of six boxes, with its help behind the ? at the top.
 - Boards: an empty board opens at 100% (it kept the last board's zoom), its Present button is readable, and the dock's two rows on a narrow window are of a like length.

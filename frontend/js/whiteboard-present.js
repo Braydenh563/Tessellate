@@ -67,7 +67,7 @@
       steps,
       at: startAt,
       wasFull: host.classList.contains("wb-fullscreen"),
-      camera: d3.zoomTransform(container),
+      camera: d3.zoomTransform(container), fitted: wbFit.on,
       focus: document.activeElement,
       //: The tool's cursor is inline (`updateWbCursor`), which no sheet rule passes; lifted while presenting, put back after.
       cursor: container.style.cursor,
@@ -414,7 +414,7 @@
 
   function wbStopPresenting() {
     if (!wbPresent) return;
-    const { wasFull, camera, focus, cursor } = wbPresent;
+    const { wasFull, camera, fitted, focus, cursor } = wbPresent;
     wbStartPresenting.notes.end();
     wbPresentRingAt(null);
     wbStartPresenting.stage(null);
@@ -434,9 +434,9 @@
     wbPresentApplyFold(false);
     document.getElementById("wb-present-bar")?.classList.add("hidden");
     if (!wasFull) toggleWhiteboardFullscreen(false);
-    //: Back to where the board was looked at from before.
     const container = wbInstances.container();
     if (container && camera) d3.select(container).call(wbZoom.transform, camera);
+    if ((wbFit.on = fitted)) wbRefitIfFitted(); // a panel may have shut since that view was fitted
     //: Only an element on screen: Present starts from a menu item, in a menu that
     //: has closed by now, and focusing it left focus on `<body>` (boardfix-1108).
     const back = focus && document.contains(focus) && focus.getClientRects().length ? focus : container;

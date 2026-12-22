@@ -147,7 +147,7 @@
     //: An arrow's ends are a sketch's caps; any other line's are the link's.
     const caps = () => (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s));
     switch (field) {
-      case "stroke": return s ? s.color || "#888888" : (o.border_color && o.border_color !== "transparent" ? o.border_color : "#8888aa");
+      case "stroke": return s ? wbDefaultInk(s.color) || "#888888" : (o.border_color && o.border_color !== "transparent" ? o.border_color : "#8888aa");
       case "width": return s?.width || 3;
       case "dash": return s?.dash || "solid";
       case "pattern": return s?.dashPattern || "";

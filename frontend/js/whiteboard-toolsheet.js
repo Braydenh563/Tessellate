@@ -6,11 +6,7 @@
   const WB_TOOL_SHORT = {
     "Upload an image onto the board": "Image",
     "Emoji and icons": "Emoji",
-    "Lasso select": "Lasso",
     "Sticky note": "Sticky",
-    "Straight link": "Straight",
-    "Curved link": "Curved",
-    Parallelogram: "Parallelo\u00adgram", // a place to break: thirteen letters are wider than a tile
   };
   function wbToolWord(button) {
     const full = (button.getAttribute("aria-label") || button.title || "").replace(/\s*\(.*$/, "").replace(/ tool$/i, "").trim();

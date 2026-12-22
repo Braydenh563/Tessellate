@@ -55,9 +55,9 @@ def test_delete_is_not_beside_undo_and_redo():
     """U14 wanted a gap between Delete and Undo; since the dock's 1222 redesign they are in different
     sections altogether: Undo and Redo in Edit, Delete a worded row at the end of More tools."""
     surface = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
-    edit = surface[surface.index('id="wb-undo"') : surface.index('id="wb-more-picker"')]
+    edit = surface[surface.index('id="wb-undo"') : surface.index('id="wb-extra-picker"')]
     assert 'id="wb-redo"' in edit and 'data-tool="delete"' not in edit
-    more = surface[surface.index('id="wb-more-menu"') :]
+    more = surface[surface.index('id="wb-extra-menu"') :]
     row = more[more.index('data-tool="delete"') :]
     assert '<span class="wb-tool-word">' in row[: row.index("</button>")]
 
@@ -187,7 +187,8 @@ def test_the_tools_sheet_puts_each_tools_name_under_its_icon_and_takes_it_out_on
     # The two sentence-length names get one short word each, which the full name still contains.
     for full, word in re.findall(r'^\s+"([\w ]+)": "(\w+)",$', _block(sheet, "const WB_TOOL_SHORT = {", "};"), re.M):
         assert word.lower() in full.lower()
-    assert '"Upload an image onto the board": "Image"' in sheet and '"Lasso select": "Lasso"' in sheet
+    # Image and Emoji are the sentences left: a tool with a named row in the dock (Lasso select) brings its own word (1222).
+    assert '"Upload an image onto the board": "Image"' in sheet and '"Emoji and icons": "Emoji"' in sheet
 
 
 

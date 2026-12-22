@@ -1139,22 +1139,35 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   display: none;
 }
 /* A dock list whose tools have names (Connect, More tools): the board menus'
-   own row, icon, name and key, over the round tool button's fixed box. */
+   own row, icon, name and key, over the round tool button's fixed box. The
+   sizes are the menu recipe's (07-whiteboard-misc.css), so a list the dock
+   opens and one the header opens are one kind of menu. */
+.wb-shape-menu:has(> .wb-tool-list) {
+  padding: var(--space-2);
+}
 .wb-tool-list {
   flex-direction: column;
+  gap: 0;
 }
 .wb-tool-list > .wb-menu-item {
   justify-content: stretch;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
-  min-width: 11rem;
-  height: var(--control-h-lg);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  min-width: 14rem;
+  height: var(--control-h-body);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-weight: 500;
 }
 .wb-tool-list .wb-tool-word {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   text-align: start;
+}
+.wb-tool-list kbd {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 /* In a phone's sheet every list lies open, its tools tiles among the rest,
    so the button that would open it goes. */
@@ -1237,6 +1250,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
     height: var(--target-min);
   }
   #wb-tools-panel .wb-shape-caret {
+    display: none;
+  }
+  /* A drawing tool's options park where the zoom pill stands; a pinch zooms. */
+  #library-view-whiteboard:has(#wb-context:is([data-wb-anchor="rail"], [data-wb-anchor="bottom"]):not(.hidden)) .whiteboard-floating-panel.bottom-right {
     display: none;
   }
   /* An open list stands over the zoom cluster above the bar. */

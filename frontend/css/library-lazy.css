@@ -4385,6 +4385,12 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   z-index: var(--layer-raised);
 }
 
+/* Too small for its grips, a selected item still says it is the one: a line
+   two pixels thick at any zoom. */
+.wb-handle-frame.wb-tiny {
+  outline: calc(2px * var(--wb-inv-zoom)) solid var(--accent);
+}
+
 #whiteboard-container .wb-handle-frame.wb-tiny .wb-resize-handle,
 #whiteboard-container .wb-handle-frame.wb-cropping .wb-resize-handle {
   display: none;
@@ -7834,6 +7840,10 @@ textarea.has-gutter {
   .wb-map-strip {
     flex-wrap: nowrap;
     gap: 0;
+  }
+  /* The one gap the row has room for: the well's ring touched the stepper's. */
+  .wb-map-strip > .wb-map-bar-size {
+    margin-inline-start: var(--space-1);
   }
   .wb-map-strip :is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest) {
     display: none;
@@ -16193,13 +16203,23 @@ sheet-host.doc-history-dialog {
   padding-inline: var(--space-2);
 }
 
-/* The more shapes in the Shapes flyout (the owner, 2026-10-11: "can you add
-   more shapes"): nine tools as a grid of five, so the flyout stays about as
-   wide as the four boxes and the two lines above them rather than a row of
-   nine. */
-.wb-shape-menu-more {
+/* The Shapes list: one grid of five down every group, a picture over its
+   name, so a shape is read and not guessed (four abreast on a phone). */
+#wb-shape-menu:not(.wb-tools-palette *) {
   display: grid;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(5, 5.25rem);
+  gap: var(--space-1);
+}
+#wb-shape-menu > .wb-shape-menu-group {
+  display: contents;
+}
+#wb-shape-menu > .wb-shape-menu-divider {
+  grid-column: 1 / -1;
+}
+@media (max-width: 599.98px) {
+  #wb-shape-menu:not(.wb-tools-palette *) {
+    grid-template-columns: repeat(4, 5rem);
+  }
 }
 
 /* The colour well (DESIGN.md "A colour on a board"): every board colour
@@ -18687,6 +18707,7 @@ input[type="color"].wb-mixed {
    to two lines and is then cut with an ellipsis, so "Rounded rectangle" never
    pushes a row wider than the sheet. Rounded square rather than the rail's circle: a circle cannot hold
    a caption. */
+#wb-shape-menu button[data-tool],
 .wb-tools-palette button.wb-tool-worded {
   width: 100%;
   height: auto;
@@ -18696,6 +18717,7 @@ input[type="color"].wb-mixed {
   gap: var(--space-1);
   padding: var(--space-2) 0;
   border-radius: var(--radius-sm);
+  white-space: normal;
 }
 .wb-tool-word {
   display: -webkit-box;

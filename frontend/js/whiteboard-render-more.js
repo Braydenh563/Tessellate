@@ -437,7 +437,7 @@ renderWhiteboard.parts.wbSketchLook = function wbSketchLook(d, linkEnds) {
       }
     } else if (parsed.type && parsed.type.startsWith("link-")) {
       linkData = parsed;
-      stroke = parsed.color || stroke;
+      stroke = wbDefaultInk(parsed.color) || stroke;
       strokeWidth = String(parsed.width || 3);
       dashArray = wbDashArray(parsed.dash || "solid", parsed.width || 3, wbDashPatternOf(parsed.dashPattern));
       const look = wbMapCrossLinkLook(parsed);

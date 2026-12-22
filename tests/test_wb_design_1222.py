@@ -214,3 +214,49 @@ def test_a_phones_format_panel_leaves_the_styled_thing_in_view():
     assert "#wb-format" in groups.split("const WB_REVEAL_DOCKS = ")[1].split("\n")[0]
     opened = (ROOT / "frontend/js/whiteboard-format.js").read_text(encoding="utf-8").split("function wbFormatOpen(")[1].split("\n  }\n")[0]
     assert "wbQueueReveal()" in opened
+
+
+SURFACE = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+
+
+def test_the_docks_lists_leave_the_phones_board_menu_its_own_ids():
+    """`wbInitMoreMenu` builds the header's kebab only when nothing wears its id: the dock's
+    More tools wore it, and a phone lost every board command behind that button."""
+    assert '$("wb-more-toggle")' in _js("whiteboard-commands.js") or 'getElementById("wb-more-toggle")' in _js(
+        "whiteboard-commands.js"
+    )
+    assert 'id="wb-more-' not in SURFACE
+    assert 'id="wb-extra-toggle"' in SURFACE and 'id="wb-extra-menu"' in SURFACE
+
+
+def test_every_shape_in_the_list_is_named():
+    """Fifteen outlines with no words: a rounded square and a square, a cloud and a bubble, told apart by guessing."""
+    body = SURFACE[SURFACE.index('id="wb-shape-menu"') : SURFACE.index("<!-- Connect: one button")]
+    assert body.count("data-tool=") == body.count('class="wb-tool-word"') == 15
+
+
+def test_a_connector_follows_the_board_as_a_shape_does():
+    """Black on a dark board: 1.26:1, against 16:1 for the black shapes it joined."""
+    assert len(re.findall(r"wbDefaultInk\(parsed\.color\) \|\| stroke", _js("whiteboard-render-more.js"))) == 2
+
+
+def test_a_presentation_is_not_refitted_under_itself_and_hands_the_fit_back():
+    body = _js("whiteboard-groups.js").split("function wbRefitIfFitted()")[1].split("\n  }")[0]
+    assert ".wb-presenting" in body
+    assert "if ((wbFit.on = fitted)) wbRefitIfFitted();" in _js("whiteboard-present.js")
+
+
+def test_the_edit_menus_item_rows_are_one_door():
+    """697px of rows in the 659px a 768px window leaves: the last five open beside the menu."""
+    edit = SURFACE[SURFACE.index('id="wb-edit-menu"') : SURFACE.index('id="wb-arrange-menu"')]
+    door = edit[edit.index("Label, comment and style") :]
+    assert 'data-wb-cmd="comment"' in door and 'data-wb-cmd="reset-style"' in door
+
+
+def test_a_picked_tool_is_announced_with_or_without_an_aria_label():
+    """The dock's rows are named by their visible words, so they carry no aria-label; the
+    announcement read only that, and Lasso select was picked in silence."""
+    assert 'tool?.getAttribute("aria-label") || tool?.title' in _js("whiteboard-hints.js")
+    for tool in ("link-straight", "link-curved", "lasso", "bucket"):
+        tag = re.search(rf'<button [^>]*data-tool="{tool}"[^>]*>', SURFACE).group(0)
+        assert "title=" in tag and "aria-label=" not in tag

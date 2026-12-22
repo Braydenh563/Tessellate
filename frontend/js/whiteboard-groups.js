@@ -366,7 +366,8 @@
   //: is still where the last fit put it, and leaves any other view alone.
   function wbRefitIfFitted() {
     const container = wbInstances.container();
-    if (!wbFit.on || !container || !container.offsetParent || !container.clientWidth) return;
+    //: Not under a slide: a refit still waiting from a panel that shut moved the first one off the screen.
+    if (!wbFit.on || document.querySelector("#library-view-whiteboard.wb-presenting") || !container || !container.offsetParent || !container.clientWidth) return;
     wbZoomToFit({ padding: wbFit.padding });
   }
 

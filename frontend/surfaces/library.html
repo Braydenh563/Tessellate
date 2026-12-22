@@ -763,7 +763,7 @@
               <button type="button" class="wb-menu-item" data-wb-cmd="find"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Find on this board</span><kbd>Ctrl+F</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="replace" data-wb-surface="board"><i class="ph ph-swap ph-lead" aria-hidden="true"></i><span>Find and replace</span><kbd>Ctrl+H</kbd></button>
             </div>
-            <div class="wb-menu-section" role="group" aria-label="The item" data-wb-surface="board">
+            <div class="wb-menu-section" data-wb-submenu="ph:paint-bucket Label, comment and style" data-wb-submenu-title="Label, comment or restyle it" data-wb-surface="board">
               <button type="button" class="wb-menu-item" data-wb-cmd="text"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i><span>Label the shape or connector</span><kbd>Enter</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="comment"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i><span>Comment on the item</span><kbd>Alt+Shift+N</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="copy-style"><i class="ph ph-eyedropper ph-lead" aria-hidden="true"></i><span>Copy style</span><kbd>Ctrl+Alt+C</kbd></button>
@@ -1200,57 +1200,71 @@
             <div class="wb-shape-menu-group">
               <button class="ghost icon-button" data-tool="line" title="Line (L)" aria-label="Line (L)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"></line></svg>
+                <span class="wb-tool-word">Line</span>
               </button>
               <button class="ghost icon-button" data-tool="arrow" title="Arrow (A)" aria-label="Arrow (A)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"></line><polyline points="9 5 19 5 19 15"></polyline></svg>
+                <span class="wb-tool-word">Arrow</span>
               </button>
             </div>
             <div class="wb-shape-menu-divider" role="separator"></div>
             <div class="wb-shape-menu-group">
               <button class="ghost icon-button" data-tool="rect" title="Rectangle (R)" aria-label="Rectangle (R)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                <span class="wb-tool-word">Rectangle</span>
               </button>
               <button class="ghost icon-button" data-tool="circle" title="Circle (O)" aria-label="Circle (O)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
+                <span class="wb-tool-word">Circle</span>
               </button>
               <button class="ghost icon-button" data-tool="triangle" title="Triangle (G)" aria-label="Triangle (G)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L21 20 L3 20 Z"></path></svg>
+                <span class="wb-tool-word">Triangle</span>
               </button>
               <button class="ghost icon-button" data-tool="diamond" title="Diamond (D)" aria-label="Diamond (D)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L21 12 L12 21 L3 12 Z"></path></svg>
+                <span class="wb-tool-word">Diamond</span>
               </button>
             </div>
-            <div class="wb-shape-menu-divider" role="separator"></div>
             <!-- More shapes (the owner, 2026-10-11: "can you add more shapes"),
   drawn by dragging like the four above; `WB_MORE_SHAPES` in
   whiteboard.js holds their outlines. -->
             <div class="wb-shape-menu-group wb-shape-menu-more">
               <button class="ghost icon-button" data-tool="shape-rounded" title="Rounded rectangle" aria-label="Rounded rectangle">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.5 5 L 17.5 5 A 3.5 3.5 0 0 1 21 8.5 L 21 15.5 A 3.5 3.5 0 0 1 17.5 19 L 6.5 19 A 3.5 3.5 0 0 1 3 15.5 L 3 8.5 A 3.5 3.5 0 0 1 6.5 5 Z"></path></svg>
+                <span class="wb-tool-word">Rounded rectangle</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-ellipse" title="Ellipse" aria-label="Ellipse">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2 12 A 10 7 0 1 1 22 12 A 10 7 0 1 1 2 12 Z"></path></svg>
+                <span class="wb-tool-word">Ellipse</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-hexagon" title="Hexagon" aria-label="Hexagon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 5.8 4 L 18.3 4 L 22 12 L 18.3 20 L 5.8 20 L 2 12 Z"></path></svg>
+                <span class="wb-tool-word">Hexagon</span>
               </button>
-              <button class="ghost icon-button" data-tool="shape-parallelogram" title="Parallelogram" aria-label="Parallelogram">
+              <button class="ghost icon-button" data-tool="shape-parallelogram" title="Parallelogram">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 5.5 5 L 22 5 L 18.5 19 L 2 19 Z"></path></svg>
+                <span class="wb-tool-word">Parallelo&shy;gram</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-star" title="Star" aria-label="Star">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 12 2 L 14.5 9.2 L 21.5 9.7 L 16.1 14.5 L 17.9 22 L 12 17.9 L 6.1 22 L 7.9 14.5 L 2.5 9.7 L 9.5 9.2 Z"></path></svg>
+                <span class="wb-tool-word">Star</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-cylinder" title="Cylinder" aria-label="Cylinder">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 4 4.7 A 8 2.7 0 0 1 20 4.7 L 20 19.3 A 8 2.7 0 0 1 4 19.3 Z M 4 4.7 A 8 2.7 0 0 0 20 4.7"></path></svg>
+                <span class="wb-tool-word">Cylinder</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-cloud" title="Cloud" aria-label="Cloud">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.2 18.6 C 2.5 18.6 2 12.9 5.2 11.8 C 4.9 7.2 9.6 5.7 11.5 9.3 C 13.1 5 18.8 6.1 18.6 11.5 C 22 12.2 21.7 19 17.8 18.6 Z"></path></svg>
+                <span class="wb-tool-word">Cloud</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-callout" title="Speech bubble" aria-label="Speech bubble">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 3 3 L 21 3 L 21 16.7 L 10.2 16.7 L 7 21 L 7.5 16.7 L 3 16.7 Z"></path></svg>
+                <span class="wb-tool-word">Speech bubble</span>
               </button>
               <button class="ghost icon-button" data-tool="shape-block-arrow" title="Block arrow" aria-label="Block arrow">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2 8 L 15.3 8 L 15.3 4 L 22 12 L 15.3 20 L 15.3 16 L 2 16 Z"></path></svg>
+                <span class="wb-tool-word">Block arrow</span>
               </button>
             </div>
           </div>
@@ -1263,11 +1277,11 @@
           </button>
           <div class="wb-shape-menu hidden" id="wb-connect-menu" role="menu" aria-label="Connect">
             <div class="wb-shape-menu-group wb-tool-list">
-              <button type="button" class="wb-menu-item" data-tool="link-straight" title="Straight link (C)" aria-description="Straight link (C): drag from one card to another" aria-label="Straight link (C)">
+              <button type="button" class="wb-menu-item" data-tool="link-straight" title="Straight link (C)" aria-description="Straight link (C): drag from one card to another">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
                 <span class="wb-tool-word">Straight link</span><kbd>C</kbd>
               </button>
-              <button type="button" class="wb-menu-item" data-tool="link-curved" title="Curved link (Shift+C)" aria-description="Curved link (Shift+C): drag from one card to another" aria-label="Curved link (Shift+C)">
+              <button type="button" class="wb-menu-item" data-tool="link-curved" title="Curved link (Shift+C)" aria-description="Curved link (Shift+C): drag from one card to another">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 Q4 4 20 4"></path><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
                 <span class="wb-tool-word">Curved link</span><kbd>Shift+C</kbd>
               </button>
@@ -1307,21 +1321,21 @@
       <div class="wb-tool-section" role="group" aria-label="More tools">
         <span class="wb-tool-section-label" title="Lasso, fill and delete">More</span>
         <div class="wb-tool-section-row">
-        <div class="wb-shape-picker" id="wb-more-picker">
-          <button type="button" class="ghost icon-button" id="wb-more-toggle" title="More tools" aria-haspopup="true" aria-expanded="false" aria-label="More tools">
-            <svg class="wb-shape-toggle-icon" id="wb-more-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg>
+        <div class="wb-shape-picker" id="wb-extra-picker">
+          <button type="button" class="ghost icon-button" id="wb-extra-toggle" title="More tools" aria-haspopup="true" aria-expanded="false" aria-label="More tools">
+            <svg class="wb-shape-toggle-icon" id="wb-extra-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg>
           </button>
-          <div class="wb-shape-menu hidden" id="wb-more-menu" role="menu" aria-label="More tools">
+          <div class="wb-shape-menu hidden" id="wb-extra-menu" role="menu" aria-label="More tools">
             <div class="wb-shape-menu-group wb-tool-list">
-              <button type="button" class="wb-menu-item" data-tool="lasso" title="Lasso select (K)" aria-description="Lasso select (K): draw a freeform loop around anything whose centre falls inside it" aria-label="Lasso select (K)">
+              <button type="button" class="wb-menu-item" data-tool="lasso" title="Lasso select (K)" aria-description="Lasso select (K): draw a freeform loop around anything whose centre falls inside it">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3C4 3 2 6 2 9c0 4 4 5 4 8 0 1.5-1 2-1 2"></path><path d="M8 3c5 0 8 2 8 6 0 3-2 4-5 4"></path><circle cx="5" cy="19.5" r="1.5"></circle></svg>
                 <span class="wb-tool-word">Lasso select</span><kbd>K</kbd>
               </button>
-              <button type="button" class="wb-menu-item" data-tool="bucket" data-wb-surface="board" title="Fill (B)" aria-description="Fill (B): click a shape to fill it with the stroke colour" aria-label="Fill (B)">
+              <button type="button" class="wb-menu-item" data-tool="bucket" data-wb-surface="board" title="Fill (B)" aria-description="Fill (B): click a shape to fill it with the stroke colour">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.5 8.5a2 2 0 0 0 0 2.83l5.67 5.67a2 2 0 0 0 2.83 0L19 11z"></path><path d="M5 7l8 8"></path><path d="M22 17c0 1.66-1.34 3-3 3s-3-1.34-3-3c0-1.5 3-5 3-5s3 3.5 3 5z"></path></svg>
                 <span class="wb-tool-word">Fill</span><kbd>B</kbd>
               </button>
-              <button type="button" class="wb-menu-item" data-tool="delete" title="Delete (X): click a stroke or card" aria-label="Delete (X)">
+              <button type="button" class="wb-menu-item" data-tool="delete" title="Delete (X): click a stroke or card">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                 <span class="wb-tool-word">Delete</span><kbd>X</kbd>
               </button>

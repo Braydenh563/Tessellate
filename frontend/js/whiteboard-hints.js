@@ -59,7 +59,9 @@
     if (lastAnnounced === tool) return;
     lastAnnounced = tool;
     afterFrames(() => {
-      const label = document.querySelector("#wb-tool-group [data-tool].active")?.getAttribute("aria-label") || "";
+      //: A named row in the dock (Lasso select) has its words for a name and no aria-label.
+      const tool = document.querySelector("#wb-tool-group [data-tool].active");
+      const label = tool?.getAttribute("aria-label") || tool?.title || "";
       if (label) wbAnnounce(`${label.replace(/\s*\([^)]*\)\s*$/, "")} tool`);
     }, 1);
   }

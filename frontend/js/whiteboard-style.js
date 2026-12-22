@@ -397,7 +397,7 @@
     document.getElementById("wb-prop-color")?.setAttribute("aria-label", `${inkWord || "Line"} colour`);
     if (which === "link") {
       const parsed = JSON.parse(item.data);
-      document.getElementById("wb-prop-color").value = parsed.color || "#ffffff";
+      document.getElementById("wb-prop-color").value = wbDefaultInk(parsed.color || "#ffffff"); // as drawn: black is white on a dark board
       document.getElementById("wb-prop-width").value = parsed.width || 3;
       const caps = wbLinkCaps(parsed);
       document.getElementById("wb-prop-startcap").value = caps.startCap;
@@ -417,7 +417,7 @@
 
     if (which === "line" || which === "shape") {
       const parsed = wbSketchParsedData(item);
-      document.getElementById("wb-prop-color").value = parsed.color || "#000000";
+      document.getElementById("wb-prop-color").value = wbDefaultInk(parsed.color || "#000000");
       document.getElementById("wb-prop-width").value = parsed.width || 3;
       document.getElementById("wb-prop-dash").value = parsed.dash || "solid";
       show("wb-prop-nostroke-row");
