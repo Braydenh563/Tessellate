@@ -384,7 +384,7 @@ MORE_TOPICS: list[dict] = [
             "cut off shows as stopped, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
-            "knows about you, Stop or pause learning, Model bench. Once a test has finished, the "
+            "knows about you, Stop learning, Model bench. Once a test has finished, the "
             "bench in Settings, Models suggests that model with its scores, if it is installed and is "
             "not already the chat model: Use this one switches, Not now leaves it. When the stored chat model is "
             "not installed, the first launch picks the largest one that is, and "
@@ -413,9 +413,9 @@ MORE_TOPICS: list[dict] = [
             "button beside the word count is the same switch, and the cards "
             "sit under the text. It is off until you turn it on, "
             "remembered on this device, and can be switched off everywhere in "
-            "Settings, What it knows about you, Stop or pause learning, Margin reader."
+            "Settings, What it knows about you, Stop learning, Margin reader."
         ),
-        "badge": {"label": "Stop or pause learning", "section": "memory", "target": "learned-switches-group"},
+        "badge": {"label": "Stop learning", "section": "memory", "target": "learned-switches-group"},
     },
     {
         "id": "web-clipper-bookmark",
@@ -1080,7 +1080,7 @@ TOPIC_META: dict[str, dict] = {
     "faces": {"title": "Generated faces", "path": "Settings, Appearance, Atlas and faces"},
     "profile": {"title": "Your profile", "path": "Settings, Profile"},
     "tools-setting": {"title": "Tools it can use", "path": "Settings, Tools it can use"},
-    "learned": {"title": "What it learned from your notes", "path": "Settings, What it knows about you"},
+    "learned": {"title": "Learned from your notes", "path": "Settings, What it knows about you"},
     "general-settings": {"title": "General settings", "path": "Settings, General"},
     "briefing": {"title": "Scheduled briefing", "path": "Settings, General, Briefing"},
     "currency-rates": {"title": "Currency rates", "path": "Settings, Search and index, Currency rates"},

@@ -5,7 +5,7 @@
   const SC = window.SettingsControlsKit;
   const { wire } = SC;
   // =============================================================================
-  // What it learned from your notes (WORLD_CLASS_PLAN I9)
+  // Learned from your notes (WORLD_CLASS_PLAN I9)
   // =============================================================================
   //
   // **The backend has been complete since 2026-09-13 and nothing called it.**
@@ -87,14 +87,6 @@
 
     //: **`.setting-check`, the app's own on/off recipe** (DESIGN.md's index:
     //: "An on/off setting: `label.setting-check` with the switch first").
-    //: These were built as `.checkbox-label row align-center`, which is the
-    //: recipe for a checkbox *beside a word*, and it has no opinion about a
-    //: hint: the `<small>` stayed inline, so every row read "Night shiftReads
-    //: notes you have added or changed". Reported as "messy and not consistent
-    //: with the design.md rules and the rest of the application", which is
-    //: exactly what standing order 11 says happens when a new surface builds
-    //: its own shape instead of taking one from the index.
-    //:
     //: `.setting-check` is a three-column grid whose label column is a flex
     //: column, so the hint lands under its own title with the switch centred
     //: beside both, and the row fills with `--accent-soft` when it is on.
@@ -124,7 +116,7 @@
     //: this now" and a person looking for that is not going to read seven rows
     //: to find it.
     const master = learnedRow(
-      "Pause everything below",
+      "Pause learning from your notes",
       "What has already been worked out is kept.",
     );
     master.row.classList.add("learned-master");
@@ -226,8 +218,8 @@
     if (!ids.length) return;
     if (action === "delete") {
       const ok = await confirmDialog(
-        `Delete ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. Each deletion is remembered, so the next run will not derive the same things.`,
-        { confirmLabel: "Delete" }
+        `Forget ${ids.length === 1 ? "this" : `these ${ids.length}`} and never work ${ids.length === 1 ? "it" : "them"} out again?\n\nYour notes are not touched. That is remembered, so the next run will not derive the same things.`,
+        { confirmLabel: "Forget" }
       );
       if (!ok) return;
     }
@@ -239,7 +231,7 @@
       });
       const bulk = (what) => ["/learned/bulk", "POST", { ids, action: what }];
       if (action === "delete") {
-        pushRoutePairUndo(`Deleted ${ids.length} learned thing${ids.length === 1 ? "" : "s"}`, bulk("restore"), bulk("delete"), () => renderLearnedList());
+        pushRoutePairUndo(`Forgot ${ids.length} learned thing${ids.length === 1 ? "" : "s"}`, bulk("restore"), bulk("delete"), () => renderLearnedList());
       } else {
         //: A reset puts the model's words back; Undo writes each edited text again.
         const edited = picked.filter((fact) => fact.edited_by_user);
@@ -255,7 +247,7 @@
           }
         );
       }
-      const verb = action === "delete" ? "Deleted" : "Reset";
+      const verb = action === "delete" ? "Forgot" : "Reset";
       const gone = reply.missing?.length ? `, ${reply.missing.length} already gone` : "";
       toast(`${verb} ${reply.done}${gone}.`);
       if (action === "delete" && learnedOffset > 0 && learnedTotal - reply.done <= learnedOffset) {
@@ -277,7 +269,7 @@
     const pick = document.createElement("input");
     pick.type = "checkbox";
     pick.className = "learned-select select-check";
-    pick.setAttribute("aria-label", "Select this");
+    pick.setAttribute("aria-label", `Select: ${fact.text.slice(0, 60)}`);
     pick.checked = learnedSelected.has(fact.id);
     pick.addEventListener("change", () => {
       if (pick.checked) learnedSelected.set(fact.id, fact);
@@ -319,6 +311,7 @@
       acts.push({
         label: "ph:arrow-square-out Open the note",
         title: "Open the note this came from",
+        description: fact.text.slice(0, 80),
         run: () => {
           closeSettingsModal();
           flashEntry(fact.entry_id);
@@ -334,12 +327,12 @@
       });
     }
     acts.push({
-      label: "ph:trash Delete",
-      title: "Delete this, and never work it out again",
+      label: "ph:trash Forget",
+      title: "Forget this, and never work it out again",
       run: () => learnedDelete(fact),
       danger: true,
     });
-    const actions = rowActions(acts, "More for this fact");
+    const actions = rowActions(acts, `More for: ${fact.text.slice(0, 40)}`);
     actions.classList.add("learned-acts");
     li.appendChild(actions);
     return li;
@@ -382,6 +375,9 @@
     if (next) next.disabled = learnedOffset + LEARNED_PAGE >= learnedTotal;
     //: The pager disappears rather than sitting there greyed out when one page
     //: is the whole table, which is every notebook until it is not.
+    //: With nothing worked out there is nothing to filter or to check.
+    const bare = !learnedTotal && !q && !kind;
+    for (const id of ["learned-kind", "learned-check"]) $(id)?.closest(".row, .setting-row").classList.toggle("hidden", bare);
     $("learned-pager")?.classList.toggle("hidden", learnedTotal <= LEARNED_PAGE);
   }
 
@@ -433,22 +429,23 @@
   }
 
   async function learnedDelete(fact) {
-    const ok = await confirmDialog(
-      "Delete this and never work it out again?\n\nYour note is not touched. The deletion is remembered, so the next run will not derive the same thing.",
-      { confirmLabel: "Delete" }
-    );
-    if (!ok) return;
+    const at = [...$("learned-list").children].findIndex((li) => li.dataset.factId === String(fact.id));
     try {
       await api(`/learned/${fact.id}`, { method: "DELETE" });
-      pushRoutePairUndo("Deleted a learned thing", [`/learned/${fact.id}/restore`, "POST"], [`/learned/${fact.id}`, "DELETE"], () => { renderLearnedList(); renderLearnedSwitches(); });
+      const show = async () => {
+        await renderLearnedList();
+        renderLearnedSwitches();
+        const rows = $("learned-list").children;
+        (rows[Math.min(at, rows.length - 1)]?.querySelector(".kebab-opener") || $("memory-new")).focus();
+      };
+      pushRoutePairUndo("Forgot a learned thing", [`/learned/${fact.id}/restore`, "POST"], [`/learned/${fact.id}`, "DELETE"], show, "Forgotten, and never worked out again. Your note is not touched.");
       //: The page can be left holding nothing if the last row of the last page
       //: went, which reads as a bug ("it deleted everything"). Step back one
       //: page first, exactly as the note list does.
       if (learnedOffset > 0 && learnedTotal - 1 <= learnedOffset) {
         learnedOffset = Math.max(0, learnedOffset - LEARNED_PAGE);
       }
-      renderLearnedList();
-      renderLearnedSwitches();
+      await show();
     } catch (error) {
       toast(error.message, true);
     }
@@ -468,9 +465,8 @@
         method: "DELETE",
         body: JSON.stringify({ confirm: true }),
       });
-      pushTokenUndo("Forgot what it learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], learnedAndFromYou);
+      pushTokenUndo("Forgot what it learned", [{ del: ["/learned", "DELETE", { confirm: true }], restore: "/learned/unforget", token: gone.undo_token }], learnedAndFromYou, "Forgotten. Your notes are exactly as they were.");
       learnedOffset = 0;
-      toast("Forgotten. Your notes are exactly as they were.");
       learnedAndFromYou();
     } catch (error) {
       toast(error.message, true);

@@ -375,13 +375,13 @@ FRONT_TOPICS: list[dict] = [
             "while you were away", "disagree", "contradict", "answered later",
         ),
         "body": (
-            "Settings, What it knows about you, What it learned from your notes lists what Atlas worked out while "
+            "Settings, What it knows about you, Learned from your notes lists what Atlas worked out while "
             "reading them (a claim a note makes, a question it leaves open, two notes that disagree, a question a later "
             "note answers). What it remembers, at the top of that page, is what you told it. "
             "The Dashboard's While you were away card counts each kind from the last read; other buttons there open the "
             "other note, link a disagreement, remind you on a date, or merge a repeated note. Every row "
             "says which note it came from, which model decided it and how sure it was. Edit a row and no later run "
-            "overwrites it; delete one and it is never worked out again. Stop or pause learning switches each kind off; "
+            "overwrites it; forget one and it is never worked out again. Stop learning switches each kind off; "
             "Read my notes now runs it. Learned: manage, on Atlas's own cards, opens "
             "this list. Check what it learned re-reads "
             "every row against its note as it is now: it "
@@ -397,7 +397,7 @@ FRONT_TOPICS: list[dict] = [
             "you left where it put them, older half of the last 200 against newer. "
             "Clear answers marked not right forgets those marks from Chat; they are kept only on this device."
         ),
-        "badge": {"label": "What it learned from your notes", "section": "memory", "target": "settings-learned"},
+        "badge": {"label": "Learned from your notes", "section": "memory", "target": "settings-learned"},
     },
     {
         "id": "make-a-diagram",

@@ -186,7 +186,7 @@
     ask.title = counts.open ? "Ask about the open questions" : "No open questions to ask about";
     const lead = $("questions-lead");
     lead.replaceChildren();
-    //: I9: the questions Atlas found live in What it learned from your notes, kept to questions.
+    //: I9: the questions Atlas found live in Learned from your notes, kept to questions.
     lead.append(openSettingsModal.learnedLink("question"));
     if (!reply.total && !questionsView.entry) list.appendChild(questionsEmpty(questionsView.state));
     //: Kept to one note (its card's count): said, with the way back to all.

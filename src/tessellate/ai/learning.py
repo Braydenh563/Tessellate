@@ -291,7 +291,7 @@ def record(
 def corrections(session: Session, kind: str | None = None, limit: int = 500, *, unfiltered: bool = False) -> list[Correction]:
     """Corrections, oldest first, optionally of one kind.
 
-    With Adapt to me off this reads none (`unfiltered=True` is Settings, What it learned from you listing what is kept).
+    With Adapt to me off this reads none (`unfiltered=True` is Settings, Learned from you listing what is kept).
 
     Oldest first because every reader of these is building a history ("you
     have moved three of these"), and a history reads forwards.

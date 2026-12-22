@@ -19,10 +19,10 @@ INDEX = (FRONTEND / "index.html").read_text(encoding="utf-8")
 #: The page, in the order a person needs it: see it, correct it, stop it, forget it.
 ORDER = [
     "What it remembers",
-    "What it learned from you",
-    "What it learned from your notes",
-    "Stop or pause learning",
-    "Export or forget everything",
+    "Learned from you",
+    "Learned from your notes",
+    "Stop learning",
+    "Export or forget",
 ]
 
 
@@ -67,16 +67,16 @@ def test_what_it_knows_is_open_and_the_switches_and_the_forgetting_are_folded():
 def test_every_control_of_the_three_pages_is_on_this_one_in_its_group():
     where = {
         "What it remembers": ["memory-budget", "memory-new", "memory-add", "memory-status", "memory-list", "memory-empty"],
-        "What it learned from you": ["adapt-status", "adapt-sources", "learned-from-you"],
-        "What it learned from your notes": [
+        "Learned from you": ["adapt-status", "adapt-sources", "learned-from-you"],
+        "Learned from your notes": [
             "learned-check", "learned-check-result", "learned-check-summary", "learned-check-list", "learned-check-undo", "learned-kind",
             "learned-search", "learned-status", "learned-selectbar", "learned-bulk-reset", "learned-bulk-delete", "learned-bulk-done",
             "learned-list", "learned-empty", "learned-pager", "learned-prev", "learned-count", "learned-next",
         ],
-        "Stop or pause learning": [
+        "Stop learning": [
             "pref-adapt-on", "adapt-off-note", "learned-paused-banner", "learned-switches", "pref-learned-audit", "learned-run-now", "learned-run-note",
         ],
-        "Export or forget everything": ["learned-export", "learned-forget", "knows-forget"],
+        "Export or forget": ["learned-export", "learned-forget", "knows-forget"],
     }
     for title, ids in where.items():
         for one in ids:
@@ -106,7 +106,7 @@ def test_forget_everything_covers_all_three_and_undoes_as_one_step():
     body = _js("settings-controls-adapt.js").split("async function forgetEverything", 1)[1].split("\n  }\n", 1)[0]
     assert "confirmDialog(" in body and "forgetMany(" in body and '"/learned"' in _js("settings-controls-adapt.js")
     many = _js("settings-controls-adapt.js").split("async function forgetMany", 1)[1].split("\n  }\n", 1)[0]
-    assert many.count("pushUndo(") == 1 and "reverse()" in many
+    assert many.count("offerUndo(") == 1 and "reverse()" in many
 
 
 def test_the_guide_sends_each_topic_to_its_own_group():

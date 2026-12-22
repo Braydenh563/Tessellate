@@ -24,7 +24,7 @@ require("vm").runInNewContext(src, {
   window: win, $: () => note,
   dashLayout: { home: { forget: () => log.push("forget") } },
   apiJson: async () => { if (refuse) throw new Error("No such item"); log.push("send"); return { undo: "t" }; },
-  api: async (path) => log.push(path), pushUndo: (_l, undo, redo) => held.push(undo, redo),
+  api: async (path) => log.push(path), pushUndo: (_l, undo, redo) => held.push(undo, redo), offerUndo: (_l, _m, undo, redo) => held.push(undo, redo),
 });
 (async () => {
   const redraw = async () => log.push("draw");

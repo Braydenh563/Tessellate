@@ -339,12 +339,12 @@ async function openSettingsModal(section = "general", scrollToId = null) {
 
 //: **"Learned: manage"** (WORLD_CLASS_PLAN I9): the small link every invention's
 //: own surface carries (the morning card, a margin card, the question list,
-//: Rediscover) into Settings, What it learned from your notes, kept to `kind` when the surface
+//: Rediscover) into Settings, Learned from your notes, kept to `kind` when the surface
 //: has one, so a wrong fact is fixed where it is met. The list is already
 //: filtered by `#learned-kind`; setting it and firing `change` is all it takes.
 openSettingsModal.learnedLink = function learnedLink(kind = "") {
   return smallButton("ph:sliders-horizontal Learned: manage", "Open what Atlas learned, to fix or remove a fact", async () => {
-    await openSettingsModal("memory", "learned-kind");
+    await openSettingsModal("learned");
     const filter = $("learned-kind");
     if (!filter) return;
     filter.value = kind;

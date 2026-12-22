@@ -1450,10 +1450,10 @@
             <p class="muted">Everything Atlas remembers or has learned, yours to correct, stop or forget.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="knows-tabs" aria-label="What it knows sections">
               <button type="button" data-target='[data-fold-key="memory-remembers"]'><i class="ph ph-brain pop-tab-glyph ph-lead" aria-hidden="true"></i>What it remembers</button>
-              <button type="button" data-target='[data-fold-key="adapt-from-you"]'><i class="ph ph-student pop-tab-glyph ph-lead" aria-hidden="true"></i>What it learned from you</button>
-              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>What it learned from your notes</button>
-              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>Stop or pause learning</button>
-              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Export or forget everything</button>
+              <button type="button" data-target='[data-fold-key="adapt-from-you"]'><i class="ph ph-student pop-tab-glyph ph-lead" aria-hidden="true"></i>Learned from you</button>
+              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Learned from your notes</button>
+              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>Stop learning</button>
+              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Export or forget</button>
             </nav>
             <div class="help-body hidden" id="knows-help" role="dialog" aria-label="About this page">
               <p>
@@ -1500,7 +1500,7 @@
             </div>
             <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
               <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, which suggested words you take, the category it guesses and the tags it offers for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
-              <p>Each row says why it exists. Edit changes it, Remove forgets that one, Reset forgets the whole group. Word suggestions can be added, or turned up or down from their menu. Learn from what I do, under Stop or pause learning, stops all of it and makes the app ignore what it learned. Private notes never feed it.</p>
+              <p>Each row says why it exists. Edit changes it, Forget drops that one, Forget all drops the whole group; each has an Undo. Word suggestions can be added, or turned up or down from their menu. Learn from what I do, under Stop learning, stops all of it and makes the app ignore what it learned. Private notes never feed it.</p>
               <p>Suggestions have More of this and Less of this in their menu. In a quiet hour nothing is offered unasked: learned from the hours you turn suggestions down, or set with Edit, such as 22, 23 or none.</p>
               <p>
                 "Learned from you" counts your corrections (a note moved to
@@ -1521,7 +1521,7 @@
               <p>
                 A model that is wrong quietly is worse than no model, so all
                 of it is yours: edit a row and no later run overwrites it,
-                delete one and the same thing is never worked out again, or
+                forget one and the same thing is never worked out again, or
                 switch the whole thing off and keep your notes exactly as
                 they are.
               </p>
@@ -1547,7 +1547,6 @@
               <div id="memory-list" class="memory-list"></div>
               <p class="muted empty-line hidden" id="memory-empty">Nothing saved yet. You can also tell Atlas a preference in chat and ask it to remember.</p>
               <p class="muted" id="memory-budget"></p>
-              <div id="told-reset"></div>
               <label class="stacked-label" for="memory-new"
                 data-keys="memory remember standing instructions what it remembers always">Something to always do in answers</label>
               <div class="row memory-add">
@@ -1558,6 +1557,7 @@
               <p class="status hidden" id="memory-status" role="status"></p>
               <!-- An answer style picked from a list (settings-controls-adapt.js), and Forget all of these. -->
               <div id="told-style"></div>
+              <div id="told-reset"></div>
               <!-- Confirmed patterns (CHAT_PLAN B9) are built on first draw
                    (settings-controls.js `confirmedHost`), not shipped in the page. -->
             </details>
@@ -1569,7 +1569,7 @@
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
             <details id="settings-adapt" class="settings-group settings-fold" data-fold-key="adapt-from-you" open>
-              <summary><h3 class="inline-h3" data-synonyms="adapt quiet hours habits">What it learned from you</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <summary><h3 class="inline-h3" data-synonyms="adapt quiet hours habits what it learned">Learned from you</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
               <p class="muted">From what you do: notes you move, words you take, suggestions you dismiss.</p>
               <p class="muted hidden" id="learned-from-you" role="status"></p>
               <p class="status hidden" id="adapt-status" role="status"></p>
@@ -1583,7 +1583,7 @@
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
             <details id="settings-learned" class="settings-group settings-fold" data-fold-key="learned-what-it-worked-out" open>
-              <summary><h3 class="inline-h3">What it learned from your notes</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <summary><h3 class="inline-h3" data-synonyms="what it learned facts">Learned from your notes</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
               <p class="muted">What Atlas worked out by itself while reading, newest first.</p>
               <div class="row align-center">
                 <select id="learned-kind" aria-label="Kind of derived fact" title="Kind of derived fact">
@@ -1603,7 +1603,7 @@
                 <span id="learned-selected-count" class="library-selected-count" role="status">0 selected</span>
                 <span class="library-contextbar-end">
                   <button id="learned-bulk-reset" class="ghost small" type="button"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset</button>
-                  <button id="learned-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete</button>
+                  <button id="learned-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Forget</button>
                   <button id="learned-bulk-done" class="ghost small" type="button">Done</button>
                 </span>
               </div>
@@ -1638,7 +1638,7 @@
             </details>
             </div>
             <details id="learned-switches-group" class="settings-group settings-fold" data-fold-key="learned-what-may-run">
-              <summary><h3 class="inline-h3">Stop or pause learning</h3></summary>
+              <summary><h3 class="inline-h3" data-synonyms="pause what may run">Stop learning</h3></summary>
               <p class="muted">Off, nothing new is learned. What it already learned is kept.</p>
               <label class="setting-check">
                 <input type="checkbox" id="pref-adapt-on" checked>
@@ -1648,7 +1648,7 @@
               </label>
               <p class="status hidden" id="adapt-off-note" role="status">Off now: what it learned from you is kept and not used.</p>
               <h4 class="setting-subhead">Learning from your notes</h4>
-              <p class="muted">Each of these reads your notes in the background. Off means it computes nothing and shows nothing.</p>
+              <p class="muted">Each can be switched off by itself. Off, it computes nothing and shows nothing.</p>
               <p class="status hidden" id="learned-paused-banner" role="status"></p>
               <div id="learned-switches"></div>
               <label class="setting-check">
@@ -1672,7 +1672,7 @@
               <p class="status job-line" role="status" data-job-line="night-shift"></p>
             </details>
             <details class="settings-group settings-fold" data-fold-key="learned-all-of-it-at-once">
-              <summary><h3 class="inline-h3">Export or forget everything</h3></summary>
+              <summary><h3 class="inline-h3" data-synonyms="everything clear delete reset">Export or forget</h3></summary>
               <p class="muted">Your notes are never touched by any of these.</p>
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -1683,8 +1683,8 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
-                  <span>Forget what it learned</span>
-                  <small class="muted">What it learned from your notes and your corrections. What you told it stays.</small>
+                  <span>Forget the learned part only</span>
+                  <small class="muted">Learned from your notes and your corrections. What you told it stays.</small>
                 </div>
                 <button type="button" id="learned-forget" class="ghost small setting-control">Forget what it learned</button>
               </div>

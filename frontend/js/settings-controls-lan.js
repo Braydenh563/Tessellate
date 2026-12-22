@@ -552,11 +552,12 @@
     };
     return MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) }));
   }
-  //: Where a line came from, on every row (L-chat-847): the date stays in the tooltip.
+  //: Where a line came from, on every row (L-chat-847), and when it is used if that is not always: the date stays in the tooltip.
   function memoryOrigin(pref) {
     const origin = document.createElement("span");
     origin.className = "memory-proposed-tag";
-    origin.textContent = pref.provenance || "";
+    const kept = pref.tier === "core" ? "" : MEMORY_TIERS.find(([tier]) => tier === pref.tier)?.[1].replace(/^ph:\S+ /, "");
+    origin.textContent = [pref.provenance, kept, pref.active ? "" : "Off"].filter(Boolean).join(" · ");
     return origin;
   }
   function memoryBudgetLine(data) {
@@ -657,44 +658,15 @@
           renderMemorySettings();
         };
 
-        const remove = async () => {
-          const ok = await confirmDialog(
-            `Forget this?\n\n“${pref.content}”\n\nThe AI will stop applying it.`,
-            { confirmLabel: "Forget it" }
-          );
-          if (!ok) return;
-          //: Said when it fails (audit 2026-10-05, FE-12): a silent catch
-          //: redrew the list with the memory still in it and no reason why.
-          try {
-            await apiJson(`/memory/${pref.id}`, { method: "DELETE" });
-            let liveId = null;
-            pushUndo(
-              "Forgot a memory",
-              async () => {
-                const again = await apiJson("/memory", { method: "POST", body: JSON.stringify({ content: pref.content }) });
-                liveId = again?.id ?? null;
-                if (liveId != null && !pref.active) await apiJson(`/memory/${liveId}`, { method: "PATCH", body: JSON.stringify({ active: false }) });
-                renderMemorySettings();
-              },
-              async () => {
-                if (liveId != null) await apiJson(`/memory/${liveId}`, { method: "DELETE" });
-                renderMemorySettings();
-              }
-            );
-          } catch (error) {
-            toast(error.message || voiceLine("failed", "forget that"), true);
-          }
-          renderMemorySettings();
-        };
-
         //: Edit is the button and the rest wait behind it (DESIGN.md's row actions): a red Forget on every row was a wall of them.
+        const told = SC.toldActions(pref, row, text, renderMemorySettings);
         const acts = [
-          ...SC.toldActions(pref, row, text, renderMemorySettings),
+          ...told.first,
           { label: pref.active ? "ph:pause Turn off" : "ph:play Turn on", title: pref.active ? "Keep it, and stop using it" : "Use it again", run: toggle },
           ...memoryTierItems(pref, renderMemorySettings),
-          { label: "ph:trash Forget", title: "Forget this one", run: remove, danger: true },
+          told.last,
         ];
-        row.append(text, memoryOrigin(pref), rowActions(acts, "Change this, or where it is kept"));
+        row.append(text, memoryOrigin(pref), rowActions(acts, `Change, or where it is kept: ${pref.content.slice(0, 40)}`));
         return row;
       })
     );

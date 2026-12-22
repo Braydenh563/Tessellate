@@ -20,7 +20,7 @@ def test_the_helper_opens_the_existing_learned_pane_filtered_to_a_kind():
     body = _read("settings.js")
     start = body.index("openSettingsModal.learnedLink = function")
     helper = body[start : start + 1200]
-    assert 'openSettingsModal("memory", "learned-kind")' in helper
+    assert 'openSettingsModal("learned")' in helper
     assert '$("learned-kind")' in helper
     assert "Learned: manage" in helper
 

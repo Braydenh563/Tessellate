@@ -21,17 +21,19 @@
     }
     await show();
     then?.();
-    pushUndo(
-      label,
-      async () => {
-        if (token) await api(`/adapt/undo/${encodeURIComponent(token)}`, { method: "POST" });
-        await show();
-      },
-      async () => {
-        token = (await send()).undo;
-        await show();
-      }
-    );
+    const undo = async () => {
+      if (token) await api(`/adapt/undo/${encodeURIComponent(token)}`, { method: "POST" });
+      await show();
+      then?.();
+    };
+    const redo = async () => {
+      token = (await send()).undo;
+      await show();
+      then?.();
+    };
+    //: What was forgotten says so with an Undo to press: Settings covers the bar the other Undo is on.
+    if (method === "DELETE" || path.endsWith("/reset")) offerUndo(label, `${label}.`, undo, redo);
+    else pushUndo(label, undo, redo);
   }
 
   //: A redraw replaces every row and field, so focus fell to <body>. It goes back to the row's menu, else the row
@@ -74,9 +76,9 @@
     }
     if (source.can_remove) {
       menuRows.push({
-        label: "ph:trash Remove",
+        label: "ph:trash Forget",
         title: "Forget this one",
-        run: () => adaptChange("Remove what it learned", "DELETE", path, null, redraw, back),
+        run: () => adaptChange("Forgot what it learned", "DELETE", path, null, redraw, back),
       });
     }
     li.append(words, why);
@@ -121,7 +123,13 @@
   //: Edit and a step up or down. Those are in the line's own menu, over where it is kept.
   function toldActions(pref, row, words, redraw) {
     const path = `/adapt/${pref.styled ? "style" : "memory"}/${pref.id}`;
-    const back = () => $("memory-list").querySelector(`[data-told="${pref.id}"] .kebab-opener`)?.focus();
+    let at = 0;
+    //: The line's own menu, else the line now in its place, else the box a new one goes in.
+    const back = () => {
+      const rows = [...$("memory-list").children];
+      const here = rows.find((one) => one.dataset.told === String(pref.id)) || rows[Math.min(at, rows.length - 1)];
+      (here?.querySelector(".kebab-opener") || $("memory-new")).focus();
+    };
     const steps = [["more", 1, "ph:plus"], ["less", -1, "ph:minus"]].filter(([way]) => pref[way]).map(([way, step, icon]) => ({
       label: `${icon} ${pref[way]}`,
       title: pref[way],
@@ -131,7 +139,15 @@
       row.replaceChildren(words);
       adaptEditing(row, words, { text: pref.content }, path, redraw, back);
     };
-    return [{ label: "ph:pencil-simple Edit", title: "Change these words", run: edit }, ...steps];
+    const about = pref.content.slice(0, 80);
+    return {
+      first: [{ label: "ph:pencil-simple Edit", title: "Change these words", description: about, run: edit }, ...steps],
+      //: Undo puts back the same line: where it is kept, its day and its place in the list.
+      last: { label: "ph:trash Forget", title: "Forget this one", danger: true, run: () => {
+        at = [...$("memory-list").children].indexOf(row);
+        return adaptChange("Forgot a memory", "DELETE", path, null, redraw, back);
+      } },
+    };
   }
 
   //: The answer styles to pick from, and Forget all of these, under the lines they add to and empty.
@@ -148,8 +164,10 @@
     }
     $("told-style").replaceChildren(pick);
     const full = [memory, style].filter((source) => source?.items.length);
-    $("told-reset").replaceChildren(...(full.length ? [smallButton("ph:arrow-counter-clockwise Forget all of these", "Forget every line it remembers", () =>
-      forgetMany("Forgot what it remembers", full.map((source) => ({ path: `/adapt/${source.id}/reset` })), redraw), true)] : []));
+    $("told-reset").replaceChildren(...(full.length ? [smallButton("ph:trash Forget all of these", "Forget every line it remembers", async () => {
+      await forgetMany("Forgot what it remembers", full.map((source) => ({ path: `/adapt/${source.id}/reset` })), redraw);
+      $("memory-new").focus();
+    }, true)] : []));
   }
 
   //: Several resets as one step on the undo stack: Undo puts them back last first, since a later one may hold what an
@@ -173,18 +191,19 @@
       return backs;
     };
     let backs = await run();
-    if (!backs.length) return ok;
-    pushUndo(
+    if (!backs.length) return;
+    offerUndo(
       label,
+      ok ? `${label}. Your notes are exactly as they were.` : "Only part of it was forgotten.",
       async () => {
         for (const [path, body] of backs.reverse()) await api(path, { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) });
         await redraw();
       },
       async () => {
         backs = await run();
-      }
+      },
+      { ms: 10000 }
     );
-    return ok;
   }
 
   //: The page's last button: what it remembers, what it learned from you and what it learned from your notes.
@@ -206,7 +225,7 @@
     if (marks) steps.push({ path: "/learned/answer-verdicts", method: "DELETE" });
     steps.push({ path: "/learned", method: "DELETE", body: { confirm: true }, restore: "/learned/unforget" });
     const redraw = () => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()]);
-    if (await forgetMany("Forgot everything it knows", steps, redraw)) toast("Forgotten. Your notes are exactly as they were.");
+    await forgetMany("Forgot everything it knew", steps, redraw);
   }
 
   //: The words become a field with Save and Cancel; Enter saves, Escape cancels.
@@ -225,7 +244,10 @@
     const cancel = smallButton("Cancel", "Leave it as it was", leave, true);
     field.addEventListener("keydown", (event) => {
       if (event.key === "Enter") save.click();
-      if (event.key === "Escape") leave();
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation(); // Settings stays open: Escape only leaves the field
+      leave();
     });
     words.replaceWith(field);
     li.querySelector(".menu-wrap")?.remove();
@@ -244,8 +266,8 @@
     title.textContent = source.label;
     head.appendChild(title);
     if (source.can_reset && source.items.length) {
-      head.appendChild(smallButton("ph:arrow-counter-clockwise Reset", `Forget everything under ${source.label}`, async () => {
-        await adaptChange(`Reset ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}/reset`, null, redraw, () => adaptRefocus(source.id));
+      head.appendChild(smallButton("ph:trash Forget all", `Forget everything under ${source.label}`, async () => {
+        await adaptChange(`Forgot all under ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}/reset`, null, redraw, () => adaptRefocus(source.id));
       }, true));
     }
     group.appendChild(head);

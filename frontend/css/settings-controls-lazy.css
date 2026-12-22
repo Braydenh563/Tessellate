@@ -1107,7 +1107,7 @@
 .memory-row > .adapt-edit {
   margin: 0;
 }
-/* What it learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
+/* Learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
 .adapt-source {
   margin-block-start: var(--space-4);
 }

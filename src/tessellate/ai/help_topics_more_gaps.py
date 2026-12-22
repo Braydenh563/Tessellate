@@ -410,9 +410,9 @@ GAPS_TOPICS.append(
             "learned about my writing", "what it learned about your writing", "learned words", "word preferences",
         ),
         "body": (
-            "Settings, What it knows about you has a group, What it learned from you, that lists what the notebook picked up "
+            "Settings, What it knows about you has a group, Learned from you, that lists what the notebook picked up "
             "from what you do. Word suggestions come first (words you took or typed past): add one, turn one up or down "
-            "from its menu, or Reset; writing guides are linked there. How you asked it to answer is in What it remembers, "
+            "from its menu, or Forget all; writing guides are linked there. How you asked it to answer is in What it remembers, "
             "at the top of the page: pick an answer style, or turn one up or down (shorter or longer, friendlier or more "
             "formal). Then one group each: Suggestion "
             "pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing "
@@ -421,18 +421,18 @@ GAPS_TOPICS.append(
             "takes unless you press it off, and tags on offer with a plus, added only when you press one), Home (the widgets and tab you use most, which move up and open first; a widget you "
             "move stays where you put it), and Answer defaults and reminder times (ask for shorter, longer or plainer answers three "
             "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
-            "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
-            "Undo. Learn from what I do, under Stop or pause learning, stops all of it and makes the app ignore what it learned; it "
+            "edits it (where the group allows) or forgets it; Forget all on a group drops the lot, and each change has an "
+            "Undo. Learn from what I do, under Stop learning, stops all of it and makes the app ignore what it learned; it "
             "keeps it, so switching on again brings it back. Private notes never feed any of it. More of this and Less "
             "of this are in the menu on a Rediscover card, a forgotten connection, a pattern, a note's suggested tags "
             "and each suggestion row; Less shows fewer of that kind. Quiet hours are the hours you mostly turn "
             "suggestions down, or the ones you give with Edit (22, 23 or none): then the Dashboard, the Tidy count "
             "and the nudges offer nothing, and a list you open yourself still shows."
         ),
-        "badge": {"label": "What it learned from you", "section": "memory", "target": "settings-adapt"},
+        "badge": {"label": "Learned from you", "section": "memory", "target": "settings-adapt"},
     }
 )
-GAPS_META["adapt"] = {"title": "What it learned from you", "path": "Settings, What it knows about you"}
+GAPS_META["adapt"] = {"title": "Learned from you", "path": "Settings, What it knows about you"}
 
 GAPS_TOPICS.append(
     {

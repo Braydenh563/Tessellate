@@ -1,4 +1,4 @@
-"""Source text run in node: what Settings, What it learned from you draws and where focus is left (settings-controls-adapt.js),
+"""Source text run in node: what Settings, Learned from you draws and where focus is left (settings-controls-adapt.js),
 over a few lines of stand-in DOM. Review of 2026-12-22: focus fell to <body> after Add and after "Suggest less
 often" (the redraw replaces every row), and the style picker opened on the first choice, "Pirate talk", which was
 not the style in use."""
@@ -63,7 +63,7 @@ const data = () => ({ on: true, sources: [
 ] });
 const win = { SettingsControlsKit: { renderLearnedFromYou: async () => {} } };
 require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"), {
-  window: win, $: (id) => ids[id], dashLayout: {}, pushUndo() {}, encodeURIComponent, CSS: { escape: (s) => s },
+  window: win, $: (id) => ids[id], dashLayout: {}, pushUndo() {}, offerUndo() {}, encodeURIComponent, CSS: { escape: (s) => s },
   document: { createElement: (tag) => make(tag) },
   Option: function (label, value) { return { label, value }; },
   smallButton: (label, title, run) => { const b = make("button"); b.label = label; b.on.click = run; return b; },
@@ -117,7 +117,7 @@ const pick = async (word, label) => {
   leaves = true;
   await pick("retro", "Suggest less often");
   out.goes = where();
-  await pick("sprint", "Remove");
+  await pick("sprint", "Forget");
   out.removed = where();
   words = ["only"]; await win.renderAdapt();
   await pick("only", "Suggest less often");
