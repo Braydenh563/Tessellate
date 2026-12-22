@@ -206,12 +206,18 @@
       if (label) pushUndo(label, swing(to, from), swing(from, to));
       return content;
     };
+    //: What Undo calls the line: its words after the box, or a table row's other cells.
+    const saidOf = (row) =>
+      (/^[\s>]*\|/.test(row)
+        ? row.replace(/^[\s>]*/, "").split("|").map((cell) => cell.replace(/\[[ xX]\]/, "").trim()).filter(Boolean).join(", ")
+        : row.replace(/^.*?\[[ xX]\]\s*/, "")
+      ).replace(/(^|\s)(!(high|low)|#someday)\b/gi, "").trim();
     const write = ({ text: next, box }) => {
       const before = text;
       text = next;
       const spot = views.get(host).spots.get(box);
-      const said = (before.split("\n")[spot.line] || "").replace(/^.*?\[[ xX]\]\s*/, "").replace(/(^|\s)(!(high|low)|#someday)\b/gi, "").trim();
-      const label = `${box.checked ? "Ticked" : "Unticked"} “${said.slice(0, 80)}”`;
+      const said = saidOf(before.split("\n")[spot.line] || "");
+      const label = `${box.checked ? "Ticked" : "Unticked"} ${said ? `“${said.slice(0, 80)}”` : "a task"}`;
       pressed = `${entry.id} ${spot.line} ${spot.nth}`;
       last = last.then(async () => {
         try {

@@ -383,7 +383,9 @@
     if (!wired) {
       wired = true;
       preview.addEventListener("dblclick", editThere);
-      preview.addEventListener("scroll", () => (timer ||= setTimeout(remember, 600)), { passive: true });
+      const soon = () => (timer ||= setTimeout(remember, 600));
+      preview.addEventListener("scroll", soon, { passive: true });
+      soon(); //: a page scrolled while this file was still loading has a place too
       window.addEventListener("pagehide", remember);
     }
     if (docFileType().ext === "mmd" || preview.querySelector(".read-fold")) return;
