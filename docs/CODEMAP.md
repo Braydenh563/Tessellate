@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10666, frontend ids 3136, CSS sections 550, backend routes 908, backend modules 17164, test files 5198, tests 34213, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10667, frontend ids 3136, CSS sections 550, backend routes 908, backend modules 17164, test files 5198, tests 34213, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10666)
+## Frontend functions (10667)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1464,65 +1464,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `composerQueue` | frontend/js/palette-boot.js:132 |
 | `paletteLater` | frontend/js/palette-boot.js:160 |
 
-### frontend/js/settings.js (56)
+### frontend/js/settings.js (57)
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1042 |
-| `accentTone` | frontend/js/settings.js:1046 |
-| `activeAccent` | frontend/js/settings.js:586 |
-| `activePalette` | frontend/js/settings.js:1530 |
-| `activeThemePreset` | frontend/js/settings.js:923 |
-| `appearancePref` | frontend/js/settings.js:940 |
-| `applyAppearance` | frontend/js/settings.js:1269 |
-| `applyCustomAccent` | frontend/js/settings.js:1070 |
-| `applyCustomCss` | frontend/js/settings.js:1114 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1137 |
-| `applyEffectiveAccent` | frontend/js/settings.js:648 |
-| `applyPageBackground` | frontend/js/settings.js:1087 |
-| `applyResolvedMode` | frontend/js/settings.js:1375 |
-| `applyThemeChoice` | frontend/js/settings.js:1397 |
-| `applyZoomVar` | frontend/js/settings.js:1265 |
-| `bgArtOn` | frontend/js/settings.js:1554 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1548 |
-| `bgArtStyle` | frontend/js/settings.js:1567 |
-| `bgLuma` | frontend/js/settings.js:1028 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:433 |
-| `closeSettingsModal` | frontend/js/settings.js:351 |
-| `currentAccentHex` | frontend/js/settings.js:603 |
-| `currentPageBackground` | frontend/js/settings.js:1098 |
-| `effectiveDensity` | frontend/js/settings.js:1181 |
-| `effectiveTheme` | frontend/js/settings.js:1336 |
-| `hexRatio` | frontend/js/settings.js:1033 |
-| `hexToHsl` | frontend/js/settings.js:970 |
-| `hexToRgbParts` | frontend/js/settings.js:1010 |
-| `hslToHex` | frontend/js/settings.js:991 |
-| `jobDurationWords` | frontend/js/settings.js:1845 |
-| `jobRunLine` | frontend/js/settings.js:1856 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1161 |
-| `logLevelRank` | frontend/js/settings.js:411 |
-| `measureLabelOptics` | frontend/js/settings.js:1220 |
-| `noticePerfMode` | frontend/js/settings.js:1788 |
-| `openSettingsModal` | frontend/js/settings.js:232 |
-| `paintJobLine` | frontend/js/settings.js:1887 |
-| `perfModeOn` | frontend/js/settings.js:1167 |
-| `refreshJobRuns` | frontend/js/settings.js:1903 |
-| `renderActiveLogView` | frontend/js/settings.js:426 |
-| `renderLogErrorBadge` | frontend/js/settings.js:439 |
-| `renderThemeToggle` | frontend/js/settings.js:1364 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:494 |
-| `resolvedTheme` | frontend/js/settings.js:1347 |
-| `scheduleThemeArt` | frontend/js/settings.js:513 |
+| `accentInk` | frontend/js/settings.js:1046 |
+| `accentTone` | frontend/js/settings.js:1050 |
+| `activeAccent` | frontend/js/settings.js:590 |
+| `activePalette` | frontend/js/settings.js:1534 |
+| `activeThemePreset` | frontend/js/settings.js:927 |
+| `appearancePref` | frontend/js/settings.js:944 |
+| `applyAppearance` | frontend/js/settings.js:1273 |
+| `applyCustomAccent` | frontend/js/settings.js:1074 |
+| `applyCustomCss` | frontend/js/settings.js:1118 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1141 |
+| `applyEffectiveAccent` | frontend/js/settings.js:652 |
+| `applyPageBackground` | frontend/js/settings.js:1091 |
+| `applyResolvedMode` | frontend/js/settings.js:1379 |
+| `applyThemeChoice` | frontend/js/settings.js:1401 |
+| `applyZoomVar` | frontend/js/settings.js:1269 |
+| `bgArtOn` | frontend/js/settings.js:1558 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1552 |
+| `bgArtStyle` | frontend/js/settings.js:1571 |
+| `bgLuma` | frontend/js/settings.js:1032 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:437 |
+| `closeSettingsModal` | frontend/js/settings.js:355 |
+| `currentAccentHex` | frontend/js/settings.js:607 |
+| `currentPageBackground` | frontend/js/settings.js:1102 |
+| `effectiveDensity` | frontend/js/settings.js:1185 |
+| `effectiveTheme` | frontend/js/settings.js:1340 |
+| `hexRatio` | frontend/js/settings.js:1037 |
+| `hexToHsl` | frontend/js/settings.js:974 |
+| `hexToRgbParts` | frontend/js/settings.js:1014 |
+| `hslToHex` | frontend/js/settings.js:995 |
+| `jobDurationWords` | frontend/js/settings.js:1849 |
+| `jobRunLine` | frontend/js/settings.js:1860 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1165 |
+| `logLevelRank` | frontend/js/settings.js:415 |
+| `measureLabelOptics` | frontend/js/settings.js:1224 |
+| `noticePerfMode` | frontend/js/settings.js:1792 |
+| `openSettingsModal` | frontend/js/settings.js:238 |
+| `paintJobLine` | frontend/js/settings.js:1891 |
+| `perfModeOn` | frontend/js/settings.js:1171 |
+| `refreshJobRuns` | frontend/js/settings.js:1907 |
+| `renderActiveLogView` | frontend/js/settings.js:430 |
+| `renderLogErrorBadge` | frontend/js/settings.js:443 |
+| `renderThemeToggle` | frontend/js/settings.js:1368 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:498 |
+| `resolvedTheme` | frontend/js/settings.js:1351 |
+| `scheduleThemeArt` | frontend/js/settings.js:517 |
 | `setSettingsPeek` | frontend/js/settings.js:208 |
+| `settingsLanding` | frontend/js/settings.js:228 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:133 |
-| `smallMachine` | frontend/js/settings.js:1154 |
-| `sortLogRecords` | frontend/js/settings.js:417 |
-| `startBgArt` | frontend/js/settings.js:1572 |
-| `stopBgArt` | frontend/js/settings.js:1558 |
-| `taskLogButton` | frontend/js/settings.js:1765 |
-| `themeValue` | frontend/js/settings.js:933 |
-| `toggleTheme` | frontend/js/settings.js:525 |
+| `smallMachine` | frontend/js/settings.js:1158 |
+| `sortLogRecords` | frontend/js/settings.js:421 |
+| `startBgArt` | frontend/js/settings.js:1576 |
+| `stopBgArt` | frontend/js/settings.js:1562 |
+| `taskLogButton` | frontend/js/settings.js:1769 |
+| `themeValue` | frontend/js/settings.js:937 |
+| `toggleTheme` | frontend/js/settings.js:529 |
 | `updatePeekAvailability` | frontend/js/settings.js:220 |
 
 ### frontend/js/account-recovery.js (20)
@@ -9924,31 +9925,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `learnedAndFromYou` | frontend/js/settings-controls-learned.js:461 |
-| `learnedBulk` | frontend/js/settings-controls-learned.js:227 |
-| `learnedCheckLine` | frontend/js/settings-controls-learned.js:640 |
-| `learnedCheckMark` | frontend/js/settings-controls-learned.js:672 |
-| `learnedCheckPutBack` | frontend/js/settings-controls-learned.js:753 |
-| `learnedCheckRefresh` | frontend/js/settings-controls-learned.js:716 |
-| `learnedCheckRun` | frontend/js/settings-controls-learned.js:724 |
-| `learnedCheckSentence` | frontend/js/settings-controls-learned.js:635 |
-| `learnedCheckShow` | frontend/js/settings-controls-learned.js:654 |
-| `learnedDelete` | frontend/js/settings-controls-learned.js:438 |
-| `learnedEdit` | frontend/js/settings-controls-learned.js:391 |
-| `learnedExport` | frontend/js/settings-controls-learned.js:483 |
-| `learnedForget` | frontend/js/settings-controls-learned.js:463 |
-| `learnedFromYouText` | frontend/js/settings-controls-learned.js:582 |
-| `learnedKindLabel` | frontend/js/settings-controls-learned.js:73 |
-| `learnedReset` | frontend/js/settings-controls-learned.js:417 |
-| `learnedRow` | frontend/js/settings-controls-learned.js:273 |
-| `learnedRunNow` | frontend/js/settings-controls-learned.js:502 |
-| `learnedSetSwitch` | frontend/js/settings-controls-learned.js:188 |
-| `renderLearned` | frontend/js/settings-controls-learned.js:617 |
-| `renderLearnedFromYou` | frontend/js/settings-controls-learned.js:594 |
-| `renderLearnedList` | frontend/js/settings-controls-learned.js:351 |
-| `renderLearnedSwitches` | frontend/js/settings-controls-learned.js:77 |
-| `syncLearnedSelectbar` | frontend/js/settings-controls-learned.js:215 |
-| `wireLearnedSection` | frontend/js/settings-controls-learned.js:536 |
+| `learnedAndFromYou` | frontend/js/settings-controls-learned.js:458 |
+| `learnedBulk` | frontend/js/settings-controls-learned.js:224 |
+| `learnedCheckLine` | frontend/js/settings-controls-learned.js:637 |
+| `learnedCheckMark` | frontend/js/settings-controls-learned.js:669 |
+| `learnedCheckPutBack` | frontend/js/settings-controls-learned.js:750 |
+| `learnedCheckRefresh` | frontend/js/settings-controls-learned.js:713 |
+| `learnedCheckRun` | frontend/js/settings-controls-learned.js:721 |
+| `learnedCheckSentence` | frontend/js/settings-controls-learned.js:632 |
+| `learnedCheckShow` | frontend/js/settings-controls-learned.js:651 |
+| `learnedDelete` | frontend/js/settings-controls-learned.js:435 |
+| `learnedEdit` | frontend/js/settings-controls-learned.js:388 |
+| `learnedExport` | frontend/js/settings-controls-learned.js:480 |
+| `learnedForget` | frontend/js/settings-controls-learned.js:460 |
+| `learnedFromYouText` | frontend/js/settings-controls-learned.js:579 |
+| `learnedKindLabel` | frontend/js/settings-controls-learned.js:70 |
+| `learnedReset` | frontend/js/settings-controls-learned.js:414 |
+| `learnedRow` | frontend/js/settings-controls-learned.js:270 |
+| `learnedRunNow` | frontend/js/settings-controls-learned.js:499 |
+| `learnedSetSwitch` | frontend/js/settings-controls-learned.js:185 |
+| `renderLearned` | frontend/js/settings-controls-learned.js:614 |
+| `renderLearnedFromYou` | frontend/js/settings-controls-learned.js:591 |
+| `renderLearnedList` | frontend/js/settings-controls-learned.js:348 |
+| `renderLearnedSwitches` | frontend/js/settings-controls-learned.js:74 |
+| `syncLearnedSelectbar` | frontend/js/settings-controls-learned.js:212 |
+| `wireLearnedSection` | frontend/js/settings-controls-learned.js:533 |
 
 ### frontend/js/settings-controls-maintenance.js (14)
 
@@ -17292,7 +17293,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7058 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1077 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:9757 |
-| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:674 |
+| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:675 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:4909 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:265 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5345 |
@@ -17561,7 +17562,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:907 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5624 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:789 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:790 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19124 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1652 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1427 |
@@ -17720,7 +17721,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:980 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2733 |
 | what each run can do and say (L-chat-860) | frontend/css/agent-runs-lazy.css:224 |
-| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:467 |
+| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:468 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1340 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:4897 |
 | what the answering model is | frontend/css/02-chat-graph.css:4202 |
@@ -17816,7 +17817,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 87 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 1358 |
+| frontend/css/settings-controls-lazy.css | 1359 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |

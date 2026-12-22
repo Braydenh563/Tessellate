@@ -116,7 +116,7 @@
       list.appendChild(card);
     }
     body.appendChild(list);
-    //: I9: what Rediscover was told to hide, and why, is in What it learned.
+    //: I9: what Rediscover was told to hide, and why, is in What it learned from your notes.
     body.appendChild(openSettingsModal.learnedLink(""));
   }
 

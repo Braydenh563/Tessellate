@@ -1,7 +1,8 @@
-"""Settings, What it knows about you (L-ui-modernisation-2868): What it remembers, What it learned and Adapt to me are one page.
+"""Source text: Settings is markup in a lazy template and classic scripts with no build, so the page's order and wiring are
+read here from the source.
 
-Source text: Settings is markup in a lazy template and classic scripts with no build, so the page's order and wiring are
-read from the source. What it renders, and that each old way in lands on its own group, was driven in a browser.
+What it knows about you (L-ui-modernisation-2868): What it remembers, What it learned and Adapt to me are one page.
+What it renders, and that each old way in lands on its own group, was driven in a browser.
 """
 
 from __future__ import annotations
@@ -52,7 +53,7 @@ def test_one_page_in_the_nav_and_the_two_old_panes_are_gone():
 
 def test_what_it_knows_comes_first_the_switches_after_and_forget_everything_last():
     page = _page().split("</nav>", 1)[1]
-    assert re.findall(r'<h3 class="inline-h3">([^<]+)</h3>', page) == ORDER
+    assert re.findall(r'<h3 class="inline-h3"[^>]*>([^<]+)</h3>', page) == ORDER
     assert page.index('type="checkbox"') > page.index('id="learned-list"') > page.index('id="adapt-sources"') > page.index('id="memory-list"')
     assert page.rindex("<button") < page.index('id="knows-forget"')
     assert "danger" in page[page.index('id="knows-forget"') :].split(">", 1)[0]
@@ -90,7 +91,8 @@ def test_an_old_way_in_lands_on_its_own_group():
     for old in ("learned", "adapt"):
         assert re.search(rf'<details[^>]*id="settings-{old}"', page)
     opener = _js("settings.js").split("async function openSettingsModal", 1)[1].split("showSettingsSection(section)", 1)[0]
-    assert "matches(\".settings-section\")" in opener
+    assert "scrollToId = settingsLanding(section, scrollToId);" in opener
+    assert 'named?.matches("details") ? named.id' in _js("settings.js")
 
 
 def test_a_remembered_line_keeps_what_adapt_to_me_could_do_to_it():

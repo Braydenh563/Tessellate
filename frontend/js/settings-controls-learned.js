@@ -5,17 +5,14 @@
   const SC = window.SettingsControlsKit;
   const { wire } = SC;
   // =============================================================================
-  // What it learned (WORLD_CLASS_PLAN I9)
+  // What it learned from your notes (WORLD_CLASS_PLAN I9)
   // =============================================================================
   //
   // **The backend has been complete since 2026-09-13 and nothing called it.**
   // Found by scanning all 319 routes against every path the frontend fetches:
   // `GET /learned`, `GET|PUT /learned/switches`, `PATCH|DELETE /learned/{id}`,
   // `POST /learned/{id}/reset`, `GET /learned/export` and `DELETE /learned` had
-  // no caller anywhere. The plan's own words for why that matters: "a model
-  // that is wrong quietly is worse than no model", and every one of those
-  // routes exists so a person can see the model being wrong and say so. With
-  // no screen, `derived_facts` grew where nobody could read it.
+  // no caller anywhere, so a person could not see the model being wrong and say so.
   //
   // Built against what the backend ships rather than against the whole spec.
   // The bulk actions waited for `POST /learned/bulk` (2026-09-23) rather than

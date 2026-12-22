@@ -711,7 +711,7 @@ def _audit_restored(result: dict, args: dict) -> Said:
 
 def _learned_checked(result: dict, args: dict) -> Said:
     retired, flagged = int(result.get("retired") or 0), int(result.get("flagged") or 0)
-    chips = _chips(("Open What it learned", settings_at("learned")))
+    chips = _chips(("Open what it learned from your notes", settings_at("learned")))
     if not (retired or flagged):
         return f"Checked {count_noun(int(result.get('checked') or 0), 'thing')} Atlas learned, and all of them still hold.", "", chips
     parts = [part for part in (f"retired {retired}" if retired else "", f"flagged {flagged}" if flagged else "") if part]

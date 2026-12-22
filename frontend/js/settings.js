@@ -224,6 +224,12 @@ function updatePeekAvailability(section) {
   if (!appearance) setSettingsPeek(false);
 }
 
+//: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
+function settingsLanding(section, scrollToId) {
+  const named = $(`settings-${section}`);
+  return scrollToId || (named?.matches("details") ? named.id : null);
+}
+
 // `scrollToId`: a quick-access link into one setting buried in a long
 // section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
@@ -244,9 +250,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: when the control is not in the markup at all.
   overlayReturnFocus = document.activeElement;
   window.uiSettlingUntil = performance.now() + 400;
-  //: `learned` and `adapt` were panes: saved chats and bookmarks still say so, and the name is now a group's id (L-ui-modernisation-2868).
-  const named = $(`settings-${section}`);
-  if (named && !named.matches(".settings-section")) scrollToId ||= named.id;
+  scrollToId = settingsLanding(section, scrollToId);
   if (scrollToId) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);

@@ -205,7 +205,8 @@
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar, + p + .pane-tabs-bar) {
     height: auto;
   }
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar, + p + .pane-tabs-bar) > .dock-actions {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ p + .pane-tabs-bar) > .dock-actions,
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar) > .dock-actions {
     position: static;
     margin-inline-start: auto;
     padding-block: var(--ring-room);

@@ -791,16 +791,16 @@
       arrived = true;
       settle();
     };
-    //: A list filled after the scroll moves the row again.
-    const grown = new ResizeObserver(() => arrived && settle());
-    grown.observe(target.closest(".settings-section") || target);
-    const last = setTimeout(() => {
-      settle();
-      dropAim?.();
-    }, 2500);
+    //: A list filled after the scroll moves the row again, and says so to nobody: looked at while the lists fill.
+    const looks = [120, 250, 450, 800, 1400].map((ms) => setTimeout(() => arrived && settle(), ms));
+    looks.push(
+      setTimeout(() => {
+        settle();
+        dropAim?.();
+      }, 2500),
+    );
     dropAim = () => {
-      clearTimeout(last);
-      grown.disconnect();
+      looks.forEach(clearTimeout);
       document.removeEventListener("scrollend", ended, true);
       for (const kind of AIM_LET_GO) document.removeEventListener(kind, dropAim, true);
       dropAim = null;

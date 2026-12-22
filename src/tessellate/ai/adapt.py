@@ -1,7 +1,7 @@
-"""Adapt to me: one registry of everything the notebook learned, so a person can see, edit, remove and reset it (L-world-class-2074).
+"""Learn from what I do (once "Adapt to me"): one registry of everything the notebook learned, so a person can see, edit, remove and reset it (L-world-class-2074).
 
 Owner, 2026-12-21: "I want a smart and adapting notebook"; the user must be able to see, edit, add, remove and adjust
-everything it learned. Settings, Adapt to me renders whatever is registered here and nothing else, so a new learned
+everything it learned. Settings, What it learned from you renders whatever is registered here and nothing else, so a new learned
 thing appears on that page by registering, with no page code.
 
 **Register a source in one call** (at import, from the module that owns the learning; `ai/adapt_sources.py` is the
