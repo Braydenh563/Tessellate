@@ -1,0 +1,206 @@
+""""Since you wrote this": which notes written after a document bear on it, and where.
+
+A document is written once and the notebook keeps going, so a brief or an itinerary goes quietly out of date while
+the news sits in notes nobody carries back to it. This finds those notes with no model. A note is offered only when it
+shares at least `NEEDED` words with one heading of the page (the page's title counting for every heading) that are
+rare in this notebook, so "week" and "talked" connect nothing. Each offer says which words, under which heading, and
+quotes the note's own sentence; nothing is written anywhere.
+
+The caller chooses the notes (newer than the page's mark, never private ones) and the corpus rarity is measured in.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+
+from tessellate.ai import tag_stem
+from tessellate.core.lazyre import lazy_compile
+from tessellate.entry import manager_text
+from tessellate.search.query import STOPWORDS
+
+#: Rare shared words a note needs before it is offered. One is a coincidence.
+NEEDED = 2
+#: A word is rare while it is in at most this share of the notebook (never under `RARE_FLOOR` notes).
+RARE_SHARE = 0.08
+#: The page's own name (a project, a place) is allowed to be on far more notes and still count.
+TITLE_SHARE = 0.25
+RARE_FLOOR = 3
+#: The characters of a note that are read, and of the sentence quoted from it.
+NOTE_CHARS = 4000
+QUOTE_CHARS = 220
+#: The longest first line that can stand as a `[[link]]`.
+LINK_CHARS = 60
+
+#: Words notes are written in rather than about. Rarity handles most of these in a big notebook; a small one needs them
+#: named, or "need to talk about next week" joins two pages that have nothing to do with each other.
+_PLAIN = frozenset(
+    """about after again also another back because before being best better both came come could day days did does
+    done down each even ever every few find first from get gets getting give goes going good got great had has have
+    here how idea ideas into just keep kept last later like little long look looked looks made make makes many may
+    maybe month months more most much must need needs new next not note notes now off old once one only other our out
+    over own part put quite read really said same say says see seems should since some something sort still such
+    sure take takes talk talked tell than that thing things think thinks thought three through time today
+    together told tomorrow too try two under until use used very want wants was way week weeks well went were what
+    when where which while who why will with without work would year years yesterday yet you your
+    hour hours minute minutes night nights morning evening afternoon tonight people person know knew""".split()
+)
+
+_WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)?")
+_HEADING = lazy_compile(r"^ {0,3}(#{1,6})[ \t]+(\S.*)$")
+_LEAD = lazy_compile(r"^(?:[#>]+[ \t]*|[-*+][ \t]+(?:\[[ xX]\][ \t]*)?|\d{1,3}[.)][ \t]+)+")
+_STOP_AT = lazy_compile(r"(?<=[.!?])[ \t]+")
+_WIKI = lazy_compile(r"\[\[([^\[\]\n]{1,300})\]\]")
+
+
+@dataclass(frozen=True)
+class Note:
+    id: int
+    text: str
+    made: datetime
+
+
+@dataclass(frozen=True)
+class Offer:
+    id: int
+    title: str
+    made: datetime
+    #: The heading of the page the words belong under; "" is the page as a whole.
+    section: str
+    shared: list[str]
+    quote: str
+    #: What `[[…]]` would name the note by; "" when it has no name short enough to link.
+    link: str
+    score: float
+
+
+def _key(word: str) -> str:
+    """One key for "review", "reviews" and "reviewed", "launch" and "launches", "feed" and "feeding"."""
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        word = word[:-2] if word.endswith(("ches", "shes", "xes", "sses")) else word[:-1]
+    return tag_stem.stem(word)
+
+
+def _terms(text: str) -> dict[str, str]:
+    """{stem: the word as first written} for the words that could be what a text is about."""
+    out: dict[str, str] = {}
+    for found in _WORD.findall(text or ""):
+        word = found.casefold().replace("’", "'").removesuffix("'s").replace("'", "")
+        if len(word) < 3 or word.isdigit() or word in STOPWORDS or word in _PLAIN:
+            continue
+        out.setdefault(_key(word), found)
+    return out
+
+
+def _sections(title: str, content: str) -> list[tuple[str, str]]:
+    """(heading, its own text) down the page; fenced code is not read. The text above any other heading, and a first
+    heading that only repeats the title, belong to the page as a whole ("")."""
+    out: list[tuple[str, list[str]]] = [("", [])]
+    fenced = False
+    for line in (content or "").split("\n"):
+        stripped = line.strip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        found = _HEADING.match(line)
+        if found:
+            name = manager_text.plain_label(found.group(2).rstrip("# \t"), 120)
+            out.append(("" if name.casefold() == (title or "").strip().casefold() else name, [name]))
+        else:
+            out[-1][1].append(line)
+    return [(name, "\n".join(lines)) for name, lines in out]
+
+
+def _sentences(text: str) -> list[tuple[bool, str]]:
+    """(is a heading, sentence) for each sentence of a note, its line marks taken off."""
+    out = []
+    for line in text.split("\n"):
+        heading = bool(_HEADING.match(line))
+        bare = manager_text.wiki_plain(_LEAD.sub("", line.strip())).replace("**", "").strip()
+        out.extend((heading, part.strip()) for part in _STOP_AT.split(bare) if part.strip())
+    return out
+
+
+def _quote(text: str, weights: dict[str, float]) -> str:
+    """The note's sentence that carries most of what it shares; its body's words before its heading's."""
+    best, held = "", (-1, -1, -1.0)
+    for heading, sentence in _sentences(text):
+        score = sum(weights.get(s, 0.0) for s in _terms(sentence))
+        rank = (int(score > 0 and not heading), int(not heading), score)
+        if rank > held:
+            best, held = sentence, rank
+    return best if len(best) <= QUOTE_CHARS else best[: QUOTE_CHARS - 1].rstrip() + "…"
+
+
+def _link_name(text: str) -> str:
+    own = manager_text.extract_title(text)
+    name = own or next((line.strip() for line in text.split("\n") if line.strip()), "")
+    name = name.strip()
+    return name if 0 < len(name) <= LINK_CHARS and not any(c in name for c in "[]|#") else ""
+
+
+def _flat(text: str) -> str:
+    return " ".join((text or "").split()).casefold()
+
+
+def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note], limit: int = 8) -> list[Offer]:
+    """The notes among `notes` that bear on the page, the closest first."""
+    if not notes:
+        return []
+    seen_in: Counter[str] = Counter()
+    total = 0
+    for other in corpus:
+        total += 1
+        seen_in.update(_terms(other.text[:NOTE_CHARS]).keys())
+    titled = _terms(title)
+
+    def weight(term: str) -> float:
+        share = TITLE_SHARE if term in titled else RARE_SHARE
+        if seen_in[term] > max(RARE_FLOOR, int(total * share)):
+            return 0.0
+        return math.log((total + 1) / (seen_in[term] + 1))
+
+    sections = [(name, _terms(body)) for name, body in _sections(title, content)]
+    linked = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(content or "")}
+    page = _flat(content)
+
+    offers: list[Offer] = []
+    for note in notes:
+        text = note.text[:NOTE_CHARS]
+        words = _terms(text)
+        best: tuple[float, str, list[str]] = (0.0, "", [])
+        for name, terms in sections:
+            shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
+            #: At least one word from the heading's own text, unless this is the page as a whole.
+            if len(shared) < NEEDED or (name and not any(s in terms for s in shared)):
+                continue
+            score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared if s in terms or s in titled)
+            score += 0.01 if name else 0.0
+            if score > best[0]:
+                best = (score, name, shared)
+        score, section, shared = best
+        if not shared:
+            continue
+        link = _link_name(note.text)
+        quote = _quote(text, {s: weight(s) for s in shared})
+        if (link and link.casefold() in linked) or (quote and _flat(quote.rstrip("…")) in page):
+            continue
+        offers.append(
+            Offer(
+                id=note.id,
+                title=manager_text.display_title(note.text),
+                made=note.made,
+                section=section,
+                shared=[words[s].casefold() for s in sorted(shared, key=lambda s: (-weight(s), s))][:4],
+                quote=quote,
+                link=link,
+                score=round(score, 3),
+            )
+        )
+    offers.sort(key=lambda o: (-o.score, -o.made.timestamp(), o.id))
+    return offers[:limit]

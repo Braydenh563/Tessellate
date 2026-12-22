@@ -40,6 +40,9 @@ class Document(Base, WorkspaceMixin, PermanentIds):
     #: The server default too, so a build from before the column can still
     #: insert a document into a database this one created.
     threads: Mapped[str] = mapped_column(SealedText(), default="", server_default=sql_text("''"))
+    #: Where "Since you wrote this" reads from (api/routes_documents_newer.py): {"at": when the person last said they
+    #: were caught up, "skip": [note ids that are not about this page]}. Numbers and a time, so never sealed.
+    newer_state: Mapped[str] = mapped_column(Text, default="", server_default=sql_text("''"))
     #: Where the Graph holds this document's node in place, as a note's
     #: `graph_pin_x`/`graph_pin_y` do (B78: a document node can be pinned by
     #: double-click or drag, and had nowhere to keep it). Additive.

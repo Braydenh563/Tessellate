@@ -1,0 +1,194 @@
+""""Since you wrote this": the notes newer than a document that bear on it (`ai/newer_notes.py` and its route).
+
+No model anywhere: a note is offered only when it shares words that are rare in this notebook, and each offer says
+which words, which heading they belong under, and quotes the note's own sentence. Private notes are never read.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from tessellate.ai import newer_notes
+from tests._clock import pin_clock
+
+DOC = """# Harbor launch brief
+
+## Launch risks
+
+The store review takes longer than a week.
+
+## Pricing
+
+One free tier and one paid. The comparison table sits above the fold.
+"""
+
+
+def _note(i: int, text: str, days: int = 1):
+    return newer_notes.Note(id=i, text=text, made=datetime(2026, 3, 1, tzinfo=timezone.utc) + timedelta(days=days))
+
+
+#: Enough unrelated notes that a shared word means something (rarity is measured against them).
+FILLER = [
+    _note(100 + i, f"Watered the {w} this morning and sorted the shed shelves")
+    for i, w in enumerate(["beans", "tomatoes", "basil", "mint", "squash", "kale", "leeks", "chard", "figs", "pears", "plums", "dill"])
+]
+
+
+def _find(notes, content=DOC, title="Harbor launch brief", **kw):
+    return newer_notes.find(title, content, notes, [n for n in notes] + FILLER, **kw)
+
+
+def test_a_note_about_the_pricing_table_lands_under_pricing():
+    found = _find([_note(1, "Pricing: the comparison table is confusing testers, move the paid tier left")])
+    assert [f.id for f in found] == [1]
+    assert found[0].section == "Pricing"
+    assert "table" in found[0].shared and found[0].quote.startswith("Pricing: the comparison table")
+
+
+def test_the_quote_is_the_sentence_that_shares_the_words_not_the_first():
+    text = "Ate a sandwich. The store review came back rejected over the screenshots."
+    found = _find([_note(2, text)])
+    assert found and found[0].quote == "The store review came back rejected over the screenshots."
+    assert found[0].section == "Launch risks"
+
+
+def test_one_shared_everyday_word_is_not_enough():
+    assert _find([_note(3, "Had a long week, slept badly")]) == []
+
+
+def test_an_unrelated_note_is_not_offered():
+    assert _find([_note(4, "Sourdough starter doubled after the second feed")]) == []
+
+
+def test_a_note_the_page_already_quotes_or_links_is_left_out():
+    quoted = DOC + "\n> The store review came back rejected over the screenshots.\n"
+    assert _find([_note(5, "The store review came back rejected over the screenshots.")], content=quoted) == []
+    linked = DOC + "\nSee [[Harbor store review]].\n"
+    assert _find([_note(6, "# Harbor store review\n\nRejected over the screenshots, the store review says")], content=linked) == []
+
+
+def test_a_note_with_its_own_title_can_be_linked_and_a_long_first_line_cannot():
+    found = _find([_note(7, "# Harbor store review\n\nRejected over screenshots, the store wants new ones")])
+    assert found[0].link == "Harbor store review"
+    long = "The store review for the Harbor launch came back rejected because the screenshots showed the old pricing table and tier"
+    assert _find([_note(8, long)])[0].link == ""
+
+
+def test_best_first_and_capped():
+    notes = [_note(i, f"Harbor store review update, build {i}", days=i) for i in range(1, 7)]
+    corpus = notes + FILLER * 6
+    found = newer_notes.find("Harbor launch brief", DOC, notes, corpus, limit=4)
+    assert [f.id for f in found] == [6, 5, 4, 3], "equal words: the newest first"
+
+
+def test_the_pages_own_name_may_be_common_and_still_connect():
+    """A project's name is on many notes; it still counts, where an ordinary word that common would not."""
+    notes = [_note(i, f"Harbor standup {i}: nothing else to report", days=i) for i in range(1, 5)]
+    notes.append(_note(9, "Harbor launch moves to Friday", days=9))
+    found = newer_notes.find("Harbor launch brief", DOC, notes, notes + FILLER * 2)
+    assert [f.id for f in found] == [9]
+
+
+def test_a_words_endings_do_not_hide_it():
+    content = "Feed the starter, then launch the reviews."
+    found = _find([_note(11, "Feeding starters after the review launches")], content=content, title="x")
+    assert found and {"feeding", "starters"} <= set(found[0].shared)
+
+
+def test_a_document_with_no_headings_has_no_section():
+    found = _find([_note(9, "Harbor store review rejected the build")], content="Harbor store review is the risk.")
+    assert found and found[0].section == ""
+
+
+def test_headings_inside_code_fences_are_not_sections():
+    content = "## Real\n\nThe store review and its screenshots.\n\n```\n## Fake\n```\n"
+    found = _find([_note(10, "Store review wants new screenshots")], content=content, title="x")
+    assert found and found[0].section == "Real"
+
+
+# --- the route ------------------------------------------------------------
+
+
+@pytest.fixture
+def day(monkeypatch):
+    """A clock the test moves: `day(n)` puts every later write on the n-th of March."""
+    at = [datetime(2026, 3, 1, 9, 0, tzinfo=timezone.utc)]
+    pin_clock(monkeypatch, lambda: at[0])
+
+    def go(n):
+        at[0] = datetime(2026, 3, n, 9, 0, tzinfo=timezone.utc)
+
+    return go
+
+
+def _make(client, content):
+    r = client.post("/entries", json={"content": content})
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+def _doc(client, **extra):
+    r = client.post("/documents", json={"title": "Harbor launch brief", "content": DOC, **extra})
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+def _ids(client, doc):
+    return [n["id"] for n in client.get(f"/documents/{doc}/newer").json()["notes"]]
+
+
+def _seed_filler(client):
+    for n in FILLER:
+        _make(client, n.text)
+
+
+def test_route_offers_only_notes_written_after_the_page(client, day):
+    before = _make(client, "Harbor store review takes a week")
+    _seed_filler(client)
+    day(2)
+    doc = _doc(client)
+    day(3)
+    after = _make(client, "Harbor store review rejected the screenshots")
+    assert _ids(client, doc) == [after] and before != after
+
+
+def test_route_dismiss_and_caught_up_keep_the_page_quiet_without_touching_it(client, day):
+    _seed_filler(client)
+    doc = _doc(client)
+    stamp = client.get(f"/documents/{doc}").json()["updated_at"]
+    day(2)
+    a = _make(client, "Harbor store review rejected the screenshots")
+    b = _make(client, "Pricing comparison table confuses testers")
+    assert client.post(f"/documents/{doc}/newer", json={"skip": [a]}).status_code == 200
+    assert _ids(client, doc) == [b]
+    day(3)
+    assert client.post(f"/documents/{doc}/newer", json={"seen": True}).status_code == 200
+    assert _ids(client, doc) == []
+    #: Marking is not editing: the page keeps its own date and its place in the list.
+    assert client.get(f"/documents/{doc}").json()["updated_at"] == stamp
+
+
+def test_route_never_reads_a_private_note(client, day):
+    _seed_filler(client)
+    doc = _doc(client)
+    day(2)
+    nid = _make(client, "Harbor store review rejected the screenshots")
+    token = client.post("/auth/setup", json={"password": "correct horse battery"}).json()["token"]
+    client.headers["X-Auth-Token"] = token
+    r = client.post(f"/entries/{nid}/privacy", json={"private": True})
+    assert r.status_code == 200, r.text
+    assert _ids(client, doc) == []
+
+
+def test_route_code_documents_have_nothing_to_offer(client, day):
+    _seed_filler(client)
+    doc = _doc(client, file_type="py")
+    day(2)
+    _make(client, "Harbor store review rejected the screenshots")
+    assert _ids(client, doc) == []
+
+
+def test_route_404_for_no_such_document(client):
+    assert client.get("/documents/999999/newer").status_code == 404
