@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16166, test files 4964, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16148)
+## Backend modules (16166)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18969,32 +18969,55 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `events` | src/tessellate/ai/ask_events.py:13 |
 
-### src/tessellate/ai/ask_focus.py (22)
+### src/tessellate/ai/ask_focus.py (25)
 
 | Name | File:line |
 |---|---|
-| `Ask` | src/tessellate/ai/ask_focus.py:55 |
-| `_a_year` | src/tessellate/ai/ask_focus.py:125 |
-| `_about` | src/tessellate/ai/ask_focus.py:134 |
-| `_cited` | src/tessellate/ai/ask_focus.py:105 |
-| `_figure` | src/tessellate/ai/ask_focus.py:129 |
-| `_figures` | src/tessellate/ai/ask_focus.py:216 |
-| `_framed` | src/tessellate/ai/ask_focus.py:79 |
-| `_named` | src/tessellate/ai/ask_focus.py:121 |
-| `_ordered` | src/tessellate/ai/ask_focus.py:139 |
-| `_per` | src/tessellate/ai/ask_focus.py:183 |
-| `_period` | src/tessellate/ai/ask_focus.py:114 |
-| `_place` | src/tessellate/ai/ask_focus.py:148 |
-| `_rate` | src/tessellate/ai/ask_focus.py:172 |
-| `_sentences` | src/tessellate/ai/ask_focus.py:101 |
-| `_spans` | src/tessellate/ai/ask_focus.py:110 |
-| `_thing` | src/tessellate/ai/ask_focus.py:226 |
-| `_verb` | src/tessellate/ai/ask_focus.py:202 |
-| `_where` | src/tessellate/ai/ask_focus.py:161 |
-| `_which` | src/tessellate/ai/ask_focus.py:231 |
-| `answer` | src/tessellate/ai/ask_focus.py:95 |
-| `read` | src/tessellate/ai/ask_focus.py:64 |
-| `said` | src/tessellate/ai/ask_focus.py:83 |
+| `Ask` | src/tessellate/ai/ask_focus.py:59 |
+| `_a_year` | src/tessellate/ai/ask_focus.py:133 |
+| `_about` | src/tessellate/ai/ask_focus.py:142 |
+| `_cited` | src/tessellate/ai/ask_focus.py:113 |
+| `_cost` | src/tessellate/ai/ask_focus.py:217 |
+| `_figure` | src/tessellate/ai/ask_focus.py:137 |
+| `_figures` | src/tessellate/ai/ask_focus.py:250 |
+| `_first_sentence` | src/tessellate/ai/ask_focus.py:210 |
+| `_framed` | src/tessellate/ai/ask_focus.py:87 |
+| `_long` | src/tessellate/ai/ask_focus.py:225 |
+| `_named` | src/tessellate/ai/ask_focus.py:129 |
+| `_ordered` | src/tessellate/ai/ask_focus.py:147 |
+| `_per` | src/tessellate/ai/ask_focus.py:191 |
+| `_period` | src/tessellate/ai/ask_focus.py:122 |
+| `_place` | src/tessellate/ai/ask_focus.py:156 |
+| `_rate` | src/tessellate/ai/ask_focus.py:180 |
+| `_sentences` | src/tessellate/ai/ask_focus.py:109 |
+| `_spans` | src/tessellate/ai/ask_focus.py:118 |
+| `_thing` | src/tessellate/ai/ask_focus.py:260 |
+| `_verb` | src/tessellate/ai/ask_focus.py:236 |
+| `_where` | src/tessellate/ai/ask_focus.py:169 |
+| `_which` | src/tessellate/ai/ask_focus.py:265 |
+| `answer` | src/tessellate/ai/ask_focus.py:103 |
+| `read` | src/tessellate/ai/ask_focus.py:68 |
+| `said` | src/tessellate/ai/ask_focus.py:91 |
+
+### src/tessellate/ai/ask_sentence.py (15)
+
+| Name | File:line |
+|---|---|
+| `_before` | src/tessellate/ai/ask_sentence.py:94 |
+| `_code` | src/tessellate/ai/ask_sentence.py:127 |
+| `_course` | src/tessellate/ai/ask_sentence.py:141 |
+| `_did` | src/tessellate/ai/ask_sentence.py:48 |
+| `_has` | src/tessellate/ai/ask_sentence.py:40 |
+| `_led` | src/tessellate/ai/ask_sentence.py:35 |
+| `_pay` | src/tessellate/ai/ask_sentence.py:134 |
+| `_provider` | src/tessellate/ai/ask_sentence.py:70 |
+| `_quicker` | src/tessellate/ai/ask_sentence.py:109 |
+| `_rows` | src/tessellate/ai/ask_sentence.py:44 |
+| `_unsaid` | src/tessellate/ai/ask_sentence.py:123 |
+| `_where` | src/tessellate/ai/ask_sentence.py:83 |
+| `_which_in` | src/tessellate/ai/ask_sentence.py:103 |
+| `_who` | src/tessellate/ai/ask_sentence.py:60 |
+| `said` | src/tessellate/ai/ask_sentence.py:151 |
 
 ### src/tessellate/ai/ask_slot.py (10)
 
@@ -21035,15 +21058,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_act_verb` | src/tessellate/ai/composer_empty_gap.py:20 |
-| `_asked` | src/tessellate/ai/composer_empty_gap.py:81 |
+| `_asked` | src/tessellate/ai/composer_empty_gap.py:83 |
 | `_content_words` | src/tessellate/ai/composer_empty_gap.py:37 |
-| `_lacks` | src/tessellate/ai/composer_empty_gap.py:87 |
+| `_lacks` | src/tessellate/ai/composer_empty_gap.py:89 |
 | `_says` | src/tessellate/ai/composer_empty_gap.py:28 |
-| `_scattered_here` | src/tessellate/ai/composer_empty_gap.py:107 |
-| `_span` | src/tessellate/ai/composer_empty_gap.py:112 |
+| `_scattered_here` | src/tessellate/ai/composer_empty_gap.py:109 |
+| `_span` | src/tessellate/ai/composer_empty_gap.py:114 |
 | `held` | src/tessellate/ai/composer_empty_gap.py:74 |
 | `lead_gap` | src/tessellate/ai/composer_empty_gap.py:64 |
-| `note_gap` | src/tessellate/ai/composer_empty_gap.py:95 |
+| `note_gap` | src/tessellate/ai/composer_empty_gap.py:97 |
 
 ### src/tessellate/ai/composer_entity.py (3)
 
@@ -30237,39 +30260,39 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_app_said` | src/tessellate/api/chat_service_offline.py:196 |
-| `_bare_small_talk` | src/tessellate/api/chat_service_offline.py:369 |
-| `_bare_small_talk_events` | src/tessellate/api/chat_service_offline.py:377 |
+| `_bare_small_talk` | src/tessellate/api/chat_service_offline.py:372 |
+| `_bare_small_talk_events` | src/tessellate/api/chat_service_offline.py:380 |
 | `_call_events` | src/tessellate/api/chat_service_offline.py:171 |
 | `_capability_response` | src/tessellate/api/chat_service_offline.py:50 |
-| `_changed_line` | src/tessellate/api/chat_service_offline.py:347 |
-| `_conversational_messages` | src/tessellate/api/chat_service_offline.py:436 |
+| `_changed_line` | src/tessellate/api/chat_service_offline.py:350 |
+| `_conversational_messages` | src/tessellate/api/chat_service_offline.py:439 |
 | `_cs` | src/tessellate/api/chat_service_offline.py:44 |
-| `_early_small_events` | src/tessellate/api/chat_service_offline.py:524 |
-| `_exact_events` | src/tessellate/api/chat_service_offline.py:237 |
-| `_fact_events` | src/tessellate/api/chat_service_offline.py:258 |
-| `_hello_pick_up` | src/tessellate/api/chat_service_offline.py:423 |
+| `_early_small_events` | src/tessellate/api/chat_service_offline.py:527 |
+| `_exact_events` | src/tessellate/api/chat_service_offline.py:240 |
+| `_fact_events` | src/tessellate/api/chat_service_offline.py:261 |
+| `_hello_pick_up` | src/tessellate/api/chat_service_offline.py:426 |
 | `_hello_reply` | src/tessellate/api/chat_service_offline.py:79 |
 | `_identity` | src/tessellate/api/chat_service_offline.py:110 |
 | `_itself_events` | src/tessellate/api/chat_service_offline.py:189 |
 | `_joke_reply` | src/tessellate/api/chat_service_offline.py:95 |
-| `_no_notes_answer` | src/tessellate/api/chat_service_offline.py:501 |
-| `_no_notes_events` | src/tessellate/api/chat_service_offline.py:484 |
-| `_no_notes_line` | src/tessellate/api/chat_service_offline.py:294 |
+| `_no_notes_answer` | src/tessellate/api/chat_service_offline.py:504 |
+| `_no_notes_events` | src/tessellate/api/chat_service_offline.py:487 |
+| `_no_notes_line` | src/tessellate/api/chat_service_offline.py:297 |
 | `_own_reply` | src/tessellate/api/chat_service_offline.py:102 |
 | `_persona` | src/tessellate/api/chat_service_offline.py:34 |
-| `_persona_asks` | src/tessellate/api/chat_service_offline.py:428 |
+| `_persona_asks` | src/tessellate/api/chat_service_offline.py:431 |
 | `_persona_hello` | src/tessellate/api/chat_service_offline.py:70 |
-| `_personal_unsearched` | src/tessellate/api/chat_service_offline.py:463 |
+| `_personal_unsearched` | src/tessellate/api/chat_service_offline.py:466 |
 | `_repair_reply` | src/tessellate/api/chat_service_offline.py:160 |
-| `_small_talk_events` | src/tessellate/api/chat_service_offline.py:389 |
+| `_small_talk_events` | src/tessellate/api/chat_service_offline.py:392 |
 | `_social_reply` | src/tessellate/api/chat_service_offline.py:122 |
 | `_speaker` | src/tessellate/api/chat_service_offline.py:39 |
-| `_stats_events` | src/tessellate/api/chat_service_offline.py:218 |
-| `_unplaced_events` | src/tessellate/api/chat_service_offline.py:474 |
+| `_stats_events` | src/tessellate/api/chat_service_offline.py:221 |
+| `_unplaced_events` | src/tessellate/api/chat_service_offline.py:477 |
 | `_welcome` | src/tessellate/api/chat_service_offline.py:57 |
-| `_with_besides` | src/tessellate/api/chat_service_offline.py:323 |
-| `_with_lapsed` | src/tessellate/api/chat_service_offline.py:355 |
-| `_with_older` | src/tessellate/api/chat_service_offline.py:334 |
+| `_with_besides` | src/tessellate/api/chat_service_offline.py:326 |
+| `_with_lapsed` | src/tessellate/api/chat_service_offline.py:358 |
+| `_with_older` | src/tessellate/api/chat_service_offline.py:337 |
 
 ### src/tessellate/api/chat_service_parts.py (15)
 
@@ -40087,7 +40110,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41173,6 +41196,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_kind_l339.py | 5 |
 | tests/test_composer_kinds_382.py | 28 |
 | tests/test_composer_l106_1112.py | 5 |
+| tests/test_composer_l1906.py | 5 |
 | tests/test_composer_l337_l338b.py | 4 |
 | tests/test_composer_label_once_332.py | 3 |
 | tests/test_composer_labels_1018.py | 2 |
