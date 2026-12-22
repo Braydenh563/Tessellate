@@ -248,7 +248,7 @@ async function docRunCode(options = {}) {
   clearTimeout(docRun.timer);
   docRun.dom.classList.remove("is-page");
   if (!page) {
-    docRunRow("info", DOC_RUN_CANNOT[type.ext] || "This kind of file does not run here.", null);
+    docRunRow("info", "This kind of file does not run here.", null);
     docRunSetStatus("Not run.", false);
     return false;
   }

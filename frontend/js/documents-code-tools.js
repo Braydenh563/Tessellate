@@ -460,15 +460,10 @@ const DOC_RUN_START_MS = 60000;
 const DOC_RUN_MAX_ROWS = 500;
 
 //: A true flood, stopped rather than left to run out its time.
-const DOC_RUN_FLOOD_ROWS = 500000;
-
 function docRunFloodCheck() {
+  const DOC_RUN_FLOOD_ROWS = 500000;
   if (docRun.rows >= DOC_RUN_FLOOD_ROWS) docRunStop(`Stopped after ${DOC_RUN_FLOOD_ROWS.toLocaleString("en-US")} lines of output.`);
 }
-
-//: Why a type shows Run and cannot run, in the panel, in one line. Empty
-//: since TypeScript runs (D4); kept for the next type that cannot.
-const DOC_RUN_CANNOT = {};
 
 //: Run selection (Shift+Enter) and Run cell (Ctrl+Enter), on the keys notebooks and VS Code use, only where they
 //: apply, so Enter still breaks a line with nothing selected or no `# %%` marker in the file (L-documents-284).
@@ -482,7 +477,7 @@ function docRunKeys() {
 
 //: Whether a type shows Run: the three that run, and the one that says why not.
 function docRunnable(type) {
-  return Boolean(DOC_RUN_KINDS[type.ext] || DOC_RUN_CANNOT[type.ext]);
+  return Boolean(DOC_RUN_KINDS[type.ext]);
 }
 
 //: Is the Pyodide extra installed? Asked on each Python run (one small
@@ -593,7 +588,7 @@ function docDebugOn() {
 //: JavaScript and TypeScript through JS-Interpreter (D3).
 const DOC_DEBUG_KINDS = new Set(["js", "ts", "py"]);
 
-//: Why Debug does not start where Run can, in one line (DOC_RUN_CANNOT's shape).
+//: Why Debug does not start where Run can, in one line.
 const DOC_DEBUG_CANNOT = {
   kind: "Debug steps JavaScript, TypeScript and Python files; this one runs with Run.",
   isolation: "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.",
