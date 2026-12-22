@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Phones: Escape closes the list of chats, categories or documents again once Settings has been opened, and the box for editing a question is as tall as its words
 - Searching a month lists the notes that say this one or one to come, not a note dated in an earlier year
 - The code editor's split view: opening another document closes it (typing in the second half went into the document just opened), a blank page keeps its split and its letters in order, both halves share their colours and word wrap, Tab, the comment and delete-line keys and several cursors work in the second half, and the status bar counts the half being typed in
 - Note groups: Show its notes finds a group named with quote marks or a comma, renaming or deleting the group on screen updates the Notes box, Undo still works after a delete was undone, and a category that could not be added no longer stays ticked.

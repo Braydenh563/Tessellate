@@ -27,6 +27,7 @@ function editAndResend(bubble, text) {
   const editor = document.createElement("div");
   editor.className = "msg-edit";
   const box = document.createElement("textarea");
+  box.className = "autogrow"; // as tall as its words wrap: on a phone a long question was edited through two lines
   box.value = original;
   box.rows = Math.min(8, Math.max(2, original.split("\n").length + 1));
   box.setAttribute("aria-label", "Edit your question");
@@ -80,6 +81,7 @@ function editAndResend(bubble, text) {
       save.click();
     }
   });
+  box.addEventListener("input", () => autoGrow(box));
   save.addEventListener("click", async () => {
     const edited = box.value.trim();
     if (!edited) return;
@@ -134,6 +136,7 @@ function editAndResend(bubble, text) {
   actions?.classList.add("hidden");
   more?.classList.add("hidden");
   bubble.appendChild(editor);
+  autoGrow(box);
   box.focus();
   box.setSelectionRange(box.value.length, box.value.length);
 }

@@ -285,7 +285,7 @@
   // a press in it, or its own Escape, used to shut the list under it and leave the focus nowhere.
   function wireInPlaceSheetDismissal({ find, close }) {
     const over = ".modal-overlay, .sheet-overlay, .action-menu, dialog";
-    const covered = () => [...document.querySelectorAll(over)].some((el) => el.getClientRects().length && !el.matches(".sheet-leaving"));
+    const covered = () => [...document.querySelectorAll(over)].some((el) => el.checkVisibility({ visibilityProperty: true }) && !el.matches(".sheet-leaving")); // a shut Settings keeps its box
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
       const open = find();

@@ -34,7 +34,7 @@ def test_what_opened_over_the_chats_list_does_not_shut_it():
     got = _node(f"""const on = {{}}, shut = [];
 let layers = [];
 const document = {{ addEventListener: (type, run) => (on[type] = run), querySelectorAll: () => layers }};
-const layer = (hidden = false) => ({{ matches: () => false, getClientRects: () => (hidden ? [] : [1]) }});
+const layer = (hidden = false, unseen = false) => ({{ matches: () => false, checkVisibility: (how) => !hidden && !(unseen && how?.visibilityProperty) }});
 const sheet = {{ contains: (el) => el === "row" }};
 {wire}
 wireInPlaceSheetDismissal({{ find: () => sheet, close: () => shut.push(1) }});
@@ -44,9 +44,12 @@ const count = (run) => (run(), shut.splice(0).length);
 const out = [];
 layers = [layer()]; out.push(count(escape), count(() => press(true)));
 layers = [layer(true)]; out.push(count(escape));
+layers = [layer(false, true)]; out.push(count(escape));
 layers = []; out.push(count(escape), count(() => press(false)));
 console.log(JSON.stringify(out));""")
-    assert got == [0, 0, 1, 1, 1], "[menu open: Escape, a press in it; menu shut: Escape; alone: Escape, a press outside]"
+    #: A shut Settings window keeps its box and is only `visibility: hidden`: it left Escape dead on every phone list.
+    want = "[menu open: Escape, a press in it; menu shut: Escape; laid out but unseen: Escape; alone: Escape, a press outside]"
+    assert got == [0, 0, 1, 1, 1, 1], want
 
 
 def test_a_question_asked_while_reading_further_up_is_shown():
@@ -87,3 +90,11 @@ console.log(JSON.stringify(out));""")
     assert got == [False, False, True, 2, True], "[a document, a heading, a fold arrow, focus moves; a wider window]"
     for made in ("async function startBlankDocument(fileType = null) {\n    shutDocListSheet();", "startBlankDocument();\n    shutDocListSheet();"):
         assert made in source, "a new document stayed under the list"
+
+
+def test_a_question_is_edited_in_a_box_as_tall_as_its_words():
+    """Read from source: a height is measured, which only a browser does. The box had a row for each line break, so a
+    question that wraps to three lines on a phone was edited through two, with the first one cut."""
+    edit = _read("chat-edit.js").split("function editAndResend(", 1)[1].split("\nfunction ", 1)[0]
+    assert 'box.className = "autogrow";' in edit and 'box.addEventListener("input", () => autoGrow(box));' in edit
+    assert "bubble.appendChild(editor);\n  autoGrow(box);" in edit, "measured once it is on the page"
