@@ -180,7 +180,7 @@ PIECE_CAP = 32_000
 #: 2026-12-20, L-general-1764: the hub head (chat.js tooltip, whiteboard-boards.js, whiteboard-map-record.js) read 250,452, 2 over. Folding five
 #: small boards-pack files into neighbours and splitting 13 branchy functions put it at 250,431 with those merges in. The cap did not move.
 #: 2026-12-21, L-general-153: the w-perf14 head read 251,254 (cap 250,450). The selection menu's `remindFromSelection`, `wrapFieldSelection`, `clampSelectionMenu`, `clippingMarkdown`, `saveSelectionAsNote` and `appendSelectionToNote` moved from selection.js into the lazy selection-popup.js (two stand-ins in lazy-entries.js, the bundle `shortcutRun` loads it): 250,113, cap unchanged.
-#: 2026-12-22, the hero's menu and look: 250,475, 25 over. `noteClampRefit` moved from note-cards.js into the lazy entry-card.js, its one caller. The cap did not move.
+#: 2026-12-22, the hero's menu and look: 250,475, 25 over. `noteClampRefit` (note-cards.js) and `TASK_OUTCOMES` (ai-tools.js) moved to the lazy file that alone reads each, entry-card.js and chat-tasks.js. The cap did not move.
 TOTAL_CAP = 250_450
 
 

@@ -1000,28 +1000,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyFeatureModel` | frontend/js/ai-tools.js:256 |
-| `applyPalette` | frontend/js/ai-tools.js:792 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:724 |
-| `featureModelChoiceLabel` | frontend/js/ai-tools.js:248 |
-| `featureModelMenuItem` | frontend/js/ai-tools.js:280 |
-| `featureModelRow` | frontend/js/ai-tools.js:242 |
-| `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:591 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:761 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:527 |
-| `placeChatModelPanel` | frontend/js/ai-tools.js:166 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:745 |
-| `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
-| `saveUiState` | frontend/js/ai-tools.js:587 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:672 |
-| `syncFeatureModelSelects` | frontend/js/ai-tools.js:314 |
+| `applyFeatureModel` | frontend/js/ai-tools.js:245 |
+| `applyPalette` | frontend/js/ai-tools.js:781 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:713 |
+| `featureModelChoiceLabel` | frontend/js/ai-tools.js:237 |
+| `featureModelMenuItem` | frontend/js/ai-tools.js:269 |
+| `featureModelRow` | frontend/js/ai-tools.js:231 |
+| `fillModelSelect` | frontend/js/ai-tools.js:49 |
+| `flushUiState` | frontend/js/ai-tools.js:580 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:750 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:516 |
+| `placeChatModelPanel` | frontend/js/ai-tools.js:155 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:734 |
+| `renderChatActiveModelBadge` | frontend/js/ai-tools.js:77 |
+| `saveUiState` | frontend/js/ai-tools.js:576 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:661 |
+| `syncFeatureModelSelects` | frontend/js/ai-tools.js:303 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:574 |
-| `uiStatePayload` | frontend/js/ai-tools.js:561 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:713 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:640 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:383 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:563 |
+| `uiStatePayload` | frontend/js/ai-tools.js:550 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:702 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:629 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:372 |
 
 ### frontend/js/phone-dock-folding.js (11)
 
@@ -3158,14 +3158,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `followTaskLines` | frontend/js/chat-tasks.js:124 |
-| `paintLiveRunLines` | frontend/js/chat-tasks.js:163 |
-| `renderTaskHistory` | frontend/js/chat-tasks.js:170 |
-| `renderTasks` | frontend/js/chat-tasks.js:20 |
-| `taskHistoryRow` | frontend/js/chat-tasks.js:219 |
-| `taskLinesWanted` | frontend/js/chat-tasks.js:120 |
-| `taskOriginWords` | frontend/js/chat-tasks.js:116 |
-| `taskRepeatsFolded` | frontend/js/chat-tasks.js:202 |
+| `followTaskLines` | frontend/js/chat-tasks.js:135 |
+| `paintLiveRunLines` | frontend/js/chat-tasks.js:174 |
+| `renderTaskHistory` | frontend/js/chat-tasks.js:181 |
+| `renderTasks` | frontend/js/chat-tasks.js:31 |
+| `taskHistoryRow` | frontend/js/chat-tasks.js:230 |
+| `taskLinesWanted` | frontend/js/chat-tasks.js:131 |
+| `taskOriginWords` | frontend/js/chat-tasks.js:127 |
+| `taskRepeatsFolded` | frontend/js/chat-tasks.js:213 |
 
 ### frontend/js/chat-time.js (5)
 
