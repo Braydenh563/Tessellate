@@ -1475,9 +1475,9 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return chain;
   }
 
-  //: True when the conversation being opened is the one still being written to.
+  //: The turn still being written into the conversation being opened, or nothing.
   function isStreamingConversation(id) {
-    return Boolean(chatController && chatStreaming && chatStreaming.conv.id === id);
+    return [...chatQueue.live.values()].find((turn) => turn.conv.id === id);
   }
 
   //: Put the in-flight turn back on screen, still streaming.
@@ -1487,14 +1487,20 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: stream has written since is already in them and whatever it writes next
   //: lands in front of the reader. That is the difference between the reported
   //: "the response only shows after it is completed" and watching it arrive.
-  function reattachStreamingTurn() {
-    if (!chatStreaming) return false;
+  //: The composer goes with it: Stop is this turn's again, a message sent now waits in the queue, and Try again asks
+  //: this question. Without that the answer could not be stopped and a second one started over it.
+  function reattachStreamingTurn(live) {
     const host = $("chat-messages");
     clearChatEmptyState();
-    for (const node of chatStreaming.nodes) host.appendChild(node);
-    if (chatController) host.setAttribute("aria-busy", "true"); // streaming again in view
+    for (const node of live.nodes) host.appendChild(node);
+    chatStreaming = live;
+    chatController = live.controller;
+    lastChatQuestion = live.question;
+    host.setAttribute("aria-busy", "true"); // streaming again in view
+    hide("chat-send");
+    show("chat-stop");
+    ChatTurnKit.mountChatTimer(live.nodes.at(-1));
     chatScrollToEnd();
-    return true;
   }
 
   // A plan the model drew for the last request, run the way a skill is run

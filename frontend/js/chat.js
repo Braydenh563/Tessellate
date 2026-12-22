@@ -10,6 +10,7 @@ const chatQueue = {
   input: () => $("chat-input"),
   //: Also the save after the stream (Stop is already hidden): a send then made a second conversation (sm-1111 row 25).
   finishing: new Set(),
+  live: new Map(), // conversation -> its streaming turn (chat-turn.js `chatStreaming`), so each can be come back to
   busy: () => !$("chat-stop").classList.contains("hidden") || chatQueue.finishing.has(chatConv),
   send: (text) => sendChatMessage(text, { keepBox: true }),
   before: () => $("chat-input").parentElement,

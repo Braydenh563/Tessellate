@@ -399,14 +399,27 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
   }
 }
 
+//: The saved chat, with the lazy file that draws it in; an answer that ended while it was read left a half-written row
+//: in what was read, so it is read again once that turn is saved.
+openConversation.read = async (id) => {
+  const saving = () => [...chatQueue.finishing].some((c) => c.id === id);
+  const streaming = [...chatQueue.live.keys()].some((c) => c.id === id); // answer-kit.js may not be in yet
+  const full = await apiJson(`/conversations/${id}`).catch(() => null);
+  if (!full) return null;
+  //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
+  if (!(await ensureModule("chatTurn"))) return lazyLoadFailed(), null;
+  if (!(streaming || saving()) || isStreamingConversation(id)) return full;
+  while (saving()) await new Promise((go) => setTimeout(go, 60));
+  return apiJson(`/conversations/${id}`).catch(() => full);
+};
 async function openConversation(id, turn = null) {
   //: A leave held for a reply is resumed on the same turn the call named.
   if (turn !== null && chatLeaveHeld(() => openConversation(id, turn))) return;
   if (chatLeaveHeld(() => openConversation(id))) return;
-  const full = await apiJson(`/conversations/${id}`).catch(() => null);
+  const full = await openConversation.read(id);
   if (!full) return;
-  //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
-  if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
+  const live = isStreamingConversation(id);
+  if (live?.conv === chatConv && turn === null) return; // already on screen, being answered
   // Before the pane is rebuilt, not after: this reads the composer state that
   // belongs to the conversation being left.
   releaseChatComposer();
@@ -414,7 +427,10 @@ async function openConversation(id, turn = null) {
   // back/forward. Recorded here rather than at each of this function's
   // call sites (the sidebar, the Library) so neither has to remember to.
   recordTabVisit("chat", `conv:${full.id}`, full.title || "");
-  chatConv = { id: full.id, turns: [] };
+  //: The thread still being answered is the same object its turn holds, so the turn knows it is on screen again.
+  chatConv = live ? live.conv : { id: full.id, turns: [] };
+  const held = chatConv.turns;
+  chatConv.turns = [];
   loadConversationList.current();
   syncChatPrivate();
   chatAwaitingAgentAnswer = false; // a saved thread's own pending ask, if any, isn't answerable live
@@ -455,7 +471,8 @@ async function openConversation(id, turn = null) {
   //: stale chip strip rather than to a blank conversation.
   $("chat-suggest")?.classList.add("hidden");
   let lastQuestionText = null;
-  for (const message of full.messages) {
+  const before = live ? full.messages.slice(0, 2 * (held.length - Number(live.replaces))) : full.messages; // the turn in flight is drawn from its own nodes, not from its half-written row
+  for (const message of before) {
     if (message.role === "user") {
       lastQuestionText = message.content;
       const asked = addBubble("user", message.content, message.attachments);
@@ -464,35 +481,18 @@ async function openConversation(id, turn = null) {
       replaySavedAssistantMessage(message, lastQuestionText);
     }
   }
-  // A conversation that is still being answered has not saved that turn yet, 
-  // the save happens when the stream ends, so what came back from the server
-  // above is the thread *without* the message in flight. Left alone, coming
-  // back to it shows either an empty pane or a thread missing its newest
-  // question: exactly the "my message disappeared" this whole change is about.
-  // Saying so is the honest render, and the note is replaced by the real turn
-  // the moment the stream finishes and the list refreshes.
-  if (isStreamingConversation(full.id)) {
-    // Coming back to the thread that is still being answered. The saved
-    // messages above are the thread *without* this turn, it has not been
-    // written yet, or exists only as a half-finished checkpoint row, which is
-    // the reported "empty message bubble". Drop that partial and put the live
-    // nodes back instead.
-    const lastAssistant = [...$("chat-messages").querySelectorAll(".msg.assistant")].pop();
-    if (lastAssistant && !lastAssistant.textContent.trim()) {
-      const asked = lastAssistant.previousElementSibling;
-      if (asked?.matches(".msg")) asked.remove();
-      lastAssistant.remove();
-    }
-    reattachStreamingTurn();
+  if (live) {
+    chatConv.turns = held;
+    reattachStreamingTurn(live);
   } else if (!full.messages.length) {
     renderChatEmptyState();
   }
-  if (lastQuestionText) lastChatQuestion = lastQuestionText;
+  if (lastQuestionText && !live) lastChatQuestion = lastQuestionText;
   renderChatTurnCount();
   lazyScript("/js/chat-time.js").then(() => stampChatTimes(full.messages));
   loadConversationList();
   //: Where it was left, not always its end (Placed 2026-09-09 item 99 (b)).
-  if (isStreamingConversation(full.id)) chatScrollToEnd();
+  if (live) chatScrollToEnd();
   else if (Number.isInteger(turn) && $("chat-messages").querySelectorAll(".msg")[turn]) {
     //: A Library hit inside the chat opens at the message that has the words (L78).
     flashRevealed($("chat-messages").querySelectorAll(".msg")[turn]);

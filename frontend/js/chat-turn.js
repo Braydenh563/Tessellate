@@ -317,15 +317,7 @@
       const convRef = chatConv;
       const viewing = () => chatConv === convRef;
 
-      // The live nodes, kept: `openConversation` rebuilds the transcript, so coming
-      // back re-attaches these same still-streaming elements. Set once here, never
-      // by a switch, or the notice names the wrong conversation.
-      chatStreaming = {
-        conv: convRef,
-        title: $("chat-title").textContent || "that chat",
-        nodes: [userBubble, bubble].filter(Boolean),
-        announced: false,
-      };
+      chatSendTurn.stage.goLive({ opts, question, userBubble, bubble, controller, convRef });
 
       // --- checkpointing a long turn --------------------------------------------
       // A row for this turn already exists, so the save at the end has to update
@@ -357,6 +349,22 @@
       const effectiveUseTools = opts.useTools ?? ($("tools-toggle").checked && !(aiIsOff() && !modelStatus?.tools_engine));
       t.effectiveUseTools = effectiveUseTools;
       return t;
+    },
+    // The live nodes, kept: `openConversation` rebuilds the transcript, so coming
+    // back re-attaches these same still-streaming elements. Set once here, never
+    // by a switch, or the notice names the wrong conversation.
+    goLive({ opts, question, userBubble, bubble, controller, convRef }) {
+      chatStreaming = {
+        conv: convRef,
+        question,
+        title: $("chat-title").textContent || "that chat",
+        //: The question with it, asked again or new: coming back draws the pair from here.
+        nodes: [userBubble || [...$("chat-messages").querySelectorAll(".msg.user")].at(-1), bubble].filter(Boolean),
+        replaces: Boolean(opts.replaceLast),
+        controller,
+        announced: false,
+      };
+      chatQueue.live.set(convRef, chatStreaming);
     },
     // What was typed, joined with the selection and cited page, for the model only.
     async ask(preset, opts, input) {
@@ -1674,6 +1682,6 @@
     return deleteChatTurn(assistant);
   }
 
-  Object.assign(Kit, { appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
+  Object.assign(Kit, { appendRunResumeControls, assistantMessageActions, chatSendTurn, chatTurnPayload, mountChatTimer, offerFollowups, offerReminder, removeChatBubble, stopChatTimer });
   Object.assign(window, { addBubble, appendRunResumeControls, assistantMessageActions, chatSendTurn, markFollowup, renderRecordsDetails });
 })();

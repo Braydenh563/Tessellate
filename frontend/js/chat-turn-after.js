@@ -69,6 +69,7 @@
       //: Until `sendChatMessage` returns, a message sent here is queued, not a second turn racing this save.
       chatQueue.finishing.add(convRef);
       opts.finishing = convRef;
+      chatQueue.live.delete(convRef);
       // Whatever happened, answered, stopped, errored, the turn is no longer
       // generating, so the signal that says it is has to come down here rather
       // than on any one success path.
@@ -356,9 +357,19 @@
       if (t.checkpointed) return Kit.chatSendTurn.stage.persist(t);
       t.bubble.dataset.unsaved = "1";
     },
+    // The turn as the open conversation keeps it, and as the next question's history sends it.
+    record: (t) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(t.turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
+    //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
+    saveFailed(t, turnRecord) {
+      if (!t.opts.replaceLast && !t.checkpointed) {
+        t.convRef.turns.splice(t.convRef.turns.indexOf(turnRecord), 1);
+        t.bubble.dataset.unsaved = "1";
+      }
+      toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(t.answerRaw)] });
+    },
     // The finished turn kept in memory and saved to the conversation, replacing or appending.
     async persist(t) {
-      const { opts, question, bubble, convRef, viewing, answerRaw, turnSources } = t;
+      const { opts, question, bubble, convRef, viewing, answerRaw } = t;
       // Per-message actions: one shared list with the reopened-conversation path,
       // see `assistantMessageActions` for why that matters (it places the row).
       //: A turn stopped before its first word has its own short row (`stoppedNextSteps`).
@@ -370,7 +381,7 @@
 
       // Regenerate replaces the last turn; a normal send appends a new one.
       chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
-      const turnRecord = { question, answer: answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) };
+      const turnRecord = Kit.chatSendTurn.stage.record(t);
       if (opts.replaceLast && convRef.turns.length) convRef.turns[convRef.turns.length - 1] = turnRecord;
       else convRef.turns.push(turnRecord);
       // Persist the finished turn so the chat survives restarts. A checkpoint
@@ -425,12 +436,7 @@
         for (const send of bubble.saving.splice(0)) send();
         loadConversationList();
       } catch {
-        //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
-        if (!opts.replaceLast && !t.checkpointed) {
-          convRef.turns.splice(convRef.turns.indexOf(turnRecord), 1);
-          bubble.dataset.unsaved = "1";
-        }
-        toast(voiceLine("failed", "save this chat turn"), true, { action: ["Copy the answer", () => copyToClipboard(answerRaw)] });
+        Kit.chatSendTurn.stage.saveFailed(t, turnRecord);
       }
     },
     afterAnswer(t) {
@@ -492,6 +498,7 @@
             silent: true,
           });
           convRef.id = created.id;
+          if (chatQueue.live.has(convRef)) chatQueue.live.get(convRef).title = created.title; // the notice names it, not "New chat"
           if (viewing()) chatAddressFor(created), ($("chat-title").textContent = created.title);
           applyPendingChatTitle(created.id, viewing());
           loadConversationList();
