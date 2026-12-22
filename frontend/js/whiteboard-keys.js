@@ -294,6 +294,7 @@
       { icon: "ph:arrow-clockwise", label: "Rotate, upright again", keys: ["the handle above it", "double-click it"] },
       { icon: "ph:bezier-curve", label: "Bend a line", keys: ["double-click it"] },
       { icon: "ph:text-aa", label: "Label a line", keys: ["select it, Enter"] },
+      { icon: "ph:text-aa", label: "Label a shape", keys: ["select it, type"] },
     ] },
     { title: "View", surface: "both", rows: [
       { icon: "ph:presentation", label: "Present frames (View menu): next, end, page list in the bar", keys: ["arrows", "Space", "Esc"] },

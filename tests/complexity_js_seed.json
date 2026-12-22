@@ -305,7 +305,7 @@
  "whiteboard-map-waypoints.js::wbSyncMapChrome#0": 32,
  "whiteboard-map.js::wbRenderMapStructure#0": 40,
  "whiteboard-menus-keys.js::wbMenusKeydownPart3#0": 91,
- "whiteboard-menus-keys.js::wbMenusKeydownPart4#0": 103,
+ "whiteboard-menus-keys.js::wbMenusKeydownPart4#0": 101,
  "whiteboard-menus.js::wbMenusKeydownPart1#0": 60,
  "whiteboard-menus.js::wbMenusKeydownPart2#0": 61,
  "whiteboard-pan.js::wbInitPanPart2#0": 33,

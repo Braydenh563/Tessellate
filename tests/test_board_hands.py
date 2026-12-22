@@ -92,3 +92,36 @@ def test_every_item_drag_asks_who_owns_it():
     assert _file("whiteboard.js").count("!wbToolTakesDrag()") == 1, "note cards"
     items = _file("whiteboard-items.js")
     assert "if (wbToolTakesDrag()) return false;" in items and "!wbToolTakesDrag())" in items, "objects, topics and grips"
+
+
+@needs_node
+def test_letters_typed_while_a_new_item_is_saving_are_held():
+    source = _file("whiteboard-gesture.js")
+    start = source.index("  function wbHoldTyping(")
+    body = source[start : source.index("\n  }\n", start) + 5] + """
+let listener = null;
+const win = { addEventListener(t, fn) { listener = fn; }, removeEventListener() { listener = null; } };
+const release = wbHoldTyping(win);
+const eaten = [];
+function key(k, extra = {}) {
+  listener({ key: k, target: { tagName: "BODY" }, preventDefault() { eaten.push(k); }, stopImmediatePropagation() {}, ...extra });
+}
+[" ", "B", "u", "x", "Backspace", "d", " ", "1", "Tab", "Escape"].forEach((k) => key(k));
+key("z", { ctrlKey: true });
+key("q", { target: { tagName: "INPUT" } });
+console.log(JSON.stringify([release(), listener === null, eaten.includes("Tab")]));
+"""
+    result = subprocess.run(["node", "-e", body], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == ["Bud 1", True, False]
+
+
+def test_stickies_text_boxes_and_drawn_shapes_hold_the_typing():
+    textedit = _file("whiteboard-textedit.js")
+    for maker in ("async function wbCreateSticky(", "async function wbCreateTextBox("):
+        body = textedit[textedit.index(maker) :]
+        body = body[: body.index("\n  }\n")]
+        assert body.index("wbHoldTyping()") < body.index("await wbCreateObject("), maker
+    strokes = _file("whiteboard-strokes.js")
+    assert strokes.index("wbHoldLabel(") < strokes.index("await wbInstances.outbox.createSketch(")
+    assert "wbTypeOnShape(e)" in _file("whiteboard-menus-keys.js")

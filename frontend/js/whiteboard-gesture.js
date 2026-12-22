@@ -542,5 +542,25 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPresentSteady, wbBeginGesture, wbEndGesture, wbCancelGesture, wbTouchSlopStep, wbIsSecondTouch, wbTwoFingers, wbTrashTarget, wbTrashSetHot, wbTrashHide, wbTrashTake, wbTrashDelete, wbRestoreMove, wbRestoreBox, wbAxisLock, wbCreateCopies, wbPushDragUndo, wbFinishDrag, wbCarryWaypoints, wbSaveBulkMove });
+  //: Keys typed while a new item's save is out, kept for the words it opens with:
+  //: the letters were lost, or switched tools. Answers the release, which gives them.
+  function wbHoldTyping(win = window) {
+    let text = "";
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.target?.isContentEditable || /^(input|textarea|select)$/i.test(e.target?.tagName || "")) return;
+      if (e.key === "Backspace") text = text.slice(0, -1);
+      else if (e.key.length === 1 && (text || e.key !== " ")) text += e.key;
+      else return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    win.addEventListener("keydown", onKey, true);
+    return () => {
+      win.removeEventListener("keydown", onKey, true);
+      return text;
+    };
+  }
+
+  Object.assign(window, { wbPresentSteady, wbBeginGesture, wbEndGesture, wbCancelGesture, wbTouchSlopStep, wbIsSecondTouch, wbTwoFingers, wbHoldTyping, wbTrashTarget, wbTrashSetHot, wbTrashHide, wbTrashTake, wbTrashDelete, wbRestoreMove, wbRestoreBox, wbAxisLock, wbCreateCopies, wbPushDragUndo, wbFinishDrag, wbCarryWaypoints, wbSaveBulkMove });
 })();
