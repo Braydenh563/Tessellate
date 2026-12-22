@@ -605,7 +605,7 @@
       ["Join boxes", "Tab on the last box adds one joined to it."],
       ["More room", "Picture or List gives one side the space."],
       ["Finished", "Ctrl+Enter keeps it."],
-    ], "diagram-builder");
+    ], "diagram-window");
     head.querySelector(".dialog-head-title").after(help);
     dialog.append(helpBody);
     const body = el("div", "dgm-dialog-body");

@@ -130,13 +130,13 @@ GAPS_TOPICS.extend([
         "keywords": ("delete my data", "delete everything", "erase my data", "remove my data", "wipe", "uninstall",
                      "start over", "delete all my notes"),
         "body": (
-            "A deleted note, document or reminder goes to the bin first.\n"
-            "## The bin\n- Undo or the bin's Restore brings it back.\n"
-            "- It clears after the time in Settings, General, Bin and chat history, or use Empty the bin.\n"
+            "Empty the notebook, or see where deleted things go first.\n"
             "## Delete everything\n- Everything else is in the data folder (Settings, Import & export shows where).\n"
             "- To empty the notebook, press Delete everything in Settings, Import & export.\n"
             "- It asks your password and DELETE, saves a copy first, and keeps password and settings.\n"
-            "## What is removed\n- Delete everything removes the bin and spaces too; backups stay.\n"
+            "## The bin\n- Single things wait in the bin, where Restore brings one back. Undo works right after.\n"
+            "- It clears after the time in Settings, General, Bin and chat history, or use Empty the bin.\n"
+            "## What is removed\n- Spaces and what is in the bin go too. Backups stay.\n"
             "- The copy is Before deleting everything, without attached files, recordings or images.\n"
             "- The Undo restores it; later daily backups can push old ones out, so take a full backup.\n"
             "- There is no account to delete: it all lives on this computer.\n"
@@ -152,7 +152,7 @@ GAPS_TOPICS.extend([
                      "email a note", "export one note", "export a note", "export this note", "export a single note",
                      "download a note", "download this note", "download .md", "download as word", "note as word", "save a note as markdown"),
         "body": (
-            "Three ways, none through a server.\n"
+            "Share a note as a file, by its address, or by opening the notebook on another device. Nothing goes through a server.\n"
             "## Send or show it\n- The note's menu, Download .md, saves a Markdown file, and Download as Word saves a .docx.\n"
             "- A chat answer has both in its actions.\n"
             "- Or copy its address (every view has one) for someone opening this notebook with you.\n"

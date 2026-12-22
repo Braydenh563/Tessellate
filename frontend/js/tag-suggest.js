@@ -339,7 +339,7 @@
     const helpBody = helpCard("note-tag-pop-help", "About adding tags", "Tags help you find notes about the same thing.", [
       ["Add one", "Press a suggestion, or type your own."],
       ["No thanks", "The menu here stops suggestions for this note."],
-    ], "suggested-tags");
+    ], "suggested-tags#Take or turn down");
     const off = Boolean(entry.tag_suggest_off);
     const menu = kebabMenu(
       [off

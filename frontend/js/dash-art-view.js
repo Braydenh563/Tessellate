@@ -150,7 +150,7 @@
       ["Line", "A link between two notes."],
       ["Get closer", "Press a category's name."],
       ["Go back", "Drag the slider under the sky."],
-    ], "background-art");
+    ], "background-art#Constellation");
     const actions = el("span", "dialog-head-actions");
     actions.append(head.querySelector(".sheet-close"));
     head.querySelector(".sheet-title").after(help);

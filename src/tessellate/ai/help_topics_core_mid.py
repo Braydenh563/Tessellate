@@ -112,7 +112,7 @@ MID_TOPICS: list[dict] = [
             "search chats",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the search box on the dashboard) searches everything at once, by your words and by meaning.\n"
+            "Find anything (Ctrl+P, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
             "## What it looks through\n- Notes, documents, boards, mind maps, files, links, reminders, chats and recordings (by title and by what was said).\n"
             "- Each result wears its kind, and the chips narrow to one.\n"
             "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
@@ -623,8 +623,8 @@ MID_TOPICS: list[dict] = [
             "map from a note",
         ),
         "body": (
-            "Mind maps live in the Library, under Boards & maps.\n"
-            "## Start a map\n- New's arrow, then Mind map, opens Untitled map N with its central topic ready to type. What you type names it.\n"
+            "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
+            "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
             "- A note's ⋮ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
             "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
             "## Build it\n- Tab adds a child and Enter a sibling. The board's copy and join, Alt+Shift and an arrow, only says so here.\n"

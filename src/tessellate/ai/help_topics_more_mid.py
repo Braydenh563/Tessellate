@@ -308,7 +308,7 @@ MID_TOPICS.extend(
             "body": (
                 "The tag manager lists every tag with how many notes use it.\n"
                 "## Open it\n- Use the Notes ... menu (Manage tags), the sidebar's Tags row, Settings or the command palette.\n"
-                "## Rename, merge, remove\n- Rename a tag, merge it into another or remove it from all notes, one or several at a time.\n"
+                "## Rename, merge, remove\n- Remove a tag from all notes, rename it or merge it into another, one or several at a time.\n"
                 "- Documents, files and saved links follow, each change shows in the notes' history, and one Undo reverses it.\n"
                 "- Renaming onto a tag that exists merges the two. Merge into folds one or more into another.\n"
                 "- Select several with Space to merge or remove them together. Nothing tagged is ever deleted.\n"

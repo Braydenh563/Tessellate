@@ -269,6 +269,14 @@ Every list, panel and dialog has all six before it is finished.
 - A button is a verb and says what happens: "Move to bin", "Save look". Never "OK".
 - Say the thing, not the mechanism. An error says what to do next.
 - One line of help in place at most; the rest behind the `?` (`data-help-for`).
+- **The help card** (what a `?` opens) is read in ten seconds: one plain sentence that says what this is for, then at
+  most four rows, each a bold lead of two or three words and up to about twelve words, then "More in the guide", which
+  opens the topic at the right heading. Sixty words at most, no scrollbar at 390px. Rows go in the order a new person
+  needs them. Leave out what the screen already says. A semicolon or a bracket means it is two rows, or the guide's.
+- A key in a card is `<kbd data-key="action">`, filled from the shortcut registry, never typed.
+- A `title` is one short phrase and its shortcut.
+- **A Guide topic** is a page: a sentence or two, then short headings over lists, the common job first. Every feature
+  is there; a card has only what a new person needs.
 - The app narrates; the model is "the AI" or "the model" and says "I" only in its own replies.
 
 ### Glossary: one word per thing

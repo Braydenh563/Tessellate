@@ -25,6 +25,10 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Help: every "?" opens a short card: one sentence, at most four rows, and "More in the guide", which opens the manual at the right heading. The Reminders one was 432 words with a scrollbar and is under 60 words with none.
+- Help: keys in a card are the ones you have set, not typed-in defaults.
+- Guide: every topic is a page of short lines under headings, the common job first, in the manual and in Settings, Help. Forty new topics hold what the popovers used to say.
+- Settings: the lines under switches are one short sentence, and long tooltips are a phrase.
 - High contrast works in every look: quiet text is full ink and panels, fields and buttons get their edges back. Only the Classic look changed before; the default look barely did.
 - An open document's head sits inside its card again, instead of 4 px outside it.
 - On a phone the tab bar keeps its words when Timeline opens. They fold away only when you scroll.

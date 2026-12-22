@@ -278,7 +278,7 @@
       ["Colours", "One for lines, one for the inside of shapes."],
       ["Straight lines", "Hold Shift while you draw."],
       ["On a picture", "Add one under More."],
-    ], "quick-sketch");
+    ], "quick-sketch#Tools");
     panel.classList.add("sp-help");
     return { button, panel };
   }

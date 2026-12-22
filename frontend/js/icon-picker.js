@@ -529,7 +529,7 @@
     const helpBody = helpCard("icon-picker-help", "About this picker", "Pick an emoji or an icon.", [
       ["Search", "Type a word that goes with it, such as party."],
       ["Skin tone", "On the Emoji tab. It is remembered."],
-    ], "emoji-and-icons");
+    ], "picker-extras");
     return { help, helpBody };
   }
 

@@ -100,7 +100,7 @@ MORE_TOPICS: list[dict] = [
             "- With a password it is a .mmenc, otherwise a .zip.\n"
             "- Restore from a file, under Backups, replaces the notebook after a safety snapshot.\n"
             "- Open exports folder and Save exports to set where files land.\n"
-            "## Import notes\n- Under Import notes, Import markdown files, a .zip or folder, or PDF, Word or slide files (once installed).\n"
+            "## Import notes\n- Import notes takes markdown files, a .zip or folder, or PDF, Word or slide files (once installed).\n"
             "- A PDF, Word file or deck gives one note per chapter or slide.\n"
             "- A written .zip reads back and Obsidian frontmatter is understood; a preview lets you untick.\n"
             "- Stop keeps what is in.\n"
@@ -169,11 +169,11 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the magnifying glass in the status bar) searches everything you keep, and actions, as you type.\n"
+            "Find anything (Ctrl+P, or the magnifying glass in the status bar) finds notes, everything else you keep, and actions.\n"
             "## What it finds\n- Notes, boards, mind maps, diagrams, documents, code, files, links, reminders, goals and chats.\n"
             "- Pictures by caption or text, and recordings by what was said.\n"
             "- It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates.\n"
-            "- It lists the palette's actions after notes and files, so \"dark\" finds Toggle light/dark.\n"
+            "- The palette's actions come last, so \"dark\" shows Toggle light/dark.\n"
             "- A place named in full (graph, reminders) comes first, under Go to.\n"
             "- Plain words (note: buy clay, new meeting with Sam) add a matching Do it row.\n"
             "- The Notes sidebar's \"Search everything\" field opens this box on Enter, with your words.\n"
@@ -521,8 +521,8 @@ MORE_TOPICS: list[dict] = [
             "calculator and equations", "equation tab", "insert as equation",
         ),
         "body": (
-            "Calculator and equations is one dialog with three tabs: Sum, Units and Equation.\n"
-            "## Open it\n- In the command palette (Ctrl+K), use Calculator and equations or Convert units, or type /calc.\n"
+            "Do a sum, convert units or write an equation in the calculator: press Ctrl+K and type calculator.\n"
+            "## Open it\n- Ctrl+K has Calculator and equations, and Convert units. Typing /calc works too.\n"
             "- Both are in the / menu too.\n"
             "- Or press Open the calculator under an answer that worked something out.\n"
             "- Alt+= in a note, document, board, Chat or Ask opens the Equation tab over that box.\n"

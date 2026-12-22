@@ -718,12 +718,14 @@ def act_topic(intent: str) -> dict:
     """One act as a Guide topic, generated from its row: how it is said in
     Chat, what it does, and that Undo takes it back."""
     act = ACTS[intent]
+    said = f"Say it in Chat: “{act.example}”. {act.help}"
     return {
         "id": f"act-{intent}",
         "title": act.label[:1].upper() + act.label[1:],
         "keywords": (),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": f"Say it in Chat: “{act.example}”. {act.help}",
+        "body": said,
+        "page": said,
     }
 
 

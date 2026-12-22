@@ -180,7 +180,7 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "Reminders groups items into Overdue / Today / Upcoming / Done.\n"
-            "## Add one\n- On the Reminders tab, type plain words under Add a reminder (New reminder when narrow) and press Add.\n"
+            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
             "- Hedges like “probably around 7pm” read as the time, and \"when I get home\" is left out of the title.\n"
             "- Press a chip's pencil to edit it, or a dashed chip to add one. More options has each field.\n"
             "- Quick set adds your usual times.\n"
@@ -188,7 +188,7 @@ HELP_TOPICS: list[dict] = [
             "- Date and time read \"next friday\".\n"
             "- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note and let the AI schedule it.\n"
-            "- Tell the chat \"I need to call the dentist on Friday\" and a Make this a reminder chip appears.\n"
+            "- Tell the chat \"I need to call the dentist on Friday\" and press the chip that offers to set it.\n"
             "- Nothing is made until you press it.\n"
             "- Select words in a note and Set a reminder in the selection menu reads a reminder out of them.\n"
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in a document's / menu.\n"
@@ -294,6 +294,7 @@ HELP_TOPICS: list[dict] = [
             "## Check and save\n- Unsaved words are kept per document for two weeks.\n"
             "- \"Check with AI\" reviews a document for wording issues a spellchecker can't catch.\n"
             "- Download as and Print open one dialog (PDF, Word, HTML, Markdown, plain text), with page and style beside a preview.\n"
+            "- Share a document by sending that file, or with Copy app link in the ⋯ menu.\n"
             "- Ctrl+P opens it too. A code file prints as monospaced code with line numbers.\n"
             "- A note has no PDF export of its own. Press Select, then More, Write a document, and download that as PDF.\n"
             "## The status bar\n- The status bar counts characters, words, lines and reading time, as the note composer does. An emoji is one character.\n"
@@ -747,9 +748,10 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("undo", "redo", "recycle bin", "restore", "deleted", "trash"),
         "body": (
             "Undo and Redo cover everything you change in your notebook.\n"
-            "## The bin\n- A deleted note, board, document, reminder, recording or OCR reading goes to the bin, not gone for good.\n"
-            "- Restore from the Library (Filter, Include the bin, or Open the bin from Ctrl+K), or Undo in the toast.\n"
-            "- A note's toast also has Go to bin.\n"
+            "## The bin\n- A deleted note, board, document or anything else goes to the bin, where Restore brings it back.\n"
+            "- It holds maps, diagrams, reminders, recordings and OCR readings too.\n"
+            "- In the Library press Filter, then Include the bin. Ctrl+K has Open the bin too.\n"
+            "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
             "- A deleted picture or file, past question, learned notes (even Forget everything), board library and space last two weeks.\n"
             "## Undo and redo\n- Ctrl/Cmd+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes, and the status bar's buttons do the same.\n"

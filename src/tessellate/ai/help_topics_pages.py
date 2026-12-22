@@ -22,7 +22,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "search-operators",
-        "keywords": ("operator", "tag:", "before:", "is:pinned", "has:image", "recent searches",),
+        "keywords": ("operator", "before:", "has:image", "recent searches",),
         "badge": {"label": "Notes", "tab": "notes", "target": "note-search"},
         "body": (
             "The words that narrow a search, alone or together.\n"
@@ -45,7 +45,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "notes-filter",
-        "keywords": ("filter box", "tag:", "is:pinned", "has:link", "space:", "prop:",),
+        "keywords": ("has:link", "prop:",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
             "What the Notes filter box understands, with no AI.\n"
@@ -67,7 +67,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "connections-column",
-        "keywords": ("backlinks", "mentioned not linked", "related notes", "connections sheet",),
+        "keywords": ("mentioned not linked", "related notes", "connections sheet",),
         "badge": {"label": "Notes", "tab": "notes", "target": "entry-list"},
         "body": (
             "What is joined to the note you are reading, in a column or a sheet.\n"
@@ -87,7 +87,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "recordings-library",
-        "keywords": ("recordings", "waveform", "transcript", "subtitles", "speakers", "trim",),
+        "keywords": ("waveform", "transcript", "subtitles", "speakers", "trim",),
         "badge": {"label": "Notes", "tab": "notes", "target": "mic-note"},
         "body": (
             "Meetings, lectures and voice notes are listed here, to play, mark, trim and label.\n"
@@ -114,7 +114,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "tray-cards",
-        "keywords": ("tray", "carry", "card menu", "submenu",),
+        "keywords": ("tray", "card menu",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "Hold cards across pages, and reach a card menu's submenus.\n"
@@ -141,7 +141,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "popup-agent",
-        "keywords": ("agent popup", "quick ask", "run the plan", "starters",),
+        "keywords": ("agent popup", "quick ask", "run the plan",),
         "badge": {"label": "Chat", "tab": "chat"},
         "body": (
             "The popup agent asks or acts from any tab, without leaving it.\n"
@@ -173,7 +173,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "ask-quoted",
-        "keywords": ("from your notes", "no AI", "composer", "comparison", "timeline",),
+        "keywords": ("from your notes", "answers quoted from your notes",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
             "With the AI switch off, the app picks sentences from your notes and strings them together.\n"
@@ -200,7 +200,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "note-formatting",
-        "keywords": ("bold", "highlight", "wiki link", "math", "callout",),
+        "keywords": ("wiki link", "formatting in a note",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
             "A note is plain text, and these few things do something extra.\n"
@@ -220,7 +220,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "export-details",
-        "keywords": ("export", "full backup", "csv", "markdown", "api key", "attachments",),
+        "keywords": ("what exports and imports carry",),
         "badge": {"label": "Import & export", "section": "data"},
         "body": (
             "What each export holds, and what an import brings along.\n"
@@ -236,7 +236,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "search-strictness",
-        "keywords": ("minimum similarity", "above-average margin", "fewer results",),
+        "keywords": ("above-average margin", "fewer results",),
         "badge": {"label": "Search and index", "section": "searchindex"},
         "body": (
             "Two numbers decide what a search by meaning shows.\n"
@@ -248,7 +248,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "answer-progress",
-        "keywords": ("Reaching Atlas", "Reading your notes", "thinking", "writing", "progress", "waiting",),
+        "keywords": ("Reaching Atlas", "Reading your notes",),
         "badge": {"label": "Chat", "tab": "chat"},
         "body": (
             "While an answer is coming, the line under it says what is happening.\n"
@@ -260,7 +260,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "composer-badge",
-        "keywords": ("composer", "badge", "From your notes", "no AI", "who wrote it",),
+        "keywords": ("From your notes", "who wrote it",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
             "The badge by the name says who wrote an answer: Composer, or Atlas with the model's name. Hover or click the badge for what that means.\n"
@@ -276,7 +276,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "skill-build",
-        "keywords": ("new skill", "SKILL.md", "Markdown skill", "tools", "check the result",),
+        "keywords": ("new skill", "SKILL.md", "Markdown skill", "check the result",),
         "badge": {"label": "Skills", "section": "skills"},
         "body": (
             "A skill is a job you run with one click from the Chat tab.\n"
@@ -310,7 +310,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "model-jobs",
-        "keywords": ("utility model", "vision model", "OCR", "per feature", "inherited", "Same as chat model",),
+        "keywords": ("utility model", "vision model", "per feature", "inherited", "Same as chat model",),
         "badge": {"label": "Models", "section": "models"},
         "body": (
             "Each job can run on the chat model, a small utility model or one of its own.\n"
@@ -348,7 +348,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "web-private",
-        "keywords": ("privacy", "cookies", "tracking", "what is sent", "search words",),
+        "keywords": ("what is sent", "search words",),
         "badge": {"label": "Web search", "section": "websearch"},
         "body": (
             "Web search is the one part of Tessellate that goes online.\n"
@@ -365,7 +365,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "search-models",
-        "keywords": ("pull a model", "minimum similarity", "rebuild index", "files missing", "repair",),
+        "keywords": ("pull a model", "rebuild index", "files missing",),
         "badge": {"label": "Search and index", "section": "searchindex"},
         "body": (
             "Search by meaning can be tuned, repaired and rebuilt.\n"
@@ -385,7 +385,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "phone-certificate",
-        "keywords": ("certificate", "hotspot", "Bluetooth", "fingerprint", "installed app",),
+        "keywords": ("hotspot", "installed app",),
         "badge": {"label": "Account & security", "section": "account"},
         "body": (
             "The phone trusts a small certificate authority made on this computer.\n"
@@ -424,7 +424,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "recovery-keys",
-        "keywords": ("recovery key", "reset password", "re-encrypt", "sessions", "forgot password",),
+        "keywords": ("re-encrypt", "recovery key", "resets and re-encrypting",),
         "badge": {"label": "Account & security", "section": "account"},
         "body": (
             "A recovery key is a second way to open your private notes.\n"
@@ -446,7 +446,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "document-ai-edit",
-        "keywords": ("AI edit", "suggest an edit", "rewrite", "write", "remove", "replace with this",),
+        "keywords": ("AI edit", "suggest an edit", "replace with this",),
         "badge": {"label": "Documents", "tab": "documents"},
         "body": (
             "The Edit mode of the AI panel proposes a change to a document, which you accept or discard.\n"
@@ -462,7 +462,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "code-run-panel",
-        "keywords": ("run panel", "problems", "tests", "console", "debug tab", "output",),
+        "keywords": ("run panel", "debug tab",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The panel under the editor holds a run's output and the tools beside it.\n"
@@ -478,7 +478,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "code-snippets",
-        "keywords": ("snippets", "save snippet", "tags", "insert snippet",),
+        "keywords": ("save snippet", "insert snippet",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The Snippets tab keeps ready-made code and your own.\n"
@@ -494,7 +494,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "documents-sidebar",
-        "keywords": ("documents sidebar", "recent documents", "new document", "outline", "linked from", "references",),
+        "keywords": ("documents sidebar", "recent documents", "linked from",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The sidebar beside a document lists your recent documents and what is in the open one.\n"
@@ -533,14 +533,14 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "documents-more-menu",
-        "keywords": ("more menu", "download", "page view", "autocorrect", "delete document",),
+        "keywords": ("page view", "the document's ⋯ menu",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The ⋯ menu in a document's bar holds its downloads, page settings and writing switches.\n"
             "## Document and downloads\n- Connections, History, Replace in every document, Copy app link, Paste special and Model for this feature are there.\n"
             "- So are Extract notes, Map the headings and Delete document.\n"
             "- Downloads are .md, .html, slides (each heading starts one), with images, .docx and PDF.\n"
-            "- Downloads open the print dialog, and a diagram adds .svg, .png and Copy as picture.\n"
+            "- PDF opens the print dialog. A diagram adds .svg, .png and Copy as picture.\n"
             "## Page and code\n- Set page width, text size, line spacing and the toolbar row there.\n"
             "- Page view shows the paper's width and a line where each page ends.\n"
             "- Code switches are wrap, whitespace, minimap and Vim keys.\n"
@@ -610,12 +610,12 @@ PAGE_TOPICS: list[dict] = [
             "- Spacing keeps pixels clear at the top, right, bottom and left.\n"
             "## Connector label\n- Position slides the label along the connector. Colour, Size and Look set its colour, size, bold and chip.\n"
             "- Text on path sets the label along the line, turning with it.\n"
-            "- Second label adds a label for the other end, in the first one's size and colour, with its own Position."
+            "- Second label adds a label for the other end, in the first one's size and colour. Its position slides it along the line."
         ),
     },
     {
         "id": "board-picture-format",
-        "keywords": ("crop picture", "brightness", "contrast", "alt text", "replace picture", "captions", "svg",),
+        "keywords": ("crop picture", "brightness", "contrast", "alt text", "replace picture",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "A picture on a board can be cropped, adjusted and filed from the Format panel.\n"
@@ -635,7 +635,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "mind-map-ring",
-        "keywords": ("ring", "topic colour", "core idea", "line label", "straighten line", "map canvas", "rail",),
+        "keywords": ("topic colour", "core idea", "line label", "straighten line", "map canvas",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "Every action on a map has one place, starting at the topic's ring.\n"
@@ -653,7 +653,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "graph-lines",
-        "keywords": ("solid line", "dashed", "dotted", "layout", "matrix", "treemap",),
+        "keywords": ("matrix", "treemap",),
         "badge": {"label": "Graph", "tab": "graph"},
         "body": (
             "What you are looking at on the graph.\n"
@@ -672,7 +672,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "graph-show",
-        "keywords": ("similarity", "groups", "gravity", "minimap", "skin",),
+        "keywords": ("what the graph's options add to the map",),
         "badge": {"label": "Graph", "tab": "graph", "target": "graph-options-toggle"},
         "body": (
             "Extra nodes, filters, groups and physics on the graph.\n"

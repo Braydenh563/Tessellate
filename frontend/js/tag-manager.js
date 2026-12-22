@@ -444,7 +444,7 @@
           ["Rename", "To a tag you already have, and the two become one."],
           ["Several at once", "Select them, then merge or remove."],
           ["Remove", "Takes off the tag. Your notes are kept."],
-        ], "tag-manager");
+        ], "tag-manager#Rename, merge, remove");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");

@@ -282,7 +282,7 @@
       ["Do it", "Open a job, tick what you agree with, press its button."],
       ["Undo", "One press puts the whole batch back."],
       ["Not right", "Hides one for good."],
-    ], "tidy");
+    ], "tidy#Run a review");
     head.after(helpBody);
   }
 

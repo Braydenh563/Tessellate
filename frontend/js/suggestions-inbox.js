@@ -125,7 +125,7 @@
       ["Tensions", "Notes that may disagree."],
       ["Names", "One person written two ways."],
       ["Not useful", "Dismiss it, and it stays away."],
-    ], "review-queue");
+    ], "links#Suggested links");
     head.after(helpBody);
   }
 

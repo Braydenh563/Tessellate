@@ -483,7 +483,7 @@
       ["Look closer", "Press a bar or point to open what it counts."],
       ["Ask", "Type a question, or try one of the three."],
       ["Left out", "Private notes and the bin."],
-    ], "statistics");
+    ], "statistics#What it shows");
     const body = document.createElement("div");
     body.className = "stats-body";
     body.setAttribute("aria-busy", "true");

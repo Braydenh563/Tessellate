@@ -182,7 +182,7 @@
       ["Zoom", "Scroll, or pinch on a phone. Double-click fits it."],
       ["Next one", "Left and Right keys, or swipe."],
       ["About it", "Details shows its date, size and where it is used."],
-    ], "image-viewer");
+    ], "image-viewer#Zoom and pages");
     dockHelpZone.append(helpBody);
     wireHelpPopover(helpBtn, helpBody);
     lb.dockNextBtn = lb.actionBtn("ph:caret-right", "Next (Right arrow)", () => lb.go(lb.index + 1), dockNextZone);

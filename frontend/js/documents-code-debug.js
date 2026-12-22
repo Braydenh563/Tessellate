@@ -611,7 +611,7 @@ docRunPanel.parts = {
       ["Problems", "Mistakes found before you run it."],
       ["Tests", "Which passed and which failed."],
       ["Debug", "Stops at a line you pick, and shows the values."],
-    ], "code-run");
+    ], "code-run-panel#Tabs");
     return { again, tests, live, stopButton, query, clear, stdinButton, stdinWrap, stdin, help, close, helpBody };
   },
 

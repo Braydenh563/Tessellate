@@ -169,7 +169,7 @@
     const body = helpCard("hello-help", "About Windows Hello unlock", "Unlock with your face, fingerprint or Windows PIN, on this computer.", [
       ["Your password", "Still works, and phones always need it."],
       ["Turned itself off", "Changing your password does that. Turn it on again."],
-    ], "sign-in");
+    ], "security#PIN and Windows Hello");
     const row = document.createElement("label");
     row.className = "setting-check";
     row.id = "account-hello-row";

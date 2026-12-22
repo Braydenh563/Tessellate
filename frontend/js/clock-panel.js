@@ -725,7 +725,7 @@
       ["Timer", "Press a length, or type one, such as 1h30m."],
       ["Alarm", "It rings as a reminder, so you also see it there."],
       ["Close this", "They keep running. The status bar shows them."],
-    ], "timer");
+    ], "timer#Timer and stopwatch");
     head.after(body);
   }
 

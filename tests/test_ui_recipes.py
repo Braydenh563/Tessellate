@@ -29,6 +29,7 @@ from pathlib import Path
 
 from tests import _js_scope
 from tests._app_js import JS_DIR, MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, lazy_modules_source, with_pieces, documents_text
+from tests._guide import guide
 from tests._js_scope import unwrapped, canvas_text
 from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
@@ -7317,9 +7318,9 @@ def test_the_format_panel_is_one_grid_of_helped_groups():
     pointer or the focus.
 
     Moved 2026-12-22 (a '?' on every head drew a column of question marks):
-    the panel has one '?', and what was "each group has a popover that names
-    its controls" is asked more closely of the one popover: every row's own
-    name is in its group's part."""
+    the panel has one '?'. The same day the '?' became a short card, so what was
+    "each group has a popover that names its controls" is asked of the Guide's
+    pages for the panel: every row's own name is there."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     panel = html[html.index('<aside id="wb-format"') : html.index("</aside>", html.index('<aside id="wb-format"'))]
     assert "wb-fmt-grid" not in panel
@@ -7328,15 +7329,16 @@ def test_the_format_panel_is_one_grid_of_helped_groups():
     assert re.findall(r'data-help-for="([^"]+)"', panel) == ["wb-fmt-help"]
     groups = re.split(r'<div class="wb-fmt-group" data-fmt-group="', panel)[1:]
     assert len(groups) == panel.count('class="wb-fmt-group') >= 10, len(groups)
+    said = guide(
+        "board-format", "board-format-options", "board-format-line", "board-format-text", "board-picture-format", "board-diagram-tools",
+        "board-connectors", "board-tables", "board-shape-points", "board-colours", "board-frame-binds",
+    ).lower()
     asked = 0
     for group in groups:
         gid = group[: group.index('"')]
         assert re.search(r'<h4 class="wb-fmt-head"><i class="ph ph-[\w-]+" aria-hidden="true"></i><span[^>]*>[^<]+</span></h4>', group), gid
-        help_part = re.search(rf'<section data-fmt-help="{gid}" id="wb-fmt-help-{gid}">(.*?)</section>', panel, re.S)
-        assert help_part, gid
-        said = {name.strip() for run in re.findall(r"<b>([^<]+)</b>", help_part.group(1)) for name in run.split(",")}
         for label in re.findall(r'<span class="wb-fmt-label"[^>]*>([^<]+)</span>', group):
-            assert label in said, (gid, label, sorted(said))
+            assert label.lower() in said, (gid, label)
             asked += 1
     assert asked > 60, asked
     assert panel.count('class="wb-fmt-pair"') >= 2 and re.search(r'id="wb-fmt-link" class="[^"]*\bwb-fmt-lock\b', panel)

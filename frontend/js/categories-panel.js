@@ -45,7 +45,7 @@
           ["Split", "Moves some of its notes into a new one."],
           ["Delete", "Asks where the notes should go first."],
           ["Several at once", "Tick them, then choose what to do."],
-        ], "manage-categories");
+        ], "manage-categories#Change a category");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");
