@@ -7,8 +7,10 @@ at once and offers the categories it would make, each with its notes. The person
 renames, unticks and applies; one Undo puts everything back. After that the
 ordinary filer has examples and files new notes itself.
 
-Four passes, each explained on the note it places:
+Five passes, each explained on the note it places:
 
+0. a tag the person gave it that another note carries too (audit 2026-12-22):
+   their own word for the subject is better evidence than any reading of ours;
 1. a category the note's space already has, when the note shares words with
    that category's own notes (not `lexical_filing.decide`: seconds per
    thousand notes, and its topic reading let a small category take strangers);
@@ -28,7 +30,7 @@ from collections import Counter, defaultdict
 
 from sqlalchemy import select
 
-from tessellate.ai import lexical_filing, taxonomy
+from tessellate.ai import filing_noise, lexical_filing, taxonomy
 from tessellate.core import events
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager, manager_categories, manager_text, tidy
@@ -54,7 +56,7 @@ _NAMES = {
     "Business": "Work", "Career": "Work", "Marketing": "Work", "Product Management": "Work",
     "Finance": "Money", "Investing": "Money", "Tax & Administration": "Money", "Household Budgeting": "Money",
     "Relationships": "Family & friends",
-    "Travel": "Travel", "Transport": "Car & transport",
+    "Travel": "Travel", "Transport": "Car & transport", "Vehicle Maintenance": "Car & transport",
     "Literature": "Books", "Writing": "Writing",
     "Home": "Home", "Errands": "Errands", "Shopping": "Shopping",
     "Events": "Events", "Entertainment": "Films & TV",
@@ -215,6 +217,7 @@ class _Vocabulary:
 
 def _subject(text: str):  # noqa: ANN202
     """(name, topic, why) from the pack's subjects, a garden job or a family word."""
+    text = filing_noise.without_senses(text)
     topics = [t for t in taxonomy.strong_topics(text) if t not in taxonomy.functional_categories()]
     topic = topics[0] if topics else None
     if _GARDEN_JOB.search(text) and topic in (None, "Cooking", "Nutrition", "Home", "Gardening"):
@@ -239,12 +242,60 @@ def _own_name(held: dict[str, str], label: str, topic: str) -> str:
     return label
 
 
-def _by_subject(pile, filed, groups: dict[str, _Group], categories) -> dict[int, str]:  # noqa: ANN001
-    """Passes 1 and 2: note id -> group key."""
+#: Tags that say what a note is for or how it stands, never its subject: no shelf is made of them.
+_NO_SHELF = frozenset("""
+todo to-do todos task tasks important urgent later soon now done draft drafts new old misc other stuff temp test
+inbox someday maybe favourite favourites favorite favorites pinned read unread note notes reminder reminders
+""".split())
+
+
+def _tag_shelves(filed) -> dict[tuple[str, str], str]:  # noqa: ANN001
+    """(space, tag) -> the category most of the filed notes with that tag are in, from two of them."""
+    where: dict[tuple[str, str], Counter] = defaultdict(Counter)
+    for entry, name in filed:
+        for tag in manager.entry_tags(entry):
+            where[entry.workspace_id, tag.casefold()][name] += 1
+    homes = {key: names.most_common(1)[0] for key, names in where.items()}
+    return {key: name for key, (name, count) in homes.items() if count >= MIN_GROUP and count * 2 > where[key].total()}
+
+
+def _tag_name(space: str, tag: str, homes: dict, held: dict[str, str]) -> str:
+    """The shelf a tag means: a category of that name, where its filed notes are, a plain name for its subject, or itself."""
+    if tag.casefold() in held:
+        return held[tag.casefold()]
+    if (space, tag.casefold()) in homes:
+        return homes[space, tag.casefold()]
+    topic = next(iter(taxonomy.name_topics(tag)), None)
+    return _own_name(held, _label(topic), topic) if topic else tag[:1].upper() + tag[1:]
+
+
+def _by_tag(pile, filed, groups: dict[str, _Group], categories) -> dict[int, str]:  # noqa: ANN001
+    """Pass 0: note id -> group key. Of a note's tags the one most of the pile carries is its shelf, the others its detail."""
     placed: dict[int, str] = {}
+    homes = _tag_shelves(filed)
+    tags = {e.id: [t for t in manager.entry_tags(e) if t.casefold() not in _NO_SHELF] for e, _text in pile}
+    carried = Counter((e.workspace_id, tag.casefold()) for e, _text in pile for tag in tags[e.id])
+    for entry, _text in pile:
+        space, held = entry.workspace_id, categories.get(entry.workspace_id, {})
+        said = [t for t in tags[entry.id] if carried[space, t.casefold()] >= MIN_GROUP or t.casefold() in held or (space, t.casefold()) in homes]
+        if not said:
+            continue
+        tag = max(said, key=lambda t: carried[space, t.casefold()])
+        name = _tag_name(space, tag, homes, held)
+        group = _group(groups, name)
+        group.existing = group.existing or name.casefold() in held
+        group.notes[entry.id] = f"You tagged it #{tag}"
+        placed[entry.id] = name.casefold()
+    return placed
+
+
+def _by_subject(pile, filed, groups: dict[str, _Group], categories, placed: dict[int, str]) -> None:  # noqa: ANN001, PLR0913
+    """Passes 1 and 2, for the notes no tag placed."""
     words = [_words(text) for _entry, text in pile]
     vocabulary = _Vocabulary(filed, words) if filed else None
     for (entry, text), said in zip(pile, words):
+        if entry.id in placed:
+            continue
         held = categories.get(entry.workspace_id, {})
         found = vocabulary.home(entry.workspace_id, said, held) if vocabulary else None
         if found is None:
@@ -257,7 +308,6 @@ def _by_subject(pile, filed, groups: dict[str, _Group], categories) -> dict[int,
         group.existing = group.existing or name.casefold() in held
         group.notes[entry.id] = why
         placed[entry.id] = name.casefold()
-    return placed
 
 
 def _quoted(words: list[str]) -> str:
@@ -376,6 +426,8 @@ def _word_home(ids: list[int], groups, placed):  # noqa: ANN001, ANN202
     if len(homes) != 1:
         return None
     free = [i for i in ids if i not in placed or (solid and i in alone)]
+    if not solid and len(free) > len(anchors):
+        return None  # one stray subject does not name a series ("App idea: a shopping list" is not Errands for the others)
     return homes.pop(), anchors, free
 
 
@@ -400,7 +452,8 @@ def suggest(session) -> dict:  # noqa: ANN001
     pile = [(e, manager_text.readable_content(e) or "") for e in unfiled[:MAX_NOTES]]
     categories = _categories(session)
     groups: dict[str, _Group] = {}
-    placed = _by_subject(pile, filed, groups, categories)
+    placed = _by_tag(pile, filed, groups, categories)
+    _by_subject(pile, filed, groups, categories, placed)
     _by_phrase(pile, groups, placed)
     _by_word(pile, groups, placed)
     out = _listed(pile, groups, categories)

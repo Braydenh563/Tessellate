@@ -363,7 +363,7 @@
   font-size: var(--text-sm);
 }
 
-/* A card's separate suggestions (`actPickList`): the picker's row, its words whole, since they are what is being agreed to. */
+/* A card's separate suggestions (`actPickList`, ask-digest.js): the picker's row, its words whole, since they are what is being agreed to. */
 .act-picks {
   margin: 0 0 var(--space-3);
   padding: 0;

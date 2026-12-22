@@ -232,12 +232,21 @@ def _links(session: Session, text: str, spans: list[recognise.Span], quoted: lis
     return out
 
 
+def _filed_by_person(session: Session, entry_id: int | None) -> bool:
+    """Whether the person chose this note's category: an edit then offers no other (audit 2026-12-22: 14 of 71 offers, none right)."""
+    from tessellate.core.database import Entry
+    from tessellate.entry import manager
+
+    entry = session.get(Entry, entry_id) if entry_id else None
+    return bool(entry and entry.user_filed) and manager.category_name_for(session, entry) != manager.UNCATEGORISED
+
+
 def _filing(session: Session, text: str, entry_id: int | None, category: str | None) -> list[dict]:
     """The one filing decision (`lexical_filing.filing_call`, INBOX 1583):
     "File in X" where a save would file it (`decided`), else the two or three
     choices it waits on, each with the words that put it forward. Nothing once
     the person has picked one of them."""
-    if len(text.strip()) < FILING_MIN_CHARS:
+    if len(text.strip()) < FILING_MIN_CHARS or _filed_by_person(session, entry_id):
         return []
     call = lexical_filing.filing_call(session, text, exclude_entry_id=entry_id)
     if category and category in {name for name, _ in call.candidates}:

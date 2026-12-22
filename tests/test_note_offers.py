@@ -86,6 +86,26 @@ def test_the_filing_offer_carries_its_reason(session):
                                          category="Fitness") if o["kind"] == "filing"]
 
 
+def test_a_note_the_person_filed_is_offered_no_other_category(session):
+    """Audit 2026-12-22 (b1): editing "Support backlog triage" in Work offered Travel, for "close" and "open"."""
+    from tessellate.entry import manager
+
+    for text in ("Squat 5x5 at 100kg then deadlift", "Deadlift and squat day, felt strong", "Squat form notes and deadlift cues"):
+        manager.create_entry(session, text, category_name="Fitness")
+    text = "Squat and deadlift session this morning, new best"
+    chosen = manager.create_entry(session, text, category_name="Diary")
+    chosen.user_filed = True
+    guessed = manager.create_entry(session, text, category_name="Diary")
+    guessed.user_filed = False
+    session.commit()
+
+    def offered(entry):
+        return [o["value"]["category"] for o in offers.offers(session, text, now=NOW, entry_id=entry.id, category="Diary") if o["kind"] == "filing"]
+
+    assert offered(chosen) == []
+    assert offered(guessed) == ["Fitness"], "a category the app guessed may still be put right"
+
+
 def test_never_more_than_five(session):
     text = "Mon 9am a. Tue 9am b. Wed 9am c. 1+1=3. 2+2=5. 3+3=7."
     assert len(offers.offers(session, text, now=NOW)) <= offers.LIMIT

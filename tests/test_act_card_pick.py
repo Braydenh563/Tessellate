@@ -69,5 +69,6 @@ def test_a_typed_yes_with_nothing_ticked_changes_nothing(session, app_state):
 def test_the_page_draws_a_tick_for_each_and_sends_the_places():
     """Source text: the card needs a browser to draw; `scratchpad` measured it at 1440, 1024 and 390."""
     source = frontend_text("ask-compose.js")
-    assert "function actPickList(" in source and "event.pick" in source and "only:" in source
+    assert "function actPickList(" in frontend_text("ask-digest.js") and "AnswerKit.actPickList(event.items" in source
+    assert "event.pick" in source and "only:" in source
     assert "pending_only" in frontend_text("answer-kit.js")

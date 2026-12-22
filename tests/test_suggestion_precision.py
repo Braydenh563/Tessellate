@@ -122,6 +122,12 @@ def test_the_links_on_a_card_are_on_one_subject(app_state, session):
     assert len(right) >= LINKS_RIGHT, right
 
 
+def test_sort_them_puts_a_note_on_the_shelf_its_tags_name(app_state, session):
+    """32 of 46 right before (audit 2026-12-22, a1), 53 of 53 after."""
+    right, wrong, _left = measured.shelves(session, measured.seed(session, filed=False))
+    assert wrong == [] and len(right) >= 53, wrong
+
+
 def test_link_related_never_pairs_notes_by_one_word_and_says_the_words(app_state, session):
     """The audit's card paired the wifi note with bin days and Netflix with the spice drawer (b1)."""
     from tessellate.ai import starter_acts

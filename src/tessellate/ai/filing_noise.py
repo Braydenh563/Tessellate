@@ -63,6 +63,10 @@ _PLACE = re.compile(
 )
 
 
+#: The stocks of a feedback loop and the triage of a ticket queue: neither is money or a hospital.
+_WORK_SENSE = re.compile(r"\bstocks?(?=\s+and\s+flows?\b)|\b(?:backlog|tickets?|support|bugs?|issues?|inbox) triage\b|\btriage(?=\s+(?:the\s+)?(?:backlog|tickets?|bugs?|issues?|inbox)\b)", re.I)
+
+
 def without_places(text: str) -> str:
     """`text` less a word of it said as a place's name (`_PLACE`)."""
     return _PLACE.sub(" ", text)
@@ -70,8 +74,8 @@ def without_places(text: str) -> str:
 
 def without_senses(text: str) -> str:
     """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
-    exercise, the quote that is a price, the self assessment that is tax and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
-    text = _QUOTE_PRICE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text))
+    exercise, the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    text = _QUOTE_PRICE.sub(" ", _WORK_SENSE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text)))
     return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", without_places(text))))
 
 

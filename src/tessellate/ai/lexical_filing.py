@@ -650,7 +650,7 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
     decision.margin = best.score - runner_up
     if not (best.score >= FILE_SCORE and best.score >= FILE_LEAD * runner_up and (best.notes >= MIN_EXAMPLES or best.named)):
         return
-    if best.evidence < filing_evidence.MIN_EVIDENCE or (best.evidence == 1 and best.score < filing_evidence.LONE_SCORE):
+    if not filing_evidence.enough(best.evidence, best.score):
         return
     decision.confidence = filing_evidence.confidence(best.evidence, best.score / sum(c.score for c in ranked))
     sensitive_here = decision.sensitive or next((t for t in best.topics if t in sensitive_set), None)

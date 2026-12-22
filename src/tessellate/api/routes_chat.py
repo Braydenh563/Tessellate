@@ -26,15 +26,27 @@ because the helpers it calls do, and `ai/` never imports `api/`).
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import acts, consent_store, frame_refs
 from tessellate.api import chat_form, chat_slots, once_routes
 from tessellate.core.deps import get_session
-from tessellate.api.chat_request import ChatRequest, ChatResponse, CommandRunBody
+from tessellate.api.chat_request import ChatRequest, ChatResponse
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 router.include_router(chat_form.router)
+
+
+class CommandRunBody(BaseModel):
+    """A confirmed act's steps, or an act's undo steps (decision 38). `consent_id`
+    is the card's own id: the steps parked under it run, in the card's words. `only`:
+    the places still ticked on a card of separate suggestions, None for all of them."""
+
+    consent_id: str | None = Field(default=None, max_length=40)
+    only: list[int] | None = Field(default=None, max_length=60)
+    steps: list[dict] = Field(default_factory=list, max_length=60)
+    skipped: list[dict] = Field(default_factory=list, max_length=60)
 
 
 @router.post("/command/run")

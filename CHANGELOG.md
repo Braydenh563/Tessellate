@@ -4,6 +4,10 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Sort them: a tag you gave a note is the first evidence for its shelf ("You tagged it #harbor"), and one stray word no longer names a group for a series of notes.
+- Editing a note you filed yourself no longer offers another category for it.
+- Titles taken from a note's words stop where a clause does ("A 14 day JR pass costs 80,000 yen now", not "costs 80"), a label such as "App idea:" keeps what follows it, and a one-line note is not given itself as a title.
+- Links offered on a card never share one name, and a note with no words is not offered.
 - Filing without a model: one stray word no longer files a note ("port" on a laptop is not Travel, "run out of memory" is not Health), a garden job is not filed with the food its plants are, and a note that orders an AI about waits for you.
 - Chat: "Link related notes" and "Auto-tag my notes" list every suggestion with a tick, so a wrong one can be left out; Confirm, or a typed yes, does only the ticked ones.
 - Suggested tags: a tag is offered only when the note is about it (a business plan is not #plants, "quote from Ali" is not #quotes), a new one is spelled as you wrote it, and each says the words it came from.

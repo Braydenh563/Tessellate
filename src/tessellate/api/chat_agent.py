@@ -309,6 +309,16 @@ def _runnable_steps(proposal: dict | None) -> bool:
     return bool(steps) and all(str(step.get("name") or "") in commands.RUNNABLE for step in steps)
 
 
+def _still_open(found: dict) -> str:
+    """Why a yes to this card runs nothing and leaves it open, unspent: "" when it runs."""
+    held = consent_store.peek(found["id"]) if found["verdict"] == "yes" else None
+    if held and held.get("form"):  # a yes fills nothing in
+        return f"The form is still open: fill it in, then press {held['form']['submit']}."
+    if held and found.get("only") is not None and not acts.picked(held.get("steps") or [], found["only"]):
+        return "Nothing is ticked on that card, so nothing was changed."
+    return ""
+
+
 def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     """The events for a typed yes or no to the card that waits (`ai/consent.py`).
 
@@ -317,12 +327,8 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     Confirm uses (`commands.RUNNABLE` for an act's steps, the registry for a
     parked tool call), with the same Undo and refresh, and settles the card so
     it is not pressed twice. What the page sends is never what runs."""
-    held = consent_store.peek(found["id"]) if found["verdict"] == "yes" else None
-    if held and held.get("form"):  # a yes fills nothing in: the form stays open, unspent
-        return [{"type": "answer", "delta": f"The form is still open: fill it in, then press {held['form']['submit']}."}]
-    only = found.get("only")
-    if held and only is not None and not acts.picked(held.get("steps") or [], only):  # nothing left ticked: the card stays open, unspent
-        return [{"type": "answer", "delta": "Nothing is ticked on that card, so nothing was changed."}]
+    if waits := _still_open(found):
+        return [{"type": "answer", "delta": waits}]
     proposal = (consent_store.decline if found["verdict"] == "no" else consent_store.take)(found["id"])
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]
@@ -336,7 +342,7 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
             {**proposal["handoff"], "consented": True},
         ]
     if _runnable_steps(proposal):
-        steps = acts.picked(proposal["steps"], only)
+        steps = acts.picked(proposal["steps"], found.get("only"))
         return run_card_events(session, acts.picked_label(label, len(steps), len(proposal["steps"])), steps, proposal["skipped"], proposal.get("say"), found["id"])
     if (ran := _typed_tool_events(session, (proposal or {}).get("tool"), found["id"], label)) is not None:
         return ran

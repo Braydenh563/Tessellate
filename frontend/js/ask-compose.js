@@ -164,32 +164,6 @@
     }
     return list;
   }
-  //: A card of separate suggestions (`event.pick`, one item for each step): every row is ticked and can be left out, the
-  //: Attach picker's row. Confirm posts the places ticked, never steps. `list.picks()` is null while all are.
-  function actPickList(items, onChange) {
-    const list = document.createElement("ul");
-    list.className = "act-picks";
-    const boxes = items.map((title) => {
-      const row = document.createElement("li");
-      const label = document.createElement("label");
-      label.className = "note-picker-row";
-      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, className: "visually-hidden note-picker-box" });
-      box.addEventListener("change", () => onChange(boxes.filter((one) => one.checked).length, boxes.length));
-      const text = document.createElement("span");
-      text.className = "note-picker-text";
-      text.textContent = title;
-      const check = document.createElement("span");
-      check.className = "note-picker-check";
-      check.setAttribute("aria-hidden", "true");
-      setLabel(check, "ph:check");
-      label.append(box, text, check);
-      row.appendChild(label);
-      list.appendChild(row);
-      return box;
-    });
-    list.picks = () => (boxes.every((box) => box.checked) ? null : boxes.flatMap((box, at) => (box.checked ? [at] : [])));
-    return list;
-  }
   //: The theme is a preference of this page (`applyThemeChoice`), so the server's `set_theme` step only
   //: acknowledges it: the page applies it here, and the step that undoes it names the theme that was showing.
   //: The settings this page keeps itself (the corner companion, the text size) go the same way (`set_setting`, L-chat-390).
@@ -306,10 +280,7 @@
       notice.textContent = event.notice;
       const row = document.createElement("div");
       row.className = "row";
-      //: A press in part says how many it will do; none ticked is nothing to confirm.
-      const itemList = event.pick && event.state !== "expired"
-        ? actPickList(event.items, (on, all) => (setLabel(row.firstChild, on < all ? `Confirm ${on} of ${all}` : "Confirm"), (row.firstChild.disabled = !on)))
-        : actItemList(event.items);
+      const itemList = event.pick && event.state !== "expired" ? window.AnswerKit.actPickList(event.items, row) : actItemList(event.items);
       card.picks = itemList?.picks;
       row.append(
         smallButton("Confirm", "Do this", () =>

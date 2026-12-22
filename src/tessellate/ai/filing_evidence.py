@@ -92,6 +92,11 @@ def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, su
     return 0 if lone or points == names else points
 
 
+def enough(points: int, score: float) -> bool:
+    """Whether the reasons are enough to file on: two, or one behind a high score."""
+    return points > MIN_EVIDENCE or (points == MIN_EVIDENCE and score >= LONE_SCORE)
+
+
 def confidence(points: int, share: float) -> int:
     """Between 50 and the ceiling the evidence supports; `share` is word overlap."""
     return max(50, min(CEILING[min(points, 3)], round(40 + 50 * share)))
