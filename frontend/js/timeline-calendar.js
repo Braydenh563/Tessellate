@@ -238,7 +238,7 @@
     //: Writes, then reads, then the trim (INBOX 1446): cells have fixed
     //: heights, so the trim moves nothing the reads below measure.
     feed.classList.toggle("hidden", span !== "agenda");
-    $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`;
+    timelineCountLine.write(`${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"}`);
     $("timeline-count").dataset.kinds = timelineKindsText(rows);
     let trim = null;
     if (span === "agenda") {

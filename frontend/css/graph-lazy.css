@@ -739,12 +739,6 @@
   white-space: nowrap;
 }
 
-/* The dock's title is its count: the notes in the heading's ink, the rest the quiet text a count beside a title is. */
-.graph-stats > strong {
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
 /* A highlight box, not a filter: it stays short beside the title, with its match count inside it. */
 .dock[data-dock-name="graph"] .dock-search {
   max-width: 18rem;

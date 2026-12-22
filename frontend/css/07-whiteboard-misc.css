@@ -7764,6 +7764,13 @@ input[type="file"] {
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
+/* Where the tab above already names the page, its size is the dock's title: the figure in the heading's ink and size,
+   the rest quiet beside it (Graph, Timeline; the Library's sub-tabs write theirs in the `h2`). */
+.dock-chip > strong {
+  color: var(--ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
 /* Search grows into what is left of the row and never drops below a
    readable width; the row wraps under it before it does. The basis is also
    what decides *when* a row wraps (flexbox breaks lines on the basis and only

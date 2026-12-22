@@ -37,8 +37,10 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
 2. **The tabs of a page**, when it has them, are one `.tabs-line` strip above the card.
 3. **One card** holds the page. No card inside a card: a group inside is a tone (`--surface-2`).
 4. **The dock is the card's head**: the full width of the card, one hairline under it, no box of its own
-   (`.card > .dock:first-child`). Its title sits on the same left edge as the content below.
-5. **The title names the page** in ink, `h2` at `--text-body` and 600. A count is a fact beside it, never the title.
+   (`.card > .dock:first-child`). Its title sits on the same left edge as the content below. A card changes its
+   padding through `--card-pad-y` and `--card-pad-x`, never `padding`, or the head misses the card's edge.
+5. **The title names the page** in ink, `h2` at `--text-body` and 600, a count quiet beside it. Where the tab above
+   already names it, the title is how much is there ("145 items"), in the same type; never a third way.
 6. **The dock sticks**. While stuck it is opaque and the rows fade out under it over `--space-6`. Nothing shows above
    or beside it. Never blur.
 7. **The body** starts `--space-4` under the head. Side panels are the same card with the same head height.

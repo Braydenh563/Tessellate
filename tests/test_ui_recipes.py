@@ -9011,6 +9011,33 @@ def test_no_side_stripe_marks_a_state():
     assert found == {"diagram-lazy.css": ["var(--accent)"]}, (
         f"{found}: a selected row takes the selected fill, quoted words take `var(--quote-bar)`, a notice is `.notice`"
     )
+    #: The same stripe as an inset shadow: a note's own colour in rows, and the Library's book spines, are content.
+    inset = {
+        colour
+        for path in (ROOT / "frontend" / "css").glob("*.css")
+        for selector, body in _rules(re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S))
+        for colour in re.findall(r"inset [2-9]px 0 0 ([^;,]+)", body)
+        if not selector.strip().startswith(".library-")
+    }
+    assert inset <= {"var(--swatch)"}, inset
+
+
+def test_the_editors_card_sets_its_padding_through_the_card_tokens() -> None:
+    """A head reaches its card's edge by the two padding tokens; the editor's card set `padding` alone, so an open
+    document's head stood 4px outside the card on three sides."""
+    for body in [b for s, b in _rules(_css_all()) if s.strip() in (".doc-main", "#tab-documents:not(.doc-focus) .doc-main")]:
+        for value in re.findall(r"(?<![-\w])padding(?:-inline|-block)?: ([^;]+);", body):
+            assert "--card-pad-" in value or value.strip() == "0", value
+
+
+def test_high_contrast_outranks_every_looks_own_colours() -> None:
+    """High contrast set its tokens at one class less than a look's dark palette, so in every look but Classic the quiet
+    text, the panels and the edges stayed as they were (4.41:1 for a muted hint in the default look)."""
+    css = {p.name: re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S) for p in (ROOT / "frontend" / "css").glob("0*.css")}
+    blocks = [s.strip() for s, body in _rules(css["02-chat-graph.css"]) if "--muted: var(--ink)" in body]
+    looks = [s.strip() for s, body in _rules(css["05-sidebars-themes.css"]) if "--muted:" in body and s.strip().startswith(":root[")]
+    assert len(blocks) == 1 and looks
+    assert blocks[0].count("[") > max(s.count("[") for s in looks)
 
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
 #: the layout another listener has just written. Work on a resize is a job in the one phase

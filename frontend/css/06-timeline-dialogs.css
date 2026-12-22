@@ -1590,9 +1590,6 @@
    have moved one of them out from under it. It reserves the space whether or
    not the nav is currently scrolling, so nothing shifts sideways as sections
    are filtered in and out. */
-.settings-search-field {
-  margin-bottom: var(--space-4);
-}
 .modal-nav {
   scrollbar-gutter: stable;
   padding-right: var(--space-2);

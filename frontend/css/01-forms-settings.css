@@ -393,6 +393,7 @@ select:focus {
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
 button {
+  touch-action: manipulation; /* quick taps on a phone never zoom the page */
   /* The height is the control height, whatever the font: a padding drew 38 and 40px beside 32s. */
   padding: max(0px, calc((max(var(--control-h), var(--target-min)) - 1lh) / 2)) var(--space-6);
   border: none;
@@ -3362,10 +3363,10 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius);
   animation: flash-outline 2.6s var(--ease-out);
 }
-/* The note a jump opened keeps an accent edge after the flash fades (L-graph-1813): at 390 the
+/* The note a jump opened keeps the selected fill after the flash fades (L-graph-1813): at 390 the
    flash is gone in 2.7s and an expanded row alone did not read as "this is the note I opened". */
 .entry-list li.is-opened {
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent-soft);
 }
 /* Reduced motion still gets the highlight, it just doesn't animate away. */
 :where(:root[data-motion="reduced"]) .entry-list li.flash,

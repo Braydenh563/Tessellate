@@ -843,9 +843,11 @@ function timelineCountLine(shown, loaded, tail) {
   const range = known && shown !== loaded ? ` (${total} in the range)` : "";
   return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range} · ${tail}`;
 }
-//: The one place that writes the count: the line, and the kinds on its hover.
+//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover.
+timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) =>
+  $("timeline-count").replaceChildren(...(count ? [Object.assign(document.createElement("strong"), { textContent: count })] : []), rest);
 timelineCountLine.show = (loaded, tail, rows) => {
-  $("timeline-count").textContent = rows.length ? timelineCountLine(rows.length, loaded, tail) : "";
+  timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 

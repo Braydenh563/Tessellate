@@ -46,7 +46,7 @@ def test_control_edge_is_one_token_with_a_value_per_mode() -> None:
 
 def test_high_contrast_makes_the_control_edge_ink() -> None:
     text = _css("02-chat-graph.css")
-    block = re.search(r':root\[data-contrast="on"\]\s*\{([^}]*)\}', text)
+    block = re.search(r':root\[data-contrast="on"\]\[data-contrast\]\[data-mode\]\s*\{([^}]*)\}', text)
     assert block and "--control-edge: var(--ink);" in block.group(1)
 
 

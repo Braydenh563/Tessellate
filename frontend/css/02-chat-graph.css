@@ -401,6 +401,7 @@
    drawn as a form field, a 58% ink edge round white, its words at 12px
    (unslop 1103, 7). The same three declarations, in a sidebar. */
 .search-field.chat-sidebar-search,
+.search-field.settings-search-field,
 .search-field.sidebar-search {
   margin-bottom: var(--space-2); /* E47: a gap above the list it filters */
   border-color: transparent;
@@ -409,17 +410,19 @@
 }
 
 .search-field.chat-sidebar-search:focus-within,
+.search-field.settings-search-field:focus-within,
 .search-field.sidebar-search:focus-within {
   background: var(--input-bg);
 }
 
 .search-field.chat-sidebar-search > .search-field-input,
+.search-field.settings-search-field > .search-field-input,
 .search-field.sidebar-search > .search-field-input {
   font-size: var(--text-md);
 }
 
 /* L592: the Notes sidebar's Find box, the same field. */
-.search-field.sidebar-search { margin-bottom: var(--space-3); }
+.search-field:is(.sidebar-search, .settings-search-field) { margin-bottom: var(--space-3); }
 
 /* In a centred empty state the rule has no paragraph edge to run along: it
    was a 215px hairline floating between the welcome's line and the chip
@@ -2171,8 +2174,9 @@ kbd {
   }
 }
 /* High-contrast mode: stronger ink, solid panels, no glass blur, layered
-   on top of whatever theme/accent is active. */
-:root[data-contrast="on"] {
+   on top of whatever theme/accent is active. The attribute is named twice to
+   outrank a look's own dark palette: at one class less, only Classic changed. */
+:root[data-contrast="on"][data-contrast][data-mode] {
   --card: var(--modal-bg);
   --inner: var(--modal-bg);
   --muted: var(--ink);
@@ -2204,6 +2208,9 @@ kbd {
 }
 /* Same for the tonal button tier: its edge is transparent by default and
    the tokens it used to draw are kept for exactly this. */
+:root[data-contrast="on"] .search-field {
+  border-color: var(--control-edge);
+}
 :root[data-contrast="on"] button.ghost,
 :root[data-contrast="on"] button.icon-only:not(.active),
 :root[data-contrast="on"] button.icon-button:not(.active) {

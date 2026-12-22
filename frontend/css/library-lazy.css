@@ -14012,8 +14012,7 @@ sheet-host.doc-history-dialog {
   cursor: pointer;
 }
 .wb-named-layer[aria-current] {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent-soft);
 }
 .wb-named-layer[aria-current] .wb-named-layer-current {
   font-weight: 600;
@@ -17346,7 +17345,8 @@ input[type="color"].wb-mixed {
   /* The card's own inset, the same both sides: with none on the left the title,
      the text and the callouts sat on its edge. */
   #tab-documents:not(.doc-focus) .doc-main {
-    padding-inline: var(--space-2);
+    --card-pad-x: var(--space-2);
+    padding-inline: var(--card-pad-x);
   }
 }
 /* The formatting strip is a band of the card, not a box in it, and a list button's
