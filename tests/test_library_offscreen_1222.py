@@ -50,3 +50,33 @@ console.log(JSON.stringify({ away: at(0), back: at(900), narrower: at(600) }));
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30)
     assert run.returncode == 0, run.stderr[-1500:]
     assert json.loads(run.stdout) == {"away": 0, "back": 0, "narrower": 1}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_library_grid_asks_for_no_frame_unless_its_columns_moved() -> None:
+    """Read in the next frame, the count laid out the arriving page: 236 ms over seven visits at 4x CPU, to change nothing."""
+    src = frontend_text("library-doc-types.js")
+    start = src.index("function watchLibraryColumns(")
+    code = (
+        """
+let report = null; let frames = []; let draws = 0; let libraryColumnsObserver = null; let libraryColumnsShown = 3;
+globalThis.ResizeObserver = class { constructor(fn) { report = fn; } observe() {} };
+const requestAnimationFrame = (fn) => frames.push(fn);
+const renderLibrary = () => { draws += 1; };
+const libraryColumnCount = (grid) => (grid.clientWidth ? Math.floor(grid.clientWidth / 300) : 1);
+"""
+        + src[start : src.index("\n}\n", start) + 3]
+        + """
+const grid = { clientWidth: 900 };
+watchLibraryColumns(grid);
+const at = (width) => {
+  grid.clientWidth = width; frames = []; draws = 0; report();
+  const inside = draws; const asked = frames.length; frames.forEach((fn) => fn());
+  return [inside, asked, draws];
+};
+console.log(JSON.stringify({ same: at(900), away: at(0), narrower: at(600) }));
+"""
+    )
+    run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30)
+    assert run.returncode == 0, run.stderr[-1500:]
+    assert json.loads(run.stdout) == {"same": [0, 0, 0], "away": [0, 0, 0], "narrower": [0, 1, 1]}
