@@ -3,6 +3,8 @@ notes in the Guide (L-general-4693, 4694), menus that outlive their view (4690),
 
 from __future__ import annotations
 
+import re
+
 from tessellate.ai import composer_goals, help_chat
 from tessellate.ai.composer_study import Ctx
 from tessellate.api import chat_named_links
@@ -43,3 +45,9 @@ def test_the_guide_says_select_then_tags_for_many_notes():
 def test_a_view_change_closes_every_menu():
     assert "closeActionMenus()" in frontend_text("navigation.js").split("function recordTabVisit(")[1][:900]
     assert "closeActionMenus()" in frontend_text("router.js").split('addEventListener("popstate"')[1][:200]
+
+
+def test_dark_finds_the_mode_switch_first():
+    """L-general-4696: the Mode switch carries the word people type for it."""
+    html = (__import__("pathlib").Path(__file__).parents[1] / "frontend/surfaces/settings.html").read_text(encoding="utf-8")
+    assert re.search(r'class="setting-label" data-synonyms="dark light theme night">\s*<span class="setting-hint-row"><span>Mode<', html)
