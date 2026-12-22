@@ -547,7 +547,7 @@ HELP_TOPICS: list[dict] = [
             "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
-            "page (in a note you are editing, that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
+            "page (in a note you are editing, that note), / jump to search (Chat, Graph: own box), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
             "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
