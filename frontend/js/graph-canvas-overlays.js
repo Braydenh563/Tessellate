@@ -454,8 +454,11 @@
     //: The word cut is the app's own `clipText` (shell-reminders.js); this only
     //: adds the small-word rule on top of it.
     const clipped = clipText(text, limit);
-    if (!clipped.endsWith("…") || clipped === String(text).trim()) return clipped;
-    const words = clipped.slice(0, -1).split(" ");
+    //: The server cuts a title at 40 characters, in the middle of a word ("on the book club li..."): that half goes too.
+    const half = clipped.length >= 40 && clipped === String(text).trim() && /(…|\.{3})$/.test(clipped);
+    if (!half && (!clipped.endsWith("…") || clipped === String(text).trim())) return clipped;
+    const words = clipped.replace(/[.…]+$/, "").split(" ");
+    if (half && words.length > 2) words.pop();
     while (words.length > 2 && GC_LABEL_SMALL_WORDS.has(words[words.length - 1].toLowerCase())) words.pop();
     return `${words.join(" ")}…`;
   }
@@ -499,7 +502,9 @@
     //: half a word, so names read "What went wrong......h star..." (the owner's screenshot, 2026-12-22).
     const bare = (words) => words.replace(/[\s.…]+$/, "");
     const whole = String(text).trim();
-    const end = bare(/(…|\.{3})$/.test(whole) ? bare(whole).replace(/\s\S*$/, "") : whole).slice(-10);
+    const words = bare(/(…|\.{3})$/.test(whole) ? bare(whole).replace(/\s\S*$/, "") : whole).split(/\s+/);
+    while (words.length > 2 && GC_LABEL_SMALL_WORDS.has(words[words.length - 1].toLowerCase())) words.pop();
+    const end = words.join(" ").slice(-10);
     const tail = /\s\S{3,}$/.test(end) ? end.slice(end.search(/\s/) + 1) : end.slice(-7).trimStart();
     return `${bare(cut.slice(0, Math.max(6, limit - tail.length - 1)))}…${tail}`;
   }
@@ -677,5 +682,65 @@
     return best;
   }
 
-  Object.assign(GC, { gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelWidth, gcLinkSpark });
+  //: The drawn notes `discs` in a grid sized to the names `items`, so a big map costs a few cell reads per label
+  //: rather than a scan of every note, and the two questions `gcPlaceLabels` asks of a place there.
+  function gcDotGrid(items, discs) {
+    let cell = 0;
+    for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
+    cell = Math.max(cell * 4, 1);
+    const grid = new Map();
+    for (const disc of discs) {
+      const x0 = Math.floor((disc.x - disc.r) / cell);
+      const x1 = Math.floor((disc.x + disc.r) / cell);
+      const y0 = Math.floor((disc.y - disc.r) / cell);
+      const y1 = Math.floor((disc.y + disc.r) / cell);
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cy = y0; cy <= y1; cy++) {
+          const key = `${cx},${cy}`;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(disc);
+        }
+      }
+    }
+    //: One walk over the grid cells a box (grown by `pad`, and `margin` cells more) touches; `hit` is asked of
+    //: each dot filed there and the first true ends it. The two questions below differ only in what they ask.
+    const scan = (box, pad, margin, hit) => {
+      const x0 = Math.floor((box.left - pad) / cell) - margin;
+      const x1 = Math.floor((box.right + pad) / cell) + margin;
+      const y0 = Math.floor((box.top - pad) / cell) - margin;
+      const y1 = Math.floor((box.bottom + pad) / cell) + margin;
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cy = y0; cy <= y1; cy++) {
+          for (const disc of grid.get(`${cx},${cy}`) || []) if (hit(disc)) return true;
+        }
+      }
+      return false;
+    };
+    const coversDisc = (box) =>
+      scan(box, 0, 0, (disc) => {
+        if (disc.id === box.id) return false;
+        const nx = Math.max(box.left, Math.min(disc.x, box.right));
+        const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
+        return (nx - disc.x) ** 2 + (ny - disc.y) ** 2 < disc.r * disc.r;
+      });
+    //: **A name is nearer its own dot than any other** (INBOX 1300 C41, the
+    //: owner: "labels overlap nodes"; measured at the fit on the 57-note seed,
+    //: 6 of 16 names stood nearer another note's dot, and so read as its
+    //: name). A place where some other dot is closer than its own is no place.
+    const own = new Map(discs.map((disc) => [disc.id, disc]));
+    const edgeGap = (box, disc) => {
+      const nx = Math.max(box.left, Math.min(disc.x, box.right));
+      const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
+      return Math.max(0, Math.hypot(nx - disc.x, ny - disc.y) - disc.r);
+    };
+    const nearerOther = (box) => {
+      const mine = own.get(box.id);
+      if (!mine) return false;
+      const reach = edgeGap(box, mine);
+      return scan(box, reach, 1, (disc) => disc.id !== box.id && edgeGap(box, disc) < reach);
+    };
+    return { own, coversDisc, nearerOther };
+  }
+
+  Object.assign(GC, { gcDotGrid, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcAddEveryLabel, gcAddMapLabels, gcLabelText, gcNamePad, gcLabelWidth, gcLinkSpark });
 })();

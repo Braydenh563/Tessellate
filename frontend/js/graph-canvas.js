@@ -545,67 +545,13 @@
   //: ones drawn whatever they cover); `discs` are the drawn notes. A label that
   //: covers another note's dot hides the dot, which is the one thing on the
   //: map that is clickable. Measured before: 13 of 18 placed labels sat on a
-  //: dot. The dots go into a grid so a big map costs a few cell reads per
-  //: label rather than a scan of every note. `blocked` are boxes no label may
+  //: dot. The dots go into a grid (`gcDotGrid`). `blocked` are boxes no label may
   //: take at all (the topic plates, KG6), forced ones included where they can.
   //: **In slices** (L-graph-67): with `slice` ({ pause }), the walk over `items` stops when `pause()`
   //: says the slice's time is up and returns null; the next call with the same `slice` resumes at its
   //: `i`, its `placed` and counters kept, so a seating cut into any number of slices is the same seating.
   function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, slice = null) {
-    let cell = 0;
-    for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
-    cell = Math.max(cell * 4, 1);
-    const grid = new Map();
-    for (const disc of discs) {
-      const x0 = Math.floor((disc.x - disc.r) / cell);
-      const x1 = Math.floor((disc.x + disc.r) / cell);
-      const y0 = Math.floor((disc.y - disc.r) / cell);
-      const y1 = Math.floor((disc.y + disc.r) / cell);
-      for (let cx = x0; cx <= x1; cx++) {
-        for (let cy = y0; cy <= y1; cy++) {
-          const key = `${cx},${cy}`;
-          if (!grid.has(key)) grid.set(key, []);
-          grid.get(key).push(disc);
-        }
-      }
-    }
-    //: One walk over the grid cells a box (grown by `pad`, and `margin` cells more) touches; `hit` is asked of
-    //: each dot filed there and the first true ends it. The two questions below differ only in what they ask.
-    const scan = (box, pad, margin, hit) => {
-      const x0 = Math.floor((box.left - pad) / cell) - margin;
-      const x1 = Math.floor((box.right + pad) / cell) + margin;
-      const y0 = Math.floor((box.top - pad) / cell) - margin;
-      const y1 = Math.floor((box.bottom + pad) / cell) + margin;
-      for (let cx = x0; cx <= x1; cx++) {
-        for (let cy = y0; cy <= y1; cy++) {
-          for (const disc of grid.get(`${cx},${cy}`) || []) if (hit(disc)) return true;
-        }
-      }
-      return false;
-    };
-    const coversDisc = (box) =>
-      scan(box, 0, 0, (disc) => {
-        if (disc.id === box.id) return false;
-        const nx = Math.max(box.left, Math.min(disc.x, box.right));
-        const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
-        return (nx - disc.x) ** 2 + (ny - disc.y) ** 2 < disc.r * disc.r;
-      });
-    //: **A name is nearer its own dot than any other** (INBOX 1300 C41, the
-    //: owner: "labels overlap nodes"; measured at the fit on the 57-note seed,
-    //: 6 of 16 names stood nearer another note's dot, and so read as its
-    //: name). A place where some other dot is closer than its own is no place.
-    const own = new Map(discs.map((disc) => [disc.id, disc]));
-    const edgeGap = (box, disc) => {
-      const nx = Math.max(box.left, Math.min(disc.x, box.right));
-      const ny = Math.max(box.top, Math.min(disc.y, box.bottom));
-      return Math.max(0, Math.hypot(nx - disc.x, ny - disc.y) - disc.r);
-    };
-    const nearerOther = (box) => {
-      const mine = own.get(box.id);
-      if (!mine) return false;
-      const reach = edgeGap(box, mine);
-      return scan(box, reach, 1, (disc) => disc.id !== box.id && edgeGap(box, disc) < reach);
-    };
+    const { own, coversDisc, nearerOther } = GC.gcDotGrid(items, discs);
     //: A place past the edge of the canvas is no place (INBOX 693: names "cut
     //: by the viewport"); `bounds` is the canvas in world units.
     const outside = (box) =>

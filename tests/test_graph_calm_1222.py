@@ -1,4 +1,5 @@
-"""How calm the Force map is at rest, in numbers. The owner, 2026-12-22: "my graph looks really busy again".
+"""Source text: which switch starts on is markup; the layout and the names run here in node. How calm the Force map
+is at rest, in numbers. The owner, 2026-12-22: "my graph looks really busy again".
 
 "Again": 0.3.31 and INBOX 693 had set hubs only by default; then a rule asked for every name on a map of 100 notes
 or fewer, after an audit read bare dots as a fault. On 42 notes that was 39 names, ten grey leaders that read as
@@ -91,12 +92,24 @@ def _settle(aspect: float, frame: float, **extra: object) -> dict:
     return json.loads(run.stdout)["positions"]
 
 
-def test_a_dragged_map_keeps_its_drawn_out_shape() -> None:
-    """The forces rest nearer a circle: before `frameTick` four drags took the 42 notes from 1,365 units wide to 1,063."""
+def test_a_dragged_map_keeps_its_drawn_out_width() -> None:
+    """The forces rest nearer a circle: without `frameTick` four drags take these 42 notes from 1,061 units wide to 599."""
     drags = [{"id": i, "dx": 70, "dy": 70} for i in (3, 9, 14, 20)]
-    rest, moved = (_shape(_settle(0.51, 0.41, **extra)) for extra in ({}, {"drags": drags}))
+    rest, moved = (_settle(0.51, 0.41, **extra) for extra in ({}, {"drags": drags}))
     assert moved != rest, "the drags did nothing"
-    assert moved <= rest * 1.12, (rest, moved)
+    wide = [max(p[0] for p in at.values()) - min(p[0] for p in at.values()) for at in (rest, moved)]
+    assert wide[1] >= wide[0] * 0.88, wide
+
+
+def test_loose_notes_of_one_category_stand_in_a_block_not_a_column() -> None:
+    """A twelfth of the ring holds one seat or two: nine loose notes ran 264 units outward (508 on the 120-note map) and
+    took the zoom with them; in a block they are 122 deep."""
+    nodes = [{"id": 100 * c + i, "group": f"g{c}"} for c in range(12) for i in range(3)]
+    nodes += [{"id": 5000 + i, "group": "g0"} for i in range(9)]
+    edges = [{"source": 100 * c, "target": t, "kind": "link"} for c in range(12) for t in (100 * c + 1, 100 * c + 2, 100 * ((c + 1) % 12))]
+    at = _settle(0.51, 0.41, nodes=nodes, edges=edges)
+    ys = [at[str(5000 + i)][1] for i in range(9)]
+    assert max(ys) - min(ys) < 190, ys
 
 
 def _shape(at: dict) -> float:
@@ -116,3 +129,16 @@ def test_names_stand_on_no_box_and_the_key_is_one_row() -> None:
     assert re.search(r'id="graph-label-plates"(?! checked)', page)
     legend = (ROOT / "frontend/js/graph-canvas-legend.js").read_text(encoding="utf-8")
     assert "legend-folded" in legend and ":not(.legend-folded)" in legend, "a folded chip is off the arrow keys' walk"
+
+
+def test_a_name_never_ends_in_half_a_word() -> None:
+    """The server's own 40-character cut fell inside a word ("on the book club li..."), and a kept end could stop on "to the"."""
+    clip = "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\nconst GC_LABEL_SMALL_WORDS = new Set(['to', 'the', 'a', 'and']);\n"
+    names = ["Notes from the talk on the book club li...", "Why I changed the raised beds over a we...", "Thinking..."]
+    out = _run(clip + _function("gcLabelCut") + f"console.log(JSON.stringify({json.dumps(names)}.map((n) => gcLabelCut(n, 56))));")
+    assert out == ["Notes from the talk on the book club…", "Why I changed the raised beds over…", "Thinking..."]
+    twins = ["Checklist before the long ride to the", "Checklist before the long walk to the"]
+    tail = clip + _function("gcLabelCut") + _function("gcLabelTail")
+    tail += f"const s = {{ nodes: {json.dumps(twins)}.map((preview) => ({{ preview }})) }}; console.log(JSON.stringify(s.nodes.map((n) => gcLabelTail(n.preview, gcLabelCut(n.preview, 18), 18, s))));"
+    ride, walk = _run(tail)
+    assert ride.endswith("ride") and walk.endswith("walk"), (ride, walk)

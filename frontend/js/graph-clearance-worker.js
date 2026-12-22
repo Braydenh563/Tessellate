@@ -183,14 +183,16 @@ function orbitUpdate() {
     list.sort((a, b) => String(a.id).localeCompare(String(b.id)));
     const probe = orbitRadiusAt(centre) + clear;
     const minStep = seat / probe;
-    const perRing = Math.max(1, Math.floor((slice * 0.92) / minStep));
+    //: At least a square block to a ring: with a dozen categories the slice holds one seat, and nine loose notes
+    //: stood in a column half the map high (2026-12-22). The collision parts the blocks of two neighbours.
+    const perRing = Math.max(Math.ceil(Math.sqrt(list.length)), Math.floor((slice * 0.92) / minStep));
     list.forEach((node, i) => {
       const ring = Math.floor(i / perRing);
       const inRing = Math.min(perRing, list.length - ring * perRing);
       // A close row, one seat and a fifth apart, not the whole slice (INBOX
       // 693, "orphans placed tidily rather than floating"): five loose notes
       // were strung down a map-height of arc.
-      const step = Math.min(0.5, (slice * 0.92) / inRing, minStep * 1.2);
+      const step = Math.max(minStep, Math.min(0.5, (slice * 0.92) / inRing, minStep * 1.2));
       const angle = centre + ((i % perRing) - (inRing - 1) / 2) * step;
       const radius = orbitRadiusAt(angle) + clear + ring * seat;
       orbit.items.push({ node, x: orbit.cx + Math.cos(angle) * radius, y: orbit.cy + Math.sin(angle) * radius });

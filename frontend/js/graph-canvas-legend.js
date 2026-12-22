@@ -452,13 +452,20 @@
       const line = document.createElement("span");
       line.className = `legend-line legend-line-${kind}`;
       line.setAttribute("aria-hidden", "true");
-      key.append(line, document.createTextNode(word));
+      key.append(line, document.createTextNode(`${word} `)); // the space parts them for a screen reader
+      return line;
     };
     //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a plain one in --muted: each is
     //: keyed when the map has it, so a map of both never leaves one colour unexplained.
     const links = (data.edges || []).filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;
-    if (reasoned < links.length || !links.length) swatch("link", "Link");
+    if (reasoned < links.length || !links.length) {
+      //: A link inside a category wears its colour (`edge._tint`), so the key's line runs through three of the map's
+      //: own: a grey one read as the line between categories, which is the grey one on the map.
+      const inks = [...legend.querySelectorAll(".legend-toggle .legend-dot")].slice(0, 3).map((dot) => dot.style.background).filter(Boolean);
+      const line = swatch("link", "Link");
+      if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks.map((ink, i) => `${ink} ${(100 * i) / inks.length}% ${(100 * (i + 1)) / inks.length}%`).join(", ")}) 1`;
+    }
     if (reasoned) swatch("reasoned", "Link with a reason");
     if (similar) swatch("similar", "Similar");
     if (cross) swatch("cross", "Between categories");

@@ -45,14 +45,14 @@ def _consts() -> str:
 
 
 KIT = (
-    "const gcTab = {}; const gcVisibleAtTime = () => true; const GC = { gcVisibleAtTime };\n"
+    "const gcTab = {}; const gcVisibleAtTime = () => true; const GC = { gcVisibleAtTime, gcDotGrid };\n"
     + _consts()
     + "const gcClipT = [0, 1];\n"
     + "".join(
         _function(n)
         for n in (
             "gcDotScale", "gcDotR", "gcLineGrid", "gcClipEdge", "gcBoxLineCount",
-            "gcPlaceLabels", "gcClampBox", "gcLabelRing", "gcLabelAlts",
+            "gcDotGrid", "gcPlaceLabels", "gcClampBox", "gcLabelRing", "gcLabelAlts",
         )
     )
 )

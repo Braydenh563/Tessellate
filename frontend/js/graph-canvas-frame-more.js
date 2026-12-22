@@ -199,6 +199,9 @@
         ctx.lineWidth = 2 / k;
         ctx.setLineDash([3 / k, 2 / k]);
       } else if (node.pinned) {
+        //: Clear of the dot by a px of ground: on the dot's own edge it was 1.7:1 against green and read as dirt.
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, gcDotR(node, s) + 2 / k, 0, Math.PI * 2);
         ctx.strokeStyle = GC.s.gcTokens.warn;
         ctx.lineWidth = 2 / k;
       } else if (GC_KIND_DASH[node.type]) {

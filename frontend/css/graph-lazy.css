@@ -458,11 +458,10 @@
 .legend-edge-key .legend-line:not(:first-child) {
   margin-left: var(--space-2);
 }
-/* INBOX 693: a line between two category clusters, thin and faint
-   (`GC_CROSS_WIDTH`, `GC_CROSS_ALPHA` in graph-canvas.js). */
+/* INBOX 693: a line between two category clusters, thinner than a link and
+   as dark as the map draws it: no fainter than 3:1 (`gcLineInk`). */
 .legend-line-cross {
   border-top-width: 1px;
-  opacity: 0.5;
 }
 .graph-trace-arrow {
   color: var(--muted);

@@ -1501,8 +1501,7 @@ self.onmessage = (event) => {
       frameForget();
       indexById = new Map(nodes.map((n, i) => [n.id, i]));
       world = message.world || null;
-      orbit.reach = null;
-      orbit.items = [];
+      Object.assign(orbit, { reach: null, items: [] });
       COLLIDE_PAD = collidePadFor(nodes.length);
       const edges = (message.edges || [])
         .filter((e) => indexById.has(e.source) && indexById.has(e.target))

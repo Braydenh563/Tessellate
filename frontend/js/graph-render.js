@@ -376,7 +376,7 @@
     box.setAttribute(
       "aria-label",
       "Map of your notes. Arrow keys move between notes, Shift with an arrow " +
-        "pans the view, plus and minus zoom, 0 fits the whole map, Enter opens " +
+        "pans the view, N steps through a note's links, plus and minus zoom, 0 fits the whole map, Enter opens " +
         "a note, Escape leaves the map."
     );
 

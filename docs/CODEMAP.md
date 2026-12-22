@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10670, frontend ids 3134, CSS sections 550, backend routes 908, backend modules 17164, test files 5201, tests 34222, plan headings 684, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10671, frontend ids 3134, CSS sections 550, backend routes 908, backend modules 17164, test files 5201, tests 34224, plan headings 684, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10670)
+## Frontend functions (10671)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6632,25 +6632,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:24 |
 | `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:160 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:650 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:714 |
-| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:222 |
-| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:284 |
-| `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:256 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:653 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:717 |
+| `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:225 |
+| `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:287 |
+| `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:259 |
 | `gcLandmarkCount` | frontend/js/graph-canvas-frame-more.js:15 |
 | `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:92 |
 | `gcPhoneMap` | frontend/js/graph-canvas-frame-more.js:20 |
-| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:418 |
-| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:599 |
-| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:636 |
-| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:592 |
-| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:627 |
-| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:543 |
-| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:561 |
-| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:574 |
-| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:509 |
-| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:603 |
-| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:518 |
+| `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:421 |
+| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:602 |
+| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:639 |
+| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:595 |
+| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:630 |
+| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:546 |
+| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:564 |
+| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:577 |
+| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:512 |
+| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:606 |
+| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:521 |
 
 ### frontend/js/graph-canvas-frame.js (22)
 
@@ -6687,8 +6687,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcKeyName` | frontend/js/graph-canvas-legend.js:141 |
 | `gcLegendEdgeKey` | frontend/js/graph-canvas-legend.js:430 |
 | `gcLegendFoldWire` | frontend/js/graph-canvas-legend.js:215 |
-| `gcLegendRingKey` | frontend/js/graph-canvas-legend.js:505 |
-| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:479 |
+| `gcLegendRingKey` | frontend/js/graph-canvas-legend.js:512 |
+| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:486 |
 | `gcLinkKindHidden` | frontend/js/graph-canvas-legend.js:23 |
 | `gcLinkKindRows` | frontend/js/graph-canvas-legend.js:48 |
 | `gcRenderFilterChips` | frontend/js/graph-canvas-legend.js:61 |
@@ -6696,16 +6696,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcRuleKey` | frontend/js/graph-canvas-legend.js:121 |
 | `gcRuleScale` | frontend/js/graph-canvas-legend.js:160 |
 | `gcSitsTogether` | frontend/js/graph-canvas-legend.js:148 |
-| `gcSkinColour` | frontend/js/graph-canvas-legend.js:693 |
-| `graphApplySkin` | frontend/js/graph-canvas-legend.js:686 |
+| `gcSkinColour` | frontend/js/graph-canvas-legend.js:700 |
+| `graphApplySkin` | frontend/js/graph-canvas-legend.js:693 |
 | `graphLegendRove` | frontend/js/graph-canvas-legend.js:236 |
 | `graphLegendWire` | frontend/js/graph-canvas-legend.js:181 |
 | `graphRenderLegend` | frontend/js/graph-canvas-legend.js:253 |
-| `graphRenderStats` | frontend/js/graph-canvas-legend.js:522 |
-| `graphRestat` | frontend/js/graph-canvas-legend.js:583 |
-| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:675 |
-| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:591 |
-| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:618 |
+| `graphRenderStats` | frontend/js/graph-canvas-legend.js:529 |
+| `graphRestat` | frontend/js/graph-canvas-legend.js:590 |
+| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:682 |
+| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:598 |
+| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:625 |
 
 ### frontend/js/graph-canvas-motion.js (41)
 
@@ -6753,31 +6753,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:249 |
 | `gcUnframed` | frontend/js/graph-canvas-motion.js:716 |
 
-### frontend/js/graph-canvas-overlays.js (21)
+### frontend/js/graph-canvas-overlays.js (22)
 
 | Name | File:line |
 |---|---|
 | `gcAddEveryLabel` | frontend/js/graph-canvas-overlays.js:264 |
 | `gcAddMapLabels` | frontend/js/graph-canvas-overlays.js:251 |
+| `gcDotGrid` | frontend/js/graph-canvas-overlays.js:687 |
 | `gcDrawDrift` | frontend/js/graph-canvas-overlays.js:161 |
 | `gcDrawEdgeHover` | frontend/js/graph-canvas-overlays.js:181 |
 | `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:288 |
 | `gcDrawPill` | frontend/js/graph-canvas-overlays.js:232 |
-| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:571 |
-| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:465 |
+| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:576 |
+| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:468 |
 | `gcFillSparks` | frontend/js/graph-canvas-overlays.js:139 |
 | `gcKeepsPlate` | frontend/js/graph-canvas-overlays.js:276 |
 | `gcLabelCut` | frontend/js/graph-canvas-overlays.js:453 |
-| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:510 |
-| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:484 |
-| `gcLabelText` | frontend/js/graph-canvas-overlays.js:523 |
+| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:515 |
+| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:487 |
+| `gcLabelText` | frontend/js/graph-canvas-overlays.js:528 |
 | `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:420 |
 | `gcLinkSpark` | frontend/js/graph-canvas-overlays.js:94 |
 | `gcNamePad` | frontend/js/graph-canvas-overlays.js:279 |
 | `gcPlateAlpha` | frontend/js/graph-canvas-overlays.js:270 |
 | `gcQuadAt` | frontend/js/graph-canvas-overlays.js:84 |
-| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:645 |
-| `gcTreeCut` | frontend/js/graph-canvas-overlays.js:518 |
+| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:650 |
+| `gcTreeCut` | frontend/js/graph-canvas-overlays.js:523 |
 
 ### frontend/js/graph-canvas-pane.js (15)
 
@@ -6970,41 +6971,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcArrows` | frontend/js/graph-canvas.js:984 |
+| `gcArrows` | frontend/js/graph-canvas.js:930 |
 | `gcAutoFitDone` | frontend/js/graph-canvas.js:189 |
-| `gcBowPoint` | frontend/js/graph-canvas.js:998 |
-| `gcBoxLineCount` | frontend/js/graph-canvas.js:849 |
-| `gcClampBox` | frontend/js/graph-canvas.js:754 |
-| `gcClipEdge` | frontend/js/graph-canvas.js:834 |
-| `gcCurvedLinks` | frontend/js/graph-canvas.js:951 |
-| `gcEdgeLook` | frontend/js/graph-canvas.js:1022 |
-| `gcEdgeStyle` | frontend/js/graph-canvas.js:1057 |
-| `gcEnsureCanvas` | frontend/js/graph-canvas.js:1107 |
-| `gcHexToRgb` | frontend/js/graph-canvas.js:1201 |
+| `gcBowPoint` | frontend/js/graph-canvas.js:944 |
+| `gcBoxLineCount` | frontend/js/graph-canvas.js:795 |
+| `gcClampBox` | frontend/js/graph-canvas.js:700 |
+| `gcClipEdge` | frontend/js/graph-canvas.js:780 |
+| `gcCurvedLinks` | frontend/js/graph-canvas.js:897 |
+| `gcEdgeLook` | frontend/js/graph-canvas.js:968 |
+| `gcEdgeStyle` | frontend/js/graph-canvas.js:1003 |
+| `gcEnsureCanvas` | frontend/js/graph-canvas.js:1053 |
+| `gcHexToRgb` | frontend/js/graph-canvas.js:1147 |
 | `gcHubSpokeMin` | frontend/js/graph-canvas.js:456 |
 | `gcIsNote` | frontend/js/graph-canvas.js:422 |
 | `gcKeyboardId` | frontend/js/graph-canvas.js:201 |
-| `gcLabelPlates` | frontend/js/graph-canvas.js:965 |
-| `gcLabelRing` | frontend/js/graph-canvas.js:733 |
-| `gcLabelZoom` | frontend/js/graph-canvas.js:972 |
-| `gcLineGrid` | frontend/js/graph-canvas.js:772 |
-| `gcLinkWidth` | frontend/js/graph-canvas.js:978 |
+| `gcLabelPlates` | frontend/js/graph-canvas.js:911 |
+| `gcLabelRing` | frontend/js/graph-canvas.js:679 |
+| `gcLabelZoom` | frontend/js/graph-canvas.js:918 |
+| `gcLineGrid` | frontend/js/graph-canvas.js:718 |
+| `gcLinkWidth` | frontend/js/graph-canvas.js:924 |
 | `gcMaxDegree` | frontend/js/graph-canvas.js:246 |
-| `gcMixRgb` | frontend/js/graph-canvas.js:1217 |
+| `gcMixRgb` | frontend/js/graph-canvas.js:1163 |
 | `gcMs` | frontend/js/graph-canvas.js:381 |
-| `gcNodeSprite` | frontend/js/graph-canvas.js:1253 |
-| `gcPaintCore` | frontend/js/graph-canvas.js:1231 |
-| `gcPlaceLabels` | frontend/js/graph-canvas.js:554 |
-| `gcPlacePill` | frontend/js/graph-canvas.js:898 |
+| `gcNodeSprite` | frontend/js/graph-canvas.js:1199 |
+| `gcPaintCore` | frontend/js/graph-canvas.js:1177 |
+| `gcPlaceLabels` | frontend/js/graph-canvas.js:553 |
+| `gcPlacePill` | frontend/js/graph-canvas.js:844 |
 | `gcPruneSimilarity` | frontend/js/graph-canvas.js:494 |
 | `gcRadius` | frontend/js/graph-canvas.js:266 |
 | `gcReadTokens` | frontend/js/graph-canvas.js:342 |
-| `gcResize` | frontend/js/graph-canvas.js:1070 |
-| `gcRimShare` | frontend/js/graph-canvas.js:1226 |
+| `gcResize` | frontend/js/graph-canvas.js:1016 |
+| `gcRimShare` | frontend/js/graph-canvas.js:1172 |
 | `gcSetAutoFitDone` | frontend/js/graph-canvas.js:193 |
 | `gcSetHovered` | frontend/js/graph-canvas.js:205 |
 | `gcSimilarityBand` | frontend/js/graph-canvas.js:537 |
-| `gcSimilarityCutoff` | frontend/js/graph-canvas.js:929 |
+| `gcSimilarityCutoff` | frontend/js/graph-canvas.js:875 |
 | `gcStill` | frontend/js/graph-canvas.js:391 |
 | `gcSurface` | frontend/js/graph-canvas.js:37 |
 | `gcThemeChanged` | frontend/js/graph-canvas.js:370 |
@@ -7013,13 +7014,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearChordInv` | frontend/js/graph-clearance-worker.js:303 |
-| `clearCurve` | frontend/js/graph-clearance-worker.js:269 |
-| `clearNearest` | frontend/js/graph-clearance-worker.js:310 |
-| `clearPush` | frontend/js/graph-clearance-worker.js:341 |
-| `clearSplitTurn` | frontend/js/graph-clearance-worker.js:374 |
-| `clearanceForce` | frontend/js/graph-clearance-worker.js:380 |
-| `orbitForce` | frontend/js/graph-clearance-worker.js:201 |
+| `clearChordInv` | frontend/js/graph-clearance-worker.js:305 |
+| `clearCurve` | frontend/js/graph-clearance-worker.js:271 |
+| `clearNearest` | frontend/js/graph-clearance-worker.js:312 |
+| `clearPush` | frontend/js/graph-clearance-worker.js:343 |
+| `clearSplitTurn` | frontend/js/graph-clearance-worker.js:376 |
+| `clearanceForce` | frontend/js/graph-clearance-worker.js:382 |
+| `orbitForce` | frontend/js/graph-clearance-worker.js:203 |
 | `orbitRadiusAt` | frontend/js/graph-clearance-worker.js:70 |
 | `orbitReach` | frontend/js/graph-clearance-worker.js:37 |
 | `orbitUpdate` | frontend/js/graph-clearance-worker.js:143 |
@@ -17483,7 +17484,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:14526 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1253 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:49 |
-| motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:564 |
+| motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:563 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:14673 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:16864 |
@@ -17782,7 +17783,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/forced-colors-lazy.css | 56 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 473 |
-| frontend/css/graph-lazy.css | 969 |
+| frontend/css/graph-lazy.css | 968 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
 | frontend/css/improve-lazy.css | 110 |
@@ -41954,7 +41955,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34222)
+## Tests (34224)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44257,7 +44258,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_attachment_click.py | 2 |
 | tests/test_graph_band_pixels_1778.py | 2 |
 | tests/test_graph_cache_single_flight_626.py | 3 |
-| tests/test_graph_calm_1222.py | 6 |
+| tests/test_graph_calm_1222.py | 8 |
 | tests/test_graph_centrality_slot.py | 3 |
 | tests/test_graph_clearance_corridor_1029.py | 2 |
 | tests/test_graph_clearance_split.py | 1 |
@@ -47569,12 +47570,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:155 |
+| Needs hardware | docs/roadmap/LEDGER.md:160 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:146 |
+| Owner calls | docs/roadmap/LEDGER.md:151 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47757,7 +47758,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:375 |
+| Plan session briefs | docs/roadmap/LEDGER.md:380 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47814,28 +47815,28 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:535 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:60 |
-| chat | docs/roadmap/LEDGER.md:391 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:475 |
-| documents | docs/roadmap/LEDGER.md:72 |
-| documents | docs/roadmap/LEDGER.md:95 |
-| documents | docs/roadmap/LEDGER.md:415 |
-| general | docs/roadmap/LEDGER.md:111 |
+| chat | docs/roadmap/LEDGER.md:65 |
+| chat | docs/roadmap/LEDGER.md:396 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:480 |
+| documents | docs/roadmap/LEDGER.md:77 |
+| documents | docs/roadmap/LEDGER.md:100 |
+| documents | docs/roadmap/LEDGER.md:420 |
+| general | docs/roadmap/LEDGER.md:116 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:379 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:487 |
+| graph | docs/roadmap/LEDGER.md:384 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:492 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:85 |
-| mindmap | docs/roadmap/LEDGER.md:97 |
-| mindmap | docs/roadmap/LEDGER.md:427 |
-| timeline | docs/roadmap/LEDGER.md:105 |
-| timeline | docs/roadmap/LEDGER.md:451 |
-| ui-modernisation | docs/roadmap/LEDGER.md:99 |
-| ui-modernisation | docs/roadmap/LEDGER.md:439 |
-| whiteboard | docs/roadmap/LEDGER.md:69 |
-| whiteboard | docs/roadmap/LEDGER.md:403 |
-| world-class | docs/roadmap/LEDGER.md:107 |
-| world-class | docs/roadmap/LEDGER.md:463 |
+| mindmap | docs/roadmap/LEDGER.md:90 |
+| mindmap | docs/roadmap/LEDGER.md:102 |
+| mindmap | docs/roadmap/LEDGER.md:432 |
+| timeline | docs/roadmap/LEDGER.md:110 |
+| timeline | docs/roadmap/LEDGER.md:456 |
+| ui-modernisation | docs/roadmap/LEDGER.md:104 |
+| ui-modernisation | docs/roadmap/LEDGER.md:444 |
+| whiteboard | docs/roadmap/LEDGER.md:74 |
+| whiteboard | docs/roadmap/LEDGER.md:408 |
+| world-class | docs/roadmap/LEDGER.md:112 |
+| world-class | docs/roadmap/LEDGER.md:468 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
