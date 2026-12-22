@@ -160,7 +160,7 @@ drawSidebar.viewChip = (anchor) => {
     item.remove();
   });
   item.dataset.view = key;
-  item.title = "Because of the view you have open. Press to leave it out.";
+  item.title = "From the open view. Press to remove.";
   item.setAttribute("aria-label", `${name}. Remove`);
   anchor.before(item);
 };

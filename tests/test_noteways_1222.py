@@ -36,8 +36,8 @@ def test_a_note_still_takes_only_pictures_pdfs_and_video_this_way(client):
 
 def test_sound_goes_to_recordings_and_what_the_importer_refuses_is_kept():
     add = script_file_text("library-add-files.js")
-    assert "importAudioFiles(sounds)" in add and "importLibraryDocuments(written, (file) => refused.push(file))" in add
-    assert "importAudioFiles });" in app_js_text() or "importAudioFiles" in script_file_text("meetings-recordings.js")
+    assert "renderRecordings.importAudio(sounds)" in add and "importLibraryDocuments(written, (file) => refused.push(file))" in add
+    assert "renderRecordings.importAudio = " in script_file_text("meetings-recordings.js")
 
 
 def test_an_unattachable_file_is_said_when_it_is_chosen():
@@ -45,3 +45,21 @@ def test_an_unattachable_file_is_said_when_it_is_chosen():
     attach = script_file_text("attach-accept.js")
     assert "can't be attached to a note." in attach and '"Keep in Library"' in attach
     assert attach.index("const refused = others.filter") < attach.index("captureStagedFiles.push(...others)")
+
+
+def test_a_note_prints_and_saves_as_a_pdf():
+    """L-general-4601: the note menu has the row, and it goes through the document print sheet."""
+    assert "Print or save as PDF" in script_file_text("entry-menu.js")
+    assert "downloadBlob.print = " in script_file_text("skills.js")
+    assert "docPaper.text = " in script_file_text("documents-print.js")
+    assert "docExportHtmlRun.markdown = " in script_file_text("documents-export.js")
+
+
+def test_ticked_notes_join_print_go_out_as_word_and_turn_private():
+    """L-general-4603."""
+    more = script_file_text("batch-more.js")
+    for label in ("Merge into one note", "Print or save as PDF", "Download as Word", "Make private"):
+        assert label in more, label
+    #: One merge with one Undo, shared with Tidy's duplicates.
+    assert "batchEach.merge = " in script_file_text("skills.js")
+    assert "batchEach.merge(" in script_file_text("settings-controls-data.js")

@@ -138,6 +138,17 @@
     }
   }
   docPaper.picked = docPaperPicked;
+  //: **Markdown that is not the open document** (a note, or several): the same paper, filled from the text itself.
+  docPaper.text = async (markdown) => {
+    const host = docPaperHost();
+    try {
+      renderDocPreview.fill(host, markdown, { title: "" });
+      await docPaperSettled(host);
+      return docExportClean.paper(host);
+    } finally {
+      host.remove();
+    }
+  };
   //: What the pages are told about it.
   docPaper.facts = () => ({ title: ($("doc-title").value || currentDoc?.title || "").trim(), columns: docIsCodeFile() ? 1 : docColumnsField.apply.ofText(docText()) });
 

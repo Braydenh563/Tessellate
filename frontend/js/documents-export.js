@@ -478,6 +478,12 @@ main { max-width: none; margin: 0; }
     if (setup.format === "md" || setup.format === "txt") return downloadDocumentExport(`export.${setup.format}`, `document.${setup.format}`);
     return setup.format === "html" ? docExportHtmlRun(false, setup) : docWordVia(setup);
   }
+  //: **Notes on the same paper** (L-general-4601): the dialog, PDF only, over text that is not a document.
+  docExportHtmlRun.markdown = async (title, markdown) => {
+    if (!(await ensureModule("printer"))) return toast("The print dialog could not be loaded.", true, { action: ["Try again", () => docExportHtmlRun.markdown(title, markdown)] });
+    await printDialog({ format: "pdf", formats: ["pdf"], without: ["comments", "suggestions"], live: () => docPaper.text(markdown), facts: () => ({ title, columns: 1 }) });
+    window.docViewSize?.applyPage?.();
+  };
   //: What a listing has none of.
   const DOC_CODE_WITHOUT = ["style", "font", "showTitle", "contents", "h1Page", "numberHeadings", "links", "comments", "suggestions", "images", "tasks"];
   docExportHtmlRun.dialog = docExportDialogRun;

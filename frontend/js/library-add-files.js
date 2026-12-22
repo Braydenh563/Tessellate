@@ -83,7 +83,7 @@
       say(landed, open);
       redraw();
     }
-    if (sounds.length && (await ensureModule("meetings"))) await importAudioFiles(sounds);
+    if (sounds.length && (await ensureModule("meetings"))) await renderRecordings.importAudio(sounds);
   }
 
   //: The file picker, from a page that has no list of files on it (Create, the palette).

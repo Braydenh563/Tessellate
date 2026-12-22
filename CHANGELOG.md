@@ -29,6 +29,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A note prints and saves as a PDF from its menu; ticked notes merge into one, print, go out as one Word file and turn private together.
 - Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".
