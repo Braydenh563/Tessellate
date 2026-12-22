@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17170, test files 5199, tests 34216, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17170, test files 5199, tests 34217, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10666)
 
@@ -13894,18 +13894,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbBoardRows` | frontend/js/whiteboard-undo.js:239 |
-| `wbBoardSettings` | frontend/js/whiteboard-undo.js:251 |
-| `wbDeleteFailed` | frontend/js/whiteboard-undo.js:113 |
+| `wbBoardRows` | frontend/js/whiteboard-undo.js:257 |
+| `wbBoardSettings` | frontend/js/whiteboard-undo.js:269 |
+| `wbDeleteFailed` | frontend/js/whiteboard-undo.js:131 |
 | `wbDropUndoEntry` | frontend/js/whiteboard-undo.js:103 |
 | `wbEmbedHistoryRestore` | frontend/js/whiteboard-undo.js:59 |
 | `wbHistoryFor` | frontend/js/whiteboard-undo.js:24 |
-| `wbHistoryFromRows` | frontend/js/whiteboard-undo.js:264 |
+| `wbHistoryFromRows` | frontend/js/whiteboard-undo.js:282 |
 | `wbHistoryRestore` | frontend/js/whiteboard-undo.js:42 |
-| `wbIsLinkRow` | frontend/js/whiteboard-undo.js:256 |
-| `wbPushUndo` | frontend/js/whiteboard-undo.js:120 |
-| `wbRecordGesture` | frontend/js/whiteboard-undo.js:294 |
-| `wbRemapUndoIds` | frontend/js/whiteboard-undo.js:154 |
+| `wbIsLinkRow` | frontend/js/whiteboard-undo.js:274 |
+| `wbPushUndo` | frontend/js/whiteboard-undo.js:138 |
+| `wbRecordGesture` | frontend/js/whiteboard-undo.js:312 |
+| `wbRemapUndoIds` | frontend/js/whiteboard-undo.js:172 |
 | `wbUpdateUndoRedoButtons` | frontend/js/whiteboard-undo.js:84 |
 
 ### frontend/js/whiteboard-view.js (29)
@@ -41960,7 +41960,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34216)
+## Tests (34217)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42381,7 +42381,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_pan_layers.py | 2 |
 | tests/test_board_paper_frames.py | 4 |
 | tests/test_board_perf_1212.py | 6 |
-| tests/test_board_phone_1222.py | 2 |
+| tests/test_board_phone_1222.py | 3 |
 | tests/test_board_present_focus_1108.py | 1 |
 | tests/test_board_preview.py | 16 |
 | tests/test_board_private_1222.py | 9 |
