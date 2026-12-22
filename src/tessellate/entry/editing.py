@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-from types import SimpleNamespace
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
@@ -33,16 +32,8 @@ def stored_form(entry, text: str, session: Session | None = None) -> str:  # noq
     if stored is None:
         raise private_space.NeedsKey("Unlock the app first: this version needs the encryption key.")
     if session is not None and entry.is_private:
-        private_files.embed_media(session, readable(stored))
+        private_files.embed_media(session, manager_text.readable(stored))
     return stored
-
-
-def readable(content: str) -> str:
-    """Decrypt stored content for display, the same way a note itself is.
-
-    `manager.readable_content` reads one attribute, so an event's stored
-    content can borrow it without a row to hang it on."""
-    return manager_text.readable_content(SimpleNamespace(content=content or ""))
 
 
 def _content_change(entry, body) -> tuple[bool, str | None]:  # noqa: ANN001

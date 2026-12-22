@@ -49,8 +49,8 @@ def watched(monkeypatch):
     press: dict[str, int] = {}
     write = transfer._note_from_vault_file
 
-    def watching(session, meta, body, relative):
-        entry = write(session, meta, body, relative)
+    def watching(session, meta, body, relative, folder=""):
+        entry = write(session, meta, body, relative, folder)
         row = _row()
         assert row is not None, "nothing in Activity to watch or stop"
         seen.append(row)

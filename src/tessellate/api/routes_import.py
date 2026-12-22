@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
@@ -184,7 +185,7 @@ def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get
     from tessellate.api import routes_settings_transfer as transfer
 
     rows, more, skipped = [], 0, []
-    known = transfer._already_imported(session)
+    known, kept_in = transfer._already_imported(session), importer.folders(files)
     try:
         for name, text, refusal, key in importer.markdown_files(files, transfer.MAX_IMPORT_BYTES):
             meta, body = ({}, "") if refusal else transfer._parse_frontmatter(text)
@@ -194,7 +195,7 @@ def preview_markdown_zip(files: list[UploadFile], session: Session = Depends(get
                 more += 1
             else:
                 already = transfer._already_in(session, known, meta, body, import_path(name, "imported.md"))
-                rows.append(importer.preview_row(key, name, body, already))
+                rows.append(importer.preview_row(key, name, body, already, "" if meta.get("category") else kept_in.get(name, "")))
     except importer.TooManyNotes as exc:
         raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
     return {"notes": rows, "more": more, "skipped": skipped[:50]}
@@ -227,6 +228,7 @@ def import_app(
     dry_run: bool = Query(False),
     batch: str = Query(""),
     dropped: bool = Query(False),
+    folders: bool = Query(True),
     exclude: str = Form(""),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -235,19 +237,20 @@ def import_app(
     before then stays: the writer commits every hundred notes and at a stop,
     and the embeddings are stored and committed in batches (L508). With
     `batch` the files are the ones its parts staged; the import (not the
-    preview) clears them."""
+    preview) clears them. `folders=0` leaves the folders the notes were kept in
+    out of it: they are filed by their words instead (L-general-4632)."""
     left_out = _excluded(exclude)
     label = DROPPED_LABEL if dropped else None
     if not batch:
         received = _received(files)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label)
+        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label, folders=folders)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
     names = [name for name, _ in _batch_list(folder)]
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label)
+        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label, folders=folders)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:
@@ -267,7 +270,7 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
 
 
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session, count: int, label: str | None = None) -> dict:
+            session: Session, count: int, label: str | None = None, folders: bool = True) -> dict:
     from tessellate.api.routes_settings_transfer import _parse_frontmatter
 
     label = label or provenance.APP_LABELS[source]
@@ -280,7 +283,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         response.status_code = 200  # nothing was made
         return {"source": source, "label": label, "found": len(read.notes), "skipped": read.skipped[:50],
                 **app_import.preview(session, source, read.notes)}
-    read.notes = [note for note in read.notes if note.key not in left_out]
+    read.notes = [note if folders else replace(note, hint=None) for note in read.notes if note.key not in left_out]
     _refuse_open_private_while_locked(source, read.notes)
     with jobruns.job_run("import", title=_importing(label), origin="you") as run, activity.track(
         "import", _importing(label), ledger=False

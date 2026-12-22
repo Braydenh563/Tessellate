@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tags: a #tag typed while editing a note, in any editor, is a tag of that note, and deleting the word takes it off; before, only a new note read its words.
+- Import: a #tag in an imported note's words is a tag, not only the ones listed at its top.
+- Import: folders come in as categories. A note from Uni, Biology goes in "Uni/Biology", from a folder, a .zip, an Obsidian vault or Apple Notes; the list before you import shows each note's folder and can turn this off.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.
