@@ -72,14 +72,14 @@ class Link:
         self.fetches += 1
         if self.fail:
             raise self.fail
-        segment = json.loads(json.dumps(sync_segments.export_segment(self.source.session, self.name, since, me, self.reads)))
+        segment = json.loads(json.dumps(sync_segments.export_segment(self.source.session, self.name, since, me, self.reads, getattr(self, "whole", False))))
         if self.tamper and segment["notes"]:
             segment["notes"][0]["content"] += " (changed on the way)"
         return segment
 
     # Decision 13: documents, boards and files (`tests/test_sync_extras.py`).
     def manifest(self, me: str) -> dict:
-        return json.loads(json.dumps(sync_extras.manifest(self.source.session, self.source.dir, self.name)))
+        return json.loads(json.dumps(sync_extras.manifest(self.source.session, self.source.dir, self.name, peer=me)))
 
     def items(self, kind: str, sids: list[str], me: str) -> list:
         return json.loads(json.dumps(sync_extras.items(self.source.session, self.source.dir, self.name, kind, sids)))
