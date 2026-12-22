@@ -60,6 +60,7 @@ def test_capture_guess_needs_evidence_and_respects_removal_and_exclusion(tmp_pat
 def test_capture_edit_and_reset(tmp_path):
     for _ in range(3):
         adapt_capture.record_filed(tmp_path, "Work", [], T0)
+    adapt_capture.edit(tmp_path, "category:Work", "Work", T0)
     adapt_capture.edit(tmp_path, "category:Work", "Job", T0)
     assert adapt_capture.guess(tmp_path, T0)["category"]["value"] == "Job"
     adapt_capture.reset(tmp_path)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib
 import logging
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -20,6 +21,10 @@ log = logging.getLogger("tessellate.adapt")
 NAME = "capture"
 MIN_SCORE = 1.5  # about two recent notes before a chip appears
 MAX_TAGS = 3
+#: Rows kept, one per name a note got: about the last 300 notes.
+KEEP = 1200
+#: `named` holds the tags the person typed in Adapt to me: offered before any note has them.
+EMPTY: dict = {"filed": [], "removed": [], "named": []}
 
 
 def part(hour: int) -> str:
@@ -28,8 +33,36 @@ def part(hour: int) -> str:
     )
 
 
+def _atoms(filed: list[dict]) -> list[dict]:
+    """One row per category and per tag. A note's names were one row (an older file still has them so), and
+    taking one tag off rewrote the row, so its undo could not tell its own change from the next one's."""
+    out = []
+    for f in filed:
+        if f["category"]:
+            out.append({**f, "tags": []})
+        out.extend({**f, "category": "", "tags": [tag]} for tag in f["tags"])
+    return out
+
+
 def _data(data_dir: Path) -> dict:
-    return store.read(data_dir, NAME, {"filed": [], "removed": []})
+    data = {**EMPTY, **store.read(data_dir, NAME, {})}
+    return {**data, "filed": _atoms(data["filed"]), "removed": list(data["removed"])}
+
+
+def named(data_dir: Path) -> list[str]:
+    return _data(data_dir)["named"]
+
+
+def undoable(data_dir: Path, change) -> object:  # noqa: ANN001
+    """Run `change` and hand back the undo of it alone."""
+
+    def put(value: dict) -> None:
+        if value == EMPTY:
+            store.wipe(data_dir, NAME)
+        else:
+            store.write(data_dir, NAME, value)
+
+    return store.undoable(f"{store.folder(data_dir)}/{NAME}", lambda: _data(data_dir), put, change)
 
 
 def record_filed(
@@ -38,15 +71,8 @@ def record_filed(
     if not store.allow(data_dir, private) or not (category or tags):
         return False
     data = _data(data_dir)
-    data["filed"].append(
-        {
-            "category": category or "",
-            "tags": sorted(set(tags)),
-            "at": now.isoformat(),
-            "part": part(now.hour),
-        }
-    )
-    data["filed"] = data["filed"][-300:]
+    filed = {"category": category or "", "tags": sorted(set(tags)), "at": now.isoformat(), "part": part(now.hour)}
+    data["filed"] = [*data["filed"], *_atoms([filed])][-KEEP:]
     store.write(data_dir, NAME, data)
     return True
 
@@ -116,29 +142,39 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
     return rows
 
 
+def _is(row: dict, kind: str, value: str) -> bool:
+    return row["category"] == value if kind == "category" else value in row["tags"]
+
+
 def remove(data_dir: Path, item_id: str, now: datetime) -> None:
     """Remove one learned default: forget its history and stop guessing it."""
     kind, _, value = item_id.partition(":")
     data = _data(data_dir)
-    if kind == "category":
-        data["filed"] = [
-            dict(f, category="") if f["category"] == value else f for f in data["filed"]
-        ]
-    else:
-        data["filed"] = [dict(f, tags=[t for t in f["tags"] if t != value]) for f in data["filed"]]
+    data["filed"] = [f for f in data["filed"] if not _is(f, kind, value)]
     data["removed"] = [r for r in data["removed"] if r["value"] != value]
+    data["named"] = [name for name in data["named"] if kind != "tag" or name != value]
     store.write(data_dir, NAME, data)
 
 
 def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
     """Rename a learned default (a category or tag the person calls something else)."""
     kind, _, value = item_id.partition(":")
+    if new_value == value:
+        return
     data = _data(data_dir)
+    #: A note that already had the new name goes on counting it once.
+    has = Counter(f["at"] for f in data["filed"] if _is(f, kind, new_value))
+    filed: list[dict] = []
     for f in data["filed"]:
-        if kind == "category" and f["category"] == value:
-            f["category"] = new_value
-        elif kind == "tag" and value in f["tags"]:
-            f["tags"] = sorted({new_value if t == value else t for t in f["tags"]})
+        if _is(f, kind, value):
+            if has[f["at"]]:
+                has[f["at"]] -= 1
+                continue
+            f = {**f, "category": new_value} if kind == "category" else {**f, "tags": [new_value]}
+        filed.append(f)
+    data["filed"] = filed
+    if kind == "tag" and new_value not in data["named"]:
+        data["named"] = [*data["named"], new_value]
     store.write(data_dir, NAME, data)
 
 
@@ -167,14 +203,6 @@ def learn_move(category: str) -> None:
             learn(config.data_dir, category, [], [], now, False)
     except Exception:  # noqa: BLE001  # learning never costs someone their edit
         log.debug("couldn't learn capture defaults from a move", exc_info=True)
-
-
-def snapshot(data_dir: Path) -> dict:
-    return _data(data_dir)
-
-
-def restore(data_dir: Path, data: dict) -> None:
-    store.write(data_dir, NAME, data)
 
 
 def reset(data_dir: Path) -> None:

@@ -46,10 +46,10 @@ from sqlalchemy import func, or_, select
 
 from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import link_facts, link_wording, manager
-from tessellate.entry import manager_categories
-from tessellate.entry import manager_links
+from tessellate.entry import link_facts, link_wording, manager, move_lessons
+from tessellate.entry import manager_categories, manager_links
 from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.tidy")
@@ -735,9 +735,7 @@ _duplicates_seen: dict = {}
 
 
 def _count_duplicates(session) -> int:  # noqa: ANN001
-    #: The database's own address leads the signature: two notebooks (a test's
-    #: throwaway one, a space switch) must never share an answer.
-    signature = (str(session.get_bind().url), writes(Entry), *session.execute(
+    signature = (scope(session), writes(Entry), *session.execute(
         select(func.count(Entry.id), func.max(Entry.updated_at), func.max(Entry.id)).where(
             Entry.is_deleted == False,  # noqa: E712
             Entry.is_private == False,  # noqa: E712
@@ -1043,9 +1041,10 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
     return sorted(found)
 
 
-def apply(session, key: str, ids: list[str], level: str | None = None) -> dict:  # noqa: ANN001
+def apply(session, key: str, ids: list[str], level: str | None = None, by_person: bool = False) -> dict:  # noqa: ANN001
     """Act on the ticked rows `review` still finds. One transaction, one log
-    row, one undo id. Raises KeyError for an unknown review."""
+    row, one undo id. Raises KeyError for an unknown review. `by_person`: they
+    pressed Apply, so an accepted filing teaches the capture defaults."""
     wanted = set(ids)
     chosen = [r for r in rows(session, key, level) if r["id"] in wanted and r["selectable"]]
     if not chosen:
@@ -1061,6 +1060,9 @@ def apply(session, key: str, ids: list[str], level: str | None = None) -> dict: 
         return {"applied": 0, "undo_id": None, "message": "Nothing to change."}
     row = _log(session, key, applied, undo)
     session.commit()
+    if by_person and key == "uncategorised":
+        for moved in undo["moved"]:
+            move_lessons.taught(session, note := session.get(Entry, moved["id"]), manager.category_name_for(session, note))
     link_facts.forget()
     return {
         "applied": applied,

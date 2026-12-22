@@ -15,6 +15,7 @@ from tessellate.ai import adapt_store as store
 NAME = "home"
 #: Decayed opens before use moves anything: once or twice is not a habit.
 HABIT = 3
+EMPTY: dict = {"uses": []}
 
 
 def _data(data_dir: Path) -> dict:
@@ -139,31 +140,31 @@ def _set_locked(names: list[str]) -> None:
     _config().set_preference("dashboard_layout", {**_layout(), "locked": names})
 
 
+def _held_change(names: list[str]) -> object:
+    """Set which widgets are held in place; hands back the undo of that alone (the page moves others meanwhile)."""
+    return store.undoable(f"{_dir()}:held", _locked, _set_locked, lambda: _set_locked(names))
+
+
 def _list_source(session: object) -> list[dict]:
     return list_items(_dir(), datetime.now(), _locked())
 
 
 def _remove_source(session: object, item_id: str) -> object:
-    data_dir, before, held = _dir(), _data(_dir()), _locked()
     kind, _, name = item_id.partition(":")
     if kind == "lock":
-        _set_locked([n for n in held if n != name])
-        return lambda s: _set_locked(held)
-    remove(data_dir, item_id)
-    return lambda s: store.write(data_dir, NAME, before)
+        return _held_change([n for n in _locked() if n != name])
+    return store.undoable_file(_dir(), NAME, EMPTY, lambda: remove(_dir(), item_id))
 
 
 def _reset_source(session: object) -> tuple[int, object]:
-    data_dir, before, held = _dir(), _data(_dir()), _locked()
     count = len(_list_source(session))
-    reset(data_dir)
-    if held:
-        _set_locked([])
+    undos = [store.undoable_file(_dir(), NAME, EMPTY, lambda: reset(_dir()))]
+    if _locked():
+        undos.append(_held_change([]))
 
     def undo(s: object) -> None:
-        store.write(data_dir, NAME, before)
-        if held:
-            _set_locked(held)
+        for back in undos:
+            back(s)
 
     return count, undo
 

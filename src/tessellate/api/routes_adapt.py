@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt, adapt_answers_use, adapt_feeds, adapt_home
 from tessellate.core.deps import get_config, get_session
+from tessellate.entry import capture
 
 # The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
 adapt_sources = importlib.import_module("tessellate.ai.adapt_sources")
@@ -74,7 +75,8 @@ def switch(body: SwitchBody) -> dict:
 
 @router.post("/signal")
 def signal(body: SignalBody) -> dict:
-    return {"kept": adapt_feeds.pace(body.kind, body.action)}
+    undo = adapt_feeds.pace(body.kind, body.action)
+    return {"kept": undo is not None, "undo": undo}
 
 
 class RemovedBody(BaseModel):
@@ -85,7 +87,9 @@ class RemovedBody(BaseModel):
 @router.get("/capture/guess")
 def capture_guess(session: Session = Depends(get_session)) -> list[dict]:
     """A new note's likely category and tags, each with why (L-general-2322); model off."""
-    return adapt_sources.capture_guess(session)
+    rows = adapt_sources.capture_guess()
+    kept = capture.known_guesses(session, [row["id"] for row in rows])
+    return [row for row in rows if row["id"] in kept]
 
 
 @router.post("/capture/removed")
@@ -111,12 +115,13 @@ def home_view(
     }
 
 
-@router.patch("/{source}/{item}")
+# An item's id may hold a slash (a category "Work/Home"), and a path parameter without `:path` stops at one.
+@router.patch("/{source}/{item:path}")
 def edit_item(source: str, item: str, body: TextBody, session: Session = Depends(get_session)) -> dict:
     return {"undo": _run(session, lambda: adapt.edit(session, source, item, body.text))}
 
 
-@router.delete("/{source}/{item}")
+@router.delete("/{source}/{item:path}")
 def remove_item(source: str, item: str, session: Session = Depends(get_session)) -> dict:
     return {"undo": _run(session, lambda: adapt.remove(session, source, item))}
 
@@ -132,7 +137,7 @@ def add_item(source: str, body: TextBody, session: Session = Depends(get_session
     return {"undo": _run(session, lambda: adapt.add(session, source, body.text))}
 
 
-@router.post("/{source}/{item}/adjust")
+@router.post("/{source}/{item:path}/adjust")
 def adjust_item(source: str, item: str, body: StepBody, session: Session = Depends(get_session)) -> dict:
     return {"undo": _run(session, lambda: adapt.adjust(session, source, item, body.step))}
 

@@ -10,6 +10,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Local model engine: the llama-server health check connects straight to 127.0.0.1, never through a proxy set on the computer and never after a redirect.
 - Goals and lists: the add line's hover and focus words use the readable accent colour.
 - Chat folders: a folder being renamed drops its own focus ring only while the name field has one.
+- Capture: a press on Save is no longer lost when the Guessed chips arrive: they sit under Save, come as soon as the form is empty, and the press holds its button.
+- Capture: a private note shows and takes no Guessed chips, and the server refuses them on one; they are back when the lock is off.
+- Capture: a guessed category or tag you deleted is not made again by Save.
+- Capture: a save that beats the guesses no longer doubles the chips on the next note.
+- Spaces: the week's counts, tidy proposals, spending sums and the other remembered figures belong to the space they were read in.
+- Adapt to me: it learns from your own moves and edits only, not from Tidy running by itself or the assistant's edits.
+- Private notes: making a note private, or locking the vault, empties every cache that held note text.
+- Adapt to me: each Undo takes back its own change and leaves what was learned since, and an old Undo can no longer revert another change.
+- Adapt to me: an item with a slash in its name ("Work/Home") can be edited, removed and adjusted.
+- Adapt to me: a learning step that fails no longer fails the action (marking a reminder done), and reminders on private notes teach nothing.
+- Adapt to me: a change the server refuses from a menu says why, and Home reads again after an Undo or a Redo.
+- Suggestions: Undo of More of this or Less of this takes the press itself back, so it no longer counts towards quiet hours.
+- Documents: switching Adapt to me off and on while a word was being saved no longer wipes the learned words.
+- Home: a widget you moved keeps its place when a hidden widget has a habit.
 - Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
 - Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
 - Composer: "key points of X" no longer adds that no note mentions "key".

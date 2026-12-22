@@ -8,18 +8,27 @@
   //: Undo asks the server to put it back; Redo repeats the request.
   async function adaptChange(label, method, path, body, redraw) {
     const send = () => apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
-    let token = (await send()).undo;
-    dashLayout.home?.forget(); //: the home page asks again for what it has learned
-    await redraw();
+    //: The home page asks again for what it has learned, after an Undo or a Redo as well.
+    const show = async () => {
+      dashLayout.home?.forget();
+      await redraw();
+    };
+    let token;
+    try {
+      token = (await send()).undo;
+    } catch (error) {
+      return adaptSay(error);
+    }
+    await show();
     pushUndo(
       label,
       async () => {
         if (token) await api(`/adapt/undo/${encodeURIComponent(token)}`, { method: "POST" });
-        await redraw();
+        await show();
       },
       async () => {
         token = (await send()).undo;
-        await redraw();
+        await show();
       }
     );
   }
@@ -81,11 +90,7 @@
     const add = smallButton("ph:plus Add", `Add to ${source.label.toLowerCase()}`, async () => {
       const text = field.value.trim();
       if (!text) return;
-      try {
-        await adaptChange(`Add to ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}`, { text }, redraw);
-      } catch (error) {
-        adaptSay(error);
-      }
+      await adaptChange(`Add to ${source.label}`, "POST", `/adapt/${encodeURIComponent(source.id)}`, { text }, redraw);
     }, true);
     field.addEventListener("keydown", (event) => {
       if (event.key === "Enter") add.click();
@@ -127,11 +132,7 @@
     const save = smallButton("Save", "Keep this change", async () => {
       const text = field.value.trim();
       if (!text) return;
-      try {
-        await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw);
-      } catch (error) {
-        adaptSay(error);
-      }
+      await adaptChange("Edit what it learned", "PATCH", path, { text }, redraw);
     }, false);
     const cancel = smallButton("Cancel", "Leave it as it was", () => redraw(), true);
     field.addEventListener("keydown", (event) => {

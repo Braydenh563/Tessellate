@@ -24,16 +24,14 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
+from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
-from tessellate.core.database import (
-    Entry,
-    writes,
-)
+from tessellate.core.database import Entry, writes
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager, paths
 from tessellate.entry import manager_wiki
 from tessellate.entry import manager_links
@@ -118,12 +116,11 @@ def _graph_fingerprint(session: Session) -> tuple:
         # collide trivially, and so do two tests. Without this, restoring a
         # backup or pointing TESSELLATE_DATA_DIR somewhere else could be served
         # the previous notebook's centrality.
-        str(deps.get_config().data_dir),
-        # Which space. Every count below is already narrowed to it (the
+        # And which space. Every count below is already narrowed to it (the
         # session's workspace filter), but two spaces with equal counts and
-        # an equal newest edit would otherwise share one centrality.
-        str(session.info.get("workspace_id") or ""),
-        tuple(sorted(session.info.get("hidden_workspaces") or ())),
+        # an equal newest edit would otherwise share one centrality. First,
+        # because `remarks_warm` reads it back to build for the same space.
+        scope(session),
         *graph_layers.live_count_and_newest(session),
         # Two note writes in one clock tick share a newest edit.
         writes(Entry),
@@ -233,6 +230,7 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
 # direction: `core/` is the bottom layer. This says "empty me when the
 # singletons go" without `core` needing to know this file exists.
 deps.register_cache_reset(reset_graph_cache)
+text_memo.register(reset_graph_cache)
 
 
 FULL_TITLE_CHARS = 120
@@ -756,8 +754,6 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
         # A private note's label is its text while this request may read it,
         # a placeholder otherwise; a new key reads differently again.
         hashlib.blake2b(vault_key, digest_size=8).hexdigest() if vault_key else None,
-        # Which private spaces this request may not read (INBOX 1727).
-        tuple(sorted(session.info.get("sealed_workspaces") or ())),
     )
 
 

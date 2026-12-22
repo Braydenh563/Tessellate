@@ -155,7 +155,8 @@ def _move(
     session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
 ) -> list[dict]:
     """Move notes into a category by name (made if new); `entry/moving.py`."""
-    return moving.to_category(session, entries, name, user_filed, filing_state)
+    #: An Undo names how the notes were filed before; putting them back is not a choice of place.
+    return moving.to_category(session, entries, name, user_filed, filing_state, by_person=user_filed is None and filing_state is None)
 
 
 #: Same reasoning as the tag list: this feeds the sidebar and every filing

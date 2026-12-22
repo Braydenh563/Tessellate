@@ -40,7 +40,7 @@ class KnownIn(BaseModel):
 def count(body: UsageIn) -> dict:
     data_dir = deps.get_config().data_dir
     if adapt.on():
-        adapt_home.record_features(data_dir, body.features, _now())
+        adapt.quiet(adapt_home.record_features, data_dir, body.features, _now())
     return {"counted": usage.record(data_dir, body.features)}
 
 

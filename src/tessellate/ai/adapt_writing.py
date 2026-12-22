@@ -10,7 +10,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt, chat_directives
+from tessellate.ai import adapt, adapt_store, chat_directives
 from tessellate.core import deps
 
 #: The same step, clamp and floor as `TUNE` in documents-complete.js (a taken suggestion adds `_STEP`).
@@ -60,11 +60,14 @@ def _weights() -> dict[str, float]:
     return dict(deps.get_config().get_preference("word_tune", {}) or {})
 
 
+def _put(weights: dict[str, float]) -> None:
+    kept = {word: max(-_MAX, min(_MAX, value)) for word, value in weights.items() if abs(value) >= _FLOOR}
+    deps.get_config().set_preference("word_tune", kept)
+
+
 def _write(weights: dict[str, float]):  # noqa: ANN202
-    """Save, and hand back the undo."""
-    before = _weights()
-    deps.get_config().set_preference("word_tune", weights)
-    return lambda session: deps.get_config().set_preference("word_tune", before)
+    """Save, and hand back the undo (of these words only: the page goes on learning others)."""
+    return adapt_store.undoable(f"{deps.get_config().data_dir}:word_tune", _weights, _put, lambda: _put(weights))
 
 
 def _clean(text: str) -> str:

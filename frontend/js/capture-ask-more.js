@@ -171,8 +171,7 @@ function resetCaptureForm(contentBox, titleBox) {
   captureDocuments.clear();
   renderCaptureDocuments();
   clearCaptureTagSuggestions();
-  $("capture-defaults").textContent = "";
-  delete $("capture-defaults").dataset.q;
+  $("capture").dispatchEvent(new Event("reset")); //: new guesses for the next note (capture-guess.js)
   // NOT cleared here: `captureStagedFiles`. `saveEntry` hands the list to
   // `uploadStagedFiles`, which takes ownership of it and empties it itself.
   // Clearing here as well would race that and silently drop the attachments

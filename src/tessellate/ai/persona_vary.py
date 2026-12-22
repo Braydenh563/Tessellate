@@ -26,6 +26,7 @@ from functools import cache
 
 from tessellate import data
 from tessellate.ai import persona_vary_parts as parts
+from tessellate.core import text_memo
 
 _NUM = r"(?:no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)"
 _NOUN = r"(?:notes?|files?|documents?)"
@@ -283,7 +284,7 @@ _TERSE_PLAIN = re.compile(
 )
 
 
-@cache
+@text_memo.lru(512)
 def _read(question: str) -> str:
     """The question lower-cased with each slip put right (`question_noise.destretch`,
     `meaning.fold_typo` onto the words that ask for brevity, `spelling.is_word`)."""

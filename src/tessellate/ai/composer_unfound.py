@@ -16,6 +16,7 @@ from tessellate.ai import composer_frame, composer_tables, recognise as rec
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _alternatives, _holds, _stem, _stem_plain
 from tessellate.ai.composer_read import NoteView
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -159,7 +160,7 @@ _ORDER_SHAPE = lazy_compile(
 )
 
 
-@functools.lru_cache(maxsize=256)
+@text_memo.lru(256)
 def _frame_stems(question: str) -> frozenset[str]:
     said = {w for m in _FRAME_SHAPES.finditer(question or "") for w in m.groups() if w}
     said |= {w for m in _SHAPE_ASKED.finditer(question or "") for w in m.groups() if w}
