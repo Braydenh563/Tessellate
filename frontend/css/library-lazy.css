@@ -16112,8 +16112,8 @@ input[type="color"].wb-mixed {
 }
 /* The documents list's head holds its controls beside "Recent" on ONE row at every sidebar width (the owner,
    2026-11-11: the tools had wrapped under the word at 260; before that, 2026-11-05, they had to never overlap).
-   Narrower sidebars shed, in order: the New word (under 16rem of sidebar content), then the help, template and
-   diagram buttons into the head's ⋯ (under 14.5rem), so the row never wraps and never overlaps. */
+   Narrower sidebars shed, in order: the help, template and diagram buttons into the head's ⋯ (up to 18.25rem
+   of sidebar content), then the New word (under 14rem), so the row never wraps at normal text. */
 #doc-sidebar-list > .sidebar-head {
   flex-wrap: nowrap;
 }
@@ -16748,7 +16748,7 @@ input[type="color"].wb-mixed {
 .doc-sidebar .doc-head-more {
   display: none;
 }
-@container doc-sidebar (width <= 16rem) {
+@container doc-sidebar (width <= 18.25rem) {
   .doc-sidebar .doc-head-more {
     display: inline-flex;
   }

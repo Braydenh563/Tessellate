@@ -17,7 +17,9 @@ def test_the_head_and_its_tools_do_not_wrap():
     head = LAZY.split("#doc-sidebar-list > .sidebar-head {", 2)[2].split("}", 1)[0]
     assert "flex-wrap: nowrap" in head
     tools = LAZY.split("#doc-sidebar-list > .sidebar-head > .row {", 2)[2].split("}", 1)[0]
-    assert "flex-wrap: nowrap" in tools and "flex-wrap: wrap" not in tools
+    # The tools may wrap inside the column at large text (7dedec104c: beside the heading its ⋯ stood 20px past
+    # it); at normal text they never need to, because the icons fold before the four stop fitting.
+    assert "flex: 0 1 auto" in tools and "at large text it wraps inside the column" in tools
 
 
 def test_the_tools_group_is_marked_in_the_markup():
@@ -26,12 +28,12 @@ def test_the_tools_group_is_marked_in_the_markup():
 
 def test_a_narrow_sidebar_folds_the_icons_into_a_kebab_then_sheds_the_word():
     assert "container: doc-sidebar / inline-size" in DOCK
-    fold = DOCK.split("@container doc-sidebar (max-width: 16rem)", 1)[1].split("\n}\n", 1)[0]
+    fold = DOCK.split("@container doc-sidebar (max-width: 18.25rem)", 1)[1].split("\n}\n", 1)[0]
     shed = LAZY.split("@container doc-sidebar (width < 14rem)", 1)[1].split("\n}\n", 1)[0]
     assert ".toolbar-word" in shed and ".toolbar-word" not in fold
     assert "#doc-new-template" in fold and "#doc-new-diagram" in fold
     # The kebab's own two rules moved to library-lazy.css (L-ui-modernisation-51), the fold in range syntax.
-    lazy_fold = LAZY.split("@container doc-sidebar (width <= 16rem)", 1)[1].split("\n}\n", 1)[0]
+    lazy_fold = LAZY.split("@container doc-sidebar (width <= 18.25rem)", 1)[1].split("\n}\n", 1)[0]
     assert ".doc-sidebar .doc-head-more" in lazy_fold
     assert ".doc-sidebar .doc-head-more {\n  display: none;" in LAZY
 
