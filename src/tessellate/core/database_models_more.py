@@ -649,6 +649,8 @@ class JobRunLog(Base):
     duration_ms: Mapped[float | None] = mapped_column(Float, default=None)
     count: Mapped[int] = mapped_column(Integer, default=1)
     lines: Mapped[list] = mapped_column(JSON, default=list)
+    #: What it worked on, `[kind, id]` pairs (`core/run_about.py`): never a name.
+    about: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
     #: The person's own clock when it ended: what the 30-day prune reads.
     logged_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 

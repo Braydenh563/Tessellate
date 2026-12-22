@@ -168,7 +168,7 @@ def test_a_bench_stopped_mid_call_shows_the_model_as_stopped_not_as_a_score(sess
 
 
 def test_the_bench_is_one_stoppable_row_whose_stop_reaches_the_call(ai_client, monkeypatch):
-    from tessellate.api import routes_bench, routes_tasks
+    from tessellate.api import routes_activity, routes_bench, routes_tasks
     from tessellate.core import activity, deps
     from tests.test_bench_spec import ScriptedModel
 
@@ -177,7 +177,7 @@ def test_the_bench_is_one_stoppable_row_whose_stop_reaches_the_call(ai_client, m
     class Watched(ScriptedModel):
         def chat(self, model, messages, mode=None):  # noqa: ANN001
             if not seen:
-                rows = [r for r in routes_tasks.activity_rows() if "bench" in r["kind"]]
+                rows = [r for r in routes_activity.activity_rows() if "bench" in r["kind"]]
                 seen["rows"] = rows
                 seen["event"] = activity.current_stop_event()
                 activity.stop(rows[0]["id"])

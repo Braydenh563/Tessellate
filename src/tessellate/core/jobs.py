@@ -61,7 +61,7 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 
-from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin
+from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin, run_about
 
 logger = logging.getLogger("tessellate.jobs")
 
@@ -357,9 +357,10 @@ class Job:
         if self.kind in OWN_RUN_KINDS:
             return None
         label = LABELS.get(self.kind, self.kind.replace("-", " ").capitalize())
-        run = jobruns.Run(
-            LEDGER_KINDS.get(self.kind, self.kind), None, title=f"{label}: {self.name}" if self.name else label
-        )
+        about = run_about.of_job(self.kind, self.args)  # named when it is drawn, never here
+        title = f"{label}: {self.name}" if self.name and not about else label
+        run = jobruns.Run(LEDGER_KINDS.get(self.kind, self.kind), None, title=title)
+        run.about = about
         #: Its row on the running list is the pool's own; the run adds lines.
         run.listed = True
         run.start()
@@ -709,6 +710,7 @@ class Pool:
                     "lane": job.lane,
                     "owner": job.owner,
                     "name": job.name,
+                    "about": run_about.of_job(job.kind, job.args),
                     "label": label,
                     "detail": f"{job.name} (queued)" if waiting and job.name else (job.name or ("queued" if waiting else "")),
                     #: A single model call reports no progress, and a queued

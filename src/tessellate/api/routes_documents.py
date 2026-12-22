@@ -1268,7 +1268,7 @@ def ai_check(
 
     stop = activity.StopEvent()
     return StreamingResponse(
-        stop_when_gone(stop, activity.tracked_stream("generation", "Reviewing a document", lines(), stop_event=stop, stopped_line=activity.STOPPED_DONE)),
+        stop_when_gone(stop, activity.tracked_stream("generation", "Reviewing a document", lines(), about=("document", document_id), stop_event=stop, stopped_line=activity.STOPPED_DONE)),
         media_type="application/x-ndjson",
         headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
     )

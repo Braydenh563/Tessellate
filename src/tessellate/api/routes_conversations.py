@@ -17,7 +17,7 @@ from tessellate.api import bounds, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.core import chat_view, deps
+from tessellate.core import chat_view, deps, run_chat
 from tessellate.core.conversation_text import conversation_matches
 from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
@@ -705,6 +705,7 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -829,6 +830,7 @@ def append_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -915,6 +917,7 @@ def replace_last_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
