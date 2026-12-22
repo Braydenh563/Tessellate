@@ -6,7 +6,7 @@ The sampler now keeps one item per cell of a coarse grid laid over the board, so
 a grid, an outlier stays in the picture, and a board at or under the cap is untouched.
 """
 
-from tessellate.api.wb_preview import PREVIEW_POINTS, _preview_items, _preview_points, _preview_sample
+from tessellate.api.wb_preview import PREVIEW_POINTS, _preview_items, _preview_sample
 
 
 def _grid(cols: int, rows: int) -> list[tuple[float, float]]:
@@ -14,14 +14,15 @@ def _grid(cols: int, rows: int) -> list[tuple[float, float]]:
 
 
 def test_a_grid_stays_a_grid() -> None:
-    points = _preview_points(_grid(20, 15))
+    points = [(i["x"], i["y"]) for i in _preview_items([(x, y, "card", "", None, 100.0, 60.0, None) for x, y in _grid(20, 15)])]
     xs = sorted({x for x, _ in points})
     ys = sorted({y for _, y in points})
     assert len(points) <= PREVIEW_POINTS
     #: Every kept column holds every kept row: rows and columns, not strands.
     assert len(points) == len(xs) * len(ys), (len(points), len(xs), len(ys))
     assert len(xs) >= 6 and len(ys) >= 4
-    assert xs[0] == 0.0 and xs[-1] == 1.0 and ys[0] == 0.0 and ys[-1] == 1.0
+    #: The far column and row are whole items inside the picture, so their corners stop short of its edge.
+    assert xs[0] == 0.0 and 0.95 < xs[-1] < 1.0 and ys[0] == 0.0 and 0.9 < ys[-1] < 1.0
 
 
 def test_a_board_at_the_cap_keeps_every_item_in_order() -> None:
@@ -55,4 +56,4 @@ def test_labels_stay_with_their_own_positions_on_a_large_board() -> None:
     lo_x, hi_x = min(x for x, _ in at), max(x for x, _ in at)
     lo_y, hi_y = min(y for _, y in at), max(y for _, y in at)
     for item, (x, y) in zip(items, at, strict=True):
-        assert item["x"] == round((x - lo_x) / (hi_x - lo_x), 3) and item["y"] == round((y - lo_y) / (hi_y - lo_y), 3)
+        assert item["x"] == round((x - lo_x) / (hi_x + 100 - lo_x), 4) and item["y"] == round((y - lo_y) / (hi_y + 60 - lo_y), 4)
