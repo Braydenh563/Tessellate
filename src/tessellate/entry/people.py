@@ -185,15 +185,15 @@ def known(session: Session) -> Directory:
     return Directory(people)
 
 
-def listing(session: Session) -> dict:
-    """What the `@` menu and the chips read. `sealed` names the private contacts while they are open to the asker, so a
+def listing(session: Session, limit: int) -> dict:
+    """What the `@` menu and the chips read: contacts first, then the people the notes name most. `sealed` names the private contacts while they are open to the asker, so a
     chip opens one and the menu says why it is not offered; locked, `unchecked` says only that some were not looked at."""
     hidden = [c for c, _ in contacts_repo.everyone(session) if _hidden(session, c)]
     is_open = vault.key() is not None
     return {
         "people": [
             {"contact": p.contact, "entity": p.entity, "name": p.name, "names": list(p.names), "detail": p.detail}
-            for p in known(session).people
+            for p in known(session).people[:limit]
         ],
         "sealed": [{"contact": c.id, "name": c.name} for c in hidden] if is_open else [],
         "unchecked": bool(hidden) and not is_open,

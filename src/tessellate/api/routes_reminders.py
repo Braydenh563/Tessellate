@@ -630,19 +630,22 @@ def _their_clock(offset_minutes: int | None) -> datetime:
     return local if offset_minutes is None or local.utcoffset() == zone.utcoffset(None) else now.astimezone(zone)
 
 
+#: What a sentence with no time the rules or the model can read is answered with.
+UNREAD_TIME = "I couldn't read a time from that. Try \u201ctomorrow at 5pm\u201d or \u201cin 20 minutes\u201d, or use the form."
+
+
 def _said_reminder(body: MagicAddBody, now: datetime) -> dict:
     """The sentence as a reminder, by rule and then by the model for what no rule reads; a question or an answer already
     past is a 422, and nothing is saved."""
     from tessellate.ai import reminder_parser
 
-    unread = "I couldn't read a time from that. Try \u201ctomorrow at 5pm\u201d or \u201cin 20 minutes\u201d, or use the form."
     parsed = reminder_parser.read_by_rule(body.text, now, body.locale, pair=True)
     if parsed is None:
         ollama = deps.get_ollama()
         if not ollama.is_running():
-            raise HTTPException(status_code=503, detail=unread)
+            raise HTTPException(status_code=503, detail=UNREAD_TIME)
         if reminder_parser.says_no_time(body.text):
-            raise HTTPException(status_code=422, detail=unread)
+            raise HTTPException(status_code=422, detail=UNREAD_TIME)
         parsed = reminder_parser.parse_reminder(body.text, ollama, deps.get_model_manager(), now)
         parsed["text"] = reminder_parser.worded(parsed["text"])
     if parsed.get("ask"):

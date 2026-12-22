@@ -64,6 +64,7 @@ SOURCES: tuple[Source, ...] = (
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
     Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
+    Source("api/routes_reminders.py", consts=("UNREAD_TIME",)),
     Source("api/routes_recordings.py", consts=("SEALED_OUTSIDE_PRIVATE",)),
     Source("core/sealed_files.py", consts=("LOCKED_DETAIL", "DAMAGED_DETAIL", "LOOKS_SEALED_DETAIL", "CHANGED_DETAIL", "BACKGROUND_LOCKED_DETAIL")),
     Source("core/backup.py", raises=("FileNotFoundError", "ValueError"), functions=("restore_backup",)),

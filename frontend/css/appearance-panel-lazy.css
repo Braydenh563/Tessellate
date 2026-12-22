@@ -329,6 +329,9 @@
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) ~ button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
@@ -499,6 +502,22 @@
 #appearance-panel .settings-section input[type="range"] {
   accent-color: var(--accent);
 }
+#appearance-panel #help-topics > .help-group-fold > summary > h3 {
+  margin: 0;
+}
+#appearance-panel .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
+#appearance-panel .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
+  margin-top: var(--space-4);
+}
+#appearance-panel :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+  margin-top: var(--space-2);
+}
+#appearance-panel .modal-content #sync-pair-row .setting-control {
+  flex-wrap: nowrap;
+}
+#appearance-panel .settings-section #sync-pair-row .setting-control > input {
+  min-width: 0;
+}
 @media (max-width: 599.98px) {
   #appearance-panel .mic-controls .setting-row:has(> .select-shell) {
     grid-template-columns: minmax(0, 1fr);
@@ -506,4 +525,10 @@
   #appearance-panel .mic-controls .setting-row > .select-shell {
     justify-self: stretch;
   }
+}
+#appearance-panel .settings-section .row.address-name-field {
+  flex-wrap: nowrap;
+}
+#appearance-panel .settings-section .row.address-name-field > input[type="text"] {
+  min-width: 0;
 }

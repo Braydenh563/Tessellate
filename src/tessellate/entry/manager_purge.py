@@ -51,6 +51,7 @@ from tessellate.core.database import (
 from tessellate.core import events, paths, reading_bin
 from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
+from tessellate.repo import tags as tag_repo
 
 
 def board_type_of(entry: Entry | None) -> str:
@@ -368,7 +369,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     )
     tags = {tag for e in entries for tag in tags_from_json(e.tags)}
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
-    move_lessons.untaught(session, tags)
+    move_lessons.untaught(tags - set(tag_repo.counts(session)) if tags else set())
     private_files.release_media(session, pictures)
     return len(ids)
 

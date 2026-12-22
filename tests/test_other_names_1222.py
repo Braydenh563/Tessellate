@@ -111,7 +111,8 @@ def test_removing_takes_back_what_only_it_had_matched_and_undo_puts_it_back(clie
     contact = _contact(client)
     entity_id = _ok(_call(client, contact, "Gen"))["entity_id"]
     assert _notes_of(session, entity_id) == {only, both}
-    gone = _ok(client.post(f"/contacts/{contact['id']}/names/remove", json={"name": "Gen"}))
+    who = contact["id"]
+    gone = _ok(client.post(f"/contacts/{who}/names/remove", json={"name": "Gen"}))
     assert gone["also_called"] == [] and _notes_of(session, entity_id) == {both}
     back = _ok(client.post(f"/entities/names/{gone['undo_id']}/undo"))
     assert back["also_called"] == ["Gen"] and _notes_of(session, entity_id) == {only, both}

@@ -138,7 +138,8 @@ def test_a_renamed_contact_offers_to_rename_its_mentions_and_the_old_name_still_
     said = client.patch(f"/contacts/{ada['id']}", json={"name": "Ada King"})
     assert said.status_code == 200
     assert {n["id"] for n in _page(client, ada)["named_in"]} == {note}, "the old name still means them"
-    path = f"/contacts/{ada['id']}/wiki-rename"
+    who = ada["id"]
+    path = f"/contacts/{who}/wiki-rename"
     offer = client.post(path, json={"old": "@Ada Lovelace", "preview": True}).json()
     assert (offer["old"], offer["new"], offer["notes"], offer["documents"]) == ("@Ada Lovelace", "@Ada King", 1, 1)
     done = client.post(path, json={"old": "@Ada Lovelace"}).json()

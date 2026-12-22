@@ -116,9 +116,9 @@ def create_contact(body: ContactCreate, session: Session = Depends(get_session))
 
 
 @router.get("/people")
-def list_people(session: Session = Depends(get_session)) -> dict:
+def list_people(limit: int = Query(2000, ge=1, le=10000), session: Session = Depends(get_session)) -> dict:
     """Who an `@` can mean: contacts, then the people the notes name; private contacts only by name, only while open."""
-    return people.listing(session)
+    return people.listing(session, limit)
 
 
 @router.get("/{contact_id}")

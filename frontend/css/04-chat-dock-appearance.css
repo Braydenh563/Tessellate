@@ -502,7 +502,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   color: var(--accent);
 }
 
-#chat-sidebar .chat-new-row:hover {
+#chat-sidebar .chat-new-row:hover,
+#chat-sidebar .chat-new-row:focus-visible {
   background: var(--accent-soft);
 }
 
