@@ -187,6 +187,8 @@ Object.assign(LAZY_MODULES, {
   bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"],
   //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
   dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
+  //: Its Boards & maps widget (INBOX 553(d)): see dash-boards.js.
+  dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"],
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],

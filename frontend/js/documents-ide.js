@@ -553,9 +553,8 @@
     return true;
   }
 
-  //: The first half was built again: another document or a blank page (its state is set whole, which tells no update
-  //: listener), or this one as another type. The second kept the last file, and what was typed in it went into the
-  //: document just opened. The same file, still code, is split again: its language and its compartments are new.
+  //: The first half was built again (another document, a blank page, this one as another type), which tells no update listener:
+  //: the second kept the last file and typed into the new one. The same file, still code, is split again (new compartments).
   function docIdeSplitCheck() {
     if (!docIde.split) return;
     const stays = docIde.splitDoc === (currentDoc?.id ?? null) && !docFileType().previewable, held = docIde.split.hasFocus;
@@ -567,10 +566,6 @@
   //: A blank page's first words make its document: the same page, so its split stays (it shut, and the caret went to the start).
   document.addEventListener("doc-made", (event) => (docIde.splitDoc ??= docIde.split ? event.detail.id : null));
 
-  //: The first half's edits, into the second. Another document in the first
-  //: half (the editor is rebuilt for it) closes the split, and a second half
-  //: that has drifted (a whole-text replace that came by another way) takes
-  //: the first half's text again.
   //: The gutters' names for a screen reader (L-documents-221): a problem mark says so, and the two gutters that are only
   //: a picture (breakpoint cells, the minimap strip) are left out of the tree; F9 and Ctrl+Shift+M are the keyboard ways.
   function docIdeGutterNames(update) {
@@ -588,6 +583,7 @@
     for (const gutter of root.querySelectorAll(".cm-debug-gutter:not([aria-hidden]), .cm-minimap-gutter:not([aria-hidden])")) gutter.setAttribute("aria-hidden", "true");
   }
 
+  //: The first half's edits, into the second, which takes the whole text again when it has drifted (a replace by another way).
   function docIdeSplitFollow(update) {
     const view = docIde.split;
     if (!view) return;

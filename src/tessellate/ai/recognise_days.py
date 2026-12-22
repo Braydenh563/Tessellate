@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from datetime import date, time, timedelta
 
-from tessellate.ai.recognise_around import _same_day_months_on
+from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
 from tessellate.core.lazyre import lazy_compile
 
@@ -58,7 +58,7 @@ def _day_at(low: str, at: int, today: date, tense: str) -> tuple[date, int] | No
 
 def _moved(day: date, amount: int, unit: str) -> date:
     if unit.startswith("month"):
-        return _same_day_months_on(day, amount)
+        return same_day_months_on(day, amount)
     return day + timedelta(days=amount * {"w": 7, "f": 14}.get(unit[0], 1))
 
 

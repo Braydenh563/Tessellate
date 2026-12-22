@@ -58,11 +58,9 @@ def _search_notes(session: Session, args: dict) -> dict:
     for entry in entries:
         summary = _note_summary(session, entry)
         if entry.id in found.connected_ids:
-            # **Why this note is here.** It did not match the search, it is
-            # connected to something that did. Without saying so the model
-            # reports it as a result, which is a quiet fabrication: the user
-            # asked about X and is told a note about Y "came up", when what
-            # actually happened is that they once linked the two.
+            # **Why this note is here.** It did not match the search, it is connected to something that did.
+            # Without saying so the model reports it as a result, a quiet fabrication: the user asked about X
+            # and is told a note about Y "came up", when what happened is that they once linked the two.
             summary["why"] = "not a match: connected to one of the matches above"
         notes.append(summary)
     fell_back = found.mode == "recent" and bool(entries) and note_recency.recency(str(args["query"]), bare=True) is None  # none matched (L-chat-362)

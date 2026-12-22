@@ -848,7 +848,8 @@ def _save_document(document_id: int, body: DocumentPatch, session: Session) -> d
 #: coming back after lunch is a new one.
 REVISION_QUIET_SECONDS = 300
 
-MAX_DOCUMENT_REVISIONS = document_repo.MAX_DOCUMENT_REVISIONS
+#: How many unnamed versions a document keeps, newest first; named ones are kept whatever the number.
+MAX_DOCUMENT_REVISIONS = 40
 
 
 def _record_document_revision(session: Session, document: Document, new_content: str, source: str = "edit") -> None:

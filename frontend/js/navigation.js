@@ -777,9 +777,8 @@ function renderMarkdown(container, text, depth = 0) {
   if (depth === 0) mdFillTocs(container);
 }
 
-//: The lists open at a line, outermost first. An item two columns past the innermost goes in a list of its own under
-//: the item above, one further left closes back to its own; a change of marker is a new list (CommonMark, and the
-//: editor's rule). They were drawn flat, so a point under "1." read as the next step and took its number.
+//: The lists open at a line, outermost first. An item two columns past the innermost goes in its own list under the item
+//: above, one further left closes back to its own; a change of marker is a new list (CommonMark, the editor's rule).
 renderMarkdown.lists = () => {
   const open = [];
   const wide = (s) => /^\s*/.exec(s)[0].replace(/\t/g, "    ").length;

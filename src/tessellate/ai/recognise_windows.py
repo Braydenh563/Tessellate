@@ -181,9 +181,8 @@ _TO_DATE = (
 )
 _PART_OF_DAY = (
     r"last night",
-    r"yesterday (?:morning|afternoon|evening|night)",
-    r"(?:this|tomorrow) (?:morning|afternoon|evening)",
-    r"tomorrow night",
+    r"(?:yesterday|tomorrow) (?:morning|afternoon|evening|night)",
+    r"this (?:morning|afternoon|evening)",
     r"the other day",
     r"(?:this time|the same day|same day) last (?:week|month|year)",
 )
@@ -544,9 +543,8 @@ _FIXED_DAYS = {
     "today": 0, "tonight": 0, "later today": 0, "yesterday": -1, "tomorrow": 1, "the day after tomorrow": 2,
     "day after tomorrow": 2, "the day before yesterday": -2, "day before yesterday": -2, "end of day": 0,
     "the end of the day": 0, "end of the day": 0, "eod": 0,
-    "last night": -1, "yesterday morning": -1, "yesterday afternoon": -1, "yesterday evening": -1, "yesterday night": -1,
-    "tomorrow morning": 1, "tomorrow afternoon": 1, "tomorrow evening": 1, "tomorrow night": 1,
-    "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
+    **{f"{day} {part}": n for day, n in (("yesterday", -1), ("tomorrow", 1)) for part in ("morning", "afternoon", "evening", "night")},
+    "last night": -1, "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
 }
 
 def _one_day(day: date) -> tuple[date, date, str]:

@@ -233,11 +233,13 @@ def test_an_attached_file_comes_over_byte_for_byte_and_a_removal_follows_both_wa
 def test_a_private_notes_file_arrives_while_locked_and_its_name_is_sealed_at_the_next_unlock(pair, monkeypatch):
     """The sealed name (w-private-1222) must not refuse the row a locked notebook receives (L-general-786)."""
     a, b, pull = pair
+    note = a.write("Results", 1)
+    assert pull(b)["applied"] == 1  # the note is here before it is private: a private one waits for the keys itself
     key = crypto.new_dek()
     vault.set_key(key)
-    note = a.write("Results", 1)
-    note.is_private = True
-    a.session.commit()
+    for book in (a, b):
+        book.session.scalars(select(Entry)).one().is_private = True
+        book.session.commit()
     _attach(a, note, "biopsy.png", b"\x89PNG fake bytes")
     monkeypatch.setattr(sync_extras, "file_state", lambda *args, _real=sync_extras.file_state: {**_real(*args), "filename": "biopsy.png"})
     vault.close()

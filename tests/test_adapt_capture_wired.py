@@ -209,7 +209,8 @@ def test_a_bulk_seal_looks_for_shared_tags_once(client, session, monkeypatch, bu
     real = private_tags.ordinary
     monkeypatch.setattr(private_tags, "ordinary", lambda *args: looks.append(1) or real(*args))
     if bulk == "space":
-        assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+        sealed = client.put(f"/spaces/{space}/private", json={"private": True})
+        assert sealed.status_code == 200
     else:
         assert len(manager_private.make_all_private(session)) == 3
         session.commit()

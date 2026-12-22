@@ -49,6 +49,19 @@ async function offerBinnedWikiTarget(found) {
   return true;
 }
 
+//: What a dead link offers. `unchecked`: private notes are locked, so the name may be one of theirs.
+offerToCreateWikiTarget.ask = (wanted, unchecked) => {
+  const make = [
+    { value: "note", label: "Create note", title: `Start a note beginning "${wanted}"` },
+    { value: "document", label: "Create document", title: `Start a document titled "${wanted}"` },
+  ];
+  if (!unchecked) return editorChoiceDialog(`Nothing called “${wanted}” exists yet.\n\nCreate it, and this link will resolve to it.`, make);
+  return editorChoiceDialog(`No open note or document is called “${wanted}”.\n\nPrivate notes are locked, so they were not looked through.`, [
+    { value: "unlock", label: "Unlock private notes", title: "Enter your password and follow the link" },
+    ...make,
+  ]);
+};
+
 async function offerToCreateWikiTarget(name) {
   //: A board reference keeps its bar (it is read just below); any other link
   //: offers to create the note its target names, not `Target|Shown`.
@@ -71,16 +84,7 @@ async function offerToCreateWikiTarget(name) {
   if (hidden) return flashEntry(hidden.id);
   const found = await apiJson(`/entries/wiki/missing?name=${encodeURIComponent(wanted)}`, { silent: true }).catch(() => null);
   if (found?.binned && (await offerBinnedWikiTarget(found.binned))) return;
-  const make = [
-    { value: "note", label: "Create note", title: `Start a note beginning "${wanted}"` },
-    { value: "document", label: "Create document", title: `Start a document titled "${wanted}"` },
-  ];
-  const choice = await editorChoiceDialog(
-    found?.unchecked
-      ? `No open note or document is called “${wanted}”.\n\nPrivate notes are locked, so they were not looked through.`
-      : `Nothing called “${wanted}” exists yet.\n\nCreate it, and this link will resolve to it.`,
-    found?.unchecked ? [{ value: "unlock", label: "Unlock private notes", title: "Enter your password and follow the link" }, ...make] : make
-  );
+  const choice = await offerToCreateWikiTarget.ask(wanted, found?.unchecked);
   if (!choice) return;
   if (choice === "unlock") {
     if (!(await ensureVaultOpen())) return;

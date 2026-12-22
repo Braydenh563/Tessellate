@@ -675,3 +675,34 @@ window.startApp = async function () {
   apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
   window.dispatchEvent(new Event("app-started"));
 };
+
+//: The grid once the draw that is filling it has taken its veil down (its settle reads `dashSettled`, which a refresh
+//: in place moves); null when the person has left the page, which is then drawn afresh on their return.
+renderDashboard.filled = async () => {
+  const grid = $("dash-grid");
+  while (grid.classList.contains("dash-filling")) await new Promise((done) => afterFrames(done, 1));
+  return renderDashboard.away() ? (renderDashboard.drawn = null) : grid;
+};
+//: A category's colour moved: the widgets that paint one, not the page. The categories land while the first draw fills,
+//: and the whole page was drawn again for it.
+renderDashboard.recolour = async () => {
+  const grid = await renderDashboard.filled();
+  if (grid) refreshDashWidgets(grid, (widget) => widget.colours);
+};
+//: **The rest of a big notebook lands under a page drawn from its first notes** (`entriesEarly`): the whole page was
+//: drawn a second time, every read with it. The widgets that read the list draw again, each in its place; the rest
+//: asked the server and stay. A draw that has not reached its grid reads the whole list by itself. A page drawn
+//: before this load (a space switch, an unlock) is drawn whole. Not one written to since: every start saves something
+//: of its own (a preference, a count), and a small notebook's page waits for the next visit then too.
+renderDashboard.grown = async () => {
+  const grid = await renderDashboard.filled();
+  if (!grid) return;
+  const cards = grid.querySelector(".dash-widget");
+  if (cards && (renderDashboard.load !== _entriesLoadGeneration || dashEditMode)) return renderDashboard();
+  renderDashGlance();
+  renderDashMore();
+  if (!cards) return;
+  if (renderDashboard.drawn) renderDashboard.drawn.seen = renderDashboard.seen(dashGridShape(dashLayout()));
+  if (dashGraphInflight) dashGraphAt = Date.now(); // the links it read are this load's: not asked for again
+  refreshDashWidgets(grid, (widget) => widget.whole);
+};

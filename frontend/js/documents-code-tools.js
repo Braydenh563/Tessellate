@@ -768,3 +768,17 @@ docDebugBreaks.notice = function (prepared, type) {
   const breaks = !prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length;
   return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
 };
+
+//: Run pressed with no Python: the panel repeats the card notice's sentence
+//: and nothing else, so the one install prompt is the notice's (L-documents-294).
+function docRunPythonMissing() {
+  if (!docRun) return;
+  const text = "Running Python files needs the Python runner.";
+  docRunRow("info", text, null);
+  docRunSetStatus("", false);
+  //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
+  if (docRun.debug) {
+    DOC_DEBUG.said = text;
+    docDebugEnded("done", true);
+  } else docRunShowTab("output");
+}
