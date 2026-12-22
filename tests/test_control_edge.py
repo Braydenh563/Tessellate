@@ -30,14 +30,13 @@ def _all_css() -> dict[str, str]:
 
 
 def test_control_edge_is_one_token_with_a_value_per_mode() -> None:
-    # Light, the dark block and the OS-dark block: three literals in the
+    # Light and the one dark palette: two literals in the
     # tokens file, never a hand-mixed value in a rule. (Light is 0.58 ink and
     # dark 0.40 white; the sweep measures 3:1 on a card and on a grey well.)
     tokens = _css("00-tokens-shell.css")
     values = re.findall(r"--control-edge:\s*(rgba\([^)]*\));", tokens)
     assert values == [
         "rgba(31, 36, 48, 0.58)",
-        "rgba(255, 255, 255, 0.4)",
         "rgba(255, 255, 255, 0.4)",
     ]
     elsewhere = [n for n, t in _all_css().items() if n != "00-tokens-shell.css" and re.search(r"--control-edge:\s*(rgba?|#|color-mix)", t)]

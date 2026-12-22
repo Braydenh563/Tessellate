@@ -176,8 +176,8 @@ def test_the_fold_chevron_and_count_keep_a_24px_floor_and_44_on_touch():
     assert "scale(clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)))" in coarse
     count = LAZY[LAZY.index("\n.wb-map-count {") :][:1800]
     assert "scale(max(1, var(--wb-inv-zoom)))" in count and "min-width: 1.5rem" in count
-    down = MISC[MISC.index(".wb-map-down .wb-map-collapse {") :][:200]
-    assert "transform" not in down and "translate: 50% 0" in down
+    down = MISC[MISC.index(".wb-map-down .wb-map-collapse {") :].split("}")[0]
+    assert "transform:" not in down and "translate: -50% 0" in down
     listed = WB[WB.index("const WB_INV_ZOOM_GRIPS") :][:900]
     assert '".wb-map-collapse"' in listed and '".wb-map-count"' in listed
 

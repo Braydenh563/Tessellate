@@ -811,8 +811,12 @@ def test_a_field_is_deeper_than_a_track_in_both_themes():
     `rgba(31, 36, 48, 0.07)`. Light's field is now the deeper of the two, by
     alpha over the same ink, and deeper than every light palette's chip."""
     css = _stylesheet()
-    #: Light's tints are a share of the look's own ink, `color-mix(in srgb, var(--ink) 7%, transparent)`.
-    alpha = lambda v: float(re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", v).group(1)) / 100  # noqa: E731
+
+    def alpha(value: str) -> float:
+        """A share of the look's own ink, or Classic's pinned `rgba()` (tests/test_theme_pins.py)."""
+        share = re.search(r"var\(--ink\) ([0-9.]+)%, transparent\)$", value)
+        return float(share.group(1)) / 100 if share else float(re.search(r",\s*([0-9.]+)\)$", value).group(1))
+
     # The first declaration of each is the light `:root` one (00-tokens-shell.css).
     light_field = re.search(r"--field-inset:\s*([^;]+);", css).group(1).strip()
     light_chip = re.search(r"--chip-bg:\s*([^;]+);", css).group(1).strip()
@@ -1484,7 +1488,8 @@ def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:
     from tests._css_paths import CSS_DIR
 
     text = _no_comments((CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8"))
-    for name in ("border", "chip-bg", "row-hover-bg", "control-edge", "surface-2", "surface-3", "divider"):
+    # `--border` and `--chip-bg` are not here: every look sets its own, and Classic's are pinned (test_theme_pins.py).
+    for name in ("row-hover-bg", "surface-2", "surface-3", "divider", "field-inset", "ghost-btn-border"):
         first = re.search(rf"--{name}:\s*([^;]+);", text).group(1)
         assert first.startswith("color-mix(in srgb, var(--ink) "), (name, first)
 
