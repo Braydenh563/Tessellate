@@ -389,7 +389,7 @@ GAPS_TOPICS.extend([
             "Open the note's menu and pick Make private: the note is sealed with your vault password and leaves search, "
             "the graph, the timeline, exports and Atlas until you open it again. Make readable takes it back. "
             "A copy, a continued thought or a saved selection from it is private too; it cannot be expanded into a "
-            "document or split, and a reminder quoting it reads Follow up on a private note. "
+            "document or split. A reminder filled from it reads Follow up on a private note until it is readable; your own words stay. "
             "To keep many notes private, use a private space (Private spaces). Atlas cannot make a note private from Chat; use the menu."
         ),
         "badge": {"label": "Account & security", "section": "account"},

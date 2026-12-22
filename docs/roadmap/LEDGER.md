@@ -105,7 +105,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2902** `general` open, S: A test writes the repo's data/ folder. From agent report 2026-12-22. Evidence: on the hub head too, test_ask_records_linked_962 run alone leaves an empty data/uploads after passing the guard (made after teardown); a data/tessellate.db appeared at 03:40Z during a 613-file composer run, writer not identified; run those files with -p no:xdist on a tree with no data/
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-3000** `general` open, S: A note made private leaves the people and places read from it in entities.name. From private-leak audit 2026-12-22. Evidence: src/tessellate/entry/manager_private.py:500 deletes EntityMention only; the Entity row keeps the name in plain text
-- [ ] **L-general-3001** `general` open, S: Words selected in a private note can still be appended to a readable note or sent to chat. From private-leak audit 2026-12-22. Evidence: frontend/js/selection-popup.js selectionMenuItems: Add to a note, Ask Atlas about this
+- [ ] **L-general-3001** `general` open, S: Words selected in a private note can still be sent to chat (Ask Atlas about this). From private-leak audit 2026-12-22. Evidence: frontend/js/selection-popup.js selectionMenuItems: Ask Atlas about this
 
 ## Owner calls
 
