@@ -113,7 +113,8 @@ def test_a_locked_skip_is_logged_without_the_file_name(client, app_state, caplog
     (folder / f"{WORDS}.md").write_text(FILE, encoding="utf-8")
     vault.close()
     with caplog.at_level(logging.INFO):
-        assert client.post("/import/directory", json={"path": str(folder)}).status_code == 202
+        response = client.post("/import/directory", json={"path": str(folder)})
+        assert response.status_code == 202
         _wait_for(caplog, "private note")
     assert [r for r in caplog.records if "private note" in r.getMessage()], caplog.text
     assert WORDS not in "".join(r.getMessage() for r in caplog.records if r.name == "tessellate.import")

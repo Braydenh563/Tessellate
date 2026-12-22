@@ -34,7 +34,8 @@ def two(client):
     plain = client.post("/entries", json={"content": "plain note"}).json()
     secret = client.post("/entries", json={"content": f"{WORDS} secret"}).json()
     client.post("/links", json={"source_id": plain["id"], "target_id": secret["id"]})
-    assert client.post(f"/entries/{secret['id']}/privacy", json={"private": True}).status_code == 200
+    response = client.post(f"/entries/{secret['id']}/privacy", json={"private": True})
+    assert response.status_code == 200
     return plain["id"], secret["id"]
 
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10746, frontend ids 3138, CSS sections 550, backend routes 912, backend modules 17403, test files 5253, tests 34599, plan headings 683, app scripts 44, boot scripts 59, script files 689.
+Counts: frontend functions 10746, frontend ids 3138, CSS sections 550, backend routes 912, backend modules 17404, test files 5253, tests 34601, plan headings 683, app scripts 44, boot scripts 59, script files 689.
 
 ## Frontend functions (10746)
 
@@ -2476,29 +2476,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:590 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:596 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:187 |
-| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:369 |
+| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:375 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:164 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:190 |
-| `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:326 |
+| `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:332 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:156 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:586 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:523 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:575 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:592 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:529 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:581 |
 | `nameMarkBuddySpotAtOwnSize` | frontend/js/avatars-place.js:20 |
-| `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:309 |
+| `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:315 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:113 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:50 |
 | `nameMarkBuddyWheel` | frontend/js/avatars-place.js:130 |
-| `nameMarkBuddyWordsMove` | frontend/js/avatars-place.js:350 |
+| `nameMarkBuddyWordsMove` | frontend/js/avatars-place.js:356 |
 | `nmbCalmLoops` | frontend/js/avatars-place.js:223 |
-| `nmbChurnClear` | frontend/js/avatars-place.js:289 |
-| `nmbChurnGate` | frontend/js/avatars-place.js:292 |
+| `nmbChurnClear` | frontend/js/avatars-place.js:292 |
+| `nmbChurnGate` | frontend/js/avatars-place.js:295 |
 | `nmbTick` | frontend/js/avatars-place.js:265 |
 | `nmbTickArm` | frontend/js/avatars-place.js:244 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:545 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:551 |
 
 ### frontend/js/avatars-ride.js (18)
 
@@ -2573,15 +2573,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameCharacterFigure` | frontend/js/avatars-state.js:535 |
-| `nameMarkBuddyBody` | frontend/js/avatars-state.js:497 |
-| `nameMarkBuddyColours` | frontend/js/avatars-state.js:482 |
-| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:415 |
-| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:449 |
-| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:468 |
-| `nameMarkBuddyStill` | frontend/js/avatars-state.js:465 |
-| `nameMarkFigure` | frontend/js/avatars-state.js:551 |
-| `nameMarkShade` | frontend/js/avatars-state.js:472 |
+| `nameCharacterFigure` | frontend/js/avatars-state.js:536 |
+| `nameMarkBuddyBody` | frontend/js/avatars-state.js:498 |
+| `nameMarkBuddyColours` | frontend/js/avatars-state.js:483 |
+| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:416 |
+| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:450 |
+| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:469 |
+| `nameMarkBuddyStill` | frontend/js/avatars-state.js:466 |
+| `nameMarkFigure` | frontend/js/avatars-state.js:552 |
+| `nameMarkShade` | frontend/js/avatars-state.js:473 |
 
 ### frontend/js/avatars-sync.js (3)
 
@@ -2620,20 +2620,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:265 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:268 |
 | `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:31 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:252 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:477 |
-| `nameMarkBuddyHush` | frontend/js/avatars-views.js:87 |
-| `nameMarkBuddyKeepPick` | frontend/js/avatars-views.js:238 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:320 |
-| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:186 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:405 |
-| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:107 |
-| `nameMarkBuddyTabPick` | frontend/js/avatars-views.js:220 |
-| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:176 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:255 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:480 |
+| `nameMarkBuddyHush` | frontend/js/avatars-views.js:90 |
+| `nameMarkBuddyKeepPick` | frontend/js/avatars-views.js:241 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:323 |
+| `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:189 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:408 |
+| `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:110 |
+| `nameMarkBuddyTabPick` | frontend/js/avatars-views.js:223 |
+| `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:179 |
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:16 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:304 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:307 |
 | `nmbContentMoved` | frontend/js/avatars-views.js:24 |
 | `nmbContentWrite` | frontend/js/avatars-views.js:28 |
 
@@ -18851,7 +18851,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17403)
+## Backend modules (17404)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -36000,68 +36000,69 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unwrap_dek` | src/tessellate/core/crypto.py:88 |
 | `wrap_dek` | src/tessellate/core/crypto.py:81 |
 
-### src/tessellate/core/database.py (59)
+### src/tessellate/core/database.py (60)
 
 | Name | File:line |
 |---|---|
-| `AskTurn` | src/tessellate/core/database.py:1254 |
-| `Attachment` | src/tessellate/core/database.py:1168 |
-| `BoardLibrary` | src/tessellate/core/database.py:1718 |
-| `BoardLibraryItem` | src/tessellate/core/database.py:1736 |
-| `BoardLibraryMark` | src/tessellate/core/database.py:1760 |
-| `Bookmark` | src/tessellate/core/database.py:1304 |
-| `Category` | src/tessellate/core/database.py:461 |
-| `ChunkVector` | src/tessellate/core/database.py:1093 |
-| `Conversation` | src/tessellate/core/database.py:1211 |
-| `DerivedFact` | src/tessellate/core/database.py:1516 |
-| `DerivedTension` | src/tessellate/core/database.py:1582 |
-| `DocumentBookmark` | src/tessellate/core/database.py:1424 |
-| `EmbeddingRecord` | src/tessellate/core/database.py:1078 |
-| `Entity` | src/tessellate/core/database.py:779 |
-| `EntityMention` | src/tessellate/core/database.py:823 |
-| `Entry` | src/tessellate/core/database.py:538 |
-| `EntryBookmark` | src/tessellate/core/database.py:1404 |
-| `EntryCategory` | src/tessellate/core/database.py:500 |
-| `EntryDate` | src/tessellate/core/database.py:1693 |
-| `EntryLink` | src/tessellate/core/database.py:900 |
-| `EntryOpen` | src/tessellate/core/database.py:1672 |
-| `EntryProperty` | src/tessellate/core/database.py:972 |
-| `EntryRevision` | src/tessellate/core/database.py:1654 |
-| `Goal` | src/tessellate/core/database.py:1358 |
-| `GoalItem` | src/tessellate/core/database.py:1377 |
-| `GoalNote` | src/tessellate/core/database.py:1392 |
-| `LinkProps` | src/tessellate/core/database.py:834 |
-| `NightRun` | src/tessellate/core/database.py:1625 |
-| `NoteGroup` | src/tessellate/core/database.py:516 |
-| `NoteGroupMember` | src/tessellate/core/database.py:528 |
-| `NoteScore` | src/tessellate/core/database.py:1486 |
-| `NoteType` | src/tessellate/core/database.py:994 |
-| `RelationType` | src/tessellate/core/database.py:954 |
-| `Reminder` | src/tessellate/core/database.py:1440 |
+| `AskTurn` | src/tessellate/core/database.py:1259 |
+| `Attachment` | src/tessellate/core/database.py:1173 |
+| `BoardLibrary` | src/tessellate/core/database.py:1723 |
+| `BoardLibraryItem` | src/tessellate/core/database.py:1741 |
+| `BoardLibraryMark` | src/tessellate/core/database.py:1765 |
+| `Bookmark` | src/tessellate/core/database.py:1309 |
+| `Category` | src/tessellate/core/database.py:466 |
+| `ChunkVector` | src/tessellate/core/database.py:1098 |
+| `Conversation` | src/tessellate/core/database.py:1216 |
+| `DerivedFact` | src/tessellate/core/database.py:1521 |
+| `DerivedTension` | src/tessellate/core/database.py:1587 |
+| `DocumentBookmark` | src/tessellate/core/database.py:1429 |
+| `EmbeddingRecord` | src/tessellate/core/database.py:1083 |
+| `Entity` | src/tessellate/core/database.py:784 |
+| `EntityMention` | src/tessellate/core/database.py:828 |
+| `Entry` | src/tessellate/core/database.py:543 |
+| `EntryBookmark` | src/tessellate/core/database.py:1409 |
+| `EntryCategory` | src/tessellate/core/database.py:505 |
+| `EntryDate` | src/tessellate/core/database.py:1698 |
+| `EntryLink` | src/tessellate/core/database.py:905 |
+| `EntryOpen` | src/tessellate/core/database.py:1677 |
+| `EntryProperty` | src/tessellate/core/database.py:977 |
+| `EntryRevision` | src/tessellate/core/database.py:1659 |
+| `Goal` | src/tessellate/core/database.py:1363 |
+| `GoalItem` | src/tessellate/core/database.py:1382 |
+| `GoalNote` | src/tessellate/core/database.py:1397 |
+| `LinkProps` | src/tessellate/core/database.py:839 |
+| `NightRun` | src/tessellate/core/database.py:1630 |
+| `NoteGroup` | src/tessellate/core/database.py:521 |
+| `NoteGroupMember` | src/tessellate/core/database.py:533 |
+| `NoteScore` | src/tessellate/core/database.py:1491 |
+| `NoteType` | src/tessellate/core/database.py:999 |
+| `RelationType` | src/tessellate/core/database.py:959 |
+| `Reminder` | src/tessellate/core/database.py:1445 |
 | `Space` | src/tessellate/core/database.py:121 |
-| `StagedEmbedding` | src/tessellate/core/database.py:1141 |
-| `User` | src/tessellate/core/database.py:410 |
-| `Vault` | src/tessellate/core/database.py:437 |
-| `WebPage` | src/tessellate/core/database.py:421 |
+| `StagedEmbedding` | src/tessellate/core/database.py:1146 |
+| `User` | src/tessellate/core/database.py:415 |
+| `Vault` | src/tessellate/core/database.py:442 |
+| `WebPage` | src/tessellate/core/database.py:426 |
 | `_add_workspace_filter` | src/tessellate/core/database.py:162 |
-| `_forget_private_space_joins` | src/tessellate/core/database.py:406 |
+| `_forget_private_space_joins` | src/tessellate/core/database.py:411 |
 | `_forget_private_spaces` | src/tessellate/core/database.py:255 |
 | `_hide_binned` | src/tessellate/core/database.py:227 |
-| `_joined_space` | src/tessellate/core/database.py:357 |
-| `_note_private_space_joins` | src/tessellate/core/database.py:365 |
-| `_only_an_edit_moves_the_time` | src/tessellate/core/database.py:885 |
+| `_joined_space` | src/tessellate/core/database.py:362 |
+| `_note_private_space_joins` | src/tessellate/core/database.py:370 |
+| `_only_an_edit_moves_the_time` | src/tessellate/core/database.py:890 |
 | `_private_space_ids` | src/tessellate/core/database.py:246 |
-| `_seal_private_space_joins` | src/tessellate/core/database.py:397 |
-| `_seal_private_writes` | src/tessellate/core/database.py:330 |
-| `_sealed_owner_private` | src/tessellate/core/database.py:281 |
-| `_set_workspace` | src/tessellate/core/database.py:342 |
-| `_stamp_done_at` | src/tessellate/core/database.py:1479 |
+| `_seal_private_space_joins` | src/tessellate/core/database.py:402 |
+| `_seal_private_writes` | src/tessellate/core/database.py:335 |
+| `_sealed_by_space` | src/tessellate/core/database.py:281 |
+| `_sealed_owner_private` | src/tessellate/core/database.py:294 |
+| `_set_workspace` | src/tessellate/core/database.py:347 |
+| `_stamp_done_at` | src/tessellate/core/database.py:1484 |
 | `_stamp_edited_at` | src/tessellate/core/database.py:262 |
 | `impersonate_workspace` | src/tessellate/core/database.py:72 |
 | `like_escape` | src/tessellate/core/database.py:93 |
-| `link_strength` | src/tessellate/core/database.py:1055 |
-| `seal_row` | src/tessellate/core/database.py:302 |
-| `unseal_row` | src/tessellate/core/database.py:319 |
+| `link_strength` | src/tessellate/core/database.py:1060 |
+| `seal_row` | src/tessellate/core/database.py:307 |
+| `unseal_row` | src/tessellate/core/database.py:324 |
 | `workspace_scoped_models` | src/tessellate/core/database.py:145 |
 
 ### src/tessellate/core/database_base.py (23)
@@ -42373,7 +42374,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34599)
+## Tests (34601)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43263,7 +43264,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_catalogue_1108.py | 9 |
 | tests/test_companion_catalogue_reader_1108.py | 4 |
 | tests/test_companion_chrome_clear_1109.py | 5 |
-| tests/test_companion_churn_hold_l317.py | 4 |
+| tests/test_companion_churn_hold_l317.py | 6 |
 | tests/test_companion_content_look.py | 7 |
 | tests/test_companion_corner_wedge_l92.py | 3 |
 | tests/test_companion_cover_1632.py | 2 |

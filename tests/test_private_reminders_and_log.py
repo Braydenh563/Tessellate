@@ -25,13 +25,15 @@ def open_vault(session):
 def _note(client, private=False):
     made = client.post("/entries", json={"content": "A plain note"}).json()["id"]
     if private:
-        assert client.post(f"/entries/{made}/privacy", json={"private": True}).status_code == 200
+        response = client.post(f"/entries/{made}/privacy", json={"private": True})
+        assert response.status_code == 200
     return made
 
 
 def _remind(client, note):
     body = {"text": f"{WORDS} pay", "description": f"{WORDS} how", "location": f"{WORDS} where", "due_at": "2030-01-01T09:00:00", "entry_id": note}
-    assert client.post("/reminders", json=body).status_code == 201
+    response = client.post("/reminders", json=body)
+    assert response.status_code == 201
 
 
 def _stored(session) -> str:
