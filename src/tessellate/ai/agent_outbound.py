@@ -16,9 +16,8 @@ import re
 from typing import TYPE_CHECKING
 from urllib.parse import unquote, urlsplit
 
-from tessellate.ai import common_words, common_words_more, tools, toolwords
+from tessellate.ai import common_words, common_words_more, note_rank, tools, toolwords
 from tessellate.ai.agent_policy import _ADDRESS, _OUTBOUND_TOOLS, _bare_host, _page_key
-from tessellate.ai.composer_stem import _stem
 from tessellate.search.query import STOPWORDS
 
 if TYPE_CHECKING:
@@ -39,7 +38,7 @@ def _words(text: str) -> set[str]:
     found: set[str] = set()
     for word in _WORD.findall(text.lower()):
         parts = [p for p in re.split(r"[^\w]", word) if p]
-        found.update((word, *parts, *(_stem(p) for p in parts)))
+        found.update((word, *parts, *note_rank.word_keys(parts)))
         digits = re.sub(r"\D", "", word)
         if len(digits) > 3:
             found.add(digits)
@@ -58,13 +57,14 @@ def carried(state: "_TurnState", text: str) -> list[str]:
     given: set[str] | None = None
     rare, plain = [], []
     for word in dict.fromkeys(_WORD.findall(unquote(text).lower())):
-        if word in own or _stem(word) in own or word in STOPWORDS or _YEAR.fullmatch(word) or len(word) < 2:
+        [stem] = note_rank.word_keys([word])
+        if word in own or stem in own or word in STOPWORDS or _YEAR.fullmatch(word) or len(word) < 2:
             continue
         if given is None:
             given = _words(_given(state))
-        if word not in given and _stem(word) not in given:
+        if word not in given and stem not in given:
             continue
-        (plain if word in _ORDINARY or _stem(word) in _ORDINARY else rare).append(word)
+        (plain if word in _ORDINARY or stem in _ORDINARY else rare).append(word)
     return rare + plain if rare or len(plain) > 1 else []
 
 

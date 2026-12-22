@@ -6023,7 +6023,7 @@ FIRST_LINE_NOT_A_NAME = {
     "documents-prose-fill.js": 1,  # a prose-check option's text (split out of documents-prose.js)
     "documents-wiring.js": 1,  # a placeholder (note surfaces, moved out of documents.js, L-documents-117)
     "documents-replace.js": 1,  # the editor selection that seeds the find field (moved out of documents.js, DC13)
-    "editor.js": 2,  # the link target a [[wiki link]] resolves by (stored words, brackets stripped)
+    "editor.js": 1,  # the link target a [[wiki link]] resolves by (stored words, brackets stripped)
     "quick-note.js": 1,  # the quick-note field's own typed title
 }
 

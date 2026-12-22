@@ -333,6 +333,7 @@ function drawLibraryBoardsGallery(listed) {
         try {
           await named(next);
           pushUndo(`Renamed "${board.title}"`, () => named(board.title), () => named(next));
+          offerWikiRename(board.id, { renamed_from: board.title });
         } catch (e) {
           toast(e.message, true);
         }

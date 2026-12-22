@@ -252,17 +252,18 @@
   //: A second window's save reaches this one when it is looked at again, not on
   //: the next edit's 409 (L-documents-164): a clean document whose server copy
   //: moved is reloaded, and said once. An unsaved edit is never replaced.
-  async function docRefreshIfMoved() {
+  async function docRefreshIfMoved(quiet) {
     const open = currentDoc;
     if (!open || docDirty || docSaveQueue.inFlight || docConflictOpen || docConflictPending || docSaveQueue.purged || document.hidden) return;
     const fresh = await apiJson(`/documents/${open.id}`).catch(() => null);
     if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
     if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
     docTakeTheirs(fresh);
-    toast(voiceLine("done", "Updated from another window"));
+    if (quiet !== true) toast(voiceLine("done", "Updated from another window")); // the events pass an event
   }
   document.addEventListener("visibilitychange", docRefreshIfMoved);
   window.addEventListener("focus", docRefreshIfMoved);
+  document.addEventListener("links-rewritten", () => docRefreshIfMoved(true));
 
   //: **Private spaces closed** (private-spaces.js `closed`, L-documents-185, 186): an open
   //: private document leaves the screen, and every private document's kept copy, remembered
@@ -299,4 +300,16 @@
   $("doc-title").addEventListener("input", () => { markDocDirty(); scheduleDocPreview(); });
 
   $("doc-title").addEventListener("blur", () => { if (docFillBlankTitle()) markDocDirty(); });
+
+  //: A title changed by hand: once it is saved, offer to rewrite the [[links]] that name the old one (audit 1222 b2).
+  //: From focus to `change`, so an autosave mid-word never offers a half-typed name.
+  let titleAtFocus = "";
+  $("doc-title").addEventListener("focus", () => { titleAtFocus = currentDoc?.title || ""; });
+  $("doc-title").addEventListener("change", async () => {
+    const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
+    titleAtFocus = $("doc-title").value;
+    if (!id || !old) return;
+    await saveDocument({ silent: true });
+    offerWikiRename(null, { renamed_from: old }, `/documents/${id}`);
+  });
 })();

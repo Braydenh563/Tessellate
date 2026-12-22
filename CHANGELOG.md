@@ -92,6 +92,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: Select all and Select none in the All view change the selection, not only the ticks.
 - Backups: after a restore, Settings no longer says the backup is still running.
 - Import files: a file that will not come in (not Markdown, not text, over 1 MB) is named in the preview and the result.
+- Phone: a notification's button stays pressable where the "+1 more" card made the whole stack fade over a chip.
+- Links: a rename no longer stalls on very long text, and a board card asks before saving over a note changed since it was opened.
+- Links: renaming handles notes with a properties block and imported file names, leaves escaped links, addresses and comments as typed, and Undo no longer takes away words typed since.
+- Links: picking a [[ suggestion with Enter closes the menu; the next Enter wrote a second, wrong link.
+- Links: "Referenced by" lists the notes that link to a note, not only the ones that name it.
+- Links: Link to another note no longer lists the note itself.
+- Links: a link to something in the bin offers Restore, and while private notes are locked a link that finds nothing says they were not looked through.
+- Links: renaming a document, board or map offers to rewrite the [[links]] to it, and renaming a note now rewrites them in documents too, with one Undo.
+- Links: a rename never writes a private name elsewhere, or a new name that a link cannot hold or something else already has, and says why.
+- Links: a rename rewrites only the links that read as that item, leaves code, private notes and board text boxes as written (and says so), and matches accented names in any case.
+- Links: the rewrite and its Undo are each one step, all or nothing (2,000 notes in about 6 seconds).
+- Links: making one mind map private no longer breaks Connections and "Referenced by" for every note.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ask, question_cues
+from tessellate.ai import note_rank, question_cues
 from tessellate.core.lazyre import lazy_compile
 
 #: The person asks past what they attached.
@@ -27,7 +27,7 @@ def only(question: str, texts: list[str]) -> bool:
     text = " ".join((question or "").split())
     if _WIDER.search(text):
         return False
-    terms = composer_ask.subject_terms(text)
+    terms = note_rank.asked_about(text)
     if not terms or _IT.search(text):
         return True
     held = question_cues.stems(" ".join(texts)) | {word.lower() for word in re.findall(r"\w+", " ".join(texts))}

@@ -173,8 +173,8 @@ MID_TOPICS: list[dict] = [
             "to. The Graph draws them; a note's popup there has Link to… and Suggest links. A note's menu also has Copy wiki "
             "link (a [[link]] for another note) and Copy app link (an address "
             "that opens the note). Delete the [[name]] and its link "
-            "goes with it; rename a note and a toast offers to rename the "
-            "[[links]] other notes have to it. A note's Connections show the "
+            "goes with it; a rename offers to update "
+            "[[links]] (not in code). A binned link offers Restore. A note's Connections show the "
             'sentence each linking note says it in, and "Mentioned, not '
             'linked" with a Link button (greyed out, with the reason, for a '
             "note whose opening line has a square bracket). Suggestions (Find links to add on the "

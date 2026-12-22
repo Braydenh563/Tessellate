@@ -236,6 +236,7 @@
         const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: got.title }) });
         await refreshBoardList(board);
         wbBoardPutStep(`Renamed the board to \u201c${board.title}\u201d`, boardId, { title: current }, { title: board.title });
+        offerWikiRename(boardId, { renamed_from: current });
       } catch (err) {
         toast(err.message || voiceLine("failed", "rename that board"), true);
       }

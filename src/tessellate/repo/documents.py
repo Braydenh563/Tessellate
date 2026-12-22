@@ -31,6 +31,7 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.repo import NotFound
+from tessellate.repo.references import like_part
 
 logger = logging.getLogger(__name__)
 
@@ -336,6 +337,40 @@ def created_days(session: Session, in_range: Callable) -> list[datetime]:
     ).all()]
 
 # --- history ---------------------------------------------------------------------
+
+
+def titled(session: Session, name: str, *, deleted: bool = False) -> list[Document]:
+    """Non-private documents called `name` (casefolded), live or in the bin."""
+    from tessellate.entry.bin import including_binned
+
+    where = Document.deleted_at.is_not(None) if deleted else Document.deleted_at.is_(None)
+    query = (
+        select(Document)
+        .where(where, Document.is_private.is_(False), Document.title.ilike(f"%{like_part(name)}%", escape=LIKE_ESCAPE))
+        .order_by(Document.id)
+    )
+    with including_binned(session):
+        rows = list(session.scalars(query))
+    return [row for row in rows if (row.title or "").strip().lower() == name]
+
+
+def writing(session: Session, like: str) -> list[Document]:
+    """Every document that is neither binned nor private (shelved ones too) whose text matches."""
+    return list(session.scalars(
+        select(Document).where(
+            Document.deleted_at.is_(None), Document.is_private.is_(False),
+            Document.content.ilike(like, escape=LIKE_ESCAPE),
+        ).order_by(Document.id)
+    ))
+
+
+def sealed(session: Session) -> list[Document]:
+    """Private documents that are not in the bin."""
+    return list(session.scalars(select(Document).where(Document.deleted_at.is_(None), Document.is_private.is_(True))))
+
+
+def has_private(session: Session) -> bool:
+    return session.scalar(select(Document.id).where(Document.is_private.is_(True)).limit(1)) is not None
 
 
 #: A save that removes this much of the text is never folded away: at least

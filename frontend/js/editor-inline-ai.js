@@ -9,6 +9,46 @@
 // notes from typos is precisely the failure mode this app's autonomous agent
 // is deliberately conservative about, and a notebook that grows notes you did
 // not ask for is worse than one that makes you click twice.
+//: A private note answers to its own name while the vault is open; locked, its text is a placeholder and nothing matches.
+function wikiPrivateTarget(name) {
+  const needle = String(wikiLinkTarget(name) || "").trim().toLowerCase();
+  if (vaultOpen === false || !needle || typeof allEntries === "undefined") return null;
+  return allEntries.find((e) => e.is_private && !e.is_board && wikiForms(e, needle.length).title.startsWith(needle)) || null;
+}
+
+//: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
+//: its name, so the screen never says whether a private note has it (audit 1222 b1).
+function appendMissingLinkChip(element, name) {
+  if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
+  const locked = vaultOpen === false && typeof allEntries !== "undefined" && allEntries.some((e) => e.is_private);
+  element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
+}
+
+//: A target in the bin is restored rather than made twice (audit 1222 c1). True when the person was answered here.
+async function offerBinnedWikiTarget(found) {
+  const { kind, id, title } = found;
+  const choice = await editorChoiceDialog(`“${title}” is in the bin.\n\nRestore it, and this link will resolve to it.`, [
+    { value: "restore", label: "Restore", title: "Take it out of the bin" },
+    { value: "new", label: "Create a new one", title: "Leave that one in the bin" },
+  ]);
+  if (choice !== "restore") return choice !== "new";
+  try {
+    const settle = async (path, method) => {
+      await api(path, { method });
+      if (kind === "note") await refreshEntries([id]);
+      else if (kind === "board") await loadMapBoardIndex(true);
+      else editorDocumentCache = null;
+    };
+    const restore = () => settle(`/bin/${kind}/${id}/restore`, "POST");
+    await restore();
+    offerUndo(`Restored “${title}”`, voiceLine("done", `Restored “${title}”`), () => settle(`/${kind === "document" ? "documents" : "entries"}/${id}`, "DELETE"), restore);
+    ({ note: flashEntry, board: openWhiteboardBoard, document: openDocument })[kind](id);
+  } catch (error) {
+    toast(error.message || voiceLine("failed", "restore that"), true);
+  }
+  return true;
+}
+
 async function offerToCreateWikiTarget(name) {
   //: A board reference keeps its bar (it is read just below); any other link
   //: offers to create the note its target names, not `Target|Shown`.
@@ -27,14 +67,26 @@ async function offerToCreateWikiTarget(name) {
     return;
   }
 
+  const hidden = wikiPrivateTarget(wanted);
+  if (hidden) return flashEntry(hidden.id);
+  const found = await apiJson(`/entries/wiki/missing?name=${encodeURIComponent(wanted)}`, { silent: true }).catch(() => null);
+  if (found?.binned && (await offerBinnedWikiTarget(found.binned))) return;
+  const make = [
+    { value: "note", label: "Create note", title: `Start a note beginning "${wanted}"` },
+    { value: "document", label: "Create document", title: `Start a document titled "${wanted}"` },
+  ];
   const choice = await editorChoiceDialog(
-    `Nothing called “${wanted}” exists yet.\n\nCreate it, and this link will resolve to it.`,
-    [
-      { value: "note", label: "Create note", title: `Start a note beginning "${wanted}"` },
-      { value: "document", label: "Create document", title: `Start a document titled "${wanted}"` },
-    ]
+    found?.unchecked
+      ? `No open note or document is called “${wanted}”.\n\nPrivate notes are locked, so they were not looked through.`
+      : `Nothing called “${wanted}” exists yet.\n\nCreate it, and this link will resolve to it.`,
+    found?.unchecked ? [{ value: "unlock", label: "Unlock private notes", title: "Enter your password and follow the link" }, ...make] : make
   );
   if (!choice) return;
+  if (choice === "unlock") {
+    if (!(await ensureVaultOpen())) return;
+    await loadEntries().catch(() => {});
+    return offerToCreateWikiTarget(name);
+  }
 
   try {
     if (choice === "note") {

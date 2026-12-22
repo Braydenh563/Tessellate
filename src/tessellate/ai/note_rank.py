@@ -40,24 +40,30 @@ def _content(note: Any) -> str:
     return str(getattr(note, "content", "") or "")
 
 
+def asked_about(question: str) -> list[str]:
+    """The words the request is about, as typed, without the asking words."""
+    from tessellate.ai import composer_ask  # the defining module: `composer` re-exports it and reads this module back
+
+    return composer_ask.subject_terms(question)
+
+
 def subject(question: str) -> list[str]:
     """The words the request is about, as typed, lower-cased: its subject
     terms without the framing words ("open", "main", "notes")."""
-    from tessellate.ai import composer_ask  # the defining module: `composer` re-exports it and reads this module back
-
     #: composer_lists.clean, inline: importing it closes a cycle through the plan.
     text = " ".join((question or "").split()).lstrip("\\/'\"` ").rstrip("\\/'\"` ")
-    terms = composer_ask.subject_terms(text)
+    terms = asked_about(text)
     kept = [t.lower() for t in terms if t.lower() not in _FRAME]
     return kept[:_MAX_TERMS]
 
 
 def stems_of(text: str) -> list[str]:
     """The stems of a request's subject words, as `key` takes them."""
-    return _stems(subject(text))
+    return word_keys(subject(text))
 
 
-def _stems(words: list[str]) -> list[str]:
+def word_keys(words: list[str]) -> list[str]:
+    """The key each word is matched on."""
     from tessellate.ai import composer_ask
 
     return [composer_ask._stem(w) for w in words]  # noqa: SLF001  # the composer's own stemmer (defined in composer_ask), so both read words alike
@@ -87,9 +93,9 @@ def key(note: Any, subject_words: list[str], stems: list[str]) -> tuple[int, int
 
     content = _content(note)
     title = composer_read._title(content)[0]  # noqa: SLF001
-    title_stems = _stems([w.lower() for w in re.findall(r"[A-Za-z0-9']+", title)])
+    title_stems = word_keys([w.lower() for w in re.findall(r"[A-Za-z0-9']+", title)])
     wanted = set(stems)
-    if wanted and set(title_stems) - {_stems(["note"])[0]} == wanted:
+    if wanted and set(title_stems) - {word_keys(["note"])[0]} == wanted:
         return 0, 0
     if _defines(subject_words, content):
         return 1, 0
@@ -131,7 +137,7 @@ def lead_by(items: list, question: str, note_of: Any = lambda x: x) -> list:
     words = subject(question)
     if not words or len(items) < 2:
         return list(items)
-    stems = _stems(words)
+    stems = word_keys(words)
     keyed = [(key(note_of(it), words, stems), i, it) for i, it in enumerate(items)]
     #: Among notes whose titles hold the subject alike ("Lisbon dinner", "Lisbon trip"), the fuller note is the one
     #: about it: a one-line reminder does not out-lead it by being newer (W7 B1). A "latest" ask keeps recency first.
