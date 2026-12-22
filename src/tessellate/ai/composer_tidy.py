@@ -21,11 +21,13 @@ import re
 
 from tessellate.core import sentence_end
 
-#: Fillers: dropped wherever they stand as words of their own.
+#: Fillers: dropped wherever they stand as words of their own, but not after a
+#: "not" ("not very good" is not "not good"). "Definitely" and "totally" say how
+#: sure or how much, so they stay.
 _FILLERS = re.compile(
-    r"\b(?:basically|actually|literally|really|very|just|kind of|sort of|you know|i mean|"
+    r"(?<!\bnot )(?<!n['’]t )\b(?:basically|actually|literally|really|very|just|kind of|sort of|you know|i mean|"
     r"at the end of the day|needless to say|it goes without saying that|to be honest|honestly|obviously|"
-    r"quite|pretty much|simply|totally|definitely)\b,?\s*",
+    r"quite|pretty much|simply)\b,?\s*",
     re.I,
 )
 
@@ -107,20 +109,8 @@ _DAY_MONTH = re.compile(r"(?<=\d )(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec
 #: Names that are as often a word: never capitalised on sight.
 _WORD_NAMES = frozenset("will may mark rose bill grace hope april june art rob pat frank dawn joy miles guy jack sue max sunny".split())
 
-#: A contraction typed without its apostrophe. "ill", "well", "its", "were"
-#: and "id" are words of their own and are never touched.
-_APOSTROPHES = {
-    "dont": "don't", "doesnt": "doesn't", "didnt": "didn't", "isnt": "isn't", "arent": "aren't", "wasnt": "wasn't",
-    "werent": "weren't", "cant": "can't", "wont": "won't", "couldnt": "couldn't", "wouldnt": "wouldn't",
-    "shouldnt": "shouldn't", "havent": "haven't", "hasnt": "hasn't", "hadnt": "hadn't", "im": "I'm", "ive": "I've",
-    "youre": "you're", "theyre": "they're", "thats": "that's", "whats": "what's", "theres": "there's",
-    "youve": "you've", "weve": "we've", "theyve": "they've", "youll": "you'll", "theyll": "they'll",
-    "mustnt": "mustn't", "neednt": "needn't", "aint": "ain't", "itll": "it'll", "thatll": "that'll",
-    "wholl": "who'll", "heres": "here's", "whos": "who's", "wouldve": "would've", "couldve": "could've",
-    "shouldve": "should've", "mightve": "might've", "mustve": "must've", "youd": "you'd", "theyd": "they'd",
-}
-_APOSTROPHE_RE = re.compile(r"(?<![\w'])(" + "|".join(_APOSTROPHES) + r")(?![\w'])", re.I)
-_DOUBLED = re.compile(r"\b(\w{2,})(\s+\1\b)+", re.I)
+#: A word typed twice, but for the two that are right that way ("she had had enough").
+_DOUBLED = re.compile(r"\b(?!(?:had|that)\b)(\w{2,})(\s+\1\b)+", re.I)
 #: A code fence and what is inside it is never touched.
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _BULLET = re.compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?)(\S.*)$")
@@ -174,11 +164,16 @@ def same(a: str, b: str) -> bool:
 
 
 def _fix_line(line: str) -> str:
+    from tessellate.ai import proofread
+
+    return proofread.around(proofread.QUOTED_RE, line, _fix_words)
+
+
+def _fix_words(line: str) -> str:
     line = _SHORT_RE.sub(lambda m: _like(m.group(1), _SHORT[m.group(1).lower()]), line)
     line = _NAME_RE.sub(lambda m: m.group(1).capitalize(), line)
     line = _CALENDAR.sub(lambda m: m.group(1).capitalize(), line)
     line = _DAY_MONTH.sub(lambda m: m.group(1).capitalize(), line)
-    line = _APOSTROPHE_RE.sub(lambda m: _like(m.group(1), _APOSTROPHES[m.group(1).lower()]), line)
     return _DOUBLED.sub(lambda m: m.group(1), line)
 
 
@@ -241,17 +236,23 @@ def tidy(text: str) -> str:
 
 def formally(text: str) -> str:
     """`tidy`, with contractions spelled out and slang swapped for the word a
-    formal reader expects, fillers and wordy phrases out."""
+    formal reader expects, fillers and wordy phrases out; quotes as typed."""
+    from tessellate.ai import proofread
+
     out: list[str] = []
     for code, lines in _segments(tidy(text)):
         for line in lines:
             if code or _HEADING.match(line) or not line.strip():
                 out.append(line)
                 continue
-            line = _CONTRACTION_RE.sub(lambda m: _like(m.group(1), _CONTRACTIONS[m.group(1).lower()]), line)
-            line = _SLANG_RE.sub(lambda m: _like(m.group(1), _SLANG[m.group(1).lower()]), line)
-            out.append(_formal_line(line))
+            out.append(proofread.around(proofread.QUOTED_RE, line, _formal_words))
     return "\n".join(out)
+
+
+def _formal_words(line: str) -> str:
+    line = _CONTRACTION_RE.sub(lambda m: _like(m.group(1), _CONTRACTIONS[m.group(1).lower()]), line)
+    line = _SLANG_RE.sub(lambda m: _like(m.group(1), _SLANG[m.group(1).lower()]), line)
+    return _formal_line(line)
 
 
 def _formal_line(line: str) -> str:

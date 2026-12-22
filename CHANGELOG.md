@@ -3,13 +3,14 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
-- Improve writing opens on an empty note, and both your text and the suggestion can be edited. Changes are marked with a button to leave each one out; ask for something different, step back to an earlier version, copy, insert below, or use it. Undo and Ctrl+Z take it back in one step, and only the selected part is changed when something is selected. Rewrite and Custom say they need a model before you start.
-- Dialogs: the space under a dialog's heading is the same everywhere, and mode strips share one shape.
-- Make concise works with no model: wordy phrases to short ones, fillers and doubled words out, with names, numbers, quotes, links and code left alone. The document editor's Tighten uses the same rules, so it no longer cuts "just" or "kind of" where they mean something.
 below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Improve writing opens on an empty note, and both your text and the suggestion can be edited. Changes are marked with a button to leave each one out; ask for something different, step back to an earlier version, copy, insert below, or use it. Undo and Ctrl+Z take it back in one step, and only the selected part is changed when something is selected. Rewrite and Custom say they need a model before you start.
+- Improve writing, after a blind test: words in quotes are never changed (Proofread, "more formal"); Proofread takes out a doubled word, puts back a missing apostrophe, reads "could of" as "could have" and mends "a" to "an" before a word it put right; "more formal" keeps "definitely" and never drops a word after "not"; Insert below goes after the whole paragraph; a long paragraph shows each change on its own (25,000 characters, 1,200 changes, was one); a note changed meanwhile can be read again in the panel; typing after leaving a change out starts a new version, so Previous still has it.
+- Dialogs: the space under a dialog's heading is the same everywhere, and mode strips share one shape.
+- Make concise works with no model: wordy phrases to short ones, fillers and doubled words out, with names, numbers, quotes, links and code left alone. The document editor's Tighten uses the same rules, so it no longer cuts "just" or "kind of" where they mean something.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.

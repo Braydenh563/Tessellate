@@ -14,15 +14,14 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_tidy
+from tessellate.ai import composer_tidy, proofread
 
 #: Returned as typed: code, `$maths$`, links of each kind, addresses, tags and
 #: anything in quotes. Every run is bounded so a long line stays linear.
 _KEPT = re.compile(
-    "\ue000|"
     r"`[^`\n]{0,500}`|\$[^$\n]{1,200}\$|!?\[\[[^\]\n]{0,200}\]\]|!?\[[^\]\n]{0,200}\]\([^)\n]{0,500}\)|<[^>\n]{1,200}>|"
     r"https?://\S+|(?<!\S)\S{1,100}@\S{1,255}|(?<!\w)#\w+|"
-    r"\"[^\"\n]{1,500}\"|“[^”\n]{1,500}”|‘[^’\n]{1,500}’(?!\w)|(?<!\w)'[^'\n]{1,500}'(?!\w)"
+    rf"{proofread.QUOTED}|" r"‘[^’\n]{1,500}’(?!\w)|(?<!\w)'[^'\n]{1,500}'(?!\w)"
 )
 _AS_TYPED_LINE = re.compile(r"^\s{0,3}(?:#{1,6}\s|>|\||\$\$)")
 
@@ -87,9 +86,6 @@ _DROPPED = re.compile(
     rf"{_JUST}|(?<!\d )(?<!\d)\b(?:um+|uh+|erm)\b,? ",
     re.I,
 )
-#: Short words typed twice. Not "had had", "that that", "is is", "in in",
-#: "her her" or "will will", which are each right somewhere.
-_TWICE = re.compile(r"\b(the|an?|and|or|of|to|at|for|with|my|our|your|this|we|they|by|from|if|but|because|when|very|really)((?: \1)+)\b", re.I)
 _MARKER = re.compile(r"^\s*(?:(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?)?[*_]{0,3}")
 
 
@@ -117,14 +113,6 @@ _SAFE_RE = re.compile(composer_tidy._NOT_AFTER + r"\b(?:" + "|".join(re.escape(p
 _COMPILED = tuple((re.compile((r"\b" if p[0] != "(" else "") + p + ("" if p.endswith((")", " ")) else r"\b"), re.I), made) for p, made in _RULES)
 
 
-def _undoubled(text: str) -> str:
-    def once(m: re.Match) -> str:
-        typed = m.group(1)
-        return typed if m.group(2).islower() and (typed.islower() or _starts(text, m.start())) else m.group(0)
-
-    return _TWICE.sub(once, text)
-
-
 def _dropped(text: str) -> str:
     out, at, raise_next = [], 0, False
     for m in _DROPPED.finditer(text):
@@ -144,21 +132,16 @@ def _unpadded(m: re.Match) -> str:
 
 
 def _concise_line(line: str) -> str:
-    kept: list[str] = []
-
-    def hold(m: re.Match) -> str:
-        kept.append(m.group(0))
-        return "\ue000"
-
     marker = _MARKER.match(line).group(0)
-    text = _KEPT.sub(hold, line[len(marker) :])
-    text = _dropped(_ASIDE.sub(" ", _undoubled(text)))
+    return marker + proofread.around(_KEPT, line[len(marker) :], _concise_words)
+
+
+def _concise_words(text: str) -> str:
+    text = _dropped(_ASIDE.sub(" ", proofread.undoubled(text, stressed=True)))
     text = _swap(_SAFE_RE, lambda m: _SAFE[m.group(0).lower()], composer_tidy.quantified(text))
     for pattern, made in _COMPILED:
         text = _swap(pattern, lambda m, made=made: m.expand(made), text)
-    text = _swap(_PLEONASMS, _unpadded, text)
-    held = iter(kept)
-    return marker + re.sub("\ue000", lambda _m: next(held), text)
+    return _swap(_PLEONASMS, _unpadded, text)
 
 
 def concise(text: str) -> str:
@@ -172,7 +155,7 @@ def concise(text: str) -> str:
 def said(before: str, after: str) -> str:
     """One line on what went, for the sheet that shows it."""
     if before == after:
-        return "Atlas read it through and found nothing to cut. Rewording needs a model."
+        return "Atlas read it through and found nothing to cut. Proofread mends spelling; rewording needs a model."
     cut = max(0, len(before.split()) - len(after.split()))
     how = "one word" if cut == 1 else f"{cut} words" if cut else "a few letters"
-    return f"Atlas cut {how} with no model: wordy phrases, fillers and doubled words."
+    return f"Atlas cut {how} with no model: wordy phrases, fillers and doubled words. Proofread mends spelling."

@@ -156,7 +156,8 @@
   white-space: normal;
 }
 
-#improve-setup {
+#improve-setup,
+#improve-reread {
   align-self: flex-start;
 }
 

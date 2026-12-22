@@ -4,8 +4,9 @@ actions if the composer does them when the ai isnt available").
 
 What the app can do itself, and only that: misspelt words read as the word
 they are near (`spelling.fix`, the speller the composer reads questions
-with), a lone "i" as "I", the first letter of each sentence raised, runs of
-spaces closed and a space put after a comma or full stop typed without one.
+with), a missing apostrophe, a short word typed twice, "could of", the "a"
+before a word that was put right, a lone "i" as "I", the first letter of each sentence raised, runs of
+spaces closed and a space put after a comma or full stop typed without one. Words in quotes are somebody's, and stay as typed.
 It never rewords, reorders or shortens: that is writing, and writing needs a
 model, which the Improve sheet says. The result says what it changed, so the
 before and after the sheet shows are honest about who did it.
@@ -25,13 +26,74 @@ _SPACES = re.compile(r"[ \t]{2,}")
 _TIGHT = re.compile(r"(?<=[a-z])([,.])(?=[A-Za-z]{2,})")
 #: Kept as typed: a URL, an address, code, a tag or a [[link]]. The runs are
 #: bounded so a long line of one repeated character stays linear (CodeQL).
-_UNTOUCHED = re.compile(r"(https?://\S+|\S{1,100}@\S{1,255}|`[^`]{0,500}`|#\w+|\[\[[^\]]{0,200}\]\])")
+#: The same for a quotation, in straight or curly double quotes on one line.
+QUOTED = r"\"[^\"\n]{1,500}\"|“[^”\n]{1,500}”"
+QUOTED_RE = re.compile(QUOTED)
+_UNTOUCHED = re.compile(rf"(https?://\S+|\S{{1,100}}@\S{{1,255}}|`[^`]{{0,500}}`|#\w+|\[\[[^\]]{{0,200}}\]\]|{QUOTED})")
+
+#: A contraction typed without its apostrophe. "ill", "well", "its", "were"
+#: and "id" are words of their own and are never touched.
+_APOSTROPHES = {
+    "dont": "don't", "doesnt": "doesn't", "didnt": "didn't", "isnt": "isn't", "arent": "aren't", "wasnt": "wasn't",
+    "werent": "weren't", "cant": "can't", "wont": "won't", "couldnt": "couldn't", "wouldnt": "wouldn't",
+    "shouldnt": "shouldn't", "havent": "haven't", "hasnt": "hasn't", "hadnt": "hadn't", "im": "I'm", "ive": "I've",
+    "youre": "you're", "theyre": "they're", "thats": "that's", "whats": "what's", "theres": "there's",
+    "youve": "you've", "weve": "we've", "theyve": "they've", "youll": "you'll", "theyll": "they'll",
+    "mustnt": "mustn't", "neednt": "needn't", "aint": "ain't", "itll": "it'll", "thatll": "that'll",
+    "wholl": "who'll", "heres": "here's", "whos": "who's", "wouldve": "would've", "couldve": "could've",
+    "shouldve": "should've", "mightve": "might've", "mustve": "must've", "youd": "you'd", "theyd": "they'd",
+}
+_APOSTROPHE_RE = re.compile(r"(?<![\w'])(" + "|".join(_APOSTROPHES) + r")(?![\w'])", re.I)
+#: Short words typed twice. Not "had had", "that that", "is is", "in in",
+#: "her her" or "will will", which are each right somewhere.
+_TWICE = r"the|an?|and|or|of|to|at|for|with|my|our|your|this|we|they|by|from|if|but|because|when"
+_TWICE_RE = re.compile(rf"\b({_TWICE})((?: \1)+)\b", re.I)
+#: "Very very" is a way of speaking: only a pass that shortens takes one out.
+_TWICE_OR_STRESSED_RE = re.compile(rf"\b({_TWICE}|very|really)((?: \1)+)\b", re.I)
+#: "Could of gone": only before a verb's past form, so "could of course" stays.
+_COULD_OF = re.compile(
+    r"\b((?:could|would|should|might|must)(?:n['’]t)?) of(?= (?:been|gone|done|had|made|seen|known|taken|got|given|come|said|told|"
+    r"thought|found|left|kept|brought|written|met|put|lost|paid|sent|spent|sold|won|eaten|fallen|driven|chosen|broken|spoken|felt|held|"
+    r"heard|built|bought|caught|taught|become|forgotten|stolen|thrown|worn|slept|[a-z]{2,15}ed)\b)",
+    re.I,
+)
+
+
+def around(kept: re.Pattern, text: str, change) -> str:  # noqa: ANN001
+    """`change(text)` with every match of `kept` out of its reach."""
+    held: list[str] = []
+
+    def hold(m: re.Match) -> str:
+        held.append(m.group(0))
+        return "\ue000"
+
+    out = change(re.sub(rf"\ue000|{kept.pattern}", hold, text, flags=kept.flags))
+    back = iter(held)
+    return re.sub("\ue000", lambda _m: next(back), out)
+
+
+def _sentence_opens(text: str, at: int) -> bool:
+    return not text[:at].strip(" *_") or bool(re.search(r"[.!?:\n][\s*_]{0,8}$", text[max(0, at - 10) : at]))
+
+
+def undoubled(text: str, stressed: bool = False) -> str:
+    """A short word typed twice, once; a name ("The The") is left."""
+
+    def once(m: re.Match) -> str:
+        typed = m.group(1)
+        return typed if m.group(2).islower() and (typed.islower() or _sentence_opens(text, m.start())) else m.group(0)
+
+    return (_TWICE_OR_STRESSED_RE if stressed else _TWICE_RE).sub(once, text)
 
 
 #: How much of a note is proofread: the speller costs about 0.4 ms a
 #: character, so a 40,000-character note took 14 to 21 s. The rest of a longer
 #: note is returned as typed, and the result says so (`said`).
 PROOFREAD_CHARS = 4000
+
+
+#: What `changes` holds for a word that was typed twice.
+DOUBLED = ("doubled word", "")
 
 
 def covered(text: str) -> int:
@@ -62,7 +124,7 @@ def _proofread_head(text: str, known) -> tuple[str, list[tuple[str, str]]]:  # n
     for n, piece in enumerate(pieces):
         out.append(piece if n % 2 else _proofread_plain(piece, known, changes))
     said = "".join(out)
-    raised = _SENTENCE_START.sub(lambda m: m.group(1) + m.group(2).upper(), said)
+    raised = around(_UNTOUCHED, said, lambda held: _SENTENCE_START.sub(lambda m: m.group(1) + m.group(2).upper(), held))
     if raised != said:
         changes.append(("sentence starts", "capitals"))
     return raised, changes
@@ -77,6 +139,11 @@ def _proofread_plain(text: str, known, changes: list) -> str:  # noqa: ANN001
 
     text = _SPACES.sub(" ", text)
     text = _TIGHT.sub(r"\1 ", text)
+    text = _swapped(_APOSTROPHE_RE, lambda m: _APOSTROPHES[m.group(1).lower()], text, changes)
+    text = _swapped(_COULD_OF, lambda m: f"{m.group(1)} have", text, changes)
+    once = undoubled(text)
+    changes.extend([DOUBLED] * (len(text.split()) - len(once.split())))
+    text = once
     for line in text.split("\n"):
         fixed: list[tuple[str, str]] = []
         question_noise.repair(line, fixed=fixed, known=known)
@@ -87,7 +154,7 @@ def _proofread_plain(text: str, known, changes: list) -> str:  # noqa: ANN001
             made = made[:1].upper() + made[1:] if typed[:1].isupper() else made
             replaced = re.sub(rf"(?<![\w']){re.escape(typed)}(?![\w'])", made, text, count=1)
             if replaced != text:
-                text = replaced
+                text = _with_its_article(replaced, made)
                 changes.append((typed, made))
     named = recognise_questions.capitalise_names(text)
     if named != text:
@@ -96,6 +163,28 @@ def _proofread_plain(text: str, known, changes: list) -> str:  # noqa: ANN001
     if fixed_i != named:
         changes.append(("i", "I"))
     return fixed_i
+
+
+def _swapped(pattern: re.Pattern, made, text: str, changes: list) -> str:  # noqa: ANN001
+    def put(m: re.Match) -> str:
+        typed, new = m.group(0), made(m)
+        new = new[:1].upper() + new[1:] if typed[:1].isupper() else new
+        changes.append((typed, new))
+        return new
+
+    return pattern.sub(put, text)
+
+
+def _with_its_article(text: str, made: str) -> str:
+    """"A oppinion" put right is "an opinion"."""
+    found = re.search(rf"\b(an?) (?={re.escape(made)}(?![\w']))", text, re.I)
+    if not found:
+        return text
+    from tessellate.ai import realise
+
+    right = realise.with_article(made.lower()).split(" ", 1)[0]
+    right = right.capitalize() if found.group(1)[:1].isupper() else right
+    return text[: found.start(1)] + right + text[found.end(1) :]
 
 
 _MODALS = ("should", "could", "would", "will", "might", "must", "shall")
@@ -130,13 +219,18 @@ def _only_the_start(read: int, whole: int) -> str:
 
 
 def _said(changes: list[tuple[str, str]]) -> str:
-    words = [(a, b) for a, b in changes if a not in ("sentence starts", "i", "day names")]
+    capitals = ("sentence starts", "i", "day names")
+    words = [(a, b) for a, b in changes if a not in capitals and (a, b) != DOUBLED]
+    twice = changes.count(DOUBLED)
     if not changes:
         return "Atlas read it through and found nothing to change. Rewording needs a model."
     parts = []
     if words:
-        shown = ", ".join(f"“{a}” to “{b}”" for a, b in words[:4])
+        shown = ", ".join(f"“{a}” to “{b}”" for a, b in words[:4]) + (f" and {len(words) - 4} more" if len(words) > 4 else "")
         parts.append(f"put right {len(words)} spelling{'s' if len(words) != 1 else ''} ({shown})")
-    if any(a in ("sentence starts", "i", "day names") for a, _ in changes):
+    if twice:
+        parts.append(f"took out {twice} doubled word{'s' if twice != 1 else ''}")
+    if any(a in capitals for a, _ in changes):
         parts.append("raised the capitals")
-    return "Atlas " + " and ".join(parts) + ", with no model. Rewording needs one."
+    done = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+    return f"Atlas {done}, with no model. Rewording needs one."

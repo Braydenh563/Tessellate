@@ -40,7 +40,7 @@ def diff_source() -> str:
     assert start != -1, f"{BEGIN} marker is missing from documents-history.js"
     assert stop > start, f"{END} marker is missing or before {BEGIN}"
     words = DIFF_WORDS_JS.read_text(encoding="utf-8")
-    words = words[words.index("const DIFF_WORDS_MAX_CELLS") : words.index("// DIFF-WORDS-END")]
+    words = words[words.index("// DIFF-WORDS-START") : words.index("// DIFF-WORDS-END")]
     return text[start + len(BEGIN) : stop] + words
 
 
@@ -128,6 +128,25 @@ const shape = (ops) => ops.map((o) => o.op).join('');
   const stat = docDiffStat(ops);
   check('cap/a rewrite that shares nothing is all out then all in', stat.added === 60 && stat.removed === 60, JSON.stringify(stat));
   check('cap/applying it reproduces the newer text', docDiffApply(ops, docDiffHunks(ops), []) === b.join('\n'), '');
+}
+
+{
+  // One long paragraph with a small change in every sentence: it was one block struck out and one put in.
+  const before = [];
+  const after = [];
+  for (let i = 0; i < 400; i++) {
+    before.push(`In order to test ${i}, we we met Bob on 5 May at this point in time.`);
+    after.push(`To test ${i}, we met Bob on 5 May now.`);
+  }
+  const ops = docDiffWords(before.join(' '), after.join(' '));
+  const hunks = docDiffHunks(ops);
+  check('far/each change of a long paragraph stands alone', hunks.length >= 1000, String(hunks.length));
+  check('far/taking them all is the newer text', docDiffApply(ops, hunks, [], '') === after.join(' '), '');
+  check('far/leaving them all out is the older text', docDiffApply(ops, hunks, hunks.map((_, i) => i), '') === before.join(' '), '');
+  const lines = Array.from({ length: 5000 }, (_, i) => `a${i}`);
+  const other = lines.map((one) => `b${one}`);
+  const stat = docDiffStat(docDiffLines(lines.join('\n'), other.join('\n')));
+  check('far/two long texts that share nothing are all out, all in', stat.added === 5000 && stat.removed === 5000, JSON.stringify(stat));
 }
 
 // --- the same model over words, for prose (Improve writing) ---------------

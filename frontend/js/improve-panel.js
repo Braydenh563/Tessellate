@@ -57,8 +57,9 @@
     (text ? document.querySelector('input[name="improve-mode"]:checked') : $("improve-original")).focus();
   }
 
-  function improveSay(text, error = false, setup = false) {
-    $("improve-setup").classList.toggle("hidden", !setup);
+  //: `offer` is the one button under the line that gets the person past it: "setup" or "reread".
+  function improveSay(text, error = false, offer = "") {
+    for (const one of ["setup", "reread"]) $(`improve-${one}`).classList.toggle("hidden", offer !== one);
     setLabel($("improve-status"), text);
     $("improve-status").classList.toggle("error", error);
   }
@@ -130,12 +131,22 @@
     if (document.activeElement === document.body || document.activeElement?.disabled) $(by < 0 ? "improve-forward" : "improve-back").focus();
   }
 
+  function improveBranch() {
+    const now = version();
+    improve.versions.splice(improve.at + 1, Infinity, { ...now, text: $("improve-result").value, diff: null, used: false });
+    now.used = true; //: Its words live on in the new one, so closing asks about that alone.
+    improve.at += 1;
+    improveSync();
+  }
+
   //: Typing in either box: the version keeps what was typed, the marks follow when the typing pauses.
   function improveTyped(atOnce = false) {
     clearTimeout(typing);
     const now = version();
     if (!now) return;
     if (now.text !== $("improve-result").value) {
+      //: Typing over a version with changes left out starts a new one, so Previous still has them to put back.
+      if (now.diff?.skipped.size) return improveBranch();
       now.text = $("improve-result").value;
       now.used = false;
     }
@@ -166,7 +177,7 @@
     improveSync();
     const said = await improveRequest(run, { text, ask, custom, original })
       .then((body) => mine === improve && improveTake(body, text, ask ? before : null))
-      .catch((error) => mine === improve && (run.signal.aborted ? ["Stopped."] : [error.message, true, Boolean(ask) && !isPrivate() && aiIsOff(true)]));
+      .catch((error) => mine === improve && (run.signal.aborted ? ["Stopped."] : [error.message, true, ask && !isPrivate() && aiIsOff(true) ? "setup" : ""]));
     if (mine !== improve) return;
     mine.run = null;
     improveSay(...said);
@@ -205,6 +216,28 @@
     return [said];
   }
 
+  //: Below is after the whole paragraph: put inside one, the suggestion ran into the sentence that followed.
+  function improveBelowAt(whole, to) {
+    const gap = whole.slice(to).search(/\n[ \t]*\n/);
+    return gap < 0 ? Math.max(to, whole.trimEnd().length) : to + gap;
+  }
+
+  //: The note as it is now in "Your text", the same part of it when that part still stands once.
+  function improveReread() {
+    const surface = surfaceOf(improve.host);
+    const whole = String(surface.value || "");
+    const part = improve.whole.slice(improve.from, improve.to);
+    const found = part && whole.indexOf(part) === whole.lastIndexOf(part) && !$("improve-scope").classList.contains("hidden") ? whole.indexOf(part) : -1;
+    const range = found < 0 ? improveRange({ value: whole }) : { whole, from: found, to: found + part.length, part: true };
+    const text = whole.slice(range.from, range.to).trim();
+    Object.assign(improve, { whole, from: range.from, to: range.to, opened: text });
+    $("improve-original").value = text;
+    $("improve-scope").classList.toggle("hidden", !range.part);
+    improveSync();
+    improveSay(found < 0 ? "Your text is the note as it is now. Press Try again for a new suggestion." : "The part you chose has not changed, so you can use the suggestion.");
+    $(found < 0 ? "improve-start" : "improve-apply").focus();
+  }
+
   //: **Into the note as one step** (`editorPutUndoable`): Ctrl+Z in the note or the toast's Undo takes it back. A note
   //: that changed or closed since the panel opened is never written over.
   async function applyImprove(below = false) {
@@ -216,8 +249,8 @@
     //: Mounted first: a box that turns into the editor on its first focus would lose the step.
     const surface = (await mountNoteSurfaceNow(host)) || surfaceOf(host);
     const changed = String(surface.value) !== whole;
-    if (changed && !below) return improveSay("The note changed while this was open, so nothing was replaced. Copy the suggestion, or insert it below.", true);
-    const at = changed ? String(surface.value).length : to;
+    if (changed && !below) return improveSay("The note changed while this was open, so nothing was replaced. Read the note again, or insert the suggestion below.", true, "reread");
+    const at = changed ? String(surface.value).length : improveBelowAt(whole, to);
     if (now.ai) host.dataset.aiTouched = "1"; //: The save that follows is the person's and Atlas's (INBOX 446).
     closeImprove(true);
     if (below) editorPutUndoable(surface, at, at, `\n\n${now.text}`, "Improve writing", "Added the suggestion below.");
@@ -258,6 +291,7 @@
   press("improve-ask-go", askImprove);
   press("improve-apply", applyImprove);
   press("improve-below", () => applyImprove(true));
+  press("improve-reread", improveReread);
   press("improve-back", () => improveStep(-1));
   press("improve-forward", () => improveStep(1));
   for (const id of ["improve-need-setup", "improve-setup"]) press(id, async () => (await closeImprove()) && openSettingsModal("models"));

@@ -2,9 +2,6 @@
 // text. Loaded after it, by the first surface that shows proposed words beside a person's own (improve-panel.js).
 
 (() => {
-  //: Past this many pairs of words the texts are compared by the sentence.
-  const DIFF_WORDS_MAX_CELLS = 4000000;
-
   // DIFF-WORDS-START
   //: **The same model over words** (Improve writing): a note is often one long line, so a line diff of a proofread
   //: note is the whole note out and the whole note in. The parts keep their spaces, so `docDiffApply` joins them
@@ -16,12 +13,10 @@
     const a = words(before);
     const b = words(after);
     const size = (ops) => ops.reduce((n, entry) => n + (entry.op === " " ? entry.text.trim().length : 0), 0);
-    if (a.length * b.length <= DIFF_WORDS_MAX_CELLS) {
-      const ops = docDiffParts(a, b);
-      //: Counted as `size` counts, without the spaces: with them a short text with a few words cut read as rewritten.
-      const longer = Math.max(...[a, b].map((list) => list.join("").replace(/\s+/g, "").length));
-      if (size(ops) >= longer * 0.4 || !longer) return docDiffRuns(ops);
-    }
+    const ops = docDiffParts(a, b);
+    //: Counted as `size` counts, without the spaces: with them a short text with a few words cut read as rewritten.
+    const longer = Math.max(...[a, b].map((list) => list.join("").replace(/\s+/g, "").length));
+    if (size(ops) >= longer * 0.4 || !longer) return docDiffRuns(ops);
     return docDiffRuns(docDiffParts(sentences(before), sentences(after)));
   }
 
