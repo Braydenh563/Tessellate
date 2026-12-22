@@ -72,7 +72,8 @@ def test_a_note_moved_by_hand_is_not_a_new_note_to_the_tag_habit(client):
     ids = [_save(client, tags=["work"]).json()["id"] for _ in range(2)]
     for i in ids * 2:
         for category in ("Home", "Work"):
-            assert client.put(f"/entries/{i}", json={"category": category}).status_code == 200
+            moved = client.put(f"/entries/{i}", json={"category": category})
+            assert moved.status_code == 200
     assert _guess(client)["tags"] == ["work"]
 
 

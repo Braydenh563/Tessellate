@@ -71,7 +71,7 @@ def test_the_sheet_is_built_from_the_recipes():
         assert needed in js, needed
     assert ".style." not in js and "innerHTML" not in js
     css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
-    block = css[css.index(".kept-add {"):css.index(".contacts-list {")]
+    block = css[css.index(".kept-add {"):css.index("/* The contact book")]
     assert not re.search(r"(?<!599\.98)(?<!\d)\d+px", block.replace("max-width: 599.98px", ""))
     assert "--error" not in js and "success" not in js  # what was written, never whether it is good
 
