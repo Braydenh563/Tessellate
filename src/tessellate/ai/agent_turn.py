@@ -1118,9 +1118,10 @@ def exact_act_instead(session: Session, state: _TurnState, name: str, now) -> tu
     card** (L-chat-274, 1.5B: "Make a board called Launch" called add_board_shape, a frame, and its own
     card was parked; the registry reads create_mindmap kind board). A call whose tool is a step of that
     card keeps its own card; any other write call waits on the registry's, once. `now` is the plan clock."""
-    from tessellate.ai import act_registry
+    from tessellate.ai import act_registry, two_acts
 
-    if not state.asked or act_registry.proposer is None:
+    #: "tag it as urgent and pin it" is two acts: the registry reads one, so its card would replace the call for the other.
+    if not state.asked or act_registry.proposer is None or two_acts.split(state.asked):
         return None
     if state.act_card is None:
         card = {}
@@ -1224,17 +1225,18 @@ def _wrap_up_round(
 
 
 def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa: ANN001
-    """**A skill step that has what it came for answers** (owner's eval,
-    2026-11-29). Three get_note steps over two or three notes ran out of
-    rounds (Auto-tag, Link related, Summarise my week): the reads worked, then
-    a 3B kept reaching for the next step's tool (refused, not offered) or
-    repeating a read, none of which buys a round. After a round of only such
-    calls, once a call has worked, the tools are withdrawn so the next round
-    is the answer, and a limit reached that way is `stuck`, not cut off. An
-    argument error is not a dead end: its retry can still work."""
-    if not (loop.settle and state.done_calls) or state.progressed:
+    """**A turn that has what it came for answers** (owner's eval, 2026-11-29: a 3B kept reaching for the next
+    step's tool or repeating a read, and three get_note skill steps ran out of rounds). After a round of only
+    refused or repeated calls, once a call has worked, the tools are withdrawn so the next round is the answer,
+    and a limit reached that way is `stuck`, not cut off. An argument error is not a dead end: its retry can work.
+
+    An ordinary turn too (audit 2026-12-22): the same `list_notes` ran seven rounds to "I stopped after 7
+    rounds". One such round is enough for a question; an act gets a second, its write may still come."""
+    if state.progressed or not calls or not state.done_calls or state.dead_ends < len(calls):
+        loop.dead_rounds = 0
         return
-    if not calls or state.dead_ends < len(calls):
+    loop.dead_rounds += 1
+    if not loop.settle and loop.dead_rounds < 1 + toolwords.asks_change(state.asked):
         return
     loop.stuck = True
     if state.offered:
@@ -1242,7 +1244,7 @@ def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa:
         state.messages.append({"role": "user", "content": SETTLE_NUDGE})
 
 
-def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict):  # noqa: ANN001
+def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict | None):  # noqa: ANN001
     """**Stopped, not cut off** (`settle_round`): the last round was only
     repeats and refused calls after one that worked, so the step gets its
     answer round, and if it answers the runner judges it by its contract
@@ -1251,6 +1253,6 @@ def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _Tur
     if state.messages[-1].get("content") == SETTLE_NUDGE:
         state.messages.pop()
     wrapped = yield from _wrap_up_round(ollama, agent_model, mode, state, card, show_plan)
-    if wrapped.strip():
+    if wrapped.strip() and limit:  # an ordinary turn that answered has nothing to continue
         yield {**limit, "stuck": True}
     return bool(wrapped.strip())

@@ -465,6 +465,9 @@ class _Loop:
     settle: bool = False
     #: The last round was settled: out of rounds now is a step that had stopped, not one cut off.
     stuck: bool = False
+    stuck_before: bool = False  # and the round before it
+    #: How many rounds in a row were nothing but repeats and refused calls (`settle_round`).
+    dead_rounds: int = 0
 
 
 @dataclass
@@ -847,7 +850,7 @@ def _exhausted_events(
     # user type "carry on".
     limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes | set(state.parked))}  # a call waiting on its card is still what the run did (b96a94ce1 split it from ran_writes)
     over_budget = spend is not None and spend.exceeded()
-    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit)):
+    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit if loop.settle else None)):
         return
     yield limit
     wrapped = ""
@@ -1029,7 +1032,7 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     # where it buys the next round.
     turn.state.progressed = False
     turn.state.dead_ends, turn.state.round = 0, loop.round_number + 1
-    loop.stuck = False
+    loop.stuck_before, loop.stuck = loop.stuck, False
     return Step.STREAM
 
 
@@ -1062,7 +1065,11 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
         _prefetch_outbound(calls)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
         return Step.DONE
+    #: Asked to answer and still calling the same things: the next round would only do it again.
+    withdrawn = loop.stuck_before
     settle_round(state, loop, calls)
+    if withdrawn and loop.stuck:
+        return Step.EXHAUST
     if state.progressed and loop.allowance < loop.ceiling:
         # This round did something new, so the turn gets another one. The
         # cap that stops a runaway is still there: a round that repeats

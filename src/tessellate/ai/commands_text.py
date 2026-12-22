@@ -211,8 +211,14 @@ def _bare_target(text: str) -> dict | None:
     return {"about": phrase, "single": True, "bare": True}
 
 
+#: "urgent and pin it": the next thing to do, never a tag (it made #pin-it, audit 2026-12-22).
+_NEXT_ACT = re.compile(r"\b(?:(?:un)?(?:pin|star|tag|favou?rite|archive)|delete|remove|rename|open|move|link|export)\s+(?:it|them|this|that|those)\b", re.I)
+
+
 def _tags(text: str) -> list[str]:
     text = text.strip(" .,'\"")
+    if _NEXT_ACT.search(text):
+        return []
     if "#" in text:
         found = re.findall(r"#([\w][\w/-]{0,39})", text)
     else:
