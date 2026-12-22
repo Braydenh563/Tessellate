@@ -320,3 +320,21 @@ def test_a_loopback_caller_gets_no_fresh_guesses_by_naming_addresses(app, here, 
     monkeypatch.setenv("FORWARDED_ALLOW_IPS", "127.0.0.1")
     other = served.post("/auth/unlock", json={"password": PASSWORD}, headers={"X-Forwarded-For": "198.51.100.7"})
     assert other.status_code == 200, other.text
+
+
+def test_a_domain_named_in_settings_is_not_a_proxy_setting(app, here, monkeypatch):
+    """Review 2026-12-22: with an extra host name saved, each made-up address got
+    its own allowance again (20 wrong passwords, never 429)."""
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    from tessellate.core import netbind
+
+    monkeypatch.delenv("FORWARDED_ALLOW_IPS", raising=False)
+    monkeypatch.setattr(netbind, "_pref_hosts", frozenset({"notes.example.com"}))
+    monkeypatch.setenv("TESSELLATE_ALLOWED_HOSTS", "notes.example.com")
+    served = TestClient(ProxyHeadersMiddleware(app, trusted_hosts="127.0.0.1"), client=("127.0.0.1", 50000))
+    answers = [
+        served.post("/auth/unlock", json={"password": "wrong-password"}, headers={"X-Forwarded-For": f"203.0.113.{n}"})
+        for n in range(routes_auth._FAILURE_ALLOWANCE + 3)
+    ]
+    assert 429 in [a.status_code for a in answers], [a.status_code for a in answers]

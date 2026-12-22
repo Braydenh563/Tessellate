@@ -441,8 +441,9 @@ def _client_key(request: Request | None) -> str:
 
     uvicorn trusts `X-Forwarded-For` from a loopback peer by default, so any
     program here could name a fresh address per guess. An address it took from
-    the header has port 0: without a proxy set up (`FORWARDED_ALLOW_IPS`, or
-    the allowed host names) that caller is counted as this computer.
+    the header has port 0: without `FORWARDED_ALLOW_IPS`, the one setting that
+    names a proxy, that caller is counted as this computer. An allowed host
+    name is not one.
     """
     if request is None or request.client is None:
         return "unknown"
@@ -450,7 +451,6 @@ def _client_key(request: Request | None) -> str:
         request.client.port == 0
         and request.headers.get("x-forwarded-for")
         and not os.environ.get("FORWARDED_ALLOW_IPS")
-        and not netbind.extra_allowed_hosts()
     ):
         return "127.0.0.1"
     return request.client.host or "unknown"
