@@ -110,7 +110,9 @@ _SQL_WORKER = f"var ROW_CAP = {SQL_ROW_CAP};\n" + _asset("sql_worker.js")
 #: stop has the frame and the variables it was raised with. Watches and
 #: conditions are evaluated natively over the frame's values (read-only by
 #: intent); timers run as the interpreter's own tasks.
-_JS_DEBUG_WORKER = _asset("js_debug_worker.js")
+#: One line: it goes into the first line of a script, so the document's numbering holds.
+LOG_LIMIT = " ".join(line.strip() for line in _asset("log_limit.js").splitlines() if not line.startswith("//"))
+_JS_DEBUG_WORKER = LOG_LIMIT + "\nself.postMessage = mmLimit(postMessage.bind(self));\n" + _asset("js_debug_worker.js")
 
 #: The runner. **One protocol for every language** (DOCUMENTS_PLAN 23, D1):
 #: the app sends `{type: "run", mmRun, kind, source, path, stdin, tests,
@@ -140,7 +142,7 @@ _JS_DEBUG_WORKER = _asset("js_debug_worker.js")
 #:   was not a script). Everything it sends up carries the line's `mmEval`
 #:   until its `eval-done`, which holds the value as text.
 RUN_SANDBOX_HTML = _fill(
-    _asset("sandbox_page.html"), SQL_WORKER=_SQL_WORKER, CSS_SAMPLE=CSS_SAMPLE_HTML, JS_DEBUG=_JS_DEBUG_WORKER
+    _asset("sandbox_page.html"), SQL_WORKER=_SQL_WORKER, CSS_SAMPLE=CSS_SAMPLE_HTML, JS_DEBUG=_JS_DEBUG_WORKER, LOG_LIMIT=LOG_LIMIT
 )
 
 
@@ -227,7 +229,8 @@ PY_RUNNER = _asset("py_runner.py.txt")
 #: script, not the runtime's start-up.
 _PY_WORKER = (
     "const RUNNER = " + json.dumps(PY_RUNNER) + ";\n"
-    + f"const MAX_LINES = {MAX_LINES};\n"
+    + LOG_LIMIT
+    + "\n"
     + _asset("py_worker.js")
 )
 

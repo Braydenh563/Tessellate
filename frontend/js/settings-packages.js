@@ -681,12 +681,13 @@
     //: does. Both say where it comes from.
     const ok = await confirmDialog(
       extra.kind === "download"
-        ? `Install ${extra.label}?\n\n${extra.size}, downloaded once from ` +
+        ? `Install “${extra.label}”?\n\n${extra.size}, downloaded once from ` +
             `${extra.source} and checked against its pinned checksum. ` +
             "After that it works offline, with no restart."
-        : `Install ${extra.label}?\n\n${extra.size}. It is downloaded from ` +
+        : `Install “${extra.label}”?\n\n${extra.size}. It is downloaded from ` +
             "PyPI to this machine, and Tessellate needs a restart afterwards " +
-            "before the feature works."
+            "before the feature works.",
+      { confirmLabel: "Install", danger: false }
     );
     if (!ok) return;
     packagesPost(`/extras/${extra.id}/install`);

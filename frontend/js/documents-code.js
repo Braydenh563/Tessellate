@@ -269,7 +269,7 @@ async function docRunCode(options = {}) {
   const range = options.range || null;
   //: A file that asks for input (Python `input(`, JavaScript `prompt(`) with the box closed: open it, so the
   //: lines it reads have somewhere to be typed (the run still goes ahead).
-  if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "")}\\s*\\(`).test(doc.toString())) {
+  if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "").replace("prompt", "(?:prompt|confirm)")}\\s*\\(`).test(doc.toString())) {
     docRun.stdinWrap.classList.remove("hidden");
     docRun.stdinButton.setAttribute("aria-expanded", "true");
   }
@@ -342,7 +342,7 @@ async function docRunCode(options = {}) {
   docRunSelectFrame(runner);
   docRunSetStatus(prepared.page === "python" ? "Starting Python" : prepared.debug ? "Debugging" : "Running", true);
   docRunSend({ ...prepared.message, ...(prepared.debug ? { breaks: docDebugBreaks(), watches: DOC_DEBUG.watches.slice() } : {}), type: "run", mmRun: id });
-  docRunJobArm(id);
+  docRunJobArm(id, prepared);
   if (prepared.page === "python") {
     docRun.timer = setTimeout(() => {
       if (docRun && docRun.id === id && docRun.running) {
@@ -466,19 +466,19 @@ docRunCode.messages = {
 
   table(data) {
     docRunTable(Array.isArray(data.columns) ? data.columns : [], Array.isArray(data.rows) ? data.rows : [], Number(data.more) || 0, Number(data.line) || null);
-    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+    docRunFloodCheck();
   },
 
+  skip(data) { window.runTrimOutput?.(docRun, DOC_RUN_MAX_ROWS, Number(data.n) || 0); docRunFloodCheck(); },
   log(data) {
     docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null);
-    //: An uncaught error ends a script's top level as surely as its last line
-    //: does: the run is over, not still going for the timeout to find.
-    //: A still preview (a stylesheet, an SVG) that fails to read is over too.
+    //: An uncaught error ends a script's top level as surely as its last line does: the run is over, not still going for
+    //: the timeout to find. A still preview (a stylesheet, an SVG) that fails to read is over too.
     if (data.uncaught && docRun.running && (!docRun.dom.classList.contains("is-page") || ["css", "svg"].includes(docFileType().ext))) {
       clearTimeout(docRun.timer);
       docRunSetStatus("Stopped by an error.", false);
     }
-    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+    docRunFloodCheck();
   },
 };
 

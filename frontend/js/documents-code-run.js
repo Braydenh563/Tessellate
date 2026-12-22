@@ -166,6 +166,7 @@ function docConsoleMessage(data) {
     docRun.timer = setTimeout(() => docConsoleOvertime(seq, docConsoleLang()), DOC_RUN_TIMEOUT_MS);
     return;
   }
+  if (data.t === "skip") return void docRunRow("info", `${nounCount(Number(data.n) || 0, "line")} hidden`, null, log);
   if (data.t === "log") {
     docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null, log);
     return;
@@ -211,7 +212,7 @@ function docRunShowStdin(show) {
   docRun.stdinWrap.classList.toggle("hidden", !show);
   docRun.stdinButton.setAttribute("aria-expanded", String(show));
   docRun.view.requestMeasure();
-  if (show) docRun.stdin.focus();
+  if (show) docRunShowTab("output"), docRun.stdin.focus();
 }
 
 //: Preview live, remembered for every document (a preference, not a
@@ -287,8 +288,9 @@ function docRunJobCall(path, options) {
   });
 }
 
-function docRunJobArm(id) {
-  if (!docRun) return;
+function docRunJobArm(id, prepared) {
+  //: A preview on screen is not a background job.
+  if (!docRun || (prepared?.shows && !prepared.debug)) return;
   const run = docRun;
   docRunJobEnd(run);
   //: D38: the end of a job bumps `jobSeq`, so an answer that lands after the
@@ -385,8 +387,11 @@ function docRunRow(level, text, line, into = null, follow = true) {
     row.appendChild(link);
   }
   list.appendChild(row);
-  if (list === docRun.log) docRun.rows += 1;
-  if (follow) row.scrollIntoView({ block: "nearest" });
+  if (list !== docRun.log) return void (follow && row.scrollIntoView({ block: "nearest" }));
+  docRun.rows += 1;
+  window.runTrimOutput?.(docRun, DOC_RUN_MAX_ROWS);
+  //: Once a frame: scrolling to each of a flood's lines laid the panel out for each.
+  if (follow) docRun.view.requestMeasure({ key: docRun.log, read: () => null, write: () => docRun?.log.lastElementChild?.scrollIntoView({ block: "nearest" }) });
 }
 
 //: A statement's result (SQL, D5): a table row in the log, its cells as

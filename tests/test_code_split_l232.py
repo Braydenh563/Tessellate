@@ -62,7 +62,7 @@ def test_the_table_covers_every_message_a_worker_posts() -> None:
     #: `ready` is answered before the table, `eval-done` goes to the console by its `mmEval`.
     answered_elsewhere = {"ready", "eval-done"}
     #: Words other panels of the app post with their own `t` (the sandbox pages' DOM rows), not run messages.
-    run_words = {"status", "started", "input", "stop", "done", "idle", "test", "tests-done", "table", "log"}
+    run_words = {"status", "started", "input", "stop", "done", "idle", "test", "tests-done", "table", "log", "skip"}
     table = _table_keys()
     assert table == run_words
     unhandled = {w for w in posted if w in run_words | answered_elsewhere} - table - answered_elsewhere

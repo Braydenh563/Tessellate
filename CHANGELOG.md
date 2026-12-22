@@ -223,6 +223,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
 - Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
 - Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Code editor: JavaScript and TypeScript complete console, Math, JSON, document and the other standard names.
+- Packages: installing one asks with an Install button, not a red OK.
+- Code run: `alert()` prints and `confirm()` reads the Input box instead of stopping with a ReferenceError; the Input box shows on the Output tab only.
+- Code editor on a phone: the gutter is one number column (44px, was 108); tap a number for a breakpoint, a problem tints its number.
+- Code editor: New code file starts on a blank file with a language picker that remembers the last one, titled with its extension.
+- Code editor: Ctrl+Shift+D, Ctrl+J, Ctrl+Shift+M and Ctrl+Shift+Y work on an open code file wherever the focus is, so Ctrl+Shift+D no longer swaps the code for a new document after pressing Run.
+- Code editor: running or debugging a file no longer opens Activity or raises a "finished" toast over it, and an HTML or CSS preview is not counted as a running job.
+- Code editor: Run on a file that has a program and a test beside it runs the program; Run tests runs the tests. A file of only tests still runs them.
+- Code editor: a program is no longer stopped at its 500th printed line: the first and last 250 stay, with the number hidden between, and only 500,000 lines stop a run.
+- Ctrl+S in a document saves once, with one toast.
+- Code editor: the run panel no longer paints over dialogs, the command palette, Settings or Activity, and the find bar opens above the pinned function line instead of under it.
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
 - Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
