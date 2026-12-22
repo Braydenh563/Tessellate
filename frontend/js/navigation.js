@@ -835,29 +835,6 @@ const TABS = ["dashboard", "notes", "chat", "graph", "library", "timeline", "rem
 // is active. No network calls here, so this is safe to run before a token
 // exists: see revealTab("dashboard")'s module-level call below, and why
 // it's this instead of a full switchTab().
-//: Tab pages scrolled since `revealTab` last put them at the top; a scroll
-//: event says so without reading any layout (a capture listener, since a
-//: page's own scroll does not bubble). Kept on the function, not in the
-//: shared scope (tests/test_global_scope_ratchet.py).
-revealTab.scrolled = new WeakSet();
-//: The page `revealTab` has just reset as it left: that reset's own scroll event is not a scroll.
-revealTab.reset = null;
-document.addEventListener("scroll", (event) => {
-  if (!(event.target instanceof Element && event.target.classList.contains("tab-page"))) return;
-  if (event.target === revealTab.reset) revealTab.reset = null;
-  else revealTab.scrolled.add(event.target);
-}, { capture: true, passive: true });
-
-//: **A page goes to its top as it is left** (the owner's log: a tab button's onclick 63 to 116 ms forced): on arrival
-//: the same `scrollTo` laid the whole arriving page out inside the press (60 ms a scrolled tab at 4x).
-revealTab.toTop = () => {
-  const page = scrollingPage();
-  if (revealTab.reset === page) revealTab.reset = null;
-  if (!page || !revealTab.scrolled.delete(page) || !page.scrollTop) return;
-  revealTab.reset = page;
-  page.scrollTo({ top: 0, behavior: "auto" });
-};
-
 //: A tab's own reads run at its first show (at once when it was shown), after the press (L-general-516); on the function, not in the shared scope.
 revealTab.firsts = new Map();
 revealTab.onFirst = (name, run) => {
@@ -866,7 +843,7 @@ revealTab.onFirst = (name, run) => {
 };
 
 function revealTab(name) {
-  revealTab.toTop();
+  revealTab.toTop?.(); //: navigation-scroll.js
   //: **The tab buttons first, before the pages flip** (the lag log: `BUTTON#tab-btn-reminders.onclick`
   //: 95ms, 83 of it forced layout). A button's `tabIndex` write while it holds focus (it was just
   //: clicked) makes the page settle style to ask whether it is still focusable; after the pages'
@@ -928,7 +905,7 @@ function revealTab(name) {
   //: moved is already at its top, so it costs nothing.
   //: The page being left was put at its top on the way in here, while it was still laid out; this
   //: catches one whose last scroll event came after it had gone.
-  revealTab.toTop();
+  revealTab.toTop?.();
   scrollTopUpdate?.();
   // Any autogrow box that was measured while hidden gets its real height now
   // that its page is on screen. See autoGrow() for why a hidden measurement is

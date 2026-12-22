@@ -487,3 +487,26 @@ onSurface("graph", () => {
     await (window.renderGraphCanvas?.held || renderGraph)();
   });
 });
+
+//: Tab pages scrolled since `revealTab` last put them at the top; a scroll
+//: event says so without reading any layout (a capture listener, since a
+//: page's own scroll does not bubble). Kept on the function, not in the
+//: shared scope (tests/test_global_scope_ratchet.py).
+revealTab.scrolled = new WeakSet();
+//: The page `revealTab` has just reset as it left: that reset's own scroll event is not a scroll.
+revealTab.reset = null;
+document.addEventListener("scroll", (event) => {
+  if (!(event.target instanceof Element && event.target.classList.contains("tab-page"))) return;
+  if (event.target === revealTab.reset) revealTab.reset = null;
+  else revealTab.scrolled.add(event.target);
+}, { capture: true, passive: true });
+
+//: **A page goes to its top as it is left** (the owner's log: a tab button's onclick 63 to 116 ms forced): on arrival
+//: the same `scrollTo` laid the whole arriving page out inside the press (60 ms a scrolled tab at 4x).
+revealTab.toTop = () => {
+  const page = scrollingPage();
+  if (revealTab.reset === page) revealTab.reset = null;
+  if (!page || !revealTab.scrolled.delete(page) || !page.scrollTop) return;
+  revealTab.reset = page;
+  page.scrollTo({ top: 0, behavior: "auto" });
+};
