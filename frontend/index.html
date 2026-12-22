@@ -1086,8 +1086,9 @@
         <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="wb-import-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <p class="muted wb-import-about" id="wb-import-about">Paste a Mermaid or PlantUML diagram, or choose a .mmd, .puml, GraphML, Miro JSON, an EMF, a draw.io file or CSV, or an SVG or PNG a board here exported.</p>
-    <textarea id="wb-import-text" class="wb-import-text" rows="8" spellcheck="false" aria-label="Mermaid diagram" aria-describedby="wb-import-about" placeholder="flowchart TD&#10;  A[Start] --> B{Ready?}&#10;  B -->|yes| C[Ship it]"></textarea>
+    <p class="muted wb-import-about">Paste a Mermaid or PlantUML diagram, or choose a file.</p>
+    <textarea id="wb-import-text" class="wb-import-text" rows="8" spellcheck="false" aria-label="Diagram text" aria-describedby="wb-import-kinds" placeholder="flowchart TD&#10;  A[Start] --> B{Ready?}&#10;  B -->|yes| C[Ship it]"></textarea>
+    <p class="muted text-sm wb-import-kinds" id="wb-import-kinds">Files: .mmd, .puml, draw.io, CSV, GraphML, Miro JSON, EMF, and an SVG or PNG exported from a board here.</p>
     <input type="file" id="wb-import-file" accept=".mmd,.mermaid,.txt,.md,.csv,.svg,.png,.drawio,.xml,.graphml,.json,.puml,.plantuml,.pu,.emf,text/plain,text/csv,image/svg+xml,image/png" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Choose a diagram file" title="Choose a diagram file">
     <div class="row right space-dialog-actions">
       <button type="button" class="ghost quiet small" id="wb-import-choose">Choose a file…</button>
@@ -1115,15 +1116,20 @@
       <button type="button" role="tab" data-value="board" aria-selected="true" aria-controls="wb-template-list" title="A free canvas: notes, sketches, images">Board</button>
       <button type="button" role="tab" data-value="map" aria-selected="false" aria-controls="wb-template-list" tabindex="-1" title="Mind map" aria-description="A tree: topics, branches and keyboard editing">Mind map</button>
     </div>
-    <label class="wb-template-name-row"><span>Name</span>
-      <input type="text" id="wb-template-name" maxlength="100" placeholder="Name the new board" autocomplete="off"></label>
-    <div class="search-field wb-template-search">
-      <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-      <input type="search" id="wb-template-search" class="search-field-input" maxlength="60" placeholder="Search templates: study, plan, timeline" aria-label="Search templates" autocomplete="off" aria-controls="wb-template-list">
-    </div>
+    <!-- What to start from at the left, what it will be at the right: the picture and its name. -->
     <div class="doc-template-body">
-      <ul id="wb-template-list" class="doc-ai-history-list wb-template-list" role="radiogroup" aria-label="Start from"></ul>
-      <div id="wb-template-preview" class="doc-template-preview wb-template-preview" aria-hidden="true" inert></div>
+      <div class="wb-template-pick">
+        <div class="search-field wb-template-search">
+          <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+          <input type="search" id="wb-template-search" class="search-field-input" maxlength="60" placeholder="Search templates: study, plan, timeline" aria-label="Search templates" autocomplete="off" aria-controls="wb-template-list">
+        </div>
+        <ul id="wb-template-list" class="doc-ai-history-list wb-template-list" role="radiogroup" aria-label="Start from"></ul>
+      </div>
+      <div class="wb-template-made">
+        <div id="wb-template-preview" class="doc-template-preview wb-template-preview" aria-hidden="true" inert></div>
+        <label class="wb-template-name-row"><span>Name</span>
+          <input type="text" id="wb-template-name" maxlength="100" placeholder="Name the new board" autocomplete="off"></label>
+      </div>
     </div>
     <div class="row right space-dialog-actions">
       <button type="button" class="ghost small" data-close-dialog="wb-template-dialog">Cancel</button>

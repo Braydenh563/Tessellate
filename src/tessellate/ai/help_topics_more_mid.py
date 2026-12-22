@@ -1163,15 +1163,15 @@ MID_TOPICS.extend(
                 "text size for some words", "different font for some words", "colour some words", "highlight colour on a board",
             ),
             "body": (
-                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
+                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open what this card shows, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
-                "corner. A text box (T) is words on the board, with no fill and a "
-                "faint dashed edge. Select a sticky and its bar starts with a Paper "
+                "corner. A text box (T) is words on the board, with no fill and no edge; a "
+                "dashed one shows while it is empty, pointed at or selected. Select a sticky and its bar starts with a Paper "
                 "button that drops down seven papers (yellow, orange, pink, purple, blue, green, grey); any other "
                 "colour, and a text box's own fill or edge, are under the bar's ... "
                 "menu, Box. The folded corner can be switched off for one note (Format "
                 "panel, Folded corner) or as the board's default (View, Folded sticky "
-                "corners). The Format panel's Fill opacity (0, 25, 50, 75, 100) makes a "
+                "corners). Opacity under Fill in the Format panel (0 to 100) makes a "
                 "sticky's or text box's fill solid or see-through. Each change is one Undo step. Typing in either, / offers "
                 "lists, a to-do, headings, links and an emoji, and [[ links a note. "
                 "To format part of the text while typing, select words: the "
@@ -1181,7 +1181,7 @@ MID_TOPICS.extend(
                 "selected words only, kept in the text as {{size=24|words}}; its "
                 "last button opens the Format panel's Text tab for the whole box. "
                 "The box keeps "
-                "markdown and shows it rendered once you finish (Format panel, "
+                "markdown and shows it rendered once you finish (the bar's ... menu, "
                 "Rendered markdown, to see the marks)."
             ),
             "badge": {"label": "Library", "tab": "library"},

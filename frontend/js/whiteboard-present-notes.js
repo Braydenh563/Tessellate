@@ -109,7 +109,39 @@
     timer.setAttribute("aria-label", "Presentation timer, 0:00");
   });
 
+  //: A frame's slide: the frame and its title, grown to hold whole any card that sits in it but sticks out
+  //: over an edge (its centre is inside), which the stage would otherwise cut through its words. A line that
+  //: runs on to the next frame, or anything bigger than the frame, does not stretch it.
+  function notesSlide(frame) {
+    let [x0, y0, x1, y1] = [frame.x, frame.y - 28, frame.x + frame.width, frame.y + frame.height];
+    for (const kind of ["node", "object"]) {
+      for (const item of wbState[WB_LIST_BY_KIND[kind]] || []) {
+        const b = item.kind === "frame" || wbHiddenOnBoard(kind, item) ? null : wbItemBBox(kind, item);
+        if (!b || b.maxX - b.minX > frame.width || b.maxY - b.minY > frame.height) continue;
+        const [cx, cy] = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
+        if (cx < frame.x || cx > frame.x + frame.width || cy < frame.y || cy > frame.y + frame.height) continue;
+        [x0, y0, x1, y1] = [Math.min(x0, b.minX), Math.min(y0, b.minY), Math.max(x1, b.maxX), Math.max(y1, b.maxY)];
+      }
+    }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  //: **Only the slide.** The frames beside it were on screen as well, whole and as bright, so a wide window
+  //: showed a slide and a half. One box on the frame, in the card layer so it moves with the camera, whose
+  //: shadow is the canvas over everything outside it (`.wb-present-stage`). A map's branch has no edge: none.
+  function notesStage(box) {
+    const layer = wbInstances.layer("wb-html-layer");
+    layer?.querySelector(":scope > .wb-present-stage")?.remove();
+    if (!layer || !box) return;
+    const stage = Object.assign(document.createElement("div"), { className: "wb-present-stage" });
+    const top = Math.max(0, ...[...layer.children].map((el) => Number(el.style.zIndex) || 0));
+    Object.assign(stage.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, zIndex: top + 1 });
+    stage.style.color = getComputedStyle(wbInstances.container()).backgroundColor;
+    layer.append(stage);
+  }
+
   //: The page menu's Speaker notes row (whiteboard-library.js) calls `toggle` on a started presentation.
   //: The inner names carry `notes` so the load-order lint (test_lazy_order_1530), which reads names across files, never takes a bare `save` or `end` for another file's.
+  Object.assign(wbStartPresenting, { stage: notesStage, slide: notesSlide });
   wbStartPresenting.notes = { start: notesStart, end: notesEnd, room, sync: notesSync, save: notesSave, toggle, key };
 })();

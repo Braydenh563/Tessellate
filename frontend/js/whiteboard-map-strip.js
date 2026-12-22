@@ -372,7 +372,11 @@
     WB_MAP_CHOICE_REDRAWS.push(draw);
     draw();
     select.hidden = true;
-    select.parentElement.append(wrap);
+    //: "M+" alone did not say it was about text: the letters' picture does.
+    const sign = document.createElement("i");
+    sign.className = "ph ph-text-aa wb-map-size-sign";
+    sign.setAttribute("aria-hidden", "true");
+    select.parentElement.append(sign, wrap);
     return wrap;
   }
 

@@ -768,11 +768,11 @@ def test_map_build_up_and_level_stepping_are_in_the_keys_sheet_the_menus_and_the
 
 
 def test_the_format_panels_connection_point_rows_are_in_the_guide_in_the_controls_words() -> None:
-    """L-whiteboard-13: Format, Position and size lists a shape's connection points (pick, On outline, nudge, add, remove); the
+    """L-whiteboard-13: Format, Arrange, Connection points lists a shape's points (a fold of its own there since 2026-12-22; pick, On outline, nudge, add, remove); the
     Guide says so in the words the rows carry, and the rows are in the page."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
-    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Position and size lists a shape's connection points" in str(t["body"]))
+    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Arrange, Connection points lists them" in str(t["body"]))
     for words in ("On outline", "nudge it by pixels", "add one or remove the chosen one", "one Undo step", "draw.io file's points"):
         assert words in body, words
     html = index_html_text()

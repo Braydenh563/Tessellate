@@ -62,5 +62,6 @@ def test_the_board_side_reads_a_mindmap_and_copies_a_frame():
     assert 'if (/^mindmap\\b/i.test(first)) return "mindmap";' in js
     assert "wbMermaidKind.mindmap = function (source)" in js
     assert "wbExportMermaid.frame = async function (frame)" in js
-    assert 'item("Copy as Mermaid"' in js
+    # Its icon came with the redesigned menu (every row has one, 1222).
+    assert 'item("ph:tree-structure Copy as Mermaid"' in js
     assert 'wbExportMapText("mermaid")' in js
