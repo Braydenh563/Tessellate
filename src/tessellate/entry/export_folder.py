@@ -43,7 +43,9 @@ from urllib.parse import quote
 
 from tessellate.core import clock
 from tessellate.core import paths, sealed_files
+from tessellate.entry import folder_rest
 from tessellate.entry.import_spaces import space_for
+from tessellate.entry.rows import _row, _parsed, _restore, _decoded, _json, _keep_updated
 
 FORMAT = "memorymap-folder"
 VERSION = 1
@@ -70,42 +72,6 @@ ENTRY_LEFT_OUT = {
 }
 #: Sub-row columns never carried: their own ids (new on import) and the space.
 _ROW_LEFT_OUT = {"id", "workspace_id"}
-
-
-def _iso(value: object) -> object:
-    return value.isoformat() if isinstance(value, datetime) else value
-
-
-def _row(obj: object, left_out: set[str] | dict) -> dict:
-    """Every column of a row as JSON-safe values, minus `left_out`."""
-    return {
-        column.name: _iso(getattr(obj, column.name))
-        for column in obj.__table__.columns
-        if column.name not in left_out
-    }
-
-
-def _parsed(name: str, value: object) -> object:
-    """A sidecar value as the column holds it: every date column ends `_at`."""
-    if name.endswith("_at") and isinstance(value, str):
-        try:
-            return datetime.fromisoformat(value)
-        except ValueError:
-            return None
-    return value
-
-
-def _restore(obj: object, record: dict, skip: set[str] | dict) -> None:
-    for column in obj.__table__.columns:
-        if column.name in skip or column.name not in record:
-            continue
-        value = _parsed(column.name, record[column.name])
-        if column.name == "deleted_at" and value is not None:
-            # The bin clock restarts at the import: the stamp the export
-            # carried is when the row was binned elsewhere, and the startup
-            # sweep would purge a row just imported before it could be seen.
-            value = clock.utc()
-        setattr(obj, column.name, value)
 
 
 def _safe_name(name: str) -> str:
@@ -206,7 +172,7 @@ def _grouped(rows: list, key: str) -> dict:
 def _related(session) -> _Related:  # noqa: ANN001
     from sqlalchemy import select
 
-    from tessellate.core.database import Attachment, Category, DocumentLink, EntryLink, Reminder, Space
+    from tessellate.core.database import Attachment, Category, DocumentLink, EntryLink, Reminder
 
     from tessellate.core.database import Entry
     from tessellate.repo import memberships, promises
@@ -223,8 +189,7 @@ def _related(session) -> _Related:  # noqa: ANN001
         reminders=_grouped([r for r in reminders if r.entry_id is not None], "entry_id"),
         doc_reminders=_grouped([r for r in reminders if r.document_id is not None], "document_id"),
         doc_links=_grouped(list(session.scalars(select(DocumentLink).order_by(DocumentLink.id))), "document_id"),
-        spaces={sp.id: {"name": sp.name, "icon": sp.icon, "is_private": bool(sp.is_private)}
-                for sp in session.scalars(select(Space)) if sp.id != "default"},
+        spaces=folder_rest.space_names(session),
     )
 
 
@@ -474,11 +439,12 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) 
         if progress is not None:
             progress(done, len(entries))
     documents = _write_documents(archive, session, related)
+    rest = folder_rest.export(session, archive, related.spaces)
     manifest = {
         "format": FORMAT, "version": VERSION, "app_version": __version__,
         "exported_at": clock.utc().astimezone().isoformat(),
         "counts": {"notes": len(notes), "boards": len(boards), "documents": len(documents),
-                   "attachments": sum(len(n["attachments"]) for n in notes), "missing": len(missing)},
+                   "attachments": sum(len(n["attachments"]) for n in notes), "missing": len(missing), **rest},
         "categories": _categories(session),
         "notes": notes, "boards": boards, "documents": documents, "missing": missing,
     }
@@ -490,22 +456,6 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) 
 
 #: One attachment may be as large as an upload is (`routes_files.MAX_FILE_BYTES`).
 MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
-
-
-def _decoded(data: bytes) -> str | None:
-    try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return None
-
-
-def _json(data: bytes) -> dict | None:
-    text = _decoded(data)
-    try:
-        value = json.loads(text) if text is not None else None
-    except ValueError:
-        return None
-    return value if isinstance(value, dict) else None
 
 
 def _prefix(names: list[str]) -> str:
@@ -548,13 +498,13 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
         parts = groups["notes" if rel.startswith("notes/") else "documents"].setdefault(base, _Parts())
         setattr(parts, "md" if ext == ".md" else "sidecar", data)
     else:
-        return False
+        return folder_rest.place(rel, base, ext, data, groups)
     return True
 
 
 def _group(files: list[tuple[str, bytes]], prefix: str, skipped: list[str]) -> tuple[dict, dict | None]:
     """The notes', documents' and boards' parts, and the manifest."""
-    groups: dict = {"notes": {}, "documents": {}, "boards": {}}
+    groups: dict = {"notes": {}, "documents": {}, "boards": {}, "chats": {}, "reminders": None}
     manifest = None
     inside = [(name[len(prefix):], name, data) for name, data in files if name.startswith(prefix)]
     bases = {posixpath.splitext(rel)[0] for rel, _, _ in inside if rel.endswith((".md", ".json"))}
@@ -656,7 +606,8 @@ def read(files: list[tuple[str, bytes]], parse_frontmatter=None) -> tuple[list[d
             continue
         notes.append(_imported(base, record, _Parts(), skipped))
     extra = {"documents": _documents_in(groups["documents"], skipped),
-             "categories": (manifest or {}).get("categories") or []}
+             "categories": (manifest or {}).get("categories") or [],
+             **folder_rest.read(groups["reminders"], groups["chats"], skipped)}
     return notes, skipped, extra
 
 
@@ -861,19 +812,6 @@ def _json_dict(text: str | None) -> dict:
     return parsed if isinstance(parsed, dict) else {}
 
 
-def _keep_updated(row, record: dict) -> None:  # noqa: ANN001
-    """A second write to a row is an UPDATE, and `updated_at` has an
-    `onupdate` that fires unless the column is in the statement. Setting it
-    to the value it already holds is no change to SQLAlchemy, so it is
-    marked modified by hand and the row keeps the day it carried."""
-    from sqlalchemy.orm.attributes import flag_modified
-
-    value = _parsed("updated_at", record.get("updated_at"))
-    if value is not None:
-        row.updated_at = value
-        flag_modified(row, "updated_at")
-
-
 def _second_pass(session, made: list, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
     """What points at other notes, once every note has its new id."""
     for entry, record in made:
@@ -897,7 +835,7 @@ def _existing_documents(session) -> set:  # noqa: ANN001
         return {(_fingerprint(d.created_at, d.content), d.title) for d in session.scalars(select(Document))}
 
 
-def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str]) -> tuple[int, int]:  # noqa: ANN001
+def _write_documents_in(session, records: list[dict], idmap: dict, said: list[str], docmap: dict) -> tuple[int, int]:  # noqa: ANN001
     from tessellate.core.database import Document, DocumentLink, Reminder
 
     existing = _existing_documents(session)
@@ -911,6 +849,7 @@ def _write_documents_in(session, records: list[dict], idmap: dict, said: list[st
         _restore(document, record, _ROW_LEFT_OUT)
         session.add(document)
         session.flush()
+        docmap[record.get("id")] = document.id
         written += 1
         for entry_id in record.get("notes") or []:
             if idmap.get(entry_id) is None:
@@ -980,7 +919,11 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None) 
         if progress.step is not None and (done % progress.every == 0 or done == len(result.notes)):
             progress.step(done, len(result.notes))
     _second_pass(session, made, idmap, said)
-    documents = (0, 0) if stopped else _write_documents_in(session, result.extra.get("documents") or [], idmap, said)
+    documents = (0, 0)
+    if not stopped:
+        docmap: dict = {}
+        documents = _write_documents_in(session, result.extra.get("documents") or [], idmap, said, docmap)
+        folder_rest.write(session, result.extra, idmap, docmap, spaces, said)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
             "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],

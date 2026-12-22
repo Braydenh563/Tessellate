@@ -465,7 +465,7 @@ MORE_TOPICS: list[dict] = [
             "From Notion (the zip from Notion's Export, Markdown & CSV), From Obsidian (the vault folder), From Evernote (the .enex files), "
             "From Apple Notes (the folder an exporter app wrote, one HTML, Markdown or text file per note), "
             "From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight; a re-import adds only new ones and keeps edits, and "
-            "From a Tessellate folder (the zip Export notebook folder writes, every field back as it was). "
+            "From a Tessellate folder (the zip Export notebook folder writes: notes, documents, boards, chats and reminders, every field back as it was). "
             "Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), "
             "Select all or none, then Import N. Closing it imports nothing. After the import, the toast's Undo moves exactly those notes to the recycle bin. "
             "Folders and notebooks become categories (not ones named Notes or Inbox, whose notes are filed by their words), "

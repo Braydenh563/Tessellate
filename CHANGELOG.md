@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Export notebook folder now carries saved chats and reminders tied to nothing, and Import brings them back.
 - Backups: two asked for at the same moment both succeed (most failed), and "Back up now" waits while one runs.
 - Notes: "Download .md" on one note carries its tags, date and category, as the whole-notebook export does.
 - Documents: Word export writes a `[[link]]` as its name, not the brackets, and keeps the note names in a table of notes.
