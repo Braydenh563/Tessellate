@@ -46,7 +46,7 @@ from sqlalchemy.orm import Session, aliased
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
-from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, scope, utcnow, writes
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
@@ -1244,7 +1244,7 @@ def _notes_fingerprint(session: Session) -> tuple:
 
 def _note_pass(session: Session, zone) -> tuple[int, int, Counter]:  # noqa: ANN001
     """(words, distinct tags, notes made per "YYYY-MM") over the live notes."""
-    key = (str(session.get_bind().url), session.info.get("workspace_id"), str(zone))
+    key = (scope(session), str(zone))
     seen = _notes_fingerprint(session)
     held = _PASS_CACHE.get(key)
     if held and held[0] == seen:
@@ -1412,7 +1412,7 @@ def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
     existed has no week, so it is in neither. Kept until a note, an edit or a reminder is written, or the day
     turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
     written = (writes(Entry), writes(EntryRevision), writes(Reminder))
-    key = (str(session.get_bind().url), written, now.date(), str(now.utcoffset()), first_day)
+    key = (scope(session), written, now.date(), str(now.utcoffset()), first_day)
     if _WEEK_MEMO.get("key") != key:
         _WEEK_MEMO.update(key=key, found=_week_review(session, now, first_day))
     return copy.deepcopy(_WEEK_MEMO["found"])

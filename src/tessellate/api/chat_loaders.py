@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, writes
+from tessellate.core.database import Category, Entry, scope, writes
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 
@@ -32,7 +32,7 @@ _POOL_MEMO: dict = {}
 
 
 def _notes(session: Session) -> list[dict]:
-    key = (str(session.get_bind().url), writes(Entry), writes(Category))
+    key = (scope(session), writes(Entry), writes(Category))
     rows = _POOL_MEMO.get("rows")
     if _POOL_MEMO.get("key") != key or rows is None:
         rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)

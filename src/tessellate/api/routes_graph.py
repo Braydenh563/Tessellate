@@ -31,6 +31,7 @@ from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
 from tessellate.core.database import (
     Entry,
+    scope,
     writes,
 )
 from tessellate.core.deps import get_session
@@ -118,12 +119,11 @@ def _graph_fingerprint(session: Session) -> tuple:
         # collide trivially, and so do two tests. Without this, restoring a
         # backup or pointing TESSELLATE_DATA_DIR somewhere else could be served
         # the previous notebook's centrality.
-        str(deps.get_config().data_dir),
-        # Which space. Every count below is already narrowed to it (the
+        # And which space. Every count below is already narrowed to it (the
         # session's workspace filter), but two spaces with equal counts and
-        # an equal newest edit would otherwise share one centrality.
-        str(session.info.get("workspace_id") or ""),
-        tuple(sorted(session.info.get("hidden_workspaces") or ())),
+        # an equal newest edit would otherwise share one centrality. First,
+        # because `remarks_warm` reads it back to build for the same space.
+        scope(session),
         *graph_layers.live_count_and_newest(session),
         # Two note writes in one clock tick share a newest edit.
         writes(Entry),
@@ -756,8 +756,6 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
         # A private note's label is its text while this request may read it,
         # a placeholder otherwise; a new key reads differently again.
         hashlib.blake2b(vault_key, digest_size=8).hexdigest() if vault_key else None,
-        # Which private spaces this request may not read (INBOX 1727).
-        tuple(sorted(session.info.get("sealed_workspaces") or ())),
     )
 
 
