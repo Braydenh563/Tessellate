@@ -87,9 +87,19 @@ def test_the_status_tells_turned_off_from_never_allowed(client, tmp_path, monkey
     assert status["semantic_turned_off"] is off
 
 
+def test_missing_files_are_on_the_row_with_a_way_to_fetch_them():
+    assert "Files missing" in _fn("packagesHereChip")
+    items = _fn("packagesBundledItems")
+    assert "extra.damaged" in items and "Download the missing files" in items
+    assert "packagesFetchMissing" in items and "locked || busy" in items.split("Download the missing files")[1][:60]
+    #: The screen keeps itself up to date while a model comes, as it does for a package.
+    assert "body.model_downloading" in _fn("renderExtras")
+    assert '"/embedding-models/bge-small/download"' in _fn("packagesFetchMissing")
+
+
 def test_the_help_and_the_guide_say_what_comes_with_the_app():
     html = " ".join(index_html_text().split())
     guide = next(topic["body"] for topic in GAPS_TOPICS if topic["id"] == "app-packages")
-    for words in ("Comes with the app", "Check for a newer version", "Turn off"):
+    for words in ("Comes with the app", "Check for a newer version", "Turn off", "Files missing"):
         assert words in html, words
         assert words in guide, words
