@@ -48,8 +48,9 @@ _STUDY_OPEN = lazy_compile(
 _SEED = lazy_compile(rf"{_LEAD}(?:add|load|insert|try|use|give me|put in|show me)\s+(?:me\s+)?(?:the |some |a |my |your )?(?:example|sample|demo|starter)\s+(?:notes?|notebook|data)(?:\s+(?:please|pls|now))?$", re.I)
 
 #: "Update rates" is the button's own words; anything longer has to say which rates.
+#: "rares" is a slip that is a word of its own, so the typo repair leaves it; after "exchange" it is nothing else.
 _RATES = lazy_compile(
-    rf"{_LEAD}(?:update(?: the)? rates|(?:update|refresh|get|fetch|download|renew)\s+(?:me\s+)?(?:the |my )?(?:(?:latest|newest|current|new|today['’]?s)\s+)?(?:exchange|currency|conversion)\s+rates?)"
+    rf"{_LEAD}(?:update(?: the)? rates|(?:update|refresh|get|fetch|download|renew)\s+(?:me\s+)?(?:the |my )?(?:(?:latest|newest|current|new|today['’]?s)\s+)?(?:exchange|currency|conversion)\s+(?:rates?|rares))"
     r"(?:\s+from the (?:european central bank|ecb|bank))?(?:\s+(?:please|pls|now|today|for me))*$", re.I)
 
 _ON_OFF = r"(?P<on>on|off|of)"

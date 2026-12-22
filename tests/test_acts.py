@@ -66,6 +66,8 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         tuple(sorted((d.title, d.content) for d in session.scalars(select(Document)))),
         #: By name: Undo saves the skill again with its defaults filled in.
         tuple(sorted(str(s.get("name")) for s in deps.get_config().get_preference("skills", []))),
+        #: The exchange rates are a preference too: update_rates changes it.
+        str(deps.get_config().get_preference("currency_rates", {})),
         tuple(sorted(n.entry_id for n in session.scalars(select(WhiteboardNode)))),
         #: The board acts (L-chat-60): every item's place and words, sketches and links included.
         tuple(sorted((n.entry_id, n.x, n.y) for n in session.scalars(select(WhiteboardNode)))),
@@ -172,6 +174,14 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
         for entry in session.scalars(select(Entry)):
             entry.created_at = datetime(2026, 3, 12, 9, 0)
         session.commit()
+    if act.intent == "update_rates":
+        import io
+
+        from tessellate.core import extra_downloads
+        from tests.test_currency_rates_update_1222 import bank_file
+
+        #: The bank's site, faked: no test reaches it.
+        monkeypatch.setattr(extra_downloads, "_open_url", lambda url, seconds: io.BytesIO(bank_file(day=f"{NOW:%Y-%m-%d}")))
     if act.intent in ("map_node", "map_link"):
         from tessellate.ai import tools
 

@@ -427,7 +427,7 @@
       const button = $("currency-rates-update");
       const form = button && shown;
       //: Said beside the button, or in a notice when the press came from the palette with this pane out of sight.
-      const refuse = (sentence, field) => (button?.offsetParent ? currencyRatesWrong(sentence, field) : toast(sentence, "info"));
+      const refuse = (sentence, field) => (button?.checkVisibility() ? currencyRatesWrong(sentence, field) : toast(sentence, "info"));
       if (form && $("currency-rates-text").value.trim() !== currencyRatesText(shown.rates)) {
         return refuse("Save the rates you changed in Settings first, or put them back, then update.", "currency-rates-text");
       }
