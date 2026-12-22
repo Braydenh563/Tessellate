@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16591, test files 5043, tests 33350, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10568, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16591, test files 5044, tests 33355, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10564)
+## Frontend functions (10568)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6661,7 +6661,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcAutoFitTurnedOn` | frontend/js/graph-canvas-motion.js:242 |
 | `gcBalanceFit` | frontend/js/graph-canvas-motion.js:40 |
 | `gcBornAlpha` | frontend/js/graph-canvas-motion.js:304 |
-| `gcCameraStill` | frontend/js/graph-canvas-motion.js:704 |
+| `gcCameraStill` | frontend/js/graph-canvas-motion.js:706 |
 | `gcCoolGap` | frontend/js/graph-canvas-motion.js:623 |
 | `gcCooling` | frontend/js/graph-canvas-motion.js:604 |
 | `gcDotR` | frontend/js/graph-canvas-motion.js:430 |
@@ -6676,7 +6676,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcFadeToward` | frontend/js/graph-canvas-motion.js:483 |
 | `gcFitInsets` | frontend/js/graph-canvas-motion.js:168 |
 | `gcFitRead` | frontend/js/graph-canvas-motion.js:207 |
-| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:673 |
+| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:675 |
 | `gcGlideStep` | frontend/js/graph-canvas-motion.js:654 |
 | `gcHoverChanged` | frontend/js/graph-canvas-motion.js:403 |
 | `gcHoverGrow` | frontend/js/graph-canvas-motion.js:434 |
@@ -6686,17 +6686,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:539 |
 | `gcOverlayBoxes` | frontend/js/graph-canvas-motion.js:140 |
 | `gcRefitForPanels` | frontend/js/graph-canvas-motion.js:234 |
-| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:726 |
-| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:758 |
+| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:728 |
+| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:760 |
 | `gcShownRect` | frontend/js/graph-canvas-motion.js:199 |
-| `gcSizeChanged` | frontend/js/graph-canvas-motion.js:770 |
+| `gcSizeChanged` | frontend/js/graph-canvas-motion.js:772 |
 | `gcSmooth` | frontend/js/graph-canvas-motion.js:478 |
-| `gcTabHidden` | frontend/js/graph-canvas-motion.js:695 |
+| `gcTabHidden` | frontend/js/graph-canvas-motion.js:697 |
 | `gcTickDraw` | frontend/js/graph-canvas-motion.js:628 |
 | `gcTickSettles` | frontend/js/graph-canvas-motion.js:611 |
 | `gcTickSnaps` | frontend/js/graph-canvas-motion.js:543 |
 | `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:257 |
-| `gcUnframed` | frontend/js/graph-canvas-motion.js:722 |
+| `gcUnframed` | frontend/js/graph-canvas-motion.js:724 |
 
 ### frontend/js/graph-canvas-overlays.js (22)
 
@@ -6798,32 +6798,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:482 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:89 |
 
-### frontend/js/graph-canvas-render.js (22)
+### frontend/js/graph-canvas-render.js (24)
 
 | Name | File:line |
 |---|---|
-| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:581 |
-| `gcBoxResized` | frontend/js/graph-canvas-render.js:650 |
+| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:601 |
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:670 |
 | `gcBridgeCat` | frontend/js/graph-canvas-render.js:21 |
 | `gcCellsWidth` | frontend/js/graph-canvas-render.js:177 |
-| `gcFrameSaved` | frontend/js/graph-canvas-render.js:602 |
+| `gcDressNodes` | frontend/js/graph-canvas-render.js:204 |
+| `gcFrameSaved` | frontend/js/graph-canvas-render.js:622 |
+| `gcGlideBack` | frontend/js/graph-canvas-render.js:245 |
 | `gcHideOrphans` | frontend/js/graph-canvas-render.js:68 |
-| `gcIndex` | frontend/js/graph-canvas-render.js:560 |
+| `gcIndex` | frontend/js/graph-canvas-render.js:580 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:171 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:659 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:679 |
 | `gcMapTopics` | frontend/js/graph-canvas-render.js:12 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:81 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:115 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:155 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:39 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:90 |
-| `gcSimRange` | frontend/js/graph-canvas-render.js:612 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:632 |
 | `gcStatsIdle` | frontend/js/graph-canvas-render.js:182 |
-| `gcTreeRefits` | frontend/js/graph-canvas-render.js:642 |
-| `gcVisitHolds` | frontend/js/graph-canvas-render.js:633 |
-| `gcVisitKey` | frontend/js/graph-canvas-render.js:621 |
-| `gcYield` | frontend/js/graph-canvas-render.js:553 |
-| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:203 |
+| `gcTreeRefits` | frontend/js/graph-canvas-render.js:662 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:653 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:641 |
+| `gcYield` | frontend/js/graph-canvas-render.js:573 |
+| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:254 |
 
 ### frontend/js/graph-canvas-scene.js (26)
 
@@ -6883,29 +6885,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:389 |
 | `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:245 |
 
-### frontend/js/graph-canvas-worker.js (19)
+### frontend/js/graph-canvas-worker.js (21)
 
 | Name | File:line |
 |---|---|
 | `gcAdditionHolds` | frontend/js/graph-canvas-worker.js:117 |
-| `gcCachedPositions` | frontend/js/graph-canvas-worker.js:487 |
-| `gcFitAtEnd` | frontend/js/graph-canvas-worker.js:343 |
-| `gcFitOnTick` | frontend/js/graph-canvas-worker.js:293 |
+| `gcAtAim` | frontend/js/graph-canvas-worker.js:140 |
+| `gcCachedPositions` | frontend/js/graph-canvas-worker.js:515 |
+| `gcFitAtEnd` | frontend/js/graph-canvas-worker.js:371 |
+| `gcFitOnTick` | frontend/js/graph-canvas-worker.js:321 |
+| `gcForceReturn` | frontend/js/graph-canvas-worker.js:130 |
 | `gcForcesKey` | frontend/js/graph-canvas-worker.js:112 |
-| `gcFrameIntro` | frontend/js/graph-canvas-worker.js:502 |
-| `gcOnWorkerEnd` | frontend/js/graph-canvas-worker.js:351 |
-| `gcOnWorkerTick` | frontend/js/graph-canvas-worker.js:241 |
-| `gcPositionsSig` | frontend/js/graph-canvas-worker.js:470 |
+| `gcFrameIntro` | frontend/js/graph-canvas-worker.js:530 |
+| `gcOnWorkerEnd` | frontend/js/graph-canvas-worker.js:379 |
+| `gcOnWorkerTick` | frontend/js/graph-canvas-worker.js:265 |
+| `gcPositionsSig` | frontend/js/graph-canvas-worker.js:498 |
 | `gcPost` | frontend/js/graph-canvas-worker.js:12 |
 | `gcReshuffle` | frontend/js/graph-canvas-worker.js:68 |
-| `gcSavePositions` | frontend/js/graph-canvas-worker.js:474 |
+| `gcSavePositions` | frontend/js/graph-canvas-worker.js:502 |
 | `gcShape` | frontend/js/graph-canvas-worker.js:51 |
-| `gcSpawnWorker` | frontend/js/graph-canvas-worker.js:130 |
-| `gcStartWorker` | frontend/js/graph-canvas-worker.js:148 |
+| `gcSpawnWorker` | frontend/js/graph-canvas-worker.js:154 |
+| `gcStartWorker` | frontend/js/graph-canvas-worker.js:172 |
 | `gcStop` | frontend/js/graph-canvas-worker.js:16 |
-| `gcWorkerInit` | frontend/js/graph-canvas-worker.js:386 |
+| `gcWorkerInit` | frontend/js/graph-canvas-worker.js:414 |
 | `gcWorkerParams` | frontend/js/graph-canvas-worker.js:23 |
-| `gcWorldFor` | frontend/js/graph-canvas-worker.js:535 |
+| `gcWorldFor` | frontend/js/graph-canvas-worker.js:563 |
 
 ### frontend/js/graph-canvas.js (38)
 
@@ -41035,7 +41039,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33350)
+## Tests (33355)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43296,6 +43300,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_escape_l104.py | 3 |
 | tests/test_graph_focus_exit.py | 2 |
 | tests/test_graph_focus_named_l32.py | 5 |
+| tests/test_graph_force_return_b3.py | 5 |
 | tests/test_graph_frame_budget_l37.py | 11 |
 | tests/test_graph_frame_cost_l81.py | 1 |
 | tests/test_graph_furniture_1029b.py | 6 |
