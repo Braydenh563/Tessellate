@@ -1061,8 +1061,7 @@ def apply(session, key: str, ids: list[str], level: str | None = None, by_person
     row = _log(session, key, applied, undo)
     session.commit()
     if by_person and key == "uncategorised":
-        for moved in undo["moved"]:
-            move_lessons.taught(session, note := session.get(Entry, moved["id"]), manager.category_name_for(session, note))
+        move_lessons.taught_by(session, undo["moved"], manager.category_name_for)
     link_facts.forget()
     return {
         "applied": applied,

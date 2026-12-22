@@ -25,3 +25,11 @@ def taught(session: Session, entry: Entry, category: str) -> None:
     """The person put this note in `category`: notes like it are guessed there (never from a private one)."""
     if not is_sealed(session, entry):
         importlib.import_module("tessellate.ai.adapt_capture").learn_move(category)
+
+
+def taught_by(session: Session, moved: list[dict], name_of) -> None:  # noqa: ANN001
+    """`taught` for each row of an applied Tidy move, filed where it now is (`name_of` is the
+    manager's, passed in: it imports this file)."""
+    for item in moved:
+        entry = session.get(Entry, item["id"])
+        taught(session, entry, name_of(session, entry))
