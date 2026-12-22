@@ -188,14 +188,6 @@ function editorHintPlaceholder(box) {
 //: can ask in the resize phase's reads and write with its writes.
 editorHintPlaceholder.text = function editorHintText(box) {
   if (!box || !(box.id in EDITOR_SURFACES)) return;
-  //: **Not on the phone's short placeholder.** Below 600 the chat box's
-  //: placeholder is cut to "Ask anything…" (`dockChatAttachments`, app.js)
-  //: so that autogrow sizes an empty box to one line; the hint appended to
-  //: it on focus made it three (measured at 390: "Ask anything… Press / for
-  //: blocks and commands." over three lines, 90px of empty box). The
-  //: `placeholderHome` it keeps already carries the hint, and comes back
-  //: with the width.
-  if (box.dataset.placeholderHome) return;
   //: The prompt the box was built with, kept apart from the joined text so a
   //: resize can take the hint off again as well as put it on.
   const current = box.dataset.hintBase ?? (box.getAttribute("placeholder") || "");

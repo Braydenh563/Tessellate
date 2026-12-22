@@ -113,6 +113,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Help: the blind comparison's body said "a tie", which made "how do I tie a tie?" answer with the capture steps; reworded.
 - Dashboard: the While you were away card asks for its three reads together, so it settles one round trip after first paint, not three (it grew 40px past `dashstay`'s first reading).
 - Dashboard: Edit layout's Done, the status bar's notes count and the skip-to-list link are wired at boot; their listeners waited for the Notes page to be built, so an earlier press did nothing (`dashstay`).
+- Chat: the composer is the box over one bar of tools (Attach, Skills, Web, Plan, Ask or Agent, persona, options, Send): one Attach button with Upload a file as its first row, the model picker in the options panel, one line at every width.
+- Chat: the suggested end of a word goes when you send; it stayed over the empty box while the answer was written.
+- Chat: the header is the title and one line of facts; Fork and Compress left it for the ⋯ menu that already held them, the token total moved into the context popover, and a phone gets a New chat button there.
+- Chat: answers read as text on the page, without a box in a box; your own message keeps its bubble, its actions and time are one line under it, and code and tables lose their second frame.
+- Chat: an agent answer's steps are one fold that counts them as they run (Finished 3 steps), where a checklist card and a list of the same steps stood one over the other.
+- Chat: a card that asks before it acts is a neutral card whose icon carries the colour; the whole card was amber.
+- Chat: a new chat opens on one heading, a reminder or newest note you can press, and four equal starter cards, where chips of four widths wrapped unevenly.
+- Chat: New chat is a labelled row over the chats list, a chat's row says when and how many exchanges (the header's word), and on a phone each row's menu shows (it was invisible).
+- Chat: on a phone the chats sheet lists every chat it can, with its sort menu and All in Library; it showed one and a half (96px).
+- Chat: a short window (200% zoom, a phone on its side) puts the composer on one line and keeps 195px for the thread, where it had 134px.
+- Chat: on a phone held sideways the chat list keeps its column and the composer stays in view; the list filled the first screen and the chat began below it.
+- Chat: answers fill the column, so tables, cards and the line under them end where your message and the composer do.
+- Chat: an offer that expired is its card and a line saying so, without two buttons that did nothing; Resume and Run it are quiet, so Send is the one filled button.
+- Chat: a reopened answer that ended while thinking says "Stopped before an answer."; on a phone "Stopped" shows under a stopped answer.
+- Chat: on a phone the options sheet lines up its switches and menus, an open chat's name has 48px more, and the writer badge is painted 24px in its 44px press area.
+- Attach: a note's row is its title over its category and date; the title ran on into the note's words.
+- No-model notice: on a phone its Connect button starts under the words; in Chat it is quiet text, so Send stays the one framed action.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

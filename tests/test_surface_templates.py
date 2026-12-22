@@ -79,7 +79,7 @@ SURFACES = {
         "tab-chat",
         ("*.js",),
         ("switchTab",),
-        ("chat-input", "chat-send", "chat-sidebar", "chat-new", "chat-compress", "chat-fork"),
+        ("chat-input", "chat-send", "chat-sidebar", "chat-new", "chat-new-head", "chat-actions-menu"),
     ),
     "library": (
         "tab-library",

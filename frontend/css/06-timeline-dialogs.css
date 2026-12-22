@@ -1128,12 +1128,10 @@
 .model-spec.hidden {
   display: none;
 }
-/* The agent stopped to ask something. Shares the confirm card's frame: it is
-   the same kind of moment, a run pausing for the person, but not its warning
-   colour: a question is not a risk. */
-.agent-ask {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+/* The agent stopped to ask something: the confirm card, but a question is not a
+   risk, so its icon is not in the warning colour. */
+.agent-ask > p:first-child > .ph-lead {
+  color: var(--accent-text);
 }
 .agent-ask-options {
   flex-wrap: wrap;
@@ -1649,15 +1647,6 @@
    are not about the *next* message. */
 .chat-tool-group-end {
   margin-left: auto;
-}
-@media (max-width: 599.98px) {
-  /* `.chat-tool-group-end` loses its auto margin under 1080 (below). */
-  /* Audit 1028 E50: four icons beside the title left it 94px and clipped. Fork
-     and Compress have rows in the header's menu (they click these buttons, so
-     the handlers stay here), and the title takes the room on a phone. */
-  #chat-fork, #chat-compress {
-    display: none;
-  }
 }
 /* --- the note card's metadata, ordered (§36B) -------------------------------
    Screenshotted: a note with six chips in a row, category, four tags, an AI

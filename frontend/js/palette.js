@@ -928,7 +928,7 @@ function cmdPaletteStepFold() {
   const fold = document.createElement("details");
   fold.className = "agent-step agent-step-group";
   const summary = document.createElement("summary");
-  summary.className = "agent-step-group-summary";
+  summary.className = "fold-summary";
   const body = document.createElement("div");
   body.className = "agent-step-group-body";
   fold.append(summary, body);

@@ -496,7 +496,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const row = document.createElement("div");
     row.className = "msg-meta muted";
     //: 0. Stopped, first (W1).
-    if (stopped) row.appendChild(metaItem("Stopped"));
+    if (stopped) row.appendChild(metaItem("Stopped", { kind: "stopped" }));
 
     // 1. What it cost. First, because it is the only field anyone looks for
     //    while actually using the app.

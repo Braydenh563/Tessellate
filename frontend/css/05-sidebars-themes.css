@@ -2691,6 +2691,12 @@ body.resizing-sidebar {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The 192px sidebar of a half-size window has room for the time alone; the count is in the row's title. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .conv-count {
+    display: none;
+  }
+}
 #conversation-list .entry-actions {
   flex: 0 0 auto;
 }
@@ -3948,9 +3954,6 @@ button.is-on {
   #chat-sidebar {
     overflow: visible;
   }
-  #conversation-list {
-    max-height: 40vh;
-  }
   .start-steps {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4367,9 +4370,6 @@ html[data-chrome="native"] #top-bar #brand-logo {
    escaping the bubble on the right. */
 .msg.assistant {
   padding-left: var(--space-5);
-}
-.msg.assistant .agent-steps {
-  margin-left: 0;
 }
 /* A URL has no spaces, so without this it sets the bubble's minimum width and
    pushes itself past the right edge (user-reported). */
