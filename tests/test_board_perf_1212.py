@@ -179,6 +179,7 @@ def test_the_thumbnail_is_not_drawn_again_for_an_unchanged_board():
     out = _node(
         """
 globalThis.window = { currentBoardId: 7 };
+const repaintThemeAtOnce = { onPaper: (build) => build() };
 let builds = 0, cardText = "Plan";
 const WB_THUMB = { width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 };
 const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };

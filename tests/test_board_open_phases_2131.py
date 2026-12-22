@@ -134,4 +134,4 @@ const box = { querySelectorAll: () => els };
     assert json.loads(done.stdout) == {"slices": 3, "read": 50}
     flush = frontend_text("whiteboard-interchange.js")
     flush = flush[flush.index("async function wbThumbFlush(") :]
-    assert flush.index("await wbExportPaint.warm(container);") < flush.index("container.offsetParent === null || String(") < flush.index('built = wbBuildExportSvg("board");')
+    assert flush.index("await wbExportPaint.warm(container);") < flush.index("container.offsetParent === null || String(") < flush.index('built = repaintThemeAtOnce.onPaper(() => wbBuildExportSvg("board"));')

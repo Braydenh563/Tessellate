@@ -482,13 +482,17 @@
     return {};
   }
 
+  //: The boards list shares the board's tab: with no canvas shown, no key is the board's (L-general-4751).
+  function wbBoardShown() {
+    return ["library-view-whiteboard", "wb-canvas-view"].every((id) => document.getElementById(id)?.classList.contains("hidden") === false);
+  }
+
   function wbMenusKeydownPart1({ e, selectWbTool, wbSetSpaceHeld }) {
       if (typeof e.key !== "string") return null; // a keydown with no key (see the ring's handler above)
-      const view = document.getElementById("library-view-whiteboard");
       //: A key typed inside an embed is for that board (L-whiteboard-54), and only
       //: when it may be edited; any other is the page board's, while it shows.
       const embed = wbInstances.embedFor(e.target);
-      if (embed ? !embed.editable : (!view || view.classList.contains("hidden"))) return null;
+      if (embed ? !embed.editable : !wbBoardShown()) return null;
       wbInstances.activate(embed || wbInstances.page);
       //: **Escape takes back a gesture in flight** before it does anything
       //: else (see `wbCancelGesture`): with a drag, a resize, a turn or a line

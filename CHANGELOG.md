@@ -29,6 +29,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boards: Ctrl+Shift+L on a whiteboard locks or unlocks only, without also switching light and dark, and keys no longer reach a board you have left.
+- Boards: a sticky, or several, has Remind me and Make a note.
+- Mind maps: right-clicking a topic opens a menu like everywhere else; holding it on a touch screen opens the ring.
+- Boards & maps: New has From a file, and a board's picture is drawn on paper colour in light and dark.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

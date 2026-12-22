@@ -375,8 +375,9 @@ function showDetailDialog(title, text) {
 //: **Remind me, from any object's menu** (WORLD_CLASS_PLAN 1.3, row 15): a
 //: note in the Library, a document, a board or a map. The text and one of
 //: the presets the Reminders form has; the exact time is the tab's own form.
-async function remindAbout({ title, entryId = null, documentId = null }) {
-  const answer = await promptDialog("Remind me", `Follow up: ${String(title || "").trim()}`.slice(0, 200), {
+//: `text` is the reminder's words as they are (a board's stickies); else "Follow up: <title>".
+async function remindAbout({ title, text: words = null, entryId = null, documentId = null }) {
+  const answer = await promptDialog("Remind me", words ?? `Follow up: ${String(title || "").trim()}`.slice(0, 200), {
     confirmLabel: "Set reminder",
     segment: {
       label: "When",

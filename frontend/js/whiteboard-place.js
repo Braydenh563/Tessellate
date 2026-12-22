@@ -531,7 +531,8 @@
       if (wbIsEditingTarget(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
-      wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY);
+      //: A browser's own long-press raises this too, with a touch's pointer type.
+      wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY, event.pointerType === "touch");
     });
     // Touch has no right-click, so a hold stands in for it, same 500ms
     // threshold and cancel-on-release/move shape as the toolbar toggle's own
@@ -543,7 +544,7 @@
       cancelHold();
       holdTimer = setTimeout(() => {
         holdTimer = null;
-        if (item.isConnected) wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY);
+        if (item.isConnected) wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY, true);
       }, 500);
     });
     for (const type of ["pointerup", "pointercancel", "pointermove"]) layer.addEventListener(type, cancelHold, { passive: true });

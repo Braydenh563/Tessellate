@@ -496,11 +496,13 @@
   let wbNudgeBurst = null; // { key, entry, items: [{kind, item}], timer }
 
   //: The chords a board answers itself while it is on screen, which the app's
-  //: global shortcuts step aside for (see app.js, where the chords are read).
-  //: Only the ones that collide with an app shortcut are named: Ctrl+Shift+G
-  //: (agent mode there, Ungroup here).
+  //: global shortcuts step aside for. Only the ones that collide with an app
+  //: shortcut are named: Ctrl+Shift+G (agent mode there, Ungroup here) and
+  //: Ctrl+Shift+L (light/dark there, Lock here).
   function wbOwnsChord(e) {
-    const view = document.getElementById("library-view-whiteboard");
+    //: The canvas, not the Library tab: the boards list shares the tab, and a
+    //: board left behind must answer nothing (L-general-4751).
+    const view = document.getElementById("wb-canvas-view");
     //: **Read from the markup, never from the layout** (a box or style read; INBOX 1662: the document keydown
     //: was 143ms, 137 of it forced layout, because this ran right after a click had dirtied the page): a view
     //: is shown when it and every ancestor lack `.hidden` (tabs hide that way), and a focused element is in the page.
@@ -529,8 +531,14 @@
     //: Ctrl+Shift+G is Ungroup here (agent mode in the app); Ctrl+Shift+P is
     //: the Format panel here (clip a note in the app, decision 19).
     //: And Ctrl+Shift+V is Paste in place while the board holds a copy.
-    return (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey
-      && (["g", "p"].includes(e.key.toLowerCase()) || (e.key.toLowerCase() === "v" && Boolean(wbClipboard)));
+    return (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && wbOwnsShifted(e.key.toLowerCase());
+  }
+
+  function wbOwnsShifted(letter) {
+    if (letter === "v") return Boolean(wbClipboard);
+    //: A map has no locking, so the theme keeps the key there.
+    if (letter === "l") return !wbIsMap();
+    return ["g", "p"].includes(letter);
   }
 
   async function wbFlushNudge() {
