@@ -155,19 +155,19 @@ class _People:
 # -- the replay ----------------------------------------------------------------
 
 
-def _alike(a: frozenset[str], b: frozenset[str]) -> bool:
+def alike(a: frozenset[str], b: frozenset[str]) -> bool:
     """Whether two sets of words are about one thing: two thirds of the shorter one, and all of a short one. "The
     launch dates" is not "the launch email"."""
     small = min(len(a), len(b))
     return small > 0 and len(a & b) * 3 >= small * 2
 
 
-def _verb(what: str) -> str:
+def verb_of(what: str) -> str:
     return what.split(" ", 1)[0].casefold()
 
 
 def _matches(promise: Promise, line: Line) -> bool:
-    if any(_alike(s.line.words, line.words) for s in promise.said):
+    if any(alike(s.line.words, line.words) for s in promise.said):
         return True
     if not line.words:
         #: "Still waiting on Tom" is about whatever he already owes.
@@ -178,27 +178,27 @@ def _matches(promise: Promise, line: Line) -> bool:
 def _about(promise: Promise, line: Line) -> bool:
     """Whether what a sentence says happened, or one part of it, is the thing promised."""
     makes = [s.line.words for s in promise.said if s.line.words]
-    return any(_alike(words, part) for words in makes for part in (line.words, *line.parts))
+    return any(alike(words, part) for words in makes for part in (line.words, *line.parts))
 
 
 def _taken_back(promise: Promise, line: Line) -> bool:
     """"Dan picked up the drill" is his doing, and what you owed him."""
-    return promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
+    return bool(line.who) and promise.side == MINE and line.what in _TOOK and promise.what.startswith("Give back")
 
 
 def _kept(promise: Promise, line: Line, person: str, people: _People) -> bool:
     """Whether a sentence that says something happened settles this promise."""
     if person and person != promise.person:
         return False
-    alike = _about(promise, line)
-    makes = [s.line.words for s in promise.said if s.line.words]
+    about = _about(promise, line)
     if line.side and line.side != promise.side:
-        return bool(person and alike) and _taken_back(promise, line)
+        return about and _taken_back(promise, line)
+    makes = [s.line.words for s in promise.said if s.line.words]
     if person:
         #: "Called Mum" settles "Call Mum", which has no thing in it to match on.
-        return alike or (not makes and read.base_verb(line.what) == _verb(promise.what))
+        return about or (not makes and read.base_verb(line.what) == verb_of(promise.what))
     if promise.person in {people.key(name) for name in line.people}:
-        return alike
+        return about
     #: Nobody is named at all: every word of the promise has to be there, and more than one of them.
     return any(len(words) > 1 and words <= line.words for words in makes)
 
@@ -206,7 +206,7 @@ def _kept(promise: Promise, line: Line, person: str, people: _People) -> bool:
 class Ledger:
     """Every promise in the notes a session can see, worked out once per request."""
 
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, space: str | None = None) -> None:
         now = config.loaded_user_now()
         self.today = now.date()
         self._zone = now.tzinfo
@@ -214,7 +214,7 @@ class Ledger:
         self._notes = {}
         self.promises: list[Promise] = []
         self.people = _People(rows.people(session))
-        self._replay(self._read(rows.notes(session)))
+        self._replay(self._read(rows.notes(session, space)))
         for promise in self.promises:
             self._mark(promise, None)
 
@@ -314,6 +314,13 @@ class Ledger:
         if due is not None and due <= self.today + timedelta(days=SOON_DAYS):
             return (0, due.toordinal(), promise.said[0].at)
         return (1, -promise.notes if promise.notes > 1 else 0, promise.said[0].at)
+
+    def named_in(self, text: str) -> list[Promise]:
+        """What is open with anybody `text` names, to have to hand before meeting them."""
+        said = " ".join(re.findall(r"[^\W_]+", text.casefold()))
+        words = f" {said} "
+        keys = {p.person for p in self.promises if f" {p.person} " in words or f" {self.people.name(p.person).casefold()} " in words}
+        return [p for side in (MINE, THEIRS) for p in self.of("open", side) if p.person in keys]
 
     def title(self, entry_id: int) -> str:
         return note_title(self._notes[entry_id].content, size=60)

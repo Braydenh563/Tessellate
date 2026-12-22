@@ -11,9 +11,10 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Contact, Entity, Entry, PromiseMark
 
 
-def notes(session: Session) -> list:
+def notes(session: Session, space: str | None = None) -> list:
     """`(id, content, created_at, archived_at)` of every note a promise can be read from, oldest first: not binned,
-    private, a board or a draft. An archived note is here because it can still settle a promise."""
+    private, a board or a draft. An archived note is here because it can still settle a promise. `space` is
+    one space's notes, whatever space is on screen."""
     return list(
         session.execute(
             select(Entry.id, Entry.content, Entry.created_at, Entry.archived_at)
@@ -22,6 +23,7 @@ def notes(session: Session) -> list:
                 Entry.is_private.is_(False),
                 Entry.is_board.is_(False),
                 Entry.is_draft.is_(False),
+                *([Entry.workspace_id == space] if space else []),
             )
             .order_by(Entry.created_at, Entry.id)
         )

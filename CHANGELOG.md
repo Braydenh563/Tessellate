@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes, Promises (new): what you owe people and what they owe you, read out of the plain sentences of the notes with no model ("I told Lena I'd send her two case studies", "still waiting on Tom", "borrowed Dan's drill"). A later note settles one ("Sent Priya the scope") and is shown as the evidence; one raised again, overdue or gone quiet says so; done, set aside, remind me and undo on each. Ask and Chat answer from the same list ("what do I owe people", "did I ever send Lena the case studies"), and a reminder's Brief opens with what is open between you and the person it names.
+- Notes: a sub-tab opened by a link or the palette scrolls into the strip's view on a phone.
+- Recycle bin: emptying a note takes its study cards and promise marks with it.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

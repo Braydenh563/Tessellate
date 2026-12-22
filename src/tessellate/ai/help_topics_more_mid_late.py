@@ -97,6 +97,34 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
+        #: ai/promises.py, promises-view.js.
+        {
+            "id": "promises",
+            "keywords": (
+                "promises", "promise", "what do i owe", "who owes me", "owed", "waiting on", "borrowed", "lent",
+                "commitments", "follow up with someone", "i said i would", "between me and",
+            ),
+            "body": (
+                "Notes, Promises lists what you owe people and what they owe you, read out "
+                "of the sentences you already write: I told Lena I'd send her two case "
+                "studies, still waiting on Tom for the budget, borrowed Dan's drill, Priya "
+                "to test the wording. No model is used and nothing is copied: a row is the "
+                "sentence, and pressing it opens the note there. "
+                "When a later note says it happened (Sent Priya the scope) the promise "
+                "moves to Settled with that sentence beside it. One raised in more than "
+                "one note is marked Came up again, one with a day shows when it is due, "
+                "and one nobody has mentioned for two months moves to Gone quiet. "
+                "Tick one when it is done; a tick box in its note is ticked too. Press a "
+                "name for everything between you and that person. The row's menu has Remind "
+                "me and Set aside, for a row that is not a promise. Every change has Undo. "
+                "Private and archived notes ask for nothing. "
+                "Ask or Chat answer from the same list, with or without a model: what do I "
+                "owe people, what am I waiting on, what's outstanding with Priya, what have "
+                "I borrowed, did I ever send Lena the case studies. A reminder that names a "
+                "person brings what is open between you in its Brief."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
         #: L-chat-990: screen-driver.js, ai/screen_places.py.
         {
             "id": "screen-driving",

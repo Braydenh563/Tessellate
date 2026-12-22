@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from tessellate.ai import promises
 from tessellate.api.routes_reminders import _existing, _notice
 from tessellate.core.deps import get_session
 from tessellate.entry.manager_text import extract_title, plain_label, readable_content
@@ -21,10 +22,12 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
     """The meeting-prep brief (L-general-11): the people and topics the
     reminder's words name (the notebook's entities, by name or alias, whole
     words) and the newest visible notes naming them. A private space's
-    reminder briefs nothing, as its notice says nothing (INBOX 1727)."""
+    reminder briefs nothing, as its notice says nothing (INBOX 1727).
+    `promises` is what is open between the person and anybody named
+    (`ai/promises.py`), from the notes of the reminder's own space."""
     reminder = _existing(session, reminder_id)
     if _notice(session, reminder) is not None:
-        return {"names": [], "notes": []}
+        return {"names": [], "notes": [], "promises": []}
     from tessellate.entry.mentions import names_label
     from tessellate.repo import entities as entities_repo
 
@@ -48,4 +51,7 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
         out.append({"id": entry.id, "title": extract_title(text) or plain_label(text, 60), "updated_at": entry.updated_at.isoformat()})
     #: Only names a listed note names: one whose notes are all hidden is not said.
     shown = {entity_id for _, ids in found for entity_id in ids}
-    return {"names": [entity.name for entity in named if entity.id in shown], "notes": out}
+    ledger = promises.Ledger(session, reminder.workspace_id)
+    between = [ledger.as_json(p) for p in ledger.named_in(reminder.text)[:BRIEF_NOTES]]
+    names = [entity.name for entity in named if entity.id in shown] or list(dict.fromkeys(p["person"]["name"] for p in between))
+    return {"names": names, "notes": out, "promises": between}

@@ -1,0 +1,54 @@
+"""Notes, Promises: the sub-tab's wiring, its lazy module and the rows it draws."""
+
+from __future__ import annotations
+
+import re
+
+from tessellate.ai import help_chat
+from tests._app_js import app_js_text, frontend_text, index_html_text
+
+
+def test_the_tab_its_section_and_its_help_are_there():
+    html = index_html_text()
+    assert re.search(r'<button role="tab" data-section="promises"[^>]*aria-controls="promises"', html, re.S)
+    assert '<section class="card hidden" id="promises" aria-labelledby="promises-heading">' in html
+    assert 'data-help-for="promises-help-body"' in html and 'id="promises-help-body"' in html
+
+
+def test_the_view_is_lazy_and_shown_by_its_event():
+    js = app_js_text()
+    assert 'promisesView: ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"]' in js
+    assert 'ensureModule("promisesView").then((ok) => ok && document.dispatchEvent(new Event("promises:show")))' in js
+    assert '"notes-promises": { tab: "notes", open: () => showNotesSection("promises")' in js
+
+
+def test_a_sentence_is_text_and_opens_its_note_there():
+    view = frontend_text("promises-view.js")
+    assert "innerHTML" not in view
+    assert "openNoteAtPassage(said.entry_id, said.quote)" in view
+
+
+def test_every_word_on_a_promise_has_an_undo_that_puts_it_back():
+    view = frontend_text("promises-view.js")
+    assert "offerUndo(LABEL[next], SAID[next], () => send(back).then(load), () => send(next).then(load))" in view
+    #: A promise a note had settled needs only the word taken back; one a tick had settled is ticked again.
+    assert 'return item.settled?.by === "note" ? "clear" : "done";' in view
+
+
+def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
+    js = frontend_text("navigation-tabs.js")
+    lazy = js[js.index("function showLazyNotesSection") : js.index("function showNotesSection")]
+    assert "tab.parentNode.scrollLeft = tab.offsetLeft - 40" in lazy
+    assert "showLazyNotesSection(name);" in js
+
+
+def test_the_brief_puts_what_is_open_before_the_notes():
+    js = frontend_text("reminder-notify.js")
+    assert js.index("card.appendChild(briefPromises(") < js.index("card.appendChild(notes);")
+    assert "brief?.promises?.length ? brief : null" in js
+
+
+def test_the_guide_knows_the_promises_tab():
+    topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "promises")
+    for said in ("Settled", "Came up again", "Gone quiet", "Set aside", "Undo", "Private", "Brief"):
+        assert said in topic["body"], said

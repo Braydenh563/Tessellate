@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10356, frontend ids 3114, CSS sections 559, backend routes 878, backend modules 16185, test files 4965, tests 32636, plan headings 683, app scripts 44, boot scripts 59, script files 669.
+Counts: frontend functions 10357, frontend ids 3114, CSS sections 559, backend routes 878, backend modules 16199, test files 4967, tests 32653, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10356)
+## Frontend functions (10357)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9147,15 +9147,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `reminderEditForm` | frontend/js/reminder-edit.js:22 |
 | `snoozeReminderTo` | frontend/js/reminder-edit.js:264 |
 
-### frontend/js/reminder-notify.js (6)
+### frontend/js/reminder-notify.js (7)
 
 | Name | File:line |
 |---|---|
 | `announceReminders` | frontend/js/reminder-notify.js:88 |
+| `briefPromises` | frontend/js/reminder-notify.js:115 |
 | `launcherNotifies` | frontend/js/reminder-notify.js:17 |
 | `listenToReminderWorker` | frontend/js/reminder-notify.js:27 |
 | `reminderBrief` | frontend/js/reminder-notify.js:106 |
-| `reminderBriefSheet` | frontend/js/reminder-notify.js:117 |
+| `reminderBriefSheet` | frontend/js/reminder-notify.js:138 |
 | `showReminderNotification` | frontend/js/reminder-notify.js:37 |
 
 ### frontend/js/reminder-triage.js (9)
@@ -18281,7 +18282,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{promise_id}` | POST | `set_state` | src/tessellate/api/routes_promises.py:37 |
 | `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:866 |
 | `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:754 |
-| `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:19 |
+| `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:20 |
 | `/{reminder_id}/calendar-links` | GET | `calendar_links` | src/tessellate/api/routes_reminders.py:440 |
 | `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:794 |
 | `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:433 |
@@ -18302,7 +18303,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16185)
+## Backend modules (16199)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24996,8 +24997,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1352 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1346 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1353 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1347 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -26193,16 +26194,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_bin` | src/tessellate/ai/parity_reads.py:68 |
-| `_chat_row` | src/tessellate/ai/parity_reads.py:90 |
-| `_contradictions` | src/tessellate/ai/parity_reads.py:134 |
-| `_first_note` | src/tessellate/ai/parity_reads.py:111 |
-| `_history` | src/tessellate/ai/parity_reads.py:96 |
-| `_history_of` | src/tessellate/ai/parity_reads.py:151 |
-| `_related` | src/tessellate/ai/parity_reads.py:119 |
-| `_related_of` | src/tessellate/ai/parity_reads.py:155 |
-| `_topic` | src/tessellate/ai/parity_reads.py:81 |
-| `answer` | src/tessellate/ai/parity_reads.py:170 |
+| `_bin` | src/tessellate/ai/parity_reads.py:69 |
+| `_chat_row` | src/tessellate/ai/parity_reads.py:91 |
+| `_contradictions` | src/tessellate/ai/parity_reads.py:135 |
+| `_first_note` | src/tessellate/ai/parity_reads.py:112 |
+| `_history` | src/tessellate/ai/parity_reads.py:97 |
+| `_history_of` | src/tessellate/ai/parity_reads.py:152 |
+| `_related` | src/tessellate/ai/parity_reads.py:120 |
+| `_related_of` | src/tessellate/ai/parity_reads.py:156 |
+| `_topic` | src/tessellate/ai/parity_reads.py:82 |
+| `answer` | src/tessellate/ai/parity_reads.py:171 |
 
 ### src/tessellate/ai/passive_capture.py (6)
 
@@ -26436,14 +26437,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Said` | src/tessellate/ai/promises.py:50 |
 | `_People` | src/tessellate/ai/promises.py:118 |
 | `_about` | src/tessellate/ai/promises.py:178 |
-| `_alike` | src/tessellate/ai/promises.py:158 |
 | `_kept` | src/tessellate/ai/promises.py:189 |
 | `_matches` | src/tessellate/ai/promises.py:169 |
 | `_taken_back` | src/tessellate/ai/promises.py:184 |
-| `_verb` | src/tessellate/ai/promises.py:165 |
+| `alike` | src/tessellate/ai/promises.py:158 |
 | `key_of` | src/tessellate/ai/promises.py:110 |
-| `listing` | src/tessellate/ai/promises.py:358 |
-| `set_state` | src/tessellate/ai/promises.py:368 |
+| `listing` | src/tessellate/ai/promises.py:365 |
+| `set_state` | src/tessellate/ai/promises.py:375 |
+| `verb_of` | src/tessellate/ai/promises.py:165 |
+
+### src/tessellate/ai/promises_ask.py (14)
+
+| Name | File:line |
+|---|---|
+| `_count` | src/tessellate/ai/promises_ask.py:101 |
+| `_day` | src/tessellate/ai/promises_ask.py:64 |
+| `_did` | src/tessellate/ai/promises_ask.py:157 |
+| `_everyone` | src/tessellate/ai/promises_ask.py:121 |
+| `_handed` | src/tessellate/ai/promises_ask.py:112 |
+| `_happened` | src/tessellate/ai/promises_ask.py:176 |
+| `_link` | src/tessellate/ai/promises_ask.py:69 |
+| `_one` | src/tessellate/ai/promises_ask.py:140 |
+| `_people` | src/tessellate/ai/promises_ask.py:136 |
+| `_row` | src/tessellate/ai/promises_ask.py:88 |
+| `_rows` | src/tessellate/ai/promises_ask.py:94 |
+| `_thing` | src/tessellate/ai/promises_ask.py:73 |
+| `_when` | src/tessellate/ai/promises_ask.py:79 |
+| `answer` | src/tessellate/ai/promises_ask.py:186 |
 
 ### src/tessellate/ai/promises_read.py (14)
 
@@ -32833,7 +32853,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:20 |
+| `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:21 |
 
 ### src/tessellate/api/routes_reminders.py (43)
 
@@ -39199,11 +39219,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `mark` | src/tessellate/repo/promises.py:49 |
-| `marks` | src/tessellate/repo/promises.py:43 |
+| `mark` | src/tessellate/repo/promises.py:51 |
+| `marks` | src/tessellate/repo/promises.py:45 |
 | `notes` | src/tessellate/repo/promises.py:14 |
-| `people` | src/tessellate/repo/promises.py:31 |
-| `unmark` | src/tessellate/repo/promises.py:58 |
+| `people` | src/tessellate/repo/promises.py:33 |
+| `unmark` | src/tessellate/repo/promises.py:60 |
 
 ### src/tessellate/repo/properties.py (16)
 
@@ -40186,7 +40206,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32636)
+## Tests (32653)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43827,7 +43847,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_profile_face_warm.py | 2 |
 | tests/test_progress_phases.py | 10 |
 | tests/test_promises.py | 21 |
+| tests/test_promises_ask.py | 9 |
 | tests/test_promises_read.py | 8 |
+| tests/test_promises_view.py | 7 |
 | tests/test_prompt_budget.py | 38 |
 | tests/test_prompt_prefix_stability.py | 4 |
 | tests/test_proofread_bounded.py | 3 |
@@ -43962,7 +43984,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_remarks_warm_l675.py | 4 |
 | tests/test_reminder_arithmetic_l946.py | 6 |
 | tests/test_reminder_audio_deferred.py | 4 |
-| tests/test_reminder_brief_l_general_11.py | 11 |
+| tests/test_reminder_brief_l_general_11.py | 12 |
 | tests/test_reminder_calendar_edge.py | 3 |
 | tests/test_reminder_calendar_links.py | 8 |
 | tests/test_reminder_clock_range_l252.py | 2 |
@@ -45609,7 +45631,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:243 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1235 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:38 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:45 |
 | Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:427 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:2182 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |

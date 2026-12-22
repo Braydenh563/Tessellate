@@ -35,6 +35,13 @@ with its owner named in the entry.
 
 ## Open items
 
+1924. **Predictions that come back to be marked** (an idea from building Promises, 2026-12-22). Notes hold guesses:
+   "I reckon this takes 5 weeks", "I bet Marcus stays". The reader behind Promises (`ai/promises_read.py`) could find
+   them the same way, and a later note, or the day itself, would ask once how it turned out. After a year the page
+   says something no notes app does: "you guess 3 weeks and it takes 5". Not built: whether being marked by your own
+   notebook is welcome is the owner's to say, and it needs a year of notes to be worth anything. Recommendation: yes,
+   as a quiet fifth state inside Promises and never a notification, after Promises has been lived with for a month.
+
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 

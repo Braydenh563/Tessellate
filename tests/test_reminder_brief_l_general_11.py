@@ -76,7 +76,7 @@ def test_an_alias_counts_and_the_cap_holds(client, session):
 def test_a_reminder_naming_nobody_has_an_empty_brief(client, session):
     _entity(session, "Sam Lee", [_note(client, session, "Sam Lee", 1)])
     brief = client.get(f"/reminders/{_remind(client, 'Water the plants')}/brief").json()
-    assert brief == {"names": [], "notes": []}
+    assert brief == {"names": [], "notes": [], "promises": []}
 
 
 def test_a_name_inside_a_longer_word_does_not_count(client, session):
@@ -113,7 +113,7 @@ def test_a_name_whose_notes_are_all_hidden_is_not_named(client, session):
     session.get(Entry, hidden).is_private = True
     session.commit()
     _entity(session, "Sam Lee", [hidden])
-    assert client.get(f"/reminders/{_remind(client, 'Meet Sam Lee')}/brief").json() == {"names": [], "notes": []}
+    assert client.get(f"/reminders/{_remind(client, 'Meet Sam Lee')}/brief").json() == {"names": [], "notes": [], "promises": []}
 
 
 def test_a_merged_entity_is_found_by_its_survivor(client, session):
@@ -149,4 +149,15 @@ def test_a_reminder_on_a_tagged_note_does_not_name_the_tag_as_a_topic(client, se
     _entity(session, "pottery", [other])
     reminder = _remind(client, "Call the supplier", entry_id=target)
     brief = client.get(f"/reminders/{reminder}/brief").json()
-    assert brief == {"names": [], "notes": []}
+    assert brief == {"names": [], "notes": [], "promises": []}
+
+
+def test_what_is_open_with_the_person_comes_with_it(client, session):
+    said = _note(client, session, "I told Sam I'd send him the glaze recipe. Sam owes me a quote.", 1)
+    _note(client, session, "I told Ann I'd ring her.", 1)
+    brief = client.get(f"/reminders/{_remind(client, 'Coffee with Sam')}/brief").json()
+    assert brief["names"] == ["Sam"]
+    assert [(p["side"], p["what"], p["said"][0]["entry_id"]) for p in brief["promises"]] == [
+        ("mine", "Send the glaze recipe", said),
+        ("theirs", "A quote", said),
+    ]

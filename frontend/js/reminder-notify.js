@@ -107,7 +107,28 @@
     const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
     const asked = apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
     const brief = await Promise.race([asked, late]);
-    return brief && brief.notes && brief.notes.length ? brief : null;
+    return brief?.notes?.length || brief?.promises?.length ? brief : null;
+  }
+
+  //: What is open between the person and whoever the reminder names (Notes, Promises), above the notes: a row
+  //: opens the note at the sentence that said it.
+  function briefPromises(promises, close) {
+    const list = document.createElement("div");
+    list.className = "reminder-brief-notes";
+    list.setAttribute("role", "list");
+    list.setAttribute("aria-label", "Promises");
+    for (const promise of promises) {
+      const said = promise.said[promise.said.length - 1];
+      const mine = promise.side === "mine";
+      const whose = mine ? `You owe ${promise.person.name}` : `${promise.person.name} owes you`;
+      const row = connectionRowEl(mine ? "ph:hand-heart" : "ph:hourglass", promise.what, `Open ${said.note_title}`, `${whose}, said ${relativeWhen(said.at)}`, () => {
+        close();
+        openNoteAtPassage(said.entry_id, said.quote);
+      });
+      row.setAttribute("role", "listitem");
+      list.appendChild(row);
+    }
+    return list;
   }
 
   //: The span review's recipe (timeline.js): a sheet whose `sub` names who,
@@ -118,9 +139,11 @@
     if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
     return openSheet({
       label: reminder.text,
-      sub: `Last notes about ${brief.names.join(", ")}.`,
+      sub: brief.notes.length ? `Last notes about ${brief.names.join(", ")}.` : `Between you and ${brief.names.join(", ")}.`,
       name: "reminder-brief",
       build: (card, close) => {
+        if (brief.promises?.length) card.appendChild(briefPromises(brief.promises, close));
+        if (!brief.notes.length) return;
         const notes = document.createElement("div");
         notes.className = "reminder-brief-notes";
         notes.setAttribute("role", "list");
