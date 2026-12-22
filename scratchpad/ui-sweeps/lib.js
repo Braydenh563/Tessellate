@@ -547,4 +547,22 @@ async function fakeAnswerer(delayMs = 0) {
   return url;
 }
 
-module.exports = {playwright: { chromium }, boot, fillLock, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure};
+//: Every move the companion makes from here on, into `window.__moves`. Each one sets `nmb.spot`; a wrapper round the page's
+//: global `nameMarkBuddyMoveTo` sees none of the app's own (its files hold the function itself), so a sweep that counted
+//: moves that way passed on an empty list. `how`: `poof`, `go` (drawn moving there) or `place`.
+async function watchMoves(page) {
+  await page.evaluate(() => {
+    window.__moves = [];
+    let spot = nmb.spot;
+    Object.defineProperty(nmb, 'spot', { configurable: true, enumerable: true, get: () => spot, set: (to) => {
+      if (to && to !== spot) {
+        const move = { t: Math.round(performance.now()), kind: to.kind || '', x: Math.round(to.x), y: Math.round(to.y), pose: to.pose, how: 'place', from: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') };
+        window.__moves.push(move);
+        queueMicrotask(() => { move.how = document.getElementById('nm-buddy')?.classList.contains('nmb-poofing') ? 'poof' : nmb.anim?.playState === 'running' ? 'go' : 'place'; });
+      }
+      spot = to;
+    } });
+  });
+}
+
+module.exports = {playwright: { chromium }, boot, fillLock, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure, watchMoves};

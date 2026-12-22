@@ -18,8 +18,11 @@
         //: The same panel drawn again, not whatever is in its place now
         //: (INBOX 521: a board's note's path found a map's topic, and it sat
         //: in the air at the note's offset from it).
-        const again = document.querySelector(g.sel);
-        if (again && again.className === g.cls && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) g.el = again;
+        //: A list's row by its own `data-id` too: it comes back with a state class on it (`rail-subject`, `row-shell`).
+        const id = g.el.dataset?.id;
+        let again = document.querySelector(g.sel);
+        if (id && again?.className !== g.cls) again = document.querySelector(`${g.sel.replace(/:nth-of-type\(\d+\)$/, "")}[data-id="${CSS.escape(id)}"]`);
+        if (again && (id || again.className === g.cls) && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) g.el = again;
       } catch (e) {
         // A selector the page no longer parses: the panel is simply gone.
       }

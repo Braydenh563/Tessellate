@@ -11,7 +11,7 @@
 // corner (it is a place on the window, as a desktop icon is), so while
 // resized that distance is checked, and back at the old size its place is.
 // Env: KIND (me), SIZES. Exits 1 on any move of its own.
-const { boot, PW, fillLock } = require('./lib.js');
+const { boot, PW, fillLock, watchMoves } = require('./lib.js');
 //: **Where the figure is painted, not a fixed offset.** The figure takes clicks
 //: on its drawn parts only (the host is pointer-events none), and its face
 //: moves as it looks and blinks: the old fixed point (+32, +40 in the face box)
@@ -69,14 +69,7 @@ const facePoint = () => {
   console.log('pinned', JSON.stringify({ setup, home }));
   if (!home?.pinned) fails.push('not pinned by its menu');
   // A watch every 100ms, and every move it is asked to make.
-  await page.evaluate(() => {
-    window.__pinMoves = [];
-    const orig = window.nameMarkBuddyMoveTo;
-    window.nameMarkBuddyMoveTo = function (b, spot, instant) {
-      window.__pinMoves.push({ t: Math.round(performance.now()), kind: spot.kind, x: Math.round(spot.x), y: Math.round(spot.y), from: new Error().stack.split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join('<') });
-      return orig.call(this, b, spot, instant);
-    };
-  });
+  await watchMoves(page);
   const same = (a, b, what) => {
     if (!a || !b) { fails.push(`${what}: no companion`); return; }
     if (Math.abs(a.x - b.x) > 1 || Math.abs(a.y - b.y) > 1 || Math.abs(a.nx - b.nx) > 1 || Math.abs(a.ny - b.ny) > 1) fails.push(`${what}: moved from ${a.x},${a.y} to ${b.x},${b.y}`);
@@ -218,7 +211,7 @@ const facePoint = () => {
   });
   if (Math.abs(mid.pinned[0] - mid.drawn[0]) > 2 || Math.abs(mid.pinned[1] - mid.drawn[1]) > 2) fails.push(`pinned mid-walk: ${JSON.stringify(mid)}`);
   console.log('corner', JSON.stringify({ corner, cornerSmall }), 'mid-walk', JSON.stringify(mid));
-  const moves = await page.evaluate(() => window.__pinMoves || []).catch(() => []);
+  const moves = await page.evaluate(() => window.__moves || []).catch(() => []);
   console.log('moves', JSON.stringify(moves.filter((m) => m.kind !== 'pinned' || Math.abs(m.x - home.nx) > 1 || Math.abs(m.y - home.ny) > 1)));
   await browser.close();
   for (const f of fails) console.log(f);
