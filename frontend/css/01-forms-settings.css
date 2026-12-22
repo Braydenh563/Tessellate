@@ -1328,6 +1328,10 @@ progress:indeterminate::-moz-progress-bar {
   overflow-wrap: break-word;
   backdrop-filter: blur(8px);
 }
+/* Stopped before its first word: no blank card. */
+.answer:empty {
+  display: none;
+}
 /* Markdown-rendered answer: tighten the default block spacing so the
    formatted output reads as one panel, not a stack of gaps. */
 .answer p {
