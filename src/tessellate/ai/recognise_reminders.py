@@ -544,7 +544,7 @@ _AND_THEN = lazy_compile(r",?\s+(?:and|then|&)\s+(?:then\s+)?(?:also\s+)?(?:remi
 
 def _whole(parsed: dict | None) -> bool:
     """A half that is a reminder of its own: a time read, and nothing left to ask."""
-    return parsed is not None and not parsed.get("ask")
+    return parsed is not None and not parsed.get("ask") and not parsed.get("confirm")
 
 
 def both_reminders(text: str, now: datetime, locale: str | None = None) -> list[dict]:
@@ -552,9 +552,10 @@ def both_reminders(text: str, now: datetime, locale: str | None = None) -> list[
 
     Only where each half says its own time; a half with none ("buy bread and milk tomorrow") is one reminder."""
     text = window_start(text)
-    if (parse_reminder_text(text, now, locale=locale) or {}).get("confirm"):
+    cuts = list(_AND_THEN.finditer(text))
+    if cuts and (parse_reminder_text(text, now, locale=locale) or {}).get("confirm"):
         return []  # "on monday and tuesday" is one list of days, asked as one
-    for cut in _AND_THEN.finditer(text):
+    for cut in cuts:
         halves = (text[: cut.start()], text[cut.end():])
         one, two = (parse_reminder_text(half, now, locale=locale) for half in halves)
         if not (_whole(one) and _whole(two)) or one["text"].lower() == halves[0].lower():
@@ -574,8 +575,18 @@ def _on_one_day(one: dict, two: dict, first: set[str], second: set[str]) -> list
     if second == {"time"}:
         #: "... tomorrow at 9 and again at 5": the same day, and the same repeat.
         two["due_at"] = datetime.combine(one["due_at"].date(), two["due_at"].timetz())
-        two.update({k: one[k] for k in ("recurring", "confirm") if k in one})
+        two.update({k: one[k] for k in ("recurring",) if k in one})
     return [one, two]
+
+
+def two_said(both: list[dict]) -> str:
+    """Two reminders named with their times, for a surface that shows them before it saves."""
+    first, second = (
+        f"\u201c{one['text']}\u201d on {one['due_at']:%A} {one['due_at'].day} {one['due_at']:%B} at {one['due_at']:%H:%M}"
+        + (f", then {rule_words(one['recurring'])}" if one.get("recurring") else "")
+        for one in both
+    )
+    return f"That is two reminders: {first}, and {second}."
 
 
 def _kinds_said(text: str, now: datetime) -> set[str]:

@@ -15,6 +15,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: "the monday after next" is the one after the coming one, and "friday after next" asks which when it could be two.
 - Reminders: "in 3 hours" is three hours away on the night the clocks change.
 - Assistant: a repeating reminder is first due on a day it repeats on, and a repeat it cannot keep is said, not dropped.
+- Reminders: "call Sam tomorrow and email Jo on Friday" makes both from Quick add, the reminder form, a selection and Ask, with one Undo for the two.
+- Reminders: 9:00 on a date after the clocks change is 9:00 on that day, not an hour out.
+- Reminders: when the model finds no time in the words you are asked for one, instead of tomorrow at 09:00.
+- Reminders: a date like 3/4 in a selection or an answer is read in your browser's order.
 - Spelling: a form with a number ("submit form B12") is no longer changed to "from B12".
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.

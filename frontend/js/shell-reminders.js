@@ -1559,13 +1559,15 @@ async function reminderPutUndoably(id, label, before, after, message = "") {
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the
 //: reminder that comes back is the same one, its id and target kept.
+//: Two said in one sentence (`also`, from /reminders/parse) are one act, undone together.
 function reminderMadeUndo(reminder) {
   if (!reminder?.id) return;
+  const ids = [reminder.id, reminder.also?.id].filter(Boolean);
   const call = (path, method) => async () => {
-    await apiJson(path, { method });
+    for (const id of ids) await apiJson(`/reminders/${id}${path}`, { method });
     loadReminders();
   };
-  pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
+  pushUndo(ids.length > 1 ? "Added two reminders" : "Added a reminder", call("", "DELETE"), call("/restore", "POST"));
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

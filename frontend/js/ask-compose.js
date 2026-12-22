@@ -538,16 +538,13 @@
           return;
         }
         if (offer.kind === "reminder") {
-          const made = await apiJson("/reminders/parse", {
-            method: "POST",
-            body: JSON.stringify({ text: offer.text, tz_offset_minutes: -new Date().getTimezoneOffset() }),
-          });
-          const repeats = { daily: ", then every day", weekly: ", then every week", monthly: ", then every month" }[made.recurring] || (made.repeat_words ? `, then ${made.repeat_words}` : "");
-          said = `Reminder set: ${made.text}, ${relativeWhen(made.due_at)}${repeats}.`;
+          const made = await reminderMadeUndo.make(offer.text, null, true);
+          said = `${made.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(made)}.`;
+          const each = async (path, method) => { for (const one of [made, made.also].filter(Boolean)) await apiJson(`/reminders/${one.id}${path}`, { method }); };
           label = "Set a reminder from an answer";
           const repaint = () => loadReminders();
-          undo = () => apiJson(`/reminders/${made.id}`, { method: "DELETE" }).then(repaint);
-          redo = () => apiJson(`/reminders/${made.id}/restore`, { method: "POST" }).then(repaint);
+          undo = () => each("", "DELETE").then(repaint);
+          redo = () => each("/restore", "POST").then(repaint);
           repaint();
         } else if (offer.kind === "checklist" || offer.kind === "note") {
           const items = (offer.items || []).map((item) => `- [ ] ${item}`).join("\n");

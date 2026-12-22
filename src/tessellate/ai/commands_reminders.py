@@ -150,14 +150,14 @@ def _read_when_or_fact(rest: str, fact: str, now: datetime, locale: str | None) 
     return rest, parsed, fact
 
 
-def _both(rest: str, now: datetime) -> dict | None:
+def _both(rest: str, now: datetime, locale: str | None) -> dict | None:
     """Two reminders in one sentence, each with its own time: the first, carrying the second as `also`."""
     acts = [
         {
             "intent": "reminder", "text": _cap(words)[:500], "said": words[:500], "due_at": one["due_at"], "time_given": _ahead(one["due_at"], now),
             "clock_unsaid": bool(one.get("clock_unsaid")), **_repeat_of(one),
         }
-        for one in recognise_reminders.both_reminders(rest, now)
+        for one in recognise_reminders.both_reminders(rest, now, locale)
         for words in (_as_typed_case(reminder_parser.worded(one["text"]), rest),)
     ]
     return {**acts[0], "also": acts[1]} if acts and all(a["time_given"] for a in acts) else None
@@ -183,12 +183,12 @@ def both_planned(plans: list[dict], card: Callable[..., dict]) -> dict:
     return {"line": line if asked else f"{label}.", "card": both, **({"duplicate": True} if asked else {})}
 
 
-def _gap_or_unread(rest: str, parsed: dict | None, now: datetime) -> dict | None:
+def _gap_or_unread(rest: str, parsed: dict | None, now: datetime, locale: str | None) -> dict | None:
     """A time that is not usable as said: a gap the reminder asks about, or a phrase it cannot read (L-chat-550)."""
     if parsed is not None and parsed.get("ask"):
-        if both := _both(rest, now):
+        if both := _both(rest, now, locale):
             return both
-        return {"intent": "reminder", "text": parsed["text"], "said": parsed["text"], "due_at": None, "time_given": False, "ask": parsed["ask"]}
+        return {"intent": "reminder", "text": parsed["text"], "said": _as_typed_case(parsed["text"], rest), "due_at": None, "time_given": False, "ask": parsed["ask"]}
     gap = _reminder_gap(rest, parsed, now)
     if gap is not None:
         return gap
@@ -213,7 +213,7 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
     if (unanchored := _before_without_a_time(rest, about)) is not None:
         return unanchored
     rest, parsed, fact = _read_when_or_fact(rest, fact, now, locale)
-    if (gap := _gap_or_unread(rest, parsed, now)) is not None:
+    if (gap := _gap_or_unread(rest, parsed, now, locale)) is not None:
         return gap
     if parsed is None:
         if about:

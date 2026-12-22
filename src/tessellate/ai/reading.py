@@ -181,6 +181,10 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
         return {"text": rec.strip_lead(text.strip()) or text.strip(), "due_at": None}, used
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
     slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
+    if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
+        #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
+        slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
+        slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
     return slots, used
 
 

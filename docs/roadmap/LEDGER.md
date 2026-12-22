@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 7 | 1 | 5 | 60 | 8 |
-| all | 0 | 26 | 7 | 11 | 232 | 33 |
+| general | 0 | 9 | 1 | 5 | 60 | 10 |
+| all | 0 | 28 | 7 | 11 | 232 | 35 |
 
 ## Dispatch
 
@@ -114,6 +114,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3280** `general` open, M: A repeat with an end, a count or an exception ("until march", "for 4 weeks", "except bank holidays") is asked about, not kept: the stored repeat has no UNTIL, COUNT or exception, and the next one is made in reminder_rules and the store. From the reminder dates review (2026-12-22). Evidence: recognise_repeats.py limit_said; the asks in tests/test_reminder_readers_agree_1222.py
+- [ ] **L-general-3281** `general` open, S: A reminder's words are split by the speller when it does not know a joined word: "standup", "signup", "catchup" and "washup" become two words. From the reminder dates review (2026-12-22). Evidence: "standup tomorrow at 9" through POST /reminders/parse is titled "Stand up"
 
 ## Owner calls
 

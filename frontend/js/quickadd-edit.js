@@ -43,6 +43,7 @@
     }
     slots.priority ||= "normal";
     slots.ask = qaEditAsk(state);
+    slots.both = (slots.ask && state.reading.slots?.both) || null;
     //: "On the 15th of every month" says a repeat and no time: the time is asked on its first day.
     slots.first = slots.recurring && !slots.time ? /^\d{4}-\d{2}-\d{2}/.exec(state.reading.slots?.due_at || "")?.[0] : null;
   }
@@ -221,6 +222,30 @@
     return !!slots.due || (!$("reminder-compose").dataset.dueByHand && !!(slots.ask || slots.date || slots.recurring));
   }
 
+  //: **The form's Add for two reminders in one line**, once it has named them: both are made, and the form's
+  //: priority and details go on each. An event is one thing with a start and an end, so it is added by itself.
+  async function qaFormAddBoth(text, done, refuse) {
+    if ($("reminder-is-event").checked) return refuse("Add one event at a time.", "reminder-text");
+    try {
+      await lazyScript("/js/reminder-edit.js");
+      const priority = $("reminder-priority").value;
+      //: What the form was given, and no more: an empty field must not clear what the words said.
+      const given = ([, value]) => value.length && value !== "normal";
+      const fields = Object.fromEntries(Object.entries({ ...snoozeReminderTo.event.detail(), priority }).filter(given));
+      const made = await reminderMadeUndo.make(text, null, true);
+      reminderMadeUndo(made);
+      done(); // both exist from here: a detail that fails is said, and a second Add never makes four
+      loadReminders();
+      toast(`Two reminders set. ${reminderMadeUndo.says(made)}.`);
+      if (!Object.keys(fields).length) return null;
+      for (const one of [made, made.also].filter(Boolean)) await apiJson(`/reminders/${one.id}`, { method: "PUT", body: JSON.stringify(fields) });
+      loadReminders();
+    } catch (error) {
+      refuse(error.message, "reminder-text");
+    }
+    return null;
+  }
+
   onSurface("reminders", () => {
     const form = $("reminder-compose");
     for (const type of ["input", "change", "click"]) {
@@ -242,5 +267,5 @@
     });
   });
 
-  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks };
+  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw, formAsks: qaFormAsks, addBoth: qaFormAddBoth };
 })();

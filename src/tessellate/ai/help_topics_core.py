@@ -185,21 +185,21 @@ HELP_TOPICS: list[dict] = [
             "Add a reminder (New reminder opens it in a narrow window), and press Add (hedges like “probably "
             "around 7pm” are read as the time, and a place like “when I get "
             "home” is left out of the title; a chip's pencil edits it, a dashed one adds one), or open More options for "
-            "each field, then Add. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
+            "each field. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
             "on its toast: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every Monday and Thursday", "the 15th of every month", "the last Friday of the month", '
-            'with an early alert like "1 day before". Unclear times are asked about. '
+            'with an early alert like "1 day before". A time unclear or gone, or a repeat that ends, is asked about. '
             'Date and time read "next friday". '
             'Or say "call mum tomorrow evening" in a note and '
-            'let the AI schedule it. The chat sets two from "call mum tomorrow at 9 and pay rent on Friday at 5pm", answers "when is my dentist reminder?" '
+            'let the AI schedule it. "Call mum tomorrow at 9 and pay rent on Friday at 5pm" sets two; the chat answers "when is my dentist reminder?" '
             'and does "push the dentist reminder back a day". Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
             "on them; the desktop app notifies with its window closed. If off, "
             "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
-            "menu too (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
+            "menu (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
             "Select words in a note and Set a reminder in the selection menu "
             'reads a reminder out of them. Tell the chat "I need to call the '

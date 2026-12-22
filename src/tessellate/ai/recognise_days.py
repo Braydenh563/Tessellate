@@ -367,7 +367,7 @@ def unread_clock(low: str, left: str, days: list[tuple[int, int]], clocked: bool
     if clocked:
         return ""
     if found := _NO_CLOCK.search(left):
-        return f"\u201c{found[0]}\u201d is not a time on the clock. What time should it remind you?"
+        return f"{found[0]} is not a time on the clock. What time should it remind you?"
     found = next((f for f in _MAYBE_CLOCK.finditer(left) if _by_a_day(f, low, left, days) and _may_be_clock(f, low)), None)
     if found is None:
         return ""
