@@ -659,6 +659,14 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 #wb-align-menu .wb-fold-row {
   grid-template-columns: 5rem minmax(0, 1fr);
 }
+.wb-map-bar-size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.wb-map-size-sign {
+  color: var(--muted);
+}
 /* Words on the strips read as the header's menus do, ink and not link blue,
    so a selection's bar and the board's bar are one kind of control. */
 .wb-context button.ghost:not(.active, .danger),

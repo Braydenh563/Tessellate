@@ -92,3 +92,18 @@ def test_the_select_hint_waits_for_something_to_select():
     hints = _js("whiteboard-hints.js")
     guard = hints.index('if (tool === "select" && !(wbState.nodes')
     assert guard < hints.index('prefs.set(key, "seen")')
+
+
+def test_a_selected_topic_shows_the_grips_of_its_own_line_only():
+    """A hub with six branches drew twenty-one circles round itself."""
+    js = _js("whiteboard-map-waypoints.js")
+    body = js[js.index("function wbSyncMapEdgeHandles()") :]
+    assert 'if (key.slice(key.indexOf(":") + 1) !== id) continue;' in body[:900]
+
+
+def test_the_topic_bar_is_one_row_on_a_phone():
+    """It was a pill of two rows of three; a bar a finger uses is one line."""
+    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    block = lazy[lazy.index("/* The map's topic bar is one row on a phone too") :][:700]
+    assert "flex-wrap: nowrap;" in block and ".wb-word-rest" in block
+    assert "wb-map-size-sign" in _js("whiteboard-map-strip.js")

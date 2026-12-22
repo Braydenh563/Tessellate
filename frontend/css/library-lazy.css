@@ -7938,18 +7938,20 @@ textarea.has-gutter {
   }
 }
 
-/* The map's topic bar wraps on a phone. A divider there could close a row and
-   the reset sit alone (390x844: 348x102; 4 and 1 at 360), so the mark goes, as
-   the top bar's did, and the bar is three columns: five or six controls fall
-   3 and 2 or 3 and 3. Here, not in 07-whiteboard-misc.css: the boot CSS is at
-   its cap (tests/test_boot_budget.py) and this comes after the bar's flex. */
+/* The map's topic bar is one row on a phone too (it was two rows of three in
+   a pill): the words carry it, so the carets, the divider and the size's
+   picture go, and "Branch line" is "Branch". Measured 390 and 360. */
 @media (max-width: 599.98px) {
   .wb-map-strip {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+    flex-wrap: nowrap;
+    gap: 0;
   }
-  .wb-map-strip .wb-topbar-divider {
+  .wb-map-strip :is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest) {
     display: none;
+  }
+  .wb-map-strip .stepper-unit {
+    min-width: 1.5rem;
+    padding-inline: 0;
   }
 }
 
@@ -18705,6 +18707,8 @@ input[type="color"].wb-mixed {
   right: auto;
   left: calc(100% + var(--space-1));
   transform-origin: 0 50%;
+  /* Solid: the ghost tint let the branch's line run through the chevron. */
+  background-image: linear-gradient(var(--card), var(--card));
 }
 .wb-map-down .wb-map-collapse {
   right: auto;

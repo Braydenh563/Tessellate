@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Mind maps: a selected topic shows the grips of its own line, not of every line that leaves it; its bar is one row on a phone and says which stepper is the text size.
 - Boards: an empty board offers Add a sticky note and Use a template, with the keys and the off switch as links under them, and nothing else on the page competes with it.
 - Boards: a selection's bar leads with what the item is for, in words (Open, Crop and Replace, Add row and Add column, Rename, Fit and Export); order is four named rows in More, and align, spread and match size are one Align menu.
 - Boards: the tool dock is ordered Move, Add, Shapes and links, Draw, Edit, More, with a word under every tool in the sheet; Delete moved to More, and a phone's quick bar and tool sheet share one left-aligned grid.
