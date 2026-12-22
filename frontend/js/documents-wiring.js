@@ -242,7 +242,7 @@
     "graph-new-content": { size: "box", live: true, tabMoves: true },
     //: Write with the AI (Phase 8b). The draft is note text and gets Live; the
     //: thoughts pane above it is a scratch pad for what you want to say, so it
-    //: gets the engine (undo, the "/" menu, one behaviour) without the
+    //: gets the engine (undo, the "/" menu, grammar marks) without the
     //: rendering, which is the plan's own split.
     "draft-text": { size: "box", live: true },
     "draft-thoughts": { size: "box", live: false },
@@ -266,7 +266,7 @@
     //: grammar sit in a compartment of their own, so the strip's Source button
     //: swaps them out for the plain markdown and back without a remount, the
     //: text and the caret untouched (`setNoteSurfaceSource`).
-    const live = options.live ? [docLiveExtensions(CM), noteGrammarPlugin(CM)] : [];
+    const live = options.live ? [docLiveExtensions(CM), noteGrammarPlugin(CM)] : [noteGrammarPlugin(CM)];
     host.noteLiveSlot = new CM.state.Compartment();
     host.noteLiveExtensions = live;
     //: **`box.readOnly = true` from script has to reach the editor** (the Write

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17163, test files 5197, tests 34203, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10665, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17163, test files 5202, tests 34211, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10662)
+## Frontend functions (10665)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4501,22 +4501,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCapIdleSlices` | frontend/js/documents-cm-load.js:56 |
-| `docCmHighlight` | frontend/js/documents-cm-load.js:362 |
-| `docCmLanguageFor` | frontend/js/documents-cm-load.js:165 |
-| `docCmStateBuilt` | frontend/js/documents-cm-load.js:421 |
-| `docCmViewShown` | frontend/js/documents-cm-load.js:536 |
-| `docEolApply` | frontend/js/documents-cm-load.js:434 |
-| `docEolName` | frontend/js/documents-cm-load.js:437 |
-| `docEolOf` | frontend/js/documents-cm-load.js:429 |
-| `docHistoryPersist` | frontend/js/documents-cm-load.js:518 |
-| `docHistoryRestore` | frontend/js/documents-cm-load.js:501 |
-| `docListGuides` | frontend/js/documents-cm-load.js:321 |
-| `docLockPurged` | frontend/js/documents-cm-load.js:575 |
+| `docCmHighlight` | frontend/js/documents-cm-load.js:373 |
+| `docCmLanguageFor` | frontend/js/documents-cm-load.js:176 |
+| `docCmStateBuilt` | frontend/js/documents-cm-load.js:432 |
+| `docCmViewShown` | frontend/js/documents-cm-load.js:547 |
+| `docEolApply` | frontend/js/documents-cm-load.js:445 |
+| `docEolName` | frontend/js/documents-cm-load.js:448 |
+| `docEolOf` | frontend/js/documents-cm-load.js:440 |
+| `docHistoryPersist` | frontend/js/documents-cm-load.js:529 |
+| `docHistoryRestore` | frontend/js/documents-cm-load.js:512 |
+| `docListGuides` | frontend/js/documents-cm-load.js:332 |
+| `docLockPurged` | frontend/js/documents-cm-load.js:586 |
 | `docRedo` | frontend/js/documents-cm-load.js:20 |
-| `docReopenAfterLock` | frontend/js/documents-cm-load.js:590 |
-| `docResetDocument` | frontend/js/documents-cm-load.js:441 |
-| `docTableGridRules` | frontend/js/documents-cm-load.js:262 |
-| `docWatchLock` | frontend/js/documents-cm-load.js:540 |
+| `docReopenAfterLock` | frontend/js/documents-cm-load.js:601 |
+| `docResetDocument` | frontend/js/documents-cm-load.js:452 |
+| `docTableGridRules` | frontend/js/documents-cm-load.js:273 |
+| `docWatchLock` | frontend/js/documents-cm-load.js:551 |
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:67 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
@@ -5346,20 +5346,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCaretPoint` | frontend/js/documents-instruments.js:43 |
-| `docEditsOnce` | frontend/js/documents-instruments.js:351 |
-| `docLoadWordlist` | frontend/js/documents-instruments.js:219 |
-| `docSpellGuesses` | frontend/js/documents-instruments.js:381 |
-| `docSpellNameKind` | frontend/js/documents-instruments.js:306 |
-| `docSpellRoot` | frontend/js/documents-instruments.js:371 |
-| `docSpellable` | frontend/js/documents-instruments.js:254 |
-| `docWordGoalKey` | frontend/js/documents-instruments.js:463 |
-| `docWordKnown` | frontend/js/documents-instruments.js:324 |
-| `docWordlistReady` | frontend/js/documents-instruments.js:215 |
-| `docWordlistReadyNow` | frontend/js/documents-instruments.js:238 |
-| `getDocWordGoal` | frontend/js/documents-instruments.js:467 |
-| `promptDocWordGoal` | frontend/js/documents-instruments.js:525 |
-| `renderDocStats` | frontend/js/documents-instruments.js:492 |
-| `setDocWordGoal` | frontend/js/documents-instruments.js:472 |
+| `docEditsOnce` | frontend/js/documents-instruments.js:352 |
+| `docLoadWordlist` | frontend/js/documents-instruments.js:220 |
+| `docSpellGuesses` | frontend/js/documents-instruments.js:382 |
+| `docSpellNameKind` | frontend/js/documents-instruments.js:307 |
+| `docSpellRoot` | frontend/js/documents-instruments.js:372 |
+| `docSpellable` | frontend/js/documents-instruments.js:255 |
+| `docWordGoalKey` | frontend/js/documents-instruments.js:464 |
+| `docWordKnown` | frontend/js/documents-instruments.js:325 |
+| `docWordlistReady` | frontend/js/documents-instruments.js:216 |
+| `docWordlistReadyNow` | frontend/js/documents-instruments.js:239 |
+| `getDocWordGoal` | frontend/js/documents-instruments.js:468 |
+| `promptDocWordGoal` | frontend/js/documents-instruments.js:526 |
+| `renderDocStats` | frontend/js/documents-instruments.js:493 |
+| `setDocWordGoal` | frontend/js/documents-instruments.js:473 |
 
 ### frontend/js/documents-json-schema.js (14)
 
@@ -5704,7 +5704,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docProseFillOn` | frontend/js/documents-prose-fill.js:747 |
 | `docSmartPunct` | frontend/js/documents-prose-fill.js:254 |
 
-### frontend/js/documents-prose-grammar.js (28)
+### frontend/js/documents-prose-grammar.js (29)
 
 | Name | File:line |
 |---|---|
@@ -5712,30 +5712,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docGrammarAsk` | frontend/js/documents-prose-grammar.js:72 |
 | `docGrammarEnabled` | frontend/js/documents-prose-grammar.js:26 |
 | `docGrammarFail` | frontend/js/documents-prose-grammar.js:32 |
-| `docGrammarFindings` | frontend/js/documents-prose-grammar.js:265 |
+| `docGrammarFindings` | frontend/js/documents-prose-grammar.js:282 |
 | `docGrammarKeeps` | frontend/js/documents-prose-grammar.js:214 |
 | `docGrammarMessage` | frontend/js/documents-prose-grammar.js:136 |
 | `docGrammarOutside` | frontend/js/documents-prose-grammar.js:152 |
-| `docGrammarRequest` | frontend/js/documents-prose-grammar.js:331 |
+| `docGrammarRequest` | frontend/js/documents-prose-grammar.js:348 |
 | `docGrammarSend` | frontend/js/documents-prose-grammar.js:85 |
+| `docGrammarSlips` | frontend/js/documents-prose-grammar.js:265 |
 | `docGrammarWhy` | frontend/js/documents-prose-grammar.js:49 |
-| `docLinkOfferAsk` | frontend/js/documents-prose-grammar.js:441 |
-| `docLinkOfferCurrent` | frontend/js/documents-prose-grammar.js:478 |
-| `docLinkOfferEnabled` | frontend/js/documents-prose-grammar.js:391 |
-| `docLinkOfferFindings` | frontend/js/documents-prose-grammar.js:427 |
-| `docLinkOfferIgnore` | frontend/js/documents-prose-grammar.js:403 |
-| `docLinkOfferIgnoredNames` | frontend/js/documents-prose-grammar.js:395 |
-| `docLinkOfferQuiet` | frontend/js/documents-prose-grammar.js:377 |
-| `docLinkOfferRequest` | frontend/js/documents-prose-grammar.js:466 |
+| `docLinkOfferAsk` | frontend/js/documents-prose-grammar.js:458 |
+| `docLinkOfferCurrent` | frontend/js/documents-prose-grammar.js:495 |
+| `docLinkOfferEnabled` | frontend/js/documents-prose-grammar.js:408 |
+| `docLinkOfferFindings` | frontend/js/documents-prose-grammar.js:444 |
+| `docLinkOfferIgnore` | frontend/js/documents-prose-grammar.js:420 |
+| `docLinkOfferIgnoredNames` | frontend/js/documents-prose-grammar.js:412 |
+| `docLinkOfferQuiet` | frontend/js/documents-prose-grammar.js:394 |
+| `docLinkOfferRequest` | frontend/js/documents-prose-grammar.js:483 |
 | `docNoteWords` | frontend/js/documents-prose-grammar.js:198 |
-| `docProseExtras` | frontend/js/documents-prose-grammar.js:491 |
-| `docProseRemap` | frontend/js/documents-prose-grammar.js:302 |
-| `docProseToolExtensions` | frontend/js/documents-prose-grammar.js:716 |
-| `docReadAloudExtension` | frontend/js/documents-prose-grammar.js:670 |
+| `docProseExtras` | frontend/js/documents-prose-grammar.js:508 |
+| `docProseRemap` | frontend/js/documents-prose-grammar.js:319 |
+| `docProseToolExtensions` | frontend/js/documents-prose-grammar.js:733 |
+| `docReadAloudExtension` | frontend/js/documents-prose-grammar.js:687 |
 | `docStructuralBlank` | frontend/js/documents-prose-grammar.js:184 |
 | `docStructuralMask` | frontend/js/documents-prose-grammar.js:174 |
-| `noteGrammarMenu` | frontend/js/documents-prose-grammar.js:613 |
-| `noteGrammarPlugin` | frontend/js/documents-prose-grammar.js:530 |
+| `noteGrammarMenu` | frontend/js/documents-prose-grammar.js:630 |
+| `noteGrammarPlugin` | frontend/js/documents-prose-grammar.js:547 |
 
 ### frontend/js/documents-prose-suggest.js (26)
 
@@ -7537,18 +7538,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeIconPicker` | frontend/js/icon-picker.js:458 |
-| `iconPickerEmojiGroups` | frontend/js/icon-picker.js:368 |
-| `iconPickerGlyph` | frontend/js/icon-picker.js:441 |
+| `closeIconPicker` | frontend/js/icon-picker.js:466 |
+| `iconPickerEmojiGroups` | frontend/js/icon-picker.js:376 |
+| `iconPickerGlyph` | frontend/js/icon-picker.js:449 |
 | `iconPickerHay` | frontend/js/icon-picker.js:347 |
-| `iconPickerHelp` | frontend/js/icon-picker.js:516 |
-| `iconPickerRecent` | frontend/js/icon-picker.js:396 |
-| `iconPickerRemember` | frontend/js/icon-picker.js:401 |
-| `iconPickerSearch` | frontend/js/icon-picker.js:467 |
-| `iconPickerTabs` | frontend/js/icon-picker.js:488 |
-| `iconPickerText` | frontend/js/icon-picker.js:436 |
-| `iconPickerTones` | frontend/js/icon-picker.js:541 |
-| `openIconPicker` | frontend/js/icon-picker.js:580 |
+| `iconPickerHelp` | frontend/js/icon-picker.js:524 |
+| `iconPickerRecent` | frontend/js/icon-picker.js:404 |
+| `iconPickerRemember` | frontend/js/icon-picker.js:409 |
+| `iconPickerSearch` | frontend/js/icon-picker.js:475 |
+| `iconPickerTabs` | frontend/js/icon-picker.js:496 |
+| `iconPickerText` | frontend/js/icon-picker.js:444 |
+| `iconPickerTones` | frontend/js/icon-picker.js:549 |
+| `openIconPicker` | frontend/js/icon-picker.js:588 |
 
 ### frontend/js/image-layout.js (14)
 
@@ -8049,19 +8050,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `attachBoardTick` | frontend/js/library-selectbars.js:498 |
-| `bulkDeleteLibraryBoards` | frontend/js/library-selectbars.js:537 |
-| `bulkDeleteLibraryLinks` | frontend/js/library-selectbars.js:782 |
-| `clearLibraryBoardsSelection` | frontend/js/library-selectbars.js:529 |
-| `clearLibraryLinksSelection` | frontend/js/library-selectbars.js:685 |
-| `createLibrarySelectbar` | frontend/js/library-selectbars.js:433 |
-| `deleteBookmarksWithUndo` | frontend/js/library-selectbars.js:740 |
-| `fetchAllBookmarks` | frontend/js/library-selectbars.js:652 |
-| `renderBookmarks` | frontend/js/library-selectbars.js:663 |
-| `shownTicksIn` | frontend/js/library-selectbars.js:400 |
-| `syncLibraryBoardsTicks` | frontend/js/library-selectbars.js:484 |
-| `syncSelectAllLabels` | frontend/js/library-selectbars.js:404 |
-| `syncSelectbarCount` | frontend/js/library-selectbars.js:379 |
+| `attachBoardTick` | frontend/js/library-selectbars.js:505 |
+| `bulkDeleteLibraryBoards` | frontend/js/library-selectbars.js:544 |
+| `bulkDeleteLibraryLinks` | frontend/js/library-selectbars.js:789 |
+| `clearLibraryBoardsSelection` | frontend/js/library-selectbars.js:536 |
+| `clearLibraryLinksSelection` | frontend/js/library-selectbars.js:692 |
+| `createLibrarySelectbar` | frontend/js/library-selectbars.js:440 |
+| `deleteBookmarksWithUndo` | frontend/js/library-selectbars.js:747 |
+| `fetchAllBookmarks` | frontend/js/library-selectbars.js:659 |
+| `renderBookmarks` | frontend/js/library-selectbars.js:670 |
+| `shownTicksIn` | frontend/js/library-selectbars.js:407 |
+| `syncLibraryBoardsTicks` | frontend/js/library-selectbars.js:491 |
+| `syncSelectAllLabels` | frontend/js/library-selectbars.js:411 |
+| `syncSelectbarCount` | frontend/js/library-selectbars.js:386 |
 
 ### frontend/js/library-skills-docs.js (11)
 
@@ -10409,159 +10410,161 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderShortcutList` | frontend/js/shortcut-sheet.js:7 |
 | `shortcutsInSets` | frontend/js/shortcut-sheet.js:23 |
 
-### frontend/js/sketch-pad.js (149)
+### frontend/js/sketch-pad.js (151)
 
 | Name | File:line |
 |---|---|
-| `applyZoom` | frontend/js/sketch-pad.js:764 |
-| `arrowHead` | frontend/js/sketch-pad.js:1147 |
-| `brushWidth` | frontend/js/sketch-pad.js:947 |
-| `build` | frontend/js/sketch-pad.js:497 |
-| `buildActions` | frontend/js/sketch-pad.js:395 |
-| `buildColours` | frontend/js/sketch-pad.js:327 |
-| `buildFoot` | frontend/js/sketch-pad.js:489 |
-| `buildHead` | frontend/js/sketch-pad.js:273 |
-| `buildHelp` | frontend/js/sketch-pad.js:283 |
-| `buildStage` | frontend/js/sketch-pad.js:459 |
-| `buildStatus` | frontend/js/sketch-pad.js:474 |
-| `buildStroke` | frontend/js/sketch-pad.js:383 |
-| `buildTools` | frontend/js/sketch-pad.js:307 |
-| `camel` | frontend/js/sketch-pad.js:516 |
-| `cancelDrag` | frontend/js/sketch-pad.js:1486 |
-| `cancelPolygon` | frontend/js/sketch-pad.js:1210 |
-| `chordKey` | frontend/js/sketch-pad.js:1617 |
-| `clampBox` | frontend/js/sketch-pad.js:1382 |
-| `clampMenu` | frontend/js/sketch-pad.js:451 |
-| `clearInk` | frontend/js/sketch-pad.js:1541 |
-| `clearPreview` | frontend/js/sketch-pad.js:1083 |
-| `clearSelection` | frontend/js/sketch-pad.js:1611 |
-| `closeOwnHelp` | frontend/js/sketch-pad.js:1603 |
-| `closePolygon` | frontend/js/sketch-pad.js:1200 |
-| `closeStyle` | frontend/js/sketch-pad.js:359 |
-| `commitSelection` | frontend/js/sketch-pad.js:1427 |
-| `commitText` | frontend/js/sketch-pad.js:1316 |
-| `composite` | frontend/js/sketch-pad.js:1220 |
-| `deleteSelection` | frontend/js/sketch-pad.js:1439 |
-| `downloadPng` | frontend/js/sketch-pad.js:1728 |
-| `drawPaper` | frontend/js/sketch-pad.js:732 |
-| `drawPolygonPreview` | frontend/js/sketch-pad.js:1178 |
-| `drawSelection` | frontend/js/sketch-pad.js:1410 |
-| `dropText` | frontend/js/sketch-pad.js:1343 |
-| `endMarquee` | frontend/js/sketch-pad.js:1375 |
-| `endShape` | frontend/js/sketch-pad.js:1102 |
-| `endStroke` | frontend/js/sketch-pad.js:1064 |
-| `fallbackMenu` | frontend/js/sketch-pad.js:414 |
-| `fillAt` | frontend/js/sketch-pad.js:1230 |
-| `finishClose` | frontend/js/sketch-pad.js:1833 |
-| `finishShape` | frontend/js/sketch-pad.js:1142 |
-| `fit` | frontend/js/sketch-pad.js:788 |
-| `fitZoom` | frontend/js/sketch-pad.js:782 |
-| `flatten` | frontend/js/sketch-pad.js:1717 |
-| `forgetColour` | frontend/js/sketch-pad.js:673 |
-| `forgetRecentKey` | frontend/js/sketch-pad.js:688 |
-| `growText` | frontend/js/sketch-pad.js:1300 |
-| `h` | frontend/js/sketch-pad.js:246 |
-| `highlighterWidth` | frontend/js/sketch-pad.js:957 |
-| `icon` | frontend/js/sketch-pad.js:257 |
-| `iconButton` | frontend/js/sketch-pad.js:265 |
-| `inSelection` | frontend/js/sketch-pad.js:1352 |
-| `inkBrush` | frontend/js/sketch-pad.js:1006 |
-| `inkEmpty` | frontend/js/sketch-pad.js:1535 |
-| `keepColour` | frontend/js/sketch-pad.js:646 |
-| `labelSize` | frontend/js/sketch-pad.js:601 |
-| `landPreview` | frontend/js/sketch-pad.js:1071 |
-| `liftSelection` | frontend/js/sketch-pad.js:1391 |
-| `mods` | frontend/js/sketch-pad.js:823 |
-| `moveMarquee` | frontend/js/sketch-pad.js:1367 |
-| `moveRing` | frontend/js/sketch-pad.js:890 |
-| `moveSelection` | frontend/js/sketch-pad.js:1403 |
-| `moveShape` | frontend/js/sketch-pad.js:1094 |
-| `moveStroke` | frontend/js/sketch-pad.js:1021 |
-| `nudge` | frontend/js/sketch-pad.js:1459 |
-| `onCancelPointer` | frontend/js/sketch-pad.js:872 |
-| `onDouble` | frontend/js/sketch-pad.js:881 |
-| `onDown` | frontend/js/sketch-pad.js:827 |
-| `onEscape` | frontend/js/sketch-pad.js:1593 |
-| `onImagePicked` | frontend/js/sketch-pad.js:756 |
-| `onKey` | frontend/js/sketch-pad.js:1558 |
-| `onLeave` | frontend/js/sketch-pad.js:876 |
-| `onMove` | frontend/js/sketch-pad.js:846 |
-| `onRoveFocus` | frontend/js/sketch-pad.js:548 |
-| `onTextKey` | frontend/js/sketch-pad.js:1308 |
-| `onUp` | frontend/js/sketch-pad.js:863 |
-| `onWheel` | frontend/js/sketch-pad.js:806 |
-| `open` | frontend/js/sketch-pad.js:1778 |
-| `paintInk` | frontend/js/sketch-pad.js:1010 |
-| `paintKeep` | frontend/js/sketch-pad.js:639 |
-| `paintRecent` | frontend/js/sketch-pad.js:699 |
-| `paintShape` | frontend/js/sketch-pad.js:1111 |
-| `paintWells` | frontend/js/sketch-pad.js:623 |
-| `penPressure` | frontend/js/sketch-pad.js:1007 |
-| `pickColour` | frontend/js/sketch-pad.js:1251 |
-| `placeSwap` | frontend/js/sketch-pad.js:369 |
-| `placeText` | frontend/js/sketch-pad.js:1287 |
-| `placeTextInHand` | frontend/js/sketch-pad.js:1337 |
-| `plainKey` | frontend/js/sketch-pad.js:1647 |
-| `pngBlob` | frontend/js/sketch-pad.js:1724 |
-| `point` | frontend/js/sketch-pad.js:817 |
-| `polygonDown` | frontend/js/sketch-pad.js:1159 |
-| `polygonPoint` | frontend/js/sketch-pad.js:1173 |
-| `popPolygonPoint` | frontend/js/sketch-pad.js:1668 |
-| `queueStatus` | frontend/js/sketch-pad.js:1687 |
-| `redo` | frontend/js/sketch-pad.js:1525 |
-| `redrawStraight` | frontend/js/sketch-pad.js:1052 |
-| `refreshRove` | frontend/js/sketch-pad.js:539 |
-| `rememberColour` | frontend/js/sketch-pad.js:661 |
-| `requestClose` | frontend/js/sketch-pad.js:1825 |
-| `reset` | frontend/js/sketch-pad.js:1799 |
-| `restoreLast` | frontend/js/sketch-pad.js:1509 |
-| `restorePrefs` | frontend/js/sketch-pad.js:1765 |
-| `roveItems` | frontend/js/sketch-pad.js:525 |
-| `roveKey` | frontend/js/sketch-pad.js:555 |
-| `saveNote` | frontend/js/sketch-pad.js:1739 |
-| `say` | frontend/js/sketch-pad.js:1698 |
-| `selectAll` | frontend/js/sketch-pad.js:1452 |
-| `selectDown` | frontend/js/sketch-pad.js:1357 |
-| `setColour` | frontend/js/sketch-pad.js:616 |
-| `setDirty` | frontend/js/sketch-pad.js:1708 |
-| `setImage` | frontend/js/sketch-pad.js:744 |
-| `setMode` | frontend/js/sketch-pad.js:717 |
-| `setPaper` | frontend/js/sketch-pad.js:726 |
-| `setSize` | frontend/js/sketch-pad.js:709 |
-| `setStop` | frontend/js/sketch-pad.js:530 |
-| `setTool` | frontend/js/sketch-pad.js:582 |
-| `setWell` | frontend/js/sketch-pad.js:607 |
-| `showBox` | frontend/js/sketch-pad.js:1682 |
-| `showPos` | frontend/js/sketch-pad.js:1677 |
-| `showPreviewAlpha` | frontend/js/sketch-pad.js:1002 |
-| `snapshotInk` | frontend/js/sketch-pad.js:1501 |
-| `spArrow` | frontend/js/sketch-pad.js:134 |
-| `spBox` | frontend/js/sketch-pad.js:102 |
-| `spBrushRing` | frontend/js/sketch-pad.js:942 |
-| `spFillRun` | frontend/js/sketch-pad.js:171 |
-| `spFloodMask` | frontend/js/sketch-pad.js:148 |
-| `spGrow` | frontend/js/sketch-pad.js:189 |
-| `spHex` | frontend/js/sketch-pad.js:201 |
-| `spLineEnds` | frontend/js/sketch-pad.js:125 |
-| `spLuma` | frontend/js/sketch-pad.js:931 |
-| `spRgb` | frontend/js/sketch-pad.js:205 |
-| `spSnap45` | frontend/js/sketch-pad.js:116 |
-| `startShape` | frontend/js/sketch-pad.js:1090 |
-| `startStroke` | frontend/js/sketch-pad.js:964 |
-| `startText` | frontend/js/sketch-pad.js:1270 |
-| `stepZoom` | frontend/js/sketch-pad.js:800 |
-| `strokeCtx` | frontend/js/sketch-pad.js:987 |
-| `styleStroke` | frontend/js/sketch-pad.js:991 |
-| `swapColours` | frontend/js/sketch-pad.js:653 |
-| `swatch` | frontend/js/sketch-pad.js:377 |
-| `textPx` | frontend/js/sketch-pad.js:1263 |
-| `tintRing` | frontend/js/sketch-pad.js:909 |
-| `toggleFit` | frontend/js/sketch-pad.js:793 |
-| `toggleStyle` | frontend/js/sketch-pad.js:350 |
-| `tracePolygon` | frontend/js/sketch-pad.js:1184 |
-| `typingIn` | frontend/js/sketch-pad.js:1586 |
-| `undo` | frontend/js/sketch-pad.js:1514 |
-| `wireHelp` | frontend/js/sketch-pad.js:567 |
+| `applyZoom` | frontend/js/sketch-pad.js:779 |
+| `arrowHead` | frontend/js/sketch-pad.js:1162 |
+| `brushWidth` | frontend/js/sketch-pad.js:962 |
+| `build` | frontend/js/sketch-pad.js:499 |
+| `buildActions` | frontend/js/sketch-pad.js:397 |
+| `buildColours` | frontend/js/sketch-pad.js:329 |
+| `buildFoot` | frontend/js/sketch-pad.js:491 |
+| `buildHead` | frontend/js/sketch-pad.js:275 |
+| `buildHelp` | frontend/js/sketch-pad.js:285 |
+| `buildStage` | frontend/js/sketch-pad.js:461 |
+| `buildStatus` | frontend/js/sketch-pad.js:476 |
+| `buildStroke` | frontend/js/sketch-pad.js:385 |
+| `buildTools` | frontend/js/sketch-pad.js:309 |
+| `camel` | frontend/js/sketch-pad.js:518 |
+| `cancelDrag` | frontend/js/sketch-pad.js:1501 |
+| `cancelPolygon` | frontend/js/sketch-pad.js:1225 |
+| `chordKey` | frontend/js/sketch-pad.js:1632 |
+| `clampBox` | frontend/js/sketch-pad.js:1397 |
+| `clampMenu` | frontend/js/sketch-pad.js:453 |
+| `clearInk` | frontend/js/sketch-pad.js:1556 |
+| `clearPreview` | frontend/js/sketch-pad.js:1098 |
+| `clearSelection` | frontend/js/sketch-pad.js:1626 |
+| `closeOwnHelp` | frontend/js/sketch-pad.js:1618 |
+| `closePolygon` | frontend/js/sketch-pad.js:1215 |
+| `closeStyle` | frontend/js/sketch-pad.js:361 |
+| `commitSelection` | frontend/js/sketch-pad.js:1442 |
+| `commitText` | frontend/js/sketch-pad.js:1331 |
+| `composite` | frontend/js/sketch-pad.js:1235 |
+| `deleteSelection` | frontend/js/sketch-pad.js:1454 |
+| `downloadPng` | frontend/js/sketch-pad.js:1743 |
+| `drawPaper` | frontend/js/sketch-pad.js:734 |
+| `drawPolygonPreview` | frontend/js/sketch-pad.js:1193 |
+| `drawSelection` | frontend/js/sketch-pad.js:1425 |
+| `dropText` | frontend/js/sketch-pad.js:1358 |
+| `endMarquee` | frontend/js/sketch-pad.js:1390 |
+| `endShape` | frontend/js/sketch-pad.js:1117 |
+| `endStroke` | frontend/js/sketch-pad.js:1079 |
+| `fallbackMenu` | frontend/js/sketch-pad.js:416 |
+| `fillAt` | frontend/js/sketch-pad.js:1245 |
+| `finishClose` | frontend/js/sketch-pad.js:1849 |
+| `finishShape` | frontend/js/sketch-pad.js:1157 |
+| `fit` | frontend/js/sketch-pad.js:803 |
+| `fitZoom` | frontend/js/sketch-pad.js:797 |
+| `flatten` | frontend/js/sketch-pad.js:1732 |
+| `forgetColour` | frontend/js/sketch-pad.js:675 |
+| `forgetRecentKey` | frontend/js/sketch-pad.js:690 |
+| `growText` | frontend/js/sketch-pad.js:1315 |
+| `h` | frontend/js/sketch-pad.js:248 |
+| `highlighterWidth` | frontend/js/sketch-pad.js:972 |
+| `icon` | frontend/js/sketch-pad.js:259 |
+| `iconButton` | frontend/js/sketch-pad.js:267 |
+| `inSelection` | frontend/js/sketch-pad.js:1367 |
+| `inkBrush` | frontend/js/sketch-pad.js:1021 |
+| `inkEmpty` | frontend/js/sketch-pad.js:1550 |
+| `keepColour` | frontend/js/sketch-pad.js:648 |
+| `labelSize` | frontend/js/sketch-pad.js:603 |
+| `landPreview` | frontend/js/sketch-pad.js:1086 |
+| `liftSelection` | frontend/js/sketch-pad.js:1406 |
+| `mods` | frontend/js/sketch-pad.js:838 |
+| `moveMarquee` | frontend/js/sketch-pad.js:1382 |
+| `moveRing` | frontend/js/sketch-pad.js:905 |
+| `moveSelection` | frontend/js/sketch-pad.js:1418 |
+| `moveShape` | frontend/js/sketch-pad.js:1109 |
+| `moveStroke` | frontend/js/sketch-pad.js:1036 |
+| `nudge` | frontend/js/sketch-pad.js:1474 |
+| `onCancelPointer` | frontend/js/sketch-pad.js:887 |
+| `onDouble` | frontend/js/sketch-pad.js:896 |
+| `onDown` | frontend/js/sketch-pad.js:842 |
+| `onEscape` | frontend/js/sketch-pad.js:1608 |
+| `onImagePicked` | frontend/js/sketch-pad.js:771 |
+| `onKey` | frontend/js/sketch-pad.js:1573 |
+| `onLeave` | frontend/js/sketch-pad.js:891 |
+| `onMove` | frontend/js/sketch-pad.js:861 |
+| `onRoveFocus` | frontend/js/sketch-pad.js:550 |
+| `onTextKey` | frontend/js/sketch-pad.js:1323 |
+| `onUp` | frontend/js/sketch-pad.js:878 |
+| `onWheel` | frontend/js/sketch-pad.js:821 |
+| `open` | frontend/js/sketch-pad.js:1793 |
+| `paintInk` | frontend/js/sketch-pad.js:1025 |
+| `paintKeep` | frontend/js/sketch-pad.js:641 |
+| `paintRecent` | frontend/js/sketch-pad.js:701 |
+| `paintShape` | frontend/js/sketch-pad.js:1126 |
+| `paintWells` | frontend/js/sketch-pad.js:625 |
+| `penPressure` | frontend/js/sketch-pad.js:1022 |
+| `pickColour` | frontend/js/sketch-pad.js:1266 |
+| `placeSwap` | frontend/js/sketch-pad.js:371 |
+| `placeText` | frontend/js/sketch-pad.js:1302 |
+| `placeTextInHand` | frontend/js/sketch-pad.js:1352 |
+| `plainKey` | frontend/js/sketch-pad.js:1662 |
+| `pngBlob` | frontend/js/sketch-pad.js:1739 |
+| `point` | frontend/js/sketch-pad.js:832 |
+| `polygonDown` | frontend/js/sketch-pad.js:1174 |
+| `polygonPoint` | frontend/js/sketch-pad.js:1188 |
+| `popPolygonPoint` | frontend/js/sketch-pad.js:1683 |
+| `queueStatus` | frontend/js/sketch-pad.js:1702 |
+| `redo` | frontend/js/sketch-pad.js:1540 |
+| `redrawStraight` | frontend/js/sketch-pad.js:1067 |
+| `refreshRove` | frontend/js/sketch-pad.js:541 |
+| `rememberColour` | frontend/js/sketch-pad.js:663 |
+| `requestClose` | frontend/js/sketch-pad.js:1841 |
+| `reset` | frontend/js/sketch-pad.js:1815 |
+| `restoreLast` | frontend/js/sketch-pad.js:1524 |
+| `restorePrefs` | frontend/js/sketch-pad.js:1780 |
+| `roveItems` | frontend/js/sketch-pad.js:527 |
+| `roveKey` | frontend/js/sketch-pad.js:557 |
+| `saveNote` | frontend/js/sketch-pad.js:1754 |
+| `say` | frontend/js/sketch-pad.js:1713 |
+| `selectAll` | frontend/js/sketch-pad.js:1467 |
+| `selectDown` | frontend/js/sketch-pad.js:1372 |
+| `setColour` | frontend/js/sketch-pad.js:618 |
+| `setDirty` | frontend/js/sketch-pad.js:1723 |
+| `setImage` | frontend/js/sketch-pad.js:756 |
+| `setMode` | frontend/js/sketch-pad.js:719 |
+| `setPaper` | frontend/js/sketch-pad.js:728 |
+| `setSize` | frontend/js/sketch-pad.js:711 |
+| `setStop` | frontend/js/sketch-pad.js:532 |
+| `setTool` | frontend/js/sketch-pad.js:584 |
+| `setWell` | frontend/js/sketch-pad.js:609 |
+| `shapePage` | frontend/js/sketch-pad.js:747 |
+| `showBox` | frontend/js/sketch-pad.js:1697 |
+| `showPos` | frontend/js/sketch-pad.js:1692 |
+| `showPreviewAlpha` | frontend/js/sketch-pad.js:1017 |
+| `snapshotInk` | frontend/js/sketch-pad.js:1516 |
+| `spArrow` | frontend/js/sketch-pad.js:136 |
+| `spBox` | frontend/js/sketch-pad.js:104 |
+| `spBrushRing` | frontend/js/sketch-pad.js:957 |
+| `spFillRun` | frontend/js/sketch-pad.js:173 |
+| `spFloodMask` | frontend/js/sketch-pad.js:150 |
+| `spGrow` | frontend/js/sketch-pad.js:191 |
+| `spHex` | frontend/js/sketch-pad.js:203 |
+| `spLineEnds` | frontend/js/sketch-pad.js:127 |
+| `spLuma` | frontend/js/sketch-pad.js:946 |
+| `spPageShape` | frontend/js/sketch-pad.js:69 |
+| `spRgb` | frontend/js/sketch-pad.js:207 |
+| `spSnap45` | frontend/js/sketch-pad.js:118 |
+| `startShape` | frontend/js/sketch-pad.js:1105 |
+| `startStroke` | frontend/js/sketch-pad.js:979 |
+| `startText` | frontend/js/sketch-pad.js:1285 |
+| `stepZoom` | frontend/js/sketch-pad.js:815 |
+| `strokeCtx` | frontend/js/sketch-pad.js:1002 |
+| `styleStroke` | frontend/js/sketch-pad.js:1006 |
+| `swapColours` | frontend/js/sketch-pad.js:655 |
+| `swatch` | frontend/js/sketch-pad.js:379 |
+| `textPx` | frontend/js/sketch-pad.js:1278 |
+| `tintRing` | frontend/js/sketch-pad.js:924 |
+| `toggleFit` | frontend/js/sketch-pad.js:808 |
+| `toggleStyle` | frontend/js/sketch-pad.js:352 |
+| `tracePolygon` | frontend/js/sketch-pad.js:1199 |
+| `typingIn` | frontend/js/sketch-pad.js:1601 |
+| `undo` | frontend/js/sketch-pad.js:1529 |
+| `wireHelp` | frontend/js/sketch-pad.js:569 |
 
 ### frontend/js/skill-editor.js (7)
 
@@ -41944,7 +41947,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34203)
+## Tests (34211)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44069,6 +44072,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_files_describe.py | 7 |
 | tests/test_files_picker_1687.py | 4 |
 | tests/test_files_row_summary.py | 11 |
+| tests/test_files_upload_copy_1222.py | 2 |
 | tests/test_filetypes.py | 14 |
 | tests/test_filing30.py | 5 |
 | tests/test_filing_accuracy.py | 5 |
@@ -44238,6 +44242,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_gold_answers.py | 33 |
 | tests/test_grammar_classes_1026.py | 14 |
 | tests/test_grammar_filter_1407.py | 2 |
+| tests/test_grammar_slips_1222.py | 2 |
 | tests/test_graph_add_keeps_map_l101.py | 2 |
 | tests/test_graph_api.py | 34 |
 | tests/test_graph_arc_fit_af.py | 7 |
@@ -44562,6 +44567,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_icon_picker.py | 6 |
 | tests/test_icon_picker_aliases.py | 3 |
 | tests/test_icon_picker_kaomoji.py | 4 |
+| tests/test_icon_picker_rank_1222.py | 1 |
 | tests/test_icon_size_tokens.py | 2 |
 | tests/test_icon_toggle_glyph_swap_l457.py | 4 |
 | tests/test_ics.py | 12 |
@@ -46250,6 +46256,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_short_note_filing_evals.py | 1 |
 | tests/test_short_note_filing_l_ui_71.py | 1 |
 | tests/test_short_tab_caption_1859.py | 3 |
+| tests/test_shortcode_times_1222.py | 1 |
 | tests/test_shortcut_capture_leaves.py | 2 |
 | tests/test_shortcut_chip_pencil.py | 3 |
 | tests/test_shortcut_hints.py | 9 |
@@ -46273,7 +46280,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sketch_brush_freehand_l107.py | 4 |
 | tests/test_sketch_margin_a11y_343.py | 2 |
 | tests/test_sketch_media.py | 15 |
-| tests/test_sketch_pad.py | 18 |
+| tests/test_sketch_pad.py | 19 |
 | tests/test_sketch_recent_remove.py | 6 |
 | tests/test_sketch_ring_colour.py | 5 |
 | tests/test_sketch_swatch_1447.py | 5 |
@@ -46672,6 +46679,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_translate_offline.py | 7 |
 | tests/test_translate_pair_packages_628.py | 8 |
 | tests/test_translate_pairs_l582.py | 6 |
+| tests/test_translate_sheet_once_1222.py | 1 |
 | tests/test_tray.py | 18 |
 | tests/test_tray_1603.py | 7 |
 | tests/test_tray_drag_1593.py | 15 |

@@ -8,6 +8,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
 - Boards on a phone: the list's New button no longer floats over an open board, where it covered All tools (the maps tour lost its second card with it).
+- Editor: times and ratios ("10:30:15", "1:5:5") are no longer half coloured as emoji shortcodes.
+- Emoji picker: "fire" and Enter puts in the flame (the exact name, then the shortest, lead).
+- Slash menu: "/tab" offers Table first, and "/checkbox" and "/tick" find the To-do list.
+- Writing check: a table cell's padding is no longer "more than one space".
+- Writing check: catches "to late", "less people" and "between you and I".
+- Translate this: a missing translator is said once, not twice.
+- Sketch pad: on a tall screen the page is upright (600 by 960), and a picture brings its own shape to a clean page.
+- Setup: the password screen says Private notes are lost if the password is forgotten and there is no recovery key.
+- Library: a picture uploaded from Files (or a file from Images) says which tab it is under, with Open; the empty Files line no longer points at an Upload above.
+- Writing room: grammar marks in Your thoughts sit under their words (they were drawn above the box).
 - Writing room, with no model: Tidy, Formal, Plain, bullets and Refine take your new thoughts into the draft (they reported on the old one); loose lines are no longer joined with "Also," and "On top of that,"; known names, days and months get capitals.
 - Meetings: after Start the meeting the keyboard is in the note, under Notes; the first words typed were lost to the list's shortcuts.
 - Meetings: a meeting's card says when and who once.

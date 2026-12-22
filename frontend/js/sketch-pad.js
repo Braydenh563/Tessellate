@@ -63,8 +63,10 @@
     close: null,
   };
 
-  const W = 960;
-  const H = 600;
+  //: The page, wide by default; `shapePage` stands it up on a tall screen.
+  let W = 960;
+  let H = 600;
+  const spPageShape = (width, height) => (height > width * 1.15 ? [600, 960] : [960, 600]);
   const UNDO_DEPTH = 30;
   const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
   const FILL_TOLERANCE = 32;
@@ -741,11 +743,24 @@
     ctx.drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
   }
 
+  //: Only ever a clean page: resizing a canvas clears it.
+  function shapePage(width, height) {
+    const [w, h] = spPageShape(width, height);
+    if (w === W) return false;
+    [W, H] = [w, h];
+    for (const canvas of [S.el.paperCanvas, S.el.inkCanvas, S.el.preview]) Object.assign(canvas, { width: W, height: H });
+    S.el.dims.textContent = `${W} × ${H} px`;
+    return true;
+  }
+
   async function setImage(file) {
     if (!file) return;
     try {
       S.image = await createImageBitmap(file);
+      //: A picture under a page with nothing on it brings its own shape.
+      const turned = !S.undo.length && !S.dirty && shapePage(S.image.width, S.image.height);
       drawPaper();
+      if (turned) fit();
       setDirty(true);
       say("");
     } catch {
@@ -1785,6 +1800,7 @@
       build(root);
       viewportWatch?.observe(S.el.viewport);
     }
+    shapePage(S.el.viewport.clientWidth, S.el.viewport.clientHeight);
     reset();
     S.open = true;
     if (options.caption && S.el.caption) S.el.caption.value = options.caption;
@@ -1872,7 +1888,7 @@
     isOpen: () => S.open,
     isDirty: () => S.dirty,
     //: For tests and sweeps: the pure helpers and the live state.
-    _geometry: { spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
+    _geometry: { spPageShape, spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
     _state: S,
   };
 })();

@@ -70,7 +70,8 @@
     },
     {
       id: "double-space",
-      test: /(?<=\S) {2,}(?=\S)/g,
+      //: Not beside a table cell's edge: the padding there is layout.
+      test: /(?<=[^\s|]) {2,}(?=[^\s|])/g,
       message: "More than one space between words",
       fix: () => " ",
     },
