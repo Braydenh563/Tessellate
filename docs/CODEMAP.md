@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10337, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32637, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10337, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4966, tests 32646, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10337)
 
@@ -4489,12 +4489,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docDebugHere` | frontend/js/documents-code-debug.js:159 |
 | `docDebugLineButton` | frontend/js/documents-code-debug.js:304 |
 | `docDebugRemoveButton` | frontend/js/documents-code-debug.js:317 |
-| `docDebugRender` | frontend/js/documents-code-debug.js:339 |
+| `docDebugRender` | frontend/js/documents-code-debug.js:349 |
 | `docDebugToggleAt` | frontend/js/documents-code-debug.js:110 |
 | `docDebugToggleHere` | frontend/js/documents-code-debug.js:126 |
 | `docDebugValueRow` | frontend/js/documents-code-debug.js:269 |
 | `docDebugView` | frontend/js/documents-code-debug.js:172 |
-| `docRunPanel` | frontend/js/documents-code-debug.js:484 |
+| `docRunPanel` | frontend/js/documents-code-debug.js:491 |
 | `docRunReads` | frontend/js/documents-code-debug.js:335 |
 
 ### frontend/js/documents-code-emmet.js (26)
@@ -4879,28 +4879,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docDictionaryWordOk` | frontend/js/documents-dictionary.js:136 |
 | `renderDocDictionary` | frontend/js/documents-dictionary.js:84 |
 
-### frontend/js/documents-edit-keys.js (22)
+### frontend/js/documents-edit-keys.js (23)
 
 | Name | File:line |
 |---|---|
 | `docCanOutdent` | frontend/js/documents-edit-keys.js:100 |
 | `docCodeCommentAtCaret` | frontend/js/documents-edit-keys.js:262 |
 | `docCodeCommentRun` | frontend/js/documents-edit-keys.js:259 |
-| `docLineClipboardEvent` | frontend/js/documents-edit-keys.js:522 |
-| `docLineClipboardExtension` | frontend/js/documents-edit-keys.js:549 |
-| `docLineClipboardRange` | frontend/js/documents-edit-keys.js:510 |
-| `docLinePasteEvent` | frontend/js/documents-edit-keys.js:535 |
+| `docLineClipboardEvent` | frontend/js/documents-edit-keys.js:660 |
+| `docLineClipboardExtension` | frontend/js/documents-edit-keys.js:687 |
+| `docLineClipboardRange` | frontend/js/documents-edit-keys.js:648 |
+| `docLinePasteEvent` | frontend/js/documents-edit-keys.js:673 |
 | `docOrderedNumberAt` | frontend/js/documents-edit-keys.js:85 |
 | `docReplaceRange` | frontend/js/documents-edit-keys.js:43 |
 | `docSelectedLines` | frontend/js/documents-edit-keys.js:27 |
 | `docTableCaretTo` | frontend/js/documents-edit-keys.js:357 |
+| `docTableCellClick` | frontend/js/documents-edit-keys.js:538 |
 | `docTableContext` | frontend/js/documents-edit-keys.js:273 |
 | `docTableCtrlEnter` | frontend/js/documents-edit-keys.js:380 |
 | `docTableDispatch` | frontend/js/documents-edit-keys.js:284 |
 | `docTableExit` | frontend/js/documents-edit-keys.js:375 |
 | `docTableGo` | frontend/js/documents-edit-keys.js:308 |
 | `docTableKeyMove` | frontend/js/documents-edit-keys.js:401 |
-| `docTablePasteEvent` | frontend/js/documents-edit-keys.js:448 |
+| `docTablePasteEvent` | frontend/js/documents-edit-keys.js:586 |
 | `docTableTabStep` | frontend/js/documents-edit-keys.js:344 |
 | `docTakeTabEscape` | frontend/js/documents-edit-keys.js:65 |
 | `indentDocSelection` | frontend/js/documents-edit-keys.js:105 |
@@ -5390,7 +5391,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docOutlineSetFolds` | frontend/js/documents-outline.js:267 |
 | `docOutlineVisibility` | frontend/js/documents-outline.js:295 |
 | `docScanHeadings` | frontend/js/documents-outline.js:326 |
-| `docSectionRange` | frontend/js/documents-outline.js:371 |
+| `docSectionRange` | frontend/js/documents-outline.js:375 |
 | `renderDocCrumbs` | frontend/js/documents-outline.js:101 |
 
 ### frontend/js/documents-preview.js (22)
@@ -6037,38 +6038,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docUndoBreak` | frontend/js/documents-undo.js:57 |
 | `docUndoDiffRange` | frontend/js/documents-undo.js:35 |
 
-### frontend/js/documents-view.js (28)
+### frontend/js/documents-view.js (27)
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:490 |
-| `docCmChanged` | frontend/js/documents-view.js:900 |
-| `docCmDrawFor` | frontend/js/documents-view.js:808 |
-| `docCmEditorName` | frontend/js/documents-view.js:473 |
-| `docCmExtensions` | frontend/js/documents-view.js:341 |
-| `docCmGutter` | frontend/js/documents-view.js:943 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:455 |
+| `docCmChanged` | frontend/js/documents-view.js:865 |
+| `docCmDrawFor` | frontend/js/documents-view.js:773 |
+| `docCmEditorName` | frontend/js/documents-view.js:438 |
+| `docCmExtensions` | frontend/js/documents-view.js:305 |
+| `docCmGutter` | frontend/js/documents-view.js:908 |
 | `docCmKeymap` | frontend/js/documents-view.js:171 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:914 |
-| `docCmLanguageKey` | frontend/js/documents-view.js:908 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:679 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:478 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:841 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:929 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:880 |
-| `docCmUpdate` | frontend/js/documents-view.js:502 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:870 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:925 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:620 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:774 |
-| `docIdeCall` | frontend/js/documents-view.js:324 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:879 |
+| `docCmLanguageKey` | frontend/js/documents-view.js:873 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:644 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:443 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:806 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:894 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:845 |
+| `docCmUpdate` | frontend/js/documents-view.js:467 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:835 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:890 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:585 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:739 |
+| `docIdeCall` | frontend/js/documents-view.js:288 |
 | `docProseChord` | frontend/js/documents-view.js:153 |
 | `docRedoChord` | frontend/js/documents-view.js:109 |
-| `docTableCellClick` | frontend/js/documents-view.js:286 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:817 |
-| `docWatchAppearance` | frontend/js/documents-view.js:792 |
-| `ensureDocEditor` | frontend/js/documents-view.js:733 |
-| `mountDocEditor` | frontend/js/documents-view.js:702 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:980 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:782 |
+| `docWatchAppearance` | frontend/js/documents-view.js:757 |
+| `ensureDocEditor` | frontend/js/documents-view.js:698 |
+| `mountDocEditor` | frontend/js/documents-view.js:667 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:945 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -29304,7 +29304,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_factorial_of` | src/tessellate/ai/utilities.py:907 |
 | `_function_kind` | src/tessellate/ai/utilities.py:560 |
 | `_generative` | src/tessellate/ai/utilities.py:583 |
-| `_heading_at` | src/tessellate/ai/utilities.py:1091 |
+| `_heading_at` | src/tessellate/ai/utilities.py:1092 |
 | `_heard` | src/tessellate/ai/utilities.py:460 |
 | `_hm` | src/tessellate/ai/utilities.py:762 |
 | `_in_symbols` | src/tessellate/ai/utilities.py:391 |
@@ -29339,12 +29339,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_zone_cities` | src/tessellate/ai/utilities.py:682 |
 | `_zone_said` | src/tessellate/ai/utilities.py:780 |
 | `answer` | src/tessellate/ai/utilities.py:990 |
-| `counts` | src/tessellate/ai/utilities.py:1064 |
+| `counts` | src/tessellate/ai/utilities.py:1065 |
 | `kind_of` | src/tessellate/ai/utilities.py:509 |
 | `now_day` | src/tessellate/ai/utilities.py:336 |
-| `outline` | src/tessellate/ai/utilities.py:1107 |
+| `outline` | src/tessellate/ai/utilities.py:1108 |
 | `place_name_for` | src/tessellate/ai/utilities.py:695 |
-| `reading_time` | src/tessellate/ai/utilities.py:1079 |
+| `reading_time` | src/tessellate/ai/utilities.py:1080 |
 | `until_subject` | src/tessellate/ai/utilities.py:345 |
 | `web_on` | src/tessellate/ai/utilities.py:845 |
 | `zone_for` | src/tessellate/ai/utilities.py:739 |
@@ -40090,7 +40090,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32637)
+## Tests (32646)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41820,6 +41820,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_statusbar_one_row.py | 5 |
 | tests/test_doc_surface.py | 7 |
 | tests/test_doc_table_calc.py | 1 |
+| tests/test_doc_table_cell_keys_1222.py | 8 |
 | tests/test_doc_table_chart.py | 4 |
 | tests/test_doc_table_manage.py | 4 |
 | tests/test_doc_tables.py | 5 |
@@ -44443,7 +44444,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_test_imports.py | 1 |
 | tests/test_text_indent.py | 3 |
 | tests/test_text_never_dimmed_611.py | 2 |
-| tests/test_text_utilities.py | 9 |
+| tests/test_text_utilities.py | 10 |
 | tests/test_textfit_hanging_space.py | 1 |
 | tests/test_theme_door_ui40.py | 2 |
 | tests/test_theme_paragraph_time_744.py | 2 |
