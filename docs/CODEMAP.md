@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10563, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16586, test files 5043, tests 33349, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10563, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16587, test files 5043, tests 33349, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10563)
 
@@ -18614,7 +18614,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16586)
+## Backend modules (16587)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30476,30 +30476,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_asked_here` | src/tessellate/api/chat_items.py:167 |
-| `_by_meaning` | src/tessellate/api/chat_items.py:217 |
-| `_contacts_found` | src/tessellate/api/chat_items.py:137 |
-| `_contacts_matched` | src/tessellate/api/chat_items.py:149 |
-| `_extra_again` | src/tessellate/api/chat_items.py:365 |
-| `_extra_row` | src/tessellate/api/chat_items.py:320 |
-| `_flat` | src/tessellate/api/chat_items.py:123 |
-| `_holding` | src/tessellate/api/chat_items.py:127 |
-| `_item_vectors` | src/tessellate/api/chat_items.py:248 |
-| `_of_named_kinds` | src/tessellate/api/chat_items.py:186 |
-| `_row` | src/tessellate/api/chat_items.py:71 |
-| `_rows` | src/tessellate/api/chat_items.py:92 |
-| `document_rows` | src/tessellate/api/chat_items.py:113 |
-| `extra_rows` | src/tessellate/api/chat_items.py:332 |
-| `holds_every` | src/tessellate/api/chat_items.py:64 |
-| `matched` | src/tessellate/api/chat_items.py:198 |
-| `notes_of` | src/tessellate/api/chat_items.py:267 |
-| `ref` | src/tessellate/api/chat_items.py:343 |
-| `rows_from_refs` | src/tessellate/api/chat_items.py:351 |
-| `rows_of` | src/tessellate/api/chat_items.py:262 |
-| `said_by` | src/tessellate/api/chat_items.py:162 |
-| `sourced` | src/tessellate/api/chat_items.py:286 |
-| `timed` | src/tessellate/api/chat_items.py:99 |
-| `with_empty_boards` | src/tessellate/api/chat_items.py:299 |
+| `_asked_here` | src/tessellate/api/chat_items.py:166 |
+| `_by_meaning` | src/tessellate/api/chat_items.py:216 |
+| `_contacts_found` | src/tessellate/api/chat_items.py:136 |
+| `_contacts_matched` | src/tessellate/api/chat_items.py:148 |
+| `_extra_again` | src/tessellate/api/chat_items.py:364 |
+| `_extra_row` | src/tessellate/api/chat_items.py:319 |
+| `_flat` | src/tessellate/api/chat_items.py:122 |
+| `_holding` | src/tessellate/api/chat_items.py:126 |
+| `_item_vectors` | src/tessellate/api/chat_items.py:247 |
+| `_of_named_kinds` | src/tessellate/api/chat_items.py:185 |
+| `_row` | src/tessellate/api/chat_items.py:70 |
+| `_rows` | src/tessellate/api/chat_items.py:91 |
+| `document_rows` | src/tessellate/api/chat_items.py:112 |
+| `extra_rows` | src/tessellate/api/chat_items.py:331 |
+| `holds_every` | src/tessellate/api/chat_items.py:63 |
+| `matched` | src/tessellate/api/chat_items.py:197 |
+| `notes_of` | src/tessellate/api/chat_items.py:266 |
+| `ref` | src/tessellate/api/chat_items.py:342 |
+| `rows_from_refs` | src/tessellate/api/chat_items.py:350 |
+| `rows_of` | src/tessellate/api/chat_items.py:261 |
+| `said_by` | src/tessellate/api/chat_items.py:161 |
+| `sourced` | src/tessellate/api/chat_items.py:285 |
+| `timed` | src/tessellate/api/chat_items.py:98 |
+| `with_empty_boards` | src/tessellate/api/chat_items.py:298 |
 
 ### src/tessellate/api/chat_layout.py (23)
 
@@ -40099,35 +40099,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wiki_sources` | src/tessellate/repo/relations.py:105 |
 | `with_type` | src/tessellate/repo/relations.py:65 |
 
-### src/tessellate/repo/reminders.py (25)
+### src/tessellate/repo/reminders.py (26)
 
 | Name | File:line |
 |---|---|
-| `complete` | src/tessellate/repo/reminders.py:252 |
-| `count` | src/tessellate/repo/reminders.py:131 |
-| `counts_for_notes` | src/tessellate/repo/reminders.py:135 |
-| `create` | src/tessellate/repo/reminders.py:216 |
-| `due_by` | src/tessellate/repo/reminders.py:167 |
-| `due_days` | src/tessellate/repo/reminders.py:162 |
-| `due_in` | src/tessellate/repo/reminders.py:156 |
-| `every` | src/tessellate/repo/reminders.py:99 |
+| `by_ids` | src/tessellate/repo/reminders.py:32 |
+| `complete` | src/tessellate/repo/reminders.py:257 |
+| `count` | src/tessellate/repo/reminders.py:136 |
+| `counts_for_notes` | src/tessellate/repo/reminders.py:140 |
+| `create` | src/tessellate/repo/reminders.py:221 |
+| `due_by` | src/tessellate/repo/reminders.py:172 |
+| `due_days` | src/tessellate/repo/reminders.py:167 |
+| `due_in` | src/tessellate/repo/reminders.py:161 |
+| `every` | src/tessellate/repo/reminders.py:104 |
 | `find` | src/tessellate/repo/reminders.py:28 |
-| `get` | src/tessellate/repo/reminders.py:38 |
-| `get_any` | src/tessellate/repo/reminders.py:45 |
-| `import_event` | src/tessellate/repo/reminders.py:224 |
-| `its_note` | src/tessellate/repo/reminders.py:32 |
-| `matches` | src/tessellate/repo/reminders.py:92 |
-| `matching` | src/tessellate/repo/reminders.py:150 |
-| `move_to_bin` | src/tessellate/repo/reminders.py:285 |
-| `on_note` | src/tessellate/repo/reminders.py:146 |
-| `open_on_notes` | src/tessellate/repo/reminders.py:308 |
-| `open_stamp` | src/tessellate/repo/reminders.py:109 |
-| `page` | src/tessellate/repo/reminders.py:56 |
-| `people_links` | src/tessellate/repo/reminders.py:193 |
-| `purge` | src/tessellate/repo/reminders.py:299 |
-| `restore` | src/tessellate/repo/reminders.py:292 |
-| `snooze` | src/tessellate/repo/reminders.py:275 |
-| `twin` | src/tessellate/repo/reminders.py:179 |
+| `get` | src/tessellate/repo/reminders.py:43 |
+| `get_any` | src/tessellate/repo/reminders.py:50 |
+| `import_event` | src/tessellate/repo/reminders.py:229 |
+| `its_note` | src/tessellate/repo/reminders.py:37 |
+| `matches` | src/tessellate/repo/reminders.py:97 |
+| `matching` | src/tessellate/repo/reminders.py:155 |
+| `move_to_bin` | src/tessellate/repo/reminders.py:290 |
+| `on_note` | src/tessellate/repo/reminders.py:151 |
+| `open_on_notes` | src/tessellate/repo/reminders.py:313 |
+| `open_stamp` | src/tessellate/repo/reminders.py:114 |
+| `page` | src/tessellate/repo/reminders.py:61 |
+| `people_links` | src/tessellate/repo/reminders.py:198 |
+| `purge` | src/tessellate/repo/reminders.py:304 |
+| `restore` | src/tessellate/repo/reminders.py:297 |
+| `snooze` | src/tessellate/repo/reminders.py:280 |
+| `twin` | src/tessellate/repo/reminders.py:184 |
 
 ### src/tessellate/repo/resurface.py (1)
 

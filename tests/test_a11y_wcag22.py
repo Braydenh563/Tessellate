@@ -249,7 +249,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     for marker in (
         'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
-        'link.setAttribute("aria-label", `Open the page this topic links to`);',
+        'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
         'badge.setAttribute("aria-label", label);',
     ):
