@@ -177,7 +177,7 @@ TAIL_TOPICS.extend(
                 "While presenting, the arrows, Space and Page Up or Down step, Home and End jump, H folds the bar "
                 "to a small handle (kept in this browser), and the cursor hides over the slide until you move it. "
                 "The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show. "
-                "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's outline button, "
+                "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's menu, "
                 "and the choice is kept in this browser. Speaker notes: N, or the note button in the bar, opens the presenter view in the corner: a box for this page's notes (kept on the frame, saved when you click away), the title of the next page and a timer you click to restart. A page's menu, Speaker notes, starts presenting there with the box open. Maps have no pages, so no notes."
             ),
             "badge": {"label": "Library", "tab": "library"},

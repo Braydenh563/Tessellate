@@ -15622,19 +15622,24 @@ sheet-host.doc-history-dialog {
   opacity: 0;
 }
 
-/* On a phone the bar's five buttons and a 195px page picker are wider than
-   the screen (the End button sat past the edge), so the picker takes the top
-   line and the buttons the one below (INBOX 1577 added the laser's menu). */
+/* On a phone the bar is two lines: the page picker between its arrows, then
+   the tools (measured at 390: the picker's basis leaves the arrows' two boxes
+   and two gaps, so nothing else fits beside them). */
 @media (max-width: 599.98px) {
   .wb-present-bar {
     width: calc(100% - 2 * var(--space-4));
     flex-wrap: wrap;
     justify-content: center;
   }
-  .wb-present-count.wb-present-pick-slot {
-    flex: 1 0 100%;
-    order: -1;
+  .wb-present-bar .wb-present-count.wb-present-pick-slot {
+    flex: 1 1 calc(100% - 2 * (var(--target-min) + var(--space-3)));
+    justify-content: center;
     width: auto;
+    max-width: none;
+  }
+  .wb-present-bar .wb-present-count.wb-present-pick-slot.is-wide {
+    flex-basis: 100%;
+    order: -1;
   }
   /* The typeable page number is a target a thumb reaches: 28 px tall beside 44 px buttons (measured at 390, 1694 b3); the 44px target floor (40 before, L-whiteboard-138). */
   .wb-present-bar .wb-present-page .value-field .value-field-input {
@@ -20149,8 +20154,15 @@ input[type="color"].wb-mixed {
 #library-view-whiteboard.wb-presenting #whiteboard-container .node-card .wb-rotate-handle {
   display: none;
 }
+/* The slide's edge: what is outside the frame is under the canvas's own colour,
+   just showing, so the next slide is not read with this one (`wbStartPresenting.stage`). */
+.wb-present-stage {
+  position: absolute;
+  box-shadow: 0 0 0 200rem color-mix(in srgb, var(--wb-stage, var(--bg)) 90%, transparent);
+  pointer-events: none;
+}
 /* The soft ring on the item under the pointer or the Tab key while presenting
-   (`wbPresentRing`, O or the bar's button turns it off). One element over the
+   (`wbPresentRing`, O or the bar's menu turns it off). One element over the
    board, placed on the item's box, so every kind gets the same corner. */
 .wb-present-ring {
   /* No z-index: appended last in the canvas, so it paints over both layers. */
@@ -20200,6 +20212,12 @@ input[type="color"].wb-mixed {
 }
 .whiteboard-floating-panel.wb-present-bar > button {
   border-radius: var(--radius-in-pill);
+}
+/* The caret that hides the bar is always "expanded" here, and wore the fill of
+   a thing switched on beside the tools that can be. */
+#wb-present-fold {
+  --ghost-btn-bg: transparent;
+  margin-left: var(--space-2);
 }
 @media (max-width: 599.98px) {
   .whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {

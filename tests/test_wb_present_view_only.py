@@ -72,8 +72,9 @@ def test_the_board_edit_keys_do_nothing_while_presenting():
 
 def test_a_soft_ring_follows_the_pointer_and_the_tab_key_toggled_and_kept():
     """Source-text: hover and prefs need a browser; measured live: opacity 1 on, 0 off, radius-md, 0s under reduced motion."""
-    assert 'id="wb-present-ring"' in HTML and 'aria-pressed="true"' in HTML.split('id="wb-present-ring"')[1].split(">")[0]
-    assert "(O)" in HTML.split('id="wb-present-ring"')[1].split(">")[0]
+    # The switch is a row of the bar's menu (1222: eight icons nobody could tell apart), with its key and its state in words.
+    assert 'label: `Outline what I point at: ${wbPresentRingOn() ? "on" : "off"}`, keys: "O"' in JS
+    assert "wbLaser.menu();" in JS[JS.index("function wbPresentRingToggle") :][:300], "the row follows the O key"
     assert 'const WB_PRESENT_RING_KEY = "wb-present-ring"' in JS
     assert 'prefs.get(WB_PRESENT_RING_KEY, "1") === "1"' in JS  # on unless turned off
     assert "o: wbPresentRingToggle" in JS and "letters[event.key.toLowerCase()]()" in JS  # the letters table (54559259)

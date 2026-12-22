@@ -4,7 +4,9 @@ The board's design pass of 2026-12-22 (the owner: "so many things that just feel
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
 
@@ -125,3 +127,32 @@ def test_the_sidebars_help_is_behind_a_question_mark_in_its_head():
     for tab, body in (("library", "wb-lib-keys"), ("layers", "wb-layers-keys"), ("pages", "wb-pages-keys")):
         assert f'data-side-only="{tab}" data-help-for="{body}"' in head
         assert f'<div class="help-body hidden" id="{body}" role="dialog"' in html
+
+
+def test_a_slide_stands_alone_and_shows_its_cards_whole():
+    """At 1440 the next frame was on screen beside the slide, as bright as it. Measured after: a 10% ghost."""
+    notes = _js("whiteboard-present-notes.js")
+    assert "Object.assign(wbStartPresenting, { stage: notesStage, slide: notesSlide });" in notes
+    show = _js("whiteboard-present.js")
+    assert "wbStartPresenting.stage(steps[at].frameId == null ? null : box);" in show, "a map's branch has no edge"
+    assert "wbStartPresenting.stage(null);" in show[show.index("function wbStopPresenting()") :][:400]
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index(".wb-present-stage {") :].split("}")[0]
+    assert "var(--wb-stage" in rule and "pointer-events: none" in rule
+
+
+def test_a_slide_grows_for_a_card_over_its_edge_but_not_for_a_line_to_the_next_frame():
+    """The two note cards of the seeded board hang 60 units under their frame: the stage cut their last line."""
+    js = _js("whiteboard-present-notes.js")
+    fn = js[js.index("  function notesSlide(frame)") :]
+    fn = fn[: fn.index("\n  }\n") + 5]
+    script = (
+        'const WB_LIST_BY_KIND = { node: "nodes", object: "objects" }; const wbHiddenOnBoard = () => false;'
+        "const wbItemBBox = (kind, i) => ({ minX: i.x, minY: i.y, maxX: i.x + i.w, maxY: i.y + i.h });"
+        "const wbState = { nodes: [{ x: 10, y: 250, w: 100, h: 90 }, { x: 390, y: 0, w: 200, h: 20 }],"
+        " objects: [{ kind: 'frame', x: 0, y: 0, w: 400, h: 300 }, { kind: 'text', x: -500, y: 10, w: 1200, h: 20 }] };"
+        + fn
+        + "console.log(JSON.stringify(notesSlide({ x: 0, y: 0, width: 400, height: 300 })));"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(out.stdout) == {"x": 0, "y": -28, "w": 400, "h": 368}
