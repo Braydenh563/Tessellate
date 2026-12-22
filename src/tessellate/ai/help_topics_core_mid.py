@@ -229,9 +229,9 @@ MID_TOPICS: list[dict] = [
             "If Atlas does not answer, the message says why and has Try again and "
             "Settings, Models beside it: Models says whether a "
             "model is connected. Start Ollama (or LM Studio, or a llama.cpp "
-            "server), pick a model and press Connect. Everything except Chat, "
-            "drafting and skills works without one, and Notes, Ask answers from "
-            "your notes. Settings, Logs shows the last errors (a finished task's "
+            "server), pick a model and press Connect. With no model, Ask and Chat "
+            "still answer from your notes; drafting, the skills marked needs a model "
+            "and Agent mode without the Needle extra wait for one. Settings, Logs shows the last errors (a finished task's "
             "Logs, in Background tasks, opens them filtered to it), which is what to "
             "send if you report a problem. If something looks out of date or "
             "broken after an update, open Settings, Import & export and press "
@@ -516,7 +516,8 @@ MID_TOPICS: list[dict] = [
             "A reminder's row also has Done, which completes it here (a repeating "
             "one moves to its next time). "
             "Reminders also pop up on their own while a tab or the "
-            "desktop app is open."
+            "desktop app is open. To quiet them, turn on Mute notifications except reminders (Settings, "
+            "General, Notifications and briefing); a due reminder still gets through."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },

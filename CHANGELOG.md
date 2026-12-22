@@ -3,6 +3,16 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Guide: everyday how-to questions (turning the AI off, locking a note, setting a PIN, uninstalling, merging and duplicating notes, shortcuts, categories, chats, downloads, language, Markdown and about 30 more) are answered with their own sentences instead of another subject.
+- Guide: new help entries for Needle, Plan mode, Markdown and the / menu, merging and duplicating notes, and the app's language.
+- Help: making a note private no longer says it leaves exports; JSON, CSV and Markdown exports made while unlocked hold it as readable text.
+- Help: Chat is no longer said to need a model, privacy no longer says web search is the only way anything leaves, and Chat's help no longer names a Librarian mode.
+- Chat: asked to merge notes, it names Tidy's near-duplicate review rather than a Merge button that is not there.
+- Guide: "what is on Friday?" is handed to Chat.
+- Settings, Search and index: a search engine that is not installed or not yet downloaded is no longer called "in use".
+- Guide: "how do I see what changed?" leads with a shorter line.
+- Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
+- Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.

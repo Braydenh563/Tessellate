@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
-| chat | 0 | 7 | 5 | 0 | 51 | 12 |
+| chat | 0 | 8 | 5 | 1 | 51 | 13 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 16 | 0 | 0 | 2 | 16 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 39 | 1 | 5 | 60 | 40 |
-| all | 0 | 73 | 7 | 7 | 232 | 80 |
+| all | 0 | 74 | 7 | 8 | 232 | 81 |
 
 ## Dispatch
 
@@ -65,6 +65,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3243** `chat` open, S: Verify first: Regenerate on a skill run or on a message with a selection re-sends only the words shown. From bug hunt 2026-12-22. Evidence: from reading the code, not reproduced
 - [ ] **L-chat-3244** `chat` open, S: The first question of a new chat is sent without its chat id. From bug hunt 2026-12-22. Evidence: the server cannot leave the chat being written out of 'other items mention it'; chat_elsewhere.py now drops a chat that holds only this question, a chat id would settle it
 - [ ] **L-chat-2882** `chat` open, M: Composer: a bare "the X" that no note names is called general knowledge, and a verb alone (change) still finds an unrelated note. From composer which 1222. Evidence: src/tessellate/ai/personal.py:449, 'when is the dentist' with no dentist note says general knowledge; 'how often should I change my oil' quotes 'Make the change easy'
+- [ ] **L-general-3111** `chat` open, M: The Guide can still call a word that is a button or menu label outside the app: ai/guide_table.py covers the audited questions only; test every visible label resolves to a topic. From audit-b1-1222.
 - [ ] **L-chat-3246** `chat` open, S: "who is Priya?" is led by a project note's line, not by the note titled with their name. From hub 13, 2026-12-22 (follow-up tests). Evidence: ask_sentence._who; tests/_seed_follow_1222.py: 'who is Priya?' says 'Priya is the PM' from Harbor project
 
 ## whiteboard
@@ -158,6 +159,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-general-3131** `general` open, S: Timeline feed at the shared page width on wide screens. From audit 1222 b3. Evidence: 2560x1440: feed rows run x40 to x2510; 00-tokens-shell.css gives the non-table Timeline no --content-max on purpose (L-ui-modernisation-479 capped only the table) Owner, 2026-12-22: go with the recommendation (yes, the shared page width).
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the constellation's legend with one name on a second row at 1440; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
+- [ ] **L-general-3110** `chat` owner-call, L: Chat and the Guide look alike and each refuses the other's question (what is on Friday, which model): one box that says which it used, the Guide sheet kept as a list of topics. From audit-b1-1222.
 - [ ] **L-general-3252** `general` open, S: Done pressed on a system notification does not tick the reminder's task in its note. From hunt-daily 2026-12-22. Evidence: src/tessellate/api/routes_reminders.py act_from_notification: ungated scoped-token route that answers without reading the note Owner, 2026-12-22: go with the recommendation (yes, tick the task too, without the route answering with the note's words).
 
 ## Needs hardware

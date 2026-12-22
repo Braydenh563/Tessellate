@@ -276,7 +276,7 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? "Agent mode needs a model"
+      ? "Needs a model or the Needle extra"
       : engine
         ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;

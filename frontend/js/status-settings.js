@@ -142,7 +142,8 @@
     embeddingError.title = "";
     const say = (text) => setLabel(embeddingError, `ph:warning ${text}`);
     if (status.embedding_error && /^Search by meaning/.test(status.embedding_error)) {
-      say(`${withoutEndStop(status.embedding_error)}.`);
+      //: The sentence is also read outside Settings, so it names this pane: here the switch is below.
+      say(`${withoutEndStop(status.embedding_error).replace("in Settings, Search and index", "below")}.`);
       embeddingError.title = `Or ${status.ollama_running ? "" : "start Ollama and "}pick ${EMBEDDING_FALLBACK_MODEL}`;
     } else if (status.embedding_error) {
       say(
