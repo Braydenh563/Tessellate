@@ -8999,6 +8999,11 @@ header#top-bar {
 .dock-menu-list > .dock-arrange-folded > .seg > button {
   flex: 1 1 0;
 }
+/* In a menu the Timeline's three views say their names. */
+.dock-arrange-folded > .timeline-view-seg > button::after {
+  content: attr(data-timeline-view);
+  text-transform: capitalize;
+}
 .dock-arrange-label {
   display: block;
   padding: var(--space-3) var(--space-3) 0;
@@ -11368,18 +11373,22 @@ body .chip.item-label,
    plus its 8px gap above a row of tiles that already says what it is, so the
    three eyebrows were 78px of a 480px page head. Beside the row instead of
    over it, they cost nothing and still name the band.
-   Above 600 only: a phone has no room for a 7rem lead column, and its Full is
+   Above 820 only: a phone has no room for a 7rem lead column, and its Full is
    already the compact layout (10-responsive.css), which is why the picker
    itself is hidden down there. */
-@media (min-width: 600px) {
+@media (min-width: 820px) {
   #tab-dashboard[data-density="compact"] .launch-group {
     flex-direction: row;
     align-items: center;
     gap: var(--space-4);
   }
   #tab-dashboard[data-density="compact"] .launch-label {
-    flex: 0 0 7rem;
+    flex: 0 0 auto;
   }
+}
+/* Below 820 the label keeps its own line: beside the row it cut every tile's words ("New n...", at 720, a 1440
+   window zoomed to 200%). */
+@media (min-width: 600px) {
   #tab-dashboard[data-density="compact"] .launch-row,
   #tab-dashboard[data-density="compact"] .launch-row-start {
     display: flex;

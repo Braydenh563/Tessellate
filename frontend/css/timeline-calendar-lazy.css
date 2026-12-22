@@ -43,6 +43,7 @@
 }
 .timeline-cal-head > .timeline-cal-title {
   margin: 0;
+  font-size: var(--text-md);
 }
 .timeline-cal-title {
   margin: 0;
@@ -100,6 +101,15 @@
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
   overflow: hidden;
+}
+/* A month's weeks share the pane (measured at 1440x900: five fixed 9.5rem weeks were 839px in a 704px pane, the last
+   one a faded sliver under half-empty cells). The floor holds the head, a chip and its "+n"; 17.5rem is what stands
+   above the first week. */
+.timeline-cal-month[data-weeks="5"] {
+  --cal-month-cell: clamp(6.5rem, calc((100dvh - 17.5rem) / 5), 12rem);
+}
+.timeline-cal-month[data-weeks="6"] {
+  --cal-month-cell: clamp(6.5rem, calc((100dvh - 17.5rem) / 6), 12rem);
 }
 .timeline-cal-monthcell {
   height: var(--cal-month-cell);

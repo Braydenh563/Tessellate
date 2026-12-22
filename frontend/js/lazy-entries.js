@@ -267,7 +267,7 @@ Object.assign(LAZY_MODULES, {
   //: boot path runs them, so they come with the first gesture; what boot reads synchronously is skills-boot.js.
   skills: ["/js/sheets-selects-late.js", "/js/skills.js"],
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
-  timeline: ["/js/timeline.js", "/js/timeline-scrubber.js"],
+  timeline: ["/js/timeline.js", "/js/timeline-rows.js", "/js/timeline-scrubber.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
   palette: ["/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.

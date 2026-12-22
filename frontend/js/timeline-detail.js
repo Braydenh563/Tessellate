@@ -30,7 +30,7 @@
     if (row.kind === "reminder") {
       const line = document.createElement("p");
       line.className = "timeline-row-body";
-      line.textContent = row.event ? timelineEvent.line(row) : row.done ? "Done." : "Open.";
+      line.textContent = row.event ? timelineEvent.line(row) : row.done ? "Done." : `Not done yet, due ${TIMELINE_ROW_FULL_DATE.format(row.when)}.`;
       detail.appendChild(line);
       if (row.event && row.people.length) detail.appendChild(timelineEvent.people(row.people));
       //: A reminder attached to a note can reach it, which is the one link the
@@ -43,7 +43,7 @@
         );
       }
       actions.appendChild(
-        smallButton("ph:bell Open in reminders", "Show this in the Reminders tab", () => {
+        smallButton("ph:alarm Open in reminders", "Show this in the Reminders tab", () => {
           switchTab("reminders");
         })
       );

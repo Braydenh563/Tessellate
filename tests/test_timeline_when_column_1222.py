@@ -1,4 +1,6 @@
-"""The feed's date column and what the dock says about it (owner's layout pass, 2026-12-22).
+"""Source text: the column widths are CSS values node cannot lay out; the row logic is run.
+
+The feed's date column and what the dock says about it (owner's layout pass, 2026-12-22).
 
 Measured at 1440 on a 99-item notebook: the date stood 1,200px from the title it dates, the count's bracket of kinds took
 400px of the dock's one row, and a checklist's snippet read "[ ] Call the office". The row logic runs in node.
@@ -50,8 +52,8 @@ process.stdout.write(JSON.stringify(rows.map((r) => r.sameDay)));
 def test_the_date_stands_between_the_mark_and_the_title():
     source = frontend_text("timeline.js")
     assert "li.append(mark, timelineRowElement.when(row, density), main, meta);" in source
-    row = re.search(r"\n\.timeline-feed \.timeline-row \{([^}]*)\}", CSS).group(1)
-    assert "grid-template-columns: auto var(--timeline-when) minmax(0, 1fr) auto" in row
+    # The title stops at a reading measure and the facts start there, 877px from it (the median at 1440) before.
+    assert "grid-template-columns: auto 4.25rem minmax(0, 40rem) minmax(max-content, 1fr);" in CSS
     # A repeated date is unseen, never unsaid: the words stay in the page for a screen reader.
     assert re.search(r"\.timeline-row:not\(\[data-open\]\) > \.timeline-row-when\.is-repeat \{\s*opacity: 0;", CSS)
 
@@ -71,3 +73,33 @@ process.stdout.write(JSON.stringify([
 def test_the_table_leaves_out_a_space_column_that_repeats_one_name():
     assert '"timeline-one-space"' in frontend_text("timeline-scrubber.js")
     assert re.search(r"\.timeline-one-space \.timeline-col-space \{\s*display: none;", CSS)
+
+
+@needs_node
+def test_tab_lands_on_the_first_row_in_view():
+    """The feed opens at today, below the days to come; the one Tab stop was the newest row, so Tab threw it to the top."""
+    cut = _cut(frontend_text("timeline-rows.js"), "timelineRowElement.stopInView = () => {", "\n};\n")
+    script = """
+const timelineRowElement = {};
+let applied = 0;
+const applyTimelineRowTabOrder = () => { applied += 1; };
+const rows = [["a", 0], ["b", 40], ["c", 90], ["d", 140]].map(([key, bottom]) => ({ dataset: { key }, getBoundingClientRect: () => ({ bottom }) }));
+const pane = { clientHeight: 400, scrollTop: 90, contains: () => false, getBoundingClientRect: () => ({ top: 10 }), querySelectorAll: () => rows };
+const $ = () => pane;
+const document = { activeElement: null };
+""" + cut + """
+timelineRowElement.stopInView();
+const seen = [timelineRowElement.stopKey];
+pane.scrollTop = 0; timelineRowElement.stopInView(); seen.push(timelineRowElement.stopKey);
+pane.contains = () => true; pane.scrollTop = 90; timelineRowElement.stopInView(); seen.push(timelineRowElement.stopKey);
+process.stdout.write(JSON.stringify([seen, applied]));
+"""
+    assert _node(script) == [["c", None, None], 2]
+
+
+def test_a_months_weeks_share_the_pane():
+    """Five fixed 9.5rem weeks were 839px in a 704px pane at 1440x900, the last a faded sliver."""
+    assert "grid.dataset.weeks = " in frontend_text("timeline-calendar.js")
+    lazy = (Path(__file__).resolve().parents[1] / "frontend/css/timeline-calendar-lazy.css").read_text(encoding="utf-8")
+    for weeks in (5, 6):
+        assert f'data-weeks="{weeks}"' in lazy and f"/ {weeks})" in lazy

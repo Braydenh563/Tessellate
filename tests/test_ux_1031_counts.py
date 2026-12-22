@@ -47,7 +47,8 @@ def test_the_timeline_count_line_names_its_kinds():
     # Its intent moved (owner's layout pass, 2026-12-22): the kinds were a bracket inside the count, 400px of the dock's
     # one row beside the search box. They are the count's hover now, and the Kinds menu's own count column.
     show = text[text.index("timelineCountLine.show ="):]
-    assert '$("timeline-count").title = timelineKindsText(rows);' in show[: show.index("};")]
+    assert '$("timeline-count").dataset.kinds = timelineKindsText(rows);' in show[: show.index("};")]
+    assert "chip.dataset.kinds" in frontend_text("timeline-scrubber.js"), "the hover reads them"
     assert 'many.className = "muted timeline-kind-count";' in text
     # The feed, a page added to it and the table all go through the one writer, with their rows.
     calls = text.count("timelineCountLine.show(") + frontend_text("timeline-scrubber.js").count("timelineCountLine.show(")

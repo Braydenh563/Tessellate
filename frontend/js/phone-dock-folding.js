@@ -60,7 +60,10 @@
     if (fold && inRow) {
       inRow.replaceWith(dockArrangeSlot(dock));
       inRow.classList.add("dock-arrange-folded");
-      dockArrangeLabel(menu).after(inRow);
+      const label = dockArrangeLabel(menu);
+      //: Only what is in it: a dock whose zone is a view switch alone sorts nothing.
+      label.textContent = inRow.querySelector("select") ? "Sort and view" : "View";
+      label.after(inRow);
     } else if (!fold && inMenu) {
       inMenu.classList.remove("dock-arrange-folded");
       const slot = dock.querySelector(":scope > .dock-arrange-slot");

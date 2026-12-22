@@ -4,6 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Timeline: a row's category and tags start in a column near its title, where they stood 877px from it at the far edge.
+- Timeline: Tab lands on the first row in view; it went to the newest one and threw the list back to its top.
+- Timeline: the week strip is named Day pages, since its days open pages and do not move the list; its help says so.
+- Timeline, calendar: a month's weeks share the pane, so the last one is whole; the count no longer repeats the month, and a reminder wears the same alarm clock as in the feed.
+- Timeline, table: Words and Links stay away up to 1100px so titles are whole at 1024, and a note with no links shows a blank, not a 0.
+- Timeline, phone: the last row scrolls clear of the Today button, and Options names the three views (Feed, Table, Calendar) under View.
+- Timeline: an opened reminder says it is not done and when it is due; it said "Open."
+- Dashboard, Compact: below 820px Quick access keeps its title on its own line, so no button's words are cut at 200% zoom; its row uses the widgets' gap.
 - Timeline: a row's time or date stands beside its mark, before the title, where it stood 1,200px away at the far edge; today is named, and a week prints each day once.
 - Timeline: the count in the bar is the count alone; the kinds it is made of are its hover and the Kinds menu, whose button reads Kinds until it is filtering.
 - Timeline: the strip beside the list is filled bars, one per stretch with something in it, on a scale that leaves one busy day from flattening the rest.
