@@ -105,7 +105,7 @@ def test_patches_dockerfiles_and_visual_basic_are_types_with_a_mode():
     body = body[: body.index("\n}\n")]
     entry = (root / "frontend" / "vendor" / "codemirror" / "entry.js").read_text(encoding="utf-8")
     for ext, mode in (("diff", "diff"), ("dockerfile", "dockerFile"), ("vb", "vb"), ("vbs", "vbScript")):
-        assert f'case "{ext}": return stream(CM.{mode});' in body
+        assert f'{ext}: "{mode}",' in body
         assert f"export {{ {mode} }}" in entry
 
 
