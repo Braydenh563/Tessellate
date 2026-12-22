@@ -32,5 +32,6 @@ def test_the_switch_stops_the_store(client, session):
 
 def test_less_of_this_is_kept_and_shrinks_the_page(client, session):
     for _ in range(3):
-        assert client.post("/adapt/signal", json={"kind": "merge", "action": "less"}).json() == {"kept": True}
+        sent = client.post("/adapt/signal", json={"kind": "merge", "action": "less"})
+        assert sent.json() == {"kept": True}
     assert adapt_feeds.limit("merge", 20) < 20 == adapt_feeds.limit("link_type", 20)

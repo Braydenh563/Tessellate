@@ -267,23 +267,17 @@
     return row;
   }
 
-  //: "More of this" and "Less of this" on a suggestion (L-general-2321): the pace of its kind, listed on Settings, Adapt to me.
+  //: "More of this" and "Less of this" (L-general-2321): the pace of a kind. Undo is the opposite press.
   function inboxPaceMenu(kind, label) {
-    const say = (action) => async () => {
-      try {
-        await apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
-        toast(action === "more" ? "You'll see more of these." : "You'll see fewer of these.");
-      } catch (error) {
-        toast(error.message, true);
-      }
-    };
-    return kebabMenu(
-      [
-        { label: "ph:thumbs-up More of this", title: "Show more suggestions like this one", run: say("more") },
-        { label: "ph:thumbs-down Less of this", title: "Show fewer suggestions like this one", run: say("less") },
-      ],
-      `How often: ${label}`
-    );
+    const send = (action) => apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
+    const row = (action, other, icon, name) => ({
+      label: `ph:${icon} ${name}`,
+      title: `Show ${action} suggestions like this one`,
+      run: async () => {
+        await send(action).then(() => pushUndo(name, () => send(other), () => send(action)), (error) => toast(error.message, true));
+      },
+    });
+    return kebabMenu([row("more", "less", "thumbs-up", "More of this"), row("less", "more", "thumbs-down", "Less of this")], `How often: ${label}`);
   }
 
   // --- Names: two names for one thing (KG5's merge, decided here) -------------

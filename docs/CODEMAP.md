@@ -10479,24 +10479,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `inboxEmpty` | frontend/js/suggestions-inbox.js:180 |
 | `inboxGridRow` | frontend/js/suggestions-inbox.js:244 |
 | `inboxHead` | frontend/js/suggestions-inbox.js:113 |
-| `inboxLinkRow` | frontend/js/suggestions-inbox.js:681 |
-| `inboxLinksPane` | frontend/js/suggestions-inbox.js:559 |
+| `inboxLinkRow` | frontend/js/suggestions-inbox.js:675 |
+| `inboxLinksPane` | frontend/js/suggestions-inbox.js:553 |
 | `inboxLoad` | frontend/js/suggestions-inbox.js:101 |
-| `inboxMergeRow` | frontend/js/suggestions-inbox.js:291 |
+| `inboxMergeRow` | frontend/js/suggestions-inbox.js:285 |
 | `inboxPaceMenu` | frontend/js/suggestions-inbox.js:271 |
 | `inboxPairName` | frontend/js/suggestions-inbox.js:233 |
 | `inboxRows` | frontend/js/suggestions-inbox.js:170 |
 | `inboxScoreBar` | frontend/js/suggestions-inbox.js:215 |
 | `inboxShow` | frontend/js/suggestions-inbox.js:144 |
-| `inboxTensionsPane` | frontend/js/suggestions-inbox.js:410 |
-| `inboxTypeRow` | frontend/js/suggestions-inbox.js:334 |
+| `inboxTensionsPane` | frontend/js/suggestions-inbox.js:404 |
+| `inboxTypeRow` | frontend/js/suggestions-inbox.js:328 |
 | `inboxWhy` | frontend/js/suggestions-inbox.js:206 |
-| `jobLineEl` | frontend/js/suggestions-inbox.js:790 |
+| `jobLineEl` | frontend/js/suggestions-inbox.js:784 |
 | `openSuggestionsInbox` | frontend/js/suggestions-inbox.js:39 |
-| `tensionCard` | frontend/js/suggestions-inbox.js:459 |
-| `tensionGapText` | frontend/js/suggestions-inbox.js:524 |
-| `tensionResolve` | frontend/js/suggestions-inbox.js:513 |
-| `tensionSide` | frontend/js/suggestions-inbox.js:532 |
+| `tensionCard` | frontend/js/suggestions-inbox.js:453 |
+| `tensionGapText` | frontend/js/suggestions-inbox.js:518 |
+| `tensionResolve` | frontend/js/suggestions-inbox.js:507 |
+| `tensionSide` | frontend/js/suggestions-inbox.js:526 |
 
 ### frontend/js/sync-folder.js (3)
 
