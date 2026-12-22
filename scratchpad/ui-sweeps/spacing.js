@@ -196,7 +196,8 @@ const AUDIT = () => {
   // (d) icon-only buttons alone on a line.
   for (const { el, r } of controls) {
     if (el.tagName !== 'BUTTON' && el.getAttribute('role') !== 'button') continue;
-    if (words(el)) continue;
+    //: A picture that opens is the card's content, not an icon left on a line of its own.
+    if (words(el) || el.tagName === 'IMG') continue;
     const pos = getComputedStyle(el).position;
     if (pos === 'absolute' || pos === 'fixed') continue;
     let row = el.parentElement;

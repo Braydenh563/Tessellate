@@ -333,13 +333,15 @@
     for (const key of order) chips.get(key).classList.toggle("hidden", !wantShown.includes(key) && key !== chosen);
     if (!moreWrap?.isConnected) paintMore(bar, order, query);
     moreWrap.classList.remove("hidden");
-    const avail = bar.clientWidth;
+    const pad = getComputedStyle(bar);
+    //: Less its ring room: chips that filled the padding too stood 1px from Sort.
+    const avail = bar.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
     let shown = [...wantShown];
     if (chosen && !shown.includes(chosen)) shown = [...shown, chosen];
     if (avail) {
       const widths = new Map(shown.map((key) => [key, chips.get(key).offsetWidth]));
       const room = {
-        gap: parseFloat(getComputedStyle(bar).columnGap) || 0,
+        gap: parseFloat(pad.columnGap) || 0,
         avail,
         everything: everything.offsetWidth,
         more: moreWrap.offsetWidth,
