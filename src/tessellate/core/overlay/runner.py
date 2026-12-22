@@ -777,7 +777,7 @@ class OverlayRunner:
         """On the overlay thread, once its window exists: monitors in its own
         awareness, the frames, the engine, and the first frame drawn (hidden)."""
         self.monitors = self._read_monitors()
-        spr = sprites.SpriteSet(self.look, self.frames)
+        spr = sprites.take(self.look, self.frames)
         if spr.missing():
             raise OSError(f"overlay frames missing: {spr.missing()[:3]}")
         self.sprites = spr

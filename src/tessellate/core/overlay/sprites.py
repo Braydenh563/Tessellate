@@ -250,6 +250,31 @@ def graded(image: Any, look: str) -> Any:
     return out
 
 
+def _stamp(directory: Path) -> int:
+    """The newest write among a set's frames: a companion drawn again is a different set."""
+    return max((p.stat().st_mtime_ns for p in directory.glob("*.png")), default=0)
+
+
+#: Sets decoded ahead of the first start (L-general-2324), each handed out once.
+_PRELOADED: dict[Path, tuple[int, "SpriteSet"]] = {}
+
+
+def preload(look: str) -> None:
+    """Decode a look's frames on a worker, so the first start does not read them cold."""
+    spr = SpriteSet(look)
+    stamp = _stamp(spr.directory)
+    for name in spr.available():
+        spr._load(name)
+    _PRELOADED[spr.directory] = (stamp, spr)
+
+
+def take(look: str, directory: Path | None = None) -> "SpriteSet":
+    """The preloaded set for these frames, if they are still the ones on disk; else a new one."""
+    spr = SpriteSet(look, directory)
+    stamp, loaded = _PRELOADED.pop(spr.directory, (None, None))
+    return loaded if loaded is not None and stamp == _stamp(spr.directory) else spr
+
+
 class SpriteSet:
     """One look's frames, scaled per dpi and cached."""
 
