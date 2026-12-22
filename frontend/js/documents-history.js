@@ -449,7 +449,8 @@
       empty.querySelector(".muted").textContent = line;
       return;
     }
-    for (const entry of shown) list.appendChild(docHistoryRow(entry));
+    //: Two versions that open alike say their opening once: the same two lines under every row told nothing apart.
+    shown.forEach((entry, at) => list.appendChild(docHistoryRow(entry, entry.preview === shown[at - 1]?.preview ? "" : entry.preview)));
   }
 
   //: The dialog's body is a surface built here, as this file arrives on the first History press (index.html).
@@ -465,7 +466,7 @@
     });
   }
 
-  function docHistoryRow(entry) {
+  function docHistoryRow(entry, opening) {
     const shape = DOC_HISTORY_SOURCES[entry.source] || DOC_HISTORY_SOURCES.edit;
     const row = document.createElement("li");
     row.className = "doc-ai-history-entry";
@@ -490,7 +491,7 @@
     //: is the work this list is supposed to save.
     const preview = document.createElement("p");
     preview.className = "muted text-sm doc-history-preview";
-    preview.textContent = entry.preview || "";
+    preview.textContent = opening || "";
     //: The diff opens inside the row rather than over it, which is this app's
     //: rule for a list you can act on without leaving it (DESIGN.md's recipe
     //: index): one row open at a time, the open row marked with `aria-current`,

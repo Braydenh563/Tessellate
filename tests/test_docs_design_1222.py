@@ -128,6 +128,10 @@ def test_a_remark_against_its_word_does_not_join_the_next_one():
     assert docexport.strip_comments("a ==covered space==%%why?%% for the kiln") == "a ==covered space== for the kiln"
     assert docexport.strip_comments("a word %%why?%% for the kiln") == "a word for the kiln"
     assert docexport.strip_comments("%%why?%% For the kiln") == "For the kiln"
+    assert docexport.strip_comments("kiln %%hot?%%fired") == "kiln fired"
+    assert docexport.strip_comments("- %%x%%item one") == "- item one"
+    assert docexport.strip_comments("# %%name%%Title two") == "# Title two"
+    assert docexport.strip_comments("a word %%x%%, then") == "a word, then"
 
 
 def test_the_empty_outline_speaks_of_the_file_it_is_in():
@@ -145,10 +149,62 @@ def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws
 def test_the_open_tab_is_in_sight():
     """The third tab on a phone was past the strip's edge."""
     render = _js("documents-tabs.js").split("function docTabsRender(", 1)[1].split("\n  }\n", 1)[0]
-    assert "scrollIntoView" in render and "requestAnimationFrame" in render
+    assert "scrollIntoView" in render.split("strip.appendChild(tab)", 1)[1]
 
 
 def test_a_narrow_status_bar_drops_whole_facts():
     code = _js("documents-scroll-status.js").split("function renderDocCodeCounts(", 1)[1].split("\n  }\n", 1)[0]
     assert '"doc-count-more"' in code
     assert re.search(r"max-width: 819\.98px\) \{\s*#doc-counts > :is\(\.doc-count-chars, \.doc-count-more\) \{\s*display: none", LAZY)
+
+
+def test_a_group_stacked_in_a_docks_menu_comes_back_the_next_time_it_opens():
+    """On a phone Editing view was gone from the ⋯ menu after one use, so Split could not be left for Source."""
+    close = _js("menus.js").split("function closeActionMenus(", 1)[1].split("\n  }\n", 1)[0]
+    assert re.search(r'menu\.closest\("\.menu-group-open"\);\s*wrap\?\.classList\.remove\("menu-group-open"\);\s*wrap\?\.parentElement\.classList\.remove\("menu-nested"\)', close)
+
+
+def test_split_parts_its_panes_once_and_keeps_suggestions_at_the_edge():
+    css = re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8"), flags=re.S)
+    rules = re.findall(r"(?:(?<=[{}])|\A)([^{}]*#doc-panes\.split>\.doc-preview) \{([^}]*)\}", css)
+    assert [("doc-source-wrap" in head) for head, body in rules if "border" in body] == [False, False]
+    assert re.search(r"max-width: 60rem\) \{.*?#doc-panes\.split>\.doc-preview \{\s*border-inline-start: 0;\s*border-block-start: 1px", css, re.S)
+    assert re.search(r":is\(\.doc-prose-resize, #doc-prose-panel\) \{\s*order: 4", LAZY)
+
+
+def test_a_remarks_pin_opens_the_panel_it_points_at():
+    """On a phone the panel is a sheet: a press on the pin drew the row inside a shut one."""
+    show = _js("documents-comments.js").split("function docShowComment(", 1)[1].split("\n  }\n", 1)[0]
+    assert "sidebar-sheet-open" in show and "sidebar-collapsed" in show and '".sidebar-collapse-toggle")?.click()' in show
+    assert re.search(r"pointer: coarse\) \{\s*\.doc-comment-pin \{.*?width: var\(--target-min\)", LAZY, re.S)
+
+
+def test_the_find_panel_is_at_the_right_of_the_page():
+    block = LAZY.split("inline-size: min(640px", 1)[0].rsplit("{", 1)[1]
+    assert re.search(r"inset-inline-start: auto;\s*inset-inline-end: var\(--space-6\)", block)
+
+
+def test_a_file_with_no_grammar_does_not_wait_for_a_tree():
+    """A CSV showed the last document's heading trail for four seconds."""
+    wait = _js("documents-commands.js").split("function docOutlineParsePending(", 1)[1].split("\n  }\n", 1)[0]
+    assert "language.language" in wait.split("return false", 1)[0]
+
+
+def test_the_runs_status_is_beside_its_actions():
+    head = _js("documents-code-debug.js").split("identity.append(tabList);", 1)[1][:900]
+    assert head.index("actions.append(status)") < head.index("actions.append(made.live")
+
+
+def test_a_grids_columns_are_letters_and_its_switches_show_they_are_on():
+    js = _js("documents-csvgrid.js")
+    assert '"csv-grid-sort-name", colName(c)' in js and "`${colName(c)}, ${colLabel(c)}`" in js
+    grid = (ROOT / "frontend" / "css" / "doc-csv-grid-lazy.css").read_text(encoding="utf-8")
+    assert re.search(r'\.csv-grid-act\[aria-pressed="true"\] \{\s*background: var\(--accent-soft\)', grid)
+
+
+def test_an_html_file_has_one_html_download():
+    assert '$("doc-export-html")?.classList.toggle("hidden", type.ext === "html")' in _js("documents-file-kind.js")
+
+
+def test_versions_that_open_alike_say_their_opening_once():
+    assert re.search(r"entry\.preview === shown\[at - 1\]\?\.preview \? \"\"", _js("documents-history.js"))

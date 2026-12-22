@@ -7625,6 +7625,21 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   white-space: nowrap;
 }
 
+/* A remark's pin is 19 by 14 in the line; a finger gets the target floor round it. */
+@media (pointer: coarse) {
+  .doc-comment-pin {
+    position: relative;
+  }
+  .doc-comment-pin::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: var(--target-min);
+    height: var(--target-min);
+    transform: translate(-50%, -50%);
+  }
+}
+
 .cm-md-task-hit::before {
   content: "";
   position: absolute;
@@ -8614,6 +8629,26 @@ input.doc-title-input::placeholder {
   }
   .doc-sidebar .doc-new-split #doc-new .ph-lead {
     margin-inline-end: 0;
+  }
+  .doc-item-ago {
+    display: none;
+  }
+  /* The quote takes its line and the two buttons go under the remark: beside them it had six letters left. */
+  .doc-comments .doc-comment-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .doc-comments .doc-comment-head {
+    display: contents;
+  }
+  .doc-comments .doc-comment-item > *,
+  .doc-comments .doc-comment-head > .doc-comment-open {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .doc-comments .doc-comment-head > .doc-comment-action {
+    order: 1;
   }
 .doc-sidebar-tabs {
     margin-top: calc(var(--sidebar-toggle-inset) + var(--sidebar-toggle-size) + var(--space-2) - var(--space-6));
@@ -14501,11 +14536,11 @@ button.ghost.doc-template-choice.wb-template-choice {
   html .cm-editor .cm-run-panel {
     position: absolute;
     inset: auto 0 0;
-    height: min(24dvh, 220px);
+    height: min(34dvh, 290px);
     box-shadow: var(--shadow-sm);
   }
   .cm-editor:has(.cm-run-panel) .cm-scroller {
-    padding-bottom: min(24dvh, 220px);
+    padding-bottom: min(34dvh, 290px);
   }
   /* A page the file makes (HTML, SVG, CSS) gets a taller sheet: the frame
      was 87 px in a 202 px sheet at 390 (CE7). */
@@ -14517,22 +14552,14 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
-/* The panel's head on a phone (Brief 69): the row wraps rather than running
-   past the panel's edge (it ran 49px past at 390). The actions are icons at
-   every width now, so there are no words to fold. */
-@media (max-width: 599.98px) {
-  .cm-run-panel .cm-run-head {
-    flex-wrap: wrap;
-  }
-}
-
 /* The panel (Brief 71, D8): its head is a dock, the tabs as its identity
    (the `.tabs-line` strip, here without its hairline: the head's own edge
    is the line), the run's status beside them, then the actions. Each tab's
    pane fills the panel under the head; one shows at a time. */
 .cm-run-panel > .cm-run-head.dock {
-  flex-wrap: nowrap;
-  gap: var(--space-3);
+  /* Two rows wherever the tabs and the actions do not fit on one, whatever made the panel narrow. */
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   margin: 0;
   padding-block: 0;
   padding-inline: var(--space-2);
@@ -14540,8 +14567,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 .cm-run-identity {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 .cm-run-panel .cm-panel-tabs {
@@ -14560,6 +14586,7 @@ button.ghost.doc-template-choice.wb-template-choice {
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+  margin-inline-end: auto;
 }
 .cm-panel-count {
   margin-inline-start: var(--space-1);
@@ -14571,7 +14598,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
 }
 .cm-run-pane {
   display: flex;
@@ -14654,29 +14683,20 @@ button.ghost.doc-template-choice.wb-template-choice {
   min-height: var(--target-min);
 }
 
-/* The panel on a phone: the tabs take the head's first line, the status
-   (when it says something) the next, the actions, edge to edge at the
-   target floor, the last. */
+/* The panel on a phone: the tabs take the head's first line, the status and
+   the actions, edge to edge at the target floor, the second. */
 @media (max-width: 599.98px) {
-  .cm-run-panel > .cm-run-head.dock {
-    flex-wrap: wrap;
-    gap: 0 var(--space-2);
-  }
   .cm-run-panel > .cm-run-head > .cm-run-identity {
     flex: 1 1 100%;
-    flex-wrap: wrap;
-    gap: 0 var(--space-3);
-  }
-  .cm-run-panel .cm-run-status {
-    flex-basis: 100%;
-  }
-  .cm-run-panel .cm-run-status:empty {
-    display: none;
   }
   .cm-run-panel > .cm-run-head > .cm-run-actions {
+    flex-wrap: nowrap;
     gap: 0;
-    margin-inline-start: auto;
     padding-inline: 0;
+  }
+  /* Stop with nothing running is a dead 44px the status needs. */
+  .cm-run-panel > .cm-run-head > .cm-run-actions > button:disabled {
+    display: none;
   }
   /* The icon run's pull-together (a 4px overlap) is for a pointer; under a
      finger two 44px targets touch, never overlap. */
@@ -15870,6 +15890,11 @@ sheet-host.doc-history-dialog {
   #doc-panes.split .doc-code-side {
     order: 3;
   }
+
+  /* Suggestions, docked right, stays the far column. */
+  #doc-panes.split:has(> .has-code-side) > :is(.doc-prose-resize, #doc-prose-panel) {
+    order: 4;
+  }
 }
 
 /* Under the editor below 1100px: a column, the editor keeping at least half
@@ -16033,6 +16058,10 @@ sheet-host.doc-history-dialog {
 /* The Assistant tab: the scope line, the four asks as a wrapping row of quiet
    buttons, the question field and its send, the no-model tools, then the
    answer (prose, a diff with Apply and Reject, or one line). */
+#doc-code-assist > * {
+  flex-shrink: 0;
+}
+
 .doc-assist-scope {
   margin: var(--space-2) 0;
 }
@@ -16142,7 +16171,7 @@ sheet-host.doc-history-dialog {
 }
 
 #doc-assist-model-line {
-  margin: 0 0 var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
 }
 
 /* The no-model line in a side pane (DOCUMENTS decision 10) is narrow at every
@@ -17949,6 +17978,13 @@ input[type="color"].wb-mixed {
   #tab-documents.doc-is-code .doc-phone-bar > :not(.doc-code-key) {
     display: none;
   }
+  /* The grid's cells are typed in; code keys have nothing to do there. */
+  #tab-documents:has(#doc-panes.csv-grid-on) .doc-phone-bar {
+    display: none;
+  }
+  #tab-documents.doc-is-data:has(#doc-panes.csv-grid-on) .doc-main {
+    margin-bottom: 0;
+  }
   #tab-documents.doc-is-code .doc-phone-bar > .doc-code-key {
     display: inline-flex;
     flex: 0 0 auto;
@@ -18009,6 +18045,8 @@ input[type="color"].wb-mixed {
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
   position: absolute;
   inset-block-start: var(--space-2);
+  /* The library's own sheet pins both edges, and the left one won: the panel sat over the words' start. */
+  inset-inline-start: auto;
   inset-inline-end: var(--space-6);
   inline-size: min(640px, calc(100% - var(--space-9)));
   z-index: var(--layer-raised);
@@ -18757,7 +18795,7 @@ input[type="color"].wb-mixed {
 }
 /* What only an open editor can use is not offered in Read: both pressed and did
    nothing there. */
-#tab-documents:has(#doc-panes.reading) :is(#doc-format-show, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar) {
+#tab-documents:has(#doc-panes.reading) :is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar) {
   display: none;
 }
 
@@ -19145,7 +19183,8 @@ input[type="color"].wb-mixed {
 /* A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus mode, and the phone menu's rows that press them, are not there. */
 #tab-documents.doc-is-diagram .doc-actions > :is(#doc-code-format, #doc-code-assist-open, #doc-code-snippets-open, #doc-focus-toggle),
 #tab-documents.doc-is-diagram .doc-view-cluster > .doc-view-menu,
-#tab-documents.doc-is-diagram .doc-dock-menu-item:is([data-click-proxy="doc-code-format"], [data-click-proxy="doc-code-assist-open"], [data-click-proxy="doc-code-snippets-open"], [data-click-proxy="doc-focus-toggle"], [data-click-proxy^="#doc-view-menu"]) {
+#tab-documents.doc-is-diagram .doc-dock-menu-item:is([data-click-proxy="doc-code-format"], [data-click-proxy="doc-code-assist-open"], [data-click-proxy="doc-code-snippets-open"], [data-click-proxy="doc-focus-toggle"], [data-click-proxy^="#doc-view-menu"]),
+#tab-documents.doc-is-diagram .doc-edit-views {
   display: none;
 }
 /* And the builder takes the page's room: the rendered-document gutter above it is 24px, a document's margin and not a drawing's. */
@@ -19491,6 +19530,12 @@ input[type="color"].wb-mixed {
 .doc-tab-x:is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
   color: var(--ink);
+}
+/* No pointer to rest on it, so it is not faint: 0.6 is 2.55:1 on the light card. */
+@media (hover: none) {
+  .doc-tab .doc-tab-x {
+    opacity: 1;
+  }
 }
 /* At 600 to 819.98 Skill logs is a rail on the left (07-whiteboard-misc.css)
    and its opener rode over the "All" sub-tab at 768 (x 7 to 51 against

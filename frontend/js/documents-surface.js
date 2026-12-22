@@ -196,7 +196,7 @@
   //: What an empty page says, by the file type it holds (typepick-1031: an empty .py file said "Markdown works here"). A blank page asks `docBlankPlaceholder`.
   function docPlaceholderFor(type) {
     if (!currentDoc) return docBlankPlaceholder();
-    if (type.previewable) return "# Start writing\n\nMarkdown works here, headings, **bold**, lists, tables, links.";
+    if (type.previewable) return "Start writing.\n\nType / for headings, lists and tables. Markdown works too.";
     return `An empty .${type.ext} file. Start typing, or paste ${type.label} here.`;
   }
 
@@ -735,10 +735,9 @@
       const type = document.createElement("span");
       type.className = "doc-item-type";
       type.textContent = `.${doc.file_type || "md"}`;
-      meta.append(
-        type,
-        ` · ${docSizeText(doc)} · ${relativeTime(doc.updated_at)}`
-      );
+      //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
+      const [when, ago] = relativeTime(doc.updated_at).split(/( ago)$/);
+      meta.append(type, ` · ${docSizeText(doc)} · ${when}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago || "" }));
       button.append(title, meta);
       button.addEventListener("click", () => openDocument(doc.id));
       button.addEventListener("keydown", (event) => {

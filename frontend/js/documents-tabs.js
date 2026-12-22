@@ -99,8 +99,7 @@
       strip.appendChild(tab);
     }
     //: The open one is in sight: the third tab opened on a phone was past the strip's edge, its line alone showing.
-    //: A frame later, so the new row is measured with the rest of the open's layout.
-    requestAnimationFrame(() => strip.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }));
+    strip.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function nameTab(tab, label) {

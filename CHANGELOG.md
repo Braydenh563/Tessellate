@@ -4,8 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: on a phone a press on a remark's pin opens the comments, the pin is a full touch target, and Editing view stays in the ⋯ menu after its first use.
+- Documents: find and replace opens at the right of the page, off the words; a CSV no longer shows the last document's headings, and an HTML file has one Download as .html.
+- Documents: the run panel's status sits beside its actions, so a narrow window or a phone has two tidy rows and room for the output.
+- Documents: a CSV grid's columns are letters, its bar shows which switches are on, and its status bar counts lines instead of words.
+- Documents: in Split one line parts the text from its preview, and Suggestions stays at the right edge.
+- Documents: the no-model line sits under the tools that work without one; an empty page says to type /; Document history says an opening once; the sidebar keeps the time and a remark's words whole at tablet width.
 - Documents: Read no longer carries the formatting strip, its lists start where the editor draws them, the open tab is always in sight, and a phone's status bar drops the character count of a code file instead of cutting the runner's name.
-- Documents: a remark written against its word no longer takes the space after it, so Read and every export keep the two words apart (they read "covered spacefor").
+- Documents: a remark written against its word no longer takes the space after it, so Read and Split keep the two words apart (they read "covered spacefor"), and a list or heading that opens with one stays a list or heading.
 - Documents: at tablet width and at 200% zoom the name keeps its room, the status bar drops whole facts instead of cutting each one, and Focus mode and the help are in the ⋯ menu.
 - Documents: the empty outline of a code file speaks of functions and classes, not headings.
 - Documents: the formatting strip sits directly on the page it formats, under the tabs and the heading trail instead of above them, and its list buttons read as split buttons.

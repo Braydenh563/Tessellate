@@ -450,7 +450,8 @@
   function renderDocCounts() {
     const counts = $("doc-counts");
     if (!counts) return;
-    if (docIsCodeFile()) return renderDocCodeCounts(counts);
+    //: A table is rows, not reading: a CSV said "4 words, under a min".
+    if (docIsCodeFile() || docFileType().ext === "csv") return renderDocCodeCounts(counts);
     counts.title = DOC_COUNTS_TITLE_PROSE;
     //: **A remark is not prose you wrote for a reader**, so it is not in the
     //: count, the character total or the reading time. Measured on a 128-word

@@ -92,6 +92,10 @@
 
 /* The controls row over each column: its name (a sort button), the column's menu, an optional filter box and the grip
    that resizes it. It sticks at the top; the header row sticks right under it (`render` sets its `inset-block-start` to that row's height). */
+.csv-grid-bar button.ghost.csv-grid-act[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
 .csv-grid-ctl,
 .csv-grid-corner {
   position: sticky;

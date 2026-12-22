@@ -1345,10 +1345,9 @@
           this.modHeld({ type: "blur" });
         }
         rebuild(view) {
-          const record = { probes: [], cells: [], selFree: true };
-          this.decorations = docLiveBuild(d, view, record);
-          this.cells = Decoration.set(record.cells, true);
-          this.record = { probes: record.probes, selFree: record.selFree };
+          this.record = { probes: [], cells: [], selFree: true };
+          this.decorations = docLiveBuild(d, view, this.record);
+          this.cells = Decoration.set(this.record.cells, true);
           this.visible = docLiveVisibleOf(view);
         }
         //: The paragraph's decorations built again from a view that sees only its lines, laid

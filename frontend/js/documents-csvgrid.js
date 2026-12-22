@@ -381,7 +381,9 @@
     name.type = "button";
     name.title = "Sort the view by this column";
     name.setAttribute("aria-description", "Sort the view by this column: A to Z, Z to A, then the file's own order");
-    name.append(el("span", "csv-grid-sort-name", colLabel(c)));
+    //: The letter, as a spreadsheet's: the header row right under it has the names, and they were on screen twice.
+    name.append(el("span", "csv-grid-sort-name", colName(c)));
+    name.setAttribute("aria-label", `${colName(c)}, ${colLabel(c)}`);
     if (sort?.c === c) {
       const arrow = el("i", `ph ${sort.dir === 1 ? "ph-arrow-up" : "ph-arrow-down"} ph-lead`);
       arrow.setAttribute("aria-hidden", "true");

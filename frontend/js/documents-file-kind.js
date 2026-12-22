@@ -100,7 +100,7 @@
   function docBlankPlaceholder() {
     return docTypeState.pending
       ? `Start typing and a new .${docTypeState.pending} file is created for you.`
-      : "Start typing and a new document is created for you.\n\nMarkdown works here, headings, **bold**, lists, tables, links.";
+      : "Start typing and a new document is created for you.\n\nType / for headings, lists and tables. Markdown works too.";
   }
 
   //: Both pickers are built once the table has arrived (`loadDocFileTypes`).
@@ -178,6 +178,8 @@
     for (const id of ["doc-export-zip", "doc-export-docx", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
     $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    //: An HTML file's own download is the row above: two rows both read "Download as .html". Print or export still styles one.
+    $("doc-export-html")?.classList.toggle("hidden", type.ext === "html");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();

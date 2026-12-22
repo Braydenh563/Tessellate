@@ -203,6 +203,7 @@ def test_python_finds_the_same_comments() -> None:
         "A ==word== %%remark%% and a bare %%one%% too.",
         "One.\n%%only a remark%%\nTwo.",
         "Trailing newline kept %%remark%%\n",
+        "kiln %%hot?%%fired, see %%x%%[a](b) and %%y%%![c](d), done %%z%%!\n- %%x%%item\n# %%n%%Title",
     ],
 )
 def test_footnote_export_agrees_with_the_editor(text: str) -> None:

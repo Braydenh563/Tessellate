@@ -4184,11 +4184,14 @@ span > .chip {
 }
 
 #doc-panes.split>.doc-source-wrap,
-/* The page is the card's own ground, so Edit and Read are one sheet; beside the
-   text a line parts the two. */
 #doc-panes.split>.doc-preview {
   flex: 1 1 0;
   min-width: 0;
+}
+
+/* The page is the card's own ground, so Edit and Read are one sheet; beside the
+   text a line parts the two. */
+#doc-panes.split>.doc-preview {
   border-inline-start: 1px solid var(--divider);
 }
 
@@ -4200,6 +4203,11 @@ span > .chip {
 
   #doc-panes.split {
     flex-direction: column;
+  }
+
+  #doc-panes.split>.doc-preview {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--divider);
   }
 }
 

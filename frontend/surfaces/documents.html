@@ -795,7 +795,7 @@
   textarea beside it. -->
             <div id="doc-gutter" class="doc-gutter hidden" aria-hidden="true"></div>
             <textarea id="doc-content" spellcheck="true"
-              placeholder="# Start writing&#10;&#10;Markdown works here, headings, **bold**, lists, tables, links."
+              placeholder="Start writing.&#10;&#10;Type / for headings, lists and tables. Markdown works too."
               aria-label="Document content"></textarea>
             <!-- Where the CodeMirror view mounts, the first time a document is
   opened (DOCUMENTS_PLAN Phase 2). Empty and hidden until then,
@@ -880,20 +880,20 @@
                 <form id="doc-assist-form" class="search-field doc-assist-form">
                   <input id="doc-assist-question" data-autocorrect class="search-field-input" type="text" maxlength="2000" autocomplete="off"
                     placeholder="Ask about this code" aria-label="Ask about this code"
-                    data-offline-placeholder="No model: format, run the tests, find where a name is used">
+                    data-offline-placeholder="Format, run the tests, find a name">
                   <button type="submit" id="doc-assist-send" class="small accent icon-only" title="Ask (Enter)" aria-label="Ask"><i class="ph ph-paper-plane-right" aria-hidden="true"></i></button>
                 </form>
                 <!-- An empty Ask says so here, under the field it is about: the
   answer area is at the foot of the panel, below the fold. -->
                 <p id="doc-assist-hint" class="status error text-sm doc-assist-hint hidden" role="status">Type a question first.</p>
-                <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
-                  data-offline-line="Needs a model for Explain, Write tests, Refactor and free questions. Fix, the tools below and questions they answer work now."></div>
                 <div class="doc-assist-tools" role="group" aria-label="Tools that need no model">
                   <button type="button" class="ghost small" data-assist-tool="quick_fix" title="Quick fixes (Alt+Enter)" aria-description="The quick fixes for the problem at the caret (Alt+Enter)"><i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> Quick fix</button>
                   <button type="button" class="ghost small" data-assist-tool="format_code" title="Format (Shift+Alt+F)" aria-description="Format the selected lines, or the file (Shift+Alt+F)"><i class="ph ph-brackets-curly ph-lead" aria-hidden="true"></i> Format</button>
                   <button type="button" class="ghost small" data-assist-tool="run_tests" title="Run the tests in this file"><i class="ph ph-flask ph-lead" aria-hidden="true"></i> Run tests</button>
                   <button type="button" class="ghost small" data-assist-tool="find_usages" title="Find uses (Shift+F12)" aria-description="List every use of the name at the caret (Shift+F12)"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Find usages</button>
                 </div>
+                <div id="doc-assist-model-line" class="ai-offline-note notice hidden"
+                  data-offline-line="Needs a model: Explain, Write tests, Refactor and open questions. The rest works now."></div>
                 <div id="doc-assist-answer" class="doc-assist-answer" aria-live="polite"></div>
               </section>
               <section id="doc-code-snippets" class="doc-code-side-section" role="tabpanel" aria-label="Snippets">
