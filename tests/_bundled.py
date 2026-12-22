@@ -9,8 +9,11 @@ from pathlib import Path
 
 from tessellate.core import bundled, egress
 
+#: Everything the Windows app carries: the picture reader's two models too (L-general-3390).
+WINDOWS = ("bge-small", "silero-vad", "ocr-lines", "ocr-text")
 
-def lay_out(monkeypatch, root: Path, *, models: tuple[str, ...] = ("bge-small", "silero-vad")) -> Path:  # noqa: ANN001
+
+def lay_out(monkeypatch, root: Path, *, models: tuple[str, ...] = WINDOWS) -> Path:  # noqa: ANN001
     folder = root / "bundled-models"
     folder.mkdir(parents=True, exist_ok=True)
     for name in models:
@@ -26,7 +29,7 @@ def lay_out(monkeypatch, root: Path, *, models: tuple[str, ...] = ("bge-small", 
     real = importlib.util.find_spec
 
     def find_spec(name, package=None):  # noqa: ANN001, ANN202
-        if name in ("fastembed", "onnxruntime"):
+        if name in ("fastembed", "onnxruntime", "rapidocr"):
             return ModuleSpec(name, None, origin=f"{name}/__init__.py")
         return real(name, package)
 

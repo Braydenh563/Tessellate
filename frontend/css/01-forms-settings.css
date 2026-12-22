@@ -76,8 +76,8 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
 }
 /* The first heading in a card has the card's own padding above it already. */
 .card h3:first-child {
@@ -153,11 +153,6 @@
        two is actually taller, instead of asserting a number that's only
        sometimes right. */
     align-self: start;
-    /* min-height: var(--page-sticky-h); */
-    /* max-height: var(--page-sticky-h); */
-    /* overflow-y: auto;
-    height: var(--page-sticky-h);
-    margin-bottom: 0; */
     height: 100%;
     margin-bottom: 0;
     overflow-y: auto;
@@ -189,7 +184,7 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: var(--text-lg);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 /* Names ellipsise instead of wrapping, so no row is twice the height of its
    neighbours. Applied to whichever element holds the label, the sidebar has
@@ -398,7 +393,9 @@ select:focus {
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
 button {
-  padding: var(--space-3) var(--space-6);
+  touch-action: manipulation; /* quick taps on a phone never zoom the page */
+  /* The height is the control height, whatever the font: a padding drew 38 and 40px beside 32s. */
+  padding: max(0px, calc((max(var(--control-h), var(--target-min)) - 1lh) / 2)) var(--space-6);
   border: none;
   /* `--radius-md`, the tier DESIGN.md gives buttons. A late rule in
      04-chat-dock-appearance.css used to re-set every button to
@@ -998,9 +995,6 @@ input[type="range"] {
 #shortcuts-card {
   width: min(520px, 94vw);
 }
-.shortcut-list {
-  margin: var(--space-2) 0;
-}
 /* What it does, then its keys at the row's end: the words are what you look
    down for, and the keys line up under each other whatever their length. */
 .shortcut-list li {
@@ -1388,10 +1382,8 @@ progress:indeterminate::-moz-progress-bar {
 .dash-body blockquote {
   margin: 0 0 var(--space-4);
   padding: var(--space-1) var(--space-6);
-  border-left: 3px solid var(--accent);
+  border-left: var(--quote-bar);
   color: var(--muted);
-  background: var(--chip-bg);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 /* A composed answer (INBOX 688): its blockquote is the answer itself, the
    note's own words under the line naming the note, so it reads in ink, not
@@ -2340,7 +2332,7 @@ button:not(.ghost) > .spinner {
   & #lock-title {
     margin: 0;
     font-size: var(--text-h1);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 34px;
   }
   & #lock-message {
@@ -2350,6 +2342,10 @@ button:not(.ghost) > .spinner {
   }
   & input {
     border-color: var(--muted);
+  }
+  /* Clear of the focus ring, which all but touched Unlock (owner's screenshot, 2026-12-22). */
+  & .lock-password-wrap {
+    margin-block-end: var(--space-5);
   }
 }
 .lock-card #lock-error:empty {
@@ -2467,7 +2463,7 @@ button:not(.ghost) > .spinner {
    action has "Not now". The card, while open, takes the lock card's place
    (account-recovery.js opens and closes it), and never shows in another
    mode. CSS rather than script: app.js is at its gzip ratchet. */
-#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-forgot-card),
+#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-screensaver, #lock-forgot-card),
 #lock-overlay:has(#lock-forgot-card:not(.hidden)) #lock-card {
   display: none;
 }
@@ -2609,8 +2605,6 @@ button:not(.ghost) > .spinner {
   display: block;
   overflow: hidden;
   color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -2813,7 +2807,7 @@ button:not(.ghost) > .spinner {
 .chip.link .unlink {
   cursor: pointer;
   margin-left: var(--space-1);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* The ✕ follows the card's own actions: present on hover and focus, out of the
    way while reading. It stays reachable by keyboard because focus-within
@@ -2897,7 +2891,6 @@ li.link-source {
   overflow-y: auto;
   overflow-wrap: anywhere;
   padding: var(--space-5) var(--space-6);
-  margin: var(--space-4) 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--inner);
@@ -2944,7 +2937,7 @@ li.link-source {
 #ask-history-badge {
   margin-left: var(--space-2);
   padding: 0 var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 .ask-history-panel {
@@ -3331,7 +3324,7 @@ body.notebook-locked #toast-box {
 }
 .global-find-count {
   min-width: 5.5rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 /* The Documents tab's two reach-outs when the editor engine is missing (wiring.js `openGlobalFind`). */
@@ -3384,7 +3377,7 @@ mark.global-find-hit.global-find-current {
 }
 .status-clock-detail-zone {
   margin: var(--space-1) 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* A fault: its edge and the glyph before its words (`toast`, status.js). */
 .toast.error {
@@ -3432,10 +3425,10 @@ mark.global-find-hit.global-find-current {
 .entry-list.is-rows li.flash {
   outline-offset: -3px;
 }
-/* The note a jump opened keeps an accent edge after the flash fades (L-graph-1813): at 390 the
+/* The note a jump opened keeps the selected fill after the flash fades (L-graph-1813): at 390 the
    flash is gone in 2.7s and an expanded row alone did not read as "this is the note I opened". */
 .entry-list li.is-opened {
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--accent-soft);
 }
 /* Reduced motion still gets the highlight, it just doesn't animate away. */
 :where(:root[data-motion="reduced"]) .entry-list li.flash,
@@ -3668,9 +3661,6 @@ mark.global-find-hit.global-find-current {
 #settings-modal .modal-content:focus:not(:focus-visible) {
   outline: none;
 }
-.settings-section h3:first-child {
-  margin-top: 0;
-}
 /* --- account & security ------------------------------------------------------ */
 .stacked-label {
   display: block;
@@ -3715,7 +3705,6 @@ mark.global-find-hit.global-find-current {
    rather than a full palette. */
 .theme-presets {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   /* Every row as tall as the tallest card: a one-line name in a row of its
      own (Lagoon) stood 79px under rows of 96 (INBOX 437 (4)). */
   grid-auto-rows: 1fr;
@@ -3830,7 +3819,7 @@ html.modal-open body {
 }
 .log-list {
   list-style: none;
-  margin: var(--space-4) 0 0;
+  margin: 0;
   padding: var(--space-3);
   overflow-y: auto;
   font-family: ui-monospace, Consolas, monospace;
@@ -3839,7 +3828,6 @@ html.modal-open body {
   border-radius: var(--radius-md);
 }
 .log-list li {
-  display: flex;
   gap: var(--space-3);
   /* Left padding, not just top/bottom: log-error/log-warn's 3px border-left
      (06-timeline-dialogs.css) sat flush against the row with nothing between
@@ -3865,7 +3853,7 @@ html.modal-open body {
   overflow: clip visible;
 }
 .log-list .what {
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
   min-width: 3.6rem;
 }
@@ -3881,12 +3869,13 @@ html.modal-open body {
 .live-clock .clock-time {
   display: block;
   font-size: var(--text-h2);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
 }
 .live-clock .clock-date {
   display: block;
+  margin-top: var(--space-2);
   font-size: var(--text-base);
 }
 /* Full-width welcome banner across the top of the dashboard. */
@@ -3921,14 +3910,37 @@ html.modal-open body {
      min-content floor and the text hangs past the padding. */
   flex: 0 0 auto;
 }
+/* **The mark, the words and the clock keep one set of lines** (the owner, 2026-12-22, with a picture of the banner at
+   2000px: "something about the spacing or sizing ... still feels a little off"). Measured then: 29, 24 and 20px
+   between the lines, the mark ending a line short of them, the clock 4 to 54px off the title's baseline. Now every
+   line under the title takes one step (`--space-8`), the clock stands on the title's baseline and its date on the
+   next line's, and the mark runs from the title's capitals to the last line, held between two sizes. The rows over
+   and under the words keep a short greeting in the mark's middle. `--dash-block` is the words' height
+   (dash-hero.js `sizeMark`); two lines until it is known. */
 .dash-hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
+  --dash-block: 3rem;
+  display: grid;
+  grid-template:
+    "mark . ." 1fr
+    "mark text clock" auto
+    "mark . ." 1fr / auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-6);
 }
 .dash-hero-emblem {
-  flex: 0 0 auto;
+  grid-area: mark;
+  align-self: start;
+  width: clamp(3 * var(--space-8), var(--dash-block) - 2 * var(--space-3), 6rem);
+  aspect-ratio: 1;
+  /* The first line's capitals, not its line box, where the words are the taller. */
+  margin-top: clamp(0px, calc((var(--dash-block) - 3 * var(--space-8)) / 2), var(--space-3));
+}
+/* Drawn at the most the view shows and fitted to the holder. */
+.dash-hero-emblem > *,
+.dash-hero-emblem > .nm-live > .name-mark {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
 }
 /* **A face in the mark stays inside its disc.** Reported with a screenshot:
    "on the dashboard widget, the atlas animations when clicking on it can go
@@ -3975,20 +3987,21 @@ html.modal-open body {
    `rotate` properties, which compose with the looping `transform` rather
    than replacing it. */
 .name-mark { cursor: pointer; }
-/* The emblem and the greeting are one unit, so the clock still pushes to the
-   far end. */
 .dash-hero-text {
+  grid-area: text;
   min-width: 0;
-  flex: 1 1 12rem;
 }
 /* The eyebrow: the brand, small, spaced and in the accent, with "AI" set
    apart the way the top bar does it. */
 .dash-wordmark {
+  /* Out of the line boxes, so the title is still the first baseline. */
+  float: inline-start;
+  width: 100%;
   margin: 0 0 var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--accent-text);
 }
 .dash-wordmark span {
@@ -3997,35 +4010,27 @@ html.modal-open body {
 .dash-greeting {
   margin: 0;
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.3;
   letter-spacing: -0.01em;
 }
-/* The one true thing the greeting names (L-chat-954): a line of its own, hidden when there is none. */
-.dash-fact {
-  margin: var(--space-1) 0 0;
+/* Under the title, one style: the notebook's one true fact (L-chat-954, hidden when there is none), the notebook's
+   line, and the date across from them. */
+.dash-fact,
+.dash-submessage,
+.dash-clock-date {
+  margin: 0;
   font-size: var(--text-md);
-}
-.dash-submessage {
-  margin: var(--space-1) 0 0;
+  line-height: var(--space-8);
   color: var(--muted);
-  font-size: var(--text-md);
 }
 /* The reminder the line above names is not counted again under it. */
 .dash-fact[data-about="due"]:not([hidden]) + .dash-submessage > [data-bit="reminders"] {
   display: none;
 }
-/* The pattern is a sentence of its own with a menu, so it takes a line of its
-   own: run on after the counts, its ⋯ wrapped alone to the next line. */
+/* The pattern is a sentence of its own with a question after it, so it takes a line of its own; a long one wraps. */
 .dash-sub-bit[data-bit="patterns"] {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.dash-sub-bit > .dash-pattern-open {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: block;
 }
 /* **Each line holds its height before its words arrive** (INBOX 577). The
    greeting, the clock and this line are written by the dashboard's render,
@@ -4041,29 +4046,22 @@ html.modal-open body {
 .dash-clock-date:empty::before {
   content: "\a0";
 }
-/* The clock: the time large, in ink at every view, the date under it, both
-   right-aligned so the block reads as one object at the banner's far end. */
+/* The clock: the time in the title's own style on its baseline, the date on the next line's, both right-aligned so
+   the block reads as one object at the banner's far end. */
 .dash-clock {
+  grid-area: clock;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  line-height: 1.15;
-  flex: 0 0 auto;
   text-align: right;
 }
 .dash-clock-time {
   font-size: var(--text-h1);
   font-weight: 600;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-}
-.dash-clock-date {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--muted);
 }
 @media (max-width: 599.98px) {
   .dash-head {
@@ -4076,16 +4074,24 @@ html.modal-open body {
   .dash-hero .dash-clock {
     display: none;
   }
+  .dash-hero {
+    grid-template: "text" auto / minmax(0, 1fr);
+  }
 }
 /* Edit mode's line (INBOX 436): only while the layout is being edited, where
    the "Your dashboard" bar used to stand at all times. The hint takes the
    slack, Widgets and Done sit at the end; no card of its own, because the
-   grid under it is what is being edited. */
+   grid under it is what is being edited. It sticks, so Done is in reach from
+   the last widget (its ground: the stuck-head recipe, 07-whiteboard-misc.css). */
 .dash-editbar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--layer-stuck) + 1);
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
+  padding-block: var(--space-2);
 }
 .dash-editbar.hidden {
   display: none;
@@ -4148,7 +4154,16 @@ html.modal-open body {
 
 .dash-hint-drag::before { content: "\eae2"; }
 
-.dash-hint-remove::before { content: "\e4f6"; }
+/* A finger holds a widget for its menu; it has nothing to drag with. */
+@media (hover: none) {
+  .dash-hint-drag,
+  .dash-edit-actions .drag-handle {
+    display: none;
+  }
+  .dash-hint-badge {
+    border-right: 0;
+  }
+}
 /* Masonry-style packing: a fine row unit plus a JS-measured row span per card
    means each widget takes only the height it needs, and short ones stack
    within a column instead of leaving dead space beside a tall neighbour.
@@ -4191,9 +4206,6 @@ html.modal-open body {
 .dash-widget {
   margin-bottom: 0;
 }
-.dash-widget.dash-hidden {
-  opacity: 0.45;
-}
 .dash-widget.dragging {
   opacity: 0.5;
   outline: 2px dashed var(--accent);
@@ -4220,7 +4232,7 @@ html.modal-open body {
    and resolution). The card head row wraps by design (above), so five edit
    controls at 293px dropped under the title on 34 of 35 widgets from 1280
    to 2560 and at every zoom (head 32 -> 66px at 1366, 78 at 768). Now the
-   Remove glyph, the head's ⋯ (Wide, Move earlier, Move later) and the grip
+   Remove glyph, the head's ⋯ (Move up, down, left and right, Wide) and the grip
    (84px at 1366); the actions never shrink and a long title gives way with
    an ellipsis, whole in its title (1 of 35 at 1366). */
 .dash-widget > .row.space-between:has(> .dash-edit-actions) {
@@ -4232,7 +4244,7 @@ html.modal-open body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .dash-edit-actions {
   flex: none;
@@ -4254,8 +4266,10 @@ html.modal-open body {
 /* A quiet button's icon starts on the words' edge, not a padding in from it:
    the face it shows under the pointer takes the card's own margin. */
 .dash-body > button.ghost,
+.dash-body > :is(.empty-state, .stats-more, .dash-loose-actions) > button.ghost,
 .dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
-  margin-inline-start: calc(-1 * var(--space-5));
+  padding-inline: var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-3));
 }
 /* Keep one very tall widget (e.g. the weekly digest) from ballooning the row
    and leaving big gaps under its neighbours, cap the body and scroll inside.
@@ -4274,6 +4288,7 @@ html.modal-open body {
 .dash-widget[data-widget="art"] .dash-body,
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
+.dash-widget[data-widget="tag-cloud"] .dash-body,
 .dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;
@@ -4282,7 +4297,7 @@ html.modal-open body {
    draws (`mountWidgetBody`, INBOX 596). */
 .dash-big {
   font-size: var(--text-h1);
-  font-weight: 700;
+  font-weight: 600;
   margin: 0 0 var(--space-3);
 }
 .dash-list {
@@ -4300,6 +4315,10 @@ html.modal-open body {
   border-radius: var(--radius-md);
   cursor: pointer;
 }
+/* Each row lights up on its own, so two lit rows never meet. */
+.dash-list li:where(:not(:first-child)) {
+  margin-top: var(--space-1);
+}
 /* The pattern's words are a link inside a sentence (dash-day.js), 16px tall.
    Padding is the hit area and the equal negative margin takes it back, so
    the line keeps its height (L-general-632). */
@@ -4310,6 +4329,11 @@ html.modal-open body {
   display: inline-block;
   padding-block: max(0px, calc((var(--target-min) - 1lh) / 2));
   margin-block: min(0px, calc((1lh - var(--target-min)) / 2));
+}
+/* The dashboard's own pattern wraps with its sentence, and inline padding adds nothing to a line. */
+#dash-submessage .dash-pattern-open {
+  display: inline;
+  color: inherit;
 }
 /* One line each: a quoted title too long for the card ends in an ellipsis, not at the card's edge. */
 .digest-day-line > [role="link"] {
@@ -4389,7 +4413,7 @@ html.modal-open body {
 }
 .focus-ring-time {
   font-size: calc(var(--text-h1) * 1.35);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -4789,7 +4813,7 @@ html.modal-open body {
    push the column wide on a phone. */
 .lan-fingerprint {
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -5617,11 +5641,6 @@ select {
 #settings-modal .check-row + .check-row {
   margin-top: var(--space-2);
 }
-/* A list straight under its action row (Back up now over the backups, the
-   owner at release: "no gap") gets the section's own spacing. */
-.settings-group .row + .entry-list {
-  margin-top: var(--space-3);
-}
 /* The backup rows' two buttons share one height, and the icon-only one is a
    square of that height rather than whatever its glyph happens to measure.
    `.entry-actions button` shrinks both to 0.8rem text with 0.15rem padding,
@@ -5743,28 +5762,85 @@ select {
   margin: 0;
 }
 
-/* Collapsed, it is `.hidden` and renders nothing; open, `wireHelpPopover`
-   moves it to <body> and adds `.help-popover`, which brings the padding,
-   width cap, scroll and caret. So all this needs is the rhythm between the
-   blocks inside it. */
-.help-body > p,
-.help-body > ul,
-.help-body > ol,
-.help-body > h4 {
-  margin: 0 0 var(--space-4);
+/* ============ the stack: what follows something stands clear of it =======
+   The owner, 2026-12-22, of "How to allow" (a button 0px above the box under
+   it): "no vertical gap. this issue appears a lot". Every panel set its own
+   children's margins, so a new child in a panel with no rule for it touched
+   its neighbour. This is the rule for all of them (DESIGN.md, "The stack"):
+   a child of a panel body, a popover's body, a disclosure or a `.stack`
+   keeps `--space-4` from the one before it and the one after, with nothing to
+   write. Both sides, so a child whose class zeroes its margins is still held
+   off by its neighbours, and a button in the text's own flow by the blocks.
+   It is margins, not `gap`, so neighbours' margins collapse: a heading that
+   asks for more gets its own number, never the sum. A field right after its
+   label keeps the label's own, smaller gap: the two are one thing. A panel laid out as a
+   flex column takes the same step as its `gap`, below. One selector per tag,
+   at a tag's weight: any class wins, and the rule stays out of the universal
+   bucket (tests/test_css_rule_buckets.py). */
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > p,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > ul,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > ol,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > dl,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > pre,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > h3,
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog), .modal-card, .sheet-card, .space-dialog) > h4 {
+  margin-block: 0;
 }
-.help-body > *:last-child {
-  margin-bottom: 0;
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > p:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ul:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ol:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > dl:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > pre:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h3:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h4:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h5:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > div:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > section:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > details:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > form:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > fieldset:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > table:where(:not(:last-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > figure:where(:not(:last-child)) {
+  margin-block-end: var(--space-4);
 }
-.help-body ul,
-.help-body ol {
-  padding-left: var(--space-6);
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > p:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ul:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > ol:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > dl:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > pre:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h3:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h4:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > h5:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > div:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > section:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > details:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > form:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > fieldset:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > table:where(:not(:first-child)),
+:where(.stack, .help-body, .help-body > div, .help-body details, .settings-section, .settings-group, .settings-fold, .modal-content, .reminder-more, .task-log, .advanced-css, sheet-host.space-dialog:not(.dash-widgets-dialog)) > figure:where(:not(:first-child)) {
+  margin-block-start: var(--space-4);
 }
-.help-body li + li {
-  margin-top: var(--space-2);
+:where(.modal-card),
+:where(.sheet-card),
+:where(.space-dialog),
+:where(.help-popover) {
+  gap: var(--space-4);
 }
-.help-body h4 {
-  font-size: var(--text-md);
+.help-body > ul {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.help-body > ul > li {
+  display: table;
+  width: 100%;
+}
+/* A table row, so the words beside the lead need no element of their own (test_boot_diet3's cap). */
+.help-body > ul > li > b {
+  display: table-cell;
+  width: 6.5rem;
+  padding-right: var(--space-2);
   font-weight: 600;
 }
 /* --- the settings sheet takes the touch floor -----------------------------
@@ -5969,7 +6045,7 @@ select {
 }
 .settings-result-where {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* "Close in meaning" (Brief 94): the head over the rows an embedding model
    found that the words did not, aligned with the rows' text. */
@@ -6108,7 +6184,7 @@ select {
 }
 .model-card-good {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 /* One row, never two (INBOX 468): the last label ellipsises instead. */
@@ -6146,7 +6222,7 @@ select {
   gap: var(--space-1);
 }
 .model-progress-text {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 .model-card-error {
@@ -6193,7 +6269,7 @@ select {
   min-height: 1.125rem;
 }
 
-.entry-meta.note-meta > .chip.category + .chip.filing-sure,
+.entry-meta.note-meta > .chip.category + .chip.review,
 .entry-meta.note-meta > .chip.tag + .chip.tag,
 .entry-meta.note-meta > .chip.tag + .chip.untagged,
 .entry-meta.note-meta > .chip.tag + .chip.untagged-ai,
@@ -6212,15 +6288,6 @@ select {
 .entry-meta.note-meta > .chip.category.is-action:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.entry-meta.note-meta > .chip.category::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: var(--radius-pill);
-  background: var(--category-dot);
 }
 
 .entry-meta.note-meta > .chip.hashtag::before {
@@ -6509,6 +6576,7 @@ select {
 /* Beside the setting's name, in the line of its words. */
 #settings-modal .setting-label > span > .setting-scope,
 #settings-modal .setting-label > span > .setting-reset,
+#settings-modal .setting-label > span:not(.setting-hint-row) > .icon-only,
 #settings-modal .setting-hint-row > .setting-scope,
 #settings-modal .setting-hint-row > .setting-reset {
   margin-inline-start: var(--space-2);

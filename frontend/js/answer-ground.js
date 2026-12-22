@@ -231,7 +231,9 @@
         const evidence = evidenceBlock(g);
         if (evidence) card.append(evidence);
         const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean);
-        if (facts.length) card.append(evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · ")));
+        const said = evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · "));
+        if (entry?.category) paintCategoryDot(said, entry.category);
+        if (facts.length) card.append(said);
         card.setAttribute("aria-label", `Open source ${number}: ${title}`);
         const board = g.kind === "board" || g.kind === "map";
         card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openNoteAtPassage(g.note_id, passage)));

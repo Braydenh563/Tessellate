@@ -31,11 +31,13 @@ from sqlalchemy.orm import Session
 from tessellate.ai import learning, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
+from tessellate.api.schemas import NOTE_COLOURS
 from tessellate.core import deps
+from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session
 from tessellate.core.emoji import icon_or_none
 from tessellate.core.validation_copy import Said
-from tessellate.entry import manager, moving
+from tessellate.entry import category_icons, manager, moving
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_text
 from tessellate.repo import audit as audit_repo
@@ -56,15 +58,6 @@ class RenameBody(BaseModel):
     _clean = field_validator("name")(_no_nul)
 
 
-#: The swatches the Manage categories panel offers, in the order it draws them
-#: (notes-list.js `CATEGORY_PALETTE` holds the same keys with their hexes, and
-#: `tests/test_category_colour.py` compares the two). Twelve hues picked so each
-#: reads at 3:1 or better as a dot on both the lightest and the darkest surface
-#: of either theme, so one hex serves light and dark.
-CATEGORY_PALETTE_KEYS = (
-    "red", "orange", "amber", "lime", "green", "teal",
-    "cyan", "blue", "indigo", "violet", "magenta", "pink",
-)
 _HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -84,7 +77,7 @@ class ColourBody(BaseModel):
     def _known_colour(cls, value: str | None) -> str | None:
         if value is None:
             return None
-        if value in CATEGORY_PALETTE_KEYS:
+        if value in NOTE_COLOURS:
             return value
         if _HEX_COLOUR.fullmatch(value):
             return value.lower()
@@ -92,16 +85,17 @@ class ColourBody(BaseModel):
 
 
 class IconBody(BaseModel):
-    """`ph-` and a Phosphor name, one emoji, or null for the colour dot. Required, as `ColourBody` is."""
+    """`ph-` and a Phosphor name, one emoji, `dot` for the colour dot, or null
+    for automatic. Required, as `ColourBody` is."""
 
     icon: str | None
 
     @field_validator("icon")
     @classmethod
     def _one_icon(cls, value: str | None) -> str | None:
-        if value is None or icon_or_none(value):
+        if value in (None, category_icons.DOT) or icon_or_none(value):
             return value
-        raise ValueError("An icon is ph- and a Phosphor name, or one emoji")
+        raise ValueError("An icon is ph- and a Phosphor name, one emoji, or dot")
 
 
 class CreateBody(BaseModel):
@@ -172,7 +166,7 @@ def list_categories(
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """Every category with its live note count, biggest first."""
-    rows = manager_categories.all_categories(session)
+    rows = manager_categories.all_categories(session, settle_icons=True)
     response.headers["X-Total-Count"] = str(len(rows))
     return rows[:limit]
 
@@ -201,7 +195,7 @@ def _learned(session: Session, seen: int) -> list[dict]:
     category, with the note's first topic. `id` is what Undo deletes (`DELETE /learned/corrections/{id}`)."""
     out = []
     for row in learning.corrections(session, kind="refile"):
-        if row.id <= seen or not row.to_value or row.from_value in (None, "", "Uncategorised"):
+        if row.id <= seen or not row.to_value or row.from_value in (None, "", UNCATEGORISED):
             continue
         topics = list(taxonomy.strong_topics(row.excerpt)) if row.excerpt else []
         if topics:
@@ -387,11 +381,27 @@ def set_category_colour(
 def set_category_icon(
     category_id: int, body: IconBody, session: Session = Depends(get_session)
 ) -> dict:
-    """Choose a category's icon, or send null to go back to its colour dot."""
+    """Choose a category's icon or its colour dot, or send null for automatic."""
     category = _existing_category(session, category_id)
     category.icon = body.icon
     session.commit()
-    return {"id": category.id, "name": category.name, "icon": category.icon}
+    return _icon_said(session, category)
+
+
+def _icon_said(session: Session, category) -> dict:  # noqa: ANN001
+    category_icons.settle(session)
+    session.refresh(category)
+    worn = category_icons.worn(category, category_icons.automatic_on())
+    return {"id": category.id, "name": category.name, "picked": category.icon, **worn}
+
+
+@router.get("/icon-options")
+def category_icon_options(
+    name: str = Query(max_length=100), category_id: int | None = None, session: Session = Depends(get_session)
+) -> dict:
+    """The automatic icon and every other that fits, for a category or a name being typed."""
+    category = _existing_category(session, category_id) if category_id is not None else None
+    return category_icons.options(session, name, category)
 
 
 @router.put("/{category_id}")

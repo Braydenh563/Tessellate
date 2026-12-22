@@ -142,7 +142,7 @@ class Topic(dict):
         value = super().__getitem__(key)
         if key == "steps":
             return tuple(fill(step) for step in value)
-        return fill(value) if key in ("body", "path") else value
+        return fill(value) if key in ("body", "page", "path") else value
 
     def get(self, key, default=None):  # noqa: ANN001, ANN201
         return self[key] if key in self else default

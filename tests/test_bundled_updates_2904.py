@@ -63,7 +63,7 @@ class Published:
             item["sha256"] = _zeros_sha(item["size"])
         return model
 
-    def open(self, url: str):  # noqa: ANN201
+    def open(self, url: str, _seconds: float = 60):  # noqa: ANN201
         self.asked.append(url)
         name = url.rsplit("/", 1)[-1]
         if name == "bundled_pins.json":
@@ -182,7 +182,7 @@ def test_an_answer_that_is_not_pins_is_a_plain_sentence(app, network, raw):
 
 
 def test_no_connection_is_a_plain_sentence(app, monkeypatch):
-    def down(url):  # noqa: ANN001, ANN202
+    def down(url, _seconds):  # noqa: ANN001, ANN202
         raise urllib.error.URLError("no route")
 
     monkeypatch.setattr(extra_downloads, "_open_url", down)

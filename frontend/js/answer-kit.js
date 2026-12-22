@@ -1183,7 +1183,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   //: Category and date under a card's title, as the Matching records card has them (L-chat-1651): [] or one span.
   function chatSourceMeta(entry) {
     const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean).join(" · ");
-    return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
+    if (!facts) return [];
+    const line = Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts });
+    if (entry.category) paintCategoryDot(line, entry.category);
+    return [line];
   }
 
   //: A source note's own files, three named and the rest counted; null with none.
@@ -1341,7 +1344,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         //: the note's own title, which is the card's title line already, starts
         //: after it instead of saying it twice.
         let text = source.snippet
-          .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
+          .replace(wikiLinks.shown, "$1")
           .replace(/(^|\s)#{1,6}\s+/g, "$1")
           .replace(/(^|\s)>\s+/g, "$1")
           .trim();

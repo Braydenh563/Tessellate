@@ -693,5 +693,6 @@
     toast(voiceLine("done", `Inserted the ${template.name} template`));
   }
 
+  utilityOps.timing = () => utilityClocks.some((clock) => clock.paused == null); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { countSelection, insertTemplate, startUtilityTimer, utilityOps });
 })();

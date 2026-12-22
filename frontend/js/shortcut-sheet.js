@@ -26,14 +26,17 @@
     return true;
   }
 
+  //: Keys that never reach a page, in a browser or in Windows: bound to one, an action could not be pressed.
+  const TAKEN_KEYS = new Set(["Ctrl+N", "Ctrl+T", "Ctrl+W", "Ctrl+Shift+T", "Ctrl+Shift+W", "Ctrl+Tab", "Ctrl+Shift+Tab", "Alt+F4", "Alt+Tab", "Alt+Space"]);
+
   //: The one place a binding changes (a press, Remove, back to the default): "" is no keys at all.
   function setShortcutKeys(id, combo) {
     const clash = combo && Object.entries(shortcuts).find(([otherId, def]) => otherId !== id && def.keys === combo);
-    if (clash) {
+    if (clash || TAKEN_KEYS.has(combo)) {
       // Refuse rather than silently stealing it, two actions on one key means
       // one of them quietly stops working.
       setShortcutStatusError(true);
-      setShortcutStatus(`${chordLabel(combo)} is already used for "${clash[1].label}".`);
+      setShortcutStatus(clash ? `${chordLabel(combo)} is already used for "${clash[1].label}".` : `${chordLabel(combo)} is kept by the browser or Windows and does not reach the app.`);
       return;
     }
     shortcuts[id].keys = combo;
@@ -63,7 +66,7 @@
     ["Go and find", ["palette", "findAnything", "search", "find", "navigateBack", "navigateForward", "settings", "whiteboard", "help"]],
     ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu"]],
     ["Ask", ["newChat", "askAgent", "askAtlas", "inlineAi", "attachNote", "agentMode", "stopAI"]],
-    ["Edit, and the app", ["undo", "redo", "selectionActions", "renameRow", "toggleTheme", "toggleCompanion", "lanPanel", "forceReload"]],
+    ["Edit, and the app", ["undo", "redo", "selectionActions", "renameRow", "toggleTheme", "toggleCompanion", "screensaver", "lanPanel", "forceReload"]],
   ];
 
   function shortcutsInSets() {

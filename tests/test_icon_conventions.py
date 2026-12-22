@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._design import design_text
 from tests._repo_files import repo_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,7 +134,7 @@ def test_the_list_view_toggle_is_not_a_hamburger() -> None:
 
 
 def test_design_md_has_the_row_and_names_this_lint() -> None:
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "Overflow and menu icons" in design
     assert "tests/test_icon_conventions.py" in design
 
@@ -299,7 +300,7 @@ def test_ask_and_agent_wear_the_two_glyphs_in_the_chat_dock() -> None:
 
 
 def test_design_md_has_the_ai_and_agent_row() -> None:
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     at = design.index("| AI and agent icons")
     row = design[at : design.index("\n", at)]
     assert f"ph-{AGENT_ICON}" in row and f"ph-{AI_ICON}" in row

@@ -722,8 +722,7 @@ def _status_search_fields(session, manager, embeddings, running, semantic_offer,
         # core/ocr.py's own module docstring) just silently produced nothing,
         # with no way to tell "it ran and found no text" from "it never ran
         # at all". A `shutil.which` check, cheap enough for every poll.
-        #: Any local engine (RapidOCR reads where Tesseract is not ready,
-        #: `ocr.engine`); the key keeps the name the frontend reads.
+        #: Any local engine (`ocr.engine`); the key keeps the name the frontend reads.
         "tesseract_available": ocr_probe()[0],
         "ocr_engine": ocr_probe()[1],
     }
@@ -826,7 +825,7 @@ def ocr_probe() -> tuple[bool, str]:
             _ocr_probe_state["refreshing"] = True
     if value is None:
         _ocr_probe_refresh()
-        return _ocr_probe_state["value"] or (False, "Tesseract")
+        return _ocr_probe_state["value"] or (False, "RapidOCR")
     if refresh:
         bgpool.thread("ocr-probe", _ocr_probe_refresh)
     return value

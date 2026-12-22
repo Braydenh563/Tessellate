@@ -5,6 +5,16 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- A note saved in Capture while Tessellate cannot be reached is kept on the device and sent when it answers again; the first save of a session used to do nothing. The Dashboard's search box shows its shortcut again.
+- Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
+- Downloads: an address that starts on https is no longer followed to a plain http one.
+- Reading text in pictures: RapidOCR is the default and comes with the Windows app, so there is nothing to install by hand; Tesseract stays as a choice in Settings, Packages for people who have it. It adds about 27.3 MB to the Windows installer (measured with xz as a stand-in for the installer's own compression): OpenCV 20.0, Shapely and pyclipper 1.3, other code 0.4, the two PP-OCRv6 tiny models 5.6; the runtime already shipped, so 0.
+- Reading text in pictures: on 16 made pictures the characters read wrong fall from 17.2% (Tesseract) to under 0.1%: a receipt 33.8 to 0, a page turned on its side 84.7 to 0, upside down 84.8 to 0, a steep photograph 31.7 to 0, accents 13.8 to 0, handwriting fonts 6.2 to 0; print is 0 in both and one screenshot went from 0 to 0.5. The whole table is in `docs/ARCHITECTURE.md`, and `scripts/ocr_bench.py` makes it again.
+- Reading text in pictures: Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu are one download each in Settings, Packages (8 to 21 MB), with progress, cancel and a checksum, and say so when the Offline lock is on. A page is tried with them by itself when the usual reading looks wrong.
+- Fixed: RapidOCR could never be installed in the Windows app: the package it asked for (`rapidocr-onnxruntime` 1.4.4) needs Python below 3.13.
+- Fixed: the language chosen for Tesseract did not reach the process that reads, so pages were read in its default language.
+- Building: the Windows build checks its own file list for all that search by meaning and reading a picture open, and the smoke test reads a picture in the built app with the Offline lock on.
+
 ## [Unreleased]
 
 - Notes: a saved note's form closes as the answer comes: it stayed a moment longer on a large notebook and took words nobody kept.
@@ -34,6 +44,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Backups: the daily backup also runs while the app stays open, and before the bin is cleared.
 - Backups: a notice says when the last good backup is over three days old because the daily one keeps failing.
 - Backups: after a clock that ran ahead is put right, a new backup is kept and the daily one still runs (the new one was deleted as it was made).
+- Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
+- Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
+- Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.
+- Settings: Automatic category icons, under Background tasks, turns the chosen-for-you icons off and keeps your own picks.
+- Categories: undoing the delete of a space brings its categories' icons back with them.
+- The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
+- Library, Files: an open file sits beside the list again.
+- Reminders: Tab leaves the month beside the list instead of staying on its last button.
+- Timeline on a phone: its controls take two rows again, not three.
+- Improve writing opens on an empty note, and both your text and the suggestion can be edited. Changes are marked with a button to leave each one out; ask for something different, step back to an earlier version, copy, insert below, or use it. Undo and Ctrl+Z take it back in one step, and only the selected part is changed when something is selected. Rewrite and Custom say they need a model before you start.
+- Improve writing, after a blind test: words in quotes are never changed (Proofread, "more formal"); Proofread takes out a doubled word, puts back a missing apostrophe, reads "could of" as "could have" and mends "a" to "an" before a word it put right; "more formal" keeps "definitely" and never drops a word after "not"; Insert below goes after the whole paragraph; a long paragraph shows each change on its own (25,000 characters, 1,200 changes, was one); a note changed meanwhile can be read again in the panel; typing after leaving a change out starts a new version, so Previous still has it.
+- Dialogs: the space under a dialog's heading is the same everywhere, and mode strips share one shape.
+- Make concise works with no model: wordy phrases to short ones, fillers and doubled words out, with names, numbers, quotes, links and code left alone. The document editor's Tighten uses the same rules, so it no longer cuts "just" or "kind of" where they mean something.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
@@ -95,6 +118,52 @@ below). Versioning is `0.x` while the app stabilises.
 - Welcome: one sentence instead of five, since setup has just said the rest; what goes online is under "Where are my notes kept?".
 - Welcome: an answer is kept at once, so closing the window right after it no longer brings the welcome back.
 - Launcher's splash: a failed step no longer cuts "Stopped at step 4 of 6" short, and the reason may take two lines.
+- Screensaver: its own group in Settings, Account, with a live preview: four scenes (companion home, companion at rest, the notebook constellation, a clock), how long it waits, whether it may also start in the open app, locking, dimming, the room's hour, whose figure, colours, movement and the time; Reset to default, with Undo.
+- Screensaver: the key or press that ends it does nothing else (it was typed into the password box), and focus and scroll are where they were.
+- Screensaver: the companion at rest no longer runs 29 animations behind a still picture.
+- Screensaver: the companion home takes a quarter of the processor it did (12% of a core instead of 48%, drawn in software at 1920 by 1080): it walks to a place, does its act and then rests, and dimmed it is still.
+- Screensaver: dimmed, the time dims too and can still be read in a light look (contrast 5.5 to 1, from 19 in the dark and 1.7 in the light); a screen reader is told what covers the page; Reset to default keeps the focus, a wait that is off looks off, and the group names the shortcut.
+- Screensaver: its shortcut works on the lock screen too, and pressing it while the scene is up only ends it.
+- Chat: "put the screensaver on now" and "screensaver please" start it, "what are my screensaver settings" opens them, "reset the screensaver" puts its defaults back with Undo; Help no longer promises Alt+Shift+S to someone who chose other keys.
+- Screensaver settings: a wait outside 1 to 60 minutes says so (0 silently became 3), and an empty box keeps what was set.
+- Links into Settings open the group the control is in.
+- Chat: "start the screensaver" starts it at once; "turn the screensaver off", "make the screensaver wait ten minutes", "set the screensaver to the clock" (and "wait ten minutes" or "turn it off" right after) are a card with Confirm and Undo, with and without a model; the AI's `set_setting` takes screensaver.
+- Chat with a model in agent mode: a sentence that opens a place ("open settings") opens it when the model made no call; it was dropped.
+- Screensaver: start it with Alt+Shift+S, from the command palette, Find anything (first for "screensaver", "screen saver" and "lock screen picture"), Tools and features, a right-click on Lock, the phone's App menu or the lock screen.
+- Keyboard shortcuts: Delete leaves an action with no key, and keys a browser or Windows keeps (Ctrl+W, Alt+F4) are refused with the reason.
+- Dashboard greeting: its menu is three rows (Write it again, Voice, Clock and text look) instead of up to sixteen, and never scrolls. The voices open from the Voice row, which names the one in use.
+- Dashboard pattern line: its actions are behind "Is this right?" at the end of the line itself ("Change" once confirmed).
+- Dashboard head: every line sits one step below the last, the clock is on the greeting's baseline, the logo is as tall as the words beside it, and long lines wrap instead of being cut.
+- Dashboard, arranging: one Edit layout for the Quick access tiles and the widgets, with one Done (or Escape) on a bar that stays in view; it was three separate modes. A widget you remove leaves the page at once, with Undo, instead of staying as a grey card.
+- Dashboard widgets: right-click one, or hold it on a touch screen, to move, widen or remove it without entering Edit layout: two presses instead of four.
+- Dashboard menus: Customise is View, Widgets and Edit layout; the tiles' rows are only in the Quick access menu. A widget's menu offers only the moves that go somewhere.
+- Widgets list: every widget is under a named group; 17 of 39 were under "Everything else". Reset layout is on the line of the widgets it resets.
+- Widgets list: each description is whole (31 of 39 were cut on a phone), each button is named with its widget, and a filter that finds nothing names it and offers Clear. The box you type in stays still, Reset layout is there with every widget off, and an empty notebook is told its widgets appear once it has a note. Its Move up and Move down, which could send a card sideways, are gone: Edit layout and a right-click move a card where it stands.
+- An emptied Dashboard says so and offers Widgets.
+- Dashboard, keyboard: the focus returns to the card after its menu, to its neighbour after Remove, and to Customise when Widgets closes after a change; it was lost all three times.
+- Dashboard: a widget added back after a reload returns to its old place, not the end.
+- Recent activity: names the document, board or reminder, opens it, and says a run of the same change once ("3 times").
+- Reminders and Goals widgets: rows like every other list, and a near reminder is said by its day ("Tomorrow, 9:00 AM").
+- Widgets: lists show whole before they scroll (six were cut), a tag cloud's rare tags are as dark as its common ones, and the pie, stopwatch and alarm lost their second frame.
+- "Edit layout" and the widget menus are in the Dashboard's help and the Guide as they are now.
+- Constellation: the larger view draws up to 24 categories, not only the card's eight.
+- Quoted titles: a title that holds its own quote marks shows them as single marks inside the double ones, and a mark whose partner was cut off is dropped.
+- Companion: calm by default. Left alone it rests, and moves when you touch it or something happens; Settings, Appearance and its own menu offer Calm, Lively and Still. A choice you had saved is kept. An untouched page is measured once a minute (it was in 33 of 50 seconds).
+- Desktop companion: Activity is Calm (the default), Lively or Still. Calm and Still stay where they are until asked or touched; a saved Usual is kept.
+- Settings: the companion's behaviour shows the choice in use after a preset, its menu or chat changed it.
+- Notes: a note that only shares a stray word with a category is offered the new category its topic names ("Ran 5k" offers Fitness, not only Shopping).
+- Notes: cards no longer show how sure the filing was. A sure filing shows nothing; an unsure one has one "Check this" chip that says why and files the note in the runner-up, keeps it or opens every category, with Undo. The number is in the category's menu and History.
+- Notes: a filing the note's own words argue against counts as unsure, and Check this, `is:review`, the review count and the capture line follow one rule.
+- Notes: the count of filings to check no longer includes notes still being filed.
+- Panels, dialogs, Settings pages, help popovers and opened disclosures: what follows something stands a step clear of it. In "How to allow" a button sat on the box under it; a new check found 42 such places on a desktop and 89 on a phone, now none.
+- Focus rings: the ones a scrolling list or a bar cut off (the activity panel, the document status bar, board menus, the icon picker) are whole again.
+- Help popovers: opening a section inside one no longer runs its lines out of the box; it is placed again for its new height.
+- Reminders at large text: a row's buttons wrap instead of covering its words, and a long date wraps with them.
+- An open document in a narrower window: Focus mode, help and More stand apart; they touched.
+- Settings on a phone: a setting's name sits nearer its own field than the line above it.
+- Reminders: the buttons that come in beside a reminder stand a step clear of the line above; they sat 1px under it.
+- Activity panel: the tabs, the headings and the empty line start on one edge, and an opened row's text starts under its title.
+- Dialogs: New space spaces its fields evenly, and Widgets, Attach and Extract notes no longer leave a double gap over their buttons.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
@@ -117,6 +186,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Help: every "?" opens a short card: one sentence, at most four rows, and "More in the guide", which opens the manual at the right heading. The Reminders one was 432 words with a scrollbar and is under 60 words with none.
+- Help: keys in a card are the ones you have set, not typed-in defaults.
+- Guide: every topic is a page of short lines under headings, the common job first, in the manual and in Settings, Help. Forty new topics hold what the popovers used to say.
+- Settings: the lines under switches are one short sentence, and long tooltips are a phrase.
 - Chat names the pictures and files it left out when a message is full; the extra ones went without a word.
 - The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
 - Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.
@@ -144,6 +217,30 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a full backup no longer brings tool servers, tool tokens, network sharing or any setting the app does not know: only the settings on a list come back, and a full backup no longer carries tool keys.
 - Changing something another tab deleted a moment ago says so, where it said something went wrong inside the app.
 - Settings: text cut through the middle of an emoji is refused instead of saved; saved, it made every setting unreadable, over restarts too. A settings file that already holds one reads again.
+- High contrast works in every look: quiet text is full ink and panels, fields and buttons get their edges back. Only the Classic look changed before; the default look barely did.
+- An open document's head sits inside its card again, instead of 4 px outside it.
+- On a phone the tab bar keeps its words when Timeline opens. They fold away only when you scroll.
+- The Timeline's title is its count, in the same type as the Graph's and the Library's.
+- The Settings search box looks like every other search box in a side panel.
+- The note you jumped to, a picked recording line, the current layer and the current Help topic take the selected fill, not a stripe down the side.
+- Tapping a button twice quickly on a phone no longer zooms the page.
+- A side panel's title and buttons are level with the page's own title beside them.
+- For developers: 90 stylesheet lines that a later line always overrode are gone, with 124 selector exclusions that could never apply (32 KB of the Library's sheet); nothing on screen moved.
+- Every look: hover, border and divider greys come from the look's own ink, so the default look's greys are warm like its page (they were blue-grey). Titles are one weight, and rows and hints share the same few line heights.
+- Every page: small group labels are in sentence case in the default look (a few still shouted in capitals); the Classic look keeps its capitals. The two smallest text sizes, half a pixel apart, are one.
+- Every page: the bar at the top of a page is the page's own head (title on the same left edge as the content, one line under it) instead of a box inside a box; while a list scrolls, nothing shows above or beside it.
+- Every page: the coloured stripes down the side of rows, notices and quotes are gone; a chosen row takes the chosen fill, and quoted words one quiet grey bar.
+- For developers: the design guide is a five-minute read again (docs/DESIGN.md), and its 333 recipes are a separate, grouped index (docs/DESIGN_RECIPES.md).
+- Notices are one quiet grey line with the icon carrying the tone, not a blue box with an amber edge.
+- Sidebars show a short grip to drag, not a second line down their whole edge; plain buttons share one height, and icons land on whole pixels.
+- Quick sketch: your own colours are a group of their own, "Yours": eight places the size of the palette's, newest first, kept between sketches. The remove mark sits on the corner on hover and focus (Delete and the context menu do it too), leaves the place empty so nothing moves, and has an Undo. One Add opens the one picker: an area, a hue slider, a hex box and the dropper.
+- Quick sketch: redesigned round the page, which has 76.9% of the dialog at 1940 by 1180 (55.8 before), 63.0 at 1440 (57.6), 60.7 at 1024 (50.9) and 61.6 on a phone (22.7). One strip (Ink and Fill named, colours, size, style), one even tool column, one foot row; on a phone the tools, colours and actions sit under the page. No control under 32px, 44 on touch.
+- Quick sketch: page sizes (landscape, portrait, square, wide), patterns (dots, grid, lines) and papers, see-through included; a picture pasted, dropped or put on the page (M); Select takes hold of a mark or a box of them to move, resize, copy, cut and paste; a stroke held still becomes the line, box or ring it was; two fingers zoom.
+- Quick sketch: a saved sketch opens again with its marks. The page is kept inside the picture (without anything the ink covers: hidden marks and pixels are taken out first); in the note, the picture's button or the viewer's More has Draw on this picture, for any picture, and Save to the note puts the new one in its place as one undo step. Older sketches open as a picture under the ink.
+- Quick sketch: More, Open on a board carries the sketch on as a new board, each mark an item of its own (strokes, shapes, text, pictures, the paper).
+- Quick sketch on its own page (`tools/sketch-standalone/`) opens again: it stopped at one of the app's helpers, which that page does not have.
+- Notes: a picture's size and alignment button is there from the first hover; it had waited for the Library to be opened (`notePicture`, a small bundle of its own).
+- Under the hood, one home each for rules the app had copied: month and day names, picture file types, a list in a sentence, a note's first line, this computer or another, UTC, shared values, how a dialog closes and the shape of a note link; dead code is gone. Also: .ico, .tif, .jfif, .apng and .heif files count as pictures everywhere, Lock everywhere and Only this machine say so when they fail, and a Stop on a scheduled job no longer ends its next run.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

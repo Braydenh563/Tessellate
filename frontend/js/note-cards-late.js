@@ -166,15 +166,54 @@ answerFilingOffer.late = (entry, meta, rowOn, options) => {
   return meta; // a longer line: `rest.read` fits every one it drew together
 };
 
+//: **The app asks about a filing it is not sure of** (L-general-3201): one "Check this" beside the category, its menu the
+//: reason, the runner-up, keep it or choose another. The verdict is the server's (`manager.needs_check`), so no line is
+//: typed here; a row that only shows a note asks nothing, since nothing could be answered there.
+filingChoiceChips.check = function filingCheckChip(entry, options) {
+  if (!options.actions || !entry.filing_check) return null;
+  const mark = chip("ph:warning Check this", "review", (event) => {
+    event.stopPropagation();
+    openFilingCheckMenu(mark, entry);
+  });
+  mark.setAttribute("aria-haspopup", "menu");
+  mark.setAttribute("aria-label", `Check this: not sure ${entry.category} is right`);
+  mark.title = `Not sure ${entry.category} is right`;
+  return mark;
+};
+
+//: Keep the category a note is in: it becomes the person's, and the note is not asked about again.
+filingChoiceChips.keep = async function keepFiling(entry) {
+  const where = entry.category || "Uncategorised";
+  const set = async (accepted) => {
+    await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted }) });
+    await refreshEntries([entry.id]);
+  };
+  try {
+    await set(true);
+  } catch (error) {
+    toast(error.message, true);
+    return false;
+  }
+  const message = `Kept in ${where}.`;
+  const action = pushUndo(message, () => set(false), () => set(true));
+  toastAction(message, "Undo", async () => {
+    settleUndoFromToast(action);
+    await set(false).catch((error) => toast(error.message, true));
+  });
+  return true;
+};
+
 //: **A card that waits for a category offers it in one press** (owner, 2026-12-22): up to two categories the
-//: note's words point to, and a new one where they point to none, right after "Needs a category". Nothing is
-//: made until a chip is pressed; a move's own Undo takes a new category away again.
+//: note's words point to, and a new one where they point to none, right after "Needs a category"; a filing the app is
+//: not sure of offers its runner-up the same way, right after "Check this". Nothing is made until a chip is pressed;
+//: a move's own Undo takes a new category away again.
 function filingChoiceChips(entry, categoryChip, rowOn, options) {
-  if (!options.actions || !categoryChip?.classList.contains("held-mark")) return;
+  if (!options.actions || !categoryChip?.matches(".held-mark, .review")) return;
   const draw = () => {
     const kept = entry.filing_choices;
     if (!kept || !categoryChip.parentElement) return;
-    const items = kept.categories.map((c) => ({ name: c.name, label: `ph:folder File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
+    if (kept.check) categoryChip.title = kept.check;
+    const items = kept.categories.map((c) => ({ name: c.name, lead: () => categoryMark(c.name), label: `File in ${c.name}`, title: `File it under ${c.name}. ${c.why}` }));
     if (kept.new) items.push({ name: kept.new.name, label: `ph:folder-plus New: ${kept.new.name}`, title: `Make the category ${kept.new.name} and file it there. ${kept.new.why}` });
     categoryChip.after(...items.map((item) => {
       const group = chip("", "tag suggested-tag filing-offer filing-choice");
@@ -182,6 +221,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
       take.type = "button";
       take.className = "suggested-tag-take";
       setLabel(take, item.label);
+      if (item.lead) take.prepend(item.lead());
       take.title = item.title;
       const run = () => moveNotesToCategory([entry.id], item.name);
       rowOn(take, "click", (event) => {
@@ -189,7 +229,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
         run();
       });
       group.replaceChildren(take);
-      group.menuItem = { label: item.label, title: item.title, group: "Suggested", run };
+      group.menuItem = { label: item.label, lead: item.lead, title: item.title, group: "Suggested", run };
       return group;
     }));
   };

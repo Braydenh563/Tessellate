@@ -600,22 +600,12 @@
     help.setAttribute("aria-controls", "dgm-dialog-help");
     help.setAttribute("aria-expanded", "false");
     setLabel(help, "ph:question");
-    const helpBody = el("div", "help-body hidden");
-    helpBody.id = "dgm-dialog-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About this editor");
-    //: Short lines, one thought each (the 200-word paragraph read as a wall): the sequence sentence and the shelf sentence stay together.
-    const helpLines = [
-      "Draw with blocks and the picture follows. Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. A line beside them says which view you are in.",
-      "Pick a block in the picture or in the list and it is picked in the other too. The shelf's left arrow folds the shelf to one button. On a mind map or timeline a shelf tile pressed or dropped on the picture adds after the picked block.",
-      "Press N to add a box, Tab on the last box to add one joined to it, Enter to name it.",
-      "[ and ] fold the list and the picture, F6 leaves the blocks, Ctrl+Enter keeps the diagram and ? lists every key.",
-      "On a sequence picture, double press a part to name it, drag a head to reorder and drag from one lifeline to another to add a message. The shelf in the picture's corner adds a block by a press or a drag onto the picture, joined from the box nearest the drop; on a touch screen hold a tile a moment, then drag.",
-      "Drag the window by its title bar to move it; the picture pans by dragging empty space or with the wheel, and Fit brings it back.",
-      "Kind asks before it clears a diagram that has blocks.",
-      "If the page closes with this window open, the next open offers your changes back.",
-    ];
-    helpBody.append(...helpLines.map((line) => el("p", "", line)), atlasSuggestion("How do I make a diagram?", "Ask about making a diagram"));
+    const helpBody = helpCard("dgm-dialog-help", "About this editor", "Build a diagram from blocks, and the picture draws itself.", [
+      ["Add a box", "Press one on the shelf, or press N."],
+      ["Join boxes", "Tab on the last box adds one joined to it."],
+      ["More room", "Picture or List gives one side the space."],
+      ["Finished", "Ctrl+Enter keeps it."],
+    ], "diagram-window");
     head.querySelector(".dialog-head-title").after(help);
     dialog.append(helpBody);
     const body = el("div", "dgm-dialog-body");

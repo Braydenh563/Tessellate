@@ -15,6 +15,7 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     VAD_MODEL_OLDER,
     VAD_MODEL_VERSION,
     VAD_PIN,
+    _reading_language_extras,
     _spell_pack_extras,
     _translate_language_extras,
     _translate_pair_downloads,
@@ -112,13 +113,32 @@ EXTRAS: tuple[Extra, ...] = (
         module="markitdown",
         size="~20 MB",
     ),
+    #: **RapidOCR, the reader of pictures** (WORLD_CLASS_PLAN row 31 item 97; L-general-3390, the
+    #: owner, 2026-12-22: "I want the user to be able to use the ocr without having to manually
+    #: install tesseract or anything outisde of the app"). PaddleOCR's models on ONNX Runtime,
+    #: Apache-2.0, pip-installable whole: no system program. The Windows app comes with it
+    #: (`core/bundled.py`), so there this row turns it off and on; elsewhere it is one press.
+    Extra(
+        id="rapidocr",
+        label="Read text in pictures (RapidOCR)",
+        enables="Finds the text in a photo, a screenshot, a receipt or a scanned page, on this "
+        "computer with no other program: search finds the picture by it, and the OCR workspace "
+        "reads a page with it.",
+        #: Its engine is named here: from 2.0 on the package leaves the choice open and asks for none.
+        packages=("rapidocr", "onnxruntime"),
+        module="rapidocr",
+        #: Measured 2026-12-22 (the lock's cp313 win_amd64 wheels): 115 MB, 77 MB of it new
+        #: beside what the app already has (ONNX Runtime, numpy, Pillow).
+        size="~115 MB, about 77 MB new",
+        caveat="Reads English, the other languages in Latin letters and Chinese; More reading "
+        "languages adds others. It reads print and neat handwriting, not joined-up writing: "
+        "use an AI vision model for that.",
+    ),
     Extra(
         id="ocr",
-        label="Search inside images (Tesseract OCR)",
-        enables="Text found in an uploaded image (a whiteboard photo, a "
-        "scanned page) becomes searchable in the Library's images, so a search "
-        "for a word on that whiteboard finds the photo. The OCR workspace can "
-        "also read a page with it, in the language you choose here.",
+        label="Read text in pictures another way (Tesseract)",
+        enables="A second reader of pictures, for people who already use Tesseract or need one "
+        "of its languages, such as Vietnamese. RapidOCR reads unless you choose Tesseract here.",
         packages=("pytesseract", "Pillow"),
         module="pytesseract",
         size="~10 MB",
@@ -126,37 +146,9 @@ EXTRAS: tuple[Extra, ...] = (
         "pip can't install that part, since it isn't a Python package. This "
         "button tries to install it automatically too (winget/brew/apt/dnf/"
         "pacman, whichever this system has); if that doesn't work, install it "
-        "by hand (see INSTALL.md). Without it, uploads still work, they just "
-        "get no searchable text.",
+        "by hand (see INSTALL.md).",
     ),
-    #: **RapidOCR (WORLD_CLASS_PLAN row 31 item 97).** The owner asked for an
-    #: OCR alternative to pytesseract. PaddleOCR's models on onnxruntime,
-    #: pip-installable whole (no system program to fetch, the half of
-    #: Tesseract that fails most), Apache-2.0. Optional on the person's own
-    #: press like every row here, never a dependency.
-    #: Tesseract stays the reader whenever it is ready (`ocr.engine`). In the
-    #: Vision bundle beside it, deliberately: Tesseract's system program is
-    #: the half an install most often fails to fetch (no winget, no admin), and
-    #: a bundle whose promise is "read the text in pictures" should keep it on
-    #: a machine where that half fails, at the cost of 60 MB that sits unused
-    #: where Tesseract installs cleanly.
-    #: The 1.x package name, whose `RapidOCR` call `ocr._rapidocr_lines` reads
-    #: (it reads the 2.x `rapidocr` package's result shape too).
-    Extra(
-        id="rapidocr",
-        label="Read images without Tesseract (RapidOCR)",
-        enables="A second local reader for pictures and scanned pages, with "
-        "nothing else to install: their text becomes searchable and the OCR "
-        "workspace can read a page with it. Used when Tesseract isn't ready; "
-        "Tesseract stays the reader whenever it is.",
-        packages=("rapidocr_onnxruntime",),
-        module="rapidocr_onnxruntime",
-        #: Measured 2026-11-11 (`pip download rapidocr_onnxruntime`, cp313):
-        #: 138 MB downloaded, about 113 MB of it new beside what the app ships.
-        size="~140 MB, about 113 MB new",
-        caveat="Its models read English and Chinese; the language chosen for "
-        "Tesseract doesn't apply to it.",
-    ),
+    *_reading_language_extras(),
     #: **Pyodide (INBOX 404).** The owner, 2026-09-24: "Run Python files: yes,
     #: as an opt-in extra". CPython compiled to WebAssembly, run by Run on a
     #: .py document inside the same sandbox as JavaScript, from these files

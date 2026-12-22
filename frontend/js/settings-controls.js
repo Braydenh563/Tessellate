@@ -415,17 +415,25 @@
       ? "Other devices will need your password to get back in, and private notes will lock."
       : "You'll need your password to get back in.";
     if (!(await confirmDialog(`End every session, including this one? ${back}`))) return;
-    await apiJson("/auth/lock-all", { method: "POST" }).catch(() => {});
+    try {
+      await apiJson("/auth/lock-all", { method: "POST" });
+    } catch (error) {
+      //: Said, and the page stays: locking only this one looked like every session had ended.
+      return toast(error.message || voiceLine("failed", "end the other sessions"), true);
+    }
     prefs.remove("token");
     location.reload();
   });
 
   wire("local-only-ai").addEventListener("change", async (e) => {
     const on = e.target.checked;
-    await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ local_only_ai: on }),
-    }).catch((error) => toast(error.message, true));
+    try {
+      await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ local_only_ai: on }) });
+    } catch (error) {
+      //: Not saved, so the switch goes back and nothing claims the lock is on.
+      e.target.checked = !on;
+      return toast(error.message, true);
+    }
     // Say it plainly on the way out of the safe state. Turning the lock ON is
     // unremarkable; turning it OFF is the moment worth naming, because the app's
     // central promise stops being enforced at exactly that click.
@@ -787,6 +795,8 @@
 
   wire("pref-auto-read-image-text").addEventListener("change", (e) => setPreference("auto_read_image_text", e.target.checked));
   wire("pref-file-pasted-pictures").addEventListener("change", (e) => setPreference("file_pasted_pictures", e.target.checked));
+
+  wire("pref-category-icons").addEventListener("change", (e) => setPreference("category_icons_auto", e.target.checked).then(loadCategories));
 
   wire("pref-auto-tag").addEventListener("change", (e) =>
     setPreference("auto_tag_enabled", e.target.checked)

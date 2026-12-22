@@ -8,5 +8,5 @@ def test_more_menu_rows_use_short_name_with_sentence_as_tooltip():
     """Source text: the row clip is measured at 390 in a browser; this pins the short name as the label and the sentence as the tooltip."""
     js = script_file_text("whiteboard-commands.js")
     assert "label: `${command.icon} ${command.menu || command.label}`" in js
-    assert "title: command.keys ? `${command.label} (${command.keys})` : command.label" in js
+    assert "title: command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label" in js
     assert 'label: "Suggest a name for this board from what is on it", menu: "Suggest a name"' in js

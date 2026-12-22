@@ -34,6 +34,7 @@ import re
 import zlib
 from datetime import date, datetime, timedelta
 
+from tessellate.ai.composer_small import MY_LIST, list_title
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
@@ -44,7 +45,7 @@ from tessellate.ai import composer_digest_chips, composer_digest_cues, composer_
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
-    _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
+    _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
     _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
     _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
     _fragment, _from_source, _isolated, _lead_day, _note_called, _said_day, _says_day,
@@ -84,11 +85,8 @@ from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: c
     _plain_result,
     _result,
 )
-from tessellate.ai.composer_digest_insight import (  # noqa: F401  (re-exported: callers and tests read them here)
-    INSIGHT_LEVELS,
-    _confirmed_first,
-    _volunteer,
-)
+from tessellate.ai.composer_digest_insight import INSIGHT_LEVELS, _confirmed_first, _volunteer
+from tessellate.core.calendar_words import WEEKDAYS
 
 
 def insight_level(value: str) -> str:
@@ -190,7 +188,7 @@ def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     if body.lower().lstrip("“”\" ").startswith((spoken, f"{lead.label.lower()} ")):
         return ""
     day = f", {_said_day(lead.view.written, today)}" if _TIMED.get() and lead.view.written and not _says_day(body, lead.view.written, today) and composer_ahead.date_in(body, today) is None else ""
-    if lead.label.strip().capitalize() in _DAY_NAMES:
+    if lead.label.strip().capitalize() in WEEKDAYS:
         #: "Sunday: call Mum" is the note's own Sunday, not the day it was written (round 1 D8: "today: call Mum").
         day = f", on {lead.label.strip()}"
     #: A titled note's line label is said with its line, "Newton's second law" not lost, unless asked ("my Q2 goals"; L-chat-625).
@@ -1102,7 +1100,7 @@ def _count_of_unwritten(asked: str, views: list) -> str:
     if not mentioning:
         return f"None of your notes mention {noun}."
     #: A figure beside the noun ("3 ripe bananas", "two phones") is the amounts reader's, not a count of notes.
-    figure = re.compile(rf"\b(?:\d[\d.,]*|{'|'.join(realise._NUMBERS)})\s+(?:[\w-]+\s+){{0,2}}{re.escape(noun.rstrip('s'))}", re.I)  # noqa: SLF001
+    figure = re.compile(rf"\b(?:\d[\d.,]*|{'|'.join(realise.NUMBERS)})\s+(?:[\w-]+\s+){{0,2}}{re.escape(noun.rstrip('s'))}", re.I)
     if any(figure.search(str(v.note.get("content") or "")) for v in mentioning):
         return ""
     if len(mentioning) == 1:
@@ -1110,34 +1108,18 @@ def _count_of_unwritten(asked: str, views: list) -> str:
     return f"{realise.count_word(len(mentioning)).capitalize()} of your notes mention {noun}."
 
 
-_MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
-
-
-_LIST_ITEM_LINE = lazy_compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
-
-
-def _list_title(note: dict) -> str:
-    """The name of a note that is a list: a title over at most two lines of
-    intro and then two or more items, nothing after them; "" for any other."""
-    content = str(note.get("content") or "")
-    title = composer_frame.title_line(content)
-    lines = [ln.strip() for ln in content.splitlines() if ln.strip()][1:]
-    kinds = [bool(_LIST_ITEM_LINE.match(ln)) for ln in lines]
-    first = kinds.index(True) if True in kinds else len(kinds)
-    return title if title and first <= 2 and len(kinds) - first >= 2 and all(kinds[first:]) else ""
-
 
 def _which_list(out: _Out, asked: str, notes: list) -> bool:
     """"what is on my list" with several lists to be meant: asked which, with
     each as a chip, rather than the first one picked (R3-8). A list may open
     with a line of intro."""
-    if not _MY_LIST.match(clean(asked).strip(" ?.!")):
+    if not MY_LIST.match(clean(asked).strip(" ?.!")):
         return False
-    names = [n for n in (_list_title(note) for note in notes) if n]
+    names = [n for n in (list_title(note) for note in notes) if n]
     if len(names) < 2:
         return False
     names = names[:4]
-    out.lines.append(f"Which list: {', '.join(names[:-1])} or {names[-1]}?")
+    out.lines.append(f"Which list: {realise.listed(names, 'or')}?")
     out.next = [f"What is in {n}?" for n in names[:3]]
     return True
 

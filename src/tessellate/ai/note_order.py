@@ -10,10 +10,11 @@ as in `ai/filters.resolve`.
 
 from __future__ import annotations
 
+from tessellate.core import clock
 from tessellate.ai import realise
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import NamedTuple
 
 from sqlalchemy import func, select
@@ -88,7 +89,7 @@ def _which(ask: Ask) -> str:
 
 
 def date_in_words(made: datetime, zone=None) -> str:  # noqa: ANN001
-    made = made if made.tzinfo else made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     made = made.astimezone(zone)
     return realise.localised_days(f"{made.day} {made.strftime('%B %Y')}")
 

@@ -81,6 +81,10 @@ RING_ROOM: list[tuple[str, str, str]] = [
     ("the board sidebar's Library, layers and Outline lists", ".wb-outline-tree", "room"),
     # The 2026-11-11 wrap/zoom sweep (wrapzoom-settings.js, ten viewports).
     ("Tools and features rows fill their list", ".feature-row", "inset"),
+    # The 2026-12-22 gap sweep (gaps.js, 1440 and 390, light and dark, 100 and 200 %).
+    ("the activity panel's disclosures fill their list", ".activity-scroll summary", "inset"),
+    ("the document status bar's buttons fill its height", ".doc-statusbar-button", "inset"),
+    ("board menu rows", ".wb-menu-item", "inset"),
 ]
 
 #: A pill track with an edge: its segments fill its inside, never the
@@ -89,7 +93,7 @@ PILL_TRACKS = [".chat-dock-controls .seg > button"]
 
 #: Text that ellipsises sits in a line box of at least 1.25, or keeps its
 #: descender by a clip margin (INBOX 685: "Categories", "Skill logs").
-TEXT_ROOM = [(".sidebar-head h2", r"line-height:\s*1\.25"), (".tab-label", r"overflow-clip-margin")]
+TEXT_ROOM = [(".sidebar-head h2", r"line-height:\s*1\.3"), (".tab-label", r"overflow-clip-margin")]
 
 SECTION_HEAD = "Ring room (INBOX 685"
 

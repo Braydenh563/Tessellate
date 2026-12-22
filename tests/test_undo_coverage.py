@@ -56,7 +56,8 @@ SEEDS = {
 #: Whole acts that do their write and put the step on the stack themselves, so
 #: a caller that hands them the work is covered.
 #: `announceSavedNote` pushes the made note's Undo itself (quick-note.js).
-WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
+#: `imageSaveNote` writes a changed picture into its note and pushes that step (image-layout.js).
+WRAPPERS = {"announceSavedNote", "imageSaveNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
 #: Closures that are the inverse of an act, named for it. They take the
 #: coverage of the function that owns them.
 INVERSE_NAMES = {
@@ -612,7 +613,7 @@ EXEMPT: dict[str, str] = {
     "activity-panel.js:stopActivityJob": "job: starts or stops work or a model; deletes no user data",
     "activity-panel.js:stopAllActivity": "job: starts or stops work or a model; deletes no user data",
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
-    "improve-panel.js:runImprove": "read: reads or asks the model; shows a result, writes nothing",
+    "improve-panel.js:improveRequest": "read: reads or asks the model; shows a result, writes nothing",
     "status-settings.js:startReindex": "job: starts or stops work or a model; deletes no user data",
     "app-palette.js:openPalette": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:lockNow": "auth: sign-in, recovery or lock; no user data",

@@ -28,19 +28,19 @@ row keeps the note's own words (`original`), so a shifted sentence is checked ag
 
 from __future__ import annotations
 
-import calendar
 import re
 
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
-from tessellate.ai import day_sense
+from tessellate.ai import day_sense, quote_marks
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS, day_said
 
-_NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+#: Number words for counts a reader takes in at a glance; past twelve the digits read better.
+NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 # --- the app's own voice (decision 55) ----------------------------------------------
 
@@ -262,7 +262,7 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
         if not day_sense.tells_the_day(text, *m.span()):
             return m.group(0)
         day = deictic_day(m.group("w"), written)
-        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day_said(day, today)}"
 
     return NOTE_DEICTIC.sub(said, text)
 
@@ -271,7 +271,7 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
 
 
 def count_word(n: int) -> str:
-    return _NUMBERS[n] if 0 <= n < len(_NUMBERS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
 def counted(n: int, noun: str, plural: str = "") -> str:
@@ -298,19 +298,15 @@ def relative_day(day: date, today: date) -> str:
         return "yesterday"
     if delta == -1:
         return "tomorrow"
-    if 2 <= delta <= 6:
-        return f"on {_WEEKDAYS[day.weekday()]}"
-    if -6 <= delta <= -2:
-        return f"on {_WEEKDAYS[day.weekday()]}"
+    if 2 <= abs(delta) <= 6:
+        return f"on {WEEKDAYS[day.weekday()]}"
     if 7 <= delta <= 13:
         return "last week"
     if -13 <= delta <= -7:
         return "next week"
     if 14 <= delta <= 34:
         return f"{count_word(weeks_gone(delta))} weeks ago"
-    if day.year == today.year:
-        return localised_days(f"on {day.day} {_MONTHS[day.month - 1]}")
-    return localised_days(f"on {day.day} {_MONTHS[day.month - 1]} {day.year}")
+    return localised_days(f"on {day_said(day, today)}")
 
 
 _IRREGULAR_PLURALS = {"day": "days", "week": "weeks", "person": "people", "child": "children", "entry": "entries", "copy": "copies"}
@@ -361,12 +357,9 @@ def join_items(items: list[str]) -> str:
     an item itself holds "and", so "bread, salt, and fish and chips" cannot be
     read as four things."""
     items = [i for i in items if i]
-    if len(items) <= 1:
-        return "".join(items)
-    if len(items) == 2:
-        return f"{items[0]} and {items[1]}"
-    oxford = "," if any(" and " in i for i in items) else ""
-    return f"{', '.join(items[:-1])}{oxford} and {items[-1]}"
+    if len(items) > 2 and any(" and " in i for i in items):
+        return f"{', '.join(items[:-1])}, and {items[-1]}"
+    return listed(items)
 
 
 #: First words that are never a name, so lowered after a joining comma.
@@ -430,7 +423,7 @@ def quoted_name(name: str) -> str:
 
 def in_quotes(name: str) -> str:
     """The one way a chip or an answer quotes a name: “name”, paired."""
-    return f"“{quoted_name(name)}”"
+    return f"“{quoted_name(quote_marks.inner_quotes(name))}”"
 
 
 def cut_title(title: str, limit: int) -> str:
@@ -460,8 +453,8 @@ _STOP_AFTER_STOP = lazy_compile(r"([?!…][”’\"]?(?:\]\([^)\s]*\))?)\.(?!\.)
 _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
-_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
-_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
+_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + MONTH_ALT + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
+_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + MONTH_ALT + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
 
 
 def month_first_days(text: str) -> str:
@@ -478,6 +471,11 @@ def localised_days(text: str) -> str:
     from tessellate.ai import recognise
 
     return month_first_days(text) if recognise._reads_month_first(None) else text
+
+
+def day_and_month(day: date) -> str:
+    """"8 December", in the person's own date order."""
+    return localised_days(f"{day.day} {MONTHS[day.month - 1]}")
 
 
 def parts_text(parts: list[tuple], month_first: bool) -> str:
@@ -549,8 +547,6 @@ def variety(results: list[dict]) -> dict:
 # existing answer blocks: the Markdown renderer's table (`.md-table`), list
 # and callout (`> [!note]`, the card), and the Ask box's chart recipe
 # (`drawAskChart`, ask-chart.js) for the bar of counts. No new markup.
-
-FORMS = ("chart", "table", "card", "list")
 
 
 def form_of(data: object) -> str | None:

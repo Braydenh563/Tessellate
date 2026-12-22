@@ -31,7 +31,6 @@ LOOK_FOR = 1.2
 #: short because a picture held past the 170 ms stream tick would be redrawn unchanged before it moved on.
 IDLE_SPREAD = 0.08
 IDLE_SLOWEST = 0.02
-STAND_FOR = (3.0, 8.0)
 #: How long a stand lasts after a landing in the middle third before it heads back.
 AWAY_STAND_FOR = (15.0, 35.0)
 #: A settled spell (INBOX 1670, 13:15Z: "it can't sit still"): standing, it stays put this long before it
@@ -123,8 +122,8 @@ TRIP_EVERY = (520.0, 1100.0)
 TRIP_FIRST = (300.0, 700.0)
 #: Each TRIP_OVERDUE_S a trip is overdue adds one to its weight, to TRIP_OVERDUE_MAX more.
 #: How lively it is (research DG5, the menu's Activity): (the gap between trips times this, the weight of a trip, a
-#: climb, a hang or a peek times this). A calm one also takes no long walk.
-LIVELY = {"calm": (1.6, 0.5), "usual": (1.0, 1.0), "lively": (0.6, 1.6)}
+#: climb, a hang or a peek times this). "usual" is the default before 2026-12-22, kept for whoever chose it.
+LIVELY = {"calm": (1.6, 0.0), "usual": (1.0, 1.0), "lively": (0.6, 1.6), "still": (1.6, 0.0)}
 TRIP_OVERDUE_S = 300.0
 TRIP_OVERDUE_MAX = 4.0
 #: The long walk: a low chance among the trips, and never within an hour of the last (owner 1683 l).
@@ -316,11 +315,9 @@ REACHED = 2.0
 #: of the work area's width, it rests only a moment between legs, and while it is
 #: out it travels; the window never bobs or sways (INBOX 1670, 16:40Z: it must not jitter up and down).
 FLOAT_LEG = (0.35, 0.8)
-FLOAT_STAND_FOR = (0.8, 2.0)
 #: A wandering leg aims within this many figure heights above the rest line (INBOX 1663:
 #: "floats wayyy to high"); only a trip to a window or an edge goes higher.
 FLOAT_BAND = 0.35
-FLOAT_MOVE_WEIGHT = 150
 #: Hang from the top edge, and the climb up to it. The window holds still while it hangs
 #: (INBOX 1663: "slides a little from side to side"): any life is in the frames.
 HANG_FOR = (90.0, 300.0)  # INBOX 1696 b: minutes, as `bh.HANG_BY_MOOD`; the long end is the longest mood's

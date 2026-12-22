@@ -86,7 +86,7 @@
       for (const [key, values] of Object.entries(e.properties || {})) {
         for (const value of values || []) {
           if (!value) continue;
-          const pair = `${key}: ${String(value).replace(/^\[\[|\]\]$/g, "")}`;
+          const pair = `${key}: ${wikiLinks.name(value)}`;
           if (!pairs.has(pair)) pairs.set(pair, []);
           pairs.get(pair).push(e.id);
         }
@@ -307,7 +307,7 @@
       }
       return;
     }
-    const entry = (title, dotColour, text, onClick, off) => {
+    const entry = (title, dotColour, text, onClick, off, mark = null) => {
       const item = document.createElement("button");
       item.className = "legend-item legend-toggle";
       item.title = title;
@@ -315,10 +315,10 @@
         item.classList.toggle("legend-off", off);
         item.setAttribute("aria-pressed", String(!off));
       }
-      const dot = document.createElement("span");
-      dot.className = "legend-dot";
+      const dot = Object.assign(document.createElement("span"), { className: "legend-dot" });
       dot.style.background = dotColour;
-      item.append(dot, document.createTextNode(text));
+      item.dataset.ink = dotColour; // read by the key's line and an exported picture: a category's row has a mark, no dot
+      item.append(mark || dot, document.createTextNode(text));
       item.addEventListener("click", onClick);
       legend.appendChild(item);
       return item;
@@ -394,7 +394,7 @@
           else graphHiddenCategories.add(category);
           renderGraph();
         },
-        off
+        off, categoryMark(category)
       );
     }
     //: **The one kind of node the legend never named.** INBOX 183, the owner:
@@ -462,7 +462,7 @@
     if (reasoned < links.length || !links.length) {
       //: A link inside a category wears its colour (`edge._tint`), so the key's line runs through three of the map's
       //: own: a grey one read as the line between categories, which is the grey one on the map.
-      const inks = [...legend.querySelectorAll(".legend-toggle .legend-dot")].slice(0, 3).map((dot) => dot.style.background).filter(Boolean);
+      const inks = [...legend.querySelectorAll(".legend-toggle[data-ink]")].slice(0, 3).map((row) => row.dataset.ink).filter(Boolean);
       const line = swatch("link", "Link");
       if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks.map((ink, i) => `${ink} ${(100 * i) / inks.length}% ${(100 * (i + 1)) / inks.length}%`).join(", ")}) 1`;
     }

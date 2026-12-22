@@ -15,8 +15,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._design import design_text
+
 ROOT = Path(__file__).resolve().parents[1]
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 #: The glossary rows this lint holds, by the word they say.
 #: "Ask your notes" and "New note" joined on L-ui-modernisation-610: the same Notes sub-tab was "Ask your notes" on
 #: the Dashboard tile, the palette row and the tour and "Ask your notebook" in its own heading, the first steps and

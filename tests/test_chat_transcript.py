@@ -12,6 +12,7 @@ from pathlib import Path
 
 from tests._app_js import app_js_text, frontend_text
 from tests._css_paths import css_glob_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = css_glob_text()
@@ -371,7 +372,7 @@ def test_every_help_button_has_the_icon_button_corner():
         rule = css[css.index(selector) :]
         rule = rule[: rule.index("\n}")]
         assert "border-radius: var(--radius-md);" in rule and "border-radius: 50%" not in rule, selector
-    assert "Some tooltip buttons are circles" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "Some tooltip buttons are circles" in design_text()
 
 
 def test_packages_progress_stays_with_the_bundle_pressed_and_a_blocked_file_offers_install():
@@ -394,8 +395,9 @@ def test_quick_access_has_its_own_menu_on_its_title_line():
     quick access title". Measured: the ⋯ centred on the title's line (320 and
     320 px at 1440; 317 and 317 at 390), at the row's right (1424 of 1428),
     no fill at rest, holding Edit quick access and Reset quick access."""
-    dash = frontend_text("dashboard.js")
-    assert 'kebabMenu(dashCustomiseItems().filter((item) => item.group === "quick"), "Quick access options")' in dash
+    #: Its rows are here alone since 2026-12-22 (the owner: an overloaded menu); Customise held them too.
+    assert 'kebabMenu(dashQuickItems(), "Quick access options")' in frontend_text("app-features.js")
+    assert "quick access" not in _function(frontend_text("dashboard.js"), "dashCustomiseItems").lower().split("//:")[0]
 
 
 def test_a_finished_task_opens_its_log():

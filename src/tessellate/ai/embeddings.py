@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai.embeddings_pairs import cosine_similarity, derived_pairs, similar_pairs
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.core import jobs, text_memo
+from tessellate.core import first_line, jobs, text_memo
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.search import matrix_hooks
@@ -343,9 +343,11 @@ def backfill_missing(
     if not service.is_ready():
         return 0
     from tessellate.core import jobruns
+    from tessellate.entry import category_icons
 
     with jobruns.job_run("embeddings-backfill") as run:
         fixed = _backfill_missing(service, session_factory, limit, run)
+    category_icons.backfill(service, session_factory)
     return fixed
 
 
@@ -437,7 +439,6 @@ def _backfill_missing(service, session_factory, limit: int, run) -> int:  # noqa
         run.fail("Couldn't finish adding the missing search vectors. The log has the reason.")
     finally:
         session.close()
-        jobruns.stop_asked.discard("embeddings-backfill")
     return fixed
 
 
@@ -655,10 +656,10 @@ def chunk_text(content: str, start: int, end: int) -> str:
     the title is what it is about. The first chunk already starts with it.
     """
     body = content[start:end]
-    first_line = content.lstrip().split("\n", 1)[0].strip().lstrip("#").strip()
-    if start == 0 or not first_line or body.startswith(first_line):
+    named = first_line.unmarked(content)
+    if start == 0 or not named or body.startswith(named):
         return body
-    return f"{first_line[:120]}\n{body}"
+    return f"{named[:120]}\n{body}"
 
 
 def _digest(text: str) -> str:

@@ -124,7 +124,8 @@ const W = +(process.env.W || 1440);
       // no worded or other control comes between the first icon there and the end,
       // except the one filled action that closes the row.
       const actions = dock.querySelector('.dock-actions');
-      const iconsOutside = icons.filter((c) => !actions || !actions.contains(c)).map((c) => c.id || c.getAttribute('aria-label'));
+      const iconsOutside = icons.filter((c) => !(c.matches('[data-help-for]') || (actions && actions.contains(c)))) // a help '?' follows the words it explains
+        .map((c) => c.id || c.getAttribute('aria-label'));
       const segs = [...dock.querySelectorAll('.seg, .segmented-control')].filter((s) => vis(s) && !s.closest('.dock-menu-list, .doc-dock-menu-list')).map((s) => {
         const on = s.querySelector('[aria-pressed="true"], [aria-checked="true"], .active, input:checked + *, label:has(input:checked)') || s.querySelector('button');
         const off = [...s.querySelectorAll('button, label')].find((b) => b !== on);

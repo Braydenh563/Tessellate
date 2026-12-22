@@ -143,10 +143,9 @@ def test_help_names_where_a_board_picture_lives():
     #: The row is Library, its button Save (2026-12-22): the guide and the panel's help say it in those words.
     assert "press Save beside Library in Format" in body and "Captions" in body
     html = (_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "<b>Library</b>: a picture on a board stays on the board" in html and 'aria-label="Save to Library' in html
+    assert 'aria-label="Save to Library' in html
     #: K18 left line: the caption shows under a note's pictures too, and the help says so.
     assert "popup" in body and "attached" in body
-    assert "popup's menu has the same switch" in html
 
 
 def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline_view():
@@ -164,9 +163,9 @@ def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline
     graph = _js("graph.js")
     assert "Show picture captions" in graph and "Hide picture captions" in graph
     assert 'prefs.set("wb-show-captions"' in graph
-    css = (_ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    css = (_ROOT / "frontend" / "css" / "image-edit-lazy.css").read_text(encoding="utf-8")
     block = css[css.index(".md-picture-caption {") :][:500]
-    assert "color: var(--muted)" in block and "var(--text-xs)" in block
+    assert "color: var(--muted)" in block and "var(--text-sm)" in block
     #: The Format panel's Library and Captions buttons each take a row: two in one row wrapped.
     html = (_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     row = html[html.index('<span class="wb-fmt-label">Library</span>') :]

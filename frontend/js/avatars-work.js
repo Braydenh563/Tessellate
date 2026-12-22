@@ -179,6 +179,7 @@
     const now = Date.now();
     const away = now - nmb.lastInput;
     nmb.lastInput = now;
+    nmb.tempoWake();
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) return;
     if (buddy.classList.contains("nmb-drowsy")) buddy.classList.remove("nmb-drowsy");
@@ -464,11 +465,11 @@
   //: same edge, or off to a nearby perch for half a minute and back (on foot,
   //: or by a poof if far: `nameMarkBuddyGo`). Never while you type or read
   //: near it, never pinned, on an errand or with its menu open, never with
-  //: Reduce actions off, and never when switched off (What it does).
+  //: Calm or Still, and never when switched off (What it does).
   function nameMarkBuddyWander(now, decided = false) {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nmb.pinned || nmb.away || nmb.visit || nmb.perch === "errand" || nmb.act || nameMarkBuddyMenuOpen()) return false;
-    if (nameMarkBuddyActions() === "off" || nameMarkBuddyActOff("wander")) return false;
+    if (["calm", "off"].includes(nameMarkBuddyActions()) || nameMarkBuddyActOff("wander")) return false;
     if (now - (nmb.keyAt || 0) < 20000 || nmb.readingErrand) return false;
     const near = nmb.pointer && Math.hypot(nmb.pointer[0] - (nmb.x + NMB_W / 2), nmb.pointer[1] - (nmb.y + NMB_H / 2)) < 260;
     if (near && now - nmb.lastInput < 20000) return false;

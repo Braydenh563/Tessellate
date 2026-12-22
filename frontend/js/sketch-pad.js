@@ -1,41 +1,51 @@
-// sketch-pad.js: Quick sketch, a small raster paint pad (INBOX 1352, the owner 2026-10-26: "prioritise the quick
-// sketch improvements, redesign and extension ... I want to copy it to a separate repo"). Loaded on the first
-// `openSketch` (media.js) with sketch-pad.css.
+// sketch-pad.js: Quick sketch, a small paint pad (INBOX 1352, the owner 2026-10-26: "prioritise the quick sketch
+// improvements, redesign and extension ... I want to copy it to a separate repo"; again 2026-12-22: "can the quick
+// sketch feature be enhanced and redesigned somewhat and expanded a bit??"). Loaded on the first `openSketch` (media.js).
 //
 // **Self-contained on purpose.** Everything the pad needs from the app goes through the one `host` object handed to
-// `SketchPad.open` (saving as a note, the toast, the confirm dialog, preferences, the menu and help recipes, the
-// highlighter's numbers); `SKETCH_HOST_DEFAULTS` below is what it falls back to with no app, so
-// `tools/sketch-standalone/` runs it from three files. It builds its own markup into the element it is given and reads
+// `SketchPad.open` (sketch-host.js in the app); `SKETCH_HOST_DEFAULTS` below is what it falls back to with no app, so
+// `tools/sketch-standalone/` runs it on a page of its own. It builds its own markup into the element it is given and reads
 // nothing global but `window`, `document` and the host.
 //
-// The tools are the ones every paint program teaches (the PaintZ and Ongkon audit in
-// docs/roadmap/agent-remaining/paint-1026.md; ideas only, neither has a licence): a shape is drawn corner to corner,
-// Alt draws it from its centre, Shift makes it square or round and snaps a line to 45 degrees; one letter picks each
-// tool and every tooltip says which.
+// The page is a list of marks (sketch-ink.js), `S.doc`: { w, h, paper, pattern, under, ops }. It is never changed in place:
+// `change` puts a new one in its stead and keeps the old for Undo, and `render` paints what differs. This file is the
+// window, the tools and the history; sketch-colour.js is the colours, sketch-page.js the page, sketch-select.js whatever is
+// taken hold of. Each is handed the same small object, `P`.
+//
+// The tools are the ones every paint program teaches: a shape is drawn corner to corner, Alt draws it from its centre, Shift
+// makes it square or round and snaps a line to 45 degrees; one letter picks each tool and every tooltip says which.
 
 (() => {
   "use strict";
+  const parts = window.SketchParts;
+  const { ink } = parts;
+  const { RES } = ink;
 
-  //: What the pad asks of the page it lives in. Each member is optional; a missing one takes the value here, which is
-  //: enough to run with no app.
+  //: What the pad asks of the page it lives in. Each member is optional; a
+  //: missing one takes the value here, which is enough to run with no app.
   const SKETCH_HOST_DEFAULTS = {
     title: "Quick sketch",
     //: async (blob, caption) => void. Null hides Save as note.
     save: null,
-    //: What the save button and the caption say, when the host files the picture somewhere other than a new note (the
-    //: capture card adds it to the note being written).
+    //: What the save button and the caption say, when the host files the
+    //: picture somewhere other than a new note (the capture card adds it to
+    //: the note being written).
     saveLabel: "Save as note",
     saveTitle: "Save as a new note",
+    //: Null leaves the caption out, for a picture that already has one.
     captionHint: "Caption (becomes the note text)",
     //: (message, isError) => void. Null leaves the status line to say it.
     toast: null,
-    //: (message, label, run) => void: a notice with one button. Null leaves the status line to say it, without the
-    //: button.
+    //: (message, label, run) => void: a notice with one button. Null leaves
+    //: the status line to say it, without the button.
     toastAction: null,
+    //: ({ write }) => stop: the app's one resize phase (prefs.js). With none, the pad's own watch on the page does.
+    onResize: null,
     //: (message, { confirmLabel, cancelLabel }) => Promise<boolean>.
     confirm: async (message) => window.confirm(message),
-    //: { get(key, fallback), set(key, value) }. With none the settings last the visit: storage is the page's to choose
-    //: (the app's `prefs`, the standalone page's localStorage in its boot.js), never the pad's.
+    //: { get(key, fallback), set(key, value) }. With none the settings last
+    //: the visit: storage is the page's to choose (the app's `prefs`, the
+    //: standalone page's localStorage in its boot.js), never the pad's.
     prefs: {
       memo: new Map(),
       get(key, fallback) {
@@ -45,11 +55,15 @@
         this.memo.set(key, value);
       },
     },
-    //: The app hands over its own table (HIGHLIGHTER_STYLE, media.js), so the pad and the whiteboard keep one answer
-    //: to "what is a highlighter".
+    //: The app hands over its own table (HIGHLIGHTER_STYLE, media.js), so the
+    //: pad and the whiteboard keep one answer to "what is a highlighter".
     highlighter: { alpha: 0.4, widthMultiplier: 4, minWidth: 12, maxWidth: 24, blendOnLight: "multiply" },
     //: (items, label) => element. Null builds the pad's own small menu.
     menu: null,
+    //: (items, label, x, y, returnFocus) => void: a menu at a point. Null leaves the browser's own.
+    contextMenu: null,
+    //: Rows of the host's for the ⋯ menu: { label, run(sketch) }, `sketch` what `sketch()` below gives.
+    more: [],
     //: (button, panel) => void. Null toggles the panel on a press.
     wireHelp: null,
     singleKeys: () => true,
@@ -57,143 +71,36 @@
     close: null,
   };
 
-  //: The page, wide by default; `shapePage` stands it up on a tall screen.
-  let [W, H] = [960, 600];
-  const spPageShape = (width, height) => (height > width * 1.15 ? [600, 960] : [960, 600]);
-  const UNDO_DEPTH = 30;
+  //: The page can be stepped back this far, and by no more than this many bytes of pictures (a fill is one).
+  const UNDO_DEPTH = 100;
+  const UNDO_BYTES = 160e6;
   const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-  const FILL_TOLERANCE = 32;
-  const SWATCHES = [
-    ["#1f2430", "Ink"], ["#6b7280", "Grey"], ["#ffffff", "White"], ["#ef4444", "Red"],
-    ["#f97316", "Orange"], ["#eab308", "Yellow"], ["#22c55e", "Green"], ["#14b8a6", "Teal"],
-    ["#3b82f6", "Blue"], ["#6366f1", "Indigo"], ["#a855f7", "Purple"], ["#ec4899", "Pink"],
-  ];
+  //: A pencil or brush held still this long at the end of a stroke tidies it into the shape it was meant to be.
+  const HOLD_MS = 550;
+  //: Where the strip folds its colours, size and style into one panel, and where the pad is a phone's (sketch-pad.css).
+  const media = (query) => (typeof window.matchMedia === "function" ? window.matchMedia(query) : null);
+  const FOLD = media("(max-width: 819.98px), (pointer: coarse) and (max-width: 1099.98px)");
+  const PHONE = media("(max-width: 599.98px)");
 
-  //: One row per tool: its key, its name, its icon, its help line, and whether a press paints from the pointer
-  //: (`brush`) or draws a shape.
+  //: One row per tool: its key, its name, its icon, its help line, and
+  //: whether a press paints from the pointer (`brush`) or draws a shape.
   const TOOLS = [
-    { id: "select", key: "S", label: "Select", icon: "selection", group: "pick", tip: "drag a box, then drag it to move it; Delete clears it" },
-    { id: "pencil", key: "P", label: "Pencil", icon: "pencil-simple", group: "draw", brush: true, tip: "hard edge; Shift draws a straight line" },
+    { id: "select", key: "S", label: "Select", icon: "selection", group: "pick", tip: "press a mark or drag a box, then drag it, or a corner to resize; Delete removes it" },
+    { id: "picker", key: "I", label: "Dropper", icon: "eyedropper", group: "pick", tip: "takes the colour under the pointer; Alt does it with any brush" },
+    { id: "pencil", key: "P", label: "Pencil", icon: "pencil-simple", group: "draw", brush: true, tip: "hard edge; Shift draws a straight line, holding still at the end tidies the shape" },
     { id: "brush", key: "B", label: "Brush", icon: "paint-brush", group: "draw", brush: true, tip: "soft, smoothed stroke; a pen's pressure sets the width" },
     { id: "highlighter", key: "H", label: "Highlighter", icon: "highlighter", group: "draw", brush: true, tip: "one see-through band" },
-    { id: "eraser", key: "E", label: "Eraser", icon: "eraser", group: "draw", brush: true, tip: "rubs out ink, never the paper or the picture" },
+    { id: "eraser", key: "E", label: "Eraser", icon: "eraser", group: "draw", brush: true, tip: "rubs out ink, never the paper or the picture under it" },
     { id: "line", key: "L", label: "Line", icon: "line-segment", group: "shape", tip: "Shift snaps to 45 degrees, Alt draws from the middle" },
     { id: "arrow", key: "A", label: "Arrow", icon: "arrow-up-right", group: "shape", tip: "Shift snaps to 45 degrees" },
     { id: "rect", key: "R", label: "Rectangle", icon: "square", group: "shape", tip: "Shift for a square, Alt from the centre" },
     { id: "ellipse", key: "O", label: "Ellipse", icon: "circle", group: "shape", tip: "Shift for a circle, Alt from the centre" },
     { id: "polygon", key: "G", label: "Polygon", icon: "polygon", group: "shape", tip: "click each corner; double-click, Enter or the first corner closes it" },
-    { id: "text", key: "T", label: "Text", icon: "text-t", group: "mark", tip: "click and type; Enter places it, Shift+Enter a new line" },
-    { id: "fill", key: "F", label: "Fill", icon: "paint-bucket", group: "mark", tip: "fills the area under the pointer with the ink colour" },
-    { id: "picker", key: "I", label: "Colour picker", icon: "eyedropper", group: "mark", tip: "takes the colour under the pointer; Alt does it with any tool" },
+    { id: "fill", key: "F", label: "Fill", icon: "paint-bucket", group: "shape", tip: "fills the area under the pointer with the ink colour" },
+    { id: "text", key: "T", label: "Text", icon: "text-t", group: "add", tip: "click and type, or click some text to change it; Enter places it, Shift+Enter a new line" },
+    { id: "picture", key: "M", label: "Picture", icon: "image", group: "add", tip: "puts a picture on the page; paste or drop one in as well" },
   ];
   const TOOL_BY_ID = new Map(TOOLS.map((t) => [t.id, t]));
-  const SHAPES = new Set(["line", "arrow", "rect", "ellipse"]);
-
-  // --- Pure geometry (tests/test_sketch_pad.py runs these in node) ----------
-
-  //: The box a drag from (x0, y0) to (x, y) draws: corner to corner, or with Alt the press is the centre; Shift makes
-  //: the sides equal, keeping the direction of the drag so the shape grows towards the pointer.
-  function spBox(x0, y0, x, y, mods = {}) {
-    let dx = x - x0;
-    let dy = y - y0;
-    if (mods.shift) {
-      const side = Math.max(Math.abs(dx), Math.abs(dy));
-      dx = Math.sign(dx || 1) * side;
-      dy = Math.sign(dy || 1) * side;
-    }
-    if (mods.alt) return { x: x0 - Math.abs(dx), y: y0 - Math.abs(dy), w: 2 * Math.abs(dx), h: 2 * Math.abs(dy) };
-    return { x: Math.min(x0, x0 + dx), y: Math.min(y0, y0 + dy), w: Math.abs(dx), h: Math.abs(dy) };
-  }
-
-  //: The point at the same distance from (x0, y0) on the nearest multiple of 45 degrees.
-  function spSnap45(x0, y0, x, y) {
-    const step = Math.PI / 4;
-    const angle = Math.round(Math.atan2(y - y0, x - x0) / step) * step;
-    const d = Math.hypot(x - x0, y - y0);
-    return { x: x0 + Math.round(Math.cos(angle) * d * 1000) / 1000, y: y0 + Math.round(Math.sin(angle) * d * 1000) / 1000 };
-  }
-
-  //: A line's two ends: Shift snaps the far end, Alt mirrors it through the press so the press is the middle.
-  function spLineEnds(x0, y0, x, y, mods = {}) {
-    const end = mods.shift ? spSnap45(x0, y0, x, y) : { x, y };
-    const start = mods.alt ? { x: 2 * x0 - end.x, y: 2 * y0 - end.y } : { x: x0, y: y0 };
-    return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
-  }
-
-  //: An arrow's shaft and head. The shaft stops at the head's base: run to the tip, its round cap poked out past a
-  //: thick arrow's point. A head longer than the line shrinks to it, so it never reaches behind the start.
-  function spArrow(l, size) {
-    const angle = Math.atan2(l.y2 - l.y1, l.x2 - l.x1);
-    const len = Math.min(size * 3 + 8, Math.hypot(l.x2 - l.x1, l.y2 - l.y1));
-    const wing = (turn) => ({ x: l.x2 - len * Math.cos(angle + turn), y: l.y2 - len * Math.sin(angle + turn) });
-    const back = len * Math.cos(Math.PI / 6);
-    const shaft = { x1: l.x1, y1: l.y1, x2: l.x2 - back * Math.cos(angle), y2: l.y2 - back * Math.sin(angle) };
-    return { shaft, head: [{ x: l.x2, y: l.y2 }, wing(-Math.PI / 6), wing(Math.PI / 6)] };
-  }
-
-  //: The pixels a fill from (sx, sy) reaches: every 4-connected pixel whose colour is within `tol` of the seed's on
-  //: each channel, then one pixel more, so the fill tucks under an antialiased edge instead of leaving a pale seam
-  //: inside it. A scanline walk over typed arrays: a 960x600 sheet is under 20 ms.
-  function spFloodMask(data, w, h, sx, sy, tol = FILL_TOLERANCE) {
-    const mask = new Uint8Array(w * h);
-    const p0 = (sy * w + sx) * 4;
-    const seed = [data[p0], data[p0 + 1], data[p0 + 2], data[p0 + 3]];
-    const near = (i) => {
-      const p = i * 4;
-      return Math.abs(data[p] - seed[0]) <= tol && Math.abs(data[p + 1] - seed[1]) <= tol
-        && Math.abs(data[p + 2] - seed[2]) <= tol && Math.abs(data[p + 3] - seed[3]) <= tol;
-    };
-    const stack = [sx, sy];
-    while (stack.length) {
-      const y = stack.pop();
-      let x = stack.pop();
-      let i = y * w + x;
-      if (mask[i]) continue;
-      while (x > 0 && !mask[i - 1] && near(i - 1)) { x -= 1; i -= 1; }
-      spFillRun(mask, near, stack, w, h, x, y);
-    }
-    return spGrow(mask, w, h);
-  }
-
-  //: One run of a scanline fill, rightwards from (x, y), queueing the first pixel of each run above and below it.
-  function spFillRun(mask, near, stack, w, h, x, y) {
-    let up = false;
-    let down = false;
-    for (let i = y * w + x; x < w && !mask[i] && near(i); x += 1, i += 1) {
-      mask[i] = 1;
-      if (y > 0) {
-        const open = !mask[i - w] && near(i - w);
-        if (open && !up) stack.push(x, y - 1);
-        up = open;
-      }
-      if (y < h - 1) {
-        const open = !mask[i + w] && near(i + w);
-        if (open && !down) stack.push(x, y + 1);
-        down = open;
-      }
-    }
-  }
-
-  function spGrow(mask, w, h) {
-    const out = mask.slice();
-    for (let y = 0; y < h; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        const i = y * w + x;
-        if (mask[i]) continue;
-        if ((x > 0 && mask[i - 1]) || (x < w - 1 && mask[i + 1]) || (y > 0 && mask[i - w]) || (y < h - 1 && mask[i + w])) out[i] = 1;
-      }
-    }
-    return out;
-  }
-
-  function spHex(r, g, b) {
-    return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-  }
-
-  function spRgb(hex) {
-    const n = parseInt(hex.slice(1), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
 
   // --- State ------------------------------------------------------------------
 
@@ -201,11 +108,15 @@
     host: SKETCH_HOST_DEFAULTS,
     root: null,
     el: {},
+    doc: { w: 960, h: 600, paper: "#ffffff", pattern: "plain", under: null, ops: [] },
+    //: What the canvases show: the page they were sized and papered for, and the marks painted on the ink.
+    shown: { doc: null, ops: null },
     tool: "pencil",
     lastTool: "pencil",
     ink: "#1f2430",
     fill: "#3b82f6",
     well: "ink",
+    yours: [],
     size: 4,
     mode: "outline",
     zoom: 1,
@@ -216,9 +127,6 @@
     poly: null,
     sel: null,
     text: null,
-    image: null,
-    paper: "#ffffff",
-    recent: [],
     dirty: false,
     open: false,
     rect: null,
@@ -246,9 +154,10 @@
     return h("i", { class: `ph ph-${name}`, "aria-hidden": "true" });
   }
 
-  //: A square icon button of the app's ghost recipe, its name and key in the tooltip as every other tool in the app
-  //: has them. A tooltip says the name, the key, and for a tool what its modifiers do, so nothing has to be learned
-  //: from the help panel first.
+  //: A square icon button of the app's ghost recipe, its name and key in the
+  //: tooltip as every other tool in the app has them.
+  //: A tooltip says the name, the key, and for a tool what its modifiers do,
+  //: so nothing has to be learned from the help panel first.
   function iconButton(name, label, onclick, { key = "", tip = "", extra = "", data = {} } = {}) {
     const title = (key ? `${label} (${key})` : label) + (tip ? `: ${tip}` : "");
     const attrs = { type: "button", class: `ghost icon-button sp-btn ${extra}`.trim(), title, "aria-label": label, onclick };
@@ -257,11 +166,15 @@
     return h("button", attrs, icon(name));
   }
 
+  function wordButton(name, word, onclick, attrs = {}) {
+    return h("button", { type: "button", class: "ghost sp-word-btn", onclick, ...attrs }, icon(name), h("span", {}, word));
+  }
+
   function buildHead() {
     const help = buildHelp();
-    return h("div", { class: "dialog-head sp-head" },
+    return h("div", { class: "dialog-head sp-head", "data-sp": "head" },
       h("h2", { class: "dialog-head-title sp-title" }, icon("palette"), ` ${S.host.title}`),
-      h("span", { class: "dialog-head-actions sp-head-actions" },
+      h("span", { class: "dialog-head-actions sp-head-actions", "data-sp": "head-actions" },
         help.button,
         h("button", { type: "button", class: "icon-only ghost small dialog-head-btn sp-btn", "data-sp": "close", title: "Close (Esc)", "aria-label": "Close", onclick: () => requestClose() }, icon("x"))),
       help.panel);
@@ -273,20 +186,13 @@
       "data-help-for": "sketch-help", "aria-controls": "sketch-help", "aria-expanded": "false",
       title: "About the sketch pad", "aria-label": "About the sketch pad",
     }, icon("question"));
-    //: One line per area, the tools as a key and a name: each tool's own tooltip says what Shift and Alt do, and the
-    //: panel fits without scrolling (it scrolled at 548px in a 510px popover with a line each).
-    const keys = TOOLS.map((t) => h("li", {}, h("kbd", {}, t.key), ` ${t.label}`));
-    const areas = [
-      ["Tools", "pick one on the left or press its letter. A shape runs corner to corner; Alt draws it from the centre, Shift keeps it square, round or at 45 degrees."],
-      ["Colours", "the ink well colours lines, text and the bucket, the fill well the inside of shapes. A swatch sets the ringed well; X swaps them. A recent colour's small x, or Delete on it, takes it off, with an Undo; the plus saves the colour you have as a swatch again."],
-      ["Shape style", "outline, outline and fill, or fill only, for rectangles, ellipses and polygons."],
-      ["Size", "[ and ] change it; with the Text tool it is the text size."],
-      ["More", "sets the paper colour or adds a picture under the ink; Clear keeps both."],
-      ["Keys", "+ and - zoom, 0 fits, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes, Ctrl+A selects the page, Esc cancels a shape or places the text."],
-    ];
-    const panel = h("div", { class: "help-body hidden sp-help", id: "sketch-help", role: "dialog", "aria-label": "About the sketch pad" },
-      h("ul", { class: "sp-help-keys" }, keys),
-      h("ul", { class: "sp-help-areas" }, areas.map(([name, line]) => h("li", {}, h("strong", {}, name), `: ${line}`))));
+    const panel = helpCard("sketch-help", "About the sketch pad", "Draw something quickly and add it to a note.", [
+      ["Pick a tool", "Press it on the left. Point at one for its key."],
+      ["Colours", "One for lines, one for the inside of shapes."],
+      ["Straight lines", "Hold Shift while you draw."],
+      ["On a picture", "Add one under More."],
+    ], "quick-sketch#Tools");
+    panel.classList.add("sp-help");
     return { button, panel };
   }
 
@@ -305,93 +211,23 @@
     return rail;
   }
 
-  //: The two wells stay on the bar at every width. Below 820 (the 44px touch floor) the palette, the size and the
-  //: shape style fold into one popover under "Colour, size and style", so a phone's page is over half the screen (it
-  //: was 34%, the controls taking 555 of 844px); wider, the popover is `display: contents` and its groups sit on the
-  //: bar.
-  function buildColours() {
-    const wells = h("div", { class: "sp-group sp-colours sp-wells", role: "group", "aria-label": "Colours", "data-sp": "wells", "data-rove": "" },
-      h("button", { type: "button", class: "sp-well sp-well-ink active", "data-sp": "well-ink", title: "Ink colour", "aria-description": "Ink colour: lines, text, fill and outlines", "aria-label": "Ink colour", "aria-pressed": "true", onclick: () => setWell("ink") }),
-      h("button", { type: "button", class: "sp-well sp-well-fill", "data-sp": "well-fill", title: "Fill colour: the inside of shapes", "aria-label": "Fill colour", "aria-pressed": "false", onclick: () => setWell("fill") }),
-      iconButton("arrows-left-right", "Swap ink and fill", swapColours, { key: "X", extra: "sp-swap", data: { sp: "swap" } }),
-      iconButton("sliders-horizontal", "Colour, size and style", () => toggleStyle(), { extra: "sp-style-toggle", data: { sp: "style-toggle" } }));
-    const swatches = h("div", { class: "sp-swatches", role: "group", "aria-label": "Palette", "data-sp": "swatches" },
-      SWATCHES.map(([hex, name]) => swatch(hex, name)));
-    const recent = h("div", { class: "sp-swatches sp-recent", role: "group", "aria-label": "Recent colours", "data-sp": "recent", onkeydown: forgetRecentKey });
-    const custom = h("label", { class: "sp-custom", title: "Pick any colour" },
-      h("span", { class: "sp-visually-hidden" }, "Pick any colour"),
-      h("input", { type: "color", "data-sp": "custom", value: S.ink, oninput: (e) => setColour(e.target.value), onchange: (e) => rememberColour(e.target.value) }),
-      icon("eyedropper"));
-    //: The current colour, kept as a swatch again (the owner, 2026-10-29: a removed swatch was "hard to resave"): a
-    //: plus that is live while the colour is not already one of the swatches, and says why when it is not.
-    const keep = h("button", { type: "button", class: "ghost icon-button sp-keep", "data-sp": "keep", title: "Save colour", "aria-label": "Save colour", "aria-disabled": "true", onclick: keepColour }, icon("plus"));
-    const palette = h("div", { class: "sp-group sp-palette", role: "group", "aria-label": "Palette and any colour", "data-sp": "palette", "data-rove": "" }, swatches, recent, custom, keep);
-    return [wells, h("div", { class: "sp-style", id: "sp-style", "data-sp": "style" }, palette, buildStroke())];
-  }
-
-  //: The popover's own open and close; at 820 and wider it never opens, as its button is not shown there.
-  function toggleStyle(force) {
-    const pop = S.el.style;
-    const open = force ?? !pop.classList.contains("open");
-    pop.classList.toggle("open", open);
-    S.el.styleToggle.setAttribute("aria-expanded", String(open));
-    if (open) refreshRove();
-    return open;
-  }
-
-  function closeStyle() {
-    if (!S.el.style?.classList.contains("open")) return false;
-    const inside = S.el.style.contains(document.activeElement);
-    toggleStyle(false);
-    if (inside) S.el.styleToggle.focus();
-    return true;
-  }
-
-  //: Swap sits between the wells on the bar and leads the palette in the popover, where the bar has no room for an
-  //: eighth button.
-  function placeSwap() {
-    const narrow = NARROW?.matches;
-    if (narrow && S.el.swap.parentElement !== S.el.palette) S.el.palette.prepend(S.el.swap);
-    if (!narrow && S.el.swap.parentElement !== S.el.wells) S.el.wellFill.after(S.el.swap);
-    if (!narrow) toggleStyle(false);
-    refreshRove();
-  }
-
-  function swatch(hex, name) {
-    const b = h("button", { type: "button", class: "sp-swatch", title: name, "aria-label": name, "aria-pressed": "false", "data-colour": hex, onclick: () => setColour(hex) });
-    b.style.background = hex;
-    return b;
-  }
-
-  function buildStroke() {
-    const size = h("label", { class: "sp-size", title: "Size ([ and ])", "data-sp": "size-field" },
-      h("span", { class: "sp-visually-hidden", "data-sp": "size-label" }, "Size"),
-      h("input", { type: "range", min: "1", max: "48", value: String(S.size), "data-sp": "size", "aria-keyshortcuts": "[ ]", oninput: (e) => setSize(Number(e.target.value)) }),
-      h("output", { class: "sp-size-value", "data-sp": "size-value" }, String(S.size)));
-    const modes = h("div", { class: "sp-modes", role: "group", "aria-label": "Shape style", "data-rove": "" },
-      iconButton("square", "Outline only", () => setMode("outline"), { extra: "sp-mode", data: { mode: "outline" } }),
-      iconButton("square-half", "Outline and fill", () => setMode("both"), { extra: "sp-mode", data: { mode: "both" } }),
-      iconButton("square", "Fill only", () => setMode("fill"), { extra: "sp-mode", data: { mode: "fill" } }));
-    return h("div", { class: "sp-group sp-stroke" }, size, modes);
-  }
-
+  //: Clear is the bin and Download the foot's button: the menu holds only what has no button of its own.
   function buildActions() {
-    //: Clear is the bar's bin and Download the foot's button: the menu holds only what has no button of its own.
     const items = [
-      { label: "Add a picture under the ink", run: () => S.el.image.click() },
-      { label: "Paper colour", run: () => (S.el.paper.showPicker ? S.el.paper.showPicker() : S.el.paper.click()) },
-    ];
-    const menu = S.host.menu ? S.host.menu(items.map((i) => ({ ...i, title: i.label })), "More for this sketch") : fallbackMenu(items);
-    return h("div", { class: "dock-actions sp-group sp-actions", role: "group", "aria-label": "The sheet", "data-rove": "" },
+      { label: "Copy as a picture", run: copyPicture },
+      ...S.host.more.map((item) => ({ ...item, run: () => item.run(sketch()) })),
+    ].map((item) => ({ ...item, title: item.label }));
+    const menu = S.host.menu ? S.host.menu(items, "More for this sketch") : fallbackMenu(items);
+    return h("div", { class: "dock-actions sp-group sp-actions", role: "group", "aria-label": "The sketch", "data-rove": "" },
+      iconButton("sliders-horizontal", "Colours, size and style", () => pop.toggle(S.el.styleToggle, S.el.style), { extra: "sp-style-toggle", data: { sp: "style-toggle" } }),
       iconButton("arrow-counter-clockwise", "Undo", undo, { key: "Ctrl+Z", data: { sp: "undo" } }),
       iconButton("arrow-clockwise", "Redo", redo, { key: "Ctrl+Shift+Z", data: { sp: "redo" } }),
       iconButton("trash", "Clear the ink", clearInk, { data: { sp: "clear" } }),
-      menu,
-      h("input", { type: "file", accept: "image/png, image/jpeg, image/gif, image/webp", class: "sp-hidden", "data-sp": "image", "aria-label": "Choose a picture to draw over", onchange: onImagePicked }),
-      h("input", { type: "color", class: "sp-picker-anchor", tabindex: "-1", "data-sp": "paper", "aria-label": "Paper colour", value: S.paper, oninput: (e) => setPaper(e.target.value), onchange: (e) => S.host.prefs.set("paper", e.target.value) }));
+      menu);
   }
 
-  //: The menu the pad draws when the page gives it none: a button, a list, Escape and an outside press close it.
+  //: The menu the pad draws when the page gives it none: a button, a list,
+  //: Escape and an outside press close it.
   function fallbackMenu(items) {
     const list = h("div", { class: "sp-menu hidden", role: "menu" },
       items.map((item) => h("button", { type: "button", role: "menuitem", class: `sp-menu-row${item.danger ? " danger" : ""}`, onclick: () => { list.classList.add("hidden"); item.run(); } }, item.label)));
@@ -426,8 +262,9 @@
     return h("span", { class: "sp-menu-wrap" }, opener, list);
   }
 
-  //: Right-aligned to its button, then moved back inside the window: on a phone the button is not at the right edge
-  //: and the menu ran 7px off the left.
+  //: Right-aligned to its button, then moved back inside the window: on a
+  //: phone the button is not at the right edge and the menu ran 7px off
+  //: the left.
   function clampMenu(list) {
     list.style.transform = "";
     const r = list.getBoundingClientRect();
@@ -437,69 +274,160 @@
   }
 
   function buildStage() {
-    const paper = h("canvas", { class: "sp-layer sp-paper", width: W, height: H, "data-sp": "paper-canvas", "aria-hidden": "true" });
-    const ink = h("canvas", { class: "sp-layer sp-ink", width: W, height: H, "data-sp": "ink-canvas", "aria-label": "Drawing area, the page you sketch on", role: "img" });
-    const preview = h("canvas", { class: "sp-layer sp-preview", width: W, height: H, "data-sp": "preview", "aria-hidden": "true" });
+    const layer = (name, attrs) => h("canvas", { class: name, ...attrs });
+    const paper = layer("sp-layer sp-paper", { "data-sp": "paper-canvas", "aria-hidden": "true" });
+    const inkLayer = layer("sp-layer sp-ink", { "data-sp": "ink-canvas", role: "img", "aria-label": "Drawing area, the page you sketch on" });
+    const preview = layer("sp-layer sp-preview", { "data-sp": "preview", "aria-hidden": "true" });
     const ring = h("div", { class: "sp-ring hidden", "data-sp": "ring", "aria-hidden": "true" });
-    const stage = h("div", { class: "sp-stage", "data-sp": "stage" }, paper, ink, preview, ring);
+    const stage = h("div", { class: "sp-stage", "data-sp": "stage" }, paper, inkLayer, preview, ring);
     for (const [type, fn] of [["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onCancelPointer], ["pointerleave", onLeave], ["dblclick", onDouble]]) {
       stage.addEventListener(type, fn);
     }
-    //: A Tab stop, so a zoomed page scrolls from the keyboard, and where the focus starts: on the page, not on a tool
-    //: a Space would press.
-    const viewport = h("div", { class: "sp-viewport", "data-sp": "viewport", tabindex: "0", role: "group", "aria-label": "Page", onwheel: onWheel, onscroll: () => { S.rect = null; } }, stage);
-    return viewport;
+    //: A Tab stop, so a zoomed page scrolls from the keyboard, and where the
+    //: focus starts: on the page, not on a tool a Space would press.
+    return h("div", { class: "sp-viewport", "data-sp": "viewport", tabindex: "0", role: "group", "aria-label": "Page", onwheel: onWheel, onscroll: () => { S.rect = null; }, ondragover: onDragOver, ondrop: onDrop }, stage);
   }
 
-  function buildStatus() {
-    return h("div", { class: "sp-status", "data-sp": "status-bar" },
-      h("span", { class: "sp-readout", "data-sp": "pos", title: "Pointer position" }),
-      h("span", { class: "sp-readout", "data-sp": "box", title: "Size of the shape or selection" }),
-      h("span", { class: "sp-readout sp-dim", "data-sp": "dims", title: "Page size" }, `${W} × ${H} px`),
-      //: The pad's messages live in the status row, which has a fixed height: in the foot a message (an offline save)
-      //: rewrapped the foot and moved the page.
-      h("span", { class: "status sp-message", role: "status", "data-sp": "message" }),
-      h("span", { class: "sp-zoom", role: "group", "aria-label": "Zoom", "data-rove": "" },
-        iconButton("magnifying-glass-minus", "Zoom out", () => stepZoom(-1), { key: "-" }),
-        h("button", { type: "button", class: "ghost sp-zoom-value", "data-sp": "zoom", title: "Fit the page (0); press again for 100%", "aria-label": "Zoom 100%, fit the page", onclick: toggleFit }, "100%"),
-        iconButton("magnifying-glass-plus", "Zoom in", () => stepZoom(1), { key: "+" })));
-  }
-
+  //: One row: what it will be called, what the pad has to say, where the pointer is, the page, the zoom, and the two ways
+  //: out. They were three rows, and took a tenth of the window from the page.
   function buildFoot() {
     const saving = typeof S.host.save === "function";
     return h("div", { class: "sp-foot", "data-sp": "foot" },
-      saving ? h("input", { type: "text", maxlength: "200", class: "sp-caption", "data-sp": "caption", placeholder: S.host.captionHint, "aria-label": "Caption for this sketch" }) : null,
-      h("button", { type: "button", class: `${saving ? "ghost" : ""} sp-download`.trim(), "data-sp": "download", title: "Download PNG", "aria-label": "Download PNG", onclick: downloadPng }, icon("download-simple"), h("span", { class: "sp-download-label" }, "Download PNG")),
-      saving ? h("button", { type: "button", class: "sp-save", "data-sp": "save", "aria-disabled": "true", title: "Draw something first", onclick: saveNote }, S.host.saveLabel) : null);
+      saving && S.host.captionHint ? h("input", { type: "text", maxlength: "200", class: "sp-caption", "data-sp": "caption", placeholder: S.host.captionHint, "aria-label": "Caption for this sketch" }) : null,
+      h("span", { class: "status sp-message", role: "status", "data-sp": "message" }),
+      h("span", { class: "sp-readout", "data-sp": "readout", "aria-hidden": "true" }),
+      page.buildButton(),
+      h("span", { class: "sp-zoom", role: "group", "aria-label": "Zoom", "data-sp": "zoom-group", "data-rove": "" },
+        iconButton("magnifying-glass-minus", "Zoom out", () => stepZoom(-1), { key: "-" }),
+        h("span", { class: "sp-zoom-value", "data-sp": "zoom" }),
+        iconButton("magnifying-glass-plus", "Zoom in", () => stepZoom(1), { key: "+" })),
+      wordButton("download-simple", "Download", downloadPng, { class: `${saving ? "ghost" : ""} sp-word-btn sp-download`.trim(), "data-sp": "download", title: "Download PNG", "aria-label": "Download PNG" }),
+      saving ? h("button", { type: "button", class: "sp-word-btn sp-save", "data-sp": "save", "aria-disabled": "true", title: "Draw something first", onclick: saveNote }, S.host.saveLabel) : null);
   }
+
+  let colour = null;
+  let page = null;
+  let select = null;
 
   function build(root) {
     root.replaceChildren();
     root.classList.add("sp-root");
-    const bar = h("div", { class: "dock sp-bar", "data-dock-name": "sketch", role: "toolbar", "aria-label": "Colour, size and sheet" },
-      buildColours(), buildActions());
-    const body = h("div", { class: "sp-body" }, buildTools(), buildStage());
-    root.append(buildHead(), bar, body, buildStatus(), buildFoot());
+    colour = parts.colour(P);
+    page = parts.page(P);
+    select = parts.select(P);
+    const bar = h("div", { class: "dock sp-bar", "data-dock-name": "sketch", role: "toolbar", "aria-label": "Colours, size and the sketch", "data-sp": "bar" },
+      colour.buildWells(),
+      h("div", { class: "sp-style", id: "sp-style", "data-sp": "style" }, colour.buildPalette(), colour.buildStroke()),
+      buildActions());
+    const file = h("input", { type: "file", accept: "image/png, image/jpeg, image/gif, image/webp", class: "sp-hidden", "data-sp": "picture-file", "aria-label": "Choose a picture to put on the page", onchange: onPicture });
+    root.append(buildHead(), bar, h("div", { class: "sp-body", "data-sp": "body" }, buildTools(), buildStage()), buildFoot(), colour.buildPicker(), page.buildPanel(), file);
     S.el = {};
+    S.zoomField = null;
     for (const node of root.querySelectorAll("[data-sp]")) S.el[camel(node.dataset.sp)] = node;
     S.el.inkCtx = S.el.inkCanvas.getContext("2d", { willReadFrequently: true });
     S.el.previewCtx = S.el.preview.getContext("2d");
     S.el.paperCtx = S.el.paperCanvas.getContext("2d");
-    S.el.text = null;
+    S.shown = { doc: null, ops: null };
+    for (const [opener, panel] of [[S.el.add, S.el.picker], [S.el.page, S.el.pagePanel], [S.el.styleToggle, S.el.style]]) opener.setAttribute("aria-controls", panel.id);
     wireHelp();
     root.addEventListener("focusin", onRoveFocus);
-    S.el.styleToggle.setAttribute("aria-controls", "sp-style");
-    placeSwap();
+    S.unresize?.();
+    S.unresize = S.host.onResize?.({
+      write: () => {
+        S.rect = null;
+        if (!viewportWatch && S.open && S.fitted) fit();
+      },
+    });
+    arrange();
   }
 
   function camel(name) {
     return name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   }
 
+  //: Where things sit. Wide: the strip over the page, the tools down its side. A phone: the page first and the tools, the
+  //: strip and the ways out under it, where a thumb is, with the zoom and the page's button up in the head. The nodes move,
+  //: not just their picture, so Tab goes the way the eye does.
+  function arrange() {
+    const { head, bar, body, rail, foot, viewport, zoomGroup, headActions, style, wells, swap } = S.el;
+    pop.closeAll();
+    const [phone, fold] = [Boolean(PHONE?.matches), Boolean(FOLD?.matches)];
+    S.root.classList.toggle("sp-phone", phone);
+    S.root.classList.toggle("sp-fold", fold);
+    if (phone) {
+      head.after(body);
+      body.after(rail, bar, foot);
+      headActions.prepend(S.el.page, zoomGroup);
+      headActions.before(S.el.message);
+    } else {
+      head.after(bar, body, foot);
+      viewport.before(rail);
+      S.el.download.before(S.el.message, S.el.readout, S.el.page, zoomGroup);
+    }
+    //: The panel's colours are said with the wells: the swap goes with whichever row has room for it.
+    (fold ? style : wells).append(swap);
+    style.classList.toggle("sp-pop", fold);
+    for (const [name, value] of [["role", "dialog"], ["aria-label", "Colours, size and style"]]) (fold ? style.setAttribute(name, value) : style.removeAttribute(name));
+    if (S.el.caption) S.el.caption.placeholder = phone ? "Caption" : S.host.captionHint;
+    rail.setAttribute("aria-orientation", phone ? "horizontal" : "vertical");
+    refreshRove();
+  }
+
+  // --- Panels -----------------------------------------------------------------------------
+
+  //: The pad's own panels (the picker, the page, and on a narrow window the colours): one way to open, place and close.
+  //: One at a time, but a panel's own button may open another over it. Escape closes the top one and gives its button the
+  //: focus back; a press anywhere else closes them and draws nothing.
+  const pop = {
+    stack: [],
+    toggle(opener, panel, first = null) {
+      const was = pop.stack.some((p) => p.panel === panel);
+      while (pop.stack.length && !pop.stack.at(-1).panel.contains(opener)) pop.close();
+      if (was) return;
+      pop.stack.push({ opener, panel });
+      panel.classList.add("open");
+      opener.setAttribute("aria-expanded", "true");
+      if (panel === S.el.picker) colour.sync();
+      pop.place();
+      refreshRove();
+      (first || panel.querySelector("button.active, button[tabindex='0'], button"))?.focus({ preventScroll: true });
+    },
+    //: Under its button, or over it where there is no room under; always inside the pad.
+    place() {
+      const r = S.root.getBoundingClientRect();
+      for (const { opener, panel } of pop.stack) {
+        const o = opener.getBoundingClientRect();
+        const [w, height, gap] = [panel.offsetWidth, panel.offsetHeight, 6];
+        const [below, above] = [o.bottom - r.top + gap, o.top - r.top - gap - height];
+        panel.style.left = `${Math.max(gap, Math.min(o.left - r.left, r.width - w - gap))}px`;
+        panel.style.top = `${below + height <= r.height - gap ? below : Math.max(gap, above)}px`;
+      }
+    },
+    close(focus = false) {
+      const top = pop.stack.pop();
+      if (!top) return false;
+      const inside = top.panel.contains(document.activeElement);
+      top.panel.classList.remove("open");
+      top.opener.setAttribute("aria-expanded", "false");
+      if (focus || inside) (top.opener.getClientRects().length ? top.opener : S.el.viewport).focus({ preventScroll: true });
+      return true;
+    },
+    closeAll() {
+      while (pop.close());
+    },
+    outside(e) {
+      if (!pop.stack.length || e.target.closest?.("[role='menu'], .action-menu")) return;
+      const on = pop.stack.some((p) => p.opener.contains(e.target) || p.panel.contains(e.target));
+      while (pop.stack.length && !pop.stack.at(-1).panel.contains(e.target) && !pop.stack.at(-1).opener.contains(e.target)) pop.close();
+      if (!on && S.el.stage.contains(e.target)) S.swallow = true;
+    },
+  };
+
   // --- One Tab stop per group ---------------------------------------------------------
 
-  //: The rail and each bar group are one Tab stop (roving tabindex, the APG toolbar pattern): the arrows walk the
-  //: group, Home and End go to its ends. Tab crossed 45 stops before; the slider keeps its own arrows.
+  //: The rail and each bar group are one Tab stop (roving tabindex, the APG
+  //: toolbar pattern): the arrows walk the group, Home and End go to its
+  //: ends. Tab crossed 45 stops before; the slider keeps its own arrows.
   function roveItems(group) {
     return [...group.querySelectorAll("button:not(.sp-unpick), input[type=color]")].filter((el) => el.closest("[data-rove]") === group
       && !el.closest("[role=menu], .action-menu") && el.getClientRects().length);
@@ -560,9 +488,17 @@
   function setTool(id) {
     if (!TOOL_BY_ID.has(id)) return;
     commitText();
-    if (id !== "select") commitSelection();
     cancelPolygon();
-    if (id !== "picker") S.lastTool = id;
+    //: A picture is one press, not a way of drawing: the tool in hand stays.
+    if (id === "picture") {
+      S.el.pictureFile.click();
+      return;
+    }
+    if (id !== "select") select.land();
+    if (id !== "picker") {
+      S.lastTool = id;
+      S.keepPicked = false;
+    }
     S.tool = id;
     for (const b of S.root.querySelectorAll(".sp-tool")) {
       const on = b.dataset.tool === id;
@@ -582,114 +518,15 @@
     S.el.sizeField.title = `${name} ([ and ])`;
   }
 
-  function setWell(which) {
-    S.well = which;
-    S.el.wellInk.classList.toggle("active", which === "ink");
-    S.el.wellFill.classList.toggle("active", which === "fill");
-    S.el.wellInk.setAttribute("aria-pressed", String(which === "ink"));
-    S.el.wellFill.setAttribute("aria-pressed", String(which === "fill"));
-    S.el.custom.value = which === "ink" ? S.ink : S.fill;
-  }
-
-  function setColour(hex) {
-    if (S.well === "fill") S.fill = hex;
-    else S.ink = hex;
-    paintWells();
-    if (S.text) S.text.input.style.color = S.ink;
-  }
-
-  function paintWells() {
-    S.el.wellInk.style.background = S.ink;
-    S.el.wellFill.style.background = S.fill;
-    S.el.wellInk.title = `Ink colour ${S.ink}`;
-    S.el.wellFill.title = `Fill colour ${S.fill}: the inside of shapes`;
-    const current = (S.well === "fill" ? S.fill : S.ink).toLowerCase();
-    for (const b of S.root.querySelectorAll(".sp-swatch")) {
-      const on = b.dataset.colour.toLowerCase() === current;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", String(on));
-    }
-    S.host.prefs.set("colours", { ink: S.ink, fill: S.fill });
-    paintKeep(current);
-  }
-
-  //: Save colour is live only for a colour that is not a swatch already.
-  function paintKeep(current) {
-    if (!S.el.keep) return;
-    const known = SWATCHES.some(([c]) => c.toLowerCase() === current) || S.recent.some((c) => c.toLowerCase() === current);
-    S.el.keep.setAttribute("aria-disabled", String(known));
-    S.el.keep.title = known ? "Already a swatch" : `Save colour ${current}`;
-  }
-
-  function keepColour() {
-    const current = (S.well === "fill" ? S.fill : S.ink).toLowerCase();
-    if (S.el.keep.getAttribute("aria-disabled") === "true") return say("This colour is already a swatch.");
-    rememberColour(current);
-    say(`Saved ${current} as a swatch.`);
-  }
-
-  function swapColours() {
-    [S.ink, S.fill] = [S.fill, S.ink];
-    paintWells();
-    S.el.custom.value = S.well === "ink" ? S.ink : S.fill;
-  }
-
-  //: The last six picked with the colour well, newest first, kept between
-  //: visits: a colour matched by eye is the one you come back for.
-  function rememberColour(hex) {
-    if (SWATCHES.some(([c]) => c === hex)) return;
-    S.recent = [hex, ...S.recent.filter((c) => c !== hex)].slice(0, 6);
-    S.host.prefs.set("recent", S.recent);
-    paintRecent();
-  }
-
-  //: A colour added by eye can be taken off again (the owner, 2026-10-29):
-  //: the x sits beside the swatch, never inside it (a button in a button),
-  //: and stays out of the arrow rove; Delete on the swatch is the key way.
-  //: Taking one off says so with an Undo, since a press on a 16px x is easy to
-  //: land by accident; the colour goes back where it was.
-  function forgetColour(hex) {
-    const at = Math.max(0, S.recent.indexOf(hex));
-    S.recent = S.recent.filter((c) => c !== hex);
-    S.host.prefs.set("recent", S.recent);
-    paintRecent();
-    const restore = () => {
-      if (S.recent.includes(hex)) return;
-      S.recent = [...S.recent.slice(0, at), hex, ...S.recent.slice(at)].slice(0, 6);
-      S.host.prefs.set("recent", S.recent);
-      paintRecent();
-    };
-    if (S.host.toastAction) S.host.toastAction(`Removed ${hex} from the recent colours.`, "Undo", restore);
-    else say(`Removed ${hex}. Save colour puts it back.`);
-  }
-
-  function forgetRecentKey(e) {
-    const hex = e.target.closest?.(".sp-swatch")?.dataset.colour;
-    if (!hex || (e.key !== "Delete" && e.key !== "Backspace")) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const i = S.recent.indexOf(hex);
-    forgetColour(hex);
-    const next = S.el.recent.querySelectorAll(".sp-swatch")[Math.min(i, S.recent.length - 1)];
-    (next || S.root.querySelector('[data-sp="custom"]'))?.focus();
-  }
-
-  function paintRecent() {
-    S.el.recent.replaceChildren(...S.recent.map((hex) => h("span", { class: "sp-recent-item" },
-      swatch(hex, `Recent ${hex}, Delete removes it`),
-      h("button", { type: "button", class: "sp-unpick", tabindex: "-1", title: "Remove this colour", "aria-label": `Remove ${hex}`,
-        onclick: (e) => { e.stopPropagation(); forgetColour(hex); } }, icon("x")))));
-    S.el.recent.classList.toggle("sp-hidden", S.recent.length === 0);
-    paintWells();
-    refreshRove();
-  }
-
   function setSize(n) {
     S.size = Math.max(1, Math.min(48, Math.round(n)));
     S.el.size.value = String(S.size);
     S.el.sizeValue.textContent = String(S.size);
     window.valueField?.refresh(S.root);
-    if (S.text) S.text.input.style.fontSize = `${textPx() * S.zoom}px`;
+    if (S.text) {
+      S.text.s = textPx();
+      placeText();
+    }
   }
 
   function setMode(mode) {
@@ -701,91 +538,159 @@
     }
   }
 
-  function setPaper(hex) {
-    S.paper = hex;
-    drawPaper();
-    setDirty(true);
+  // --- Pictures ---------------------------------------------------------------------------
+
+  function canvas(width, height) {
+    const c = document.createElement("canvas");
+    c.width = Math.round(width);
+    c.height = Math.round(height);
+    return c;
   }
 
-  function drawPaper() {
-    const ctx = S.el.paperCtx;
-    ctx.fillStyle = S.paper;
-    ctx.fillRect(0, 0, W, H);
-    const img = S.image;
-    if (!img) return;
-    const scale = Math.min(W / img.width, H / img.height);
-    const w = img.width * scale;
-    const hh = img.height * scale;
-    ctx.drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
+  //: A picture from a file or a stored page, as a canvas no larger than a page can show.
+  async function load(source) {
+    const blob = typeof source === "string" ? spBlob(source) : source;
+    const img = await createImageBitmap(blob);
+    const k = Math.min(1, 2400 / Math.max(img.width, img.height));
+    const c = canvas(Math.max(1, img.width * k), Math.max(1, img.height * k));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    img.close?.();
+    return c;
   }
 
-  //: Only ever a clean page: resizing a canvas clears it.
-  function shapePage(width, height) {
-    const [w, h] = spPageShape(width, height);
-    if (w === W) return false;
-    [W, H] = [w, h];
-    for (const canvas of [S.el.paperCanvas, S.el.inkCanvas, S.el.preview]) Object.assign(canvas, { width: W, height: H });
-    S.el.dims.textContent = `${W} × ${H} px`;
-    return true;
+  function spBlob(url) {
+    const raw = window.atob(url.slice(url.indexOf(",") + 1));
+    return new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))], { type: "image/png" });
   }
 
-  async function setImage(file) {
+  async function withPicture(file, use) {
     if (!file) return;
     try {
-      S.image = await createImageBitmap(file);
-      //: A picture under a page with nothing on it brings its own shape.
-      const turned = !S.undo.length && !S.dirty && shapePage(S.image.width, S.image.height);
-      drawPaper();
-      if (turned) fit();
-      setDirty(true);
-      say("");
+      use(await load(file));
     } catch {
-      say("Couldn't load that picture.");
+      say("Couldn't load that picture.", true);
     }
   }
 
-  function onImagePicked(e) {
+  //: Under the ink: what the ink is drawn over and the eraser never touches.
+  const setImage = (file) => withPicture(file, (under) => change({ under }));
+  const addPicture = (file) => withPicture(file, (src) => select.picture(src));
+
+  function onPicture(e) {
     const file = e.target.files[0];
     e.target.value = "";
-    setImage(file);
+    addPicture(file);
+  }
+
+  function onDragOver(e) {
+    if (![...(e.dataTransfer?.items || [])].some((i) => i.kind === "file")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "copy";
+  }
+
+  function onDrop(e) {
+    const file = [...(e.dataTransfer?.files || [])].find((f) => f.type.startsWith("image/"));
+    e.preventDefault();
+    e.stopPropagation();
+    if (file) addPicture(file);
+    else say("Only a picture can go on the page.");
+  }
+
+  // --- The page and its canvases --------------------------------------------------------------
+
+  function env() {
+    return { getStroke: S.host.getStroke, highlighter: S.host.highlighter, font: S.font, page: S.doc, canvas };
+  }
+
+  //: Paints what the page and the canvases differ by: a new mark is one more stroke of paint, anything else the page again.
+  function render() {
+    const { doc, shown } = S;
+    const was = shown.doc;
+    if (!was || was.w !== doc.w || was.h !== doc.h) {
+      for (const c of [S.el.paperCanvas, S.el.inkCanvas, S.el.preview]) {
+        c.width = doc.w * RES;
+        c.height = doc.h * RES;
+        c.getContext("2d").setTransform(RES, 0, 0, RES, 0, 0);
+      }
+      shown.ops = null;
+      shown.doc = null;
+      fit();
+    }
+    if (!shown.doc || ["paper", "pattern", "under"].some((key) => was[key] !== doc[key])) page.paint(S.el.paperCtx, doc);
+    shown.doc = doc;
+    paintInk(doc.ops);
+    page.show();
+  }
+
+  function paintInk(ops) {
+    const old = S.shown.ops;
+    const more = old && old.length <= ops.length && old.every((op, i) => op === ops[i]);
+    if (!more) S.el.inkCtx.clearRect(0, 0, S.doc.w, S.doc.h);
+    for (const op of more ? ops.slice(old.length) : ops) ink.paint(S.el.inkCtx, op, env());
+    S.shown.ops = ops;
+  }
+
+  function clearPreview() {
+    S.el.previewCtx.clearRect(0, 0, S.doc.w, S.doc.h);
+  }
+
+  //: The mark being drawn, on the layer over the ink: whole each time, so a highlighter is one band at one strength and
+  //: Escape has nothing to take back.
+  function hand(op) {
+    clearPreview();
+    ink.paint(S.el.previewCtx, op, env());
   }
 
   // --- Zoom -------------------------------------------------------------------------
 
-  function applyZoom(z, anchor = null) {
-    const vp = S.el.viewport;
-    const before = anchor ? { x: (vp.scrollLeft + anchor.x) / S.zoom, y: (vp.scrollTop + anchor.y) / S.zoom } : null;
-    S.zoom = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length - 1], z));
-    S.el.stage.style.width = `${Math.round(W * S.zoom)}px`;
-    S.el.stage.style.height = `${Math.round(H * S.zoom)}px`;
-    const pct = `${Math.round(S.zoom * 100)}%`;
-    S.el.zoom.textContent = pct;
-    //: Its name says what it shows and what a press does (it read "100%").
-    S.el.zoom.setAttribute("aria-label", `Zoom ${pct}, ${S.fitted && Math.abs(S.zoom - 1) > 0.01 ? "show at 100%" : "fit the page"}`);
-    S.rect = null;
-    if (before) {
-      vp.scrollLeft = before.x * S.zoom - anchor.x;
-      vp.scrollTop = before.y * S.zoom - anchor.y;
-    }
-    placeText();
+  //: The level is the app's one number field (value-field.js): typed, or picked from its list (the owner, 2026-12-22:
+  //: "cant type a number or select from more zoom numbers").
+  function zoomField() {
+    return (S.zoomField ||= valueField(S.el.zoom, {
+      value: 100,
+      min: ZOOMS[0] * 100,
+      max: ZOOMS.at(-1) * 100,
+      label: "Zoom percent",
+      format: (v) => `${Math.round(v)}%`,
+      presets: [...ZOOMS.map((z) => Math.round(z * 100)), { label: "Fit the page", run: fit }],
+      onCommit: (v) => {
+        S.fitted = false;
+        applyZoom(v / 100);
+      },
+    }));
   }
 
+  //: `anchor` is a point of the window ({ x, y }): what is under it stays under it.
+  function applyZoom(z, anchor = null) {
+    const vp = S.el.viewport;
+    const was = S.zoom;
+    const from = anchor ? S.el.stage.getBoundingClientRect() : null;
+    S.zoom = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length - 1], z));
+    S.el.stage.style.width = `${Math.round(S.doc.w * S.zoom)}px`;
+    S.el.stage.style.height = `${Math.round(S.doc.h * S.zoom)}px`;
+    zoomField().set(Math.round(S.zoom * 100));
+    S.rect = null;
+    if (from) {
+      const to = S.el.stage.getBoundingClientRect();
+      vp.scrollLeft += to.left + ((anchor.x - from.left) / was) * S.zoom - anchor.x;
+      vp.scrollTop += to.top + ((anchor.y - from.top) / was) * S.zoom - anchor.y;
+    }
+    placeText();
+    if (S.sel) select.draw();
+  }
+
+  //: As large as the room allows, twice its size at most.
   function fitZoom() {
     const vp = S.el.viewport;
-    const room = Math.min((vp.clientWidth - 16) / W, (vp.clientHeight - 16) / H);
-    return Math.max(ZOOMS[0], Math.min(1, room || 1));
+    const pad = parseFloat(getComputedStyle(vp).paddingLeft) * 2 || 0;
+    const room = Math.min((vp.clientWidth - pad) / S.doc.w, (vp.clientHeight - pad) / S.doc.h);
+    return Math.max(ZOOMS[0], Math.min(2, room > 0 ? room : 1));
   }
 
   function fit() {
     S.fitted = true;
     applyZoom(fitZoom());
-  }
-
-  function toggleFit() {
-    if (S.fitted && Math.abs(S.zoom - 1) > 0.01) {
-      S.fitted = false;
-      applyZoom(1);
-    } else fit();
   }
 
   function stepZoom(dir, anchor = null) {
@@ -797,8 +702,37 @@
   function onWheel(e) {
     if (!(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
-    const r = S.el.viewport.getBoundingClientRect();
-    stepZoom(e.deltaY < 0 ? 1 : -1, { x: e.clientX - r.left, y: e.clientY - r.top });
+    stepZoom(e.deltaY < 0 ? 1 : -1, { x: e.clientX, y: e.clientY });
+  }
+
+  //: Two fingers zoom and slide the page; whatever the first had started is let go.
+  function pinch(e) {
+    const [a, b] = [...S.touches.values()];
+    const now = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (!S.pinch) {
+      cancelDrag();
+      S.pinch = now;
+      return;
+    }
+    e.preventDefault();
+    const vp = S.el.viewport;
+    S.fitted = false;
+    applyZoom(S.zoom * (now.d / (S.pinch.d || 1)), S.pinch);
+    vp.scrollLeft -= now.x - S.pinch.x;
+    vp.scrollTop -= now.y - S.pinch.y;
+    S.pinch = now;
+  }
+
+  function touch(e, down) {
+    if (e.pointerType !== "touch") return false;
+    if (down || S.touches.has(e.pointerId)) S.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (S.touches.size === 2) pinch(e);
+    return S.touches.size > 1 || Boolean(S.pinch);
+  }
+
+  function untouch(e) {
+    S.touches.delete(e.pointerId);
+    if (!S.touches.size) S.pinch = null;
   }
 
   // --- Pointer --------------------------------------------------------------------------
@@ -808,7 +742,7 @@
   function point(e) {
     if (!S.rect) S.rect = S.el.inkCanvas.getBoundingClientRect();
     const r = S.rect;
-    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+    return { x: ((e.clientX - r.left) / r.width) * S.doc.w, y: ((e.clientY - r.top) / r.height) * S.doc.h };
   }
 
   function mods(e) {
@@ -823,18 +757,21 @@
     if (e.button !== undefined && e.button !== 0) return;
     if (e.target.closest?.(".sp-text-editor")) return;
     e.preventDefault();
+    if (touch(e, true)) return;
+    //: The keys follow the hand: a press on the page takes the focus off the caption or a button.
+    if (S.tool !== "text") S.el.viewport.focus({ preventScroll: true });
     S.rect = null;
     const p = point(e);
     if (e.altKey && TOOL_BY_ID.get(S.tool).brush) {
       pickColour(p);
       return;
     }
-    const start = DOWN[S.tool];
-    if (start) start(p, e);
+    DOWN[S.tool]?.(p, e);
     if (S.drag) S.el.stage.setPointerCapture?.(e.pointerId);
   }
 
   function onMove(e) {
+    if (touch(e, false)) return;
     const p = point(e);
     showPos(p);
     moveRing(e, p);
@@ -842,26 +779,23 @@
       drawPolygonPreview(p, e);
       return;
     }
-    if (!S.drag || S.drag.cancelled) return;
-    const step = MOVE[S.drag.kind];
-    if (step) {
-      const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-      if (S.drag.kind === "stroke" && events.length > 1) for (const ce of events) step(point(ce), ce);
-      else step(p, e);
-    }
+    if (S.drag) MOVE[S.drag.kind]?.(p, e);
   }
 
   function onUp(e) {
+    untouch(e);
     const drag = S.drag;
     S.drag = null;
-    if (!drag || drag.cancelled) return;
-    const end = UP[drag.kind];
-    if (end) end(point(e), e, drag);
+    if (!drag) return;
+    UP[drag.kind]?.(point(e), e, drag);
     showBox("");
+    if (S.refit && S.fitted) fit();
+    S.refit = false;
   }
 
-  function onCancelPointer() {
-    if (S.drag) cancelDrag();
+  function onCancelPointer(e) {
+    untouch(e);
+    cancelDrag();
   }
 
   function onLeave() {
@@ -900,15 +834,16 @@
   function tintRing(ring) {
     const root = document.documentElement;
     const erase = S.tool === "eraser";
-    const key = [erase ? "" : S.ink, S.paper, root.getAttribute("data-theme"), root.className].join("|");
+    const key = [erase ? "" : S.ink, S.doc.paper, root.getAttribute("data-theme"), root.className].join("|");
     if (ring.dataset.tint === key) return;
     ring.dataset.tint = key;
-    const paper = spLuma(S.paper);
+    //: A see-through page is judged as the light squares it is shown on.
+    const paper = S.doc.paper === "none" ? 0.8 : parts.tint.luma(S.doc.paper);
     //: A token can be a relative colour (a "from" colour), so it is read back
     //: resolved, as the ring's own `color`, never parsed from its declared text.
     const gap = (token) => {
       ring.style.color = `var(${token})`;
-      const luma = spLuma(getComputedStyle(ring).color);
+      const luma = parts.tint.luma(getComputedStyle(ring).color);
       ring.style.color = "";
       return Math.abs(luma - paper);
     };
@@ -918,31 +853,12 @@
     ring.style.boxShadow = `0 0 0 1px var(${gap("--ink") >= gap("--modal-bg-opaque") ? "--ink" : "--modal-bg-opaque"})`;
   }
 
-  //: Relative luminance of a `#rrggbb` or `rgb(...)` string, 0 to 1.
-  function spLuma(colour) {
-    const text = String(colour).trim();
-    //: Computed colours come back as `rgb(...)` or `color(srgb r g b)` (0 to 1).
-    const nums = (text.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
-    const rgb = text.startsWith("#") ? spRgb(text) : text.startsWith("color(") ? nums.map((v) => v * 255) : nums;
-    const [r, g, b] = rgb.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  }
-
-  //: The brush's outline as [x, y] points from the host's `getStroke` (perfect-freehand, handed in so the pad stays
-  //: self-contained); [] without one. A pen's pressure is kept, a mouse's simulated from speed (L-whiteboard-107).
-  function spBrushRing(getStroke, points, size, pen, last = false) {
-    if (!getStroke || !points.length) return [];
-    return getStroke(points, { size: size * 1.4, thinning: 0.5, smoothing: 0.55, streamline: 0.4, simulatePressure: !pen, last });
-  }
-
   function brushWidth(e) {
     if (S.tool === "highlighter") return highlighterWidth();
     if (S.tool === "eraser") return S.size * 3;
     //: A pen's pressure, when the device reports one (0.5 is "no
     //: pressure" for a mouse, so it changes nothing there).
-    const pressure = e && e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5;
-    const scale = S.tool === "brush" ? 0.4 + pressure * 1.2 : 1;
-    return Math.max(1, S.size * scale);
+    return Math.max(1, S.size * (S.tool === "brush" ? 0.4 + penPressure(e) * 1.2 : 1));
   }
 
   function highlighterWidth() {
@@ -950,199 +866,110 @@
     return Math.min(hl.maxWidth, Math.max(hl.minWidth, S.size * hl.widthMultiplier));
   }
 
+  const penPressure = (e) => (e && e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5);
+
   // --- Brushes ----------------------------------------------------------------------------
 
   function startStroke(p, e) {
-    snapshotInk();
-    S.drag = { kind: "stroke", x0: p.x, y0: p.y, points: [p], last: p, mid: p, cancelled: false };
-    const ctx = strokeCtx();
-    styleStroke(ctx, e);
-    if (inkBrush()) {
-      Object.assign(S.drag, { ink: [[p.x, p.y, penPressure(e)]], pen: e && e.pointerType === "pen" });
-      paintInk(ctx, S.drag);
-      showPreviewAlpha();
-      return;
-    }
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x + 0.01, p.y);
-    ctx.stroke();
-    showPreviewAlpha();
-  }
-
-  //: The pencil, brush and highlighter draw on the preview layer and land on
-  //: the ink when the stroke ends: a highlighter is one band at one alpha (the
-  //: layer is shown at that alpha while it is drawn, so no frame repaints the
-  //: stroke), and Escape can take any stroke back. The eraser works on the
-  //: ink itself, since there is nothing to preview a hole on.
-  function strokeCtx() {
-    return S.tool === "eraser" ? S.el.inkCtx : S.el.previewCtx;
-  }
-
-  function styleStroke(ctx, e) {
-    ctx.lineCap = S.tool === "highlighter" ? "square" : "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = S.ink;
-    ctx.lineWidth = brushWidth(e);
-    ctx.globalCompositeOperation = S.tool === "eraser" ? "destination-out" : "source-over";
-    ctx.globalAlpha = 1;
-    ctx.shadowBlur = S.tool === "brush" ? Math.min(8, S.size / 2) : 0;
-    ctx.shadowColor = S.ink;
-  }
-
-  function showPreviewAlpha() {
-    S.el.preview.style.opacity = S.tool === "highlighter" ? String(S.host.highlighter.alpha) : "1";
-  }
-
-  const inkBrush = () => S.tool === "brush" && typeof S.host.getStroke === "function";
-  const penPressure = (e) => (e && e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5);
-
-  //: The whole stroke again as one filled outline: the preview layer is cleared first, so no segment is drawn twice.
-  function paintInk(ctx, d) {
-    const ring = spBrushRing(S.host.getStroke, d.ink, S.size, d.pen);
-    ctx.clearRect(0, 0, W, H);
-    if (!ring.length) return;
-    ctx.fillStyle = S.ink;
-    ctx.beginPath();
-    ring.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.fill();
+    const w = S.tool === "highlighter" ? highlighterWidth() : S.size;
+    const free = [[p.x, p.y, penPressure(e)]];
+    S.drag = { kind: "stroke", free, op: { t: S.tool, c: S.ink, w, pts: free, pen: Boolean(e && e.pointerType === "pen") }, still: p };
+    hand(S.drag.op);
   }
 
   function moveStroke(p, e) {
     const d = S.drag;
-    d.points.push(p);
-    const ctx = strokeCtx();
-    if (e.shiftKey && S.tool !== "eraser") {
-      redrawStraight(d, p, e);
-      return;
+    if (d.neat) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ce of events.length > 1 ? events : [e]) {
+      const q = point(ce);
+      d.free.push([q.x, q.y, penPressure(ce)]);
     }
-    styleStroke(ctx, e);
-    if (d.ink) {
-      d.ink.push([p.x, p.y, penPressure(e)]);
-      d.last = p;
-      paintInk(ctx, d);
-      return;
-    }
-    ctx.beginPath();
-    if (S.tool === "brush") {
-      const mid = { x: (d.last.x + p.x) / 2, y: (d.last.y + p.y) / 2 };
-      ctx.moveTo(d.mid.x, d.mid.y);
-      ctx.quadraticCurveTo(d.last.x, d.last.y, mid.x, mid.y);
-      d.mid = mid;
-    } else {
-      ctx.moveTo(d.last.x, d.last.y);
-      ctx.lineTo(p.x, p.y);
-    }
-    ctx.stroke();
-    d.last = p;
+    //: Shift makes the stroke a straight line from where it started, as the board's pens do.
+    if (e.shiftKey) {
+      const [x0, y0] = d.free[0];
+      const end = ink.spSnap45(x0, y0, p.x, p.y);
+      d.op = { ...d.op, pts: [[x0, y0, 0.5], [end.x, end.y, 0.5]] };
+    } else if (d.op.pts !== d.free) d.op = { ...d.op, pts: d.free };
+    hand(d.op);
+    if (Math.hypot(p.x - d.still.x, p.y - d.still.y) * S.zoom < 4) return;
+    d.still = p;
+    clearTimeout(d.timer);
+    if (d.op.t !== "highlighter" && !e.shiftKey) d.timer = setTimeout(tidyHeld, HOLD_MS, d);
   }
 
-  //: Shift while drawing makes the stroke a straight line from where it
-  //: started (snapped to 45 degrees), as the board's pens do.
-  function redrawStraight(d, p, e) {
-    const ctx = S.el.previewCtx;
-    ctx.clearRect(0, 0, W, H);
-    styleStroke(ctx, e);
-    const end = spSnap45(d.x0, d.y0, p.x, p.y);
-    ctx.beginPath();
-    ctx.moveTo(d.x0, d.y0);
-    ctx.lineTo(end.x, end.y);
-    ctx.stroke();
-    d.straight = true;
+  //: Held still at the end: the stroke becomes the line, arrow, box, ring or corners it was near enough to.
+  function tidyHeld(d) {
+    if (S.drag !== d || d.free.length < 8) return;
+    d.neat = ink.tidy(d.op, window.InkShapes?.recognise);
+    if (d.neat) hand(d.neat);
   }
 
-  function endStroke() {
-    if (S.tool !== "eraser") landPreview(S.tool === "highlighter");
-    setDirty(true);
-  }
-
-  //: The preview layer onto the ink, once: at the highlighter's alpha and
-  //: blend for a highlighter, as it is for everything else.
-  function landPreview(highlight) {
-    const ctx = S.el.inkCtx;
-    ctx.save();
-    if (highlight) {
-      ctx.globalAlpha = S.host.highlighter.alpha;
-      ctx.globalCompositeOperation = S.host.highlighter.blendOnLight || "multiply";
-    }
-    ctx.drawImage(S.el.preview, 0, 0);
-    ctx.restore();
+  //: A tidied stroke is two steps, so one Undo gives back the line as it was drawn.
+  function endStroke(_p, _e, d) {
+    clearTimeout(d.timer);
     clearPreview();
+    add({ ...d.op, pts: [...d.op.pts], done: true });
+    if (!d.neat) return;
+    change({ ops: [...S.doc.ops.slice(0, -1), d.neat] });
+    say("Tidied. Undo gives your own line back.");
   }
 
-  function clearPreview() {
-    S.el.previewCtx.clearRect(0, 0, W, H);
-    S.el.preview.style.opacity = "1";
+  //: The eraser works on the ink as it goes, since there is nothing to show a hole on; the marks learn of it at the end.
+  function startErase(p) {
+    S.drag = { kind: "erase", pts: [[p.x, p.y]], w: S.size * 3 };
+    rubLive(S.drag.pts);
+  }
+
+  function rubLive(pts) {
+    ink.erase(S.el.inkCtx, pts, S.drag.w);
+    S.shown.ops = null;
+  }
+
+  function moveErase(p, e) {
+    const d = S.drag;
+    const from = d.pts.length - 1;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ce of events.length > 1 ? events : [e]) {
+      const q = point(ce);
+      d.pts.push([q.x, q.y]);
+    }
+    rubLive(d.pts.slice(from));
+  }
+
+  function endErase(_p, _e, d) {
+    change({ ops: ink.rub(S.doc.ops, d.pts, d.w, env()) });
+    paintInk(S.doc.ops);
   }
 
   // --- Shapes ------------------------------------------------------------------------------
 
+  function shapeOp(kind, d, p, m) {
+    const base = { t: kind, c: S.ink, w: S.size };
+    if (kind === "line" || kind === "arrow") return { ...base, ...ink.spLineEnds(d.x0, d.y0, p.x, p.y, m) };
+    const b = ink.spBox(d.x0, d.y0, p.x, p.y, m);
+    return { ...base, f: S.fill, m: S.mode, x: b.x, y: b.y, bw: b.w, bh: b.h };
+  }
+
   function startShape(p) {
-    S.drag = { kind: "shape", x0: p.x, y0: p.y, cancelled: false };
+    S.drag = { kind: "shape", x0: p.x, y0: p.y };
   }
 
   function moveShape(p, e) {
-    const d = S.drag;
-    const ctx = S.el.previewCtx;
-    ctx.clearRect(0, 0, W, H);
-    const size = paintShape(ctx, S.tool, d.x0, d.y0, p.x, p.y, mods(e));
-    showBox(size);
+    const op = shapeOp(S.tool, S.drag, p, mods(e));
+    hand(op);
+    showBox(sizeOf(op));
+  }
+
+  function sizeOf(op) {
+    if ("bw" in op) return `${Math.round(op.bw)} × ${Math.round(op.bh)}`;
+    const deg = Math.round((Math.atan2(op.y2 - op.y1, op.x2 - op.x1) * 180) / Math.PI);
+    return `${Math.round(Math.hypot(op.x2 - op.x1, op.y2 - op.y1))} px, ${(360 - deg) % 360}°`;
   }
 
   function endShape(p, e, d) {
     clearPreview();
-    if (Math.hypot(p.x - d.x0, p.y - d.y0) < 2) return;
-    snapshotInk();
-    paintShape(S.el.inkCtx, S.tool, d.x0, d.y0, p.x, p.y, mods(e));
-    setDirty(true);
-  }
-
-  //: Draws one shape and returns its size for the status line.
-  function paintShape(ctx, kind, x0, y0, x, y, m) {
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = S.size;
-    ctx.strokeStyle = S.ink;
-    ctx.fillStyle = S.fill;
-    let label;
-    if (kind === "line" || kind === "arrow") {
-      const l = spLineEnds(x0, y0, x, y, m);
-      const arrow = kind === "arrow" ? spArrow(l, S.size) : null;
-      const shaft = arrow ? arrow.shaft : l;
-      ctx.beginPath();
-      ctx.moveTo(shaft.x1, shaft.y1);
-      ctx.lineTo(shaft.x2, shaft.y2);
-      ctx.stroke();
-      if (arrow) arrowHead(ctx, arrow.head);
-      const deg = Math.round((Math.atan2(l.y2 - l.y1, l.x2 - l.x1) * 180) / Math.PI);
-      label = `${Math.round(Math.hypot(l.x2 - l.x1, l.y2 - l.y1))} px, ${(360 - deg) % 360}°`;
-    } else {
-      const b = spBox(x0, y0, x, y, m);
-      ctx.beginPath();
-      if (kind === "ellipse") ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, Math.max(0.5, b.w / 2), Math.max(0.5, b.h / 2), 0, 0, Math.PI * 2);
-      else ctx.rect(b.x, b.y, b.w, b.h);
-      finishShape(ctx);
-      label = `${Math.round(b.w)} × ${Math.round(b.h)}`;
-    }
-    ctx.restore();
-    return label;
-  }
-
-  function finishShape(ctx) {
-    if (S.mode !== "outline") ctx.fill();
-    if (S.mode !== "fill") ctx.stroke();
-  }
-
-  function arrowHead(ctx, [tip, left, right]) {
-    ctx.beginPath();
-    ctx.moveTo(tip.x, tip.y);
-    ctx.lineTo(left.x, left.y);
-    ctx.lineTo(right.x, right.y);
-    ctx.closePath();
-    ctx.fillStyle = S.ink;
-    ctx.fill();
+    if (Math.hypot(p.x - d.x0, p.y - d.y0) >= 2) add(shapeOp(S.tool, d, p, mods(e)));
   }
 
   // --- Polygon ----------------------------------------------------------------------------------
@@ -1163,39 +990,20 @@
 
   function polygonPoint(p, e) {
     const last = S.poly.points[S.poly.points.length - 1];
-    return e.shiftKey ? spSnap45(last.x, last.y, p.x, p.y) : p;
+    return e.shiftKey ? ink.spSnap45(last.x, last.y, p.x, p.y) : p;
   }
+
+  const polygonOp = (points) => ({ t: "poly", c: S.ink, f: S.fill, m: S.mode, w: S.size, pts: points.map((pt) => [pt.x, pt.y]) });
 
   function drawPolygonPreview(p, e) {
-    const ctx = S.el.previewCtx;
-    ctx.clearRect(0, 0, W, H);
-    tracePolygon(ctx, [...S.poly.points, polygonPoint(p, e)], false);
-  }
-
-  function tracePolygon(ctx, pts, closed) {
-    ctx.save();
-    ctx.lineWidth = S.size;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.strokeStyle = S.ink;
-    ctx.fillStyle = S.fill;
-    ctx.beginPath();
-    pts.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)));
-    if (closed) {
-      ctx.closePath();
-      finishShape(ctx);
-    } else ctx.stroke();
-    ctx.restore();
+    hand({ ...polygonOp([...S.poly.points, polygonPoint(p, e)]), open: true });
   }
 
   function closePolygon() {
     const poly = S.poly;
     S.poly = null;
     clearPreview();
-    if (!poly || poly.points.length < 3) return;
-    snapshotInk();
-    tracePolygon(S.el.inkCtx, poly.points, true);
-    setDirty(true);
+    if (poly && poly.points.length > 2) add(polygonOp(poly.points));
   }
 
   function cancelPolygon() {
@@ -1205,47 +1013,42 @@
     return true;
   }
 
-  // --- Fill and picker ----------------------------------------------------------------------------
+  // --- Fill and dropper ----------------------------------------------------------------------------
 
-  //: What the page shows (paper, picture and ink) as one image.
-  function composite() {
-    const c = document.createElement("canvas");
-    c.width = W;
-    c.height = H;
+  //: What the page shows as one picture; without its pattern for Fill, which would stop at every line of a grid.
+  function composite(pattern = true) {
+    const c = canvas(S.doc.w * RES, S.doc.h * RES);
     const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(S.el.paperCanvas, 0, 0);
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    page.paint(ctx, S.doc, pattern);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(S.el.inkCanvas, 0, 0);
     return c;
   }
 
   function fillAt(p) {
-    const x = Math.floor(p.x);
-    const y = Math.floor(p.y);
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const seen = composite().getContext("2d").getImageData(0, 0, W, H);
-    const mask = spFloodMask(seen.data, W, H, x, y);
-    snapshotInk();
-    const ink = S.el.inkCtx.getImageData(0, 0, W, H);
-    const [r, g, b] = spRgb(S.ink);
-    for (let i = 0; i < mask.length; i += 1) {
-      if (!mask[i]) continue;
-      const q = i * 4;
-      ink.data[q] = r;
-      ink.data[q + 1] = g;
-      ink.data[q + 2] = b;
-      ink.data[q + 3] = 255;
-    }
-    S.el.inkCtx.putImageData(ink, 0, 0);
-    setDirty(true);
+    const seen = composite(false);
+    const { width, height } = seen;
+    const [x, y] = [Math.floor(p.x * RES), Math.floor(p.y * RES)];
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const mask = ink.spFloodMask(seen.getContext("2d").getImageData(0, 0, width, height).data, width, height, x, y);
+    const image = seen.getContext("2d").createImageData(width, height);
+    const [r, g, b] = parts.tint.rgb(S.ink);
+    for (let i = 0; i < mask.length; i += 1) if (mask[i]) image.data.set([r, g, b, 255], i * 4);
+    const area = ink.painted(image.data, width, height);
+    const src = canvas(area.w, area.h);
+    src.getContext("2d").putImageData(image, -area.x, -area.y);
+    add({ t: "pic", x: area.x / RES, y: area.y / RES, w: area.w / RES, h: area.h / RES, src });
   }
 
   function pickColour(p) {
-    const x = Math.max(0, Math.min(W - 1, Math.floor(p.x)));
-    const y = Math.max(0, Math.min(H - 1, Math.floor(p.y)));
-    const [r, g, b] = composite().getContext("2d").getImageData(x, y, 1, 1).data;
-    setColour(spHex(r, g, b));
-    S.el.custom.value = spHex(r, g, b);
-    say(`Picked ${spHex(r, g, b)}.`);
+    const at = (n, most) => Math.max(0, Math.min(most * RES - 1, Math.floor(n * RES)));
+    const [r, g, b, a] = composite().getContext("2d").getImageData(at(p.x, S.doc.w), at(p.y, S.doc.h), 1, 1).data;
+    if (!a) {
+      say("There is no colour there.");
+      return;
+    }
+    colour.picked(parts.tint.hex(r, g, b));
     if (S.tool === "picker") setTool(S.lastTool);
   }
 
@@ -1255,36 +1058,41 @@
     return Math.max(12, S.size * 4);
   }
 
-  //: Typed in place, on the page, in the ink colour and the size it will be
-  //: drawn at: what you see while typing is what lands (it was a browser
-  //: `prompt()`, which looked like an error).
+  //: Typed in place, on the page, in the ink colour and the size it will be drawn at: what you see while typing is what
+  //: lands. A press on text already there opens it again, in its own colour and size.
   function startText(p) {
     if (S.text) {
       commitText();
       return;
     }
+    const { ops } = S.doc;
+    const at = select.under(p);
+    const old = ops[at]?.t === "text" ? ops[at] : null;
     const input = h("textarea", { class: "sp-text-editor", rows: "1", wrap: "off", "aria-label": "Text to place", spellcheck: "true" });
-    input.style.color = S.ink;
-    input.style.fontSize = `${textPx() * S.zoom}px`;
-    S.text = { x: p.x, y: p.y, input };
+    S.text = { x: old ? old.x : p.x, y: old ? old.y : p.y, c: old ? old.c : S.ink, s: old ? old.s : textPx(), input, at: old ? at : -1 };
+    if (old) {
+      input.value = old.text;
+      paintInk(select.without(at));
+    }
     S.el.stage.append(input);
     placeText();
     input.addEventListener("keydown", onTextKey);
     input.addEventListener("input", growText);
-    input.addEventListener("blur", () => setTimeout(commitText, 0));
+    input.addEventListener("blur", () => setTimeout(() => S.text?.input === input && !S.root.contains(document.activeElement?.closest?.(".sp-bar, .sp-pop")) && commitText(), 0));
     requestAnimationFrame(() => input.focus());
   }
 
   function placeText() {
     if (!S.text) return;
-    const { input, x, y } = S.text;
+    const { input, x, y, s, c } = S.text;
     input.style.left = `${x * S.zoom}px`;
     input.style.top = `${y * S.zoom}px`;
-    input.style.fontSize = `${textPx() * S.zoom}px`;
+    input.style.fontSize = `${s * S.zoom}px`;
+    input.style.color = c;
     //: Inside the page: past its edge the canvas clips the text anyway, and
     //: an unclamped box overhung the page by 830px at size 24.
-    input.style.maxWidth = `${Math.max(0, (W - x) * S.zoom)}px`;
-    input.style.maxHeight = `${Math.max(0, (H - y) * S.zoom)}px`;
+    input.style.maxWidth = `${Math.max(0, (S.doc.w - x) * S.zoom)}px`;
+    input.style.maxHeight = `${Math.max(0, (S.doc.h - y) * S.zoom)}px`;
     growText();
   }
 
@@ -1308,19 +1116,22 @@
     const t = S.text;
     if (!t) return;
     S.text = null;
-    const value = t.input.value.replace(/\s+$/, "");
+    const text = t.input.value.replace(/\s+$/, "");
     t.input.remove();
-    if (!value) return;
-    snapshotInk();
-    const ctx = S.el.inkCtx;
-    const px = textPx();
+    const { ops } = S.doc;
+    const old = ops[t.at];
+    if (text === (old?.text || "") && (!old || (old.c === t.c && old.s === t.s))) {
+      paintInk(ops);
+      return;
+    }
+    const lines = text.split("\n");
+    const ctx = S.el.previewCtx;
     ctx.save();
-    ctx.fillStyle = S.ink;
-    ctx.font = `${px}px ${getComputedStyle(S.root).fontFamily || "sans-serif"}`;
-    ctx.textBaseline = "top";
-    value.split("\n").forEach((line, i) => ctx.fillText(line, t.x + 2, t.y + 2 + i * px * 1.25));
+    ctx.font = `${t.s}px ${S.font}`;
+    const wide = Math.max(...lines.map((line) => ctx.measureText(line).width));
     ctx.restore();
-    setDirty(true);
+    const op = text ? [{ t: "text", c: t.c, s: t.s, x: t.x, y: t.y, w: wide + 4, h: lines.length * t.s * 1.25 + 4, text }] : [];
+    change({ ops: old ? [...ops.slice(0, t.at), ...op, ...ops.slice(t.at + 1)] : [...ops, ...op] });
   }
 
   //: Escape places what was typed, as a click elsewhere does: it discarded
@@ -1332,134 +1143,18 @@
   }
 
   function dropText() {
-    if (!S.text) return false;
-    S.text.input.remove();
+    S.text?.input.remove();
     S.text = null;
-    return true;
   }
 
-  // --- Select ---------------------------------------------------------------------------------------------
-
-  function inSelection(p) {
-    const s = S.sel;
-    return s && p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h;
-  }
-
-  function selectDown(p) {
-    if (inSelection(p)) {
-      liftSelection();
-      S.drag = { kind: "move", x0: p.x, y0: p.y, sx: S.sel.x, sy: S.sel.y, cancelled: false };
-      return;
-    }
-    commitSelection();
-    S.drag = { kind: "marquee", x0: p.x, y0: p.y, cancelled: false };
-  }
-
-  function moveMarquee(p) {
-    const d = S.drag;
-    const b = clampBox(spBox(d.x0, d.y0, p.x, p.y));
-    S.sel = { ...b, img: null };
-    drawSelection();
-    showBox(`${Math.round(b.w)} × ${Math.round(b.h)}`);
-  }
-
-  function endMarquee() {
-    if (!S.sel || S.sel.w < 2 || S.sel.h < 2) {
-      S.sel = null;
-      clearPreview();
-    }
-  }
-
-  function clampBox(b) {
-    const x = Math.max(0, Math.round(b.x));
-    const y = Math.max(0, Math.round(b.y));
-    return { x, y, w: Math.min(W, Math.round(b.x + b.w)) - x, h: Math.min(H, Math.round(b.y + b.h)) - y };
-  }
-
-  //: The selected pixels come off the ink onto a canvas of their own the
-  //: first time they move, so they can float over what is under them and
-  //: land with their transparency kept.
-  function liftSelection() {
-    const s = S.sel;
-    if (s.img) return;
-    snapshotInk();
-    const c = document.createElement("canvas");
-    c.width = s.w;
-    c.height = s.h;
-    c.getContext("2d").drawImage(S.el.inkCanvas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
-    S.el.inkCtx.clearRect(s.x, s.y, s.w, s.h);
-    s.img = c;
-  }
-
-  function moveSelection(p) {
-    const d = S.drag;
-    S.sel.x = Math.round(d.sx + p.x - d.x0);
-    S.sel.y = Math.round(d.sy + p.y - d.y0);
-    drawSelection();
-  }
-
-  function drawSelection() {
-    const s = S.sel;
-    const ctx = S.el.previewCtx;
-    ctx.clearRect(0, 0, W, H);
-    if (!s) return;
-    if (s.img) ctx.drawImage(s.img, s.x, s.y);
-    ctx.save();
-    ctx.lineWidth = 1 / S.zoom;
-    ctx.setLineDash([6 / S.zoom, 4 / S.zoom]);
-    ctx.strokeStyle = "#1f2430";
-    ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w, s.h);
-    ctx.lineDashOffset = 6 / S.zoom;
-    ctx.strokeStyle = "#ffffff";
-    ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w, s.h);
-    ctx.restore();
-  }
-
-  function commitSelection() {
-    const s = S.sel;
-    if (!s) return;
-    S.sel = null;
-    clearPreview();
-    //: A box drawn and let go changes nothing, so it does not make a blank
-    //: page something to save.
-    if (!s.img) return;
-    S.el.inkCtx.drawImage(s.img, s.x, s.y);
-    setDirty(true);
-  }
-
-  function deleteSelection() {
-    const s = S.sel;
-    if (!s) return false;
-    if (!s.img) {
-      snapshotInk();
-      S.el.inkCtx.clearRect(s.x, s.y, s.w, s.h);
-    }
-    S.sel = null;
-    clearPreview();
-    setDirty(true);
-    return true;
-  }
-
-  function selectAll() {
-    setTool("select");
-    commitSelection();
-    S.sel = { x: 0, y: 0, w: W, h: H, img: null };
-    drawSelection();
-  }
-
-  function nudge(dx, dy) {
-    liftSelection();
-    S.sel.x += dx;
-    S.sel.y += dy;
-    drawSelection();
-  }
+  // --- What each tool does --------------------------------------------------------------------------
 
   const DOWN = {
-    select: selectDown,
+    select: (p, e) => select.down(p, e),
     pencil: startStroke,
     brush: startStroke,
     highlighter: startStroke,
-    eraser: startStroke,
+    eraser: startErase,
     line: startShape,
     arrow: startShape,
     rect: startShape,
@@ -1469,79 +1164,95 @@
     fill: (p) => fillAt(p),
     picker: (p) => pickColour(p),
   };
-  const MOVE = { stroke: moveStroke, shape: moveShape, marquee: moveMarquee, move: moveSelection };
-  const UP = { stroke: endStroke, shape: endShape, marquee: endMarquee, move: () => {} };
+  const MOVE = { stroke: moveStroke, erase: moveErase, shape: moveShape, marquee: (p) => select.sweep(p), move: (p) => select.move(p), grip: (p, e) => select.resize(p, e) };
+  const UP = { stroke: endStroke, erase: endErase, shape: endShape, marquee: (p, e, d) => select.take(p, e, d) };
 
-  //: Escape in the middle of a stroke or a shape: nothing lands, and the
-  //: release that follows does nothing.
+  //: Escape in the middle of a stroke or a shape: nothing lands, and the release that follows does nothing. A selection
+  //: goes back to where the drag found it.
   function cancelDrag() {
     const d = S.drag;
     if (!d) return false;
-    d.cancelled = true;
+    clearTimeout(d.timer);
     S.drag = null;
-    if (d.kind === "stroke") restoreLast();
-    if (d.kind === "marquee") S.sel = null;
-    if (d.kind !== "move") clearPreview();
-    else drawSelection();
+    clearPreview();
+    if (d.was) S.sel.at = d.was;
+    if (S.sel) select.draw();
+    else paintInk(S.doc.ops);
     showBox("");
     return true;
   }
 
   // --- History ----------------------------------------------------------------------------------------------
 
-  function snapshotInk() {
-    S.undo.push(S.el.inkCtx.getImageData(0, 0, W, H));
-    if (S.undo.length > UNDO_DEPTH) S.undo.shift();
+  function change(patch) {
+    if (Object.keys(patch).every((key) => patch[key] === S.doc[key])) return;
+    S.undo.push(S.doc);
     S.redo = [];
+    S.doc = { ...S.doc, ...patch };
+    trimUndo();
+    settled();
   }
 
-  //: Takes back the snapshot a cancelled stroke pushed, so a cancelled
-  //: stroke leaves no Undo step behind it.
-  function restoreLast() {
-    const last = S.undo.pop();
-    if (last) S.el.inkCtx.putImageData(last, 0, 0);
+  const add = (op) => change({ ops: [...S.doc.ops, op] });
+
+  function settled() {
+    setDirty(true);
+    render();
+    showHistory();
   }
 
-  function undo() {
+  //: The oldest steps go first: past the depth, or while the pictures only Undo still holds are more than their share.
+  function trimUndo() {
+    if (S.undo.length > UNDO_DEPTH) S.undo.shift();
+    const bytes = () => {
+      const seen = new Set(S.undo.flatMap((doc) => [doc.under, ...doc.ops.map((op) => op.src)]).filter(Boolean));
+      return [...seen].reduce((n, c) => n + c.width * c.height * 4, 0);
+    };
+    while (S.undo.length > 1 && bytes() > UNDO_BYTES) S.undo.shift();
+  }
+
+  //: Whatever is in hand is put down first, so a step back is a step of the page and never half a gesture.
+  function putDown() {
+    cancelDrag();
     commitText();
     cancelPolygon();
-    commitSelection();
-    if (!S.undo.length) return say("Nothing to undo.");
-    S.redo.push(S.el.inkCtx.getImageData(0, 0, W, H));
-    S.el.inkCtx.putImageData(S.undo.pop(), 0, 0);
-    setDirty(true);
+    select.land();
+  }
+
+  function step(from, to, none) {
+    putDown();
+    if (!from.length) {
+      say(none);
+      return;
+    }
+    to.push(S.doc);
+    S.doc = from.pop();
+    settled();
     say("");
   }
 
-  function redo() {
-    if (!S.redo.length) return say("Nothing to redo.");
-    S.undo.push(S.el.inkCtx.getImageData(0, 0, W, H));
-    S.el.inkCtx.putImageData(S.redo.pop(), 0, 0);
-    setDirty(true);
-    say("");
+  const undo = () => step(S.undo, S.redo, "Nothing to undo.");
+  const redo = () => step(S.redo, S.undo, "Nothing to redo.");
+
+  function showHistory() {
+    S.el.undo.setAttribute("aria-disabled", String(!S.undo.length));
+    S.el.redo.setAttribute("aria-disabled", String(!S.redo.length));
   }
 
-  //: True when the ink layer holds no paint: a Clear on it would only mark
-  //: an untouched page as changed. One read, on a press, never per frame.
-  function inkEmpty() {
-    const data = S.el.inkCtx.getImageData(0, 0, W, H).data;
-    for (let i = 3; i < data.length; i += 4) if (data[i]) return false;
-    return true;
-  }
-
+  //: The bin takes what is held, when something is: a finger has no Delete key.
   function clearInk() {
     commitText();
     cancelPolygon();
-    S.sel = null;
-    clearPreview();
-    if (inkEmpty()) {
-      say("Nothing to clear.");
-      return;
-    }
-    snapshotInk();
-    S.el.inkCtx.clearRect(0, 0, W, H);
-    setDirty(true);
-    say("Cleared. Undo brings it back.");
+    if (select.remove()) return say("Removed. Undo brings it back.");
+    if (!S.doc.ops.length) return say("Nothing to clear.");
+    change({ ops: [] });
+    return say("Cleared. Undo brings it back.");
+  }
+
+  function inHand() {
+    const name = S.sel ? "Remove what is selected" : "Clear the ink";
+    S.el.clear.title = name;
+    S.el.clear.setAttribute("aria-label", name);
   }
 
   // --- Keys ------------------------------------------------------------------------------------------------------
@@ -1579,11 +1290,11 @@
   }
 
   //: Escape takes back what is in hand before it closes anything: a shape
-  //: being drawn, a polygon, a selection, an open menu. Only an Escape with
+  //: being drawn, a polygon, an open panel, a selection. Only an Escape with
   //: nothing in hand reaches the page, which closes the pad.
   function onEscape(e) {
     if (e.target.closest?.("[role='menu'], .sp-help:not(.hidden)")) return;
-    const spent = cancelDrag() || cancelPolygon() || placeTextInHand() || closeStyle() || clearSelection() || closeOwnHelp();
+    const spent = cancelDrag() || cancelPolygon() || placeTextInHand() || pop.close(true) || select.land() || closeOwnHelp();
     if (!spent) return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -1599,17 +1310,11 @@
     return true;
   }
 
-  function clearSelection() {
-    if (!S.sel) return false;
-    commitSelection();
-    return true;
-  }
-
   function chordKey(e) {
     const k = e.key.toLowerCase();
     if (k === "z") (e.shiftKey ? redo : undo)();
     else if (k === "y") redo();
-    else if (k === "a") selectAll();
+    else if (k === "a") select.all();
     else if (k === "0") fit();
     else return false;
     return true;
@@ -1630,8 +1335,8 @@
   //: was swallowed, and the help '?' would not open from the keyboard).
   const PLAIN = {
     Enter: () => Boolean(S.poly) && (closePolygon(), true),
-    Delete: () => deleteSelection(),
-    Backspace: () => (S.poly ? (popPolygonPoint(), true) : deleteSelection()),
+    Delete: () => select.remove(),
+    Backspace: () => (S.poly ? (popPolygonPoint(), true) : select.remove()),
   };
   const NUDGE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
@@ -1639,7 +1344,7 @@
     if (NUDGE[e.key] && S.sel && e.target.type !== "range") {
       const [dx, dy] = NUDGE[e.key];
       const step = e.shiftKey ? 10 : 1;
-      nudge(dx * step, dy * step);
+      select.nudge(dx * step, dy * step);
       return true;
     }
     if (PLAIN[e.key]) return PLAIN[e.key]() !== false;
@@ -1647,7 +1352,7 @@
     if (SINGLE[e.key]) return SINGLE[e.key]() !== false;
     const k = e.key.toUpperCase();
     if (k === "X") {
-      swapColours();
+      colour.swap();
       return true;
     }
     const tool = TOOLS.find((t) => t.key === k);
@@ -1663,10 +1368,10 @@
 
   // --- Status -----------------------------------------------------------------------------------------------------
 
-  //: The readouts are written once a frame at most: a pointer reports far
-  //: more often than a screen draws.
+  //: The readout is written once a frame at most: a pointer reports far more often than a screen draws. The size of what is
+  //: being drawn wins over where the pointer is.
   function showPos(p) {
-    S.status.pos = p && p.x >= 0 && p.y >= 0 && p.x <= W && p.y <= H ? `${Math.round(p.x)}, ${Math.round(p.y)}` : "";
+    S.status.pos = p && p.x >= 0 && p.y >= 0 && p.x <= S.doc.w && p.y <= S.doc.h ? `${Math.round(p.x)}, ${Math.round(p.y)}` : "";
     queueStatus();
   }
 
@@ -1679,19 +1384,20 @@
     if (S.statusFrame) return;
     S.statusFrame = requestAnimationFrame(() => {
       S.statusFrame = 0;
-      if (S.el.pos.textContent !== S.status.pos) S.el.pos.textContent = S.status.pos;
-      if (S.el.box.textContent !== S.status.size) S.el.box.textContent = S.status.size;
+      const text = S.status.size || S.status.pos;
+      if (S.el.readout.textContent !== text) S.el.readout.textContent = text;
     });
   }
 
-  //: One line in the status row; an error is in the error colour, its whole
-  //: text on the title when the row cuts it short.
+  //: One line at the foot (a phone has it in the head, in the title's place while it says something); an error is in the
+  //: error colour, its whole text on the title when the row cuts it short.
   function say(text, error = false) {
     const el = S.el.message;
     if (!el) return;
     el.textContent = text;
     el.title = text;
     el.classList.toggle("sp-error", error);
+    S.el.head.classList.toggle("sp-told", Boolean(text));
   }
 
   //: Save says why it cannot run yet rather than going dead (DESIGN: a
@@ -1707,13 +1413,39 @@
 
   function flatten() {
     commitText();
-    commitSelection();
+    select.land();
     closePolygon();
     return composite();
   }
 
   function pngBlob() {
     return new Promise((resolve) => flatten().toBlob(resolve, "image/png"));
+  }
+
+  //: The picture with its page inside it (sketch-file.js), so it opens again as marks; the picture alone when the page is
+  //: more than KEEP characters, most of them other pictures. Download is always the picture alone: it is the one to send.
+  const KEEP = 6e6;
+  async function keptBlob() {
+    const blob = await pngBlob();
+    const text = ink.pack(ink.shown(S.doc, env()), (c) => c.toDataURL("image/png"));
+    if (text.length > KEEP) return blob;
+    return new Blob([ink.writePng(new Uint8Array(await blob.arrayBuffer()), text)], { type: "image/png" });
+  }
+
+  //: The page as the host's own rows get it: its marks and the picture of it.
+  function sketch() {
+    putDown();
+    return { doc: S.doc, caption: (S.el.caption?.value || "").trim(), png: pngBlob, highlighter: S.host.highlighter, saved: () => { setDirty(false); finishClose(); } };
+  }
+
+  async function copyPicture() {
+    try {
+      //: The promise and not its picture: Safari takes a clipboard write only from inside the press.
+      await navigator.clipboard.write([new window.ClipboardItem({ "image/png": pngBlob() })]);
+      say("Copied as a picture.");
+    } catch {
+      say("This browser won't let the sketch be copied. Download it instead.", true);
+    }
   }
 
   async function downloadPng() {
@@ -1737,7 +1469,7 @@
     say("Saving…");
     S.el.save.disabled = true;
     try {
-      await S.host.save(await pngBlob(), caption);
+      await S.host.save(await keptBlob(), caption);
       setDirty(false);
       if (S.el.caption) S.el.caption.value = "";
       say("");
@@ -1755,11 +1487,10 @@
 
   function restorePrefs() {
     const p = S.host.prefs;
-    const colours = p.get("colours", null);
-    if (colours?.ink) S.ink = colours.ink;
-    if (colours?.fill) S.fill = colours.fill;
-    S.recent = (p.get("recent", []) || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6);
-    S.paper = p.get("paper", "#ffffff") || "#ffffff";
+    const saved = p.get("colours", null);
+    S.ink = parts.tint.read(saved?.ink) || S.ink;
+    S.fill = parts.tint.read(saved?.fill) || S.fill;
+    S.yours = parts.tint.restored(p.get("recent", []));
     S.size = Number(p.get("size", 4)) || 4;
   }
 
@@ -1776,39 +1507,56 @@
       build(root);
       viewportWatch?.observe(S.el.viewport);
     }
-    shapePage(S.el.viewport.clientWidth, S.el.viewport.clientHeight);
-    reset();
     S.open = true;
-    if (options.caption && S.el.caption) S.el.caption.value = options.caption;
-    if (options.image) setImage(options.image);
-    //: The host shows the root before it calls this, so the fit reads the
-    //: real room now (no frame to wait for); the viewport watch refits when
-    //: the bar rewraps later.
-    fit();
+    reset();
+    if (S.el.caption) S.el.caption.value = options.caption || "";
+    if (options.image) openPicture(options.image);
     S.el.viewport.focus({ preventScroll: true });
   }
 
-  function reset() {
+  //: A picture handed in at the start. A saved sketch opens as the page it was; any other goes under the ink on the page
+  //: nearest its own shape. Either way nothing is there to save until something is drawn.
+  async function openPicture(file) {
+    const kept = ink.readPng(new Uint8Array(await file.arrayBuffer()));
+    const doc = kept && await ink.unpack(kept, load);
+    if (doc) return startOn(doc);
+    return withPicture(file, (under) => {
+      const { w, h: height } = parts.pages.sizeFor(under.width, under.height);
+      startOn({ ...S.doc, w, h: height, under });
+    });
+  }
+
+  function startOn(doc) {
+    S.doc = doc;
     S.undo = [];
     S.redo = [];
+    render();
+    showHistory();
+    setDirty(false);
+    fit();
+  }
+
+  function reset() {
     S.drag = null;
     S.poly = null;
     S.sel = null;
+    S.keepPicked = false;
+    S.touches = new Map();
+    S.pinch = null;
+    //: The empty rings a removal left close up when the pad opens again.
+    S.yours = parts.tint.restored(S.yours.filter(Boolean));
+    S.font = getComputedStyle(S.root).fontFamily || "sans-serif";
     dropText();
-    S.image = null;
-    setDirty(false);
-    S.el.inkCtx.clearRect(0, 0, W, H);
+    pop.closeAll();
+    startOn(page.fresh(S.el.viewport.clientWidth, S.el.viewport.clientHeight));
     clearPreview();
-    drawPaper();
-    S.el.paper.value = S.paper;
     setTool("pencil");
-    setWell("ink");
+    S.well = "ink";
     setMode(S.mode);
     setSize(S.size);
-    paintWells();
-    paintRecent();
+    colour.paintYours();
+    inHand();
     say("");
-    toggleStyle(false);
     refreshRove();
     S.root.querySelector("#sketch-help")?.classList.add("hidden");
   }
@@ -1828,19 +1576,27 @@
     S.host.close?.();
   }
 
+  //: What the parts are handed: the state, the pad's own ways of building and saying, and the page's one way to change.
+  const P = {
+    S, h, icon, iconButton, say, change, render, env, canvas, paintInk, clearPreview, inHand, setTool, setSize, setMode, showBox, setImage, addPicture, pop,
+    rove: () => refreshRove(),
+    inked(hex) {
+      if (!S.text) return;
+      S.text.c = hex;
+      placeText();
+    },
+  };
+
   document.addEventListener("keydown", onKey, true);
-  //: The width the popover folds at: the app's touch floor (44 under 820).
-  const NARROW = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 819.98px)") : null;
-  NARROW?.addEventListener?.("change", () => {
-    if (S.root) placeSwap();
-  });
-  document.addEventListener("pointerdown", (e) => {
-    if (!S.open || !S.el.style?.classList.contains("open")) return;
-    if (e.target.closest?.("[data-sp=style], [data-sp=style-toggle]")) return;
-    toggleStyle(false);
-    //: A press on the page that closes the popover draws nothing.
-    if (S.el.stage.contains(e.target)) S.swallow = true;
-  }, true);
+  document.addEventListener("pointerdown", (e) => S.open && pop.outside(e), true);
+  //: Copy, cut and paste belong to the pad while its page has the focus, never to a field in it.
+  for (const [type, run] of [["copy", (e) => select.copy(e, false)], ["cut", (e) => select.copy(e, true)], ["paste", (e) => select.paste(e)]]) {
+    document.addEventListener(type, (e) => {
+      const at = document.activeElement;
+      if (S.open && !typingIn(at) && (at === document.body || S.root.contains(at))) run(e);
+    });
+  }
+  for (const query of [FOLD, PHONE]) query?.addEventListener?.("change", () => S.root && arrange());
   //: The viewport, not the window: the bar can rewrap after the pad opens
   //: (the icon font arriving, a phone turning), which moves the page without
   //: a window resize, and the fit and the pointer's box then went stale
@@ -1848,15 +1604,11 @@
   //: pointer was 5px off).
   const viewportWatch = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
     S.rect = null;
-    if (S.open && S.fitted) fit();
+    //: Never under a stroke: the page would move away from the pen.
+    if (S.drag) S.refit = true;
+    else if (S.open && S.fitted) fit();
+    if (S.open) pop.place();
   }) : null;
-  onViewportResize({ // the one resize phase (prefs.js)
-    write: () => {
-      S.rect = null;
-      if (!viewportWatch && S.open && S.fitted) fit();
-    },
-  });
-
   window.SketchPad = {
     open,
     requestClose,
@@ -1864,7 +1616,8 @@
     isOpen: () => S.open,
     isDirty: () => S.dirty,
     //: For tests and sweeps: the pure helpers and the live state.
-    _geometry: { spPageShape, spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
+    _geometry: ink,
     _state: S,
+    _render: render,
   };
 })();

@@ -31,8 +31,8 @@ def _said(question: str) -> str:
     return utilities.answer(question)[0][1]
 
 
-def _put(client, when: str, rates: dict, **more) -> dict:
-    got = client.put("/utilities/rates", json={"date": when, "rates": rates, **more})
+def _put(client, when: str, rates: dict) -> dict:
+    got = client.put("/utilities/rates", json={"date": when, "rates": rates})
     assert got.status_code == 200, got.text
     return got.json()
 
@@ -74,8 +74,9 @@ def test_undo_puts_each_day_back(client):
     _put(client, "2026-10-01", {"EUR": 0.9})
     before = _put(client, "2026-11-01", {"EUR": 0.9, "GBP": 0.75})
     _put(client, "2026-12-22", {"EUR": 0.95})
-    own = {code: before["rates"][code] for code in before["own"]}
-    assert _put(client, before["date"], own, dates=before["own"])["own"] == before["own"]
+    #: Undo sends the whole table back (it holds the bank's rates too), not the lines with their days.
+    undone = client.put("/utilities/rates/table", json={"table": before["table"]}).json()
+    assert undone["own"] == before["own"]
 
 
 def test_a_rate_put_back_to_the_built_in_number_is_built_in_again(client):

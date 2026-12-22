@@ -25,13 +25,16 @@ def test_the_title_drops_trailing_punctuation():
     assert re.search(r"\.replace\(/\[\\s:;,\.", head), "a trailing colon or full stop is cut from the title"
 
 
-def test_the_confidence_says_what_it_is():
-    assert "% sure`" in _function("renderGraphPopupHeader")
+def test_an_unsure_filing_asks_and_a_sure_one_says_nothing():
+    """The card's rule, not a number of its own (L-general-3201, the owner, 2026-12-22)."""
+    head = _function("renderGraphPopupHeader")
+    assert 'check.classList.toggle("hidden", !entry.filing_check)' in head
+    assert "openFilingCheckMenu(check, entry" in head and "%" not in head
 
 
-def test_chip_and_confidence_share_a_row_level_with_the_meta_lines():
+def test_chip_and_check_share_a_row_level_with_the_meta_lines():
     filed = re.search(r'<span class="graph-popup-filed">(.*?)</span></span>', HTML, re.S)
-    assert filed and 'id="graph-popup-category"' in filed.group(1) and 'id="graph-popup-confidence"' in filed.group(1)
+    assert filed and 'id="graph-popup-category"' in filed.group(1) and 'id="graph-popup-check"' in filed.group(1)
     rule = CSS[CSS.index(".graph-popup-ident > .graph-popup-filed {") :][:200]
     assert "grid-area: 2 / 1 / auto / -1" in rule, "from the glyph's column, as the meta lines below"
 

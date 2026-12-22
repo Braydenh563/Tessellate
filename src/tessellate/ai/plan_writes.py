@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, acts, commands, tool_says
 from tessellate.ai.tools import WRITE_TOOLS
+from tessellate.core.database import UNCATEGORISED
 
 DIFF_LINES = 4
 _WORD = re.compile(r"[a-z_]+")
@@ -119,6 +120,6 @@ def _filing_diff(rows: object, after: str) -> dict | None:
     carried only a label, so the pass's review could not show where a note had been."""
     if not isinstance(rows, list) or not after:
         return None
-    named = [(str(r.get("title") or f"Note {r.get('id')}"), str(r.get("category") or "Uncategorised")) for r in rows if isinstance(r, dict)]
+    named = [(str(r.get("title") or f"Note {r.get('id')}"), str(r.get("category") or UNCATEGORISED)) for r in rows if isinstance(r, dict)]
     return {"removed": [f"{t}: {c}" for t, c in named[:DIFF_LINES]], "added": [f"{t}: {after}" for t, _ in named[:DIFF_LINES]],
             "more": max(0, 2 * (len(named) - DIFF_LINES))} if named else None

@@ -25,6 +25,7 @@ ins for what they call.
 from __future__ import annotations
 
 from tests._app_js import frontend_text
+from tests._design import design_text
 from tests._help_text import help_more_text
 import json
 import re
@@ -221,7 +222,7 @@ def test_the_close_is_a_labelled_icon_button_on_the_dismiss_recipe():
 
 
 def test_the_dismiss_recipe_is_in_the_design_system():
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`data-dismiss=\"notice\"`" in design
 
 

@@ -15,12 +15,13 @@ from tessellate.ai.agent_policy import (
     _tool_sources,
     _touched_items,
 )
+from tessellate.core.sentence_end import SENTENCE_END
 
 
 def _web_why(name: str, result: dict) -> str:
     """A web step's own reason, which is written for the person (the site refused, no connection); every other
     tool's error is a note to the model and stays in the row's detail."""
-    said = re.split(r"(?<=[.!?])\s", str(result.get("error") or ""))[0].rstrip(".") if name in tools.ONLINE_TOOLS else ""
+    said = re.split(SENTENCE_END + r"\s", str(result.get("error") or ""))[0].rstrip(".") if name in tools.ONLINE_TOOLS else ""
     return said if len(said) <= 110 else ""
 
 

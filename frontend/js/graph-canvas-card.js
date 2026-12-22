@@ -46,7 +46,7 @@
     card.facts.push(["Views", node.access_count ? String(node.access_count) : "Not opened yet"]);
     if (node.words) card.facts.push(["Words", String(node.words)]);
     for (const [key, values] of Object.entries((entry && entry.properties) || {}).slice(0, 5)) {
-      const shown = (values || []).filter(Boolean).map((v) => String(v).replace(/^\[\[|\]\]$/g, ""));
+      const shown = (values || []).filter(Boolean).map(wikiLinks.name);
       if (shown.length) card.props.push([key, shown.join(", ")]);
     }
     card.tags = (node.tags || []).slice(0, 6);
@@ -274,8 +274,9 @@
       p.className = cls;
       p.textContent = text;
       parts.push(p);
+      return p;
     };
-    if (facts.sub) line(facts.sub, "graph-hovercard-sub");
+    if (facts.sub) paintCategoryDot(line(facts.sub, "graph-hovercard-sub"), facts.sub);
     if (facts.note) line(facts.note, "graph-hovercard-sub");
     const grid = (rows, cls) => {
       if (!rows.length) return;

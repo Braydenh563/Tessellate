@@ -138,7 +138,7 @@
       },
       {
         label: off ? "ph:text-aa Proofread" : "ph:sparkle Improve writing",
-        title: off ? "Fixes spelling and capitals, no model" : "Proofread or rewrite this note with AI",
+        title: off ? "Fix or shorten it, with no model" : "Proofread, shorten or rewrite this note",
         run: async () => {
           if (!(await openNoteEditor(entry.id))) return;
           // The edit textarea now exists, improve it in place.
@@ -306,18 +306,7 @@
         ? [{
           label: "ph:check-circle Accept the filing",
           title: `Keep it in ${entry.category}; it leaves the review queue`,
-          run: async () => {
-            const accepted = await apiJson(`/review-queue/${entry.id}/accept`, { method: "POST" }).catch((e) => toast(e.message, true));
-            if (accepted !== undefined) {
-              const settle = (value) => async () => {
-                await apiJson(`/entries/${entry.id}/filing`, { method: "POST", body: JSON.stringify({ accepted: value }) });
-                await refreshEntries([entry.id]);
-              };
-              pushUndo(`Kept a note in ${entry.category}`, settle(false), settle(true));
-            }
-            await refreshEntries([entry.id]);
-            toast(voiceLine("done", `Kept in ${entry.category}`));
-          },
+          run: () => filingChoiceChips.keep(entry),
         }]
         : []),
       {

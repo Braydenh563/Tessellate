@@ -67,6 +67,7 @@
     { key: "auto_read_image_text", id: "pref-auto-read-image-text" },
     { key: "file_pasted_pictures", id: "pref-file-pasted-pictures" },
     { key: "autonomous_tasks_enabled", id: "pref-autonomous-tasks" },
+    { key: "category_icons_auto", id: "pref-category-icons" },
     { key: "auto_tag_enabled", id: "pref-auto-tag" },
     { key: "auto_link_enabled", id: "pref-auto-link" },
     { key: "auto_dedupe_enabled", id: "pref-auto-dedupe" },
@@ -687,16 +688,8 @@
     });
   });
 
-  //: Settings, Account, "Screensaver after the lock screen" (L-documents-264, 265): on this device (screensaver.js);
-  //: the default, the companion's home, keeps no key.
-  onSurface("settings-account", () => {
-    const pick = $("screensaver-kind");
-    pick.value = prefs.get("screensaver", "home");
-    pick.addEventListener("change", () => {
-      if (pick.value === "home") prefs.remove("screensaver");
-      else prefs.set("screensaver", pick.value);
-    });
-  });
+  //: Settings, Account, Screensaver: its own file, once the pane is built.
+  onSurface("settings-account", () => ensureModule("screensaverSettings"));
 
   onSurface("settings-appearance", () => {
     for (const [id, key] of [["reply-motion-toggle", "reply-motion"], ["panel-restore-toggle", "panel-pos"], ["panel-push-toggle", "panel-push"]]) {

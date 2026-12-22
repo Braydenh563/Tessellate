@@ -136,54 +136,13 @@
   before being written here, see the note on "/" in
   particular, which is *not* a composer command and is
   documented as what it actually is. -->
-          <div id="capture-help-hint" class="help-body capture-help-hint hidden" role="dialog" aria-label="What can I type in a note?">
-            <p class="muted">A note is plain text. These few things do something extra:</p>
-            <ul class="search-help-list">
-              <li><code>[[its first few words]]</code>, links to another
-                note. Start typing <code>[[</code> and a list of your notes
-                appears; pick one to complete it. The link becomes a
-                clickable chip on the saved note.</li>
-              <li><code>@</code> and a name, picks one of your contacts, or
-                makes a new one on the spot. The name opens the contact on
-                the saved note.</li>
-              <li><code># A title</code> on the first line becomes the
-                note's title: the same thing the "Optional title" box
-                above writes for you.</li>
-              <li><code>**bold**</code>, <code>*italic*</code>,
-                <code>`code`</code>, <code>~~struck~~</code>, <code>==highlight==</code>
-                (or <code>==green|highlight==</code>, also blue, pink,
-                purple, orange; or select the words and pick a colour on
-                the formatting bar under the box),
-                <code>[text](url)</code> and <code>$x^2$</code> all render
-                on the saved note.</li>
-              <li>The formatting bar under the box opens when you write in
-                it: select words, then Turn into makes the lines a heading,
-                list, quote or callout, and Ask Atlas asks about just those
-                words in the chat.</li>
-              <li><code>#word</code> anywhere in the text tags the note
-                with that word when it is saved (<code>#project/garden</code>
-                nests). The tags field below takes them too, comma
-                separated.</li>
-              <li>Private, beside Save, seals just this note, out of search
-                and Atlas. It reads Private on, with a filled lock, while it
-                is set; it starts on when Settings, Account &amp; security
-                says new notes start private, and a reload keeps it.</li>
-              <li><strong>Guessed</strong> chips come from how you have filed before. Save takes the category; press it to take it off. A tag with a plus is added only if you press it. A private note gets none.</li>
-              <li>The line beside Save names the space the note files into;
-                pick another from the space menu at the top left.</li>
-            </ul>
-            <p class="muted">Two things worth knowing, because they are
-              easy to assume and both untrue:</p>
-            <ul class="search-help-list">
-              <li><strong><code>/</code> after a space or at a line's start
-                opens the blocks menu</strong> (also <code>Ctrl</code>+<code>/</code>);
-                pressing <code>/</code> anywhere you are not typing
-                jumps to the search box.</li>
-              <li>A note card draws tables, fenced code, quotes
-                (<code>&gt;</code>), <code>&gt; [!tip]</code> callouts and
-                tasks. Headings beyond the first line show as plain text
-                and lists as bullets there, because a list drawn in full
-                gets very tall very fast; the document editor draws all of it.</li>
+          <div id="capture-help-hint" class="help-body hidden" role="dialog" aria-label="What can I type in a note?" data-guide="note-formatting#Links and tags">
+            <p>Write anything here, and the app files it for you.</p>
+            <ul>
+              <li><b>Label it</b> Type #word anywhere to tag the note.</li>
+              <li><b>Link it</b> Type [[ to pick another note, or @ for a person.</li>
+              <li><b>Lay it out</b> Type / for headings, lists, tables and more <kbd data-keys="editorMenu"></kbd></li>
+              <li><b>Keep it private</b> Press Private, beside Save, to lock this note with your password.</li>
             </ul>
           </div>
           <!-- **One writing surface, not four stacked boxes.** The title
@@ -292,7 +251,7 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 <button id="sketch-btn" data-shortcut="quickSketch" class="ghost" type="button" title="Sketch a note" aria-description="Draw a quick sketch and save it as a note" aria-label="Open the sketch pad"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> Sketch</button>
                 <button id="mic-note" class="ghost" type="button" title="Dictate a note (local Whisper)" aria-label="Dictate a note"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Dictate</button>
                 <span class="capture-tools-sep" aria-hidden="true"></span>
-                <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this before you save; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
+                <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this or make it concise; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
               </div>
               <button type="button" id="capture-clear" class="ghost icon-only small field-clear hidden" title="Clear all" aria-label="Clear all"><i class="ph ph-eraser" aria-hidden="true"></i></button>
               <div class="char-count muted" id="entry-count" aria-live="polite">0 words</div>
@@ -417,23 +376,14 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               </details>
             </div>
           </div>
-          <div class="help-body hidden" id="draft-help-body" role="dialog" aria-label="What is this?">
-            <p>Type whatever's in your head, half sentences are fine. Atlas
-              turns it into a draft as it writes it. Pick what to write, in
-              what voice and at what length, and hand it notes you already
-              have to write from.</p>
-            <p>Your own words stay in the box: nothing here overwrites what
-              you typed, Undo steps back through every pass, and every draft
-              Atlas produced is kept under the box so you can go back to one.
-              Carry on and Translate need a model connected: with none they are
-              left off and the notice above offers Connect a model. Every other
-              mode writes by plain rule, marked From your words, and Refine
-              takes shorter, add a summary, as bullets, as a list, as prose,
-              plain, formal, tidy up or a diagram.
-              The pill in the bar names the model the desk runs on:
-              press it to pick another. Suggest a title takes the title from your
-              own words, and Split into notes cuts the text at its headings
-              and paragraphs.</p>
+          <div class="help-body hidden" id="draft-help-body" role="dialog" aria-label="What is this?" data-guide="write-with-atlas#Make a draft">
+            <p>Put down rough thoughts and get a proper draft back.</p>
+            <ul>
+              <li><b>Start</b> Type half sentences, then pick what to write and its voice.</li>
+              <li><b>Your words</b> They stay in the box. Drafts never overwrite them.</li>
+              <li><b>Go back</b> Every draft is kept under the box.</li>
+              <li><b>No model</b> Most kinds still work. Carry on and Translate need one.</li>
+            </ul>
           </div>
           <!-- Decision 11's link half, the shape Ask and the popup agent
   already use: a sentence a reader can act on, with the one
@@ -664,28 +614,14 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="Start fresh" aria-description="Clear this answer and its follow-ups and start fresh">Start over</button>
             </span>
           </div>
-          <div class="help-body hidden" id="ask-source-help" role="dialog" aria-label="About AI answers">
-            <p>
-              Switch on: your model writes the answer from your notes, citing
-              them, and a From your notes line under it opens the quoted
-              answer to the same question beside it. Off: the answer is From your notes, with no AI. The app
-              picks the sentences in your notes that answer the question and
-              strings them together: the answer on the first line, then the
-              other notes joined by how they relate (also, later, separately,
-              or but when two may disagree), a timeline for a when question,
-              two sides for a comparison, and a few questions to ask next.
-              Tell me more, or the second one, follows on from the answer
-              before.
-            </p>
-            <p>
-              Every sentence in it is quoted from a note and cited; the only
-              words the app adds are the joining ones and the counts and dates
-              it measured. It never answers yes or no for you, and it says
-              which of your words none of the notes found mention. With no
-              model running the switch labelled AI beside the answer length is off and
-              greyed, its hover text and the notice below name why, and the
-              answer is From your notes; it comes back when a model does.
-            </p>
+          <div class="help-body hidden" id="ask-source-help" role="dialog" aria-label="About AI answers" data-guide="ask-quoted#The switch">
+            <p>The switch called AI, beside the question box, picks who writes the answer.</p>
+            <ul>
+              <li><b>On</b> An AI model writes it from your notes and shows which ones.</li>
+              <li><b>Off</b> The app joins sentences you wrote. Every one is a quote.</li>
+              <li><b>Greyed out</b> No AI model is running. Settings, Models sets one up.</li>
+              <li><b>Ask more</b> Say "tell me more" to see the rest.</li>
+            </ul>
           </div>
           <!-- One surface, not five loose controls on a bare card. The
   input, the answer-length picker, the tuning button and Ask all
@@ -931,17 +867,14 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="Read your notes for questions now"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">Read notes now</span></button>
             </div>
           </div>
-          <div class="help-body hidden" id="questions-help-body" role="dialog" aria-label="What is this?">
-            <p>The questions your notes ask in passing, your own ones only,
-              grouped by note, found when Atlas reads your notes: press Read
-              notes now, or let it read on its own with background tasks on
-              (Settings). A note that asks any says so on its card, and
-              pressing that shows only its questions. When a later note
-              answers one, it moves to Answered with the sentence that answers
-              it; open that note from the row.</p>
-            <p>Mark answered asks which note answers it and links the two;
-              Drop puts a question aside, and Reopen brings either back. Ask
-              about these asks Atlas about the open ones only.</p>
+          <div class="help-body hidden" id="questions-help-body" role="dialog" aria-label="What is this?" data-guide="open-questions">
+            <p>Questions you wrote in your notes and have not answered yet.</p>
+            <ul>
+              <li><b>Find them</b> Press Read notes now.</li>
+              <li><b>Answered</b> Moves here on its own when a later note answers one.</li>
+              <li><b>Answer it</b> Mark answered, then pick the note that answers it.</li>
+              <li><b>Not a question</b> Drop puts it aside. Reopen brings it back.</li>
+            </ul>
           </div>
           <p class="muted questions-lead" id="questions-lead"></p>
           <ul class="dash-list questions-list" id="questions-list" aria-labelledby="questions-heading"></ul>
@@ -985,19 +918,13 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="Add a goal with steps and a progress bar"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New goal</button>
             </div>
           </div>
-          <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?">
-            <p>A goal has steps you tick off, a progress bar and an optional
-              target day; a list is for shopping, packing or anything you
-              cross off. Press + Add a step (or Add a line) at the foot of a card
-              to type one; Escape closes it. Tick a step, or remove it with
-              the cross. The menu renames, sets the target day or
-              term (a short list, the current one ticked: short, medium,
-              long or someday), finishes, copies with Use again or deletes,
-              and finishing and deleting offer Undo. A list can repeat every day, week or
-              month: ticks clear at each period, every line stays and the
-              period just ended is kept under History.</p>
-            <p>Ask Chat to do the same: "make a goal called Learn Spanish",
-              "add milk to the shopping list", "how far am I on my goals".</p>
+          <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?" data-guide="goal-cards">
+            <p>Goals with steps to tick off, and lists for shopping or packing.</p>
+            <ul>
+              <li><b>Add to one</b> Press Add a step, or Add a line, on its card.</li>
+              <li><b>Set a day</b> Its menu holds the target day, and Repeat for lists.</li>
+              <li><b>Ask instead</b> Tell Chat "add milk to the shopping list".</li>
+            </ul>
           </div>
           <ul class="goals-list" id="goals-list" aria-labelledby="goals-heading"></ul>
         </section>
@@ -1031,27 +958,14 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 title="Write a task in your Inbox (n)"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New task</button>
             </div>
           </div>
-          <div class="help-body hidden" id="tasks-help-body" role="dialog" aria-label="What is this?">
-            <p>Every checklist line in your notes, in one list. A task is a
-              line written as "- [ ] something"; a box indented under it is
-              its sub-task; the note that holds them is the project, named by
-              its first line. Tick a box here and the note is edited, with
-              the change in its History.</p>
-            <p>New task writes to your Inbox, a note headed Inbox, whose field
-              is always there; on a project, press + Add a task at its foot.
-              Type a day or time ("fri 3pm") and it becomes the due time, and
-              "every friday" repeats it, shown as chips before you press Enter
-              or Add. The Day, Time and Priority chips set what you did not
-              type ("!high" and "!low" work too).
-              Click a task for its details. Keys: n new task, x tick, arrows
-              move, Delete removes (the toast has Undo). Drag a task by its grip,
-              press Alt+Up and Alt+Down, or use Move up and Move down in its
-              menu, to reorder it. The details sheet
-              holds notes, written as indented lines under the task.</p>
-            <p>A task's menu adds a sub-task, sets a reminder (its time shows
-              as the task's due time, and ticking either ticks the other) or
-              parks it for Someday, which writes #someday on the line. A note
-              tagged someday parks every task in it. Private notes stay out.</p>
+          <div class="help-body hidden" id="tasks-help-body" role="dialog" aria-label="What is this?" data-guide="note-tasks">
+            <p>Every tick box in your notes, in one list.</p>
+            <ul>
+              <li><b>Add one</b> Type it under Inbox. "Fri 3pm" sets when it is due.</li>
+              <li><b>Tick it</b> The note it came from is changed too.</li>
+              <li><b>More</b> Press a task for its details and sub-tasks.</li>
+              <li><b>Not now</b> Its menu parks it for Someday.</li>
+            </ul>
           </div>
           <ul class="goals-list" id="tasks-list" aria-labelledby="tasks-heading"></ul>
         </section>
@@ -1083,21 +997,14 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               </select>
             </div>
           </div>
-          <div class="help-body hidden" id="promises-help-body" role="dialog" aria-label="What is this?">
-            <p>What you owe people and what they owe you, read out of the
-              sentences you already write: "I told Lena I'd send her two case
-              studies", "Still waiting on Tom for the budget", "Borrowed
-              Dan's drill". No model is used, and nothing is copied out of
-              your notes: each row is the sentence itself.</p>
-            <p>When a later note says it happened ("Sent Priya the scope"),
-              the promise moves to Settled with that sentence beside it. The
-              same promise in a later note is marked Came up again. One that
-              nobody has mentioned for two months moves to Gone quiet.</p>
-            <p>Tick a promise when it is done; one that is a tick box in its
-              note is ticked there too. Press a name for everything between
-              you and that person. The menu sets a reminder, or sets the row
-              aside if it is not a promise. Every change has Undo. Private
-              and archived notes are left out.</p>
+          <div class="help-body hidden" id="promises-help-body" role="dialog" aria-label="What is this?" data-guide="promises">
+            <p>What you owe people and what they owe you, from your own notes.</p>
+            <ul>
+              <li><b>How it works</b> It finds lines like "I told Lena I'd send her two photos".</li>
+              <li><b>Done</b> Tick it. A later note that says so settles it too.</li>
+              <li><b>Not a promise</b> Its menu sets it aside.</li>
+              <li><b>One person</b> Press a name to see everything between you.</li>
+            </ul>
           </div>
           <div class="promises-sides" id="promises-sides"></div>
         </section>
@@ -1246,24 +1153,14 @@ Link to another note with [[its first few words]], or name somebody with @."></t
           <div id="saved-searches" class="saved-searches hidden"
             role="group" aria-label="Saved filters"></div>
           <!-- Search operators are useless if nobody knows they exist. -->
-          <div id="search-help-hint" class="help-body hidden" role="dialog" aria-label="What can I type here?">
-            <p class="muted">The filter understands a few shortcuts, all of these work without any AI:</p>
-            <ul class="search-help-list">
-              <li><code>bread proving</code>, both words, in any order</li>
-              <li><code>cafe</code> finds <code>café</code>, and <code>18500</code> finds <code>18,500</code></li>
-              <li><code>"proving times"</code>, that exact phrase</li>
-              <li><code>tag:work</code> or <code>#work</code>, only notes carrying that tag (and its nested tags, like <code>work/meetings</code>)</li>
-              <li><code>cat:recipes</code> or <code>in:recipes</code>, only that category</li>
-              <li><code>title:budget</code>, a word in the note's title</li>
-              <li><code>before:2026-09-01</code>, <code>after:2026-08</code>, by the day it was written</li>
-              <li><code>is:favourite</code>, your starred notes (<code>is:pinned</code> still works); also <code>is:private</code>, <code>is:linked</code>, <code>is:untagged</code>, <code>is:draft</code>, and <code>is:review</code>, the filings to check (Atlas's estimate is under 50%, or it left it in Uncategorised), each with Accept, Refile and Split</li>
-              <li><code>tags:&lt;2</code>, fewer than 2 tags (also <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, or a bare number for exactly that many)</li>
-              <li><code>has:link</code>, <code>has:file</code>, <code>has:image</code> or <code>has:reminder</code>, notes that carry one; <code>space:work</code>, only that space; <code>kind:note</code>, asked of the search engine</li>
-              <li><code>-picnic</code>, notes that do not mention it</li>
-              <li><code>type:meeting</code>, <code>prop:status=open</code>, <code>prop:effort&gt;2</code>, a note's properties; <code>links:[[Kiln plan]]</code>, <code>rel:supports</code>, <code>entity:"Sam Lee"</code>, its links and the people and things it names (a <code>-</code> before any leaves those out). A bar then offers the same notes as a Table or on the graph</li>
+          <div id="search-help-hint" class="help-body hidden" role="dialog" aria-label="What can I type here?" data-guide="notes-filter#Words">
+            <p>Search your notes, and only your notes, by any words in them.</p>
+            <ul>
+              <li><b>Exact words</b> Put them in quotes: "proving times".</li>
+              <li><b>By tag</b> Type #work.</li>
+              <li><b>By date</b> Type after:2026-08 or before:2026-09-01, with no spaces.</li>
+              <li><b>Skip a word</b> Put a minus sign in front: -picnic.</li>
             </ul>
-            <p class="muted">Filter options lets you match notes by meaning and keep a search to come back to. On a card: a category chip opens its options, or drag it onto a category in the sidebar; a tag chip shows the notes with that tag and its menu (right-click, or the menu key) renames or removes it; the plus beside the tags adds one or picks a suggested one; the calendar chip lists the dates the note mentions, which is not a reminder; a link chip opens the other note, and the Connections column gives the reason for each link. Tidy opens a review of weak links, stray tags, uncategorised and duplicate notes and old reminders. Manage categories renames, merges, splits and deletes them.</p>
-            <p class="muted">Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
           </div>
           <!-- **The capture bar** (INBOX 1479, the owner's reference Notes panel):
   one line that opens in place into a card (title, body, Close and
@@ -1324,25 +1221,13 @@ Link to another note with [[its first few words]], or name somebody with @."></t
                 class="ph ph-x" aria-hidden="true"></i></button>
           </span>
         </h3>
-        <div class="help-body hidden" id="notes-rail-help" role="dialog" aria-label="What this column shows">
-          <p>
-            Everything joined to the note you are reading (the one you
-            clicked, or the one in view as you scroll, marked with a line at
-            its left edge): the notes it links
-            to, the notes that link to it, the documents, boards and maps it
-            is used in, and the files it shows. Under them, notes you have not
-            opened in a while that are close to this one. Numbers you keep are
-            the ones in this note that you write down again and again: press
-            one for every reading. The outlined counts at the top tally each kind.
-          </p>
-          <p>
-            Hidden, it comes back from the notes list's More menu. In a
-            narrow window it is the Connections item on a note's own menu.
-          </p>
-          <p>
-            Drag its left edge to change its width, or focus the edge and use
-            the arrow keys (16 pixels a press); Home puts it back.
-          </p>
+        <div class="help-body hidden" id="notes-rail-help" role="dialog" aria-label="What this column shows" data-guide="connections-column#What it lists">
+          <p>Everything joined to the note you are reading.</p>
+          <ul>
+            <li><b>Links</b> Notes it links to, and notes that link back.</li>
+            <li><b>Used in</b> Documents, boards and maps that show it.</li>
+            <li><b>Hide it</b> Bring it back from the More menu above your notes.</li>
+          </ul>
         </div>
         <p class="notes-rail-subject" id="notes-rail-subject"></p>
         <div class="notes-rail-body" id="notes-rail-body" aria-live="polite"></div>

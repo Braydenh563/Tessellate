@@ -95,7 +95,7 @@ def test_the_canvas_gestures_are_in_the_guide_in_the_controls_words():
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-builder"))
     assert len(body) < 1900
-    assert "drag a shape from the Add strip onto the picture" in body and "drag on empty space" in body
+    assert "Drag a shape from the Add strip onto the picture" in body and "Drag on empty space" in body
 
 
 def test_a_block_dragged_to_empty_space_cancels_but_a_palette_tile_still_adds_there():
@@ -115,7 +115,7 @@ def test_the_target_says_what_the_drop_will_do_in_a_caption_on_the_accent_tint()
         assert word in POINTER + CANVAS, word
     assert "dgm-drop-word" in POINTER and "aria-hidden" in POINTER[POINTER.index("dgm-drop-word") :][:300]
     rule = CSS[CSS.index(".dgm-drop-word {") :].split("}", 1)[0]
-    assert "var(--text-xs)" in rule and "var(--accent-soft)" in rule and "position: fixed" in rule and "pointer-events: none" in rule
+    assert "var(--text-sm)" in rule and "var(--accent-soft)" in rule and "position: fixed" in rule and "pointer-events: none" in rule
     # It sits above the builder dialog's overlay (1010), where most drags happen: a caption under it is never seen.
     assert 'closest?.(".modal-overlay")' in POINTER and "home.append(tag)" in POINTER
 

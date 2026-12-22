@@ -168,7 +168,8 @@ def chats(seeded):
 @pytest.mark.parametrize("question", ["what's in my bin", "show my bin", "what did I delete"])
 def test_the_bin_is_listed_with_no_model(client, binned, question):
     said = stream(client, question)["text"]
-    assert "Passport" in said and "1 note" not in said and "in the bin" in said, said
+    #: Listed by name under the count, opening as the other counts do (a63a66dde3).
+    assert said.startswith("You have 1 note in the bin.") and "- Passport" in said, said
 
 
 def test_the_bin_is_handed_to_a_model_as_facts(ai_client, fake_ollama, binned):

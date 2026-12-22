@@ -14,5 +14,5 @@ def test_the_rail_handle_box_is_the_24px_target_with_a_thin_line():
     rule = re.search(r"\n\.notes-rail-resize \{([^}]*)\}", css_text())
     assert rule, "the rail handle has its own rule after .sidebar-resize"
     assert "width: 1.5rem" in rule.group(1)
-    assert "linear-gradient(to right, transparent calc(50% - 0.07rem)" in rule.group(1)  # a 0.14rem line, centred
+    assert "center / 0.14rem 2rem no-repeat" in rule.group(1)  # a 0.14rem line, centred, as long as the other handle's
     assert ".notes-rail-resize::after {\n  content: none;" in css_text()  # no reach-out pseudo that audits read apart

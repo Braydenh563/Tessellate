@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools.tool_read import _calculate
-from tessellate.core import deps
+from tessellate.core import egress
 from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["utilities"])
@@ -48,7 +48,7 @@ def units() -> dict:
     return {**grouped, "rates_date": rates_date.isoformat(), "rates": rates}
 
 
-# --- the currency table (decision 43, L519) -------------------------------------
+# --- the currency table (L519; the bank's rates, L-general-3387) ----------------
 
 
 class RatesBody(BaseModel):
@@ -56,8 +56,11 @@ class RatesBody(BaseModel):
     date: date
     #: Units of each currency to one US dollar; codes the built-in table has.
     rates: dict[str, float] = Field(max_length=200)
-    #: Undo only: the day each rate had before.
-    dates: dict[str, date] = Field(default_factory=dict, max_length=200)
+
+
+class TableBody(BaseModel):
+    #: A `table` this module gave: Undo and Redo put it back whole.
+    table: dict = Field(max_length=10)
 
 
 def _rates_out() -> dict:
@@ -65,12 +68,16 @@ def _rates_out() -> dict:
 
     rates, newest = currency_rates.current_rates()
     own = {code: when.isoformat() for code, (_rate, when) in currency_rates.current_own().items()}
+    bank = currency_rates.current_bank()
     return {
         "date": newest.isoformat(),
         "rates": rates,
-        #: The day of each rate the person set; every other one is `built_in_date`.
+        #: The day of each rate the person set, then the codes the European Central Bank's file gave (one of the
+        #: person's own may be over one); every other rate is from `built_in_date`.
         "own": own,
-        "built_in": not own,
+        "bank": {"date": max(when for _rate, when in bank.values()).isoformat(), "codes": list(bank)} if bank else None,
+        "built_in": not own and not bank,
+        "table": currency_rates.table_of(currency_rates.current_own(), bank),
         "built_in_date": currency_rates.RATES_DATE.isoformat(),
     }
 
@@ -82,7 +89,7 @@ def get_rates() -> dict:
 
 @router.put("/utilities/rates")
 def put_rates(body: RatesBody) -> dict:
-    from tessellate.ai import currency_rates
+    from tessellate.ai import currency_rates, currency_update
 
     unknown = sorted(code for code in body.rates if code not in currency_rates.RATES)
     if unknown:
@@ -90,18 +97,37 @@ def put_rates(body: RatesBody) -> dict:
     bad = sorted(code for code, value in body.rates.items() if not 0 < value < 1e9)
     if bad:
         raise HTTPException(422, f"A rate must be a number above 0: {', '.join(bad)}.")
-    saved = currency_rates.table_of(currency_rates.changed(currency_rates.current_own(), body.rates, body.date, body.dates))
-    if not saved:
-        return reset_rates()
-    deps.get_config().set_preference(currency_rates.RATES_PREFERENCE, saved)
-    currency_rates.configure_rates(saved)
+    bank = currency_rates.current_bank()
+    currency_update.keep(currency_rates.table_of(currency_rates.changed(currency_rates.current_own(), body.rates, body.date, bank), bank))
     return _rates_out()
+
+
+@router.put("/utilities/rates/table")
+def put_rates_table(body: TableBody) -> dict:
+    """Undo and Redo: a table as it was, each rate with the day and the source it had."""
+    from tessellate.ai import currency_update
+
+    currency_update.keep(body.table)
+    return _rates_out()
+
+
+@router.post("/utilities/rates/update")
+def update_rates() -> dict:
+    """The Update rates button: the European Central Bank's daily rates, asked for by this press and nothing else."""
+    from tessellate.ai import currency_update
+
+    try:
+        changed, message = currency_update.update()
+    except egress.OfflineLockError as exc:
+        raise HTTPException(409, currency_update.locked()) from exc
+    except currency_update.Unavailable as exc:
+        raise HTTPException(502, currency_update.SENTENCES[exc.code]) from exc
+    return {**_rates_out(), "changed": changed, "message": message}
 
 
 @router.delete("/utilities/rates")
 def reset_rates() -> dict:
-    from tessellate.ai import currency_rates
+    from tessellate.ai import currency_update
 
-    deps.get_config().unset_preference(currency_rates.RATES_PREFERENCE)
-    currency_rates.configure_rates(None)
+    currency_update.keep({})
     return _rates_out()

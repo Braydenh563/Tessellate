@@ -12,6 +12,7 @@ from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser,
 from tessellate.ai.commands_when import _ahead
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.recognise_windows import _MONTHS
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
@@ -245,7 +246,7 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
 _LEAD_ALONE = frozenset({"to", "about", "that", "for", "2"})
 _BAD_CLOCK = re.compile(r"\bat (\d{1,2}):(\d{2})\b(?!\s*(?:am|pm))", re.I)
 _NEGATIVE_SPAN = re.compile(r"\bin (-\d+(?:\.\d+)? ?[a-z]+)", re.I)
-_PAST_WORD = re.compile(r"\b(yesterday|last (?:night|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b", re.I)
+_PAST_WORD = re.compile(r"\b(yesterday|last (?:night|week|month|year|" + WEEKDAY_ALT_LOWER + r"))\b", re.I)
 
 
 def _unreadable_time(rest: str, parsed: dict | None, now: datetime) -> str:
@@ -426,7 +427,7 @@ def _move(text: str) -> dict | None:
 #: "change the dentist to 19 December": a day or clock time as the new value is a reschedule (L-chat-500).
 _CHANGE_TO = re.compile(r"^(?:change|switch|shift|set|make) (?:the |my )?(?P<what>.+?)(?: reminder)? (?:to|for) (?P<when>.+)$", re.I)
 _A_DAY = re.compile(
-    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTHS)}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
+    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTHS)}|{WEEKDAY_ALT_LOWER})\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
 )
 
 

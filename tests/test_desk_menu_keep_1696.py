@@ -15,8 +15,8 @@ MENU = JS.split("async function openMenu(kind)")[1].split("\n  }\n")[0]
 
 def test_the_setting_rows_keep_the_menu_open() -> None:
     for call in ('ask("set_stay", false)', 'ask("set_stay", true)', 'ask("set_roam", !motion.roam)', 'ask("set_lively"', 'ask("set_figure_size", name)'):
-        at = MENU.index(call)
-        line = MENU[MENU.rindex("\n", 0, at) : MENU.index("\n", at)]
+        at = JS.index(call)  # the Activity row is its own function (`activityRow`, L-general-3388)
+        line = JS[JS.rindex("\n", 0, at) : JS.index("\n", at)]
         assert "keepOpen(() => " + call in line and "leave(() => " + call not in line, call
 
 
@@ -40,10 +40,6 @@ def test_requests_that_move_the_figure_or_open_something_still_close_it() -> Non
 
 
 def test_the_guide_topic_says_a_setting_keeps_the_menu_open() -> None:
+    # The Settings card said it too until cards became a sentence and four rows (2026-12-22, docs/DESIGN.md, Words).
     text = help_more_text()
     assert "settings keep it open" in text
-
-
-def test_the_settings_popover_says_it_too() -> None:
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "a setting keeps the menu open with its new tick" in " ".join(html.split())

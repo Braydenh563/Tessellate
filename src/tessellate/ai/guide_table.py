@@ -37,10 +37,10 @@ ROWS: tuple[Row, ...] = (
     _row(r"\b(?:can|could|will)\b.{0,12}\b(?:other people|others|anyone|someone|somebody|my (?:boss|family|partner))\b"
          r".{0,20}\b(?:see|read|access|open)\b.{0,15}\bnotes?\b", "privacy", "Nobody else"),
     _row(r"\bweb search\b.{0,30}\b(?:send|share|upload|leak)\w*\b|\b(?:send|share)\w*\b.{0,30}\bnotes?\b.{0,30}\bweb search\b",
-         "websearch", "only your search words", first="No."),
+         "websearch", "Only your search words", first="No."),
     _row(r"^(?!.*\bpassword\b).*\block\b.{0,8}\b(?:a|one|this|single) note\b|\b(?:make|keep)\b.{0,12}\bnotes? private\b",
-         "private-note", "Open the note's menu", "The JSON"),
-    _row(r"\b(?:set ?up|add|create|make|use)\b.{0,12}\bpin\b(?! (?:a|the|this|my|note|chat)\b)", "security", "PIN for this computer"),
+         "private-note", "Open the note's menu", "An export says"),
+    _row(r"\b(?:set ?up|add|create|make|use)\b.{0,12}\bpin\b(?! (?:a|the|this|my|note|chat)\b)", "security", "Set up a PIN for this computer"),
     _row(r"\bun-?install\w*\b", "delete-data", "Uninstalling", "Take a copy first", where=_IMPORT),
     _row(r"\bdelete (?:my |the )?account\b", "delete-data", "There is no account", "To empty the notebook", where=_IMPORT),
     _row(_NOT_BOARD + r"(?!.*\bdocument\b).*(?:\b(?:text|font|writing|letters)\b.{0,10}\b(?:bigger|larger)\b"
@@ -51,15 +51,15 @@ ROWS: tuple[Row, ...] = (
     _row(r"\b(?:merge|combine|join)\b.{0,20}\bnotes?\b", "merge-duplicate", "There is no button", "Notes that say much the same"),
     _row(r"\bduplicate (?:a|this|my|the) note\b|\bmake a copy of (?:a|this|my) note\b", "merge-duplicate", "To duplicate a note"),
     _row(r"\bexport\b.{0,20}\bpdf\b|\bsave\b.{0,15}\bas (?:a )?pdf\b", "documents", "Download as and Print", "A note has no PDF"),
-    _row(r"\b(?:export|download)\b.{0,8}\b(?:one|a|this|a single) note\b", "share-note", "Three ways"),
+    _row(r"\b(?:export|download)\b.{0,8}\b(?:one|a|this|a single) note\b", "share-note", "Share a note"),
     _row(r"^\W*(?:(?:what|which) (?:are|is) (?:the |all the )?|show (?:me )?(?:the )?|list (?:the )?"
          r"|how do i (?:see|change|find) (?:the )?)?(?:keyboard )?(?:shortcuts|hot ?keys)\W*$", "shortcuts", "Press ? for the full list"),
     _row(r"\brename\b.{0,12}\bcategor", "manage-categories", "To rename a category"),
     _row(r"\b(?:delete|remove)\b.{0,12}\bcategor", "manage-categories", "To delete a category"),
     _row(r"\b(?:delete|remove)\b.{0,12}\b(?:chat|conversation)s?\b(?! history)", "chat-list", "Each chat's menu"),
-    _row(r"\b(?:old|older|earlier|previous) versions?\b.{0,15}\bnote\b|\bnote history\b", "note-history", "A note's History"),
+    _row(r"\b(?:old|older|earlier|previous) versions?\b.{0,15}\bnote\b|\bnote history\b", "note-history", "A note's History", "Put back any earlier version"),
     _row(r"\b(?:cancel|stop|abort)\b.{0,15}\bdownload(?:ing|s)?\b", "model-downloads", "To cancel a model download"),
-    _row(r"\bneedle\b", "needle", "Needle, the extra", "It runs tools"),
+    _row(r"\bneedle\b", "needle", "Needle is the extra", "It runs tools"),
     _row(r"\bplan mode\b|^\W*what(?:'s| is) (?:the )?plan(?: button)?\W*$", "plan-mode", "Plan mode is", "It needs a model"),
     _row(r"\bselect\b.{0,15}\b(?:many|multiple|several|more than one|all)\b.{0,8}\bnotes\b", "notes-controls", "Select ticks"),
     _row(r"^\W*how (?:do|can) i (?:draw|sketch)(?: something| a picture)?\W*$", "quick-sketch", "Quick sketch"),
@@ -69,9 +69,9 @@ ROWS: tuple[Row, ...] = (
          "filing-settings", "There is no switch that turns filing off", "Ask me when filing"),
     _row(r"\b(?:turn off|switch off|disable|stop|mute|silence)\b.{0,15}\bnotifications?\b", "notifications", "To quiet them"),
     _row(r"\bencrypt\b.{0,12}\b(?:everything|all|my (?:notes|notebook|data))\b", "encryption", "There is no switch that encrypts"),
-    _row(r"\bkeep(?:ing)? in (?:every )?chat\b", "pinned-chat-context", "Keep in every chat", "A note kept this way"),
+    _row(r"\bkeep(?:ing)? in (?:every )?chat\b", "pinned-chat-context", "Keep in every chat", "A kept note rides"),
     _row(r"\b(?:turn on|enable|get|set up)\b.{0,15}\b(?:search by meaning|semantic search|meaning search)\b",
-         "search-index", "The switch Download search by meaning"),
+         "search-index", "Download search by meaning turns"),
 )
 
 

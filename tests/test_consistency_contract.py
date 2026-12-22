@@ -417,7 +417,12 @@ CONTEXTUAL_CHORDS = {
 def _palette_source() -> str:
     text = frontend_text("settings-panes.js")
     start = text.index("function paletteCommands(")
-    return text[start : text.index("\n}\n", start)]
+    rows = text[start : text.index("\n}\n", start)]
+    #: Lock and the screensaver's rows are a function of their own, called there (app-features.js).
+    assert "paletteCommands.restRows()" in rows
+    rest = frontend_text("app-features.js")
+    start = rest.index("paletteCommands.restRows = function")
+    return rows + rest[start : rest.index("\n};\n", start)]
 
 
 def test_every_tab_button_has_a_go_to_row_in_the_palette():

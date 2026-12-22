@@ -12,7 +12,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.ai import acts, board_acts, commands, help_chat
+from tessellate.ai import act_registry, acts, commands, help_chat
 from tessellate.core import chat_view
 from tessellate.core.database import Contact, ContactInteraction, Conversation, Document, Entity, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager
@@ -66,6 +66,8 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         tuple(sorted((d.title, d.content) for d in session.scalars(select(Document)))),
         #: By name: Undo saves the skill again with its defaults filled in.
         tuple(sorted(str(s.get("name")) for s in deps.get_config().get_preference("skills", []))),
+        #: The exchange rates are a preference too: update_rates changes it.
+        str(deps.get_config().get_preference("currency_rates", {})),
         tuple(sorted(n.entry_id for n in session.scalars(select(WhiteboardNode)))),
         #: The board acts (L-chat-60): every item's place and words, sketches and links included.
         tuple(sorted((n.entry_id, n.x, n.y) for n in session.scalars(select(WhiteboardNode)))),
@@ -172,6 +174,14 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
         for entry in session.scalars(select(Entry)):
             entry.created_at = datetime(2026, 3, 12, 9, 0)
         session.commit()
+    if act.intent == "update_rates":
+        import io
+
+        from tessellate.core import extra_downloads
+        from tests.test_currency_rates_update_1222 import bank_file
+
+        #: The bank's site, faked: no test reaches it.
+        monkeypatch.setattr(extra_downloads, "_open_url", lambda url, seconds: io.BytesIO(bank_file(day=f"{NOW:%Y-%m-%d}")))
     if act.intent in ("map_node", "map_link"):
         from tessellate.ai import tools
 
@@ -243,7 +253,7 @@ def test_the_capability_line_is_the_registry_said():
     line = acts.capability_line()
     assert line == commands.CAPABILITY_LINE
     for act in acts.ACTS.values():
-        if act.writes and act.intent not in ("untag", "unpin", "unlink", "append", *board_acts.INTENTS):
+        if act.writes and act.intent not in ("untag", "unpin", "unlink", "append", *act_registry.BOARD_INTENTS):
             assert act.verb in line or act.label in line, act.label
     #: The board acts are said as a group (L-chat-60), as the object acts are.
     assert all(word in line for word in ("whiteboard", "mind map", "write a document", "save a skill", "what it learned"))

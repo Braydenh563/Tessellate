@@ -292,6 +292,13 @@
 
   //: The row `keepOpen` redraws the menu for: the focus goes back to it, not to the first row.
   let refocus = "";
+  //: How lively it is: one row that steps Calm, Lively, Still (saved, and the figure follows); a kept Usual shows as itself.
+  //: Its name for each level, and the level its row steps to; Usual is kept for whoever chose it.
+  const LIVELY_STEP = { calm: ["Calm", "lively"], usual: ["Usual", "calm"], lively: ["Lively", "still"], still: ["Still", "calm"] };
+  function activityRow(motion) {
+    const [name, next] = LIVELY_STEP[motion.lively] || LIVELY_STEP.calm;
+    return item(`Activity: ${name}`, "lightning", () => keepOpen(() => ask("set_lively", next), "Activity: "));
+  }
   async function openMenu(kind) {
     await probe();
     const menu = $("desk-menu");
@@ -310,13 +317,7 @@
       }
       //: Roam over windows: a switch, not a one-way action.
       if (overlay && motion && typeof motion.roam === "boolean") motionRows.push(toggle("Roam over windows", motion.roam, () => keepOpen(() => ask("set_roam", !motion.roam), "Roam over windows")));
-      //: How lively it is: one row that steps Calm, Usual, Lively (saved, and the figure follows).
-      if (overlay && motion && typeof motion.lively === "string") {
-        const levels = ["calm", "usual", "lively"];
-        const names = { calm: "Calm", usual: "Usual", lively: "Lively" };
-        const at = Math.max(0, levels.indexOf(motion.lively));
-        motionRows.push(item(`Activity: ${names[levels[at]]}`, "lightning", () => keepOpen(() => ask("set_lively", levels[(at + 1) % levels.length]), "Activity: ")));
-      }
+      if (overlay && motion && typeof motion.lively === "string") motionRows.push(activityRow(motion));
       //: The in-app Companion size steps (`NMB_SIZES`); a size pulled with the corner handle marks none.
       const sizeRows = overlay && !locked && typeof motion?.size === "number"
         ? [["Small", "small", 0.8], ["Medium", "medium", 1], ["Large", "large", 1.3]].map(([label, name, size]) => toggle(label, Math.abs(motion.size - size) < 0.005, () => keepOpen(() => ask("set_figure_size", name), label)))

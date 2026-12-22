@@ -121,7 +121,7 @@
 /* **The file never goes under an arrow** (the owner, 2026-09-24: "the image
    clashes with the side left and right arrow buttons on the lightbox"). */
 .lightbox-stage-wrap.lightbox-paged {
-  padding-inline: calc(var(--space-4) + var(--control-h-touch) + var(--space-4)); /* its inset, itself, a gap */
+  padding-inline: calc(var(--space-4) + var(--control-h-touch) + var(--space-4)); /* what an arrow takes: its inset, itself, a gap */
 }
 .lightbox-stage-wrap:not(.lightbox-paged) > .lightbox-nav {
   display: none;
@@ -488,7 +488,7 @@ mark.lightbox-hit {
 }
 .lightbox-byline {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 .lightbox-caption ~ .lightbox-byline,
 .lightbox-byline-row {

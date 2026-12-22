@@ -175,6 +175,7 @@
 }
 #appearance-panel .setting-label > span > .setting-scope,
 #appearance-panel .setting-label > span > .setting-reset,
+#appearance-panel .setting-label > span:not(.setting-hint-row) > .icon-only,
 #appearance-panel .setting-hint-row > .setting-scope,
 #appearance-panel .setting-hint-row > .setting-reset {
   margin-inline-start: var(--space-2);
@@ -306,6 +307,7 @@
 }
 #appearance-panel .row.help-head:has(> .setting-check) {
   flex-wrap: nowrap;
+  padding-block: var(--space-1);
 }
 #appearance-panel .help-head > .setting-check {
   flex: 0 1 auto;
@@ -327,6 +329,9 @@
   background: var(--ghost-btn-bg);
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title) .dock-actions > button.ghost.settings-fold-all:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
@@ -365,12 +370,6 @@
 #appearance-panel .settings-section input[type="password"].stacked-field {
   display: block;
   width: min(100%, 22rem);
-}
-#appearance-panel .settings-group .row + .setting-subhead {
-  margin-top: var(--space-6);
-}
-#appearance-panel .settings-section .theme-reset-row {
-  margin-top: var(--space-4);
 }
 #appearance-panel .stacked-label > .setting-reset {
   margin-inline-start: var(--space-2);
@@ -431,7 +430,9 @@
 #appearance-panel details.settings-group[data-fold-key][open] {
   padding-bottom: var(--space-6);
 }
-#appearance-panel .settings-group :is(.entry-list > li, .memory-row, .exports-row) {
+#appearance-panel .settings-group .entry-list > li,
+#appearance-panel .settings-group .memory-row,
+#appearance-panel .settings-group .exports-row {
   margin: 0;
   padding: var(--space-3) 0;
   border: 0;
@@ -440,7 +441,9 @@
   background: none;
   box-shadow: none;
 }
-#appearance-panel .settings-group :is(.entry-list > li, .memory-row, .exports-row):last-child {
+#appearance-panel .settings-group .entry-list > li:last-child,
+#appearance-panel .settings-group .memory-row:last-child,
+#appearance-panel .settings-group .exports-row:last-child {
   border-bottom: 0;
 }
 #appearance-panel .settings-group .memory-row.is-proposed {
@@ -492,15 +495,12 @@
     width: auto;
   }
   #appearance-panel .setting-label > span > .graph-help-toggle {
-    margin-block: calc(-1 * var(--space-4));
+    margin-block: calc(var(--space-1) - var(--space-4)) calc(var(--space-1) - var(--space-2));
   }
 }
 #appearance-panel .settings-group :where(p):is(#task-history-box > p, .job-runs-never),
 #appearance-panel .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
   font-size: var(--text-md);
-}
-#appearance-panel .settings-section input[type="range"] {
-  accent-color: var(--accent);
 }
 #appearance-panel #help-topics > .help-group-fold > summary > h3 {
   margin: 0;
@@ -509,7 +509,7 @@
 #appearance-panel .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
   margin-top: var(--space-4);
 }
-#appearance-panel :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+#appearance-panel .setting-check:has(> #skill-verify-untagged) {
   margin-top: var(--space-2);
 }
 #appearance-panel .modal-content #sync-pair-row .setting-control {

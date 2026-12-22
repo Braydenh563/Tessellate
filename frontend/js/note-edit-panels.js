@@ -363,13 +363,16 @@
       const box = categoryChip.getBoundingClientRect();
       const items = [...categorySelect.options].map((option) => ({
         group: option.value === "__new__" ? "new" : "pick",
-        label: `${option.value === "__new__" ? "ph:plus" : option.selected ? "ph:check" : "ph:folder-simple"} ${option.textContent.replace(/^\+ /, "")}`,
+        label: option.dataset.category ? option.textContent : `${option.value ? "ph:plus" : "ph:sparkle"} ${option.textContent.replace(/^\+ /, "")}`,
+        lead: option.dataset.category ? () => categoryMark(option.dataset.category) : null,
+        current: option.selected,
         run: async () => {
           let value = option.value;
           if (value === "__new__") {
-            const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
+            const name = await openCategoryLook();
             if (!name) return;
             const made = Object.assign(document.createElement("option"), { value: name, textContent: name });
+            made.dataset.category = name;
             categorySelect.insertBefore(made, option);
             value = name;
           }

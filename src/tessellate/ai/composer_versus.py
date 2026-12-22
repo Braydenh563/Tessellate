@@ -17,11 +17,13 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.composer_plan_tense import MONTH_NAMED
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import when
+from tessellate.core.calendar_words import day_said, month_said
 
 #: What each comparison word ranks by (`by`), which end wins (`low`: the least
 #: is first), and the template key that says it. "age" ranks by the day a note
@@ -151,7 +153,6 @@ def figure_of(view, shared: str | None = None):  # noqa: ANN001, ANN202
     return amount, text, money, at
 
 
-_DAY_AND_MONTH = lazy_compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
 #: A day that comes round every year: only these roll forward from today (L-chat-472).
 _YEARLY = lazy_compile(r"\b(?:birthdays?|b'?days?|anniversar(?:y|ies)|turns? \d+|every year|annual(?:ly)?|yearly)\b", re.I)
 
@@ -164,7 +165,7 @@ def fact_day(fact, today: date, tense: str, content: str = "") -> date:  # noqa:
     November" read as last year's). Only a yearly day ("Mum turns 60 on 3
     December", a birthday) is the next (or last) one from today."""
     phrase = str(fact.attrs.get("phrase") or "")
-    if not _DAY_AND_MONTH.search(phrase) or re.search(r"\d{4}", phrase):
+    if not MONTH_NAMED.search(phrase) or re.search(r"\d{4}", phrase):
         return fact.when[0]
     if _yearly(content, fact.start):
         again = when.span(phrase, today, tense)
@@ -203,13 +204,12 @@ def _sentence(content: str, at: int) -> str:
     return content[start: min(stops) if stops else len(content)]
 
 
-_MONTHS = "January February March April May June July August September October November December".split()
 
 
 def _said_day(day: date, grain: str, today: date) -> str:
     if grain == "month":
-        return f"{_MONTHS[day.month - 1]} {day.year}" if day.year != today.year else _MONTHS[day.month - 1]
-    return f"{day.day} {_MONTHS[day.month - 1]}" + ("" if day.year == today.year else f" {day.year}")
+        return month_said(day, today)
+    return day_said(day, today)
 
 
 def written_of(view, today: date):  # noqa: ANN001, ANN202

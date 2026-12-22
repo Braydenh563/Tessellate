@@ -79,4 +79,4 @@ def test_a_note_card_gets_the_arrows_and_they_make_a_new_note():
     assert "New note ${dir.words}, joined (Alt+Shift+Arrow)" in WB
     from tessellate.ai import help_chat
 
-    assert any("a note card's arrows make a new note" in t["body"] for t in help_chat.HELP_TOPICS)
+    assert any("a note card's arrows make a new note" in t["body"].lower() for t in help_chat.HELP_TOPICS)

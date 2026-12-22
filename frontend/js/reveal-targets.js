@@ -535,8 +535,8 @@
       },
       el: "dash-edit",
     },
-    //: The Quick access tiles' own editor, opened from the Customise menu (`dashCustomiseItems`); the ring is on the menu's button.
-    "dash-customise": { tab: "dashboard", open: () => dashCustomiseItems().find((i) => i.group === "quick")?.run(), el: "dash-customise" },
+    //: The Quick access tiles, in Edit layout, as the row's own ⋯ opens them (`dashQuickItems`).
+    "dash-customise": { tab: "dashboard", open: async () => { await lazyScript("/js/app-features.js"); if (!dashEditMode) await dashQuickItems()[0].run(); }, el: "dash-quicklinks" },
     //: Below 1100 the form is a sheet opened by New reminder
     //: (`openReminderCompose`); above, it is on the page.
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
@@ -550,6 +550,7 @@
     "set-radius": { settings: "appearance", el: "radius-slider" },
     "set-background": { settings: "appearance", el: "bg-art-toggle" },
     "set-companion": { settings: "appearance", el: "avatar-buddy-row" },
+    "set-screensaver": { open: () => openSettingsModal("account", "screensaver-group"), el: "screensaver-preview" },
     "set-contrast": { settings: "appearance", el: "contrast-toggle" },
     "set-custom-css": { settings: "appearance", el: "custom-css" },
     "set-search-relevance": { settings: "searchindex", el: "search-relevance-group" },
@@ -601,6 +602,8 @@
     if (dock) fitDock(dock); // phone-shell.js loads with the page, before any reveal runs
     const folded = el?.closest("details.dock-menu:not([open])");
     if (folded) folded.open = true;
+    //: A Settings group is opened too: a control in a closed one still has a box, and was ringed where nobody sees it.
+    for (let fold = el?.closest("details.settings-fold"); fold; fold = fold.parentElement?.closest("details.settings-fold")) fold.open = true;
     const group = window.toolGroupOpen?.(el);
     return Boolean(folded || group);
   }
@@ -750,8 +753,8 @@
     if (/Voice notes/.test(message)) return "voice";
     if (/Search by meaning/.test(message)) return "semantic";
     if (/Import documents/.test(message)) return "documents";
-    if (/RapidOCR/.test(message)) return "rapidocr";
-    if (/Search inside images|Tesseract/.test(message)) return "ocr";
+    if (/RapidOCR|Read text in pictures(?! another)/.test(message)) return "rapidocr";
+    if (/another way|Tesseract/.test(message)) return "ocr";
     if (/Python|Pyodide/.test(message)) return "pyodide";
     if (/Translate/.test(message)) return "translate";
     if (/Live captions/.test(message)) return "captions";

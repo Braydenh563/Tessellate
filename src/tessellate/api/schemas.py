@@ -60,7 +60,7 @@ class SpaceResponse(BaseModel):
 #:
 #: Measured 2026-09-12: a 5 MB note was accepted and took 2.26 s of blocking
 #: handler time, while a 5 MB *document* was refused, because
-#: `routes_documents` has had `MAX_CONTENT` since it was written and capture
+#: a document has had a cap (`filetypes.MAX_PROSE_CHARS`) from the start and capture
 #: never grew one. The same app said yes and no to the same paste depending
 #: on which box it went in. This is that number, not a new opinion about how
 #: long a note may be: 500,000 characters is a hundred times the longest note
@@ -71,9 +71,10 @@ class SpaceResponse(BaseModel):
 MAX_NOTE_CONTENT = 500_000
 
 
-#: The swatch keys a note's colour may be (INBOX 1479): the ones the category
-#: picker draws (`routes_categories.CATEGORY_PALETTE_KEYS`, which a test keeps
-#: equal), so one palette serves both.
+#: The swatch keys a note's colour (INBOX 1479) and a category's may be, in the order the pickers draw them
+#: (notes-list.js `CATEGORY_PALETTE` holds the same keys with their hexes, and `tests/test_category_colour.py` compares
+#: the two). Twelve hues picked so each reads at 3:1 or better as a dot on both the lightest and the darkest surface of
+#: either theme, so one hex serves light and dark.
 NOTE_COLOURS = (
     "red", "orange", "amber", "lime", "green", "teal",
     "cyan", "blue", "indigo", "violet", "magenta", "pink",
@@ -369,6 +370,9 @@ class EntryOut(BaseModel):
     groups: list[str] = []
     tags: list[str]
     ai_confidence: int
+    #: The app is not sure where it filed this and nobody has settled it (`manager.needs_check`, L-general-3201): the
+    #: card's "Check this". The page holds no line of its own. Left out when false (the byte budget).
+    filing_check: bool = False
     #: Offered at filing, not yet taken or discarded (INBOX 440).
     suggested_tags: list[str] = []
     #: Each offered tag's why, the words in the note that back it
@@ -470,7 +474,7 @@ class EntryOut(BaseModel):
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.

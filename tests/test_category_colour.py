@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
+from tessellate.api.schemas import NOTE_COLOURS
 from tessellate.core.database_manager import DatabaseManager
 from tests._app_js import frontend_text
 
@@ -220,7 +220,7 @@ def test_the_palette_keys_are_the_ones_the_picker_draws():
     picker offers that the server refuses would be a swatch that does
     nothing, so the two are compared here rather than trusted."""
     palette = _palette()
-    assert tuple(palette) == CATEGORY_PALETTE_KEYS
+    assert tuple(palette) == NOTE_COLOURS
     assert 10 <= len(palette) <= 12
 
 
@@ -257,7 +257,7 @@ def test_every_surface_asks_the_one_function():
     assert "hueFor(group.name)" not in dash
     #: L-ui-modernisation-487: the three automatic palettes are one, `categoryAutoDot`.
     art = frontend_text("dash-art.js")
-    assert "categoryDotColour(name)" in art and "categoryDotColour(cat.name)" in art
+    assert "categoryDotColour(name)" in art and "categoryMark(" in art
     assert "categoryDotColour" in frontend_text("graph-canvas-render.js")
 
 

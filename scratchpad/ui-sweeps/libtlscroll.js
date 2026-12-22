@@ -31,9 +31,15 @@ async function metrics(cdp) {
       const t = performance.now();
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       if (s === 'library') {
+        // Enough documents to scroll: the cards got shorter, and a dozen left from other sweeps no longer filled two pages.
+        const have = (await apiJson('/documents')).length || 0;
+        for (let i = have; i < 60; i += 1) await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: `Scroll page ${i + 1}`, content: 'A few words to read.' }) });
         switchTab('library');
         document.querySelector('#library-subtabs [data-target="library-view-documents"]')?.click();
-        await wait(4000);
+        // The list itself, not a fixed wait: a busy runner drew it after four seconds and the sweep read the placeholders.
+        const view = () => document.getElementById('library-view-documents');
+        for (let i = 0; i < 60 && (!view() || view().querySelector('.skeleton') || view().scrollHeight <= view().clientHeight + 200); i += 1) await wait(250);
+        await wait(1000);
       } else {
         switchTab('timeline');
         await wait(3500);

@@ -21,9 +21,10 @@
 // note's text only: the picture's own bytes are never touched, and the
 // background readers do not run again (media_process.py `_due`).
 //
-// Loaded with the Library bundle (app.js `LAZY_MODULES.library`) before
-// documents.js. A picture drawn before this file arrives is plain; the sweep
-// at the bottom lays out what is already on the page.
+// Loaded when the pointer or the keys first reach a note (`notePicture` in
+// lazy-entries.js), and with the Library bundle before documents.js. A picture
+// drawn before this file arrives is plain; the sweep at the bottom lays out
+// what is already on the page and wires the note that asked for the file.
 
 // IMAGE-LAYOUT-BEGIN
 //: An image's `|`-separated options, by shape rather than by position.
@@ -163,8 +164,9 @@
     const align = document.createElement("button");
     align.type = "button";
     align.className = "ghost icon-only small cm-md-image-align";
-    align.setAttribute("aria-label", "Size and alignment");
-    align.title = "Size and alignment";
+    const label = host.draw ? "Draw on it, size and alignment" : "Size and alignment";
+    align.setAttribute("aria-label", label);
+    align.title = label;
     const glyph = document.createElement("i");
     glyph.className = `ph ph-text-align-${options.align || "left"}`;
     glyph.setAttribute("aria-hidden", "true");
@@ -186,6 +188,7 @@
         makeMenuItem("ph:image Original size", "As the picture was made, up to the column", size(0)),
       ] : [];
       openMenuAtPoint([
+        ...(host.draw ? [makeMenuItem("ph:pencil-simple Draw on this picture", "In Quick sketch, its marks kept", host.draw)] : []),
         ...sizes,
         makeMenuItem("ph:text-align-left Left", "On the left, text below it", pick("left")),
         makeMenuItem("ph:text-align-center Centre", "In the middle of the column", pick("center")),
@@ -194,7 +197,7 @@
         makeMenuItem("ph:align-left Wrap, picture left", "On the left with the text flowing beside it", wrapped("left")),
         makeMenuItem("ph:align-right Wrap, picture right", "On the right with the text flowing beside it", wrapped("right")),
         ...(host.remove ? [makeMenuItem("ph:trash Remove picture", "Take it out of the text (Undo brings it back)", () => host.remove())] : []),
-      ], "Size and alignment", box.right - 8, box.bottom + 4, align);
+      ], label, box.right - 8, box.bottom + 4, align);
     });
     if (host.resize === false) return { align, grip: null };
     const grip = document.createElement("span");
@@ -365,6 +368,28 @@
     return card ? { id: card.dataset.id, root: card } : null;
   }
 
+  //: What draws on a picture where it stands in its note (Quick sketch), or null where a picture is only read. The new
+  //: picture takes the old one's place in the text; the old one stays in the Library, so Undo always has it.
+  imageLayout.draw = function (img) {
+    const target = imageEditTarget(img);
+    if (!target) return null;
+    const put = async (blob) => {
+      const { url } = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: window.SketchParts.pictureForm(blob) });
+      const content = await imageSaveNote(img, target.id, { src: url });
+      if (content !== false) target.root.imageEditAfter?.(content);
+      return content !== false;
+    };
+    return async () => {
+      try {
+        const image = await (await api(img.getAttribute("src"))).blob();
+        await ensureModule("sketchPad");
+        await openSketch({ image, host: window.SketchParts.inNote(put) });
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "open that picture for drawing"), true);
+      }
+    };
+  };
+
   //: The note's text with this picture's markdown replaced, saved the way
   //: every other note edit is saved: one PUT, one undo step, the card drawn
   //: again. The markdown is looked up in the note's current text, not trusted
@@ -373,7 +398,7 @@
   async function imageSaveNote(img, id, change) {
     const src = img.getAttribute("src") || "";
     const raw = `![${img.dataset.alt}](${src})`;
-    const next = `![${imageAltWith(img.dataset.alt, change)}](${src})`;
+    const next = `![${imageAltWith(img.dataset.alt, change)}](${change.src || src})`;
     if (next === raw) return false;
     try {
       const entry = await apiJson(`/entries/${id}`);
@@ -409,6 +434,7 @@
     const thumb = frame.classList.contains("thumb-wrap");
     imageWireEdit(frame, options, {
       resize: !thumb,
+      draw: imageLayout.draw(img),
       widest: () => Math.max(IMAGE_MIN, Math.floor((target.root.querySelector(".entry-content") || target.root).getBoundingClientRect().width - 16)),
       write: async (change, kind) => {
         //: Which picture of the note this is, and whether the keys were on its
@@ -457,5 +483,6 @@
   //: Pictures drawn before this file arrived (the first seconds of a session, a
   //: connection saving data) are plain; lay them out now.
   for (const img of document.querySelectorAll(".entry-inline-image, .attachment-thumb")) imageLayout(img);
+  for (const card of document.querySelectorAll("li[data-id]:is(:hover, :focus-within), [data-image-edit]")) imageWireAll(card);
   Object.assign(window, { IMAGE_MIN, imageAltWith, imageApplyOptions, imageLayout, imageLayoutRoot, imageOptions, imageOptionsFromAlt, imageRefocus, imageWireAll, imageWireEdit });
 })();

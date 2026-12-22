@@ -6,8 +6,8 @@
 (() => {
   //: What `/media/upload` answers for: the kinds it stores, and the pictures it refuses with its own words (a phone's
   //: HEIC, a scanner's TIFF), which would otherwise be read as a document's text.
-  const KEPT = /\.(png|jpe?g|jfif|gif|webp|avif|bmp|ico|svg|heic|heif|tiff?|apng|pdf|mp4|webm)$/i;
   const NOT_PICTURE = /\.(pdf|mp4|webm)$/i;
+  const isKept = (file) => isPictureName(file.name) || NOT_PICTURE.test(file.name);
   const NAMES = { images: "Images", files: "Files" };
 
   const landsIn = (file) => (NOT_PICTURE.test(file.name) ? "files" : "images");
@@ -47,7 +47,7 @@
   //: `open` goes to the tab that holds the file once it is there, for a file picked with no list on screen.
   async function addLibraryFiles(files, { open = false } = {}) {
     const landed = { images: [], files: [] };
-    for (const file of files.filter((one) => KEPT.test(one.name))) {
+    for (const file of files.filter(isKept)) {
       const form = new FormData();
       form.append("file", file);
       //: The upload is the commit: nothing is staged, so its text and description are read from now on
@@ -70,7 +70,7 @@
       say(landed, open);
       redraw();
     }
-    const written = files.filter((one) => !KEPT.test(one.name));
+    const written = files.filter((one) => !isKept(one));
     if (written.length) {
       await ensureModule("libraryList");
       await importLibraryDocuments(written);

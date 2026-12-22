@@ -14,14 +14,6 @@
   align-self: center;
 }
 
-/* The operators in the '?' help, one per line. */
-.finder-help-ops {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding-inline-start: var(--space-5);
-}
-
 /* Saved searches in the Notes sidebar: the sidebar's own rows (`#sidebar li`,
    01-forms-settings.css), under a heading spaced like Most used's. */
 #saved-finds-box h2 {
@@ -119,11 +111,11 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* Why this is a result, as one line of facts under it: `--text-xs`, muted,
+/* Why this is a result, as one line of facts under it: `--text-sm`, muted,
    dot separators, one rank. DESIGN.md's `.library-file-meta` recipe, not a
    row of chips, which read as things you could press. */
 .finder-why {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 /* --- Find anything, de-vibecoded ---------------------------------------------
    A result is a row in a list, in every look, so it never takes the button

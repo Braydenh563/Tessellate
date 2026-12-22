@@ -2,28 +2,33 @@
 resave it as a colour swatch, also make sure th delete button isnt so big the
 user can fumble delete it".
 
-Measured before (1440x900, three recent colours): the remove button was 24x24
-and sat over the swatch's right two thirds and part of the next swatch (the
-swatch's own centre was intercepted by it), and nothing brought a removed
-colour back except picking it again by eye. After: the x is 16x16 in a cell of
-its own (overlap with its swatch 0 px2, with the next 0 px2, 12 px from each
-swatch edge so a 24px circle round it meets no other target); a removal says
-so with an Undo; Save colour (the plus after the picker) re-adds the current
-colour and is `aria-disabled` while it is already a swatch.
+What was asked still holds; how it is drawn moved with the redesign of
+2026-12-22 ("can new custom colours be better shown in the quick sketck??").
+The x had a cell of its own beside the swatch, so every colour of the
+person's own stood 20px further apart than the palette's and the hover showed
+a button in the gap. It is now a 16px mark on the corner of a 32px place. The
+fumble it guards against is measured instead of assumed: the swatch's centre
+and three quarters of its disc are the swatch's own, a removal leaves the
+place empty and moves nothing, and it says so with an Undo that puts the
+colour back where it was. Adding a colour again is the one button, "Add to
+yours", in the one picker.
 """
 
 import re
 from pathlib import Path
 
+from tests._guide import guide
+
 ROOT = Path(__file__).resolve().parents[1]
 PAD = (ROOT / "frontend" / "js" / "sketch-pad.js").read_text(encoding="utf-8")
+COLOUR = (ROOT / "frontend" / "js" / "sketch-colour.js").read_text(encoding="utf-8")
 CSS = (ROOT / "frontend" / "css" / "sketch-pad.css").read_text(encoding="utf-8")
-MEDIA = (ROOT / "frontend" / "js" / "media.js").read_text(encoding="utf-8")
+HOST = (ROOT / "frontend" / "js" / "sketch-host.js").read_text(encoding="utf-8")
 
 
 def _fn(name: str) -> str:
-    start = PAD.index(f"function {name}(")
-    return PAD[start : PAD.index("\n  }\n", start)]
+    start = COLOUR.index(f"function {name}(")
+    return COLOUR[start : COLOUR.index("\n  }\n", start)]
 
 
 def _rule(selector: str) -> str:
@@ -31,43 +36,43 @@ def _rule(selector: str) -> str:
     return CSS[start : CSS.index("}", start)]
 
 
-def test_removing_a_swatch_offers_undo_that_puts_it_back_in_place() -> None:
-    body = _fn("forgetColour")
-    assert 'S.host.toastAction(' in body and '"Undo"' in body
-    assert "slice(0, at)" in body and "slice(at)" in body, "Undo restores the colour where it was"
-    assert "toastAction: (message, label, run) => toastAction(message, label, run)" in MEDIA
+def test_removing_a_colour_offers_undo_that_puts_it_back_in_place() -> None:
+    body = _fn("forget")
+    assert "S.host.toastAction(" in body and '"Undo"' in body
+    assert "c === colour ? null : c" in body, "its place stays, empty"
+    assert "i === at ? colour : c" in body, "Undo restores the colour where it was"
+    assert "toastAction: (message, label, run) => toastAction(message, label, run)" in HOST
 
 
-def test_the_current_colour_has_a_save_colour_plus() -> None:
-    assert 'title: "Save colour"' in PAD and '"data-sp": "keep"' in PAD
-    assert "rememberColour(current)" in _fn("keepColour")
-    paint = _fn("paintKeep")
-    assert "aria-disabled" in paint and "Already a swatch" in paint
-    assert "paintKeep(current)" in _fn("paintWells"), "the state follows the colour"
-    # The picker no longer wears the plus, so the two controls are not the same picture.
-    custom = PAD[PAD.index('const custom = h("label"') :][:600]
-    assert 'icon("eyedropper")' in custom and 'icon("plus")' not in custom
+def test_there_is_one_way_to_add_a_colour_and_it_says_so() -> None:
+    """The dropper in a dashed box and a bare plus stood side by side, and
+    nothing said which of them added a colour."""
+    build = COLOUR[COLOUR.index("function buildPalette()") : COLOUR.index("function paintYours()")]
+    assert build.count('icon("plus")') == 1 and '"data-sp": "add"' in build and '"Add")' in build
+    assert "eyedropper" not in build, "the dropper is inside the picker"
+    picker = _fn("buildPicker")
+    assert 'icon("eyedropper")' in picker and "Pick from the page" in picker and "sp-hex" in picker
+    paint = _fn("paintAdd")
+    assert '"Add to yours"' in paint and "aria-disabled" in paint and "is in the palette" in paint
 
 
-def test_the_remove_x_is_small_beside_the_swatch_never_over_it() -> None:
-    rule = _rule(".sp-unpick")
-    assert "position: absolute" not in rule, "an overlay covers the swatch's hit area"
-    size = re.search(r"width: var\(--space-(\d)\)", rule)
-    assert size and int(size.group(1)) <= 6, "the x stays small (16px at the default density)"
-    item = _rule(".sp-recent-item")
-    assert "display: inline-flex" in item and "gap: var(--space-1)" in item, "spacing carries the 24px floor"
-    assert "visibility: hidden" in rule and ".sp-recent-item:is(:hover, :focus-within) .sp-unpick" in CSS
+def test_the_remove_mark_is_small_and_leaves_the_colour_its_centre() -> None:
+    rule = _rule(".sp-root .sp-unpick")
+    assert "position: absolute" in rule and "top: -1px" in rule and "right: -1px" in rule
+    assert "width: var(--space-6)" in rule, "16px on the corner of a 32px place: it ends short of the centre"
+    assert "visibility: hidden" in rule
 
 
-def test_the_pad_help_names_undo_and_save_colour() -> None:
-    colours = PAD[PAD.index('["Colours", ') :]
-    colours = colours[: colours.index("\"],")]
-    assert "Undo" in colours and "plus" in colours
+def test_the_pad_help_names_the_way_to_add_and_remove() -> None:
+    #: The pad's own card says the first four things; this is on the Guide's page for it (standing order 13).
+    colours = guide("quick-sketch").split("## Colours", 1)[1].split("## ", 1)[0]
+    assert "Add makes a colour" in colours and "takes it off" in colours
 
 
-def test_the_remove_x_is_a_quiet_glyph_not_a_badge() -> None:
+def test_the_remove_mark_is_a_quiet_glyph_not_a_badge() -> None:
     """INBOX 1450, the owner: "that x delete button is off in design". A 12.9px
     glyph filled its 16px disc, and a tap on a touch screen left the hover fill
-    on. The glyph is the smallest text step and the fill comes only with a real hover."""
-    assert re.search(r"\.sp-unpick > :is\(i, svg\) \{\s*font-size: var\(--text-xs\);", CSS)
-    assert re.search(r"@media \(hover: hover\) \{\s*\.sp-unpick:hover \{\s*background: var\(--ghost-btn-bg\);", CSS)
+    on. The glyph is the smallest text step, muted, and inks only under the pointer."""
+    assert re.search(r"\.sp-unpick > :is\(i, svg\) \{\s*font-size: var\(--text-sm\);", CSS)
+    assert "color: var(--muted)" in _rule(".sp-root .sp-unpick")
+    assert re.search(r"\.sp-root \.sp-unpick:is\(:hover, :focus-visible\) \{\s*color: var\(--ink\);", CSS)

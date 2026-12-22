@@ -50,7 +50,8 @@ ASKED = [
     ("what does keep in chat do", "pinned-chat-context", "every chat"),
     ("how do I turn on search by meaning", "search-index", "Download search by meaning"),
     ("how do I export one note as markdown", "share-note", "Download .md"),
-    ("how do I make a note private", "private-note", "exports made while unlocked"),
+    #: Exports now ask before writing private notes (33db570654), so the warning is in those words.
+    ("how do I make a note private", "private-note", "An export says how many private notes"),
 ]
 
 

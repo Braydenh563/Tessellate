@@ -17,6 +17,7 @@ from tests import _js_scope
 
 from tests._app_js import app_js_text, with_pieces
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
@@ -41,7 +42,7 @@ def test_the_link_shows_on_the_unlock_only():
     """By the overlay's mode, in CSS (app.js is at its gzip ratchet), and the
     open card takes the lock card's place."""
     css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    assert '#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-forgot-card),' in css
+    assert '#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-screensaver, #lock-forgot-card),' in css
     assert "#lock-overlay:has(#lock-forgot-card:not(.hidden)) #lock-card {\n  display: none;" in css
 
 
@@ -59,11 +60,11 @@ def test_the_card_offers_both_paths_and_the_command():
         'id="lock-reset-send"',
         'id="lock-reset-code"',
         'id="lock-reset-submit" type="button" class="danger lock-forgot-action" disabled',
-        "sealed backup still opens",
         'data-help-for="lock-forgot-help"',
         'id="lock-forgot-remote"',
     ):
         assert needle in card, needle
+    assert "a sealed backup still opens with its password" in guide("recovery-keys")
 
 
 def test_the_code_is_lazy():

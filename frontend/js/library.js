@@ -186,7 +186,7 @@ onDomReady(() => onSurface("library", () => {
 
 //: **Where a picture came from: the sketch pad, or anywhere else.** Asked for
 //: directly (2026-09-23): filter the Images sub-tab by sketches and uploaded
-//: images. A sketch has no table or flag of its own: `saveSketch` (media.js)
+//: images. A sketch has no table or flag of its own: `saveSketch` (sketch-host.js)
 //: sends its PNG through `/media/upload` as `sketch-<stamp>.png` and files a
 //: note in "Sketches" that shows it, so the name is the one thing the gallery
 //: row carries that says which it is. Anchored at the start, so a photo
@@ -1052,7 +1052,7 @@ filterLibraryImagesGallery.steps = {
       //: instruction), so a disabled row here can never become enabled.
       ...(modelStatus && modelStatus.tesseract_available === false
         ? []
-        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "Tesseract"} OCR)`, text: true }]),
+        : [{ button: ocrBtn, label: `ph:scan Read text (${modelStatus?.ocr_engine || "RapidOCR"})`, text: true }]),
       //: Images and PDFs. Tesseract cannot open a PDF, but the workspace no
       //: longer needs it to: `_pdf_regions_for` (routes_files.py) rasterises
       //: the page first and the workspace reads it with the vision model,
@@ -1216,7 +1216,7 @@ filterLibraryImagesGallery.steps = {
     //: one: it is the same question ("what does this say"), answered by the
     //: other reader, and a second top-level box asking it again is what made
     //: the card read as a form.
-    const ocrField = field(`Also read with ${modelStatus?.ocr_engine || "Tesseract"} OCR`, ocrText, ocrToggle);
+    const ocrField = field("Also read on this computer", ocrText, ocrToggle);
     const syncOcrFieldVisibility = () =>
       ocrField.classList.toggle("hidden", !(image.ocr_text || "").trim());
     syncOcrFieldVisibility();

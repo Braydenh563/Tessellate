@@ -82,7 +82,7 @@ step() {  # name, command...
   elif [ "$rc" = 5 ]; then failed+=("$name (exit 5: no tests collected)")
   else failed+=("$name"); fi
 }
-LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+LINTS=(tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
   # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
   # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
   tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
@@ -98,7 +98,7 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # only on CI on PR 225 (2026-11-12) after targeted tests and lints passed.
   tests/test_silent_mutations.py tests/test_undo_coverage.py tests/test_add_column_sites_1031.py
   tests/test_server_detail_wording.py tests/test_list_routes_by_shape.py tests/test_css_regex_anchor.py
-  tests/test_plural_helper.py
+  tests/test_plural_helper.py tests/test_one_source.py tests/test_module_names_exist.py tests/test_dead_names.py
   tests/test_css_invalidation.py
   # The :has() lints: an L903 rule passed gate --staged and went red only on CI
   # on PR 227 (2026-11-29), 26 minutes in (retro lines 2026-11-12b, 2026-11-29).
@@ -180,10 +180,10 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # Per-file ledgers that go stale when code moves between files or a split
   # lowers a function: each turned CI red once on 2026-11-01 after a gate had
   # passed (the complexity seed only shrinks, a toast or kebab table names the
-  # file it lives in, storage goes through prefs, a module's line cap). About
+  # file it lives in, storage goes through prefs, a file's line cap). About
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
-  tests/test_prefs_module.py tests/test_module_line_caps.py
+  tests/test_prefs_module.py
   # The site's own checks, including that no retired docs/ copy of
   # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test
   # heuristic matches on a test naming a changed *source* file, so it never
@@ -393,7 +393,7 @@ if [ "$SWEEPS" = 1 ]; then
     done < <(bash scripts/ci_sweeps.sh --runs "$s")
     return "$rc"
   }
-  for s in errors fontmatrix deepflows docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget dashstay dashfit spacing; do step "sweep-$s" run_sweep "$s"; done
+  for s in errors fontmatrix deepflows gaps docks contrast touch leaks keyboard diskspace vibecheck vibefail graphminimap wbgroupguides phonehead phonesidebar phonecapture phoneswipe phonenotepage phoneshare phonedocs phonereminders graphphone wbphone draftreadonly wbexportimage ctrlwheelzoom libreadingfoot libreader hoveronly wbtopbar820 docdaily doccodecopy docfallback doctabs dockeyboard doctoolbarstate mindmapcurve wbtopbar spinners tagoffer imagecardfoot asktab mapperf maptwokinds mapmidpan tourdim toursteps slashicons uitrio animcost noteobject mapdoors maplayouts maptheme canvasconventions mapviewmenu companionscroll companionbeats companionperf companionsmooth companionmenu companionlife deskcpu profilelook companionpin perchall iconfloor companionreact companioninteract libtlscroll wbshapetext maplinkcue calheadalign companionactease companionblend companioncollapse companionemotes companionentry companionfade companionlegs companionsay companiontabs noteeditrerender wbpresentcursor lagbudget dashstay dashfit spacing; do step "sweep-$s" run_sweep "$s"; done
 else
   skipped+=("sweeps (--sweeps, needs BASE)")
 fi

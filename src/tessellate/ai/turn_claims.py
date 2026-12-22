@@ -14,6 +14,7 @@ import re
 from collections.abc import Callable
 
 from tessellate.ai.agent_policy import _CLAIMANT, waiting_claims
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: The model already says the change waits: its own words are enough.
 _SAYS_IT_WAITS = re.compile(
@@ -41,7 +42,7 @@ _SAYS_ALL_DONE = re.compile(
     rf"|\b(?:they|those|these|both|all|everything)(?: of (?:it|them|those|these))? (?:has|have|is|are) (?:now |just |also |all )?(?:been )?(?:successfully )?{_CHANGE}\b",
     re.I,
 )
-_SENTENCE = re.compile(r"((?<=[.!?])\s+)")
+_SENTENCE = re.compile("(" + SENTENCE_END + r"\s+)")
 
 
 def waiting_line(state) -> str:  # noqa: ANN001  # agent_turn._TurnState

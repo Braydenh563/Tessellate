@@ -30,8 +30,8 @@ thought and it is filed into a category, tagged and linked to related notes.
 Ask a question later and the answer cites the notes it came from, sentence by
 sentence.
 
-- **Files itself.** Every note gets a category, tags and links, with an honest
-  estimate of how sure the filing was.
+- **Files itself.** Every note gets a category, tags and links, and asks
+  you to check the ones it is not sure of.
 - **Answers you can check.** Each sentence of an answer carries a numbered
   citation to its source note.
 - **Private by design.** One SQLite file on your machine. No account, no cloud,
@@ -272,8 +272,9 @@ None is needed for the core app.
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
 | Browser-like web reads (curl_cffi) | Open sites that refuse the plain web reader, when you switch it on in Settings |
-| Search inside images (Tesseract OCR) | Text in images becomes searchable; also needs the Tesseract program |
-| Read images without Tesseract (RapidOCR) | A second local reader, nothing else to install; used when Tesseract isn't ready |
+| Read text in pictures (RapidOCR) | Text in pictures becomes searchable, with no other program; comes with the Windows app |
+| More reading languages (RapidOCR) | Cyrillic, Greek, Arabic, Japanese, Korean, Devanagari, Thai, Tamil and Telugu, one download each |
+| Read text in pictures another way (Tesseract) | For people who already use Tesseract; also needs the Tesseract program |
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |
 | French, German and Spanish spelling (Hunspell) | Spelling checks for a document whose language is set to one of them; a pinned download of 237 to 343 KB each that works offline |
 | Run Python files (Pyodide) | Runs a `.py` document in a sandbox; a pinned download that works offline |
@@ -344,7 +345,7 @@ slowest of four runs' medians, and the budget is 1.5 times it.
 | [VS Code extension](editors/vscode/README.md) | Save a selection and search notes from VS Code |
 | [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit together |
-| [DESIGN](docs/DESIGN.md) | The design system |
+| [DESIGN](docs/DESIGN.md) | The design system; its [recipe index](docs/DESIGN_RECIPES.md) |
 | [ROADMAP](docs/ROADMAP.md) | Direction and plans |
 | [RELEASING](docs/RELEASING.md) | How a release is cut |
 | [CHANGELOG](CHANGELOG.md) | Changes by release |

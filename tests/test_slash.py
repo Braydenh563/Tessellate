@@ -86,9 +86,10 @@ def test_one_registry_feeds_the_route_the_menu_and_the_help(client):
     fn = editor[editor.index("function chatSlashRows"):].split("\n}\n", 1)[0]
     assert 'apiJson("/chat/commands")' in fn and 'id: `chat-cmd-${c.name}`' in fn and "label: c.usage" in fn
     assert "...chatSlashRows(afterPress)" in editor
-    topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "slash-commands")
+    #: Three topics share them, by what a command is for, so no page is a list of forty.
+    pages = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"].startswith("slash-commands"))
     for name in names:
-        assert f"/{name}" in topic["body"], name
+        assert f"/{name}" in pages, name
     #: The fallback row sends /help through the box's own sender, Chat's by default (INBOX 1309).
     assert 'send = sendChatMessage' in fn and 'send("/help")' in fn
 

@@ -217,6 +217,7 @@ def test_the_composer_says_doubt_and_who_filed_it():
     from pathlib import Path
 
     js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-save.js").read_text()
-    assert "only ${status.ai_confidence}% sure" in js
+    #: Intent moved (the owner, 2026-12-22, L-general-3201): the doubt is said in words, never as a number.
+    assert "but check it" in js and "ai_confidence" not in js
     assert "Filed by you under" in js
     assert "unsurePick" in js

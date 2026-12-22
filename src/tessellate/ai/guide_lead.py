@@ -65,7 +65,10 @@ def under_lead(question, led, steps, lead, sentences, second) -> list[str]:  # n
         return ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))]
     if led.extra.get("alone"):
         return []
-    more = second(question, own_topic(led.topics, lead, sentences)["body"], lead)
+    body = own_topic(led.topics, lead, sentences)["body"]
+    if "Turn it off in" in lead:  # a switch that is on: its "Turn it on" is this same line, turned round (AI12)
+        body = body.replace("Turn it on in", "Turn it off in")
+    more = second(question, body, lead)
     return [more] if more else []
 
 
@@ -345,10 +348,6 @@ def help_sentences(body: str) -> list[str]:
         start = m.end()
     #: Five words at least: "Notes keys and controls." is a topic's title.
     return [line for line in out if len(line.split()) >= 5]
-
-
-def _help_sentences(body: str) -> list[str]:
-    return help_sentences(body)
 
 
 #: A topic that is about a switch, and the switch: its preference, its

@@ -84,23 +84,15 @@ function renderGraphPopupHeader(entry, node) {
   titleEl.title = titleEl.textContent;
   $("graph-popup")?.setAttribute("aria-label", `Note: ${titleEl.textContent}`);
 
-  const confidence = $("graph-popup-confidence");
-  //: `> 0`, not `typeof === "number"`: a note the AI never filed carries 0,
-  //: and "0%" beside a title reads as a verdict on the note rather than as
-  //: "there is no figure here". The old chip had the same bug and said
-  //: "0% confident" out loud.
-  //: And not on a note the person filed: that is theirs, with no percentage.
-  const hasConfidence = typeof entry.ai_confidence === "number" && entry.ai_confidence > 0 && !entry.user_filed;
-  confidence.classList.toggle("hidden", !hasConfidence);
-  if (hasConfidence) {
-    confidence.textContent = `${entry.ai_confidence}% sure`;
-    confidence.title = `Atlas's estimate: ${entry.ai_confidence}%`;
-  }
+  //: The card's one rule (L-general-3201): a sure filing says nothing, an unsure one asks here too.
+  const check = $("graph-popup-check");
+  check.classList.toggle("hidden", !entry.filing_check);
+  check.onclick = () => openFilingCheckMenu(check, entry, async () => renderGraphPopupHeader(await apiJson(`/entries/${entry.id}`), node));
 
   const category = $("graph-popup-category");
   const name = entry.category || node.category || "";
   category.classList.toggle("hidden", !name);
-  if (name) setLabel(category, `ph:folders ${name}`);
+  if (name) paintCategoryDot(Object.assign(category, { textContent: name }), name);
 }
 
 //: INBOX 1471: the same note's second click closes its panel (a click on
@@ -127,7 +119,7 @@ async function openGraphPopup(event, node) {
   mapTitle.textContent = node.preview || node.category || "Note";
   mapTitle.title = mapTitle.textContent;
   popup.setAttribute("aria-label", `Note: ${mapTitle.textContent}`);
-  $("graph-popup-confidence").classList.add("hidden");
+  $("graph-popup-check").classList.add("hidden");
   $("graph-popup-category").classList.add("hidden");
   $("graph-popup-info").textContent = "";
   $("graph-popup-content").value = "";
@@ -414,18 +406,7 @@ function openGraphLinkPanel(edge, nodes) {
   textarea.rows = 3;
   card.appendChild(textarea);
 
-  const returnFocus = document.activeElement;
-  //: Escape closes it as every dialog here does (tests/test_escape_closes.py).
-  const onKey = (event) => {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    close();
-  };
-  const close = () => {
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    returnFocus?.focus?.();
-  };
+  const { close, open } = dialogLife(overlay);
 
   const row = document.createElement("div");
   row.className = "row confirm-actions";
@@ -482,9 +463,7 @@ function openGraphLinkPanel(edge, nodes) {
   row.append(saveBtn, generateBtn, removeBtn, cancelBtn);
   card.appendChild(row);
   overlay.appendChild(card);
-  wireBackdropClose(overlay, () => close());
-  document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(overlay);
+  open();
   textarea.focus();
 }
 

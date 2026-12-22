@@ -170,7 +170,10 @@ after the release exists:
   an app meant to open like a normal desktop app.
 - **Smoke-tests the frozen app.** It starts the built executable on a scratch data
   folder and fails the release unless the app serves its page within a minute
-  and, with the Offline lock on, finds a saved note by meaning.
+  and, with the Offline lock on, finds a saved note by meaning and reads the words
+  in a picture. Before that it checks the build folder's own file list for every
+  pinned model and everything the picture reader opens
+  (`packaging/frozen_smoke.py --bundle dist/Tessellate`).
 - Runs Inno Setup against `packaging/windows/installer.iss` with
   `/DMyAppVersion=` the version in `src/tessellate/__init__.py`; it refuses a
   `TESSELLATE_VERSION` (the tag) that differs.
@@ -216,7 +219,10 @@ not as something you `pip install`; the reason is in the comment at the top of
 
 `src/tessellate/data/bundled_pins.json` names the search model, the speech model
 and the ONNX Runtime and fastembed versions the installers carry, with each
-file's commit, size, sha256 and licence.
+file's commit, size, sha256 and licence. It also names the two models that read
+text in pictures; `"only": "windows"` keeps them to the Windows installer, where
+the reader adds about 27 MB. `TESSELLATE_BUNDLE_FOR=windows` makes a build here
+carry what the Windows one does, to try it.
 
 `.github/workflows/model-pins.yml` looks upstream every Tuesday, and when you run
 it from the Actions tab. When something is newer it fetches it, runs the quality
@@ -234,6 +240,8 @@ people who press it (the app reads the pins file on `main`).
   model is proposed at once.
 - **A newer model of the same family** (a BGE Small v2) is named in the pull
   request, never switched to: another model means indexing every note again.
+- **A newer model for reading pictures** ends the run red, for a person: no quality
+  test covers those. Try it with `python scripts/ocr_bench.py`, then pin it by hand.
 - **A red run** means something only a person can settle, such as a changed licence
   or a file that moved. The run's summary names it.
 - **If a newer model needs newer code**, raise `format` in the pins file and

@@ -33,6 +33,8 @@
     const eye = box.querySelector(".atl-layer-head .atl-eye");
     const lids = box.querySelector(".atl-layer-lids");
     if (!eye || !lids || typeof CSSTransition !== "function") return 0;
+    //: A resting companion's face is held, so nothing is asked (L-general-3388); this file loads without the companion too.
+    if (typeof nmb !== "undefined" && nmb.parked?.() && box.closest("#nm-buddy")) return 0;
     let left = 0;
     for (const a of box.getAnimations({ subtree: true })) {
       const t = a.effect?.target;
@@ -270,7 +272,7 @@
   //: tail (`atlasRigWake`), so they resume the frame it comes back.
   function atlasMotionOK(box) {
     const root = document.documentElement;
-    if (root.dataset.avatarMotion === "off") return false;
+    if (root.dataset.avatarMotion === "off" || box.dataset.still) return false; // `data-still`: a picture of it (screensaver.js)
     if (box.closest("#nm-buddy")?.classList.contains("nmb-away")) return false;
     //: One dataset read per frame of the tail loop; a query made anew each frame was 43ms of 1.3s of Atlas idle script.
     const reduced = root.dataset.motion === "reduced";

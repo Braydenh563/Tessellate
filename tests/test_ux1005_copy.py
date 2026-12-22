@@ -96,6 +96,6 @@ def test_the_create_dialog_shows_browser_reserved_chords_only_in_the_desktop_win
     library = frontend_text("library.js")
     picker = library[library.index("function openLibraryCreatePicker(") :]
     picker = picker[: picker.index("\n}\n")]
-    keys = next(line for line in picker.splitlines() if line.strip().startswith("keys:"))
+    keys = next(line for line in picker.splitlines() if line.strip().startswith("keys:") and "=>" not in line)
     assert "window.pywebview" in keys
 

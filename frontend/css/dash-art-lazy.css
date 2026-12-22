@@ -66,7 +66,7 @@
   color: var(--ink);
   box-shadow: var(--shadow-sm);
   font-size: var(--text-md);
-  line-height: 1.35;
+  line-height: 1.4;
   opacity: 0;
   pointer-events: none;
 }
@@ -101,12 +101,6 @@
 }
 .art-legend-item[aria-pressed="true"] {
   background: var(--accent-soft);
-}
-.art-legend-dot {
-  width: 0.6rem;
-  aspect-ratio: 1;
-  border-radius: var(--radius-pill);
-  flex-shrink: 0;
 }
 .art-foot {
   justify-content: space-between;

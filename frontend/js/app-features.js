@@ -82,7 +82,7 @@ function featureCatalog() {
       { name: "OCR workspace", desc: "Open a PDF or picture beside the text read from it, page by page.", reveal: "page-reader" },
       //: The reader's own row in Settings, Packages (the target `extra-row`,
       //: which the OCR workspace's Manage and Install also go to).
-      { name: "Reading engines", desc: "Tesseract and RapidOCR, which read the text in pictures, and whether each is installed.", reveal: "extra-row", arg: "ocr" },
+      { name: "Reading engines", desc: "RapidOCR and Tesseract, which read the text in pictures, and whether each is here.", reveal: "extra-row", arg: "rapidocr" },
       { name: "Threads", desc: "Continue a thought to build a train of related notes.", reveal: "notes-thread" },
       { name: "Note links", desc: "Type [[ to point one note at another; the link works both ways.", reveal: "notes-capture" },
       { name: "Checklists", desc: "Tick items off inside a note; the dashboard tracks what is left.", reveal: "notes-checklist" },
@@ -240,7 +240,7 @@ function featureCatalog() {
       { name: "Account & security", desc: "Change your password, and what happens when the app locks.", reveal: "settings:account" },
       { name: "Where your data went", desc: "Every connection the app made, and whether anything left this computer.", reveal: "settings:privacy" },
       { name: "Logs", desc: "What the app and the models have been doing, in plain text.", reveal: "settings:logs" },
-      { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
+      ...featureCatalog.restItems(),
       { name: "Command palette", desc: "Run a command or go to a place; its last row searches everything.", reveal: "palette", chord: "palette" },
       //: Brief 90: the search over everything had no line here, so Ctrl+K
       //: "find anything" found nothing (deepen72b.js).
@@ -261,6 +261,13 @@ function featureCatalog() {
   }
   return groups.map((group) => ({ ...group, items: group.items.map((item) => catalogueRun(withKeys(item))) }));
 }
+
+//: Lock and the screensaver, apart so the list above stays within its line seed.
+featureCatalog.restItems = () => [
+  { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
+  { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start") },
+  { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
+];
 
 //: A row's declaration, turned into the `run` the three lists call.
 function catalogueRun(row) {
@@ -459,9 +466,8 @@ function paletteCommands() {
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
     { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
-    //: A command, not a search (INBOX 666: the palette is commands and
-    //: places; finding a meeting is Find anything's). INBOX 644: there was
-    //: no way to start a meeting note by name anywhere in the app.
+    //: A command, not a search (INBOX 666: finding a meeting is Find anything's).
+    //: INBOX 644: there was no way to start a meeting note by name in the app.
     { label: "ph:users-three New meeting", reveal: "meeting-new", about: "Agenda, notes, decisions and action items." },
     {
       // Reachable from anywhere, which is the point. Asked for directly: "I
@@ -598,6 +604,7 @@ function paletteCommands() {
     { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
+    { label: "ph:currency-circle-dollar Update exchange rates", keywords: "currency rates exchange euro dollar pound convert european central bank refresh", about: "Gets the European Central Bank's daily rates, once. Rates you typed are kept.", act: () => ensureModule("settingsControls").then(() => showSettingsSection.updateCurrencyRates()) },
     { label: "ph:lightbulb Learned from your notes", was: "what it learned", reveal: "learned-from-notes", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
     { label: "ph:student Learned from you", was: "adapt to me", reveal: "learned-from-you", keywords: "adapt to me learned habits reset", about: "What the app learned from how you work, to edit or reset." },
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
@@ -651,7 +658,7 @@ function paletteCommands() {
     { label: "ph:arrows-clockwise Reload the app", about: "Clears cached files first, so the newest version loads.", chord: "forceReload", act: () => forceReloadApp() },
     //: The one way in to private notes was a chip on a card (audit 1031 N49).
     { label: "ph:lock-key Unlock private notes", keywords: "unlock private notes vault password open", about: "Enter your password to read your private notes.", act: () => unlockPrivateNotes() },
-    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    ...paletteCommands.restRows(),
     { label: "ph:clock-counter-clockwise Where you left off", keywords: "unsaved typed draft recent resume pick up", about: "Every box that holds words you typed and have not saved, one press to jump back to it.", act: () => typedWords("open") },
     //: The top bar's other controls, so each is in the palette too (ledger 1410).
     { label: "ph:gear Open Settings", chord: "settings", act: () => openSettingsModal() },
@@ -686,6 +693,16 @@ paletteCommands.captureRows = function () {
     { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
     { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
+  ];
+};
+
+//: Lock, and the screensaver's two rows beside it, first for the words people use for it (`was`; the owner asked for it by name).
+paletteCommands.restRows = function () {
+  const was = ["screensaver", "screen saver", "lock screen picture", "lock screen scene"];
+  return [
+    { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
+    { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
+    { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
   ];
 };
 
@@ -737,19 +754,15 @@ function quickAccessCurrent() {
 function renderQuickLinks() {
   const box = $("dash-quicklinks");
   if (!box) return;
-  if (quickEditing) return quickAccessEdit();
+  if (dashEditMode) return quickAccessEdit();
   const heading = document.createElement("p");
   heading.className = "launch-label";
   heading.textContent = "Quick access";
   const head = document.createElement("div");
   head.className = "launch-head";
-  //: **Its own ⋯ on the title's line, at the right** (the owner, 2026-10-10:
-  //: "a subtle like meatball icon in the top right on the same line as the
-  //: quick access title ... for easier and more intuitive access to these
-  //: buttons"): the Quick access half of Customise (Edit, Reset highlights,
-  //: Reset), the same items, so the two cannot disagree. On the heading's
-  //: line it covers nothing, which was the fault of the ⋯ this row had once.
-  head.append(heading, kebabMenu(dashCustomiseItems().filter((item) => item.group === "quick"), "Quick access options"));
+  //: **Its own ⋯ on the title's line, at the right** (the owner, 2026-10-10: "a subtle like meatball icon in the
+  //: top right on the same line as the quick access title"). On the heading's line it covers nothing.
+  head.append(heading, kebabMenu(dashQuickItems(), "Quick access options"));
   const row = document.createElement("div");
   row.className = "launch-row launch-row-start edge-fade scroll-row";
   const tints = quickTints();
@@ -768,7 +781,7 @@ function paletteRowParts(match, abouts) {
     icon: icon || "ph:dot-outline",
     //: Atlas's own face stands in its tile (the owner: "find anything
     //: search" should have the avatar too).
-    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : null,
+    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : match.category ? categoryMark(match.category) : null,
     label: text,
     about: match.about || abouts.get(match.reveal) || chordLabel || "",
     keys: paletteKeys(match),

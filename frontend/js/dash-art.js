@@ -287,8 +287,8 @@
     //: From the counts in hand, in the same pass (L-ui-modernisation-408): a second ask came back as a second
     //: request when the counts took over 2 s, and the card grew 394 to 413px under columns already placed.
     const counts = (stats.categories || []).filter((cat) => cat.count > 0);
-    artGroups = counts.slice(0, CATEGORIES).map(({ name, count }) => ({ name, count, hue: categoryHue(name), notes: notes.filter((note) => note.category === name) }));
-    artRest = counts.slice(CATEGORIES);
+    const groups = counts.map(({ name, count }) => ({ name, count, hue: categoryHue(name), notes: notes.filter((note) => note.category === name) }));
+    [artGroups, artRest] = [groups.slice(0, CATEGORIES), groups.slice(CATEGORIES)];
     const legend = document.createElement("div");
     legend.className = "art-legend";
     legend.setAttribute("role", "group");
@@ -324,7 +324,7 @@
   //: The larger view (dash-art-view.js), fetched the first time it is asked for: the card does not pay for it.
   async function artOpenView() {
     if (!artStill.view && !(await lazyScript("/js/dash-art-view.js"))) return lazyLoadFailed("The larger view");
-    artStill.view({ startArt, groups: artGroups, says: ART_SAYS, holdsStill: artHoldsStill, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
+    artStill.view({ startArt, groups: artGroups, rest: artRest, says: ART_SAYS, holdsStill: artHoldsStill, again: () => (artNonce += 1), follow: () => artInstance?.regenerate() });
   }
 
   //: **Each category is named once** (the owner, 2026-12-22): in the sky, with its count. Under it are only the names
@@ -336,9 +336,6 @@
     const unsaid = [...artGroups.filter((group) => cut.has(group.name)), ...artRest];
     const row = (cat) => {
       const drawn = cut.has(cat.name);
-      const dot = document.createElement("span");
-      dot.className = "art-legend-dot";
-      dot.style.background = categoryDotColour(cat.name);
       const count = document.createElement("span");
       count.className = "muted";
       count.textContent = cat.count;
@@ -351,7 +348,7 @@
       item.classList.add("art-legend-item");
       if (drawn) item.setAttribute("aria-pressed", String(artInstance?.focused() === cat.name));
       item.dataset.category = cat.name;
-      item.append(dot, document.createTextNode(cat.name), count);
+      item.append(categoryMark(cat.name), document.createTextNode(cat.name), count);
       return item;
     };
     const room = artLastWidth < 480 ? ART_UNSAID_NARROW : ART_UNSAID;
@@ -842,6 +839,7 @@
   }
 
   //: The file's whole surface: what the stand-in and dashboard-widgets.js call (ranked row 37a).
+  artStill.hue = categoryHue; // the screensaver's sky keeps its hues, not the names (screensaver-control.js)
   Object.assign(window, { renderArtWidget, dashArtRefresh: refreshArtForTheme });
   //: Read by scratchpad/ui-sweeps/constellation686.js; a property, not a name in the shared scope.
   renderArtWidget.sweep = { get artInstance() { return artInstance; } };

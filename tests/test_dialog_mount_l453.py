@@ -14,7 +14,7 @@ from tests._app_js import app_js_text
 
 JS = app_js_text()
 #: The other branch's host is the topmost open modal (`confirmDialog.host`), which a stacked pair of dialogs needs.
-MOUNT = "confirmDialog.host().appendChild(overlay)"
+MOUNT = "open(confirmDialog.host())"
 HOST = 'confirmDialog.host = () => [...document.querySelectorAll("dialog:modal")].pop() || document.body;'
 
 

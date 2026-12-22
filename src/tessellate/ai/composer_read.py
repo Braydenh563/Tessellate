@@ -16,11 +16,13 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
-from tessellate.ai.composer_ask import _MONTHS, _words
-from tessellate.core import text_memo
+from tessellate.ai.composer_ask import _words
+from tessellate.ai.composer_frame import SPLIT_HYPHEN
+from tessellate.core import note_marks, picture_kinds, text_memo
 from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS_LOWER
 
 
 #: A quote longer than this is cut at a word with an ellipsis, which says it
@@ -33,9 +35,9 @@ UNTITLED_WORDS = 6
 
 # --- the notes, as sentences ---------------------------------------------------
 
-_WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+_WEEKDAYS = frozenset(WEEKDAYS_LOWER)
 
-_MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(_MONTHS)}
+_MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(MONTHS)}
 
 
 @dataclass
@@ -128,9 +130,6 @@ def _raise_first(text: str) -> str:
     return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
 
 
-_HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
-
-
 #: A list line, or a checkbox written with no bullet ("[ ] Buy mint.", as
 #: pasted from many apps; stress run 2026-10-30 read those as prose, so an
 #: open task answered "did I" with "Yes").
@@ -192,7 +191,7 @@ def _discourse() -> re.Pattern[str]:
     )
 
 
-_WRITTEN = lazy_compile(r"(\d{1,2}) (" + "|".join(_MONTHS) + r") (\d{4})")
+_WRITTEN = lazy_compile(r"(\d{1,2}) (" + MONTH_ALT + r") (\d{4})")
 
 
 _MARKS = lazy_compile(r"[*_`]")
@@ -218,17 +217,13 @@ def _written(note: dict) -> date | None:
 
 def _heading_text(line: str) -> str | None:
     """A heading line's text ("" for a bare "# "), or None for another line."""
-    lead = _HEADING_LEAD.match(line)
+    lead = note_marks.HEADING_LEAD.match(line)
     return line[lead.end() :].rstrip("\r\n").strip() if lead else None
 
 
 #: A line that is only bold ("**After making an initial connection**") is a
 #: heading the person made without "#" (INBOX 1420): a name, never a sentence.
 _BOLD_LINE = lazy_compile(r"[ \t]{0,3}(\*\*|__)(?=\S)([^*_\n]{1,80}?)\1:?[ \t]*\r?\n?$")
-
-
-#: "Follow- Up" as typed on a phone: the hyphen's word goes on (INBOX 1420).
-_SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
 
 
 _BOLD_STARS = lazy_compile(r"\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*")
@@ -254,7 +249,7 @@ def plain_words(text: str) -> str:
     #: One pass per mark, each inner run unable to cross its own mark: linear
     #: on a line of unclosed marks (CodeQL's polynomial-regex alert).
     text = _BOLD_STARS.sub(r"\1", _BOLD_UNDERS.sub(r"\1", text)).replace("**", "")
-    return _SPLIT_HYPHEN.sub("-", text)
+    return SPLIT_HYPHEN.sub("-", text)
 
 
 def _title(content: str) -> tuple[str, int]:
@@ -368,14 +363,6 @@ def _short_fact(text: str) -> bool:
     return any(ch.isdigit() for ch in text) or ":" in parts[0] or "@" in parts[-1]
 
 
-#: The block `routes_chat._media_readings` adds under a note that is mostly
-#: pictures: one line per picture, "- name: shows <caption>; text in it: "..."".
-#: The app's own reading of the person's picture counts as from the note
-#: (INBOX 725, 7) and is introduced as one: "The picture in **Sketches**
-#: shows ...", never as the person's sentence.
-_PICTURES_HEAD = "[Pictures in this note"
-
-
 _PICTURE_TEXT_LEAD = 'text in it: "'
 
 
@@ -470,7 +457,7 @@ def _picture_units(view: NoteView, content: str, line_start: int, line: str) -> 
 
 
 #: A list line naming a picture file and what it shows.
-_PICTURE_ITEM = lazy_compile(r"^\s*[-*+]\s+[^:\n]{1,120}\.(?:png|jpe?g|gif|webp|heic|avif|bmp|svg)\s*:\s+\S", re.I)
+_PICTURE_ITEM = lazy_compile(r"^\s*[-*+]\s+[^:\n]{1,120}\.(?:" + picture_kinds.PICTURE_ALT + r")\s*:\s+\S", re.I)
 
 
 #: The kind a route's row is, from its own `kind` or the category the route
@@ -603,7 +590,7 @@ def title_is_content(title: str, body: str) -> bool:
 
 def _title_unit(view: NoteView, content: str, line_start: int, line: str) -> None:
     """The title line, read as the first sentence of the note."""
-    lead = _HEADING_LEAD.match(line)
+    lead = note_marks.HEADING_LEAD.match(line)
     start = line_start + (lead.end() if lead else 0)
     raw = line[(lead.end() if lead else 0):].rstrip("\r\n")
     raw = composer_frame.strip_end_emoticon(raw)
@@ -703,7 +690,7 @@ def _read_lines(view: NoteView, content: str, body_start: int) -> None:
         if line_start < body_start:
             continue
         stripped = line.strip()
-        if stripped.startswith(_PICTURES_HEAD):
+        if stripped.startswith(note_marks.PICTURES_HEAD):
             in_pictures = True
             continue
         if in_pictures:

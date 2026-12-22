@@ -111,7 +111,8 @@ def test_the_server_half_of_the_filter_agrees(client, q, want):
 
 
 def _most_used(entries: list[dict]) -> list[list[str]]:
-    helpers = "\n".join(
+    links = re.search(r"^const wikiLinks = \{.*?^\};", with_pieces("shell-reminders.js"), re.S | re.M).group(0)
+    helpers = links + "\n" + "\n".join(
         _fn(file, name)
         for file, name in (
             ("shell-reminders.js", "stripFrontmatter"),

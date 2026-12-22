@@ -28,8 +28,10 @@
     },
     order(names) {
       if (!rank) return names;
-      const at = (n) => (rank.includes(n) ? rank.indexOf(n) : rank.length);
-      return [...names].sort((a, b) => at(a) - at(b));
+      //: Only the ranked ones trade places. A hidden widget has no rank: sorted last, it came back at the page's end.
+      const ranked = rank.filter((n) => names.includes(n));
+      const known = new Set(ranked);
+      return names.map((n) => (known.has(n) ? ranked.shift() : n));
     },
     saved() {
       rank = null;

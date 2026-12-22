@@ -75,22 +75,10 @@
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card look-card";
     //: The head is the app's `.dialog-head` recipe (title and Close).
-    const returnFocus = document.activeElement;
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape" && !document.querySelector(".icon-picker")) {
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      }
-    };
+    const { close, open } = dialogLife(overlay, undefined, {
+      //: An open icon picker takes this Escape.
+      keys: () => !!document.querySelector(".icon-picker"),
+    });
     const name = document.createElement("p");
     name.className = "look-card-name";
     const preview = document.createElement("span");
@@ -126,9 +114,7 @@
     done.append(smallButton("Done", "Close", close, false));
     card.append(dialogHead("Icon and colour", close), name, colours.group, row, done);
     overlay.append(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.append(overlay);
+    open();
     paint();
     pick.focus();
   }

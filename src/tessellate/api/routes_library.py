@@ -26,8 +26,10 @@ import json
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from tessellate.api.library_found import PER_KIND_LIMIT
 from tessellate.core import cjk, filetypes, question_seal
 from tessellate.core.database import (
+    UNCATEGORISED,
     Conversation,
     Entry,
     like_escape,
@@ -47,10 +49,6 @@ from tessellate.repo import tags as tags_repo
 
 router = APIRouter(tags=["library"])
 
-#: Per kind, not overall. A notebook with 300 documents and 4 chats should not
-#: hand back 300 documents and no chats, every kind gets its own allowance, so
-#: the filter chips are never empty for a reason nobody can see.
-PER_KIND_LIMIT = 200
 #: The document type a diagram is (1546 D5): listed as `kind: "diagram"`, counted apart.
 DIAGRAM_FILE_TYPE = "mmd"
 
@@ -461,7 +459,7 @@ def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # no
         "title": own_title or ((_clip(text)[:60] if text else "Private note") or "Empty note"),
         "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
-        "detail": category or "Uncategorised",
+        "detail": category or UNCATEGORISED,
         "size": len(text),
         "entry_id": entry.id,
         "mime": None,
@@ -672,7 +670,7 @@ def _drafts(session: Session) -> list[dict]:
                 or ((_clip(text)[:60] if text else "Private note") or "Empty draft"),
                 "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
                 "updated_at": entry.created_at.isoformat(),
-                "detail": category or "Uncategorised",
+                "detail": category or UNCATEGORISED,
                 "size": len(text),
             }
         )
@@ -790,10 +788,11 @@ def _totals(session: Session) -> dict[str, int]:
     """The real size of the kinds that grow past a page: live notes,
     documents and chats. Everything else stays well under PER_KIND_LIMIT in
     any notebook this app has seen, and is counted from the page as before."""
-    diagrams = documents_repo.count(session, DIAGRAM_FILE_TYPE)
+    by_type = documents_repo.count_by_type(session)
+    diagrams = by_type.get(DIAGRAM_FILE_TYPE, 0)
     return {
         "note": library_repo.live_note_count(session),
-        "document": documents_repo.count(session) - diagrams - study_sets.count(session),
+        "document": sum(by_type.values()) - diagrams - study_sets.count(session),
         "diagram": diagrams,
         "chat": library_repo.chat_count(session),
     }

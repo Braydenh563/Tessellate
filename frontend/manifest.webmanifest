@@ -4,7 +4,7 @@
   "description": "Your offline, self-filing AI notebook: everything stays on your machine.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1b2651",
+  "background_color": "#1a1b1b",
   "theme_color": "#4f6df5",
   "icons": [
     {

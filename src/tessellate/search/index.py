@@ -75,12 +75,6 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
 from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
 
 
-#: The kinds whose `ref_id` is an `entries.id`: the ones the embedding matrix
-#: and the link graph know, so the only ones cosine and graph distance can
-#: score. One name for it, because the engine asked "note or board" in five
-#: places and a sixth that forgot the map would score maps at zero silently.
-ENTRY_KINDS = ("note", "board", "map")
-
 #: The whiteboard object kinds whose `data.content` is words someone wrote:
 #: a board's text box and a map's topic. Images carry a url and reference
 #: nodes carry an id of something indexed in its own right.

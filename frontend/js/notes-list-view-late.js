@@ -45,9 +45,7 @@ function wireSidebarRowKeys(li) {
 function categoryMenuItems(meta, { inPanel = false } = {}) {
   const items = [
     { label: "ph:pencil-simple Rename…", title: `Rename ${meta.name}`, run: () => renameCategory(meta, meta.name) },
-    { label: "ph:palette Colour…", title: `Choose the colour of ${meta.name}`, run: () => pickCategoryColour(meta) },
-    { label: "ph:smiley Icon…", title: `An icon for ${meta.name}`, run: () => pickCategoryIcon(meta) },
-    ...(meta.icon ? [{ label: "ph:x-circle No icon", title: `Back to ${meta.name}'s colour dot`, run: () => pickCategoryIcon(meta, { clear: true }) }] : []),
+    { label: "ph:palette Colour and icon…", title: `Choose how ${meta.name} looks`, run: () => openCategoryLook([meta]) },
     { label: "ph:arrows-merge Merge into…", title: `Merge ${meta.name} into another`, run: () => mergeCategoryFromPanel(meta) },
     { label: "ph:arrows-split Split…", title: `Split ${meta.name} in two`, run: () => splitCategoryFromPanel(meta) },
     { label: "ph:trash Delete…", title: `Delete ${meta.name}; its notes are kept`, danger: true, group: "danger", run: () => deleteCategoryFromPanel(meta) },
@@ -83,7 +81,7 @@ function wireCategoryDropTarget(li, category) {
 //: add and customise the metadata a little more??"): `prop:key=value`, the
 //: value quoted when it has a space (query.py's `_TOKEN`), a [[note]] by name.
 function propQuery(key, value) {
-  const v = String(value).replace(/^\[\[|\]\]$/g, "").replace(/"/g, "");
+  const v = wikiLinks.name(value).replace(/"/g, "");
   return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
 

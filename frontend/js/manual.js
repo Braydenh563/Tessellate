@@ -40,7 +40,7 @@
 
   //: The open manual's closer, or null: a const holder rather than a top-level
   //: `let` (tests/test_global_scope_ratchet.py).
-  const manualOpen = { close: null };
+  const manualOpen = { close: null, show: null };
 
   function manualTopicEl(topic) {
     const article = document.createElement("article");
@@ -60,9 +60,7 @@
       where.textContent = topic.path;
       article.appendChild(where);
     }
-    const body = document.createElement("p");
-    body.textContent = topic.body;
-    article.appendChild(body);
+    article.append(...helpPage(topic.body));
     //: A topic's picture (`help_images.py`, L-world-class-785); the size is given so the page does not jump.
     if (topic.image) {
       const { src, alt, width, height } = topic.image;
@@ -155,9 +153,21 @@
     parts.follow();
   }
 
-  async function openManual(topicId = "") {
-    if (manualOpen.close) return;
+  //: Scrolled to one topic, at one heading of it when it is named (a '?' popover's "More in the guide", `data-guide`).
+  function manualShow(topics, topicId, heading) {
+    const target = topicId && topics.querySelector(`#manual-${CSS.escape(topicId)}`);
+    if (!target) return;
+    topics.querySelector(".manual-lit")?.classList.remove("manual-lit");
+    target.classList.add("manual-lit");
+    const at = heading && [...target.querySelectorAll("h5")].find((el) => el.textContent === heading);
+    //: The topic's own title stays in view when its heading is near it.
+    topics.scrollTop = at && at.offsetTop - target.offsetTop > topics.clientHeight / 2 ? at.offsetTop : target.offsetTop;
+  }
+
+  async function openManual(topicId = "", heading = "") {
+    if (manualOpen.close) return manualOpen.show(topicId, heading);
     lazyScript("/css/manual-lazy.css");
+    await lazyScript("/js/help-page.js");
     //: The search box's meaning layer (Brief 94), in the page before the box is.
     await lazyScript("/js/meaning.js");
     await ensureModule("quickNote");
@@ -235,13 +245,11 @@
     overlay.appendChild(card);
     wireBackdropClose(overlay, () => manualOpen.close?.());
     document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    //: Into the modal it was opened over (a '?' in the Quick note): outside it the manual would be inert and underneath.
+    (returnFocus?.closest?.("dialog[open]") || document.body).appendChild(overlay);
     recordTabVisit("Manual");
-    const target = topicId && document.getElementById(`manual-${topicId}`);
-    if (target) {
-      parts.topics.scrollTop = target.offsetTop;
-      target.classList.add("manual-lit");
-    }
+    manualOpen.show = (...at) => manualShow(parts.topics, ...at);
+    manualOpen.show(topicId, heading);
     search.focus();
   }
 

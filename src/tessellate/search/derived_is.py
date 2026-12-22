@@ -10,12 +10,10 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry
-from tessellate.search import index as search_index
+from tessellate.core.database import Category, Entry, UNCATEGORISED
+from tessellate.entry.filing_check import unsure_filing
 from tessellate.search import query as query_understanding
-
-#: A note whose filing nobody has decided on (the Notes filter's `is:review`, `entryNeedsReview` in notes-list.js).
-REVIEW_THRESHOLD = 50
+from tessellate.search.index_store import ENTRY_KINDS
 
 
 def wanted(asked) -> set[str]:  # noqa: ANN001
@@ -41,7 +39,7 @@ def apply(session: Session, rows: list, asked, has_ids) -> list:  # noqa: ANN001
 
 
 def _note_ids(rows: list) -> list[int]:
-    return [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    return [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
 
 
 def _keep(rows: list, ids: set[int]) -> list:
@@ -49,17 +47,18 @@ def _keep(rows: list, ids: set[int]) -> list:
 
 
 def review_ids(session: Session, entry_ids: list[int]) -> set[int]:
-    """Which of these notes' filings are unsure or left in Uncategorised and nobody has settled."""
+    """Which of these notes' filings are unsure (`manager.unsure_filing`) or left in Uncategorised and nobody has
+    settled: the Notes filter's `is:review`, `entryNeedsReview` in notes-list.js."""
     if not entry_ids:
         return set()
     found = session.execute(
-        select(Entry.id, Entry.ai_confidence, Category.name, Entry.user_filed, Entry.is_draft, Entry.filing_state)
+        select(Entry.id, unsure_filing(), Category.name, Entry.user_filed, Entry.is_draft, Entry.filing_state)
         .outerjoin(Category, Entry.category_id == Category.id)
         .where(Entry.id.in_(entry_ids))
     )
     return {
         entry_id
-        for entry_id, confidence, category, user_filed, is_draft, state in found
+        for entry_id, unsure, category, user_filed, is_draft, state in found
         if not (user_filed or is_draft or state == "pending")
-        and (0 < (confidence or 0) < REVIEW_THRESHOLD or category in (None, "Uncategorised"))
+        and (unsure or category in (None, UNCATEGORISED))
     }

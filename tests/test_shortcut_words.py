@@ -30,7 +30,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 #: Every action, as the setting it changes ("chip"), or why none carries its keys. A new action must be placed here.
 SETTING_OF = {
-    "toggleTheme": "chip", "toggleCompanion": "chip", "lanPanel": "chip",
+    "toggleTheme": "chip", "toggleCompanion": "chip", "lanPanel": "chip", "screensaver": "chip",
 }  # fmt: skip
 NO_SETTING = {
     "goes to a place or opens a tool": (
@@ -196,10 +196,8 @@ TYPED = re.compile(r"(?<![\w+])(" + "|".join(re.escape(c) for c in CHORDS) + r")
 #: The surfaces that answer these chords themselves, whatever the app's own are set to, so they say them as they are:
 #: a new hand-written chord anywhere else fails. Each file with the chords it may say, and the code that answers them.
 OWN_KEYS = {
-    "surfaces/documents.html": ("Ctrl+S Ctrl+J Ctrl+Z Ctrl+F Ctrl+Shift+G", "the documents editor's keymap (documents-ide.js, CodeMirror)"),
-    "surfaces/graph.html": ("Ctrl+S", "the Add note card's own keydown (graph-capture)"),
+    "surfaces/documents.html": ("Ctrl+F", "the documents editor's keymap (documents-ide.js, CodeMirror)"),
     "surfaces/library.html": ("Ctrl+D Ctrl+F Ctrl+Shift+G Ctrl+Shift+L Ctrl+Shift+P", "the board's menus, held to WB_COMMANDS by test_wb_commands.py"),
-    "surfaces/ocr.html": ("Ctrl+F", "the OCR workspace's find"),
     "surfaces/settings.html": ("Ctrl+Shift+B", "the browser's own bookmarks bar"),
     "js/capture-card.js": ("Ctrl+S", "the capture card's own keydown"),
     "js/diagram-bar.js": ("Ctrl+Z", "the diagram builder's own history"),
@@ -264,3 +262,15 @@ def test_the_painter_leaves_other_data_keys_alone():
     paint = (JS / "settings-wiring.js").read_text(encoding="utf-8").split("function paintKeys(")[1].split("\n}\n")[0]
     assert 'querySelectorAll("[data-keys]")' not in paint
     assert 'querySelectorAll("kbd[data-keys], .setting-keys")' in paint
+
+
+def test_every_key_slot_is_one_the_page_fills():
+    """Source text: a `<span data-keys>` renders empty with no error (the Dashboard's search box lost its shortcut so, 2026-12-22)."""
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    unfilled = [
+        f"{page.name}: {tag[:120]}"
+        for page in pages
+        for tag, action in re.findall(r'(<\w+[^>]*\sdata-keys="([^"]*)"[^>]*>)', page.read_text(encoding="utf-8"))
+        if action in _table() and not tag.startswith("<kbd") and "setting-keys" not in tag
+    ]
+    assert not unfilled, "paintKeys fills only `kbd[data-keys]` and `.setting-keys`:\n" + "\n".join(unfilled)

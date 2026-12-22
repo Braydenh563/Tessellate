@@ -277,7 +277,6 @@
 }
 
 .recording-line.is-picked {
-  box-shadow: inset 2px 0 0 var(--accent);
   background: var(--accent-soft);
 }
 
@@ -537,10 +536,6 @@
   background: var(--chip-bg);
   color: var(--text);
   font-size: var(--text-sm);
-}
-
-.meeting-mic[open] > summary {
-  margin-bottom: var(--space-2);
 }
 
 /* The words as they are spoken (V5): the last lines, held to three so the

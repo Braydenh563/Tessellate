@@ -44,7 +44,7 @@
     //: A quiet hour (L-general-2321): no old note is offered, ranked or shuffled.
     if (cards?.quiet) {
       body.replaceChildren();
-      dashEmpty(body, "No old note is offered at this hour.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
+      dashEmpty(body, "Old notes are not suggested during your quiet hours.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
       return;
     }
     const items = (cards && cards.items) || [];
@@ -157,7 +157,7 @@
       const text = document.createElement("div");
       text.className = "random-note";
       //: renderMarkdown has no `[[...]]`; the list rows unwrap it the same way (L-ui-modernisation-67).
-      renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"), 239));
+      renderMarkdown(text, truncateMarkdownSafe(wikiLinks.words(stripFrontmatter(note.content)), 239));
       body.appendChild(text);
 
       // A sketch's picture is never in `note.content` at all: the sketch pad
@@ -197,7 +197,9 @@
 
       const meta = document.createElement("div");
       meta.className = "entry-meta";
-      meta.appendChild(chip(note.category || "Uncategorised", "tag"));
+      const filed = chip(note.category || "Uncategorised", "tag");
+      paintCategoryDot(filed, note.category || "Uncategorised");
+      meta.appendChild(filed);
       const when = document.createElement("span");
       when.className = "entry-date";
       when.textContent = new Date(note.created_at).toLocaleDateString();
@@ -236,12 +238,12 @@
     const max = tags[0].count || 1;
     const cloud = document.createElement("div");
     cloud.className = "tag-cloud";
+    //: Size alone says how often: fading the rare ones as well took their words under the contrast floor.
     for (const { tag, count } of tags) {
       // Font size scales with frequency (0.8rem – 1.7rem).
       const weight = count / max;
       const item = chip(tag, "tag", () => filterNotesByTag(tag));
       item.style.fontSize = `${(0.8 + weight * 0.9).toFixed(2)}rem`;
-      item.style.opacity = String(0.55 + weight * 0.45);
       item.title = `${nounCount(count, "note")} tagged “${tag}”`;
       cloud.appendChild(item);
     }
@@ -576,16 +578,21 @@
       const at = document.activeElement;
       if (!at || at === was || at === document.body) go();
     }), 1);
-    if (leaving) refocus(() => $("dash-more")?.querySelector("button")?.focus());
+    if (leaving) refocus(() => $("dash-customise")?.querySelector("button")?.focus());
     //: The edit line is plain text (audit 1031 N28: a hidden `role=status` is read
     //: out when it later shows, and 25 such regions exist at once); the one
     //: status region says what began.
     else {
       //: Entering: the menu row that was pressed is gone with its menu, so focus goes to Done, the mode's first control (L-ui-modernisation-359).
+      //: From the tiles' own ⋯ it goes to the first tile (`editFrom`, app-features.js).
+      const from = renderDashboard.editFrom;
+      renderDashboard.editFrom = "";
       refocus(() => {
+        const tile = from && document.querySelector(from);
+        if (tile) return tile.focus();
         $("dash-edit")?.focus({ preventScroll: true });
       });
-      announce("Editing layout. Drag a card to move it, make it wide or narrow, or remove it. Done ends it.");
+      announce("Editing layout. Every tile and widget has a menu to move or remove it. Done or Escape ends it.");
     }
   });
 
@@ -689,5 +696,36 @@
     quiet: async () => Boolean((await apiJson("/adapt/quiet", { silent: true, cacheMs: 60000 }).catch(() => null))?.quiet),
   };
 
-  Object.assign(window, { adaptPace, dashActionRow, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
+  renderFocusTimerWidget.running = () => focusTimer.running; // the screensaver asks (screensaver-control.js)
+  //: The tiles' own rows. Edit opens Edit layout, the one mode for tiles and widgets, on the first tile.
+  function dashQuickItems() {
+    const items = [];
+    if (!dashEditMode) {
+      items.push({
+        label: "ph:pencil-simple Edit quick access",
+        title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles",
+        run: async () => {
+          await ensureModule("quickAccess");
+          renderDashboard.editFrom = "#dash-quicklinks .quick-edit-tile .menu-wrap button";
+          if (!dashEditMode) $("dash-edit").click();
+        },
+      });
+    }
+    //: The colours alone, keeping the tiles (INBOX 603). Only when one has been chosen.
+    if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
+      items.push({
+        label: "ph:palette Reset highlights",
+        title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
+        run: async () => { await saveQuickTints({}); renderQuickLinks(); },
+      });
+    }
+    items.push({
+      label: "ph:arrow-counter-clockwise Reset quick access",
+      title: "Reset the Quick access tiles", description: `Back to ${QUICK_START.map((l) => l.label).join(", ")}, the first highlighted`,
+      run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
+    });
+    return items;
+  }
+
+  Object.assign(window, { adaptPace, dashActionRow, dashQuickItems, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();

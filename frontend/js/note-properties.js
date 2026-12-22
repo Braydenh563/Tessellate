@@ -22,7 +22,7 @@
       return input;
     }
     input.type = kind === "number" ? "number" : kind === "date" ? "date" : "text";
-    input.value = kind === "list" ? v.join(", ") : kind === "note" ? (v[0] || "").replace(/^\[\[|\]\]$/g, "") : v[0] || "";
+    input.value = kind === "list" ? v.join(", ") : kind === "note" ? wikiLinks.name(v[0] || "") : v[0] || "";
     if (kind === "note") input.setAttribute("list", "prop-note-names");
     if (kind === "list") input.placeholder = "a, b, c";
     return input;
@@ -188,7 +188,7 @@
           //: was chosen: an automatic type has no colour of its own to show.
           if (t.colour) {
             const dot = document.createElement("span");
-            dot.className = "manage-cat-dot";
+            dot.className = "category-mark";
             dot.setAttribute("aria-hidden", "true");
             dot.style.setProperty("--category-dot", noteTypeColourHex(t.colour));
             row.appendChild(dot);
@@ -365,7 +365,7 @@
               toast(error.message, true);
               return;
             }
-            const message = `${t.name} is now ${categoryColourName(key).toLowerCase()}.`;
+            const message = `${t.name} is now ${swatchPicker.colourName(key).toLowerCase()}.`;
             const action = pushUndo(message, () => save(before), () => save(key));
             toastAction(message, "Undo", async () => {
               settleUndoFromToast(action);
@@ -447,7 +447,7 @@
           tr.appendChild(name);
           for (const key of columns) {
             const td = document.createElement("td");
-            td.textContent = ((e.properties || {})[key] || []).join(", ").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1");
+            td.textContent = wikiLinks.words(((e.properties || {})[key] || []).join(", "));
             tr.appendChild(td);
           }
           tbody.appendChild(tr);

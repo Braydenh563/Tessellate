@@ -3,8 +3,8 @@
 Every dialog, popover and sheet closes on Escape (WORLD_CLASS_PLAN, the
 Escape lint). Three kinds of surface, three static checks:
 
-- an overlay a script builds and gives `wireBackdropClose` has an Escape
-  handler in the same file (or, for a fixed id, one beside that id);
+- an overlay a script builds opens through `dialogLife` (which has Escape), or
+  gives `wireBackdropClose` and has an Escape handler in the same file (or, for a fixed id, one beside that id);
 - an overlay written in index.html (`class="... overlay"`) is named in the
   router's overlay table (router-overlays.js, which closes it on Escape) or
   beside an Escape handler;
@@ -35,10 +35,12 @@ def test_every_built_overlay_handles_escape():
     sites = 0
     unhandled = []
     for name, text in JS.items():
-        for match in re.finditer(r"wireBackdropClose\(", text):
+        for match in re.finditer(r"wireBackdropClose\(|= dialogLife\(", text):
             if text[max(0, match.start() - 9):match.start()] == "function ":
                 continue
             sites += 1
+            if "dialogLife" in match[0]:
+                continue  # Escape is its own (tests/test_dialog_life.py)
             fixed = re.match(r'\$\("([\w-]+)"\)', text[match.end():])
             if fixed:
                 ok = _escape_beside(f'"{fixed.group(1)}"') or f'"{fixed.group(1)}"' in JS["router-overlays.js"]

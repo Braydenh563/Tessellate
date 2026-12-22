@@ -12,6 +12,8 @@ from its topic's body; `tests/test_manual_parity.py` holds them to the rule.
 
 from __future__ import annotations
 
+from tessellate.ai.help_topics_pages_meta import PAGE_LEADS
+
 TOPIC_LEADS: dict[str, str] = {
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
@@ -71,7 +73,7 @@ TOPIC_LEADS: dict[str, str] = {
     "meetings": "Set up a meeting note with an agenda, decisions and actions, and record into it.",
     # Filing, tags and categories
     "tags-categories": "How notes get a category and tags, and how to change them yourself.",
-    "filing": "What the percentage beside a note's category means, and who filed it.",
+    "filing": "What Check this beside a note's category means, and who filed it.",
     "filing-settings": "Ask me when filing is not sure, the search model at launch and the filing style.",
     "suggested-tags": "Add or turn down the tags, title and links Atlas suggested when it filed a note.",
     "tag-manager": "Rename, merge or remove tags across all your notes at once.",
@@ -275,6 +277,7 @@ TOPIC_LEADS: dict[str, str] = {
     "reminders-controls": "Add a reminder from one sentence, with its time and priority worked out.",
     "dashboard": "Your home page, with what is due, recent notes and quick actions at a glance.",
     "dashboard-controls": "Arrange the dashboard's widgets and reach your usual actions from it.",
+    "quick-access": "Put the commands you use most on the dashboard as tiles, in your own order.",
     "patterns": "See the subjects and habits your notes keep coming back to, counted with no AI.",
     "notifications": "Catch up on reminders, finished jobs and suggestions you missed while busy.",
     "spaces": "Keep separate notebooks for work, study or home inside one app.",
@@ -282,7 +285,7 @@ TOPIC_LEADS: dict[str, str] = {
     # Small tools
     "timer": "Time a task, run a stopwatch or set an alarm without leaving the app.",
     "calculator": "Work out a sum, convert units or write an equation in one dialog.",
-    "currency-rates": "See where currency rates come from and set your own, in Settings, Search and index.",
+    "currency-rates": "Press Update rates in Settings, Search and index, Currency rates, or set your own there.",
     "count-words": "Count the words, characters and reading time of any text you select.",
     "insert-template": "Drop one of your templates where the cursor is, in any editor.",
     # Look and feel
@@ -297,6 +300,8 @@ TOPIC_LEADS: dict[str, str] = {
     "statusbar": "The strip along the bottom showing what the AI is doing, your counts and where you were.",
     "companion": "A small character who keeps you company and lives on your pages.",
     "companion-travel": "Where the companion goes and how it keeps out of your way.",
+    "improve-writing": "A cleaner version of a note's words beside your own: proofread, shorter or rewritten.",
+    "screensaver": "The quiet scene over a window nobody is at: how to start it, choose it and turn it off.",
     "companion-remarks": "The short lines the companion says from your notes, and how to stop them.",
     "companion-habits": "Small moods and reactions that make the companion feel alive, and how to stop them.",
     "companion-activities": "The small routines Atlas does on its own, from tea to push-ups, and how to quieten them.",
@@ -354,3 +359,4 @@ TOPIC_LEADS: dict[str, str] = {
     "answer-items": "See the tables, pictures and files an answer cites as cards that open their note.",
     "ask-money": "Ask about the money in your notes in any wording: by month, biggest, or as a table.",
 }
+TOPIC_LEADS.update(PAGE_LEADS)

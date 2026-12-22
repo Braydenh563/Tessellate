@@ -318,36 +318,63 @@
     }
   }
 
-  // --- currency rates (decision 43, L519) ----------------------------------------
+  // --- currency rates (L519; Update rates, the owner 2026-12-22) -------------------
   //: The table currency answers use, as "EUR 0.88" lines: read from and saved to
-  //: `/utilities/rates`, which keeps a day only for the lines a person changed.
-  //: Undo puts those lines back with the days they had.
-  //: One IIFE hung on `showSettingsSection`, so the shared scope does not grow.
-  (() => {
-    function currencyRatesText(rates) {
-      return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
-    }
+  //: `/utilities/rates`, which keeps whose each rate is (the person's, the European
+  //: Central Bank's, the built-in one) and its day. Undo puts the whole table back.
+  //: The bank is asked only by a press: the button here or the palette's row.
+  function currencyRatesText(rates) {
+    return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
+  }
 
+  const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the European Central Bank's rates from 21 December 2026."
+  function currencyRatesSaid(body) {
+    const byDay = {};
+    for (const [code, day] of Object.entries(body.own)) (byDay[day] ||= []).push(code);
+    const yours = Object.entries(byDay).sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, codes]) => `${codes.join(", ")} from ${saidDay(day)}`);
+    const every = Object.keys(body.rates).length - 1;
+    const banks = (body.bank?.codes || []).filter((code) => !(code in body.own)).length;
+    const left = every - Object.keys(body.own).length - banks;
+    const said = (n, last, whose, day) => n ? `${n === every ? `All ${n}` : last ? `The other ${n}` : n} ${n === 1 ? "is" : "are"} ${whose} from ${saidDay(day)}.` : "";
+    return [
+      yours.length ? `Yours: ${yours.join("; ")}.` : "",
+      said(banks, !left, "the European Central Bank's", body.bank?.date),
+      said(left, true, "built-in", body.built_in_date),
+    ].filter(Boolean).join(" ");
+  }
+
+  //: The person's own rates the bank has one for too: what "Use the bank's" would drop.
+  const currencyRatesOver = (body) => (body.bank?.codes || []).filter((code) => code in body.own);
+
+  //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
+  function currencyRatesParse(text) {
+    const rates = {};
+    for (const raw of text.split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
+      if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
+      rates[match[1].toUpperCase()] = Number(match[2]);
+    }
+    return { rates };
+  }
+
+  //: The form: one IIFE hung on `showSettingsSection`, so the shared scope does not grow.
+  (() => {
     //: The table on show, so Save can tell a changed line from one that was there.
     let shown = null;
-    const saidDay = (iso) => new Date(`${iso}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-    //: "Yours: EUR, GBP from 22 December 2026. The other 17 are the built-in rates from 1 June 2025."
-    function currencyRatesSaid(body) {
-      const byDay = {};
-      for (const [code, day] of Object.entries(body.own)) (byDay[day] ||= []).push(code);
-      const yours = Object.entries(byDay).sort(([a], [b]) => (a < b ? 1 : -1)).map(([day, codes]) => `${codes.join(", ")} from ${saidDay(day)}`);
-      const left = Object.keys(body.rates).length - 1 - Object.keys(body.own).length;
-      const rest = left ? `${yours.length ? `The other ${left}` : `All ${left}`} are the built-in rates from ${saidDay(body.built_in_date)}.` : "";
-      return [yours.length ? `Yours: ${yours.join("; ")}.` : "", rest].filter(Boolean).join(" ");
-    }
 
     function currencyRatesPaint(body) {
       shown = { ...body, day: today() };
       $("currency-rates-date").value = shown.day;
       $("currency-rates-text").value = currencyRatesText(body.rates);
       $("currency-rates-status").textContent = currencyRatesSaid(body);
+      const over = currencyRatesOver(body);
+      $("currency-rates-bank").classList.toggle("hidden", !over.length);
+      $("currency-rates-bank").textContent = `Use the bank's for ${over.length > 3 ? `your ${over.length}` : over.join(", ")}`;
     }
 
     //: True when Save has something to keep: a line that differs, or a new day for rates that are already the person's.
@@ -358,24 +385,13 @@
       return day !== shown.day && !shown.built_in;
     }
 
-    //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
-    function currencyRatesParse(text) {
-      const rates = {};
-      for (const raw of text.split("\n")) {
-        const line = raw.trim();
-        if (!line) continue;
-        const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
-        if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
-        rates[match[1].toUpperCase()] = Number(match[2]);
-      }
-      return { rates };
-    }
-
     async function loadCurrencyRates() {
       if (!$("currency-rates-group")) return;
       if (!$("currency-rates-group").dataset.wired) {
         $("currency-rates-group").dataset.wired = "1";
         $("currency-rates-save").addEventListener("click", () => saveCurrencyRates());
+        $("currency-rates-update").addEventListener("click", () => updateCurrencyRates());
+        $("currency-rates-bank").addEventListener("click", () => saveCurrencyRates({ bank: true }));
         $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates({ reset: true }));
       }
       try {
@@ -385,12 +401,16 @@
       }
     }
 
-    async function writeCurrencyRates(table) {
-      const body = table
-        ? await apiJson("/utilities/rates", { method: "PUT", body: JSON.stringify(table) })
-        : await apiJson("/utilities/rates", { method: "DELETE" });
-      currencyRatesPaint(body);
+    //: Every write: what came back is drawn when the form is on the page (the palette's press may come before it is).
+    async function writeCurrencyRates(path, method, sent) {
+      const body = await apiJson(`/utilities/rates${path}`, { method, body: sent && JSON.stringify(sent) });
+      if ($("currency-rates-group")) currencyRatesPaint(body);
       return body;
+    }
+
+    function currencyRatesUndo(label, message, before, after) {
+      const put = (body) => () => writeCurrencyRates("/table", "PUT", { table: body.table });
+      offerUndo(label, message, put(before), put(after));
     }
 
     //: What is wrong, in the error colour, with the caret in the field it is about; "" clears it.
@@ -402,28 +422,59 @@
       if (field) $(field).focus();
     }
 
-    async function saveCurrencyRates({ reset = false } = {}) {
+    //: Update rates. Lines typed and not saved are the person's too, so the press waits for them.
+    async function updateCurrencyRates() {
+      const button = $("currency-rates-update");
+      const form = button && shown;
+      //: Said beside the button, or in a notice when the press came from the palette with this pane out of sight.
+      const refuse = (sentence, field) => (button?.checkVisibility() ? currencyRatesWrong(sentence, field) : toast(sentence, "info"));
+      if (form && $("currency-rates-text").value.trim() !== currencyRatesText(shown.rates)) {
+        return refuse("Save the rates you changed in Settings first, or put them back, then update.", "currency-rates-text");
+      }
+      if (form) currencyRatesWrong("");
+      if (button) setBusy(button, true, "Updating…");
+      try {
+        const before = await apiJson("/utilities/rates", { silent: true });
+        const after = await writeCurrencyRates("/update", "POST");
+        if (after.changed) currencyRatesUndo("Update exchange rates", after.message, before, after);
+        else toast(after.message);
+      } catch (error) {
+        refuse(error.message);
+      } finally {
+        if (button) setBusy(button, false);
+      }
+    }
+
+    //: Save rates; `reset` is Back to built-in rates, `bank` drops the person's own where the bank has one.
+    async function saveCurrencyRates({ reset = false, bank = false } = {}) {
       const status = $("currency-rates-status");
-      const parsed = reset ? { rates: null } : currencyRatesParse($("currency-rates-text").value);
+      const typed = !reset && !bank;
+      const parsed = typed ? currencyRatesParse($("currency-rates-text").value) : {};
       if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
-      if (!reset && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
+      if (typed && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
       currencyRatesWrong("");
-      if (!reset && shown && !currencyRatesChanged(parsed.rates, $("currency-rates-date").value)) {
+      if (typed && shown && !currencyRatesChanged(parsed.rates, $("currency-rates-date").value)) {
         status.textContent = `No rate changed, so there is nothing to save. ${currencyRatesSaid(shown)}`;
         return;
       }
       try {
         const before = await apiJson("/utilities/rates", { silent: true });
-        const after = reset ? null : { date: $("currency-rates-date").value, rates: parsed.rates };
-        await writeCurrencyRates(after);
-        const was = before.built_in ? null : { date: before.date, rates: Object.fromEntries(Object.keys(before.own).map((code) => [code, before.rates[code]])), dates: before.own };
-        offerUndo(reset ? "Use the built-in rates" : "Save currency rates", reset ? "Currency rates are the built-in ones." : "Saved the currency rates.", () => writeCurrencyRates(was), () => writeCurrencyRates(after));
+        const over = currencyRatesOver(before);
+        const rates = bank ? Object.fromEntries(Object.keys(before.own).filter((code) => !over.includes(code)).map((code) => [code, before.rates[code]])) : parsed.rates;
+        const after = reset
+          ? await writeCurrencyRates("", "DELETE")
+          : await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
+        const [label, message] = reset
+          ? ["Back to built-in rates", "Currency rates are the built-in ones."]
+          : bank ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`] : ["Save currency rates", "Saved the currency rates."];
+        currencyRatesUndo(label, message, before, after);
       } catch (error) {
         currencyRatesWrong(error.message);
       }
     }
 
     showSettingsSection.loadCurrencyRates = loadCurrencyRates;
+    showSettingsSection.updateCurrencyRates = updateCurrencyRates;
   })();
 
   //: Runs `run` as each Settings pane is built. Settings is one surface per pane (L675), so a hook on "settings"

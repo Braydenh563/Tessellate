@@ -136,7 +136,7 @@ def test_deleting_a_corrected_page_and_undoing_it_brings_the_correction_back(rea
 
 def test_reading_a_page_again_keeps_the_old_reading_in_the_bin(read_pdf, client, monkeypatch):
     client.put(f"/media/{read_pdf}/ocr-correction", json={"page": 1, "text": "my careful words"})
-    monkeypatch.setattr(ocr, "extract_text", lambda path: "machine words")
+    monkeypatch.setattr(ocr, "extract_text", lambda path, choice="": "machine words")
     out = client.post(f"/media/{read_pdf}/ocr-page-read?page=1&reader=tesseract").json()
     assert out["text"] == "machine words" and out["binned_id"]
     client.post(f"/reading-bin/{out['binned_id']}/restore")

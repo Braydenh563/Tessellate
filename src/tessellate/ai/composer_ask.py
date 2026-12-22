@@ -28,6 +28,7 @@ from tessellate.ai.composer_stem import (  # noqa: F401
     _unaccented,
 )
 from tessellate.search import query as query_understanding
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 
 
 def user_now() -> datetime:
@@ -45,7 +46,6 @@ def user_today() -> date:
     return user_now().date()
 
 
-_MONTHS = "January February March April May June July August September October November December".split()
 
 
 #: A real month, whole or cut short: any word there read "Gym 30" and "Phone 25" as date headings and dropped
@@ -61,11 +61,6 @@ _DAY_HEADING = lazy_compile(
 def is_day_heading(line: str) -> bool:
     """A line that is only a date ("Monday 14 March"): a heading over what follows, not a thing to list."""
     return bool(_DAY_HEADING.match(line))
-
-
-def month_name(month: int) -> str:
-    """The month's name for its number, 1 to 12."""
-    return _MONTHS[month - 1]
 
 
 # --- the question -------------------------------------------------------------
@@ -256,7 +251,7 @@ def what_is(text: str) -> str:
 _RECAP_PERIOD = lazy_compile(
     r"^(?:please\s+)?(?:sum up|summari[sz]e|recap|round up|give me a (?:summary|recap) of)\s+(?:my\s+)?(?:notes\s+(?:from|in|of)\s+)?(?:the\s+)?"
     #: Month names only: "summarise this week" is the week in review (`review_words`, audit 2 G4), as "summarise my week" is.
-    r"(?P<m>january|february|march|april|may|june|july|august|september|october|november|december)\s*[?.!]*$",
+    r"(?P<m>" + MONTH_ALT_LOWER + r")\s*[?.!]*$",
     re.I,
 )
 

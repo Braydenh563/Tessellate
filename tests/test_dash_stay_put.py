@@ -81,7 +81,7 @@ def test_the_constellation_is_its_full_height_when_it_first_draws() -> None:
     body = art[start : art.index("artSay(body, null);", start)]
     assert body.count("fetchDashStats(") == 1, "one request for the counts, before anything is drawn"
     # The key holds only what the sky could not name since 2026-12-22, from the same counts.
-    assert "const counts = (stats.categories || [])" in body and "artRest = counts.slice(CATEGORIES)" in body
+    assert "const counts = (stats.categories || [])" in body and "groups.slice(0, CATEGORIES), groups.slice(CATEGORIES)" in body
     legend = art[art.index("function artLegend(") :][:2600]
     assert "...artRest" in legend and "fetchDashStats" not in legend.split("\n  }\n", 1)[0]
 

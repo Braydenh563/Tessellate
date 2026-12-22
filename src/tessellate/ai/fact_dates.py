@@ -7,10 +7,11 @@ import re
 from datetime import datetime, timedelta
 
 from tessellate.ai import recognise
+from tessellate.core.calendar_words import MONTHS_SHORT_LOWER
 
 _MONTHS = recognise.MONTH_NAMES
 
-_MONTH_NUMBER = {name: n + 1 for n, name in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))}
+_MONTH_NUMBER = {name: n for n, name in enumerate(MONTHS_SHORT_LOWER, 1)}
 _MONTH_WORD = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _AT_TIME = r"(?:,?\s+(?:at\s+)?(\d{1,2})(?::(\d\d))?\s*(am|pm)?\b)?"
 #: "Monday 12 October at 9am", "28 Oct", "Oct 28, 2026", "2026-10-28 09:00".

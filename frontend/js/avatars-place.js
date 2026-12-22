@@ -262,19 +262,21 @@
     }, { passive: true, capture: true });
   }
   document.addEventListener("visibilitychange", () => nmbTickArm(1500));
+  //: Resting, one look a minute (`nameMarkBuddyAtRest`).
+  const nmbIdleMs = (now) => (K.nameMarkBuddyAtRest(now) ? NMB_IDLE_LOOK_MS : NMB_CHECK_IDLE_MS);
   function nmbTick() {
     const now = Date.now();
     //: Two minutes without input: the marks hold still (CSS `.is-idle`).
     document.documentElement.classList.toggle("is-idle", now - nmbClock.inputAt > NMB_IDLE_MARK_MS);
     const toasting = !!document.querySelector("#toast-box > :not(.hidden)");
     if (!(nmb.away || !document.getElementById("nm-buddy") || K.nameMarkBuddyCurtained())
-        && (nmb.checkDue || toasting || now - (nmb.checkedAt || 0) >= NMB_CHECK_IDLE_MS)) {
+        && (nmb.checkDue || toasting || now - (nmb.checkedAt || 0) >= nmbIdleMs(now))) {
       nmb.idleLook = nmb.checkDue || toasting ? 0 : performance.now();
       nmb.checkDue = false;
       nmb.checkedAt = now;
       queueNameMarkBuddyCheck();
     }
-    nmbTickArm(nmb.checkDue || toasting ? 1500 : NMB_CHECK_IDLE_MS);
+    nmbTickArm(nmb.checkDue || toasting ? 1500 : nmbIdleMs(now));
   }
   nmbTickArm(1500);
 

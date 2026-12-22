@@ -13,6 +13,7 @@ from tessellate.api import routes_insights_sky
 from tessellate.core.database import Category, Entry, EntryLink
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
+from tests._app_js import frontend_text
 
 START = datetime(2026, 12, 1, 9, 0)
 
@@ -85,3 +86,14 @@ def test_the_larger_view_asks_for_more_of_each_and_never_for_the_whole_notebook(
     more = client.get("/insights/sky?each=96").json()
     assert max(Counter(s["category"] for s in stars).values()) == 24 and len(more) == 30
     assert client.get("/insights/sky?each=5000").status_code == 422
+
+
+def test_the_larger_view_asks_for_more_categories_than_the_card_draws(client):
+    """L-ui-modernisation-2700: a notebook with eleven categories listed eight in the view, and only named the rest."""
+    for i in range(11):
+        client.post("/entries", json={"content": f"# Note {i}", "category": f"Shelf {i:02d}"})
+    assert len({star["category"] for star in client.get("/insights/sky").json()}) == 8
+    assert len({star["category"] for star in client.get("/insights/sky?categories=11").json()}) == 11
+    assert client.get("/insights/sky?categories=25").status_code == 422
+    view = frontend_text("dash-art-view.js")
+    assert "categories=${groups.length}" in view and "...kit.rest" in view

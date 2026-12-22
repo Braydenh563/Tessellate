@@ -335,6 +335,7 @@
     const category = document.createElement("td");
     category.className = "timeline-col-wide";
     category.textContent = row.category || "";
+    if (row.category) paintCategoryDot(category, row.category);
     tr.appendChild(category);
 
     const space = document.createElement("td");

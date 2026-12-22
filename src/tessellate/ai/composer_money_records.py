@@ -28,7 +28,7 @@ from typing import NamedTuple
 
 from tessellate.ai import recognise
 from tessellate.ai.composer_records import Column, Fetch, Query, Source
-from tessellate.core import text_memo
+from tessellate.core import first_line, text_memo
 
 #: A note about money even with no currency sign: its title, category or tags say so.
 _MONEY_NOTE = re.compile(r"\b(?:budgets?|money|spending|spend|expenses?|bills?|costs?|finances?|outgoings)\b", re.I)
@@ -73,7 +73,7 @@ class Amount(NamedTuple):
 
 def title_of(note: dict) -> str:
     """The note's name as the composer says it: its title, else its first line without a heading mark."""
-    first = str(note.get("title") or str(note.get("content") or "").strip().split("\n", 1)[0])
+    first = str(note.get("title") or first_line.of(note.get("content")))
     return first.lstrip("# ").strip()
 
 

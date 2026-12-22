@@ -109,36 +109,9 @@ onSurface("notes", () => {
 });
 wireFeatureModelSelects();
 
-// Wave N: improve-writing, link suggestions.
+//: The panel wires itself when it loads (improve-panel.js).
 onSurface("notes", () => {
   $("improve-btn").addEventListener("click", () => openImprove($("entry-content")));
-});
-$("improve-close").addEventListener("click", closeImprove);
-$("improve-apply").addEventListener("click", applyImprove);
-$("improve-retry").addEventListener("click", runImprove);
-for (const button of document.querySelectorAll(".improve-mode")) {
-  button.addEventListener("click", () => {
-    improveMode = button.dataset.mode;
-    for (const b of document.querySelectorAll(".improve-mode"))
-      b.classList.toggle("active", b === button);
-    const isCustom = improveMode === "custom";
-    $("improve-custom-row").classList.toggle("hidden", !isCustom);
-    // Picking a mode only gets it ready; Start (or Go, for Custom) runs it
-    // (`improveReady`, ai-tools.js).
-    if (isCustom) $("improve-custom-input").focus();
-    improveReady();
-  });
-}
-
-$("improve-custom-go").addEventListener("click", () => {
-  improveCustomInstruction = $("improve-custom-input").value;
-  runImprove();
-});
-$("improve-custom-input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    $("improve-custom-go").click();
-  }
 });
 $("status-back").addEventListener("click", () => stepTabHistory(-1));
 $("status-forward").addEventListener("click", () => stepTabHistory(1));
@@ -670,41 +643,43 @@ document.addEventListener("keydown", (e) => {
   }
   //: A dialog opened from an overlay takes its own Escape: the recovery key's also ended the welcome behind it.
   if (e.key === "Escape" && document.querySelector("dialog:modal")) return;
-  if (e.key === "Escape" && $("onboarding-overlay")?.classList.contains("hidden") === false) {
+  //: Shown, and not minimised to its pill: Escape in the note behind asked to close a window nobody could see.
+  const inFront = (id) => Boolean(document.getElementById(id)?.matches(":not(.hidden, [data-panel-min])"));
+  if (e.key === "Escape" && inFront("onboarding-overlay")) {
     closeOnboarding();
     return;
   }
-  if (e.key === "Escape" && !$("features-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("features-overlay")) {
     closeFeatures();
     return;
   }
-  if (e.key === "Escape" && document.getElementById("graph-new")?.classList.contains("hidden") === false) {
+  if (e.key === "Escape" && inFront("graph-new")) {
     closeGraphNewNote();
     return;
   }
-  if (e.key === "Escape" && document.getElementById("graph-popup")?.classList.contains("hidden") === false) {
+  if (e.key === "Escape" && inFront("graph-popup")) {
     closeGraphPopup(true);
     return;
   }
-  if (e.key === "Escape" && !$("sketch-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("sketch-overlay")) {
     //: As the palette: an Escape that closed the pad's '?' leaves the pad.
     if (!e.helpPopoverSpent) closeSketch();
     return;
   }
-  if (e.key === "Escape" && !$("meeting-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("meeting-overlay")) {
     closeMeetingRecorder();
     return;
   }
-  if (e.key === "Escape" && !$("improve-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("improve-overlay")) {
     closeImprove();
     return;
   }
-  const plain = e.key === "Escape" && document.querySelector("#connections-overlay:not(.hidden), #history-overlay:not(.hidden)");
+  const plain = e.key === "Escape" && $(["connections-overlay", "history-overlay"].find(inFront));
   if (plain) {
     plain.classList.add("hidden");
     return;
   }
-  if (e.key === "Escape" && !$("shortcuts-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("shortcuts-overlay")) {
     closeShortcuts();
     return;
   }
@@ -713,19 +688,19 @@ document.addEventListener("keydown", (e) => {
   // Escape wiring here: every other overlay in this list works with
   // Escape, so these four were the exception rather than a deliberate
   // choice (Nielsen's "user control and freedom").
-  if (e.key === "Escape" && settingsModalOpen()) {
+  if (e.key === "Escape" && settingsModalOpen() && inFront("settings-modal")) {
     closeSettingsModal();
     return;
   }
-  if (e.key === "Escape" && document.getElementById("doc-ai-panel")?.classList.contains("hidden") === false) {
+  if (e.key === "Escape" && inFront("doc-ai-panel")) {
     closeDocAiPanel();
     return;
   }
-  if (e.key === "Escape" && !$("extract-panel").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("extract-panel")) {
     closeExtractPreview();
     return;
   }
-  if (e.key === "Escape" && !$("binned-overlay").classList.contains("hidden")) {
+  if (e.key === "Escape" && inFront("binned-overlay")) {
     closeBinnedReader();
     return;
   }
@@ -1001,6 +976,7 @@ const DEFAULT_SHORTCUTS = {
   //: for the reason `askAgent` records: collisions are checked here, and the
   //: shortcuts sheet is built from this table.
   toggleCompanion: { keys: "Ctrl+Shift+Y", label: "Show or hide the companion" },
+  screensaver: { keys: "Alt+Shift+S", label: "Start the screensaver" },
   //: INBOX 896, the owner: "add a hotkey" for the status bar's Other devices
   //: panel. Alt+L was free here and in the browsers this runs in; L for LAN.
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
@@ -1877,3 +1853,12 @@ function singleKeysOn() {
 onSurface("graph", () => {
   $("link-suggest-btn").addEventListener("click", () => openSuggestionsInbox("links"));
 });
+
+//: What goes with locking, on the button's own menu (its tooltip names the right-click), and the lock screen's button.
+function openLockMenu(event) {
+  event.preventDefault?.();
+  screensaverDo("menu", $("lock-btn"));
+}
+$("lock-btn").addEventListener("contextmenu", openLockMenu);
+wireLongPress($("lock-btn"), openLockMenu);
+$("lock-screensaver").addEventListener("click", () => screensaverDo("start"));

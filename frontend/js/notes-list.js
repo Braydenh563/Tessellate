@@ -181,6 +181,7 @@ function fillCategoryOptions(select, selected) {
     const option = document.createElement("option");
     option.value = name;
     option.textContent = name;
+    option.dataset.category = name;
     if (name === selected) option.selected = true;
     select.appendChild(option);
   }
@@ -300,11 +301,10 @@ const TAG_COUNT_RE = /^tags:(<=|>=|<|>|=)?(\d+)$/;
 
 //: The review queue (WORLD_CLASS_PLAN section 17, row 1): the janitor was
 //: unsure, or left the note in Uncategorised, and nobody has decided since.
-//: The server's `review_queue_count` is the same rule.
+//: The server's `review_queue_count` is the same rule, and `filing_check` its verdict.
 function entryNeedsReview(entry) {
   if (!entry || entry.user_filed || entry.is_draft || entry.is_board || entry.filing_state === "pending") return false;
-  const unsure = entry.ai_confidence > 0 && entry.ai_confidence < REVIEW_THRESHOLD;
-  return unsure || !entry.category || entry.category === "Uncategorised";
+  return !!entry.filing_check || !entry.category || entry.category === "Uncategorised";
 }
 
 //: **The Notes tab, filtered, from anywhere.** The palette's "Show untagged
@@ -658,7 +658,7 @@ const ATT_KINDS = { pdf: "pdf", mp3: "audio", wav: "audio", ogg: "audio", m4a: "
 
 function attachmentKind(name, url) {
   const ext = attachmentExt(name, url);
-  return /^(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif|ico)$/.test(ext) ? "image" : ATT_KINDS[ext] || "file";
+  return isPictureName(`.${ext}`) ? "image" : ATT_KINDS[ext] || "file";
 }
 
 //: Facts already known are written at once; a `/media` file's size and day
@@ -1094,7 +1094,7 @@ function appendInlineRun(element, text, terms, compact, options) {
         wrapper.className = "thumb-wrap";
         img.addEventListener("click", (e) => {
           e.stopPropagation();
-          openLightbox([{ filename: imageAlt || "Image", getUrl: () => mediaSrc(imageUrl) }], 0);
+          openLightbox([{ filename: imageAlt || "Image", getUrl: () => mediaSrc(imageUrl), draw: window.imageLayout?.draw(img) }], 0);
         });
         const dismissBtn = document.createElement("span");
         dismissBtn.className = "unlink";
@@ -1504,10 +1504,8 @@ function loadEmbedDocuments() {
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.
 function renderNoteInline(element, text, terms) {
-  const pattern = /\[\[([^[\]]{1,120})\]\]/g;
   let cursor = 0;
-  let match;
-  while ((match = pattern.exec(text)) !== null) {
+  for (const match of text.matchAll(wikiLinks.pattern)) {
     if (match.index > cursor) {
       const span = document.createElement("span");
       renderInlineMarkdown(span, text.slice(cursor, match.index), terms);
@@ -1529,7 +1527,7 @@ function renderNoteInline(element, text, terms) {
         type: "map",
       };
       element.appendChild(mapChip(board));
-      cursor = pattern.lastIndex;
+      cursor = match.index + match[0].length;
       continue;
     }
     const link = document.createElement("button");
@@ -1555,7 +1553,7 @@ function renderNoteInline(element, text, terms) {
     element.appendChild(link);
     //: A link to nothing says so and offers the note (audit 1029 N22).
     if (!mapTarget) appendMissingLinkChip(element, name);
-    cursor = pattern.lastIndex;
+    cursor = match.index + match[0].length;
   }
   if (cursor < text.length) {
     const span = document.createElement("span");

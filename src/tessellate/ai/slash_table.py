@@ -74,22 +74,53 @@ MAKE = ("note", "quick", "checklist", "meeting", "remind", "board", "map", "doc"
 PLACES = ("journal", "daily", "dictate", "undo", "sheet")
 
 
+#: The Guide pages' headings (docs/DESIGN.md, "Words"), the everyday ones first: every command but the ones `MAKE` lists.
+FIRST_HEADS = (
+    ("Find notes", ("recent", "find", "today", "yesterday", "made", "pinned", "oldest", "random")),
+    ("Count and check", ("due", "todo", "count", "tags", "categories", "untagged", "orphans")),
+    ("Work something out", ("calc", "stats", "tools", "help")),
+)
+MORE_HEADS = (
+    ("Look something up", ("list", "with", "edited", "thisweek", "onthisday", "starred", "questions", "time")),
+    ("Open or start a note", ("open", "new")),
+)
+MAKE_HEADS = (
+    ("Notes and reminders", ("note", "quick", "checklist", "idea", "meeting", "remind", "event", "clip")),
+    ("Documents, boards and goals", ("doc", "sheet", "board", "map", "goal", "template", "skill")),
+    ("Filing", ("category", "folder", "tag", "link")),
+    ("Open a place", ("journal", "daily", "dictate", "undo")),
+)
+
+
+def _page(lead: str, heads: tuple, *after: tuple[str, tuple[str, ...]]) -> str:
+    """The lead, each heading's commands off `TABLE`, then the headed lines that say how they behave."""
+    rows = {name: f"{usage}: {summary}" for name, usage, summary, _ in TABLE}
+    listed = [(head, tuple(rows[name] for name in names)) for head, names in heads]
+    return lead + "".join(f"\n## {head}" + "".join(f"\n- {line}" for line in lines) for head, lines in (*listed, *after))
+
+
 def topic() -> dict:
     """The Guide topic for the first wave, written from the registry; it names the second."""
-    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name not in MORE + MAKE + PLACES)
-    also = ", ".join(f"/{name}" for name in MORE + MAKE + PLACES)
     return {
         "id": "slash-commands",
         "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
                      "link preview", "hover a link", "find my board", "random board"),
-        "body": (
-            "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
-            f"{listed} Typing / opens a menu of them; one that takes words "
-            "fills the box and shows chips for its values. Asking in plain words "
-            "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
-            "a bar each; /recent, /today and /made draw a small timeline, or where your notes run on an empty day. "
-            "A link in a reply previews on hover, focus or a press; one to three notes "
-            f"also show as cards under it. More: {also}."
+        "body": _page(
+            "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI.",
+            FIRST_HEADS,
+            ("Type one", (
+                "Typing / opens a menu of them. One that takes words fills the box and shows chips for its values.",
+                "Asking in plain words (\"which notes have no tags\") runs the same command.",
+            )),
+            ("What comes back", (
+                "/categories and /tags draw a bar each.",
+                "/recent, /today and /made draw a small timeline, or where your notes run on an empty day.",
+                "A link in a reply previews on hover, focus or a press. One to three notes also show as cards.",
+            )),
+            ("More commands", (
+                "To look things up: " + ", ".join(f"/{name}" for name in MORE) + ".",
+                "To make things: " + ", ".join(f"/{name}" for name in MAKE[:6]) + " and more, under Commands that make things.",
+            )),
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
@@ -97,21 +128,26 @@ def topic() -> dict:
 
 def more_topic() -> dict:
     """The second wave of commands (L-chat-851), from the same registry."""
-    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name in MORE)
     return {
         "id": "slash-commands-more",
         "keywords": ("more slash commands", "edited command", "questions command", "on this day command", "starred command",
                      "list command", "mistyped command", "command typo", "time command", "open command", "new command", "this week command", "with command"),
-        "body": (
-            f"More commands for the chat box, each with no AI. {listed} "
-            "/time, /open, /new and /list are read as the plain sentence they stand for, so \"/new buy milk\" and "
-            "\"create a note: buy milk\" are one thing, and a note is made only once you confirm. "
-            "A command typed without the words it needs says how to type it and offers examples to tap. "
-            "Typing /made, /edited or /list on its own opens a stepped panel above the box (which kinds, which period) that fills the line as you tap, with Back and Cancel. "
-            "A mistyped command is put right: one clear reading is run and said (\"Read as /recent 5.\"), "
-            "and otherwise the nearest commands are offered to tap. "
-            "With no model, a sentence that could be two commands says which it ran and offers the other, "
-            "and one that asks for several lists (\"show my open todos and my pinned notes\") runs each in order."
+        "body": _page(
+            "More commands for the chat box, each with no AI.",
+            MORE_HEADS,
+            ("Type one", (
+                "/time, /open, /new and /list are read as the plain sentence they stand for.",
+                "So \"/new buy milk\" and \"create a note: buy milk\" are one thing, and a note is made only once you confirm.",
+                "A command typed without the words it needs says how to type it and offers examples to tap.",
+                "Typing /made, /edited or /list on its own opens a stepped panel above the box: which kinds, which period.",
+                "The panel fills the line as you tap, with Back and Cancel.",
+            )),
+            ("A slip, or two at once", (
+                "A mistyped command with one clear reading is run and said (\"Read as /recent 5.\").",
+                "Otherwise the nearest commands are offered to tap.",
+                "With no model, a sentence that could be two commands says which it ran and offers the other.",
+                "One that asks for several lists (\"show my open todos and my pinned notes\") runs each in order.",
+            )),
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
@@ -119,18 +155,20 @@ def more_topic() -> dict:
 
 def make_topic() -> dict:
     """The commands that make things (L-chat-856), from the same registry."""
-    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name in MAKE + PLACES)
     return {
         "id": "slash-commands-make",
         "keywords": ("commands that make things", "creation commands", "note command", "remind command", "board command", "map command",
                      "checklist command", "meeting command", "tag command", "link command", "category command", "goal command", "doc command"),
-        "body": (
-            f"Commands that make things, typed in the chat box. {listed} "
-            "Each is read as the plain sentence it stands for, so \"/board Trip\" and \"create a board called Trip\" are one thing. "
-            "Atlas shows what it would do as a card, and nothing is made until you press Confirm; Cancel drops it. "
-            "A command typed without its words says how to type it. "
-            "\"tagged idea\" at the end of a new note tags it, and \"in Travel\" files it there when that category exists. "
-            "/doc, a board with no name, /clip and /journal open the page where the thing is made, and you press there to make it."
+        "body": _page(
+            "Commands that make things, typed in the chat box.",
+            MAKE_HEADS,
+            ("How they behave", (
+                "Atlas shows what it would do as a card. Nothing is made until you press Confirm, and Cancel drops it.",
+                "Each is read as the plain sentence it stands for: \"/board Trip\" and \"create a board called Trip\" are one thing.",
+                "A command typed without its words says how to type it.",
+                "\"tagged idea\" at the end of a new note tags it, and \"in Travel\" files it there when that category exists.",
+                "/doc, a board with no name, /clip and /journal open the page where the thing is made, and you press there to make it.",
+            )),
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }

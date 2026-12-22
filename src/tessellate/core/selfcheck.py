@@ -32,7 +32,7 @@ file folder, never a walk; measured in `tests/test_data_dir_selfcheck.py`.
 
 from __future__ import annotations
 
-from tessellate.core import clock
+from tessellate.core import clock, first_line
 from tessellate.core.aside import set_aside_database
 import logging
 import os
@@ -160,7 +160,7 @@ def _names(folder: Path) -> set[str] | None:
 def _title(content: str | None, private: bool) -> str:
     if private:
         return "A private note"
-    first = next((line.strip() for line in (content or "").splitlines() if line.strip()), "")
+    first = first_line.of(content)
     return (first[:60] + "…") if len(first) > 60 else (first or "Untitled note")
 
 

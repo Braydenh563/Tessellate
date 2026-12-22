@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai import help_chat, reading
+from tessellate.ai import help_chat, help_page, reading
 from tests._help_text import after_path
 
 #: Importing `reading` wires the Guide's reader and the composer's help line.
@@ -70,7 +70,7 @@ def test_the_default_answer_is_composed_and_the_help_text_is_the_other_view():
     reply = help_chat.offline_answer(question)
     topic = help_chat.topics_for(question)[0]
     #: The help text word for word is the toggle's other side.
-    assert topic["body"] in reply["system"]["content"]
+    assert help_page.as_markdown(topic["page"]) in reply["system"]["content"]
     assert reply["system"]["content"] not in reply["content"]
     #: The composed side is shorter than the whole topic and names where it is.
     assert len(reply["content"]) < len(reply["system"]["content"])

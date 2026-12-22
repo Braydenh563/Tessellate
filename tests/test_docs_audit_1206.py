@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._design import design_text
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -110,19 +112,17 @@ def test_a_slash_word_that_matches_nothing_says_so():
     assert "editorMenuNote()" in body and "return editorCloseMenu();" in body
     body += note
     assert '"No command matches"' in body and '"No notes yet"' in body and '"No match"' in body and 'said.setAttribute("aria-disabled", "true");' in body
-    design = (JS.parents[1] / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`.editor-menu-empty` row" in design
 
 
-def test_a_diagram_hint_names_the_builder_keys():
-    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there."""
-    html = (JS.parent / "index.html").read_text(encoding="utf-8")
-    line = html[html.index('<p class="muted doc-hint doc-hint-diagram">'):]
-    line = line[: line.index("</p>")]
-    assert "<kbd>Insert</kbd>" in line and "<kbd>J</kbd>" not in line and "<kbd>Enter</kbd> renames" in line
-    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    assert "#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code," in css
-    assert "#tab-documents.doc-is-diagram .doc-hint-diagram {" in css
+def test_the_guide_names_the_builder_keys():
+    """Row 12: under a diagram the hint named Ctrl+J and Ctrl+Shift+Enter, which do nothing there. The hint line went
+    when help became short cards (2026-12-22, docs/DESIGN.md, Words); the diagram's Guide topic has the keys."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks")
+    assert "Enter renames" in body and "Delete removes" in body and "Ctrl+J" not in body and "Ctrl+Shift+Enter" not in body
 
 
 def test_diagram_announcements_name_the_item_and_say_connector():

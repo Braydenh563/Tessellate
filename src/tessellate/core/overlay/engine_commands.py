@@ -84,7 +84,7 @@ class CommandsMixin:
         """A long walk is rare: a lively mood (happy or curious), some energy, and an hour since the last."""
         return (
             self.roam and not self.reduced and self.perch is None and now - self.last_long_walk >= LONG_WALK_GAP
-            and self.lively != "calm"
+            and not self.settled
             and self.mind.mood(now, self.hour) in ("happy", "curious") and self.mind.needs["rest"] < 0.55
         )
 

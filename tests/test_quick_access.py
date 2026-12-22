@@ -147,8 +147,8 @@ def test_an_act_row_is_a_tile_only_when_it_opts_in_with_quick():
     assert 'quick: "captions"' in row and "act: () => toggleLiveCaptions()" in row
     stats = panes[panes.index('label: "ph:chart-bar Statistics"') :].split("\n", 1)[0]
     assert 'quick: "statistics"' in stats and "act: () => openStatistics()" in stats
-    # Record a thought opted in too (L-general-708), so three acts are tiles.
-    assert len(re.findall(r'\bquick: "', panes)) == 3
+    # Record a thought opted in too (L-general-708), so three acts are tiles; Start screensaver is the fourth.
+    assert len(re.findall(r'\bquick: "', panes)) == 4
 
 
 def test_the_row_draws_from_the_command_catalogue_not_a_list_of_its_own():
@@ -166,17 +166,14 @@ def test_the_row_draws_from_the_command_catalogue_not_a_list_of_its_own():
     assert "quickCatalogue()" in EDIT
 
 
-def test_customise_and_reset_are_rows_of_the_dashboard_customise_menu():
-    """INBOX 488: the row's own ⋯ sat under the dock's ⋯, whose menu opened
-    over it. Editing and resetting the row are rows of the dock's Customise
-    menu now, beside the view, the widgets and the layout."""
+def test_edit_and_reset_are_rows_of_the_quick_access_menu():
+    """The owner, 2026-10-10: a ⋯ on the title's line. It held Customise's rows a
+    second time until 2026-12-22 ("feels overloaded"); they are here alone now."""
     draw = _block(DASH, "function renderQuickLinks()", "\n}\n")
-    #: Since 2026-10-10 the heading's line carries the same rows as a ⋯ (the
-    #: owner's ask); it is the Customise items, never a menu of its own.
-    assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashCustomiseItems().filter(" in draw
-    custom = _block(DASH, "function dashCustomiseItems()", "\n}\n")
+    assert draw.count("kebabMenu(") == 1 and "kebabMenu(dashQuickItems()" in draw
+    custom = _block(DASH, "function dashQuickItems()", "\n}\n")
     assert "Edit quick access" in custom and "Reset quick access" in custom
-    assert "saveQuickAccess([])" in custom and "quickEditing = true" in custom
+    assert "saveQuickAccess([])" in custom and '$("dash-edit").click()' in custom and "quickEditing" not in DASH
 
 
 def test_the_row_view_has_a_keyboard_route_and_no_hand_built_menu():
