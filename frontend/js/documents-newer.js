@@ -70,8 +70,6 @@
       const list = document.createElement("ul");
       list.className = "doc-outline doc-newer-list";
       list.setAttribute("data-holds-notebook", ""); // Lock empties it (the quotes are note text)
-      //: Emptied from outside is the lock: the count goes with the rows.
-      new MutationObserver(() => !list.childElementCount && shown.length && docNewerPaint([])).observe(list, { childList: true });
       //: A few at a time: the headings above keep their room, and the rest are one press away.
       const more = smallButton("Show more", "Show the other newer notes", () => {
         opened = true;

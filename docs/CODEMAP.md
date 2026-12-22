@@ -5496,21 +5496,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docNewerForget` | frontend/js/documents-newer.js:245 |
+| `docNewerForget` | frontend/js/documents-newer.js:243 |
 | `docNewerInsert` | frontend/js/documents-newer.js:20 |
-| `docNewerPaint` | frontend/js/documents-newer.js:223 |
-| `docNewerShow` | frontend/js/documents-newer.js:232 |
+| `docNewerPaint` | frontend/js/documents-newer.js:221 |
+| `docNewerShow` | frontend/js/documents-newer.js:230 |
 | `docNewerStill` | frontend/js/documents-newer.js:50 |
-| `firstRows` | frontend/js/documents-newer.js:97 |
+| `firstRows` | frontend/js/documents-newer.js:95 |
 | `headingWords` | frontend/js/documents-newer.js:7 |
-| `markAgain` | frontend/js/documents-newer.js:124 |
-| `newerAdd` | frontend/js/documents-newer.js:157 |
+| `markAgain` | frontend/js/documents-newer.js:122 |
+| `newerAdd` | frontend/js/documents-newer.js:155 |
 | `newerHost` | frontend/js/documents-newer.js:55 |
-| `newerItem` | frontend/js/documents-newer.js:189 |
-| `newerSeen` | frontend/js/documents-newer.js:127 |
-| `newerSkip` | frontend/js/documents-newer.js:141 |
-| `paintCount` | frontend/js/documents-newer.js:110 |
-| `paintList` | frontend/js/documents-newer.js:99 |
+| `newerItem` | frontend/js/documents-newer.js:187 |
+| `newerSeen` | frontend/js/documents-newer.js:125 |
+| `newerSkip` | frontend/js/documents-newer.js:139 |
+| `paintCount` | frontend/js/documents-newer.js:108 |
+| `paintList` | frontend/js/documents-newer.js:97 |
 
 ### frontend/js/documents-notes.js (10)
 
@@ -17146,10 +17146,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2845 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4270 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13194 |
-| Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5564 |
+| Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5569 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:596 |
-| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5371 |
-| Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5890 |
+| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5376 |
+| Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5895 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:12740 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:13797 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2116 |
@@ -17165,7 +17165,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Find anything | frontend/css/07-whiteboard-misc.css:10527 |
 | Find anything, de-vibecoded | frontend/css/search-lazy.css:128 |
 | Find anything: group heads read as heads | frontend/css/search-lazy.css:140 |
-| Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5737 |
+| Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5742 |
 | GLASS THAT DOES NOT COST WHAT IT USED TO | frontend/css/03-dashboard-widgets.css:534 |
 | GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/board-lazy.css:1275 |
 | Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:7975 |
@@ -17194,7 +17194,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:15606 |
 | PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:7227 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3118 |
-| Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5817 |
+| Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5822 |
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1226 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:906 |
 | Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16194 |
@@ -17252,7 +17252,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The bordered card | frontend/css/popup-anatomy-lazy.css:66 |
 | The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:12145 |
 | The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:15159 |
-| The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:5998 |
+| The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6003 |
 | The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:8402 |
 | The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:12742 |
 | The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2) | frontend/css/09-editor.css:1 |
@@ -17343,7 +17343,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1788 |
 | activity log | frontend/css/01-forms-settings.css:2812 |
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:11443 |
-| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5420 |
+| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5425 |
 | and inside a small phone | frontend/css/05-sidebars-themes.css:5288 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:1819 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4335 |
@@ -17375,7 +17375,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3062 |
 | compressing a long conversation (§35I) | frontend/css/02-chat-graph.css:937 |
 | curated themes | frontend/css/01-forms-settings.css:3630 |
-| dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5847 |
+| dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5852 |
 | dashboard + reminders (Wave D) | frontend/css/01-forms-settings.css:3795 |
 | dashboard quick links | frontend/css/03-dashboard-widgets.css:1497 |
 | dashboard widgets, de-vibecoded | frontend/css/07-whiteboard-misc.css:4706 |
@@ -17679,7 +17679,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/02-chat-graph.css | 4880 |
 | frontend/css/03-dashboard-widgets.css | 4993 |
 | frontend/css/04-chat-dock-appearance.css | 6359 |
-| frontend/css/05-sidebars-themes.css | 6081 |
+| frontend/css/05-sidebars-themes.css | 6086 |
 | frontend/css/06-timeline-dialogs.css | 3786 |
 | frontend/css/07-whiteboard-misc.css | 16421 |
 | frontend/css/09-editor.css | 1655 |

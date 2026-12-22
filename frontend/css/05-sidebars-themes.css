@@ -5339,6 +5339,11 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    sidebar a "Linked both ways" button beside a title leaves the title four
    characters. `flex-start` so the button is as wide as what it says, the same
    reason `#doc-attach-bookmark` carries it. */
+/* Lock empties the count (`data-holds-notebook`); the chip goes with it. */
+#doc-newer:has(> #doc-newer-label:empty) {
+  display: none;
+}
+
 .doc-backlink-foot {
   display: flex;
   align-items: center;
