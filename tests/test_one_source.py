@@ -89,7 +89,6 @@ JS_PICTURE_LISTS = {
     #: What the viewer draws; anything else goes to the document reader.
     "lightbox-view.js": picture_kinds.DRAWN,
     #: What `/media/upload` takes from a drop: an SVG only comes from a board, a video from a document.
-    "file-drop.js": routes_files.MEDIA_SUFFIXES - {".svg", ".mp4", ".webm"},
     "chat-docs.js": routes_files.MEDIA_SUFFIXES - {".svg", ".mp4", ".webm"},
     #: A web address the board keeps as a picture: what the server fetches, and an SVG.
     "whiteboard-pointer-more.js": set(webimage._SUFFIX.values()) | {".jpeg", ".svg"},

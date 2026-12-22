@@ -604,10 +604,6 @@ body.scroll-top-visible .library-view-section {
   display: flex;
   flex-direction: column;
 
-  & > * {
-    flex: none;
-  }
-
   & > .empty-state,
   & .recordings-empty,
   & .contacts-empty {

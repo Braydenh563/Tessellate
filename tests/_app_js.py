@@ -308,3 +308,8 @@ def carved_body(source: str, *names: str) -> str:
 def raw_with_pieces(name: str) -> str:
     """`with_pieces` without the unwrapping, for a test that reads indentation (a statement at the closure's top level)."""
     return "\n".join(js_text(JS_DIR / piece) for piece in (name, *MOVED_OUT.get(name, ())))
+
+
+def picture_name_js() -> str:
+    """The page's own `isPictureName` (att-chip.js), for a script run alone in node: the real rule, never a copy."""
+    return re.search(r"^ *const isPictureName = .*\n", script_file_text("att-chip.js"), re.M)[0]

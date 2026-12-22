@@ -15,9 +15,9 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR, app_js_text, script_file_text, with_pieces
+from tests._app_js import JS_DIR, app_js_text, picture_name_js, script_file_text, with_pieces
 
-ADD = (JS_DIR / "library-add-files.js").read_text(encoding="utf-8")
+ADD = picture_name_js() + (JS_DIR / "library-add-files.js").read_text(encoding="utf-8")
 
 PAGE = """
 globalThis.window = globalThis;

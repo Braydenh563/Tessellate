@@ -1933,6 +1933,7 @@
 }
 .notif-tools-acts {
   display: flex;
+  gap: var(--space-1);
   margin-inline-start: auto;
 }
 .notif-tools .notif-activity-mode {

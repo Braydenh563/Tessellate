@@ -272,7 +272,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 #entry-list > li.rail-subject:not(.selectable) {
-  background: var(--surface-2);
+  background: var(--accent-soft);
 }
 
 .notes-rail-body .connection-group + .connection-group {
