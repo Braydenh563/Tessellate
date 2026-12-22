@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10343, frontend ids 3108, CSS sections 559, backend routes 885, backend modules 16292, test files 4989, tests 32731, plan headings 683, app scripts 44, boot scripts 59, script files 672.
+Counts: frontend functions 10343, frontend ids 3108, CSS sections 559, backend routes 885, backend modules 16292, test files 4989, tests 32732, plan headings 683, app scripts 44, boot scripts 59, script files 672.
 
 ## Frontend functions (10343)
 
@@ -40305,7 +40305,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32731)
+## Tests (32732)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40917,7 +40917,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_followups.py | 14 |
 | tests/test_chat_followups_race.py | 2 |
 | tests/test_chat_foot_1706.py | 7 |
-| tests/test_chat_forms.py | 15 |
+| tests/test_chat_forms.py | 16 |
 | tests/test_chat_generative_l948.py | 5 |
 | tests/test_chat_ghost_l141.py | 4 |
 | tests/test_chat_goals_l290.py | 7 |

@@ -300,6 +300,9 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     Confirm uses (`commands.RUNNABLE` for an act's steps, the registry for a
     parked tool call), with the same Undo and refresh, and settles the card so
     it is not pressed twice. What the page sends is never what runs."""
+    held = consent_store.peek(found["id"]) if found["verdict"] == "yes" else None
+    if held and held.get("form"):  # a yes fills nothing in: the form stays open, unspent
+        return [{"type": "answer", "delta": f"The form is still open: fill it in, then press {held['form']['submit']}."}]
     proposal = (consent_store.decline if found["verdict"] == "no" else consent_store.take)(found["id"])
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]

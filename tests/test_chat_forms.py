@@ -131,6 +131,16 @@ def test_submit_of_an_ask_form_hands_the_words_back(client):
     assert done["reply"] == "T\n- Name: Sam" and done["undo"] == []
 
 
+def test_a_typed_yes_leaves_the_form_open(client):
+    """A yes picks nothing, so it must not spend the form the person is about to fill in."""
+    from tessellate.api import chat_agent
+
+    key = _park({"form": forms.check(_spec(label="Name"))})
+    events = chat_agent.consent_events(None, {"id": key, "label": "T", "verdict": "yes"})
+    assert [e["type"] for e in events] == ["answer"] and "press Send" in events[0]["delta"]
+    assert client.post("/chat/form/submit", json={"consent_id": key, "values": {"a": "Sam"}}).status_code == 200
+
+
 def test_submit_needs_a_parked_form(client):
     answer = client.post("/chat/form/submit", json={"consent_id": "nothing", "values": {}})
     assert answer.status_code == 409
