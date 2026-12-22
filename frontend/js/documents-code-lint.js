@@ -190,5 +190,24 @@
     return mod;
   }
 
-  DOC_LINT_CONFIG.codeLint = { js, py, load, ready: ruffReady, format };
+  //: **A misspelt CSS property parses** (`paddding: 4px`), so the tree says
+  //: nothing; the browser knows its own names. An at-rule's descriptors, custom
+  //: properties and vendor prefixes are left alone.
+  function cssNames(CM, state) {
+    const found = [];
+    CM.language.syntaxTree(state).iterate({
+      enter: (node) => {
+        if (node.name === "AtRule" || found.length >= 50) return false;
+        if (node.name !== "PropertyName") return true;
+        const name = state.doc.sliceString(node.from, node.to);
+        if (!name.startsWith("-") && !CSS.supports(name, "initial")) {
+          found.push({ from: node.from, to: node.to, severity: "warning", message: `“${name}” is not a CSS property this browser knows` });
+        }
+        return true;
+      },
+    });
+    return found;
+  }
+
+  DOC_LINT_CONFIG.codeLint = { js, py, css: cssNames, load, ready: ruffReady, format };
 })();

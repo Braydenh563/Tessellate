@@ -89,10 +89,7 @@ function docJsonErrorAt(text) {
     return fail(i >= text.length ? "The text ends where a value was expected" : "Expected a value");
   };
   //: A comma with nothing after it is marked itself, where its fix is offered.
-  const dangling = (comma) => {
-    i = comma;
-    fail("A comma with nothing after it");
-  };
+  const dangling = (comma) => ((i = comma), fail("A comma with nothing after it"));
   const object = () => {
     let comma = -1;
     i += 1;
@@ -213,25 +210,9 @@ function docTreeDiagnostics(CM, state) {
   return found;
 }
 
-//: **A misspelt CSS property parses** (`paddding: 4px`), so the tree says
-//: nothing; the browser knows its own names. An at-rule's descriptors, custom
-//: properties and vendor prefixes are left alone.
-function docCssUnknown(CM, state, ext) {
-  if (ext !== "css") return [];
-  const found = [];
-  CM.language.syntaxTree(state).iterate({
-    enter: (node) => {
-      if (node.name === "AtRule" || found.length >= 50) return false;
-      if (node.name !== "PropertyName") return true;
-      const name = state.doc.sliceString(node.from, node.to);
-      if (!name.startsWith("-") && !CSS.supports(name, "initial")) {
-        found.push({ from: node.from, to: node.to, severity: "warning", message: `“${name}” is not a CSS property this browser knows` });
-      }
-      return true;
-    },
-  });
-  return found;
-}
+//: A misspelt CSS property parses; the lazy small lint asks the browser for its names.
+const docCssUnknown = async (CM, state, ext) =>
+  ext === "css" && (await lazyScript("/js/documents-code-lint.js")) ? DOC_LINT_CONFIG.codeLint.css(CM, state) : [];
 
 //: HTML's check (Brief 71, for the Problems tab): a closing tag that closes
 //: nothing open here, and an unclosed element that HTML does not close by
@@ -382,7 +363,7 @@ function docCodeLintSource(CM) {
     //: task with it after the typing paused (L-documents-213: 223 ms at 4x in a 465,000-character file).
     //: CodeMirror drops the answer if the text changed meanwhile.
     await docCodeLintSource.yieldTask();
-    return found.concat(docCssUnknown(CM, state, ext), docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
+    return found.concat(await docCssUnknown(CM, state, ext), docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
   };
 }
 

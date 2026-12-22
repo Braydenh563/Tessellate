@@ -33,9 +33,10 @@ def _js(name: str) -> str:
 
 
 def _fn(source: str, name: str) -> str:
-    """A top-level function's text: to the next brace at the margin."""
+    """A function's text: to the next brace at its own indent."""
     start = source.index(f"function {name}(")
-    return source[start : source.index("\n}\n", start) + 3]
+    indent = source[source.rindex("\n", 0, start) + 1 : start]
+    return source[start : source.index(f"\n{indent}}}\n", start) + len(indent) + 3]
 
 
 def _node(script: str) -> str:
@@ -69,7 +70,7 @@ def test_python_completion_offers_a_submodule_after_the_dot():
 def test_a_misspelt_css_property_is_a_problem():
     """`paddding: 4px` parses, so nothing was said of it (audit a3). Custom and
     vendor names, and an at-rule's descriptors, are not judged."""
-    script = _fn(_js("documents-code-check.js"), "docCssUnknown") + (
+    script = _fn(_js("documents-code-lint.js"), "cssNames") + (
         "const CSS = {supports: (n) => n === 'padding'};"
         "const text = 'paddding padding -webkit-x src colour';"
         "const at = (name) => ({name: 'PropertyName', from: text.indexOf(name), to: text.indexOf(name) + name.length});"
@@ -77,8 +78,17 @@ def test_a_misspelt_css_property_is_a_problem():
         "const tree = {iterate: ({enter}) => nodes.forEach((n) => { if (enter(n) !== false && n.skip) enter(n.skip); })};"
         "const CM = {language: {syntaxTree: () => tree}};"
         "const state = {doc: {sliceString: (a, b) => text.slice(a, b)}};"
-        "process.stdout.write(JSON.stringify([docCssUnknown(CM, state, 'css'), docCssUnknown(CM, state, 'scss')]))"
+        "process.stdout.write(JSON.stringify(cssNames(CM, state)))"
     )
-    found, other = json.loads(_node(script))
+    found = json.loads(_node(script))
     assert [d["message"].split("”")[0].lstrip("“") for d in found] == ["paddding", "colour"]
-    assert {d["severity"] for d in found} == {"warning"} and other == []
+    assert {d["severity"] for d in found} == {"warning"}
+    #: Only a .css file is asked (SCSS and Less have their own words).
+    assert 'ext === "css" && (await lazyScript("/js/documents-code-lint.js"))' in _js("documents-code-check.js")
+
+
+def test_the_assistant_says_needs_a_model_once():
+    """With no model the panel's notice and the answer under it said the same
+    sentence (audit a3). The buttons themselves do open the model offer."""
+    source = _js("documents-codekit.js")
+    assert re.search(r'body\.kind === "needs_model"\) return docAssistSay\(\$\("doc-assist-model-line"\)\.classList\.contains\("hidden"\) \? body\.text : "That question needs a model\."\);', source)

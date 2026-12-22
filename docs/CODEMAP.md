@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10668, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17168, test files 5198, tests 34218, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10669, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17168, test files 5198, tests 34219, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10668)
+## Frontend functions (10669)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4575,23 +4575,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCodeLintSource` | frontend/js/documents-code-check.js:309 |
-| `docCodeSnippetOptions` | frontend/js/documents-code-check.js:583 |
-| `docCssUnknown` | frontend/js/documents-code-check.js:219 |
+| `docCodeLintSource` | frontend/js/documents-code-check.js:290 |
+| `docCodeSnippetOptions` | frontend/js/documents-code-check.js:564 |
+| `docCssUnknown` | frontend/js/documents-code-check.js:214 |
 | `docDiagnosticRange` | frontend/js/documents-code-check.js:21 |
-| `docHtmlDiagnostics` | frontend/js/documents-code-check.js:239 |
-| `docJsMemberSource` | frontend/js/documents-code-check.js:780 |
-| `docJsObjectKeys` | frontend/js/documents-code-check.js:775 |
-| `docJsonDiagnostics` | frontend/js/documents-code-check.js:170 |
+| `docHtmlDiagnostics` | frontend/js/documents-code-check.js:220 |
+| `docJsMemberSource` | frontend/js/documents-code-check.js:761 |
+| `docJsObjectKeys` | frontend/js/documents-code-check.js:756 |
+| `docJsonDiagnostics` | frontend/js/documents-code-check.js:167 |
 | `docJsonErrorAt` | frontend/js/documents-code-check.js:42 |
-| `docNativeSnippets` | frontend/js/documents-code-check.js:652 |
-| `docP5Source` | frontend/js/documents-code-check.js:623 |
-| `docPyImports` | frontend/js/documents-code-check.js:694 |
-| `docPyStdlibRows` | frontend/js/documents-code-check.js:712 |
-| `docPyStdlibSource` | frontend/js/documents-code-check.js:728 |
-| `docPyStdlibTable` | frontend/js/documents-code-check.js:680 |
-| `docRemoteDiagnostics` | frontend/js/documents-code-check.js:269 |
-| `docTreeDiagnostics` | frontend/js/documents-code-check.js:193 |
+| `docNativeSnippets` | frontend/js/documents-code-check.js:633 |
+| `docP5Source` | frontend/js/documents-code-check.js:604 |
+| `docPyImports` | frontend/js/documents-code-check.js:675 |
+| `docPyStdlibRows` | frontend/js/documents-code-check.js:693 |
+| `docPyStdlibSource` | frontend/js/documents-code-check.js:709 |
+| `docPyStdlibTable` | frontend/js/documents-code-check.js:661 |
+| `docRemoteDiagnostics` | frontend/js/documents-code-check.js:250 |
+| `docTreeDiagnostics` | frontend/js/documents-code-check.js:190 |
 
 ### frontend/js/documents-code-css.js (23)
 
@@ -4690,10 +4690,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docLoadBeautify` | frontend/js/documents-code-format.js:20 |
 | `docYamlBlockLines` | frontend/js/documents-code-format.js:373 |
 
-### frontend/js/documents-code-lint.js (6)
+### frontend/js/documents-code-lint.js (7)
 
 | Name | File:line |
 |---|---|
+| `cssNames` | frontend/js/documents-code-lint.js:196 |
 | `format` | frontend/js/documents-code-lint.js:164 |
 | `found` | frontend/js/documents-code-lint.js:24 |
 | `js` | frontend/js/documents-code-lint.js:26 |
@@ -4822,20 +4823,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docAssistAnswerArea` | frontend/js/documents-codekit.js:781 |
-| `docAssistApply` | frontend/js/documents-codekit.js:937 |
+| `docAssistApply` | frontend/js/documents-codekit.js:938 |
 | `docAssistAsk` | frontend/js/documents-codekit.js:841 |
-| `docAssistCaretTo` | frontend/js/documents-codekit.js:981 |
+| `docAssistCaretTo` | frontend/js/documents-codekit.js:982 |
 | `docAssistClearHint` | frontend/js/documents-codekit.js:801 |
 | `docAssistDiagnostic` | frontend/js/documents-codekit.js:767 |
 | `docAssistEmptyAsk` | frontend/js/documents-codekit.js:793 |
 | `docAssistModelOff` | frontend/js/documents-codekit.js:734 |
-| `docAssistPropose` | frontend/js/documents-codekit.js:905 |
+| `docAssistPropose` | frontend/js/documents-codekit.js:906 |
 | `docAssistRouteTool` | frontend/js/documents-codekit.js:830 |
 | `docAssistSay` | frontend/js/documents-codekit.js:808 |
 | `docAssistShow` | frontend/js/documents-codekit.js:879 |
 | `docAssistSyncScope` | frontend/js/documents-codekit.js:753 |
 | `docAssistTarget` | frontend/js/documents-codekit.js:738 |
-| `docAssistTool` | frontend/js/documents-codekit.js:961 |
+| `docAssistTool` | frontend/js/documents-codekit.js:962 |
 | `docCodeSideClose` | frontend/js/documents-codekit.js:83 |
 | `docCodeSideKey` | frontend/js/documents-codekit.js:23 |
 | `docCodeSideOpen` | frontend/js/documents-codekit.js:30 |
@@ -41960,7 +41961,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34218)
+## Tests (34219)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42795,7 +42796,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 9 |
 | tests/test_code_lows_2129.py | 6 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_a3_1222.py | 5 |
+| tests/test_code_panel_a3_1222.py | 6 |
 | tests/test_code_panel_audit_1222.py | 18 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
