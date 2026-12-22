@@ -118,16 +118,17 @@ def pytest_collection_modifyitems(config, items):
 #: pytest names its failures at the end, and a runner shut down at 94% (run 51124709772) never got there: forty-three red
 #: marks and no names. On CI each failure's name goes out as it happens.
 def pytest_runtest_logreport(report):
-    if report.failed and _CI_LINES:
-        _CI_LINES[0].write_line(f"\nFAILED NOW {report.nodeid} ({report.when})")
+    said = report.failed and _CI_RUN and _CI_RUN[0].pluginmanager.get_plugin("terminalreporter")
+    if said:
+        said.write_line(f"\nFAILED NOW {report.nodeid} ({report.when})")
 
 
-_CI_LINES: list = []
+_CI_RUN: list = []
 
 
 def pytest_configure(config):
     if os.environ.get("CI") and not os.environ.get("PYTEST_XDIST_WORKER"):
-        _CI_LINES[:] = [config.pluginmanager.get_plugin("terminalreporter")]
+        _CI_RUN[:] = [config]
     if os.environ.get("TESSELLATE_SIM_CACHE") or os.environ.get("PYTEST_XDIST_WORKER"):
         return
     import tempfile
