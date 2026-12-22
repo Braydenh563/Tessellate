@@ -10,7 +10,7 @@ import hashlib
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
-from sqlalchemy import func, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_reminders, reminder_detail
@@ -194,14 +194,21 @@ def due_in(in_range: Callable):  # noqa: ANN201
     return in_range(select(Reminder), Reminder.due_at)
 
 
-def repeating_before(session: Session, until: datetime) -> list[Reminder]:
-    """The open repeating reminders whose next time is before `until`: those whose rule may fall in the window."""
-    return list(session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.recurring != "none", Reminder.due_at < until).order_by(*ORDER)))
+def repeats_before(reminder: Reminder, until: datetime) -> bool:
+    """An open repeating reminder whose next time is before `until`: its rule may fall in the window."""
+    return not reminder.done and reminder.recurring != "none" and clock.naive_utc(reminder.due_at) < until
 
 
-def running_into(session: Session, since: datetime) -> list[Reminder]:
-    """The events that began before `since` and were still on then."""
-    return list(session.scalars(select(Reminder).where(Reminder.kind == "event", Reminder.due_at < since, Reminder.end_at >= since).order_by(*ORDER)))
+def runs_into(reminder: Reminder, since: datetime) -> bool:
+    """An event that began before `since` and was still on then."""
+    return reminder.kind == "event" and bool(reminder.end_at) and clock.naive_utc(reminder.due_at) < since <= clock.naive_utc(reminder.end_at)
+
+
+def beyond_window(session: Session, since: datetime, until: datetime) -> list[Reminder]:
+    """What `repeats_before` or `runs_into` the window, in one read: the calendar asks for both on every page."""
+    repeats = and_(Reminder.done.is_(False), Reminder.recurring != "none", Reminder.due_at < until)
+    runs = and_(Reminder.kind == "event", Reminder.due_at < since, Reminder.end_at >= since)
+    return list(session.scalars(select(Reminder).where(or_(repeats, runs)).order_by(*ORDER)))
 
 
 def due_days(session: Session, in_range: Callable) -> list[date]:

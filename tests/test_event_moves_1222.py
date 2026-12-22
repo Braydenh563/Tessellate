@@ -133,3 +133,23 @@ def test_one_reminder_is_read_by_its_id(client):
     got = client.get(f"/reminders/{made['id']}")
     assert got.status_code == 200 and got.json()["location"] == "Town hall"
     assert client.get("/reminders/999999").status_code == 404
+
+
+def test_more_repeats_cost_no_more_statements(client, session):
+    """The coming days are one read and the spaces' names one more, however many reminders repeat."""
+    from tests.test_timeline_query_count import _statements
+
+    def count() -> int:
+        return len(_statements(session, lambda: _window(client, "2026-12-21", "2026-12-27")))
+
+    client.post("/reminders", json={"text": "Water plants", "due_at": "2026-12-21T08:00:00Z", "recurring": "daily"})
+    one = count()
+    for n in range(5):
+        client.post("/reminders", json={"text": f"Chore {n}", "due_at": "2026-12-21T08:00:00Z", "recurring": "weekly"})
+    assert count() == one
+
+
+def test_a_repeating_event_running_into_the_window_is_there_as_itself_and_on_its_coming_days(client):
+    _event(client, due_at="2026-12-20T20:00:00Z", end_at="2026-12-21T02:00:00Z", recurring="daily")
+    coming = _window(client, "2026-12-21", "2026-12-23")["coming"]
+    assert [(r["at"][:10], bool(r.get("repeat"))) for r in coming][:2] == [("2026-12-20", False), ("2026-12-21", True)]

@@ -187,6 +187,7 @@ def test_the_phones_calendar_list_runs_forward_and_opens_at_today_or_the_day_ask
 
 
 def test_calendar_stays_on_the_phones_bar():
+    """Read from the source: what folds is measured by a browser's layout, which this suite has none of."""
     html = (JS_DIR.parent / "surfaces" / "timeline.html").read_text(encoding="utf-8")
     assert re.search(r'id="timeline-view-seg"[^>]*data-dock-keep', html)
     assert "!child.dataset.dockKeep" in _js("phone-dock-folding.js")

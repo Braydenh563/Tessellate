@@ -116,7 +116,7 @@ GAPS_LATE_TOPICS.append(
             "On the Timeline's Calendar you add, move and finish reminders and events without leaving it.\n"
             "## Add\n- Double-click a day or hour, or press Add or N.\n"
             "- Words set it: \"Conference from 9am to 11am\", \"all day friday\" or \"every week\". A name alone takes the day and time shown.\n"
-            "- More options has Repeat and Alert. An event has an end, a place and people, or takes All day.\n"
+            "- More options has Repeat and Alert. An event is a reminder with an end, a place and people, or All day.\n"
             "## Change\n- Press one for a card to edit, finish or bin it.\n"
             "- Drag it to another day or hour, or press Alt and an arrow on it. It keeps its length.\n"
             "- Drag an event's foot, or press Alt, Shift and up or down, to change its end. Undo puts any of these back.\n"

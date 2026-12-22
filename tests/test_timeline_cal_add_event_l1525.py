@@ -46,9 +46,10 @@ def test_the_compose_form_and_the_sheet_share_one_builder():
 def test_the_help_says_an_event_is_a_reminder_with_an_end():
     """Help moves with the UI (standing order 13): no copy still says an event is a meeting note."""
     index = (ROOT / "frontend/index.html").read_text()
-    topics = (ROOT / "src/tessellate/ai/help_topics_core_tail.py").read_text()
+    topics = (ROOT / "src/tessellate/ai/help_topics_more_gaps_late.py").read_text()
     assert "an event is a meeting note" not in index
     assert "(a\n" not in topics.split("or press Add or N")[1][:200] and "meeting note) there" not in topics
+    assert "An event is a reminder with an end" in topics
 
 
 def test_an_event_written_by_the_tab_is_one_reminder_row(client):
