@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10578, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5109, tests 33542, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10582, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5111, tests 33553, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10578)
+## Frontend functions (10582)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5109,19 +5109,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docBlankPlaceholder` | frontend/js/documents-file-kind.js:100 |
-| `docDetectIndent` | frontend/js/documents-file-kind.js:654 |
+| `docDetectIndent` | frontend/js/documents-file-kind.js:655 |
 | `docFileType` | frontend/js/documents-file-kind.js:66 |
 | `docMaxChars` | frontend/js/documents-file-kind.js:76 |
-| `docMenuDone` | frontend/js/documents-file-kind.js:351 |
-| `docMenuProxy` | frontend/js/documents-file-kind.js:369 |
-| `docMenuRow` | frontend/js/documents-file-kind.js:461 |
-| `docSyncExportRows` | frontend/js/documents-file-kind.js:177 |
+| `docMenuDone` | frontend/js/documents-file-kind.js:352 |
+| `docMenuProxy` | frontend/js/documents-file-kind.js:370 |
+| `docMenuRow` | frontend/js/documents-file-kind.js:462 |
+| `docSyncExportRows` | frontend/js/documents-file-kind.js:178 |
 | `docTypeChoose` | frontend/js/documents-file-kind.js:84 |
 | `docTypeMount` | frontend/js/documents-file-kind.js:107 |
 | `docTypeSync` | frontend/js/documents-file-kind.js:149 |
-| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:463 |
+| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:464 |
 | `loadDocFileTypes` | frontend/js/documents-file-kind.js:53 |
-| `syncDocFileType` | frontend/js/documents-file-kind.js:184 |
+| `syncDocFileType` | frontend/js/documents-file-kind.js:185 |
 
 ### frontend/js/documents-find-panel.js (11)
 
@@ -5280,31 +5280,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDocHistoryList` | frontend/js/documents-history.js:433 |
 | `toggleDocHistoryDiff` | frontend/js/documents-history.js:639 |
 
-### frontend/js/documents-ide.js (37)
+### frontend/js/documents-ide.js (38)
 
 | Name | File:line |
 |---|---|
 | `docIdeChordEnd` | frontend/js/documents-ide.js:422 |
 | `docIdeChordStart` | frontend/js/documents-ide.js:414 |
 | `docIdeChunks` | frontend/js/documents-ide.js:137 |
-| `docIdeCloseKeys` | frontend/js/documents-ide.js:768 |
-| `docIdeCloseSplit` | frontend/js/documents-ide.js:544 |
+| `docIdeCloseKeys` | frontend/js/documents-ide.js:784 |
+| `docIdeCloseSplit` | frontend/js/documents-ide.js:543 |
 | `docIdeCodeView` | frontend/js/documents-ide.js:152 |
 | `docIdeCompareMenu` | frontend/js/documents-ide.js:184 |
 | `docIdeCompareOther` | frontend/js/documents-ide.js:224 |
 | `docIdeCompareWith` | frontend/js/documents-ide.js:212 |
 | `docIdeExtensions` | frontend/js/documents-ide.js:27 |
 | `docIdeFoldAll` | frontend/js/documents-ide.js:156 |
-| `docIdeGutterNames` | frontend/js/documents-ide.js:562 |
+| `docIdeGutterNames` | frontend/js/documents-ide.js:576 |
 | `docIdeKeydown` | frontend/js/documents-ide.js:391 |
-| `docIdeKeysContext` | frontend/js/documents-ide.js:676 |
-| `docIdeKeysFor` | frontend/js/documents-ide.js:684 |
-| `docIdeKeysOverlay` | frontend/js/documents-ide.js:598 |
-| `docIdeOpenKeys` | frontend/js/documents-ide.js:756 |
+| `docIdeKeysContext` | frontend/js/documents-ide.js:692 |
+| `docIdeKeysFor` | frontend/js/documents-ide.js:700 |
+| `docIdeKeysOverlay` | frontend/js/documents-ide.js:614 |
+| `docIdeOpenKeys` | frontend/js/documents-ide.js:772 |
 | `docIdeOpenPalette` | frontend/js/documents-ide.js:445 |
 | `docIdeProblemsInline` | frontend/js/documents-ide.js:166 |
 | `docIdeReconfigure` | frontend/js/documents-ide.js:129 |
-| `docIdeRenderKeys` | frontend/js/documents-ide.js:693 |
+| `docIdeRenderKeys` | frontend/js/documents-ide.js:709 |
 | `docIdeRevertAtCaret` | frontend/js/documents-ide.js:260 |
 | `docIdeRevertSpec` | frontend/js/documents-ide.js:145 |
 | `docIdeRunApply` | frontend/js/documents-ide.js:317 |
@@ -5313,7 +5313,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docIdeRunSaveHeight` | frontend/js/documents-ide.js:303 |
 | `docIdeRunSavedHeight` | frontend/js/documents-ide.js:312 |
 | `docIdeSlot` | frontend/js/documents-ide.js:82 |
-| `docIdeSplitFollow` | frontend/js/documents-ide.js:577 |
+| `docIdeSplitCheck` | frontend/js/documents-ide.js:559 |
+| `docIdeSplitFollow` | frontend/js/documents-ide.js:591 |
 | `docIdeSplitTools` | frontend/js/documents-ide.js:458 |
 | `docIdeStopCompare` | frontend/js/documents-ide.js:252 |
 | `docIdeToggleMinimap` | frontend/js/documents-ide.js:172 |
@@ -6167,37 +6168,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docUndoBreak` | frontend/js/documents-undo.js:57 |
 | `docUndoDiffRange` | frontend/js/documents-undo.js:35 |
 
-### frontend/js/documents-view.js (27)
+### frontend/js/documents-view.js (28)
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:522 |
-| `docCmChanged` | frontend/js/documents-view.js:932 |
-| `docCmDrawFor` | frontend/js/documents-view.js:840 |
-| `docCmEditorName` | frontend/js/documents-view.js:505 |
-| `docCmExtensions` | frontend/js/documents-view.js:370 |
-| `docCmGutter` | frontend/js/documents-view.js:975 |
-| `docCmKeymap` | frontend/js/documents-view.js:207 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:946 |
-| `docCmLanguageKey` | frontend/js/documents-view.js:940 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:711 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:510 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:873 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:961 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:912 |
-| `docCmUpdate` | frontend/js/documents-view.js:534 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:902 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:957 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:652 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:806 |
-| `docIdeCall` | frontend/js/documents-view.js:322 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:520 |
+| `docCmChanged` | frontend/js/documents-view.js:930 |
+| `docCmDrawFor` | frontend/js/documents-view.js:838 |
+| `docCmEditorName` | frontend/js/documents-view.js:503 |
+| `docCmExtensions` | frontend/js/documents-view.js:399 |
+| `docCmGutter` | frontend/js/documents-view.js:973 |
+| `docCmHands` | frontend/js/documents-view.js:209 |
+| `docCmKeymap` | frontend/js/documents-view.js:237 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:944 |
+| `docCmLanguageKey` | frontend/js/documents-view.js:938 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:709 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:508 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:871 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:959 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:910 |
+| `docCmUpdate` | frontend/js/documents-view.js:532 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:900 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:955 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:650 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:804 |
+| `docIdeCall` | frontend/js/documents-view.js:351 |
 | `docProseChord` | frontend/js/documents-view.js:177 |
 | `docRedoChord` | frontend/js/documents-view.js:133 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:849 |
-| `docWatchAppearance` | frontend/js/documents-view.js:824 |
-| `ensureDocEditor` | frontend/js/documents-view.js:765 |
-| `mountDocEditor` | frontend/js/documents-view.js:734 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:1012 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:847 |
+| `docWatchAppearance` | frontend/js/documents-view.js:822 |
+| `ensureDocEditor` | frontend/js/documents-view.js:763 |
+| `mountDocEditor` | frontend/js/documents-view.js:732 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:1010 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -8575,19 +8577,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderRelatedWhileEditing` | frontend/js/note-edit-panels.js:27 |
 | `restoreKeptNoteEdit` | frontend/js/note-edit-panels.js:223 |
 
-### frontend/js/note-groups.js (9)
+### frontend/js/note-groups.js (11)
 
 | Name | File:line |
 |---|---|
 | `afterChange` | frontend/js/note-groups.js:16 |
-| `chooseAlsoCategories` | frontend/js/note-groups.js:167 |
-| `chooseNoteGroups` | frontend/js/note-groups.js:122 |
+| `chooseAlsoCategories` | frontend/js/note-groups.js:189 |
+| `chooseNoteGroups` | frontend/js/note-groups.js:144 |
+| `followGroup` | frontend/js/note-groups.js:31 |
+| `groupPath` | frontend/js/note-groups.js:23 |
 | `groupQuery` | frontend/js/note-groups.js:14 |
-| `listGroupsSheet` | frontend/js/note-groups.js:55 |
-| `newGroup` | frontend/js/note-groups.js:22 |
-| `offerGroupUndo` | frontend/js/note-groups.js:39 |
-| `openGroupSheet` | frontend/js/note-groups.js:80 |
-| `openNoteGroupsSheet` | frontend/js/note-groups.js:211 |
+| `listGroupsSheet` | frontend/js/note-groups.js:74 |
+| `newGroup` | frontend/js/note-groups.js:40 |
+| `offerGroupUndo` | frontend/js/note-groups.js:56 |
+| `openGroupSheet` | frontend/js/note-groups.js:99 |
+| `openNoteGroupsSheet` | frontend/js/note-groups.js:245 |
 
 ### frontend/js/note-history.js (3)
 
@@ -40419,9 +40423,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_says` | src/tessellate/search/date_words.py:31 |
-| `names_a_date` | src/tessellate/search/date_words.py:23 |
-| `with_the_words` | src/tessellate/search/date_words.py:36 |
+| `_says` | src/tessellate/search/date_words.py:33 |
+| `names_a_date` | src/tessellate/search/date_words.py:25 |
+| `with_the_words` | src/tessellate/search/date_words.py:45 |
 
 ### src/tessellate/search/derived_is.py (5)
 
@@ -41056,7 +41060,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33542)
+## Tests (33553)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41883,6 +41887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_open_cost_292.py | 1 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
+| tests/test_code_split_1222.py | 5 |
 | tests/test_code_split_l232.py | 3 |
 | tests/test_code_token_match_718.py | 4 |
 | tests/test_code_triple_quote_step.py | 2 |
@@ -44284,6 +44289,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_find_replace_wc17.py | 2 |
 | tests/test_note_flow_0432.py | 30 |
 | tests/test_note_form_property_block.py | 3 |
+| tests/test_note_groups_sheet_1222.py | 4 |
 | tests/test_note_headings_s74.py | 3 |
 | tests/test_note_items_ex.py | 24 |
 | tests/test_note_kinds_d5.py | 9 |
@@ -44292,7 +44298,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_link_chips.py | 2 |
 | tests/test_note_lock_toggle_1110.py | 3 |
 | tests/test_note_making.py | 1 |
-| tests/test_note_memberships.py | 18 |
+| tests/test_note_memberships.py | 19 |
 | tests/test_note_menu_groups_129.py | 4 |
 | tests/test_note_meta_born_508.py | 5 |
 | tests/test_note_meta_line.py | 11 |
@@ -45129,7 +45135,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_search_box.py | 23 |
 | tests/test_search_boxes_debounce_l_general_512.py | 3 |
 | tests/test_search_code_terms_296.py | 9 |
-| tests/test_search_date_words_1222.py | 3 |
+| tests/test_search_date_words_1222.py | 4 |
 | tests/test_search_engine.py | 57 |
 | tests/test_search_engine_spec.py | 5 |
 | tests/test_search_every_kind.py | 13 |
