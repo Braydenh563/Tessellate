@@ -241,7 +241,7 @@
     return made;
   }
 
-  function inboxGridRow(pair, signals, confidence, actions, label) {
+  function inboxGridRow(pair, signals, confidence, actions, label, kind) {
     const row = inboxEl("div", "link-suggestion inbox-row");
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", label);
@@ -262,8 +262,28 @@
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");
+    if (kind) wrap.appendChild(inboxPaceMenu(kind, label));
     row.append(text, facts, wrap);
     return row;
+  }
+
+  //: "More of this" and "Less of this" on a suggestion (L-general-2321): the pace of its kind, listed on Settings, Adapt to me.
+  function inboxPaceMenu(kind, label) {
+    const say = (action) => async () => {
+      try {
+        await apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
+        toast(action === "more" ? "You'll see more of these." : "You'll see fewer of these.");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+    return kebabMenu(
+      [
+        { label: "ph:thumbs-up More of this", title: "Show more suggestions like this one", run: say("more") },
+        { label: "ph:thumbs-down Less of this", title: "Show fewer suggestions like this one", run: say("less") },
+      ],
+      `How often: ${label}`
+    );
   }
 
   // --- Names: two names for one thing (KG5's merge, decided here) -------------
@@ -303,7 +323,8 @@
       m.signals,
       m.confidence,
       [merge, dismiss],
-      `Merge ${m.merge_name} into ${m.keep_name}`
+      `Merge ${m.merge_name} into ${m.keep_name}`,
+      "merge"
     );
     return row;
   }
@@ -359,7 +380,8 @@
       t.signals,
       t.confidence,
       [set, dismiss],
-      `${t.source_label} to ${t.target_label}: ${t.type_label}`
+      `${t.source_label} to ${t.target_label}: ${t.type_label}`,
+      "link_type"
     );
     //: The sentence the type was read from, under the facts, the row's full width.
     if (t.context) {
@@ -481,7 +503,7 @@
       }
       tensionResolve(card, "Dismissed: this pair won't come back.");
     });
-    actions.append(accept, dismiss);
+    actions.append(accept, dismiss, inboxPaceMenu("tension", "this contradiction"));
     card.append(why, gap, pair, actions);
     return card;
   }

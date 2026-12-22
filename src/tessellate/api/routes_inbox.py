@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import adapt_feeds
 from tessellate.ai import inbox, learning
 from tessellate.ai.entities import merge_with_undo
 from tessellate.api.routes_mentions import note_names
@@ -120,7 +121,8 @@ def _types(session: Session, visible_ids: set[int]) -> list[dict]:
 def suggestions(session: Session = Depends(get_session)) -> dict:
     """Entity merges and link types to decide, surest first, twenty each."""
     visible = _visible(session)
-    return {"merges": _merges(session, visible), "types": _types(session, visible)}
+    merges, types = _merges(session, visible), _types(session, visible)
+    return {"merges": merges[: adapt_feeds.limit("merge", 20)], "types": types[: adapt_feeds.limit("link_type", 20)]}
 
 
 class MergeAccept(BaseModel):
