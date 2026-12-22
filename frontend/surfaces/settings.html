@@ -910,9 +910,9 @@
               </div>
             </details>
             </div>
-            <!-- Decision 43 (L519): the currency table the calculator and Chat
-                 answer with, dated and set by hand, never fetched. Filled and
-                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings-sections.js). -->
+            <!-- L519: the currency table the calculator and Chat answer with, each
+                 rate with its source and day. Fetched only by the Update rates press
+                 (the owner, 2026-12-22); wired by `loadCurrencyRates` (settings-sections.js). -->
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
@@ -930,10 +930,20 @@
                   and say where each rate is from. One currency per line: its
                   code and how many of it make one US dollar. A line you change
                   is yours and takes the date you give; a line left as it is, or
-                  left out, stays a built-in rate with the built-in date.
+                  left out, stays what it was, with the date it had.
+                </p>
+                <p>
+                  Update rates asks the European Central Bank for its daily
+                  reference rates, once, and sends nothing about your notebook.
+                  The rates you typed stay in use; Use the bank's swaps them. A
+                  currency the bank leaves out keeps the built-in rate.
                 </p>
               </div>
-              <p id="currency-rates-from" class="muted">The built-in rates are approximate market rates, typed in by hand on 1 June 2025. Nothing is fetched from the internet.</p>
+              <p id="currency-rates-from" class="muted">The built-in rates are approximate, typed in by hand. Update rates gets the European Central Bank's daily ones. Nothing is fetched until you press it.</p>
+              <div class="row">
+                <button id="currency-rates-update" class="small" type="button">Update rates</button>
+                <button id="currency-rates-bank" class="ghost small hidden" type="button">Use the bank's</button>
+              </div>
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="currency-rates-date">Date for the rates you change</label></span>
@@ -944,7 +954,7 @@
               <textarea id="currency-rates-text" rows="6" spellcheck="false" aria-describedby="currency-rates-status"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
-                <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
+                <button id="currency-rates-reset" class="ghost small" type="button">Back to built-in rates</button>
               </div>
               <p id="currency-rates-status" class="status" role="status"></p>
             </details>

@@ -410,7 +410,7 @@
   const REPLY_CALC_HELP = [
     "Worked out by the app, with no model.",
     "Sum: type or key a sum, a percentage or a conversion (12 * (3 + 4), 15% of 80, 5 km to miles). It is drawn as maths under the box as you type, and a preview shows once it is a whole sum; Enter keeps it, and = also leaves the figure in the box to carry on from. ( ) opens or closes a bracket and the Backspace key deletes the last character. Scientific adds sine, cosine, tangent and their inverses, logs, powers, roots, a factorial, pi and e, with Degrees or Radians and a memory (MC, MR, M+, M-).",
-    "Units: pick a kind, an amount and two units. Currency rates are set by hand and dated, not today's rate. Time zone takes a time of day and two places (09:00, London, Tokyo) and reads each place's clock from this computer, so it works offline.",
+    "Units: pick a kind, an amount and two units. Currency rates carry their date; Update rates in Settings, Search and index gets the European Central Bank's. Time zone takes a time of day and two places (09:00, London, Tokyo) and reads each place's clock from this computer, so it works offline.",
     "Equation: click a dotted box to fill it; a box you empty again comes back. / makes a fraction, ^ and _ a power or a subscript, and LaTeX such as \\frac or \\alpha turns into the symbol as you type it. Pick a structure or a symbol from the palette; a selection goes into the first box. The row of groups jumps to one; Pin makes a tile a favourite, and Recent shows the last ones used. Inline sits in a sentence, Display on its own line. Click a drawn equation in a note, or open this with the cursor inside one, to edit it.",
     "History: each tab keeps its last twenty answers on this device. Open History under the keypad, press a row to put it back in the fields, or use Copy, Edit (the next keep replaces that row) and Remove; Clear empties it, and Undo brings it back. Every answer has a Copy button beside it.",
     "Insert writes into the text box you opened this from (Alt+= in a box, or Ctrl+K over one). With none open, Copy is the way out. Ctrl+Enter inserts an equation.",
@@ -735,7 +735,7 @@
   }
 
   //: The tail a currency answer ends with (currency_rates.py `source_said`; "the rates" is one kept from before 2026-12-22), and it as its own line.
-  const CALC_SOURCE = / at (?:your|the built-in|the rates) /;
+  const CALC_SOURCE = / at (?:your|the built-in|the rates|the European Central Bank's) /;
   const calcSource = (answer) => (CALC_SOURCE.test(answer) ? `At${answer.slice(answer.search(CALC_SOURCE) + 3).replace(/\.$/, "")}` : "");
 
   //: "12*(3+4) is about 84." to "84". String steps: CodeQL read `^.*? is ` on an answer as polynomial backtracking.

@@ -520,7 +520,7 @@
       const [one, two] = Kit.REPLY_CALC_PAIRS[kind.value] || [];
       fill(from, names, one);
       fill(to, names, two || names[1]);
-      note.textContent = kind.value === "currency" ? "Not today's rates: change them in Settings, Search and index." : zone ? "Today's date, read from this computer's clock." : "";
+      note.textContent = kind.value === "currency" ? "The answer says how old the rates are. Update them in Settings, Search and index." : zone ? "Today's date, read from this computer's clock." : "";
     };
     const pickKind = () => {
       fillKind();

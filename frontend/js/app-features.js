@@ -595,6 +595,7 @@ function paletteCommands() {
     { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
+    { label: "ph:currency-circle-dollar Update exchange rates", keywords: "currency rates exchange euro dollar pound convert european central bank refresh", about: "Gets the European Central Bank's daily rates, once. Rates you typed are kept.", act: () => ensureModule("settingsControls").then(() => showSettingsSection.updateCurrencyRates()) },
     { label: "ph:lightbulb Learned from your notes", was: "what it learned", reveal: "learned-from-notes", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
     { label: "ph:student Learned from you", was: "adapt to me", reveal: "learned-from-you", keywords: "adapt to me learned habits reset", about: "What the app learned from how you work, to edit or reset." },
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },

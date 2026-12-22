@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 111 | 1 | 8 | 61 | 112 |
-| all | 0 | 170 | 8 | 10 | 233 | 178 |
+| general | 0 | 110 | 1 | 8 | 62 | 111 |
+| all | 0 | 169 | 8 | 10 | 234 | 177 |
 
 ## Dispatch
 
@@ -234,7 +234,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3309** `general` open, L: Code health: one source per fact, repeated rules, dead code (w-codehealth-1222). From owner 2026-12-22.
 - [ ] **L-general-3310** `general` open, M: Critical review of how the app is built, ten changes ranked (w-process-1222). From owner 2026-12-22.
 - [ ] **L-general-3386** `general` open, M: The screensaver can be started, switched off and customised from Settings, a shortcut, Ctrl+K, Tools and features and Find anything. From owner 2026-12-22, brief w-screensaver-1222 in .claude/briefs-1222.json.
-- [ ] **L-general-3387** `general` open, S: Update rates button: fetch the European Central Bank's rates only when pressed, with their date (supersedes CHAT_PLAN decision 43). From owner 2026-12-22, brief w-rates-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3388** `general` open, M: Companion calm by default, with the livelier behaviour a choice. From owner 2026-12-22, brief w-filingmark-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3389** `general` open, M: Security review of the merged app by someone who built none of it. From owner 2026-12-22, brief w-security-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3390** `general` open, M: RapidOCR ships with the Windows installer; measure the exact added size first. From owner 2026-12-22, brief w-ocr-1222 in .claude/briefs-1222.json.
@@ -483,6 +482,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2760** `general` blocked-hardware, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows
 - [ ] **L-general-2901** `general` blocked-hardware, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here
 - [ ] **L-general-3530** `general` blocked-hardware, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle
+- [ ] **L-general-3780** `general` blocked-hardware, S: Press Update rates on a computer with internet: the European Central Bank's real file is read, its date is shown, and the 19 rates match the bank's page. From w-rates-1222, 2026-12-22. Evidence: ai/currency_update.py; every test uses a fake transport
 
 ## Plan session briefs
 
