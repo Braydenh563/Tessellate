@@ -66,6 +66,7 @@ def test_a_tick_and_a_delete_offer_their_undo_in_a_toast():
 
 
 def test_a_task_moves_by_its_grip_and_by_alt_arrows():
+    """Source-pinned: the drag and Alt+arrow behaviour needs a real layout, which only the browser sweep has."""
     view = frontend_text("tasks-view.js")
     css = Path("frontend/css/goals-lazy.css").read_text()
     for said in ('"ph ph-dots-six-vertical"', '"/move"', "target_line", "setPointerCapture", "event.altKey"):
