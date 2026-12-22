@@ -270,11 +270,16 @@
   //: the server answers that nothing in the notebook is private (no password). A draft that could not be kept says
   //: so, is tried again, and holds the page open.
   //: `id`/`rev`: the slot this window writes; `merged`: other slots brought onto this desk, let go with it.
-  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, lost: false, load: null, loaded: false, queue: null };
+  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, lost: false, load: null, loaded: false, queue: null, plain: null };
   const DESK_ROOM = 150000; // characters: earlier versions give way before the seal's cap is near
 
+  //: The notes a desk names, as one string to compare.
+  const named = (desk) => JSON.stringify([desk.noteId, desk.fromNote, desk.sources.map((one) => one.id)]);
   document.addEventListener("mm-desk", (event) => {
     slot.waiting = event.detail;
+    //: Once the server has said "keep it here" of these sources, each change is written at once: a window closed
+    //: inside the wait below would lose the last words. Naming another note waits for a new answer.
+    if (slot.plain === named(slot.waiting)) prefs.set(DRAFT_STORE, JSON.stringify(slot.waiting));
     keepDeskIn(600);
   });
   function keepDeskIn(ms) {
@@ -311,7 +316,9 @@
     const said = (await holdDraft("desk:draft", JSON.stringify(body)))?.desk;
     if (!said) return deskNotKept();
     if (slot.waiting === event) slot.waiting = null;
-    if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(desk));
+    slot.plain = said.plain ? named(desk) : null;
+    //: A change made while this was on its way is the newer one to keep.
+    if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(slot.waiting || desk));
     else prefs.remove(DRAFT_STORE);
     if (blank) Object.assign(slot, { id: "", rev: "", merged: [] });
     else if (said.held) Object.assign(slot, { id: said.id, rev: said.rev });

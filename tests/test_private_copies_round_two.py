@@ -161,3 +161,10 @@ def test_the_page_can_ask_whether_a_pictures_words_are_private(client, session, 
 )
 def test_every_way_of_adding_words_to_a_note_names_where_they_came_from(file, shape):
     assert shape in (JS / file).read_text(encoding="utf-8")
+
+
+def test_a_desk_told_to_keep_its_draft_here_writes_each_change_at_once():
+    desk = (JS / "writing-desk.js").read_text(encoding="utf-8")
+    listener = desk[desk.index('document.addEventListener("mm-desk"'):desk.index("function keepDeskIn")]
+    assert "if (slot.plain === named(slot.waiting)) prefs.set(DRAFT_STORE" in listener
+    assert "slot.plain = said.plain ? named(desk) : null;" in desk
