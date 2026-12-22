@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10493, frontend ids 3137, CSS sections 558, backend routes 897, backend modules 16538, test files 5029, tests 33209, plan headings 683, app scripts 44, boot scripts 59, script files 681.
+Counts: frontend functions 10494, frontend ids 3137, CSS sections 558, backend routes 897, backend modules 16540, test files 5029, tests 33212, plan headings 683, app scripts 44, boot scripts 59, script files 681.
 
-## Frontend functions (10493)
+## Frontend functions (10494)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2906,13 +2906,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `showCaptureCard` | frontend/js/capture-card.js:390 |
 | `wireCaptureCard` | frontend/js/capture-card.js:142 |
 
-### frontend/js/capture-guess.js (3)
+### frontend/js/capture-guess.js (4)
 
 | Name | File:line |
 |---|---|
-| `ask` | frontend/js/capture-guess.js:38 |
-| `guessChip` | frontend/js/capture-guess.js:13 |
-| `next` | frontend/js/capture-guess.js:49 |
+| `ask` | frontend/js/capture-guess.js:54 |
+| `guessChip` | frontend/js/capture-guess.js:28 |
+| `next` | frontend/js/capture-guess.js:65 |
+| `offerChip` | frontend/js/capture-guess.js:15 |
 
 ### frontend/js/capture-save.js (10)
 
@@ -18539,7 +18540,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16538)
+## Backend modules (16540)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18842,25 +18843,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `suggested_hours` | src/tessellate/ai/adapt_answers_use.py:78 |
 | `undo_default` | src/tessellate/ai/adapt_answers_use.py:65 |
 
-### src/tessellate/ai/adapt_capture.py (16)
+### src/tessellate/ai/adapt_capture.py (18)
 
 | Name | File:line |
 |---|---|
 | `_atoms` | src/tessellate/ai/adapt_capture.py:36 |
 | `_data` | src/tessellate/ai/adapt_capture.py:47 |
-| `_is` | src/tessellate/ai/adapt_capture.py:145 |
-| `_scores` | src/tessellate/ai/adapt_capture.py:90 |
-| `edit` | src/tessellate/ai/adapt_capture.py:159 |
-| `guess` | src/tessellate/ai/adapt_capture.py:107 |
-| `learn` | src/tessellate/ai/adapt_capture.py:181 |
-| `learn_move` | src/tessellate/ai/adapt_capture.py:193 |
-| `list_items` | src/tessellate/ai/adapt_capture.py:126 |
+| `_habits` | src/tessellate/ai/adapt_capture.py:112 |
+| `_is` | src/tessellate/ai/adapt_capture.py:160 |
+| `_scores` | src/tessellate/ai/adapt_capture.py:95 |
+| `_weight` | src/tessellate/ai/adapt_capture.py:90 |
+| `edit` | src/tessellate/ai/adapt_capture.py:174 |
+| `guess` | src/tessellate/ai/adapt_capture.py:120 |
+| `learn` | src/tessellate/ai/adapt_capture.py:196 |
+| `learn_move` | src/tessellate/ai/adapt_capture.py:203 |
+| `list_items` | src/tessellate/ai/adapt_capture.py:141 |
 | `named` | src/tessellate/ai/adapt_capture.py:52 |
 | `part` | src/tessellate/ai/adapt_capture.py:30 |
 | `record_filed` | src/tessellate/ai/adapt_capture.py:68 |
 | `record_removed` | src/tessellate/ai/adapt_capture.py:80 |
-| `remove` | src/tessellate/ai/adapt_capture.py:149 |
-| `reset` | src/tessellate/ai/adapt_capture.py:208 |
+| `remove` | src/tessellate/ai/adapt_capture.py:164 |
+| `reset` | src/tessellate/ai/adapt_capture.py:218 |
 | `undoable` | src/tessellate/ai/adapt_capture.py:56 |
 
 ### src/tessellate/ai/adapt_feeds.py (14)
@@ -18928,12 +18931,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_all_dismissal_rows` | src/tessellate/ai/adapt_sources.py:133 |
 | `_boosts_list` | src/tessellate/ai/adapt_sources.py:153 |
-| `_capture_change` | src/tessellate/ai/adapt_sources.py:264 |
-| `_capture_edit` | src/tessellate/ai/adapt_sources.py:275 |
-| `_capture_has` | src/tessellate/ai/adapt_sources.py:270 |
-| `_capture_list` | src/tessellate/ai/adapt_sources.py:259 |
-| `_capture_remove` | src/tessellate/ai/adapt_sources.py:283 |
-| `_capture_reset` | src/tessellate/ai/adapt_sources.py:288 |
+| `_capture_change` | src/tessellate/ai/adapt_sources.py:265 |
+| `_capture_edit` | src/tessellate/ai/adapt_sources.py:276 |
+| `_capture_has` | src/tessellate/ai/adapt_sources.py:271 |
+| `_capture_list` | src/tessellate/ai/adapt_sources.py:260 |
+| `_capture_remove` | src/tessellate/ai/adapt_sources.py:284 |
+| `_capture_reset` | src/tessellate/ai/adapt_sources.py:289 |
 | `_dismissals_list` | src/tessellate/ai/adapt_sources.py:123 |
 | `_dismissals_remove` | src/tessellate/ai/adapt_sources.py:138 |
 | `_dismissals_reset` | src/tessellate/ai/adapt_sources.py:145 |
@@ -18952,12 +18955,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_reset_rows` | src/tessellate/ai/adapt_sources.py:67 |
 | `_rows` | src/tessellate/ai/adapt_sources.py:43 |
 | `_snap` | src/tessellate/ai/adapt_sources.py:29 |
-| `_style_add` | src/tessellate/ai/adapt_sources.py:307 |
-| `_style_adjust` | src/tessellate/ai/adapt_sources.py:328 |
-| `_style_rows` | src/tessellate/ai/adapt_sources.py:303 |
+| `_style_add` | src/tessellate/ai/adapt_sources.py:308 |
+| `_style_adjust` | src/tessellate/ai/adapt_sources.py:329 |
+| `_style_rows` | src/tessellate/ai/adapt_sources.py:304 |
 | `_where` | src/tessellate/ai/adapt_sources.py:234 |
 | `capture_guess` | src/tessellate/ai/adapt_sources.py:239 |
-| `capture_removed` | src/tessellate/ai/adapt_sources.py:251 |
+| `capture_removed` | src/tessellate/ai/adapt_sources.py:252 |
 
 ### src/tessellate/ai/adapt_store.py (14)
 
@@ -37992,18 +37995,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_decide_filing` | src/tessellate/entry/capture.py:94 |
 | `_filing_for` | src/tessellate/entry/capture.py:241 |
 | `_finish_new_entry` | src/tessellate/entry/capture.py:144 |
-| `_hand_on_late` | src/tessellate/entry/capture.py:340 |
-| `_learn_capture` | src/tessellate/entry/capture.py:279 |
+| `_hand_on_late` | src/tessellate/entry/capture.py:337 |
+| `_learn_capture` | src/tessellate/entry/capture.py:276 |
 | `_mark_new_entry` | src/tessellate/entry/capture.py:70 |
 | `_new_note_text` | src/tessellate/entry/capture.py:128 |
 | `_starts_sealed` | src/tessellate/entry/capture.py:217 |
 | `_take_guesses` | src/tessellate/entry/capture.py:263 |
 | `_tidy_in_background` | src/tessellate/entry/capture.py:204 |
-| `create` | src/tessellate/entry/capture.py:291 |
+| `create` | src/tessellate/entry/capture.py:288 |
 | `known_guesses` | src/tessellate/entry/capture.py:250 |
 | `note_total` | src/tessellate/entry/capture.py:228 |
 | `process_committed_media` | src/tessellate/entry/capture.py:57 |
-| `start_background` | src/tessellate/entry/capture.py:360 |
+| `start_background` | src/tessellate/entry/capture.py:357 |
 
 ### src/tessellate/entry/cleantext.py (7)
 
@@ -40881,7 +40884,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33209)
+## Tests (33212)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40918,7 +40921,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_acts_audit_1212.py | 22 |
 | tests/test_acts_remainder_l500.py | 7 |
 | tests/test_adapt_answers_use.py | 6 |
-| tests/test_adapt_capture_wired.py | 9 |
+| tests/test_adapt_capture_wired.py | 11 |
 | tests/test_adapt_feeds.py | 20 |
 | tests/test_adapt_learns_right.py | 15 |
 | tests/test_adapt_pacing_ui.py | 3 |
@@ -41382,7 +41385,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_capture_crash_after_commit_116.py | 1 |
 | tests/test_capture_draft_blank.py | 3 |
 | tests/test_capture_ghost_text.py | 1 |
-| tests/test_capture_guess.py | 8 |
+| tests/test_capture_guess.py | 9 |
 | tests/test_capture_offline_files_l115.py | 3 |
 | tests/test_capture_private_early.py | 1 |
 | tests/test_capture_stage_files.py | 11 |

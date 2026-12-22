@@ -1,7 +1,8 @@
-// capture-guess.js: the Guessed chips on the New note form (L-general-2322): the category and tags this note is likely to
-// get, from how the person has filed before (routes_adapt.py, `/adapt/capture/guess`). Asked once per new note: when the
-// form is first used (settings-wiring.js brings this file on its first focus) and at every reset after a save, as the
-// focus stays in the editor then. Save takes the ones that show (capture-save.js); pressing one takes it off, with Undo.
+// capture-guess.js: the Guessed chips on the New note form (L-general-2322): the category this note is likely to get,
+// and tags it may be given, from how the person has filed before (routes_adapt.py, `/adapt/capture/guess`). Asked once
+// per new note: when the form is first used (settings-wiring.js brings this file on its first focus) and at every reset
+// after a save, as the focus stays in the editor then. Save takes the category that shows (capture-save.js); pressing it
+// takes it off, with Undo. A tag chip is an offer: pressing it puts the tag in the Tags field, and Save takes no other.
 
 (() => {
   const form = $("capture");
@@ -10,7 +11,22 @@
   let note = 0;
   let asked = false;
 
+  //: The tag suggestions' chip (capture-ask-more.js): a press writes it in the field, so it is a tag like any typed.
+  function offerChip({ id, label, why }) {
+    const item = chip(`ph:plus ${label}`, "tag", () => {
+      const box = $("entry-tags");
+      const have = box.value.split(",").map((t) => t.trim()).filter(Boolean);
+      if (!have.includes(label)) box.value = [...have, label].join(", ");
+      box.dispatchEvent(new Event("input")); // kept with the draft
+      item.remove();
+    });
+    item.value = id;
+    item.title = why;
+    return item;
+  }
+
   function guessChip({ id, label, why }) {
+    if (id.startsWith("tag:")) return offerChip({ id, label, why });
     const mine = note;
     const say = () => apiJson("/adapt/capture/removed", { method: "POST", body: JSON.stringify({ id }) });
     const item = chip(`ph:x ${label}`, "tag", async () => {

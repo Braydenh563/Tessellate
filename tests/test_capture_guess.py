@@ -48,7 +48,14 @@ def test_an_answer_for_the_note_before_adds_no_chip(run):
 
 def test_an_undo_after_the_save_does_not_double_a_chip(run):
     assert run["takenOff"] == []
-    assert run["undoneAfterASave"] == ["tag:a", "tag:b"]
+    assert run["undoneAfterASave"] == ["category:a", "category:b"]
+
+
+def test_a_tag_is_an_offer_that_only_a_press_adds(run):
+    """A plus chip, like the tag suggestions above Save: pressed, the tag is in the Tags field as if typed, and
+    nothing is counted against the offer."""
+    assert run["offered"] == ["ph:x category:Work", "ph:plus sea"]
+    assert run["pressed"] == {"field": "typed, sea", "heard": 1, "left": ["category:Work"], "said": 0, "undos": 0}
 
 
 def test_the_row_sits_under_save_so_it_can_never_move_it():

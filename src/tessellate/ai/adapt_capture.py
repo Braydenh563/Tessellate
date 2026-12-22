@@ -1,4 +1,4 @@
-"""Capture defaults: a guess at a new note's category and tags (L-general-2322).
+"""Capture defaults: a guess at a new note's category, and tags to offer it (L-general-2322).
 
 Counts which category and tags the person's notes got, by time-of-day part,
 and which chips they removed. Only categories and tags are stored, never
@@ -87,12 +87,17 @@ def record_removed(data_dir: Path, kind: str, value: str, now: datetime) -> bool
     return True
 
 
+def _weight(row: dict, now: datetime) -> float:
+    """Decayed; this time of day counts half again."""
+    return store.decay(1.0, row["at"], now) * (1.5 if row["part"] == part(now.hour) else 1.0)
+
+
 def _scores(data: dict, now: datetime) -> tuple[dict[str, float], dict[str, float]]:
-    """Decayed (category, tag) scores; this time of day counts half again, a removal counts against."""
+    """Decayed (category, tag) scores (`_weight`); a removal counts against."""
     cats: dict[str, float] = {}
     tags: dict[str, float] = {}
     for f in data["filed"]:
-        w = store.decay(1.0, f["at"], now) * (1.5 if f["part"] == part(now.hour) else 1.0)
+        w = _weight(f, now)
         if f["category"]:
             cats[f["category"]] = cats.get(f["category"], 0.0) + w
         for t in f["tags"]:
@@ -104,22 +109,32 @@ def _scores(data: dict, now: datetime) -> tuple[dict[str, float], dict[str, floa
     return cats, tags
 
 
+def _habits(data: dict, tags: dict[str, float], now: datetime) -> list[str]:
+    """The tags on most recent notes, strongest first. Measured against the notes (one `at` each), not the tags'
+    total: a note may carry several."""
+    notes = sum({f["at"]: _weight(f, now) for f in data["filed"]}.values())
+    habits = ((s, t) for t, s in tags.items() if s >= MIN_SCORE and s > notes * 0.6)
+    return [t for _s, t in sorted(habits, reverse=True)[:MAX_TAGS]]
+
+
 def guess(data_dir: Path, now: datetime, excluded: set[str] = frozenset()) -> dict:
-    """`{"category": {value, why} | None, "tags": [{value, why}]}`; empty while the switch is off."""
+    """`{"category": {value, why} | None, "tags": [{value, why}]}`; empty while the switch is off.
+
+    The category is a default that Save takes; a tag is only an offer, added when pressed."""
     if not store.is_on(data_dir):
         return {"category": None, "tags": []}
-    cats, tags = _scores(_data(data_dir), now)
+    data = _data(data_dir)
+    cats, tags = _scores(data, now)
     hit = [(s, c) for c, s in cats.items() if s >= MIN_SCORE and c not in excluded]
     #: Only a clear habit: the winner holds most (over 60%) of the recent weight.
     total = sum(s for s in cats.values() if s > 0)
     best = max(hit) if hit else None
     top = best[1] if best and best[0] > total * 0.6 else None
-    ranked = sorted(((s, t) for t, s in tags.items() if s >= MIN_SCORE), reverse=True)[:MAX_TAGS]
     return {
         "category": {"value": top, "why": f"Your recent notes this {part(now.hour)} went here."}
         if top
         else None,
-        "tags": [{"value": t, "why": "You tagged recent notes like this."} for _s, t in ranked],
+        "tags": [{"value": t, "why": "You tagged recent notes like this."} for t in _habits(data, tags, now)],
     }
 
 
@@ -136,7 +151,7 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
             }
         )
     rows += [
-        {"id": "tag:" + t["value"], "label": "Default tag", "value": t["value"], "why": t["why"]}
+        {"id": "tag:" + t["value"], "label": "Offered tag", "value": t["value"], "why": t["why"]}
         for t in g["tags"]
     ]
     return rows
@@ -179,15 +194,10 @@ def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
 
 
 def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[str], now: datetime, private: bool) -> bool:
-    """A save or a move the person made. `guessed` ("category:X", "tag:y") is what they only kept."""
-    skip = set(guessed)
-    return record_filed(
-        data_dir,
-        category if category and f"category:{category}" not in skip else None,
-        [t for t in tags if f"tag:{t}" not in skip],
-        now,
-        private=private,
-    )
+    """A save or a move the person made. `guessed` ("category:X") is what they only kept, so not counted again;
+    a tag is always theirs, typed or pressed."""
+    kept = category if f"category:{category}" not in guessed else None
+    return record_filed(data_dir, kept, tags, now, private=private)
 
 
 def learn_move(category: str) -> None:

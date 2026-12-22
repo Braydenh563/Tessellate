@@ -22,14 +22,17 @@ function form() {
   };
   const reads = [];
   const undos = [];
+  const said = [];
   const apiJson = (path) =>
-    path === "/adapt/capture/removed" ? Promise.resolve({ undo: "u1" }) : new Promise((answer) => reads.push(answer));
+    path === "/adapt/capture/removed" ? (said.push(path), Promise.resolve({ undo: "u1" })) : new Promise((answer) => reads.push(answer));
+  const tags = { value: "typed", heard: 0, dispatchEvent: () => (tags.heard += 1) };
   const chip = (label, _cls, press) => {
     const item = { label, press, remove: () => (row.children = row.children.filter((c) => c !== item)) };
     return item;
   };
   vm.runInNewContext(src, {
-    $: (id) => ({ capture, "save-btn": save })[id] || row,
+    $: (id) => ({ capture, "save-btn": save, "entry-tags": tags })[id] || row,
+    Event: function () {},
     apiJson,
     api: () => Promise.resolve(),
     chip,
@@ -38,7 +41,7 @@ function form() {
   const say = (type) => (heard[type] || []).forEach((fn) => fn({}));
   //: What resetCaptureForm does to the row; the file under test may hear "reset" as well.
   const labels = () => row.children.map((c) => c.value);
-  return { row, reads, undos, say, labels, held };
+  return { row, reads, undos, say, labels, held, tags, said };
 }
 const guess = (id) => [{ id, label: id, why: "" }];
 
@@ -67,18 +70,24 @@ const guess = (id) => [{ id, label: id, why: "" }];
   out.afterALateAnswer = f.labels();
 
   f = form();
-  f.reads[0](guess("tag:a"));
+  f.reads[0](guess("category:a"));
   await settle();
   await f.row.children[0].press();
   out.takenOff = f.labels();
   f.say("reset");
-  f.reads[1]?.(guess("tag:b"));
+  f.reads[1]?.(guess("category:b"));
   await settle();
   const undoing = f.undos[0].undo();
   await settle();
-  f.reads[2]?.([...guess("tag:a"), ...guess("tag:b")]);
+  f.reads[2]?.([...guess("category:a"), ...guess("category:b")]);
   await undoing;
   await settle();
   out.undoneAfterASave = f.labels();
+  f = form();
+  f.reads[0]([...guess("category:Work"), { id: "tag:sea", label: "sea", why: "why" }]);
+  await settle();
+  out.offered = f.row.children.map((c) => c.label);
+  await f.row.children[1].press();
+  out.pressed = { field: f.tags.value, heard: f.tags.heard, left: f.labels(), said: f.said.length, undos: f.undos.length };
   console.log(JSON.stringify(out));
 })();

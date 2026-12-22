@@ -237,14 +237,15 @@ def _where():  # noqa: ANN202
 
 
 def capture_guess() -> list[dict]:
-    """A new note's chips: its likely category and tags, each with why (L-general-2322). The route drops the ones
-    that no longer hold (`entry/capture.known_guesses`, the rule the save applies too)."""
+    """A new note's chips: its likely category, and tags it may be given, each with why (L-general-2322). The route
+    drops the ones that no longer hold (`entry/capture.known_guesses`, the rule the save applies too)."""
     if adapt.ignoring():
         return []
     out = []
     for row in adapt_capture.list_items(*_where()):
         kind, _, value = row["id"].partition(":")
-        out.append({"id": row["id"], "label": f"{kind.title()}: {value}", "why": f"{row['why']} Press to take it off."})
+        label, press = (value, "add it") if kind == "tag" else (f"Category: {value}", "take it off")
+        out.append({"id": row["id"], "label": label, "why": f"{row['why']} Press to {press}."})
     return out
 
 

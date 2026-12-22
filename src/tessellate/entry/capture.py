@@ -261,18 +261,15 @@ def known_guesses(session: Session, ids: list[str]) -> list[str]:
 
 
 def _take_guesses(session: Session, body, sealed: bool) -> None:  # noqa: ANN001
-    """The chips left on at save become the note's category and tags, less any that went meanwhile: filing a note under
-    a category deleted since the chip was drawn made that category again. A private note takes none."""
+    """The category chip left on at save becomes the note's, unless it went meanwhile: filing a note under a category
+    deleted since the chip was drawn made that category again. A private note takes none. A tag chip is an offer, added
+    by pressing it, so a save never takes one."""
+    ids = [] if sealed else [i for i in body.guessed if i.startswith("category:")]
     taken = []
-    for item in [] if sealed else known_guesses(session, body.guessed):
-        kind, _, value = item.partition(":")
-        if kind == "category" and not body.category:
-            body.category = value
-        elif kind == "tag" and value.lower() not in {t.lower() for t in body.tags}:
-            body.tags = [*body.tags, value]
-        else:
-            continue
-        taken.append(item)
+    for item in known_guesses(session, ids):
+        if not body.category:
+            body.category = item.partition(":")[2]
+            taken.append(item)
     body.guessed = taken
 
 
