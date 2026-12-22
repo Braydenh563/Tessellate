@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: your picture shows once beside a question after a reload, not twice.
 - Reloading the page while an answer is being written keeps the words it had, with Continue, instead of losing the answer. Messages still waiting come back in the box, and a new chat gets its short name again after its first answer.
 - "Rename this chat" or "pin this chat" in Ask says the chat is the one open in the Chat tab, or that none is open there (L-chat-2427).
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.

@@ -835,7 +835,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     mark.className = "msg-user-mark";
     mark.setAttribute("aria-hidden", "true");
     mark.dataset.userMark = "18";
-    afterCharacters(() => mark.appendChild(nameMark(userMarkSeed(), 18)), () => plainHead(mark, userMarkSeed()));
+    afterCharacters(() => mark.replaceChildren(nameMark(userMarkSeed(), 18)), () => plainHead(mark, userMarkSeed()));
     return mark;
   }
 
