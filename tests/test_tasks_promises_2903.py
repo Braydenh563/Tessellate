@@ -42,3 +42,9 @@ def test_an_empty_box_is_no_name():
 
     assert display_title("- [ ]\nShopping") == "Shopping"
     assert display_title("* [x] Done thing") == "Done thing"
+
+
+# 4. Undo puts the focus back on the row it brought back.
+def test_undoing_a_promise_focuses_its_box_again():
+    js = _read("frontend/js/promises-view.js")
+    assert "send(back).then(() => load()).then(back_to)" in js

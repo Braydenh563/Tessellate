@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33172, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33173, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10481)
 
@@ -9075,28 +9075,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `backFrom` | frontend/js/promises-view.js:52 |
-| `chip` | frontend/js/promises-view.js:123 |
-| `chips` | frontend/js/promises-view.js:131 |
+| `chip` | frontend/js/promises-view.js:128 |
+| `chips` | frontend/js/promises-view.js:136 |
 | `dayWords` | frontend/js/promises-view.js:43 |
-| `draw` | frontend/js/promises-view.js:219 |
-| `drawPeople` | frontend/js/promises-view.js:213 |
+| `draw` | frontend/js/promises-view.js:224 |
+| `drawPeople` | frontend/js/promises-view.js:218 |
 | `glyph` | frontend/js/promises-view.js:37 |
-| `init` | frontend/js/promises-view.js:275 |
-| `load` | frontend/js/promises-view.js:251 |
-| `menuFor` | frontend/js/promises-view.js:102 |
-| `nothingAtAll` | frontend/js/promises-view.js:198 |
-| `page` | frontend/js/promises-view.js:247 |
+| `init` | frontend/js/promises-view.js:280 |
+| `load` | frontend/js/promises-view.js:256 |
+| `menuFor` | frontend/js/promises-view.js:107 |
+| `nothingAtAll` | frontend/js/promises-view.js:203 |
+| `page` | frontend/js/promises-view.js:252 |
 | `part` | frontend/js/promises-view.js:31 |
-| `quote` | frontend/js/promises-view.js:114 |
-| `remind` | frontend/js/promises-view.js:83 |
-| `reminderWords` | frontend/js/promises-view.js:78 |
-| `row` | frontend/js/promises-view.js:153 |
-| `rows` | frontend/js/promises-view.js:75 |
+| `quote` | frontend/js/promises-view.js:119 |
+| `remind` | frontend/js/promises-view.js:88 |
+| `reminderWords` | frontend/js/promises-view.js:83 |
+| `row` | frontend/js/promises-view.js:158 |
+| `rows` | frontend/js/promises-view.js:80 |
 | `say` | frontend/js/promises-view.js:58 |
-| `showMore` | frontend/js/promises-view.js:235 |
-| `showPerson` | frontend/js/promises-view.js:206 |
-| `side` | frontend/js/promises-view.js:178 |
-| `who` | frontend/js/promises-view.js:143 |
+| `showMore` | frontend/js/promises-view.js:240 |
+| `showPerson` | frontend/js/promises-view.js:211 |
+| `side` | frontend/js/promises-view.js:183 |
+| `who` | frontend/js/promises-view.js:148 |
 
 ### frontend/js/questions-view.js (10)
 
@@ -40843,7 +40843,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33172)
+## Tests (33173)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45235,7 +45235,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_task_lines.py | 27 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
-| tests/test_tasks_promises_2903.py | 4 |
+| tests/test_tasks_promises_2903.py | 5 |
 | tests/test_tasks_tools_l1007.py | 8 |
 | tests/test_tasks_view.py | 10 |
 | tests/test_taxonomy_context.py | 4 |
