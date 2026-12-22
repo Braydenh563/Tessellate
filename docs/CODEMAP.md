@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32609, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32610, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -11724,26 +11724,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBeginGesture` | frontend/js/whiteboard-gesture.js:7 |
 | `wbBulkUndoEntries` | frontend/js/whiteboard-gesture.js:239 |
 | `wbCancelGesture` | frontend/js/whiteboard-gesture.js:19 |
-| `wbCarryWaypoints` | frontend/js/whiteboard-gesture.js:393 |
+| `wbCarryWaypoints` | frontend/js/whiteboard-gesture.js:395 |
 | `wbCreateCopies` | frontend/js/whiteboard-gesture.js:293 |
 | `wbDropCopies` | frontend/js/whiteboard-gesture.js:271 |
 | `wbEndGesture` | frontend/js/whiteboard-gesture.js:12 |
-| `wbFinishDrag` | frontend/js/whiteboard-gesture.js:375 |
+| `wbFinishDrag` | frontend/js/whiteboard-gesture.js:377 |
 | `wbIsSecondTouch` | frontend/js/whiteboard-gesture.js:45 |
 | `wbPresentSteady` | frontend/js/whiteboard-gesture.js:55 |
-| `wbPushDragUndo` | frontend/js/whiteboard-gesture.js:367 |
+| `wbPushDragUndo` | frontend/js/whiteboard-gesture.js:369 |
 | `wbRestoreBox` | frontend/js/whiteboard-gesture.js:216 |
 | `wbRestoreMove` | frontend/js/whiteboard-gesture.js:188 |
-| `wbSaveBulkMove` | frontend/js/whiteboard-gesture.js:471 |
-| `wbSaveMapBulkMove` | frontend/js/whiteboard-gesture.js:445 |
-| `wbShiftLinkGeometry` | frontend/js/whiteboard-gesture.js:358 |
+| `wbSaveBulkMove` | frontend/js/whiteboard-gesture.js:473 |
+| `wbSaveMapBulkMove` | frontend/js/whiteboard-gesture.js:447 |
+| `wbShiftLinkGeometry` | frontend/js/whiteboard-gesture.js:360 |
 | `wbTouchSlopStep` | frontend/js/whiteboard-gesture.js:32 |
 | `wbTrashDelete` | frontend/js/whiteboard-gesture.js:147 |
 | `wbTrashHide` | frontend/js/whiteboard-gesture.js:123 |
 | `wbTrashSetHot` | frontend/js/whiteboard-gesture.js:116 |
 | `wbTrashTake` | frontend/js/whiteboard-gesture.js:132 |
 | `wbTrashTarget` | frontend/js/whiteboard-gesture.js:78 |
-| `wbWithoutComments` | frontend/js/whiteboard-gesture.js:348 |
+| `wbWithoutComments` | frontend/js/whiteboard-gesture.js:350 |
 
 ### frontend/js/whiteboard-groups.js (37)
 
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32609)
+## Tests (32610)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40548,7 +40548,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_calc_widget_436.py | 12 |
 | tests/test_calculator_equations.py | 10 |
 | tests/test_callout_chip_note_box_1206.py | 2 |
-| tests/test_canvas_hunt_1222.py | 2 |
+| tests/test_canvas_hunt_1222.py | 3 |
 | tests/test_cap_cut_sentence_l953.py | 5 |
 | tests/test_capability_chips_l468.py | 1 |
 | tests/test_capability_model_facts_l790.py | 1 |

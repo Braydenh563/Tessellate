@@ -49,3 +49,14 @@ def test_a_branch_dropped_on_its_own_parent_goes_back_where_it_was() -> None:
 def test_a_drop_on_another_topic_or_a_topic_dragged_alone_still_moves() -> None:
     assert _drop(3, alone=False)["calls"] == ["save", "move 3"]
     assert _drop(1, alone=True)["calls"] == ["save", "move 1"]
+
+
+def test_an_alt_drag_with_nothing_to_copy_asks_the_server_for_nothing() -> None:
+    """Alt-dragging a map topic posted `items: []`: a 422 and an error toast over a move that had worked."""
+    got = _node(f"""
+    const window = {{ currentBoardId: 1 }}, calls = [], WB_PASTE_MAX = 500, wbState = {{ objects: [], sketches: [] }};
+    const apiJson = async (path) => {{ calls.push(path); return {{ objects: [], sketches: [] }}; }};
+    {_function("whiteboard-gesture.js", "wbCreateCopies")}
+    wbCreateCopies([], 0, 0).then((made) => console.log(JSON.stringify({{ made, calls }})));
+    """)
+    assert got == {"made": [], "calls": []}
