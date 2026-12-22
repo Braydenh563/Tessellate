@@ -554,7 +554,7 @@ textarea.drag-over {
      are the ones that scroll; the head, the input and the foot never move. */
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 15vh - var(--space-6));
+  max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 /* `min-height: 0` on both, or a flex child refuses to shrink below its
    content and the ceiling above does nothing. */
@@ -675,13 +675,16 @@ textarea.drag-over {
      scroll threshold. */
   scrollbar-gutter: stable;
 }
+.command-palette-results:empty {
+  display: none;
+}
 /* Replaced the single centred "Press Enter to send." line. That sentence
    told a reader how to operate the box and nothing about what the box is
    for, which is the half that was reported missing. */
 .command-palette-intro {
   padding: var(--space-4) var(--card-pad-x);
 }
-.command-palette-intro p {
+.command-palette-intro > p {
   margin: 0 0 var(--space-3);
 }
 /* **Two columns, not a wrap.** Four example prompts in a wrapping flex row
@@ -802,6 +805,17 @@ textarea.drag-over {
   min-width: 0;
   flex: 1 0 100%;
   flex-wrap: nowrap;
+}
+/* Nothing open, nothing asked, nothing running: no foot. */
+.command-palette-foot:not(:has(> :not(.hidden, :empty))) {
+  display: none;
+}
+/* No status yet: the toggle and the menu are one row, not a lone ⋯ under it. */
+.command-palette-foot:has(> #command-palette-status:empty) > #command-palette-use-note-label {
+  flex: 1 1 0;
+}
+.command-palette-foot > #command-palette-status:empty {
+  display: none;
 }
 .command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text,
 .command-palette-foot > #command-palette-status {
@@ -1250,7 +1264,14 @@ textarea.drag-over {
    body weight (its dot keeps the colour), and a link chip is muted with a
    fainter edge until pointed at. One rule set, here, last. */
 #entry-list > li:not(.list-window-sentinel) {
-  padding-inline: calc(var(--space-7) + var(--space-2)) var(--space-6);
+  /* The same inset at both ends: 26 and 16px read as a card pushed right. */
+  padding-inline: calc(var(--space-7) + var(--space-2));
+}
+@media (max-width: 599.98px) {
+  /* A phone's width is the words', not a margin's. */
+  #entry-list > li:not(.list-window-sentinel) {
+    padding-inline: var(--space-6);
+  }
 }
 
 /* --- The Ask tab's records speak in the Notes list's voice (INBOX 510) ---
@@ -1915,9 +1936,6 @@ html.is-farewell {
   top: calc(100% + var(--space-3));
   left: 0;
   z-index: var(--layer-panel);
-  /* Wide enough that a name never sits against the edge, and wide enough that
-     the row's four trailing buttons (hide, rename, export, delete) leave a name room. Reported: popup
-     text with no gap from the edge. */
   min-width: 17rem;
   max-width: min(20rem, calc(100vw - var(--space-8)));
   max-height: 60vh;
@@ -1943,9 +1961,6 @@ html.is-farewell {
 }
 .space-option {
   width: 100%;
-  /* The trailing padding is bigger than the leading one because the row's
-     hover actions live in it; without the reserve, the actions appear on
-     hover and shove the name sideways. */
   padding: 0 var(--space-2) 0 var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-md);
@@ -1960,7 +1975,7 @@ html.is-farewell {
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
-  min-height: var(--target-min);
+  min-height: max(var(--control-h-lg), var(--target-min));
   padding: 0;
   border: 0;
   background: none;
@@ -1988,33 +2003,19 @@ html.is-farewell {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A private space's lock (INBOX 1727). */
-.space-option .space-option-lock {
+/* What a space is (private, hidden from All spaces), after its name. */
+.space-option .space-option-mark {
   color: var(--muted);
 }
-/* Rename/delete for a space, revealed on hover or keyboard focus. Kept in the
-   flow with opacity rather than display:none so the row does not change width
-   when they appear. */
-.space-option-actions>button {
-  padding: var(--space-1);
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-}
-.space-option-actions {
-  display: flex;
-  gap: var(--space-1);
+/* The row's kebab, revealed on hover or keyboard focus. In the flow with
+   opacity, so the row does not change width; always shown where there is no
+   hover, which would hide the feature. */
+.space-option > .menu-wrap {
   flex: 0 0 auto;
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
 }
-.space-option:is(:hover, :focus-within) .space-option-actions {
-  opacity: 1;
-}
-/* Touch and keyboard have no hover, so hiding the actions there hides the
-   feature. Reveal them permanently where hover is not available. */
-@media (hover: none) {
-  .space-option-actions {
-    opacity: 1;
+@media (hover: hover) {
+  .space-option:not(:hover, :focus-within, :has([aria-expanded="true"])) > .menu-wrap {
+    opacity: 0;
   }
 }
 .space-menu-divider {
@@ -2249,22 +2250,25 @@ dialog[data-panel-moved]::backdrop {
    spacing token because it is sized to the TEXT it holds, which is what a
    label column is: a spacing step would be a coincidence that broke the first
    time a label was reworded. */
-/* Shared by "Add to document" and "File under" so their dropdowns line up
-   on one left edge, 8.5rem was sized for the longer of the two, which left
-   a noticeably wider, oddly empty-looking gap after the shorter "File
-   under" (reported live). 7rem keeps both rows close enough to aligned
-   without stretching the short one so far past its own text. */
-.capture-field-label {
-  flex: 0 0 auto;
-  min-width: 7rem;
+/* **Capture's two fields, side by side, each under its own label** (owner,
+   2026-12-22: the labels stood in a loose left column while their controls
+   wrapped raggedly under them). A grid of equal columns: the tags and the
+   filing share a line where the card holds both, and stack where it does not
+   (a phone, a docked chat, 200% zoom), with no width written twice. */
+.capture-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin-block: var(--space-4);
 }
-
-/* One label column for every Capture row: "Add to this note" is wider than
-   the 7rem the others fit in, so its row started 28px right of Tags and
-   Filing. The column takes the longest label; the row's own gap is the
-   toolbar's tighter one, so the label keeps the others' distance by margin. */
-#capture .capture-field-label {
-  min-width: 8.5rem;
+.capture-field {
+  min-width: 0;
+}
+.capture-field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 /* Rows of controls sit on one rhythm, and wrap as whole controls rather than
    letting one drop half a step. Also one *height*: measured live, the
@@ -2276,6 +2280,7 @@ dialog[data-panel-moved]::backdrop {
    the toolbars' smaller 2.3rem, since these are full-size `Save`/`Improve`
    actions, not a `.small` toolbar strip. */
 .capture-field-row {
+  display: flex;
   gap: var(--space-3);
   row-gap: var(--space-3);
   align-items: center;
@@ -2286,15 +2291,7 @@ dialog[data-panel-moved]::backdrop {
      "overflowing text at the bottom in the capture tab". */
   flex-wrap: wrap;
   --control-h: var(--control-h-body);
-  /* The two rows had gap *within* themselves (label→control→button) but
-     nothing *between* them: neither row carries its own margin, so "Add to
-     document" sat flush against "File under" below it. Reported live. */
-  margin-bottom: var(--space-4);
 }
-/* Same gap-within-but-not-between shape one row up: the template picker's
-   row has no margin of its own, and #entry-title's margin-bottom (from the
-   global input rule) only pushes the *textarea* below it away, not this row
-   above it. Reported live as the title touching the template row. */
 #capture > .row.space-between {
   margin-bottom: var(--space-4);
 }
@@ -2324,6 +2321,8 @@ dialog[data-panel-moved]::backdrop {
    one, for the reason the `:not(.menu-item)` above exists: a search box inside
    a popup that opens from this row is not one of this row's controls. */
 .capture-field-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
   height: var(--control-h);
   padding-block: 0;
   margin: 0;
@@ -2514,13 +2513,14 @@ dialog[data-panel-moved]::backdrop {
    no longer touches. */
 .note-composer-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-2) var(--space-3) var(--space-4);
+  gap: 0 var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
 }
 .note-composer-foot .char-count {
-  margin: 0 0 0 auto;
-  padding: 0;
+  padding: 0 var(--space-2);
+  margin: 0;
 }
 /* Clear in the foot sits below the text box, never on it (INBOX 545, the
    owner: it "clashes with the text box"; measured 6px over the box at 1440
@@ -2531,6 +2531,13 @@ dialog[data-panel-moved]::backdrop {
 }
 .note-composer-foot .field-clear {
   margin-block: 0;
+}
+/* The tools take the line; Clear and the count end it, on a second one at a phone's width. */
+.note-composer-foot > .capture-tools-row {
+  flex: 1 1 auto;
+}
+.note-composer-foot > .char-count:last-child {
+  margin-inline-start: auto;
 }
 
 .field-clear:hover,
@@ -2581,10 +2588,7 @@ dialog[data-panel-moved]::backdrop {
    about `!important`, not because the two are different. */
 .ask-composer > #draft-instruction,
 .ask-composer > #draft-instruction:focus,
-.ask-composer > #draft-instruction:focus-visible,
-.ask-composer > #draft-tags,
-.ask-composer > #draft-tags:focus,
-.ask-composer > #draft-tags:focus-visible {
+.ask-composer > #draft-instruction:focus-visible {
   flex: 1 1 auto;
   min-width: 0;
   outline: none;
@@ -2692,10 +2696,6 @@ dialog[data-panel-moved]::backdrop {
 
 .skill-row > .skill-blurb {
   margin-top: 0;
-}
-
-.capture-tools-row > .capture-field-label {
-  margin-inline-end: var(--space-2);
 }
 
 .chat-source-card > .chat-source-foot {
@@ -3028,22 +3028,6 @@ button.setting-hint-toggle {
    normal. `:has()` is already used in this codebase, and the empty state is
    already announced by a class, so nothing new has to be tracked in JS. */
 
-/* **A composer's buttons sit on its bottom edge, however tall it grows.**
-   Reported: "the chat controls go out of alignment when I extend the text
-   bar". Reproduced by setting the textarea to 260px and reading every
-   child's bottom edge: `chat-send` and `note-picker` stayed pinned at 814
-   while `attach-image` and `mic-chat` floated at 706: a 108px spread.
-   The cause was this session's own `.icon-only { align-self: center }`,
-   added so an icon button could not be stretched into an oval by a row that
-   stretches its items. `.chat-composer` does not stretch, it end-aligns, and
-   `align-self` on the item beats `align-items` on the container: so exactly
-   the two flanking buttons that had just gained `.icon-only` stopped
-   honouring the alignment the row asked for. Restated where the container
-   has an opinion: the row wins. */
-.chat-composer>button,
-.chat-composer>label {
-  align-self: flex-end;
-}
 /* --- a disclosure is a control, so it answers the pointer ------------------
    Found by re-running the hover sweep with the Settings modal included:
    every `<summary>` in there rendered a transparent background, no border
@@ -3128,7 +3112,8 @@ summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible
    a ticked 16px box in the corner is not a readable answer to "which ones
    did I pick?" across a grid. Accent ring plus a tinted ground, the same
    pair every other selected/active surface in the app uses. */
-.entry-list li.selectable.is-selected {
+.entry-list li.selectable.is-selected,
+#entry-list > li.selectable.is-selected {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--card));
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -3612,6 +3597,13 @@ input[type="url"]:hover:not(:focus) {
   font-weight: 500;
 }
 
+/* The category chip of a note nothing could file asks. Its dot is set where the chip is built. */
+#entry-list .entry-meta.note-meta > .chip.category.held-mark,
+.entry-meta.note-meta > .chip.category.held-mark {
+  color: var(--warn);
+  font-weight: 500;
+}
+
 .entry-meta.note-meta > .chip.filing,
 .entry-meta.note-meta > .chip.chip-busy,
 .entry-meta.note-meta > .chip.untagged-ai {
@@ -3873,13 +3865,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   flex: 0 0 auto;
 }
 
-.draft-controls > button.ghost {
-  order: 1;
-  flex: 0 0 auto;
-}
-
-.draft-controls > button:not(.ghost) {
-  order: 3;
+.draft-controls > button {
   flex: 0 0 auto;
 }
 /* One height for everything on a field row. Reported directly, and not only
@@ -4197,7 +4183,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   left: var(--space-3);
   /* The card's top padding plus half the gap between the box and a 1.3 title
      line, so the box and the first line share a centre. */
-  top: calc(var(--space-2) - 0.5px);
+  top: calc(var(--space-3) - 0.5px);
 }
 
 #entry-list.is-rows > li.selectable > .select-check {
@@ -4530,6 +4516,10 @@ rect.board-minimap-card,
   align-items: center;
   gap: var(--space-2);
 }
+/* A card's paragraph measure stopped the hint at 545px, which left Save 220px short of the card's edge at 1440. */
+#capture .capture-space-hint {
+  max-width: none;
+}
 /* **One line beside a window's width** (the wrapzoom sweep: 78px and two
    lines at 768, 86px at 960 at 200%, Save dropped onto the Tags label under
    the sticky foot). The hint gives way first: it ends in an ellipsis with
@@ -4674,16 +4664,6 @@ rect.board-minimap-card,
   flex-shrink: 0;
 }
 
-/* The error toast's Report this: the toast's own button rule sized it to a
-   43px control in a 65px toast (measured, scratchpad/ui-sweeps/toasthelp.js);
-   a toast action is a small ghost, the same height as its close button. */
-.toast .toast-help {
-  white-space: nowrap;
-  /* Never squeezed by the message: at 390 the flex row shrank this button to
-     44px and its words ran out of its box (the owner, with a screenshot). */
-  flex: 0 0 auto;
-}
-
 /* **One line, never two** (INBOX 455 (1)). The line is `nowrap`; tags and
    suggestions that do not fit fold into the "+N" (`fitNoteMetas`,
    note-cards.js, which measures with `.is-measuring` on, every fact at its
@@ -4735,27 +4715,32 @@ rect.board-minimap-card,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* On a phone the hint is a line of its own and the three controls the
-   next; Private keeps its lock and its pressed state, its word clipped
-   (`.toolbar-word`'s recipe), so the three share that line at 390 (Save
-   was a third line, 121px of row). */
+/* On a phone the row is two lines: where the note goes beside Private, then
+   the two ways to save it, each half the card. Private keeps its word: the
+   lock alone was an icon nobody could guess. */
 @media (max-width: 599.98px) {
   .capture-commit-row > .capture-space-hint {
-    flex-basis: 100%;
-  }
-  .capture-commit-row > #entry-private .lock-toggle-label {
-    position: absolute;
-    clip-path: inset(50%);
+    flex: 1 1 50%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .capture-commit-row > #entry-private {
-    width: var(--control-h);
-    padding-inline: 0;
-    justify-content: center;
+  .capture-commit-row > :is(#save-draft-btn, #save-btn) {
+    flex: 1 1 40%;
   }
-  .capture-commit-row > #entry-private > .ph-lead {
+  /* The category on a line of its own, as wide as the tags; the two that add to it under it. */
+  .capture-filing-row > .select-shell {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 819.98px) {
+  #entry-template {
+    font-size: 0;
+  }
+  #entry-template > .ph {
     margin-inline-end: 0;
-    translate: none;
+    font-size: var(--text-h3);
   }
 }
 /* The mic was the one control in the panel with an icon and no label, in a
@@ -4794,10 +4779,6 @@ rect.board-minimap-card,
      the point it happens, rather than adding a second, competing rule. */
   .draft-columns {
     grid-template-columns: 1fr;
-  }
-  /* One column: the boxes are not beside each other, so the foot keeps its own height. */
-  .draft-columns:has(#draft-versions:not(.hidden)) .draft-foot {
-    min-height: calc(3 * var(--control-h) + 2 * (2 * var(--space-2) + 2px) + 2 * 0.4rem);
   }
   /* The attach row is a label, a select and five labelled buttons in about
      675px. Re-merging it with the commit row below is the one fix ruled out:
@@ -4862,7 +4843,7 @@ rect.board-minimap-card,
   border: 0;
   background: none;
   box-shadow: none;
-  padding: 0 var(--space-2);
+  padding: 0;
   min-height: var(--target-min);
   border-radius: var(--radius-md);
   color: inherit;
@@ -5787,24 +5768,6 @@ body.library-media-selecting
   display: none;
 }
 
-/* On a phone the welcome is a narrow column. The title leaves the corner '?'
-   its room; the questions wrap to the column and each chip's own words wrap,
-   rather than the old one-row scroller whose edge faded a question away
-   (owner, 22-10: "chat suggestions fade off on the right side with no wrap"). */
-@media (max-width: 599.98px) {
-  .chat-empty .empty-title {
-    padding-inline: calc(var(--target-min) + var(--space-1));
-  }
-  .chat-empty #chat-suggest > .muted {
-    display: none;
-  }
-  .chat-empty #chat-suggest > .chip {
-    max-width: 100%;
-    height: auto;
-    text-align: start;
-    white-space: normal;
-  }
-}
 /* The card becomes the window: no edge, no corner, no lift, and no blur,
    because a backdrop filter the size of the screen is the most expensive
    thing a poor laptop can be asked to composite, and there is nothing
@@ -6736,12 +6699,6 @@ body.library-media-selecting
   }
 }
 
-/* The questions take the pane's width, the sentences keep their measure.
-   Inside the 52ch column four questions wrapped two to a line, a row of
-   height the welcome did not need (measured at 1440 wide: two rows, 93px). */
-.chat-empty {
-  max-width: min(100%, 100ch);
-}
 .wb-help-head {
   display: flex;
   align-items: center;
@@ -7067,6 +7024,11 @@ body.library-media-selecting
     padding-inline: 0;
     justify-content: center;
   }
+  /* With a count after its glyph it is as wide as the two. */
+  [data-dock-name="notes"] .dock-actions > #notes-tidy:has(> .tab-badge:not([hidden])) {
+    width: auto;
+    padding-inline: var(--space-2);
+  }
 }
 
 .entry-meta.note-meta > .chip {
@@ -7334,6 +7296,14 @@ header#top-bar > #tab-bar {
   overflow-y: auto;
   overflow-x: clip;
   overscroll-behavior: contain;
+}
+/* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
+:is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
+  background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
+  background-size: 100% 2rem, 100% 0.75rem;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-attachment: local, scroll;
 }
 
 /* --- the help popover is a popover, not a page (INBOX 206) -----------------
@@ -7893,14 +7863,16 @@ input[type="file"] {
 /* One padding on the shell, so the gap above the first row equals the gap
    beside it. `.wb-board-menu` was on `--space-3` with a `--space-3` row gap
    between sections, which put more air between two rows than around the
-   whole list. */
+   whole list. The rows nearly touch: a row's height already holds its air,
+   and with 6.4px more between them the note menu's rows stood 41px apart,
+   so a group read no closer than the hairline between two groups. */
 .action-menu,
 .select-menu,
 .doc-dock-menu-list,
 .nav-history-menu,
 .wb-board-menu {
   padding: var(--space-2);
-  gap: var(--space-2);
+  gap: 2px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -8458,15 +8430,7 @@ input[type="file"] {
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
   }
-  /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
-     conversation" on a screen where the conversation is the only thing there.
-     It costs 40px of a 330px row, and that is exactly what one height costs
-     here. Measured at 390: with the mark, the header wraps to two rows (85px)
-     once its controls come up to the dock height; without it, one row (45px).
-     The same trade `.dock-link` above already makes. */
-  .dock .chat-thread-mark {
-    display: none;
-  }
+
   /* Search on its own row; arrange and actions share the next one, the
      actions pushed to its right edge. Measured on the Graph: five rows
      (172px) with the desktop rules, three (108px) with these. */
@@ -8483,11 +8447,6 @@ input[type="file"] {
   }
 }
 
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .chat-thread-mark {
-  background: transparent;
-  color: var(--muted);
-  width: auto;
-}
 /* A switch inside a dock menu: a row you can read and tick, at the menu
    item's own padding, that does not close the menu when ticked, a person
    setting Semantic and Include bin together is making one visit. */
@@ -8861,6 +8820,46 @@ summary > .ph-lead,
   }
 }
 
+@media (max-width: 599.98px) {
+  /* **A closed row is two lines on a phone too**: the title with the ⋯ at its end, then the facts with the
+     time at theirs (wrapped, a row stood 127px, three to a screen). Adding a tag waits for the open row.
+     The ⋯ hangs off the facts line, which the swipe's transform makes its containing block anyway. */
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) {
+    grid-template-columns: auto minmax(0, 1fr) var(--target-min);
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta.note-meta:not(.is-measuring) {
+    position: relative;
+    flex-wrap: nowrap;
+    column-gap: var(--space-4);
+    overflow: visible;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .untagged {
+    display: none;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
+    margin-inline-end: 0;
+  }
+  /* Four facts beside a tick box at 360: the category's name shortens before the time is cut. */
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category,
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category > .ph-text {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) .entry-meta-end > .entry-actions {
+    position: absolute;
+    top: auto;
+    bottom: 100%;
+    right: 0;
+    height: var(--target-min);
+    align-items: center;
+  }
+  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:has(> .chip.suggested-tag) .entry-actions {
+    bottom: calc(100% + (1.5rem - var(--target-min)) / 2);
+  }
+}
+
 /* The time ends the details line, at the right, and stays when the card is
    pointed at (INBOX 446); the corner above is the actions' alone. */
 #entry-list > li .entry-meta > .entry-date {
@@ -8998,6 +8997,14 @@ header#top-bar {
    something half-drawn. */
 .dock-menu-list > .dock-arrange-folded > .seg > button {
   flex: 1 1 0;
+}
+/* The Notes view is three words there: nobody guesses a view from its picture inside a menu. */
+.dock-arrange-folded > .notes-view-toggle > button.icon-only {
+  width: auto;
+  gap: var(--space-1);
+}
+.dock-arrange-folded > .notes-view-toggle > button::after {
+  content: attr(data-word);
 }
 .dock-arrange-label {
   display: block;
@@ -9925,8 +9932,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    option draw it (INBOX 464, 621). */
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg):is(.seg, #tab-bar),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
-  --glide-fill: color-mix(in srgb, var(--ink) 11%, transparent);
-  --glide-ring: inset 0 0 0 1px var(--control-edge);
+  --glide-fill: var(--accent-soft);
+  --glide-ring: var(--pick-ring);
 }
 /* --- the primary action floats, where a dock has one ----------------------
    Three docks in the app have a single filled action, and only three:
@@ -10073,12 +10080,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    Three of those four are wrapped, and the reason is the same in each: the
    free-text input declares no basis, so it holds its full intrinsic width and
    pushes whatever follows it onto the next line instead of giving up space.
-   A control that can shrink is the one that should.
-   The order is the other half. Both rows lead with their primary - "Draft
-   it" and "Save as note" are the first children - so the eye finds the
-   irreversible action first and the row reads right-to-left. `order` puts
-   the quiet actions first, the input in the middle taking the slack, and the
-   one filled button at the far end, without moving a line of markup. */
+   A control that can shrink is the one that should. */
 .draft-controls {
   display: flex;
   flex-wrap: wrap;
@@ -10208,7 +10210,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    compress instead of wrapping; the input is still the widest thing in it at
    both widths measured. */
 .draft-controls > input[type="text"] {
-  order: 2;
   flex: 1 1 6rem;
   min-width: 0;
 }
@@ -10848,8 +10849,10 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    mechanism would be a second thing to keep in step. */
 @media (max-width: 599.98px) {
   /* The Notes + opens Capture, so while Capture is the section showing it
-     would float over the box it opens and offer what is already there. */
-  .tab-page:where(#tab-notes):has(#capture:not(.hidden)) > #notes-new-note.dock-fab {
+     would float over the box it opens and offer what is already there. In the
+     Writing room it lay on Draft and Refine; in an empty notebook the page
+     has its own, and while picking notes nothing is being written. */
+  .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
     display: none;
   }
   .tab-page:has(> #library-view-whiteboard:not(.hidden)) > .dock-fab {
@@ -10887,18 +10890,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   will-change: scroll-position;
 }
 
-/* On a phone the column costs a third of the width (the tags field was left
-   150px), so each label goes above its controls, as a form's does there. */
-@media (max-width: 599.98px) {
-  #capture .capture-field-label {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-  #capture .capture-field-row > input {
-    flex: 1 1 100%;
-  }
-}
-
 /* --- motion: a heavy page's first visit (INBOX 580) ------------------------
    Graph, Library and Documents fetch their code the first time they are
    opened. Until it and their first draw are in (`tabPlaceholder`,
@@ -10930,7 +10921,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   flex-direction: column;
   /* The overlay drops it 15vh (`.finder-overlay`), so the ceiling takes 15vh
      off: at 12vh a full list ran 11px past a 900px window (Brief 47's sweep). */
-  max-height: calc(100vh - 15vh - var(--space-6));
+  max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 .finder-head {
   padding: var(--space-4) var(--card-pad-x);
@@ -11151,12 +11142,7 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
   #graph-concept-maps {
     min-width: var(--target-min);
   }
-  /* At the specificity of 04-chat-dock-appearance.css's own rule, which sets
-     both to `--control-h`. */
-  .chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
-    height: var(--target-min);
-    min-height: var(--target-min);
-  }
+
 }
 
 .doc-dock .seg button {
@@ -11503,10 +11489,6 @@ body .chip.item-label,
   }
 }
 
-.chat-dock .chat-composer #chat-input {
-  min-width: 12rem;
-}
-
 /* 3. **A tile's label ellipsises instead of leaving its tile.** Quick access
       measured 153px in a 162px head at 200 %: the label would not shrink. */
 #tab-dashboard .launch-head .launch-label {
@@ -11561,16 +11543,17 @@ body .chip.item-label,
 
 /* Chat's empty card is drawn at once, the mark and the heading with it
    (`renderChatEmptyState`, chat.js). The starters' room is held by skeleton
-   pills in `#chat-suggest` itself, so the box has its own padding, gap and
-   height and nothing moves when the real ones replace them (`clearSkeletons`
-   settles them in, staggered). The first piece stands for the "Try asking"
-   line, a full row of its own; a phone hides that line, so it hides too. */
+   cards in `#chat-suggest`'s own grid, so nothing moves when the real ones
+   replace them (`clearSkeletons` settles them in, staggered). */
 .chat-empty-waiting #chat-suggest > .skeleton {
-  flex: 0 0 auto;
-  width: 9rem;
-  height: var(--target-min);
+  height: calc(var(--target-min) + var(--space-3));
   margin: 0;
   border-radius: var(--radius-md);
+}
+
+.chat-empty-waiting #chat-suggest > .skeleton::before,
+.chat-empty-waiting #chat-suggest > .skeleton::after {
+  display: none;
 }
 
 #entry-list .chip-interactive.link:is(:hover, :focus-visible) {
@@ -12318,19 +12301,20 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    Measured on Notes at 1440 in Quiet: three accent fills on one screen, the
    active top tab, the active sub-tab and "New note", so the one button that
    acts was the third loudest thing in its own row. In the flat looks the
-   accent is kept for what acts; a selected tab or segment is a raised
-   neutral ground with ink text, which is how Linear, GitHub and the macOS
-   segmented control say "you are here". Classic and the colour looks keep
-   their filled tabs exactly (the owner's "the current look" option). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar button.active,
+   accent *fill* is kept for what acts; a selected tab, segment or chip is the
+   accent's tint with an accent label and ring, the same "you are here" the
+   sidebars and menus draw. It was a grey box with a dark edge, which read as
+   a second kind of button beside them. Classic and the colour looks keep
+   their filled tabs exactly (the owner's "the current look" option).
+   `#top-bar`: on a phone the strip is in the tab dock, where the chosen tab
+   is a colour and never a box. */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active,
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .seg button:is(.active, [aria-pressed="true"]),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chip.active {
   border-color: transparent;
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  color: var(--ink);
-  /* The selected segment's ring is the control edge (3:1), not an 8% ink
-     tint: the 11% fill alone measured 1.25:1 against its well (INBOX 464). */
-  box-shadow: inset 0 0 0 1px var(--control-edge);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: var(--pick-ring);
 }
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,
@@ -12799,24 +12783,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   }
 }
 
-@container chat-dock (width < 27rem) {
-  .chat-dock .chat-composer #chat-input {
-    min-width: 0;
-    max-height: 7rem;
-  }
-  .chat-dock .chat-composer:has(> .note-picker) {
-    flex-wrap: wrap;
-  }
-  .chat-dock .chat-composer:has(> .note-picker) > #chat-input {
-    flex: 1 1 100%;
-    order: -1;
-  }
-  .chat-dock .chat-composer:has(> .note-picker) > #chat-emoji {
-    margin-inline-start: auto;
-  }
-}
-/* A phone's own keyboard has emoji, and the box needs the width: the smiley
-   goes below 600, and "/" Emoji and the chords stay (L-ui-modernisation-1382). */
+/* A phone's own keyboard has emoji: the smiley goes below 600, and "/" Emoji and the chords stay (L-ui-modernisation-1382). */
 @media (max-width: 599.98px) {
   .chat-composer > #chat-emoji {
     display: none;
@@ -12827,12 +12794,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-variant-numeric: tabular-nums;
   min-width: 24px;
 }
-/* A finger's "+N" and the "+ Tag" after it each overhang to the floor, and
-   at 0px apart the later one took the "+N"'s right 10px (iphone1011, 390):
-   the two boxes sit the floor's shortfall apart, gap and margins netted out. */
+/* A finger's "+N" is a box of the floor itself (09-editor.css), so the "+ Tag"
+   after it stands a hair off that box: the shortfall this kept when the "+N"
+   was 24px wide drew 40px of blank between the two. */
 @media (max-width: 819.98px), (pointer: coarse) {
   .entry-meta.note-meta > .note-meta-more:not([hidden]) ~ .chip.tag-add {
-    margin-inline-start: calc(var(--target-min) - 24px - var(--space-6) + var(--space-1));
+    margin-inline-start: calc(var(--space-1) - var(--space-6));
   }
 }
 
@@ -13187,10 +13154,14 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    choice about the surface, not the request). On a phone the header has no
    room for it beside its buttons: measured at 390, the Writing room
    dock's picker and Ask's History button were pushed off screen. Below 600
-   the picker takes its own full-width line under the header's buttons. */
+   Ask's picker takes its own full-width line under the header's buttons; the
+   Writing room's leaves the bar, one row, and is "Model for this feature" in
+   its More menu. */
 @media (max-width: 599.98px) {
-  #ask .ask-header-actions > .select-shell:has(#ask-feature-model),
   [data-dock-name="writing-room"] .dock-actions > .select-shell:has(#draft-feature-model) {
+    display: none;
+  }
+  #ask .ask-header-actions > .select-shell:has(#ask-feature-model) {
     order: 9;
     flex: 1 1 100%;
     min-width: 0;
@@ -14339,7 +14310,17 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    four that add. The Filing row's "Add to document" is the same kind of
    thing and is drawn the same way, beside the one real field on that row. */
 .capture-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1);
+  --control-h: var(--control-h-dense);
+}
+.capture-tools-row > button {
+  min-width: var(--target-min);
+  height: max(var(--control-h), var(--target-min));
+  margin: 0;
+  padding-block: 0;
 }
 
 .capture-tools-sep {
@@ -14806,6 +14787,15 @@ input[type="file"]:active::file-selector-button {
   align-items: center;
   gap: var(--space-2);
 }
+/* A title with its "?" is one group: the group takes the room, not the title
+   in it, so the "?" stays by the words and Close at the right edge (the popup
+   agent on a phone had its X 106px into a 362px head). */
+.sheet-head > .help-head {
+  flex: 1 1 auto;
+}
+.sheet-head > .help-head > .sheet-title {
+  flex: 0 1 auto;
+}
 
 /* **One row, always** (INBOX 549 and 552, the owner: "wrapping elements at
    the top of the dictionary", the Suggestions head the same). The shared
@@ -15120,9 +15110,13 @@ input[type="file"]:active::file-selector-button {
   #note-toolbar #entry-view-seg {
     height: 2.75rem;
   }
-  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button,
-  #note-toolbar #entry-view-seg > button {
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {
     min-height: calc(2.75rem - 0.5rem);
+  }
+  /* The note strip's switch has no well padding, so its buttons are the 44px:
+     36 left them 4px above the numbers and the caret beside them. */
+  #note-toolbar #entry-view-seg > button {
+    min-height: var(--target-min);
   }
   /* The title field is the one control in the dock still at the desktop 32px
      beside the 44px well and buttons (W19, sweep-1028b: 85x32 at 390). */
@@ -15689,48 +15683,6 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-@container chat-dock (width < 47rem) {
-  .chat-dock-controls-spacer {
-    display: none;
-  }
-  .chat-dock-controls:has(> .chat-tool-group-mode > .select-shell) > .chat-tool-group-mode {
-    /* The 1717 zoom pass: a basis, not the whole row. At 150 to 200 % zoom the strip
-       is 597 to 800px and Skills, Web and Plan (269px) left 316px, room for
-       the segment, the gear and a model picker at its 5rem floor, but the
-       100% basis sent the mode row under them anyway. 16rem is the room it
-       needs to share the line; any less and it still takes the line below. */
-    flex: 1 1 16rem;
-    flex-wrap: nowrap;
-    order: 2;
-    /* Lane CB (the owner: "Agent" cut off past the composer's edge, the model
-       picker at "Def..."): `.chat-tool-group`'s `min-width: 0` let this one
-       line shrink under its controls once the persona pill joined it (352px
-       for 499 at 900, 155px past the edge at 600). Never narrower than its
-       controls: where they do not fit beside the toggles, the line below. */
-    min-width: max-content;
-    /* The gear ends at the strip's right edge, under Send. */
-    justify-content: flex-end;
-  }
-  /* L-chat-1897: the attachments follow the mode in the strip, so they take its
-     order. They kept the phone rule's -1 (09-editor.css) while the mode group moved
-     to 2, which drew them first on the row but left them the last Tab stops. */
-  .chat-dock-controls:has(> .chat-tool-group-mode > .select-shell) > .chat-tool-group-attach {
-    order: 2;
-  }
-  /* The picker starts at "Default (off)"'s width and grows into what is left,
-     up to the strip's 12rem cap (04's base rule); a definite width, so the
-     group's floor above counts 7.5rem for it, not a fifty-character id. A 5rem
-     floor on a zero basis cut it to "Def...". */
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell:has(> .feature-model-select) {
-    flex-grow: 1;
-    width: 7.5rem;
-  }
-  .chat-dock-controls .seg,
-  .chat-dock-controls .chat-dock-more {
-    flex: 0 0 auto;
-  }
-}
-
 /* --- The compact row: one line, one anchor, one chevron (INBOX 676) ---
    The owner: "the popup hover buttons arent correctly positioned, the
    metadata isnt centred. when expanded the dropdown arrow is different and
@@ -15743,6 +15695,13 @@ input[type="file"]:active::file-selector-button {
       pushed the chips and the time 9.6px down; the row grew to fit it. */
 #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta {
   margin-top: 0;
+}
+@media (max-width: 819.98px), (pointer: coarse) {
+  /* A 44px suggested tag's box hangs out of the line both ways (01-forms-settings.css): without the top
+     half its row's facts sat 5px under the others'. */
+  #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta:has(> .chip.suggested-tag) {
+    margin-top: calc((1.5rem - var(--target-min)) / 2);
+  }
 }
 
 /* 2. One anchor for the chevron and the cluster: the centre of the row's
@@ -15773,6 +15732,12 @@ input[type="file"]:active::file-selector-button {
   align-items: center;
   min-height: var(--target-min);
   padding-inline-end: calc(var(--target-min) * 5);
+}
+@media (max-width: 599.98px) {
+  /* The buttons are in the facts line here: "Harbor launch plan" stood three lines tall beside nothing. */
+  #entry-list.is-rows > li.row-expanded > .entry-title {
+    padding-inline-end: 0;
+  }
 }
 
 /* An opened row with no title starts with its text, and that first line is
@@ -15918,13 +15883,6 @@ input[type="file"]:active::file-selector-button {
 }
 
 @media (max-width: 599.98px) {
-  .chat-composer #chat-input {
-    flex: 1 1 0;
-    order: 0;
-  }
-  .chat-dock-controls > .chat-tool-group-mode {
-    order: -1;
-  }
   /* The mode segment's shell was 30px around 44px buttons; the strip's one
      height is the touch floor. The strip's transparent 1px border (04, "one
      family") left the two buttons 42px inside the 44px shell (touch.js at
@@ -16272,15 +16230,23 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-@container chat-dock (width < 24rem) {
-  /* Ask and Agent keep their words and give up their icons, so the model
-     picker beside them reads more than its first six letters. */
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell ~ .seg .ph-lead {
+/* Ask and Agent keep their words and give up their icons before the tools
+   lose their words, so the whole row is one line, down to 360. */
+@container chat-dock (width < 54rem) {
+  /* Stop takes Send's place at Send's width, or the row wraps while an answer is written. */
+  .chat-dock-bar > #chat-stop > .ph-lead,
+  .chat-dock-controls .seg .ph-lead {
     display: none;
   }
+  .chat-dock-bar > #chat-stop {
+    padding-inline: var(--space-3);
+  }
   /* A word with no icon beside it is shorter than a finger. */
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell ~ .seg button {
+  .chat-dock-controls .seg button {
     min-width: var(--control-h);
+  }
+  .chat-dock-controls .chat-voice-pill {
+    max-width: 22cqi;
   }
 }
 
@@ -16332,6 +16298,11 @@ input[type="file"]:active::file-selector-button {
 }
 
 @media (hover: none) {
+  /* Drawn, as the note above says: it was `opacity: 0` with the words fading
+     under nothing, so no finger found Rename or Delete. */
+  #conversation-list li .entry-actions {
+    opacity: 1;
+  }
   #conversation-list li .conv-title,
   .doc-item .doc-item-title,
   .doc-item .doc-item-meta {
@@ -16479,10 +16450,19 @@ header#top-bar[data-scrolled="1"],
   margin: 0;
 }
 
+/* The plus says the line is written into; it lies over the field's own start,
+   so a press on it lands in the field. */
+.capture-bar-lead {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  color: var(--muted);
+  pointer-events: none;
+}
+
 .capture-bar-row .capture-bar-input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-4) 0 calc(var(--space-9) + var(--space-3));
   border: 0;
   border-radius: var(--radius-md);
   background: none;
@@ -16496,6 +16476,80 @@ header#top-bar[data-scrolled="1"],
 
 .capture-bar.is-open .capture-bar-row {
   visibility: hidden;
+}
+
+/* With no note yet there is nothing to filter, sort, pick or tidy, and the
+   page's own New note is the one to press: the dock keeps its name and its
+   menu (Archived, the bin). */
+#browse:has(#empty-message:not(.hidden)) > .dock > .dock-find,
+#browse:has(#empty-message:not(.hidden)) > .dock > .dock-arrange,
+#browse:has(#empty-message:not(.hidden)) > .dock #select-btn,
+#browse:has(#empty-message:not(.hidden)) > .dock #notes-tidy,
+#browse:has(#empty-message:not(.hidden)) > .dock #notes-new-note {
+  display: none;
+}
+
+/* Select while it is on is tinted, not filled: New note beside it is the
+   dock's one filled button. */
+.dock > .dock-actions > #select-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* The bar's buttons keep their words on one line, and on a phone it is two
+   rows: what is picked and Done, then what to do with it. Done ran off the
+   first row's end there. */
+#batch-bar button {
+  white-space: nowrap;
+}
+@media (max-width: 819.98px) {
+  #batch-bar {
+    row-gap: 0; /* two 44px rows, and the break between them is a third line */
+  }
+  #batch-bar > .library-contextbar-end {
+    display: contents;
+  }
+  #batch-bar #batch-cancel {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  #batch-bar::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+  }
+  #batch-bar > .library-contextbar-end > :not(#batch-cancel) {
+    order: 2;
+  }
+  /* The tick box takes a row's last 40px, and "+ Tag" was cut to "+ T": the bar's Tags does it for every pick. */
+  #browse.selecting .entry-list.is-rows .tag-add {
+    display: none;
+  }
+}
+@media (max-width: 599.98px) {
+  #batch-bar {
+    column-gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  #batch-bar button:not(.icon-only) {
+    padding-inline: var(--space-2);
+  }
+  /* ⋯ beside Done: after the three words it wrapped onto a third row at 360. */
+  #batch-bar > .library-contextbar-end > #batch-more-host {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  #batch-bar #batch-cancel {
+    margin-inline-start: 0;
+  }
+  #batch-bar button:not(.icon-only) > .ph-lead {
+    display: none;
+  }
+}
+
+/* Picking notes is not writing one. */
+#browse.selecting > .capture-bar {
+  display: none;
 }
 
 /* On the dashboard the same bar sits inside the Quick capture card (INBOX 1592): the card is the zone, so no rule above it, and an open composer takes the row's place instead of floating over what is below. */
@@ -16791,15 +16845,13 @@ header#top-bar[data-scrolled="1"],
   }
 }
 
-/* The strip's widths (the owner, 2026-12-13: the dock at thinner widths). Under 54rem Skills,
-   Web and Plan are icon-only squares (`font-size: 0` keeps the words as the
-   accessible names, unlike `display: none`); under 44rem the persona pill sheds
-   its name and length too. Where the strip still cannot hold one line the mode
-   group takes the line under the chips, right-aligned (47rem rule above).
-   54rem, not 56: the 56rem column's dock is 54.9rem inside its padding, and the
-   labelled chips need 134px of its 170px spacer (dockfit sweep, 2026-12-21). */
-@container chat-dock (width < 54rem) {
-  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode, .chat-tool-group-attach) > button,
+/* The row's widths (the owner, 2026-12-13: the dock at thinner widths). Under 47rem
+   Attach, Skills, Web and Plan are icon-only squares (`font-size: 0` keeps the
+   words as the accessible names, unlike `display: none`); under 36rem the persona
+   pill sheds its name and length too, so the row is one line at every width. */
+@container chat-dock (width < 47rem) {
+  .chat-dock-bar > .note-picker > button,
+  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode) > button,
   .chat-dock-controls #chat-skills-btn {
     width: var(--control-h);
     min-width: var(--control-h);
@@ -16808,14 +16860,15 @@ header#top-bar[data-scrolled="1"],
     font-size: 0;
     justify-content: center;
   }
-  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode, .chat-tool-group-attach) > button > .ph,
+  .chat-dock-bar > .note-picker > button > .ph,
+  .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode) > button > .ph,
   .chat-dock-controls #chat-skills-btn > .ph {
     margin: 0;
     font-size: var(--text-lg);
   }
 }
 
-@container chat-dock (width < 44rem) {
+@container chat-dock (width < 36rem) {
   .chat-dock-controls .chat-voice-words {
     display: none;
   }

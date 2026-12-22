@@ -30,6 +30,7 @@ TITLES = {
     "Python": "In the server",
     "Python packages": "In the server, installed with pip",
     "Browser": "In the app",
+    "Comes with the installers": "Comes with the installed app",
     "Optional downloads": "Optional downloads",
     "Board library": "The whiteboard's shapes",
 }

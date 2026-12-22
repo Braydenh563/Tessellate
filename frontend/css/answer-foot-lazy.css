@@ -238,7 +238,7 @@
 }
 
 /* **On a phone the foot is one line** (L-chat-542): the chips and the stats line wrapped to two rows (77px under a
-   one-line answer at 390). The chips keep their words and shrink to fit; the stats line keeps its time, and the
+   one-line answer at 390). The chips keep their words and shrink to fit; the stats line keeps its time and "Stopped", and the
    rest of it (mode, clock) is in its title and in the Why trail. */
 @media (max-width: 599.98px) {
   .answer-foot-bar {
@@ -253,7 +253,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .answer-foot-bar > .msg-meta > :not(.msg-meta-time) {
+  .answer-foot-bar > .msg-meta > :not(.msg-meta-time, .msg-meta-stopped) {
     display: none;
   }
 }

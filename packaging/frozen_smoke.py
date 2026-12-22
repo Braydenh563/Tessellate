@@ -6,7 +6,7 @@ that only a frozen build can get wrong.
 
 Run by `.github/workflows/package-check.yml` against the PyInstaller build on
 windows-latest, and usable against any server (a source checkout serves the
-same answers). Standard library only, so it runs on the runner's Python with
+same answers, apart from the bundled search model: `--no-meaning`). Standard library only, so it runs on the runner's Python with
 nothing installed.
 
 **The asset list is read from the code, not written here.** The page fetches
@@ -267,7 +267,7 @@ def seed(base: str, password: str, fail) -> None:
         fail(f"POST /entries: HTTP {created.status} {created.body[:200]!r}")
 
 
-def check_api(base: str, data_dir: Path | None, password: str, expect_note: bool, fail) -> None:
+def check_api(base: str, data_dir: Path | None, password: str, expect_note: bool, fail, meaning: bool = True) -> None:
     health = request(base, "/health")
     if health.status != 200:
         fail(f"GET /health: HTTP {health.status}")
@@ -337,8 +337,68 @@ def check_api(base: str, data_dir: Path | None, password: str, expect_note: bool
     if extras.status != 200:
         fail(f"GET /extras: HTTP {extras.status}")
 
+    if meaning:
+        check_meaning(base, token, fail)
+
     if data_dir is not None:
         check_alembic(data_dir, fail)
+
+
+#: The first is the one the question must find; no word of the question is in it.
+MEANING_NOTES = (
+    "The cat slept on the warm windowsill until dinner.",
+    "Quarterly tax return, due at the end of the month.",
+    "Replace the worn brake pads before the long drive.",
+)
+MEANING_QUESTION = "pet napping in sunshine"
+
+
+def check_meaning(base: str, token: str, fail, seconds: float = 240) -> None:
+    """Search by meaning from the copies in the bundle, with the Offline lock on:
+    the rows say they came with the app, new notes are indexed without a question
+    being asked, and a search finds a note that shares no word with it."""
+    extras = request(base, "/extras", token=token)
+    rows = {row.get("id"): row for row in extras.json().get("extras", [])} if extras.status == 200 else {}
+    for name in ("semantic", "vad", "vad-model"):
+        row = rows.get(name, {})
+        if not (row.get("bundled") and row.get("installed")):
+            fail(f"GET /extras: {name} did not come with the app ({str(row)[:200]})")
+
+    locked = request(base, "/preferences", method="PUT", token=token, body={"offline_lock": True})
+    if locked.status != 200:
+        fail(f"PUT /preferences (offline_lock): HTTP {locked.status} {locked.body[:200]!r}")
+        return
+    try:
+        for content in MEANING_NOTES:
+            created = request(base, "/entries", method="POST", token=token, body={"content": content})
+            if created.status not in (200, 201):
+                fail(f"POST /entries: HTTP {created.status} {created.body[:200]!r}")
+        status: dict = {}
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            polled = request(base, "/models/status", token=token)
+            if polled.status == 404:
+                fail("GET /models/status: HTTP 404")
+                return
+            status = polled.json() if polled.status == 200 else {}
+            covered = status.get("embedding_coverage") or {}
+            if status.get("embedding_ready") and covered.get("total") and covered["indexed"] >= covered["total"]:
+                break
+            time.sleep(1)
+        else:
+            fail(
+                f"search by meaning: the notes were not indexed in {seconds:.0f} s, "
+                f"{status.get('embedding_coverage')}, {status.get('embedding_error')}"
+            )
+            return
+        query = urllib.parse.urlencode({"semantic": "true", "q": MEANING_QUESTION})
+        found = request(base, f"/entries?{query}", token=token)
+        best = (found.json() or [{}])[0].get("content", "") if found.status == 200 else ""
+        if best != MEANING_NOTES[0]:
+            fail(f"search by meaning: HTTP {found.status}, the best match for {MEANING_QUESTION!r} is {best[:120]!r}")
+    finally:
+        # The next step installs packages into this same data dir.
+        request(base, "/preferences", method="PUT", token=token, body={"offline_lock": False})
 
 
 def check_alembic(data_dir: Path, fail) -> None:
@@ -376,6 +436,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only", choices=("assets", "api"), help="run one half")
     parser.add_argument("--seed", action="store_true", help="sign in and write one note, nothing else")
     parser.add_argument("--expect-note", action="store_true", help="the note is already there (an upgrade)")
+    parser.add_argument("--no-meaning", action="store_true", help="a server with no bundled search model (a source checkout)")
     parser.add_argument("--list", action="store_true", help="print the derived asset URLs and exit")
     args = parser.parse_args(argv)
 
@@ -402,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
                 count = check_assets(base, fail)
                 print(f"checked {count} assets")
             if args.only in (None, "api"):
-                check_api(base, args.data_dir, args.password, args.expect_note, fail)
+                check_api(base, args.data_dir, args.password, args.expect_note, fail, not args.no_meaning)
     if failures and args.log and args.log.is_file():
         print(f"--- last lines of {args.log} ---")
         print("\n".join(args.log.read_text(encoding="utf-8", errors="replace").splitlines()[-60:]))

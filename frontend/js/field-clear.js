@@ -193,7 +193,8 @@
       icon.setAttribute("aria-hidden", "true");
       button.append(icon);
       anchor.append(button);
-      field.before(anchor);
+      //: The line gutter may have wrapped the box first, and its wrap is a row: in it the anchor stood left of the text.
+      (field.closest(".gutter-wrap") || field).before(anchor);
     }
 
     function fieldClearWire(spec) {

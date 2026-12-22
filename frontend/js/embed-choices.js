@@ -92,6 +92,13 @@
     line.textContent = switching.started ? `${stage} ${taskElapsed(now - switching.started)}.` : stage;
   }
 
+  function embedStateChip(choice, partial) {
+    if (choice.bundled) return chip("ph:check-circle Comes with the app", "item-label");
+    if (partial) return chip("ph:warning Files missing", "item-label is-warn");
+    if (choice.downloaded) return chip(`ph:hard-drives Downloaded, ${choice.on_disk || "on disk"}`, "item-label");
+    return chip("Not downloaded", "item-label");
+  }
+
   function embedChoiceRow(choice, body, now) {
     const switching = body.switch || {};
     const current = body.current || {};
@@ -114,12 +121,8 @@
     //: **The row's real state** (the owner, 2026-10-07): Downloaded with its size
     //: on disk, Not downloaded, or Files missing with a Reinstall one press away.
     //: Only for a model the app runs itself; an Ollama row's state is Ollama's.
-    const partial = choice.backend !== "ollama" && choice.files_missing;
-    if (choice.backend !== "ollama" && choice.one_press) {
-      if (partial) title.appendChild(chip("ph:warning Files missing", "item-label is-warn"));
-      else if (choice.downloaded) title.appendChild(chip(`ph:hard-drives Downloaded, ${choice.on_disk || "on disk"}`, "item-label"));
-      else title.appendChild(chip("Not downloaded", "item-label"));
-    }
+    const partial = choice.backend !== "ollama" && choice.files_missing && !choice.bundled;
+    if (choice.backend !== "ollama" && choice.one_press) title.appendChild(embedStateChip(choice, partial));
     head.appendChild(title);
 
     const actions = document.createElement("span");
@@ -145,7 +148,8 @@
               disabled: moving,
               run: () => (moving ? toast("It is switching now.", "info") : embedChoiceInstall(choice)),
             },
-            {
+            //: The copy that came with the app stays: only the person's own goes.
+            ...(choice.bundled && !choice.own_copy ? [] : [{
               label: "ph:trash Uninstall",
               danger: true,
               //: A part-filled folder can be cleared too ("Files missing").
@@ -155,7 +159,7 @@
                 usedHere || !(choice.downloaded || choice.files_missing)
                   ? toast(usedHere || "It is not on this computer.", "info")
                   : embedChoiceUninstall(choice),
-            },
+            }]),
           ],
           `More for ${choice.label}`
         )
@@ -353,10 +357,12 @@
   });
 
   async function embedChoiceUse(choice) {
+    const cost = choice.bundled
+      ? "It comes with the app, so nothing is downloaded."
+      : `${choice.size}, ${choice.backend === "ollama" ? "pulled into Ollama" : "downloaded to this machine"} once if it is not here yet, which needs the internet.`;
     const ok = await confirmDialog(
-      `Switch search to ${choice.label}?\n\n${choice.size}, ` +
-        (choice.backend === "ollama" ? "pulled into Ollama" : "downloaded to this machine") +
-        " once if it is not here yet, which needs the internet. Every note is read again in the background; search keeps using the current model until that finishes.",
+      `Switch search to ${choice.label}?\n\n${cost} ` +
+        "Every note is read again in the background; search keeps using the current model until that finishes.",
       { confirmLabel: "Switch" }
     );
     if (!ok) return;

@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
+
 import pytest
 
-from tessellate.ai import adapt, adapt_sources  # noqa: F401  # registers the built-in sources
+from tessellate.ai import adapt
 from tessellate.core import deps
 from tessellate.core.database import UserPreference
+
+importlib.import_module("tessellate.ai.adapt_sources")  # registers the built-in sources
 
 
 def _src(session, source_id):

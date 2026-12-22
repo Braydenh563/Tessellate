@@ -691,9 +691,8 @@
     settingsIndexWatch = null;
     const pane = $(`settings-${name}`);
     if (!pane) return;
-    const build = () => {
-      if (currentSettingsSection === name) settingsIndexBuild(name);
-    };
+    //: Not behind a closed window: each zoom key writes Appearance's slider and paid Settings' layout (128ms over four at 4x).
+    const build = () => currentSettingsSection === name && !document.getElementById("settings-modal")?.classList.contains("hidden") && settingsIndexBuild(name);
     //: A timer past the frame, not the frame callback: the section has only
     //: just been shown, and its first read of the heads settled the whole
     //: pane's layout inside the press (the lag log: 47 to 66ms a section).

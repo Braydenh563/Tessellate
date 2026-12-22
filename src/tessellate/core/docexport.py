@@ -95,6 +95,11 @@ def parse_comments(text: str) -> list[Comment]:
     return out
 
 
+#: What may follow a remark for the space before it to go: a space, the end, or
+#: closing punctuation (not the `!` of a picture).
+_AFTER_REMARK = re.compile("(?:$|[\\s.,;:?)\\]}\u2026\u201d\u2019]|!(?!\\[))")
+
+
 def strip_comments(text: str) -> str:
     """The document without its remarks. The highlights stay: a highlight is
     something an author did to their own text and renders as one."""
@@ -104,11 +109,12 @@ def strip_comments(text: str) -> str:
     out = body
     for comment in reversed(parse_comments(body)):
         start, end = comment.start, comment.end
-        #: The space the remark was written after belongs to the remark; left
-        #: behind it reads as a typo in the sentence it was about.
-        if start and out[start - 1] == " ":
+        #: Of the spaces either side of a remark one goes with it, never the one
+        #: that parts two words or makes `- ` a list and `# ` a heading.
+        if start and out[start - 1] == " " and _AFTER_REMARK.match(out[end : end + 2]):
             start -= 1
-        elif end < len(out) and out[end] == " ":
+        #: The one after goes only where the remark opens its line.
+        elif end < len(out) and out[end] == " " and (not start or out[start - 1] == "\n"):
             end += 1
         line_start = out.rfind("\n", 0, max(0, start)) + 1
         line_break = out.find("\n", end)

@@ -3,7 +3,7 @@
 # the notebook is not on the network by accident; put a reverse proxy with TLS
 # in front for other devices. Nothing here needs the internet at run time:
 # the model server is the one on the host (OLLAMA_URL), and every download
-# (search model, OCR) waits for a click in Settings.
+# (dictation, OCR) waits for a click in Settings.
 name: tessellate
 services:
   memorymap:
@@ -11,7 +11,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       args:
-        WITH_EMBEDDER: "0"
+        WITH_EMBEDDER: "1"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

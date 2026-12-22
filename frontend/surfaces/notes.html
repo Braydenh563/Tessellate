@@ -166,6 +166,8 @@
                 is set; it starts on when Settings, Account &amp; security
                 says new notes start private, and a reload keeps it.</li>
               <li><strong>Guessed</strong> chips show the category and tags this note is likely to get, from how you have filed before. Save takes the ones left; press one to take it off. A private note gets none.</li>
+              <li>The line beside Save names the space the note files into;
+                pick another from the space menu at the top left.</li>
             </ul>
             <p class="muted">Two things worth knowing, because they are
               easy to assume and both untrue:</p>
@@ -271,8 +273,24 @@ Link to another note with [[its first few words]]."></textarea>
                   title="Read: the finished note" aria-description="Read: the finished note, with headings, lists and links drawn"><i class="ph ph-book-open ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Read</span></button>
               </div>
             </div>
-            <!-- The box's own foot: Clear all (field-clear.js, INBOX 466) at the left, the count at the right; the title and the note have their own x (INBOX 1567). -->
+            <!-- The box's own foot: the tools at the left, Clear all (field-clear.js, INBOX 466) and the count at the right; the title and the note have their own x (INBOX 1567). -->
             <div class="note-composer-foot">
+              <!-- What can be put into this note, in the box it goes into (a composer's own foot, DESIGN.md): four adders,
+  a hairline, then Improve, which rewrites. The filing and the commit are the rows below the box. -->
+              <div class="capture-tools-row" role="group" aria-label="Add to this note">
+                <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
+                  title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
+                <button id="entry-attach-file" class="ghost" type="button"
+                  title="Attach files" aria-label="Attach files"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach files</button>
+                <input id="entry-attach-file-input" aria-label="Choose files to attach to this note" title="Choose files to attach to this note" type="file" multiple class="hidden">
+                <!-- The other half of "attach": a picture already in the library, not a new upload. -->
+                <button id="entry-attach-existing" class="ghost" type="button"
+                  title="Attach an image already in your library" aria-label="From library: attach an image already in your library"><i class="ph ph-images-square ph-lead" aria-hidden="true"></i> From library</button>
+                <button id="sketch-btn" data-shortcut="quickSketch" class="ghost" type="button" title="Sketch a note" aria-description="Draw a quick sketch and save it as a note" aria-label="Open the sketch pad"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> Sketch</button>
+                <button id="mic-note" class="ghost" type="button" title="Dictate a note (local Whisper)" aria-label="Dictate a note"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Dictate</button>
+                <span class="capture-tools-sep" aria-hidden="true"></span>
+                <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this before you save; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
+              </div>
               <button type="button" id="capture-clear" class="ghost icon-only small field-clear hidden" title="Clear all" aria-label="Clear all"><i class="ph ph-eraser" aria-hidden="true"></i></button>
               <div class="char-count muted" id="entry-count" aria-live="polite">0 words</div>
             </div>
@@ -281,91 +299,33 @@ Link to another note with [[its first few words]]."></textarea>
   (INBOX 440 (2), `renderEntryAttachmentChips`): pictures, staged
   pictures, other files and files waiting for Save, in one row. -->
           <div id="entry-attachment-chips" class="att-cards hidden" role="group" aria-label="Files in this note"></div>
-          <!-- The tags field was a bare input in the column with nothing
-  saying what it was but its own placeholder, between the note
-  box and a labelled row. Every field below the composer is a
-  labelled row now, so this one is too, and the placeholder
-  stops repeating the word the label already says. -->
-          <div class="row capture-field-row">
-            <label for="entry-tags" class="muted capture-field-label">Tags</label>
-            <input id="entry-tags" type="text" autocomplete="off"
-              placeholder="Optional, comma separated (e.g. joke, work)">
-          </div>
-          <!-- Reported directly: "the ai and application doesnt suggest tags
-  either before creating a new note or after", a suggestion only
-  ever existed after saving, buried in a note's own kebab menu
-  ("Refresh AI confidence and suggest tags & links"). This is the
-  "before" half: a debounced read of the draft itself, click a
-  chip to add its tag to the field above. Empty and hidden until
-  there is enough text to be worth asking about. -->
-          <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
-          <!-- **Five ways to put something into this note, and nothing
-  else.** Measured before this: this row carried seven controls
-  of two families under one label reading "Add to document",
-  the document picker and its chips followed by these five, so
-  the label described a fifth of its own row. The picker moved
-  down to the filing row, where it belongs with the category,
-  and the label now names what is actually here. -->
           <div id="xn-voice"></div>
-          <div class="row capture-field-row capture-tools-row">
-            <span class="muted capture-field-label">Add to this note</span>
-            <!-- Moved up from the "File under" row below (reported live: that
-  row was crowded: Save/Save as draft/Improve/Sketch/mic/Attach/
-  From library was seven controls fighting one label for space).
-  These two attach files rather than filing the note, which is
-  the same "attach a thing to this note" family as the document
-  picker on this row, not the "commit the note" family below. -->
-            <!-- A button that opens the picker (`openNoteTemplateDialog`),
-  not a select that fills the box on every name it passes
-  (INBOX 410: choosing is not making). With the other adders,
-  not above the text (UI_MODERNISATION 13.2). -->
-            <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
-              title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
-            <button id="entry-attach-file" class="ghost" type="button"
-              title="Attach files" aria-label="Attach files"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach files</button>
-            <input id="entry-attach-file-input" aria-label="Choose files to attach to this note" title="Choose files to attach to this note" type="file" multiple class="hidden">
-            <!-- The other half of "attach": something already in the
-  library, not a new upload. Reported directly: "I also want
-  to be able to attach images that are already in the image
-  library... to new notes in the capture subtab." Existing
-  documents already have their own control (the "Add to
-  document" select above): this is the image/file half of
-  the same ask. -->
-            <button id="entry-attach-existing" class="ghost" type="button"
-              title="Attach an image already in your library" aria-label="From library: attach an image already in your library"><i class="ph ph-images-square ph-lead" aria-hidden="true"></i> From library</button>
-            <!-- Sketch, Dictate and Improve moved up here from the "File
-  under" row. They are the same family as Attach and From
-  library, three more ways to *put something into* this note , 
-  whereas the row below is where you file it and commit it.
-  Splitting the panel that way is what makes Save findable: it
-  was the fifth of six controls in a row that also held a
-  label, a dropdown and three tools, so the one irreversible
-  action on the screen looked exactly like the four reversible
-  ones beside it. -->
-            <button id="sketch-btn" data-shortcut="quickSketch" class="ghost" type="button" title="Sketch a note" aria-description="Draw a quick sketch and save it as a note" aria-label="Open the sketch pad"><i class="ph ph-palette ph-lead" aria-hidden="true"></i> Sketch</button>
-            <button id="mic-note" class="ghost" type="button" title="Dictate a note (local Whisper)" aria-label="Dictate a note"><i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Dictate</button>
-            <!-- Improve rewrites what is typed; the four before it add a
-  thing. Two families, one hairline between them. -->
-            <span class="capture-tools-sep" aria-hidden="true"></span>
-            <button id="improve-btn" class="ghost" type="button" title="Improve writing" aria-description="Proofread this before you save; with a model, Atlas can also rewrite it" aria-label="Improve writing"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Improve</button>
-          </div>
-          <!-- **Where this note goes**, both halves of it. A category and a
-  document are the same question asked twice, so they are one
-  row: the select holds a value and shows it, the adder holds a
-  set and shows it as chips (see the decision in
-  UI_MODERNISATION_PLAN). Splitting them across two rows was
-  what left the commit row holding a picker and two buttons. -->
-          <div class="row capture-field-row capture-filing-row">
-            <span class="muted capture-field-label">Filing</span>
-            <select id="entry-category" aria-label="File under a category"
-              title="File under a category"></select>
-            <!-- **An adder, not a select** (INBOX 116). A select shows the value it holds; this holds none, because a note can go on several documents and each pick becomes a chip.
-  The old select had to reset `value = ""` on every change, so it snapped back to "None". A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
-            <span id="entry-document-adder"></span>
-            <span id="entry-document-chips" class="entry-meta"></span>
-            <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
+          <!-- **Two fields side by side, each under its own label** (`.capture-fields`): the tags, and where the note goes.
+  A label column left the controls to wrap raggedly under it (owner, 2026-12-22); a card narrower than both stacks them. -->
+          <div class="capture-fields">
+            <div class="capture-field">
+              <label for="entry-tags" class="capture-field-label">Tags</label>
+              <div class="capture-field-row">
+                <input id="entry-tags" type="text" autocomplete="off"
+                  placeholder="Optional, e.g. joke, work">
+              </div>
+              <!-- A debounced read of the draft, before it is saved: press a chip to add its tag. Hidden until there is enough text to ask about. -->
+              <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
+            </div>
+            <!-- **Where this note goes**, both halves of it: a category and a document are the same question asked twice. The select holds a value and shows it; the adder holds a set and shows it as chips. -->
+            <div class="capture-field" role="group" aria-labelledby="capture-filing-label">
+              <span class="capture-field-label" id="capture-filing-label">Filing</span>
+              <div class="capture-field-row capture-filing-row">
+                <select id="entry-category" aria-label="File under a category"
+                  title="File under a category"></select>
+                <!-- **An adder, not a select** (INBOX 116): a note can go on several documents and each pick becomes a chip. A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
+                <span id="entry-document-adder"></span>
+                <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
   an IIFE in capture-ask.js): ask when unsure, and the way to Settings. -->
-            <span id="capture-filing-options" class="capture-filing-options"></span>
+                <span id="capture-filing-options" class="capture-filing-options"></span>
+              </div>
+              <span id="entry-document-chips" class="entry-meta"></span>
+            </div>
           </div>
           <!-- Commit, and nothing else on the row. The space line is this row's own left-hand text, not a loose paragraph between control rows.
   INBOX 1a/38: a capture made under "All spaces" carries the default workspace, which was invisible here. `updateCaptureSpaceLabel` (spaces-find.js) fills it from the same `spacesCache` the switcher reads, so it names the selected space. -->
@@ -396,7 +356,7 @@ Link to another note with [[its first few words]]."></textarea>
   it's right. The draft lives in the browser until you save it. -->
         <section class="card" id="writing-room">
           <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274). Before: ten controls in three heights, no dock, two filled buttons on one card, no quick starts,
-  no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar now; "Draft" is the single primary. -->
+  no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar; each pane ends in its own action, Draft under the thoughts and Save under the draft (owner, 2026-12-22). -->
           <div class="dock" data-dock-name="writing-room" role="toolbar"
             aria-label="Writing room controls">
             <div class="dock-identity">
@@ -419,8 +379,6 @@ Link to another note with [[its first few words]]."></textarea>
               <select id="draft-feature-model" class="small-select feature-model-select"
                 aria-label="Model for the Writing room"
                 title="Model that writes here" aria-description="The model that writes here, the same choice as the Writing room row in Settings, Models"><option value="">Inherited</option></select>
-              <button id="draft-cancel" class="ghost hidden" type="button"
-                title="Stop Atlas" aria-description="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
               <button id="draft-undo" class="ghost small" type="button" disabled
                 title="Nothing to undo yet"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
               <details class="doc-dock-menu dock-menu dock-more" id="draft-more-menu">
@@ -454,7 +412,6 @@ Link to another note with [[its first few words]]."></textarea>
                     title="Clear the desk" aria-description="Clear the desk: the thoughts, the draft and its earlier versions"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Discard this draft</button>
                 </div>
               </details>
-              <button id="draft-compose"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft</button>
             </div>
           </div>
           <div class="help-body hidden" id="draft-help-body" role="dialog" aria-label="What is this?">
@@ -487,8 +444,8 @@ Link to another note with [[its first few words]]."></textarea>
   what to write and a first line of thoughts; nothing runs until
   Draft is pressed. Built in app.js from one table so the chips and
   what they do cannot drift apart. -->
-          <div class="draft-quickstarts" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
-          <!-- **Four rows across two columns, the same row meaning the same in both** (a label, the box, one optional field, one line of actions); the boxes stretch (`flex: 1`), so neither leaves dead space. -->
+          <div class="draft-quickstarts edge-fade scroll-row" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
+          <!-- **Three rows across two columns** (`.draft-columns`, subgrid): the head, the box, the foot, so the two boxes and the two feet line up whatever each foot holds. -->
           <div class="draft-columns">
             <div class="draft-column">
               <div class="row space-between draft-column-head">
@@ -500,12 +457,13 @@ Link to another note with [[its first few words]]."></textarea>
                   <span id="draft-thoughts-count" class="muted"></span>
                 </span>
               </div>
-              <textarea id="draft-thoughts" data-autocorrect rows="7"
-                placeholder="Just get it down, order doesn't matter"></textarea>
+              <div class="draft-body">
+                <textarea id="draft-thoughts" data-autocorrect rows="7"
+                  placeholder="Just get it down, order doesn't matter"></textarea>
+              </div>
               <!-- **What to write, in what voice, at what length, from what.**
-  Three selects and an adder, the same shapes the chat dock's
-  own strip under its composer uses, rather than four controls
-  invented here. Each of these used to be something you had to
+  The same shapes the chat dock's own strip under its composer
+  uses, rather than controls invented here. Each of these used to be something you had to
   type into a free-text instruction and hope for. -->
               <div class="draft-foot">
               <div class="row draft-controls draft-desk-controls">
@@ -566,18 +524,26 @@ Link to another note with [[its first few words]]."></textarea>
                 </select>
                 <select id="draft-guide" class="small-select" aria-label="Writing guide"
                   title="Writing guide for this draft"><option value="">No writing guide</option></select>
-                <button id="draft-add-source" class="ghost small" type="button"
-                  title="Write from your notes" aria-description="Write from notes you already have, up to six of them"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Use notes</button>
               </div>
-              <!-- One chip per note handed to the drafter, each removable: a
-  chip is a fact about this request, and the X is how you take
-  the fact back. -->
-              <div class="row draft-sources hidden" id="draft-sources"
-                aria-label="Notes this draft is written from"></div>
-              <!-- One line on what the writer does with no model, shown only
-  then (writing-desk.js `syncDraftGate`). -->
-              <p id="draft-rule-line" class="muted draft-rule-line hidden">With no model the writer works by rule: tidy, notes by date, bullets and prose, plain or formal, diagrams.</p>
-              <p id="draft-status" class="status" role="status"></p>
+              <!-- What it is written from: the adder, then one chip per note
+  handed over. A chip is a fact about this request, and its X is
+  how you take the fact back. -->
+              <div class="row draft-controls draft-from-row">
+                <button id="draft-add-source" class="ghost" type="button"
+                  title="Write from your notes" aria-description="Write from notes you already have, up to six of them"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Use notes</button>
+                <div class="row draft-sources hidden" id="draft-sources"
+                  aria-label="Notes this draft is written from"></div>
+              </div>
+              <!-- What the last pass said, then Draft, the desk's primary, at the
+  end of the brief it runs. With no model and nothing said, the line is
+  what the writer does by rule (writing-desk.js `syncDraftGate`). -->
+              <div class="row draft-controls draft-run-row">
+                <p id="draft-status" class="status" role="status"></p>
+                <p id="draft-rule-line" class="muted draft-rule-line hidden">With no model the writer works by rule: tidy, bullets, prose, plain, formal, diagrams.</p>
+                <button id="draft-cancel" class="ghost hidden" type="button"
+                  title="Stop Atlas" aria-description="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+                <button id="draft-compose" type="button"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft</button>
+              </div>
               </div>
             </div>
             <div class="draft-column">
@@ -599,6 +565,7 @@ Link to another note with [[its first few words]]."></textarea>
                   <span id="draft-count" class="muted"></span>
                 </span>
               </div>
+              <div class="draft-body">
               <!-- Open while a pass runs and closed once it lands: the
   thinking is worth watching and not worth keeping. -->
               <div id="draft-thinking" class="hidden"></div>
@@ -618,6 +585,8 @@ Link to another note with [[its first few words]]."></textarea>
   the vendored Mermaid like a document's); the box above keeps
   the source, which is what a save keeps. -->
               <div id="draft-diagram" class="draft-diagram hidden" role="img" aria-label="Diagram preview"></div>
+              </div>
+              <div class="draft-foot">
               <div class="row draft-versions hidden" id="draft-versions"
                 aria-label="Earlier drafts"></div>
               <!-- The refine field and the button that reads it are one
@@ -632,31 +601,30 @@ Link to another note with [[its first few words]]."></textarea>
                 <button id="draft-refine" class="ghost" type="button"
                   title="Run this instruction over the draft"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Refine</button>
               </div>
-              <!-- Out of the action row and onto a labelled row of its own, so
-  the one field on this side of the panel stops being a fourth
-  weight in a line of buttons. The same `.ask-composer` surface
-  as the refine row above it, and for the same reason: both
-  rows are "one optional field". -->
-              <div class="row draft-controls draft-tags-row ask-composer">
-                <label for="draft-tags" class="muted draft-field-label">Tags</label>
-                <input id="draft-tags" type="text" maxlength="200"
-                  placeholder="Optional, comma separated (e.g. joke, work)">
+              <!-- The field Capture's Tags is (`.capture-field`): its label above it. -->
+              <div class="capture-field draft-tags-field">
+                <label for="draft-tags" class="capture-field-label">Tags</label>
+                <div class="capture-field-row">
+                  <input id="draft-tags" type="text" maxlength="200"
+                    placeholder="Optional, e.g. joke, work">
+                </div>
               </div>
               <!-- One row, one family: what to do with the finished draft.
-  Saving it is this panel's own primary, the way a dashboard
-  widget has one; the desk's primary is Draft, in the dock. -->
+  Off until there is one (`updateDraftCount`), so an empty desk has one
+  filled button, Draft. -->
               <div class="row draft-controls draft-actions-row">
-                <button id="draft-copy" class="ghost" type="button"
+                <button id="draft-copy" class="ghost" type="button" disabled
                   title="Copy the draft to the clipboard"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Copy</span></button>
-                <button id="draft-insert" class="ghost" type="button"
+                <button id="draft-insert" class="ghost" type="button" disabled
                   title="Add to the end of a note" aria-description="Add this draft to the end of a note you already have"><i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Insert into a note</span></button>
                 <!-- A split button (DESIGN.md): the press files a note; the caret
   keeps it as a draft instead (owner, 2026-10-17: a note saved
   here arrived as a draft). Hidden while carrying a note on. -->
                 <div id="draft-save-split" class="split-button draft-save-split">
-                  <button id="draft-save" class="split-button-main" type="button"><i class="ph ph-floppy-disk ph-lead" aria-hidden="true"></i> Save as note</button>
+                  <button id="draft-save" class="split-button-main" type="button" disabled><i class="ph ph-floppy-disk ph-lead" aria-hidden="true"></i> Save as note</button>
                   <span id="draft-save-menu-slot" class="split-button-slot"></span>
                 </div>
+              </div>
               </div>
             </div>
           </div>
@@ -1186,24 +1154,23 @@ Link to another note with [[its first few words]]."></textarea>
                 <option value="custom">Custom order</option>
               </select>
               <div class="seg notes-view-toggle" role="group" aria-label="How to show notes">
-                <button type="button" id="notes-view-rows" class="active icon-only"
+                <button type="button" id="notes-view-rows" data-word="Rows" class="active icon-only"
                   title="Compact rows: more notes on screen" aria-label="Show notes as compact rows"><i class="ph ph-rows" aria-hidden="true"></i></button>
-                <button type="button" id="notes-view-cards"
+                <button type="button" id="notes-view-cards" data-word="Cards"
                   title="Cards, a full preview of each note" aria-label="Show notes as cards" class="icon-only"><i class="ph ph-cards" aria-hidden="true"></i></button>
-                <button type="button" id="notes-view-gallery"
+                <button type="button" id="notes-view-gallery" data-word="Gallery"
                   title="Gallery view" aria-description="Gallery: whole notes in columns on a wide window" aria-label="Show notes as a gallery" class="icon-only"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
               </div>
             </div>
             <div class="dock-actions">
               <button id="select-btn" class="ghost small" aria-pressed="false" data-fold-narrow title="Select several notes" aria-description="Select several notes to move, tag, or delete together"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> <span class="dock-word">Select</span></button>
               <!-- Tidy (INBOX 691): rule-based reviews of links, tags, notes
-  and reminders, no AI needed (tidy.js, lazy). One glyph in
-  the icon run, because the row has no width for a word: at
-  the desktop window's 1200 it had 32px to spare, measured.
-  The count rides on the glyph's corner in the accent, the
-  phone More's run count (`.tab-badge`): news, not a fault. -->
-              <button id="notes-tidy" class="ghost small icon-only notes-tidy" type="button"
-                title="Tidy" aria-label="Tidy"><i class="ph ph-broom" aria-hidden="true"></i><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
+  and reminders, no AI needed (tidy.js, lazy). Worded like
+  Select beside it, and like it a glyph below 1400 (the
+  desktop window's 1200 had 32px to spare, measured). The
+  count sits after the word: news, not a fault. -->
+              <button id="notes-tidy" class="ghost small notes-tidy" type="button" data-fold-narrow
+                title="Tidy" aria-label="Tidy"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Tidy</span><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
               <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
@@ -1297,11 +1264,12 @@ Link to another note with [[its first few words]]."></textarea>
   (notes-list.js), so the boot scripts do not carry it. -->
           <div id="capture-bar" class="capture-bar" role="group" aria-label="Add a note">
             <div id="capture-bar-row" class="capture-bar-row">
+              <i class="ph ph-plus capture-bar-lead" aria-hidden="true"></i>
               <input id="capture-bar-input" class="capture-bar-input" type="text" autocomplete="off"
                 placeholder="Add a note" aria-label="Add a note: opens the note card">
               <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
   To-do is an icon that opens the card in that mode. The card keeps the seg. -->
-              <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
+              <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-list-checks" aria-hidden="true"></i></button>
               <button type="button" id="capture-bar-picture" class="ghost icon-only capture-bar-icon capture-bar-picture" title="Attach files" aria-label="Attach files to a new note"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
             </div>
           </div>
@@ -1315,7 +1283,7 @@ Link to another note with [[its first few words]]."></textarea>
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-note-pencil" aria-hidden="true"></i></span>
             <p class="empty-title">Your notebook is empty</p>
             <p class="muted">Type a thought and Atlas files it for you.</p>
-            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+            <button class="small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
           </div>
           <div id="no-match-message" class="empty-state hidden">
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>

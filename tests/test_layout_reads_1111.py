@@ -39,7 +39,7 @@ def _soon_draws(requests: str) -> list[int]:
     start = CONTROLS.index("renderActiveLogView.soon = (toBottom) => {")
     body = CONTROLS[start : CONTROLS.index("\n};\n", start) + 4]
     script = (
-        "let draws = 0, scrolls = 0, timers = [];"
+        "let draws = 0, scrolls = 0, timers = [];const $ = () => ({ dataset: {} });"  # the log is not paused
         "const setTimeout = (fn) => timers.push(fn);"
         "const scrollLogToBottom = () => scrolls++;"
         "function renderActiveLogView() { draws++; }"

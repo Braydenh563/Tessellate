@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import place_acts
 from tessellate.core.lazyre import lazy_compile
 
 #: Act-shaped lines with no handler (L-chat-2221): said plainly, never answered with unrelated notes.
@@ -26,7 +27,8 @@ _FOREIGN = lazy_compile(
 
 
 def kind(text: str) -> str | None:
-    if _NO_HANDLER.match(text):
+    #: A board with no name opens the template gallery: the refusal, added a day later, hid it.
+    if _NO_HANDLER.match(text) and place_acts.read(text) is None:
         return "no_handler"
     return "foreign" if _FOREIGN.match(text) else None
 

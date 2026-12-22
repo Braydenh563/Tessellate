@@ -31,4 +31,4 @@ def test_a_bare_entry_word_leads_with_that_entry(client, session):
     ("Diary: Saturday 24 October.", True), ("October 24, 2026", True), ("Sept 3", True), ("12 Jan", True), ("3rd Sept", True), ("Page 3 2026", False), ("25 miles", False),
 ])
 def test_only_a_real_month_makes_a_day_heading(line, heading):
-    assert bool(composer_ask.DAY_HEADING.match(line)) is heading
+    assert composer_ask.is_day_heading(line) is heading

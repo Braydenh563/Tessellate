@@ -248,7 +248,7 @@ def _left_out(view: composer.NoteView, s, known) -> bool:  # noqa: ANN001
         return True
     #: "Diary: Saturday 24 October." is the note's day, not something it says
     #: (audit 1031 C13); a note that is only that line still says it.
-    return len(view.sentences) > 1 and bool(composer_ask.DAY_HEADING.match(s.text.strip()))
+    return len(view.sentences) > 1 and composer_ask.is_day_heading(s.text.strip())
 
 
 _IT_IS = lazy_compile(r"^it(?:'s|’s| is)\s+", re.I)

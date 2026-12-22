@@ -23,7 +23,7 @@ _CLIP = lazy_compile(_LEAD + r"clip\s+(?:the page\s+|this page\s+|this\s+)?(?P<u
 _DOCUMENT = lazy_compile(
     _LEAD + r"(?:start|create|make|open)\s+(?:me\s+)?(?:a |an )?(?:new |blank |empty )?(?:document|doc)"
     r"(?:\s+(?:called|named|titled)\s+(?P<t>[^:]+?))?$", re.I)
-_BOARD = lazy_compile(_LEAD + r"(?:start|create|make|build)\s+(?:me\s+)?(?:a |an )?(?:new |blank |empty )?(?:white)?board$", re.I)
+_BOARD = lazy_compile(_LEAD + r"(?:start|create|make|build|set up)\s+(?:me\s+)?(?:a |an )?(?:new |blank |empty )?(?:(?:white)?board|mind ?map)$", re.I)
 
 #: What each place says as it opens.
 LINES = {
@@ -31,7 +31,7 @@ LINES = {
     "dictate": "Listening. Speak, then press the microphone again to stop.",
     "clip": "Clip this page as a note? The page is read only once you say so.",
     "doc-new": "A new document: say its title in the box.",
-    "board-create": "A new board: pick a start, or a blank one.",
+    "board-create": "A new board: pick a start (blank, a mind map or a template).",
 }
 
 

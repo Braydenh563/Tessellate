@@ -252,11 +252,14 @@ def test_the_palette_can_keep_its_conversation_and_says_where_it_went():
         "clamps, escapes a clipping ancestor and closes on an outside click"
     )
     assert "Save as chat" in menu and "Start over" in menu
-    assert "disabled: !saved" in menu, (
+    #: Moved 2026-12-22: three disabled rows behind a lone ⋯ in an empty foot were still
+    #: rows that do nothing, so the whole menu waits for the first question.
+    assert "if (!cmdPaletteTurns.length) return host.replaceChildren();" in menu, (
         "with nothing asked yet there is nothing to save and nothing to clear, "
         "and a row that does nothing when pressed is what this app keeps being "
         "told about"
     )
+    assert "disabled" not in menu
     #: The menu is rebuilt when the thing it depends on changes, or it offers a
     #: dead row for the whole of the first conversation.
     assert _app().count("renderCmdPaletteMenu()") >= 3
