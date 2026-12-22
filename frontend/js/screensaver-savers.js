@@ -16,14 +16,18 @@
     kit.pace.ms += performance.now() - began;
   };
   const toMinute = () => 60000 - (Date.now() % 60000) + 20;
-  //: The time, somewhere else each minute. `small` is the one beside another saver.
-  function clock(kit, { small = false, onminute } = {}) {
+  //: The time and the mark, somewhere else each minute. `small` is the one beside another saver, `mark` how much of the
+  //: height a mark takes that is the saver itself: it settles again wherever it is put.
+  function clock(kit, { small = false, mark = 0, onminute } = {}) {
     const { view, rec, run } = kit;
-    const shown = !small || rec.time;
+    const timed = !small || rec.time;
+    const marked = mark || rec.logo;
+    const shown = timed || marked;
     const box = document.createElement("div");
     box.className = `screensaver-saver${small ? " is-small" : ""}`;
     const [time, date] = [span("hours"), span("date")];
-    box.append(time, date);
+    if (timed) box.append(time, date);
+    if (marked && !mark) box.prepend(P.mark(kit, small ? 0.05 : 0.09, false));
     box.style.setProperty("--saver-ink", css(kit.tint(PALE)));
     if (shown) view.append(box);
     const roll = dice(Date.now() & 0xffffff);
@@ -31,6 +35,10 @@
       const now = new Date();
       time.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
       date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+      if (mark) {
+        box.querySelector(".screensaver-mark")?.remove();
+        box.prepend(P.mark(kit, mark));
+      }
       const [w, h] = [view.clientWidth, view.clientHeight];
       const [free, tall] = [Math.max(0, w - box.offsetWidth), Math.max(0, h - box.offsetHeight)];
       const [x, y] = kit.placed?.(roll, box) || [free * roll.of(0.06, 0.94), tall * roll.of(0.08, 0.9)];
@@ -202,6 +210,11 @@
       glow(ctx, w * 0.62, h * 0.7, h * 0.3, [120, 34, 10], 0.6);
       for (const [x, y, r] of [[0, 0, 0.05], [-0.06, 0.01, 0.035], [0.05, 0.015, 0.04]]) { disc(ctx, w * 0.62 + x * h, h * (0.7 + y), h * r, css([170, 52, 18]), h * r * 0.6); glow(ctx, w * 0.62 + x * h, h * (0.69 + y), h * r, [255, 160, 70], 0.7); }
     },
+    logo(ctx, w, h) {
+      const at = new Image();
+      at.onload = () => ctx.drawImage(at, w * 0.36, h * 0.26, h * 0.48, h * 0.48);
+      at.src = "/favicon.svg";
+    },
     //: The picture of the first place, as a card; the setting hands it over.
     still(ctx, w, h, card) {
       if (card) ctx.drawImage(card, w * 0.28, h * 0.12, w * 0.6, h * 0.6);
@@ -209,6 +222,7 @@
   };
   window.screensaverSavers = {
     small, line, dim,
+    logo: (kit) => void clock(kit, { small: true, mark: 0.2 }),
     clock: (kit) => void clock(kit),
     still: postcard,
   };

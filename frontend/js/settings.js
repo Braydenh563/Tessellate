@@ -1573,7 +1573,7 @@ function stopBgArt() {
 }
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
-const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift"];
+const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "lake", "night", "deep", "tiles", "paper", "wash", "relief"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");

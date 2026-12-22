@@ -35,10 +35,18 @@
     const [dark, pale] = [veil(high, 0.03, (v) => v <= onDark), veil(low, 0.98, (v) => v >= onLight)];
     return (wants ? wants === "dark" : pale < dark) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
   }
+  //: The app's own mark (phone-shell.js), as big as the view asks for; it settles in as the scene comes up.
+  screensaverPaint.mark = (kit, share, arrive = true) => {
+    const art = emblemArt(Math.max(18, Math.round(kit.view.clientHeight * share)), { arrive, still: still() || !arrive });
+    art.classList.add("screensaver-mark");
+    return art;
+  };
   function clock(kit) {
     const { view, rec, run } = kit;
-    if (!rec.time || run.small) return;
+    if (run.small || !(rec.time || rec.logo)) return;
     const box = piece("div", "time");
+    if (rec.logo) box.append(screensaverPaint.mark(kit, 0.066));
+    if (!rec.time) return void view.append(box);
     const [time, date] = [piece("span", "hours"), piece("span", "date")];
     box.append(time, date);
     view.append(box);
@@ -72,15 +80,23 @@
   //: not hunt between two.
   const SHARES = [1, 0.8, 0.65, 0.5];
   const LATE_MS = 24;
+  //: Behind the notebook (bg-art-scenes.js) it starts at half the size and 24 frames a second, and goes further down.
+  const GAPS = [0, 32, 60];
+  const GAPS_BEHIND = [41, 66, 120, 250];
   function pacer(kit, most) {
     const soft = /swiftshader|llvmpipe|software|basic render/i.test(softName(kit.back));
-    const pace = { share: soft ? 0.5 : 1, gap: 0, late: 0, seen: 0, sum: 0, frames: 0, ms: 0, step: soft ? 3 : 0 };
+    const low = soft || kit.run.behind;
+    //: Drawn without a graphics card, a background that moves would take a core: one picture, unless movement was asked for.
+    if (soft && kit.run.behind && !kit.run.asked) kit.run.quiet = true;
+    kit.layer.dataset.drawn = soft ? "software" : "card";
+    const gaps = kit.run.behind ? GAPS_BEHIND : GAPS;
+    const pace = { share: low ? 0.5 : 1, gap: gaps[0], late: 0, seen: 0, sum: 0, frames: 0, ms: 0, step: low ? 3 : 0 };
     pace.full = Math.min(most, window.devicePixelRatio || 1);
     pace.note = (ms) => {
       if (ms > 250) return false;
       pace.seen += 1;
       pace.sum += ms;
-      if (pace.seen < 45) return false;
+      if (pace.seen < (kit.run.behind ? 12 : 45)) return false;
       const mean = pace.sum / pace.seen;
       pace.seen = pace.sum = 0;
       const slow = mean > Math.max(LATE_MS, pace.gap * 1.35);
@@ -88,7 +104,7 @@
       if (pace.late < 2) return false;
       pace.late = 0;
       if (pace.step < SHARES.length - 1) pace.share = SHARES[(pace.step += 1)];
-      else if (pace.gap < 60) pace.gap = pace.gap ? 60 : 32; // 30 a second, then about 16
+      else pace.gap = gaps[Math.min(gaps.length - 1, gaps.indexOf(pace.gap) + 1)];
       return true;
     };
     return pace;
@@ -100,9 +116,10 @@
 
   // --- a scene -------------------------------------------------------------------
   //: The timers by name, so a scene at rest keeps the clock's and drops the others; a hidden window has none.
-  function running({ preview = false, small = false, quiet = false } = {}) {
+  //: `behind`: a background, whose own Movement setting has said whether it moves.
+  function running({ preview = false, small = false, quiet = false, behind = false, asked = false } = {}) {
     return {
-      on: true, preview, small, quiet: small || quiet || still(), ends: [], rests: [], due: new Map(),
+      on: true, preview, small, behind, asked, quiet: small || quiet || (!behind && still()), ends: [], rests: [], due: new Map(),
       later(name, ms, fn) {
         clearTimeout(this.due.get(name)?.id);
         this.due.set(name, { fn, id: document.hidden || !this.on ? 0 : setTimeout(fn, ms) });
@@ -174,7 +191,7 @@
 
   function loop(kit) {
     const { run, pace, world, place } = kit;
-    let [last, id, due] = [0, 0, 0];
+    let [last, id, due, nap] = [0, 0, 0, 0];
     const draw = (dt) => {
       const began = performance.now();
       kit.t += dt * kit.speed;
@@ -195,10 +212,19 @@
       pace.frames += 1;
       pace.ms += performance.now() - began;
     };
+    //: Slower than the screen, it sleeps until the next frame is nearly due and does not wake for the ones between.
+    const next = () => {
+      const sleep = pace.gap ? Math.floor(due - performance.now() - 12) : 0;
+      if (sleep < 8) id = requestAnimationFrame(tick);
+      else nap = setTimeout(() => { nap = 0; id = requestAnimationFrame(tick); }, sleep);
+    };
     const tick = (now) => {
       id = 0;
       if (!run.on || run.quiet || document.hidden) return;
-      id = requestAnimationFrame(tick);
+      frame(now);
+      next();
+    };
+    const frame = (now) => {
       if (kit.back.lost || (pace.gap && now < due)) return;
       due = now + pace.gap - 4;
       const ms = last ? now - last : 16;
@@ -208,9 +234,11 @@
     };
     kit.go = () => {
       last = 0;
-      if (!id && run.on && !run.quiet && !document.hidden) id = requestAnimationFrame(tick);
+      if (!id && !nap && run.on && !run.quiet && !document.hidden) id = requestAnimationFrame(tick);
     };
     kit.halt = () => {
+      clearTimeout(nap);
+      nap = 0;
       cancelAnimationFrame(id);
       id = 0;
     };
@@ -310,13 +338,14 @@
     }
     const kit = kitFor(layer, view, rec, run);
     kit.kind = rec.scene;
+    const was = screensaverScene.now;
     const sized = new ResizeObserver(() => {
       kit.measure();
       if (kit.place) kit.wide = Math.max(kit.place.wide || 0, kit.size[0]);
       if (run.quiet) kit.once?.();
       kit.read = kit.readClock;
     });
-    screensaverScene.now = kit;
+    screensaverScene.now = run.behind ? was : kit;
     const begun = begin(kit);
     sized.observe(view);
     return handle(kit, begun, () => {
@@ -325,6 +354,26 @@
       kit.front.stop();
     });
   }
+  //: One picture of a place onto `canvas`, for a grid of them: drawn small, out of sight, nobody in it, and let go.
+  screensaverScene.picture = async (canvas, scene, { hour = "auto", sky = "fair" } = {}) => {
+    const layer = Object.assign(document.createElement("div"), { className: "screensaver screensaver-aside" });
+    document.body.append(layer);
+    const usual = { hour, colours: "look", moves: "usual", who: "none", time: false };
+    const was = screensaverScene.now;
+    Object.assign(screensaverScene, { hold: [sky], seed: 20261222 });
+    const drawn = screensaverScene(layer, { ...usual, scene }, { small: true });
+    Object.assign(screensaverScene, { hold: null, seed: 0, now: was });
+    try {
+      await drawn.ready;
+      //: Read in the turn it is drawn in: the canvas is empty again after it.
+      drawn.kit.once(0.016);
+      const ctx = canvas.getContext("2d");
+      for (const one of layer.querySelectorAll("canvas")) ctx.drawImage(one, 0, 0, canvas.width, canvas.height);
+    } finally {
+      drawn.stop();
+      layer.remove();
+    }
+  };
   window.screensaverPlaces ??= {};
   Object.assign(window, { screensaverScene });
 })();

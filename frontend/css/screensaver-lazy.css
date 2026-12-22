@@ -32,7 +32,11 @@
 /* Painted a picture at a time, so it comes up when the last one is there. */
 .screensaver-view { opacity: 0; transition: opacity 1.4s ease-out; }
 
-.screensaver[data-ready] .screensaver-view { opacity: 1; }
+.screensaver[data-ready] .screensaver-view,
+.bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
+
+/* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
+.bg-art-layer { transition: opacity 1.4s ease-out; }
 
 .screensaver-front { pointer-events: none; }
 
@@ -107,6 +111,11 @@
 
 .screensaver-saver.is-small .screensaver-hours { font-size: clamp(var(--text-h2), 3cqw, var(--text-display)); }
 
+/* The app's mark over a scene or beside a saver's clock; on black it is kept low. */
+.screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }
+
+.screensaver-saver .screensaver-mark { justify-self: center; opacity: 0.7; }
+
 .screensaver-hint {
   position: absolute;
   z-index: 1;
@@ -136,6 +145,9 @@
 }
 
 .screensaver.is-dim::after { opacity: 0.55; }
+
+/* Where a scene is drawn for its picture in the grid: the picture's own size, off the page. */
+.screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: 180px; }
 
 /* Settings, Account, Screensaver: the scene chosen, running, over the grid of them all. */
 .screensaver-panel {
@@ -169,15 +181,23 @@
 
 .screensaver-kind > p { margin: 0; }
 
+.screensaver-kind > p strong { color: var(--ink); }
+
 .screensaver-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: var(--space-3);
 }
 
-.screensaver-pick {
+.screensaver-pick-card {
   position: relative;
   display: grid;
+  align-content: start;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  font-weight: inherit;
+  white-space: normal;
   gap: var(--space-1);
   padding: var(--space-1);
   border: 1px solid var(--border);
@@ -188,18 +208,33 @@
   cursor: pointer;
 }
 
-.screensaver-pick:hover { border-color: var(--accent); }
+.screensaver-pick-card:hover { border-color: var(--accent); }
 
-.screensaver-pick[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.screensaver-pick-card[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 
-.screensaver-pick canvas {
+.screensaver-pick-card canvas {
+  display: block;
+  height: auto;
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-sm);
   background: black;
 }
 
-.screensaver-pick span { padding: 0 var(--space-1) var(--space-1); }
+.screensaver-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.screensaver-mix.hidden { display: none; }
+
+.screensaver-mix label { display: flex; align-items: center; gap: var(--space-2); }
+
+.screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {
   .screensaver-view,

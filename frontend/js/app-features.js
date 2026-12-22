@@ -267,6 +267,7 @@ featureCatalog.restItems = () => [
   { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
   { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start"), chord: "screensaver" },
   { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
+  ...(window.screensaverScenes || []).map((scene) => ({ name: `Screensaver: ${scene.name}`, desc: scene.about, act: () => screensaverDo("start", scene.id) })),
 ];
 
 //: A row's declaration, turned into the `run` the three lists call.
@@ -703,6 +704,7 @@ paletteCommands.restRows = function () {
     { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
     { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
     { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
+    ...(window.screensaverScenes || []).map((scene) => ({ label: `ph:image Screensaver: ${scene.name}`, keywords: `scene lock picture ${scene.group === "saver" ? "battery saver" : scene.group}`, about: scene.about, act: () => screensaverDo("start", scene.id) })),
   ];
 };
 

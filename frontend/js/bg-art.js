@@ -1234,7 +1234,8 @@
   // alone, measured) and a 1MB script to load for nothing but that.
 
   let bgArtInstance = null; // the running loop, when a canvas style is moving
-  let bgArtLayer = null; // the element a CSS style or a still frame lives on
+  let bgArtLayer = null; // the element a `dom` style or a still frame lives on
+  let bgArtMounted = null; // what a `dom` style gave back: { ready, wake(on), stop() }
   let bgArtStillUrl = ""; // the captured still's object URL, revoked when replaced
   let bgArtGeneration = 0; // bumped by every run and halt; a late capture from an old run is dropped
   let bgArtSeedUsed = null; // the name a seeded style grew from, or null
@@ -1358,6 +1359,7 @@
     }
     if (bgArtLayer && bgArtLayer.classList.contains("bg-art-layer")) {
       bgArtLayer.classList.toggle("is-paused", paused);
+      bgArtMounted?.wake(!paused);
     }
   }
 
@@ -1452,7 +1454,8 @@
   }
 
   function bgArtRetire() {
-    for (const [el, url] of bgArtRetiring) {
+    for (const [el, url, mounted] of bgArtRetiring) {
+      mounted?.stop();
       el.remove();
       if (url) URL.revokeObjectURL(url);
     }
@@ -1495,7 +1498,9 @@
         el.remove();
       }
     }
-    if (bgArtLayer) bgArtRetiring.push([bgArtLayer, bgArtStillUrl]);
+    bgArtMounted?.wake(false);
+    if (bgArtLayer) bgArtRetiring.push([bgArtLayer, bgArtStillUrl, bgArtMounted]);
+    bgArtMounted = null;
     bgArtLayer = null;
     bgArtStillUrl = "";
     if (!handingOver) bgArtRetire();
@@ -1563,6 +1568,7 @@
       density: o.density,
       seedText: o.seedText,
       still: !!o.still,
+      requested: !!o.requested,
     };
 
     if (entry.dom) {
@@ -1570,19 +1576,12 @@
       layer.id = "bg-art-layer";
       layer.className = "bg-art-canvas bg-art-layer";
       layer.setAttribute("aria-hidden", "true");
-      kit.state.bgLumCap = o.dark ? entry.darkCap || 0 : 0;
-      bgLumFloor = o.dark ? 0 : entry.lightFloor || 0;
-      try {
-        entry.mount(layer, ctx, o.still);
-      } finally {
-        kit.state.bgLumCap = 0;
-        bgLumFloor = 0;
-      }
       if (!o.still) layer.classList.add("is-moving");
       if (o.requested) layer.classList.add("is-requested");
       document.body.appendChild(layer);
       bgArtLayer = layer;
-      retire();
+      const mounted = (bgArtMounted = entry.mount(layer, ctx, o.still));
+      mounted.ready.catch((err) => console.warn("Background failed:", err)).then(() => gen === bgArtGeneration && retire());
       if (!o.still) bgArtWatch();
       return;
     }
@@ -1723,7 +1722,8 @@
   // after.
   function bgArtPreview(name, o, target) {
     const entry = BG_ART_BUILDERS[name];
-    if (!entry || entry.dom) return;
+    if (!entry) return;
+    if (entry.dom) return entry.preview(target, o);
     const shim = {};
     const ctx = { dark: o.dark, baseHue: bgColourHue(o.accent), density: o.density, seedText: o.seedText, still: true };
     const style = entry(shim, ctx);
