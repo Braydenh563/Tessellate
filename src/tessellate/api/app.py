@@ -62,6 +62,7 @@ from tessellate.core import (
     security,
     startup_status,
     stream_steps,
+    wal_flush,
 )
 from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
@@ -1592,6 +1593,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
 
             routes_websearch.prewarm_status()
             routes_files_ocr.READERS_ANSWER.prewarm()
+        wal_flush.start(lambda: deps.get_config().db_path)
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         afterunlock.defer("daily-backup", daily_backup.start)
         yield

@@ -18,7 +18,7 @@ from functools import partial
 from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from tessellate.core import concurrency, database_ids, txguard
+from tessellate.core import concurrency, database_ids, txguard, wal_flush
 from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 
@@ -307,7 +307,9 @@ class DatabaseManager(IndexesMixin):
             # "database is locked" error the user sees as a broken save.
             dbapi_connection.execute("PRAGMA busy_timeout=5000")
             # NORMAL is the recommended durability level under WAL: still
-            # crash-safe, without an fsync on every single commit.
+            # crash-safe, without an fsync on every single commit. A power
+            # cut could still take the last half minute of saves, so
+            # `wal_flush` sends the log to the disk within a second of one.
             dbapi_connection.execute("PRAGMA synchronous=NORMAL")
             # Temp b-tree sorts and the transient tables ANALYZE/vacuum use
             # otherwise spill to a file under the data directory, the same
@@ -322,6 +324,7 @@ class DatabaseManager(IndexesMixin):
             dbapi_connection.execute("PRAGMA secure_delete=ON")
 
         txguard.watch(self.engine)
+        wal_flush.watch(self.engine)
         Base.metadata.create_all(self.engine)  # creates missing tables only
         #: A start that finds the schema as the last one stamped it has no column to add
         #: (audit 1028 K35): the scan is one `PRAGMA table_info` per table.

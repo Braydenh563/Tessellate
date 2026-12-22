@@ -398,6 +398,9 @@ def append(path: Path, data: bytes, *, sealed: bool) -> None:
             try:
                 with path.open("ab") as out:
                     out.write(data)
+                    out.flush()
+                    #: As a sealed one is: a power cut kept the row and left the file empty (L-general-4758).
+                    os.fsync(out.fileno())
             except OSError:
                 with path.open("ab") as out:
                     out.truncate(before)
