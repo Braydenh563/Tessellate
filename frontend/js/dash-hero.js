@@ -230,6 +230,7 @@
     menu.classList.add("dash-hero-menu");
     if (old) old.replaceWith(menu);
     else line.after(menu);
+    line.parentElement.classList.add("with-menu");
     if (focused) menu.querySelector(".kebab-opener").focus();
   }
 

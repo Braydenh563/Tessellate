@@ -3583,24 +3583,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `buildLook` | frontend/js/dash-hero.js:346 |
-| `choose` | frontend/js/dash-hero.js:265 |
-| `closeLook` | frontend/js/dash-hero.js:338 |
-| `control` | frontend/js/dash-hero.js:272 |
+| `buildLook` | frontend/js/dash-hero.js:347 |
+| `choose` | frontend/js/dash-hero.js:266 |
+| `closeLook` | frontend/js/dash-hero.js:339 |
+| `control` | frontend/js/dash-hero.js:273 |
 | `dateWords` | frontend/js/dash-hero.js:77 |
 | `dress` | frontend/js/dash-hero.js:113 |
-| `field` | frontend/js/dash-hero.js:280 |
-| `hoursSelect` | frontend/js/dash-hero.js:298 |
+| `field` | frontend/js/dash-hero.js:281 |
+| `hoursSelect` | frontend/js/dash-hero.js:299 |
 | `lookNow` | frontend/js/dash-hero.js:26 |
 | `mount` | frontend/js/dash-hero.js:217 |
-| `openLook` | frontend/js/dash-hero.js:400 |
+| `openLook` | frontend/js/dash-hero.js:401 |
 | `paint` | frontend/js/dash-hero.js:83 |
 | `paintDial` | frontend/js/dash-hero.js:49 |
 | `paintTiles` | frontend/js/dash-hero.js:34 |
-| `save` | frontend/js/dash-hero.js:242 |
+| `save` | frontend/js/dash-hero.js:243 |
 | `secondTicker` | frontend/js/dash-hero.js:96 |
 | `setVoice` | frontend/js/dash-hero.js:131 |
-| `syncPanel` | frontend/js/dash-hero.js:315 |
+| `syncPanel` | frontend/js/dash-hero.js:316 |
 | `timeParts` | frontend/js/dash-hero.js:30 |
 | `voiceNames` | frontend/js/dash-hero.js:166 |
 | `voiceRows` | frontend/js/dash-hero.js:185 |

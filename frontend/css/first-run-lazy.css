@@ -7,7 +7,7 @@
   margin-bottom: var(--space-6);
 }
 /* The card's first step is the same offer: one "write a note" fewer. */
-#tab-dashboard:has(> .dash-first-steps > .first-steps) [data-bit="first"] {
+#tab-dashboard:has(> .dash-first-steps > .first-steps) .dash-sub-bit[data-bit="first"] {
   display: none;
 }
 /* A done step stays readable and pressable (it still goes somewhere), but

@@ -4,18 +4,18 @@
 
 /* The ⋯ stands beside the greeting and adds no height to its line; the fact
    and the notebook line keep a line each. */
-.dash-hero-text:has(> .dash-hero-menu),
-#tab-dashboard[data-density="focused"] .dash-hero-text:has(> .dash-hero-menu) {
+.dash-hero-text.with-menu,
+#tab-dashboard[data-density="focused"] .dash-hero-text.with-menu {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   column-gap: var(--space-2);
 }
-.dash-hero-text:has(> .dash-hero-menu) > :is(p, div) {
+.dash-hero-text.with-menu > :is(p, div) {
   flex: 0 0 100%;
   min-width: 0;
 }
-.dash-hero-text:has(> .dash-hero-menu) > .dash-greeting {
+.dash-hero-text.with-menu > .dash-greeting {
   flex: 0 1 auto;
   min-width: 0;
   max-width: calc(100% - 2.75rem - var(--space-2));
@@ -23,7 +23,7 @@
 }
 /* One greeting line high, at its type size, so the ⋯ is centred on the first
    line whatever its own size (44px under touch) and adds no height. */
-.dash-hero-text:has(> .dash-hero-menu) > .dash-hero-menu {
+.dash-hero-text.with-menu > .dash-hero-menu {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
