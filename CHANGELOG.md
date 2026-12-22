@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

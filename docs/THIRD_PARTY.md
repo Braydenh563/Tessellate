@@ -149,6 +149,11 @@ labels engine `sherpa-onnx` (Apache-2.0, on ONNX Runtime, MIT), read by
   source and licence so it can be replaced alone.
   https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings
   https://creativecommons.org/licenses/by-sa/4.0/
+- `data/word_pairs.json`: which words are written side by side and how often,
+  counted by `scripts/build_word_pairs.py` over the English sentences of
+  Tatoeba (https://tatoeba.org, by its contributors, CC BY 2.0) and this app's
+  own help. Changes: counts only, no sentence is kept; pairs met fewer than 20
+  times are left out. https://creativecommons.org/licenses/by/2.0/
 
 ## Elsewhere in the repository
 

@@ -40,7 +40,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
-from tessellate.ai import act_registry, composer_aboutme, noise_asides, question_need, repair_turn, spelling, typo_context, variants
+from tessellate.ai import act_registry, composer_aboutme, line_reading, noise_asides, question_need, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -669,12 +669,25 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     answer say how it read the question."""
     #: A small-talk word is a word: "hi test" was glued into "hitest" (INBOX 1485).
     tokens = spelling.rejoin(_COMMA_RUN.sub(", ", strip_symbols(text)).split(" "), known, _small_talk_words(), fixed)
-    tokens = [spelling.drop_stray(t, known, fixed) for t in tokens]
+    tokens = _whole_line([spelling.drop_stray(t, known, fixed) for t in tokens], report, known, fixed)
     out: list[str] = []
     i = 0
     while i < len(tokens):
         i += _repair_token(tokens, i, out, text, report, known, fixed)
     return " ".join(w for w in _real_word_slips(out, fixed, report) if w)
+
+
+def _whole_line(tokens: list[str], report: list | None, known, fixed: list | None) -> list[str]:  # noqa: ANN001
+    """`tokens` with what the line as a whole says was a slip put right (`line_reading`, L-chat-3247); the rest is
+    left to the word-by-word reading after it."""
+    out = list(tokens)
+    for at, typed, read, other in line_reading.read(tokens, known, SLANG):
+        out[at] = read + tokens[at][len(typed):]
+        if fixed is not None:
+            fixed.append((typed, read))
+        if report is not None and other:
+            report.append({"typed": typed, "chosen": read, "alternative": other})
+    return [piece for token in out for piece in token.split(" ")] if tokens != out else tokens
 
 
 #: Real-word slips (Brief 104): a word that is a word, read as another only
@@ -835,8 +848,8 @@ def _speller_may_read(word: str, out: list[str]) -> bool:
 
 def _is_spelt(low: str, word: str, text: str, known) -> bool:  # noqa: ANN001
     """Already a word or an acronym, so not a typo: the speller knows "weird"
-    (it is not "were"), and "API" in a sentence is not shouting."""
-    return (len(low) >= 4 and spelling.is_word(low, known, strict=True)) or (len(word) > 1 and word.isupper() and not text.isupper())
+    (it is not "were"), "wax" is not "was", and "API" in a sentence is not shouting."""
+    return (len(low) >= 4 and spelling.is_word(low, known, strict=True)) or (len(low) == 3 and line_reading.written(low)) or (len(word) > 1 and word.isupper() and not text.isupper())
 
 
 def _repair_misspelt(token: str, word: str, tail: str, nxt: str, text: str, out: list[str], report, known, fixed) -> None:  # noqa: ANN001
@@ -907,7 +920,8 @@ def _repair_by_speller(word: str, tail: str, after: str, out: list[str], report,
     words run together, one of them small ("thenthe"), tried only when no list
     word is near; True when it did and `out` has the reading."""
     read = _speller_reading(word, after, out, known, text)
-    if read:
+    #: Two slips in five letters are a guess, not a reading: "hygge" is not "huge".
+    if read and (len(word) != 5 or " " in read[0] or line_reading.one_slip(word.lower(), read[0].lower())):
         chosen = read[0].capitalize() if word[0].isupper() else read[0]
         if report is not None and read[1]:
             report.append({"typed": word, "chosen": chosen, "alternative": read[1]})

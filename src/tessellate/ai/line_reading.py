@@ -1,0 +1,461 @@
+"""What a mistyped line was meant to say, read as a whole (L-chat-3247).
+
+`spelling.fix` reads one word at a time by its letters. That leaves three kinds of slip it cannot see: a word
+whose letters are near several others ("ho" is "how" before "many" and "to" before "the"), two words run together
+where neither is small ("ownsthe", "thewifi"), and a real word typed for another ("last weak", "make a not").
+What settles each is the words around it, so this module chooses the reading of the line that is likeliest as a
+whole: every word may stand as typed, be a word one slip away, or be two words with the space missed, and each
+reading is scored by how likely the slip is and how often its words are written side by side.
+
+Side by side comes from three places, the notebook's own first: the pairs its notes write (`typo_context.CTX`), the
+app's help and acts, and everyday English (`data/word_pairs.json`, built by `scripts/build_word_pairs.py`).
+
+It is slow to change what is a word. A name, a word the notebook holds, a figure, code and anything in capitals
+stand; a real word is changed only when nobody writes it beside its neighbours and the word one slip away is
+written there often. Nothing is decided by a list of misspellings.
+"""
+
+from __future__ import annotations
+
+import calendar
+import math
+import os.path
+from functools import lru_cache
+from types import MappingProxyType
+from typing import NamedTuple
+
+from tessellate.ai import own_words, spelling, typo_context, variants
+from tessellate.data import table
+
+_PUNCTUATION = "?!.,:;"
+_LEVELS = {c: n / 2 for n, c in enumerate("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP")}
+_LN2 = math.log(2)
+_START, _END, _FIGURE = "<s>", "</s>", "<num>"
+#: The costs, in natural-log units: how rarely each slip happens to a word, from the owner's banked typos
+#: (`tests/fixtures/owner_typos.json`: of 862 words 41 have two letters swapped, 35 one left out, 31 one too many, 20
+#: the next key), shared between the places and the letters it could have happened to.
+_SWAP, _DOUBLED, _DROPPED, _EXTRA, _NEXT_KEY, _SOUND, _OTHER = 4.4, 4.6, 4.9, 8.0, 6.6, 6.2, 9.5
+_RUN_ON, _TWO_SLIPS = 4.5, 9.0
+#: The first letter is seldom the wrong one, and least of all another key.
+_FIRST, _FIRST_KEY = 2.0, 3.5
+#: What it costs to say a word that is a word was a slip, on top of the slip; and one the notebook or the app writes.
+_REAL, _HELD = 0.5, 2.5
+#: How much of what the other word gains by being common is taken off again: most for a long word, which a slip seldom
+#: makes out of another, and for one hardly anybody writes ("cowl", "fete"), which nobody writes by chance.
+_SHARE, _SHARE_RARE = 0.4, 1.0
+#: And more when it changes the first letter: "do" is not "to", "save" is not "have".
+_REAL_FIRST = 1.5
+#: What it costs to leave a word that is none as it is, and each letter of it: a long run of letters is not two
+#: words by chance. A word only a word list has ("ad", "lates") is between the two.
+_UNREAD, _A_LETTER, _HARDLY = 7.0, 1.0, 4.0
+#: How far ahead a reading must be of the next one to be taken without offering the other; how far for a word of one,
+#: two or three letters that is not two of them swapped, which is near many words; and what is a tie.
+_ALONE, _SURE, _TIE = 4.0, (0.0, 2.5, 2.5, 1.5), 2.0
+#: How much smaller a slip has to be to settle a tie.
+_SMALLER = 1.5
+#: The same for a word that is a word: it stands unless the other reading is ahead of it.
+_AHEAD = 0.6
+#: A word this common is anybody's: that a note uses it does not make it the notebook's own.
+_ANYBODYS, _EVERYWHERE = 500.0, 40_000.0
+_OWN_COUNT, _TITLE_COUNT = 200.0, 2000.0
+#: A pair missing from the table was written fewer times than this.
+_UNSEEN, _RARE_FROM = 16.0, 40.0
+#: Words written before a plural and after one, and what a noun that is not one costs there ("how many documenta",
+#: "which modesl are").
+_MANY = frozenset(("many", "few", "these", "those", "several", "both"))
+_OF_MANY = frozenset(("are", "were"))
+_ONE_OF_MANY = 3.5
+_SMALL_HALVES = frozenset(("a", "i"))
+#: A line longer than this is a passage, not a question typed in a hurry: its words are read one at a time.
+MAX_WORDS = 40
+
+
+class Change(NamedTuple):
+    """The word at `at`, as typed, what it was read as, and the other reading when the two were close."""
+
+    at: int
+    typed: str
+    read: str
+    other: str | None
+
+
+@lru_cache(maxsize=4096)
+def _after(word: str) -> dict[str, float]:
+    """How often each word is written straight after `word` ("" for how often it is written at all)."""
+    row = table("word_pairs.json")["after"].get(word, "")
+    return {w: 2.0 ** _LEVELS[group[0]] for group in row.split(";") if group for w in group[2:].split(" ")}
+
+
+@lru_cache(maxsize=1)
+def _total() -> float:
+    return sum(_after("").values())
+
+
+class _Notebook(NamedTuple):
+    """The words that are the person's own, for one line."""
+
+    words: frozenset
+    titles: dict
+    pairs: frozenset
+
+    def holds(self, word: str) -> bool:
+        return word in self.words or word in self.titles
+
+    def count(self, word: str) -> float:
+        if self.titles.get(word, 0.0) >= 1.0:
+            return _TITLE_COUNT
+        return _OWN_COUNT if self.holds(word) else 0.0
+
+
+def _notebook(known) -> _Notebook:  # noqa: ANN001
+    ctx = typo_context.CTX.get()
+    held = own_words.current()
+    words = known if isinstance(known, frozenset) else frozenset(known)
+    return _Notebook(words | held if held else words, ctx.own if ctx else {}, ctx.pairs if ctx else frozenset())
+
+
+def _standing(word: str, book: _Notebook) -> float | None:
+    """What it costs to leave `word` as typed: None when nothing else is meant (a name, a unit, the notebook's own
+    word), 0 for a word people write, more for one only a list has, most for none."""
+    common = _after("").get(word, 0.0)
+    if word in _names() or (common < _ANYBODYS and book.holds(word)):
+        return None
+    if common or book.holds(word):
+        return 0.0
+    if len(word) > 3 and word in spelling._recognised():
+        return _UNREAD if _run_together(word) else 0.0
+    listed = word in spelling.short_english() or word in spelling.KNOWN_SHORT or spelling.is_word(word)
+    return _HARDLY if listed else _UNREAD + _A_LETTER * len(word)
+
+
+def one_slip(typed: str, read: str) -> bool:
+    """Whether `read` is `typed` with one slip put right."""
+    return any(made == read for made, _ in _one_slip(typed))
+
+
+def written(word: str) -> bool:
+    """Whether people write `word` at all."""
+    return word in _after("")
+
+
+@lru_cache(maxsize=1024)
+def _run_together(word: str) -> bool:
+    """A command of the app's that is two words anywhere else ("thisweek")."""
+    return any(_after("").get(word[:i], 0.0) > _EVERYWHERE and _after(word[:i]).get(word[i:], 0.0) > _ANYBODYS for i in range(2, len(word) - 2))
+
+
+def _count(word: str, book: _Notebook) -> float:
+    if word == _END:
+        return _after("")[_START]
+    return _after("").get(word, 0.0) + book.count(word) + 0.5
+
+
+@lru_cache(maxsize=4096)
+def _unlisted(word: str) -> float:
+    """The share of what is written after `word` that the table's row leaves out."""
+    count = _after("").get(word, 0.0)
+    return 1.0 if not count else min(1.0, max(0.05, 1.0 - sum(_after(word).values()) / count))
+
+
+def _likely(before: str, word: str, book: _Notebook) -> float:
+    """The log chance of `word` straight after `before`."""
+    every = _after("")
+    count = every.get(before, 0.0) + book.count(before)
+    beside = _after(before).get(word, 0.0) + (40.0 if (before, word) in book.pairs else 0.0)
+    if beside:
+        return math.log(beside / (count + 50.0))
+    alone = _unlisted(before) * _count(word, book) / _total()
+    expected = alone * (count + 50.0)
+    #: Missing from the table though both words are common: hardly anybody writes it.
+    if expected > _UNSEEN:
+        alone = _UNSEEN / (1.0 + expected / _RARE_FROM) / (count + 50.0)
+    one_of_many = (before in _MANY and not word.endswith("s")) or (word in _OF_MANY and not before.endswith("s") and before + "s" in every)
+    return math.log(alone) - (_ONE_OF_MANY if one_of_many else 0.0)
+
+
+def _gap(word: str, i: int) -> float:
+    """What it costs to have left out, or added, the letter at `i` of `word`."""
+    if i and word[i] == word[i - 1]:
+        return _DOUBLED
+    return _DROPPED + (_FIRST if i == 0 else 0.0) + (0.0 if word[i] in "aeiou'" else 0.3)
+
+
+@lru_cache(maxsize=8192)
+def _one_slip(word: str) -> tuple[tuple[str, float], ...]:
+    """Every string one slip from `word`, with what that slip costs; most are no word."""
+    out: dict[str, float] = {}
+
+    def add(made: str, cost: float) -> None:
+        if made and made != word and cost < out.get(made, 99.0):
+            out[made] = cost
+
+    n = len(word)
+    for i in range(n):
+        first = _FIRST_KEY if i == 0 else 0.0
+        if i + 1 < n:
+            add(word[:i] + word[i + 1] + word[i] + word[i + 2:], _SWAP)
+        add(word[:i] + word[i + 1:], _gap(word, i) + _EXTRA - _DROPPED)
+        for c in "abcdefghijklmnopqrstuvwxyz":
+            if c != word[i]:
+                add(word[:i] + c + word[i + 1:], {0.5: _NEXT_KEY, 0.6: _SOUND}.get(spelling._sub_cost(word[i], c), _letter_for(word, i, c)) + first)
+    for i in range(n + 1):
+        for c in "abcdefghijklmnopqrstuvwxyz'":
+            made = word[:i] + c + word[i:]
+            add(made, _gap(made, i))
+    return tuple(out.items())
+
+
+def _letter_for(word: str, i: int, c: str) -> float:
+    """What it costs to have written the letter at `i` for `c`: less for one vowel of two ("weak", "week")."""
+    vowels = "aeiou"
+    beside = word[max(0, i - 1):i] + word[i + 1:i + 2]
+    return _SOUND if word[i] in vowels and c in vowels and any(v in vowels for v in beside) else _OTHER
+
+
+def _of_the_app(word: str) -> bool:
+    """A word the app's own help uses that is seldom written elsewhere ("ocr", "nodes")."""
+    return _after("").get(word, 0.0) < _ANYBODYS and spelling._app_counts().get(word, 0) > 1
+
+
+def _slips(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
+    """The words one slip from `word`."""
+    every, listed = _after(""), spelling._recognised()
+    return [((made,), cost) for made, cost in _one_slip(word) if made in every or (len(made) > 2 and (book.holds(made) or _of_the_app(made))) or (len(made) > 3 and made in listed)]
+
+
+def _named(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
+    """The notebook's own words, the days and the months one slip from a word typed with a capital, which is a name:
+    only by a slip past its first letter, and never one that is a name or a word as it stands."""
+    if len(word) < 4 or word in _names() or not _standing(word, book):
+        return []
+    return _name_and(word, book) + [((made,), cost) for made, cost in _one_slip(word) if made[0] == word[0] and (made in _calendar() or (len(word) > 4 and book.holds(made)))]
+
+
+@lru_cache(maxsize=1)
+def _calendar() -> frozenset:
+    """The days and the months: the names that everybody's lines hold."""
+    return frozenset(w.lower() for w in (*calendar.day_name, *calendar.month_name, "today", "tomorrow", "tonight", "yesterday") if w)
+
+
+def _joined(core: str, before: str, book: _Notebook) -> tuple[str, str] | None:
+    """The two words of one with a capital inside, when the space was missed: "doI", "Iwant", "theLisbon". Any
+    other is a name or code ("iPhone", "camelCase")."""
+    at = next((i for i, c in enumerate(core) if i and c.isupper()), 1)
+    a, b = core[:at].lower(), core[at:].lower()
+    if core[0] == "I" and at == 1:
+        meant = b in _after("i") or (before in _ASKS and b in _after(""))
+        return (a, b) if len(b) > 1 and meant and core.lower() not in _after("") else None
+    if core[at:] == "I":
+        return (a, b) if len(a) > 1 and core[:at].islower() else None
+    common = _after("").get(a, 0.0) > _EVERYWHERE and core[at + 1:].islower()
+    return (a, b) if common and (book.holds(b) or b in _names() or b in _calendar()) else None
+
+
+@lru_cache(maxsize=1)
+def _names() -> frozenset:
+    """Words nearly always written with a capital."""
+    return frozenset(table("word_pairs.json")["names"].split(" "))
+
+
+def _halves(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
+    """`word` as two words with the space missed."""
+    every, listed = _after(""), spelling._recognised()
+
+    def good(part: str) -> bool:
+        return part in _SMALL_HALVES or (len(part) > 1 and part in every) or (len(part) > 2 and (book.holds(part) or part in listed))
+
+    def runs(a: str, b: str) -> bool:
+        """Something says they are two: "tailscale" and "wishlist" are written as one."""
+        return any(every.get(w, 0.0) > _EVERYWHERE or w in _calendar() for w in (a, b)) or b in _after(a) or (a, b) in book.pairs or (book.holds(a) and book.holds(b))
+
+    return [((a, b), _RUN_ON) for a, b in ((word[:i], word[i:]) for i in range(1, len(word))) if good(a) and good(b) and runs(a, b)]
+
+
+def _name_and(word: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
+    """A name of the notebook's run into the small word after it ("Priyaat 5pm")."""
+    cuts = ((word[:i], word[i:]) for i in range(3, len(word) - 1))
+    return [((a, b), _RUN_ON) for a, b in cuts if ((book.holds(a) and _after("").get(a, 0.0) < _ANYBODYS) or a in _calendar()) and (_after("").get(b, 0.0) > _EVERYWHERE or b in _calendar())]
+
+
+def _readings(word: str, book: _Notebook, before: str, after: str, few: bool) -> list[tuple[tuple[str, ...], float]]:
+    """What a typed word may have been, with what each costs; as typed comes first. In a line of a `few`
+    words nothing around a word that is one says it was a slip ("hat stand")."""
+    stands = _standing(word, book)
+    #: After a figure a short run of letters is a unit ("500 g in oz", "3 pm"). A word with cues of
+    #: its own ("form", "from") is `typo_context`'s to read.
+    if stands is None or len(word) < 2 or word in typo_context.CONFUSIONS or (before == _FIGURE and len(word) < 4 and word not in _after(_FIGURE)):
+        return [((word,), 0.0)]
+    if stands > _HARDLY:
+        if spelling._y_to_i(word) or spelling._fixed_phrase(word, after):
+            return [((word,), 0.0)]  # a rule of the speller's own reads it
+        found = _slips(word, book) + (_halves(word, book) if len(word) > 2 else [])
+        if not found and len(word) > 5 and (read := spelling.fix(word, before=before, after=after, known=book.words)):
+            found = [(tuple(read[0].split(" ")), _TWO_SLIPS)]
+        return [((word,), stands), *found]
+    if stands and any(cost == _SWAP and made in spelling.KNOWN_SHORT for made, cost in _one_slip(word)):
+        return [((word,), 0.0)]  # "cor" for "ocr", a short form no sentence has: the speller's to read
+    if (few and not stands) or (_likely_beside(before, word, book) and _likely_beside(word, after, book)):
+        return [((word,), 0.0)]
+    #: A word that is a word is not a slip for being rarer than another ("router", "route"): only for standing where
+    #: it is never written, so what the other gains by being common is taken off again, or most of it.
+    extra = _HELD if book.holds(word) or _of_the_app(word) else 0.0 if stands else _REAL
+    share = _SHARE if stands or (len(word) < 5 and word in _after("")) else _SHARE_RARE
+    mine = math.log(_count(word, book))
+    return [((word,), 0.0), *((r, c + extra + (0.0 if r[0][0] == word[0] else _REAL_FIRST) + share * max(0.0, math.log(_count(r[0], book)) - mine)) for r, c in _slips(word, book) if not _akin(word, r[0]))]
+
+
+_ENDINGS = frozenset(("", "s", "'s", "d", "ed", "r", "er", "es", "y", "ly", "n", "en"))
+
+
+def _akin(a: str, b: str) -> bool:
+    """Two forms of one word ("store", "stored"; "harbour", "harbor"): the one typed was meant."""
+    if variants.canonical(a) == variants.canonical(b):
+        return True
+    stem = len(os.path.commonprefix((a, b)))
+    return stem > 2 and all(w[stem:] in _ENDINGS for w in (a, b))
+
+
+def _likely_beside(a: str, b: str, book: _Notebook) -> bool:
+    """Whether `b` is written after `a` about as often as anywhere: "a not" is a pair, though hardly ever meant."""
+    if (a, b) in book.pairs:
+        return True
+    beside = _after(a).get(b, 0.0)
+    return beside * _total() * 2.0 >= _after("").get(a, 0.0) * _after("").get(b, 0.0) > 0.0
+
+
+def _plain(token: str) -> str:
+    return "<num>" if token[:1].isdigit() else token.lower().replace("’", "'")
+
+
+def _ways(tokens: list[str], cores: list[str], book: _Notebook, slang) -> list[list[tuple[tuple[str, ...], float]]]:
+    """For each token, its readings: one only for what must stand."""
+    plain = [_plain(c) for c in cores]
+    said = [w in slang and not book.holds(w) for w in plain]
+    #: A word the caller spells out itself ("pls", "wehn") is left to it, and read here as what it stands for.
+    plain = [slang[w] if s and " " not in slang[w] else w for w, s in zip(plain, said, strict=True)]
+    out = []
+    for i, core in enumerate(cores):
+        before = plain[i - 1] if i and tokens[i - 1] == cores[i - 1] else _START
+        after = plain[i + 1] if i + 1 < len(plain) and tokens[i] == core else _END
+        typed = ((plain[i],), 0.0)
+        if said[i] or not core.isalpha() or (len(core) > 1 and core.isupper()):
+            out.append([typed])  # a figure, code and capitals are what they are
+        elif two := _joined(core, before, book):
+            out.append([(typed[0], _UNREAD), (two, 0.0)])
+        elif not core[1:].islower() and len(core) > 1:
+            out.append([typed])
+        elif i and core[0].isupper():
+            named = _named(plain[i], book)
+            out.append([(typed[0], _UNREAD + len(core) if named else 0.0), *named])
+        else:
+            found = _readings(plain[i], book, before, after, len(cores) < 3)
+            #: "Cristopher called": a name nobody lists is not respelt as one a list has.
+            out.append(found if core.islower() else [r for r in found if r is found[0] or r[0][0] in _after("")])
+    return out
+
+
+def read(tokens: list[str], known=frozenset(), slang=MappingProxyType({})) -> list[Change]:  # noqa: ANN001
+    """The words of `tokens` (a line cut at its spaces) that were slips, and what each was. `slang` are the words the
+    caller spells out itself, each with what it stands for."""
+    if not 1 < len(tokens) <= MAX_WORDS:
+        return []
+    book = _notebook(known)
+    cores = [t.rstrip(_PUNCTUATION) for t in tokens]
+    ways = _ways(tokens, cores, book, slang)
+    if all(len(w) == 1 for w in ways):
+        return []
+    ends = [t != c or i + 1 == len(cores) for i, (t, c) in enumerate(zip(tokens, cores, strict=True))]
+    _asked_of_a_thing(cores, ways)
+    return _changes(cores, ends, ways, book)
+
+
+_ASKS = frozenset(("do", "can", "could", "should", "would", "did"))
+_A_THING = frozenset(("a", "an", "the", "my", "this", "that", "these", "those", "your", "all", "it", "them"))
+
+
+def _asked_of_a_thing(cores: list[str], ways: list) -> None:
+    """"Who do I change the theme" has its thing already, so it asks how: the swap costs what it costs a word that
+    is none. "Who do I call" and "who do I send the card to" ask for a person."""
+    said = [c.lower() for c in cores]
+    for i in range(len(said) - 4):
+        asked = said[i] == "who" and said[i + 1] in _ASKS and said[i + 2] in ("i", "you", "we") and said[i + 4] in _A_THING
+        if asked and said[-1] not in ("to", "for", "with", "from", "about", "by"):
+            ways[i] = [(("who",), _UNREAD), (("how",), _SWAP)]
+
+
+def _best(cores: list[str], ends: list[bool], ways: list, book: _Notebook) -> tuple[float, tuple]:
+    """The likeliest reading of the line and its score (Viterbi over the words' readings, each word against the one
+    before)."""
+    held: dict[str, tuple[float, tuple]] = {_START: (0.0, ())}
+    for i, readings in enumerate(ways):
+        now: dict[str, tuple[float, tuple]] = {}
+        for n, (words, cost) in enumerate(readings):
+            inner = sum(_likely(a, b, book) for a, b in zip(words, words[1:], strict=False)) - cost
+            close = _likely(words[-1], _END, book) if ends[i] else 0.0
+            key = _START if ends[i] else words[-1]
+            for last, (score, path) in held.items():
+                total = score + _likely(last, words[0], book) + inner + close
+                if key not in now or total > now[key][0]:
+                    now[key] = (total, (*path, n))
+        held = now
+    return max(held.values(), key=lambda v: v[0])
+
+
+def _changes(cores: list[str], ends: list[bool], ways: list, book: _Notebook) -> list[Change]:
+    _, best = _best(cores, ends, ways, book)
+    out = []
+    for i, n in enumerate(best):
+        if n and (read := _settled(i, cores, ends, ways, book)):
+            taken, other = (_as_cased(cores[i], ways[i][k][0]) if k else None for k in read)
+            out.append(Change(i, cores[i], taken, other))
+    return out
+
+
+def _settled(i: int, cores: list[str], ends: list[bool], ways: list, book: _Notebook) -> tuple[int, int] | None:
+    """Which reading of the word at `i` is taken, and the next one when it is close (0 for none); None when the word
+    is left as typed. The line is read again without each reading found: what it says then is the next."""
+    left, found = list(ways[i]), []
+    while len(found) < 4:
+        score, path = _best(cores, ends, [*ways[:i], left, *ways[i + 1:]], book)
+        if found and found[0][0] - score >= _ALONE:
+            break
+        found.append((score, path[i]))
+        left[path[i]] = (left[path[i]][0], 99.0)
+    top, best = found[0]
+    #: Several about as good: the one plainly the smaller slip, or else the speller's rules for a tie.
+    taken = min((n for score, n in found if n and top - score < _TIE), key=lambda n: ways[i][n][1])
+    tied = sum(1 for score, n in found if n and top - score < _TIE) > 1 and len(ways[i][best][0]) == 1
+    if ways[i][taken][1] > _SWAP and not _met(i, ways[i][taken][0], ways, book):
+        return None
+    if tied and (len(cores[i]) < 3 or (taken != best and ways[i][best][1] - ways[i][taken][1] < _SMALLER)):
+        return None
+    second = next((n for _, n in found if n != taken), 0)
+    behind = top - next((score for score, n in found if n == second and found[1:]), top - _ALONE)
+    if behind < _needed(cores[i], ways[i], taken, second):
+        return None
+    return taken, second
+
+
+def _met(i: int, words: tuple[str, ...], ways: list, book: _Notebook) -> bool:
+    """Whether what a word is read as is ever written beside a word next to it, as typed or as read. A word nobody
+    lists that only looks like another ("git rebase", "mirin") is left as typed, unless two letters are swapped."""
+    before = [r[-1] for r, _ in ways[i - 1]] if i else [_START]
+    after = [r[0] for r, _ in ways[i + 1]] if i + 1 < len(ways) else [_END]
+    pairs = [*((b, words[0]) for b in before), *((words[-1], a) for a in after)]
+    return len(words) > 1 or any(b in _after(a) or (a, b) in book.pairs for a, b in pairs)
+
+
+def _needed(typed: str, readings: list, taken: int, second: int) -> float:
+    """How far ahead of the `second` reading the one taken has to be: a word stands unless another is ahead of it,
+    and a very short one that is not two letters swapped is near many."""
+    if not second:
+        return _AHEAD
+    return _SURE[len(typed)] if len(typed) < 4 and readings[taken][1] > _DOUBLED else 0.0
+
+
+def _as_cased(typed: str, words: tuple[str, ...]) -> str:
+    if len(words) == 2 and typed.lower() == "".join(words):
+        at = len(words[0])  # each half as it was typed: "theLisbon" is "the Lisbon"
+        return f"{typed[:at]} {typed[at:]}" if words[1] != "i" else f"{typed[:at]} I"
+    said = " ".join("I" if w == "i" and len(words) > 1 else w for w in words)
+    return said[0].upper() + said[1:] if typed[0].isupper() else said
