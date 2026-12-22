@@ -3505,8 +3505,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nightKindWords` | frontend/js/dash-night.js:4 |
 | `nightRunSummary` | frontend/js/dash-night.js:9 |
 | `renderForgottenConnection` | frontend/js/dash-night.js:198 |
-| `renderNightCard` | frontend/js/dash-night.js:265 |
-| `renderNightWidget` | frontend/js/dash-night.js:226 |
+| `renderNightCard` | frontend/js/dash-night.js:259 |
+| `renderNightWidget` | frontend/js/dash-night.js:221 |
 
 ### frontend/js/dash-orphans.js (1)
 
