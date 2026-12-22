@@ -57,6 +57,7 @@ function docFillBlankTitle() { return false; }
 let docSaveFailedSaid = false;
 function docSetStatusText(node, t) { node.textContent = t; }
 function toast() {}
+toast.over = () => {};
 function docRunAfterSave() {}
 function docMaxChars() { return 1e9; } // the type's own limit (documents-file-kind.js, L-documents-291)
 function docEolApply(t) { return t; } // the file's own line ending (documents-cm-load.js): these texts have plain line feeds

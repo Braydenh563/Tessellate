@@ -1200,7 +1200,7 @@ toast.importCut = function (document_) {
 //: six seconds). An error keeps 9 s; a kept toast (the server-down banner) none.
 const TOAST_LIFE_MS = 6000;
 
-function toast(message, isError = false, { exempt = false, retry, action = retry && ["Try again", retry] } = {}) {
+function toast(message, isError = false, { exempt = false, about, retry, action = retry && ["Try again", retry] } = {}) {
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
   if (isError === "info" || (isError === true && [...toast.refused].some((m) => String(message).includes(m)))) {
@@ -1256,6 +1256,7 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   const timer = setTimeout(() => dismissToast(note), life);
   toastMark(note, key, { act: action?.[1] || null, life, text: String(message) });
   note.info = isError === "";
+  note.about = about;
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
   //: A tap on the words dismisses it, the way a phone's own banners go
@@ -1270,6 +1271,10 @@ function toast(message, isError = false, { exempt = false, retry, action = retry
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+//: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
+toast.over = (about) => {
+  for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);
+};
 toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
 //: A fault leads with its glyph, so it is not told apart by a coloured edge alone.
 toast.words = (el, message, isError) => (isError ? setLabel(el, `ph:warning-circle ${message}`) : (el.textContent = message));
@@ -1373,6 +1378,7 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   note.append(text, toastActions(...buttons), toastCloseButton(note, note.toastTimer));
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
   note.toastKept = true;
+  note.about = opts.about;
   toastStack(box, () => box.appendChild(note));
   return note;
 }

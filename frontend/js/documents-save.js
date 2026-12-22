@@ -91,7 +91,7 @@
   let docSaveFailedSaid = false;
   //: A refusal (4xx, the over-limit 422 among them) would be refused again, so the toast offers no retry (L-documents-2129).
   function docSaveRetryOption(error) {
-    return error.status >= 400 && error.status < 500 ? undefined : { action: ["Try again", () => saveDocument({ silent: false })] };
+    return { about: "doc-save", ...(error.status >= 400 && error.status < 500 ? {} : { action: ["Try again", () => saveDocument({ silent: false })] }) };
   }
   async function docSaveOnce(silent) {
     clearTimeout(docSaveTimer);
@@ -131,6 +131,7 @@
       renderDocList();
       if (currentDoc?.id !== savingId) return;
       currentDoc = saved;
+      toast.over("doc-save");
       //: Typed during the request: still dirty (D2).
       if ((docDirty = docEditSeq !== seqAtStart)) {
         keepDocEditLocally();
