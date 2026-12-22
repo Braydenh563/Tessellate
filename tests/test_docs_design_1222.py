@@ -135,3 +135,20 @@ def test_the_empty_outline_speaks_of_the_file_it_is_in():
     assert "renderDocOutline.emptyWords" in commands
     words = commands.split("renderDocOutline.emptyWords = ", 1)[1][:400]
     assert "previewable" in words and "Headings you write" in words
+
+
+def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws_them():
+    assert re.search(r"#tab-documents:has\(#doc-panes\.reading\) :is\([^{]*#doc-toolbar\) \{\s*display: none", LAZY)
+    assert re.search(r"#doc-preview > :is\(ul, ol\) \{\s*padding-inline-start: var\(--space-8\)", LAZY)
+
+
+def test_the_open_tab_is_in_sight():
+    """The third tab on a phone was past the strip's edge."""
+    render = _js("documents-tabs.js").split("function docTabsRender(", 1)[1].split("\n  }\n", 1)[0]
+    assert "scrollIntoView" in render and "requestAnimationFrame" in render
+
+
+def test_a_narrow_status_bar_drops_whole_facts():
+    code = _js("documents-scroll-status.js").split("function renderDocCodeCounts(", 1)[1].split("\n  }\n", 1)[0]
+    assert '"doc-count-more"' in code
+    assert re.search(r"max-width: 819\.98px\) \{\s*#doc-counts > :is\(\.doc-count-chars, \.doc-count-more\) \{\s*display: none", LAZY)

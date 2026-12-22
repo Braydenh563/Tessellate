@@ -18757,8 +18757,18 @@ input[type="color"].wb-mixed {
 }
 /* What only an open editor can use is not offered in Read: both pressed and did
    nothing there. */
-#tab-documents:has(#doc-panes.reading) :is(#doc-format-show, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"]) {
+#tab-documents:has(#doc-panes.reading) :is(#doc-format-show, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar) {
   display: none;
+}
+
+/* A list starts where the editor draws it (--space-8 in from the text's edge, a box on the edge
+   itself), so Edit and Read do not move the words sideways: they were 40px in. */
+#doc-preview > :is(ul, ol) {
+  padding-inline-start: var(--space-8);
+}
+
+#doc-preview > ul > .md-task {
+  margin-inline-start: calc(-1 * var(--space-8));
 }
 /* The same fold for a narrow dock in a wide window (INBOX 1717, 200 % zoom): the
    dock's own width decides, not the window's. A code document's tools were 476px of
@@ -19415,25 +19425,21 @@ input[type="color"].wb-mixed {
 .doc-crumbs.is-top {
   visibility: hidden;
 }
-.doc-trail-row > .doc-tabs-row {
-  flex: 1 1 0;
-}
 .doc-trail-row > .doc-crumbs {
   flex: 0 1 auto;
   max-width: 45%;
-}
-.doc-tabs-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-  min-width: 0;
 }
 /* The hairline is the row's, so it runs the card's width with the heading trail there or not. */
 .doc-trail-row:has(> .doc-tabs-row:not(.hidden)) {
   box-shadow: inset 0 -1px 0 var(--border);
 }
-
+.doc-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 0;
+  min-width: 0;
+}
 .doc-tabs-row > #doc-tabs.tabs-line {
   box-shadow: none;
 }
