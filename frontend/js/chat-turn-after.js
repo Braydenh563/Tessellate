@@ -5,9 +5,9 @@
 
   //: A turn stopped before its first word offers the next step: ask again, or
   //: edit the question, which goes back in the box if the box is empty (L-chat-517).
-  function stoppedNextSteps({ bubble, question }) {
+  function stoppedNextSteps({ bubble, question, viewing }) {
     const input = $("chat-input");
-    if (input && !input.value.trim()) input.value = question;
+    if (viewing() && input && !input.value.trim()) input.value = question;
     const edit = () => { input.value = question; restoreFocusTo(input); };
     (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
       chatMessageActions([
@@ -170,9 +170,7 @@
         sentences: t.groundingSentences,
         composed: Boolean(t.meta?.composed),
       });
-      //: The page this turn went out to read, for a spoken ask about that page
-      //: (`webFollowUp`, web-clip.js).
-      chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
+      Kit.chatSendTurn.stage.pageRead(t, turnSources);
       if (t.groundingSentences?.length) {
         addInlineCitations(
           bubble.querySelectorAll(".bubble-answer"),
@@ -357,6 +355,11 @@
       if (t.checkpointed) return Kit.chatSendTurn.stage.persist(t);
       t.bubble.dataset.unsaved = "1";
     },
+    //: The page this turn went out to read, for a spoken ask about that page
+    //: (`webFollowUp`, web-clip.js).
+    pageRead(t, turnSources) {
+      if (t.viewing()) chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
+    },
     // The turn as the open conversation keeps it, and as the next question's history sends it.
     record: (t) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(t.turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
     //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
@@ -380,7 +383,7 @@
       }
 
       // Regenerate replaces the last turn; a normal send appends a new one.
-      chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
+      if (viewing()) chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
       const turnRecord = Kit.chatSendTurn.stage.record(t);
       if (opts.replaceLast && convRef.turns.length) convRef.turns[convRef.turns.length - 1] = turnRecord;
       else convRef.turns.push(turnRecord);

@@ -995,15 +995,17 @@ function releaseChatComposer({ announce = true } = {}) {
     attachedDocuments = attachedDocuments.filter((d) => !d.file);
     renderDocumentAttachments();
   }
+  //: So is what a typed "yes" would answer, and what the status line says (a failure stood red under the next chat).
+  if (window.chatHistoryToSend) Object.assign(chatHistoryToSend, { heldOffer: "", ran: null });
+  const status = $("chat-status");
+  status.textContent = "";
+  status.classList.remove("error");
   if (!chatController || !chatStreaming) return;
   $("chat-messages").removeAttribute("aria-busy"); // this transcript is no longer the one streaming
   const input = $("chat-input");
   input.disabled = false;
   show("chat-send");
   hide("chat-stop");
-  const status = $("chat-status");
-  status.textContent = "";
-  status.classList.remove("error");
   // The timer belongs to the composer, which has just been handed back to a
   // different conversation: leaving it ticking would time this chat's turn
   // against the next chat's empty box.

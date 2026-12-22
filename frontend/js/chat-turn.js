@@ -318,6 +318,7 @@
       const viewing = () => chatConv === convRef;
 
       chatSendTurn.stage.goLive({ opts, question, userBubble, bubble, controller, convRef });
+      t.status = chatSendTurn.stage.ownStatus(status, viewing);
 
       // --- checkpointing a long turn --------------------------------------------
       // A row for this turn already exists, so the save at the end has to update
@@ -366,6 +367,13 @@
       };
       chatQueue.live.set(convRef, chatStreaming);
     },
+    //: The status line belongs to the chat on screen: a turn answering another one writes nothing there ("The model is
+    //: writing…" stood under a new, empty chat for good).
+    ownStatus: (status, viewing) => ({
+      classList: status.classList,
+      get textContent() { return status.textContent; },
+      set textContent(words) { if (viewing()) status.textContent = words; },
+    }),
     // What was typed, joined with the selection and cited page, for the model only.
     async ask(preset, opts, input) {
       const typed = chatTidyTyped((preset ?? input.value).trim());
