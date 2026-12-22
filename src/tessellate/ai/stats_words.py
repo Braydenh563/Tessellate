@@ -189,6 +189,8 @@ WRITING = lazy_compile(r"\b(?:writ(?:e|es|ing|ten)|wrote|jot(?:ted)?|typed?|not(
 #: "How many days until Christmas": the calendar's, not the notebook's.
 UNTIL = lazy_compile(r"\bhow (?:many (?:more )?(?:days?|weeks?|months?|years?|hours?|sleeps)|long|much time)(?: (?:is it|are there|are left|left|to go|do i have))? ?(?:until|till|til|to|before)\b"
     r"|\bhow many (?:days?|weeks?|months?|years?) (?:ago|between|from|apart)\b(?!.*\b(?:writ|wrote|note))")
+#: "How many words in "the quick brown fox"": of the words given, which Chat counts.
+QUOTED = lazy_compile(r"(?i)\b(?:words|letters|characters) (?:are )?(?:there )?in [\"“][^\"”]+ [^\"”]+[\"”]")
 #: "What is the best note about Lisbon": a judgement of what the notes say.
 OPINION = lazy_compile(r"\b(?:best|worst|greatest|nicest) (?:notes?|entry|entries|ideas?)\b")
 #: "How often do I go to the gym": a habit the notes tell of, dated by what they say, not by how many there are.

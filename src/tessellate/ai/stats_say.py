@@ -621,6 +621,8 @@ def _for_the_notes(ask: Ask, asked: str, said: Counted | None) -> bool:
         #: "Compare my notes on Lisbon and Porto" is of the notes; which is there more of, or June against July, is a count.
         counted = found and (found["more"] or found["fewer"] or len(ask.periods) > 1)
         return not (counted and (stats_words.THING.search(low) or stats_words.WRITING.search(low)))
+    if ask.narrows[0] != Narrow() and re.search(r"\bhow (?:often|frequently)\b", low):
+        return True  # "how often do I write about baking": Chat counts the notes titled or tagged so, with their days
     if ask.since:  # "how many days since the meeting with Priya": the day a note tells of, not the day of the note
         return not (stats_words.THING.search(low) or stats_words.WRITING.search(low) or re.search(r"\b(?:since|did) i\b", low))
     return ask.by in ("person", "place") and not (said and said.value)

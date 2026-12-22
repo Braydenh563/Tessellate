@@ -85,6 +85,8 @@ def asks_a_number(question: str) -> bool:
 def read(question: str, book: Book, now: datetime, first_day: int = 0, before: Ask | None = None) -> Ask | Miss | None:
     """The question as an `Ask`; a `Miss` when it is about counts but not one this can answer; None when it is no
     question about counts at all."""
+    if w.QUOTED.search(question):
+        return None
     reader = _Reader(question, book, now, first_day, before)
     try:
         return reader.ask()

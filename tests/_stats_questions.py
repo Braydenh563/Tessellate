@@ -263,6 +263,7 @@ ASKED = [
     _q("how many notes have photos", len({note for _, note, _ in nb.PICTURES})),
     _q("how many notes with no pictures", refuse=True),
     _q("which do you mean", refuse=True),
+    _q('how many words in "the quick brown fox jumps"', refuse=True),
     _q("what is the best note about Lisbon", refuse=True),
     _q("how many days between 1 November and 25 December", refuse=True),
     _q("how many reminders do I have this week", sum(not r.done and "2026-10-12" <= r.due.date().isoformat() <= "2026-10-18" for r in nb.REMINDERS)),

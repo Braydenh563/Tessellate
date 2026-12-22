@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 327 | 1 | 7 | 17 | 328 |
-| all | 0 | 513 | 8 | 10 | 66 | 521 |
+| general | 0 | 328 | 1 | 7 | 17 | 329 |
+| all | 0 | 514 | 8 | 10 | 66 | 522 |
 
 ## Dispatch
 
@@ -457,6 +457,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4756** `general` open, S: Activity heat map on touch: cells are 12px at 390 and the first shade is close to the empty one (Dashboard and Statistics draw the same grid); a tap lands on the day, but it is small to aim at. From w-stats-1222.
 - [ ] **L-general-4757** `general` open, S: Chat's lists of notes (`tools._common._visible`) hold archived notes while its counts (`stat_answer._visible`) leave them out, so "list my work notes" can show more than "how many work notes" says. From w-stats-1222.
 - [ ] **L-general-4758** `general` open, S: Chat with no model: "what did I say about budget last week" with nothing on budget that week quotes a note of another subject; it should say there is none. From w-stats-1222.
+- [ ] **L-general-4759** `general` open, S: How often do I write about a word: the Statistics ask box averages the notes that mention it, Chat counts the notes titled or tagged so; pick one rule for both. From w-stats-1222. Evidence: tests/test_composer_slots_1029b.py; stats_say._for_the_notes
 
 ## Owner calls
 
