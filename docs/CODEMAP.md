@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32614, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -13028,10 +13028,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbCloneConnect` | frontend/js/whiteboard-place.js:239 |
 | `wbCloneNoteCard` | frontend/js/whiteboard-place.js:305 |
 | `wbCloneSource` | frontend/js/whiteboard-place.js:226 |
-| `wbCutSelection` | frontend/js/whiteboard-place.js:439 |
+| `wbCutSelection` | frontend/js/whiteboard-place.js:451 |
 | `wbDuplicateSelection` | frontend/js/whiteboard-place.js:421 |
 | `wbFreeCanvasRect` | frontend/js/whiteboard-place.js:59 |
-| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:472 |
+| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:484 |
 | `wbLayoutCloneGrips` | frontend/js/whiteboard-place.js:392 |
 | `wbNum` | frontend/js/whiteboard-place.js:95 |
 | `wbOnBoardCopy` | frontend/js/whiteboard-place.js:36 |
@@ -13039,7 +13039,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:340 |
 | `wbViewCentre` | frontend/js/whiteboard-place.js:102 |
 | `wbVisibleCanvasRect` | frontend/js/whiteboard-place.js:81 |
-| `wbWireContextMenu` | frontend/js/whiteboard-place.js:481 |
+| `wbWireContextMenu` | frontend/js/whiteboard-place.js:493 |
 
 ### frontend/js/whiteboard-pointer-more.js (2)
 
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32614)
+## Tests (32616)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40548,7 +40548,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_calc_widget_436.py | 12 |
 | tests/test_calculator_equations.py | 10 |
 | tests/test_callout_chip_note_box_1206.py | 2 |
-| tests/test_canvas_hunt_1222.py | 7 |
+| tests/test_canvas_hunt_1222.py | 9 |
 | tests/test_cap_cut_sentence_l953.py | 5 |
 | tests/test_capability_chips_l468.py | 1 |
 | tests/test_capability_model_facts_l790.py | 1 |

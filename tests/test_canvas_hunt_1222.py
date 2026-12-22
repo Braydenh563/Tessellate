@@ -122,3 +122,29 @@ def test_the_graph_menus_hand_the_focus_back_to_the_map() -> None:
     for file, label in (("graph-canvas-select.js", '"Map actions"'), ("graph-canvas-select.js", '"Note actions"'), ("graph-canvas-regions.js", "`Actions for")):
         call = (JS / file).read_text(encoding="utf-8").split(f"openMenuAtPoint(items, {label}")[1].split("\n")[0]
         assert 'document.getElementById("graph-box")' in call
+
+
+def test_a_duplicated_topic_keeps_its_words() -> None:
+    """The copy read `data.text`, which no topic has, so Ctrl+D made an empty box."""
+    got = _node(f"""
+    const window = {{}}, wbRecorded = (_name, run) => run, node = {{ id: 2, parent_id: 1, kind: "topic", data: {{ content: "Alpha", fill: "red", order: 5, collapsed: true }} }};
+    const wbMapIndex = () => ({{ byId: new Map([[1, {{}}], [2, node]]) }}), wbMapSiblingsOf = () => [node];
+    const wbMapCreateNode = async ({{ text }}) => ({{ id: 3, data: {{ content: text }} }});
+    const wbSaveObject = async () => {{}}, selectWbItem = () => {{}}, wbMapTidyBranch = async () => {{}}, renderWhiteboardNow = () => {{}};
+    {_function("whiteboard-map-record.js", "wbMapDuplicateTopic")}
+    wbMapDuplicateTopic(node).then((copy) => console.log(JSON.stringify(copy.data)));
+    """)
+    assert got == {"content": "Alpha", "fill": "red"}
+
+
+def test_several_topics_duplicate_as_topics_not_as_loose_roots() -> None:
+    got = _node(f"""
+    const calls = [], wbMultiSelection = new Set(["object:2", "object:3"]);
+    const wbMapMultiTopics = () => [{{ id: 2 }}, {{ id: 3 }}], wbRecordGesture = async (run) => {{ calls.push("one step"); await run(); }};
+    const wbMapDuplicateTopic = async (t) => {{ calls.push("copy " + t.id); return {{ id: t.id + 10 }}; }};
+    const clearWbSelection = () => wbMultiSelection.clear(), wbMultiKey = (kind, id) => `${{kind}}:${{id}}`;
+    const renderWhiteboardNow = () => {{}}, wbCopyableSelection = () => calls.push("loose copy");
+    {_function("whiteboard-place.js", "wbDuplicateSelection")}
+    wbDuplicateSelection().then(() => console.log(JSON.stringify({{ calls, selected: [...wbMultiSelection] }})));
+    """)
+    assert got == {"calls": ["one step", "copy 2", "copy 3"], "selected": ["object:12", "object:13"]}

@@ -618,7 +618,7 @@
     const index = wbMapIndex();
     const parentId = node.parent_id != null && index.byId.has(node.parent_id) ? node.parent_id : null;
     const created = await wbMapCreateNode({
-      parentId, kind: node.kind, text: node.data?.text ?? "", refId: node.data?.ref_id ?? null,
+      parentId, kind: node.kind, text: node.data?.content ?? "", refId: node.data?.ref_id ?? null,
     });
     if (!created) return null;
     const siblings = wbMapSiblingsOf(index, node);
@@ -627,7 +627,7 @@
     const look = { ...(node.data || {}) };
     delete look.collapsed;
     delete look.order;
-    created.data = { ...look, ...created.data, text: node.data?.text ?? "" };
+    created.data = { ...look, ...created.data };
     if (neighbour) created.data.order = wbMapKeyBetween(node, neighbour);
     await wbSaveObject(created);
     selectWbItem("object", created.id);
