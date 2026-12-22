@@ -31,8 +31,8 @@ _NEW = "a new note from text typed, heard, read or answered here, never from a r
 ALLOWED = {
     #: A map's note node (wbMapOpenNote.save): `before` and the box were filled by wbMapOpenNote.load's whole
     #: `/entries/{id}` read, and the box stays read-only until that read lands, so `after` is the whole note edited.
-    "whiteboard-map-notes.js:wbWriteNoteText": "its callers pass the box wbMapOpenNote.load filled from the whole note, or a history step's words",
-    "whiteboard-map-notes.js:wbSaveCardText": "the card editor reads a clipped note whole before it opens, and sends that text's hash",
+    "whiteboard-map-notes.js:wbPutNoteText": "the one save of a board's note text: wbWriteNoteText passes the box wbMapOpenNote.load filled from "
+    "the whole note or a history step's words, wbSaveCardText the card editor's text, read whole before it opens",
     #: Kept numbers' "Add today's": a new note of one line the backend worded; there is no body to read first.
     "kept-numbers.js:addForm": "POSTs a new note made of the one line /kept-numbers/line returned",
     #: The writers' own plumbing: what they store is checked at every caller.

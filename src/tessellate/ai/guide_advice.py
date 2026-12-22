@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from tessellate.core import shortcut_keys
+
 #: Asking for a recommendation rather than a place or a step: "should I",
 #: "best way", "tips", "advice", "good for", "how can I ... better".
 _CUE = (
@@ -139,7 +141,7 @@ ADVICE: tuple[Advice, ...] = (
     Advice(
         "find",
         _rx(r"\b(?:find(?:ing)?|search(?:ing)?|look(?:ing)? up)\b"),
-        "Use Find anything (Ctrl+P): it looks through every kind at once, by your words and by meaning, and "
+        "Use Find anything ({keys:findAnything}): it looks through every kind at once, by your words and by meaning, and "
         "tag:work or cat:work narrows it.",
         ("search",),
     ),
@@ -160,7 +162,7 @@ ADVICE: tuple[Advice, ...] = (
     Advice(
         "jot",
         _rx(r"\b(?:jot|capture|note (?:something|it|an idea) down|ideas? down|write (?:something|it) down)\b"),
-        "Use Quick note (Alt+N): a small box over whatever tab you are on, and Ctrl+Enter saves and files "
+        "Use Quick note ({keys:quickNote}): a small box over whatever tab you are on, and Ctrl+Enter saves and files "
         "the note while you stay where you were.",
         ("quick-note", "capture"),
     ),
@@ -195,7 +197,7 @@ FACTS: tuple[Advice, ...] = (
         "search-keys",
         _rx(r"\b(?:shortcut|hotkey|key(?:board)? (?:shortcut|combo)|keys?)\b.{0,30}\b(?:search|find)\w*"
             r"|\b(?:search|find)\w*\b.{0,20}\b(?:shortcut|hotkey)s?\b"),
-        "Ctrl+P opens Find anything, which searches notes, files, documents, chats and actions; Ctrl+F finds on "
+        "{keys:findAnything} opens Find anything, which searches notes, files, documents, chats and actions; {keys:find} finds on "
         "the page you are on, and / jumps to search (the chat box on Chat). On a Mac, Cmd works in place of Ctrl.",
         ("find-anything", "shortcuts"),
         plain=True,
@@ -224,7 +226,7 @@ def reply(question: str, by_id: dict[str, dict]) -> dict | None:
         if topic["badge"] not in badges:
             badges.append(topic["badge"])
     out = {
-        "content": advice.answer,
+        "content": shortcut_keys.fill(advice.answer),
         "badges": badges,
         "sources": [t["id"].replace("-", " ").capitalize() for t in topics],
     }

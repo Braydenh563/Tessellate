@@ -213,7 +213,7 @@ console.log(JSON.stringify(out));
 def test_following_an_answer_forgets_the_place_the_chat_was_left_at():
     """Asked from halfway up and left mid-answer, a chat reopened at the old place, the new answer out of sight."""
     source = with_pieces("chat-agent.js")
-    code = _between(source, "const CHAT_POSITIONS_KEY", "// Scroll to the bottom, unless")
+    code = _between(source, "const CHAT_POSITIONS_KEY", "//: No hold until the turn's own files")
     script = (
         """
 let kept = { 7: { top: 0, at: 1 } }, chatStreaming = {}, chatConv = { id: 7 };

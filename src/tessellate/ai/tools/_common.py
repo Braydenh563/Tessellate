@@ -10,6 +10,7 @@ land somewhere with no dependency back on any of them.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import contextlib
 import contextvars
 import json
@@ -84,6 +85,12 @@ def mark_outside() -> None:
     flag = _OUTSIDE.get()
     if flag is not None:
         flag[0] = True
+
+
+def mark_outside_documents(session: Session, ids: Iterable[int]) -> None:
+    """An imported document's title or words in a result taint the turn, as an imported note's do (SEC-02)."""
+    if any(manager.document_came_from_outside(session, i) for i in ids):
+        mark_outside()
 
 
 #: Whether the agent turn running this call had already read outside text, so a tool that records who

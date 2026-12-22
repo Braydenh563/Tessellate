@@ -5,6 +5,71 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Currency rates: Update rates gets the European Central Bank's daily rates when you press it, in Settings, Search and index, from Ctrl+K or asked in Chat ("update the exchange rates"). Rates you typed are kept, each answer names whose rate it used and its date, and Undo or Back to built-in rates takes it back. Nothing is fetched otherwise, or under the Offline lock.
 - Downloads: an address that starts on https is no longer followed to a plain http one.
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
+- Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
+- Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
+- Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.
+- Reminders: "golf at tomorrow 11am at the park" is kept as "Golf at the park", not "golf at at the park".
+- Files: the preview pane's Open and Copy text start in line with the file's name; their hover fill ran to the pane's edge.
+- Boards: an open menu in the top bar is drawn over the side strip and panels; the View menu's first column was covered by it.
+- Notes: the paper clip and list buttons on the closed quick note row do what they say on a real press; the row opened and moved the button away before the press landed.
+- Notes: a category's colour dot and name have even space on both sides of the badge.
+- Timeline table: "Open in editor" starts on the note's own edge, so its hover fill is no longer cut off by the panel.
+- Notes with one very long line (a pasted file) are named at once instead of after reading the whole line.
+- Code editor: a key pressed while the editor is still loading no longer raises an error behind the page.
+- Settings: a setting with a shortcut (Theme, Corner companion, Other devices) shows its keys beside its name; press them to change them.
+- Shortcuts: a shortcut can have no keys (Remove keys, or Backspace while setting it), and Back to default says so when another action has taken them.
+- Shortcuts: help, tooltips, toasts, menus and Tools and features say the keys you have set, not the ones the app came with, and change with them at once; on a Mac they read ⌘, ⌥ and ⇧.
+- Shortcuts: the keys that cannot be changed are one list, the same in Settings and the ? sheet; Settings had half of them.
+- Shortcuts: Tab leaves a shortcut you are changing instead of becoming it, and the focus stays on the row after you set, remove or reset its keys.
+- Command palette: Undo and Redo show their keys.
+- Atlas and the manual: help says the shortcuts you have set, finds a feature by your own keys, and leaves out keys you removed.
+- Help: a recording is saved every 2 seconds (it said 10), and Other devices no longer names a port that can differ.
+- Back to top rises off a small button, such as a note's More actions, once the scroll stops, and the companion moves off the new page's buttons sooner after a tab switch.
+- Library, Files: undoing a rating or a flag shows on the card even after the list has read again, and a file deleted meanwhile leaves the list.
+- Shortcuts: with Caps Lock on, Ctrl+Shift and a letter does what it says; in a document Ctrl+Shift+A opened the Agent and selected everything, and Ctrl+Shift+S saved instead of striking through.
+- Command palette: typing a command's own name puts the command first, above a note that says the same words.
+- Settings: two quick changes to one list, such as deleting a skill and adding another, are two undos; a slider's ticks are still one.
+- Notices: "Couldn't save" goes as soon as the save goes through, and so do the lasting ones: a reading's corrections, a new device answered in Settings, other devices turned back on, the greeting, the clock and a map's pins.
+- Documents, Read: a checkbox ticks its own line, by mouse, touch or Space, in lists, quotes, callouts and table cells; it is saved, and Ctrl+Z or Undo takes it back. A note's Read view, its card or page drawn whole, and a note opened in the Timeline tick the same way.
+- Documents: two windows on one document: a tick made in one lands on the words typed in the other instead of asking which to keep.
+- Documents, Read: headings fold, a double-click edits exactly there, a JavaScript, TypeScript, SQL or Python block has Run, and a date like 2026-12-30 opens its day or sets a reminder.
+- Code run: a script that prints from a timer prints before the run says Finished; a chain of timers was called finished at its first.
+- Documents: a long checklist item's second line starts under its words, not under its box, and the box stands level with the words.
+- Documents: Back to top comes after half a screen; in Read a list of under two screens could never reach the old mark. It works in full screen too.
+- Documents: opening one read past its first screen offers "Continue at" its heading; in Edit it says you are back where you were, with Go to top.
+- Notes: a list inside a callout on a note's card is drawn as text, not as a card of its own with a large box; a numbered item's box is a box, not brackets.
+- Documents: an archived or binned document can no longer be changed in Edit by a checkbox, a spelling fix or a table tool, to be saved when it came back.
+- Documents, Read: another document opens at its own top, not as far down as the last one was scrolled.
+- Documents: an archived document, or one binned in another window, is read-only and says so above the page, with Unarchive or Restore; words typed there were refused. An earlier version and a binned note say they are read-only.
+- Desktop companion: a fall meets the ground with the part that hits first, stays on it, and settles or gets up in one move the short way round; it hung up to 34 px over the ground for a second and could turn right over. Clicked in mid-fall it no longer stays in the air.
+- Companion in the app: thrown or dropped, it lands on the part that hits first, lies on the ground rather than in it, and gets up in one move the short way. It could sink 100 px under its line and turn right over on the floor; the forward roll after a hard landing is gone.
+- Companion in the app: thrown at the window's side beside a panel, it no longer hangs against the side for up to 12 seconds before it stands.
+- Companion: sitting on a note scrolled out of view, it is still there when you scroll back; a redraw of the list in between made it lose its card and fade to another place.
+- Opening the app: the launcher's splash, the loading window, the page's splash and the lock screen are one picture now, with the mark, the name and the bar in one place and one size. It wears the hue of your accent, light or dark as you chose, and the Tessellate mark's indigo until you pick one (the splash was flat grey, the loading window always near black).
+- Opening the app: the progress bar carries on from the splash; it ran backwards when the loading window took over.
+- Lock screen and first run: the title and field stand on the opening's ground with no card around them, and the mark keeps its colours and place from the splash on.
+- Opening the app: when a part of the app does not load, the page names it and offers "Try again" at once, to a screen reader too. It used to freeze, so the button could not be pressed.
+- First run and updates: a question no longer opens on top of a tour that started while it waited.
+- Welcome: the greeting says your name as soon as you give it; it waited for the next start.
+- Welcome: opens with the caret in the name field, holds "m" and every other shortcut until it closes, and then hands the keyboard to "Write a note" (it was 23 Tabs away).
+- Welcome: "Make a recovery key" is still offered after a reload, and asks for the password; it used to vanish.
+- Settings, About: Data folder says where your notes are on disk. Copy details leaves the path out.
+- Capture: a note nothing fits yet is saved with "no filed notes read like it yet", not a missing model.
+- Settings, Privacy: the model line no longer says your notes are being read when no model is there.
+- Lock screen: the wait after wrong passwords counts in seconds ("Unlock in 4 s").
+- Recovery key: Escape on its window no longer closes the welcome behind it, or loses the name typed there; the window has no minimise or move controls.
+- First steps: Enter on your name moves on to "Write a note" for the keyboard; it used to drop back to the top of the page.
+- Password prompt: Escape closes it from any of its controls, and "Forgot your password?" keeps Tab inside its card.
+- Welcome: fits a short window (420 px high) whole; it was cut off at the top.
+- Tour: the keyboard stays on the card while a page opens, and the button no longer promises two minutes for eleven parts.
+- First steps: one checklist of flat rows, each one line on a phone, instead of three boxes inside a box; the menu no longer drops to a line of its own.
+- Welcome: one sentence instead of five, since setup has just said the rest; what goes online is under "Where are my notes kept?".
+- Welcome: an answer is kept at once, so closing the window right after it no longer brings the welcome back.
+- Launcher's splash: a failed step no longer cuts "Stopped at step 4 of 6" short, and the reason may take two lines.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.
@@ -27,6 +92,33 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Chat names the pictures and files it left out when a message is full; the extra ones went without a word.
+- The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
+- Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.
+- Find anything: an uploaded PDF or video opens itself; it opened the Library with nothing in it picked out.
+- A picture or file pasted, dropped or picked into a note, card, quick note, chat box, document, board or reminder that is not saved yet is still there after a reload, a closed tab or a spell offline. It is kept on this device, locked with the notebook, until it is saved or removed.
+- A picture pasted into the note editor shows as the picture; it read as a line of Markdown until the note was saved.
+- Library, All lists the PDFs and videos you upload, with their menu, Delete and Undo; they were only under Files.
+- Uploading says where each file went ("under Images", "under Files") with Show when that list is not on screen. Create, Upload a file opens the list that has it, and the command palette has Upload a file.
+- Library: a picture or file pasted on the page is added, and a HEIC or TIFF picture is told to be saved as a JPEG or PNG first.
+- A picture put into a note you are saving as private is sealed as it arrives: it was readable on disk until the note was saved, and a picture over 1 MB passed through the system's temporary folder.
+- On a computer with SQLite 3.46.0 or older, deleting or editing notes no longer damages the search index, which made every backup fail its check. An index already damaged is filled again at the next start.
+- A model that Ollama runs on its own servers is refused while Keep the AI on this machine is on, and is never picked for you. With it off, Settings, Models says your notes go over the internet.
+- A web search that writes a note's number or name with other breaks, or run together, now waits for your OK like any other.
+- After a restore the notebook is always opened again, even when the disk is full, and every session is ended in memory before anything is written.
+- Another device can no longer push out your backups by making more of them. It can keep three, apart from yours, and a skill run's own copies no longer count against yours either.
+- A full backup now puts its attached files back when the uploads or media folder is on another drive. They were left out before, after the notes had already been replaced.
+- Notes: saving a long page full of weekdays no longer holds the app (80,000 characters took 30 s, now 0.4 s), and neither does a very long repeated chat message.
+- Agent: a web search that carries words from your notes asks first however they are written: at the start of a line, with accents, in Chinese, Japanese or Cyrillic, or as a number in other groups.
+- Agent: a skill or plan that read a web page or an imported note in one step now asks before it changes or sends anything in the steps after it, and the task, everything, history and past-chat lists count as outside text when they carry some.
+- Boards: making a note private also drops the saved pictures of the boards that show it; the library kept showing its card's words.
+- Other devices: a phone or tablet can no longer delete or replace backups, clear the activity and speed logs, or start the first download of a dictation model; these stay on the computer Tessellate runs on. Every signed-in device is listed, however it signed in, and Lock everywhere, a new password and a new recovery key also end the connections of outside AI programs.
+- Deleting a file, emptying the bin, clearing unused pictures and saving a text file no longer lose the file when the disk fills or the database refuses half way: the file goes only once the delete is saved.
+- Importing a zip or opening a Word file that lies about its size stops at the limit instead of filling the computer's memory; a zip of more than 50,000 files is refused, and one damaged file in an import is named and skipped instead of failing the rest.
+- A full backup is restored whole or not at all: every file in it is unpacked and checked before the notebook is replaced, so a damaged file or a full disk changes nothing, and everyone is signed out the moment the notebook is swapped.
+- Restoring a full backup no longer brings tool servers, tool tokens, network sharing or any setting the app does not know: only the settings on a list come back, and a full backup no longer carries tool keys.
+- Changing something another tab deleted a moment ago says so, where it said something went wrong inside the app.
+- Settings: text cut through the middle of an emoji is refused instead of saved; saved, it made every setting unreadable, over restarts too. A settings file that already holds one reads again.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".
@@ -79,6 +171,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Categories: deleting or merging one that holds a document or file works (it failed), takes them along, and Undo files them back.
 - Tags: renaming, merging or removing a tag changes documents, files and saved links too, and Undo puts them back.
 - Boards: a note that names a board with [[board:...]] is linked to it, in Connections and on the Graph.
+- **Boards:** a comment count sits inside its own item's top right corner at every zoom (a dot when the item is small on screen) instead of floating near the one above; hovering or focusing it outlines the item, selecting the item marks it, and its name says what it is on. The lock badge sits beside it and the link mark moved to the bottom left.
+- **Boards:** a comment count sits inside its own item's top right corner at every zoom instead of floating near the one above, and moves aside when another item, a filled shape or another badge is there. It never takes the press from the middle of its item; on a small item it is a dot, and on a tiny one the item's menu opens the thread. The lock badge and link mark (now bottom left) are not drawn on small items. Hovering or focusing a count outlines the item, from the first comment on, and its name and the link mark's say what they are on.
 - **Suggest a name** skips a new map's "Untitled map" topic, and says so when the name would stay the same.
 - **Boards:** a plain text box left with no words is removed; an empty sticky note stays.
 - **Boards on a phone:** a tool's tip goes away when the tools sheet opens, and an empty board no longer says to press a key there.

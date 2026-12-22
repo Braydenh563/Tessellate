@@ -1428,7 +1428,7 @@
               </p>
               <p>
                 To put one into any editor where the cursor is, type
-                insert template in the command palette (Ctrl+K) and pick it.
+                insert template in the command palette <kbd data-keys="palette"></kbd> and pick it.
               </p>
             </div>
             <div class="settings-group">
@@ -2166,7 +2166,7 @@
 
               <div class="setting-row">
                 <div class="setting-label">
-                  <span>Mode</span>
+                  <span class="setting-hint-row"><span>Mode</span><button type="button" class="ghost edged setting-keys" data-keys="toggleTheme" aria-label="Shortcut, change it"></button></span>
                   <small class="muted">System follows your device's light/dark setting.</small>
                 </div>
                 <div class="seg" id="theme-seg" role="group" aria-label="Theme">
@@ -2688,7 +2688,7 @@
 
               <div class="setting-row" id="avatar-buddy-row">
                 <div class="setting-label">
-                  <span>Corner companion</span>
+                  <span class="setting-hint-row"><span>Corner companion</span><button type="button" class="ghost edged setting-keys" data-keys="toggleCompanion" aria-label="Shortcut, change it"></button></span>
                   <small class="muted">A small character to poke, rub, carry or throw. It keeps its own place and stays when you switch pages; drop it on a panel and that page keeps it there.</small>
                 </div>
                 <div class="row setting-control">
@@ -3250,15 +3250,14 @@
               <p class="muted">
                 Press a shortcut's keys, marked with a pencil, and then the keys you want; a button
                 with a shortcut shows it when you hover it; type above the list
-                to find one. Press
-                <kbd>?</kbd> anywhere in the app for the same list as an overlay.
+                to find one. <span data-keys-clause="help">Press <kbd data-keys="help"></kbd> anywhere in the app for the same list as an overlay.</span>
               </p>
               <ul class="shortcut-list" id="shortcut-list-settings"></ul>
               <p id="shortcut-status-settings" class="status" role="status"></p>
               <label class="setting-check">
                 <input type="checkbox" id="pref-single-keys">
                 <span>Single-key shortcuts
-                  <small class="muted"><kbd>t</kbd>, <kbd>/</kbd>, <kbd>?</kbd> and the others with no Ctrl or Alt.</small>
+                  <small class="muted"><kbd>t</kbd>, and each of yours with no Ctrl or Alt in it.</small>
                 </span>
               </label>
               <div class="row">
@@ -3287,18 +3286,7 @@
                   dialog you rebound it in is not a state worth allowing.
                 </p>
               </div>
-              <ul class="shortcut-list">
-                <li><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close any dialog, menu, or overlay</span></li>
-                <li><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>R</kbd> / <kbd>F5</kbd></span><span>Reload the app</span></li>
-                <li><span class="shortcut-keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Move between tabs (when a tab is focused)</span></li>
-                <li><span class="shortcut-keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Move between a formatting toolbar's buttons (Tab reaches the toolbar once)</span></li>
-                <li><span class="shortcut-keys"><kbd>Enter</kbd></span><span>Send a chat message, or run the selected command</span></li>
-                <li><span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Enter</kbd></span><span>New line in the chat box without sending</span></li>
-                <li><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><span>Save the note you're writing</span></li>
-                <li><span class="shortcut-keys"><kbd>Tab</kbd></span><span>Move focus; cycles inside an open dialog</span></li>
-                <li><span class="shortcut-keys"><kbd>↑</kbd> <kbd>↓</kbd></span><span>Move through the command palette, the note picker and
-                  wiki-link suggestions</span></li>
-              </ul>
+              <ul class="shortcut-list" data-fixed-keys></ul>
             </details>
             </div>
 
@@ -3313,15 +3301,7 @@
                 Press <kbd>t</kbd> (for Tessellate; <kbd>m</kbd> still works) and then a letter, the same way GitHub and
                 Gmail do it. Only when you aren't typing in a box.
               </p>
-              <ul class="shortcut-list">
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>d</kbd></span><span>Dashboard</span></li>
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>n</kbd></span><span>Notes</span></li>
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>c</kbd></span><span>Chat</span></li>
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>g</kbd></span><span>Graph</span></li>
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>l</kbd></span><span>Library</span></li>
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>i</kbd></span><span>Timeline</span></li>
-                <li><span class="shortcut-keys"><kbd>t</kbd> <kbd>r</kbd></span><span>Reminders</span></li>
-              </ul>
+              <ul class="shortcut-list" id="shortcut-list-jump"></ul>
             </details>
             <!-- Quick capture from anywhere (WORLD_CLASS_PLAN H9, row 27): the
                  command `memorymap --capture` (__main__.py) opens capture.html
@@ -3349,7 +3329,7 @@
                   already running; Enter saves the note and the box closes. On a
                   phone, Share to Tessellate does the same.
                   In the Windows app, and on Linux under X11, the Capture hotkey
-                  (Ctrl+Alt+N) does this without a shortcut: it raises the window on a new note.
+                  below does this without a shortcut: it raises the window on a new note.
                   Wayland and macOS have none yet, so the line under the row says
                   so; use the system shortcut above there. If
                   another program holds the keys, the line under it says so;
@@ -3828,7 +3808,7 @@
                   Hides the Graph, Timeline and Reminders tabs, the Library's
                   Boards &amp; maps and the advanced response
                   settings, until you want them. Nothing is turned off: every
-                  hidden place still opens from the command palette (Ctrl+K),
+                  hidden place still opens from the command palette <kbd data-keys="palette"></kbd>,
                   and reminders still ring. Remembered on this device.
                 </p>
               </div>
@@ -5006,7 +4986,7 @@
               </div></summary>
               <p class="muted">Save the page you are reading in your browser as a note, in two clicks.</p>
               <ol class="web-clip-steps">
-                <li>Drag the Clip to Tessellate button below up to your browser's bookmarks bar. If the bar is hidden, press Ctrl+Shift+B (Cmd+Shift+B on a Mac) to show it.</li>
+                <li>Drag the Clip to Tessellate button below up to your browser's bookmarks bar. If the bar is hidden, press Ctrl+Shift+B to show it.</li>
                 <li>Open any page you want to keep and click that bookmark. A small Tessellate window opens beside the page.</li>
                 <li>Check the title in that window, then press Save as a note.</li>
               </ol>
@@ -5724,8 +5704,8 @@
               </div></summary>
               <div class="help-body hidden" id="lan-help" role="dialog" aria-label="About other devices">
                 <p>Off, nothing on your network can reach the app. On, a phone or another computer on the same network opens it at the address shown here, always with your password. Nothing installs on the phone: search, the models and the notes stay on this computer.</p>
-                <p><strong>The first visit warns.</strong> Traffic is encrypted (https, port 8443) with a certificate made on this computer, so a browser does not know it yet. Compare its SHA-256 fingerprint with the one shown here. If they match, continue; if not, stop: something else is answering. Regenerate certificate makes a new one, and every device warns once more.</p>
-                <p><strong>Networks.</strong> Turning it on trusts the network you are on. On any other, such as a cafe, nothing can reach the notebook until you choose Allow on this network. The wifi icon in the status bar (Alt+L) lists them, with Trust and Forget.</p>
+                <p><strong>The first visit warns.</strong> Traffic is encrypted (https, on the port in the address) with a certificate made on this computer, so a browser does not know it yet. Compare its SHA-256 fingerprint with the one shown here. If they match, continue; if not, stop: something else is answering. Regenerate certificate makes a new one, and every device warns once more.</p>
+                <p><strong>Networks.</strong> Turning it on trusts the network you are on. On any other, such as a cafe, nothing can reach the notebook until you choose Allow on this network. The wifi icon in the status bar <kbd data-keys="lanPanel"></kbd> lists them, with Trust and Forget.</p>
                 <p><strong>Devices.</strong> A new one waits until you choose Allow on this computer; Remove signs it out. One outside your own network is never let in.</p>
                 <p><strong>Turning it off</strong> signs every other device out at once. Unused for 14 days, it turns itself off. Turning it on, or loosening any of this, asks for your password; resetting the password turns it off.</p>
                 <p>On Windows, if a phone connects once and then stops, the firewall is blocking the port. Run the line below the address in a Command Prompt opened as administrator.</p>
@@ -5733,7 +5713,7 @@
               <label class="setting-check">
                 <input type="checkbox" id="account-allow-lan">
                 <span>
-                  Allow other devices on this network
+                  <span class="setting-hint-row"><span>Allow other devices on this network</span><button type="button" class="ghost edged setting-keys" data-keys="lanPanel" aria-label="Shortcut, change it"></button></span>
                   <small class="muted">They always need your password, over an encrypted connection.</small>
                 </span>
               </label>
@@ -6846,7 +6826,7 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Keyboard shortcuts</span>
-                  <small class="muted">Press <kbd>?</kbd> any time for the list.</small>
+                  <small class="muted" data-keys-clause="help">Press <kbd data-keys="help"></kbd> any time for the list.</small>
                 </div>
                 <div class="row setting-control">
                   <button id="about-shortcuts" class="ghost small" type="button"><i class="ph ph-keyboard ph-lead" aria-hidden="true"></i> Change shortcuts</button>

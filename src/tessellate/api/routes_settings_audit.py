@@ -16,6 +16,7 @@ import zipfile
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from tessellate.api import paging
+from tessellate.api.this_computer import this_computer_only
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -296,7 +297,7 @@ def event_feed(
     return {"items": [_feed_item(row, hidden_now) for row in rows], "cursor": rows[-1].id if rows else since}
 
 
-@router.delete("/audit")
+@router.delete("/audit", dependencies=[Depends(this_computer_only)])  # as the log (audit B11)
 def clear_audit_log(
     entity_type: str = Query(..., max_length=40),
     session: Session = Depends(get_session),

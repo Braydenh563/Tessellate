@@ -6,19 +6,27 @@
    Neither class is set unless the companion moves in full
    (`nameMarkBuddyNoTravel`: Reduce motion gets the throw's crossfade). */
 
-/* Splatted against a side of the window: squashed flat toward that side
-   and stretched along it while it holds and slides down. */
-#nm-buddy.nmb-splat .nm-buddy-char { scale: 0.84 1.08; animation: nmb-scrabble 150ms ease-in-out 9 alternate; }
-/* Clawing at the wall for purchase while it slides: quick small jolts up and down the wall. */
-@keyframes nmb-scrabble {
-  from { translate: 0 -2px; scale: 0.84 1.08; }
-  to { translate: 1px 2px; scale: 0.8 1.12; }
-}
-#nm-buddy.nmb-splat[data-splat="l"] .nm-buddy-char { transform-origin: 0 50%; }
-#nm-buddy.nmb-splat[data-splat="r"] .nm-buddy-char { transform-origin: 100% 50%; }
+/* In flight and on the ground until it has come to rest: the turn is written every frame, about the body's middle
+   (companion-throw.js works out where its lowest point is). The page's own easing of `rotate` drew it up to 180 degrees
+   behind, and about its feet it went 92px under its line (L-general-3301). */
+#nm-buddy.nmb-flight[data-pose] .nm-buddy-char { transform-origin: 50% 50%; transition: none; }
 
-/* Bonked on the top bar (`int.ceiling_bonk`): dazed, a wobble side to side for 600 ms over its fall. */
-#nm-buddy.nmb-bonk .nm-buddy-char { animation: nmb-bonk 600ms ease-out both; }
+/* Splatted against a side of the window: squashed flat toward that side
+   and stretched along it while it holds and slides down (shifted that side's way, which keeps it on the glass). */
+#nm-buddy.nmb-splat .nm-buddy-char { scale: 0.84 1.08; animation: nmb-scrabble-r 150ms ease-in-out 9 alternate; }
+#nm-buddy.nmb-splat[data-splat="l"] .nm-buddy-char { animation: nmb-scrabble-l 150ms ease-in-out 9 alternate; }
+/* Clawing at the wall for purchase while it slides: quick small jolts up and down the wall. */
+@keyframes nmb-scrabble-l {
+  from { translate: -5px -2px; scale: 0.84 1.08; }
+  to { translate: -6px 2px; scale: 0.8 1.12; }
+}
+@keyframes nmb-scrabble-r {
+  from { translate: 5px -2px; scale: 0.84 1.08; }
+  to { translate: 6px 2px; scale: 0.8 1.12; }
+}
+
+/* Bonked on the top bar (`int.ceiling_bonk`): dazed, a wobble side to side for 600 ms over its fall, on top of the turn it has. */
+#nm-buddy.nmb-bonk .nm-buddy-char { animation: nmb-bonk 600ms ease-out both; animation-composition: add; }
 @keyframes nmb-bonk {
   0% { rotate: 0deg; }
   20% { rotate: -9deg; }

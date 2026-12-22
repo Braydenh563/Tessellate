@@ -191,7 +191,8 @@
     const bar = docBlockBarEl();
     docBlockBarFor = block;
     bar.replaceChildren();
-    const isCallout = block.classList.contains("callout");
+    const frozen = Boolean(currentDoc?.archived_at || currentDoc?.binned); //: read-only: Copy alone
+    const isCallout = !frozen && block.classList.contains("callout");
     const head = isCallout && typeof mdCalloutHead === "function"
       ? mdCalloutHead(span.lines[span.first].replace(/^\s*>\s?/, ""))
       : null;
@@ -210,11 +211,11 @@
       kind.classList.add("doc-block-kind", `doc-block-kind-${head.kind}`);
       bar.appendChild(kind);
     }
-    bar.appendChild(smallButton("ph:pencil-simple", "Edit this block", () => docBlockEdit(span)));
+    if (!frozen) bar.appendChild(smallButton("ph:pencil-simple", "Edit this block", () => docBlockEdit(span)));
     bar.appendChild(smallButton("ph:copy", "Copy this block's markdown", (event) => {
       copyToClipboard(span.lines.slice(span.first, span.last + 1).join("\n"), event.currentTarget);
     }));
-    bar.appendChild(smallButton("ph:trash", "Delete this block", () => docBlockDelete(span)));
+    if (!frozen) bar.appendChild(smallButton("ph:trash", "Delete this block", () => docBlockDelete(span)));
     bar.classList.remove("hidden");
     //: **In the gutter, never on the text** (the owner, 2026-11-11: "that popup edit copy and delete
     //: stuff kinda covers the content in the top corner of that row"). The bar used to be centred on

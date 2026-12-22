@@ -28,7 +28,7 @@ from tessellate.api.settings_apply import (  # the write path lives there
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import deps, desktop_entry
+from tessellate.core import backup_bundle, deps, desktop_entry, opening
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -1142,14 +1142,21 @@ def checked_restored_preferences(incoming: dict) -> tuple[dict, list[str]]:
     """A restored zip's settings, each one through what `PUT /preferences` does.
 
     A value that fails is dropped and the rest kept; only the key names come
-    back, never the values (a skill's instructions are the owner's text).
+    back, never the values (a skill's instructions are the owner's text). So is
+    a key on no list, and one that loosens a privacy switch, as in a settings
+    file (`_import_skip_reason`).
     """
     kept: dict = {}
     dropped: list[str] = []
+    current = get_preferences()
     for key, value in incoming.items():
         try:
             if key in PreferencesBody.model_fields:
                 PreferencesBody.model_validate({key: value})
+                if _THIS_COMPUTER_PREFERENCES.get(key) is not None and _loosens(key, value, current):
+                    raise ValueError("loosens a privacy setting")
+            elif not backup_bundle.may_restore(key):
+                raise ValueError("on neither list")
             kept[key] = _validated_preference(key, value)
         except (ValueError, HTTPException):
             dropped.append(str(key))
@@ -1191,6 +1198,7 @@ def update_preferences(
     session.commit()
     _wake_autonomous(config, changed_keys)
     _apply_hotkey(config, changed_keys)
+    opening.remember(config.data_dir, config.get_preference("ui_state", {}))  # written only when it differs
     return get_preferences()
 
 

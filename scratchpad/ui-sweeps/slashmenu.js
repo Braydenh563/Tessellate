@@ -10,7 +10,7 @@
 //
 //   BASE=http://127.0.0.1:8794 node scratchpad/ui-sweeps/slashmenu.js
 //   VIEW=390 THEME=dark ... for the phone width and dark.
-const { boot } = require("./lib.js");
+const { boot, clickNoteBox } = require("./lib.js");
 
 const WIDTH = Number(process.env.VIEW || 1440);
 
@@ -70,7 +70,7 @@ const WIDTH = Number(process.env.VIEW || 1440);
           showNotesSection("capture");
           await new Promise((r) => setTimeout(r, 1200));
         });
-        await page.click("#entry-content");
+        await clickNoteBox(page);
       } else {
         await page.evaluate(async (id) => {
           switchTab("documents");

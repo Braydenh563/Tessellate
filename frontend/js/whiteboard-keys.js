@@ -300,7 +300,7 @@
       { icon: "ph:presentation", label: "Present frames (View menu): next, end, page list in the bar", keys: ["arrows", "Space", "Esc"] },
       { icon: "ph:caret-down", label: "Presenting: hide or show the bar", keys: ["H"] },
       { icon: "ph:keyboard", label: "This sheet", keys: ["?"] },
-      { icon: "ph:command", label: "Find any action by name", keys: ["Ctrl+K"] },
+      { icon: "ph:command", label: "Find any action by name", get keys() { return [shortcutHint("palette")].filter(Boolean); } },
     ] },
   ];
 
@@ -357,7 +357,7 @@
         keys.className = "wb-help-row-keys";
         for (const key of row.keys) {
           const kbd = document.createElement("kbd");
-          kbd.textContent = key;
+          kbd.textContent = chordLabel(key);
           keys.append(kbd);
         }
         li.append(icon, label, keys);

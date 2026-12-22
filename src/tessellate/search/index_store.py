@@ -90,11 +90,31 @@ _TRIGGERS = (
 )
 
 
+#: Before this SQLite, `secure-delete` damages the index as rows leave it (300 of 300 random runs on 3.43.2 to
+#: 3.46.0, none on 3.46.1 and later), and every later backup fails its check and is refused.
+SECURE_DELETE_FROM = (3, 46, 1)
+
+
 def secure_delete(connection, table: str) -> None:  # noqa: ANN001
     """Have FTS5 take a deleted row's words out as it goes, not leave them behind a marker for a
-    later merge (SEC-03). SQLite 3.42 and later; an older one keeps the merge alone."""
-    if sqlite3.sqlite_version_info >= (3, 42):
-        _run(connection, f"INSERT INTO {table} ({table}, rank) VALUES ('secure-delete', 1)")  # noqa: S608  # a fixed name
+    later merge (SEC-03). An SQLite that cannot do it safely keeps the merge alone, and an index it
+    was on for there is filled again."""
+    safe = sqlite3.sqlite_version_info >= SECURE_DELETE_FROM
+    found = _run(connection, f"SELECT v FROM {table}_config WHERE k = 'secure-delete'").fetchone()  # noqa: S608  # a fixed name
+    was_on = bool(found and found[0])
+    if safe or was_on:
+        _run(connection, f"INSERT INTO {table} ({table}, rank) VALUES ('secure-delete', {int(safe)})")  # noqa: S608  # a fixed name
+    if was_on and not safe:
+        _fill(connection, table)
+
+
+def _fill(connection, table: str) -> None:  # noqa: ANN001
+    """Empty one index and fill it from its rows."""
+    if table == "entries_fts":
+        _run(connection, "INSERT INTO entries_fts (entries_fts) VALUES ('rebuild')")
+        return
+    _run(connection, "INSERT INTO search_index (search_index) VALUES ('delete-all')")
+    _run(connection, "INSERT INTO search_index (rowid, title, body, tags) SELECT rowid, title, body, tags FROM search_rows")
 
 
 def repopulate(connection) -> None:  # noqa: ANN001
@@ -102,11 +122,7 @@ def repopulate(connection) -> None:  # noqa: ANN001
     for table in ("search_index", "entries_fts"):
         if _exists(connection, table):
             secure_delete(connection, table)
-    if _exists(connection, "search_index"):
-        _run(connection, "INSERT INTO search_index (search_index) VALUES ('delete-all')")
-        _run(connection, "INSERT INTO search_index (rowid, title, body, tags) SELECT rowid, title, body, tags FROM search_rows")
-    if _exists(connection, "entries_fts"):
-        _run(connection, "INSERT INTO entries_fts (entries_fts) VALUES ('rebuild')")
+            _fill(connection, table)
 
 
 def _create_fts(connection) -> None:  # noqa: ANN001

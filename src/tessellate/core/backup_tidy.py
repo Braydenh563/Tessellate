@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup
+from tessellate.core import backup, backup_records
 
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
 #: notebook restored from before is rewritten too.
@@ -106,7 +106,7 @@ def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str
             try:
                 gone = gone or (aside / name).is_file()
                 (aside / name).unlink(missing_ok=True)
-                backup._record_path(aside / name).unlink(missing_ok=True)
+                backup_records.record_path(aside / name).unlink(missing_ok=True)
             except OSError as exc:
                 trouble = f"Copies in {aside} could not be deleted: {exc.strerror or exc}."
         deleted += gone
@@ -117,7 +117,7 @@ def _not_copied(made: Path, aside: Path) -> str:
     """Why the fresh backup is not safely in `aside`, or nothing when it is."""
     try:
         if not (aside / made.name).is_file():
-            raise OSError(backup._read_record(made).get("copy_error") or f"{aside} does not have it")
+            raise OSError(backup_records.read_record(made).get("copy_error") or f"{aside} does not have it")
         backup.verify_copy(aside / made.name)
     except OSError as exc:
         return f"The copies in {aside} are still kept, because the fresh backup did not reach it: {exc}"

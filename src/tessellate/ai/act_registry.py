@@ -471,7 +471,7 @@ def guide_topic() -> dict:
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
         "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
+        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or {keys:undo} takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
     }
 
 

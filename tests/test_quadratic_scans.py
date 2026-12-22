@@ -177,3 +177,46 @@ def test_question_title_is_the_shared_readers_name_cut_at_sixty():
     assert note_title("Done!", size=60) == "Done!"
     assert note_title("Plans for the shed. Then the roof.", size=60) == "Plans for the shed"
     assert note_title("x" * 100, size=60) == "x" * 59 + "\u2026"
+
+
+# --- a page of weekdays, and a long message put back in its own words (w-security-1222) ---
+
+
+@pytest.mark.parametrize("pump", ["I met Sam on friday ", "on monday "])
+def test_a_page_of_weekdays_with_no_full_stop_is_read_once(pump):
+    """Each weekday read its sentence from the start of the text: 30 s for 80,000 characters."""
+    from datetime import datetime
+
+    from tessellate.entry import timewords
+
+    text = pump * (4 * N // len(pump))
+    assert _timed(lambda: timewords.find(text, datetime(2026, 12, 22))) < 10 * BUDGET
+
+
+def test_a_weekday_still_follows_its_own_sentence():
+    from datetime import datetime
+
+    from tessellate.entry import timewords
+
+    tuesday = datetime(2026, 12, 22)
+    long = "the wind blew over the hill " * 40
+    for before, day in ((f"{long}. I met Sam on friday", 18), (f"{long}. I will meet Sam on friday", 25)):
+        [mention] = timewords.find(before, tuesday)
+        assert mention.at.day == day
+
+
+def test_a_long_message_is_put_back_in_its_words_quickly():
+    from tessellate.ai.commands_text import _respellings
+
+    typed = ["a"] * (N // 2)
+    fixed = ["q" if i % 7 == 0 else word for i, word in enumerate(typed)]
+    assert _timed(lambda: _respellings(" ".join(typed), " ".join(fixed), [])) < 5 * BUDGET
+
+
+def test_a_respelling_deep_in_a_long_message_is_still_found():
+    from tessellate.ai.commands_text import _respellings
+
+    typed = "the cat sat on the mat by the door".split() * 150
+    fixed = list(typed)
+    typed[700], fixed[700] = "uni", "unit"
+    assert _respellings(" ".join(typed), " ".join(fixed), []) == [("unit", "uni", True)]

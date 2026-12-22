@@ -26,6 +26,7 @@ from ._common import (
     _limit_arg,
     _page,
     mark_outside,
+    mark_outside_documents,
 )
 
 def _text_filter(session: Session, term: str):  # noqa: ANN202
@@ -94,9 +95,7 @@ def _list_documents(session: Session, args: dict) -> dict:
     )
     import tessellate.ai.tools.everything as everything
 
-    # SEC-02: an imported file's words in a preview taint the turn too.
-    if any(manager.document_came_from_outside(session, d.id) for d in rows):
-        mark_outside()
+    mark_outside_documents(session, (d.id for d in rows))
     return {
         "documents": [
             {

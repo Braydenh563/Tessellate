@@ -116,7 +116,7 @@ def test_no_picker_or_suggestion_list_answers_to_a_private_notes_words():
     assert "!e.is_private" in names
     pick = _lift("selection.js", "function pickEntryDialog(")
     assert "!e.is_private && (e.content" in pick and 'entry.is_private ? "Private note"' in pick
-    chat = (JS_DIR / "chat-attach.js").read_text(encoding="utf-8")
+    chat = (JS_DIR / "chat-picker.js").read_text(encoding="utf-8")
     assert 'search: (entry) => (entry.is_private ? "Private note"' in chat
     board = _lift("whiteboard-map-stamps.js", "function wbAiItemText(", "\n  }\n")
     assert "!e.is_private" in board

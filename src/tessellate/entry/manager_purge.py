@@ -48,7 +48,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     utcnow,
 )
-from tessellate.core import events, paths, reading_bin
+from tessellate.core import events, file_drop, paths, reading_bin
 from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
 from tessellate.repo import tags as tag_repo
@@ -158,11 +158,8 @@ def _delete_attachments_and_vectors(session: Session, ids: list[int], uploads_di
     for attachment in attachments:
         if uploads_dir is not None:
             try:
-                _upload_path(uploads_dir, attachment.stored_name).unlink(missing_ok=True)
-            except OSError as exc:
-                # The row goes either way, a file that won't delete must not
-                # block the purge: but a folder that has stopped accepting
-                # deletes will otherwise grow forever with nothing said.
+                file_drop.after_commit(session, _upload_path(uploads_dir, attachment.stored_name))
+            except OSError as exc:  # a stored name that reaches outside the folder
                 logging.getLogger("tessellate.entries").warning(
                     "couldn't delete the file for attachment %s (%s); "
                     "removing the record anyway",
@@ -310,7 +307,7 @@ def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path |
                         continue
                     path = (media_dir / url.removeprefix("/media/")).resolve()
                     if path.is_relative_to(media_dir):
-                        path.unlink(missing_ok=True)
+                        file_drop.after_commit(session, path)
                 except (OSError, ValueError, TypeError) as exc:
                     logging.getLogger("tessellate.entries").warning(
                         "couldn't delete the file for whiteboard image %s (%s); "
@@ -546,9 +543,9 @@ def delete_attachment(
     session: Session, attachment: Attachment, uploads_dir: Path
 ) -> None:
     try:
-        _upload_path(uploads_dir, attachment.stored_name).unlink(missing_ok=True)
+        file_drop.after_commit(session, _upload_path(uploads_dir, attachment.stored_name))
     except OSError:
-        pass  # a stuck file shouldn't block removing the record
+        pass  # a stored name that reaches outside the folder: the row still goes
     log_action(session, "detached", "entry", attachment.entry_id, attachment.filename)
     reading_bin.forget_page_reads(session, "attachment", [attachment.id])
     session.delete(attachment)

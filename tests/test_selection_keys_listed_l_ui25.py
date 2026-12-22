@@ -3,7 +3,7 @@
 L-ui-modernisation-25: the keys navigation.js answers outside the shortcut
 table (Ctrl+A, Escape and Delete on a ticked list; the arrows, Home and End in
 menus and lists) are listed in the shortcuts sheet's "Always available" rows,
-which are not rebindable by design (index.html's help body says why), and the
+which are not rebindable by design (index.html's help body says why) and are one table, `FIXED_KEYS`, and the
 three selection keys are palette rows through the same `openSelectionScope`,
 offered only while a list with ticks is on screen. Driven in Chromium on the
 Library's Files list (CHANGELOG)."""
@@ -11,21 +11,21 @@ Library's Files list (CHANGELOG)."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+SHEET = (ROOT / "frontend" / "js" / "shortcut-fixed.js").read_text(encoding="utf-8")
 FEATURES = (ROOT / "frontend" / "js" / "app-features.js").read_text(encoding="utf-8")
 NAV = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
 
 
 def _always_rows():
-    start = HTML.index('data-help-for="shortcuts-overlay-always-help"')
-    return HTML[start : HTML.index("</ul>", start)]
+    start = SHEET.index("const FIXED_KEYS = [")
+    return SHEET[start : SHEET.index("\n  ];", start)]
 
 
 def test_the_sheet_lists_the_selection_and_menu_keys():
     rows = _always_rows()
-    assert "<kbd>Ctrl</kbd> <kbd>A</kbd>" in rows
-    assert "<kbd>Delete</kbd>" in rows
-    assert "<kbd>Home</kbd> <kbd>End</kbd>" in rows
+    assert '["Ctrl A", "Select every row' in rows
+    assert '"Esc / Delete"' in rows
+    assert "Home / End" in rows
 
 
 def test_the_handler_still_answers_the_listed_keys():

@@ -173,27 +173,27 @@
   }
 
   //: A locked item carries its lock all the time (audit 1028 B20), not only
-  //: under the pointer: one pin per locked, visible item at its top right, in
-  //: one layer rebuilt with the render that may have moved or unlocked it.
+  //: under the pointer: one pin per locked, visible item inside its top right
+  //: corner (`wbPaintCommentMarks.pass`, as the comment count), in one layer
+  //: rebuilt with the render that may have moved or unlocked it.
   function wbPaintLockBadges() {
     const layer = wbInstances.layer("wb-html-layer");
-    document.getElementById("wb-lock-marks")?.remove();
+    layer?.querySelector(':scope > [data-wb-marks="lock"]')?.remove();
     if (!layer || wbIsMap()) return;
     const host = document.createElement("div");
-    host.id = "wb-lock-marks";
+    host.dataset.wbMarks = "lock";
+    if (!wbInstances.active.container) host.id = "wb-lock-marks";
     host.className = "wb-comment-marks";
     const z = String(wbStackOrder().length + 3);
+    const pass = window.wbPaintCommentMarks.pass();
     for (const [kind, item] of wbLockedItems()) {
-      const box = wbItemHidden(kind, item) ? null : wbItemBBox(kind, item);
-      if (!box) continue;
       const pin = document.createElement("div");
       pin.className = "wb-lock-pin";
+      pin.dataset.lockKey = `${kind}:${item.id}`;
       pin.setAttribute("aria-hidden", "true");
-      pin.style.left = `${box.maxX}px`;
-      pin.style.top = `${box.minY}px`;
       pin.style.zIndex = z;
       pin.innerHTML = '<span class="wb-lock-mark"><i class="ph ph-lock-simple"></i></span>';
-      host.append(pin);
+      if (pass.mark(pin, pin.firstElementChild, kind, item, [24, 24])) host.append(pin);
     }
     if (host.firstChild) layer.append(host);
   }

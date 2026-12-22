@@ -19,13 +19,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
 from tessellate.ai import diarize, speakers, voice
 from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
+from tessellate.api.routes_voice import model_for
 from tessellate.core import activity, deps, jobs, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
@@ -370,20 +371,21 @@ def purge_recording(recording_id: int, session: Session = Depends(get_session)) 
 
 
 @router.post("/recordings/{recording_id}/transcribe")
-def transcribe_recording(recording_id: int, session: Session = Depends(get_session)) -> dict:
+def transcribe_recording(recording_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
     """The kept audio, transcribed by the optional add-on (decision 4), its
     segments kept with their times on the recording (28.5 row 7). With no
     add-on: 503 and the hint, and the recording is unaffected."""
     row = _writable(session, recording_id)
     if not voice.whisper_available():
         raise HTTPException(status_code=503, detail=voice.INSTALL_HINT)
+    model_size = model_for(request)
     path = recordings.path_of(row)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
     try:
         with activity.track("transcription", "Transcribing a recording", stoppable=False), sealed_files.readable(path) as audio:
             segments = voice.transcribe_segments(
-                Path(audio), model_size=deps.get_config().get_preference("voice_model", "base")
+                Path(audio), model_size=model_size
             )
             kept = transcript.clean(segments)
             if diarize.available():
@@ -428,7 +430,7 @@ def _acting_for(session: Session, row: Recording, path: Path) -> str | None:
 
 
 @router.post("/recordings/{recording_id}/transcribe/start", status_code=202)
-def start_transcription(recording_id: int, session: Session = Depends(get_session)) -> dict:
+def start_transcription(recording_id: int, request: Request, session: Session = Depends(get_session)) -> dict:
     """The same transcription as a background run (UI_MODERNISATION V1): it
     returns at once, closing the dialog or the tab never stops it, the row
     and the running panel show how far it is, and Stop ends it between two
@@ -436,6 +438,7 @@ def start_transcription(recording_id: int, session: Session = Depends(get_sessio
     row = _writable(session, recording_id)
     if not voice.whisper_available():
         raise HTTPException(status_code=503, detail=voice.INSTALL_HINT)
+    model_size = model_for(request)
     path = recordings.path_of(row)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That recording's audio is missing.")
@@ -445,7 +448,7 @@ def start_transcription(recording_id: int, session: Session = Depends(get_sessio
     if not recordings.begin_transcription(row.id, job.id):
         activity.finish(job)
         raise HTTPException(status_code=409, detail="That recording is already being transcribed.")
-    work = (row.id, Path(path), row.duration_ms, deps.get_config().get_preference("voice_model", "base"),
+    work = (row.id, Path(path), row.duration_ms, model_size,
             session.info.get("workspace_id"), job, token)
     #: A thread Job (`jobs.thread`, decision 58); the Stop route ends it between
     #: two segments, so the registry entry has no stopper of its own.

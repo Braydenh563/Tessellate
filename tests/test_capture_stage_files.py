@@ -74,10 +74,8 @@ def test_nothing_is_sent_before_save():
     assert "URL.createObjectURL" in add
     # the two sends are the two functions Save calls, and nothing else in the file sends
     sends = [m.start() for m in re.finditer(r"apiJson\(", STAGE)]
-    assert len(sends) == 2
-    assert all(
-        "uploadCapturePictures" in _owner(STAGE, at) or "attachCaptureFiles" in _owner(STAGE, at) for at in sends
-    )
+    assert [_owner(STAGE, at) for at in sends] == ["attachCaptureFiles"]
+    assert STAGE.count("commitCaptureImages.send(") == 1 and "commitCaptureImages.send(" in _body(STAGE, "uploadCapturePictures")
 
 
 def _owner(source: str, at: int) -> str:

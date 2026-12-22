@@ -31,7 +31,9 @@ def _table() -> dict:
             continue
         label = re.search(r'label: "([^"]+)"', line).group(1)
         menu = re.search(r'menu: "([^"]+)"', line)
-        keys = re.search(r'keys: "([^"]*)"', line).group(1)
+        #: Undo and Redo are the app's own two, which can be rebound: their rows read the binding.
+        bound = re.search(r"get keys\(\) \{ return shortcuts\.(\w+)\.keys; \}", line)
+        keys = f"data-keys={bound.group(1)}" if bound else re.search(r'keys: "([^"]*)"', line).group(1)
         rows[found.group(1)] = {"label": label, "menu": menu.group(1) if menu else label, "keys": keys}
     return rows
 
@@ -48,11 +50,12 @@ def test_every_menu_row_says_what_its_command_says() -> None:
     for command, inner in rows:
         assert command in table, f"data-wb-cmd={command!r} is not in WB_COMMANDS"
         words = re.search(r"<span>([^<]+)</span>", inner).group(1)
-        key = re.search(r"<kbd>([^<]+)</kbd>", inner)
+        key = re.search(r"<kbd>([^<]+)</kbd>", inner) or re.search(r'<kbd (data-keys)="(\w+)"></kbd>', inner)
+        said = "" if not key else key.group(1) if key.re.groups == 1 else f"data-keys={key.group(2)}"
         if words != table[command]["menu"]:
             wrong.append(f"{command}: the row says {words!r}, the table {table[command]['menu']!r}")
-        if (key.group(1) if key else "") != table[command]["keys"]:
-            wrong.append(f"{command}: the row's key {key.group(1) if key else ''!r}, the table's {table[command]['keys']!r}")
+        if said != table[command]["keys"]:
+            wrong.append(f"{command}: the row's key {said!r}, the table's {table[command]['keys']!r}")
     assert not wrong, "\n".join(wrong)
 
 

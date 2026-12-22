@@ -735,8 +735,8 @@
   (whiteboard-commands.js); tests/test_wb_commands.py holds
   the words and the key to the table's. -->
             <div class="wb-menu-section" role="group" aria-label="History">
-              <button type="button" class="wb-menu-item" data-wb-cmd="undo"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Undo</span><kbd>Ctrl+Z</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="redo"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i><span>Redo</span><kbd>Ctrl+Y</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="undo"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Undo</span><kbd data-keys="undo"></kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="redo"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i><span>Redo</span><kbd data-keys="redo"></kbd></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Clipboard">
               <button type="button" class="wb-menu-item" data-wb-cmd="cut"><i class="ph ph-scissors ph-lead" aria-hidden="true"></i><span>Cut</span><kbd>Ctrl+X</kbd></button>
@@ -1302,10 +1302,10 @@
       <div class="wb-tool-section" role="group" aria-label="Edit">
         <span class="wb-tool-section-label" title="Undo and redo">Edit</span>
         <div class="wb-tool-section-row">
-        <button data-wb-quick id="wb-undo" class="ghost icon-button" title="Undo (Ctrl+Z)" disabled aria-label="Undo (Ctrl+Z)">
+        <button data-wb-quick id="wb-undo" class="ghost icon-button" data-shortcut="undo" title="Undo" disabled aria-label="Undo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
         </button>
-        <button id="wb-redo" class="ghost icon-button" title="Redo (Ctrl+Y)" disabled aria-label="Redo (Ctrl+Y)">
+        <button id="wb-redo" class="ghost icon-button" data-shortcut="redo" title="Redo" disabled aria-label="Redo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg>
         </button>
         </div>
@@ -2621,6 +2621,7 @@
       </div>
       <div class="help-body hidden" id="library-images-intro" role="dialog" aria-label="What is this?">
 <p>Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own "Attach from Library" action.</p>
+<p>Paste a picture or file anywhere on the Library, or drop it in the window, to add it: a picture goes under Images, anything else under Files, and the message says which. All lists both.</p>
 <p>Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
 <p>In a wide window, Files shows the file you point at beside the list: its first page, the words read from it, and where it is used.</p>
 </div>
@@ -2831,7 +2832,7 @@
             <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> Captions</button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
           <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings">
-            <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio, in the more menu, keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Sort lists them newest, oldest, by name or longest first. Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 10 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
+            <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio, in the more menu, keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Sort lists them newest, oldest, by name or longest first. Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 2 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
             <p>Play at 0.5 to 2x; press or drag the waveform to jump. M or the pin marks the playhead with an optional comment (M or Marker marks a moment while recording too); a mark plays from its time and opens the transcript there. In the more menu, Download audio saves the file and Transcribe runs in the background, with progress and a Stop on the card and a notification when it is done. Trim keeps a part as a new recording (the original stays until you empty the bin); Delete puts it in the bin. Transcript lists the lines with their times: press one to play from there, and the more menu downloads them as subtitles (SRT or VTT). With the Speakers bundle (Settings, Packages) the transcript labels who speaks by voice, as Speaker 1, Speaker 2 and so on, on this computer; Label speakers by voice does it for a transcript you have, and Rename a speaker names a label for that recording. Without it, with the local AI on, each turn is labelled from what was said (Name the speakers does it again). Kept as recorded (webm or ogg), or wav after a trim.</p>
           </div>
           <details class="doc-dock-menu dock-menu dock-more" id="recordings-more-menu">
