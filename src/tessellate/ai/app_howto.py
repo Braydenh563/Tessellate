@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import act_registry
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^\s*(?:(?:please|ok|okay|so|hey|hi|atlas)\W+)*(?:(?:can|could|would) you\s+)?"
@@ -97,6 +98,9 @@ def standalone(question: str) -> bool:
     """A how-to that names its own process, so an earlier turn's subject is not part of it (L-chat-1907)."""
     read = asked(question)
     return bool(read and read[0] == "how" and read[1] and not _POINTS_BACK.search(read[1]))
+
+
+act_registry.standalone_howto = standalone  # for the composer (act_registry.standalone_howto)
 
 
 def notes_say(question: str, texts: list[str]) -> bool:

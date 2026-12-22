@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, forms, question_noise, realise, recognise, study
+from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
 from tessellate.ai import open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -565,7 +565,7 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found), form=forms.due_form(found + overdue))
+    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found), form=("due", found + overdue))
 
 
 #: What goes on from "Nothing is overdue." or an empty reminders count (F5).
@@ -582,7 +582,7 @@ def _overdue(ctx: Ctx) -> Reply:
     lines += [e.line(overdue=True) for e in late[:MAX_ITEMS]]
     if n > MAX_ITEMS:
         lines += ["", f"And {n - MAX_ITEMS} more."]
-    return Reply("\n".join(lines), form=forms.due_form(late))
+    return Reply("\n".join(lines), form=("due", late))
 
 
 def _nothing_on(start: date, end: date, said: str, span: str) -> str:
@@ -699,7 +699,7 @@ def _plan(ctx: Ctx, win: tuple[date, date, str]) -> Reply:
         lines += _task_lines(tasks, days, load)
     elif not found and not overdue:
         lines += ["", "No open tasks either. A clear stretch."]
-    return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [], form=forms.plan_form(tasks, days, load, today, span))
+    return Reply("\n".join(lines), asks=["What's due next week"] if said == "this week" else [], form=("plan_week", tasks, days, load, today, span))
 
 
 def _event_counting_down_to(found: list[Event], wanted: set, today: date) -> Event | None:

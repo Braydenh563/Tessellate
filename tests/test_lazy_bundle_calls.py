@@ -113,7 +113,7 @@ def _entry_points() -> dict[str, set[str]]:
     extra = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     #: The board sidebar's doors, installed by the board bundle.
     extra += (FRONTEND / "js" / "whiteboard-library-state.js").read_text(encoding="utf-8")
-    for text in re.findall(r"^installStandIns\(\{(.*?)\}\);$", extra, re.S | re.M):
+    for text in re.findall(r"^ *installStandIns\(\{(.*?)\}\);$", extra, re.S | re.M):
         for name, names in re.findall(r"^\s*(\w+):\s*\[(.*?)\]", text, re.M | re.S):
             out.setdefault(name, set()).update(re.findall(r'"(\w+)"', names))
     for names in re.findall(r"installCharacterStandIns\(\[(.*?)\]", extra, re.S):

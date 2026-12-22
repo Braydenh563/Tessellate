@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, commands, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, consent_store, realise, run_query
+from tessellate.ai import act_registry, activity, commands, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, consent_store, forms, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -331,8 +331,8 @@ def _reply_events(reply: Reply) -> list[dict]:
         out.append({"type": "offer", "offer": reply.offer})
     if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
-    if getattr(reply, "form", None):
-        out.append(_form_event(reply.form))
+    if card := forms.build(getattr(reply, "form", None)):
+        out.append(_form_event(card))
     if getattr(reply, "study", None):
         out.append({"type": "study", "study": reply.study})
     if getattr(reply, "cites", None):

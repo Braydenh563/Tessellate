@@ -163,6 +163,12 @@ def due_form(events: list) -> dict | None:
     return due(rows) if rows else None
 
 
+def build(asked: tuple | None) -> dict | None:
+    """The card for a composed `Reply.form`: its kind, then what `plan_form` or `due_form` reads. None when it has no row."""
+    makers = {"plan_week": plan_form, "due": due_form}
+    return makers[asked[0]](*asked[1:]) if asked else None
+
+
 _DUE = [{"value": "", "label": "Leave it"}, {"value": "done", "label": "Done"}, {"value": "tomorrow", "label": "Snooze a day"}, {"value": "week", "label": "Snooze a week"}]
 
 

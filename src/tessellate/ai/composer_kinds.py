@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items, composer_records, composer_show, composer_study_base
+from tessellate.ai import act_registry, activity, composer_items, composer_records, composer_show, composer_study_base
 
 log = logging.getLogger(__name__)
 
@@ -646,10 +646,8 @@ def surprised(session: Session, typed: str, now: datetime) -> str | None:
 
 def not_rows(question: str) -> bool:
     """No list either: "give me 5 questions based on my golf notes" is a quiz, "flashcards from ..." a deck (L-chat-758)."""
-    from tessellate.ai import app_howto
-
     #: "how do I make a mind map" asks how, not which: no rows answer it (L-chat-1907).
-    if not_a_list(question) or app_howto.standalone(question):
+    if not_a_list(question) or act_registry.standalone_howto(question):
         return True
     found = composer_study_base.match(question)
     return found is not None and found[0] in ("quiz", "flash")
@@ -735,10 +733,10 @@ def _all_hits(session: Session, query: str) -> list:
 def listed(session: Session, typed: str, now: datetime, titled: bool = False, *, finds: bool = True) -> list[dict] | None:
     """The kinds' own answers, the same with a model or none (decision 75): a count or list of a kind, a random
     pick, everything about a subject, a find."""
-    from tessellate.ai import app_howto, composer_holding
+    from tessellate.ai import composer_holding
 
     #: "how do I make a mind map" asks how, not how many: the Guide's answer (L-chat-1907).
-    if app_howto.standalone(typed):
+    if act_registry.standalone_howto(typed):
         return None
     #: "notes with a table": what the notes hold, before "documents" reads as the list of a kind (lane NT).
     if (holding := composer_holding.answer(session, typed)) is not None:

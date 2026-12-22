@@ -273,7 +273,7 @@ def stand_ins_source() -> str:
     #: The board sidebar's doors are installed by the board bundle, out of the boot scripts.
     side = (JS_DIR / "whiteboard-library-state.js").read_text(encoding="utf-8")
     #: lazy-entries.js calls `installStandIns` more than once (the selection popup's two, then the big table, then one-liners).
-    return _block(app, "const LAZY_ENTRY_POINTS = {", "\n};\n") + "\n" + "\n".join(re.findall(r"^installStandIns\(\{.*?\}\);$", extra + side, re.M | re.S))
+    return _block(app, "const LAZY_ENTRY_POINTS = {", "\n};\n") + "\n" + "\n".join(re.findall(r"^ *installStandIns\(\{.*?\}\);$", extra + side, re.M | re.S))
 
 
 #: documents.js and the pieces split out of it that hold part of the editor's
