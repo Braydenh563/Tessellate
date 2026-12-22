@@ -95,7 +95,7 @@ MORE_TOPICS: list[dict] = [
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates",
             "tidy up duplicates", "full backup", "mmenc", "seal a backup",
-            "export csv", "export json", "exports folder", "zip",
+            "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
             "Settings, Import & export. Export notes only as JSON, CSV or Markdown. Export full backup saves the "
@@ -105,8 +105,8 @@ MORE_TOPICS: list[dict] = [
             "Open exports folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
             "needed; merging keeps every tag, bins the rest. Import "
-            "markdown files or a folder under Import notes (Obsidian frontmatter is understood; a "
-            "preview lists the files first, so you can untick any), "
+            "markdown files, a .zip of them (this app's Markdown export is one) or a folder under Import notes (Obsidian "
+            "frontmatter is understood; a preview lists the notes first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
             "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "

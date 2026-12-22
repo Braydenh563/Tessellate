@@ -52,9 +52,10 @@ def unexported_lines(block: str) -> list[str]:
     return kept
 
 
-def is_own_note(session: Session, created, text: str) -> bool:
-    """Whether a live note made at `created` (the export's own stamp) with exactly this text is here already."""
+def is_own_note(session: Session, created, text: str, binned: bool = False) -> bool:
+    """Whether a live note made at `created` (the export's own stamp) with exactly this text is here already; for a
+    file from the export's bin folder (`binned`), one in the bin counts too."""
     if created is None:
         return False
-    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board == False, Entry.is_deleted == False))  # noqa: E712
-    return any(manager_text.readable_content(row).strip() == text for row in rows)
+    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board.is_(False)))
+    return any((binned or not row.is_deleted) and manager_text.readable_content(row).strip() == text for row in rows)
