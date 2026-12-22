@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from tests._app_js import JS_DIR
 
 
@@ -31,3 +33,19 @@ def test_the_markdown_preview_names_the_files_it_leaves_out() -> None:
     assert "markdownPreview(chosen, status, skipped)" in data
     sheet = (JS_DIR / "app-import.js").read_text(encoding="utf-8")
     assert '"is not Markdown"' in sheet and "left.textContent = skipped;" in sheet
+
+
+def test_a_new_document_moves_the_address_off_the_old_one() -> None:
+    """A reload after "New document" opened the document left behind, so the new one looked lost."""
+    source = (JS_DIR / "documents-templates.js").read_text(encoding="utf-8")
+    blank = source[source.index("async function startBlankDocument") : source.index("async function createDocument")]
+    assert 'recordTabVisit("documents", "blank"' in blank
+    made = source[source.index("async function ensureDocumentExists") :]
+    assert 'recordTabVisit("documents", `doc:${doc.id}`, doc.title, { refine: true })' in made
+
+
+def test_no_template_runs_two_labels_together() -> None:
+    """One newline is a soft break, so Read view showed "Date: ... Attendees:" on one line."""
+    source = (JS_DIR / "documents-templates.js").read_text(encoding="utf-8")
+    together = re.compile(r"(?<!- )\*\*[^*:\\\n]+:\*\*[^\\\n]*\\n\*\*")
+    assert not together.findall(source)

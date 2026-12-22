@@ -31,7 +31,7 @@
     },
     {
       id: "lecture", title: "Lecture notes", hint: "Cornell-style: cues, notes, summary.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Unit / lecturer:** \n\n## Key questions\n\n- \n\n## Notes\n\n\n## Terms\n\n| Term | Meaning |\n| --- | --- |\n|  |  |\n\n## Summary (three sentences)\n\n\n## To follow up\n\n- [ ] \n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Unit / lecturer:** \n\n## Key questions\n\n- \n\n## Notes\n\n\n## Terms\n\n| Term | Meaning |\n| --- | --- |\n|  |  |\n\n## Summary (three sentences)\n\n\n## To follow up\n\n- [ ] \n",
     },
     //: The writing staples (audit 1102 DX30): the gallery had no letter, report,
     //: essay, CV or one-pager, the five a word processor opens with.
@@ -41,7 +41,7 @@
     },
     {
       id: "report", title: "Report", hint: "Summary, background, findings, recommendations.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Prepared by:** \n\n## Summary\n\n\n## Background\n\n\n## Findings\n\n1. \n\n## Recommendations\n\n- \n\n## Appendix\n\n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Prepared by:** \n\n## Summary\n\n\n## Background\n\n\n## Findings\n\n1. \n\n## Recommendations\n\n- \n\n## Appendix\n\n",
     },
     {
       id: "essay", title: "Essay", hint: "Thesis, three points, conclusion, references.",
@@ -53,19 +53,19 @@
     },
     {
       id: "proposal", title: "One-page proposal", hint: "The problem, the idea, why now, cost, the ask.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**From:** \n\n## The problem\n\n\n## The idea\n\n\n## Why now\n\n\n## Cost and time\n\n\n## The ask\n\n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **From:** \n\n## The problem\n\n\n## The idea\n\n\n## Why now\n\n\n## Cost and time\n\n\n## The ask\n\n",
     },
     {
       id: "assignment", group: "planning", title: "Assignment plan", hint: "Brief, criteria, sections, sources, timeline.",
-      content: "# {{title}}\n\n**Due:** \n**Unit:** \n**Weight:** \n\n## The brief, in my own words\n\n\n## Marking criteria\n\n- [ ] \n- [ ] \n\n## Outline\n\n1. Introduction, \n2. \n3. \n4. Conclusion, \n\n## Sources\n\n- \n\n## Timeline\n\n| When | What |\n| --- | --- |\n| {{date}} | Plan written |\n|  | Draft |\n|  | Edit and submit |\n",
+      content: "# {{title}}\n\n- **Due:** \n- **Unit:** \n- **Weight:** \n\n## The brief, in my own words\n\n\n## Marking criteria\n\n- [ ] \n- [ ] \n\n## Outline\n\n1. Introduction, \n2. \n3. \n4. Conclusion, \n\n## Sources\n\n- \n\n## Timeline\n\n| When | What |\n| --- | --- |\n| {{date}} | Plan written |\n|  | Draft |\n|  | Edit and submit |\n",
     },
     {
       id: "meeting", group: "planning", title: "Meeting notes", hint: "Attendees, agenda, decisions, actions.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Attendees:** \n\n## Agenda\n\n1. \n\n## Notes\n\n\n## Decisions\n\n- \n\n## Actions\n\n- [ ] Who, what, by when\n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Attendees:** \n\n## Agenda\n\n1. \n\n## Notes\n\n\n## Decisions\n\n- \n\n## Actions\n\n- [ ] Who, what, by when\n",
     },
     {
       id: "decision", group: "planning", title: "Decision record", hint: "Context, options, decision, consequences.",
-      content: "# {{title}}\n\n**Date:** {{date}}\n**Status:** proposed\n\n## Context\n\n\n## Options considered\n\n1. \n2. \n\n## Decision\n\n\n## Consequences\n\n- \n",
+      content: "# {{title}}\n\n- **Date:** {{date}}\n- **Status:** proposed\n\n## Context\n\n\n## Options considered\n\n1. \n2. \n\n## Decision\n\n\n## Consequences\n\n- \n",
     },
     {
       id: "weekly", group: "planning", title: "Weekly review", hint: "What happened, what's next, what to drop.",
@@ -382,6 +382,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     await ensureDocEditor();
     if (seq !== docOpenSeq) return;
     showNoDocument();
+    //: The blank page is a place of its own, so the address and the tab's name leave the old document.
+    recordTabVisit("documents", "blank", "New document");
     //: A file of another type (New's caret): said in the empty page's own words.
     docTypeState.pending = fileType && fileType !== "md" ? fileType : null;
     if (docTypeState.pending) docSetPlaceholder(docBlankPlaceholder());
@@ -555,6 +557,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       currentDoc = doc;
       docsMadeThisSession.add(doc.id);
       docs.unshift({ ...doc });
+      //: The blank page's own entry takes the address the document now has, so a reload finds it.
+      if (tabHistory.stack[tabHistory.index]?.tab === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title, { refine: true });
       // The list gains an "Untitled" row the moment this returns, so show the
       // same name in the title box, otherwise the document you're typing into
       // appears to have no name while the sidebar says it has one.

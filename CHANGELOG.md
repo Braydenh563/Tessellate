@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: New document takes the address and tab name off the old one, so a reload finds the new document; six templates put each label line in a list.
 - Digest with no model: a line of bill, title and to-do fragments is no longer "what happened", and a tie for second place is not named as "then".
 - Library: Select all and Select none in the All view change the selection, not only the ticks.
 - Backups: after a restore, Settings no longer says the backup is still running.

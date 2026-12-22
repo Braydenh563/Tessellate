@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5044, tests 33355, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5044, tests 33357, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10566)
 
@@ -6092,20 +6092,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `chooseDocTemplate` | frontend/js/documents-templates.js:417 |
-| `createDocument` | frontend/js/documents-templates.js:393 |
+| `chooseDocTemplate` | frontend/js/documents-templates.js:419 |
+| `createDocument` | frontend/js/documents-templates.js:395 |
 | `docDropIfUntouched` | frontend/js/documents-templates.js:360 |
 | `docIsUntouched` | frontend/js/documents-templates.js:352 |
 | `docNextName` | frontend/js/documents-templates.js:356 |
 | `docTemplateFill` | frontend/js/documents-templates.js:309 |
-| `docTemplateListKeys` | frontend/js/documents-templates.js:448 |
+| `docTemplateListKeys` | frontend/js/documents-templates.js:450 |
 | `docUntitledName` | frontend/js/documents-templates.js:342 |
-| `ensureDocumentExists` | frontend/js/documents-templates.js:541 |
-| `openDocTemplateDialog` | frontend/js/documents-templates.js:468 |
-| `showDocTemplatePreview` | frontend/js/documents-templates.js:521 |
+| `ensureDocumentExists` | frontend/js/documents-templates.js:543 |
+| `openDocTemplateDialog` | frontend/js/documents-templates.js:470 |
+| `showDocTemplatePreview` | frontend/js/documents-templates.js:523 |
 | `slugify` | frontend/js/documents-templates.js:204 |
 | `startBlankDocument` | frontend/js/documents-templates.js:377 |
-| `useDocTemplate` | frontend/js/documents-templates.js:430 |
+| `useDocTemplate` | frontend/js/documents-templates.js:432 |
 
 ### frontend/js/documents-threads.js (10)
 
@@ -41039,7 +41039,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33355)
+## Tests (33357)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45192,7 +45192,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_survives_surface_build.py | 1 |
 | tests/test_shell2_copy_434.py | 17 |
 | tests/test_shell_audit_1206.py | 11 |
-| tests/test_shell_audit_1222.py | 3 |
+| tests/test_shell_audit_1222.py | 5 |
 | tests/test_shell_band_gaps_icons.py | 3 |
 | tests/test_shell_fixes.py | 14 |
 | tests/test_shell_halfwindow.py | 9 |
