@@ -33,7 +33,7 @@ def test_a_sentence_is_text_and_opens_its_note_there():
 
 def test_every_word_on_a_promise_has_an_undo_that_puts_it_back():
     view = frontend_text("promises-view.js")
-    assert "offerUndo(LABEL[next], SAID[next], () => send(back).then(load), () => send(next).then(load))" in view
+    assert "offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()), () => send(next).then(() => load()))" in view
     #: A promise a note had settled needs only the word taken back; one a tick had settled is ticked again.
     assert 'return item.settled?.by === "note" ? "clear" : "done";' in view
 
@@ -48,10 +48,31 @@ def test_the_sub_tab_a_link_opens_scrolls_into_the_strip():
 def test_the_brief_puts_what_is_open_before_the_notes():
     js = frontend_text("reminder-notify.js")
     assert js.index('listOf("Promises", brief.promises') < js.index('listOf("Last notes", brief.notes')
-    assert "brief?.promises.length ? brief : null" in js
+    assert "brief.promises.length ? brief : null" in js
 
 
 def test_the_guide_knows_the_promises_tab():
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "promises")
     for said in ("Settled", "Came up again", "Gone quiet", "Set aside", "Undo", "Private", "Brief"):
         assert said in topic["body"], said
+
+
+def test_a_long_list_comes_a_page_at_a_time():
+    view = frontend_text("promises-view.js")
+    assert "&limit=${limit}&offset=${offset}" in view and '"Show more"' in view
+
+
+def test_an_empty_column_says_so_in_its_own_words_in_every_list():
+    view = frontend_text("promises-view.js")
+    sides = view[view.index("const SIDES") : view.index("const EMPTY")]
+    for state in ("open", "quiet", "settled", "dropped"):
+        assert len(re.findall(rf'\b{state}: "', sides)) == 2, state
+    assert "Nothing here." not in view
+    #: "Nobody owes you anything" is not so when only one person is shown.
+    assert "Nothing here with ${them}." in view
+
+
+def test_a_name_is_wide_enough_to_press_and_stays_inside_its_row():
+    css = frontend_text("css/promises-lazy.css")
+    rule = css[css.index(".promise-head .promise-who {") :].split("}")[0]
+    assert "min-width: var(--target-min)" in rule and "* -1" not in rule

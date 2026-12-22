@@ -213,8 +213,8 @@ def answer(session: Session, question: str) -> str | None:
         names = [g for g in (m.groupdict().get("who"), m.groupdict().get("whom")) if g]
         if not names:
             handed = {_BORROWED: MINE, _LENT: THEIRS}.get(side)
-            return _handed(Ledger(session), handed) if handed else _everyone(Ledger(session), side)
-        if (said := _one(Ledger(session), side, names[0])) is not None:
+            return _handed(promises.ledger(session), handed) if handed else _everyone(promises.ledger(session), side)
+        if (said := _one(promises.ledger(session), side, names[0])) is not None:
             return said
     m = _DID.match(text)
-    return _did(Ledger(session), m) if m else None
+    return _did(promises.ledger(session), m) if m else None

@@ -1,6 +1,6 @@
 """Promises: what the person owes people and what people owe them, read out of the notes (`ai/promises.py`).
 
-`GET /promises?state=` answers both columns in one state and how many are in each. `POST /promises/{id}` is the
+`GET /promises?state=` answers both columns in one state, a page at a time, and how many are in each. `POST /promises/{id}` is the
 person's word on one: done, set aside, open again, or their last word taken back. A promise that is a tick box in its
 note is ticked and unticked there too, so Tasks and the note say the same.
 """
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -24,10 +24,14 @@ router = APIRouter(prefix="/promises", tags=["promises"])
 
 @router.get("")
 def list_promises(
-    state: Literal["open", "quiet", "settled", "dropped"] = "open", session: Session = Depends(get_session)
+    state: Literal["open", "quiet", "settled", "dropped"] = "open",
+    person: str = Query(default="", max_length=200),
+    limit: int = Query(default=50, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session),
 ) -> dict:
-    """`{mine, theirs, counts}`, the one to look at first first in each."""
-    return promises.listing(session, state)
+    """`{mine, theirs, totals, counts, people}`: a page of each column, the one to look at first first."""
+    return promises.listing(session, state, person, limit=limit, offset=offset)
 
 
 class Word(BaseModel):
@@ -37,7 +41,7 @@ class Word(BaseModel):
 @router.post("/{promise_id}")
 def set_state(promise_id: str, body: Word, session: Session = Depends(get_session)) -> dict:
     """The promise as it now stands."""
-    promise = promises.Ledger(session).find(promise_id)
+    promise = promises.ledger(session).find(promise_id)
     if promise is None:
         raise HTTPException(status_code=404, detail="That promise is no longer in your notes. Reload to see the list.")
     promises.set_state(session, promise, body.state)
@@ -46,7 +50,7 @@ def set_state(promise_id: str, body: Word, session: Session = Depends(get_sessio
         for said in promise.said:
             if said.line.box is not None and said.line.box != (body.state == "done"):
                 _tick(session, said, body.state == "done")
-    ledger = promises.Ledger(session)
+    ledger = promises.ledger(session)
     now = ledger.find(promise_id)
     if now is None:
         raise HTTPException(status_code=404, detail="That promise is no longer in your notes. Reload to see the list.")

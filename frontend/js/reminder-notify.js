@@ -103,11 +103,13 @@
   //: Null when the reminder names nobody the notebook knows, or the server did
   //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
   //: server (a model answering) must not hold it back (review of L-general-11).
+  //: The notes and what is open are two lookups, so whichever came is shown.
   async function reminderBrief(id) {
     const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
-    const asked = apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
-    const brief = await Promise.race([asked, late]);
-    return brief?.notes.length || brief?.promises.length ? brief : null;
+    const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
+    const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
+    const brief = { names: about?.names.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
+    return brief.notes.length || brief.promises.length ? brief : null;
   }
 
   //: The span review's recipe (timeline.js): a sheet whose `sub` names who,

@@ -61,6 +61,11 @@
   min-width: 0;
 }
 
+.promises-more {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
 /* The person first and the thing beside them: "Lena  Send two case studies". */
 .promise-head {
   min-height: var(--target-min);
@@ -70,9 +75,11 @@
 
 .promise-head .promise-who {
   height: auto;
+  min-width: var(--target-min);
   min-height: var(--target-min);
-  padding: 0 var(--space-1);
-  margin-inline: calc(var(--space-1) * -1);
+  padding: 0 var(--space-1) 0 0;
+  margin: 0;
+  justify-content: flex-start;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;

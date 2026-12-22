@@ -246,3 +246,63 @@ def test_a_large_notebook_is_read_quickly_the_second_time(session):
     held = dict(promises._READ)
     promises.Ledger(session)
     assert all(promises._READ[key] is lines for key, lines in held.items())
+
+
+# -- a big notebook ------------------------------------------------------------
+
+
+def test_a_deed_is_held_against_the_promises_it_could_be_about_and_no_others(session, monkeypatch):
+    """Each deed was held against every open promise: 2 s and more at 4,000 of them. Counted, not timed."""
+    for i in range(300):
+        session.add(Entry(content=f"I'll send Priya the blue{i}x draft{i}x.", created_at=SUITE_NOW - timedelta(hours=700 - i)))
+        session.add(Entry(content=f"Sent Priya the red{i}x plan{i}x.", created_at=SUITE_NOW - timedelta(hours=699 - i, minutes=30)))
+    session.commit()
+    asked = []
+    real = promises._kept
+    monkeypatch.setattr(promises, "_kept", lambda *a: asked.append(1) or real(*a))
+    assert len(promises.Ledger(session).promises) == 300
+    assert len(asked) < 600
+
+
+def test_the_ledger_is_worked_out_once_until_something_changes(client, session, write, monkeypatch):
+    built = []
+    real = promises.Ledger.__init__
+    monkeypatch.setattr(promises.Ledger, "__init__", lambda self, *a, **k: built.append(1) or real(self, *a, **k))
+    write(3, "I'll send Priya the scope.")
+    first = _only(client)
+    client.get("/promises?state=quiet")
+    assert len(built) == 1
+    done = client.post(f"/promises/{first['id']}", json={"state": "done"}).json()
+    assert done["state"] == "settled"
+    assert client.get("/promises").json()["mine"] == []
+    assert len(built) == 2
+    write(1, "Tom will send the budget.")
+    assert _only(client)["person"]["name"] == "Tom"
+
+
+def test_a_remembered_ledger_is_never_shown_to_a_space_that_cannot_see_it(session, write):
+    write(3, "I'll send Priya the scope.", workspace_id="work")
+    seen = {}
+    for space in ("all", "home", "work"):
+        session.info["workspace_id"] = space
+        seen[space] = len(promises.ledger(session).promises)
+    session.info["workspace_id"] = "all"
+    session.info["hidden_workspaces"] = {"work"}
+    seen["hidden"] = len(promises.ledger(session).promises)
+    session.info["hidden_workspaces"] = set()
+    session.info["sealed_workspaces"] = {"work"}
+    seen["sealed"] = len(promises.ledger(session).promises)
+    assert seen == {"all": 1, "home": 0, "work": 1, "hidden": 0, "sealed": 0}
+
+
+def test_the_list_comes_a_page_at_a_time_with_everybody_in_the_menu(client, write):
+    for i in range(7):
+        write(20 - i, f"I'll send {'Priya' if i % 2 else 'Omar'} the draft{i}x.")
+    page = client.get("/promises?limit=3").json()
+    assert len(page["mine"]) == 3 and page["totals"] == {"mine": 7, "theirs": 0}
+    assert page["people"] == [{"key": "omar", "name": "Omar", "count": 4}, {"key": "priya", "name": "Priya", "count": 3}]
+    rest = client.get("/promises?limit=10&offset=3").json()["mine"]
+    assert len({p["id"] for p in page["mine"] + rest}) == 7
+    hers = client.get("/promises?person=priya&limit=2").json()
+    assert {p["person"]["name"] for p in hers["mine"]} == {"Priya"} and hers["totals"]["mine"] == 3
+    assert len(hers["people"]) == 2 and hers["counts"]["open"] == 7

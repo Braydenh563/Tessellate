@@ -7,12 +7,14 @@
 // runs until the Promises sub-tab is shown, which fires `promises:show`.
 
 (() => {
-  const view = { state: "open", person: "", ready: false, seq: 0, reply: null };
+  const view = { state: "open", person: "", ready: false, seq: 0, reply: null, shown: 0 };
+  const PAGE = 50; // of each column; "Show more" adds another
+  const MOST = 500; // what one request may ask for
 
   //: The two columns: the heading, and the line one with nothing in it says.
   const SIDES = [
-    ["mine", "ph-hand-heart", "You owe", { open: "You are square with everyone.", quiet: "Nothing of yours has gone quiet." }],
-    ["theirs", "ph-hourglass", "Owed to you", { open: "Nobody owes you anything.", quiet: "Nothing here has gone quiet." }],
+    ["mine", "ph-hand-heart", "You owe", { open: "You are square with everyone.", quiet: "Nothing of yours has gone quiet.", settled: "Nothing of yours has been settled yet.", dropped: "Nothing of yours is set aside." }],
+    ["theirs", "ph-hourglass", "Owed to you", { open: "Nobody owes you anything.", quiet: "Nothing you are owed has gone quiet.", settled: "Nothing you were owed has been settled yet.", dropped: "Nothing you were owed is set aside." }],
   ];
 
   //: Glyph, heading, sentence per state, for a list with nothing in it at all.
@@ -63,7 +65,7 @@
       toast(error.message || voiceLine("failed", "change that promise"), true);
       return load();
     }
-    offerUndo(LABEL[next], SAID[next], () => send(back).then(load), () => send(next).then(load));
+    offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()), () => send(next).then(() => load()));
     await load();
     //: The row left the list: the one that took its place has the focus, else the filter that says what is shown.
     const left = rows();
@@ -173,12 +175,12 @@
     return li;
   }
 
-  function side([name, icon, heading, nothing], items) {
+  function side([name, icon, heading, nothing], items, total) {
     const section = part("section", "promises-side");
     const head = part("h3", "promises-side-head");
     head.id = `promises-${name}-head`;
     head.append(glyph(icon), heading);
-    if (items.length) head.append(part("span", "promises-count muted", String(items.length)));
+    if (total) head.append(part("span", "promises-count muted", String(total)));
     section.setAttribute("aria-labelledby", head.id);
     section.append(head);
     if (items.length) {
@@ -186,7 +188,9 @@
       list.append(...items.map(row));
       section.append(list);
     } else {
-      section.append(part("p", "muted promises-nothing", nothing[view.state] || "Nothing here."));
+      //: With one person picked, the empty side is about them, not about everyone.
+      const them = view.person && view.reply.people.find((one) => one.key === view.person)?.name;
+      section.append(part("p", "muted promises-nothing", them ? `Nothing here with ${them}.` : nothing[view.state]));
     }
     return section;
   }
@@ -199,54 +203,72 @@
     return list;
   }
 
-  function showPerson(key) {
+  async function showPerson(key) {
     view.person = key;
-    draw();
+    await load({ fresh: true });
     ($("promises-person").closest(".select-shell")?.querySelector(".select-opener") || $("promises-person")).focus();
   }
 
   //: The people in the list, each with how many are between you, so one press shows a person's whole side of it.
-  function drawPeople(items) {
+  function drawPeople(people) {
     const select = $("promises-person");
-    const people = new Map();
-    for (const item of items) {
-      const known = people.get(item.person.key) || { name: item.person.name, count: 0 };
-      known.count += 1;
-      people.set(item.person.key, known);
-    }
-    if (view.person && !people.has(view.person)) view.person = "";
-    const options = [...people].sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([key, { name, count }]) => new Option(`${name} (${count})`, key));
-    select.replaceChildren(new Option("Everyone", ""), ...options);
+    select.replaceChildren(new Option("Everyone", ""), ...people.map(({ key, name, count }) => new Option(`${name} (${count})`, key)));
     select.value = view.person;
   }
 
   function draw() {
-    const { mine, theirs, counts } = view.reply;
-    drawPeople([...mine, ...theirs]);
+    const { totals, counts, people } = view.reply;
+    drawPeople(people);
     for (const option of $("promises-state").options) {
       const count = counts[option.value] || 0;
       const text = count ? `${option.dataset.label} (${count})` : option.dataset.label;
       if (option.textContent !== text) option.textContent = text;
     }
-    const kept = (items) => (view.person ? items.filter((item) => item.person.key === view.person) : items);
-    const shown = { mine: kept(mine), theirs: kept(theirs) };
     const root = $("promises-sides");
-    const none = !mine.length && !theirs.length;
+    const none = !totals.mine && !totals.theirs;
     root.classList.toggle("is-empty", none);
-    root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, shown[one[0]]))));
+    root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, view.reply[one[0]], totals[one[0]]))));
+    if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
   }
 
-  async function load() {
+  //: One press shows the next page of both columns; the first row it brought has the focus.
+  function showMore() {
+    const button = part("button", "ghost small promises-more", "Show more");
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const had = new Set(rows().map((row) => row.dataset.id));
+      await load({ more: true });
+      rows().find((row) => !had.has(row.dataset.id))?.querySelector("input, button")?.focus();
+    });
+    return button;
+  }
+
+  const page = (offset, limit) => apiJson(`/promises?state=${view.state}&person=${encodeURIComponent(view.person)}&limit=${limit}&offset=${offset}`, { silent: true });
+
+  //: `more` puts the next page after what is shown; `fresh` starts at the first page again; neither reads again as
+  //: many as are shown, so a row marked done far down leaves the list where it was.
+  async function load({ more = false, fresh = false } = {}) {
     const seq = (view.seq += 1);
+    if (fresh) view.shown = 0;
+    const had = more ? view.shown : 0;
+    const wanted = more ? PAGE : Math.min(Math.max(view.shown, PAGE), MOST);
     let reply;
     try {
-      reply = await apiJson(`/promises?state=${view.state}`, { silent: true });
+      reply = await page(had, wanted);
+      //: The last thing between you and one person went: everybody's list, not an empty one.
+      if (view.person && !reply.people.some((one) => one.key === view.person)) {
+        view.person = "";
+        reply = await page(0, PAGE);
+      }
     } catch {
-      surfaceFailed($("promises-sides"), "your promises", load);
+      if (seq === view.seq) surfaceFailed($("promises-sides"), "your promises", () => load());
       return;
     }
     if (seq !== view.seq) return;
+    if (more) reply = { ...reply, mine: [...view.reply.mine, ...reply.mine], theirs: [...view.reply.theirs, ...reply.theirs] };
     view.reply = reply;
+    view.shown = had + wanted;
     draw();
   }
 
@@ -255,11 +277,11 @@
     view.ready = true;
     $("promises-state").addEventListener("change", (event) => {
       view.state = event.target.value;
-      load();
+      load({ fresh: true });
     });
     $("promises-person").addEventListener("change", (event) => {
       view.person = event.target.value;
-      draw();
+      load({ fresh: true });
     });
   }
 

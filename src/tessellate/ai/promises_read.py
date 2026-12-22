@@ -293,6 +293,17 @@ def is_person(name: str, known: frozenset[str], *, opens: bool) -> bool:
     return first not in _EMPTY and not (opens and _ordinary(first))
 
 
+def names_somebody(text: str, known: frozenset[str]) -> bool:
+    """Whether a line could have anybody in it: somebody the notebook knows, a name or a role, or a word that is no
+    ordinary one, for "coffee with tom" in a hurry. Wide on purpose: a no here is final, a yes only costs a look."""
+    words = re.findall(r"[^\W\d_]{2,}", text.casefold())
+    if any(f" {name} " in f" {' '.join(words)} " for name in known):
+        return True
+    if any(is_person(m.group(0), known, opens=m.start() == 0) for m in re.finditer(_WHO, text)):
+        return True
+    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in _NAME_TOO)
+
+
 def _ordinary(word: str) -> bool:
     """Whether a word is a plain one, in any of its endings: "Decided to buy", "Subscriptions to cancel"."""
     ends = ("", "s", "es", "d", "ed", "ing", "ly")

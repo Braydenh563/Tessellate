@@ -256,3 +256,13 @@ def test_a_tick_box_is_carried_with_its_line() -> None:
 
 def test_two_spellings_of_one_person_share_a_key() -> None:
     assert promises_read.who_key("The landlord") == promises_read.who_key("my landlord") == "landlord"
+
+
+@pytest.mark.parametrize("text", ["Coffee with Tom", "coffee with tom", "ring Lena Hale back", "Call the landlord", "Ask priya about it", "ring mark hale"])
+def test_a_reminder_with_somebody_in_it_is_looked_up(text):
+    assert promises_read.names_somebody(text, frozenset({"mark hale"}))
+
+
+@pytest.mark.parametrize("text", ["Water the plants", "Pay the bill", "Book a table for 7", "Drink some water", "Renew the car insurance"])
+def test_a_reminder_with_nobody_in_it_is_not(text):
+    assert not promises_read.names_somebody(text, frozenset({"tom", "mark hale"}))

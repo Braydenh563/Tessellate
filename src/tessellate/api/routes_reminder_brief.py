@@ -6,10 +6,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises
+from tessellate.ai.promises_read import names_somebody, who_key
 from tessellate.api.routes_reminders import _existing, _notice
 from tessellate.core.deps import get_session
 from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.entry.properties import strip as strip_properties
+from tessellate.repo import promises as promise_rows
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 
@@ -23,11 +25,11 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
     reminder's words name (the notebook's entities, by name or alias, whole
     words) and the newest visible notes naming them. A private space's
     reminder briefs nothing, as its notice says nothing (INBOX 1727).
-    `promises` is what is open between the person and anybody named
-    (`ai/promises.py`), from the notes of the reminder's own space."""
+    What is open with them is `reminder_promises`, asked beside this: the
+    toast waits a moment for each, and one must not cost it the other."""
     reminder = _existing(session, reminder_id)
     if _notice(session, reminder) is not None:
-        return {"names": [], "notes": [], "promises": []}
+        return {"names": [], "notes": []}
     from tessellate.repo import entities as entities_repo
 
     named = _named_in(reminder.text, entities_repo.unmerged(session))
@@ -40,12 +42,21 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
         out.append({"id": entry.id, "title": extract_title(text) or plain_label(text, 60), "updated_at": entry.updated_at.isoformat()})
     #: Only names a listed note names: one whose notes are all hidden is not said.
     shown = {entity_id for _, ids in found for entity_id in ids}
-    ledger = promises.Ledger(session, reminder.workspace_id)
+    return {"names": [entity.name for entity in named if entity.id in shown], "notes": out}
+
+
+@router.get("/{reminder_id}/brief/promises")
+def reminder_promises(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """What is open between the person and anybody the reminder names (`ai/promises.py`), from the notes of the
+    reminder's own space. The ledger is only worked out for a reminder with somebody in it."""
+    reminder = _existing(session, reminder_id)
+    known = frozenset(who_key(name) for name in promise_rows.people(session))
+    if _notice(session, reminder) is not None or not names_somebody(reminder.text, known):
+        return {"names": [], "promises": []}
+    ledger = promises.ledger(session, reminder.workspace_id)
     between = ledger.named_in(reminder.text)[:BRIEF_NOTES]
-    names = [entity.name for entity in named if entity.id in shown]
     return {
-        "names": names or list(dict.fromkeys(ledger.people.name(p.person) for p in between)),
-        "notes": out,
+        "names": list(dict.fromkeys(ledger.people.name(p.person) for p in between)),
         "promises": [ledger.as_json(p) for p in between],
     }
 

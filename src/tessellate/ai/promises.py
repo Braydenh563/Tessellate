@@ -41,6 +41,9 @@ SOON_DAYS = 7
 #: Notes whose reading is remembered: past it the oldest is read again when it is wanted.
 _REMEMBER = 20_000
 _READ: OrderedDict[tuple, list[Line]] = OrderedDict()
+#: The last few ledgers, by everything they were worked out from (`rows.seen`): a space each, and a reminder's.
+_KEEP = 4
+_LEDGERS: OrderedDict[tuple, Ledger] = OrderedDict()
 
 #: What somebody does to get their own thing back: "Dan picked up the drill" settles "Give back the drill".
 _TOOK = frozenset({"collected", "picked up"})
@@ -70,6 +73,7 @@ class Promise:
     settled_at: datetime | None = None
     dropped: bool = False
     mark: str | None = None
+    n: int = 0  # its place in the order they were made
 
     @property
     def id(self) -> str:
@@ -218,8 +222,42 @@ def _named_by_the_deed(promise: Promise, line: Line) -> bool:
     return not makes or any(words <= read.words_of(line.deed) for words in makes)
 
 
+class _Live:
+    """The open promises while the notes are replayed, found by their person and by their words: a notebook of
+    thousands holds each sentence against the few it could be about, not against all of them."""
+
+    def __init__(self) -> None:
+        self._with: dict[tuple[str, str], dict[int, Promise]] = {}
+        self._words: dict[str, dict[int, Promise]] = {}
+
+    def add(self, promise: Promise, line: Line) -> None:
+        self._with.setdefault((promise.side, promise.person), {})[promise.n] = promise
+        for word in line.words:
+            self._words.setdefault(word, {})[promise.n] = promise
+
+    def drop(self, promise: Promise) -> None:
+        self._with.get((promise.side, promise.person), {}).pop(promise.n, None)
+        for said in promise.said:
+            for word in said.line.words:
+                self._words.get(word, {}).pop(promise.n, None)
+
+    def like(self, line: Line, side: str, person: str) -> Promise | None:
+        """The newest promise of one person this sentence raises again. "Still waiting on Tom" is about whatever he
+        already owes."""
+        held = self._with.get((side, person), {})
+        near = held if not line.words else {n for word in line.words for n in self._words.get(word, ()) if n in held}
+        return next((held[n] for n in sorted(near, reverse=True) if _matches(held[n], line)), None)
+
+    def could_settle(self, line: Line, person: str) -> list[Promise]:
+        """What a sentence that says something happened could be about."""
+        if line.words:
+            near = {n: p for word in line.words for n, p in self._words.get(word, {}).items()}
+            return [p for p in near.values() if not person or p.person == person]
+        return [p for side in (MINE, THEIRS) for p in self._with.get((side, person), {}).values()]
+
+
 class Ledger:
-    """Every promise in the notes a session can see, worked out once per request."""
+    """Every promise in the notes a session can see. Ask for one with `ledger`, which remembers it."""
 
     def __init__(self, session: Session, space: str | None = None) -> None:
         now = config.loaded_user_now()
@@ -256,41 +294,45 @@ class Ledger:
         return said
 
     def _replay(self, said: list[tuple[Said, bool]]) -> None:
-        live: dict[tuple[str, str], list[Promise]] = {}
+        live = _Live()
+        marked: dict[tuple[str, str], dict[int, Promise]] = {}
         for one, archived in said:
             line = one.line
             if line.kind == "keeps":
-                self._settle([p for group in live.values() for p in group if not p.closed], one)
+                self._settle(live, one)
                 continue
             if archived:
                 continue  # an archived note asks for nothing, and what it says was done was done
             key = (line.side, self.people.spell(line.who))
-            group = live.setdefault(key, [])
-            for promise in group:
+            for promise in list(marked.get(key, {}).values()):
                 self._mark(promise, one.at)
-            group[:] = [p for p in group if not p.closed]
-            same = [p for p in group if _matches(p, line)]
-            if same:
-                promise = same[-1]
+                if promise.closed:
+                    live.drop(promise)
+            promise = live.like(line, *key)
+            if promise is not None:
                 promise.said.append(one)
             elif line.kind == "makes":
-                promise = Promise(line.side, key[1], [one])
-                group.append(promise)
+                promise = Promise(line.side, key[1], [one], n=len(self.promises))
                 self.promises.append(promise)
             else:
                 continue
+            live.add(promise, line)
+            if one.entry_id in self._hand:
+                marked.setdefault(key, {})[promise.n] = promise
             if line.box:
                 promise.settled_by, promise.evidence, promise.settled_at = "tick", one, one.at
+                live.drop(promise)
 
-    def _settle(self, open_ones: list[Promise], one: Said) -> None:
+    def _settle(self, live: _Live, one: Said) -> None:
         person = self.people.key(one.line.who) if one.line.who else ""
-        for promise in open_ones:
+        for promise in live.could_settle(one.line, person):
             if not _kept(promise, one.line, person, self.people):
                 continue
             state, at = self._marked(promise)
             if state == "open" and at is not None and at >= one.at:
                 continue  # it was said not to be: only a newer note settles it
             promise.settled_by, promise.evidence, promise.settled_at = "note", one, one.at
+            live.drop(promise)
 
     def _marked(self, promise: Promise) -> tuple[str | None, datetime | None]:
         """The newest mark on any sentence of it."""
@@ -378,13 +420,35 @@ class Ledger:
         return {state: found.get(state, 0) for state in STATES}
 
 
-def listing(session: Session, state: str = "open") -> dict:
-    """`{mine, theirs, counts}`: the promises in one state, both ways round, and how many are in each."""
-    ledger = Ledger(session)
+def ledger(session: Session, space: str | None = None) -> Ledger:
+    """The ledger as the notes stand, from memory while no note, mark, name or day has changed. Read it, and change
+    nothing in it: the next request may be handed the same one."""
+    seen = rows.seen(session, space)
+    if seen is None:
+        return Ledger(session, space)
+    now = config.loaded_user_now()
+    key = (*seen, now.date(), str(now.tzinfo))
+    found = _LEDGERS.pop(key, None) or Ledger(session, space)
+    _LEDGERS[key] = found
+    while len(_LEDGERS) > _KEEP:
+        _LEDGERS.popitem(last=False)
+    return found
+
+
+def listing(session: Session, state: str = "open", person: str = "", *, limit: int = 50, offset: int = 0) -> dict:
+    """The promises in one state, both ways round, `limit` of each from `offset`: `{mine, theirs, totals, counts,
+    people}`. `totals` is how many each column has with `person` or with everyone, `counts` how many are in each
+    state, and `people` everyone in this state with how many are between you."""
+    book = ledger(session)
+    here = {MINE: book.of(state, MINE), THEIRS: book.of(state, THEIRS)}
+    between = Counter(p.person for side in here.values() for p in side)
+    kept = {side: [p for p in found if not person or p.person == person] for side, found in here.items()}
+    people = [{"key": key, "name": book.people.name(key), "count": count} for key, count in between.items()]
     return {
-        "mine": [ledger.as_json(p) for p in ledger.of(state, MINE)],
-        "theirs": [ledger.as_json(p) for p in ledger.of(state, THEIRS)],
-        "counts": ledger.counts(),
+        **{side: [book.as_json(p) for p in found[offset : offset + limit]] for side, found in kept.items()},
+        "totals": {side: len(found) for side, found in kept.items()},
+        "counts": book.counts(),
+        "people": sorted(people, key=lambda one: one["name"].casefold()),
     }
 
 
