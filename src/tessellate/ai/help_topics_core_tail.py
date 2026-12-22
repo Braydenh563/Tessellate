@@ -1148,12 +1148,12 @@ TAIL_TOPICS.extend(
                 "- A pattern that does not read says so before anything runs.\n"
                 "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
-                "- Aa, ab and .* set Match case, Whole word and Regular expression.\n"
+                "- Its ... menu turns Match case, Whole word and Regular expression on and off.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
-                "- The Replace row has Keep case (found Cat or CAT is written as Dog or DOG).\n"
-                "- In selection makes Replace and Replace all touch only the text selected when you pressed it.\n"
+                "- While Replace is open, the same menu has Keep case (found Cat or CAT is written as Dog or DOG).\n"
+                "- In selection, in that menu, makes Replace and Replace all touch only the text selected when you pressed it.\n"
                 "- Replace all is one undo step, and Esc closes the panel.\n"
-                "- Its ... menu has Find in all documents and Replace in all documents, which open these with your words and options.\n"
+                "- Find in all documents and Replace in all documents are there too, and open these with your words and options.\n"
                 "## Headings\n- Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1662,8 +1662,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "A note can carry properties (status: open, owner: Priya) at the top of its text. They sit between two --- lines as Obsidian writes them, so imports and exports keep them.\n"
                 "## See and edit\n- They show as a small table under the title, where pressing a value finds every note with it.\n"
-                "- A note's panel on the graph shows them too, and pressing a value lights those notes on the map.\n"
-                "- There, use Edit beside its Properties heading, or Add property by its tags.\n"
+                "- A note's panel on the graph shows them too, with Add property under them. Pressing a value there lights those notes on the map.\n"
                 "- A note's ⋯ has Properties: add, change or remove one, or pick a Type. Save rewrites only those lines.\n"
                 "## Note types\n- Note types in the command palette makes a kind of note, such as Meeting with attendees and date.\n"
                 "- Fields are text, a number, a date, a list, yes/no or Another note (the magnifier searches for it).\n"

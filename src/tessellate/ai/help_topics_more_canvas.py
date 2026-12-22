@@ -12,6 +12,30 @@ from __future__ import annotations
 #: entries are at the reply budget.
 CANVAS_TOPICS: list[dict] = [
     {
+        #: Owner, 2026-12-22: the layouts whose dots stand in rows (here: the core tables are at their size caps).
+        "id": "graph-row-layouts",
+        "keywords": (
+            "arc layout",
+            "subway layout",
+            "graph timeline layout",
+            "names in the arc",
+            "break in the date line",
+            "dates are not evenly spaced",
+            "why is a week wider",
+        ),
+        "body": (
+            "Timeline, Arc and Subway stand your notes in rows, under Options, View, Layout.\n"
+            "## Timeline\n- It runs left to right by when each note was made. A busy week is drawn wider and a quiet month narrower.\n"
+            "- A break in the date line marks where time is cut short.\n"
+            "- Zoom in for weeks and days. The dates stay at the foot of the map.\n"
+            "## Arc\n- One line of notes, category by category. Each name slants under the line, with categories in bold.\n"
+            "## Subway\n- Each category is a coloured line, and its notes are the stations.\n"
+            "## Names\n- Every note is named while there is room. When dots are closer than a line of text, categories and the best-connected notes keep theirs.\n"
+            "- Point at a dot, or reach it with the arrow keys, to see its name."
+        ),
+        "badge": {"label": "Graph", "tab": "graph"},
+    },
+    {
         #: L-graph-105: the three gestures were in no help; the controls topic had no room for them (here: the front file is at its cap).
         "id": "graph-select",
         "keywords": (

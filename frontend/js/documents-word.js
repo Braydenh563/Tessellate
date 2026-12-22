@@ -196,9 +196,10 @@
   //: the same two tables the sheet and the print rule read. A portrait size is given and the orientation turns it.
   function docWordPage(D, setup) {
     if (!setup) return {};
-    const [width, height] = docPrintSetupRead.paper[setup.size].map((mm) => Math.round(mm * 56.693));
-    const edge = Math.round(parseFloat(docPrintSetupRead.margins[setup.margin]) * 56.693);
-    return { page: { size: { width, height, orientation: setup.orientation === "landscape" ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top: edge, right: edge, bottom: edge, left: edge } } };
+    const sheet = Object.fromEntries(Object.entries(printPages.sheetOf(setup)).map(([side, mm]) => [side, Math.round(mm * 56.693)]));
+    const { top, right, bottom, left } = sheet;
+    const [width, height] = [sheet.width, sheet.height].sort((a, b) => a - b);
+    return { page: { size: { width, height, orientation: setup.orientation === "landscape" ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top, right, bottom, left } } };
   }
 
   //: The dialog's style as Word's default styles: report rules the headings, academic sets a serif, open leading and justified lines.

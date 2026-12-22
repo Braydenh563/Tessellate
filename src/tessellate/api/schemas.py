@@ -87,9 +87,20 @@ def known_note_colour(value: str | None) -> str | None:
     return value
 
 
-class EntryCreate(BaseModel):
+class FromDesk(BaseModel):
+    """Where the words of a new or rewritten note came from, for the server to decide whether they are private
+    (`entry/private_words`)."""
+
+    from_note_id: int | None = None  #: the note these words were taken from
+    from_ids: list[int] = Field(default_factory=list, max_length=20)  #: other notes they were written from
+    from_desk: bool = False  #: written at the writing desk: the words themselves are looked at
+
+
+class EntryCreate(FromDesk):
     content: str = Field(min_length=1, max_length=MAX_NOTE_CONTENT, description="The thought to store")
     tags: list[str] = Field(default_factory=list, max_length=200)
+    #: The picture or file these words were read from ("/files/12", "/media/x.png"): private, and so is this.
+    from_file: str | None = Field(default=None, max_length=500)
     #: GRAPH_PLAN KG4: a note type's name; its fields are written at the top.
     note_type: str | None = Field(default=None, max_length=60)
 
@@ -197,7 +208,7 @@ class EntryCreate(BaseModel):
         return known_note_colour(value)
 
 
-class EntryUpdate(BaseModel):
+class EntryUpdate(FromDesk):
     """Manual override: only provided fields change.
 
     A field the note cannot take is refused (422), not dropped: `{"properties": ...}` answered 200 and wrote nothing
@@ -335,6 +346,8 @@ class EntryOut(BaseModel):
     #: Only on `/entries/{id}/related`: why this note is offered beside the
     #: one asked about (a shared tag, name or week, else "similar in meaning").
     link_reason: str | None = None
+    #: A writing desk save with the vault shut: its words could not be compared with private ones (left out otherwise).
+    private_unchecked: bool = False
     #: `content` is the first part only (`GET /entries?preview=`).
     content_truncated: bool = False
     #: A long note's one-line gist for its card (`ai/composer_gist`); "" for a short one.
@@ -474,7 +487,7 @@ class EntryOut(BaseModel):
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.

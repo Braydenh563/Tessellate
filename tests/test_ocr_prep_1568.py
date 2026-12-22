@@ -247,7 +247,7 @@ def test_the_three_entries_all_prepare_before_they_read():
     # Why changed: the entries settle the engine and language here and read in `_read_text` and `_read_regions` (L-general-3390).
     for name in ("extract_text", "extract_region_text"):
         body = source.split(f"def {name}(")[1].split("\ndef ")[0]
-        assert "_read_text(" in body, name
+        assert "_read(_read_text," in body, name  # through `_read`, which falls back on a load failure
     assert "_read_with_fallbacks(" in source.split("def _read_text(")[1].split("\ndef ")[0]
     regions = source.split("def _read_regions(")[1].split("\ndef ")[0]
     # Why changed: the box rescale moved with the grouping into _group_blocks (L-world-class-916).

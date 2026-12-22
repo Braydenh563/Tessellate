@@ -200,7 +200,8 @@
 .tool-consent > p {
   overflow-wrap: anywhere;
 }
-.tool-consent-why {
+.tool-consent-why,
+.tool-consent-newer {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
 }

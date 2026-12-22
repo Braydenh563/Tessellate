@@ -102,6 +102,7 @@ async function expandNoteIntoDocument(entry) {
     const doc = await apiJson("/documents", {
       method: "POST",
       body: JSON.stringify({
+        from_note_id: entry.id, //: the server refuses a private note
         title: title || "Untitled",
         // A line back to where it came from, so the pair stay findable.
         content: `${body}\n\n---\n\nExpanded from note #${entry.id}.\n`,

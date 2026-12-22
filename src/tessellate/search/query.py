@@ -743,8 +743,8 @@ FUNCTION_WORDS = frozenset(
     because before behind below beside besides between beyond both during each either else enough even
     ever every few further here however indeed instead just least less like maybe might more most much
     must neither never none nor not now off often once only onto other others otherwise ought over own
-    perhaps quite rather really same several shall should since some somehow someone something sometimes
-    still such than though through throughout thus too toward towards under unless until upon very via
+    perhaps quite rather really same several shall should similar since some somehow someone something
+    sometimes still such than though through throughout thus too toward towards under unless until upon very via
     whenever whereas whether whichever while whom whose within without yet""".split()
 )
 

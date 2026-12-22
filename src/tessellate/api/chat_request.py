@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, skills, study_say, tools, vocative
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -248,6 +248,8 @@ class ChatRequest(BaseModel):
     # drop the condition it has to meet.
     skill_only_step: int | None = Field(default=None, ge=0, le=skills.MAX_STEPS)
     skill_step_text: str | None = Field(default=None, max_length=skills.MAX_STEP)
+    #: The stopped run's own word that it read nothing from outside (`result.clean_sig`).
+    skill_clean_sig: str | None = Field(default=None, max_length=64)
     # Manual (step-through) mode, asked for directly: a pause after every
     # completed step with a Continue button and a text box, rather than a
     # skill running straight through unattended. `skill_manual_note` is what
@@ -970,11 +972,24 @@ class ToolExecuteBody(BaseModel):
     #: the card numbered them (`core/linediff`). Only with a `consent_id`, and
     #: only for the tools in `routes_chat.SUGGESTED_EDITS`.
     skip_hunks: list[int] = Field(default_factory=list, max_length=500)
+    #: The `content_hash` of the text the card last drew its changes against (`ai/edit_lock.py`): a text
+    #: changed since is refused with `stale_edit` and the card stays open, to be drawn again.
+    seen_hash: str | None = Field(default=None, max_length=64)
 
 
 #: The tools whose Confirm card draws the edit as a suggestion, and the
 #: argument that names what they edit (L-world-class-181).
-SUGGESTED_EDITS = {"edit_document": "document_id", "edit_note": "note_id"}
+SUGGESTED_EDITS = edit_lock.WHOLE_TEXT
+
+
+def _refuse_if_stale(session: Session, body: ToolExecuteBody) -> dict:
+    """The press's own arguments, locked to the text the person was shown; 409 when it is no longer that one."""
+    if not body.consent_id:
+        return body.arguments
+    if edit_lock.stale(session, body.name, body.arguments, body.seen_hash):
+        raise HTTPException(status_code=409, detail={"detail": edit_lock.SAID[body.name], "code": edit_lock.STALE})
+    locked = body.seen_hash and body.name in SUGGESTED_EDITS and "base_hash" in body.arguments
+    return {**body.arguments, "base_hash": body.seen_hash} if locked else body.arguments
 
 
 def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
@@ -983,8 +998,9 @@ def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
     from tessellate.core import linediff
     from tessellate.repo import documents as documents_repo
 
+    arguments = _refuse_if_stale(session, body)
     if not body.skip_hunks:
-        return body.arguments
+        return arguments
     key = SUGGESTED_EDITS.get(body.name)
     content = body.arguments.get("content")
     if not body.consent_id or key is None or not isinstance(content, str):
@@ -1001,4 +1017,4 @@ def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
         raise HTTPException(status_code=400, detail="That edit has fewer changes than the press skipped.")
     if len(set(body.skip_hunks)) == count:
         raise HTTPException(status_code=400, detail="Every change was skipped, so there is nothing to save: decline it instead.")
-    return {**body.arguments, "content": narrowed}
+    return {**arguments, "content": narrowed}

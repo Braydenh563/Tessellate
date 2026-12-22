@@ -110,9 +110,9 @@ def test_a_saved_version_leads_with_its_name_or_its_date():
 
 def test_print_shows_only_the_rows_the_format_has():
     """Three disabled rows under a switch that is off were a third of the dialog."""
-    printing = _js("documents-print.js")
-    assert "hidden" in printing and '"numbers"' in printing
-    assert "preventScroll: true" in _js("documents-export.js")
+    dialog = _js("print-dialog.js")
+    assert "KINDS[d.setup.format]" in dialog and 'classList.toggle("hidden"' in dialog
+    assert "preventScroll: true" in dialog
 
 
 def test_snippets_are_one_line_each_and_only_yours_are_marked():
@@ -151,7 +151,7 @@ def test_the_empty_outline_speaks_of_the_file_it_is_in():
 
 def test_read_has_no_formatting_strip_and_its_lists_start_where_the_editor_draws_them():
     assert _hidden_in_read("#doc-toolbar")
-    for lists in (r"#doc-preview > ul,\n#doc-preview > ol", r"#doc-preview li > ul, #doc-preview li > ol"):
+    for lists in (r"#doc-preview > ul,\n#doc-preview > ol", r"#doc-preview li > :is\(ul, ol\)"):
         assert re.search(lists + r" \{\s*padding-inline-start: var\(--space-8\)", LAZY), lists
 
 
@@ -189,7 +189,7 @@ def test_a_remarks_pin_opens_the_panel_it_points_at():
 
 
 def test_the_find_panel_is_at_the_right_of_the_page():
-    block = LAZY.split("inline-size: min(640px", 1)[0].rsplit("{", 1)[1]
+    block = LAZY.split("inline-size: 27rem", 1)[0].rsplit("{", 1)[1]
     assert re.search(r"inset-inline-start: auto;\s*inset-inline-end: var\(--space-6\)", block)
 
 

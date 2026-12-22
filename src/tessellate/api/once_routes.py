@@ -107,14 +107,14 @@ def stream_route(handler: Callable) -> Callable:
 def check_tag(body: object) -> None:
     """A tool call runs only as the server offered it: a card press is bound by its id (E43), anything
     else (an Undo, a redo) must carry the tag it was handed out with, unchanged (L566)."""
-    #: An id alone counts only while its card is waiting (parked, not spent):
-    #: a batch never reaches the card check, so a made-up id ran its steps.
-    if not body.sig and not body.consent_id:
+    #: An id alone counts only while its card is waiting (parked, not spent), and never for a batch: no card
+    #: parks one, so there is nothing to hold its steps to and any open card's id ran them (L-general-3831).
+    if not body.sig and body.consent_id and consent_store.peek(body.consent_id) is None:
+        raise HTTPException(status_code=409, detail="That card is no longer waiting. Ask for it again.")
+    if not body.sig and (not body.consent_id or body.name == "batch"):
         raise HTTPException(
             status_code=400, detail="That action was not offered by this app, so it was not run."
         )
-    if not body.sig and consent_store.peek(body.consent_id) is None:
-        raise HTTPException(status_code=409, detail="That card is no longer waiting. Ask for it again.")
     if body.sig and not consent_store.tag_matches(body.name, body.arguments, body.steps, body.sig):
         raise HTTPException(
             status_code=400,

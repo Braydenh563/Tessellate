@@ -1,21 +1,23 @@
 // selection-popup.js: the selected-text popup menu, built when a selection first asks for it (boot gzip budget; a stand-in in app.js loads it).
 
-//: The note a selection was made in, so its reminder links back to it: the
-//: Notes list row holding the selection (or the editor field inside it), else
-//: the note page on a phone. null elsewhere (chat, a document), where the
-//: reminder stands alone.
-function selectionNoteId() {
-  const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
-  const el = node && (node.nodeType === 1 ? node : node.parentElement);
-  const row = el?.closest?.("#entry-list li[data-id], .note-page-list li[data-id]");
-  return row ? Number(row.dataset.id) || null : null;
+//: The note an element is showing, from the closest thing that says so: a list row, a dashboard card, or
+//: anything marked `data-note-id` (board card, popup, Library card, timeline row, citation, lightbox).
+function noteIdOf(el) {
+  el = el?.closest?.(".lightbox")?.openedFrom ?? el; // the viewer answers for what opened it
+  const at = el?.closest?.('[data-note-id], [data-obj^="note:"], #entry-list li[data-id], .note-page-list li[data-id]');
+  return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
 }
 
 function selectionMenuItems() {
   const text = selectionPopupText;
   const source = selectionPopupSource;
-  //: Read now, while the selection stands: a press on the menu clears it.
-  const noteId = selectionNoteId();
+  //: Read now, while the selection stands (a press on the menu clears it): the note it was made in, so what
+  //: is made from it can say where it came from. null elsewhere (a document, a chat answer).
+  const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
+  const at = node && (node.nodeType === 1 ? node : node.parentElement);
+  //: A picture on the text workspace's stage is named by address: the words there are read out of it.
+  const stage = at?.closest?.("#ocr-workspace") && typeof ocrWorkspaceCurrent !== "undefined" ? ocrWorkspaceCurrent : null;
+  const noteId = noteIdOf(at) ?? ((stage?.url || stage?._src || "").split("?")[0] || null);
   const items = [];
 
   // **Where highlighting is discovered** ("I still dont know how to highlight
@@ -45,13 +47,13 @@ function selectionMenuItems() {
 
   items.push(
     makeMenuItem("ph:note-pencil Save as a note", "File this straight into your notebook", () =>
-      saveSelectionAsNote(text)
+      saveSelectionAsNote(text, { from: noteId })
     ),
     makeMenuItem("ph:pencil-simple-line Save as a draft", "Keep it as an unfinished draft", () =>
-      saveSelectionAsNote(text, { draft: true })
+      saveSelectionAsNote(text, { draft: true, from: noteId })
     ),
     makeMenuItem("ph:plus-circle Add to a note…", "Append this to a note you already have", () =>
-      appendSelectionToNote(text)
+      appendSelectionToNote(text, { from: noteId })
     )
   );
 
@@ -60,7 +62,7 @@ function selectionMenuItems() {
       makeMenuItem(
         "ph:quotes Save with its source",
         `Save as a quote, credited to ${source.title || source.url}`,
-        () => saveSelectionAsNote(text, { source })
+        () => saveSelectionAsNote(text, { source, from: noteId })
       )
     );
   }
@@ -101,7 +103,7 @@ function selectionMenuItems() {
   // the text by its own headings and paragraphs and says so.
   items.push(
     makeMenuItem("ph:scissors Extract notes…", "Split this into one or more linked notes, with a preview first", () =>
-      openExtractPreview(text)
+      openExtractPreview(text, { sourceEntryIds: noteId ? [noteId] : [] })
     ),
     makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about the selection", async () => {
       await switchTab("chat");
@@ -267,7 +269,7 @@ function clippingMarkdown(text, source) {
   return `${quoted}\n\n: [${label}](${source.url})`;
 }
 
-async function saveSelectionAsNote(text, { draft = false, source = null } = {}) {
+async function saveSelectionAsNote(text, { draft = false, source = null, from = null } = {}) {
   const content = source ? clippingMarkdown(text, source) : text;
   // Real metadata beside the body's own quote and link (BACKLOG §65): the body
   // keeps the note a portable markdown file, the columns let a card show a
@@ -275,6 +277,8 @@ async function saveSelectionAsNote(text, { draft = false, source = null } = {}) 
   const sourceFields = source
     ? { source_url: source.url, source_title: source.title || "" }
     : {};
+  //: Words from a private note, or a private picture (an address), make a private one.
+  sourceFields[typeof from === "string" ? "from_file" : "from_note_id"] = from;
   //: **Said the moment it is pressed** (INBOX 446): the save waits on the
   //: server, which files the note first, and seconds of nothing read as a dead
   //: menu item. A progress toast now, then where it went, with Open.
@@ -317,9 +321,20 @@ async function saveSelectionAsNote(text, { draft = false, source = null } = {}) 
 // Attach picker is the composer's). `jump` is for the writing desk's "Insert
 // into a note": `flashEntry` would walk off its half-written draft, so the
 // trip is offered (`toastAction`) instead.
-async function appendSelectionToNote(text, { jump = true, message = null, what = "the selected text" } = {}) {
+//: A private note's words into a readable note is the person's call, asked, never done quietly. A source
+//: that cannot be read is taken as private.
+async function mayTakeWordsFrom(from, target) {
+  const sources = [from].flat().filter(Boolean); // note ids, or a picture's address
+  if (!sources.length || target.is_private) return true;
+  const ask = (one) => apiJson(typeof one === "string" ? `/kept-words/private-source?url=${encodeURIComponent(one)}` : `/entries/${one}`).then((said) => said.is_private, () => true);
+  if (!(await Promise.all(sources.map(ask))).some(Boolean)) return true;
+  return confirmDialog("These words come from a private note, and that note is readable. Add them to it anyway?");
+}
+
+async function appendSelectionToNote(text, { jump = true, message = null, what = "the selected text", from = null } = {}) {
   const entry = await pickEntryDialog(message || "Add the selected text to which note?");
   if (!entry) return;
+  if (!(await mayTakeWordsFrom(from, entry))) return;
   const before = entry.content;
   const after = `${before.trimEnd()}\n\n${text}`;
   try {

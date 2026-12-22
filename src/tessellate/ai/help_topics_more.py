@@ -697,7 +697,7 @@ MORE_TOPICS: list[dict] = [
             "## Open it\n- Press {keys:palette} or Find anything and choose Open the manual.\n"
             "- Settings, Help, Open the manual and the Guide's More actions menu open it too.\n"
             "- It can also sit on the dashboard as a quick link (Quick access, Customise).\n"
-            "## Find a topic\n- The contents on the left jump to a group. The printer button prints what is shown, or saves it as a PDF.\n"
+            "## Find a topic\n- The contents on the left jump to a group. The printer button opens the print dialog, with a preview, for what is shown.\n"
             "- The search box keeps topics that hold every word you type or what the words mean (\"trash\" keeps the bin's topic).\n"
             "- Topics whose name holds the words come first.\n"
             "- What changed in each version is under Settings, About, What's new."
@@ -1158,6 +1158,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-categories": {"title": "Categories on the graph", "path": "Graph tab, Map, Tessellation, Tree, Radial"},
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
+    "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Options, View, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
@@ -1215,12 +1216,11 @@ TOPIC_META: dict[str, dict] = {
     "movable-panels": {"title": "Moving and resizing panels", "path": "Any panel with a title row, on a computer with a mouse"},
 }
 
-#: **How Settings, Help lists the entries** (INBOX 448 (1)). The page used to
-#: hold thirteen hand-written topics beside this table's sixty, kept in step by
-#: hand, and they had drifted (it still taught "g then a letter" for the tab
-#: chord). It is drawn from this table now (`GET /help/topics`, settings-find.js
-#: `renderHelpTopics`), in these groups and this order, so a new entry shows
-#: on the page the moment it exists; `tests/test_help_coverage.py` fails when an
+#: **How Settings, Help lists the entries** (INBOX 448 (1)): drawn from this table
+#: (`GET /help/topics`, settings-find.js `renderHelpTopics`), in these groups and
+#: this order. A page with its own hand-written list drifted from it (it still
+#: taught "g then a letter" for the tab chord); a new entry now shows the moment
+#: it exists, and `tests/test_help_coverage.py` fails when an
 #: entry is in no group, or in two.
 HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Getting started", (
@@ -1240,7 +1240,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-reading", "document-print", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
@@ -1252,7 +1252,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
         "reminders-controls", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
@@ -1396,17 +1396,17 @@ MORE_TOPICS.append({
     "title": "How Chat reads a slip",
     "badge": {"label": "Chat", "tab": "chat"},
     "keywords": (
-        "did you mean", "misread my word", "wrong word typo", "form for from", "skull for skill", "chat read my typo",
+        "did you mean", "misread my word", "wrong word typo", "form for from", "skull for skill", "chat read my typo", "as typed", "use my spelling",
     ),
     "body": (
         "Chat reads a slip by the sentence around it, so a typo does not spoil your question.\n"
         "## How it decides\n- It also uses your notebook's words (note titles, tags, people and lists) and the last answer's subject.\n"
         "- So \"notes form last week\" is from, and \"fill in the form\" stays form.\n"
         "- When two readings stay close it answers the likelier and offers the other as a Did you mean chip; press it to ask again with that word.\n"
-        "- A word that is one of your own titles or tags is left as it is.\n"
+        "- When a word it looked up was read as another, the answer says so; As typed asks again with your own spelling.\n"
+        "- Names, code and your notebook's own words are left as they are.\n- The Guide, reminders, dates, search and the @ and [[ menus read a slip the same way.\n"
         "- A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word.\n"
-        "## Grammar underlines\n- A grammar slip gets a double underline as you pause; click it for the fix or Ignore this one.\n"
-        "- This works in the chat box, the Ask box, Quick note and the capture card.\n"
+        "## Grammar underlines\n- A grammar slip gets a double underline as you pause; click it for the fix or Ignore this one.\n- This works in the chat box, the Ask box, Quick note and the capture card.\n"
         "- It also works in the writing desk's thoughts box and the meeting transcript.\n"
         "- The Grammar check switch in a document's writing panel turns the underlines off."
     ),

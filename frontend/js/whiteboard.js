@@ -1054,6 +1054,7 @@ function renderWhiteboard() {
     .append("div")
     .attr("class", (d) => `wb-card node-card${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
     .attr("data-id", (d) => d.id)
+    .attr("data-note-id", (d) => d.entry_id)
     .style("transform", wbItemTransform)
     .style("width", (d) => (d.width ? `${d.width}px` : ""))
     .style("height", (d) => (d.height ? `${d.height}px` : ""))
@@ -1804,6 +1805,7 @@ async function addBoardToNote(board) {
   }
   const isMap = board.type !== "board";
   await appendSelectionToNote(boardEmbedMarkdown(board), {
+    from: board.id, // a private board's name is its own words
     jump: false,
     what: isMap ? "that map" : "that board",
     message: `Add \u201c${board.title || (isMap ? "this map" : "this board")}\u201d to which note?`,

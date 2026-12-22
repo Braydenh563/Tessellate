@@ -28,7 +28,8 @@ import importlib.util
 import logging
 import re
 import tempfile
-from collections.abc import Sequence
+import time
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -55,6 +56,10 @@ _UPSIDE_DOWN_BELOW = 0.8
 #: Korean at 0.94) and its own at 0.96 or more: a read this sure ends the looking.
 _SURE = 0.95
 _CLEARLY_BETTER = 0.03
+#: How long one page may be looked at again (turned, other languages): no further try begins after it. Well
+#: inside the reading process's limit (`ocr.OCR_TIMEOUT_SECONDS`), past which the whole read is lost.
+_LOOK_SECONDS = 60.0
+_clock = time.monotonic
 
 #: A line taller than this multiple of the page's median is read as a heading: a hint for the region
 #: list only, nothing downstream depends on it.
@@ -98,10 +103,33 @@ class Page:
         return x0, y0, x1, y1
 
 
+class LoadFailed(RuntimeError):
+    """The models, or what runs them, would not load: every read would fail the same way."""
+
+
+#: Set by the app's own process when a read came back `LoadFailed` (reads run in a child process,
+#: whose own memory the app never sees). A look at the files cannot tell: a damaged model can be
+#: the right size.
+_load_failed = False
+
+
+def load_failed() -> None:
+    global _load_failed
+    _load_failed = True
+
+
+def forget_load_failure() -> None:
+    """After an install: the files may be whole now, so the next read tries again."""
+    global _load_failed
+    _load_failed = False
+    reader.cache_clear()
+
+
 def available() -> bool:
     """Whether RapidOCR can read here (a look, not an import): installed, not turned off in Packages,
-    with the models it came with and what runs them (RapidOCR 3 does not bring ONNX Runtime itself)."""
-    if bundled.switched_off("rapidocr") or bundled.damaged("rapidocr"):
+    with the models it came with and what runs them (RapidOCR 3 does not bring ONNX Runtime itself),
+    and not already found unable to load them."""
+    if _load_failed or bundled.switched_off("rapidocr") or bundled.damaged("rapidocr"):
         return False
     return any(_here(name) for name in MODULES) and _here("onnxruntime")
 
@@ -117,13 +145,17 @@ def missing() -> tuple[str, str, str]:
     """Why `available` says no: the reason, what to do about it, and that as one word."""
     if bundled.switched_off("rapidocr"):
         return "RapidOCR is turned off.", "Turn it on in Settings, Packages", "turn_on"
-    if bundled.damaged("rapidocr"):
+    if bundled.damaged("rapidocr") or (_load_failed and bundled.extra_bundled("rapidocr")):
         return "The RapidOCR files that came with the app are missing or damaged.", "Install Tessellate again", "repair"
+    if _load_failed:
+        return "RapidOCR's files are missing or damaged.", "Reinstall it in Settings, Packages", "repair"
     return "RapidOCR isn't installed.", "Install it in Settings, Packages", "install"
 
 
 def packs_here() -> list[ocr_packs.Pack]:
-    """The language packs on disk, in the table's order."""
+    """The language packs on disk, in the table's order; none under the 1.x package, which cannot use them."""
+    if not _here(MODULES[0]) and _here(MODULES[1]):
+        return []
     return [pack for pack in ocr_packs.PACKS if extra_downloads.is_installed(pack)]
 
 
@@ -261,6 +293,14 @@ def _attempts(found: list[Piece]) -> tuple[tuple[int, ...], bool]:
     return ((0, 2), True) if sureness(found) < _UPSIDE_DOWN_BELOW else ((0,), True)
 
 
+def _tries(turns: tuple[int, ...]) -> Iterator[tuple[ocr_packs.Pack | None, int]]:
+    """What to read again, likeliest first: the usual model turned, then every pack one way up before
+    any the other."""
+    yield from ((None, turn) for turn in turns if turn)  # turn 0 is the read there already is
+    packs = packs_here()
+    yield from ((pack, turn) for turn in turns for pack in packs)
+
+
 def _best_read(picture: _Turner, usual, found: list[Piece]) -> tuple[int, ocr_packs.Pack | None, list[Piece]]:  # noqa: ANN001
     """`(turn, language pack, lines)` of the surest read. The page is turned, and the packs that are here
     tried, only when the first read says something is wrong: a page upside down and one in a script the
@@ -271,22 +311,21 @@ def _best_read(picture: _Turner, usual, found: list[Piece]) -> tuple[int, ocr_pa
     best = (0, None, found)
     #: Something else has to be clearly surer than the page as it came.
     beat = sureness(found) + _CLEARLY_BETTER if upright else -1.0
-    for pack in (None, *packs_here()):
-        if beat >= _SURE:
+    until, damaged = _clock() + _LOOK_SECONDS, set()
+    for pack, turn in _tries(turns):
+        if beat >= _SURE or _clock() >= until:
             break
-        for turn in turns:
-            if pack is None and turn == 0:
-                continue  # the read there already is
-            try:
-                tried = picture.read(reader(pack.key) if pack else usual, turn)
-            except Exception:  # noqa: BLE001  # a damaged pack costs its language, never the read
-                logger.warning("reading %s again failed", picture.path.name, exc_info=True)
-                break
-            sure = -1.0 if not tried or _on_its_side(tried) else sureness(tried)
-            if sure > beat:
-                best, beat = (turn, pack, tried), sure
-            if sure >= _SURE:
-                break
+        if pack in damaged:
+            continue
+        try:
+            tried = picture.read(reader(pack.key) if pack else usual, turn)
+        except Exception:  # noqa: BLE001  # a damaged pack costs its language, never the read
+            logger.warning("reading %s again failed", picture.path.name, exc_info=True)
+            damaged.add(pack)
+            continue
+        sure = -1.0 if not tried or _on_its_side(tried) else sureness(tried)
+        if sure > beat:
+            best, beat = (turn, pack, tried), sure
     return best
 
 
@@ -301,10 +340,17 @@ def forwards(text: str) -> str:
 
 
 def read_page(path: Path) -> Page | None:
-    """Everything on one picture, or None when RapidOCR cannot run or cannot open it."""
+    """Everything on one picture, or None when RapidOCR cannot open or read it. `LoadFailed` when
+    it cannot start at all, which is not this picture's fault."""
     picture = _Turner(path)
     try:
         usual = reader()
+    except MemoryError:
+        raise
+    except Exception as exc:
+        logger.warning("RapidOCR could not load", exc_info=True)
+        raise LoadFailed(str(exc)) from None
+    try:
         found = picture.read(usual, 0)
     except Exception:
         logger.warning("RapidOCR failed for %s", path.name, exc_info=True)
@@ -411,9 +457,10 @@ def line_text(row: tuple[Piece, ...]) -> str:
     return " ".join(piece.text for piece in row)
 
 
-def text(path: Path) -> str:
+def text(path: Path) -> str | None:
+    """The page's words: "" for a picture with none, None when it could not be read."""
     page = read_page(path)
-    return "\n".join(line_text(row) for row in page.rows).strip() if page else ""
+    return None if page is None else "\n".join(line_text(row) for row in page.rows).strip()
 
 
 def word_box(

@@ -33,6 +33,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import secrets
 import threading
 import time
 
@@ -47,7 +48,7 @@ from tessellate.core.atomic_io import loads_stored
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import private_space
+from tessellate.entry import private_files, private_space, private_words
 from tessellate.repo import content
 
 router = APIRouter(prefix="/kept-words", tags=["kept-words"])
@@ -107,24 +108,79 @@ def _in_private_space(session: Session, key: str) -> bool:
 
 
 @router.put("")
-def keep(body: KeptWordsIn, session: Session = Depends(get_session), config: ConfigManager = Depends(get_config)) -> dict:
+def keep(
+    body: KeptWordsIn,
+    session: Session = Depends(get_session),
+    config: ConfigManager = Depends(get_config),
+    x_auth_token: str | None = Header(default=None),
+) -> dict:
     """Seal the typed fields, or hold a private draft. 409 when there is no key to seal
     with (sign-in off: nothing is private then, and the page keeps the words where they are)."""
     dek = vault.key()
     if dek is None:
+        #: A desk that names and quotes nothing private needs no seal: the page may keep it itself.
+        if "desk:draft" in body.held:
+            said = _shut_desk(session, body.held["desk:draft"])
+            if said != private_words.PRIVATE:
+                return {"kept": 0, "desk": {"held": False, said: True}}
         raise HTTPException(status_code=409, detail="Unlock first.")
     with _LOCK:
         now = _load(config, dek)
         fields = now["fields"] if body.fields is None else {k[:80]: v for k, v in body.fields.items() if v}
         held = now["held"]
+        desk = None
         for key, text in body.held.items():
+            if key == "desk:draft":
+                desk = _hold_desk(session, held, text, x_auth_token)
+                continue
             held.pop(key[:80], None)
             if text:
                 held[key[:80]] = {"text": text, "space": _in_private_space(session, key)}
         _refuse_over(list(fields.values()))
-        _refuse_over([one["text"] for one in held.values()])
+        #: The desk's drafts have a cap of their own, so they never crowd out an unsaved edit.
+        for desks in (True, False):
+            _refuse_over([one["text"] for key, one in held.items() if key.startswith("desk:") is desks])
         _store(config, dek, fields, held)
-    return {"kept": len(fields)}
+    return {"kept": len(fields), **({"desk": desk} if desk else {})}
+
+
+def _shut_desk(session: Session, text: str) -> str:
+    """What may become of a draft there is no key to seal: `plain`, `unchecked` or private."""
+    try:
+        desk = json.loads(text)
+        if "clear" in desk or not private_words.any_private(session):
+            return private_words.PLAIN
+        return private_words.judge_desk(session, desk)
+    except (ValueError, TypeError, AttributeError):
+        return private_words.PRIVATE
+
+
+def _hold_desk(session: Session, held: dict, text: str, token: str | None) -> dict:
+    """Keep the writing desk's draft. Nothing is written over: a draft another window changed since this one read
+    it keeps its own slot. The answer says only where this one went, never what it is made from."""
+    try:
+        desk = json.loads(text)
+        if "clear" in desk:
+            for slot, rev in desk["clear"]:
+                old = held.get(f"desk:{slot}")
+                if old and json.loads(old["text"]).get("rev") == rev:
+                    del held[f"desk:{slot}"]
+            return {"held": True}
+        slot = str(desk.get("id") or "")[:40]
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(status_code=422, detail="Not a writing desk draft.") from None
+    #: Judged while the key is open, so that it is still known to be private once it is not.
+    private_words.judge_desk(session, desk)
+    old = held.get(f"desk:{slot}") if slot else None
+    forked = bool(old) and json.loads(old["text"]).get("rev") != desk.get("base")
+    if forked or not slot:
+        slot = secrets.token_hex(8)
+    rev = secrets.token_hex(8)
+    #: Sticky: a draft that once held a private space's words stays behind that space's lock. A shut space is not
+    #: consulted (nothing on this screen came from it since it was shut).
+    space = bool(old and old["space"]) or (spacelock.opened(token) and private_words.desk_in_private_space(session, desk))
+    held[f"desk:{slot}"] = {"text": json.dumps({**desk, "id": slot, "rev": rev, "at": time.time()}), "space": space}
+    return {"held": True, "id": slot, "rev": rev, "forked": forked}
 
 
 @router.get("")
@@ -136,6 +192,12 @@ def read(config: ConfigManager = Depends(get_config), x_auth_token: str | None =
     data = _load(config, dek)
     shut = not spacelock.opened(x_auth_token)
     return {**data, "held": {key: one["text"] for key, one in data["held"].items() if not (shut and one["space"])}}
+
+
+@router.get("/private-source")
+def private_source(url: str, session: Session = Depends(get_session)) -> dict:
+    """Whether the picture or file at `url` is private, asked before its words are added to a note."""
+    return {"is_private": private_files.is_private_source(session, url)}
 
 
 @router.delete("", status_code=204)

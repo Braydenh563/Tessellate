@@ -107,7 +107,7 @@ def test_read_swaps_the_fence_and_live_draws_it() -> None:
     docs = documents_text()
     editor = frontend_text("editor.js")
     # Read: after the mermaid swap, on the rendered preview; Live: the field joins the editor's extensions.
-    assert "docRenderMermaidIn(preview);\n  docMathRender.graphIn(preview);" in docs
+    assert "docRenderMermaidIn(preview);" in docs and docs.index("docRenderMermaidIn(preview);") < docs.index("docMathRender.graphIn(preview);")
     assert "docMathRender.graphField(CM)" in docs
     # Lazy, and registered from a lazy file so it costs the boot scripts nothing.
     assert 'docGraph: ["/css/doc-graph-lazy.css", "/js/documents-graph.js"]' in (JS / "lazy-entries.js").read_text(encoding="utf-8")

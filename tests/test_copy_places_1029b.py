@@ -83,6 +83,7 @@ def test_the_graph_hover_hint_does_not_call_a_click_an_open() -> None:
 
 
 def test_the_graph_topic_chip_is_not_styled_as_a_tag() -> None:
-    #: Now in graph-popup-more.js and worded "Topic personal" with the `#` cut (L-graph-1812), still the "topic" kind and never a tag's.
+    #: The `#` is cut (L-graph-1812); since 2026-12-22 the name stands in the card's own "Topic" row, a property's
+    #: value like the others and never a tag's chip.
     text = with_pieces("graph-popup-more.js")
-    assert 'chip(`ph:circles-three Topic ${String(topic.name).replace(/^#/, "")}`, "topic", ' in text
+    assert 'String(topic.name).replace(/^#/, "")' in text and 'chip(name, "refs"' in text

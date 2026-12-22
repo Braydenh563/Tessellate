@@ -105,12 +105,6 @@
   display: none;
 }
 
-@media print {
-  .md-mermaid {
-    break-inside: avoid;
-  }
-}
-
 /* The Live figure's tool (documents-mermaid.js): Edit as blocks sits on the picture's corner, seen on
    hover and focus, and always on a screen with no hover. */
 .cm-md-mermaid-wrap {

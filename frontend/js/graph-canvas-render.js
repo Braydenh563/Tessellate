@@ -411,6 +411,7 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
+    GC.graphSyncLayoutChip(s.layoutKind); // before the fit: on a phone it puts the bar on a second row
     const room = gcLayoutRoom(s, width, height);
     s.tree =
       s.layoutKind === "force"
@@ -523,6 +524,7 @@ function gcKeepStraight(s, nodes) {
       //: The positions a tree leaves behind are the tree's, not a force
       //: layout's, so nothing may be held from them afterwards.
       s.settledSig = null;
+      GC.gcFillRoom(s, width, height); // a camera the person set stays, and the notes still keep to the map's room
       if (gcTreeRefits(s, reframe)) {
         gcSetAutoFitDone(s, true);
         //: From the default camera (the first frame of a page load) the

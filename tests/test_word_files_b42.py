@@ -53,7 +53,7 @@ def test_export_and_import_go_through_the_browser_path() -> None:
     docs = documents_text()
     #: Word is a format of the print and export dialog; its own menu row went (audit c2, it only opened the dialog).
     export = _function(docs, "docExportDialogRun")
-    assert 'setup.format === "docx") return docWordVia(setup)' in export
+    assert 'setup.format === "html" ? docExportHtmlRun(false, setup) : docWordVia(setup)' in export
     via = _function(docs, "docWordVia")
     assert 'lazyScript("/js/documents-word.js")' in via and "docWordExport(setup)" in via
     assert "export.docx" not in export

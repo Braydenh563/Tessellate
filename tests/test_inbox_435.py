@@ -174,9 +174,9 @@ def test_a_late_tag_list_does_not_open_after_the_tag_was_entered():
     # a key or press in it clears the mark, and the list stays shut till then.
     fill = source[source.index("function fillTagSuggest() {") :]
     assert "if (!token && input.dataset.tagged) {" in fill[:400]
-    panels = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "note-edit-panels.js").read_text(encoding="utf-8")
-    commit = panels[panels.index("const commitTag = () => {") :]
-    commit = commit[: commit.index("\n    };")]
-    assert 'tagEntry.dataset.tagged = "1";' in commit
+    panels = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "note-cards-late.js").read_text(encoding="utf-8")  # `tagChipsField`, shared with the graph's card
+    commit = panels[panels.index("const commit = () => {") :]
+    commit = commit[: commit.index("\n  };")]
+    assert 'input.dataset.tagged = "1";' in commit
     # Intent moved (BACKLOG 1682, 0b21a4f4): focus the app gives back after a redraw is no press, so it keeps the mark.
-    assert 'for (const type of ["focus", "pointerdown"]) tagEntry.addEventListener(type, (e) => (e.type === "focus" && restoreFocusTo.giving) || delete tagEntry.dataset.tagged);' in panels
+    assert 'for (const type of ["focus", "pointerdown"]) input.addEventListener(type, (e) => (e.type === "focus" && restoreFocusTo.giving) || delete input.dataset.tagged);' in panels

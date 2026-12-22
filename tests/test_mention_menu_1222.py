@@ -213,3 +213,21 @@ def test_undoing_the_text_takes_the_contact_back():
 def test_a_row_that_is_no_choice_is_not_an_option():
     """Source text: "Somebody new" was counted among the people by a screen reader."""
     assert 'role: items.length ? "presentation" : "option"' in frontend_text("editor.js")
+
+
+@needs_node
+@pytest.mark.parametrize(("typed", "read", "people", "contacts"), [
+    ("Preya", "priya", [15], []),  # a slip of a person's name (L-chat-3247)
+    ("Lovelcae", "lovelace", [], [1]),
+    ("Preya", "", [], []),  # the server knows no reading of it
+    ("Ada", "priya", [], [1]),  # somebody has the name as typed: nothing is asked
+])
+def test_a_mistyped_name_finds_who_was_meant_and_enter_never_takes_a_guess(typed, read, people, contacts):
+    found = _node(f"""
+{_part("READER")}{_part("MENU")}
+const found = mentionRead({json.dumps(typed)}, mentionDirectory({json.dumps(PEOPLE)}), [], false, () => {json.dumps(read)});
+process.stdout.write(JSON.stringify({{ ...found, contacts: found.contacts.map((p) => p.contact), people: found.people.map((p) => p.entity) }}));
+""")
+    assert (found["people"], found["contacts"]) == (people, contacts)
+    assert found["make"]["name"] == typed
+    assert found["start"] == (0 if typed == "Ada" else -1)

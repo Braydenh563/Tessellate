@@ -8,6 +8,7 @@ uses, the "/" menu offers it, and the module is lazy.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -142,10 +143,11 @@ def test_the_query_block_is_wired_in_read_live_the_menu_and_the_save() -> None:
 
 def test_a_calendar_day_prints_its_whole_title_and_no_card_splits_across_sheets() -> None:
     """L-documents-84: on paper a day's note name was cut by the screen's ellipsis (measured at 520px: 90px of a name clipped)."""
-    css = (ROOT / "frontend" / "css" / "doc-base-lazy.css").read_text(encoding="utf-8")
-    printed = css[css.rindex("@media print") :]
-    assert ".db-day .db-open" in printed and "white-space: normal" in printed
-    assert "break-inside: avoid" in printed and ".db-card" in printed
+    css = (ROOT / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
+    #: A name is a button on screen and plain words (`.doc-export-link`) on paper.
+    assert "white-space: normal" in css.split(".print-flow .db-day .doc-export-link {")[1].split("}")[0]
+    whole = re.search(r"\.print-flow :is\(([^)]*)\) \{\s*break-inside: avoid;\s*\}\s*/\* --- black", css)
+    assert whole and {".db-col", ".db-card", ".db-day"} <= set(whole.group(1).split(", "))
 
 
 def test_the_table_is_read_again_after_each_save_and_keeps_its_rows_on_screen_meanwhile() -> None:

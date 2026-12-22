@@ -7,7 +7,7 @@ rules and 1 to 9ms without them. Under `<html>` the same insertion costs nothing
 (`nameMarkBuddyBlend`: 130 to 700ms each after the figure swap) fell to 13 to 35ms.
 
 The band was body's child only for what it inherited from body (text and colour) and for being hidden when a
-document is printed (`body.printing-doc > *`), so those two are written down where it now stands.
+document is printed (`body.printing-pages > *`), so those two are written down where it now stands.
 """
 
 from __future__ import annotations
@@ -51,4 +51,6 @@ def test_the_band_states_what_it_no_longer_inherits_from_body() -> None:
 
 
 def test_a_printed_document_still_hides_the_band() -> None:
-    assert "body.printing-doc ~ #nm-buddy-band" in CSS05
+    printed = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
+    #: Under `html`, beside the body: whatever stands there is no page of the document.
+    assert re.search(r"body\.printing-pages ~ \* \{\s*display: none !important", printed)

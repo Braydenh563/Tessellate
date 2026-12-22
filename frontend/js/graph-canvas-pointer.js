@@ -307,6 +307,7 @@
       .on("end", () => {
         s.panning = false;
         gcRequestDraw(s, true);
+        GC.gcKeyRest(s);
       });
   }
 

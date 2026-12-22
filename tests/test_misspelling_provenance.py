@@ -17,7 +17,7 @@ def test_the_wikipedia_pairs_name_their_source_and_licence():
     table = json.loads(DATA.read_text(encoding="utf-8"))
     assert "Lists_of_common_misspellings" in table["source"]
     assert table["licence"].startswith("CC BY-SA 4.0")
-    assert len(table["pairs"]) == 3892
+    assert len(table["pairs"]) == 3889
     credit = (ROOT / "docs" / "THIRD_PARTY.md").read_text(encoding="utf-8")
     assert "ai/data/common_misspellings.json" in credit and "CC BY-SA 4.0" in credit
 

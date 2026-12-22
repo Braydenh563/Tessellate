@@ -699,54 +699,32 @@ const MAX_DRAFT_VERSIONS = 12;
 //: actually binds: this only stops the picker offering a seventh.
 const DRAFT_MAX_SOURCES = 6;
 
-function saveDraftLocally() {
-  try {
-    prefs.set(
-      DRAFT_STORE,
-      JSON.stringify({
-        thoughts: $("draft-thoughts").value,
-        draft: $("draft-text").value,
-        tags: $("draft-tags").value,
-        kind: $("draft-kind").value,
-        tone: $("draft-tone").value,
-        length: $("draft-length").value,
-        sources: draftSources,
-        versions: draftVersions,
-        noteId: draftNoteId,
-        noteLabel: draftNoteLabel,
-      })
-    );
-  } catch {
-    /* storage full or blocked, the draft is still on screen */
-  }
+//: The one save of the desk; writing-desk.js decides where: sealed on the server, or this browser only when the
+//: server says so. Words are taken now, so a lock emptying the boxes is never kept. `peek`: read, save nothing.
+function saveDraftLocally(peek) {
+  const detail = {
+    thoughts: $("draft-thoughts").value,
+    draft: $("draft-text").value,
+    tags: $("draft-tags").value,
+    kind: $("draft-kind").value,
+    tone: $("draft-tone").value,
+    length: $("draft-length").value,
+    sources: draftSources,
+    versions: draftVersions,
+    noteId: draftNoteId,
+    noteLabel: draftNoteLabel,
+    fromNote: draftFromNote,
+  };
+  if (peek > 0) return detail;
+  return ensureModule("writingDesk").then(() => document.dispatchEvent(new CustomEvent("mm-desk", { detail })));
 }
 
 function restoreDraftLocally() {
   try {
     const saved = prefs.json(DRAFT_STORE, null);
     if (!saved) return;
-    $("draft-thoughts").value = saved.thoughts || "";
-    $("draft-text").value = saved.draft || "";
-    $("draft-tags").value = saved.tags || "";
-    // A stored value that is no longer an option would leave the select
-    // showing its first option while sending the old one, so each is only
-    // taken when the select actually holds it.
-    for (const [id, value] of [
-      ["draft-kind", saved.kind],
-      ["draft-tone", saved.tone],
-      ["draft-length", saved.length],
-    ]) {
-      const select = $(id);
-      if (value && [...select.options].some((o) => o.value === value)) select.value = value;
-    }
-    draftSources = Array.isArray(saved.sources) ? saved.sources.slice(0, DRAFT_MAX_SOURCES) : [];
-    draftVersions = Array.isArray(saved.versions) ? saved.versions.slice(-MAX_DRAFT_VERSIONS) : [];
-    draftNoteId = Number.isInteger(saved.noteId) ? saved.noteId : null;
-    draftNoteLabel = saved.noteLabel || "";
-    renderDraftSources();
-    renderDraftVersions();
-    renderDraftTarget();
-    updateDraftCount();
+    const list = (value) => (Array.isArray(value) ? value : []);
+    setDesk({ ...saved, sources: list(saved.sources).slice(0, DRAFT_MAX_SOURCES), versions: list(saved.versions).slice(-MAX_DRAFT_VERSIONS) });
   } catch {
     /* unreadable: start clean rather than throwing on load */
   }
@@ -819,6 +797,8 @@ function renderDraftVersions() {
 //: difference between carrying a note on and rewriting it somewhere else.
 let draftNoteId = null;
 let draftNoteLabel = "";
+//: The private note the desk's words were taken from (Translate): what is made from them says so.
+let draftFromNote = null;
 
 function renderDraftTarget() {
   const chip = $("draft-target");
@@ -834,10 +814,27 @@ function renderDraftTarget() {
   if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
 }
 
-function clearDraftTarget() {
-  draftNoteId = null;
-  draftNoteLabel = "";
+//: **The one place the desk's draft is replaced**: its words, earlier versions, sources, target and whose words
+//: they are go together (tests/test_desk_one_writer.py).
+function setDesk({ thoughts = "", draft = "", tags = "", kind, tone, length, sources = [], versions = [], noteId = null, noteLabel = "", fromNote = null } = {}) {
+  // A stored value that is no longer an option would leave the select showing its first option while sending the
+  // old one, so each is only taken when the select actually holds it.
+  for (const [id, value] of [["draft-kind", kind], ["draft-tone", tone], ["draft-length", length]]) {
+    const select = $(id);
+    if ([...select.options].some((o) => o.value === value)) select.value = value;
+  }
+  $("draft-thoughts").value = thoughts;
+  $("draft-text").value = draft;
+  $("draft-tags").value = tags;
+  draftSources = sources;
+  draftVersions = versions;
+  draftNoteId = noteId;
+  draftNoteLabel = noteLabel;
+  draftFromNote = fromNote || null;
+  renderDraftSources();
+  renderDraftVersions();
   renderDraftTarget();
+  updateDraftCount();
 }
 
 //: One place that writes the status line, because "error" is a class that
@@ -880,12 +877,13 @@ function pushDraftUndo() {
   const point = {
     thoughts: $("draft-thoughts").value,
     draft: $("draft-text").value,
+    from: draftFromNote, // a step back brings the words' source with them
   };
   let after = null;
   point.action = pushUndo(
     "Writing desk: the last AI pass",
     () => {
-      after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value };
+      after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value, from: draftFromNote };
       const at = draftUndoStack.indexOf(point);
       if (at !== -1) draftUndoStack.splice(at, 1);
       putDraftBack(point);
@@ -902,6 +900,7 @@ function pushDraftUndo() {
 }
 
 function putDraftBack(point) {
+  draftFromNote ||= point.from;
   $("draft-thoughts").value = point.thoughts;
   // Stepping back past a pass means those thoughts were not folded in after
   // all: otherwise the next Draft would skip them and silently drop an idea.
