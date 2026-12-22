@@ -55,7 +55,7 @@ def _merges(session: Session, visible: set[int]) -> list[dict]:
         if entry_id in visible:
             notes.setdefault(entity_id, set()).add(entry_id)
     facts = [
-        inbox.EntityFacts(id=e.id, name=e.name, notes=frozenset(notes[e.id]))
+        inbox.EntityFacts(id=e.id, name=e.name, notes=frozenset(notes[e.id]), others=tuple(e.aliases or ()))
         for e in entities_repo.unmerged(session)
         if e.id in notes
     ]

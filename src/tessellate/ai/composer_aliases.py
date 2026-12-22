@@ -10,6 +10,9 @@ and nothing invented: only a name a note of the subject itself gives. Pure words
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -99,4 +102,35 @@ def enter(question: str, notes: list[dict]):  # noqa: ANN201
     from tessellate.ai import composer_ask  # at the call: it reads the composer
 
     found = read(question, notes) if LATEST_ASK.search(question or "") else {}
-    return composer_ask.ALIASES.set(found)
+    return composer_ask.ALIASES.set({**composer_ask.ALIASES.get(), **found})
+
+
+#: Everyone with other names, for one answer: each person's names, their own first (`called` sets it).
+PEOPLE: ContextVar[tuple[tuple[str, ...], ...]] = ContextVar("composer_people", default=())
+
+
+def known_as(name: str) -> tuple[str, ...]:
+    """Every name of the person `name` belongs to, their own first; `name` alone when nobody has another."""
+    want = name.casefold()
+    return next((names for names in PEOPLE.get() if want in {n.casefold() for n in names}), (name,))
+
+
+@contextmanager
+def called(people: list[list[str]]) -> Iterator[None]:
+    """For one answer: each list is every name of one person, read as synonyms. A full name counts by its last
+    word when its first is somebody else's too (the caller leaves the first out of the list then)."""
+    from tessellate.ai import composer_ask  # at the call: it reads the composer
+
+    found: dict[str, frozenset[str]] = {}
+    for names in people:
+        alone = {name.casefold() for name in names if " " not in name}
+        words = [name if " " not in name else "" if name.split()[0].casefold() in alone else name.split()[-1] for name in names]
+        stems = frozenset(composer_ask._stem(word.lower()) for word in words if word)  # noqa: SLF001
+        found.update({stem: stems - {stem} for stem in stems})
+    token = composer_ask.ALIASES.set({**composer_ask.ALIASES.get(), **found})
+    named = PEOPLE.set(tuple(tuple(names) for names in people if names))
+    try:
+        yield
+    finally:
+        PEOPLE.reset(named)
+        composer_ask.ALIASES.reset(token)

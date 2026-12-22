@@ -19,6 +19,7 @@ because they are made from the note's text.
 from __future__ import annotations
 
 from bisect import bisect_left
+from contextvars import ContextVar
 from functools import lru_cache
 
 from tessellate.core.lazyre import lazy_compile
@@ -290,6 +291,10 @@ def _irregular_siblings() -> dict[str, tuple[str, ...]]:
     return out
 
 
+#: For one search: other names of the people it says, by word ("genevieve": "gen"). `search/name_terms.py` sets it.
+NAMES: ContextVar[dict[str, tuple[str, ...]]] = ContextVar("other_names", default={})
+
+
 def fts_group(term: str) -> str:
     """One FTS5 term as every spelling of it: "colour" is "(colour OR color)",
     "organise*" is "(organise* OR organize*)". A term with one
@@ -299,9 +304,10 @@ def fts_group(term: str) -> str:
     spelt = forms(core)
     #: An irregular form joins whole, never as a prefix: "ran*" would find "random".
     irregular = _irregular_siblings().get(core.lower(), ())
-    if len(spelt) == 1 and not irregular:
+    named = [f'"{name}"' for name in NAMES.get().get(core.lower(), ())]
+    if len(spelt) == 1 and not irregular and not named:
         return term
-    return "(" + " OR ".join([*(f"{w}*" if star else w for w in spelt), *irregular]) + ")"
+    return "(" + " OR ".join([*(f"{w}*" if star else w for w in spelt), *irregular, *named]) + ")"
 
 
 def lean(text: str) -> str:

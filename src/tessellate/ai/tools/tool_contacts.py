@@ -23,8 +23,9 @@ def find(session: Session, ref) -> dict:  # noqa: ANN001
     text = " ".join(str(ref or "").split()).casefold()
     if not text:
         raise ToolError("Say which contact: their name")
-    rows = [r for r in contacts.listing(session) if text in (r["name"] or "").casefold()]
-    rows = [r for r in rows if (r["name"] or "").casefold() == text] or rows
+    called = lambda r: [n.casefold() for n in (r["name"] or "", *r["also_called"])]  # noqa: E731
+    rows = [r for r in contacts.listing(session) if any(text in name for name in called(r))]
+    rows = [r for r in rows if text in called(r)] or rows
     if not rows:
         raise ToolError(f"I found no contact called “{ref}”")
     if len(rows) > 1:

@@ -60,7 +60,7 @@ from tessellate.entry.highlights import has_highlight
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks, date_words, derived_is
-from tessellate.search import matrix_hooks
+from tessellate.search import matrix_hooks, name_terms
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
@@ -951,10 +951,11 @@ def _keyword_pass(
         if not expression:
             return _substring_rows(session, asked, substrings, kinds, space, depth, wanted_is) if substrings else []
         try:
-            rows = _candidates(
-                session, expression, kinds, space, asked.since, asked.until, depth,
-                flags=wanted_is, tags=asked.filters["tag"], substrings=substrings,
+            read = lambda: _candidates(  # noqa: E731
+                session, _match_expression(plain, phrases, asked.excluded, mode, _title_terms(asked)), kinds, space,  # noqa: B023
+                asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"], substrings=substrings,
             )
+            rows = name_terms.more_rows(read(), read)
         except Exception:  # noqa: BLE001  # a malformed MATCH is a typed query, not a bug
             # The expression is built from what somebody typed, so it stays
             # out of the log line (CodeQL, log injection): a newline in a
@@ -1264,6 +1265,7 @@ def _without_categories(session: Session, rows: list, asked) -> list:  # noqa: A
     return [row for row in rows if not filed.get(row["ref_id"], set()) & ruled_out]
 
 
+@name_terms.asked
 def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, wanted_kinds: list, space, hybrid: bool, limit: int, depth: int, strict: bool = False) -> tuple:  # noqa: ANN001
     """The rows the words (or, with none, the filters) select, and the terms
     after any typo fix."""

@@ -49,6 +49,8 @@ class EntityFacts:
     id: int
     name: str
     notes: frozenset[int] = frozenset()
+    #: What else it is called, set by hand or by a merge.
+    others: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,11 @@ class _PairFinder:
             for i, a in enumerate(members[:BLOCK_CAP]):
                 for b in members[i + 1:BLOCK_CAP]:
                     self.add(a, b, "same_name", f"“{by_id[a].name}” and “{by_id[b].name}” are the same name", 0.95)
+        for who in by_id.values():
+            for other in who.others:
+                for b in self.same.get(tuple(sorted(set(_tokens(other)))), [])[:BLOCK_CAP]:
+                    if b != who.id:
+                        self.add(b, who.id, "same_name", f"“{who.name}” is also called “{other}”", 0.95)
 
     def part_names(self) -> None:
         toks, by_id = self.toks, self.by_id

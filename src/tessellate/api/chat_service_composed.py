@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_nearest, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -140,6 +140,14 @@ def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noq
 
 
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
+    """`_answered` with everybody known by every name they go by: "when is Gen's birthday" is Genevieve's note."""
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    with composer_extra.composer_aliases.called(chat_people.groups(req.session, prepared.get("notes") or [])):
+        return _answered(req, prepared)
+
+
+def _answered(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
     follow = prepared.get("follow_on")
