@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Files: the preview pane's Open and Copy text start in line with the file's name; their hover fill ran to the pane's edge.
 - Boards: an open menu in the top bar is drawn over the side strip and panels; the View menu's first column was covered by it.
 - Notes: the paper clip and list buttons on the closed quick note row do what they say on a real press; the row opened and moved the button away before the press landed.
 - Notes: a category's colour dot and name have even space on both sides of the badge.
