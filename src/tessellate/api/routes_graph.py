@@ -29,12 +29,9 @@ from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pa
 from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core import activity, cjk, companion_events
 from tessellate.core import deps
-from tessellate.core.database import (
-    Entry,
-    scope,
-    writes,
-)
+from tessellate.core.database import Entry, writes
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager, paths
 from tessellate.entry import manager_wiki
 from tessellate.entry import manager_links

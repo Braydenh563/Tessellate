@@ -46,7 +46,8 @@ from sqlalchemy.orm import Session, aliased
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
-from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, scope, utcnow, writes
+from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo

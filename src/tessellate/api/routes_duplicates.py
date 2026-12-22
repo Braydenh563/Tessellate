@@ -21,7 +21,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import drafter
 from tessellate.core import deps, jobruns, text_memo
-from tessellate.core.database import Entry, scope, writes
+from tessellate.core.database import Entry, writes
+from tessellate.core.read_scope import scope
 from tessellate.core.deps import get_session
 from tessellate.entry import duplicates, manager
 from tessellate.repo import notes as notes_repo

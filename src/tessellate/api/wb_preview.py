@@ -14,7 +14,8 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch, scope
+from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.read_scope import scope
 from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session

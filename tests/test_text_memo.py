@@ -1,5 +1,6 @@
-"""One registry empties every cache that holds a note's words (core/text_memo.py).
+"""Source text: one test reads the code for a cache of note text left off the registry; the rest run it.
 
+One registry empties every cache that holds a note's words (core/text_memo.py).
 The review of 2026-12-22: `title_rank.flat`, `composer_money_records._read_note` and `recognise_questions.dated_sentence`
 kept a private note's text in memory after it was sealed and after the vault locked."""
 

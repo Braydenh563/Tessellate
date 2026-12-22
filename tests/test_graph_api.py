@@ -464,7 +464,7 @@ def test_the_cache_is_scoped_to_the_notebook_it_was_built_from(app_state, sessio
     from tessellate.api import routes_graph
 
     first = routes_graph._graph_fingerprint(session)
-    assert str(app_state.data_dir) in first[0][0]  # `database.scope` leads the key
+    assert str(app_state.data_dir) in first[0][0]  # `read_scope.scope` leads the key
 
 
 def test_focus_mode_reuses_the_full_graphs_similarity_sweep(ai_client, monkeypatch):

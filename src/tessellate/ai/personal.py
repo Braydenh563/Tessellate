@@ -81,7 +81,8 @@ _READERS: tuple[tuple[str, re.Pattern, Callable[[re.Match], tuple[str, str]]], .
 def notes_of(session) -> list[dict]:  # noqa: ANN001  # a SQLAlchemy session
     """The newest notes, as the composer reads them, for what they say of
     the person ("I live in Perth"): a fact is in whichever note it is in."""
-    from tessellate.core.database import Entry, scope, writes
+    from tessellate.core.database import Entry, writes
+    from tessellate.core.read_scope import scope
     from tessellate.entry import manager
 
     #: Kept until a note changes (L-general-2206): every composed turn read the newest 400 notes whole, and

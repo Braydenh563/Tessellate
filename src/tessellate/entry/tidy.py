@@ -45,11 +45,11 @@ from datetime import timedelta
 from sqlalchemy import func, or_, select
 
 from tessellate.core import events, sealed_tags
-from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, scope, utcnow, writes
+from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import link_facts, link_wording, manager
-from tessellate.entry import manager_categories
-from tessellate.entry import manager_links
+from tessellate.entry import link_facts, link_wording, manager, move_lessons
+from tessellate.entry import manager_categories, manager_links
 from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.tidy")
@@ -1043,8 +1043,7 @@ def _touched_entry_ids(session, undo: dict) -> list[int]:  # noqa: ANN001
 def apply(session, key: str, ids: list[str], level: str | None = None, by_person: bool = False) -> dict:  # noqa: ANN001
     """Act on the ticked rows `review` still finds. One transaction, one log
     row, one undo id. Raises KeyError for an unknown review. `by_person`: they
-    pressed Apply on these rows, so a filing they accepted teaches the capture
-    defaults; a run on a timer never does."""
+    pressed Apply, so an accepted filing teaches the capture defaults."""
     wanted = set(ids)
     chosen = [r for r in rows(session, key, level) if r["id"] in wanted and r["selectable"]]
     if not chosen:
@@ -1062,7 +1061,7 @@ def apply(session, key: str, ids: list[str], level: str | None = None, by_person
     session.commit()
     if by_person and key == "uncategorised":
         for moved in undo["moved"]:
-            manager.taught_by_move(session, session.get(Entry, moved["id"]))
+            move_lessons.taught(session, note := session.get(Entry, moved["id"]), manager.category_name_for(session, note))
     link_facts.forget()
     return {
         "applied": applied,

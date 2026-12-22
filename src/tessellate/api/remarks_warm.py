@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import jobs, text_memo
 from tessellate.core.config import user_now
-from tessellate.core.database import rescope, scope
+from tessellate.core.read_scope import rescope, scope
 from tessellate.core.database import writes_total as _writes_total
 from tessellate.core.database_models_more import ActivityRun, JobRun, JobRunLog
 

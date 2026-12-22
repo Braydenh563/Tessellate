@@ -267,8 +267,7 @@
     return row;
   }
 
-  //: "More of this" and "Less of this" (L-general-2321): the pace of a kind. Undo takes the press itself back: the
-  //: opposite press left both in the count of quiet hours.
+  //: "More of this", "Less of this" (L-general-2321): a kind's pace. Undo takes the press back, not the opposite press.
   function inboxPaceMenu(kind, label) {
     const send = (action) => apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
     const row = (action, icon, name) => ({

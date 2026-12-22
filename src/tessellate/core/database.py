@@ -46,7 +46,6 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.orm.attributes import flag_modified
 
-from tessellate.core import text_memo
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
 
@@ -296,32 +295,6 @@ def writes(model: type) -> int:
     return _writes.get(model, 0)
 
 
-#: What `_add_workspace_filter` narrows a read by.
-_SCOPED_BY = ("workspace_id", "hidden_workspaces", "sealed_workspaces")
-
-
-def scope(session: Session) -> tuple:
-    """Which rows this session reads: the notebook, the space, and the spaces left out of it. It leads the key of every
-    answer kept in memory from a session's rows: without it one space read another's counts and notes, and a private
-    space shut since was still answered from. No space named reads as every space does."""
-    space, hidden, sealed = (session.info.get(key) for key in _SCOPED_BY)
-    return (str(session.get_bind().url), space or "all", tuple(sorted(hidden or ())), tuple(sorted(sealed or ())))
-
-
-def rescope(session: Session, scoped: tuple) -> None:
-    """Read as the session `scoped` (a `scope`) came from did: for a worker that builds what a request asked for."""
-    session.info.update(zip(_SCOPED_BY, (scoped[1], list(scoped[2]), list(scoped[3])), strict=True))
-
-
-def every_open_space(session: Session) -> tuple:
-    """The `scope` of "All spaces" before any private space is opened: what the page asks for first after an unlock."""
-    rows = session.execute(select(Space.id, Space.hidden_from_all, Space.is_private)).all()
-    return (
-        str(session.get_bind().url), "all",
-        tuple(sorted(i for i, hidden, _private in rows if hidden)), tuple(sorted(i for i, _hidden, private in rows if private)),
-    )
-
-
 def writes_total(ignore: tuple[type, ...] = ()) -> int:
     """Flushes and commits that wrote any model (moves whenever the notebook does), less the `ignore`d models (L-general-675)."""
     return sum(n for model, n in tuple(_writes.items()) if model not in ignore)
@@ -472,28 +445,9 @@ def _seal_private_space_joins(session):
         JOIN_SEALER(session, obj)
 
 
-#: `session.info` key: a note or a document was sealed in this transaction.
-_SEALED_NOW = "sealed_now"
-
-
-@event.listens_for(Session, "after_flush")
-def _note_sealed(session, flush_context):
-    for obj in (*session.new, *session.dirty):
-        if isinstance(obj, (Entry, Document)) and obj.is_private and sa_inspect(obj).attrs["is_private"].history.has_changes():
-            session.info[_SEALED_NOW] = True
-
-
-@event.listens_for(Session, "after_commit")
-def _forget_sealed_words(session):
-    """After the commit, not at the seal: until then another request still reads the plain text, and keeps it."""
-    if session.info.pop(_SEALED_NOW, False):
-        text_memo.forget()
-
-
 @event.listens_for(Session, "after_soft_rollback")
 def _forget_private_space_joins(session, previous_transaction):
     session.info.pop(_JOINED_PRIVATE, None)
-    session.info.pop(_SEALED_NOW, None)
 
 
 class User(Base):

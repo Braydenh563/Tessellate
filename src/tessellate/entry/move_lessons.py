@@ -1,0 +1,27 @@
+"""A note the person moved teaches Capture where notes like it go (ai/adapt_capture.py).
+
+`manager.update_entry` calls this only when its caller says `by_person`: the agent's tools, a Tidy run nobody pressed
+and every Undo come through there too, and none of them is the person's habit.
+"""
+
+from __future__ import annotations
+
+import importlib
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.core.database import Entry, Space
+
+
+def is_sealed(session: Session, entry: Entry) -> bool:
+    """A private note, or a note in a private space (asked of the Space table: `private_space` imports back, cycle lint)."""
+    return bool(entry.is_private) or bool(
+        entry.workspace_id and session.scalar(select(Space.is_private).where(Space.id == entry.workspace_id))
+    )
+
+
+def taught(session: Session, entry: Entry, category: str) -> None:
+    """The person put this note in `category`: notes like it are guessed there (never from a private one)."""
+    if not is_sealed(session, entry):
+        importlib.import_module("tessellate.ai.adapt_capture").learn_move(category)

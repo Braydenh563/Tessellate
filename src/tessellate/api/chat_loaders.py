@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _visible
 from tessellate.core import deps, text_memo
-from tessellate.core.database import Category, Entry, scope, writes
+from tessellate.core.database import Category, Entry, writes
+from tessellate.core.read_scope import scope
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import reminders as reminder_repo
 

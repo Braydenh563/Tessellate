@@ -18,7 +18,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import events
-from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, scope, writes
+from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry.manager import entry_tags, log_action, mark_edited, note_is_sealed, record_revision, tags_from_json
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import NotFound
