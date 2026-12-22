@@ -340,8 +340,7 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
         logging.getLogger("tessellate.chat").warning(
             "chat: model call failed for %r: %s", req.model_manager.chat_model(), exc
         )
-        preview = prepared.get("preview")
-        if preview and preview.get("text"):
+        if prepared.get("fallback_text"):
             #: **The answer composed from the notes survives the model**
             #: (CHAT_PLAN Phase 6, the first tests: a model dying mid-answer
             #: used to leave only the error). The composed answer the page
