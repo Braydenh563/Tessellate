@@ -278,6 +278,8 @@ Object.assign(LAZY_MODULES, {
   captureAskMore: ["/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
 });
 Object.assign(LAZY_MODULES, {
+  //: The hero's menu and its clock's look (dash-hero.js), after the dashboard's first draw.
+  dashHero: ["/css/dash-hero-lazy.css", "/js/dash-hero.js"],
   //: The board's ink (L-whiteboard-145, owner 2026-12-21): the smoothed pen, shape clean-up and replay, out of the first board open.
   //: `wbInkWarm` (whiteboard-caps.js) fetches it on a drawing tool, the first ink or hollow-ended line a render meets, and a stroke's end.
   boardInk: [

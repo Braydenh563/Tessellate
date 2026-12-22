@@ -441,6 +441,10 @@ class PreferencesBody(BaseModel):
     #: takes its position's default (the first is the accent, the rest plain),
     #: so `{}` is "never chosen". Cleaned by `_validated_quick_tints`.
     dashboard_quick_tints: dict[str, object] | None = None
+    #: The dashboard hero's clock and text look, choice name to value; only
+    #: what differs from the default is stored, so `{}` is the look it came
+    #: with. Cleaned by `_validated_hero_look`.
+    dashboard_hero: dict[str, object] | None = None
     # User-defined skills, and whether the chat AI may use tools.
     skills: list[SkillItem] | None = Field(default=None, max_length=30)
     tools_enabled: bool | None = None
@@ -897,6 +901,7 @@ def _prefs_profile_and_ai(config) -> dict:
         ),
         "dashboard_quick_access": config.get_preference("dashboard_quick_access", []),
         "dashboard_quick_tints": config.get_preference("dashboard_quick_tints", {}),
+        "dashboard_hero": config.get_preference("dashboard_hero", {}),
         "skills": config.get_preference("skills", []),
         "tools_enabled": config.get_preference("tools_enabled", True),
         "local_only_ai": config.get_preference("local_only_ai", True),

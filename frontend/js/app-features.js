@@ -354,6 +354,24 @@ function notificationsUnreadSaid() {
 }
 
 //: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
+//: The dashboard hero's own menu (dash-hero.js), from anywhere.
+paletteCommands.hero = () =>
+  [
+    ["ph:arrows-clockwise Write the greeting again", "writeAgain", "regenerate dashboard message new line", "A new greeting on the dashboard, in the voice it has now."],
+    ["ph:mask-happy Change the greeting's voice", "openMenu", "persona dashboard message personality", "The dashboard greeting's voice, beside the greeting."],
+    ["ph:clock Clock and text look", "openLook", "dashboard clock font typeface size colour seconds dial style", "How the dashboard's time, date and greeting look."],
+  ].map(([label, run, keywords, about]) => ({
+    label,
+    keywords,
+    about,
+    act: async () => {
+      await switchTab("dashboard");
+      await ensureModule("dashHero");
+      refreshAiGreeting.dressHero();
+      refreshAiGreeting[run]();
+    },
+  }));
+
 function paletteCommands() {
   const [editor, board] = paletteCommands.groups();
   //: And an open map's (whiteboard-map.js, lazy for the same reason).
@@ -562,7 +580,7 @@ function paletteCommands() {
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
     { label: "ph:heartbeat Health", reveal: "settings:about", keywords: "integrity check last backup last error data folder size status storage disk space files", about: "How the notebook is: last backup, last error, what is running, size, integrity." },
     { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage what you use week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },
-    { label: "ph:sliders-horizontal Customise the dashboard", keywords: "customize quick access tiles arrange layout highlights", about: "Add, remove and reorder the Quick access tiles.", reveal: "dash-customise" },
+    ...paletteCommands.hero(), { label: "ph:sliders-horizontal Customise the dashboard", keywords: "customize quick access tiles arrange layout highlights", about: "Add, remove and reorder the Quick access tiles.", reveal: "dash-customise" },
     { label: "ph:book-open-text Open the manual", reveal: "manual" },
     //: The small tools (Brief 89, UI_MODERNISATION utilities rows 2 to 4):
     //: "timer 10 minutes" and "insert template ..." also build their own rows

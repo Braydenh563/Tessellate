@@ -934,18 +934,8 @@
 
   wire("dashboard-persona-select").addEventListener("change", async () => {
     const persona = $("dashboard-persona-select").value;
-    //: Set before the save, not after it: the mark and the dashboard's face
-    //: read it, and a second change while the first save was in flight was
-    //: drawn from the old value (the owner: "when I changed the persona
-    //: again, it didnt change again").
-    if (prefsCache) prefsCache.dashboard_persona = persona;
-    paintDashboardPersonaMark();
-    paintDashEmblem();
-    const saved = await apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ dashboard_persona: persona }),
-    }).then(() => true, () => false);
-    if (!saved) return toast("The dashboard greeting was not saved. Try again.", true, { action: ["Try again", () => $("dashboard-persona-select").dispatchEvent(new Event("change"))] });
+    await ensureModule("dashHero");
+    if (!(await refreshAiGreeting.setVoice(persona))) return;
     toast(persona ? `Dashboard greeting now speaks as ${persona}.` : "Dashboard greeting back to matching Chat.");
   });
 

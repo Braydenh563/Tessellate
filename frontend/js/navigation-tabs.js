@@ -15,7 +15,7 @@ async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
   SURFACES.idleArm();
-  infoOff();
+  infoOff(); refreshAiGreeting.closeLook(name); //: the hero's look panel previews the dashboard
   usageCount(`tab:${name}`);
   // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed before a rebuild), so its
   // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
