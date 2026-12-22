@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 111 | 1 | 8 | 61 | 112 |
-| all | 0 | 170 | 8 | 10 | 233 | 178 |
+| general | 0 | 110 | 1 | 9 | 62 | 111 |
+| all | 0 | 169 | 8 | 11 | 234 | 177 |
 
 ## Dispatch
 
@@ -237,7 +237,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3387** `general` open, S: Update rates button: fetch the European Central Bank's rates only when pressed, with their date (supersedes CHAT_PLAN decision 43). From owner 2026-12-22, brief w-rates-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3388** `general` open, M: Companion calm by default, with the livelier behaviour a choice. From owner 2026-12-22, brief w-filingmark-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3389** `general` open, M: Security review of the merged app by someone who built none of it. From owner 2026-12-22, brief w-security-1222 in .claude/briefs-1222.json.
-- [ ] **L-general-3390** `general` open, M: RapidOCR ships with the Windows installer; measure the exact added size first. From owner 2026-12-22, brief w-ocr-1222 in .claude/briefs-1222.json.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
 - [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
 - [ ] **L-general-3700** `general` open, M: The red tests at the shared base are fixed before any more work is handed out. From w-process-1222, the process review. Evidence: aa33d0ed: 77 red cases in 60 tests (scripts/ci_red.py claude/hub-1219-ledger --list). Of 56 traced, 30 arrived red in one worker's branch, 20 were already on the base, 6 failed only once merged
@@ -262,6 +261,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-3703** `general` owner-call, S: CI runs one Python version per push, and all three on main and nightly. From w-process-1222, the process review. Evidence: 739 failures compared: 701 failed on all three versions, 38 on fewer, mostly timing; the other two versions cost about 5,400 runner-minutes in three days. The main branch ruleset names all three checks
 - [ ] **L-general-3704** `general` owner-call, S: The branch merges to main at every green run, not after weeks. From w-process-1222, the process review. Evidence: PR 391: 3,484 commits, 3,474 files, no approval; PR 222: 8,394 commits. None can be reviewed or undone as one piece
 - [ ] **L-general-3706** `general` owner-call, S: Two weeks of repairs only, then features the owner never uses are removed. From w-process-1222, the process review. Evidence: routes 440 (2026-10-05), 644, 794, 908; 21% of 4,439 rows came from an owner report. Settings, General, What you use names the unused ones
+- [ ] **L-general-3712** `general` owner-call, S: Carry RapidOCR in the Linux package and the Docker image too. From L-general-3390, w-rapidocr-1222. Evidence: Only the Windows build has it now. On Linux the OpenCV wheel brings its codecs and OpenBLAS (opencv_python_headless.libs, 95 MB unpacked, beside 80 MB of cv2), so it costs far more than the 27 MB of Windows; Install fetches it there. Recommended: leave as is until somebody asks. To build it: drop "only": "windows" from the two models in data/bundled_pins.json and add the rapidocr lock to the Linux job.
 
 ## Needs hardware
 
@@ -483,6 +483,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2760** `general` blocked-hardware, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows
 - [ ] **L-general-2901** `general` blocked-hardware, S: Run a Windows installer built with the bundled models: Package check green, the installer's real size read, search by meaning found with no network. From L-general-2900. Evidence: only the Linux build and the Docker image were run; installer.iss was not compiled here
 - [ ] **L-general-3530** `general` blocked-hardware, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle
+- [ ] **L-general-3711** `general` blocked-hardware, S: Read a picture on real Windows with nothing else installed. From L-general-3390, w-rapidocr-1222. Evidence: Not run on Windows here. Steps: 1. on a Windows 10 or 11 machine with no Python and no Tesseract, run the installer from Actions, Package check (or the release) and note its size against the one before (about 27 MB more expected). 2. Turn the network off. 3. Open Tessellate, Settings, Packages: Read text in pictures (RapidOCR) says Comes with the app. 4. Library, Upload a photo of a printed page, open it, See text: the words are there and the reader is RapidOCR. 5. Upload the same photo turned on its side: the same words. 6. Network on, install Read Greek in pictures, press Cancel once, then Install again; read a Greek page. 7. Check for a newer version, then Turn off and Turn on: it reads again. 8. In Task Manager, note memory while a page is read.
 
 ## Plan session briefs
 
