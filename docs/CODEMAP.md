@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10336, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32610, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10336, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10336)
 
@@ -13548,21 +13548,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1680 |
-| `dragging` | frontend/js/whiteboard.js:1073 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1693 |
+| `dragging` | frontend/js/whiteboard.js:1084 |
 | `handleWbZoom` | frontend/js/whiteboard.js:276 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1700 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1345 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1592 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1460 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1713 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1356 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1605 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1473 |
 | `renderWhiteboard` | frontend/js/whiteboard.js:888 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1516 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1324 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1253 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1529 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1335 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1264 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1309 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1271 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1257 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1320 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1282 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1268 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)
@@ -40089,7 +40089,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32610)
+## Tests (32612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44868,6 +44868,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_offline_outbox.py | 15 |
 | tests/test_wb_offline_outbox_source.py | 2 |
 | tests/test_wb_one_voice_l116.py | 3 |
+| tests/test_wb_open_yield_2131.py | 2 |
 | tests/test_wb_orphan_popovers.py | 3 |
 | tests/test_wb_pages.py | 5 |
 | tests/test_wb_palm_reject_153.py | 2 |

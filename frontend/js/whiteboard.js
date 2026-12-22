@@ -1005,11 +1005,7 @@ function renderWhiteboard() {
   // behind a node the moment its text changes length.
   //: Held while an add opens its topic (`wbAddGate.renderHold`): written right after.
   if (wbAddGate.renderHold) wbAddGate.renderHold.edges = true;
-  else {
-    wbRenderMapEdges();
-    //: A map's boundaries and summaries, from the boxes just measured.
-    wbRenderMapStructure();
-  }
+  else renderWhiteboard.lines();
 
   // Every element above was just rebuilt, so any `.wb-selected` class set
   // before this render is gone with it, re-apply from the state that
@@ -1027,6 +1023,21 @@ function renderWhiteboard() {
   //: remember it by (see `wbCullNow`).
   wbScheduleCull();
 }
+
+//: **A big map's branches are drawn a task after its topics while the board opens** (L-whiteboard-2131):
+//: together they were one 1,192ms task at 4x CPU on 251 topics. Any other render draws both at once.
+renderWhiteboard.lines = () => {
+  const lines = renderWhiteboard.lines;
+  clearTimeout(lines.timer);
+  if (!lines.later || (wbState.objects || []).length < 100) return lines.draw();
+  lines.timer = setTimeout(lines.draw, 0);
+};
+
+renderWhiteboard.lines.draw = () => {
+  wbRenderMapEdges();
+  //: A map's boundaries and summaries, from the boxes just measured.
+  wbRenderMapStructure();
+};
 
 //: Min size a resize can shrink an object to, small enough for a sticky
 //: note, too small to lose an image/text box entirely off the canvas.
@@ -1387,6 +1398,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
   // board and read as "a permanent selection box on my mindmap".
   wbClearSelectionOverlays();
   const listed = {};
+  renderWhiteboard.lines.later = true;
   await fetchWhiteboardState({ state, stateFor: id, list: listed });
   //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
   if (id && window.currentBoardId == null) return;
@@ -1408,6 +1420,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
     renderWhiteboardNow();
     await wbMapTidyFresh({ onlyStacked: true });
   }
+  renderWhiteboard.lines.later = false;
   wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
   await listed.wait;
   //: **A board is a place, so opening one is a navigation.** Asked as part of

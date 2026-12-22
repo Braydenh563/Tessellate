@@ -30,7 +30,7 @@ const { openBoard } = require("./wb1005-lib.js");
     await page.evaluate(async (id) => { await openWhiteboardBoard(id); }, id);
     await page.waitForTimeout(2500);
     await page.waitForTimeout(Number(process.env.SETTLE || 0));
-    const open = await page.evaluate(() => ({ lt: window.__lt.slice(), objs: document.querySelectorAll("#whiteboard-container .wb-object").length }));
+    const open = await page.evaluate(() => ({ lt: window.__lt.slice(), objs: document.querySelectorAll("#whiteboard-container .wb-object").length, lines: document.querySelectorAll("#whiteboard-container path.wb-map-edge, #whiteboard-container .wb-map-edges path").length }));
     await page.evaluate(() => { window.__lt = []; });
     const box = await page.evaluate(() => { const r = document.getElementById("whiteboard-container").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     await page.mouse.move(box.x, box.y);
@@ -42,7 +42,7 @@ const { openBoard } = require("./wb1005-lib.js");
     }));
     const wlt = await page.evaluate(() => window.__lt.slice());
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    console.log(JSON.stringify({ kind, rate, openMs: Date.now() - t0 - 2500, openLongTasks: open.lt, objsInDom: open.objs, wheelFrameMs_max: Math.max(...worst), wheelFrameMs_med: worst.sort((a, b) => a - b)[10], wheelLongTasks: wlt, wheelLTsum: wlt.reduce((a, b) => a + b, 0) }));
+    console.log(JSON.stringify({ kind, rate, openMs: Date.now() - t0 - 2500, openLongTasks: open.lt, objsInDom: open.objs, linesInDom: open.lines, wheelFrameMs_max: Math.max(...worst), wheelFrameMs_med: worst.sort((a, b) => a - b)[10], wheelLongTasks: wlt, wheelLTsum: wlt.reduce((a, b) => a + b, 0) }));
   }
   await browser.close();
 })();
