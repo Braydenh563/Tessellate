@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from tessellate.core import deps, spacelock, vault
@@ -399,3 +401,15 @@ def test_locked_with_only_a_private_holder_of_a_notes_name_is_said_too(client):
     _edit(client, target["id"], "New")
     vault.close()
     assert _ok(_ask(client, "entries", target["id"], "Old", preview=True))["locked"] is True
+
+
+@pytest.mark.parametrize("filler", ["QUJD" * 20000, "<!--" * 20000, "a://" * 20000], ids=["letters", "comments", "addresses"])
+def test_a_long_run_of_text_does_not_stall_the_rewrite(filler):
+    """One save took 21 s on 40,000 letters: a pattern retried at every one of them."""
+    from tessellate.entry import wiki_names
+
+    swap = wiki_names._swapper(None, "Old", "New")
+    started = time.perf_counter()
+    out = swap(f"see [[Old]]\n\n{filler}")
+    assert time.perf_counter() - started < 3  # linear is milliseconds; quadratic was tens of seconds
+    assert out.startswith("see [[New]]")

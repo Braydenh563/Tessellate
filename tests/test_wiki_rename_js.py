@@ -123,3 +123,55 @@ const apiJson = async (path, opts) => {{
 }})();"""
     )
     assert got == [None, {"was": "See [[New]]", "now": "plain"}, ["plain"], 1]
+
+
+def _save_card(answer: str) -> list:
+    source = _function("whiteboard-map-notes.js", "wbSaveCardText")
+    return _run(
+        f"""const sent = [];
+const isEditConflict = (e) => e.status === 409;
+const editConflictPrompt = async () => {answer};
+const apiJson = async (path, opts) => {{
+  const body = JSON.parse(opts.body);
+  sent.push(body.base_hash);
+  if (body.base_hash !== "new") throw {{ status: 409, detail: {{ current: {{ content: "[[New]]", content_hash: "new" }} }} }};
+  return {{ content: body.content }};
+}};
+{source}
+wbSaveCardText({{ content: "[[Old]]", content_hash: "old" }}, 1, "[[Old]] typed")
+  .then((done) => console.log(JSON.stringify([done, sent])));"""
+    )
+
+
+def test_a_card_save_sends_the_text_it_opened_on_and_asks_when_it_moved():
+    assert _save_card("null") == [{"held": "[[New]]"}, ["old"]]
+    assert _save_card('"theirs"') == [{"now": "[[New]]"}, ["old"]]
+    assert _save_card('"mine"') == [{"was": "[[New]]", "now": "[[Old]] typed"}, ["old", "new"]]
+
+
+def _yields(card: str) -> bool:
+    """Whether a save's toasts step aside for the buttons of the section the focus is in."""
+    source = _function("status.js", "toastYield")
+    return _run(
+        f"""let on = null;
+const rect = (top, height) => ({{ left: 10, right: 380, top, bottom: top + height, width: 370, height }});
+const toast = (timer, top, name) => ({{ toastTimer: timer, classList: {{ contains: (c) => c === name }}, getBoundingClientRect: () => rect(top, 50) }});
+const box = {{ children: [toast({card}), toast(1, 613, "toast")], contains: () => false, offsetHeight: 160,
+  classList: {{ toggle: (name, v) => {{ if (name === "is-yielding") on = v; }}, remove: () => {{ on = false; }} }} }};
+const button = {{ checkVisibility: () => true, getBoundingClientRect: () => rect(570, 20) }};
+const section = {{ matches: () => false, querySelector: () => null, querySelectorAll: () => [button] }};
+const target = {{ closest: (s) => (s === "form, section" ? section : null), getBoundingClientRect: () => rect(1900, 200) }};
+const $ = (id) => (id === "toast-box" ? box : null);
+const document = {{ body: {{}}, querySelectorAll: () => [] }};
+const innerWidth = 390, innerHeight = 844;
+{source}
+toastYield(target);
+console.log(JSON.stringify(on));"""
+    )
+
+
+def test_the_more_card_does_not_fade_the_rename_offer_over_a_chip():
+    #: At 390 "+1 more" has no timer, so it counted as a question kept up and a chip under
+    #: it faded the whole stack: the chip took the tap meant for "Rename to".
+    assert _yields('null, 561, "toast-more"') is False
+    assert _yields('null, 561, "toast"') is True  # a question with no timer still steps aside

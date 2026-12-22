@@ -35,7 +35,9 @@ _ORDER = {
 _CODE = (
     r"^[ \t]{0,3}(?P<fence>`{3,}|~{3,})[\s\S]*?(?:^[ \t]{0,3}(?P=fence)[`~]*[ \t]*$|\Z)"
     r"|(?<!`)(?P<tick>`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])+?(?<!`)(?P=tick)(?!`)"
-    r"|\\\[\[|<!--[\s\S]*?-->|[a-z][a-z0-9+.-]*://[^\s<>()]*"
+    #: Both bounded, so a long run is read once: a comment stops at the next opener, and
+    #: a scheme starts only where one can and is short.
+    r"|\\\[\[|<!--(?:(?!<!--)[\s\S])*?-->|(?<![a-z0-9+.-])[a-z][a-z0-9+.-]{0,30}://[^\s<>()]*"
 )
 
 

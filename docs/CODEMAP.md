@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10571, frontend ids 3133, CSS sections 550, backend routes 902, backend modules 16631, test files 5046, tests 33394, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10572, frontend ids 3133, CSS sections 550, backend routes 902, backend modules 16631, test files 5046, tests 33397, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10571)
+## Frontend functions (10572)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -12883,24 +12883,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbReadableInk` | frontend/js/whiteboard-map-node.js:341 |
 | `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:300 |
 
-### frontend/js/whiteboard-map-notes.js (15)
+### frontend/js/whiteboard-map-notes.js (16)
 
 | Name | File:line |
 |---|---|
-| `wbMapCloseNote` | frontend/js/whiteboard-map-notes.js:70 |
-| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:465 |
-| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:458 |
-| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:586 |
-| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:445 |
-| `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:286 |
-| `wbMapPaintLinkMark` | frontend/js/whiteboard-map-notes.js:263 |
-| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:477 |
-| `wbMapSetTask` | frontend/js/whiteboard-map-notes.js:99 |
-| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:563 |
-| `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:327 |
-| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:555 |
-| `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:108 |
-| `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:123 |
+| `wbMapCloseNote` | frontend/js/whiteboard-map-notes.js:92 |
+| `wbMapCubicAt` | frontend/js/whiteboard-map-notes.js:487 |
+| `wbMapEdgeHasArrow` | frontend/js/whiteboard-map-notes.js:480 |
+| `wbMapEdgeIsRibbon` | frontend/js/whiteboard-map-notes.js:608 |
+| `wbMapEdgeWeight` | frontend/js/whiteboard-map-notes.js:467 |
+| `wbMapOpenLink` | frontend/js/whiteboard-map-notes.js:308 |
+| `wbMapPaintLinkMark` | frontend/js/whiteboard-map-notes.js:285 |
+| `wbMapRibbonD` | frontend/js/whiteboard-map-notes.js:499 |
+| `wbMapSetTask` | frontend/js/whiteboard-map-notes.js:121 |
+| `wbMapSmoothThrough` | frontend/js/whiteboard-map-notes.js:585 |
+| `wbMapStartResizeDrag` | frontend/js/whiteboard-map-notes.js:349 |
+| `wbMapTenth` | frontend/js/whiteboard-map-notes.js:577 |
+| `wbMapToggleTaskDone` | frontend/js/whiteboard-map-notes.js:130 |
+| `wbPaintMapNodeStyle` | frontend/js/whiteboard-map-notes.js:145 |
+| `wbSaveCardText` | frontend/js/whiteboard-map-notes.js:43 |
 | `wbWriteNoteText` | frontend/js/whiteboard-map-notes.js:28 |
 
 ### frontend/js/whiteboard-map-radial.js (25)
@@ -13773,8 +13774,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `wbEditNodeText` | frontend/js/whiteboard-tree.js:188 |
 | `wbLinkAdjacency` | frontend/js/whiteboard-tree.js:25 |
-| `wbMindMapAddChild` | frontend/js/whiteboard-tree.js:314 |
-| `wbMindMapAddSibling` | frontend/js/whiteboard-tree.js:342 |
+| `wbMindMapAddChild` | frontend/js/whiteboard-tree.js:318 |
+| `wbMindMapAddSibling` | frontend/js/whiteboard-tree.js:346 |
 | `wbMindMapEnsureMap` | frontend/js/whiteboard-tree.js:137 |
 | `wbMindMapSpanningTree` | frontend/js/whiteboard-tree.js:49 |
 
@@ -39403,29 +39404,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_already` | src/tessellate/entry/wiki_names.py:209 |
-| `_answering` | src/tessellate/entry/wiki_names.py:57 |
-| `_blocked` | src/tessellate/entry/wiki_names.py:137 |
-| `_boxes` | src/tessellate/entry/wiki_names.py:128 |
-| `_fingerprint` | src/tessellate/entry/wiki_names.py:218 |
-| `_holding` | src/tessellate/entry/wiki_names.py:113 |
-| `_kind` | src/tessellate/entry/wiki_names.py:47 |
-| `_left` | src/tessellate/entry/wiki_names.py:178 |
-| `_others` | src/tessellate/entry/wiki_names.py:70 |
-| `_plan` | src/tessellate/entry/wiki_names.py:150 |
-| `_private_holders` | src/tessellate/entry/wiki_names.py:95 |
-| `_sealed` | src/tessellate/entry/wiki_names.py:53 |
-| `_strings` | src/tessellate/entry/wiki_names.py:105 |
-| `_swapper` | src/tessellate/entry/wiki_names.py:76 |
-| `_undo_documents` | src/tessellate/entry/wiki_names.py:284 |
-| `_undo_notes` | src/tessellate/entry/wiki_names.py:268 |
-| `_write_document` | src/tessellate/entry/wiki_names.py:235 |
-| `_write_note` | src/tessellate/entry/wiki_names.py:223 |
-| `missing` | src/tessellate/entry/wiki_names.py:308 |
-| `offer` | src/tessellate/entry/wiki_names.py:186 |
-| `rewrite` | src/tessellate/entry/wiki_names.py:240 |
-| `undo` | src/tessellate/entry/wiki_names.py:299 |
-| `writable_name` | src/tessellate/entry/wiki_names.py:42 |
+| `_already` | src/tessellate/entry/wiki_names.py:211 |
+| `_answering` | src/tessellate/entry/wiki_names.py:59 |
+| `_blocked` | src/tessellate/entry/wiki_names.py:139 |
+| `_boxes` | src/tessellate/entry/wiki_names.py:130 |
+| `_fingerprint` | src/tessellate/entry/wiki_names.py:220 |
+| `_holding` | src/tessellate/entry/wiki_names.py:115 |
+| `_kind` | src/tessellate/entry/wiki_names.py:49 |
+| `_left` | src/tessellate/entry/wiki_names.py:180 |
+| `_others` | src/tessellate/entry/wiki_names.py:72 |
+| `_plan` | src/tessellate/entry/wiki_names.py:152 |
+| `_private_holders` | src/tessellate/entry/wiki_names.py:97 |
+| `_sealed` | src/tessellate/entry/wiki_names.py:55 |
+| `_strings` | src/tessellate/entry/wiki_names.py:107 |
+| `_swapper` | src/tessellate/entry/wiki_names.py:78 |
+| `_undo_documents` | src/tessellate/entry/wiki_names.py:286 |
+| `_undo_notes` | src/tessellate/entry/wiki_names.py:270 |
+| `_write_document` | src/tessellate/entry/wiki_names.py:237 |
+| `_write_note` | src/tessellate/entry/wiki_names.py:225 |
+| `missing` | src/tessellate/entry/wiki_names.py:310 |
+| `offer` | src/tessellate/entry/wiki_names.py:188 |
+| `rewrite` | src/tessellate/entry/wiki_names.py:242 |
+| `undo` | src/tessellate/entry/wiki_names.py:301 |
+| `writable_name` | src/tessellate/entry/wiki_names.py:44 |
 
 ### src/tessellate/launcher_loading.py (3)
 
@@ -41095,7 +41096,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33394)
+## Tests (33397)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -46092,8 +46093,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wiki_links_alias.py | 10 |
 | tests/test_wiki_links_headings.py | 4 |
 | tests/test_wiki_picker_ranking.py | 4 |
-| tests/test_wiki_rename_js.py | 6 |
-| tests/test_wiki_rename_safety.py | 25 |
+| tests/test_wiki_rename_js.py | 8 |
+| tests/test_wiki_rename_safety.py | 26 |
 | tests/test_window_cites_l372.py | 4 |
 | tests/test_window_fit.py | 25 |
 | tests/test_window_followup_251.py | 1 |

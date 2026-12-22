@@ -37,6 +37,28 @@
   }
   wbMapOpenNote.write = wbWriteNoteText;
 
+  //: A card's words saved over the text its editor opened on (`opened`, its note). A newer
+  //: text asks: "mine" saves over it, "theirs" shows it, "Not now" keeps the typed words.
+  //: `{ was, now }` when saved, `{ now }` for theirs, `{ held }` (the newer text) for Not now.
+  async function wbSaveCardText(opened, id, text) {
+    let base = opened.content_hash;
+    let was = opened.content;
+    for (;;) {
+      try {
+        const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: text, base_hash: base }) });
+        return { was, now: saved.content };
+      } catch (error) {
+        if (!isEditConflict(error)) throw error;
+        const current = error.detail.current;
+        const answer = await editConflictPrompt({ noun: "note", mine: text, theirs: current.content || "" });
+        if (answer !== "mine") return answer === "theirs" ? { now: current.content } : { held: current.content };
+        base = current.content_hash;
+        was = current.content;
+      }
+    }
+  }
+  wbMapOpenNote.saveCard = wbSaveCardText;
+
   //: A board history step that puts a note's words back.
   wbMapOpenNote.unstep = async (entry, to) => {
     const done = await wbWriteNoteText(entry.entryId, entry.content, entry.wrote);

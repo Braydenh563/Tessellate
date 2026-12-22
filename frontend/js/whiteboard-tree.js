@@ -196,6 +196,7 @@
     //: A clipped row is fetched whole first and edited from what `fullEntry` returns: the editor's text is what gets saved.
     if (entry?.content_truncated) return void fullEntry(entry.id).then((read) => wbEditNodeText(nodeId, firstKey, read), (error) => toast(error.message, true));
     const original = entry?.content || "";
+    const opened = { ...entry }; // the text and hash a save is checked against
 
     const box = document.createElement("textarea");
     box.className = "wb-card-editor";
@@ -239,18 +240,21 @@
       //: guard gone and the editor removed the board read it as Enter on the selected card and added a branch.
       setTimeout(() => listening.abort(), 0);
       const text = box.value.trim();
-      const keep = save && text ? text : original;
+      let keep = save && text ? text : original;
       if (save && text && text !== original && node.note && node.entry_id == null) node.note.content = text; // sent with its card
       else if (save && text && text !== original) {
         try {
-          const saved = await apiJson(`/entries/${node.entry_id}`, {
-            method: "PUT",
-            body: JSON.stringify({ content: text }),
-          });
-          wbPushUndo({ action: "note", entryId: node.entry_id, content: original, wrote: saved.content });
+          const done = await wbMapOpenNote.saveCard(opened, node.entry_id, text);
+          if (done.was !== undefined) wbPushUndo({ action: "note", entryId: node.entry_id, content: done.was, wrote: done.now });
           // The card reads its text out of `allEntries`; without this the next
           // render would use the old content and the edit would look discarded.
           await loadEntries();
+          if (done.held !== undefined) {
+            toast("Not saved. Your words are still in the card.");
+            //: Escape then shows the newer text; the old hash makes the next save ask again.
+            return void wbEditNodeText(nodeId, text, { ...opened, content: done.held });
+          }
+          keep = done.now;
         } catch (err) {
           toast(err.message || voiceLine("failed", "save that"), true);
         }
