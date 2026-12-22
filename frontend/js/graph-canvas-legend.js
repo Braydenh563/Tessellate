@@ -43,7 +43,7 @@
 
   //: The link kinds on the map, biggest first, as `[key, {label, n}]`. Empty when
   //: no link has a kind: one chip, "No kind 64", filters nothing a person can
-  //: tell apart, so the row says so in words instead (audit 1029 G22). Unless that
+  //: tell apart, so the row is not drawn (audit 1029 G22). Unless that
   //: kind was turned off earlier: its chip is the only way back.
   function gcLinkKindRows(edges, hidden = new Set()) {
     const byKind = new Map();
@@ -79,7 +79,6 @@
         renderGraph();
       }, { offWhenUnpressed: true });
     }));
-    if (!rows.length) kinds.textContent = data.edges.some((e) => e.kind === "link") ? "No link has a kind yet." : "No links on the map.";
     const onMap = new Set(data.nodes.map((n) => n.id));
     const pairs = new Map();
     for (const e of typeof allEntries !== "undefined" ? allEntries : []) {
@@ -100,7 +99,9 @@
       applyGraphHighlight();
       gcRenderFilterChips(data);
     })));
-    if (!top.length) props.textContent = "No note on the map has properties.";
+    //: Nothing to choose is nothing on the panel: a head goes with its empty row.
+    for (const row of [kinds, props])
+      for (const part of [row, row.previousElementSibling]) part.classList.toggle("hidden", !row.childElementCount);
   }
 
   // --- the chrome around the drawing ------------------------------------------------

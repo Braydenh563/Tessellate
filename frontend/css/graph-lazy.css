@@ -49,9 +49,9 @@
 
 /* A topic's card (KG6): the trace result's shell (02-chat-graph.css),
    right-aligned at a reading width like the options it sits under. The head is
-   a grid so the count can sit under the name and the name's cell can become
-   the rename field without moving anything else: the dot, the name (or field)
-   and the tools on one row, the muted count under the name. */
+   a grid so the name's cell can become the rename field without moving anything
+   else: the dot, the name (or field) and the tools on one row. The count under
+   it starts where every line below does, at the card's edge. */
 .graph-overlay .graph-topic {
   align-self: flex-end;
   width: min(24rem, 100%);
@@ -63,7 +63,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     "dot name tools"
-    ". count .";
+    "count count count";
   align-items: center;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
@@ -120,6 +120,7 @@
 }
 .graph-topic-actions {
   gap: var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-5));
   margin-top: var(--space-3);
   flex-wrap: wrap;
 }
@@ -286,15 +287,68 @@
   stroke-width: 1.2;
   stroke: var(--accent);
 }
+/* A line's peek (`openGraphLinkPeek`, graph-popup.js): the popover shell at the pointer, parked on a one-pixel
+   anchor where the click was. The kind, the two notes as quiet rows, the reason, then a link's actions under a
+   hairline as one quiet row: as three bordered buttons they were the loudest thing here, and two of them wrapped. */
+.graph-link-peek-anchor {
+  position: fixed;
+  width: 1px;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.help-popover.graph-link-peek {
+  width: min(22rem, calc(100vw - var(--space-8)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 .graph-link-peek > p {
   margin: 0;
 }
 .graph-link-peek-kind {
   font-weight: 600;
 }
+.graph-link-peek-notes,
 .graph-link-peek-actions {
   display: flex;
-  gap: var(--space-2);
+  /* A row's icon stands under the words above it, and its hover fill reaches past them. */
+  margin-inline: calc(-1 * var(--space-2));
+}
+.graph-link-peek-notes {
+  flex-direction: column;
+}
+.graph-link-peek-actions {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+}
+.graph-link-peek-notes > button.ghost,
+.graph-link-peek-actions > button.danger {
+  background: transparent;
+  border-color: transparent;
+}
+.graph-link-peek-actions > button.ghost:not(.danger, [aria-pressed="true"]) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent-text);
+}
+.graph-link-peek-notes > button.ghost,
+.graph-link-peek-actions > button.ghost {
+  justify-content: flex-start;
+  padding-inline: var(--space-2);
+  text-align: left;
+  font-weight: 400;
+}
+.graph-link-peek-actions > button.ghost {
+  white-space: nowrap;
+}
+.graph-link-peek-actions > button.danger {
+  margin-inline-start: auto;
+}
+.graph-link-peek-notes > button.ghost:hover,
+.graph-link-peek-notes > button.ghost:is(:focus-visible, :has(:focus-visible)),
+.graph-link-peek-actions > button.ghost:not([aria-pressed="true"]):hover {
+  background: var(--hover-veil);
 }
 .graph-link-panel-reason {
   width: 100%;
@@ -570,6 +624,24 @@
    The note's own panel (`#graph-popup`) needs no sticky row: it is a column
    whose body scrolls and whose Save row is a fixed row above the dock
    (04-chat-dock-appearance.css, INBOX 1630). */
+/* One gap between every field, the text and its tags included (the owner, 2026-11-09, wanted them apart). */
+#graph-new:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+#graph-new > * {
+  flex: none;
+  margin-block: 0;
+}
+/* The resize corner shares the foot's bottom margin instead of standing in a row of its own under it. */
+#graph-new > .panel-grip {
+  margin-top: calc(-2 * var(--space-4));
+}
+#graph-new-status {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 #graph-new .row:has(#graph-new-save) {
   position: sticky;
   bottom: 0;
@@ -627,6 +699,14 @@
   flex-direction: row;
   gap: var(--space-4);
 }
+/* An action row reads at a setting row's size: at the menus' own size it was the loudest thing on the panel. */
+.graph-options .doc-dock-menu-item {
+  font-size: var(--text-md);
+}
+/* The switches' accent, not the browser's own blue. */
+.graph-options input[type="range"] {
+  accent-color: var(--accent);
+}
 .graph-options .graph-view-tools > .doc-dock-menu-item,
 .graph-options .graph-options-foot > .doc-dock-menu-item {
   flex: 1 1 0;
@@ -654,6 +734,14 @@
     flex: 1 1 0;
     order: 0;
     flex-wrap: wrap;
+  }
+  .dock[data-dock-name="graph"] .dock-search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .dock[data-dock-name="graph"] .graph-search-hidden:not(:empty) {
+    order: 1;
+    flex: 1 0 100%;
   }
   .dock[data-dock-name="graph"] > .dock-actions {
     flex: none;
@@ -820,4 +908,15 @@
   border: 0;
   background: none;
   box-shadow: none;
+}
+
+/* The time filter: its read-out ends the label's line, and the slider has the next line to itself beside Play. */
+.graph-time-label {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.graph-options .graph-time-row > .graph-time-slider {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 4rem;
 }

@@ -7,13 +7,13 @@
 function placeGraphNewNote() {
   const popup = $("graph-new");
   if (popup.classList.contains("hidden")) return;
-  const { box, room } = graphPanelRoom();
+  const { box, room, floor } = graphPanelRoom();
   // Never taller than the room it has, beyond that the popup scrolls
   // itself rather than growing off the edge (same fix placeGraphPopup()
   // already has; this popup was missing it, so on a short viewport its
   // Save/Close/Tags controls rendered below the fold with nothing to
   // scroll them into view).
-  popup.style.maxHeight = `${Math.max(120, room - 16)}px`;
+  popup.style.maxHeight = `${Math.max(120, room - floor - 16)}px`;
   //: Its own size, not its box on screen: it opens with `ui-grow` (scale 0.94
   //: to 1), so a rect read mid-grow is up to 6% short and no resize follows a
   //: scale to place it again. Opened at 1280x720 it was placed from 405px of
@@ -21,9 +21,9 @@ function placeGraphNewNote() {
   const size = { width: popup.offsetWidth, height: popup.offsetHeight };
   // Centre it when there's no click position (toolbar button).
   const rawX = graphLate.newAt ? graphLate.newAt.x - box.left + 12 : (box.width - size.width) / 2;
-  const rawY = graphLate.newAt ? graphLate.newAt.y - box.top + 12 : 60;
+  const rawY = graphLate.newAt ? graphLate.newAt.y - box.top + 12 : 0;
   popup.style.left = `${Math.min(Math.max(rawX, 8), Math.max(8, box.width - size.width - 8))}px`;
-  popup.style.top = `${Math.min(Math.max(rawY, 8), Math.max(8, room - size.height - 8))}px`;
+  popup.style.top = `${Math.max(floor + 8, Math.min(rawY, room - size.height - 8))}px`;
 }
 
 //: Typed text in the New note form (L-graph-56: Esc and a click outside threw it

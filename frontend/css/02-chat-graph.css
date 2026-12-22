@@ -1185,40 +1185,6 @@ body.graph-fullscreen-on .sidebar-panel {
 #graph-empty.hidden {
   display: none;
 }
-/* A line's peek (`openGraphLinkPeek`, graph.js): the popover shell at the
-   pointer, parked on a one-pixel anchor where the click was. The kind, then
-   the two notes as quiet rows, then the reason and its facts line, then a
-   link's two actions. A line under the pointer takes the pointer cursor. */
-.graph-link-peek-anchor {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-.help-popover.graph-link-peek {
-  width: min(22rem, calc(100vw - var(--space-8)));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.graph-link-peek-notes {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-}
-.graph-link-peek-notes > button.ghost {
-  justify-content: flex-start;
-  max-width: 100%;
-  text-align: left;
-  font-weight: 400;
-  background: transparent;
-  border-color: transparent;
-}
-.graph-link-peek-notes > button.ghost:hover,
-.graph-link-peek-notes > button.ghost:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--hover-veil);
-}
 #graph-canvas.graph-edge-hover {
   cursor: pointer;
 }
@@ -5141,7 +5107,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   }
 }
 #graph-filter-section .graph-filter-chip {
-  gap: var(--space-1);
+  gap: var(--space-2);
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -5333,9 +5299,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.graph-groups-empty {
-  padding: 0 var(--space-2);
 }
 .legend-group {
   font-weight: 500;

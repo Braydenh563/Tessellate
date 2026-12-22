@@ -285,12 +285,12 @@ def test_reshuffle_reseeds_the_unpinned_notes_animates_and_settles_clean():
     assert again["after"] == run["after"]
 
 
-def test_the_reshuffle_control_sits_beside_unpin_all_and_is_explained():
+def test_the_reshuffle_control_ends_physics_and_is_explained():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     physics = html[html.index('id="graph-physics"') :]
     physics = physics[: physics.index("</details>")]
     assert 'id="graph-reshuffle"' in physics
-    assert physics.index('id="graph-unpin-all"') < physics.index('id="graph-reshuffle"')
+    assert physics.index('id="graph-link-force"') < physics.index('id="graph-reshuffle"')
     wiring = with_pieces("graph.js")
     assert '$("graph-reshuffle")' in wiring
     canvas = canvas_text()

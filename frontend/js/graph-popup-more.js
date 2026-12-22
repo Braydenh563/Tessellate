@@ -787,9 +787,7 @@ async function openGraphNewNote(event, linkFrom = null) {
   $("graph-new-status").textContent = "";
   $("graph-new-status").classList.remove("error");
   setLabel($("graph-new-title"), linkFrom ? "ph:plus Connected note" : "ph:plus New note");
-  $("graph-new-hint").textContent = linkFrom
-    ? "This note will be linked to the one you grew it from."
-    : "It joins the map as soon as you add it.";
+  $("graph-new-hint").classList.toggle("hidden", !linkFrom);
   popup.classList.remove("hidden");
   //: The lock is Capture's (quick-note.js): each opening starts as Settings' "New notes start private" says.
   ensureModule("quickNote").then(() => createNoteSafely.lock.sync($("graph-new-private")));

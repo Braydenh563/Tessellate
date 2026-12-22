@@ -1780,11 +1780,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: var(--space-3);
 }
 
-/* The new-note box's tags field stands off the text above it (the owner 2026-11-09). */
-#graph-new-tags {
-  margin-top: var(--space-3);
-}
-
 /* The label and its field on one line, so naming the field costs no height
    (L-graph-108). */
 .graph-popup-tags-row {

@@ -1229,12 +1229,7 @@ document.getElementById("graph-options-reset")?.addEventListener("click", graphR
 // re-fetches from /graph, which is what actually clears fx/fy, the same
 // path #graph-refresh already uses, so a freshly unpinned layout settles
 // through the ordinary simulation rather than a special-cased one.
-for (const id of ["graph-unpin-all", "graph-unpin-all-menu"]) document.getElementById(id)?.addEventListener("click", async (event) => {
-  // The first rides the Physics fold's own `<summary>` (index.html), so a
-  // press on it is also a press on the disclosure. `preventDefault` cancels
-  // the summary's activation behaviour and nothing else: a `type="button"`
-  // has no default action of its own to lose. The second is the ⋯ menu's.
-  event.preventDefault();
+document.getElementById("graph-unpin-all-menu")?.addEventListener("click", async () => {
   document.getElementById("graph-more-menu")?.removeAttribute("open");
   try {
     const { rows, count } = await graphUnpinAllNow();
@@ -1347,7 +1342,8 @@ onSurface("graph", () => {
   $("graph-trace-toggle").addEventListener("click", () => {
     const open = $("graph-trace").classList.contains("hidden");
     setTracePanelOpen(open);
-    if (open && !graphSheetClose) setGraphOptionsOpen(false);
+    //: The next press is on the map, so nothing stands over it: on a phone that is the sheet Trace was pressed in.
+    if (open) graphSheetClose ? graphSheetClose() : setGraphOptionsOpen(false);
   });
   $("graph-highlight-clear").addEventListener("click", () => {
     graphHighlightIds = null;

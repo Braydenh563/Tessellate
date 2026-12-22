@@ -1040,55 +1040,6 @@ textarea.drag-over {
   cursor: pointer;
 }
 /* A flexible gap that pushes what follows it to the far end of a row. */
-/* The graph's "slide back in time" control.
-   It was a group in a wrapping strip, and the rules that used to be here
-   arbitrated one long argument between a label, a slider and a read-out over
-   a single row: a width cap, flex sizing on three items, and a `nowrap` on
-   the leading label after "Time Filter" was reported wrapping onto two lines.
-   The control is a section of the options popover now (index.html), one row
-   for the slider and the read-out under it, so there is nothing left for
-   those rules to settle: the row recipe in 03-dashboard-widgets.css sizes the
-   slider and `.dock-menu-section` sizes the section. What stays is below,
-   because it is still true: the read-out changes width while you drag. */
-.graph-time-slider {
-  flex: 1 1 auto;
-  /* `min-width: 4rem` alone was not the whole story: a flex item's automatic
-     minimum size is its content, so this could refuse to shrink even below
-     that and push the row past `.graph-temporal`'s max-width. Measured: the
-     group sat at exactly its 300px cap while the "All time" read-out's right
-     edge was at 705px against a group edge of 698 - the label had spilled 7px
-     outside its own box and landed 2px from the next group's divider, which
-     is the "gap between the separator and the time filter" report. The
-     slider is the elastic part of this control, so it is the one that gives
-     way; `min-width` keeps it usable while doing so. */
-  min-width: 4rem;
-}
-.graph-time-label {
-  min-width: 8rem;
-  /* Reported: text clashing with the slider, "Up to DD/MM/YYYY" is longer
-     than "All time", which `min-width: 6rem` was sized for, and this label
-     had no `flex-shrink: 0` (unlike `.graph-temporal > label` right beside
-     it), so the row let it shrink under the slider thumb instead of pushing
-     the row wider. */
-  flex-shrink: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-/* **Four rules of the options strip used to sit here and are gone with it.**
-   The label-size rule (an id rule settling four sizes in one row: physics
-   labels at 0.8rem, the time filter's label at the ambient default, the
-   read-out at --text-sm, the toggles at 0.85rem), `.graph-toggle-group`'s
-   inline-flex wrapping row, the `+`-selector dividers that marked where one
-   group ended and the next began (Physics | Time | Toggles | Minimap), and
-   `.graph-minimap-option`'s matching inline row.
-   The options panel is a column of `.dock-menu-section`s now, in the order
-   Physics, Show, Time, Minimap, Links, each with its own heading and the
-   section recipe's own divider, and `.graph-option-row` in
-   03-dashboard-widgets.css gives every row one size and one height. So each
-   of those selectors either matched nothing or fought the section it sat on,
-   and the reports behind them are answered by the shape instead: the read-out
-   is under the slider it belongs to, inside the Time section, and the
-   switches are named rows inside Show. */
 /* The Library page and its three sub-views. The page is a column so that a
    sub-view can be the part that scrolls, rather than the window. Also the
    positioning root for .scroll-top when this tab is active, see
