@@ -521,13 +521,15 @@ class _Reader:
         if self.said.get("by") in NAMES:
             self.take(re.compile(rf"\b(?:{w.STATES[NAMES[self.said['by']]][0][0]})\b"))
         if found:
-            #: "Boards" are the mind maps too, as the Library and Chat's own list have them; "whiteboards" are not.
-            if found == ["boards"] and "whiteboard" not in self.typed.lower() and self.book.all("maps") and self.said.get("op", "count") == "count":
-                found.append("maps")
-            keys = [self._state(key) for key in found]
+            keys = [self._state(key) for key in self._with_maps(found)]
             self.said["things"] = tuple(self._noun_of_group(["words_added" if older and key == "words" else key for key in keys]))
             return
         self._unsaid_thing()
+
+    def _with_maps(self, found: list[str]) -> list[str]:
+        """"Boards" are the mind maps too, as the Library and Chat's own list have them; "whiteboards" are not."""
+        both = found == ["boards"] and "whiteboard" not in self.typed.lower() and self.said.get("op", "count") == "count"
+        return [*found, "maps"] if both and self.book.all("maps") else found
 
     def _unsaid_thing(self) -> None:
         #: With no noun said it is the notes, or what the question before was about, in the state this one names.
