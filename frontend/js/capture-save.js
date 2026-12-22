@@ -341,7 +341,7 @@ async function saveEntry() {
   // either way: there is nothing to wait for.
   const deferFiling = !category && (prefsCache?.background_filing ?? true);
 
-  const guessed = [...$("capture-defaults").children].map((c) => c.value);
+  const guessed = [...$("capture-defaults").children].filter((c) => c.offsetParent).map((c) => c.value);
 
   const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;

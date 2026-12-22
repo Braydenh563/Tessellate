@@ -297,8 +297,6 @@ Link to another note with [[its first few words]]."></textarea>
   chip to add its tag to the field above. Empty and hidden until
   there is enough text to be worth asking about. -->
           <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
-          <!-- L-general-2322: the category and tags guessed from how you file; press one to take it off. -->
-          <div id="capture-defaults" class="recent" aria-live="polite"></div>
           <!-- **Five ways to put something into this note, and nothing
   else.** Measured before this: this row carried seven controls
   of two families under one label reading "Add to document",
@@ -386,6 +384,9 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="Save as draft">Save as draft</button>
             <button id="save-btn" data-shortcut="save" title="Save and file the note" aria-description="Save the note and file it by category and tags. Save as draft keeps it unfiled instead."><i class="ph ph-check ph-lead" aria-hidden="true"></i> Save</button>
           </div>
+          <!-- L-general-2322: the category and tags guessed from how you file; press one to take it off. Under Save, not over it: the chips arrive
+  while a press is under way, and a row landing above moved the button 32px, so the press was lost. -->
+          <div id="capture-defaults" class="recent" aria-live="polite"></div>
           <p><span id="save-status" class="status" role="status"></span></p>
         </section>
 
