@@ -42,26 +42,30 @@
 //: on the first failure, which is deliberate: Save must not write a note
 //: whose picture is a dead `staged:` url, and it must not silently drop the
 //: picture either: the same rule `commitStagedImages` follows for chat.
+//: A picture already sent (a save the server then refused, pressed again) keeps
+//: its url and is not sent twice, as in the capture card (capture-stage.js).
 async function commitCaptureImages() {
   const urlByKey = {};
   for (const image of captureStagedImages) {
-    const form = new FormData();
-    form.append("file", image.file);
-    const uploaded = await apiJson("/media/upload", {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-    });
-    urlByKey[image.key] = uploaded.url;
+    if (!image.uploaded) {
+      const form = new FormData();
+      form.append("file", image.file);
+      image.uploaded = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+    }
+    urlByKey[image.key] = image.uploaded;
   }
   return urlByKey;
 }
 
-async function uploadStagedFiles(entryId) {
-  if (!captureStagedFiles.length) return;
-  const staged = captureStagedFiles;
-  captureStagedFiles = [];
-  renderCaptureFiles();
+//: The note is saved and the box is on to the next one by now, so a file the
+//: server refused is offered again from its notice (`again`), to this same note.
+async function uploadStagedFiles(entryId, again = null) {
+  if (!again && !captureStagedFiles.length) return;
+  const staged = again || captureStagedFiles;
+  if (!again) {
+    captureStagedFiles = [];
+    renderCaptureFiles();
+  }
   let failures = 0;
   for (const file of staged) {
     const form = new FormData();
@@ -71,7 +75,7 @@ async function uploadStagedFiles(entryId) {
       await api.upload(`/entries/${entryId}/files`, form);
     } catch (error) {
       failures++;
-      toast(`${file.name}: ${error.message}`, true);
+      toastAction(`${file.name}: ${error.message}`, "Try again", () => uploadStagedFiles(entryId, [file]));
     }
   }
   // Only mentioned when it worked; a failure already said so, per file, and

@@ -70,6 +70,8 @@ function libraryColumnCount() { return 1; }
 function libraryView() { return "cards"; }
 function librarySorted(items) { return items; }
 function renderLibraryContextBars() {}
+function toggleLibrarySelection() {}
+toggleLibrarySelection.keep = () => false;
 function libraryDockCount() {}
 function ensureLibraryGridStop() {}
 function libraryCard(item) { return item.id; }

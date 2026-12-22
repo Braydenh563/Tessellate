@@ -58,7 +58,6 @@
  "library-render.js::renderLibrary": 222,
  "library-selectbars.js::arrow": 353,
  "lightbox-doc.js::lightboxShow": 592,
- "lightbox-doc.js::show": 157,
  "lightbox-doc.js::showDocument": 231,
  "lightbox-pages.js::lightboxDocPages": 235,
  "lightbox-read.js::buildMoreMenu": 186,

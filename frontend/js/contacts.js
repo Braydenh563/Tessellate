@@ -107,7 +107,10 @@
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
+    //: Only the newest render draws: an earlier letter's answer that comes late gives way.
+    const turn = (renderContacts.turn = {});
     const body = await contactPages(q).catch(() => null);
+    if (turn !== renderContacts.turn) return;
     if (!body) {
       list.replaceChildren(contactsEmpty("failed"));
       return;

@@ -157,16 +157,17 @@ function focusCaptureBox() {
   else box?.focus();
 }
 
-function resetCaptureForm(contentBox, titleBox) {
-  contentBox.value = "";
-  if (titleBox) titleBox.value = "";
+//: `left` is what was typed while the save was away (`heldOffline.left`, capture-save.js): it stays, as the next note.
+function resetCaptureForm(contentBox, titleBox, left = {}) {
+  contentBox.value = left.content || "";
+  if (titleBox) titleBox.value = left.title || "";
   renderEntryAttachmentChips();
   autoGrow(contentBox); // the box shrinks back with its content
   // It's saved for real now: the words, the title and the tags.
   for (const key of ["captureDraft", "captureDraftTitle", "captureDraftTags"]) prefs.remove(key);
   createNoteSafely.lock?.reset();
   $("entry-count").textContent = "0 words";
-  $("entry-tags").value = "";
+  $("entry-tags").value = left.tags || "";
   $("entry-category").value = "";
   captureDocuments.clear();
   renderCaptureDocuments();
@@ -177,6 +178,9 @@ function resetCaptureForm(contentBox, titleBox) {
   // on every save: the composer resets before the uploads finish, by
   // design. `saveEntryAsDraft` clears it explicitly instead, below.
   renderCaptureFiles();
+  if (!left.content) return;
+  contentBox.setSelectionRange(left.content.length, left.content.length);
+  contentBox.dispatchEvent(new Event("input", { bubbles: true })); // counted, and kept as the draft
 }
 
 function clearCaptureTagSuggestions() {

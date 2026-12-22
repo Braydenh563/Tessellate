@@ -2,6 +2,21 @@
 (() => {
   const LightboxParts = window.openLightbox.parts;
 
+  //: The way out of a file being edited: every close and every arrow asks here.
+  function lightboxEditGuard(lb) {
+    //: True when the file may go: no edit open, nothing typed in it, or Discard chosen.
+    lb.mayLeaveEdit = async () => {
+      const target = lb.lightboxEditTarget;
+      if (!target || lb.docEdit.classList.contains("hidden") || lb.docEdit.value === target.text) return true;
+      const leave = await confirmDialog("Discard your changes to this file?", { confirmLabel: "Discard changes", cancelLabel: "Keep editing" });
+      if (!leave) lb.docEdit.focus({ preventScroll: true });
+      return leave;
+    };
+    lb.leave = async () => {
+      if (await lb.mayLeaveEdit()) lb.close();
+    };
+  }
+
   function lightboxKeys(lb) {
 
     //: **Quiet chrome** (the brief's "auto-hide controls on idle with pointer
@@ -38,6 +53,7 @@
       document.removeEventListener("keydown", onKey, true);
       if (lb.opener?.isConnected && lb.opener !== document.body) lb.opener.focus({ preventScroll: true });
     };
+    lightboxEditGuard(lb);
     //: Typing keeps its keys: the find box and the file editor are inside this
     //: dialog, and an arrow there moves the caret, not the file.
     const typing = (el) => el instanceof Element && el.matches("input, textarea, select, [contenteditable=''], [contenteditable='true']");
@@ -56,7 +72,7 @@
       if (e.key === "Escape") {
         //: Escape in the zoom field puts its number back (value-field.js); it does not close the viewer.
         //: Spent: closed in capture, the full screen map must not also leave (L-graph-13).
-        if (!above && !e.target.closest?.(".value-field")) (lb.close(), (e.overlaySpent = true));
+        if (!above && !e.target.closest?.(".value-field")) (lb.leave(), (e.overlaySpent = true));
         return;
       }
       if (copyKey(e, above)) return;
@@ -83,8 +99,8 @@
     // of their own: the column is full-window-width and only as tall as the
     // picture, so without them the entire band left and right of the image was
     // dead to a dismissing click. See `wireBackdropClose`.
-    wireBackdropClose(lb.overlay, lb.close, ".lightbox-column, .lightbox-stage-wrap, .lightbox-stage");
-    lb.closeBtn.addEventListener("click", lb.close);
+    wireBackdropClose(lb.overlay, lb.leave, ".lightbox-column, .lightbox-stage-wrap, .lightbox-stage");
+    lb.closeBtn.addEventListener("click", lb.leave);
     lb.prevBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       lb.show(lb.index - 1);

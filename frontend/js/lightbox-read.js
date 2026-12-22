@@ -240,6 +240,9 @@
     return menu;
   }
 
+  //: The gallery behind the viewer, drawn again after a rename or a delete in it.
+  const lightboxGalleryRepaint = () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : null);
+
   function lightboxMoreMenu(lb) {
 
     // **The AI/manage actions: gated on a media id, and only ever visible
@@ -406,7 +409,8 @@
                   method: "PUT",
                   body: JSON.stringify({ original_name: next.trim() }),
                 });
-                pushRequestUndo("Renamed an image", `/media/${item.id}`, "PUT", { original_name: item.filename || "" }, { original_name: updated.original_name });
+                pushRequestUndo("Renamed an image", `/media/${item.id}`, "PUT", { original_name: item.filename || "" }, { original_name: updated.original_name }, lightboxGalleryRepaint);
+                lightboxGalleryRepaint();
                 item.filename = updated.original_name;
                 lb.renderInfo(item, true);
               } catch (err) {
@@ -421,13 +425,12 @@
               if (!(await confirmDialog(`Delete "${item.filename || "this image"}"?`))) return;
               try {
                 const gone = await apiJson(`/media/${item.id}`, { method: "DELETE" });
-                pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : null));
-                items.splice(lb.index, 1);
-                if (!items.length) {
-                  lb.close();
-                  return;
-                }
-                lb.show(lb.index);
+                pushTokenUndo(`Deleted “${item.filename || "an image"}”`, [{ del: [`/media/${item.id}`, "DELETE"], restore: "/media/restore", token: gone.undo_token }], lightboxGalleryRepaint);
+                lightboxGalleryRepaint();
+                //: The viewer's own list, not `items`, which here is this menu's rows.
+                lb.items.splice(lb.items.indexOf(item), 1);
+                if (lb.items.length) lb.show(lb.index);
+                else lb.close();
               } catch (err) {
                 toast(err.message || voiceLine("failed", "delete that image"), true);
               }

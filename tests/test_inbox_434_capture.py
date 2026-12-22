@@ -37,7 +37,7 @@ def test_a_save_with_the_server_gone_is_held_and_sent_later():
     #: (the form ends `3000));`), so every timer is read and the one that lists the module is the one checked.
     timers = re.findall(r"setTimeout\(\(\) => \[([^\]]*)\]\.forEach\((?:\(name\) => ensureModule\(name\)|ensureModule)\), 3000\)\)?;", code)
     assert any('"quickNote"' in t and '"fieldClear"' in t for t in timers), timers
-    assert "if (await heldOffline(error, payload, contentBox, titleBox)) return;" in code
+    assert "if (await heldOffline(error, payload, contentBox, titleBox, sent)) return;" in code
     assert "flushNoteOutbox(); // notes kept on this device" in code
     quick = (JS / "quick-note.js").read_text(encoding="utf-8")
     assert "payload.client_key = payload.client_key || newNoteClientKey();" in quick

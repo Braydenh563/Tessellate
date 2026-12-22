@@ -983,16 +983,19 @@ document.addEventListener("keydown", (e) => lockFieldWants(e)?.focus(), true);
 //: Checked again when a toast arrives over a focused control.
 function toastYield(target = document.activeElement) {
   const box = $("toast-box");
+  const bare = (el) => !el || el === document.body;
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
   if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
-  if (!target || target === document.body) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
+  if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden)") || target;
-  if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding");
+  if (!box?.children.length || bare(target) || box.contains(target)) return box?.classList.remove("is-yielding");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
   //: A target that fills the window (the sketch's drawing area) hides nothing a toast could cover, and it ghosted every toast there (audit 1029 N16).
-  const wide = focused.width > innerWidth / 2 && focused.height > innerHeight / 2;
+  //: Nor does a row or a landing place focused after a tap: binning a note focuses the next one, and its Undo could not be pressed on a phone.
+  const place = target.matches?.('li, [tabindex="-1"]:not([role], button, a, input)') && !target.matches(":focus-visible");
+  const wide = place || (focused.width > innerWidth / 2 && focused.height > innerHeight / 2);
   //: Skipped content-visibility buttons are not drawn; measuring one lays it out alone (INBOX 1415).
   const area = target.closest("form, section, [role=dialog]");
   //: Nor Settings' panes (bt-compcomp-1109 24): custom-theme-save held the question at 0.12, inert, while Settings was open.
@@ -1009,6 +1012,7 @@ function toastYield(target = document.activeElement) {
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
+    if (el.classList?.contains("toast-more")) return !wide && meets(b, focused); // a count, not a question kept up
     return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
   }));
 }

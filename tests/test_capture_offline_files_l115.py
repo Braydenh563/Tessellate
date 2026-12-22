@@ -28,7 +28,7 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
     assert "captureStagedImages.length || captureStagedFiles.length ||" not in block
     assert "noteOutboxAdd(body, { images: captureStagedImages, files: captureStagedFiles })" in block
     # the staged copies are let go only once the bytes are held, then the form resets
-    assert block.index("noteOutboxAdd(") < block.index("clearStagedImages()") < block.index("resetCaptureForm(")
+    assert block.index("noteOutboxAdd(") < block.index("clearStagedImages(") < block.index("resetCaptureForm(")
     assert "captureStagedFiles = []" in block
     # a failed hold (no IndexedDB, quota) keeps the words and says so, as before
     assert "The server is not answering. Your note is kept here; save again when it is back." in block

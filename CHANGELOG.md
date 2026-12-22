@@ -35,6 +35,30 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: words typed while another document is on its way (a slow server) are saved to the document they were typed in; opening another while a new page was still being made saved that other's text as a second document and lost the words.
 - Documents: what the word menu learned while you type no longer raises "Word tune: 3 items to 4 items" with an Undo over the writing.
 - Documents: the arrow keys keep their focus on the open-documents tabs, so a second arrow, and Delete, work (the strip was redrawn under the focus after the first).
+- Recordings: Play on a file that cannot be played says so; it did nothing at all.
+- Library, Skills: deleting a skill is one step to undo (the second Ctrl+Z deleted it again), its Undo leaves the skills you made since where they are, and the cards follow an undo. The same holds for every list kept in Settings.
+- Images and Files: an upload finishing, or the list's own refresh, no longer takes away the name, description or text you are typing on a card; the list redraws when you leave the field.
+- Notes: selecting all with the keyboard, or any redraw of the list, leaves the focus on the row control you were using.
+- Notes: Home from the end of a long list goes to the first note, not to the fiftieth.
+- Notifications: Undo can be pressed after you move a note to the bin on a phone. The next note taking the focus, or an older notice stacked behind, no longer fades the new one and lets taps through it.
+- Add a note and Quick note: words, list items and pictures added while a save is away stay as the next note instead of going with the saved one, and a finished save no longer pulls the focus out of whatever you moved on to.
+- Add a note: switching a note to a to-do list and back no longer writes each line twice.
+- Notes: words typed while an open note is being saved keep its form open, a second Ctrl+Enter does not send it again, and a form opened on another note meanwhile stays. Take theirs leaves nothing of the refused edit behind.
+- Images and Files: a description or a text the server refused goes back to the saved words on the card; the refused words stayed as if saved.
+- Images and Files: a space and a new line (Shift+Enter) can be typed in a picture's description and in its text; the card took the key and the words ran together.
+- Images: the search box finds a picture by the text the vision model read in it, as its placeholder says; only the other reader's text was searched.
+- Capture: a file the server refused after the note was saved can be sent again from its notice; it was dropped with only a passing message.
+- Capture: pressing Save again after the server refused a note sends its picture once; each press left another copy in the Library.
+- Capture: words typed (and a picture added) while a note is still being saved stay in the box as the next note; they were emptied with the saved one.
+- Searching Contacts, Documents or the Library by meaning shows the answer to the words in the box; a slow answer to earlier letters no longer replaces it.
+- Boards: Undo of a bulk delete brings back the boards that went; when one was refused it named the wrong ones.
+- Bookmarks: Redo of a delete takes only the bookmarks Undo brought back; with two copies of one address saved it took the kept copy too. A bookmark the server refused to delete no longer comes back twice on Undo.
+- Library: Archive, Restore, Unarchive and a file's Delete say done only when the server did it, and a picture or file it refused to delete stays on the grid with its tick.
+- Library: a selection in All, Images, Files and Bookmarks is of what the list shows, as in Notes: a ticked row that a search, a kind, a folder or the switch to Files hides leaves it, so Delete never takes what is out of sight.
+- Picture viewer: closing it or moving to the next file with a half-typed file edit asks "Discard your changes to this file?" instead of dropping the text.
+- Picture viewer: a file that answers late (a slow PDF, a locked one) no longer draws its name, facts and page stepper over the picture paged to since, and its pages are never drawn twice.
+- Picture viewer: Delete takes the picture out of the viewer (the next one shows, the strip and the count follow, the last one closes it), and the gallery behind follows a rename or delete.
+- Library, Images and Files: the six-second look no longer swaps the rows out from under the tiles, so a flag or star shows at once and a deleted picture leaves the grid; a rename or mark made elsewhere now redraws.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
