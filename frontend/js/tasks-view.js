@@ -490,7 +490,7 @@
       const { project, text } = tasksView.added;
       tasksView.added = null;
       const rows = [...list.querySelectorAll(`[data-project="${project}"] .task-row`)].filter((row) => row.querySelector(".task-title")?.textContent === text);
-      rows.at(-1)?.scrollIntoView({ block: "nearest" });
+      nearestScrollParent.added(null, rows.at(-1));
     }
   }
 

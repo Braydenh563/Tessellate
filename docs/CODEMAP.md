@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10338, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16160, test files 4963, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10337, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16160, test files 4964, tests 32618, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10338)
+## Frontend functions (10337)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1478,62 +1478,62 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1048 |
-| `accentTone` | frontend/js/settings.js:1052 |
-| `activeAccent` | frontend/js/settings.js:592 |
-| `activePalette` | frontend/js/settings.js:1534 |
-| `activeThemePreset` | frontend/js/settings.js:929 |
-| `appearancePref` | frontend/js/settings.js:946 |
-| `applyAppearance` | frontend/js/settings.js:1274 |
-| `applyCustomAccent` | frontend/js/settings.js:1076 |
-| `applyCustomCss` | frontend/js/settings.js:1120 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1143 |
-| `applyEffectiveAccent` | frontend/js/settings.js:654 |
-| `applyPageBackground` | frontend/js/settings.js:1093 |
-| `applyResolvedMode` | frontend/js/settings.js:1379 |
-| `applyThemeChoice` | frontend/js/settings.js:1401 |
-| `applyZoomVar` | frontend/js/settings.js:1270 |
-| `bgArtOn` | frontend/js/settings.js:1558 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1552 |
-| `bgArtStyle` | frontend/js/settings.js:1571 |
-| `bgLuma` | frontend/js/settings.js:1034 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:439 |
-| `closeSettingsModal` | frontend/js/settings.js:357 |
-| `currentAccentHex` | frontend/js/settings.js:609 |
-| `currentPageBackground` | frontend/js/settings.js:1104 |
-| `effectiveDensity` | frontend/js/settings.js:1187 |
-| `effectiveTheme` | frontend/js/settings.js:1341 |
-| `hexRatio` | frontend/js/settings.js:1039 |
-| `hexToHsl` | frontend/js/settings.js:976 |
-| `hexToRgbParts` | frontend/js/settings.js:1016 |
-| `hslToHex` | frontend/js/settings.js:997 |
-| `jobDurationWords` | frontend/js/settings.js:1849 |
-| `jobRunLine` | frontend/js/settings.js:1860 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1167 |
-| `logLevelRank` | frontend/js/settings.js:417 |
-| `measureLabelOptics` | frontend/js/settings.js:1226 |
-| `noticePerfMode` | frontend/js/settings.js:1792 |
-| `openSettingsModal` | frontend/js/settings.js:227 |
-| `paintJobLine` | frontend/js/settings.js:1892 |
-| `perfModeOn` | frontend/js/settings.js:1173 |
-| `refreshJobRuns` | frontend/js/settings.js:1908 |
-| `renderActiveLogView` | frontend/js/settings.js:432 |
-| `renderLogErrorBadge` | frontend/js/settings.js:445 |
-| `renderThemeToggle` | frontend/js/settings.js:1369 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:500 |
-| `resolvedTheme` | frontend/js/settings.js:1352 |
-| `scheduleThemeArt` | frontend/js/settings.js:519 |
-| `setSettingsPeek` | frontend/js/settings.js:203 |
+| `accentInk` | frontend/js/settings.js:1053 |
+| `accentTone` | frontend/js/settings.js:1057 |
+| `activeAccent` | frontend/js/settings.js:597 |
+| `activePalette` | frontend/js/settings.js:1539 |
+| `activeThemePreset` | frontend/js/settings.js:934 |
+| `appearancePref` | frontend/js/settings.js:951 |
+| `applyAppearance` | frontend/js/settings.js:1279 |
+| `applyCustomAccent` | frontend/js/settings.js:1081 |
+| `applyCustomCss` | frontend/js/settings.js:1125 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1148 |
+| `applyEffectiveAccent` | frontend/js/settings.js:659 |
+| `applyPageBackground` | frontend/js/settings.js:1098 |
+| `applyResolvedMode` | frontend/js/settings.js:1384 |
+| `applyThemeChoice` | frontend/js/settings.js:1406 |
+| `applyZoomVar` | frontend/js/settings.js:1275 |
+| `bgArtOn` | frontend/js/settings.js:1563 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1557 |
+| `bgArtStyle` | frontend/js/settings.js:1576 |
+| `bgLuma` | frontend/js/settings.js:1039 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:444 |
+| `closeSettingsModal` | frontend/js/settings.js:362 |
+| `currentAccentHex` | frontend/js/settings.js:614 |
+| `currentPageBackground` | frontend/js/settings.js:1109 |
+| `effectiveDensity` | frontend/js/settings.js:1192 |
+| `effectiveTheme` | frontend/js/settings.js:1346 |
+| `hexRatio` | frontend/js/settings.js:1044 |
+| `hexToHsl` | frontend/js/settings.js:981 |
+| `hexToRgbParts` | frontend/js/settings.js:1021 |
+| `hslToHex` | frontend/js/settings.js:1002 |
+| `jobDurationWords` | frontend/js/settings.js:1854 |
+| `jobRunLine` | frontend/js/settings.js:1865 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1172 |
+| `logLevelRank` | frontend/js/settings.js:422 |
+| `measureLabelOptics` | frontend/js/settings.js:1231 |
+| `noticePerfMode` | frontend/js/settings.js:1797 |
+| `openSettingsModal` | frontend/js/settings.js:232 |
+| `paintJobLine` | frontend/js/settings.js:1897 |
+| `perfModeOn` | frontend/js/settings.js:1178 |
+| `refreshJobRuns` | frontend/js/settings.js:1913 |
+| `renderActiveLogView` | frontend/js/settings.js:437 |
+| `renderLogErrorBadge` | frontend/js/settings.js:450 |
+| `renderThemeToggle` | frontend/js/settings.js:1374 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:505 |
+| `resolvedTheme` | frontend/js/settings.js:1357 |
+| `scheduleThemeArt` | frontend/js/settings.js:524 |
+| `setSettingsPeek` | frontend/js/settings.js:208 |
 | `settingsScroller` | frontend/js/settings.js:71 |
-| `showSettingsSection` | frontend/js/settings.js:127 |
-| `smallMachine` | frontend/js/settings.js:1160 |
-| `sortLogRecords` | frontend/js/settings.js:423 |
-| `startBgArt` | frontend/js/settings.js:1576 |
-| `stopBgArt` | frontend/js/settings.js:1562 |
-| `taskLogButton` | frontend/js/settings.js:1769 |
-| `themeValue` | frontend/js/settings.js:939 |
-| `toggleTheme` | frontend/js/settings.js:531 |
-| `updatePeekAvailability` | frontend/js/settings.js:215 |
+| `showSettingsSection` | frontend/js/settings.js:132 |
+| `smallMachine` | frontend/js/settings.js:1165 |
+| `sortLogRecords` | frontend/js/settings.js:428 |
+| `startBgArt` | frontend/js/settings.js:1581 |
+| `stopBgArt` | frontend/js/settings.js:1567 |
+| `taskLogButton` | frontend/js/settings.js:1774 |
+| `themeValue` | frontend/js/settings.js:944 |
+| `toggleTheme` | frontend/js/settings.js:536 |
+| `updatePeekAvailability` | frontend/js/settings.js:220 |
 
 ### frontend/js/account-recovery.js (20)
 
@@ -3418,7 +3418,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openConnections` | frontend/js/connections.js:11 |
 | `withBacklinks` | frontend/js/connections.js:100 |
 
-### frontend/js/contacts.js (26)
+### frontend/js/contacts.js (25)
 
 | Name | File:line |
 |---|---|
@@ -3441,12 +3441,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contactSection` | frontend/js/contacts.js:121 |
 | `contactWhen` | frontend/js/contacts.js:28 |
 | `contactsEmpty` | frontend/js/contacts.js:34 |
-| `dayValue` | frontend/js/contacts.js:584 |
+| `dayValue` | frontend/js/contacts.js:578 |
 | `deleteContact` | frontend/js/contacts.js:299 |
-| `focusAddedRow` | frontend/js/contacts.js:484 |
 | `openContact` | frontend/js/contacts.js:332 |
-| `openContactEditor` | frontend/js/contacts.js:490 |
-| `openInteractionEditor` | frontend/js/contacts.js:591 |
+| `openContactEditor` | frontend/js/contacts.js:484 |
+| `openInteractionEditor` | frontend/js/contacts.js:585 |
 | `renderContacts` | frontend/js/contacts.js:106 |
 
 ### frontend/js/dash-art.js (22)
@@ -6386,17 +6385,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `addLine` | frontend/js/goals-view.js:185 |
-| `addStepRow` | frontend/js/goals-view.js:288 |
+| `addStepRow` | frontend/js/goals-view.js:290 |
 | `change` | frontend/js/goals-view.js:31 |
-| `emptyState` | frontend/js/goals-view.js:228 |
-| `goalCard` | frontend/js/goals-view.js:200 |
+| `emptyState` | frontend/js/goals-view.js:230 |
+| `goalCard` | frontend/js/goals-view.js:202 |
 | `goalMenu` | frontend/js/goals-view.js:79 |
 | `historyBlock` | frontend/js/goals-view.js:67 |
-| `initGoalsView` | frontend/js/goals-view.js:347 |
+| `initGoalsView` | frontend/js/goals-view.js:349 |
 | `itemRow` | frontend/js/goals-view.js:167 |
-| `loadGoals` | frontend/js/goals-view.js:248 |
-| `makeOne` | frontend/js/goals-view.js:279 |
-| `newGoalDialog` | frontend/js/goals-view.js:319 |
+| `loadGoals` | frontend/js/goals-view.js:250 |
+| `makeOne` | frontend/js/goals-view.js:281 |
+| `newGoalDialog` | frontend/js/goals-view.js:321 |
 | `removeGoal` | frontend/js/goals-view.js:146 |
 | `send` | frontend/js/goals-view.js:21 |
 | `setDone` | frontend/js/goals-view.js:107 |
@@ -8452,22 +8451,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fillQueryRollups` | frontend/js/note-properties.js:496 |
-| `noteTypeColourHex` | frontend/js/note-properties.js:327 |
-| `noteTypeDeleteUndo` | frontend/js/note-properties.js:385 |
-| `noteTypeFieldsParse` | frontend/js/note-properties.js:398 |
-| `noteTypeIconEl` | frontend/js/note-properties.js:284 |
-| `noteTypePickColour` | frontend/js/note-properties.js:336 |
-| `noteTypePickIcon` | frontend/js/note-properties.js:298 |
-| `noteTypeSaveIcon` | frontend/js/note-properties.js:314 |
-| `noteTypesSheetRepaint` | frontend/js/note-properties.js:307 |
+| `fillQueryRollups` | frontend/js/note-properties.js:497 |
+| `noteTypeColourHex` | frontend/js/note-properties.js:328 |
+| `noteTypeDeleteUndo` | frontend/js/note-properties.js:386 |
+| `noteTypeFieldsParse` | frontend/js/note-properties.js:399 |
+| `noteTypeIconEl` | frontend/js/note-properties.js:285 |
+| `noteTypePickColour` | frontend/js/note-properties.js:337 |
+| `noteTypePickIcon` | frontend/js/note-properties.js:299 |
+| `noteTypeSaveIcon` | frontend/js/note-properties.js:315 |
+| `noteTypesSheetRepaint` | frontend/js/note-properties.js:308 |
 | `openNotePropertiesSheet` | frontend/js/note-properties.js:39 |
-| `openNoteTypesSheet` | frontend/js/note-properties.js:170 |
-| `openQueryTable` | frontend/js/note-properties.js:409 |
+| `openNoteTypesSheet` | frontend/js/note-properties.js:171 |
+| `openQueryTable` | frontend/js/note-properties.js:410 |
 | `propInput` | frontend/js/note-properties.js:15 |
 | `propRead` | frontend/js/note-properties.js:31 |
-| `queryTableRollupFoot` | frontend/js/note-properties.js:472 |
-| `showQueryOnGraph` | frontend/js/note-properties.js:543 |
+| `queryTableRollupFoot` | frontend/js/note-properties.js:473 |
+| `showQueryOnGraph` | frontend/js/note-properties.js:544 |
 
 ### frontend/js/note-templates.js (10)
 
@@ -40105,7 +40104,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32616)
+## Tests (32618)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40146,6 +40145,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_adaptive_context_b6.py | 18 |
 | tests/test_add_column_sites_1031.py | 3 |
 | tests/test_add_to_named_list_l730.py | 4 |
+| tests/test_added_row_reveal_2861.py | 2 |
 | tests/test_address_g7_1110.py | 12 |
 | tests/test_address_names.py | 9 |
 | tests/test_afterunlock.py | 7 |

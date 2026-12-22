@@ -192,7 +192,9 @@
         const text = field.value.trim();
         if (!text) return;
         field.value = "";
-        change(() => send(`/${goal.id}/items`, "POST", { text }), "add that");
+        change(() => send(`/${goal.id}/items`, "POST", { text }), "add that").then(() => {
+          nearestScrollParent.added(null, $("goals-list").querySelector(`[data-goal="${goal.id}"] .task-items`)?.lastElementChild);
+        });
       },
     });
   }

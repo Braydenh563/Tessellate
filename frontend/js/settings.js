@@ -116,6 +116,11 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (Math.abs(delta) >= 1) box.scrollTo({ top: box.scrollTop + (delta > 0 ? Math.ceil(delta) : Math.floor(delta)), behavior: smooth ? "smooth" : "auto" });
   return delta;
 };
+//: A row just added to a list: focused if it has a control to type in, then brought in with the same room.
+nearestScrollParent.added = function addedRow(control, row = control?.closest(".prop-row")) {
+  control?.focus();
+  nearestScrollParent.reveal(row);
+};
 //: The notes sidebar: a pick (a press, or Enter, which presses) redraws the list inside the row's own click
 //: (`renderSidebar`), so on the way back up the redrawn current row is brought in.
 onSurface("notes", () => {
