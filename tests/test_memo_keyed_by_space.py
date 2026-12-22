@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import pytest
 
 from tessellate.ai import notebook_stats, personal
-from tessellate.api import chat_loaders, remarks_warm, routes_duplicates, routes_tidy
+from tessellate.api import chat_loaders, remarks_warm, routes_duplicates, routes_entries_relations, routes_tidy
 from tessellate.core import deps
 from tessellate.entry import tidy
 from tessellate.repo import tags as tags_repo
@@ -77,3 +77,11 @@ def test_the_rebuild_after_a_write_reads_the_space_that_asked(client, spaces, mo
     worker.join(10)
     remarks_warm.MEMO.clear()
     assert seen[1]["workspace_id"] == "default" and list(seen[1]["sealed_workspaces"]) == ["secret"]
+
+
+def test_link_suggestions_are_kept_per_space(spaces, monkeypatch):
+    monkeypatch.setattr(routes_entries_relations, "_link_suggestions", lambda s: [s.info["workspace_id"]])
+    monkeypatch.setitem(routes_entries_relations._link_cache, "key", None)
+    here, there = spaces
+    assert routes_entries_relations.link_suggestions(here) == ["default"]
+    assert routes_entries_relations.link_suggestions(there) == [there.info["workspace_id"]]

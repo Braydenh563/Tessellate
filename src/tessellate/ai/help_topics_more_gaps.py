@@ -418,7 +418,11 @@ GAPS_TOPICS.append(
             "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
             "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
             "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
-            "keeps it, so switching on again brings it back. Private notes never feed any of it."
+            "keeps it, so switching on again brings it back. Private notes never feed any of it. More of this and Less "
+            "of this are in the menu on a Rediscover card, a forgotten connection, a pattern, a note's suggested tags "
+            "and each suggestion row; Less shows fewer of that kind. Quiet hours are the hours you mostly turn "
+            "suggestions down, or the ones you give with Edit (22, 23 or none): then the Dashboard, the Tidy count "
+            "and the nudges offer nothing, and a list you open yourself still shows."
         ),
         "badge": {"label": "Adapt to me", "section": "adapt"},
     }

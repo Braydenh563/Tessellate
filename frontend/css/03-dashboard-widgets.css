@@ -4567,7 +4567,11 @@ button.answer-figure-open {
   font-size: var(--text-sm);
 }
 
-.faded-dismiss {
+/* Pacing menu, then the dismiss, in the card's one control column. */
+.faded-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   justify-self: end;
 }
 

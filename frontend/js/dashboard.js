@@ -517,7 +517,7 @@ async function renderDashSubmessage() {
     openReminders().catch(() => []),
     //: The Patterns line (CHAT_PLAN decision 32), its short form here and
     //: the measured sentence on hover; Tidy shows it whole.
-    apiJson("/insights/patterns", { silent: true }).catch(() => null),
+    apiJson("/insights/patterns?unprompted=1", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket).catch(() => ""),
     spaceLine,
     //: `cacheMs`: the glance and the Goals widget ask the same at the same draw (L-general-516).

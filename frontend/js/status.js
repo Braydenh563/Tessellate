@@ -1433,12 +1433,11 @@ const INSIGHT_VERDICT_ITEMS = [
   { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
 ];
 
-//: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
-const INSIGHT_DONE_ITEM = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
-
 function insightVerdictItems({ rule, confirmed } = {}) {
   const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
-  return rule === "drift" ? [...base, INSIGHT_DONE_ITEM] : base;
+  //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
+  const done = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
+  return rule === "drift" ? [...base, done] : base;
 }
 
 function insightSend(insight, verdict) {

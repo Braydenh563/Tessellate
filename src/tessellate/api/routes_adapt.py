@@ -73,6 +73,12 @@ def switch(body: SwitchBody) -> dict:
     return {"on": adapt.set_on(body.on)}
 
 
+@router.get("/quiet")
+def quiet() -> dict:
+    """For the page's own nudges: is this a learned (or set) quiet hour?"""
+    return {"quiet": adapt_feeds.quiet()}
+
+
 @router.post("/signal")
 def signal(body: SignalBody) -> dict:
     undo = adapt_feeds.pace(body.kind, body.action)

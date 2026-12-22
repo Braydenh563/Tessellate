@@ -20,6 +20,8 @@ function insightLine(insight, text, onDone, extraClass = "", send = insightSend)
     );
   line.append(words);
   attach(insight);
+  //: A pattern is a suggestion and can be paced; a cited line's check (B31) is not.
+  if (insight.rule && send === insightSend) line.append(adaptPace.menu("insight", "this pattern"));
   return line;
 }
 

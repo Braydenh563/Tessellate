@@ -14,6 +14,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 +- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
+- Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
 - Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
 - Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
 - Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.
@@ -25,6 +26,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Capture: a guessed category or tag you deleted is not made again by Save.
 - Capture: a save that beats the guesses no longer doubles the chips on the next note.
 - Spaces: the week's counts, tidy proposals, spending sums and the other remembered figures belong to the space they were read in.
+- Spaces: link suggestions belong to the space they were read in; the next space could be shown the last one's for five minutes.
 - Adapt to me: it learns from your own moves and edits only, not from Tidy running by itself or the assistant's edits.
 - Private notes: making a note private, or locking the vault, empties every cache that held note text.
 - Adapt to me: each Undo takes back its own change and leaves what was learned since, and an old Undo can no longer revert another change.
@@ -41,7 +43,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: an entry past the second line of a list is answered ("how much is the gym" said Netflix): "Gym 30" was read as a date heading.
 - Reminders: Quick set offers your usual times, learned from done and snooze (L-chat-2238).
 - Adapt to me: asking for shorter, longer or plainer answers three times alike moves the default, said once with "Undo that default"; reminder done and snooze hours are learned; both show and undo in Settings, Adapt to me (L-chat-2238).
-- Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows are learned, listed and resettable in Settings, Adapt to me, and its switch stops it (L-general-2321, partly).
 - Chat: a sum or conversion, a list of several jobs and "ask me which" now offer a small model that one tool and require it on the first round (L-chat-1904; not yet rerun on a real 7B).
 - Tidy proposals: category names are embedded and compared once per set of names, not on every read (L-general-2441).
 - Desktop companion: its frames are read on a worker at app start, so the first minimise is not a cold read (L-general-2324).
