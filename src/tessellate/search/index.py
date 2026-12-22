@@ -921,12 +921,32 @@ def reconcile_sources(session: Session) -> bool:
     return changed
 
 
+def _files_without_their_words(session: Session) -> list[tuple[str, int]]:
+    """Files whose text was read and whose index row holds none: the background readers stored it with a bulk
+    `UPDATE`, which the flush hook never sees, until 2026-12-22."""
+    connection = session.connection()
+    return [
+        (name, int(ref_id))
+        for name, pictures in (("attachments", "attachment_images"), ("media", "media_images"))
+        for table in [_SOURCES[name].model.__tablename__]
+        for (ref_id,) in connection.exec_driver_sql(
+            f"SELECT f.id FROM {table} f JOIN search_docs d ON d.rowid IN (f.id + ?, f.id + ?) "  # noqa: S608
+            "WHERE d.extra = '' AND trim(coalesce(f.caption, '') || coalesce(f.ocr_text, '') || coalesce(f.vision_ocr_text, '')) != ''",
+            (_SOURCES[name].slot * SLOT_STRIDE, _SOURCES[pictures].slot * SLOT_STRIDE),
+        ).all()
+    ]
+
+
 def reconcile_note_files(session: Session) -> bool:
     """Put the files' words into the rows of notes that hold files read before
     this existed (L564). A diff over the notes that hold a file with a reading:
-    a second startup writes nothing."""
+    a second startup writes nothing. A file's own row left without its words is
+    written again first, and its note's with it (`touch`)."""
     if _table_missing(session):
         return False
+    bare = _files_without_their_words(session)
+    for name, ref_id in bare:
+        touch(session, name, ref_id)
     from tessellate.core.database import Entry
 
     connection = session.connection()
@@ -935,7 +955,7 @@ def reconcile_note_files(session: Session) -> bool:
         "OR coalesce(vision_ocr_text, '') != '' OR id IN (SELECT source_id FROM page_reads WHERE kind = 'attachment')"
     ).all()]
     source = _SOURCES["notes"]
-    changed = False
+    changed = bool(bare)
     for owner in owners:
         entry = session.get(Entry, owner)
         row = source.read(entry) if entry is not None else None

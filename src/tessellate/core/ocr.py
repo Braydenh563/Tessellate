@@ -1224,6 +1224,8 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
             .where(or_(MediaUpload.ocr_text.is_(None), MediaUpload.ocr_text == ""))
             .values(ocr_text=text)
         )
+        # The index hears of ORM writes only: without this the picture's words were in no search.
+        importlib.import_module("tessellate.search.index").touch(session, "media", upload_id)
         session.commit()
 
 
