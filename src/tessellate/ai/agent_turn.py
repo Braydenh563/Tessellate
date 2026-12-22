@@ -931,8 +931,8 @@ def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     text = (question or "").strip()
     if plan.permitted is not None or not text:
         return False
-    #: Asked for the web outright, even as a question: the same 1.5B answered from memory (L-chat-826).
-    if toolwords.asks_web(text) and any(t["function"]["name"] == "web_search" for t in plan.offered):
+    #: A web ask (L-chat-826) or a named move (L-chat-1904), even as a question: both were answered in prose.
+    if toolwords.named_tools(text) & {t["function"]["name"] for t in plan.offered}:
         return True
     if text.endswith("?") or not _IMPERATIVE.match(text):
         return False
@@ -993,8 +993,8 @@ def _names_an_existing_category(session: Session, question: str) -> bool:
 
 def _forced_round_keep(question: str, session: Session | None) -> set[str]:
     """The tool names a forced first round keeps: the writes and the finders, less what the request makes wrong."""
-    if toolwords.asks_web(question):  # a web ask's forced round is the search, nothing else to reach for
-        return {"web_search", "read_url"}
+    if only := toolwords.named_tools(question):  # the search or the named move, nothing else to reach for
+        return only
     keep = _WRITE_TOOLS | _LOCATING_TOOLS
     #: "Put 'buy stamps' in my shopping note" names a note that exists:
     #: forced, the 3B made a new one instead (2 of 2). The edit and the
