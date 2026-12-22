@@ -61,6 +61,13 @@ below). Versioning is `0.x` while the app stabilises.
 - **Boards on a phone:** a tool's tip goes away when the tools sheet opens, and an empty board no longer says to press a key there.
 - **Mind maps on a phone:** a large map opens at 55% with its root at the left and its first branches beside it; at full size only the root was in view.
 - **Privacy:** a private note reads "Private note" on boards and maps and in every export of one (pictures, PDF, outline, find, copy; the notes folder leaves its file out), with the vault open too.
+- Reminders: Done on a system notification, or said in chat, ticks the task on its note as Done in the app does.
+- Notes: opening an editor on a note far down the list keeps it on screen; folding the rows far above could take the reading place with it (cards and gallery).
+- Notes: a jump to a note lands on it in the gallery and on a phone; the Connections column and late-built rows moved it off screen after the scroll.
+- Numbers you keep: dated figures under a name on its own line ("Weight", then "Mon 82.4") are read, and "Weight 12 July - 82.4" keeps its day.
+- Goals: Undo of a deleted goal (the notice, Ctrl+Z or Chat) puts it back in its place with its ticks and note links; it came back on top with no links.
+- Tasks and Goals: Undo (the notice or Ctrl+Z) puts the focus back on the row or card it brought back; it fell to the page.
+- Tasks: a repeat said without a time ("every friday") in the add line is kept, due at nine on its first day; it was dropped with its words.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

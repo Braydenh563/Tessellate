@@ -145,5 +145,11 @@
   //: A rebuilt list finds the add line the person was in and opens it again.
   const listAddOpen = (root) => root?.listAddOpen?.();
 
-  Object.assign(window, { listAddLine, listAddOpen, listCheck, listEmpty, listHead });
+  //: An Undo pressed on a notice takes the focused button with it, so what it brought back takes the keys (L-general-2908); focus held anywhere else stays.
+  function listRefocus(target) {
+    const held = document.activeElement;
+    if (!held || held === document.body || held.closest(".toast")) target?.focus();
+  }
+
+  Object.assign(window, { listAddLine, listAddOpen, listCheck, listEmpty, listHead, listRefocus });
 })();

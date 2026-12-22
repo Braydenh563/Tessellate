@@ -27,15 +27,30 @@ class ItemCreate(ItemIn):
     id: int | None = Field(default=None, ge=1)
 
 
+class ItemRestore(ItemCreate):
+    done_at: str | None = Field(default=None, max_length=40)
+    reminder_id: int | None = Field(default=None, ge=1)
+
+
+class LinkIn(BaseModel):
+    entry_id: int = Field(ge=1)
+    item_id: int | None = Field(default=None, ge=1)
+
+
 class GoalCreate(BaseModel):
     title: str = Field(max_length=200)
     kind: Literal["goal", "list"] = "goal"
     target_date: str = Field(default="", max_length=10)
-    items: list[ItemIn] = Field(default_factory=list, max_length=goals.MAX_ITEMS)
+    items: list[ItemRestore] = Field(default_factory=list, max_length=goals.MAX_ITEMS)
     term: str = Field(default="", max_length=16)
     repeat: str = Field(default="", max_length=8)
     period_start: str = Field(default="", max_length=10)
     history: list[dict] = Field(default_factory=list, max_length=goal_repeat.MAX_HISTORY)
+    #: With `history` and the items' ids, Undo's door: a deleted goal's answer posted back, its place and note links kept.
+    id: int | None = Field(default=None, ge=1)
+    done_at: str | None = Field(default=None, max_length=40)
+    created_at: str | None = Field(default=None, max_length=40)
+    links: list[LinkIn] = Field(default_factory=list, max_length=1000)
 
 
 class GoalUpdate(BaseModel):
@@ -79,7 +94,8 @@ def goal_history(goal_id: int, session: Session = Depends(get_session)) -> dict:
 
 @router.post("", status_code=201)
 def create_goal(body: GoalCreate, session: Session = Depends(get_session)) -> dict:
-    goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items], body.term, body.repeat, body.period_start, body.history)
+    goal = goals.create(session, body.title, body.kind, body.target_date, [i.model_dump() for i in body.items], body.term, body.repeat, body.period_start, body.history,
+                        restore=body.model_dump(include={"id", "done_at", "created_at", "links"}))
     session.commit()
     return _out(session, goal)
 

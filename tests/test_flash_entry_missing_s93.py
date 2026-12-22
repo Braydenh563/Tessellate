@@ -37,6 +37,8 @@ const ctx = {
   //: Rows are looked up through `noteRowFor` (L-world-class-873), which opens a folded run.
   noteRowFor: (id) => (Number(id) <= 50 ? card : null),
   requestAnimationFrame: (fn) => fn(), reducedMotionWanted: () => false,
+  //: The column opens and the scroll waits for the row to rest (L-general-2951); here both are immediate.
+  renderNotesRail: () => {}, whenRowStill: (id, then) => then(id <= 50 ? card : null),
   window: { innerHeight: 800 }, announce: (text) => log.push(["announce", text]),
   toast: (text) => log.push(["toast", text]), nameMarkBuddyNoteOpened: (id) => log.push(["buddy", id]),
   setTimeout: () => 0, clearTimeout: () => {}, Math, Number, Set, Boolean,
