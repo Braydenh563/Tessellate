@@ -196,9 +196,8 @@ HELP_TOPICS: list[dict] = [
             'let the AI schedule it. The chat reads "remind me two hours before '
             'midnight" on your own clock. Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. Where they "
-            "are off, the list and Settings, General, Notifications have Allow; "
-            "where blocked, How to allow gives this browser's steps. "
+            "on them; the desktop app notifies with its window closed. If off, "
+            "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
             "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "

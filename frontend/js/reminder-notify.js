@@ -246,7 +246,6 @@
   }
 
   async function syncNotice() {
-    if (!authToken()) return;
     watchPermission();
     const health = (await healthFacts()) || {};
     const state = window.Notification?.permission;

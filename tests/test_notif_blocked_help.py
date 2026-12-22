@@ -97,7 +97,6 @@ Object.defineProperty(globalThis, "navigator", {{ configurable: true, value: {{ 
   permissions: {{ query: async () => status }} }} }});
 globalThis.location = {{ origin: "http://127.0.0.1:8798" }};
 globalThis.prefs = {{ get: () => {json.dumps(off)}, set() {{}} }};
-globalThis.authToken = () => "t";
 globalThis.reminderCounts = {{ open: {reminders_open} }};
 globalThis.healthFacts = async () => ({json.dumps(health or {})});
 globalThis.toast = (t) => toasts.push(t);
@@ -247,7 +246,8 @@ def test_a_system_that_refuses_is_a_503(client, monkeypatch):
 
     monkeypatch.setattr(routes_maintenance.sys, "platform", "darwin")
     monkeypatch.setattr(routes_maintenance.subprocess, "Popen", refuse)
-    assert client.post(PATH).status_code == 503
+    response = client.post(PATH)
+    assert response.status_code == 503
 
 
 def test_another_device_cannot_open_it_and_is_not_offered_it(client, monkeypatch):
