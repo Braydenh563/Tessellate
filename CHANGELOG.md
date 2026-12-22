@@ -33,6 +33,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Ask: a short record card with a picture no longer shows "Show more"; the picture sits under the words and its copy inside the clamped text is hidden (4 of 5 short cards showed it, now 0, at 390 and 1440px) (L-chat-2422).
 - Composer: a comparison says when one note is counted for two subjects, so the counts add up (L-chat-2421, C-02).
 - Composer: a list line such as "Gym 30" or "apple 3" is no longer read as a date heading and dropped, so a later entry can be the answer (L-chat-2420).
+- Notes: a 450k-character note creates in 1.6 s (was 3.0) and saves in 0.86 s (was 1.11): the nearest-notes query counts its words in one pass, and dates are looked for in lower-cased text (L-general-2320).
+- Desktop companion: its frames are read and measured at app start when it is on, so the first minimise no longer loads them (Linux, 1x: the frame work at first show 0.575 s to 0.002 s; Windows, where the owner saw a 10.7 s cold start, not timed).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

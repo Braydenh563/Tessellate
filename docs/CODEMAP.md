@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10343, frontend ids 3108, CSS sections 559, backend routes 884, backend modules 16246, test files 4980, tests 32685, plan headings 683, app scripts 44, boot scripts 59, script files 670.
+Counts: frontend functions 10343, frontend ids 3108, CSS sections 559, backend routes 884, backend modules 16247, test files 4981, tests 32689, plan headings 683, app scripts 44, boot scripts 59, script files 670.
 
 ## Frontend functions (10343)
 
@@ -18293,7 +18293,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16246)
+## Backend modules (16247)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -37575,27 +37575,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_and` | src/tessellate/entry/filing_offer.py:172 |
-| `_answer_link` | src/tessellate/entry/filing_offer.py:298 |
-| `_empty` | src/tessellate/entry/filing_offer.py:52 |
-| `_heading` | src/tessellate/entry/filing_offer.py:275 |
-| `_label` | src/tessellate/entry/filing_offer.py:255 |
-| `_live` | src/tessellate/entry/filing_offer.py:240 |
-| `_model_title` | src/tessellate/entry/filing_offer.py:106 |
-| `_name` | src/tessellate/entry/filing_offer.py:176 |
-| `_nearest` | src/tessellate/entry/filing_offer.py:152 |
-| `_shared_words` | src/tessellate/entry/filing_offer.py:128 |
-| `answer` | src/tessellate/entry/filing_offer.py:279 |
-| `derive` | src/tessellate/entry/filing_offer.py:183 |
-| `keep` | src/tessellate/entry/filing_offer.py:201 |
-| `link_type` | src/tessellate/entry/filing_offer.py:119 |
-| `own_title` | src/tessellate/entry/filing_offer.py:77 |
-| `read` | src/tessellate/entry/filing_offer.py:56 |
-| `related` | src/tessellate/entry/filing_offer.py:133 |
-| `scrub` | src/tessellate/entry/filing_offer.py:207 |
-| `shown` | src/tessellate/entry/filing_offer.py:222 |
-| `titled` | src/tessellate/entry/filing_offer.py:259 |
-| `untitled` | src/tessellate/entry/filing_offer.py:268 |
+| `_and` | src/tessellate/entry/filing_offer.py:173 |
+| `_answer_link` | src/tessellate/entry/filing_offer.py:299 |
+| `_empty` | src/tessellate/entry/filing_offer.py:53 |
+| `_heading` | src/tessellate/entry/filing_offer.py:276 |
+| `_label` | src/tessellate/entry/filing_offer.py:256 |
+| `_live` | src/tessellate/entry/filing_offer.py:241 |
+| `_model_title` | src/tessellate/entry/filing_offer.py:107 |
+| `_name` | src/tessellate/entry/filing_offer.py:177 |
+| `_nearest` | src/tessellate/entry/filing_offer.py:153 |
+| `_shared_words` | src/tessellate/entry/filing_offer.py:129 |
+| `answer` | src/tessellate/entry/filing_offer.py:280 |
+| `derive` | src/tessellate/entry/filing_offer.py:184 |
+| `keep` | src/tessellate/entry/filing_offer.py:202 |
+| `link_type` | src/tessellate/entry/filing_offer.py:120 |
+| `own_title` | src/tessellate/entry/filing_offer.py:78 |
+| `read` | src/tessellate/entry/filing_offer.py:57 |
+| `related` | src/tessellate/entry/filing_offer.py:134 |
+| `scrub` | src/tessellate/entry/filing_offer.py:208 |
+| `shown` | src/tessellate/entry/filing_offer.py:223 |
+| `titled` | src/tessellate/entry/filing_offer.py:260 |
+| `untitled` | src/tessellate/entry/filing_offer.py:269 |
 
 ### src/tessellate/entry/filing_retry.py (9)
 
@@ -38564,28 +38564,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `undismiss` | src/tessellate/entry/tidy.py:790 |
 | `undo` | src/tessellate/entry/tidy.py:1183 |
 
-### src/tessellate/entry/timewords.py (18)
+### src/tessellate/entry/timewords.py (19)
 
 | Name | File:line |
 |---|---|
 | `Mention` | src/tessellate/entry/timewords.py:66 |
 | `_add_months` | src/tessellate/entry/timewords.py:96 |
-| `_clock` | src/tessellate/entry/timewords.py:326 |
+| `_clock` | src/tessellate/entry/timewords.py:339 |
 | `_count` | src/tessellate/entry/timewords.py:107 |
 | `_day_of_month` | src/tessellate/entry/timewords.py:167 |
-| `_happened` | src/tessellate/entry/timewords.py:268 |
-| `_hour24` | src/tessellate/entry/timewords.py:313 |
+| `_happened` | src/tessellate/entry/timewords.py:281 |
+| `_hour24` | src/tessellate/entry/timewords.py:326 |
+| `_matches` | src/tessellate/entry/timewords.py:245 |
 | `_monday` | src/tessellate/entry/timewords.py:91 |
-| `_offset` | src/tessellate/entry/timewords.py:242 |
+| `_offset` | src/tessellate/entry/timewords.py:255 |
 | `_range_across` | src/tessellate/entry/timewords.py:157 |
 | `_range_in_month` | src/tessellate/entry/timewords.py:151 |
 | `_span` | src/tessellate/entry/timewords.py:143 |
 | `_week_first` | src/tessellate/entry/timewords.py:79 |
-| `_weekday` | src/tessellate/entry/timewords.py:275 |
+| `_weekday` | src/tessellate/entry/timewords.py:288 |
 | `_weekday_late` | src/tessellate/entry/timewords.py:173 |
-| `_with_clock` | src/tessellate/entry/timewords.py:342 |
+| `_with_clock` | src/tessellate/entry/timewords.py:355 |
 | `_written_date` | src/tessellate/entry/timewords.py:126 |
-| `find` | src/tessellate/entry/timewords.py:363 |
+| `find` | src/tessellate/entry/timewords.py:376 |
 
 ### src/tessellate/entry/topics.py (21)
 
@@ -40233,7 +40234,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32685)
+## Tests (32689)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43051,6 +43052,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_logs_first_draw_l651.py | 3 |
 | tests/test_long_list_scroll.py | 8 |
 | tests/test_long_lived_threads_name_a_stop.py | 1 |
+| tests/test_long_note_cost_2320.py | 4 |
 | tests/test_long_question_1528.py | 5 |
 | tests/test_long_question_bubble_warm12.py | 3 |
 | tests/test_long_runs.py | 12 |
