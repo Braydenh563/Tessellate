@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 270 | 1 | 7 | 17 | 271 |
-| all | 0 | 451 | 8 | 10 | 65 | 459 |
+| general | 0 | 271 | 1 | 7 | 17 | 272 |
+| all | 0 | 452 | 8 | 10 | 65 | 460 |
 
 ## Dispatch
 
@@ -395,6 +395,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4694** `general` open, S: "how do I add a tag to many notes?" is answered with the one-note way only, though Notes, Select has a Tags button for all ticked (low). Fix: add the Select, Tags sentence. Evidence: src/tessellate/ai/help_topics_core_mid.py:430; answer names a note's own row or Capture; the bar shows "7 selected · Tags". (Its "type #word to tag" line is also untrue while editing, L-general-461. From audit2 b-gap2 2026-12-22.
 - [ ] **L-general-4695** `general` open, S: The bell's "Came due" notice offers Open and Done, no Snooze, though the system notification and the reminder's menu both snooze (low). Fix: add Snooze 10 min beside Done. Evidence: frontend/js/status.js:625; buttons "Open", "Done". From audit2 b-gap2 2026-12-22.
 - [ ] **L-general-4696** `general` open, S: Searching settings for "dark" lists Night shift, "check what it learned each night", a night cap and Dim after above the dark mode switch (named "Mode"), and the pane jumps to "What it knows about you" (low). Fix: score the typed word above its synonyms. Evidence: frontend/js/settings-find.js:122 treats "night" and "dark" as one word and scores them alike; Mode is 6th of 8 results. From audit2 b-gap2 2026-12-22.
+- [ ] **L-general-4697** `general` open, M: Library Contents reads every note, a page at a time, before it draws: read the outline's own rows in one request. From page arrival, 2026-12-22. Evidence: frontend/js/library-contents-more.js:renderContents awaits loadEntries: at 2,200 notes the first Contents shows at 1357 to 1800 ms, in two pieces (plain, 1440)
 
 ## Owner calls
 

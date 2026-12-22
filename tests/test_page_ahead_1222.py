@@ -1,4 +1,6 @@
-"""The first page's reads leave together, and its outline is the page it had last time.
+"""Source text: the reads and the outline are driven in node here and in the browser by ui-sweeps/pagearrive.js; the call sites have no seam.
+
+The first page's reads leave together, and its outline is the page it had last time.
 
 The owner, 2026-12-22, on about 48 notes: "it stays like this a couple seconds then progressively loads after that". On a
 server answering in 300 to 1,500 ms the dashboard's reads were asked for one after another and it came in six pieces.

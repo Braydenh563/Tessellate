@@ -1,4 +1,6 @@
-"""A placeholder is never left behind.
+"""Source text: a skeleton is left behind only by a caller, and the callers are found by reading them.
+
+A placeholder is never left behind.
 
 Boards in an empty space, second visit: four stayed for ever beside "No boards yet" (the hub, 2026-12-22), and a board's
 note panel kept five when the notes could not be read. Every caller of `showSkeletons` now ends them on every path: it
@@ -64,7 +66,9 @@ def _faults(name: str, source: str) -> list[str]:
             faults.append(f"{where} is never cleared")
             continue
         between = rest[:end]
-        caught = re.search(r"\btry \{", between) and re.match(r"[^{}]*\} catch[^{]*\{[^}]*clearSkeletons\(" + re.escape(args[0]), rest[end:])
+        body, _, after = rest[end:].partition("} catch")
+        handler = after.partition("{")[2].partition("}")[0]
+        caught = re.search(r"\btry \{", between) and not set(body) & set("{}") and f"clearSkeletons({args[0]}" in handler
         if caught or re.search(r"finally \{[^}]*$", between) or ".finally(" in between[-60:]:
             continue
         for statement in between.split(";"):
