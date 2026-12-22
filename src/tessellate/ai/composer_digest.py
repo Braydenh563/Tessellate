@@ -66,7 +66,7 @@ from tessellate.ai.composer_digest_members import (
     _offer,
     _pool,
     _subject,
-    only_one_line,
+    is_the_only_one, only_one_line,
 )
 from tessellate.ai.composer_digest_cues import IMPERATIVE_LEAD as _IMPERATIVE_LEAD, WhenCue as _WhenCue, _week_written
 from tessellate.ai.composer_digest_gist import a_list, asks_its_items
@@ -485,10 +485,9 @@ def _single_close(out: _Out, kind: str, rest: list[Fact], members, question: str
     out.closing.extend(composer_digest_cues.no_reason(question, out.lines))
     #: One note chosen from a topic many notes carry is not "the only note"
     #: (second eye F10): the closing counts the notes that hold the topic.
-    if len(members) == 1 and kind in ("fact", "opinion") and (only := only_one_line(question)):
+    if len(members) == 1 and kind in ("fact", "opinion") and is_the_only_one(question):
         word = _reviewed_word(question, members) if kind == "opinion" else ""
-        noun = f"{word} review" if word else "note"
-        out.lines.append(only if noun == "note" else PHRASES["only_kind"].format(noun=noun))
+        out.lines.extend(filter(None, [PHRASES["only_kind"].format(noun=f"{word} review") if word else only_one_line(question)]))
 
 
 _TASKY = lazy_compile(r"\b(?:to-?do|tasks?|checklist|left|open|unfinished)\b", re.I)

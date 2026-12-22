@@ -191,6 +191,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: names and titles in a list keep their capitals, one flashcard is "one flashcard", and a note is labelled a joke only when it is one.
 - Composer: the gap between two prices over a thousand is right ($52,800, not $53).
 - Composer: a vague ask is no longer answered "Cool how?".
+- Composer: a name that starts with a small letter keeps it at the head of an answer ("iCloud", not "ICloud").
 - Reminders: a table of your reminders has the day each one is due.
 - "Show the whole answer" is the first of the next questions under a shortened answer; with four others it was dropped.
 - While one change waits for you to allow it and another is made, "Those are done." is taken off the reply.

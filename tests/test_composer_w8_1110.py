@@ -64,7 +64,14 @@ def test_a_footer_does_not_name_a_frame_word(r5, question):
 
 # --- B13 no sources under an unfound answer ---------------------------------------------------------------
 
-@pytest.mark.parametrize("question", ["how many notes mention Marcus", "do I have an appointment", "what is the capital of France"])
+def test_a_count_of_a_name_no_note_holds_carries_no_source_rows(client, r5):
+    """The count is answered before the search, so no rows are ever sent (audit 1222)."""
+    events = _stream(client, "how many notes mention Marcus")
+    assert all(e["raw_results"] == [] for e in events if e["type"] == "meta"), events
+    assert "".join(e["delta"] for e in events if e["type"] == "answer") == "None of your notes mention Marcus."
+
+
+@pytest.mark.parametrize("question", ["do I have an appointment", "what is the capital of France"])
 def test_an_unfound_answer_carries_no_source_rows(client, r5, question):
     metas = [e for e in _stream(client, question) if e["type"] == "meta"]
     assert len(metas) == 2 and metas[-1]["raw_results"] == [], metas

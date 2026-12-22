@@ -111,6 +111,11 @@ def _sentences(content: str) -> list[str]:
     return [s.strip() for s in _SENTENCE.split(content) if s.strip() and not s.lstrip().startswith("#")]
 
 
+def opening(text: str) -> str:
+    """The text as it opens a sentence: a capital first, but a name that starts small on purpose stays ("iCloud", "eBay")."""
+    return text if re.match(r"[a-z][A-Z]", text) else text[:1].upper() + text[1:]
+
+
 def _cited(note_id: int, content: str) -> str:
     #: The one reader of a note's name (study.note_title, F13), not a ninth.
     return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
@@ -211,7 +216,7 @@ def _per(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) ->
 def _first_sentence(notes: list[tuple[int, str]], subject: str, holds: Callable[[str], str]) -> str | None:
     for note_id, content, sentence in _ordered(notes, subject):
         if span := holds(sentence):
-            return f"{span[:1].upper()}{span[1:]}: {realise.shift_person(sentence).rstrip('.')}, {_cited(note_id, content)}."
+            return f"{opening(span)}: {realise.shift_person(sentence).rstrip('.')}, {_cited(note_id, content)}."
     return None
 
 

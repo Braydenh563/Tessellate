@@ -149,4 +149,4 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return None
     best = facts[0]
     quote = realise.shift_person(best.quote).rstrip(".")
-    return f"{best.value}: “{quote[:1].upper() + quote[1:]}”, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001
+    return f"{best.value}: “{ask_focus.opening(quote)}”, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001

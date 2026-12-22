@@ -72,7 +72,7 @@ def _lists(session: Session, about: list[str], now: datetime, words: ask_claim.W
 
 def _shown(item: Item) -> str:
     name, figure, _ = item
-    return f"{ask_compare._capital(name)}, {figure.shown}"  # noqa: SLF001
+    return f"{ask_focus.opening(name)}, {figure.shown}"
 
 
 def _cite(item: Item, note_id: int, content: str) -> str:
@@ -87,7 +87,7 @@ def _most(m: re.Match, session: Session, now: datetime, words: ask_claim.Words) 
     items, note_id, content = lists[0]
     best = (min if m["low"] else max)(i[1].value for i in items)
     first, *tied = [i for i in items if i[1].value == best]
-    named = f"{_shown(first)}" if not tied else f"{ask_compare._capital(first[0])} and {tied[0][0]}, {first[1].shown} each"  # noqa: SLF001
+    named = f"{_shown(first)}" if not tied else f"{ask_focus.opening(first[0])} and {tied[0][0]}, {first[1].shown} each"
     return f"{named}: {_cite(first, note_id, content)}.", note_id, " ".join(about)
 
 
