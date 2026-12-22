@@ -61,6 +61,8 @@
     const blank = blankOpen && !currentDoc && ids.length > 0;
     const show = blank || (Boolean(currentDoc) && ids.length > 1 && ids.includes(currentDoc.id));
     row.classList.toggle("hidden", !show);
+    //: The arrows open the tab they land on, and that redraws the strip: the focus goes to the open tab's new button, or the next arrow went nowhere.
+    const held = strip.contains(document.activeElement);
     strip.replaceChildren();
     if (!show) return;
     const shown = blank ? [...ids, 0] : ids;
@@ -97,6 +99,7 @@
         tab.setAttribute("aria-label", numbered);
       }
       strip.appendChild(tab);
+      if (held && active) tab.focus();
     }
   }
 

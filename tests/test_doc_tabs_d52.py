@@ -16,8 +16,14 @@ not `previewable`), and the one Close file button closed the open tab only.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
+
 from tests._app_js import index_html_text
 
 from tests._app_js import documents_text
@@ -158,3 +164,37 @@ def test_two_tabs_with_the_same_name_are_numbered_to_the_eye_and_the_reader():
     assert '` (${labels.slice(0, shown.indexOf(id) + 1)' in text.replace("\n", "") or "of ${same.length}" in text
     assert 'tab.setAttribute("aria-label", numbered)' in text
     assert 'tab.removeAttribute("aria-label")' in text
+
+
+def _render_with_focus(held: bool) -> str:
+    """Run the app's `docTabsRender` in node over a small DOM; answers which tab holds the focus after it."""
+    start = TABS.index("  function docTabsRender() {")
+    end = TABS.index("\n  }\n", TABS.index("  function nameTab(", start)) + 5
+    script = (
+        """
+const document = { activeElement: null, createElement: () => node() };
+function node() {
+  const kids = [], n = { dataset: {}, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {}, append: (...k) => kids.push(...k), appendChild: (k) => kids.push(k),
+    replaceChildren() { if (kids.includes(document.activeElement)) document.activeElement = null; kids.length = 0; }, contains: (k) => k !== null && kids.includes(k),
+    querySelector: () => ({}), focus() { document.activeElement = n; }, kids };
+  return n;
+}
+const row = node(), strip = node();
+const $ = (id) => (id === "doc-tabs-row" ? row : strip);
+let docs = [{ id: 1 }, { id: 2 }], currentDoc = { id: 1 }, blankOpen = false;
+const read = () => [1, 2], write = () => {}, labelOf = (id) => "d" + id;
+"""
+        + TABS[start:end]
+        + f"\ndocTabsRender();\nif ({json.dumps(held)}) strip.kids[0].focus();\n"
+        + "currentDoc = { id: 2 };\ndocTabsRender();\nconsole.log(document.activeElement ? document.activeElement.dataset.docId : 'none');\n"
+    )
+    result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    return result.stdout.strip()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_arrows_keep_the_focus_in_the_strip_and_a_plain_open_does_not_take_it() -> None:
+    """An arrow opens the tab it lands on, which redrew the strip under the focus: the second arrow, and Delete, went nowhere."""
+    assert _render_with_focus(True) == "2"
+    assert _render_with_focus(False) == "none"
