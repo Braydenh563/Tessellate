@@ -1,0 +1,58 @@
+"""Saved links as `sync_rows` carries them (L-general-3191). The site's icon and the page's kept text stay where they
+were fetched: they are large, and Refresh fetches them again."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from tessellate.core.database import Bookmark
+from tessellate.entry.sync_rows import Kind
+from tessellate.repo import Invalid, bookmarks
+
+#: The words of a link and the longest each may be, as the app's own form has them (`routes_bookmarks`).
+_WORDS = {"title": 200, "note": 2000, "group_name": 120, "excerpt": bookmarks.MAX_EXCERPT}
+_LONGEST_URL = 2000
+
+
+def _look(clean: Any, value: object) -> str:
+    """An icon or colour the app draws, else its own choice."""
+    try:
+        return clean(str(value or ""))
+    except Invalid:
+        return ""
+
+
+class Bookmarks(Kind):
+    name = "bookmark"
+    said = "saved link"
+    model = Bookmark
+    binned = False
+
+    def record(self, row: Bookmark) -> dict[str, Any]:
+        return {"url": row.url, **{k: getattr(row, k) or "" for k in _WORDS}, "tags": bookmarks.tag_list(row.tags),
+                "pinned": bool(row.pinned), "is_read": bool(row.is_read), "icon": row.icon or "", "color": row.color or ""}
+
+    def values(self, line: dict) -> dict[str, Any]:
+        try:
+            url = bookmarks.normalise_url(str(line.get("url") or ""))
+        except Invalid as why:
+            raise ValueError(str(why.detail)) from why
+        if len(url) > _LONGEST_URL:
+            raise ValueError("an address this long is never saved")
+        tags = line.get("tags")
+        return {"url": url, **{k: str(line.get(k) or "")[:longest] for k, longest in _WORDS.items()},
+                "tags": bookmarks.clean_tags(tags if isinstance(tags, list) else []),
+                "pinned": line.get("pinned") is True, "is_read": line.get("is_read") is True,
+                "icon": _look(bookmarks.clean_icon, line.get("icon")), "color": _look(bookmarks.clean_color, line.get("color"))}
+
+    def changing(self, row: Bookmark, values: dict[str, Any]) -> dict[str, Any]:
+        """What was fetched belongs to the old address, as `bookmarks.update` has it."""
+        return {"favicon": "", "page_text": ""} if values["url"] != row.url else {}
+
+    def remove(self, session: Session, row: Bookmark) -> None:
+        bookmarks.delete(session, row.id)
+
+    def words(self, row: Bookmark) -> str:
+        return (row.title or row.url)[:200]

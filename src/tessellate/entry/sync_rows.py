@@ -39,6 +39,8 @@ class Kind:
 
     name: str
     model: type
+    #: What the app calls one, for the count of what stayed.
+    said: str
     #: With no recycle bin to say it, what was deleted is told by the log's line about it.
     binned = True
 

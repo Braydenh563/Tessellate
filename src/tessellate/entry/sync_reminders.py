@@ -22,6 +22,7 @@ _PRIORITIES = ("low", "normal", "high")
 
 class Reminders(Kind):
     name = "reminder"
+    said = "reminder"
     model = Reminder
 
     def owners(self, session: Session, names: Any) -> dict[int, dict[str, str] | None]:

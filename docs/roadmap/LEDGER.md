@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 32 | 1 | 5 | 60 | 33 |
-| all | 0 | 59 | 7 | 7 | 232 | 66 |
+| general | 0 | 33 | 1 | 5 | 60 | 34 |
+| all | 0 | 60 | 7 | 7 | 232 | 67 |
 
 ## Dispatch
 
@@ -130,15 +130,16 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2789** `general` open, S: Library, Attach from Library lists only the first page of files. From bug hunt 2026-12-22. Evidence: from reading the code: the picker asks /media once and has no next page
 - [ ] **L-general-3211** `general` open, M: The home page opens with about 50 requests, one of them (/goals) sent twice: fold the small home reads into one answer. From hub 13 speed worker, 2026-12-22. Evidence: scratchpad measure at start: 50 requests on 2,000 notes with four widgets shown; dashboard.js:522 and :753 ask /goals twice under cacheMs 4000
 - [ ] **L-general-3212** `general` open, M: Duplicating a note blocks the page for a second and a half on a slow computer. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/entry-menu.js:448 fillEntryMenu.duplicate; long tasks 1,526 ms at 4x CPU, 4.9 s to quiet on 2,000 notes
-- [ ] **L-general-3191** `general` open, L: Sync carries no reminders, saved links, recordings, chats, contacts or goals; the last-synced line only counts them. From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:12, 6 kinds
+- [ ] **L-general-3191** `general` open, L: Sync carries no recordings, chats, contacts or goals; the last-synced line only counts them. Reminders and saved links travel since 2026-12-22 (`entry/sync_rows.py`; a new kind is one `Kind` in `sync_kinds.py`). From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:13, 4 kinds
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
 - [ ] **L-general-3133** `general` open, S: Opening an editor on an off-screen card right after the first Notes visit can leave it scrolled above the window. From audit 1222 b3 probe. Evidence: 390x844: after #/docs/999999 then Notes, openNoteEditor on a card 48th in the list leaves it at top -471, bottom 179; base code is the same or worse (-1243 without the missing link)
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
-- [ ] **L-general-3380** `general` open, M: A note, document or board moved into a private space after it was shared stays readable on the other computer; one made private in place is withdrawn. From w-synctwo-1222. Evidence: tests/test_sync_spaces_1222.py pair, folder: B still reads it after two syncs; entry/sync_segments.py _shipped
+- [ ] **L-general-3380** `general` open, M: A note, document, board, reminder or saved link moved into a private space after it was shared stays readable on the other computer; one made private in place is withdrawn. From w-synctwo-1222. Evidence: tests/test_sync_spaces_1222.py pair, folder: B still reads it after two syncs; entry/sync_segments.py _shipped
 - [ ] **L-general-3381** `general` open, M: A document or board made private here is made readable here again by a later edit on the computer where it was not private. From w-synctwo-1222. Evidence: entry/sync_extras_apply.py _write_document and _write_board take the later copy whole; notes compare the switch's time (sync_facts.privacy)
+- [ ] **L-general-3382** `general` open, S: A saved link attached to a note or document arrives on the other computer unattached. From w-synctwo-1222. Evidence: entry/sync_bookmarks.py record names no note; EntryBookmark and DocumentBookmark are in no manifest
 
 ## Owner calls
 
