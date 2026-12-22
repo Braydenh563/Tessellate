@@ -1,4 +1,4 @@
-"""The composer reads a question that names a kind of item and a subject (L-chat-2425; the owner,
+"""The composer reads a question that names a kind of item and a subject (L-chat-2880; the owner,
 2026-12-22: "all app items and things should be able to show in the matching records and be
 retrieved by the composer and ai"). The wordings here are not the ones the finding quoted."""
 

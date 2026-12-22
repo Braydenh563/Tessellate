@@ -233,7 +233,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return kinds
     if (decided := record_events(session, typed, now=now, bare=bare, ask=ask)) is not None:
         return decided
-    #: A kind and a subject the records reader has no table for: "any targets to do with running" (L-chat-2425).
+    #: A kind and a subject the records reader has no table for: "any targets to do with running" (L-chat-2880).
     if (found := composer_kinds.composer_kind_asks.events(session, typed, now)) is not None:
         return found
     if (changed := composer_thennow.answer(session, typed)) is not None:

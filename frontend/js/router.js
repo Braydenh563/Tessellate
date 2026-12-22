@@ -125,13 +125,6 @@
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
-  //: The object an address names (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
-  function routeItem(address) {
-    const [, path, id] = /^(.+)\/(\d+)$/.exec(address) || [];
-    const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
-    return row ? { tab: row.tab, section: row.prefix + id } : null;
-  }
-
   //: The entry a hash names, or null when the hash is not a route (an empty
   //: one, an in-page anchor, a tab that does not exist, an id that is not one).
   function routeEntry(hash) {
@@ -144,8 +137,10 @@
     if (!tab) return null;
     const rest = match[2] || "";
     if (!rest) return { tab, section: null };
-    const own = routeItem(hash.slice(2));
-    if (own) return own;
+    //: One object's address (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
+    const [, path, id] = /^(.+)\/(\d+)$/.exec(hash.slice(2)) || [];
+    const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
+    if (row) return { tab: row.tab, section: row.prefix + id };
     //: What is left names a list's section, not one object.
     const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
     return section ? { tab, section } : null;

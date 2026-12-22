@@ -1,5 +1,5 @@
 """A question that names a kind of item and, usually, a subject: "which pdfs deal with the
-lighthouse", "any targets to do with running", "who do I know at Acme" (L-chat-2425; the owner,
+lighthouse", "any targets to do with running", "who do I know at Acme" (L-chat-2880; the owner,
 2026-12-22: "all app items and things should be able to show in the matching records and be
 retrieved by the composer and ai").
 

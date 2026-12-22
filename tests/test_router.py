@@ -37,7 +37,7 @@ def _functions(*names: str) -> str:
 
 
 def _run(expr: str):
-    script = _functions("routeHash", "routeItem", "routeEntry") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
+    script = _functions("routeHash", "routeEntry") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
@@ -163,7 +163,7 @@ OBJECT_CASES = [
 
 
 def _run_for(expr: str):
-    script = _functions("routeHash", "routeItem", "routeEntry", "routeHashFor") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
+    script = _functions("routeHash", "routeEntry", "routeHashFor") + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
@@ -253,7 +253,7 @@ def test_the_app_link_row_is_one_recipe_and_the_wiki_row_is_named_apart():
 def _run_address(expr: str):
     script = (
         'globalThis.location = {origin: "http://127.0.0.1:8877", pathname: "/", href: "http://127.0.0.1:8877/"};\n'
-        + _functions("routeHash", "routeItem", "routeEntry", "appAddressHash")
+        + _functions("routeHash", "routeEntry", "appAddressHash")
         + f"\nprocess.stdout.write(JSON.stringify({expr}));"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
