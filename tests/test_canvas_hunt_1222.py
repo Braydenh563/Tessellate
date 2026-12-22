@@ -1,0 +1,51 @@
+"""Source text: the gestures end inside d3 handlers no unit test drives, so each is lifted and run in node.
+
+Board, map and graph gestures found broken by driving the app in long mixed
+sequences (2026-12-22). Each test lifts the function that was wrong and runs it on the case that broke it."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+
+
+def _function(file: str, name: str) -> str:
+    text = (JS / file).read_text(encoding="utf-8")
+    start = text.index(f"function {name}(")
+    line = text.rindex("\n", 0, start) + 1
+    indent = text[line : line + len(text[line:]) - len(text[line:].lstrip(" "))]
+    return text[line : text.index(f"\n{indent}}}\n", start) + len(indent) + 2]
+
+
+def _node(script: str) -> object:
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def _drop(target_id: int, alone: bool) -> dict:
+    return _node(f"""
+    const window = {{}}, calls = [];
+    const wbMapDragLayer = {{ close() {{}} }}, wbMapSiblingSlotAt = () => null;
+    const wbTrashTake = () => false, wbClearAlignmentGuides = () => {{}}, wbMapClearDropTarget = () => {{}};
+    const wbEndGesture = (g) => g.cancelled;
+    const wbSaveBulkMove = async () => calls.push("save");
+    const wbMapTransplant = async (d, id) => calls.push("move " + id);
+    {_function("whiteboard-items-drag.js", "backFromOwnParent")}
+    {_function("whiteboard-items-drag.js", "objDragEnd")}
+    const d = {{ id: 2, parent_id: 1, x: 0, y: 0, _dropTarget: {{ id: {target_id} }}, _dragAlone: {json.dumps(alone)}, _bulkOrigin: new Map() }};
+    d._gesture = {{ restore() {{ d.x = 320; d.y = 170; }} }};
+    objDragEnd.call({{}}, {{}}, d).then(() => console.log(JSON.stringify({{ x: d.x, y: d.y, calls }})));
+    """)
+
+
+def test_a_branch_dropped_on_its_own_parent_goes_back_where_it_was() -> None:
+    """It was saved at the parent's place, covering it, and Undo had no step to take it back."""
+    assert _drop(1, alone=False) == {"x": 320, "y": 170, "calls": []}
+
+
+def test_a_drop_on_another_topic_or_a_topic_dragged_alone_still_moves() -> None:
+    assert _drop(3, alone=False)["calls"] == ["save", "move 3"]
+    assert _drop(1, alone=True)["calls"] == ["save", "move 1"]
