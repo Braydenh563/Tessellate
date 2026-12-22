@@ -159,6 +159,8 @@ def focus_detail(question: str, recent: str = "") -> toolwords.Focus:
     # 527: Qwen2.5-1.5B, offered no edit_note, rewrote the note in prose).
     if not asking and _ADD_TO_NOTE.search(asked):
         wanted.append("edit_note")
+    if toolwords.SUM_ASKED.search(asked):
+        wanted.append("calculate")
 
     # The web tools are the user's own opt-in, made per-notebook rather than
     # per-question; `tool_enabled` already hides them otherwise, and second-

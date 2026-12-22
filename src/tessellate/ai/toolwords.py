@@ -286,10 +286,15 @@ def asks_web(question: str) -> bool:
 #: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
 #: names the tool, so a small model must be handed it (owner, 2026-10-17).
 _PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
+#: A request spelt out in steps ("do three things: ...", "first ..., then ..., then ..."): a 7B not handed
+#: `make_plan` for these made no plan at all (L-chat-1904).
+_STEPPED = re.compile(r"^\W*(?:please\s+)?(?:do\s+(?:these\s+)?(?:two|three|four|five|[2-9])\s+things\b|first\b[^?]*?\bthen\b[^?]*?\bthen\b)", re.IGNORECASE)
+#: A sum in figures: "15% of 240", "18 times 42", "12 x 9". The "%" cue of the group table needs a word boundary.
+SUM_ASKED = re.compile(r"\d\s*%|\d\s*(?:x|times|plus|minus|divided by|[*+/×÷])\s*\d", re.IGNORECASE)
 
 
 def asks_for_plan(question: str) -> bool:
-    return bool(_PLAN_MODE_CUE.search(question or ""))
+    return bool(_PLAN_MODE_CUE.search(question or "") or _STEPPED.search(question or ""))
 
 
 #: The words that name a doing ("made", "edited", "binned", "done") and an edit-history ask live here, in a leaf,
