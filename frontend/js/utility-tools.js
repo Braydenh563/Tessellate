@@ -693,6 +693,11 @@
     toast(voiceLine("done", `Inserted the ${template.name} template`));
   }
 
+  //: A clock taken off with nothing said: the Undo of one just started (chat's timer).
+  utilityOps.drop = (clock) => {
+    utilityDrop(clock);
+    paintUtilityChip();
+  };
   utilityOps.timing = () => utilityClocks.some((clock) => clock.paused == null); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { countSelection, insertTemplate, startUtilityTimer, utilityOps });
 })();

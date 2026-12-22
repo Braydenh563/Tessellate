@@ -163,7 +163,7 @@
   //: event would slam shut any `<details>` the reader had just opened, which is
   //: the one thing this panel exists to let them do.
   //: `origin` says who started it (a chat turn, a skill, the app) and `stop` ends it, when it can be ended (activity-runs.js).
-  function addAgentRun({ kind, name, icon = "", steps = [], detail = "", origin = "", stop = null }) {
+  function addAgentRun({ kind, name, icon = "", steps = [], detail = "", origin = "", stop = null, quiet = false }) {
     //: A desktop shell running a cached `index.html` against a fresh `app.js`
     //: is a thing that has actually happened here (CLAUDE.md, the static-cache
     //: header bug), and the failure mode must be "no run list", not a TypeError
@@ -176,6 +176,7 @@
       id: `run-${Date.now().toString(36)}-${++agentRunSeq}`,
       kind,
       name: name || "Run",
+      quiet,
       icon,
       detail,
       state: "running",
@@ -389,14 +390,15 @@
     syncEmblemBusy();
     const button = $("status-activity");
     if (!button) return;
-    button.classList.toggle("hidden", agentRuns.length === 0);
+    const asked = agentRuns.filter((run) => !run.quiet);
+    button.classList.toggle("hidden", asked.length === 0);
     syncPhoneMoreRuns();
-    if (!agentRuns.length) return;
-    const running = agentRuns.filter((run) => run.state === "running").length;
+    if (!asked.length) return;
+    const running = asked.filter((run) => run.state === "running").length;
     paintStatusItem("status-activity", {
       icon: "ph:strategy",
-      value: running || agentRuns.length,
-      label: running ? "running" : agentRuns.length === 1 ? "run" : "runs",
+      value: running || asked.length,
+      label: running ? "running" : asked.length === 1 ? "run" : "runs",
       title: "Agent activity",
     });
     $("status-activity")?.setAttribute("aria-description", "Agent activity: every run this session, and the log.\n\nClick to show or hide the panel.");

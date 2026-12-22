@@ -40,6 +40,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta
 
+from tessellate.ai.composer_made import review_lead
 from tessellate.ai import composer, composer_happened, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
@@ -715,10 +716,7 @@ def span_review(notes: list[dict], *, start: date, end: date, today: date, unlin
     if not views:
         v.t("v_span_none")
         return v.done("span_review")
-    if len(views) == 1:
-        v.t("v_review_lead_one")
-    else:
-        v.t("v_review_lead").m(_count_word(len(views))).t("v_review_notes")
+    review_lead(v, views, _count_word)
     if start == end:
         v.t("v_span_on").m(v.day(start)).t("stop")
     else:
@@ -740,10 +738,7 @@ def _review_rest(v: _Voice, views: list[NoteView], unlinked: set[int] | None) ->
 
 def _review_span(v: _Voice, views: list[NoteView], today: date, span: str = "v_review_span") -> None:
     """"You wrote three notes in the last seven days, from 30 September to today."""
-    if len(views) == 1:
-        v.t("v_review_lead_one")
-    else:
-        v.t("v_review_lead").m(_count_word(len(views))).t("v_review_notes")
+    review_lead(v, views, _count_word)
     oldest = min(w.written for w in views)
     if oldest == today:
         #: "from today to today" is just today.

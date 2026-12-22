@@ -411,6 +411,13 @@
     if (!matches) reminderComposeSheetClose();
     openReminderCompose();
   });
+  //: Settings, Import & export offers the same import (L-general-4741): the
+  //: Reminders page is built first, so its file box is wired and listening.
+  const pickCalendar = () => {
+    surfaceBuild("reminders");
+    $("reminders-import-ics-file").click();
+  };
+  onSurface("settings-data", () => $("import-calendar").addEventListener("click", pickCalendar));
   //: "Add all to calendar (.ics)" in the Reminders dock's More menu: every open
   //: reminder in this space, one file. The menu closes first so the save
   //: dialog (or the desktop's saved-to toast) is not drawn under it.

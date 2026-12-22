@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ctrl+K finds importing and exporting a calendar, restoring a backup, starting with the computer and text size, and lists them above sentences for Chat. (L-general-4726, L-general-4728)
+- Settings search finds a list's choices ("24 hour"), "date format" and "startup"; Import & export brings in a calendar too. (L-general-4739, L-general-4741)
+- A timer asked for in Chat starts, with Undo. The Clock stops above the message box and goes behind Settings. (L-general-4730, L-general-4731)
+- Changing 12 or 24 hour redraws the Reminders list at once. (L-general-4738)
+- The status bar no longer counts the app's own upkeep as a run, and the search-by-meaning offer is made once. (L-general-4729, L-general-4742)
+- Graph: a map with fewer than two categories is coloured by first tag; three layouts first, the rest under More. (L-general-4732, L-general-4733)
+- On a phone, a new dashboard shows Reminders first. (L-general-4743)
+- A day's or week's review counts boards and maps apart from notes. (L-general-4734)
+- A Markdown export carries the pictures and files its notes point at. (L-general-4798)
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

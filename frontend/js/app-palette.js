@@ -639,7 +639,7 @@
   //: Only what the person chose for these words (`picked`) goes first of all.
   function paletteTier(row, score) {
     if (row.help) return 2;
-    return score >= 2 ? 0 : 1;
+    return row.group === "Say it in Chat" ? 0.5 : score >= 2 ? 0 : 1;
   }
 
   //: The matching rows, best first, each group's heading once: groups in the

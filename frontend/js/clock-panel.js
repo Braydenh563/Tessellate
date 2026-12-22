@@ -35,6 +35,14 @@
         panel.sheet = null;
       },
     });
+    //: Over Chat it stops above the message box, so Send stays pressable (L-general-4730).
+    const composer = $("chat-input")?.closest(".chat-composer");
+    const overlay = document.querySelector('[data-sheet="clock"]');
+    const top = composer?.getBoundingClientRect().top;
+    if (overlay && top && composer.offsetParent && matchMedia("(min-width: 600px)").matches) {
+      overlay.style.paddingBottom = `${Math.round(window.innerHeight - top)}px`;
+      overlay.querySelector(".sheet-card").style.maxHeight = `min(36rem, ${Math.round(top - 24)}px)`;
+    }
   }
 
   function clockEl(tag, className, text) {

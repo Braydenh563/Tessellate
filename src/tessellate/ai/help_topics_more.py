@@ -236,7 +236,7 @@ MORE_TOPICS: list[dict] = [
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"
-            "## Type and layout\n- Text size, Font (System, Serif, Mono, Arial or Readable), Note text and Code (Courier New).\n"
+            "## Type and layout\n- The app's text size: Settings, Appearance, Typography & layout, Text size. A document has its own.\n- Font (System, Serif, Mono, Arial or Readable), Note text and Code (Courier New).\n"
             "- Also Density, Line spacing, Line width, Corner rounding, Zoom, Border style and Shadow intensity.\n"
             "- Note text can be Serif, Readable or Mono.\n"
             "- Text size, Density and Zoom are marked On this device. Colours and fonts follow you.\n"

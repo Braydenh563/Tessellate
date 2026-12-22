@@ -1423,8 +1423,8 @@ $("phone-more-btn")?.addEventListener("click", () => openPhoneMoreSheet());
 //: The status bar's run count, for More: running runs, else every run this
 //: session, the same number `renderActivityStatusItem` paints.
 function phoneMoreRunCount() {
-  if (typeof agentRuns === "undefined" || !agentRuns.length) return 0;
-  return agentRuns.filter((run) => run.state === "running").length || agentRuns.length;
+  const asked = typeof agentRuns === "undefined" ? [] : agentRuns.filter((run) => !run.quiet);
+  return asked.filter((run) => run.state === "running").length || asked.length;
 }
 
 //: **The agent's runs, folded into More on a phone** (INBOX 430). The status

@@ -360,10 +360,15 @@
   //: "open settings", "go to the graph" (decision 38): the place, opened.
   function actNavigate(surface, detail = {}) {
     if (surface === "clock") {
-      //: Opens the window and puts the length in its box; Start stays the person's press.
-      openClockPanel(detail.tab || "timer");
-      const box = document.querySelector('[data-sheet="clock"] input[data-clock-focus="timer"]');
-      if (box && detail.minutes && detail.tab !== "stopwatch") box.value = `${detail.minutes}m`;
+      //: A length said starts the timer, with Undo (L-general-4731): a timer harms nothing.
+      ensureModule("utilities").then(() => {
+        openClockPanel(detail.tab || "timer");
+        if (!detail.minutes || detail.tab === "stopwatch") return;
+        let clock = startUtilityTimer(detail.minutes);
+        offerUndo("Start a timer", `${clock.name} timer started`, () => utilityOps.drop(clock), () => {
+          clock = startUtilityTimer(detail.minutes);
+        });
+      });
     } else if (surface === "settings") openSettingsModal();
     else if (surface === "goals") switchTab("notes").then(() => showNotesSection("goals"));
     else if (PLACES[surface]) PLACES[surface](detail);
