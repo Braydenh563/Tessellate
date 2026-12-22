@@ -312,7 +312,8 @@ def _respellings(text: str, fixed: str, fixes: list) -> list[tuple[str, str, boo
     typed, read_as = _WORD.findall(text.lower()), _WORD.findall(fixed.lower())
     put_right = {(str(a).lower(), str(b).lower()) for a, b in fixes}
     pairs = []
-    for op, i1, i2, j1, j2 in SequenceMatcher(None, typed, read_as, autojunk=False).get_opcodes():
+    #: A pasted page that repeats itself is quadratic to match word for word (11 to 24 s at the message cap).
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, typed, read_as, autojunk=len(typed) > 1000).get_opcodes():
         if op == "replace" and i2 - i1 == j2 - j1:
             pairs += [(b, a, (a, b) not in put_right) for a, b in zip(typed[i1:i2], read_as[j1:j2]) if b not in typed]
         elif op == "replace" and i2 - i1 == 1 and (said := " ".join(read_as[j1:j2])) not in " ".join(typed):

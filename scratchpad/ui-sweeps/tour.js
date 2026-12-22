@@ -31,7 +31,7 @@
 //
 // `lib.js` marks the welcome AND the tour as done before the app boots, so
 // neither opens by itself mid-sweep; this sweep opens the tour itself.
-const { boot } = require("./lib.js");
+const { boot, clickNoteBox } = require("./lib.js");
 const { execFileSync } = require("child_process");
 const path = require("path");
 
@@ -484,7 +484,7 @@ const SIZES = (process.env.SIZES || "1440x900,1184x760,390x844,1600x890@1.25")
     // --- typing in the lit control is typing ---------------------------------
     await page.evaluate(() => openTour("notes"));
     await settled(page);
-    await page.click("#entry-content");
+    await clickNoteBox(page);
     await page.keyboard.type("ab");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("Enter");

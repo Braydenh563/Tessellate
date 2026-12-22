@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base
+from tessellate.core import shortcut_keys
 
 log = logging.getLogger(__name__)
 
@@ -193,7 +194,7 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     noun = f"{_WORD[one]}s" if one else "things"
     lead = f"I found {activity._n(len(found))} {noun} that match: {_say_list(names)}."
     if len(found) > _FIND_SHOWN:
-        lead += f" Find anything (Ctrl+P) lists the other {activity._n(len(found) - _FIND_SHOWN)}."
+        lead += f" Find anything{shortcut_keys.brackets('findAnything')} lists the other {activity._n(len(found) - _FIND_SHOWN)}."
     return lead
 
 
@@ -227,7 +228,7 @@ def find(session: Session, typed: str, today: date, titled: bool = False) -> lis
     if not found:
         if not said:
             return None
-        return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything (Ctrl+P) searches every kind at once."}]
+        return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything{shortcut_keys.brackets('findAnything')} searches every kind at once."}]
     return [{"type": "answer", "delta": _found_said(found)}, *_panels(session, [(k, h) for k, h in found[:_FIND_SHOWN]])]
 
 

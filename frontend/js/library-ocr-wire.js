@@ -335,7 +335,7 @@
     const button = $("ocr-read-page");
     setBusy(button, true, "Adding…");
     try {
-      const made = await (await api.upload("/media/upload", form)).json();
+      const made = await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json();
       pushUploadUndo(`Added “${file.name}”`, "/media", made, () => {
         if (ocrWorkspaceCurrent?.id === made.id && !ocrWorkspaceCurrent._isAttachment) closeOcrWorkspace();
         return ocrLoadSiblings({ force: true });

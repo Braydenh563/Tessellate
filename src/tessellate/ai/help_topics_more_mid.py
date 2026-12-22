@@ -80,7 +80,7 @@ MID_TOPICS.extend(
                 "clear the box", "clear what i typed", "clear button", "eraser", "undo clear", "start over on a note",
             ),
             "body": (
-                "Quick note (Alt+N, or Quick note in the command palette) opens a "
+                "Quick note ({keys:quickNote}, or Quick note in the command palette) opens a "
                 "small box over whatever tab you are on: type, press Ctrl+Enter, "
                 "and the note is saved and filed in the background while you stay "
                 "where you were. Escape closes it and keeps the words for next "
@@ -376,7 +376,7 @@ MID_TOPICS.extend(
                     "bin) and Reminders long past (Mark done). Each review's description says what its button"
                     " will change. A row's cross dismisses it for good (Undo restores it). Tick the rows "
                     "(each says why it is listed and what the button will do), then press the button; one "
-                    "Undo puts the batch back, from the toast, Ctrl+Z or Recent runs. Apply automatically "
+                    "Undo puts the batch back, from the toast, {keys:undo} or Recent runs. Apply automatically "
                     "runs a review after each note is filed; merging, renaming, binning and removing tags "
                     "used once never run on their own. Links to explain also has Add reasons to all in the "
                     "background, a job you can stop in Settings, Background tasks. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
@@ -493,7 +493,7 @@ MID_TOPICS.extend(
                 "icons sit above the text, the rest behind More. Related notes "
                 "fold into one \"suggested links\" line until you open it. The foot "
                 "has Attach a link (pick a saved bookmark) and the word count at "
-                "the left and Cancel and Save at the right. In the text, Ctrl+F finds and Ctrl+H replaces. "
+                "the left and Cancel and Save at the right. In the text, {keys:find} finds and Ctrl+H replaces. "
                 "On a focused note, F2 edits it, Delete deletes it, and "
                 "Home and End jump to the ends of the list. In a window 1280 wide "
                 "or more, the note you are reading (the one you clicked, else the "
@@ -977,7 +977,7 @@ MID_TOPICS.extend(
             "body": (
                 "The Appearance panel is Settings, Appearance in a panel beside the "
                 "app, so you see each change as you make it. Open it from the command "
-                "palette (Ctrl+K, Appearance), by right-clicking the light and dark "
+                "palette ({keys:palette}, Appearance), by right-clicking the light and dark "
                 "button in the top bar, or with Pop out at the top of Settings, "
                 "Appearance (which closes Settings and leaves the panel). The tab row "
                 "under its head (a glyph on each tab, and a count on Theme) jumps to "
@@ -1141,15 +1141,15 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Right-click a card, sticky, shape or "
-                "topic and choose Comment… for a thread on it; the count on its "
-                "corner opens it again. Each comment has Reply (answered one step in "
-                "under it), Edit (in place: Enter keeps it, Esc puts it back, and the "
+                "topic and choose Comment… for a thread on it; the count at its top right (moved "
+                "when covered, a dot when small; too small to press, use the menu) opens it again. Hover or focus outlines the item. "
+                "Each comment has Reply (answered one step in under it), Edit (in place: Enter keeps it, Esc puts it back, and the "
                 "row then says edited), Resolve (folded under N resolved; the corner "
                 "counts only what is open, and shows a tick once nothing is) and "
                 "Delete (with its replies). In the box, Attach adds a bookmark, note, "
                 "document or board, / offers links, a bookmark, an emoji or the date, "
                 "and [[ links a note. A link alone on its line shows as a link card. "
-                "Enter posts, Shift+Enter breaks the line, and Ctrl+Z takes back any "
+                "Enter posts, Shift+Enter breaks the line, and {keys:undo} takes back any "
                 "change. Threads are not exported."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1216,7 +1216,7 @@ MID_TOPICS.extend(
                 "box drawing and key caps, each "
                 "inserted as the character itself. Every panel has its own doors: "
                 "a document's Insert menu (the same list as /) has Emoji or icon, Symbol, Equation and "
-                "Calculator; Ctrl+K lists Emoji, Icons, Symbols and the calculator "
+                "Calculator; {keys:palette} lists Emoji, Icons, Symbols and the calculator "
                 "over any text box (with none, a pick is copied); the chords, in "
                 "a document and in every note box, are Ctrl+; for emoji, "
                 "Ctrl+Shift+; for icons, Ctrl+' for symbols, Alt+= for an equation "
@@ -1381,7 +1381,7 @@ MID_TOPICS.extend(
                 "is used, the symbols) runs the tool, and any other goes to the "
                 "needle extra when it is installed; otherwise a Needs a model line "
                 "links to Settings. Explain, Write tests, Refactor and the selection "
-                "bar's Ask row (Ctrl+J) stay on screen, disabled, and a press says why. "
+                "bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why. "
                 "The Snippets tab lists the "
                 "built-in library and your own snippets: Yours first, then this file's "
                 "language (Show every language for the rest); the search matches "
@@ -1393,7 +1393,7 @@ MID_TOPICS.extend(
                 "own rows has a menu to insert, rename or retag, and delete; "
                 "saving, renaming and deleting each undo. Snippets belong to the "
                 "notebook, not to one document. In a text document the same "
-                "panel is Sections (the dock's Sections button, or Ctrl+K): "
+                "panel is Sections (the dock's Sections button, or {keys:palette}): "
                 "ready-made blocks such as a meeting block, a risk table or a "
                 "callout, with today's date filled in and prompts Tab walks. A "
                 "row goes in at the caret or where you drop it, on its own lines "

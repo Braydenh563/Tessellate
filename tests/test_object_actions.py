@@ -68,7 +68,7 @@ def test_a_document_links_to_a_note_and_a_file_sets_a_reminder():
     document = _block(LIBRARY, 'if (libraryIsDoc(item.kind)) {', 'if (item.kind === "archived") {')
     assert "ph:link Link to" in document
     assert "/documents/${item.id}/notes" in document
-    file_menu = _block(LIBRARY, 'if (item.kind === "file") {', "return [];\n}")
+    file_menu = _block(LIBRARY, 'if (item.kind === "file" || item.kind === "image") {', "return [];\n}")
     assert "remindAbout({ title: item.title })" in file_menu
 
 
@@ -79,7 +79,7 @@ def test_a_board_or_map_card_reaches_the_chat():
 def test_a_file_and_a_reminder_reach_the_chat():
     """The ledger's "left: files, reminders" (OPEN.md, INBOX 393). A reminder
     already had the row; a file card's menu held Download and Delete only."""
-    file_menu = _block(LIBRARY, 'if (item.kind === "file") {', "return [];\n}")
+    file_menu = _block(LIBRARY, 'if (item.kind === "file" || item.kind === "image") {', "return [];\n}")
     assert 'askAtlasAboutThing("file", item.title)' in file_menu
     assert 'askAtlasAboutThing("reminder", reminder.text)' in APP
 

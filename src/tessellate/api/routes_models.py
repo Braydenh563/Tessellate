@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import model_cards, model_digests, sampling
+from tessellate.ai import cloud_models, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -769,6 +769,7 @@ def status(session: Session = Depends(get_session)) -> dict:
     # leaving the machine, which is the app's central promise.
     local_only = bool(config.get_preference("local_only_ai", True))
     _, privacy_note, is_local = security.check_backend_url(ollama.base_url)
+    privacy_note, is_local = cloud_models.warning(ollama.base_url, chat_model, local_only) or (privacy_note, is_local)
 
     #: Section 21 row 12: nothing answered, at an address the person set.
     #: The default address unanswered is a server not started ("isn't

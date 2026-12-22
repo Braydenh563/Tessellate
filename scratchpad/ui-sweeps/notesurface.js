@@ -9,7 +9,7 @@
 // That is this file.
 //
 //   BASE=http://127.0.0.1:8793 node scratchpad/ui-sweeps/notesurface.js
-const { boot } = require("./lib.js");
+const { boot, clickNoteBox } = require("./lib.js");
 
 let failures = 0;
 const ok = (name, condition, detail) => {
@@ -42,7 +42,7 @@ const ok = (name, condition, detail) => {
   ok("capture starts as the textarea it always was", before.exists && !before.mounted,
     JSON.stringify(before));
 
-  await page.click("#entry-content");
+  await clickNoteBox(page);
   await page.waitForTimeout(1800);
   const mounted = await page.evaluate(() => {
     const box = document.getElementById("entry-content");

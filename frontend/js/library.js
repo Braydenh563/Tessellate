@@ -524,7 +524,7 @@ filterLibraryImagesGallery.steps = {
       if (answer.checked) loadEntries().catch(() => {});
       libraryMediaSelection.delete(mediaRowKey(image));
       syncLibraryMediaSelectbar();
-      const idx = libraryImagesCache.indexOf(image);
+      const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
       if (idx !== -1) libraryImagesCache.splice(idx, 1);
       filterLibraryImagesGallery();
     });
@@ -1385,13 +1385,15 @@ filterLibraryImagesGallery.marked = (i) => {
   if (mark === "unrated") return !i.rating;
   return mark === "top" ? (i.rating || 0) >= 4 : true;
 };
+//: The row on screen for one an act was started on: a read since replaces every row (L-general-3235).
+filterLibraryImagesGallery.live = (image) => libraryImagesCache.find((row) => row.id === image.id && Boolean(row._isAttachment) === Boolean(image._isAttachment)) || image;
 filterLibraryImagesGallery.marks = (image) => {
   const put = (body) => apiJson(`${image._isAttachment ? "/files" : "/media"}/${image.id}/mark`, { method: "PUT", body: JSON.stringify(body) });
   const send = async (body) => {
     const before = { rating: image.rating || 0, flagged: Boolean(image.flagged) };
     const apply = async (to) => {
       const done = await put(to);
-      Object.assign(image, { rating: done.rating, flagged: done.flagged });
+      for (const row of [image, filterLibraryImagesGallery.live(image)]) Object.assign(row, { rating: done.rating, flagged: done.flagged });
       filterLibraryImagesGallery();
     };
     try {
@@ -1418,13 +1420,3 @@ filterLibraryImagesGallery.marks.badge = (image) => {
   return [span];
 };
 
-//: A file is taken on either tab of the Library and listed on its own one, so the toast says where it went (audit b3).
-renderLibraryImagesGallery.said = (taken) => {
-  const onFiles = libraryMediaKind === "files";
-  const other = onFiles ? "Images" : "Files";
-  const elsewhere = taken.filter((file) => (file.type.startsWith("image/") || isImageUrl(file.name)) === onFiles).length;
-  const said = taken.length === 1 ? "Uploaded." : `Uploaded ${taken.length} files.`;
-  const where = taken.length === 1 ? "It is" : elsewhere === taken.length ? "They are" : `${elsewhere} ${elsewhere === 1 ? "is" : "are"}`;
-  if (!elsewhere) return toast(said);
-  toast(`${said} ${where} under ${other}.`, false, { action: ["Open", () => $(`library-subtab-${other.toLowerCase()}`).click()] });
-};

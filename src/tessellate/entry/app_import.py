@@ -49,6 +49,7 @@ import zipfile
 from datetime import datetime, time, timezone
 from typing import BinaryIO
 from urllib.parse import unquote
+from tessellate.core import zipread
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
 
 SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
@@ -59,6 +60,8 @@ LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "a
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 MAX_NOTES = 5000
+#: Every empty member costs memory too: a small zip of a million filled 400 MB (w-security-1222).
+MAX_MEMBERS = 50_000
 
 #: Every pattern here runs on an uploaded file, so none may backtrack
 #: quadratically (CodeQL's `py/polynomial-redos`; the final scan measured
@@ -108,28 +111,37 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     """
     skipped = [] if skipped is None else skipped
     out: list[tuple[str, bytes]] = []
-    total = 0
+    total = members = 0
 
     def add(name: str, data: "bytes | BinaryIO", depth: int) -> None:
-        nonlocal total
+        nonlocal total, members
         if name.lower().endswith(".zip") and depth < 2:
             try:
                 archive = zipfile.ZipFile(io.BytesIO(data) if isinstance(data, bytes) else data)
             except zipfile.BadZipFile:
                 skipped.append(f"{name}: not a zip that can be opened")
                 return
-            for info in archive.infolist():
+            infos = archive.infolist()
+            members += len(infos)
+            if members > MAX_MEMBERS:
+                raise TooBig(f"That export holds more files than this app will unpack ({MAX_MEMBERS:,}).")
+            for info in infos:
                 if info.is_dir():
                     continue
                 #: The declared size, checked before a byte is inflated; a
-                #: member that lies about it is cut by `read`'s own CRC check.
+                #: member that lies about it is cut at it (`core/zipread.py`).
                 total += info.file_size
                 if total > MAX_ARCHIVE_BYTES:
                     raise TooBig("That export is larger than 200 MB unpacked.")
                 inner = info.filename.replace("\\", "/")
                 if inner.startswith("__MACOSX/") or posixpath.basename(inner).startswith("._"):
                     continue
-                add(inner, archive.read(info), depth + 1)
+                try:
+                    body = zipread.member_bytes(archive, info, MAX_ARCHIVE_BYTES)
+                except (zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
+                    skipped.append(f"{inner}: {zipread.why_not(info, exc, MAX_ARCHIVE_BYTES)}")
+                    continue
+                add(inner, body, depth + 1)
             return
         if size_of(data) > max_file and not name.lower().endswith(".enex"):
             skipped.append(f"{name}: larger than {max_file // (1024 * 1024)} MB")

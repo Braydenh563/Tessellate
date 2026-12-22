@@ -25,7 +25,7 @@ def test_every_app_link_in_a_reply_is_wired_to_the_one_peek():
     assert "openCitationPeek.forLink(link, () => {" in KIT, "a note link keeps its own door through the same wiring"
     assert 'link.addEventListener("mouseenter"' not in KIT, "no second hover wiring in reply-kit.js"
     #: `kinds` is the attached-file peek's tile table (the owner, 2026-12-13), on the same name.
-    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });" in PEEK
+    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK });" in PEEK
 
 
 @pytest.mark.parametrize(("kind", "glyph", "what"), [
@@ -75,5 +75,6 @@ def test_every_linked_kind_is_an_address_the_router_reads(hash_, section):
 def test_the_router_opens_a_library_item_as_its_card_does():
     #: The same door now takes the items with a list of their own (owner, 2026-12-22), so the pattern names more kinds.
     assert 'const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\\d+)$/.exec(entry.section || "");' in ROUTER
+    assert "if (boot) await openCitationPeek.restore(item[1], item[2]);" in ROUTER and "return routerOpen(entry, true);" in ROUTER
     assert "await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);" in ROUTER
     assert 'ensureModule("libraryList").then(() => openLibraryItem(item))' in PEEK

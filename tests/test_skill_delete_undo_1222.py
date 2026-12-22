@@ -31,6 +31,7 @@ def _side(change: dict, side: str, now):
     script = (
         "let prefsCache = " + json.dumps({"skills": now}) + ";\n"
         + _slice(DATA, "  const settingItemKey = ", ";\n")
+        + _slice(DATA, "  function settingPartsSide(", "\n  }\n")
         + _slice(DATA, "  function settingSide(", "\n  }\n")
         + f"console.log(JSON.stringify(settingSide({json.dumps(change)}, {json.dumps(side)}) ?? null));"
     )

@@ -154,7 +154,7 @@
     } else if (body.source === "tesseract") {
       offer("ocr-empty-reader", "ph:swap Try another reader", "Choose which reader to use", () => {
         $("ocr-reader-menu").open = true;
-        $("ocr-reader").focus();
+        focusSelect($("ocr-reader"));
       });
     }
     offer("ocr-empty-type", "ph:keyboard Type or paste the text", "Write the page's text by hand", () => ocrOpenEdit(true));

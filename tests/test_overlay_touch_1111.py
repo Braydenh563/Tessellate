@@ -1,5 +1,5 @@
-"""A landing on the feet resolves to one of three touches by how hard it came down (E6, INBOX 1683 k and x): soft, a
-stumble or a roll. Speed and height are one number (v squared is twice g times the drop). Fixed 60 Hz clock, seeded."""
+"""A landing on the feet resolves to one of two touches by how hard it came down (E6, INBOX 1683 k and x): soft or a
+stumble. The third, a roll, was a whole turn on the floor and went on 2026-12-22. Speed and height are one number (v squared is twice g times the drop). Fixed 60 Hz clock, seeded."""
 
 from __future__ import annotations
 
@@ -12,8 +12,6 @@ pytest.importorskip("PIL")
 from tessellate.core.overlay import engine_consts as eng  # noqa: E402
 from tessellate.core.overlay import landing as ld  # noqa: E402
 from tests.overlay_tumble_1670 import STEP, make  # noqa: E402
-
-TAU = 2 * math.pi
 
 
 def dropped_from(height: float, vx: float = 0.0, seed: int = 3):
@@ -50,21 +48,19 @@ def kind_of(e) -> str:
 def test_the_touch_is_set_by_the_speed_it_comes_down_at() -> None:
     assert ld.touch(ld.SOFT_SPEED - 1, 1.0) == "soft"
     assert ld.touch(ld.SOFT_SPEED + 1, 1.0) == "stumble"
-    assert ld.touch(ld.ROLL_SPEED - 1, 1.0) == "stumble"
-    assert ld.touch(ld.ROLL_SPEED + 1, 1.0) == "roll"
     # the lines scale with the display: at 2x a fall twice as fast is the same drop
     assert ld.touch(ld.SOFT_SPEED * 2 - 1, 2.0) == "soft"
-    assert ld.touch(ld.ROLL_SPEED * 2 + 1, 2.0) == "roll"
+    assert ld.touch(ld.SOFT_SPEED * 2 + 1, 2.0) == "stumble"
 
 
-def test_the_lines_are_drops_of_about_two_hundred_and_five_hundred_px() -> None:
+def test_the_line_is_a_drop_of_about_two_hundred_px() -> None:
     def drop(v: float) -> float:
         return v * v / (2 * eng.GRAVITY)
 
-    assert 150 <= drop(ld.SOFT_SPEED) <= 230 and 450 <= drop(ld.ROLL_SPEED) <= 600
+    assert 150 <= drop(ld.SOFT_SPEED) <= 230
 
 
-@pytest.mark.parametrize(("height", "kind"), [(60, "soft"), (400, "stumble"), (900, "roll")])
+@pytest.mark.parametrize(("height", "kind"), [(60, "soft"), (400, "stumble"), (900, "stumble")])
 def test_a_drop_lands_by_its_height(height: float, kind: str) -> None:
     e, t = dropped_from(height)
     play(e, t)
@@ -88,27 +84,18 @@ def test_a_stumble_shuffles_on_the_way_it_was_going() -> None:
     assert e.x > x0 + 5.0
 
 
-def test_a_roll_turns_once_forward_at_a_rate_the_eye_can_follow_and_ends_upright() -> None:
-    e, t = dropped_from(900, vx=200.0)
+@pytest.mark.parametrize("vx", [200.0, -200.0])
+def test_a_hard_landing_on_the_feet_adds_no_turn(vx: float) -> None:
+    """Was a roll, one whole turn over the floor (E6). Removed on 2026-12-22: a landing never turns the long way round."""
+    e, t = dropped_from(900, vx=vx)
     _t, rows = play(e, t)
     angles = [r[0] for r in rows if r[3] in ("fly", "land", "stand")]
-    steps = [ld.wrap(b - a) for a, b in zip(angles, angles[1:], strict=False)]
-    turned = sum(s for s in steps if abs(s) < 1.0)
-    assert 0.85 * TAU <= turned <= 1.15 * TAU, math.degrees(turned)  # one full turn, clockwise (forward right)
-    assert max(abs(s) for s in steps) <= math.radians(10.5), math.degrees(max(abs(s) for s in steps))
+    assert max(abs(a) for a in angles) <= math.radians(15), math.degrees(max(abs(a) for a in angles))
     assert abs(ld.wrap(angles[-1])) < 0.05 and e.state in ("land", "stand")
-    assert e.x > 800.0, "it rolls on the way it was going"
+    assert (e.x - 800.0) * vx > 0, "it slides on the way it was going"
 
 
-def test_a_roll_the_other_way_turns_the_other_way() -> None:
-    e, t = dropped_from(900, vx=-200.0)
-    _t, rows = play(e, t)
-    angles = [r[0] for r in rows if r[3] in ("fly", "land", "stand")]
-    turned = sum(s for s in (ld.wrap(b - a) for a, b in zip(angles, angles[1:], strict=False)) if abs(s) < 1.0)
-    assert -1.15 * TAU <= turned <= -0.85 * TAU, math.degrees(turned)
-
-
-def test_a_seeded_sweep_of_drops_shows_all_three_and_never_a_held_tilt() -> None:
+def test_a_seeded_sweep_of_drops_shows_both_and_never_a_held_tilt() -> None:
     kinds: dict[str, int] = {}
     for seed in range(60):
         h = 40 + (seed * 37) % 960
@@ -121,7 +108,7 @@ def test_a_seeded_sweep_of_drops_shows_all_three_and_never_a_held_tilt() -> None
             held = math.radians(15) < abs(ld.wrap(b[0])) < math.radians(165) and abs(ld.wrap(b[0] - a[0])) < math.radians(0.5)
             run = run + STEP if held else 0.0
             assert run < 0.4, (seed, run)
-    assert set(kinds) == {"soft", "stumble", "roll"}, kinds
+    assert set(kinds) == {"soft", "stumble"}, kinds
     assert min(kinds.values()) >= 8, kinds
 
 

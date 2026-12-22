@@ -35,6 +35,8 @@
 name: Package check
 
 on:
+  push:
+    branches: [main] # every merge, whatever it touched (the owner, 2026-12-22)
   pull_request:
     # Everything the bundle is made of, not a list of the files that once
     # broke it: a new module imported by name, a script moved into a lazy

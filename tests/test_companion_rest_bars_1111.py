@@ -86,4 +86,4 @@ def test_the_clip_follows_the_figure_to_rest_and_lifts_with_a_pull_or_a_throw() 
     assert land.index('nmb.aloft = "";') < land.index("nameMarkBuddyLodge();") < land.index("nameMarkBuddyAloft.rest();"), "landing from a glide puts the rest clip back (it used to clear the clip)"
     assert 'if (nmb.ride) nameMarkBuddyLodge();\n  else band.style.clipPath = "";' in aloft, "lifted, it is cut to the bars on a ride (the lodge sets the cut) and whole off one"
     assert "nameMarkBuddyRide(null);\n      nameMarkBuddyAloft.rest(false);" in AV, "a pull lifts it before it is carried"
-    assert 'buddy.classList.add("nm-buddy-dragging");\n  nameMarkBuddyAloft.rest(false);' in THROW, "and so does a throw"
+    assert 'buddy.classList.add("nm-buddy-dragging", "nmb-flight");\n  nameMarkBuddyAloft.rest(false);' in THROW, "and so does a throw"

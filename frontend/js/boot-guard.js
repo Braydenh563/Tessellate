@@ -13,7 +13,77 @@
 // error earlier in app.js, a script the CSP refused, or an asset that 404s.
 // In every one of those the splash sits at ~90% with its dots animating from
 // CSS, which looks exactly like "still loading" and is not.
+
+//: What the splash says when a start goes wrong, and the button beside it.
+function bootSplashWords() {
+  // **The first failure is written once and stays.** It is the cause; what
+  // throws after it is the damage. Writing every one also froze the page
+  // (measured 2026-12-22 with app.js blocked): the write is a change under
+  // `body`, status-bar.js's observer threw on it, that was an error to write,
+  // and the page never answered again, "Try again" included.
+  var failed = false;
+  function fail(text) {
+    var splash = splashShowing();
+    if (failed || !splash) return;
+    failed = true; // before the write: the write is what brings the next error
+    splash.dataset.failed = ""; // no bar still crawling, and no tip, over a stopped start
+    write(splash, text);
+    offerReload(splash);
+  }
+
+  function say(text) {
+    var splash = splashShowing();
+    if (!failed && splash) write(splash, text);
+  }
+
+  function splashShowing() {
+    var splash = document.getElementById("boot-splash");
+    return splash && !splash.classList.contains("boot-splash-leaving") ? splash : null;
+  }
+
+  function write(splash, text) {
+    delete document.documentElement.dataset.boot; // the hand-off hides the splash's lines
+    splash.removeAttribute("aria-hidden"); // decoration until now; it holds a message and a button from here
+    var line = document.getElementById("boot-splash-error");
+    if (!line) {
+      line = document.createElement("p");
+      line.id = "boot-splash-error";
+      line.className = "boot-splash-error";
+      line.setAttribute("role", "alert");
+      splash.appendChild(line);
+    }
+    line.textContent = text;
+  }
+
+  // **A way out, not just a message.** The 12-second notice below has been
+  // here a while and it names the one remedy that works in every shell, but
+  // it is still an instruction on a dead screen, and the report that prompted
+  // this ("it went back to the loading screen and got stuck there") is a case
+  // where a plain reload is all that is needed. A button is one click; closing
+  // and reopening the app is not.
+  function offerReload(splash) {
+    if (document.getElementById("boot-splash-reload")) return;
+    var button = document.createElement("button");
+    button.id = "boot-splash-reload";
+    button.type = "button";
+    button.className = "boot-splash-reload";
+    button.textContent = "Try again";
+    button.addEventListener("click", function () {
+      // `true` is ignored by modern browsers and harmless; the plain reload is
+      // what re-runs boot. Deliberately not `location.href = "/"`, that would
+      // discard a deep link the reader may have arrived on.
+      location.reload();
+    });
+    splash.appendChild(button);
+  }
+
+  return { fail: fail, say: say, offerReload: offerReload };
+}
+
 (function () {
+  var words = bootSplashWords();
+  var fail = words.fail, say = words.say, offerReload = words.offerReload;
+
   // **Every failure also goes to the server log.** Asked for directly: "can
   // you make any other erros like what aoppeared on the loading screen appear
   // in the logs as well?? the terminal and logs need to capture everything."
@@ -51,21 +121,6 @@
     }
   }
 
-  function say(text) {
-    var splash = document.getElementById("boot-splash");
-    if (!splash || splash.classList.contains("boot-splash-leaving")) return;
-    delete document.documentElement.dataset.boot; // the hand-off hides the splash's lines
-    var line = document.getElementById("boot-splash-error");
-    if (!line) {
-      line = document.createElement("p");
-      line.id = "boot-splash-error";
-      line.className = "boot-splash-error";
-      line.setAttribute("role", "alert");
-      splash.appendChild(line);
-    }
-    line.textContent = text;
-  }
-
   // A script error is the likeliest cause and the one worth naming exactly:
   // it is the difference between "my machine is slow" and "this build is
   // broken", and nobody can tell those apart from a progress bar.
@@ -97,13 +152,27 @@
       event.message,
       event.filename ? event.filename + ":" + event.lineno + ":" + event.colno : ""
     );
-    say(
+    fail(
       "Something failed while starting: " +
         (event.message || "a script error") +
-        ". Close Tessellate and start it again. If it keeps happening this is " +
-        "a bug, and the message above is the useful part of the report."
+        ". Try again. If it keeps happening, close Tessellate completely, " +
+        "start it again, and report this message."
     );
   });
+
+  // A script that does not arrive fires `error` on its own tag and does not
+  // bubble, so only a capturing listener hears it. Without this the message
+  // named what broke next ("$ is not defined"), not the file that was missing.
+  window.addEventListener("error", function (event) {
+    var source = event.target && event.target.tagName === "SCRIPT" && event.target.src;
+    var splash = document.getElementById("boot-splash");
+    if (!source || FOREIGN_SOURCE.test(source) || !splash) return;
+    report("error", "a script did not load", source);
+    fail(
+      "Part of Tessellate did not load (" + source.split("/").pop().split("?")[0] + "). " +
+        "Try again. If it keeps happening, close Tessellate completely and start it again."
+    );
+  }, true);
 
   // A CSP refusal does not fire `error` with a useful message, and it is the
   // failure mode most likely to leave a completely blank app, so it is
@@ -115,7 +184,7 @@
       "blocked " + (event.violatedDirective || "script-src") + ": " + (event.blockedURI || "inline"),
       event.sourceFile || ""
     );
-    say(
+    fail(
       "The app blocked one of its own scripts (" +
         (event.violatedDirective || "script-src") +
         "). This usually means the Tessellate server is still running from " +
@@ -138,28 +207,6 @@
     );
   });
 
-  // **A way out, not just a message.** The 12-second notice below has been
-  // here a while and it names the one remedy that works in every shell, but
-  // it is still an instruction on a dead screen, and the report that prompted
-  // this ("it went back to the loading screen and got stuck there") is a case
-  // where a plain reload is all that is needed. A button is one click; closing
-  // and reopening the app is not.
-  function offerReload(splash) {
-    if (document.getElementById("boot-splash-reload")) return;
-    var button = document.createElement("button");
-    button.id = "boot-splash-reload";
-    button.type = "button";
-    button.className = "boot-splash-reload";
-    button.textContent = "Try again";
-    button.addEventListener("click", function () {
-      // `true` is ignored by modern browsers and harmless; the plain reload is
-      // what re-runs boot. Deliberately not `location.href = "/"`, that would
-      // discard a deep link the reader may have arrived on.
-      location.reload();
-    });
-    splash.appendChild(button);
-  }
-
   // Eight seconds, then twelve. `initAuth()` bounds its own /auth/status
   // probe at 8s, so a boot still on screen at that point has already used
   // up the one wait the app plans for: the reader has been looking at a
@@ -171,7 +218,7 @@
   setTimeout(function () {
     var splash = document.getElementById("boot-splash");
     if (!splash || splash.classList.contains("boot-splash-leaving")) return;
-    say("Still loading. Give it a moment, or reload.");
+    say("Still loading. Give it a moment, or try again.");
     offerReload(splash);
   }, 8000);
 

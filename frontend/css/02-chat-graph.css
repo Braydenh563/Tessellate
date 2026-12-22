@@ -1723,6 +1723,35 @@ kbd {
   font-size: var(--text-base);
   font-family: inherit;
 }
+/* A setting's own shortcut beside its name: the key chip again, quieter, and a button to the row that changes it
+   (`paintKeys`, settings-wiring.js). It takes no height of its own, so a row with one is as tall as a row without. */
+button.ghost.setting-keys {
+  position: relative;
+  flex: none;
+  --settings-control-h: 1.5rem;
+  min-height: 1.5rem;
+  margin-block: calc(-1 * var(--space-1));
+  padding: 0 var(--space-2);
+  border: 1px solid var(--control-edge);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: normal;
+  white-space: nowrap;
+}
+/* A name too long for a phone's row wraps: the keys go under it, not beside the gap its last line leaves. */
+@media (max-width: 599.98px) {
+  .setting-hint-row:has(> .setting-keys) {
+    flex-wrap: wrap;
+  }
+}
+button.ghost.setting-keys:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  color: var(--ink);
+}
 .shortcut-list {
   list-style: none;
   padding: 0;

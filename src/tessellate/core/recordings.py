@@ -19,7 +19,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps, transcript
+from tessellate.core import deps, file_drop, transcript
 from tessellate.core.database import INCLUDE_BINNED, Recording, utcnow
 
 #: A meeting or a lecture, several hours of opus; the voice route's ceiling.
@@ -203,7 +203,7 @@ def recover_stale(session: Session) -> list[Recording]:
             row.recovered = True
         else:
             # Nothing was ever written: there is nothing to recover.
-            path_of(row).unlink(missing_ok=True)
+            file_drop.after_commit(session, path_of(row))
             session.delete(row)
     if rows:
         session.commit()
@@ -233,8 +233,8 @@ def binned(session: Session) -> list[Recording]:
 
 
 def purge(session: Session, recording: Recording) -> None:
-    """Delete a recording and its audio for good. Does not commit."""
-    path_of(recording).unlink(missing_ok=True)
+    """Delete a recording and its audio (once the caller commits) for good."""
+    file_drop.after_commit(session, path_of(recording))
     session.delete(recording)
 
 

@@ -58,31 +58,11 @@
     return error instanceof TypeError;
   }
 
-  //: **Staged pictures and files are held in IndexedDB** (L-world-class-115), keyed by the item's
-  //: `client_key` (localStorage cannot hold bytes). Answers `{value}`, or null when the browser refuses.
-  function noteFilesRun(act) {
-    return new Promise((resolve) => {
-      try {
-        const open = indexedDB.open("noteOutboxFiles", 1);
-        open.onupgradeneeded = () => open.result.createObjectStore("held");
-        open.onerror = () => resolve(null);
-        open.onsuccess = () => {
-          const db = open.result;
-          const tx = db.transaction("held", "readwrite");
-          const request = act(tx.objectStore("held"));
-          tx.oncomplete = () => { db.close(); resolve({ value: request.result }); };
-          tx.onerror = tx.onabort = () => resolve(null);
-        };
-      } catch { resolve(null); }
-    });
-  }
-
-  const noteFilesPut = (key, held) => noteFilesRun((store) => store.put({ images: held.images, files: held.files }, key));
-  const noteFilesGet = (key) => noteFilesRun((store) => store.get(key));
-  const noteFilesDrop = (key) => noteFilesRun((store) => store.delete(key));
-  const noteFileForm = (file) => { const form = new FormData(); form.append("file", file); return form; };
+  //: The bytes staged pictures and files are, sealed in IndexedDB: quick-note-files.js.
   //: A staged picture is `![name](staged:key)`; with its bytes gone it is only its name.
   const stripStagedUrls = (text) => String(text || "").replace(/!\[([^[\]\n]*)\]\(staged:[^()\n]*\)/g, "[$1]");
+
+  const noteIsPrivate = (body) => body.private ?? Boolean(prefsCache?.new_notes_private);
 
   //: Hold a note for later. Answers whether it is held; with `held` ({images, files}) a promise of that.
   function noteOutboxAdd(body, held) {
@@ -95,9 +75,9 @@
       return written;
     };
     if (!held || !(held.images.length || held.files.length)) return push({});
-    return noteFilesPut(key, held).then((stored) => {
+    return quickNoteFiles.put(key, held).then((stored) => {
       if (stored && push({ blobs: true })) return true;
-      stored && noteFilesDrop(key);
+      stored && quickNoteFiles.drop(key);
       return false;
     });
   }
@@ -122,14 +102,17 @@
   //: `{ queued: true }`; a refusal (a 4xx, a 5xx) is thrown as it would be.
   //: `heldReminder` (L497): the quick note's reminder chip, kept with a held
   //: note and set once the note is in and has an id; never sent as the note.
-  async function createNoteSafely(body, { online = false, heldReminder = null } = {}) {
+  //: `held` ({images, files}): the pictures the words name by a staged address, sent first, and the files that wait
+  //: for the note's id; kept with the note when the server is gone.
+  async function createNoteSafely(body, { online = false, heldReminder = null, held = null } = {}) {
     const payload = { defer_filing: true, inline_tags: true, ...body };
     payload.client_key = payload.client_key || newNoteClientKey();
     try {
-      return { saved: await apiJson("/entries", { method: "POST", body: JSON.stringify(payload) }) };
+      const urls = held?.images.length ? await quickNoteFiles.upload(held.images, noteIsPrivate(payload)) : {};
+      return { saved: await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...payload, content: rewriteStagedUrls(payload.content, urls) }) }) };
     } catch (error) {
       //: `online`: the caller needs the new note's id (files to attach), so it is never held for later.
-      if (online || !noteServerGone(error) || !noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload)) throw error;
+      if (online || !noteServerGone(error) || !(await noteOutboxAdd(heldReminder ? { ...payload, held_reminder: heldReminder } : payload, held))) throw error;
       return { queued: true };
     }
   }
@@ -153,6 +136,7 @@
       for (const item of noteOutbox()) {
         const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, ...payload } = item;
         let files = [];
+        let bytes = null;
         try {
           if (editId) {
             const { client_key: _key, ...edit } = payload;
@@ -164,16 +148,16 @@
           }
           if (hasFiles) {
             //: Pictures first, for their real urls; the files attach once the note has an id.
-            const bytes = (await noteFilesGet(item.client_key))?.value || {};
-            files = bytes.files || [];
-            const urls = {};
-            for (const image of bytes.images || []) urls[image.key] = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: noteFileForm(image.file), silent: true })).url;
+            bytes = await quickNoteFiles.get(item.client_key);
+            if (!bytes) break; // sealed, and the key is not here yet
+            files = bytes.files;
+            const urls = await quickNoteFiles.upload(bytes.images, noteIsPrivate(payload));
             payload.content = stripStagedUrls(rewriteStagedUrls(payload.content, urls));
           }
           const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload), silent: true });
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
-          hasFiles && (await noteFilesDrop(item.client_key));
-          for (const file of files) await api.upload(`/entries/${saved.id}/files`, noteFileForm(file)).catch((error) => toast(`${file.name}: ${error.message}`, true));
+          hasFiles && (await quickNoteFiles.drop(item.client_key));
+          if (files.length) await uploadStagedFiles(saved.id, files); // `/files`, each offered again if it fails
           sent += 1;
           pushEntryCreateUndo(saved, "Saved a note kept on this device");
           if (heldReminder) {
@@ -187,8 +171,9 @@
           //: would be refused forever, so the words go back where they can be
           //: fixed, Capture's box, after anything already in it.
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
-          hasFiles && noteFilesDrop(item.client_key);
-          returnNoteToCapture(stripStagedUrls(payload.content), error.message);
+          hasFiles && quickNoteFiles.drop(item.client_key);
+          returnNoteToCapture(bytes ? item.content : stripStagedUrls(payload.content), error.message);
+          if (bytes) quickNoteFiles.toCaptureAgain(bytes);
         }
       }
       if (sent) {
@@ -418,7 +403,8 @@
   async function saveQuickNote() {
     if (quickNoteSaving) return;
     const sent = quickNoteBox().value;
-    const content = sent.trim();
+    const staged = quickNoteFiles.sending();
+    const content = [sent.trim(), staged.lines].filter(Boolean).join("\n\n") || staged.names; // a note of files alone is named by them
     if (!content) {
       quickNoteStatus("Write something first, then save.", true);
       return;
@@ -430,7 +416,8 @@
     try {
       const slots = await quickAddSlots(quickNoteBox());
       const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), recurring: slots.recurring || "none" } : null;
-      const result = await createNoteSafely({ content, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder });
+      const result = await createNoteSafely({ content, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder, held: staged.held });
+      quickNoteFiles.remove(staged.items);
       const now = quickNoteBox().value;
       const left = now.startsWith(sent) ? now.slice(sent.length).trimStart() : now;
       clearQuickNote(left);
@@ -443,6 +430,7 @@
         return;
       }
       const saved = result.saved;
+      if (staged.held.files.length) uploadStagedFiles(saved.id, staged.held.files);
       announceSavedNote(saved, slots?.due ? await quickNoteReminder(saved.id, slots) : slots?.ask ? ` No reminder was set. ${slots.ask}` : "");
     } catch (error) {
       //: Refused or failed and not held: the words stay in the box and in storage, the reason under them.
@@ -474,11 +462,14 @@
     const text = quickNoteBox().value;
     $("quick-note").close();
     startNewNote();
-    if (!text.trim()) return;
     const box = $("entry-content");
-    box.value = box.value.trim() ? `${box.value}\n\n${text}` : text;
-    box.dispatchEvent(new Event("input", { bubbles: true }));
-    clearQuickNote();
+    if (text.trim()) {
+      box.value = box.value.trim() ? `${box.value}\n\n${text}` : text;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      clearQuickNote();
+    }
+    box.setSelectionRange(box.value.length, box.value.length);
+    quickNoteFiles.toCapture();
   }
 
   // --- A pasted link, offered as the page -------------------------------------

@@ -183,7 +183,9 @@ async function renderLibraryBoardsGallery() {
   const listed = await (early && Date.now() - early.at < 5000
     ? early.list
     : apiPagedList("/whiteboard/boards", 200, { silent: true }).catch(() => null));
-  if (!had) clearSkeletons(grid);
+  //: Always, not only when this call drew them: the sub-tab's press draws its own, and with no boards the early
+  //: return below left those four on screen for good beside "No boards yet" (owner, 2026-12-22).
+  clearSkeletons(grid);
   //: The board made a moment ago is part of what is drawn (see below).
   const text = listed ? JSON.stringify(listed) + (window.wbLastCreatedBoard?.id ?? "") : "";
   if (had && listed && text === libraryBoardsLastText) return;
