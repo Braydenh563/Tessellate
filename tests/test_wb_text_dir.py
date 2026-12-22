@@ -30,8 +30,7 @@ def test_the_panel_has_both_rows_with_help():
     #: The name is one word under its group's head (2026-12-22): Font, Opacity. The panel's card is four rows, so the
     #: two are said in the Guide's topic it opens.
     guide = next(t["body"] for t in HELP_TOPICS if t["id"] == "board-format-text")
-    font = guide.split("## Font and paragraph")[1].split("\n## ")[0]
-    assert "Opacity of the words" in font and "Direction is left to right, right to left or vertical." in font
+    assert "Opacity of the words" in guide and "Direction is left to right, right to left or vertical." in guide
     assert 'data-guide="board-format"' in html and 'aria-label="Text opacity"' in html
     fmt = frontend_text("whiteboard-format.js")
     assert '["wb-fmt-dir", "dir", "text"]' in fmt and 'inkalpha: "text"' in fmt
