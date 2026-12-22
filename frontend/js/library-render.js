@@ -297,59 +297,13 @@ function libraryActions(item) {
   }
   if (libraryIsDoc(item.kind)) {
     return [...libraryActions.retake(item),
-      makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-        const next = await promptDialog("Rename this document", item.title, { required: true });
-        if (!next) return;
-        await renameDocumentWithUndo(item, next).catch((e) => toast(e.message, true));
-        reload();
-      }),
-      makeMenuItem(`ph:download-simple Download .${item.kind === "diagram" ? "mmd" : "md"}`, item.kind === "diagram" ? "Save a copy as a Mermaid file" : "Save a copy as a markdown file", () => {
-        downloadFromApi(`/documents/${item.id}/export.md`, item.kind === "diagram" ? "document.mmd" : "document.md");
-      }),
+      ...libraryNewDocument.actions(item, reload),
       //: A diagram's picture (DOCUMENTS_PLAN 22, R10): drawn in the frame on the press, by the lazy export file.
       ...(item.kind === "diagram" ? [["ph:file-svg Save as SVG", "svg"], ["ph:file-png Save as PNG", "png"], ["ph:image Copy as picture", "picture"]].map(([label, how]) =>
         makeMenuItem(label, "", async () => {
           //: diagram-embed.js hangs itself on `diagramModel` (documents-mermaid.js, the library bundle), so that bundle comes first; opened from the Library on a fresh boot it is not there yet.
           if ((await ensureModule("library")) && (await ensureModule("diagramEmbed"))) diagramModel.embed.outDoc(item.id, how);
         })) : []),
-      //: The shared "act on this" rows (INBOX 393): every object can be taken
-      //: to the chat that answers about it.
-      makeMenuItem("ph:graph Show in graph", "Open the graph centred on this document", () =>
-        showNoteInGraph(item.id, { document: true })
-      ),
-      makeMenuItem("ph:chat-circle Ask Atlas about this", "Start a chat about this document", () =>
-        askAtlasAboutThing("document", item.title)
-      ),
-      //: The rest of the "act on this" vocabulary (WORLD_CLASS_PLAN 1.3,
-      //: row 15): a reminder can point at a document.
-      makeMenuItem("ph:alarm Remind me", "Set a reminder about this document", () =>
-        remindAbout({ title: item.title, documentId: item.id })
-      ),
-      //: A document is joined to a note by attaching it (`POST /documents/{id}/notes`).
-      //: Inline, not a named function: the shared scope is on a ratchet (7406 names).
-      makeMenuItem("ph:link Link to…", "Attach a note to this document", async () => {
-        const other = await pickEntryDialog("Link to which note?");
-        if (!other) return;
-        try {
-          await apiJson(`/documents/${item.id}/notes`, { method: "POST", body: JSON.stringify({ entry_id: other.id }) });
-        } catch (error) {
-          toast(error.message, true);
-          return;
-        }
-        pushRoutePairUndo("Linked a note to a document", [`/documents/${item.id}/notes/${other.id}`, "DELETE"], [`/documents/${item.id}/notes`, "POST", { entry_id: other.id }]);
-        toast(voiceLine("done", "Linked"));
-      }),
-      makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
-        await archiveDocumentWithUndo(item).catch((e) => toast(e.message, true));
-        reload();
-      }),
-      makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
-        //: The same helper the Documents tab's own two delete buttons use
-        //: (`documents.js`), so all three doors offer the same Undo rather
-        //: than one of them being permanent because it was written later.
-        await deleteDocumentWithUndo(item).catch((e) => toast(e.message, true));
-        reload();
-      }),
     ];
   }
   if (item.kind === "archived") {

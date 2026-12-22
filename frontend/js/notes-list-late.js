@@ -326,19 +326,29 @@ function renderNoteInline(element, text, terms) {
     const label = wikiLinkLabel(name);
     link.textContent = label;
     link.title = mapTarget?.kind === "person" ? `Open ${label}` : `Go to the note starting "${label}"`;
-    link.addEventListener("click", (event) => {
+    const follow = (event) => {
       event.stopPropagation();
       const target = resolveWikiTarget(name);
-      if (target && target.kind === "note") flashEntry(target.entry.id);
+      //: Ctrl+click and middle-click open it in a window of its own, to read two side by side (L-general-4638).
+      const address = target?.kind === "note" ? `#/notes/${target.entry.id}` : target?.kind === "document" ? `#/docs/${target.doc.id}` : "";
+      if (address && (event.ctrlKey || event.metaKey || event.button === 1)) {
+        event.preventDefault();
+        window.open(location.pathname + address, "_blank", "noopener");
+        return;
+      }
+      if (event.button) return;
+      if (target && target.kind === "note") flashEntry(target.entry.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target && target.kind === "board") openWhiteboardBoard(target.entry.id);
-      else if (target && target.kind === "document") openDocument(target.doc.id);
+      else if (target && target.kind === "document") openDocument(target.doc.id).then(() => target.heading && wikiLinks.showHeading(target));
       else if (target) openMention(name);
       // Nothing by that name yet, offer to make it rather than dead-ending.
       // A link you typed on purpose is the clearest possible statement that
       // the thing should exist; making the user go and create it by hand, then
       // come back, is the friction this removes.
       else offerToCreateWikiTarget(name);
-    });
+    };
+    link.addEventListener("click", follow);
+    link.addEventListener("auxclick", follow);
     element.appendChild(link);
     //: A link to nothing says so and offers the note (audit 1029 N22).
     if (!mapTarget) appendMissingLinkChip(element, name);

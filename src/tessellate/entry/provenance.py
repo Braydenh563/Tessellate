@@ -131,7 +131,8 @@ def source_kind(
             return "file", f"Imported from {APP_LABELS[app]}"
         if path.startswith(SEALED_PATH):
             return "file", "Imported from a file"
-        name = path.rsplit("/", 1)[-1]
+        #: "dropped:<name>" is a file dropped on the page: its own name is what it came from.
+        name = path.removeprefix("dropped:").rsplit("/", 1)[-1]
         suffix = name.rsplit(".", 1)[-1].lower() if "." in name else ""
         if name == "document":
             return "document", "Extracted from a document"

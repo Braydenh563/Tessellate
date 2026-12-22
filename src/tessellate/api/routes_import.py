@@ -298,7 +298,9 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         if source == "memorymap":
             written = export_folder.write(session, read, deps.get_config().uploads_dir, progress)
         else:
-            written = app_import.write(session, source, read.notes, progress, deps.get_config().uploads_dir)
+            written = app_import.write(
+                session, source, read.notes, progress, deps.get_config().uploads_dir, "dropped" if label == DROPPED_LABEL else ""
+            )
         made = written.pop("entries")
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept

@@ -124,26 +124,7 @@ libraryDocsScroll.item = function (doc) {
             getUrl: () => `/documents/${full.id}/export.md`,
           }], 0);
         }),
-        makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-          const next = await promptDialog("Rename this document", doc.title || "", { required: true });
-          if (!next) return;
-          await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
-          renderLibraryDocuments();
-        }),
-        ...filedLine.menu("document", doc.id, renderLibraryDocuments),
-        ...(window.docSubpagesPiece?.menuItems(doc) || []),
-        makeMenuItem("ph:download-simple Download .md", "Save a copy as a markdown file", () => {
-          downloadFromApi(`/documents/${doc.id}/export.md`, "document.md");
-        }),
-        makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
-          //: The fourth and last door onto the same delete. All four now go
-          //: through `deleteDocumentWithUndo`, a delete that is recoverable
-          //: from one menu and permanent from another is worse than one that
-          //: is permanent everywhere, because it teaches a rule that is false.
-          await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
-          libraryDocsSelection.delete(doc.id);
-          renderLibraryDocuments();
-        }),
+        ...libraryNewDocument.actions(doc, () => { libraryDocsSelection.delete(doc.id); return renderLibraryDocuments(); }),
     ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
@@ -313,10 +294,6 @@ onSurface("library", () => {
   $("library-docs-bulk-delete")?.addEventListener("click", async () => {
     const ids = [...libraryDocsSelection];
     if (!ids.length) return;
-    const ok = await confirmDialog(
-      `Delete ${nounCount(ids.length, "document")}?\n\n${GO_TO_BIN.promise(ids.length)}`
-    );
-    if (!ok) return;
     let deleted = 0;
     const gone = [];
     for (const id of ids) {
@@ -340,7 +317,7 @@ onSurface("library", () => {
     }
     libraryDocsSelection.clear();
     const failed = ids.length - deleted;
-    if (failed) toast(`${nounCount(failed, "document")} couldn't be deleted.`, true, { action: ["Reload the list", renderLibraryDocuments] });
+    if (failed) toast(`${nounCount(failed, "document")} couldn't be moved to the bin.`, true, { action: ["Reload the list", renderLibraryDocuments] });
     renderLibraryDocuments();
   });
 });

@@ -9,9 +9,7 @@ from tests._app_js import frontend_text
 def test_boards_and_documents_say_move_to_bin_and_ask_nothing():
     for name, what in (
         ("boards-gallery.js", "board"),
-        ("documents-surface.js", "document"),
-        ("library-docs-images.js", "document"),
-        ("library-render.js", "document"),
+        ("documents-actions.js", "document"),  # the one list all four document menus draw from
     ):
         js = frontend_text(name)
         assert f'makeMenuItem("ph:trash Move to bin", "Move this {what} to the bin"' in js, name

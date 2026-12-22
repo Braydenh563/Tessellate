@@ -209,7 +209,7 @@ OWN_KEYS = {
     "js/documents-code-run.js": ("Ctrl+J", "the handler itself"),
     "js/documents-codekit.js": ("Ctrl+Z", "CodeMirror's history"),
     "js/documents-commands.js": (
-        "Ctrl+S Ctrl+F Ctrl+/ Ctrl+K Ctrl+Shift+V Ctrl+Shift+K Ctrl+D Ctrl+J Ctrl+Shift+Y Ctrl+Shift+D Ctrl+Shift+P",
+        "Ctrl+S Ctrl+F Ctrl+/ Ctrl+K Ctrl+Shift+K Ctrl+D Ctrl+J Ctrl+Shift+Y Ctrl+Shift+D Ctrl+Shift+P",
         "the editor's command table",
     ),
     "js/documents-comments.js": ("Ctrl+Z", "CodeMirror's history"),
@@ -220,9 +220,9 @@ OWN_KEYS = {
     "js/settings-wiring.js": (" ".join(CHORDS), "DEFAULT_SHORTCUTS itself"),
     "js/sketch-pad.js": ("Ctrl+Z Ctrl+Shift+Z", "the sketch pad's own history"),
     "js/translate.js": ("Ctrl+Z", "the text field's own undo"),
-    "js/whiteboard-commands.js": ("Ctrl+Shift+V Ctrl+D Ctrl+F Ctrl+Shift+G Ctrl+Shift+L Ctrl+Shift+P", "WB_COMMANDS, the board's own keys"),
+    "js/whiteboard-commands.js": ("Ctrl+D Ctrl+F Ctrl+Shift+G Ctrl+Shift+L Ctrl+Shift+P", "WB_COMMANDS, the board's own keys"),
     "js/whiteboard-keys.js": ("Ctrl+Shift+L", "a board gesture"),
-    "js/whiteboard-pointer.js": ("Ctrl+Shift+V Ctrl+Shift+L", "a board gesture"),
+    "js/whiteboard-pointer.js": ("Ctrl+Shift+L", "a board gesture"),
 }
 
 

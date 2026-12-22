@@ -753,35 +753,10 @@
         openDocument(doc.id);
       });
 
-      const menu = kebabMenu(
-        [
-          makeMenuItem("ph:pencil-simple Rename", "Rename this document", async () => {
-            const next = await promptDialog("Rename this document", doc.title || "", { required: true });
-            if (!next || next === doc.title) return;
-            await renameDocumentWithUndo(doc, next).catch((e) => toast(e.message, true));
-          }),
-          //: INBOX 904 B17: the model names it when one runs, else the document's
-          //: own words do; renamed through Rename's undoable path.
-          makeMenuItem("ph:sparkle Suggest a name", "A name from what the document says", async () => {
-            const got = await apiJson(`/documents/${doc.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-            if (got?.title === doc.title) toast("No better name found, so it keeps this one.");
-            else if (got?.title) await renameDocumentWithUndo(doc, got.title).catch((e) => toast(e.message, true));
-          }),
-          makeMenuItem("ph:copy Duplicate", "Make a copy of this document beside it", () => lazyScript("/js/documents-subpages.js").then(() => docSubpagesPiece.duplicate(doc))),
-          appLinkMenuItem("document", doc.id),
-          // Not destructive, so not grouped with Delete below, same
-          // "keep it, but out of the way" action the Notes tab already has
-          // for entries (BACKLOG §30b's named remaining scope: chats and
-          // documents). Reachable again from the Library's Shelved filter.
-          makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
-            await archiveDocumentWithUndo(doc).catch((e) => toast(e.message, true));
-          }),
-          makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
-            await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
-            loadDocuments(currentDoc?.id);
-          }),
-        ],
-        `Actions for "${doc.title || "Untitled"}"`, { vertical: true });
+      //: Filled on its first press: eight full menus cost a redraw 20 to 34 ms (lag log 2026-12-13).
+      const label = `Actions for "${doc.title || "Untitled"}"`;
+      const menu = kebabMenu(null, label, { vertical: true });
+      menu.firstElementChild.addEventListener("click", () => kebabMenu.fill(menu, libraryNewDocument.actions(doc, () => loadDocuments(currentDoc?.id)), label).press(), { once: true });
       menu.classList.add("doc-item-menu");
       menu.addEventListener("click", (event) => event.stopPropagation());
       li.append(button, menu);

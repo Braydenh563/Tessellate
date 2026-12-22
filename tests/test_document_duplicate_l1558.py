@@ -10,16 +10,19 @@ from pathlib import Path
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 PIECE = (JS / "documents-subpages.js").read_text(encoding="utf-8")
 SURFACE = (JS / "documents-surface.js").read_text(encoding="utf-8")
+ACTIONS = (JS / "documents-actions.js").read_text(encoding="utf-8")
 
 
 def test_the_library_rows_offer_duplicate_first():
-    rows = PIECE[PIECE.index("function menuItems(doc)") :][:400]
-    assert rows.index('"ph:copy Duplicate"') < rows.index('"ph:file-plus New sub-page"')
+    rows = ACTIONS[ACTIONS.index("libraryNewDocument.actions =") :]
+    assert rows.index("ph:copy Duplicate") < rows.index("ph:file-plus New sub-page")
 
 
 def test_the_documents_list_uses_the_same_function():
-    assert "docSubpagesPiece.duplicate(doc)" in SURFACE
-    assert "duplicate }" in PIECE[PIECE.index("docSubpagesPiece: {") :][:120]
+    #: One list since L-general-4608: the editor's list takes its rows from `documents-actions.js`, which calls the piece.
+    assert "libraryNewDocument.actions(doc" in SURFACE
+    assert 'sub("duplicate")' in ACTIONS
+    assert "duplicate, newSubpage" in PIECE[PIECE.index("docSubpagesPiece: {") :][:120]
 
 
 def test_the_copy_keeps_text_kind_and_place_and_is_undoable():

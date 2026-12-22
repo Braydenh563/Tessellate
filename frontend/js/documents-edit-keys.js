@@ -97,6 +97,13 @@
     }
     return 1;
   }
+  //: Only the document's own box is the document's edit: Tab in a note made an
+  //: empty "Untitled document" (L-general-4600).
+  function docEdited(box) {
+    if (box.isDocument === false) return;
+    markDocDirty();
+    renderDocGutter();
+  }
   function docCanOutdent(box) {
     if (!box) return false;
     if (box.selectionEnd > box.selectionStart) return true;
@@ -141,8 +148,7 @@
       const moved = next.length - leading.length + number.length - digits.length;
       const at = Math.max(start + next.length, caret + moved);
       box.setSelectionRange(at, at);
-      markDocDirty();
-      renderDocGutter();
+      docEdited(box);
       return;
     }
 
@@ -160,8 +166,7 @@
       //: so every Tab in the editor since the engine landed put the next
       //: keystroke on the wrong side of the indent it had just made.
       box.setSelectionRange(at + unit.length, at + unit.length);
-      markDocDirty();
-      renderDocGutter();
+      docEdited(box);
       return;
     }
 
@@ -190,8 +195,7 @@
       const at = Math.min(Math.max(start, caretWas + moved), start + joined.length);
       box.setSelectionRange(at, at);
     }
-    markDocDirty();
-    renderDocGutter();
+    docEdited(box);
   }
   function toggleDocComment(box) {
     if (docCodeCommentAtCaret(box)) return;
@@ -241,8 +245,7 @@
       // right: there is no sensible thing to insert.
       return;
     }
-    markDocDirty();
-    renderDocGutter();
+    docEdited(box);
   }
   //: **A code document comments by the language at the caret** (INBOX 402),
   //: as VS Code does: one HTML file is three languages, so a line inside its
@@ -285,8 +288,8 @@
     if (!edits || !edits.length) return false;
     const surface = context.surface;
     docUndoBreak();
-    if (docCmView && surface.kind === "codemirror") {
-      docCmView.dispatch({
+    if (surface.kind === "codemirror") {
+      surface.view.dispatch({
         changes: edits.map((edit) => ({ from: edit.from, to: edit.to, insert: edit.insert })),
         scrollIntoView: true,
         annotations: docCmIsolate(),
@@ -294,7 +297,7 @@
       return true;
     }
     surface.value = docTableApplyEdits(surface.text, edits);
-    finishMarkdownEdit(surface, "doc-content");
+    finishMarkdownEdit(surface, surface.isDocument === false ? surface.id : "doc-content");
     return true;
   }
   //: Run an operation and put the caret in a named cell, with that cell's text

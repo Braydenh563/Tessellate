@@ -370,7 +370,9 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     return { ...docTemplateChoice, fileType: ext, docTitle: docCodeTitle(ext, docs.map((d) => d.title)) };
   }
   //: The blank file's language, under the list: made once, shown while that row is chosen.
-  function docCodeLanguageRow() {
+  async function docCodeLanguageRow() {
+    //: The first "New code file" after a load drew an empty list (L-general-4643).
+    if (!docFileTypes.length) await loadDocFileTypes();
     if (!$("doc-template-lang")) {
       const row = document.createElement("div");
       row.id = "doc-template-lang-row";
@@ -446,6 +448,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     syncDocFileType({ prose: false });
     docDirty = false;
     renderDocList();
+    scheduleDocFacts(); //: the last file's line and column stayed on the blank page (L-general-4664)
     $("doc-title").focus();
   }
   async function createDocument(template = null) {
@@ -615,6 +618,7 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       docTypeState.pending = null;
       currentDoc = doc;
       docsMadeThisSession.add(doc.id);
+      if (typeof docSyncFormatShow === "function") docSyncFormatShow(); //: a page started from "+" had no Formatting button (L-general-4606)
       docs.unshift({ ...doc });
       //: The blank page's own entry takes the address the document now has, so a reload finds it.
       if (tabHistory.stack[tabHistory.index]?.tab === "documents") recordTabVisit("documents", `doc:${doc.id}`, doc.title, { refine: true });
