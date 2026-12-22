@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32610, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4966, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -10423,10 +10423,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `emailSupportReport` | frontend/js/status-panels.js:10 |
-| `openModelOffer` | frontend/js/status-panels.js:185 |
+| `openModelOffer` | frontend/js/status-panels.js:187 |
 | `openUndoHistoryMenu` | frontend/js/status-panels.js:44 |
-| `popoverHead` | frontend/js/status-panels.js:221 |
-| `renderBackendPicker` | frontend/js/status-panels.js:150 |
+| `popoverHead` | frontend/js/status-panels.js:223 |
+| `renderBackendPicker` | frontend/js/status-panels.js:152 |
 | `renderSearchEngineHealth` | frontend/js/status-panels.js:86 |
 
 ### frontend/js/status-quick.js (2)
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32610)
+## Tests (32612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44038,6 +44038,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_search_boxes_debounce_l_general_512.py | 3 |
 | tests/test_search_code_terms_296.py | 9 |
 | tests/test_search_engine.py | 57 |
+| tests/test_search_engine_line_waits.py | 2 |
 | tests/test_search_engine_spec.py | 5 |
 | tests/test_search_every_kind.py | 13 |
 | tests/test_search_explain_meaning.py | 4 |

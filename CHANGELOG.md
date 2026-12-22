@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, Search and index: the engine line no longer turns a ring while the model download waits to be allowed; nothing was loading.
 - Desktop companion: a cancelled drag lets go of the window; it followed the bare pointer afterwards.
 - Help and search: "Make a note private" opens the note menu's Manage group and rings the row; it opened the menu and stopped there.
 - Shortcuts: `/` from another page, New chat, Ask Atlas about a note or a selection, Translate and Remind me wait for the page before focusing on it; `/` left the search box unfocused, so typing went nowhere.

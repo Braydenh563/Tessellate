@@ -107,7 +107,9 @@ function renderSearchEngineHealth(status) {
   } else if (status.embedding_backend !== "ollama" && status.builtin_embedding_installing) {
     state = "installing, search uses keywords until it is done";
   } else if (status.semantic_off) {
+    //: A choice not made yet, so no amber and no ring: nothing is on its way.
     state = "off until you allow the download (Settings, Search and index)";
+    cls = "";
   } else if (status.embedding_backend !== "ollama" && status.builtin_embedding_installed === false) {
     //: "not ready" read as "wait", when nothing was coming (INBOX 431 (3)).
     state = "not installed, search uses keywords (install it under Packages)";
@@ -144,7 +146,7 @@ function renderSearchEngineHealth(status) {
   //: A waiting state carries the ring beside its words, never the amber alone (L-ui-modernisation-1373).
   if (cls === "busy") setLabel(el, `ph:spin ${line}`);
   else el.textContent = line;
-  el.className = `status ${cls}`;
+  el.className = cls ? `status ${cls}` : "status";
 }
 
 function renderBackendPicker(status) {
