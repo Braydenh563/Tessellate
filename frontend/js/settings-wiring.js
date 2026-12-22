@@ -551,6 +551,16 @@ function notebookLocked() {
 const typingBurst = { at: 0, closedAt: 0 };
 //: A field that closes ends a spell too: no single key is a command for 300 ms after (L-ui-modernisation-349).
 document.addEventListener("focusout", (e) => (typingBurst.closedAt = inEditable(e.target) ? performance.now() : typingBurst.closedAt), true);
+//: The second key of the "t" chord: go to its tab or run its act, true when there is one. Leaving means leaving whatever is
+//: over the page too (`t` then `s` from the palette ends with Settings open, not both stacked). type-focus.js asks it as well.
+typingBurst.jump = (key) => {
+  const tab = TAB_JUMP_KEYS[key];
+  const action = CHORD_ACTIONS[key];
+  if (!tab && !action) return false;
+  closeOverlaysForChord();
+  tab ? switchTab(tab) : action.run();
+  return true;
+};
 //: Which chords a press passes over once an editor already answered; split from the keydown handler.
 typingBurst.skips = (id, e) => {
   //: INBOX 321: on an open board the same chord duplicates the selection.
@@ -567,6 +577,17 @@ typingBurst.skips = (id, e) => {
   if (id === "newChat" && e.defaultPrevented) return true;
   return false;
 };
+
+//: **Ctrl+R and F5 reload in the desktop window** (owner, 2026-12-22: "no ctrl r to refresh??"). pywebview turns the web
+//: view's own keys off, so nothing answered them; a browser still does it itself. On `window`, after every `document`
+//: listener, so a board's Turn 90 degrees, the debugger and a rebound chord keep the key; `beforeunload` guards unsaved work.
+window.addEventListener("keydown", (e) => {
+  if (!window.pywebview || e.defaultPrevented || e.repeat || e.shiftKey || e.altKey) return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl ? e.key.toLowerCase() !== "r" : e.key !== "F5") return;
+  e.preventDefault();
+  location.reload();
+});
 
 document.addEventListener("keydown", (e) => {
   // **Before anything else.** A locked notebook answers no shortcut. Typing is
@@ -772,24 +793,9 @@ document.addEventListener("keydown", (e) => {
     }
     if (tabJumpArmedAt) {
       tabJumpArmedAt = 0;
-      const usable = !e.ctrlKey && !e.metaKey && !e.altKey;
-      const target = usable ? TAB_JUMP_KEYS[e.key] : undefined;
-      const action = usable ? CHORD_ACTIONS[e.key] : undefined;
       hideChordGuide();
-      if (target) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && typingBurst.jump(e.key)) {
         e.preventDefault();
-        //: Leaving for another tab means leaving whatever is over it, or the
-        //: jump lands behind a modal that is still taking the keyboard.
-        closeOverlaysForChord();
-        switchTab(target);
-        return;
-      }
-      if (action) {
-        e.preventDefault();
-        //: Same for an action: `m` then `s` from inside the palette should
-        //: end with Settings open, not with both stacked.
-        closeOverlaysForChord();
-        action.run();
         return;
       }
       // Not a recognised second key, fall through and let this keypress do

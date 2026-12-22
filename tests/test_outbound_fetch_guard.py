@@ -83,6 +83,8 @@ REACHES_THE_NETWORK = {
     # Configured: the captions helper the app starts itself (INBOX 1777): a
     # health check over 127.0.0.1 at the port its own child process printed.
     "ai/captions_process.py": "configured",
+    # Configured: the engine the app starts itself on 127.0.0.1; only its own child's /health is asked.
+    "ai/llama_server.py": "configured",
     # The other computer the person paired: the address they typed in Settings, on their own network, and from
     # the second press on only to the certificate they checked (sync_link.pair).
     "entry/sync_link.py": "configured",

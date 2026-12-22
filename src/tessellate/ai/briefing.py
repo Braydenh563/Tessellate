@@ -109,8 +109,14 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     return out or ["Nothing is due and no notes changed."]
 
 
-#: A bare request in Chat ("brief me", "give me a briefing", "my morning briefing"); "brief me on X" is a summary of X.
-_ASKED = re.compile(r"^(?:(?:hey |ok |okay )?(?:please )?(?:can|could) you |please )?(?:brief me|(?:give|show|write|do) me (?:a|my|the) (?:(?:quick|morning|daily) )*(?:briefing|brief)|(?:a|my|the)? ?(?:(?:quick|morning|daily) )*briefing)(?: please| now| today)?$")
+#: A bare request in Chat ("brief me", "give me a briefing", "my morning briefing", "daily brief"); "brief me on X" is a summary of X.
+_ASKED = re.compile(
+    r"^(?:(?:hey |ok |okay )?(?:please )?(?:can|could) you |please )?"
+    r"(?:brief me(?: on (?:today|(?:my|the) day))?"
+    r"|(?:give|show|write|do) me (?:a|my|the) (?:(?:quick|morning|daily) )*(?:briefing|brief)"
+    r"|(?:(?:a|my|the) )?(?:(?:quick|morning|daily) )*briefing|(?:(?:a|my|the) )?(?:(?:quick|morning|daily) )+brief)"
+    r"(?: please| now| today)?$"
+)
 
 
 def asked(message: str) -> bool:

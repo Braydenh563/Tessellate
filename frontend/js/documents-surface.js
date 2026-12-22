@@ -839,11 +839,11 @@
     //: the one it just made race, and the fetch that landed last won, leaving
     //: a person typing into an old document they took for the new one.
     const seq = ++docOpenSeq;
+    //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
+    docBlockBarClose();
     //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
     const get = () => apiJson(`/documents/${id}`).catch(() => null);
     const early = docDirty || docSaveQueue.inFlight ? null : get(); //: not while a save is in flight: stale text, then a false 409 (L-documents-2121)
-    //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
-    docBlockBarClose();
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
     docRememberPositionNow();
