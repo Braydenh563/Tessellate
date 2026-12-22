@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Packages: Install pressed while another is installing waits its turn (it was answered "Another install is already running." and forgotten).
 - Code: with Ruff installed, Format lays out a Python file or selected lines (it only trimmed line ends); without it, the message offers the package.
 - Code on a phone: the "Python runner" notice in the status bar is whole; the line count steps aside for it.
 - Code run: a run stopped by its time limit says the limit you set and how long it ran, and Activity's tab counts are right from every tab ("Running 0" sat beside "1 running").

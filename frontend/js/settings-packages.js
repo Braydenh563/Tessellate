@@ -510,7 +510,7 @@
       busy.append(text, bar);
       actions.appendChild(busy);
     } else if (extra.queued) {
-      //: Waiting its turn in a bulk action: said beside the name, with no
+      //: Waiting its turn (a bulk action, or pressed during an install): said beside the name, with no
       //: button, since one would only be refused.
       title.appendChild(chip("ph:hourglass-medium Waiting", "item-label"));
     } else if (packagesHere(extra)) {
@@ -523,8 +523,7 @@
       title.appendChild(extra.no_build ? chip("ph:prohibit Not for this computer", "item-label extras-soon") : chip("ph:hourglass Not ready yet", "item-label extras-soon"));
     } else {
       const install = smallButton("ph:download-simple Install", `Install ${extra.label}`, () => packagesInstallOne(extra));
-      install.disabled = Boolean(body.running);
-      if (body.running) install.title = "Wait for the install in hand to finish.";
+      if (body.running) install.title = "Waits its turn after the install in hand.";
       actions.appendChild(install);
     }
     head.appendChild(actions);

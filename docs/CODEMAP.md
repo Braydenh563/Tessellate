@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10664, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34211, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10667, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17168, test files 5197, tests 34212, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10664)
+## Frontend functions (10667)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4669,20 +4669,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTagLink` | frontend/js/documents-code-emmet.js:296 |
 | `docXmlAutoClose` | frontend/js/documents-code-emmet.js:325 |
 
-### frontend/js/documents-code-format.js (12)
+### frontend/js/documents-code-format.js (15)
 
 | Name | File:line |
 |---|---|
 | `docBeautifyText` | frontend/js/documents-code-format.js:39 |
 | `docFormatChanges` | frontend/js/documents-code-format.js:499 |
-| `docFormatCode` | frontend/js/documents-code-format.js:523 |
+| `docFormatCode` | frontend/js/documents-code-format.js:557 |
 | `docFormatCodeText` | frontend/js/documents-code-format.js:90 |
+| `docFormatJsonSelection` | frontend/js/documents-code-format.js:533 |
 | `docFormatJsonText` | frontend/js/documents-code-format.js:400 |
 | `docFormatMarkupText` | frontend/js/documents-code-format.js:163 |
 | `docFormatRemoteRefusal` | frontend/js/documents-code-format.js:478 |
-| `docFormatSaid` | frontend/js/documents-code-format.js:629 |
-| `docFormatTell` | frontend/js/documents-code-format.js:621 |
+| `docFormatRun` | frontend/js/documents-code-format.js:544 |
+| `docFormatSaid` | frontend/js/documents-code-format.js:635 |
+| `docFormatTell` | frontend/js/documents-code-format.js:627 |
 | `docFormatTreeRefusal` | frontend/js/documents-code-format.js:464 |
+| `docFormatWhole` | frontend/js/documents-code-format.js:523 |
 | `docLoadBeautify` | frontend/js/documents-code-format.js:20 |
 | `docYamlBlockLines` | frontend/js/documents-code-format.js:373 |
 
@@ -10230,33 +10233,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `packagesBulk` | frontend/js/settings-packages.js:732 |
-| `packagesBulkFromBar` | frontend/js/settings-packages.js:780 |
-| `packagesBundledItems` | frontend/js/settings-packages.js:622 |
+| `packagesBulk` | frontend/js/settings-packages.js:731 |
+| `packagesBulkFromBar` | frontend/js/settings-packages.js:779 |
+| `packagesBundledItems` | frontend/js/settings-packages.js:621 |
 | `packagesCan` | frontend/js/settings-packages.js:278 |
-| `packagesCheckNewer` | frontend/js/settings-packages.js:662 |
-| `packagesFetchMissing` | frontend/js/settings-packages.js:645 |
+| `packagesCheckNewer` | frontend/js/settings-packages.js:661 |
+| `packagesFetchMissing` | frontend/js/settings-packages.js:644 |
 | `packagesHere` | frontend/js/settings-packages.js:461 |
 | `packagesHereChip` | frontend/js/settings-packages.js:464 |
-| `packagesInstallOne` | frontend/js/settings-packages.js:678 |
-| `packagesInstalledItems` | frontend/js/settings-packages.js:595 |
+| `packagesInstallOne` | frontend/js/settings-packages.js:677 |
+| `packagesInstalledItems` | frontend/js/settings-packages.js:594 |
 | `packagesMore` | frontend/js/settings-packages.js:450 |
 | `packagesPaintRows` | frontend/js/settings-packages.js:205 |
 | `packagesPick` | frontend/js/settings-packages.js:431 |
 | `packagesPollAgain` | frontend/js/settings-packages.js:30 |
-| `packagesPost` | frontend/js/settings-packages.js:716 |
-| `packagesReinstallOne` | frontend/js/settings-packages.js:696 |
-| `packagesRemoveOne` | frontend/js/settings-packages.js:706 |
+| `packagesPost` | frontend/js/settings-packages.js:715 |
+| `packagesReinstallOne` | frontend/js/settings-packages.js:695 |
+| `packagesRemoveOne` | frontend/js/settings-packages.js:705 |
 | `packagesRenderBundles` | frontend/js/settings-packages.js:291 |
 | `packagesRow` | frontend/js/settings-packages.js:471 |
 | `packagesRowKey` | frontend/js/settings-packages.js:185 |
-| `packagesRowMenu` | frontend/js/settings-packages.js:590 |
+| `packagesRowMenu` | frontend/js/settings-packages.js:589 |
 | `packagesSetBar` | frontend/js/settings-packages.js:193 |
 | `packagesShowStatus` | frontend/js/settings-packages.js:246 |
 | `packagesStatusLine` | frontend/js/settings-packages.js:263 |
 | `packagesStatusRow` | frontend/js/settings-packages.js:231 |
-| `packagesSwitchBundled` | frontend/js/settings-packages.js:650 |
-| `packagesSyncBar` | frontend/js/settings-packages.js:759 |
+| `packagesSwitchBundled` | frontend/js/settings-packages.js:649 |
+| `packagesSyncBar` | frontend/js/settings-packages.js:758 |
 | `renderExtras` | frontend/js/settings-packages.js:36 |
 | `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
 | `voiceModelsWire` | frontend/js/settings-packages.js:127 |
@@ -18744,7 +18747,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17164)
+## Backend modules (17168)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25012,7 +25015,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `EmbeddingCacheBroken` | src/tessellate/ai/embeddings.py:60 |
 | `EmbeddingNeedsConsent` | src/tessellate/ai/embeddings.py:64 |
 | `EmbeddingService` | src/tessellate/ai/embeddings.py:817 |
-| `_PinnedModels` | src/tessellate/ai/embeddings.py:1486 |
+| `_PinnedModels` | src/tessellate/ai/embeddings.py:1488 |
 | `_attachment_parts` | src/tessellate/ai/embeddings.py:571 |
 | `_backfill_chunks` | src/tessellate/ai/embeddings.py:449 |
 | `_backfill_missing` | src/tessellate/ai/embeddings.py:360 |
@@ -36357,84 +36360,87 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `url_allowed` | src/tessellate/core/extra_downloads.py:189 |
 | `version_here` | src/tessellate/core/extra_downloads.py:220 |
 
-### src/tessellate/core/extras.py (74)
+### src/tessellate/core/extras.py (77)
 
 | Name | File:line |
 |---|---|
-| `BulkState` | src/tessellate/core/extras.py:544 |
-| `Bundle` | src/tessellate/core/extras.py:384 |
-| `InstallState` | src/tessellate/core/extras.py:490 |
-| `_blocking_failure` | src/tessellate/core/extras.py:1863 |
-| `_bulk_refusal` | src/tessellate/core/extras.py:1689 |
-| `_bundle_root` | src/tessellate/core/extras.py:1066 |
-| `_busy` | src/tessellate/core/extras.py:1418 |
-| `_canonical` | src/tessellate/core/extras.py:873 |
-| `_claim` | src/tessellate/core/extras.py:1405 |
-| `_constraints_copy` | src/tessellate/core/extras.py:1117 |
-| `_delete_dist_files` | src/tessellate/core/extras.py:917 |
-| `_dispatch` | src/tessellate/core/extras.py:1424 |
-| `_extra_size` | src/tessellate/core/extras.py:361 |
-| `_finish_bulk` | src/tessellate/core/extras.py:1742 |
-| `_forget_footprints` | src/tessellate/core/extras.py:753 |
-| `_found_distributions` | src/tessellate/core/extras.py:686 |
-| `_frozen_target_args` | src/tessellate/core/extras.py:269 |
-| `_install_cleanup` | src/tessellate/core/extras.py:1206 |
-| `_install_ocr_binary` | src/tessellate/core/extras.py:1179 |
+| `BulkState` | src/tessellate/core/extras.py:485 |
+| `Bundle` | src/tessellate/core/extras.py:325 |
+| `InstallState` | src/tessellate/core/extras.py:431 |
+| `_blocking_failure` | src/tessellate/core/extras.py:1865 |
+| `_bulk_refusal` | src/tessellate/core/extras.py:1690 |
+| `_bundle_root` | src/tessellate/core/extras.py:1022 |
+| `_busy` | src/tessellate/core/extras.py:1374 |
+| `_canonical` | src/tessellate/core/extras.py:829 |
+| `_claim` | src/tessellate/core/extras.py:1361 |
+| `_constraints_copy` | src/tessellate/core/extras.py:1073 |
+| `_delete_dist_files` | src/tessellate/core/extras.py:873 |
+| `_dispatch` | src/tessellate/core/extras.py:1380 |
+| `_extra_size` | src/tessellate/core/extras.py:302 |
+| `_finish_bulk` | src/tessellate/core/extras.py:1743 |
+| `_forget_footprints` | src/tessellate/core/extras.py:707 |
+| `_found_distributions` | src/tessellate/core/extras.py:640 |
+| `_frozen_target_args` | src/tessellate/core/extras.py:210 |
+| `_install_cleanup` | src/tessellate/core/extras.py:1162 |
+| `_install_ocr_binary` | src/tessellate/core/extras.py:1135 |
 | `_install_refusal` | src/tessellate/core/extras.py:1521 |
-| `_installed_snapshot` | src/tessellate/core/extras.py:1136 |
-| `_interpreter_behind` | src/tessellate/core/extras.py:205 |
-| `_loaded_in_process_reason` | src/tessellate/core/extras.py:1778 |
-| `_lock_path` | src/tessellate/core/extras.py:1111 |
+| `_installed_snapshot` | src/tessellate/core/extras.py:1092 |
+| `_interpreter_behind` | src/tessellate/core/extras.py:146 |
+| `_loaded_in_process_reason` | src/tessellate/core/extras.py:1779 |
+| `_lock_path` | src/tessellate/core/extras.py:1067 |
 | `_locked_refusal` | src/tessellate/core/extras.py:1508 |
-| `_no_build` | src/tessellate/core/extras.py:789 |
-| `_pip_base_command` | src/tessellate/core/extras.py:326 |
-| `_pip_platforms` | src/tessellate/core/extras.py:290 |
-| `_pip_reason` | src/tessellate/core/extras.py:112 |
-| `_prune_empty_folders` | src/tessellate/core/extras.py:933 |
-| `_python_candidates` | src/tessellate/core/extras.py:181 |
-| `_read_footprint` | src/tessellate/core/extras.py:706 |
+| `_next_queued` | src/tessellate/core/extras.py:1426 |
+| `_no_build` | src/tessellate/core/extras.py:743 |
+| `_not_now` | src/tessellate/core/extras.py:1410 |
+| `_pip_base_command` | src/tessellate/core/extras.py:267 |
+| `_pip_platforms` | src/tessellate/core/extras.py:231 |
+| `_prune_empty_folders` | src/tessellate/core/extras.py:889 |
+| `_python_candidates` | src/tessellate/core/extras.py:122 |
+| `_read_footprint` | src/tessellate/core/extras.py:660 |
 | `_release_captions_helper` | src/tessellate/core/extras.py:1500 |
-| `_removable_names` | src/tessellate/core/extras.py:966 |
-| `_remove_from_frozen_target` | src/tessellate/core/extras.py:878 |
-| `_requirement_name` | src/tessellate/core/extras.py:867 |
-| `_requirements_path` | src/tessellate/core/extras.py:1073 |
-| `_roll_back` | src/tessellate/core/extras.py:1147 |
+| `_removable_names` | src/tessellate/core/extras.py:922 |
+| `_remove_from_frozen_target` | src/tessellate/core/extras.py:834 |
+| `_requirement_name` | src/tessellate/core/extras.py:823 |
+| `_requirements_path` | src/tessellate/core/extras.py:1029 |
+| `_roll_back` | src/tessellate/core/extras.py:1103 |
 | `_run_bulk` | src/tessellate/core/extras.py:1652 |
-| `_run_bulk_item` | src/tessellate/core/extras.py:1716 |
-| `_run_download_install` | src/tessellate/core/extras.py:1347 |
-| `_run_download_uninstall` | src/tessellate/core/extras.py:1391 |
-| `_run_install` | src/tessellate/core/extras.py:1247 |
-| `_run_single` | src/tessellate/core/extras.py:1445 |
-| `_run_uninstall` | src/tessellate/core/extras.py:976 |
-| `_shared_with_others` | src/tessellate/core/extras.py:943 |
-| `_status_row` | src/tessellate/core/extras.py:624 |
-| `_uninstall_skip` | src/tessellate/core/extras.py:1682 |
-| `activate_frozen_extras` | src/tessellate/core/extras.py:255 |
-| `bulk` | src/tessellate/core/extras.py:772 |
+| `_run_bulk_item` | src/tessellate/core/extras.py:1717 |
+| `_run_download_install` | src/tessellate/core/extras.py:1303 |
+| `_run_download_uninstall` | src/tessellate/core/extras.py:1347 |
+| `_run_install` | src/tessellate/core/extras.py:1203 |
+| `_run_single` | src/tessellate/core/extras.py:1402 |
+| `_run_uninstall` | src/tessellate/core/extras.py:932 |
+| `_shared_with_others` | src/tessellate/core/extras.py:899 |
+| `_status_row` | src/tessellate/core/extras.py:578 |
+| `_uninstall_skip` | src/tessellate/core/extras.py:1683 |
+| `_waiting` | src/tessellate/core/extras.py:550 |
+| `activate_frozen_extras` | src/tessellate/core/extras.py:196 |
+| `bulk` | src/tessellate/core/extras.py:726 |
 | `bulk_label` | src/tessellate/core/extras.py:1646 |
-| `bulk_status` | src/tessellate/core/extras.py:757 |
-| `bundles` | src/tessellate/core/extras.py:655 |
-| `cancel` | src/tessellate/core/extras.py:814 |
-| `current` | src/tessellate/core/extras.py:810 |
-| `download_mb` | src/tessellate/core/extras.py:370 |
-| `download_ready` | src/tessellate/core/extras.py:1875 |
-| `find_system_python` | src/tessellate/core/extras.py:143 |
-| `footprint` | src/tessellate/core/extras.py:663 |
-| `frozen_extras_dir` | src/tessellate/core/extras.py:233 |
-| `install_blocking` | src/tessellate/core/extras.py:1836 |
-| `installed_bytes` | src/tessellate/core/extras.py:725 |
-| `is_installed` | src/tessellate/core/extras.py:575 |
+| `bulk_status` | src/tessellate/core/extras.py:711 |
+| `bundles` | src/tessellate/core/extras.py:609 |
+| `cancel` | src/tessellate/core/extras.py:768 |
+| `current` | src/tessellate/core/extras.py:764 |
+| `download_mb` | src/tessellate/core/extras.py:311 |
+| `download_ready` | src/tessellate/core/extras.py:1877 |
+| `find_system_python` | src/tessellate/core/extras.py:84 |
+| `footprint` | src/tessellate/core/extras.py:617 |
+| `frozen_extras_dir` | src/tessellate/core/extras.py:174 |
+| `install_blocking` | src/tessellate/core/extras.py:1838 |
+| `installed_bytes` | src/tessellate/core/extras.py:679 |
+| `is_installed` | src/tessellate/core/extras.py:520 |
 | `legacy_engine` | src/tessellate/core/extras.py:1572 |
 | `on_release` | src/tessellate/core/extras.py:1494 |
-| `removal_locked` | src/tessellate/core/extras.py:776 |
+| `queued` | src/tessellate/core/extras.py:557 |
+| `removal_locked` | src/tessellate/core/extras.py:730 |
 | `remove` | src/tessellate/core/extras.py:1534 |
 | `remove_legacy_engine` | src/tessellate/core/extras.py:1583 |
-| `reset_for_tests` | src/tessellate/core/extras.py:1827 |
-| `start` | src/tessellate/core/extras.py:1452 |
+| `reset_for_tests` | src/tessellate/core/extras.py:1828 |
+| `start` | src/tessellate/core/extras.py:1445 |
 | `start_bulk` | src/tessellate/core/extras.py:1596 |
-| `status` | src/tessellate/core/extras.py:605 |
-| `unavailable_reason` | src/tessellate/core/extras.py:793 |
-| `warm_footprints` | src/tessellate/core/extras.py:740 |
+| `status` | src/tessellate/core/extras.py:561 |
+| `unavailable_reason` | src/tessellate/core/extras.py:747 |
+| `warm_footprints` | src/tessellate/core/extras.py:694 |
 
 ### src/tessellate/core/extras_model.py (5)
 
@@ -36445,6 +36451,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_translate_language_extras` | src/tessellate/core/extras_model.py:163 |
 | `_translate_megabytes` | src/tessellate/core/extras_model.py:159 |
 | `_translate_pair_downloads` | src/tessellate/core/extras_model.py:145 |
+
+### src/tessellate/core/extras_pip.py (1)
+
+| Name | File:line |
+|---|---|
+| `_pip_reason` | src/tessellate/core/extras_pip.py:34 |
 
 ### src/tessellate/core/filetypes.py (11)
 
@@ -41947,7 +41959,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34211)
+## Tests (34212)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44022,7 +44034,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_extract_by_subject_1103.py | 11 |
 | tests/test_extract_notes.py | 21 |
 | tests/test_extractive_answer.py | 9 |
-| tests/test_extras.py | 52 |
+| tests/test_extras.py | 53 |
 | tests/test_extras_1029_row59.py | 9 |
 | tests/test_extras_1030.py | 17 |
 | tests/test_extras_bundles.py | 30 |

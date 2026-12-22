@@ -31,7 +31,7 @@ def list_extras() -> dict:
         "bundles": extras.bundles(),
         #: A bulk action is running between two of its packages too, when
         #: `state` is idle for a moment: the screen keeps polling through it.
-        "running": state.running or bulk["running"],
+        "running": state.running or bulk["running"] or extras.queued(),
         "installing": state.extra_id if state.running else "",
         #: The package the step, outcome and log are about once it has ended,
         #: so Settings can show them under that row (INBOX 1777).

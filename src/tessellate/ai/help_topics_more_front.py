@@ -779,7 +779,7 @@ FRONT_TOPICS: list[dict] = [
             "missing, and its ⋮ reinstalls or removes them all. Tick packages to install, reinstall or remove several at once from the bar "
             "above the list; they run one after another and one that fails does not stop the rest; a bundle's row shows each of its packages "
             "as it goes, waiting, installing or done. A download of a known size shows a bar with a percentage; "
-            "pip installs show a moving bar, as pip does not say how far it is. Closing the notice does "
+            "pip installs show a moving bar, as pip does not say how far it is. Install pressed while another is running waits its turn and says Waiting. Closing the notice does "
             "not stop the install: Activity keeps showing it. A feature that needs a missing "
             "package shows a notice with Install; once pressed the button turns to Undo, which stops the download or removes the package again; its x hides it until that package changes. A notice that names Settings, Packages "
             "(a feature that is not installed) has an Open packages button that scrolls to "
