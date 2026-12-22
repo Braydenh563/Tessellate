@@ -113,11 +113,32 @@
     if (askHistoryOpen) loadAskHistoryPage(true);
   }
 
+  let askHistoryOpening = 0;
+
+  //: The opened answer is the one in hand: its options keep and rate it, and a follow-up is asked after it.
+  function askTurnInHand(turn) {
+    askKept = {
+      question: turn.question,
+      text: turn.answer,
+      noteIds: [...new Set((turn.grounding || []).map((row) => row.note_id).filter((id) => Number.isInteger(id)))],
+    };
+    if (conversation.at(-1)?.answer !== turn.answer) conversation.push({ question: turn.question, answer: turn.answer });
+    askTrail = [];
+    askTrailPending = null;
+    renderAskTrail();
+    show("ask-answer-more");
+    //: Its CSS carries the head buttons' pressed states too (INBOX 1423).
+    ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
+  }
+
   // Reopen a past turn exactly where a live answer renders, no re-asking the
   // model, which is the whole point of this being a browser and not a search
   // box that happens to remember your last five questions.
   async function viewAskHistoryTurn(id) {
+    const opening = ++askHistoryOpening;
     const turn = await apiJson(`/ask-history/${id}`).catch(() => null);
+    if (opening !== askHistoryOpening) return; // another one was pressed since
+    if (askController) return toast("An answer is being written. Stop it or wait, then open this one.", "info");
     if (!turn) {
       toast("That question is no longer in your history.", "info");
       return;
@@ -229,8 +250,7 @@
     $("ask-idle")?.classList.add("hidden");
     $("ask-status").textContent = "";
     show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
-    //: The head buttons' pressed states live in its CSS (INBOX 1423).
-    ensureModule("askCompose").catch(() => {});
+    askTurnInHand(turn);
   }
 
   async function toggleAskHistoryPin(id, pinned) {

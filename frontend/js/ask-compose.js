@@ -1650,5 +1650,5 @@
     host.append(trail, peek);
   }
   Object.assign(window, { markSaidSentences, renderActCard, renderWebSources, digestOffer, citationVerdictRow, drawWhyTrail, askQuestion, renderAskTrail });
-  askQuestion.menu = askAnswerMenu;
+  askQuestion.menu = askAnswerMenu; // for an answer opened from history
 })();

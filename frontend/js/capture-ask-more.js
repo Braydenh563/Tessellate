@@ -437,7 +437,8 @@ function clearAskAnswerFoot() {
   //: (the owner, INBOX 593: "the warning message appeared before the ai had
   //: even finished thinking").
   $("ai-answer")?.parentElement?.querySelector(":scope > .answer-support")?.remove();
-  $("ask-answer-related")?.replaceChildren();
+  for (const id of ["ask-pre", "ask-notes", "ask-chart", "ask-answer-related"]) $(id)?.replaceChildren();
+  $("ask-chart")?.classList.add("hidden");
   $("ask-answer-sources")?.replaceChildren();
   $("ask-why")?.replaceChildren();
   $("ask-why")?.classList.add("hidden");
