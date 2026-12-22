@@ -174,7 +174,8 @@ def known(session: Session) -> Directory:
         for c, e in everyone if not _hidden(session, c)
     ]
     people.sort(key=lambda p: (p.name.casefold(), p.contact))
-    taken = contacts_repo.for_entity_ids(session, [p.entity for p in people if p.entity])
+    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
+    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
     named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
     named.sort(key=lambda row: (-row[1], row[0].name.casefold()))
     people += [

@@ -180,6 +180,18 @@ def test_a_locked_contact_is_never_in_the_list(client, session, unlocked_vault):
     assert session.query(Contact).count() == 1
 
 
+def test_a_contact_made_private_is_not_offered_as_somebody_the_notes_name(client, unlocked_vault):
+    """The person entity outlives the sealing, so its name came back under "People in your notes"."""
+    made = _contact(client, "Secret Friend")
+    _note(client, "Tea with [[@Secret Friend]]")
+    assert client.post(f"/contacts/{made['id']}/privacy", json={"private": True}).status_code == 200
+    assert _people(client)["people"] == []
+    vault.close()
+    assert _people(client) == {"people": [], "sealed": [], "unchecked": True}
+    again = client.post("/contacts", json={"name": "Secret Friend"})
+    assert again.status_code == 201 and "private" not in again.text.replace('"is_private":false', "")
+
+
 def test_a_question_that_mentions_a_person_is_answered_with_no_model_too(client):
     """`/chat` said "That text has a character in it that can not be stored" whenever a contact was among the rows."""
     _contact(client)
