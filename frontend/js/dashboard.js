@@ -565,6 +565,7 @@ async function renderDashSubmessage() {
       return bit;
     })
   );
+  refreshAiGreeting.mountMenu?.(); // its rows for the last pattern go with it
 }
 
 function renderDashboardGreeting() {
@@ -1226,10 +1227,12 @@ function dashDensityChosen() {
 //: while Focused kept a bigger banner than Compact had.
 //:
 //: A size rather than a CSS rule because the mark is a p5 sketch drawn into a
-//: canvas of that many pixels: scaling the holder would either leave a 46px box
-//: around a 30px drawing or resample the canvas. 0 means the level does not
+//: canvas of that many pixels: scaling the holder would either leave an 80px box
+//: around a 48px drawing or resample the canvas. 0 means the level does not
 //: carry it at all, and the CSS hides the holder to match.
-const DASH_EMBLEM_SIZE = { full: 46, compact: 30, focused: 0 };
+//: Full is about the height of the words beside it: at 46px it was 41% of them and read as squeezed into the corner
+//: (the owner, 2026-12-22, with a screenshot).
+const DASH_EMBLEM_SIZE = { full: 80, compact: 48, focused: 0 };
 
 //: **The dashboard has drawn its banner at least once.** Set by the render,
 //: read by the density switch, because the switch used to ask whether a canvas

@@ -932,6 +932,8 @@
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
 #settings-modal .settings-section > .pane-tabs-bar {
+  /* Whatever comes first stands off the row: the profile's picture touched its line (the owner, 2026-12-22). */
+  margin-bottom: var(--space-6);
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
@@ -1241,10 +1243,6 @@
 #settings-modal .settings-group > summary ~ .notice + .help-body + .setting-row,
 #settings-modal .settings-group > div > .setting-row:first-child {
   border-top: 0;
-}
-/* The first group stands off the tab row whether or not a '?' wraps it. */
-#settings-modal .settings-section > .pane-tabs-bar + .fold-help-wrap {
-  margin-top: var(--space-6);
 }
 /* On a phone a row stacks its field under its name. A row whose one control is a press keeps it at the row's end: stacked,
    seven exports took 115px each for one short word (measured at 390). Its hint runs the row's full width below the two:

@@ -3370,6 +3370,11 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius);
   animation: flash-outline 2.6s var(--ease-out);
 }
+/* The rows list clips at its own rounded frame, so a ring outside the row lost its two sides and its corners
+   (the owner, 2026-12-22, with a screenshot): in rows it is drawn inside the row. */
+.entry-list.is-rows li.flash {
+  outline-offset: -3px;
+}
 /* The note a jump opened keeps an accent edge after the flash fades (L-graph-1813): at 390 the
    flash is gone in 2.7s and an expanded row alone did not read as "this is the note I opened". */
 .entry-list li.is-opened {

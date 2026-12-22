@@ -7,18 +7,19 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_compare, ask_field, ask_focus, ask_priced, ask_sentence, ask_shape, ask_slot, composer_turn_frame
+from tessellate.ai import ask_claim, ask_compare, ask_field, ask_focus, ask_priced, ask_sentence, ask_shape, ask_slot
 
 
-def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None) -> list[dict] | None:  # noqa: ANN001
+def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None, frame_of=None) -> list[dict] | None:  # noqa: ANN001
     """`said` as the turn's events, with a model or none (CHAT_PLAN decision 75): the answer, the note
     it quoted as its grounding, and the frame before with that note leading, so the next "it" is the
-    same subject."""
+    same subject. `frame_of`: the composer's frame of a question read once, handed in by the chat route
+    (this module does not reach into the composer, tests/test_composer_boundary.py)."""
     from tessellate.ai import grounding
 
     text = ask_focus.said(session, question, history, now)
     frame = ask_focus._framed(history)
-    if not text and words is None:
+    if not text and (words is None or frame_of is None):
         return None
     if not text:
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
@@ -27,7 +28,7 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
         judged = next((found for reader in readers if (found := reader.said(session, question, now, words))), None)
         if judged is None:
             return None
-        text, frame = judged[0], composer_turn_frame.judged_frame(question, judged[1], judged[2])
+        text, frame = judged[0], frame_of(question, judged[1], judged[2])
     rows = _rows(text)
     if rows:
         frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}

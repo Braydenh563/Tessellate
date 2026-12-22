@@ -159,8 +159,8 @@
   //: or use of them?? Can I view them"): its words read as a sentence
   //: ("university came up 4 times since 16 July") and open the notes it
   //: counted (its subject, filtered) or Tidy, which lists every pattern whole.
-  //: Confirm and Not right (CHAT_PLAN decision 60) stay behind one ⋯, so the
-  //: line stays one line; a confirmed one has its Edit, Not right and Remove
+  //: Confirm and Not right (CHAT_PLAN decision 60) stay behind one ⋯, the
+  //: greeting's; a confirmed one has its Edit, Not right and Remove
   //: there instead (B9). Lazy, with the day
   //: digest, for the boot gzip budget.
   function dashPatternBit(bit, pattern) {
@@ -179,15 +179,21 @@
         .then(() => renderDashSubmessage())
         .catch((error) => toast(error.message, true));
     const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, description: item.description, run: () => send(item.verdict) }));
+    //: **One ⋯ in the banner** (the owner, 2026-12-22: "having 2 of those meatball menu buttons so close to each other
+    //: feels a little off"): the line's rows are a group in the greeting's own menu (dash-hero.js `mount`).
+    const toHero = (rows) => {
+      bit.heroRows = rows;
+      refreshAiGreeting.mountMenu?.();
+    };
     if (!pattern.confirmed_id) {
-      bit.appendChild(kebabMenu([...items, ...adaptPace.rows("insight")], "Is this pattern right?"));
+      toHero([...items, ...adaptPace.rows("insight")]);
       return;
     }
     //: A confirmed one carries Edit, Not right and Remove (B9) where its pair was.
     //: A failed load (false) keeps the pair's own items.
     lazyScript("/js/confirmed-patterns.js").then((ready) => {
       const all = [...items, ...(ready ? confirmedPatternItems(pattern) : [])];
-      if (all.length) bit.appendChild(kebabMenu(all, "Manage this pattern"));
+      toHero(all);
     });
   }
 

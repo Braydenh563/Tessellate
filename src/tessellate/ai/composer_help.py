@@ -456,9 +456,9 @@ def _act_sentence(question: str, topics: list[dict], act: str) -> tuple[str, str
 
 def _named_act(question: str) -> bool:
     """Whether a phrasing names an act the aliases know ("get rid of a note" is a delete): its own sentence leads."""
-    from tessellate.ai import guide_aliases
+    from tessellate.ai import help_chat
 
-    return any(name in guide_aliases.HARD for name, _ids in guide_aliases.intents(question))
+    return help_chat.names_a_topic_hard(question)
 
 
 def _title_lead(question: str, topic: dict) -> str:

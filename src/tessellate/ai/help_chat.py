@@ -393,6 +393,13 @@ def _reading_topics(question: str) -> list[dict]:
     return [own, *topics][:MAX_TOPICS]
 
 
+def names_a_topic_hard(question: str) -> bool:
+    """Whether the words name one Guide topic and nothing else (`guide_aliases.HARD`), for the composer's own check."""
+    from tessellate.ai import guide_aliases
+
+    return any(name in guide_aliases.HARD for name, _ids in guide_aliases.intents(question))
+
+
 def _aliased_topics(question: str) -> list[dict]:
     """The topics a realistic phrasing names (`guide_aliases`, audit 1028
     E31), best first, then what the keyword rules reached that they did not:

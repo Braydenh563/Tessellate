@@ -28,8 +28,8 @@ from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_turn_frame import _frame_days, _noun_span, asked_person, frame_thing, turn_frame
-__all__ = ["_frame_days", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
+from tessellate.ai.composer_turn_frame import _frame_days, _noun_span, asked_person, frame_thing, judged_frame, turn_frame
+__all__ = ["_frame_days", "judged_frame", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
 
 
 # --- what to ask next -----------------------------------------------------------

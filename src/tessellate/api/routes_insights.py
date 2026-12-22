@@ -173,8 +173,8 @@ def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[st
         now = user_now(config)
         voice = _greeting_voice(config)
         facts = greeting_compose.gather(session, now)
-        phrase, mark = greeting_voice.compose(now, facts, voice, rotate)
         found = greeting_fact.pick(session, now, facts)
+        phrase, mark = greeting_voice.compose(now, facts, voice, rotate, due=found is not None and found.kind in ("overdue", "due_today"))
         return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names, ({"kind": found.kind, "text": found.text, "said": found.said, "at": found.at} if found else None)
     except Exception:  # noqa: BLE001  # the banner never fails over a count
         return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False, False, None

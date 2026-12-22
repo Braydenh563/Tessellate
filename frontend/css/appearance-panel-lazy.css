@@ -384,6 +384,7 @@
   font-weight: 600;
 }
 #appearance-panel .settings-section > .pane-tabs-bar {
+  margin-bottom: var(--space-6);
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
@@ -465,9 +466,6 @@
 #appearance-panel .settings-group > summary ~ .notice + .help-body + .setting-row,
 #appearance-panel .settings-group > div > .setting-row:first-child {
   border-top: 0;
-}
-#appearance-panel .settings-section > .pane-tabs-bar + .fold-help-wrap {
-  margin-top: var(--space-6);
 }
 @media (max-width: 599.98px) {
   #appearance-panel .settings-group .setting-row.is-act {
