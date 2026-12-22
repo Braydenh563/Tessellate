@@ -281,7 +281,7 @@ libraryCard.thumb = (card, item) => {
   } else if (item.kind === "file" && (item.mime || "").startsWith("image/")) {
     const thumb = document.createElement("img");
     thumb.className = "library-card-thumb";
-    thumb.src = mediaSrc(`/files/${item.id}`);
+    thumb.src = mediaSrc(libraryActions.door(item).get);
     thumb.alt = "";
     thumb.loading = "lazy";
     // A file whose bytes have gone leaves a broken-image glyph, which reads as
@@ -395,10 +395,13 @@ function openLibraryItem(item) {
   } else if (item.kind === "chat") {
     switchTab("chat");
     openConversation(item.id, item.turn);
+  } else if (item.source === "media") {
+    //: No note holds an upload: it opens in the app, a picture in the viewer and a file beside its text, never as a bare
+    //: file in a tab of its own (which the desktop window hands to a browser with no key to it).
+    ensureModule("replyKit").then(() => openCitationPeek.openAddress(`#/library/image/${item.id}`));
   } else if (item.kind === "image") {
-    //: A picture on a note opens the note it was attached to; an upload opens in the Images sub-tab.
-    if (item.entry_id) flashEntry(item.entry_id);
-    else window.open(mediaSrc(item.thumb_url), "_blank", "noopener");
+    //: A picture on a note opens the note it was attached to.
+    flashEntry(item.entry_id);
   } else if (item.kind === "recording") {
     ensureModule("meetings").then(() => openRecordings(item.id));
   } else if (item.kind === "link") {

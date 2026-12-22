@@ -3,6 +3,10 @@
 // cap. Loads straight after app.js: later scripts name these functions at
 // load (a widget table's `render`, a listener), so the stand-ins must exist.
 Object.assign(LAZY_MODULES, {
+  //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
+  quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
+  //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).
+  libraryAdd: ["/js/library-add-files.js"],
   //: Every listener inside the Settings window, awaited on first open: settings-controls.js and its siblings (L-world-class-914), listed here because app.js is at its gzip cap.
   settingsControls: ["/css/settings-controls-lazy.css", "/css/row-edit.css", "/js/row-edit.js", "/js/settings-panes-late.js", "/js/ai-tools-late.js", "/js/settings-late.js", "/js/chat-agent-late.js", "/js/settings-prefs.js", "/js/settings-controls.js", "/js/settings-controls-data.js", "/js/settings-templates.js", "/js/settings-drafts.js", "/js/settings-controls-lan.js", "/js/settings-looks.js", "/js/settings-appearance.js", "/js/settings-controls-maintenance.js", "/js/settings-controls-panes.js", "/js/settings-log.js", "/js/settings-pane-tools.js", "/js/settings-sections.js", "/js/settings-controls-appearance.js", "/js/settings-controls-learned.js", "/js/settings-controls-adapt.js", "/js/settings-controls-about.js"],
   //: d3 (90 KB gzipped) comes with the two surfaces that use it, not at boot (audit FE-07); `ensureModule` fetches a file once whichever bundle names it first. Listed here, not in app.js (its gzip cap), with graph.js's split-out pieces (L-world-class-914).
@@ -384,7 +388,10 @@ installStandIns({
   shortcutRun: ["runShortcut", "resetShortcuts", "setShortcutStatus", "setShortcutStatusError"],
   captureUpload: ["handleFileUpload", "commitCaptureImages", "uploadStagedFiles"],
   heldFiles: ["heldFilesKeep"],
+  libraryAdd: ["addLibraryFiles"],
 });
+//: On their way before the first picture is pasted, as app.js's own list of these is.
+whenScriptsLoaded().then(() => setTimeout(() => ["captureUpload", "heldFiles"].forEach(ensureModule), 3000));
 //: A lone Alt is nobody's (INBOX 1422): its release hands focus to the window's
 //: own menu, which stays until blur. Cancelled; Alt+key is untouched.
 document.addEventListener("keydown", (e) => { document.altAlone = e.key === "Alt"; }, true);

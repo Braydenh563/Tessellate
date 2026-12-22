@@ -107,10 +107,9 @@
         console.error("Upload failed", err);
         textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, "");
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
-        const why = err.message || voiceLine("failed", `upload "${file.name}"`);
         //: Refused, it would be again; not reached, the file is still held (held-files.js) and one press sends it.
-        if (err.status && err.status < 500) toast(why, true);
-        else toastAction(`${file.name}: ${why}`, "Try again", () => run(textarea, [file]), { sticky: true });
+        if (err.status && err.status < 500) toast(`${file.name}: ${err.message}`, "info");
+        else toastAction(`${file.name}: ${err.message || "the upload failed"}`, "Try again", () => run(textarea, [file]), { sticky: true });
       }
     }
     if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);

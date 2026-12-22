@@ -47,23 +47,28 @@
 //: Only the pictures `content` still names, and each sealed as it lands when the note is to be private: one
 //: sent readable before Private was pressed is sent again (L-general-3340).
 async function commitCaptureImages(content, asked = createNoteSafely.lock?.ask() || {}) {
-  const urlByKey = {};
-  const isPrivate = asked.private ?? Boolean(prefsCache?.new_notes_private);
-  for (const image of captureStagedImages.filter((one) => content.includes(stagedImageUrl(one.key)))) {
-    if (!image.uploaded || (isPrivate && !image.sealed)) {
-      const form = new FormData();
-      form.append("file", image.file);
-      if (isPrivate) form.append("private", "true");
-      image.uploaded = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
-      image.sealed = isPrivate;
-    }
-    urlByKey[image.key] = image.uploaded;
-  }
+  const named = captureStagedImages.filter((image) => content.includes(stagedImageUrl(image.key)));
+  await commitCaptureImages.send(named, asked.private ?? Boolean(prefsCache?.new_notes_private));
+  const urlByKey = Object.fromEntries(named.map((image) => [image.key, image.uploaded]));
   //: Still sealed, or not back yet after a reload: a note is never saved naming a picture nobody has.
   const missing = [...content.matchAll(/!\[([^\]\n]*)\]\(staged:([^)\n]+)\)/g)].find(([, , key]) => !urlByKey[key]);
   if (missing) throw new Error(`“${missing[1] || "A picture"}” is not open here yet. Unlock the notebook, or take its line out, then save.`);
   return urlByKey;
 }
+
+//: The one sender of a new note's pictures: the Capture page's, the capture card's and a quick note's. Each picture
+//: (`{ file }`) is left with its address in `uploaded`, so a save pressed again does not send it twice.
+commitCaptureImages.send = async (images, isPrivate, silent = false) => {
+  for (const image of images) {
+    if (image.uploaded && (image.sealed || !isPrivate)) continue;
+    const form = new FormData();
+    form.append("file", image.file);
+    if (isPrivate) form.append("private", "true");
+    const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form, silent });
+    if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
+    Object.assign(image, { uploaded: sent.url, sealed: isPrivate });
+  }
+};
 
 //: The note is saved and the box is on to the next one by now, so a file the
 //: server refused is offered again from its notice (`again`), to this same note.

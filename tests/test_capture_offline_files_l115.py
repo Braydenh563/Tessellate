@@ -37,7 +37,7 @@ def test_the_staged_bytes_are_held_with_the_note_not_refused():
 def test_the_outbox_stores_blobs_in_indexeddb_and_flushes_them_in_order():
     text = _src("quick-note.js")
     files = _src("quick-note-files.js")
-    assert 'indexedDB.open("noteOutboxFiles", 1)' in files and '"/media/upload"' in files
+    assert 'indexedDB.open("noteOutboxFiles", 1)' in files and "commitCaptureImages.send(" in files and '"/media/upload"' in _src("capture-upload.js")
     add = text[text.index("function noteOutboxAdd"):]
     add = add[: add.index("\n  }\n")]
     assert "held" in add and "quickNoteFiles.put(key, held)" in add

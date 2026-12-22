@@ -187,7 +187,7 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
 
 
 def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_writes():
-    assert "/media/upload" in _function_body(STAGE, "uploadCapturePictures")
+    assert "commitCaptureImages.send(captureCard.pictures" in _function_body(STAGE, "uploadCapturePictures")
     assert "![" in _function_body(STAGE, "uploadCapturePictures")
     save = _function_body(CARD, "saveCaptureCard")
     assert "uploadCapturePictures()" in save and "captureCard.pictures.length" in save
@@ -197,7 +197,9 @@ def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_wr
 
 
 def test_an_uploaded_picture_is_not_uploaded_twice_when_a_retry_follows_a_failure():
-    assert "picture.uploaded" in _function_body(STAGE, "uploadCapturePictures")
+    #: The one sender (capture-upload.js) skips a picture already sent; test_capture_upload_retry_1222.py runs it.
+    sender = (JS / "capture-upload.js").read_text(encoding="utf-8")
+    assert "if (image.uploaded && (image.sealed || !isPrivate)) continue;" in sender
 
 
 def test_thumbnails_have_a_remove_button_and_pictures_stop_at_the_limit():

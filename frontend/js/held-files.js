@@ -223,22 +223,7 @@
     });
   }
 
-  async function sendUnfinished(left) {
-    let sent = 0;
-    for (const { file } of left) {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("direct", "true");
-      try {
-        await api.upload("/media/upload", form);
-        heldFileLetGo(file);
-        sent += 1;
-      } catch (error) {
-        toastAction(`${file.name}: ${error.message}`, "Try again", () => sendUnfinished([{ file }]));
-      }
-    }
-    if (sent) toast(sent === 1 ? "It is in the Library now." : `${sent} files are in the Library now.`);
-  }
+  const sendUnfinished = async (left) => (await ensureModule("libraryAdd")) && addLibraryFiles(left.map(({ file }) => file));
 
   // --- the page's start --------------------------------------------------------------
 

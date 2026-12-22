@@ -57,6 +57,8 @@ function page({ key = "open", box = "", others = [] } = {}) {
     document: { getElementById: (id) => (id === "lock-overlay" ? { classList: { contains: () => !state.lockShown } } : id === "entry-content" ? state.box : null), addEventListener: (t, f) => { state.on[t] = f; }, dispatchEvent() {} },
   };
   ctx.$ = () => chips; ctx.window = ctx; ctx.addEventListener = (t, f) => { state.on[t] = f; };
+  //: The Library's one way in (library-add-files.js), as far as a file already held is concerned.
+  ctx.ensureModule = async () => true; ctx.addLibraryFiles = async (files) => { for (const one of files) await ctx.heldFilesKeep("uploads", one, async () => state.sent.push(["/media/upload", one.name])); };
   vm.createContext(ctx); vm.runInContext(source, ctx);
   return Object.assign(state, { ctx, keep: ctx.heldFilesKeep });
 }

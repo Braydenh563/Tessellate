@@ -289,8 +289,8 @@
   //: id (an attachment's picture is a file address, `#/library/file/N`, as the composer links it).
   async function kindLibraryItem(kind, id, title) {
     const fits = (item) => item.id === id && (kind === "board" ? ["board", "map"].includes(item.kind)
-      : kind === "image" ? item.kind === "image" && item.source === "media"
-        : kind === "file" ? item.kind === "file" || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
+      : kind === "image" ? item.source === "media"
+        : kind === "file" ? (item.kind === "file" && item.source !== "media") || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
     for (const q of [(title || "").replace(UPLOAD_PAGE, ""), ""]) {
       const found = (await apiJson(`/library?q=${encodeURIComponent(q)}`).catch(() => null))?.items?.find(fits);
       if (found) return found;
@@ -335,7 +335,7 @@
       return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
     }
     const item = await kindLibraryItem(word, id, label);
-    const kind = item?.kind === "map" ? "map" : word;
+    const kind = item?.kind === "map" || item?.kind === "file" ? item.kind : word;
     let content = item?.preview || "";
     if (kind === "map") content = (await mapWords(id)) || content;
     const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";

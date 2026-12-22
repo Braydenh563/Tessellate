@@ -204,35 +204,7 @@ onDomReady(() => onSurface("library", () => {
     const input = event.target;
     const files = [...input.files];
     input.value = ""; // so picking the same file twice still fires "change"
-    if (!files.length) return;
-    const taken = [];
-    for (const file of files) {
-      const form = new FormData();
-      form.append("file", file);
-      // Asked for directly: OCR/captioning/vision-OCR must not run on a
-      // staged upload that never gets saved into a note, document or sent
-      // chat message: but the Library's own "Upload images" button has no
-      // separate staging step at all, so this upload IS the commit
-      // (routes_files.py's upload_media, and core/media_process.py's own
-      // docstring, name this exact case).
-      form.append("direct", "true");
-      try {
-        //: `api.upload` (F5): a FormData body keeps the browser's multipart
-        //: type, and the request carries `X-Workspace-ID`, which is not
-        //: decoration: a new row takes its space from it, and this upload,
-        //: hand-rolled without it, once landed in "default" rather than the
-        //: space being worked in. A refusal throws the server's sentence.
-        const made = await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json().catch(() => null);
-        pushUploadUndo(`Uploaded “${file.name}”`, "/media", made, renderLibraryImagesGallery);
-        taken.push(file);
-      } catch (error) {
-        toast(`${file.name}: ${error.message}`, true);
-      }
-    }
-    if (taken.length) {
-      renderLibraryImagesGallery.said(taken);
-      renderLibraryImagesGallery();
-    }
+    if (files.length) await addLibraryFiles(files);
   });
   $("bookmark-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();

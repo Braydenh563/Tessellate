@@ -50,16 +50,12 @@
     return data;
   }
 
-  //: Pictures first, for the addresses the note names: `{key: url}`. One already sent (a save refused after it, pressed
-  //: again) is not sent twice, unless it has to be sealed now and was not.
+  //: Pictures first, for the addresses the note names: `{key: url}`, as the Capture page sends its own.
   async function upload(images, isPrivate) {
-    const urls = {};
-    for (const image of images) {
-      if (!image.uploaded || (isPrivate && !image.sealed)) image.uploaded = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form(image.file, isPrivate), silent: true })).url;
-      image.sealed ||= isPrivate;
-      urls[image.key] = image.uploaded;
-    }
-    return urls;
+    if (!images.length) return {};
+    await ensureModule("captureUpload");
+    await commitCaptureImages.send(images, isPrivate, true);
+    return Object.fromEntries(images.map((image) => [image.key, image.uploaded]));
   }
 
   //: A held note the server refused goes back to Capture with its bytes, not only its words.

@@ -1252,10 +1252,9 @@ def upload_media(
     if suffix not in MEDIA_SUFFIXES:
         raise HTTPException(
             status_code=415,
-            detail=(
-                "Only images, PDFs and MP4 or WebM video can be dropped in here. "
-                "Use the note's attachments for anything else."
-            ),
+            detail=f"{suffix[1:].upper()} pictures cannot be shown here. Save it as a JPEG or PNG and add that."
+            if suffix in {".heic", ".heif", ".tif", ".tiff", ".jfif", ".apng"}
+            else "Only images, PDFs and MP4 or WebM video can be dropped in here. Use the note's attachments for anything else.",
         )
     sealed = private_files.lands_sealed(session, private)
     if sealed is None:

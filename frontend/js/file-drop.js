@@ -7,14 +7,12 @@
 // It takes only what nothing else took: a textarea, the whiteboard, a note row
 // and the documents list each handle their own file drops and call
 // preventDefault, so a drop that arrives here undefended is one the window
-// would otherwise have opened in the browser. Pictures and PDFs go to the
-// Library's Images through the same upload the Library's button uses
-// (`direct`); anything else becomes a document (`importLibraryDocuments`); on
-// the Notes tab, .md and .txt become notes.
+// would otherwise have opened in the browser. It goes to the Library the way
+// the Library's own Upload does (library-add-files.js); on the Notes tab, .md
+// and .txt become notes.
 // While it works the drop veil (DESIGN.md "A drop target") says so.
 
 (() => {
-  const FILE_DROP_MEDIA = /\.(png|jpe?g|gif|webp|avif|bmp|ico|pdf)$/i;
   //: A drag that stops sending `dragover` for this long is over (a drag that
   //: left the window sends no `dragleave` to `document` in every engine).
   const FILE_DROP_QUIET_MS = 400;
@@ -128,13 +126,6 @@
     fileDrop.timer = setTimeout(fileDropHide, FILE_DROP_QUIET_MS * 2);
   }
 
-  //: Opens Library on one of its two file sub-tabs (the bell's stored `go.media`
-  //: does the same, notifications.js).
-  async function showLibraryMedia(kind) {
-    await switchTab("library");
-    document.querySelector(`#library-subtabs [data-media-kind="${kind}"]`)?.click();
-  }
-
   async function fileDropImport(files) {
     if (!files.length) {
       fileDropHide();
@@ -143,44 +134,10 @@
     fileDrop.busy = true;
     clearTimeout(fileDrop.timer);
     fileDropShow(files.length === 1 ? "Adding 1 file…" : `Adding ${files.length} files…`);
-    const media = files.filter((file) => FILE_DROP_MEDIA.test(file.name));
     const asNotes = fileDrop.onNotes() ? files.filter((file) => fileDrop.note.test(file.name)) : [];
-    const other = files.filter((file) => !FILE_DROP_MEDIA.test(file.name) && !asNotes.includes(file));
-    let added = 0;
-    const lands = new Set();
     try {
-      for (const file of media) {
-        const form = new FormData();
-        form.append("file", file);
-        //: The upload is the commit, as the Library's own button (library.js).
-        form.append("direct", "true");
-        try {
-          const made = await (await heldFilesKeep("uploads", file, () => api.upload("/media/upload", form))).json().catch(() => null);
-          pushUploadUndo(`Added “${file.name}”`, "/media", made, () => (typeof renderLibraryImagesGallery === "function" ? renderLibraryImagesGallery() : undefined));
-          added++;
-          lands.add(/\.pdf$/i.test(file.name) ? "files" : "images");
-        } catch (error) {
-          toast(`${file.name}: ${error.message}`, true);
-        }
-      }
-      if (added) {
-        //: A PDF lives under Library > Files, a picture under Images: the notice
-        //: and its bell row both open the sub-tab the drop actually filled.
-        const where = lands.size === 1 && lands.has("files") ? "files" : "images";
-        const noun = where === "files" ? ["PDF", "PDFs"] : ["picture or PDF", "pictures or PDFs"];
-        toastAction(
-          `Added ${added} ${noun[added === 1 ? 0 : 1]} to your Library.`,
-          "Show",
-          () => showLibraryMedia(where),
-          { go: { tab: "library", media: where } },
-        );
-        if (typeof renderLibraryImagesGallery === "function") renderLibraryImagesGallery();
-      }
+      await addLibraryFiles(files.filter((file) => !asNotes.includes(file)));
       if (asNotes.length) await fileDrop.toNotes(asNotes);
-      if (other.length) {
-        await ensureModule("libraryList");
-        await importLibraryDocuments(other);
-      }
     } finally {
       fileDrop.busy = false;
       fileDropHide();

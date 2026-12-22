@@ -126,26 +126,12 @@
     if (captureCard.root?.dataset.stage) renderCaptureStage();
   }
 
-  //: The editor's own path: each picture goes to /media/upload and the note
-  //: refers to it as markdown. One already sent (a retry after a failure) is not
-  //: sent twice. Returns the markdown lines, one picture a paragraph.
+  //: The editor's own path (capture-upload.js), sealed as it lands when the note is to be private, and named by the
+  //: note as markdown. Returns the lines, one picture a paragraph.
   async function uploadCapturePictures() {
-    const lines = [];
-    //: A private note's picture is sealed as it lands; one sent readable before Private was pressed goes again.
-    const isPrivate = captureCard.lockAsk().private ?? Boolean(prefsCache?.new_notes_private);
-    for (const picture of captureCard.pictures) {
-      if (!picture.uploaded || (isPrivate && !picture.sealed)) {
-        const form = new FormData();
-        form.append("file", picture.file, picture.file.name);
-        if (isPrivate) form.append("private", "true");
-        const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
-        if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
-        picture.uploaded = sent.url;
-        picture.sealed = isPrivate;
-      }
-      lines.push(`![${picture.alt}](${picture.uploaded})`);
-    }
-    return lines.join("\n\n");
+    await ensureModule("captureUpload");
+    await commitCaptureImages.send(captureCard.pictures, captureCard.lockAsk().private ?? Boolean(prefsCache?.new_notes_private));
+    return captureCard.pictures.map((picture) => `![${picture.alt}](${picture.uploaded})`).join("\n\n");
   }
 
   //: The note's own attachment path (`POST /entries/{id}/files`). A file that went is no longer
