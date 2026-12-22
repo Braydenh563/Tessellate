@@ -10535,33 +10535,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `batchDelete` | frontend/js/skills.js:732 |
-| `batchEach` | frontend/js/skills.js:693 |
-| `batchMove` | frontend/js/skills.js:671 |
-| `batchTag` | frontend/js/skills.js:685 |
-| `blobToBase64` | frontend/js/skills.js:467 |
+| `batchDelete` | frontend/js/skills.js:730 |
+| `batchEach` | frontend/js/skills.js:691 |
+| `batchMove` | frontend/js/skills.js:669 |
+| `batchTag` | frontend/js/skills.js:683 |
+| `blobToBase64` | frontend/js/skills.js:465 |
 | `buildSkillsPanel` | frontend/js/skills.js:248 |
-| `downloadBlob` | frontend/js/skills.js:503 |
-| `downloadFromApi` | frontend/js/skills.js:483 |
-| `downloadJson` | frontend/js/skills.js:447 |
-| `enterSelectMode` | frontend/js/skills.js:634 |
-| `exitSelectMode` | frontend/js/skills.js:652 |
-| `fillBatchCategories` | frontend/js/skills.js:607 |
-| `fillBatchMore` | frontend/js/skills.js:726 |
+| `downloadBlob` | frontend/js/skills.js:501 |
+| `downloadFromApi` | frontend/js/skills.js:481 |
+| `downloadJson` | frontend/js/skills.js:445 |
+| `enterSelectMode` | frontend/js/skills.js:632 |
+| `exitSelectMode` | frontend/js/skills.js:650 |
+| `fillBatchCategories` | frontend/js/skills.js:605 |
+| `fillBatchMore` | frontend/js/skills.js:724 |
 | `fillSkillSelect` | frontend/js/skills.js:193 |
 | `loadChatSkills` | frontend/js/skills.js:117 |
 | `loadSkills` | frontend/js/skills.js:9 |
-| `renderChatNudge` | frontend/js/skills.js:408 |
-| `repaintTimelineSelect` | frontend/js/skills.js:665 |
-| `resetChatNudge` | frontend/js/skills.js:412 |
+| `renderChatNudge` | frontend/js/skills.js:406 |
+| `repaintTimelineSelect` | frontend/js/skills.js:663 |
+| `resetChatNudge` | frontend/js/skills.js:410 |
 | `runSkill` | frontend/js/skills.js:29 |
-| `saveFile` | frontend/js/skills.js:526 |
-| `saveSkillList` | frontend/js/skills.js:429 |
+| `saveFile` | frontend/js/skills.js:524 |
+| `saveSkillList` | frontend/js/skills.js:427 |
 | `skillEditor` | frontend/js/skills.js:22 |
-| `skillPacePill` | frontend/js/skills.js:336 |
-| `skillSummary` | frontend/js/skills.js:416 |
+| `skillPacePill` | frontend/js/skills.js:334 |
+| `skillSummary` | frontend/js/skills.js:414 |
 | `startSkill` | frontend/js/skills.js:42 |
-| `updateBatchCount` | frontend/js/skills.js:582 |
+| `updateBatchCount` | frontend/js/skills.js:580 |
 
 ### frontend/js/slash-args.js (7)
 
