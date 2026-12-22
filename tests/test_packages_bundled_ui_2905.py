@@ -93,7 +93,7 @@ def test_missing_files_are_on_the_row_with_a_way_to_fetch_them():
     assert "extra.damaged" in items and "Download the missing files" in items
     assert "packagesFetchMissing" in items and "locked || busy" in items.split("Download the missing files")[1][:60]
     #: The screen keeps itself up to date while a model comes, as it does for a package.
-    assert "body.model_downloading" in _fn("renderExtras")
+    assert "body.model_downloading" in _fn("packagesPollAgain") and "packagesPollAgain(body)" in _fn("renderExtras")
     assert '"/embedding-models/bge-small/download"' in _fn("packagesFetchMissing")
 
 

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10486, frontend ids 3137, CSS sections 558, backend routes 897, backend modules 16538, test files 5027, tests 33198, plan headings 683, app scripts 44, boot scripts 59, script files 680.
+Counts: frontend functions 10487, frontend ids 3137, CSS sections 558, backend routes 897, backend modules 16538, test files 5027, tests 33198, plan headings 683, app scripts 44, boot scripts 59, script files 680.
 
-## Frontend functions (10486)
+## Frontend functions (10487)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -10052,7 +10052,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateModelProgress` | frontend/js/settings-models.js:508 |
 | `wireModelCards` | frontend/js/settings-models.js:368 |
 
-### frontend/js/settings-packages.js (29)
+### frontend/js/settings-packages.js (30)
 
 | Name | File:line |
 |---|---|
@@ -10069,6 +10069,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `packagesMore` | frontend/js/settings-packages.js:450 |
 | `packagesPaintRows` | frontend/js/settings-packages.js:205 |
 | `packagesPick` | frontend/js/settings-packages.js:431 |
+| `packagesPollAgain` | frontend/js/settings-packages.js:30 |
 | `packagesPost` | frontend/js/settings-packages.js:715 |
 | `packagesReinstallOne` | frontend/js/settings-packages.js:695 |
 | `packagesRemoveOne` | frontend/js/settings-packages.js:705 |
@@ -10082,7 +10083,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `packagesStatusRow` | frontend/js/settings-packages.js:231 |
 | `packagesSwitchBundled` | frontend/js/settings-packages.js:650 |
 | `packagesSyncBar` | frontend/js/settings-packages.js:758 |
-| `renderExtras` | frontend/js/settings-packages.js:31 |
+| `renderExtras` | frontend/js/settings-packages.js:36 |
 | `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
 | `voiceModelsWire` | frontend/js/settings-packages.js:127 |
 
