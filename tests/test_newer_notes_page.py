@@ -31,24 +31,28 @@ def _insert(text: str, section: str, quote: str = "Q.", link: str = "N", nth: in
 
 @node
 def test_add_to_page_carries_on_a_list_at_the_end_of_its_section():
+    """Source text run in node: the insert is pure text, the press that calls it needs a page."""
     page = "## Ships\n\n- one\n\n## Who\n\nText."
     assert _insert(page, "Ships") == "## Ships\n\n- one\n- Q. [[N]]\n\n## Who\n\nText."
 
 
 @node
 def test_add_to_page_keeps_a_paragraph_apart_and_a_subsection_inside():
+    """Source text run in node, as above: spacing and where a section ends."""
     page = "## Ships\nText.\n### Detail\nMore.\n## Who\n"
     assert _insert(page, "Ships") == "## Ships\nText.\n### Detail\nMore.\n\n- Q. [[N]]\n\n## Who\n"
 
 
 @node
 def test_add_to_page_ignores_a_heading_inside_a_fence_and_falls_back_to_the_end():
+    """Source text run in node, as above: fenced code and a missing heading."""
     page = "```\n## Ships\n```\nText."
     assert _insert(page, "Ships", link="") == page + "\n\n- Q."
     assert _insert("", "") == "- Q. [[N]]"
 
 
 def test_the_page_is_wired_to_the_list():
+    """Source text: the wiring is DOM calls between lazy files, which only a running page runs."""
     assert "renderDocNewer();" in (JS / "documents-surface.js").read_text(encoding="utf-8")
     panels = (JS / "documents-links-panels.js").read_text(encoding="utf-8")
     assert "/newer" in panels and 'lazyScript("/js/documents-newer.js")' in panels
@@ -57,6 +61,7 @@ def test_the_page_is_wired_to_the_list():
 
 @node
 def test_add_to_page_counts_down_to_the_right_one_of_two_headings():
+    """Source text run in node, as above: two headings of one name."""
     page = "## One\n### Food\na\n## Two\n### Food\nb"
     assert _insert(page, "Food", link="", nth=1) == page + "\n\n- Q."
 
