@@ -92,7 +92,7 @@ def test_a_count_shape_carries_no_panel():
 
 
 def test_an_elsewhere_item_says_the_word_it_holds(session):
-    from tessellate.api.chat_said import _related_elsewhere
+    from tessellate.api.chat_elsewhere import _related_elsewhere
     from tessellate.core.database import Document
 
     session.add(Document(title="Passport renewal", content="Forms for the visa office"))
