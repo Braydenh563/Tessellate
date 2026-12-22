@@ -589,7 +589,7 @@ DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
 
 //: The days grid and its key, for the dashboard's year and the Statistics page's stretch: each
 //: cell holds its day's place in `counts` as `data-i`.
-function heatGrid(counts, first, label) {
+renderHeatmapWidget.grid = function heatGrid(counts, first, label) {
   const start = new Date(`${first}T00:00:00`);
   const busiest = Math.max(...counts);
   const grid = document.createElement("div");
@@ -653,7 +653,7 @@ function heatGrid(counts, first, label) {
   more.textContent = "More";
   legend.appendChild(more);
   return [grid, legend];
-}
+};
 
 async function renderHeatmapWidget(body) {
   const data = await apiJson("/insights/heatmap").catch(() => null);
@@ -667,7 +667,7 @@ async function renderHeatmapWidget(body) {
     return;
   }
 
-  const [grid, legend] = heatGrid(data.counts, data.start, `Activity over the last year, ${nounCount(data.total, "note")}`);
+  const [grid, legend] = renderHeatmapWidget.grid(data.counts, data.start, `Activity over the last year, ${nounCount(data.total, "note")}`);
   body.append(grid, legend);
 
   const summary = document.createElement("p");

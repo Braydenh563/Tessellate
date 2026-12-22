@@ -123,7 +123,10 @@
     row.className = "date-presets";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Quick days");
-    for (const [words, key] of [["Today", today], ["Tomorrow", dateFieldShift(today, 1)], ["Next week", dateFieldShift(today, 7 - ((now.getDay() + 6) % 7))]]) {
+    const days = input.max && input.max.slice(0, 10) <= today
+      ? [["Today", today], ["Yesterday", dateFieldShift(today, -1)], ["A week ago", dateFieldShift(today, -7)]]
+      : [["Today", today], ["Tomorrow", dateFieldShift(today, 1)], ["Next week", dateFieldShift(today, 7 - ((now.getDay() + 6) % 7))]];
+    for (const [words, key] of days) {
       const b = dateFieldButton(words, "", () => pick(key));
       b.disabled = !!((input.min && key < input.min.slice(0, 10)) || (input.max && key > input.max.slice(0, 10)));
       row.append(b);
@@ -132,7 +135,7 @@
   }
 
   //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found.
-  function dateFieldTyped(placeholder, take) {
+  function dateFieldTyped(placeholder, take, past = false) {
     const typed = document.createElement("input");
     typed.type = "text";
     typed.placeholder = placeholder;
@@ -146,7 +149,7 @@
       try {
         take(await apiJson("/reminders/when", {
           method: "POST",
-          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset() }),
+          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past }),
         }));
       } catch (error) {
         status.textContent = error.message || "I couldn't read a date or time from that.";
@@ -176,9 +179,12 @@
       input.dispatchEvent(new Event("change", { bubbles: true }));
       render(`${key.slice(0, 7)}-01`, key);
     };
+    //: A field that ends today or before is of days gone by: "1 june" is the last one, and no day in it looks over and done.
+    const gone = () => input.type === "date" && Boolean(input.max) && input.max <= dateFieldKey(new Date());
     const typedRow = () => dateFieldTyped(
-      both ? "Type a day and time, like friday 3pm" : isTime ? "Type a time, like 3pm" : "Type a day, like next friday",
+      both ? "Type a day and time, like friday 3pm" : isTime ? "Type a time, like 3pm" : gone() ? "Type a day, like last friday" : "Type a day, like next friday",
       (at) => commit(both ? stamp(at.date, at.time) : isTime ? at.time : at.date),
+      gone(),
     );
     const render = (month, focusKey) => {
       const parts = dateFieldMonth(month, {
@@ -188,7 +194,7 @@
         max: input.max.slice(0, 10),
         onDay: (key) => (both ? pickDay(key) : commit(key)),
         onMonth: (first) => render(first, null),
-        mark: (day, key) => day.classList.toggle("is-past", key < dateFieldKey(new Date())),
+        mark: (day, key) => day.classList.toggle("is-past", !gone() && key < dateFieldKey(new Date())),
       });
       panel.replaceChildren(typedRow(), dateFieldPresets(input, (key) => commit(both ? stamp(key) : key)), ...parts, ...(both ? [timeGrid()] : []), foot());
       if (focusKey) panel.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });

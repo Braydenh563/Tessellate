@@ -234,5 +234,5 @@
     }
   }
 
-  Object.assign(window, { statsSave: { arrange, saveCsv, savePicture } });
+  statsCard.save = { arrange, saveCsv, savePicture };
 })();

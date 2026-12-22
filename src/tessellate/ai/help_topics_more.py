@@ -491,7 +491,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Statistics counts your notebook with no model.\n"
             "## Open it\n- Press the Statistics button under the Dashboard's Activity heatmap, or click the heatmap.\n"
-            "- The This week card's All statistics, a phone's More and the command palette ({keys:palette}) open it too.\n"
+            "- The This week card's All statistics, the Dashboard's menu, a phone's More and the command palette ({keys:palette}) open it too.\n"
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"
             "- Open Statistics is in their head. A chart of your notes in Chat has a Statistics button too.\n"
             "## What it shows\n- The period at the top is for the whole page: this week, month or year, all time or your own dates.\n"

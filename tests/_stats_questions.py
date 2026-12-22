@@ -250,6 +250,12 @@ ASKED = [
     _q("when is my next reminder", None, "16 October"),
     _q("how many seeds tags did I use in September", _c(*SEPT, tag="seeds")),
     _q("how many times have I written tomato in September", _c(*SEPT, says="tomato")),
+    _q("how many notes about seeds", _c(tag="seeds")),
+    _q("do I write more about seeds than lisbon", None, _c(tag="seeds"), _c(says="lisbon"), _c(tag="seeds") - _c(says="lisbon"), first="Tagged seeds"),
+    _q("do I write more about train or garden", None, _c(category="Garden"), _c(says="train"), first="Garden"),
+    _q("am I more of a morning or evening person", None, "In the morning", first="In the morning", after=("how many people did I mention",)),
+    _q("tell me about June", _c(*JUNE), after=("how many people did I mention",)),
+    _q("what did I write most recently", None, "Page 41"),
     _q("top words", refuse=True),
     _q("which words do I use most", refuse=True),
 ]

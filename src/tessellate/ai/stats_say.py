@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_book, stats_group, stats_period, stats_read, stats_words
+from tessellate.ai import composer_lists, stats_book, stats_group, stats_period, stats_read, stats_words
 from tessellate.ai.activity_new import runs
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS
 from tessellate.ai.stat_answer import StatAnswer
@@ -268,8 +268,8 @@ def _named_side(ask: Ask, sides: list, counts: list[int], labels: list[str]) -> 
         return ""
     fewer = ask.more == "fewer"
     name = labels[0 if (counts[0] > counts[1]) != fewer else 1]
-    if sides[0][1].category or sides[1][1].category:
-        name = name.removeprefix("in ")
+    if not of_days:
+        name = name.removeprefix("in ") if sides[0][1].category or sides[1][1].category else name.removeprefix("that mention ")
     gap = abs(counts[0] - counts[1])
     return f"{name[0].upper() + name[1:]}, {_gap(ask.things[0], -gap if fewer else gap)}. "
 
@@ -558,6 +558,14 @@ def _worth(ask: Ask, desk: Desk) -> bool:
     return len(found) > (2 if ask.op in ("group", "end", "compare", "longest") else 0) and ask.things[0] != "storage"
 
 
+def _as_kept(narrow: Narrow, book: Book, session: Session) -> Narrow:
+    """The word as the notes write it; a tag where notes wear it and none says it ("notes about seeds")."""
+    if not narrow.word:
+        return narrow
+    worn = "" if narrow.tag or book.saying(narrow.word, session) else next((tag for one in book.facts.values() for tag in one.tags if tag.lower() == narrow.word.lower()), "")
+    return replace(narrow, word="", tag=worn) if worn else replace(narrow, word=book.written(narrow.word, session))
+
+
 def reply(asked: str, session: Session, now: datetime, first_day: int = 0, before: str = "") -> tuple[Ask | Miss | None, Counted | None]:
     """One question read and answered from the notebook's lists: what the Statistics page and Chat both call, so the
     two give one number. `before` is the last answer's `asked`. The second is None where this reader has no answer."""
@@ -566,7 +574,7 @@ def reply(asked: str, session: Session, now: datetime, first_day: int = 0, befor
     earlier = stats_read.read(before, book, now, first_day) if before else None
     ask = stats_read.read(asked, book, now, first_day, earlier if isinstance(earlier, Ask) else None)
     if isinstance(ask, Ask):
-        ask = replace(ask, narrows=tuple(replace(one, word=book.written(one.word, session)) if one.word else one for one in ask.narrows))
+        ask = replace(ask, narrows=tuple(_as_kept(one, book, session) for one in ask.narrows))
         return ask, answer(ask, book, session, now, first_day)
     return ask, misread(ask, book, session, now, first_day) if ask else None
 
@@ -575,16 +583,18 @@ def reply(asked: str, session: Session, now: datetime, first_day: int = 0, befor
 _ASKS_A_NUMBER = frozenset("compare average share streak end longest size".split())
 
 
-def _chat_says(ask: Ask) -> bool:
+def _chat_says(ask: Ask, asked: str) -> bool:
     """The counts Chat has a sentence of its own for, with the notes it is of under it: the notes that mention one word,
-    the run of days, and the whole notebook by category or tag. The number is this one (`test_stats_chat_alike_1222`)."""
+    the recipes ("how many recipes have I saved" names a few of them), the run of days, and the whole notebook by category
+    or tag. The number is this one (`test_stats_chat_alike_1222`)."""
     if ask.period or len(ask.narrows) > 1:
         return False
     narrow = ask.narrows[0]
     if ask.op == "longest":
         return ask.things == ("notes",) and narrow == Narrow()
     if ask.op == "count":
-        return ask.things == ("notes",) and bool(narrow.word) and narrow == Narrow(word=narrow.word)
+        filed = narrow in (Narrow(category=narrow.category), Narrow(tag=narrow.tag)) and composer_lists.counted_things(asked)
+        return ask.things == ("notes",) and bool(narrow.word and narrow == Narrow(word=narrow.word) or filed)
     return narrow == Narrow() and (ask.op == "streak" or ask.op in ("group", "end") and ask.things == ("notes",) and ask.by in ("category", "tag") and not ask.least)
 
 
@@ -597,8 +607,10 @@ def _called(ask: Ask, session: Session, now: datetime) -> bool:
 def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0) -> Counted | None:
     """The counted answer Chat gives, None where the question is not for a number: "what are my tags" is answered with
     the tags, "summarise my week" with the week's notes."""
+    if not stats_read.asks_a_number(asked):
+        return None
     ask, said = reply(asked, session, now, first_day)
-    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask) and not _called(ask, session, now):
+    if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask, asked) and not _called(ask, session, now):
         return None
     if ask.op == "compare" and not ask.plain and not stats_words.COMPARE.search(asked.lower()):
         return None  # "what do I know about garden and work" asks for the notes, not for one against the other

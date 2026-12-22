@@ -577,6 +577,8 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
 class WhenBody(BaseModel):
     text: str = Field(min_length=1, max_length=200)
     tz_offset_minutes: int | None = Field(default=None, ge=-840, le=840)
+    #: The field takes no day after today (the Statistics page's dates): "1 june" is the last one, not the next.
+    past: bool = False
 
 
 @router.post("/when")
@@ -591,7 +593,14 @@ def read_when(body: WhenBody) -> dict:
 
     zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
     #: The slips first: "tomorow 3pm" as typed is 3pm today.
-    at = when.resolve(reminder_parser.heard(body.text), utcnow().astimezone(zone))
+    said, now = reminder_parser.heard(body.text), utcnow().astimezone(zone)
+    if body.past:
+        day = when.last_day(said, now)
+        if day and day > now.date():
+            raise HTTPException(status_code=422, detail="That day is still to come.")
+        if day:
+            return {"date": day.isoformat(), "time": ""}
+    at = None if body.past else when.resolve(said, now)
     if at is None:
         raise HTTPException(status_code=422, detail="I couldn't read a date or time from that.")
     if at.tzinfo is not None:

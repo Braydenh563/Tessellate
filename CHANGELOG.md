@@ -38,7 +38,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat and Statistics give the same number for the same question, with or without a model.
 - Ask your statistics: "June or July" and "mornings or evenings" name the one with more, "why did I write so little this week" says what the week was made of, and "when is my next reminder" says which and when.
 - Ask your statistics: a person is counted in every note that mentions them, by that name or not, as the page counts them; the next questions offered read as English.
+- Statistics ask box: "seeds or lisbon", "seeds than lisbon" and "tell me about June" are read; "about seeds" is the tag where no note says the word.
 - Chat: a draft or a blank note is in none of its counts, as everywhere else.
+- Statistics: your own dates end today, so "1 june" typed there is the last one, and dates given the wrong way round are put right.
+- Statistics: on the Dashboard's own menu and in the phone's More; Back returns to the place on the page you left.
+- Fixed: on a phone a tap on a chart's column did nothing, and Escape did not leave a list on the Statistics page.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

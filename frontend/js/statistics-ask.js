@@ -140,5 +140,5 @@
     return { node, ask, last: () => latest, starters: (questions) => starters.replaceChildren(chips(questions, ask)) };
   }
 
-  Object.assign(window, { statsAskBox });
+  statsCard.askBox = statsAskBox;
 })();

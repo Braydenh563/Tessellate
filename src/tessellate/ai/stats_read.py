@@ -65,6 +65,23 @@ class _Refused(Exception):
         self.miss = Miss(why, tuple(words))
 
 
+def _cleaned(question: str, known: frozenset[str]) -> str:
+    text = question.lower()
+    for slip, said in (*w.LONG, *w.SLIPS):
+        text = slip.sub(said, text)
+    text = question_noise.repair(question_noise.tidy(text), known=known).lower()
+    for slip, said in (*w.LONG, *w.SLIPS):
+        text = slip.sub(said, text)
+    return " ".join(re.sub(r"[?!;:.,\"“”()]+(?=\s|$)|(?<!\S)[\"“”(]+", " ", text).split())
+
+
+def asks_a_number(question: str) -> bool:
+    """Whether any word of it asks for a number, told with no look at the notebook: Chat asks this of every question,
+    and reading every note's words for "what do I know about running" was 150 ms at 4,000 notes."""
+    text = _cleaned(question, _KNOWN)
+    return any(pattern.search(text) for pattern in (w.HOW_MANY, w.COMPARE, w.AVERAGE, w.PER_NOTE, w.SHARE, w.STREAK, w.LAST, w.END, w.LONGEST, w.SIZE, w.WHY_OF))
+
+
 def read(question: str, book: Book, now: datetime, first_day: int = 0, before: Ask | None = None) -> Ask | Miss | None:
     """The question as an `Ask`; a `Miss` when it is about counts but not one this can answer; None when it is no
     question about counts at all."""
@@ -90,14 +107,7 @@ class _Reader:
     # --- the sentence, and taking words out of it ---
 
     def _clean(self, question: str) -> str:
-        text = question.lower()
-        for slip, said in (*w.LONG, *w.SLIPS):
-            text = slip.sub(said, text)
-        known = frozenset(word for name in self.names for word in name.split()) | _KNOWN
-        text = question_noise.repair(question_noise.tidy(text), known=known).lower()
-        for slip, said in (*w.LONG, *w.SLIPS):
-            text = slip.sub(said, text)
-        return " ".join(re.sub(r"[?!;:.,\"“”()]+(?=\s|$)|(?<!\S)[\"“”(]+", " ", text).split())
+        return _cleaned(question, frozenset(word for name in self.names for word in name.split()) | _KNOWN)
 
     def take(self, pattern: re.Pattern[str]) -> re.Match[str] | None:
         found = pattern.search(self.text)
@@ -413,22 +423,25 @@ class _Reader:
             return False
         subject = []
         for word in found[1].split():
-            if word == "|" or word in w.ENDS and not (subject and word == "and"):
+            if word == "|" or word in w.ENDS and not (subject and word in ("and", "or", "than")):
                 break
             subject.append(word)
-        said = " ".join(subject).removesuffix(" and")
+        said = re.sub(r" (?:and|or|than)$", "", " ".join(subject))
         if not said:
             return False
         start = found.start(1)
         self.cut(found.start(), start + len(said))
-        for one in re.split(r" (?:and|or) ", said):
-            name = self.names.get(one)
-            #: A category's own name after "about" is the category; any other subject is a word the notes say.
-            if name and name[0] == "category" and re.search(r"\babout\b", found[0][: start - found.start()]):
-                self._narrowed("category", name[1])
-            else:
-                self._narrowed("word", name[1] if name else self._as_typed(one))
+        kept = [self._subject_of(one, bool(re.search(r"\babout\b", found[0][: start - found.start()]))) for one in re.split(r" (?:and|or|than) ", said)]
+        #: "About train or garden", a word and a category: each is a side of its own, never both of one note.
+        for kind in dict.fromkeys(kind for kind, _ in kept):
+            for own, value in kept:
+                self._narrowed(kind, value if own == kind else "")
         return True
+
+    def _subject_of(self, said: str, about: bool) -> tuple[str, str]:
+        """A category's own name after "about" is the category; any other subject is a word the notes say."""
+        kind, name = self.names.get(said) or ("", self._as_typed(said))
+        return ("category" if about and kind == "category" else "word", name)
 
     def _as_typed(self, said: str) -> str:
         """"Lisbon" with the capital it was typed with."""

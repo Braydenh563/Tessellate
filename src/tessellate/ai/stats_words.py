@@ -29,9 +29,10 @@ LONG = (
     (lazy_compile(r"\b(have|do|did|is|are|has|does)n'?t\b"), r"\1 not"),
     (lazy_compile(r"^about how (many|much)\b"), r"how \1"),
     (lazy_compile(r"%"), " percent "),
+    (lazy_compile(r"\bwhat did i (write|make|add|edit|change|draw) (?:last|most recently)\b(?! \w)"), r"when did i last \1"),
     #: "Finished late this month" is not the end of this month.
     (lazy_compile(r"\b(finish(?:ed)?|done|completed?) late\b"), r"\1 tardy"),
-    (lazy_compile(r"\bam i (?:more of )?an? (morning|night|evening|weekend|weekday)(?: person)? or an? (morning|night|evening|weekend|weekday)(?: person)?\b"), r"do i write more in the \1 or in the \2"),
+    (lazy_compile(r"\bam i (?:more of )?an? (morning|night|evening|weekend|weekday)(?: person)? or (?:an? )?(morning|night|evening|weekend|weekday)(?: person)?\b"), r"do i write more in the \1 or in the \2"),
 )
 
 DAY_PARTS = {part: tuple(range(first // 60, last // 60 + 1)) for part, (first, last) in _MINUTES.items()}
@@ -145,7 +146,7 @@ STREAK = lazy_compile(r"\b(?:writing )?streaks?\b|\bdays? (?:in a row|running|st
 AVERAGE = lazy_compile(r"\b(?:on average|average|avg|mean|typical(?:ly)?|how often|how frequently)\b")
 PER_NOTE = lazy_compile(r"\bwords? a note\b|\b(?:words? )?(?:per|each|every|in (?:each|a|an average|every)) note\b|\bnote length\b|\blength of (?:my |a |the )?notes?\b|\bhow long (?:are|is|were) (?:my |a |the )?notes?\b|\bnotes? length\b")
 SHARE = lazy_compile(r"\b(?:what |which )?(?:share|per ?cent(?:age)?|proportion|fraction|ratio)(?: of)?\b|\bhow much of\b")
-SUMMARY = lazy_compile(r"^what happened\b|\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|^tell me about (?=my (?:notebook|notes|writing)$)|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)")
+SUMMARY = lazy_compile(r"^what happened\b|\b(?:summar(?:y|ise|ize)(?: of| for)?|overview(?: of)?|recap(?: of)?|sum up|round ?up)\b|^tell me about (?=my (?:notebook|notes|writing)$|(?:(?:this|last) )?(?:week|month|year|today|yesterday|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d)(?: 20\d\d)?$)|\bhow am i doing\b|\bhow (?:is|was|has) (?:my |the )?(?=day\b|week\b|month\b|year\b|it going\b)(?:it going)?|\bhow did (?=my (?:day|week|month|year) go\b)")
 #: All of it, where a summary with no days is of this month.
 WHOLE = lazy_compile(r"\bnotebook\b")
 MY_UNIT = lazy_compile(r"\b(?:my |the |a )?(day|week|month|year)(?: go(?:ing|ne)?| been| look(?:ing)?)?\b")

@@ -496,7 +496,6 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
-    "statistics.js:statsAskBox": "statsPaint, run first by openStatistics after `lazyScript(\"/js/statistics-ask.js\")` resolved",
     "settings-controls-appearance.js:nameMarkBuddyActions": "fillBuddyBehaviour is called only as an afterCharacters callback",
     "mention.js:editorSplice": "putMention and swapMention, run by a row of the \"@\" menu, which editor.js opens and holds",
     "editor.js:docNotesRows": "inside `if (inDocument)` in editorBlockRows, true only for the document editor, which is the library bundle that carries documents-notes.js (L-documents-251)",

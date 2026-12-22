@@ -3,6 +3,7 @@ model (ai/stats_ask.py). Exact, like the page: every figure is a count of rows."
 
 from __future__ import annotations
 
+import re
 import json
 from datetime import datetime, timezone
 
@@ -115,7 +116,7 @@ def test_the_page_has_the_box_and_posts_to_the_route():
     assert "/statistics/ask" in box and 'id: "stats-ask-input"' in box and "Ask about your statistics" in box
     assert "question: text, before" in box
     page = (js / "statistics.js").read_text(encoding="utf-8")
-    assert "statsAskBox(open)" in page and "page.ask.starters(data.ask)" in page
+    assert "statsCard.askBox(open)" in page and "page.ask.starters(data.ask)" in page
 
 
 def _titled(session):
@@ -298,3 +299,16 @@ def test_no_internal_key_and_thousands_are_separated(seeded):
     seeded.add(Entry(content="word " * 1200, created_at=_day(10, 13)))
     seeded.commit()
     assert "1,212 words" in _ask(seeded, "summarise my month").text
+
+
+def test_a_tap_on_a_column_and_escape_in_a_list_both_work_on_a_phone():
+    """Blind test, 2026-12-22, at 390: a rule turned the columns off for touch, and below 600 every closed sheet of the
+    app is a `.sheet-overlay`, so Escape was taken for theirs and a list on the page could not be left by it."""
+    from pathlib import Path
+
+    from tests._app_js import frontend_text
+
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "utilities-lazy.css").read_text(encoding="utf-8")
+    assert not re.search(r"\.stats-chart \.ask-chart-pt[^{]*\{[^}]*pointer-events: none", css)
+    guard = re.search(r'event\.key !== "Escape" \|\| document\.querySelector\("([^"]+)"\)', frontend_text("statistics.js"))[1]
+    assert ".sheet-overlay:not(.hidden)" in guard and not re.search(r"\.sheet-overlay(?!:not)", guard)

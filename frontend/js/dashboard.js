@@ -1042,6 +1042,7 @@ const QUICK_START = [
 //: palette (findable only by already knowing Ctrl+K; a row is how you learn
 //: a shortcut). Every tab is one click away in the tab bar.
 const QUICK_GO = [
+  { icon: "ph:chart-bar", label: "Statistics", hint: "Your notebook in numbers, with a box to ask it in", run: () => openStatistics() },
   { icon: "ph:toolbox", label: "Tools & features", hint: "Everything the app can do, searchable", run: () => openFeatures() },
   { icon: "ph:command", label: "Commands", get hint() { return shortcutTitle("The command palette", "palette"); }, run: () => openPalette() },
 ];

@@ -206,7 +206,7 @@
   //: arrow keys move by a day and by a week.
   function statsHeat(chart, open) {
     const first = new Date(`${chart.from}T12:00:00`);
-    const [grid, legend] = heatGrid(chart.counts, chart.from, chart.title);
+    const [grid, legend] = renderHeatmapWidget.grid(chart.counts, chart.from, chart.title);
     const cells = [...grid.querySelectorAll("[data-i]")].sort((a, b) => a.dataset.i - b.dataset.i);
     grid.setAttribute("role", "group");
     grid.removeAttribute("tabindex");
@@ -416,7 +416,9 @@
     try {
       data = await apiJson(statsAddress(view), { silent: true });
     } catch {
-      if (turn === page.turn) surfaceFailed(body, "the statistics", () => statsPaint(page));
+      if (turn !== page.turn) return;
+      page.say();
+      surfaceFailed(body, "the statistics", () => statsPaint(page));
       return;
     } finally {
       if (turn === page.turn) body.removeAttribute("aria-busy");
@@ -428,7 +430,7 @@
     page.keys = [...data.sections.map(({ key, title }) => ({ key, title })), ...(usage ? [{ key: "usage", title: "Use of the app" }] : [])];
     page.say(data);
     const open = (opens) => statsShowList(page, opens);
-    page.ask ||= statsAskBox(open);
+    page.ask ||= statsCard.askBox(open);
     page.ask.starters(data.ask);
     const drawn = statsArranged([...data.sections, ...(usage ? [{ key: "usage", node: usage }] : [])]).map((section) => section.node || statsSection(section, open));
     const none = el("p", "muted stats-note", "Save some notes and they are counted here.");
@@ -463,7 +465,8 @@
         if (!input.value) return;
         const [first, last] = [from.value, to.value];
         if (!first || !last) return;
-        statsKeepView({ from: first < last ? first : last, to: first < last ? last : first });
+        if (first > last) [from.value, to.value] = [last, first];
+        statsKeepView({ from: from.value, to: to.value });
         statsPaint(page);
       });
       return input;
@@ -485,7 +488,10 @@
       statsKeepView(kept);
       statsPaint(page);
     });
-    page.say = ({ period }) => {
+    //: Nothing said while the figures under it could not be read.
+    page.say = ({ period, as_of: asOf } = {}) => {
+      if (!period) return days.replaceChildren();
+      from.max = to.max = asOf.slice(0, 10);
       days.textContent = period.against ? `${period.days}, against ${period.against}` : period.days;
     };
     bar.append(select, dates, days);
@@ -533,7 +539,7 @@
       if (typeof overlayClosed === "function") overlayClosed("Statistics", { stay: opts?.stay === true });
     };
     const onKey = (event) => {
-      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay, .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
+      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
       event.stopPropagation();
       if (event.target.id === "stats-ask-input" && event.target.value) event.target.value = "";
       else if (page.back) page.back();
@@ -544,12 +550,12 @@
       await lazyScript("/js/statistics-save.js");
       return run();
     };
-    page.choose = later(() => statsSave.arrange(page));
+    page.choose = later(() => statsCard.save.arrange(page));
     const menu = kebabMenu(
       [
         makeMenuItem("ph:list-checks Choose sections", "Which sections show, and their order", page.choose),
-        makeMenuItem("ph:table Save as CSV", "Every number on this page, for a spreadsheet", later(() => statsSave.saveCsv(page))),
-        makeMenuItem("ph:image Save as a picture", "This page as one PNG", later(() => statsSave.savePicture(page))),
+        makeMenuItem("ph:table Save as CSV", "Every number on this page, for a spreadsheet", later(() => statsCard.save.saveCsv(page))),
+        makeMenuItem("ph:image Save as a picture", "This page as one PNG", later(() => statsCard.save.savePicture(page))),
       ],
       "More for statistics",
     );
@@ -558,9 +564,9 @@
     actions.append(help, menu, x);
     head.append(title, actions);
     const helpBody = helpCard("stats-help", "About statistics", "Your notebook in numbers, counted on this computer.", [
-      ["The period", "It is for the whole page. A change is against the same days before."],
-      ["Look closer", "Press a number, bar or day for what it counts, then a row to open it."],
-      ["Ask", "Type a question, then go on with “and in June?”. Up arrow brings the last one back."],
+      ["The period", "For the whole page. Changes are against the same days before."],
+      ["Look closer", "Press a figure, bar or day to see what it counts."],
+      ["Ask", "Type a question, then go on: “and in June?”"],
       ["Left out", "Private, archived, draft and binned notes."],
     ], "statistics#What it shows");
     card.append(head, helpBody, statsPeriodBar(page), page.body);

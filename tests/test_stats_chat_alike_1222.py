@@ -73,5 +73,16 @@ def test_the_model_is_handed_the_same_count(ai_client, fake_ollama, notebook, qu
     assert asked["text"].split(".")[0] in told, told[-600:]
 
 
+def test_the_check_that_spares_chat_the_notebook_loses_no_answer(session, notebook, monkeypatch):  # noqa: ARG001
+    """Every Chat question read every note's words to ask whether it was about counts (150 ms at 4,000 notes): its own
+    words are asked first (`stats_read.asks_a_number`), and no answer may be lost by that."""
+    from tessellate.ai import stats_read, stats_say
+
+    kept = {question: stats_say.for_chat(question, session, nb.NOW) for question, _ in ALONE}
+    assert not stats_read.asks_a_number("what do I know about running") and any(kept.values())
+    monkeypatch.setattr(stats_read, "asks_a_number", lambda question: True)  # noqa: ARG005
+    assert {question: stats_say.for_chat(question, session, nb.NOW) for question, _ in ALONE} == kept
+
+
 def test_the_two_agree_on_what_is_right():
     assert len(COUNTED) > 60 and all(is_right("count", str(want.n), type(want)(want.n)) for _, want in COUNTED)
