@@ -363,7 +363,7 @@ def _exported_created(values: list[str] | None):
     """The `created:` the export wrote, as the naive UTC the database holds,
     or None when it is absent, unreadable, or in the future (a vault from
     elsewhere may use any date format; only a clean past ISO stamp is trusted)."""
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     if not values:
         return None
@@ -371,8 +371,7 @@ def _exported_created(values: list[str] | None):
         parsed = datetime.fromisoformat(values[0].strip())
     except ValueError:
         return None
-    if parsed.tzinfo is not None:
-        parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
+    parsed = clock.naive_utc(parsed)
     return parsed if parsed <= clock.utc().replace(tzinfo=None) else None
 
 

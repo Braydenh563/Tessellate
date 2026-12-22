@@ -3,11 +3,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, PromiseMark, writes
 
 
@@ -111,4 +112,4 @@ def take_in(session: Session, entry_id: int, carried_marks: object) -> None:
         except ValueError:
             continue
         if 0 < len(key) <= 24 and state in ("done", "dropped", "open"):
-            mark(session, entry_id, key, state, when if when.tzinfo else when.replace(tzinfo=timezone.utc))
+            mark(session, entry_id, key, state, clock.aware_utc(when))

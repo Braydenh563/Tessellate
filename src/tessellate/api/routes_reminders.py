@@ -23,7 +23,7 @@ from urllib.parse import quote, urlencode
 from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, deps, ics_import, reminder_token, textdecode
+from tessellate.core import activity, clock, deps, ics_import, reminder_token, textdecode
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -121,7 +121,7 @@ def _reject_if_in_the_past(due_at: datetime) -> None:
     slack covers submit latency and clock skew, not a real mistake.
     """
     now = utcnow()  # the module's one clock, so a test fixes both checks at once
-    compare_at = due_at if due_at.tzinfo else due_at.replace(tzinfo=timezone.utc)
+    compare_at = clock.aware_utc(due_at)
     if compare_at < now - timedelta(minutes=1):
         raise HTTPException(
             status_code=422,
@@ -324,7 +324,7 @@ def _ics_text(value: str) -> str:
 
 
 def _ics_time(value: datetime) -> str:
-    moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    moment = clock.aware_utc(value)
     return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
@@ -439,7 +439,7 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
 
 def _outlook_time(value: datetime) -> str:
     """Outlook's deep link reads ISO 8601 with its separators."""
-    moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    moment = clock.aware_utc(value)
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -714,7 +714,7 @@ def _move_start(reminder, body: ReminderUpdate) -> None:
         return
     if not body.restore and "event" not in (body.kind, reminder.kind):
         _reject_if_in_the_past(body.due_at)
-    if reminder_events.naive_utc(body.due_at) != reminder_events.naive_utc(reminder.due_at):
+    if clock.naive_utc(body.due_at) != clock.naive_utc(reminder.due_at):
         reminder.repeat_day = None
     reminder.due_at = body.due_at
 

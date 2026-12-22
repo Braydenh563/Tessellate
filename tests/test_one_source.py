@@ -139,3 +139,18 @@ def test_who_is_on_this_computer_is_decided_in_one_place():
         if re.fullmatch(r"x-forwarded-for|x-real-ip|192\.168\.0\.0/16|169\.254\.0\.0/16|fc00::/7", text)
     })
     assert not found, f"take the list from core/netbind.py: {found}"
+
+
+def test_moments_change_to_and_from_utc_in_one_place():
+    """A copy that only strips the zone is hours out, and it reads just like the ones that convert."""
+    said = re.compile(
+        r"(?P<a>[\w.]+) if (?P=a)\.tzinfo else (?P=a)\.replace\(tzinfo=(?:timezone\.utc|UTC)\)"
+        r"|(?P<b>[\w.]+)\.replace\(tzinfo=(?:timezone\.utc|UTC)\) if (?P=b)\.tzinfo is None else (?P=b)"
+        r"|if (?P<c>[\w.]+)\.tzinfo is None:\n +(?P=c) = (?P=c)\.replace\(tzinfo=(?:timezone\.utc|UTC)\)\n"
+        r"|\.astimezone\((?:timezone\.utc|UTC)\)\.replace\(tzinfo=None\)(?: if |$)")
+    found = sorted({
+        f"{path.relative_to(SRC)}:{text[: hit.start()].count(chr(10)) + 1}"
+        for path in SRC.rglob("*.py") if path.name != "clock.py"
+        for text in [path.read_text(encoding="utf-8")] for hit in said.finditer(text)
+    })
+    assert not found, f"use clock.naive_utc or clock.aware_utc: {found}"

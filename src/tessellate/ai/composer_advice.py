@@ -17,6 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.ai import activity, realise
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
@@ -43,10 +44,6 @@ _STALE_SHOWN = 6
 _EXAM_AHEAD = 21
 
 
-def _aware(at: datetime | None) -> datetime | None:
-    return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
-
-
 def _notes(session: Session) -> list:
     from tessellate.core.database import Entry
 
@@ -57,7 +54,7 @@ def _notes(session: Session) -> list:
 
 
 def _touched(entry) -> datetime:  # noqa: ANN001
-    return max(a for a in (_aware(entry.created_at), _aware(entry.edited_at)) if a is not None)
+    return max(a for a in (clock.aware_utc(entry.created_at), clock.aware_utc(entry.edited_at)) if a is not None)
 
 
 def _tags(entry) -> set[str]:  # noqa: ANN001
@@ -69,7 +66,7 @@ def _tags(entry) -> set[str]:  # noqa: ANN001
 
 def _line(text: str, now: datetime) -> tuple[datetime, str]:
     """Where "untouched" starts and how it is said: the question's own month or span, else two months."""
-    now = now if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    now = clock.aware_utc(now)
     if m := _SINCE.search(text):
         month = MONTHS_LOWER.index(m.group("month").lower()) + 1
         year = now.year if month <= now.month else now.year - 1

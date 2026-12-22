@@ -16,7 +16,6 @@ import json
 import re
 import threading
 from typing import Annotated
-from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -51,7 +50,7 @@ def _age_days(created_at, now) -> int:  # noqa: ANN001  # datetime, kept off the
     """Whole days since the note was written, never negative."""
     if created_at is None:
         return 0
-    stamp = created_at if created_at.tzinfo else created_at.replace(tzinfo=timezone.utc)
+    stamp = clock.aware_utc(created_at)
     return max(0, int((now - stamp).total_seconds() // 86400))
 
 

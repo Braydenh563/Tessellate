@@ -12,13 +12,12 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import timezone
 from pathlib import Path
 from sqlalchemy.orm import Session
 
 from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
-from tessellate.core import ai_reads, deps, docview, first_line, sealed_files
+from tessellate.core import ai_reads, clock, deps, docview, first_line, sealed_files
 from tessellate.core.config import days_from_today
 from tessellate.core.database import MediaUpload
 from tessellate.repo import documents as documents_repo
@@ -468,8 +467,7 @@ def _note_dates(entry, zone) -> str:  # noqa: ANN001
     def day(when):  # noqa: ANN001, ANN202
         if when is None:
             return ""
-        if when.tzinfo is None:
-            when = when.replace(tzinfo=timezone.utc)
+        when = clock.aware_utc(when)
         when = when.astimezone(zone)
         #: With the time: notes written the same day are told apart only by
         #: it (measured: the model picked the wrong one of two on one day).

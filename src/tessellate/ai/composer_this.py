@@ -12,8 +12,9 @@ digest's (`composer_digest_sentences.about_this`), read from the attachment alon
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
+from tessellate.core import clock
 from tessellate.ai import composer_frame, realise, study
 from tessellate.core.calendar_words import MONTHS, day_said
 
@@ -105,7 +106,7 @@ def local(now: datetime, *whens: datetime | None) -> list[datetime | None]:
     def one(when):  # noqa: ANN001, ANN202
         if when is None:
             return None
-        aware = when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+        aware = clock.aware_utc(when)
         return aware.astimezone(now.tzinfo).replace(tzinfo=None) if now.tzinfo else aware.replace(tzinfo=None)
 
     return [one(w) for w in whens]

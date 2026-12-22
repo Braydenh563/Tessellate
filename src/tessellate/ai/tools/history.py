@@ -19,8 +19,9 @@ from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
+from tessellate.core import clock
 from tessellate.ai.tools._common import ToolError, _clip, _readable
-from tessellate.ai.tools.everything import _Item, _naive, gather, kind_of, on
+from tessellate.ai.tools.everything import _Item, gather, kind_of, on
 from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision, like_escape
 from tessellate.core.database_models_more import AuditLog, Document, DocumentRevision, WhiteboardNode, WhiteboardObject
 
@@ -59,7 +60,7 @@ def _lines_changed(before: str, after: str) -> dict:
 def _audit_event(row) -> dict:  # noqa: ANN001
     payload = row.payload if isinstance(row.payload, dict) else {}
     before, after = (payload.get("before") or {}), (payload.get("after") or {})
-    event = {"at": _naive(row.created_at), "action": row.action, "by": row.actor or "user", "counted": row.action in _EDIT_ACTIONS}
+    event = {"at": clock.naive_utc(row.created_at), "action": row.action, "by": row.actor or "user", "counted": row.action in _EDIT_ACTIONS}
     if row.entity_type == "whiteboard_node":
         event["what"] = _clip(row.detail or "placed a card", 80)
     elif "content" in before or "content" in after:
@@ -95,14 +96,14 @@ def _revisions(session: Session, kind: str, row_id: int) -> list[dict]:
     out = []
     for n, rev in enumerate(rows):
         after = rows[n + 1].content if n + 1 < len(rows) else now_text
-        out.append({"at": _naive(rev.created_at), "action": "edited", "by": "user", "counted": True, **_lines_changed(rev.content or "", after or "")})
+        out.append({"at": clock.naive_utc(rev.created_at), "action": "edited", "by": "user", "counted": True, **_lines_changed(rev.content or "", after or "")})
     return out
 
 
 def _board_changes(session: Session, row_id: int) -> list[dict]:
     """A board's cards and drawings, from their own stamps, for a board the audit log has no rows for."""
-    out = [{"at": _naive(n.created_at), "action": "placed", "by": "user", "counted": True, "what": "placed a card"} for n in session.scalars(select(WhiteboardNode).where(WhiteboardNode.board_id == row_id))]
-    out += [{"at": _naive(o.updated_at or o.created_at), "action": "edited", "by": "user", "counted": True, "what": f"changed a {o.kind}"} for o in session.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == row_id))]
+    out = [{"at": clock.naive_utc(n.created_at), "action": "placed", "by": "user", "counted": True, "what": "placed a card"} for n in session.scalars(select(WhiteboardNode).where(WhiteboardNode.board_id == row_id))]
+    out += [{"at": clock.naive_utc(o.updated_at or o.created_at), "action": "edited", "by": "user", "counted": True, "what": f"changed a {o.kind}"} for o in session.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == row_id))]
     return out
 
 

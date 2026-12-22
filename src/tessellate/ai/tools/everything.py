@@ -17,7 +17,7 @@ left out here once, as `_visible` does for notes.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 import tessellate.ai.tools.windows as windows
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
 from tessellate.core.listing import listed
-from tessellate.core import config as cfg
+from tessellate.core import clock, config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
 from tessellate.core.database_models_more import Document, Recording, WhiteboardNode, WhiteboardObject
@@ -63,24 +63,18 @@ def kind_of(word) -> str:  # noqa: ANN001
     raise ToolError(f"kind “{_clip(text, 30)}” is not one of: {', '.join(KINDS)}.")
 
 
-def _naive(at: datetime | None) -> datetime | None:
-    if at is None:
-        return None
-    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
-
-
 def on(at: datetime | None) -> str:
     """A stored instant as the day it fell on the user's calendar: "9 November"."""
     if at is None:
         return ""
     zone = cfg.user_now(deps.get_config()).tzinfo
-    aware = at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+    aware = clock.aware_utc(at)
     return _day_said(aware.astimezone(zone).date())
 
 
 def _edited(made: datetime | None, edited: datetime | None) -> datetime | None:
     """The edit stamp, or None when it is only the making (a stamp within a minute of it)."""
-    made, edited = _naive(made), _naive(edited)
+    made, edited = clock.naive_utc(made), clock.naive_utc(edited)
     if edited is None or made is None or (edited - made).total_seconds() < 60:
         return None
     return edited
@@ -93,7 +87,7 @@ class _Item:
 
     def __init__(self, kind: str, row_id: int, title: str, made, edited=None, body: str = "", **extra) -> None:  # noqa: ANN001
         self.kind, self.id, self.title, self.body = kind, row_id, title, body
-        self.made, self.edited, self.extra = _naive(made), _edited(made, edited), extra
+        self.made, self.edited, self.extra = clock.naive_utc(made), _edited(made, edited), extra
 
     def latest(self) -> datetime:
         return max(stamp for stamp in (self.edited, self.made, datetime.min) if stamp is not None)
@@ -148,7 +142,7 @@ def board_items(session: Session, kinds: set[str] | None = None) -> list[_Item]:
         kind = _board_settings(entry)[0]
         if kind not in wanted:
             continue
-        stamps = [_naive(s) for s in (entry.edited_at, nodes.get(entry.id), objects.get(entry.id)) if s is not None]
+        stamps = [clock.naive_utc(s) for s in (entry.edited_at, nodes.get(entry.id), objects.get(entry.id)) if s is not None]
         out.append(_Item(kind, entry.id, _title_of(_readable(entry), "Untitled board"), entry.created_at, max(stamps) if stamps else None, cards=counts.get(entry.id, 0)))
     return out
 
@@ -247,7 +241,7 @@ def _contacts(session: Session, since, until, kinds: set[str]) -> list[_Item]:  
     return [
         _Item("contact", c.id, _clip(c.name, 80), c.created_at, c.updated_at, words, details=_clip(words.replace("\n", "; "), 200))
         for c, words in extras.contacts(session)
-        if windows.inside([_naive(c.created_at), _naive(c.updated_at)], since, until) or not (since or until)
+        if windows.inside([clock.naive_utc(c.created_at), clock.naive_utc(c.updated_at)], since, until) or not (since or until)
     ]
 
 

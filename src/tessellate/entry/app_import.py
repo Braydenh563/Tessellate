@@ -45,7 +45,7 @@ import logging
 import posixpath
 import re
 import zipfile
-from datetime import datetime, time, timezone
+from datetime import datetime, time
 from typing import BinaryIO
 from urllib.parse import unquote
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
@@ -489,7 +489,7 @@ def _absolute_day(text: str) -> datetime | None:
             continue
         value = span.value
         if isinstance(value, datetime):
-            return value.astimezone(timezone.utc).replace(tzinfo=None) if value.tzinfo else value
+            return clock.naive_utc(value)
         #: Midday, so the day stays the day in every zone the timeline is read in.
         return datetime.combine(value, time(12))
     return None

@@ -19,7 +19,7 @@ from typing import Any, NamedTuple
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import events
+from tessellate.core import clock, events
 from tessellate.core.database import Entry, EntryLink
 from tessellate.core.database_models_more import AuditLog
 
@@ -32,7 +32,7 @@ _FLAGS = ("is_draft", "user_filed", "pinned_context")
 
 
 def utc(value: datetime) -> datetime:
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return clock.aware_utc(value)
 
 
 def iso(value: datetime | None) -> str | None:

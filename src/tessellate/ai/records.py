@@ -15,12 +15,13 @@ Times are said on the person's clock: "09:14 today", "22:40 yesterday",
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import notebook_stats, realise
 from tessellate.ai.composer_answer import _NUMBER_WORDS
@@ -86,8 +87,7 @@ def _local(at: datetime | str | None, zone) -> datetime | None:  # noqa: ANN001
             at = datetime.fromisoformat(at)
         except ValueError:
             return None
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+    at = clock.aware_utc(at)
     return at.astimezone(zone)
 
 

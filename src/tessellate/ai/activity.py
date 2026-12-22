@@ -21,6 +21,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
@@ -211,8 +212,7 @@ def _local(at: datetime | None, zone) -> datetime | None:  # noqa: ANN001
     """A stored instant (UTC) on the person's clock, without its offset."""
     if at is None:
         return None
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+    at = clock.aware_utc(at)
     return at.astimezone(zone).replace(tzinfo=None)
 
 

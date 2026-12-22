@@ -16,11 +16,12 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Callable
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.ai import due_summary, kept_numbers_store, questions, realise
 from tessellate.core.database import Category, Entry, Reminder
 
@@ -33,10 +34,6 @@ QUIET_MIN_NOTES = 3
 #: Quoted lines per part, so the digest stays a glance.
 QUOTES = 2
 QUOTE_CHARS = 90
-
-
-def _naive(moment: datetime) -> datetime:
-    return moment.astimezone(timezone.utc).replace(tzinfo=None) if moment.tzinfo else moment
 
 
 def _after_frontmatter(lines: list[str]) -> list[str]:
@@ -90,7 +87,7 @@ def _notes():
 
 
 def _due(session: Session, now: datetime) -> list[dict]:
-    end = _naive(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
+    end = clock.naive_utc(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
     rows = session.scalars(
         select(Reminder)
         .where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at <= end)  # noqa: E712
@@ -129,7 +126,7 @@ def _questions(session: Session) -> list[dict]:
 
 
 def _changed(session: Session, now: datetime) -> list[dict]:
-    since = _naive(now) - timedelta(days=1)
+    since = clock.naive_utc(now) - timedelta(days=1)
     made = session.scalars(_notes().where(Entry.created_at >= since).order_by(Entry.created_at.desc())).all()
     #: `edited_at`, not `updated_at`: date reading, filing, embeddings and housekeeping
     #: all move `updated_at`, and none of them is the person editing (INBOX 1569).
@@ -191,7 +188,7 @@ def _numbers(session: Session, now: datetime) -> list[dict]:
     return [
         {"part": "numbers", "kind": "record", "key": r["key"], "links": [r["label"]],
          "text": f"{r['label']}: {r['said']} {'today' if r['today'] else 'yesterday'}, the {r['word']} of {r['count']} readings."}
-        for r in kept_numbers_store.records(session, _naive(now).date())[:QUOTES]
+        for r in kept_numbers_store.records(session, clock.naive_utc(now).date())[:QUOTES]
     ]
 
 
@@ -244,7 +241,7 @@ def refine(lines: list[dict], say: Callable[[str], str]) -> list[dict]:
 
 def _empty(session: Session, now: datetime) -> str:
     """The quiet day's line, with the next thing coming when there is one."""
-    end = _naive(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
+    end = clock.naive_utc(datetime.combine(now.date(), time.max, tzinfo=now.tzinfo))
     row = session.scalars(
         select(Reminder).where(Reminder.done == False, Reminder.deleted_at.is_(None), Reminder.due_at > end).order_by(Reminder.due_at).limit(1)  # noqa: E712
     ).first()

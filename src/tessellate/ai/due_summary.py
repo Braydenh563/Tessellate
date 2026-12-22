@@ -14,8 +14,9 @@ is zero. Nothing due and nothing overdue is "" (the caller says what it says).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
+from tessellate.core import clock
 from tessellate.ai import realise
 
 
@@ -36,12 +37,8 @@ def wall(moment: datetime, now: datetime) -> datetime:
     falls on is the person's: read in UTC, an evening in New York counted today's as
     overdue and "due at 6pm" as 11pm. A `now` with no zone is on the rows' own clock."""
     if now.tzinfo is None:
-        return _naive(moment)
-    return (moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)).astimezone(now.tzinfo).replace(tzinfo=None)
-
-
-def _naive(moment: datetime) -> datetime:
-    return moment.astimezone(timezone.utc).replace(tzinfo=None) if moment.tzinfo else moment
+        return clock.naive_utc(moment)
+    return clock.aware_utc(moment).astimezone(now.tzinfo).replace(tzinfo=None)
 
 
 def _get(row, key: str):  # noqa: ANN001, ANN202

@@ -15,7 +15,7 @@ import contextvars
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 from typing import Callable
 
 
@@ -549,10 +549,7 @@ def _since_window(value) -> tuple[datetime, datetime | None] | None:
     ends = [closed[1]] if closed and closed[1] < now - timedelta(minutes=1) else []
     first = datetime.combine(now.date() - timedelta(days=days), time.min, now.tzinfo)
 
-    def stored(at: datetime) -> datetime:
-        return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
-
-    return stored(first), (stored(ends[0]) if ends else None)
+    return clock.naive_utc(first), (clock.naive_utc(ends[0]) if ends else None)
 
 
 #: **Written, or edited by a person; never `updated_at`** (L-chat-299): that
@@ -598,8 +595,7 @@ def written_on(entry: Entry) -> str:
     made = entry.created_at
     if made is None:
         return ""
-    if made.tzinfo is None:
-        made = made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     return _day_said(made.astimezone(user_now(deps.get_config()).tzinfo).date())
 
 

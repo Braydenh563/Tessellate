@@ -27,7 +27,7 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, events, sealed_files, sync_state, vault
+from tessellate.core import clock, crypto, events, sealed_files, sync_state, vault
 from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database import (
     Attachment,
@@ -54,7 +54,7 @@ def _when(text: object) -> datetime | None:
         found = datetime.fromisoformat(text) if isinstance(text, str) and text else None
     except ValueError:
         return None
-    return found.astimezone(timezone.utc).replace(tzinfo=None) if found and found.tzinfo else found
+    return clock.naive_utc(found)
 
 
 #: `<device>:<local id>` (sync_extras.Names.of): letters, digits, `_` and `-` only. A sid becomes a file name in a
@@ -79,8 +79,7 @@ def _theirs_win(mine: datetime | None, item: dict, me: str, peer: str) -> bool:
     theirs = _when(item.get("updated_at"))
     if theirs is None:
         return False
-    if mine is not None and mine.tzinfo is not None:  # a row written this session, not yet read back
-        mine = mine.astimezone(timezone.utc).replace(tzinfo=None)
+    mine = clock.naive_utc(mine)
     return mine is None or theirs > mine or (theirs == mine and peer > me)
 
 

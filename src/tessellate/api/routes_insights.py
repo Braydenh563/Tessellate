@@ -25,7 +25,7 @@ from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests im
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, companion_events, deps, first_line, jobs
+from tessellate.core import activity, clock, companion_events, deps, first_line, jobs
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
@@ -784,8 +784,7 @@ def _written_label(created_at: datetime | None, zone) -> str:  # noqa: ANN001
     """
     if created_at is None:
         return ""
-    if created_at.tzinfo is None:
-        created_at = created_at.replace(tzinfo=timezone.utc)
+    created_at = clock.aware_utc(created_at)
     return _long_date(created_at.astimezone(zone))
 
 

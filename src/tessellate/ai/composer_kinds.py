@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.core.calendar_words import day_said
 from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
 
@@ -293,10 +294,6 @@ def _gather(items: dict[str, list[dict]], events: list[dict]) -> None:
 # The inventory -------------------------------------------------------------
 
 
-def _aware(at: datetime | None) -> datetime | None:
-    return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
-
-
 def _boards(session: Session, kind: str) -> list[dict]:
     from tessellate.core.database import Entry
 
@@ -344,7 +341,7 @@ _ROWS = {"board": _boards, "map": _boards, "document": _documents, "diagram": _d
 def rows_of(session: Session, kind: str) -> list[dict]:
     """{id, title, made, on} for each thing of `kind`, newest first."""
     out = _ROWS[kind](session, kind) if kind in _ROWS else []
-    out.sort(key=lambda r: _aware(r["made"]) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    out.sort(key=lambda r: clock.aware_utc(r["made"]) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
     return out
 
 
@@ -406,7 +403,7 @@ def _in_window(rows: list[dict], window: tuple, today: date) -> tuple[list[dict]
     start, end = span[0], span[1]
     lo = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
     hi = datetime.combine(min(end, today) + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
-    return [r for r in rows if r["made"] and lo <= _aware(r["made"]) < hi], " " + _window_phrase(phrase, start, end)
+    return [r for r in rows if r["made"] and lo <= clock.aware_utc(r["made"]) < hi], " " + _window_phrase(phrase, start, end)
 
 
 def _library_besides(session: Session, kind: str) -> str:
@@ -471,7 +468,7 @@ _EPOCH = datetime.min.replace(tzinfo=timezone.utc)
 
 
 def _edited_at(row: dict) -> datetime | None:
-    return _aware(row.get("edited") or row["made"])
+    return clock.aware_utc(row.get("edited") or row["made"])
 
 
 def _edited_on(row: dict) -> str:

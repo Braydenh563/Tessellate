@@ -19,7 +19,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from tessellate.core import secrets_store
+from tessellate.core import clock, secrets_store
 from tessellate.core.atomic_io import atomic_write_json
 
 # Defaults for every user-changeable preference. Stored as data in one
@@ -618,7 +618,7 @@ def loaded_user_now() -> datetime:
 def loaded_users_clock(stored: datetime) -> datetime:
     """A stored moment (UTC, naive or not) on the same clock as `loaded_user_now`."""
     deps = sys.modules.get("tessellate.core.deps")
-    return on_users_clock(deps.peek_config() if deps else None, stored if stored.tzinfo else stored.replace(tzinfo=timezone.utc))
+    return on_users_clock(deps.peek_config() if deps else None, clock.aware_utc(stored))
 
 
 def user_now(config: "ConfigManager | None") -> datetime:
