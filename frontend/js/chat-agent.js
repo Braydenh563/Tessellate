@@ -64,14 +64,18 @@ function followBottom(element) {
   //: past the slack in between read as the reader leaving, so following
   //: stopped at the next heading, list or code block and the pane fell
   //: behind the writing (the jump button was the only way back).
+  //: Nor a shrink: Stop folds the run, the browser moves the pane up with it, and the row
+  //: under the answer had grown by the time the event came. A height that changed is ours.
   let lastTop = element.scrollTop;
+  let lastHeight = element.scrollHeight;
   element.addEventListener(
     "scroll",
     () => {
       const distance =
         element.scrollHeight - element.scrollTop - element.clientHeight;
-      const up = element.scrollTop < lastTop;
+      const up = element.scrollTop < lastTop && element.scrollHeight === lastHeight;
       lastTop = element.scrollTop;
+      lastHeight = element.scrollHeight;
       if (distance <= SCROLL_STICK_SLACK) {
         if (!followReleased(element)) element.dataset.stuck = "1";
       } else if (up) element.dataset.stuck = "0";
