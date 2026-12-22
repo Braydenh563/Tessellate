@@ -302,13 +302,17 @@ def _named() -> frozenset:
     return frozenset().union(*(strong for _p, strong, _w, _ph, _h in _index()))
 
 
+#: "where did I go running?", "where do I go swimming": an outing of theirs, asked of the notes.
+_OUTING = re.compile(r"\bwhere (?:did i (?:usually )?go\b|do i (?:usually |normally )?go \w+ing\b)", re.I)
+
+
 def target(question: str, strip: bool = True) -> str | None:
     """The place `question` asks for, in its own words ("recycle bin" from
     "where did the recycle bin go?"), or None when it does not ask where.
     `strip` drops a leading verb ("change the model" is the model)."""
     text = " ".join((question or "").split()).rstrip("?!. ")
     m = _ASKED.match(text)
-    if not m:
+    if not m or _OUTING.search(text):
         return None
     rest = text[m.end():]
     #: "where do I change the model": the verb is what they will do there.
