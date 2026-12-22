@@ -51,8 +51,8 @@ function dismissToast(note) { left.push(note.n); }
 
 def test_both_kinds_of_toast_carry_what_they_are_about():
     plain = _between(STATUS, "function toast(message", "\n}\n")
-    assert "note.about = about" in plain
-    assert "note.about = opts.about" in _between(STATUS, "function toastAction(message", "\n}\n")
+    assert "Object.assign(note, { about, info" in plain
+    assert "about: opts.about }" in _between(STATUS, "function toastAction(message", "\n}\n")
 
 
 def test_a_document_that_saved_takes_its_failure_down():

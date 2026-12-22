@@ -1255,8 +1255,7 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   const life = toast.life(isError, action);
   const timer = setTimeout(() => dismissToast(note), life);
   toastMark(note, key, { act: action?.[1] || null, life, text: String(message) });
-  note.info = isError === "";
-  note.about = about;
+  Object.assign(note, { about, info: isError === "" });
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
   //: A tap on the words dismisses it, the way a phone's own banners go
@@ -1377,8 +1376,7 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   for (const more of [opts.also || []].flat()) buttons.push(toastActionButton(note, more.label, more.run, more.title));
   note.append(text, toastActions(...buttons), toastCloseButton(note, note.toastTimer));
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
-  note.toastKept = true;
-  note.about = opts.about;
+  Object.assign(note, { toastKept: true, about: opts.about });
   toastStack(box, () => box.appendChild(note));
   return note;
 }

@@ -21,18 +21,18 @@ def _lifted(controls: list[dict], hover: bool = False) -> str:
     """Where the arrow (44 px, its top at y=500) comes to rest over `controls`, each {top, bottom, width}."""
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
-    source = frontend_text("navigation-scroll.js")
-    at = source.index("function liftScrollTop(")
+    source = frontend_text("navigation-late.js")
+    at = source.index("function restScrollTop(")
     fn = source[at : source.index("\n}\n", at) + 3]
     script = f"""
 const controls = {json.dumps(controls)};
-const button = {{ offsetLeft: 900, offsetTop: 500, style: {{ translate: "0 -12px" }}, matches: () => {json.dumps(hover)}, contains: (el) => el === button }};
+const button = {{ offsetLeft: 900, offsetTop: 500, style: {{ translate: "0 -12px" }}, matches: () => {json.dumps(not hover)}, contains: (el) => el === button }};
 const document = {{ elementsFromPoint: (x, y) => {{
   const hit = controls.find((c) => y >= c.top && y <= c.bottom);
   return [button, {{ closest: () => (hit ? {{ offsetWidth: hit.width }} : null) }}];
 }} }};
 {fn}
-liftScrollTop(button);
+restScrollTop(button);
 console.log(JSON.stringify(button.style.translate));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
