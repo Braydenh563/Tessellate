@@ -13,6 +13,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "is Harbor on track" is no longer answered No by a line that only says "on Harbor", and "amounts over 90,000" reads the whole number.
 - Composer: an answer whose notes say none of what was asked is given as nothing found, not as a quote from another note.
 - Composer: "do I have any notes on tax" says when no note holds the word and the ones listed are only near in meaning.
+- Composer: "did I book the dentist follow-up" over an unticked task says Not yet, and "notes without links" no longer says no note mentions links.
+- Composer: £12 a month is not called cheaper than a price with no span or a different one.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
