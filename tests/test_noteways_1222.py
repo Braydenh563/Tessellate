@@ -184,3 +184,14 @@ def test_double_click_and_ctrl_click_do_what_they_do_elsewhere():
     assert 'document.addEventListener("dblclick"' in nav
     assert "openNoteEditor(" in nav and "#category-list > li" in nav
     assert "await enterSelectMode();" in nav and '"mousedown"' in nav
+
+
+def test_each_search_box_on_notes_says_what_it_does():
+    """L-general-4648."""
+    html = (ROOT / "frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    assert 'placeholder="Search, then Enter"' in html
+    assert 'placeholder="Filter notes"' in html
+    js = (ROOT / "frontend/js/notes-list.js").read_text(encoding="utf-8")
+    live, engine = (re.search(rf"const {n}_QUERY_RE = /(.*)/gi;", js).group(1) for n in ("LIVE", "ENGINE"))
+    assert not re.search(live, "type:note", re.I) and re.search(live, "type:meeting", re.I) and re.search(live, "type:notebook", re.I)
+    assert re.search(engine, "type:note", re.I) and not re.search(engine, "type:meeting", re.I)

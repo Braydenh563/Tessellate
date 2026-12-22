@@ -37,6 +37,9 @@ def _source() -> str:
     day = re.search(r"^parseNoteQuery\.day = function .*?^\};\n", text, re.M | re.S)
     assert day, "parseNoteQuery.day"
     out.append(day.group(0))
+    made = re.search(r"^parseNoteQuery\.made = .*?^\};\n", text, re.M | re.S)
+    assert made, "parseNoteQuery.made"
+    out.append(made.group(0))
     return "\n".join(out)
 
 

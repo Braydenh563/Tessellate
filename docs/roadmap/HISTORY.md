@@ -57400,6 +57400,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix) Built: Sidebar box says Search, then Enter (fits at 1440/1024/390); type:note lists 22 like kind:note
 - [x] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix). Built: Double-click on a note's words opens its editor, on a category opens rename (1440)
 - [x] **L-general-4658** `general` open, S: Ctrl or Shift and a press on a note selects text, not notes, until Select is on. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:271 (steps, numbers, cause, fix). Built: Ctrl or Shift+click a card starts selecting and ranges from it; 3 ticked, no text selected (1440)
 - [x] **L-general-4657** `general` open, S: An empty category says no notes match your filter. From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:270 (steps, numbers, cause, fix). Built: An empty category or Favourites says Nothing in <name> yet with Add a note; checked at 1440

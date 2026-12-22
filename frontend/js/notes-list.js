@@ -225,7 +225,7 @@ async function resolveCategoryChoice(select) {
 
 //: KG7: the structural terms, `-` included, quoted or [[bracketed]] values whole.
 //: And `prop:key="a value"` whole (query.py's `_TOKEN`).
-const LIVE_QUERY_RE = /(^|\s)(-?(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
+const LIVE_QUERY_RE = /(^|\s)(-?(?!type:notes?(?:\s|$))(?:type|prop|links|rel|entity):(?:\[\[[^\]]{1,120}\]\]|"[^"]{1,200}"|[^\s"=<>!]{1,60}[=<>!]{1,2}"[^"]{1,200}"|\S+))/gi;
 //: The ids the server gives for these terms, or null while it is asked.
 function liveQueryIds(q) {
   return noteEngine.ask(noteEngine.live, q, () => apiJson(`/entries/query?q=${encodeURIComponent(q)}`, { silent: true }).then((body) => ({ ids: new Set(body.ids || []) })), new Set());
@@ -236,7 +236,7 @@ function liveQueryIds(q) {
 //: nothing), and `GET /search` (`search/query.py`) has all three. They are
 //: asked of the engine, the way `type:` and `prop:` are asked of
 //: `/entries/query`, and the list keeps its own order and its own look.
-const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|is(?=:(?:archived|done|open|urgent|clipped)(?:\s|$))):(?:"[^"]{1,200}"|[^\s"]+))/gi;
+const ENGINE_QUERY_RE = /(^|\s)((?:kind|has|space|type(?=:notes?(?:\s|$))|is(?=:(?:archived|done|open|urgent|clipped)(?:\s|$))):(?:"[^"]{1,200}"|[^\s"]+))/gi;
 //: One object for this file's engine state (the global-scope ratchet counts
 //: top-level `let`s): `ids` answers `q`, `pending` is the question in the air,
 //: `capped` says the engine's page (50) was full, `notice` what it could not answer (`has:` with a word it does not know), `semanticFor` is the box text
@@ -278,7 +278,7 @@ const noteEngine = {
 //: Notes only (`kind=note`) unless the terms name a kind themselves.
 //: Every page of the engine's answer, up to 500 notes (audit 1031 N16); `more` is true only if page ten had more.
 function engineQueryIds(q) {
-  const kind = /(^|\s)kind:/i.test(q) ? "" : "&kind=note";
+  const kind = /(^|\s)(kind|type):/i.test(q) ? "" : "&kind=note";
   return noteEngine.ask(noteEngine, q, async () => {
     const ids = new Set();
     let more, notice;

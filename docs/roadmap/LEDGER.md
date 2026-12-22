@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 306 | 1 | 7 | 17 | 307 |
-| all | 0 | 492 | 8 | 10 | 66 | 500 |
+| general | 0 | 305 | 1 | 7 | 17 | 306 |
+| all | 0 | 491 | 8 | 10 | 66 | 499 |
 
 ## Dispatch
 
@@ -335,7 +335,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4645** `general` open, M: The daily backup does not hold pictures, files or recordings, and nothing on the screen says so: after Restore they are gone for good. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:116 (steps, numbers, cause, fix)
 - [ ] **L-general-4646** `general` open, S: "Delete everything" promises "One is saved for you anyway", but that copy has none of the pictures, files or recordings it deletes. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:117 (steps, numbers, cause, fix)
 - [ ] **L-general-4647** `general` open, S: After a restore the panel says the daily backup never ran. From audit2-a-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:118 (steps, numbers, cause, fix)
-- [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4649** `general` open, S: Ctrl+Shift+V does one thing outside a document and another inside it. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:220 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
