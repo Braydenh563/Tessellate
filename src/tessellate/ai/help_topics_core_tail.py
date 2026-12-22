@@ -1844,7 +1844,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "In Capture a thought, Ctrl+Enter saves, "
                 "the strip's Live, Source and Read buttons change how the box shows (Live by default, Read is the finished note), "
-                "/ (or Ctrl+/) opens the blocks and commands menu, Ctrl+J asks "
+                "/ (or Ctrl+/) opens the blocks and commands menu (your goals, meetings and files too), Ctrl+J asks "
                 "Atlas to write at the cursor, and selecting text shows an actions "
                 "menu (Ctrl+Shift+E from the keyboard). From anywhere, Ctrl+Shift+N "
                 "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "

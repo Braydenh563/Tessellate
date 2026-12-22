@@ -846,9 +846,9 @@ HELP_TOPICS: list[dict] = [
             "play from it; a line's copy button copies it, Shift-click picks a run of "
             "lines, and the transcript's more menu copies the picked lines or all of "
             "them, with or without times) and downloads them as SRT or VTT subtitles; with "
-            "the Speakers bundle (Settings, Packages) a transcript labels who speaks by voice, as Speaker 1, 2 and so on; "
+            "the Speakers bundle (Settings, Packages) a transcript labels who speaks by voice, as Speaker 1, 2; "
             "with only the AI on, turns are labelled from what is said. Rename a speaker names a label for good. "
-            "In a note or document, ![[name]] plays a recording and [[name]] opens it. A saved transcript keeps each line's time. "
+            "A recording's row opens its note. In a note or document, ![[name]] plays a recording and [[name]] opens it. A saved transcript keeps each line's time. "
             "Read aloud plays an answer back to you; its item turns to Stop "
             "reading while it speaks, and Settings, General, Read aloud sets the speed (0.75x to 1.5x)."
         ),

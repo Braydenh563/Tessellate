@@ -167,16 +167,16 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Link one note to another by typing [[ and picking its title "
-            "from the list. Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
+            "from the list (goals, meetings and files too). Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
             "connection, with a menu to add a reason, open or remove it. Atlas "
             "also suggests links as you write, and a note's menu has Link "
-            "to. The Graph draws them; a note's popup there has Link to… and Suggest links. A note's menu also has Copy wiki "
+            "to. A note's popup on the Graph has Link to… and Suggest links. A note's menu also has Copy wiki "
             "link (a [[link]] for another note) and Copy app link (an address "
             "that opens the note). Delete the [[name]] and its link "
             "goes with it; a rename offers to update "
             "[[links]] (not in code). A binned link offers Restore. A note's Connections show the "
             'sentence each linking note says it in, and "Mentioned, not '
-            'linked" with a Link button (greyed out, with the reason, for a '
+            'linked" with a Link button (greyed out for a '
             "note whose opening line has a square bracket). Suggestions (Find links to add on the "
             "Dashboard's Loose ends, Suggest links in the Graph's options, or "
             "the command palette) is one sheet of four kinds: Links lists pairs "

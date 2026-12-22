@@ -4,6 +4,16 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes and documents: typing [[ also finds meetings, goals, reminders, recordings and saved links, and makes the note or document when nothing has that name.
+- The / menu: Meeting, New meeting, Goal, Reminder, Recording, Picture from the Library, File attachment, Saved search and Notes table put in the real thing you pick; there was no row for them, or it pasted an example.
+- Recordings: a recording says which note it is in, and opens it.
+- A reminder or goal pressed on the Dashboard, the Timeline, a contact, a person's page, a meeting, a due notice or under an answer opens that one; it opened the whole list.
+- Reminders: editing one shows what it is about, with the way there.
+- Command palette: contacts, meetings, spaces, saved searches, templates and study sets are found by name.
+- Find anything: when nothing matches, Create note starts one with the words you typed. A meeting's row shows its words, not "---".
+- Categories: deleting or merging one that holds a document or file works (it failed), takes them along, and Undo files them back.
+- Tags: renaming, merging or removing a tag changes documents, files and saved links too, and Undo puts them back.
+- Boards: a note that names a board with [[board:...]] is linked to it, in Connections and on the Graph.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.
