@@ -222,7 +222,7 @@ def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, dateti
 
 def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
     """Every contact in the space with the entity it records (the one it was merged into)."""
-    return [(c, _survivor(session, session.get(Entity, c.entity_id)) if c.entity_id else None) for c in session.scalars(select(Contact))]
+    return [(c, said.survivor(session, session.get(Entity, c.entity_id)) if c.entity_id else None) for c in session.scalars(select(Contact))]
 
 
 def listing(session: Session, query: str = "", sort: str = "az") -> list[dict]:
@@ -430,7 +430,7 @@ def keep_names(session: Session, contact: Contact, old: str) -> None:
         return
     held = {entity.name.casefold(), *(str(a).casefold() for a in entity.aliases or [])}
     #: The new name stays another person's where the notes already gave it to one.
-    new = [name for name in (old, contact.name) if name.casefold() not in held and (name == old or _person_named(session, name) is None)]
+    new = [name for name in (old, contact.name) if name.casefold() not in held and (name == old or said.holder(session, name) is None)]
     if new:
         entity.aliases = [*(entity.aliases or []), *new]
     session.flush()
@@ -475,7 +475,7 @@ def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     session.flush()
     #: Undone, the person it made and no note names goes too, so a contact made by mistake leaves nothing.
     if unmade and entity is not None and entity.model == "local" and not note_ids_naming(session, entity.id) and not for_entity_ids(session, [entity.id]):
-        if len(_merged_into(session, [entity.id])) == 1:
+        if len(other_names.merged_into(session, [entity.id])) == 1:
             session.delete(entity)
             session.flush()
 
