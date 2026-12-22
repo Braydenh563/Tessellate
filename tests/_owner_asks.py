@@ -11,6 +11,7 @@ holds it as a floor that only rises.
 
 from __future__ import annotations
 
+from tessellate.ai import composer_ack
 from tests import _ask_set
 
 NOW = _ask_set.NOW
@@ -74,7 +75,8 @@ def right(row: dict, text: str) -> bool:
     """`_ask_set.right`, except a none-answer may carry an app link under its line ("[Open Documents](#/docs)")."""
     if row["want"] == ["!none"]:
         return bool(_ask_set.lead(text)) and len(_ask_set.lead(text)) < 200 and not any(mark in text for mark in _ask_set._NO_ANSWER_MARKS)
-    return _ask_set.right(row, text)
+    #: A misspelt ask opens with how it was read ("I took that to mean ..."); the answer is what comes after.
+    return _ask_set.right(row, text.split(composer_ack.END, 1)[1] if composer_ack.last_used([{"answer": text}], "natural") else text)
 
 
 def starter_right(text: str) -> bool:
