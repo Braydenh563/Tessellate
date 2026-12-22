@@ -15,7 +15,9 @@ did not put it in.
 
 These are lints: there is no DOM here. The behaviour itself was checked in a
 browser: deep in Writing room + Image Gallery → a reload keeps the place, a
-lock/unlock and a fresh session both come back on Your Notes and All.
+fresh session comes back on Your Notes and All. A lock/unlock does the same for
+every tab but the one on screen, which is kept (audit b2 2026-12-22,
+tests/test_unlock_keeps_the_page.py).
 """
 
 from __future__ import annotations

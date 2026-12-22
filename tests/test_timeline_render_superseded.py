@@ -37,6 +37,7 @@ const timelineViewMode = () => "table";
 const requestAnimationFrame = () => {};
 const timelineRecall = { hold: () => {} };  // the on-this-day row's hold, outside this test
 const timelineBodyEmpty = () => {};  // toggles a class on the feed body, no DOM here
+const timelineScrollToToday = () => {};  // the scroll after a paint, table or feed
 %s
 (async () => {
   const first = renderTimeline();

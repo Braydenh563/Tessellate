@@ -35,6 +35,7 @@ from tessellate.core.database import (
 from tessellate.core import reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
+from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
 from tessellate.entry.manager_text import extract_title, remove_title
 from tessellate.api import library_found, study_sets
@@ -467,7 +468,7 @@ def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # no
         "kind": _entry_kind(entry),
         "id": entry.id,
         "title": own_title or ((_clip(text)[:60] if text else "Private note") or "Empty note"),
-        "preview": "" if private else _clip(preview_source, NOTE_PREVIEW_CHARS),
+        "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
         "detail": category or "Uncategorised",
         "size": len(text),
@@ -678,7 +679,7 @@ def _drafts(session: Session) -> list[dict]:
                 "id": entry.id,
                 "title": own_title
                 or ((_clip(text)[:60] if text else "Private note") or "Empty draft"),
-                "preview": "" if private else _clip(preview_source, NOTE_PREVIEW_CHARS),
+                "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
                 "updated_at": entry.created_at.isoformat(),
                 "detail": category or "Uncategorised",
                 "size": len(text),
@@ -699,9 +700,9 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     ARCH-24, ARCH-05): it loaded whole rows, each `payload` a whole note, 200
     of them to print a verb; it ignored `q` (every other kind here honours
     it); and the audit log has no space, so "personal" listed what was done
-    in "work". A row about a note now follows that note's space, the way the
-    space hook narrows every other read; a row about anything else is the
-    notebook's and shows in every space.
+    in "work". A row about an item (a note, a document, a reminder) follows
+    that item's space, the way the space hook narrows every other read; a row
+    about anything else is the notebook's and shows in every space.
     """
     hidden_now = question_seal.hiding_among(session, rows := library_repo.activity(session, q, PER_KIND_LIMIT))
     items = []

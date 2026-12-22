@@ -768,8 +768,8 @@
           makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
             await archiveDocumentWithUndo(doc).catch((e) => toast(e.message, true));
           }),
-          makeMenuItem("ph:trash Delete", "Delete this document", async () => {
-            if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
+          makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
+            await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
             // Cleared, not just left stale: loadDocuments() only opens a
             // replacement when `currentDoc` is falsy - leaving it pointing at
             // the doc that was just deleted would keep the editor showing it.
@@ -842,7 +842,7 @@
     //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
     docBlockBarClose(); docViewState.closeOverlays(id);
     //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
-    const get = () => apiJson(`/documents/${id}`).catch(() => null);
+    const get = () => apiJson(`/documents/${id}`).catch((error) => (error.status === 404 ? "gone" : null));
     const early = docDirty || docSaveQueue.inFlight ? null : get(); //: not while a save is in flight: stale text, then a false 409 (L-documents-2121)
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
@@ -869,8 +869,8 @@
     if (seq !== docOpenSeq) return;
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
-    if (!doc) {
-      toast(voiceLine("failed", "open that document", "the one on screen is unchanged"), true, { action: ["Try again", () => openDocument(id)] });
+    if (!doc || doc === "gone") {
+      docOpenFailed(doc, id);
       renderDocList();
       return;
     }

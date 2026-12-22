@@ -450,9 +450,11 @@ noteMetaFit.decide = (line, kept, width) => {
   //: With every tag gone the "+N" stands alone, a group's gap from the
   //: score rather than a tag's from the tag before it.
   if (kept.first && line.fold.includes(kept.first)) over += kept.gap;
-  //: On a phone the line wraps, so the category keeps its name (a bare dot named nothing). Under a finger "+ Tag"
-  //: keeps its word too: it is no wider than the 44px its icon alone takes.
-  const keep = [matchMedia("(max-width: 599.98px)").matches && ".category", matchMedia("(max-width: 819.98px), (pointer: coarse)").matches && ".tag-add"].filter(Boolean).join();
+  //: On a phone the line wraps, so a fact keeps its words: as bare icons (a dot, a glyph, three circles) they
+  //: named nothing (audit 1222 c2). Tags still fold into the "+N". Under a finger "+ Tag" keeps its word too: it
+  //: is no wider than the 44px its icon alone takes.
+  if (matchMedia("(max-width: 599.98px)").matches) return line;
+  const keep = matchMedia("(max-width: 819.98px), (pointer: coarse)").matches ? ".tag-add" : "";
   for (const [text, w] of kept.words) {
     if (over <= 0) break;
     if (keep && text.parentElement.matches(keep)) continue;

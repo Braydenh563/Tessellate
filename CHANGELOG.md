@@ -41,6 +41,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: Undo on "Marked it done" (or "Set it aside") puts the focus back on the restored row's box; it fell to the page.
 - Tasks: the add line no longer offers "Add a priority" or "Add a repeat" chips (the picker sets the priority and a task keeps no repeat), and on a narrow card its field takes the whole line, with the priority below.
 - Tasks: a project whose note opens on a checkbox is named by the words ("Buy milk"), not "- [ ] Buy milk"; every other place that names such a note drops the box too.
+- Library Activity no longer shows another space's documents, reminders, chats, bookmarks or contacts by name.
+- The welcome card names model downloads among what uses the internet, as the lock screen does.
+- A meeting with nothing written previews as No notes yet, with who was there, not its empty headings.
+- Boards and documents say Move to bin and no longer ask first, as notes do.
+- On a phone a note card's facts keep their words instead of shrinking to bare icons.
+- A link to a document that is gone says so and offers the bin.
+- Skip to the list on Notes lands on the first note.
+- On a phone the floating button stays off the Appearance panel and leaves Goals and Tasks to their own buttons.
+- Back to top stays off an open note editor's Save.
+- Editing a long note keeps the formatting bar clear of Cancel and Save.
+- A message pop-up moves off an open note's Cancel and Save row.
+- Windows High Contrast outlines today in the calendars and a picked item; tabs, switches and categories were already marked.
+- Timeline as a table (every phone) opens on today, not the furthest future date, and Today works there, bringing back the date order if another column sorts.
+- First set-up from two windows at once tells the second a password is already set, instead of a server error.
+- Unlocking comes back to the page you locked: Library and Notes sub-tabs were reset under you, and a page opened on a link jumped back to that link.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.

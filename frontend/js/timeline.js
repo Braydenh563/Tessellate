@@ -655,7 +655,7 @@ async function renderTimeline() {
   renderTimelineKinds();
   timelineRecall.hold();
   paintTimeline();
-  if (timelineViewMode() === "feed") timelineScrollToToday();
+  if (timelineViewMode() !== "calendar") timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
   //: paint first, and the scrubber, the day strip and the recall row a
   //: frame later. Drawn in the same task they held the first frame back
@@ -896,7 +896,9 @@ function timelineRowByKey(key) {
 }
 
 function timelineFocusFirstIn(section, options) {
-  timelineRowStop(timelineRowByKey(section?.querySelector(".timeline-row, .row-shell")?.dataset.key))?.focus(options);
+  //: A feed section holds its rows; the table hands the row itself over.
+  const first = section?.matches(".timeline-row, .row-shell") ? section : section?.querySelector(".timeline-row, .row-shell");
+  timelineRowStop(timelineRowByKey(first?.dataset.key))?.focus(options);
 }
 
 //: The new page, into the feed as it stands: into the last bucket if it
