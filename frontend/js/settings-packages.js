@@ -20,13 +20,18 @@
 // (Reinstall, Remove; DESIGN.md's `kebabMenu`).
 
 //: This screen's state, one object (tests/test_global_scope_ratchet.py).
-//: `selected` survives the poll's redraw, which is the point of keeping it
-//: here rather than reading the ticks back off the rows; `bulkSeen` is set
-//: once a bulk action has been started or seen running from this screen, so
-//: the last one's outcomes are shown to the person who asked for them and
-//: not, stale, to someone opening Settings a day later.
+//: `selected` survives the poll's redraw; `bulkSeen` is set once a bulk action was started or
+//: seen running from this screen, so the last one's outcomes are shown to the person who asked
+//: for them and not, stale, to someone opening Settings a day later.
 (() => {
   const packagesUi = { poll: null, selected: new Set(), bulkSeen: false, body: null, status: null };
+
+  // Poll only while something is running, and only while the panel is open.
+  function packagesPollAgain(body) {
+    clearTimeout(packagesUi.poll);
+    if (!(body.running || body.model_downloading) || !settingsModalOpen() || currentSettingsSection !== "extras") return;
+    packagesUi.poll = setTimeout(renderExtras, 1500);
+  }
 
   async function renderExtras() {
     const list = $("extras-list");
@@ -59,12 +64,7 @@
     if (focusKey) document.querySelector(`[data-packages-focus="${CSS.escape(focusKey)}"]`)?.focus();
 
     packagesShowStatus(list, body);
-
-    // Poll only while something is running, and only while the panel is open.
-    clearTimeout(packagesUi.poll);
-    if ((body.running || body.model_downloading) && settingsModalOpen() && currentSettingsSection === "extras") {
-      packagesUi.poll = setTimeout(renderExtras, 1500);
-    }
+    packagesPollAgain(body);
 
     // The model-size choice only means anything once faster-whisper is
     // actually there to load one.
