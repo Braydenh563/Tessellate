@@ -4232,7 +4232,7 @@ button.answer-figure-open {
   overflow: visible;
 }
 
-/* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Unpin all, Suggest links and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode

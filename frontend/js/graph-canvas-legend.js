@@ -391,12 +391,12 @@
       line.setAttribute("aria-hidden", "true");
       key.append(line, document.createTextNode(word));
     };
-    //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a
-    //: plain one in --muted: the swatch is whichever this map mostly has, so
-    //: the key never shows a line the map does not.
+    //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a plain one in --muted: each is
+    //: keyed when the map has it, so a map of both never leaves one colour unexplained.
     const links = (data.edges || []).filter((e) => e.kind === "link");
     const reasoned = links.filter((e) => e.reason).length;
-    swatch(reasoned * 2 > links.length ? "reasoned" : "link", "Link");
+    if (reasoned < links.length || !links.length) swatch("link", "Link");
+    if (reasoned) swatch("reasoned", "Link with a reason");
     if (similar) swatch("similar", "Similar");
     if (cross) swatch("cross", "Between categories");
     legend.appendChild(key);
@@ -435,6 +435,21 @@
       key.appendChild(dot);
     }
     key.append(document.createTextNode(words));
+    legend.appendChild(key);
+  }
+
+  //: The ring a favourite wears (`gcDrawRings`, --warn), keyed while the map has one: it was a colour the legend never named.
+  function gcLegendRingKey(data) {
+    const legend = document.getElementById("graph-legend");
+    if (!legend || !data?.nodes?.some((n) => n.pinned && !n.isGroup)) return;
+    const key = document.createElement("span");
+    key.className = "legend-item legend-edge-key";
+    const ring = document.createElement("span");
+    ring.className = "legend-dot";
+    ring.style.background = "none";
+    ring.style.boxShadow = `inset 0 0 0 2px ${GC.s.gcTokens.warn}`;
+    ring.setAttribute("aria-hidden", "true");
+    key.append(ring, document.createTextNode("Favourite"));
     legend.appendChild(key);
   }
 
@@ -635,5 +650,5 @@
     });
   })();
 
-  Object.assign(GC, { gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

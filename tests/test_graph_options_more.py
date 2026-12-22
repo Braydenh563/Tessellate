@@ -23,7 +23,7 @@ def test_the_folds_are_closed_side_by_side_and_in_order():
 
 def test_first_screen_keeps_the_view_pickers_and_reset():
     head = PANEL[:PANEL.index(f'id="{FOLDS[0]}"')]
-    for ident in ("graph-layout", "graph-colour", "graph-size", "graph-trace-toggle", "graph-legend-toggle"):
+    for ident in ("graph-layout", "graph-colour", "graph-size", "graph-legend-toggle"):
         assert f'id="{ident}"' in head, ident
     assert 'id="graph-options-reset"' in PANEL[PANEL.index(f'id="{FOLDS[-1]}"'):]
 

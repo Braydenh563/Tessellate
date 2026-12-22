@@ -55,7 +55,7 @@
           glyph.setAttribute("aria-hidden", "true");
           tile.appendChild(glyph);
         }
-        tile.addEventListener("click", () => lb.show(i));
+        tile.addEventListener("click", () => lb.go(i));
         lb.film.appendChild(tile);
       });
     }

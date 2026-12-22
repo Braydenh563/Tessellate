@@ -38,6 +38,7 @@ function graphSearchGo(dir) {
   announce(`Match ${at + 1} of ${found.list.length}: ${node.preview}`);
   graphPanToNode(node);
   gcRequestDraw(gcTab, true);
+  pickTraceEnd.searched(found.list);
 }
 
 function graphSearchClear() {

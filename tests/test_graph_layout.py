@@ -359,7 +359,7 @@ def test_link_styles_carry_meaning_on_three_channels_with_a_key():
     key = canvas[canvas.index("function gcLegendEdgeKey(") :]
     key = key[: key.index("\n}\n")]
     assert 'swatch("cross", "Between categories")' in key
-    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")  # beside `.legend-line`, the base they vary
     assert ".legend-line-cross {" in css
 
 

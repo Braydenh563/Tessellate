@@ -763,9 +763,18 @@ function pickTraceEnd(node) {
   else showTraceMessage(traceHint());
 }
 
+//: In Trace the search box picks an end too: the one note a search has come down to (a picked row always is one).
+pickTraceEnd.searched = (list) => {
+  const [node] = list;
+  if (!traceModeActive || list.length !== 1) return;
+  if ([traceFromNode, traceToNode].some((end) => end && String(end.id) === String(node.id))) return;
+  pickTraceEnd(node);
+  graphSearchClear();
+};
+
 //: What the next click or tap does, the bar's one line until there is an answer.
 function traceHint() {
-  return traceFromNode ? "Now pick the note to end at" : "Pick the note to start from";
+  return traceFromNode ? "Now pick the note to end at, on the map or by searching" : "Pick the note to start from, on the map or by searching";
 }
 
 //: Takes one end back and the path with it: a path needs both. The other end

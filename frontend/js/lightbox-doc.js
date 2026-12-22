@@ -13,6 +13,8 @@
     lb.docBody.className = "lightbox-doc-body";
     lb.docNote = document.createElement("p");
     lb.docNote.className = "muted lightbox-doc-note hidden";
+    lb.docNoteActions = document.createElement("div");
+    lb.docNoteActions.className = "empty-actions lightbox-doc-note-actions hidden";
     // A PDF's actual pages, rasterised server-side, direct instruction, after
     // the AI-extraction path alone left a scanned PDF stuck on "Reading…"
     // forever: "pdfs and documents should be viewable, accessible and
@@ -61,6 +63,7 @@
       return frame;
     };
     lb.doc.append(lb.docNote, lb.docBody, lb.docEdit, lb.pdfPages);
+    lb.docNote.after(lb.docNoteActions);
     lb.doc.addEventListener("click", (e) => e.stopPropagation());
     lb.stage.appendChild(lb.doc);
 
@@ -207,6 +210,7 @@
       lb.docBody.classList.remove("hidden");
       lb.pdfPages.replaceChildren();
       lb.docNote.classList.add("hidden");
+      lb.docNoteActions.classList.add("hidden");
       lb.doc.querySelector(".extra-notice")?.remove();
       lb.setZoom(1);
     }
@@ -217,8 +221,23 @@
       return apiJson(textUrl).catch(() => null);
     }
 
+    //: **Nothing to read here, said once**: one sentence, the one package that would open it as the filled button (the
+    //: owner, 2026-10-10: "it should have given me a link to nav to install"; Settings at its row, as the OCR engine
+    //: line does), and the way out that always works beside it.
+    function emptyStage(sentence, extra) {
+      lb.docNote.textContent = sentence;
+      const install = () => (lb.close(), revealFeature("extra-row", extra));
+      lb.docNoteActions.replaceChildren(
+        ...(extra ? [smallButton("ph:download-simple Install", "Open Settings, Packages at this package", install, false)] : []),
+        smallButton("ph:download-simple Download", "Download this file", lb.saveFile)
+      );
+      lb.docNote.classList.remove("hidden");
+      lb.docNoteActions.classList.remove("hidden");
+    }
+
     async function showDocument(item, name, attachmentId) {
       resetDocumentView();
+      let noPages = false; // a PDF whose pages can't be drawn: the package is missing
 
       // A native Tessellate document (the Documents list) or a real Attachment
       // row each has its own text/info endpoint; a `/media/` upload has a
@@ -252,9 +271,7 @@
         if (lb.items[lb.index] !== item) return;
         if (!payload) {
           lb.docBody.textContent = "";
-          lb.docNote.textContent =
-            "This file can't be previewed here. Download it to open it in another app.";
-          lb.docNote.classList.remove("hidden");
+          emptyStage("This file can't be previewed here. Download it to open it in another app.");
           return;
         }
         lb.docBody.replaceChildren();
@@ -294,20 +311,8 @@
           if (payload.edit_message) editNotes.push(`Read-only: ${payload.edit_message}`);
         }
         if (!body.trim()) {
-          lb.docNote.textContent = payload.message || "There's no readable text in this file.";
-          //: **The way to fix it, beside the reason** (the owner, 2026-10-10: "it
-          //: failed to let me view the pdf doc I had as the package wasn't
-          //: installed, it should have given me a link to nav to install or an
-          //: install button directly"): one Install, opening Settings at that
-          //: package's row, as the OCR engine line does (DESIGN.md).
-          if (payload.extra) {
-            const install = smallButton("ph:download-simple Install", "Open Settings, Packages at this package", () => {
-              lb.close();
-              revealFeature("extra-row", payload.extra);
-            }, false);
-            lb.docNote.append(" ", install);
-          }
-          lb.docNote.classList.remove("hidden");
+          if (noPages) emptyStage("Opening this PDF here needs the PDF pages package.", "pdfpages");
+          else emptyStage(payload.message || "There's no readable text in this file.", payload.extra);
           return;
         }
         if (payload.kind === "markdown") {
@@ -422,7 +427,7 @@
           lb.loadDocPageReads(attachmentId, name, item).catch(() => {});
           return;
         }
-        if (info && info.available === false) extraNoticeMount(lb.doc, "pdfpages");
+        noPages = info?.available === false;
         // pdfpages isn't installed, or this particular file can't be opened: 
         // `info.message` already says which. Fall through to the AI-text path
         // below, which gives the same honest message (docview.py's own
@@ -430,6 +435,8 @@
         // second, differently-worded dead end.
       }
       await loadExtractedText();
+      //: Its text shows without the package, so the pages are offered above it; with no text the empty stage already asks.
+      if (noPages && lb.lightboxExtractedText && lb.items[lb.index] === item) extraNoticeMount(lb.doc, "pdfpages");
     }
 
     async function show(i) {

@@ -967,6 +967,7 @@ document.addEventListener("keydown", (event) => {
   // press that closes a panel and leaves full screen at the same time is the
   // bug that sentence was written to prevent.
   event.stopImmediatePropagation();
+  if (panel.contains(document.activeElement)) $("graph-options-toggle").focus(); // hidden with the panel, it fell to the page
   setGraphOptionsOpen(false);
 });
 //: The search box's own listener is in graph.js, with the match set it reads.

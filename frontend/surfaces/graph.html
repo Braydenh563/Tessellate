@@ -111,6 +111,8 @@
                   <label class="muted dock-menu-label" for="graph-view-picker">Saved views</label>
                   <select id="graph-view-picker" aria-label="Saved views"></select>
                 </div>
+                <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false" aria-pressed="false"
+                  title="See the path between two notes"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace how two notes connect</button>
                 <button id="graph-view-save" class="doc-dock-menu-item" type="button"
                   title="Save this view" aria-description="Save the current layout, filters and position as a named view"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Save this view</button>
                 <button id="graph-view-delete" class="doc-dock-menu-item hidden" type="button"
@@ -162,14 +164,14 @@
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
               Double-click empty space adds a note; Private seals it.</li>
             <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>
-            <li><strong>Trace</strong> shows how any two notes connect.</li>
+            <li><strong>Trace</strong>, under More, shows how two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
             <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
             <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
             <li>Other layouts stay still; Layout's ? says each.</li>
             <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
             <li>The zoom buttons are one Tab stop; arrows move.</li>
-            <li>Draw your own: <strong>Mind maps</strong>, in the toolbar or its ⋯.</li>
+            <li>Draw your own under <strong>Mind maps</strong>.</li>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the
@@ -198,8 +200,7 @@
  in the order the phone's sheet already gave them: what the map
  is, then what it shows, then what is saved. Every id is
  unchanged, so graph.js, wiring.js and navigation.js reach them
- as before. Trace is a mode: pressing it closes the panel so the
- strip it opens is not under it. -->
+ as before. Trace is an action, so it is in the ⋯ and not here. -->
           <div class="dock-menu-section graph-view-section" id="graph-view-section"
             role="group" aria-labelledby="graph-view-label">
             <!-- INBOX 1400, the owner: the tools and "different mechanisms"
@@ -330,8 +331,6 @@
                 title="Minimum similarity" aria-description="Hide similarity lines weaker than this. At the left, each note keeps its two closest matches">
             </div>
             <div class="graph-view-tools">
-              <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false" aria-pressed="false"
-                title="Find how two notes connect"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace</button>
               <button id="graph-legend-toggle" class="doc-dock-menu-item" type="button"
                 title="Hide the legend" aria-label="Hide the legend" aria-expanded="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> Legend</button>
             </div>
@@ -382,7 +381,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-show-help" aria-controls="graph-show-help" aria-expanded="false"
             title="What these add to the map" aria-label="What these add to the map"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-toggle-group">
+            <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-toggle-group">
             <summary><span class="muted dock-menu-label" id="graph-show-label">Show</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-show-help" role="dialog"
               aria-label="What these add to the map">
@@ -467,7 +466,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-filter-help" aria-controls="graph-filter-help" aria-expanded="false"
             title="What the Filter controls do" aria-label="What the Filter controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-filter-section">
+            <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-filter-section">
             <summary><span class="muted dock-menu-label" id="graph-filter-label">Filter</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter controls do">
               <p>Show up to hides every note made after the date the slider points at; all the way right shows everything. Play moves it forward from the start, so the notes appear in the order you made them.</p>
@@ -508,7 +507,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-groups-help" aria-controls="graph-groups-help" aria-expanded="false"
             title="What Groups do" aria-label="What Groups do"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-groups-section">
+            <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-groups-section">
             <summary><span class="muted dock-menu-label" id="graph-groups-label">Groups</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do">
               <p>Type some words and press Add: every note that matches them takes one colour, and the group is listed in the legend. A note you write later that matches joins the group by itself.</p>
@@ -539,7 +538,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-display-help" aria-controls="graph-display-help" aria-expanded="false"
             title="What the Display controls do" aria-label="What the Display controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-display">
+            <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold" id="graph-display">
             <summary><span class="muted dock-menu-label" id="graph-display-label">Display</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do">
               <p>These change how the map is drawn, never what is on it.</p>
@@ -631,7 +630,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
             data-help-for="graph-physics-help" aria-controls="graph-physics-help" aria-expanded="false"
             title="What the Physics controls do" aria-label="What the Physics controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <details class="dock-menu-section settings-fold graph-options-fold graph-physics"
+            <details name="graph-options-fold" class="dock-menu-section settings-fold graph-options-fold graph-physics"
             id="graph-physics">
             <!-- Every section head is the same now (INBOX 621, the owner: "the
  settings dropdown in the graph tab" reads as vibe coded): the

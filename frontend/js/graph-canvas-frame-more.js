@@ -60,9 +60,11 @@
       // best-connected third on pills, the look the owner kept.
       const grouped = s.straightFor === s.nodes ? s.straightAll : s.nodes.some((node) => node._straight);
       const big = s.nodes.length > GC_LABEL_ALL_MAX;
-      const count = big || grouped
+      //: No more than the map has room for, 28,000 px each: 25 names on a 706x333 map were a tangle with no dot under it.
+      const room = Math.max(5, Math.floor((s.dims.w * s.dims.h) / 28000));
+      const count = Math.min(room, big || grouped
         ? GC_LABEL_LANDMARKS
-        : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE));
+        : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE)));
       const minDegree = big ? 2 : 0;
       let pool;
       if (!(grouped && !big)) {
@@ -363,6 +365,7 @@
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
     //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
     const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
+    const near = s.dims.w * s.dims.h < 380000; // a phone or a short window: leaders would be the busiest thing on it
     const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX); // only the ranked head becomes items (L-graph-97)
     const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
     for (const node of seatable) {
@@ -412,7 +415,7 @@
         align: seat ? seat.align : beside ? "left" : "center",
         alts,
         landmark: landmarkIds.has(node.id),
-        plated: plate && landmarkIds.has(node.id),
+        plated: plate && landmarkIds.has(node.id), near,
         cand: Boolean(f.candIds?.has(node.id)),
         cross: zoomed,
       });

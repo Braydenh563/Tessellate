@@ -100,7 +100,7 @@ def test_graph_view_menu_is_folded_into_the_gears_panel():
     # The view section is the panel's first, ahead of physics.
     assert section < panel.index('id="graph-physics"')
     # Every option the menu offered is still reachable, by the same ids.
-    for ident in ("graph-layout", "graph-colour", "graph-size", "graph-trace-toggle", "graph-legend-toggle"):
+    for ident in ("graph-layout", "graph-colour", "graph-size", "graph-legend-toggle"):
         assert f'id="{ident}"' in panel, ident
     for value in ("force", "tree", "radial", "arc"):
         assert f'<option value="{value}"' in panel[panel.index('id="graph-layout"') : panel.index('id="graph-colour"')], value

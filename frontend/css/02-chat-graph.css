@@ -1299,23 +1299,6 @@ body.graph-fullscreen-on .sidebar-panel {
     border-color: transparent;
   }
 }
-.legend-line-reasoned {
-  border-top-color: var(--accent);
-}
-.legend-line-similar {
-  border-top-style: dashed;
-  border-top-color: var(--accent);
-}
-.legend-edge-key .legend-line-similar,
-.legend-edge-key .legend-line-cross {
-  margin-left: var(--space-2);
-}
-/* INBOX 693: a line between two category clusters, thin and faint
-   (`GC_CROSS_WIDTH`, `GC_CROSS_ALPHA` in graph-canvas.js). */
-.legend-line-cross {
-  border-top-width: 1px;
-  opacity: 0.5;
-}
 /* --- Wave F: command palette --------------------------------------------------- */
 #palette-overlay {
   position: fixed;

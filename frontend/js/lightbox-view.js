@@ -28,7 +28,7 @@
   const LightboxParts = {};
 
   const LIGHTBOX_HELP = [
-    "Details shows what is known about the file, and the ⋯ has what else can be done with it.",
+    "Details shows what is known about the file, and More has what else can be done with it.",
     "Scroll to zoom where the pointer is, drag to move a zoomed picture, and double-click to switch between fit and actual size.",
     "Keys: Left and Right move between files, plus and minus zoom, 0 fits, 1 shows actual size, R rotates, I shows or hides the details, Ctrl+C copies the picture, Escape closes.",
     "On a touch screen, swipe sideways to move between files and pinch to zoom.",
@@ -170,7 +170,7 @@
   LightboxParts.zoom(lb);
   LightboxParts.info(lb);
 
-    lb.dockPrevBtn = lb.actionBtn("ph:caret-left", "Previous (Left arrow)", () => lb.show(lb.index - 1), dockPrevZone);
+    lb.dockPrevBtn = lb.actionBtn("ph:caret-left", "Previous (Left arrow)", () => lb.go(lb.index - 1), dockPrevZone);
     const zoomOutBtn = lb.actionBtn("ph:magnifying-glass-minus", "Zoom out (-)", () => lb.zoomBy(1 / 1.5), dockZoomZone);
     dockZoomZone.appendChild(lb.zoomLabel);
     const zoomInBtn = lb.actionBtn("ph:magnifying-glass-plus", "Zoom in (+)", () => lb.zoomBy(1.5), dockZoomZone);
@@ -198,7 +198,7 @@
     }
     dockHelpZone.append(helpBody);
     wireHelpPopover(helpBtn, helpBody);
-    lb.dockNextBtn = lb.actionBtn("ph:caret-right", "Next (Right arrow)", () => lb.show(lb.index + 1), dockNextZone);
+    lb.dockNextBtn = lb.actionBtn("ph:caret-right", "Next (Right arrow)", () => lb.go(lb.index + 1), dockNextZone);
     for (const b of [lb.dockPrevBtn, lb.dockNextBtn]) b.classList.add("lightbox-dock-nav");
   LightboxParts.pages(lb);
     //: **"Open this in the editor", from the preview.** Asked for directly: "add
@@ -287,7 +287,7 @@
 
     // Save the original file. `download` needs a same-origin href to name the
     // file, which `mediaSrc()` gives us: it is this app's own /media route.
-    const saveFileNow = async () => {
+    const saveFileNow = (lb.saveFile = async () => {
       try {
         const current = lb.items[lb.index];
         const href = await current.getUrl();
@@ -310,7 +310,7 @@
       } catch {
         toast(voiceLine("failed", "save that file"), true, { action: ["Try again", saveFileNow] });
       }
-    };
+    });
     //: The bar has the two actions a person came for, with their words where there is room; the rest is in the ⋯.
     lb.actionBtn("ph:download-simple Download", "Download this file", saveFileNow, lb.topActions).setAttribute("aria-label", "Download");
     //: "Open in": the browser's own viewer, in a tab of its own, for a file

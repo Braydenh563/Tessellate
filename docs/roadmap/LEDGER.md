@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 26 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| all | 0 | 37 | 2 | 6 | 231 | 39 |
 
 ## Dispatch
 
@@ -84,6 +84,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-2862** `ui-modernisation` open, S: Recordings and Contacts have no sort. From library-design-1222. Evidence: Library, Recordings and Contacts docks have no sort control where Documents, Files and Images do; both lists are newest or A to Z only
+- [ ] **L-ui-modernisation-2863** `ui-modernisation` open, S: Graph Options shows two help buttons side by side. From library-design-1222. Evidence: Graph Options: View and Layout each carry a ? on neighbouring rows; tests/test_graph_* and the DESIGN recipe rely on the Layout one
+- [ ] **L-ui-modernisation-2864** `ui-modernisation` open, S: Graph Options sheet on a phone: fold icons and rows start at two edges. From library-design-1222. Evidence: Graph on a phone, 390 wide: the Options sheet's fold icons start at x 15, its rows at x 30
 
 ## timeline
 

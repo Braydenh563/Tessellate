@@ -93,10 +93,18 @@
   gap: var(--space-1);
 }
 /* A toggle that is on (Details shown, the view at Fit) says so in the
-   accent ink, the way every pressed ghost in a bar does. */
+   accent ink on the ghost's tint, the way every pressed ghost in a bar does;
+   at rest its icon is quiet, so on and off differ without the hue. */
+.lightbox .lightbox-topbar button[aria-pressed="false"],
+.lightbox .lightbox-dock button[aria-pressed="false"],
+.lightbox .lightbox-topbar button[aria-pressed="false"] > .ph,
+.lightbox .lightbox-dock button[aria-pressed="false"] > .ph {
+  color: var(--muted);
+}
 .lightbox .lightbox-topbar button[aria-pressed="true"],
 .lightbox .lightbox-dock button[aria-pressed="true"] {
   color: var(--accent-text);
+  background: var(--ghost-btn-bg);
 }
 
 /* --- the stage ------------------------------------------------------------- */
@@ -293,6 +301,13 @@ mark.lightbox-hit {
   margin: 0;
   font-size: var(--text-md);
 }
+.lightbox-doc-note-actions:not(.hidden) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
 .lightbox-doc-pre {
   margin: 0;
   white-space: pre-wrap;
@@ -438,6 +453,8 @@ mark.lightbox-hit {
 }
 .lightbox .lightbox-facts {
   margin: 0;
+  /* One label column, so the values keep their edge from file to file. */
+  grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: var(--space-2) var(--space-4);
 }
 /* One rule between two things, never one over nothing. */

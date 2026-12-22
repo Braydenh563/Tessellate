@@ -1314,7 +1314,8 @@ filterLibraryImagesGallery.steps = {
     this.actions(t);
     this.fields(t);
     this.usage(t);
-    this[image._isImage ? "frame" : "fileRow"](t);
+    if (image._isImage) this.frame(t);
+    else this.fileRow(t);
   },
 };
 

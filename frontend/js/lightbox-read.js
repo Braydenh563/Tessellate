@@ -44,8 +44,35 @@
       lb.editFileBtn.classList.toggle("hidden", on);
       saveFileBtn.classList.toggle("hidden", !on);
       cancelEditBtn.classList.toggle("hidden", !on);
-      if (on) lb.docEdit.focus();
+      if (!on) return;
+      openedDraft();
+      lb.docEdit.oninput = () => (saveFileBtn.disabled = !editDirty());
+      lb.docEdit.focus();
     }
+    //: The draft as the box holds it when the edit opens (a textarea rewrites line endings), so Save wakes
+    //: and the leaving question is asked only for a change the person made.
+    let opened = "";
+    function openedDraft() {
+      opened = lb.docEdit.value;
+      saveFileBtn.disabled = true;
+    }
+    lb.editing = () => lb.docEdit.isConnected && !lb.docEdit.classList.contains("hidden");
+    const editDirty = () => lb.editing() && lb.docEdit.value !== opened;
+
+    //: **One guard for every way off an edit** (the X, Escape, a click beside the file, the arrows and the strip all
+    //: dropped the draft unasked): a changed draft asks first, in the graph's note card's words. Clean, `go` runs at once.
+    let asking = false;
+    async function leaveEdit(go) {
+      if (!editDirty()) return go();
+      if (asking) return;
+      asking = true;
+      const leave = await confirmDialog("Discard your changes to this file?", { confirmLabel: "Discard changes", cancelLabel: "Keep editing" }).finally(() => (asking = false));
+      if (leave) go();
+      else lb.docEdit.focus({ preventScroll: true });
+    }
+    lb.leave = () => leaveEdit(lb.close);
+    lb.go = (i) => leaveEdit(() => lb.show(i));
+    lb.cancelEdit = () => leaveEdit(() => (setLightboxEditing(false), lb.editFileBtn.focus({ preventScroll: true })));
 
     lb.editFileBtn = lb.actionBtn("ph:pencil-simple Edit", "Edit this file's text", () => {
       if (!lb.lightboxEditTarget) return;
@@ -53,6 +80,11 @@
       setLightboxEditing(true);
     });
     lb.editFileBtn.classList.add("hidden");
+
+    //: Escape in a file being edited is its Cancel; the next one closes.
+    lb.escape = () => (lb.editing() ? lb.cancelEdit() : lb.close());
+    const cancelEditBtn = lb.actionBtn("ph:x Cancel", "Leave the file as it was", () => lb.cancelEdit());
+    cancelEditBtn.classList.add("hidden");
 
     const saveFileBtn = lb.actionBtn("ph:check Save changes", "Save this text back over the file", async (button) => {
       if (!lb.lightboxEditTarget) return;
@@ -78,6 +110,7 @@
                 lb.lightboxEditTarget.text = current.content || "";
                 lb.lightboxEditTarget.hash = current.content_hash;
                 lb.docEdit.value = lb.lightboxEditTarget.text;
+                openedDraft();
               }
               return;
             }
@@ -91,6 +124,7 @@
         //: the file, not at the draft of it.
         lb.lightboxEditTarget.text = saved.text || "";
         setLightboxEditing(false);
+        lb.editFileBtn.focus({ preventScroll: true });
         lb.lightboxLoadExtractedText?.();
         toast(voiceLine("done", "Saved"));
       } catch (error) {
@@ -99,15 +133,11 @@
         //: rather than replaced with a generic failure.
         toast(error.message || voiceLine("failed", "save that file"), true);
       } finally {
-        button.disabled = false;
+        button.disabled = !editDirty();
       }
     });
+    saveFileBtn.classList.remove("ghost");
     saveFileBtn.classList.add("hidden");
-
-    const cancelEditBtn = lb.actionBtn("ph:x Cancel", "Discard these changes", () => {
-      setLightboxEditing(false);
-    });
-    cancelEditBtn.classList.add("hidden");
 
     //: **Exporting the *text*, which is a different thing from Save** (§R7.1
     //: item 5, "export, per-format, from the same place the file is viewed").

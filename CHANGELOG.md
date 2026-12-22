@@ -28,6 +28,15 @@ below). Versioning is `0.x` while the app stabilises.
 - Viewer: every file has a ⋯ with its actions named and grouped (copy, export, open in a new tab, read, rename, delete); a picture opened from a note can be described and read there too.
 - Viewer: a video or a sound file plays in it.
 - Viewer: deleting a picture moves on to the next one, or closes on the last (the check read the menu's rows, not the files).
+- Viewer: an edit to a file is asked about before it is lost: Escape is the editor's Cancel, and the X, a click beside the file and the arrows ask when something changed (each closed the viewer and dropped the text). Save changes is the filled button, last, and wakes on the first change.
+- Viewer: a PDF without its package, or a file with no viewer, says so in one sentence with Install and Download under it (a PDF had two sentences and two Install buttons).
+- Viewer: Details and Fit look pressed when they are on (a tint and the accent; at rest the icon is quiet).
+- Graph: Tab moves on from a note's text to the next field in the note card and New note, and still nests a list item (it indented the words, with no way out by keyboard).
+- Graph: a small map names fewer notes, each beside its dot; the names and lines no longer tangle on a phone or in a short window.
+- Graph: on a phone the search box shows what you type, with a short count; a completion that does not fit is not drawn.
+- Graph: Trace is in the ⋯ menu, and a search can pick either end: type a note and press Enter.
+- Graph: the legend names the blue line (a link with a reason) and the ring on a favourite, and stays one row up to a small laptop.
+- Graph: Options opens one section at a time, its button shows it is open, and Escape goes back to it.
 - Viewer: Find is offered only when the file has text, and an unreadable file says so once.
 - API: `GET /media/meta/{filename}?usage=true` says where an upload is used, and `GET /files/{id}/meta` gives an attached file's facts.
 - Graph: on a phone the x that clears a highlight stays in the toolbar's one row (it wrapped under the search and took the bar from 62 to 114px at 390px), and every line of a topic's card starts on one edge.

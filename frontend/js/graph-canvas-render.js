@@ -292,7 +292,7 @@ function gcKeepStraight(s, nodes) {
     };
     graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour, groups, s);
     graphLegendWire(document.getElementById("graph-legend"));
-    gcLegendEdgeKey(data);
+    gcLegendEdgeKey(data); GC.gcLegendRingKey(data);
     gcLegendSizeKey();
     gcSelectionChanged(s);
     await gcYield();
