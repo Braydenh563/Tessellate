@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 13 | 1 | 6 | 59 | 14 |
+| all | 0 | 36 | 2 | 7 | 231 | 38 |
 
 ## Dispatch
 
@@ -110,6 +110,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
+- [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
+- [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 
 ## Owner calls
 
@@ -117,6 +119,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
+- [ ] **L-general-3170** `general` owner-call, S: A board card shows a private note's words while the vault is open, live and in the board's picture export: mask it as Private note, or keep the board as one of the note's own places. From w-private-1222. Evidence: frontend/js/whiteboard.js:906 fills a card from allEntries, whiteboard-export.js:522 the exported one; 1 of 1 private card readable on an open board
 
 ## Needs hardware
 

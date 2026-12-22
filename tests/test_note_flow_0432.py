@@ -31,7 +31,7 @@ FRONTEND = ROOT / "frontend"
 def _read(name: str) -> str:
     text = (FRONTEND / ("js/" + name if name.endswith(".js") else name)).read_text(encoding="utf-8")
     #: Only the files wrapped for L-world-class-921 are read as they were before the wrap.
-    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js"} else text
+    return _js_scope.unwrapped(text) if name in {"entry-card.js", "tag-manager.js", "notes-rail-spy.js", "note-edit-panels.js", "note-edit-kept.js"} else text
 
 
 def _function(source: str, name: str) -> str:
@@ -135,8 +135,8 @@ def test_the_batch_move_lists_empty_categories():
 def test_an_open_edit_keeps_its_text_through_a_redraw():
     form = _function(_read("note-edit-panels.js"), "renderEditForm")
     #: The kept-draft read moved into its own helper with the stored edit (L-general-461, b52b4bed6); the same-note check rides along.
-    assert "restoreKeptNoteEdit(entry)" in form
-    assert "noteFormDraft.id === entry.id" in _function(_read("note-edit-panels.js"), "restoreKeptNoteEdit")
+    assert "restoreKeptNoteEdit(entry, closeNoteForm)" in form
+    assert "noteFormDraft.id === entry.id" in _function(_read("note-edit-kept.js"), "restoreKeptNoteEdit")
     assert "draft ? draft.content :" in form and "draft ? draft.title :" in form
     # The title is its own field and goes back on as the leading heading.
     #: Under the note's property block, held aside while editing (meetings-644).

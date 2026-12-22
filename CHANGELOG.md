@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Private notes and documents: an unsaved edit is sealed with the notebook instead of resting in plain text in the browser's storage (a marker with its id stays there), comes back after a reload or a lock, and goes at Save or Cancel; Lock also seals the kept Quick note, capture card and diagram drafts, which stayed readable in the browser. A board's layers row names a private note Private note.
 - Lock: the page is loaded afresh once the typed words are sealed, so no panel, open board or list in memory keeps the notebook's words (text left in the page after Lock: 0 places, was dozens); the page behind the lock screen is inert, and the same board or document opens again after the password.
 - Notes: a private note reads "Private note" in Library contents, On this day, the note pickers and the chat attachment chip, its words are no longer offered as completions, and the finder says that private notes are not searched.
 - Private spaces: with the space locked, Library activity, `/audit` and the CSV no longer print a private reminder, link, recording, chat, file name or clipped address; a file on a private note is listed as "A private file" (lines and names from before are worded again at the next unlock).

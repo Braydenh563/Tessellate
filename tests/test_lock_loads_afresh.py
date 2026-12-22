@@ -1,4 +1,5 @@
-"""Lock empties the page by loading it afresh (audit 1222: c1, a2, a3).
+"""Source text: `lockNow` is lifted from app.js and run in node; the reload itself was measured in a browser.
+Lock empties the page by loading it afresh (audit 1222: c1, a2, a3).
 
 `purgeLockedContent` clears the elements it names, and the words stayed in every panel nobody had named: seven
 panels read out by a screen reader, an open board's cards, 207 notes in `allEntries` and two dozen caches more.
@@ -25,8 +26,11 @@ def _lock_now(*, kept: bool = True, told: bool = True, recording: bool = False) 
     js = app_js_text()
     start = js.index("async function lockNow() {")
     body = js[start : js.index("\n}\n", start) + 3]
+    vault = (ROOT / "frontend/js/vault-unlock.js").read_text(encoding="utf-8")
+    afresh = vault[vault.index("function loadAfresh() {") :]
+    afresh = afresh[: afresh.index("\n  }\n") + 5]
     script = f"""
-const HAND_LOCK = "locked-by-hand", said = [], store = {{}};
+const said = [], store = {{}};
 let lockedByHand = false, vaultOpen = true;
 const els = {{}};
 const $ = (id) => (els[id] ||= {{ classList: {{ add() {{}} }} }});
@@ -34,10 +38,11 @@ const localStorage = {{ removeItem() {{}} }};
 const sessionStorage = {{ setItem: (key, value) => {{ store[key] = value; }} }};
 const location = {{ reload: () => said.push("reload") }};
 const recordingLive = () => {json.dumps(recording)};
-const typedWords = async () => {{ said.push("sealed"); if (!{json.dumps(kept)}) return false; return true; }};
+const typedWords = async (action) => {{ if (action === "afresh") return loadAfresh(); said.push("sealed"); if (!{json.dumps(kept)}) return false; return true; }};
 const api = async () => {{ said.push("locked"); if (!{json.dumps(told)}) throw new Error("down"); }};
 const purgeLockedContent = () => said.push("purged");
 const showLockScreen = () => said.push("cover");
+{afresh}
 {body}
 lockNow().then(() => console.log(JSON.stringify({{ said, store, readOnly: Boolean(els["lock-password"]?.readOnly) }})));
 """
@@ -67,7 +72,7 @@ def test_nothing_is_loaded_afresh_when_that_would_lose_something(case):
 def test_the_load_after_a_lock_starts_no_session_of_its_own():
     """The next load opens without a password where that is offered: not the one Lock makes."""
     js = app_js_text()
-    assert "let lockedByHand = sessionStorage.getItem(HAND_LOCK) === \"1\";\nsessionStorage.removeItem(HAND_LOCK);" in js
+    assert 'let lockedByHand = sessionStorage.getItem("locked-by-hand");\nsessionStorage.removeItem("locked-by-hand");' in js
     assert "if (autoSessionOffered && !lockedByHand) {" in js
 
 
@@ -87,7 +92,7 @@ def test_the_page_behind_the_lock_screen_is_inert():
 
 def test_an_open_document_is_offered_its_sealed_copy_after_the_load():
     """The document is back by its address before the sealed copies are."""
-    surface = (ROOT / "frontend/js/documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "frontend/js/documents-kept.js").read_text(encoding="utf-8")
     assert 'document.addEventListener("typed-words-back", () => currentDoc && !docDirty && offerKeptDocEdit(currentDoc));' in surface
     engine = (ROOT / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
     assert 'docWatchLock.locked = !overlay.classList.contains("hidden") && overlay.dataset.mode !== "prompt";' in engine

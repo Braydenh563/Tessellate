@@ -196,7 +196,7 @@
     if (kind === "node") {
       const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
       //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
-      const title = entry ? noteNamePlain(entry.content, 60) : "";
+      const title = !entry ? "" : entry.is_private ? "Private note" : noteNamePlain(entry.content, 60);
       return title ? `Note card: ${title}` : "Note card";
     }
     if (item.kind === "image") return wbPictureWords(item.data);

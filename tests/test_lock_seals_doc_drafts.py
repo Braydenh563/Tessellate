@@ -141,10 +141,19 @@ def test_every_kept_text_key_is_on_the_lock_list():
     """A new localStorage key holding typed text must join `KEPT_TEXT_KEYS`, or a lock leaves it readable."""
     unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
     listed = re.search(r"const KEPT_TEXT_KEYS = \[(.*?)\];", unlock).group(1)
-    for key in ("EDIT_DRAFT", '"doc-edit-drafts"'):
+    for key in ("EDIT_DRAFT", '"doc-edit-drafts"', '"quickNoteDraft"', '"captureCardDraft"', '"diagram-drafts"'):
         assert key in listed
-    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "documents-kept.js").read_text(encoding="utf-8")
     assert 'const DOC_EDIT_KEPT = "doc-edit-drafts";' in surface
+    for name, line in (
+        ("quick-note.js", 'const QUICK_NOTE_DRAFT_KEY = "quickNoteDraft";'),
+        ("capture-card.js", 'const CAPTURE_DRAFT_KEY = "captureCardDraft";'),
+        ("diagram-embed.js", 'const DRAFTS = "diagram-drafts";'),
+    ):
+        assert line in (ROOT / name).read_text(encoding="utf-8")
+    #: The reload after a lock fires `pagehide`: a dialog must not write back what was just sealed.
+    diagram = (ROOT / "diagram-embed.js").read_text(encoding="utf-8")
+    assert "if (closing || !draftId || lockedByHand) return;" in diagram
 
 
 def test_the_lock_lets_the_open_document_go():
@@ -158,7 +167,7 @@ def test_the_lock_lets_the_open_document_go():
     purged = purged[: purged.index("\n  }\n")]
     for line in ("clearTimeout(docSaveTimer);", "docDirty = false;", "currentDoc = null;"):
         assert purged.index("if (!locked) return;") < purged.index(line)
-    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "documents-kept.js").read_text(encoding="utf-8")
     keep = surface[surface.index("function keepDocEditLocally()"):]
     assert keep.index('[data-mode="prompt"])\')) return;') < keep.index("docText()")
 
@@ -250,7 +259,7 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
 
 def test_the_kept_copy_records_whether_its_document_is_private():
     """The lock's discard (L-documents-179) reads this flag; without it every copy counts as private."""
-    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    surface = (ROOT / "documents-kept.js").read_text(encoding="utf-8")
     keep = surface[surface.index("function keepDocEditLocally()"):]
     keep = keep[: keep.index("\n  }\n")]
     assert "private: Boolean(currentDoc.is_private)" in keep

@@ -240,8 +240,7 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: The window title is bare while that class is on, so it repaints with it (L-ui-modernisation-433).
 //: The shell behind it is inert as well: a screen reader read out the page under the lock (a3), and Tab reached it.
 lockSeen.quiet = () => {
-  document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
-  const behind = document.body.matches(".notebook-locked") && !$("lock-overlay").matches(".lock-leaving");
+  const behind = document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt") && !$("lock-overlay").classList.contains("lock-leaving");
   for (const el of document.querySelectorAll("body > :is(.skip-links, header, main, footer, #captions-dock, #phone-tab-dock, #obj-tray)")) el.inert = behind;
   paintTitle();
 };
