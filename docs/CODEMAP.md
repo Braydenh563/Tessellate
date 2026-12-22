@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10481, frontend ids 3118, CSS sections 555, backend routes 898, backend modules 16679, test files 5033, tests 33253, plan headings 683, app scripts 44, boot scripts 59, script files 678.
+Counts: frontend functions 10481, frontend ids 3118, CSS sections 555, backend routes 898, backend modules 16679, test files 5033, tests 33254, plan headings 683, app scripts 44, boot scripts 59, script files 678.
 
 ## Frontend functions (10481)
 
@@ -1879,31 +1879,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `askChartAxis` | frontend/js/ask-chart.js:63 |
 | `askChartBinned` | frontend/js/ask-chart.js:143 |
-| `askChartChips` | frontend/js/ask-chart.js:417 |
+| `askChartChips` | frontend/js/ask-chart.js:418 |
 | `askChartClock` | frontend/js/ask-chart.js:57 |
 | `askChartCoarse` | frontend/js/ask-chart.js:23 |
 | `askChartFit` | frontend/js/ask-chart.js:91 |
-| `askChartFollow` | frontend/js/ask-chart.js:564 |
-| `askChartInline` | frontend/js/ask-chart.js:364 |
+| `askChartFollow` | frontend/js/ask-chart.js:565 |
+| `askChartInline` | frontend/js/ask-chart.js:365 |
 | `askChartLabel` | frontend/js/ask-chart.js:98 |
-| `askChartMid` | frontend/js/ask-chart.js:492 |
+| `askChartMid` | frontend/js/ask-chart.js:493 |
 | `askChartPieRows` | frontend/js/ask-chart.js:162 |
 | `askChartPieSvg` | frontend/js/ask-chart.js:169 |
-| `askChartPng` | frontend/js/ask-chart.js:380 |
+| `askChartPng` | frontend/js/ask-chart.js:381 |
 | `askChartStep` | frontend/js/ask-chart.js:126 |
 | `askChartSvg` | frontend/js/ask-chart.js:220 |
 | `askChartSvgEl` | frontend/js/ask-chart.js:26 |
-| `askChartSvgText` | frontend/js/ask-chart.js:356 |
-| `askChartTable` | frontend/js/ask-chart.js:303 |
+| `askChartSvgText` | frontend/js/ask-chart.js:357 |
+| `askChartTable` | frontend/js/ask-chart.js:304 |
 | `askChartTextWidth` | frontend/js/ask-chart.js:80 |
 | `askChartTickLabel` | frontend/js/ask-chart.js:49 |
 | `askChartTicks` | frontend/js/ask-chart.js:36 |
 | `askChartTipText` | frontend/js/ask-chart.js:112 |
-| `askChartWhen` | frontend/js/ask-chart.js:348 |
+| `askChartWhen` | frontend/js/ask-chart.js:349 |
 | `askChartWidth` | frontend/js/ask-chart.js:136 |
-| `askChartWire` | frontend/js/ask-chart.js:501 |
-| `drawAskChart` | frontend/js/ask-chart.js:451 |
-| `renderAskChart` | frontend/js/ask-chart.js:435 |
+| `askChartWire` | frontend/js/ask-chart.js:502 |
+| `drawAskChart` | frontend/js/ask-chart.js:452 |
+| `renderAskChart` | frontend/js/ask-chart.js:436 |
 
 ### frontend/js/ask-compose.js (37)
 
@@ -41016,7 +41016,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33253)
+## Tests (33254)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43650,7 +43650,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_kept_numbers_api.py | 28 |
 | tests/test_kept_numbers_ask.py | 20 |
 | tests/test_kept_numbers_figures.py | 10 |
-| tests/test_kept_numbers_page.py | 5 |
+| tests/test_kept_numbers_page.py | 6 |
 | tests/test_kept_suggestions.py | 13 |
 | tests/test_keydown_without_key.py | 1 |
 | tests/test_keys_sheet_context_l302.py | 3 |

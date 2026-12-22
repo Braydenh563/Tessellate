@@ -261,7 +261,8 @@
     rows.forEach((row, i) => {
       const cx = xAt(i);
       const last = i === rows.length - 1;
-      const room = !dated || last || (cx - labelled >= 60 && xAt(rows.length - 1) - cx >= 60);
+      //: The last day is set back from the edge, so the one before it needs half a label more.
+      const room = !dated || last || (cx - labelled >= 60 && xAt(rows.length - 1) - cx >= 80);
       if ((dated || i % every === 0) && room && (chart.kind !== "scatter" || i === 0 || last)) {
         labelled = cx;
         //: 20 below the floor, so a name reaching back under the axis clears

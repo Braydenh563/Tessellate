@@ -84,3 +84,9 @@ def test_it_is_lazy_and_every_way_in_opens_the_one_sheet():
     assert "openKeptNumbers(n.key)" in frontend_text("connections.js")
     assert "openKeptNumbers(line.key)" in frontend_text("dash-day.js")
     assert "openKeptNumbers(chart.series)" in frontend_text("ask-chart.js")
+
+
+def test_the_last_two_days_of_a_line_never_touch():
+    """The last day is end-anchored: at 60 units "Dec 20Dec 22" ran together at 390 wide."""
+    source = (ROOT / "frontend/js/ask-chart.js").read_text(encoding="utf-8")
+    assert "cx - labelled >= 60 && xAt(rows.length - 1) - cx >= 80" in source
