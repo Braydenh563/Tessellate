@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 11 | 2 | 0 | 6 | 13 |
 | chat | 0 | 42 | 5 | 1 | 15 | 47 |
 | whiteboard | 0 | 4 | 0 | 1 | 2 | 4 |
-| documents | 0 | 28 | 0 | 0 | 2 | 28 |
+| documents | 0 | 29 | 0 | 0 | 2 | 29 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 223 | 1 | 7 | 17 | 224 |
-| all | 0 | 407 | 8 | 10 | 66 | 415 |
+| all | 0 | 408 | 8 | 10 | 66 | 416 |
 
 ## Dispatch
 
@@ -117,6 +117,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4516** `documents` open, L: Run, test and debug every supported kind of code file, not Python alone (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-4200** `documents` open, S: A note and a chat answer have no Print of their own; the documents' print dialog can take both. From w-print-1222, 2026-12-22 (item 8). Evidence: a note's menu and an answer's Word button are their only ways out as pages; no other print path exists (window.print is called in print-pages.js alone). `printDialog(source)` takes any rendered text: a source is `live`, `facts`, `formats`
 - [ ] **L-documents-3290** `documents` open, S: The document assistant's Edit and Ask strip is 34px shorter than the verbs under it: a second '?' shares its row. From ux audit of Improve writing, 2026-12-22. Evidence: frontend/surfaces/documents.html:1022, strips 674 and 708 px at 1440
+- [ ] **L-documents-3300** `documents` open, L: 'Since you wrote this' in documents: not shipped, wrong too often to interrupt a writer. From w-sinceyou-1222, 2026-12-22. Evidence: claude/w-roam-d-1222 (kept, not merged; 6 conflicts with the hub) against a bar of 0.9 precision. Own pairs, built-in embedding model: as built 0.50 and 0.45 (6 and 5 of 32 wanted), 0.22 on a blind set (2 of 48); most wrong offers repeat what the page says. Asking for two words the page lacks, a name beside a heading, two shared words and cosine 0.68: 1.00 and 1.00 on the two sets used to choose them, 0.67 on the blind set (4 right, 2 wrong, 0.08 recall); no cosine passes 0.70, and nine signals fitted together give 7 right of 9 at best. Next try needs a stronger judge (a reranker or the local model, run idle), measured on a set its author has not seen
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
