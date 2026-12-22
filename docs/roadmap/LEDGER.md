@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 275 | 1 | 7 | 17 | 276 |
-| all | 0 | 459 | 8 | 10 | 66 | 467 |
+| general | 0 | 272 | 1 | 7 | 17 | 273 |
+| all | 0 | 456 | 8 | 10 | 66 | 464 |
 
 ## Dispatch
 
@@ -269,9 +269,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3833** `general` open, S: Folder and category names of a private space's chats, and its goals, show while it is locked. From the security review w-security-1222, 2026-12-22. Evidence: Reviewer's probe on `/conversations` and `/goals` with the space locked. Goals may be meant to show; say which.
 - [ ] **L-general-3834** `general` open, M: About 40 of the assistant's sentence patterns take over a second on 20,000 crafted characters. From the security review w-security-1222, 2026-12-22. Evidence: Timed by a reviewer, one pattern at a time, none reached through a route yet; a note of 80,000 line breaks took 5 to 10 s to save. The four that a route did reach were fixed under w-security-1222.
 - [ ] **L-general-3835** `general` open, S: The bundled Mermaid carries DOMPurify 3.4.12, which has open advisories. From the security review w-security-1222, 2026-12-22. Evidence: Mermaid 12.2.0; the seven advisories need options the app does not set, so nothing is reachable today. Move to the next Mermaid that updates it.
-- [ ] **L-general-3836** `general` open, S: Text read out of a private note's pictures stays readable on disk. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `page_reads.regions` (and `BinnedReading.regions`) is missing from the sealed columns in `core/database.py`; reviewer's probe found the words in the file.
-- [ ] **L-general-3837** `general` open, S: A note's properties stay readable on disk after its space is made private. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `entry/private_space.py` seals the note's words and not its `entry_properties` rows (reviewer's probe).
-- [ ] **L-general-3838** `general` open, S: A private bookmark's tags and group name are never sealed. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `core/database.py` seals the title and address only (reviewer's probe).
 - [ ] **L-general-3839** `general` open, S: A run picked up again at a later step does not know an earlier step read an imported note. From the security review w-security-1222, 2026-12-22. Evidence: `ai/skill_runner.py` `_turn_for`: a resumed run counts as having read outside text only when its tools can reach the web. The page sends the history, and nothing in it says which step read what; keep it with the run's saved state.
 - [ ] **L-general-3840** `general` open, S: A cloud model copied under a plain name is not recognised when Ollama is reached through its /v1 address on another port. From audit w-security-1222. Evidence: ai/cloud_models.py: over the OpenAI dialect remote_host is asked for on port 11434 only; read in code, not driven
 - [ ] **L-general-3720** `general` open, M: A private file's words are kept unsealed once a page of it is read in the OCR workspace: its page readings, captions and binned readings are plain columns, where ocr_text is sealed; seal them with their file, with the rows already there. From Pictures worker w-pictures-1222, 2026-12-22. Evidence: src/tessellate/core/database_models_more.py PageRead.text, caption, regions and BinnedReading.text are Text, not SealedText; read raw in search/index.py:562 and core/readings.py:88
