@@ -405,7 +405,7 @@ GAPS_TOPICS.append(
             "stop learning", "ignore what it learned", "forget what it learned", "reset what it learned",
         ),
         "body": (
-            "Settings, Adapt to me lists everything the notebook learned from you, one group each: Filing corrections "
+            "Settings, Adapt to me lists everything the notebook learned from you, one group each: Suggestion pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing corrections "
             "(notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), What it "
             "remembers, Answer style (how you asked it to answer) and Answer defaults and reminder times (ask for shorter, longer or plainer "
             "answers three times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "

@@ -6,7 +6,7 @@ works with the model off. Nothing here reads a note: a caller passes only a
 kind, a category, a tag or a clock reading, and a private note is refused at
 `allow()` so it can never feed a store.
 
-The global switch lives in the same folder; every `record_*` in the four
+The global switch is Settings' "Adapt to me" (`adapt.on`), plus a per-folder file; every `record_*` in the four
 store modules returns without writing while it is off.
 """
 
@@ -18,6 +18,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from tessellate.ai import adapt
 
 #: A signal is worth half after this many days (the same span as learning.HALF_LIFE_DAYS).
 HALF_LIFE_DAYS = 30.0
@@ -49,7 +51,7 @@ def wipe(data_dir: Path | str, name: str) -> None:
 
 def is_on(data_dir: Path | str) -> bool:
     """The global "Adapt to me" switch; on until the person turns it off."""
-    return bool(read(data_dir, "switch", {}).get("on", True))
+    return adapt.on() and bool(read(data_dir, "switch", {}).get("on", True))
 
 
 def set_on(data_dir: Path | str, on: bool) -> None:
