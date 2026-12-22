@@ -114,10 +114,12 @@
     if (read.walk || read.rows) return;
     const mine = read;
     read.walk = Promise.all(
-      LINK_KINDS.map((kind) => (sourceOf(kind).read ? sourceOf(kind).read() : apiPagedList(sourceOf(kind).path, 200, quiet)).catch(() => []))
+      LINK_KINDS.map((kind) => (sourceOf(kind).read ? sourceOf(kind).read() : apiPagedList(sourceOf(kind).path, 200, quiet)).catch(() => null))
     ).then((lists) => {
       if (read !== mine) return;
-      Object.assign(mine, { at: Date.now(), rows: Object.fromEntries(LINK_KINDS.map((kind, i) => [kind, lists[i] || []])), walk: null });
+      //: A list that did not come is asked for again in a second, not kept as empty.
+      const age = lists.includes(null) ? FRESH_MS - 1000 : 0;
+      Object.assign(mine, { at: Date.now() - age, rows: Object.fromEntries(LINK_KINDS.map((kind, i) => [kind, lists[i] || []])), walk: null });
       then();
     });
   }

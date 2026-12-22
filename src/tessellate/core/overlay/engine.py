@@ -233,9 +233,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         self.bounce_k = BOUNCE_DAMP  # this throw's wall and ceiling give (`_start_fly` draws it)
         self.omega = 0.0  # a thrown figure's turn rate, rad/s
         self.right_t = 0.0  # seconds it has been righting itself
-        self.grounded = False  # a walker's tumble that has reached the floor
-        self.feet_from: tuple[float, float] | None = None  # the turn and rate where a landing on the feet began (`_feet_begin`)
-        self.feet_s = 0.0
+        self.grounded = False  # a thrown figure's tumble has reached the floor
         self.outcome: str | None = None  # how the last throw came to rest: feet, belly, back (`landing.decide`)
         self.lie_goal: float | None = None  # the quarter turn a body on its back or belly settles to (None: upright)
         self.lie_until = 0.0  # when it gets up, once it lies still
@@ -470,6 +468,9 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _ride_box(self, frame: str) -> tuple[float, float, float, float]:
         """The drawn box of a frame (or of every frame a thrown figure may show, for "fly"),
         from the engine's x and y: its foot offset and mirror shift included."""
+        if frame == "body":  # a thrown figure as it is turned now, and the px its turned edge is softened over
+            left, top, right, bottom = self._body_box()
+            return left - 1, top - 1, right + 1, bottom
         flip = self.facing < 0
         names = ("held", "hop", *SPIN_FRAMES_ENGINE) if frame == "fly" else (frame,)
         boxes = []
@@ -643,15 +644,6 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
             self.exerted_at = now
         if state in REST_LIFE:
             self.rest_breath = vitals.breath(self.mind.mood(now, self.hour), vitals.exertion(now - self.exerted_at))
-
-    def _carry_tick(self, now: float) -> None:
-        """A carry that goes on: after `CARRY_STAGES[0]` s it kicks its legs, then crosses its arms, then sighs (INBOX
-        1696 kk). Everything resets with the drop."""
-        if self.state != "held" or self.carry_since is None:
-            self.carry_since, self.carry_stage = None, ""
-            return
-        held = now - self.carry_since
-        self.carry_stage = next((n for at, n in reversed(CARRY_STAGES) if held >= at), "")
 
     def _carry_pose(self) -> tuple[float, float, float, float] | None:
         """The body language of a long carry over the held picture: the legs kick (a quick lean back and forth), the
@@ -857,7 +849,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         self._missed(now)
         self._lonely(now, pointer)
         self._wave_at_pointer(now)
-        self._carry_tick(now)
+        self._carry_tick(now, dt)
         if self.settled_now and self.placed:  # where the person left it is home
             self.home_x, self.placed = self.x, False
             self._maybe_relocate(now)
@@ -1688,7 +1680,7 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         return Output(
             frame, int(round(x)), int(round(y)), self.facing < 0, self._wake(now),
             self.click_now, self.settled_now, clip, self.card_clicked, self._pose(), fx, round(alpha * 16) / 16.0,
-            self.angle + self.wob if frame.startswith("spin") and self.state == "fly" else math.pi if self.peek_flip or (self.upside and self.state == "held") else None,
+            math.pi if self.peek_flip else self.angle + self.wob if frame.startswith("spin") and self.state in ("fly", "held", "pressed") else None,
             self._flow_view(now, frame, self._lower_state(now, face)) if fx is None else None, prop, self._blink_face(now, frame, face),
             self._tail_view(now, frame) if fx is None and self.tail_layer_on else None, self._edge_squash(now),
         )

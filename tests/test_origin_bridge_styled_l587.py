@@ -1,12 +1,13 @@
 """L-general-587 (owner, 2026-12-14): the first-run carry-over page ("Opening your notebook.") was unstyled white.
 
-Measured in a browser: the page links the splash's sheet, so it fills the window with the splash gradient and the app's type.
+Measured in a browser: the page links the splash's sheet, so it fills the window with the splash's ground (one flat hue since 2026-12-22, a gradient before) and the app's type.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -51,5 +52,6 @@ def test_the_carry_over_page_wears_the_splash_style(tmp_path) -> None:
         server.terminate()
         server.wait(timeout=10)
     assert out["position"] == "fixed" and out["height"] == out["vh"], out
-    assert "radial-gradient" in out["image"], out
+    assert out["page"].strip() and out["ground"].startswith("oklch("), out
+    assert float(re.findall(r"[\d.]+", out["ground"])[1]) > 0.02, f"a grey or white ground: {out}"
     assert "system-ui" in out["font"], out

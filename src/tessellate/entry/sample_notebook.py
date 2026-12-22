@@ -32,8 +32,9 @@ SAMPLE_NOTES: list[dict] = [
             "About these sample notes\n\n"
             "These notes show what Tessellate does with yours. Ask \"where is the "
             "spare key?\" in Notes, Ask, and the answer comes from the notes, with "
-            "no AI model needed. The Graph shows the two Juniper notes linked, and "
-            "the Timeline has the boiler service on its date. When you are done, "
+            "no AI model needed. The Graph shows how they link: this note names "
+            "[[Spare key]], [[Project Juniper kickoff]] and [[Running log]]. "
+            "The Timeline has the boiler service on its date. When you are done, "
             "Remove the sample notes on the Dashboard moves them all to the bin."
         ),
     },
@@ -47,7 +48,8 @@ SAMPLE_NOTES: list[dict] = [
         "tags": ["home", "bills"],
         "content": (
             "Boiler service\n\nBoiler service booked for 14 November at 9am. The "
-            "engineer is Sam from Brightwarm; the reference is BW-2210."
+            "engineer is Sam from Brightwarm; the reference is BW-2210. If nobody "
+            "is home, Sam can use the [[Spare key]]."
         ),
     },
     {
@@ -83,7 +85,7 @@ SAMPLE_NOTES: list[dict] = [
         "tags": ["running"],
         "content": (
             "Running log\n\nRan 5 km in 29 minutes on Saturday. The knee felt fine; "
-            "try intervals next week."
+            "try intervals next week. Made [[Weeknight dal]] after."
         ),
     },
     {

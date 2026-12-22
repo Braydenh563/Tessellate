@@ -85,7 +85,7 @@
     const n = companionThrowDown(p, companionThrowUp(p, companionThrowSide(p, base(p, dt, room, kk), world, rand), world, rand), world, rand);
     //: Gone up off the top: the bar is a bar again once it falls back past it.
     if (n.sky && n.vy > 0 && n.y > world.top) n.sky = false;
-    companionThrowArrive(p, n, dt);
+    companionThrowArrive(p, n, dt, world);
     if (n.rest && !n.fate) n.fate = { kind: n.on === "floor" ? "floor" : n.on ? "ledge" : "air" };
     if (n.rest && n.arrived) n.fate.arrive = n.arrived;
     return n;
@@ -102,7 +102,7 @@
     const room = s.sky ? { ...world, top: -Infinity } : world;
     if (s.on || s.vy <= 0 || !world.ledges?.length) return [s, room];
     const vy = s.vy + k.g * dt;
-    const y = s.y + vy * dt;
+    const foot = s.y + companionThrowLand.low(s.rot, world.of);
     const x = s.x + s.vx * dt;
     const [lo, hi, glance] = COMPANION_THROW_CATCH;
     let m = s;
@@ -110,7 +110,7 @@
     for (const l of world.ledges) {
       const key = `p${Math.round(l.left)},${Math.round(l.y)}`;
       const over = x >= l.left - glance && x <= l.right + glance;
-      if (s.y >= l.y || y < l.y || !over || m.tried?.[key] === "catch") {
+      if (foot >= l.y || foot + vy * dt < l.y || !over || m.tried?.[key] === "catch") {
         keep.push(l);
         continue;
       }
@@ -128,36 +128,29 @@
   }
 
   //: **How it comes down**, the release's roll (`s.arrive`): caught where it
-  //: lands, a slide (off the end of a ledge, or a long skid along the floor),
-  //: or a tumble head over heels that rights itself. Writes `n` in place.
-  const COMPANION_THROW_TUMBLE = 440;
-  function companionThrowArrive(s, n, dt) {
+  //: lands, a slide (off the end of a ledge, or a long skid),
+  //: or a tumble: it trips over itself and goes down on its side the way it is going (`companionThrowLand.meet`), never a
+  //: turn head over heels on the floor (L-general-3301: 360 degrees about its feet went through it). Writes `n` in place.
+  function companionThrowArrive(s, n, dt, world) {
     //: Caught by a fate this step (hands on an edge, the bar, a corner): that holds.
     if (n.rest && n.fate) {
       n.skid = 0;
-      n.tumble = null;
       return;
     }
     if (!n.on) n.skid = 0;
     if (n.arrive && !n.arrived && n.on && !s.on) {
       n.arrived = n.arrive;
       const l = n.on;
-      const dir = l === "floor" ? Math.sign(n.vx) || 1 : n.x - l.left < l.right - n.x ? -1 : 1;
-      if (n.arrive === "slide") n.skid = { dir, left: l === "floor" ? 260 : Infinity };
-      if (n.arrive === "tumble") n.tumble = { dir, left: COMPANION_THROW_TUMBLE };
+      //: The ledge's nearer end, if inside the window (past its side the wall held it there till the cap); else as on the floor.
+      const end = l === "floor" ? 0 : n.x - l.left < l.right - n.x ? -(l.left > world.left) : +(l.right < world.right);
+      const dir = end || Math.sign(n.vx) || 1;
+      if (n.arrive === "slide") n.skid = { dir, left: end ? Infinity : 260 };
+      if (n.arrive === "tumble") Object.assign(n, { trip: true, vx: dir * Math.max(Math.abs(n.vx), 0.22) });
     }
     if (n.skid && n.on) {
       n.vx = n.skid.dir * Math.max(Math.abs(n.vx), n.on === "floor" ? 0.3 : 0.42);
       n.skid = n.skid.left > dt ? { ...n.skid, left: n.skid.left - dt } : 0;
       n.rest = false;
-    }
-    if (n.tumble) {
-      const left = n.tumble.left - dt;
-      const turn = n.tumble.dir * 360 * (1 - Math.max(0, left) / COMPANION_THROW_TUMBLE);
-      n.rot = left > 0 ? ((((turn + 180) % 360) + 360) % 360) - 180 : 0;
-      if (n.on) n.vx = n.tumble.dir * Math.max(Math.abs(n.vx), 0.22);
-      n.tumble = left > 0 ? { ...n.tumble, left } : null;
-      if (n.tumble) n.rest = false;
     }
   }
 
@@ -170,12 +163,12 @@
     const x = side === "l" ? world.left : world.right;
     //: Aimed into the corner: high up, wedged under the bar there; lower, flat
     //: against the side and down it into the bottom corner.
-    if (s.aim === "corner" && n.y < world.top + 200 && world.hang !== null && world.hang !== undefined && world.wedge?.[side] !== false) return { ...n, tried, x, y: world.hang, vx: 0, vy: 0, rot: 0, rest: true, fate: { kind: "corner", side } };
+    if (s.aim === "corner" && n.y < world.top + 200 && Number.isFinite(world.hang) && world.wedge?.[side] !== false) return { ...n, tried, x, y: world.hang, vx: 0, vy: 0, rot: 0, rest: true, fate: { kind: "corner", side } };
     const aimed = { wrap: [1, 0], splat: [0, 1], corner: [0, 1] }[s.aim] || (s.aim ? [0, 0] : null);
     const [wrap, splat] = aimed || [speed >= COMPANION_THROW_NEEDS.wrap ? COMPANION_THROW_ODDS.wrap : 0, speed >= COMPANION_THROW_NEEDS.splat ? COMPANION_THROW_ODDS.splat : 0];
     const r = aimed ? 0.5 : rand();
     if (r < wrap) return { ...n, tried, x: side === "l" ? world.left - 1 : world.right + 1, vx: s.vx, wrap: side, fate: { kind: "wrap", side } };
-    if (r < wrap + splat) return { ...n, tried, x, vx: 0, vy: 0, rot: 0, splat: { side, hold: COMPANION_THROW_HOLD }, fate: { kind: s.aim === "corner" ? "corner" : "splat", side } };
+    if (r < wrap + splat && !n.on) return { ...n, tried, x, vx: 0, vy: 0, rot: 0, splat: { side, hold: COMPANION_THROW_HOLD }, fate: { kind: s.aim === "corner" ? "corner" : "splat", side } };
     return { ...n, tried };
   }
 
@@ -270,12 +263,11 @@
     return m;
   }
 
-  //: Hanging by its hands from ledge `l`'s edge, at the end nearest, to pull
-  //: itself up on to it after a rolled while.
+  //: Hanging by its hands from ledge `l`'s edge, at the end nearest, to pull itself up on to it after a rolled while.
   function companionThrowHold(n, l, world, kind, rand) {
     const x = Math.min(Math.max(n.x, l.left), l.right);
     const ms = Math.round(COMPANION_THROW_CLIMB_MS * (0.8 + rand() * 0.8));
-    return { ...n, x, y: l.y + world.climb, vx: 0, vy: 0, rot: 0, rest: true, on: null, fate: { kind, at: [Math.round(x), l.y], ms } };
+    return { ...n, x, y: l.y + world.climb, vx: 0, vy: 0, rot: 0, rest: true, on: null, sink: 0, fate: { kind, at: [Math.round(x), l.y], ms } };
   }
 
   //: Where the drop looks for its place: a climb's is the top of the edge it
@@ -318,8 +310,7 @@
     low: [["hang", 0.6], ["bounce", 0.4]],
     side: [["far", 0.3], ["wrap", 0.3], ["corner", 0.22], ["splat", 0.15]],
   };
-  //: How it comes down, the same way: soft mostly caught, hard more often a
-  //: slide or a tumble.
+  //: How it comes down, the same way: soft mostly caught, hard more often a slide or a tumble.
   const COMPANION_THROW_ARRIVE = {
     soft: [["catch", 0.55], ["slide", 0.3], ["tumble", 0.15]],
     hard: [["catch", 0.2], ["slide", 0.4], ["tumble", 0.4]],
@@ -421,21 +412,32 @@
     const b = path[i + 1];
     if (!b || Math.hypot(b.x - a.x, b.y - a.y) > 60 || Math.abs(b.rot - a.rot) > 90) return a;
     const f = Math.min(1, Math.max(0, (ms - a.t) / Math.max(1, b.t - a.t)));
-    return { ...a, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, rot: a.rot + (b.rot - a.rot) * f };
+    return { ...a, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, rot: a.rot + (b.rot - a.rot) * f, sink: (a.sink || 0) + ((b.sink || 0) - (a.sink || 0)) * f };
   }
 
-  //: **It lands by outcome, never a held tilt or a snap** (INBOX 1683 k, the owner: "when I throw the desktop companion
-  //: and it rotates it doesnt perfectly land on its feet it often lands on its head and just stays at a 45 degree angle
-  //: for a couple seconds before it instant resets, I want it to either land on its feet, land on its back or stomach
-  //: and like skid or smth or fall off, can it flail??", and the in-app companion too). A body meeting the floor settles
-  //: to a stable angle: on its feet, or lying a quarter turn over; upside down is not stable, it topples the way it was
-  //: turning. A hard landing may carry it over the other way. On its back or belly it keeps the slide it landed with, lies
-  //: `k.lieMs`, then pushes up with a slower turn. Measured over 200 seeded throws: feet 200 before; see
-  //: tests/test_companion_landing_1683k.py.
+  //: **It lands by outcome, never a held tilt or a snap** (INBOX 1683 k, the owner: "I want it to either land on its feet,
+  //: land on its back or stomach and like skid or smth or fall off, can it flail??"). A body meeting the ground settles to a
+  //: stable angle, on its feet or a quarter turn over, in one eased turn the short way; on its side it keeps the slide it
+  //: landed with, lies `k.lieMs` and gets up in one more. Numbers: tests/test_companion_landing_1683k.py.
   const companionThrowLand = {
     feet: 40,
-    //: Half the height less half the width: a body lying down turns about its middle and would hang this far above the floor.
-    sink: 14,
+    //: **It stays on the ground it meets** (L-general-3301): turned about its middle (its box's own, `tall` over the floor
+    //: upright), its lowest drawn point is on the line at every angle. `reach` is how much further down than upright the
+    //: drawn figure goes at 0, 20 ... 340 degrees (px, read off its pixels). Turned about its feet it went up to 92 px under.
+    tall: 46,
+    reach: {
+      me: [0, 0, -4, -12, -11, -3, 8, 16, 17, 12, 17, 16, 8, -3, -11, -12, -4, 0],
+      atlas: [0, 4, 1, 3, -2, -8, -1, 2, 4, 0, 5, 3, -5, -13, -6, 0, 2, -1],
+    },
+    low(rot, of) {
+      const r = companionThrowLand.reach[of] || companionThrowLand.reach.me;
+      const at = (((rot % 360) + 360) % 360) / 20;
+      const i = Math.floor(at) % r.length;
+      return r[i] + (r[(i + 1) % r.length] - r[i]) * (at - Math.floor(at));
+    },
+    //: Every turn on the ground is one eased move this long (ms): onto its feet, down onto its side, up from it (the desk's
+    //: `FEET_FOR`, `TOPPLE_FOR`, `GETUP_FOR`). The lean it will have `ahead` ms on picks the side, so it never turns back.
+    turns: { feet: 500, down: 420, up: 600, small: 30, ahead: 150 },
     //: The turn a drawn frame may make, degrees per ms: a tumble's own top rate, so no catch or contact that sets the lean
     //: in one step shows as a snap.
     slew: 0.85,
@@ -450,75 +452,98 @@
       const cap = companionThrowLand.slew * Math.max(1, dt);
       return Math.abs(d) <= cap ? to : from + Math.sign(d) * cap;
     },
-    //: E6, the touch on the feet by how hard it came down (`came`, px/ms; the desk's lines in `landing.py`, here at this
-    //: world's gravity: about a 190 px and a 450 px drop): soft, a stumble (a lean forward and a shuffle on) or a roll
-    //: (one forward turn in `rollMs`: 360 degrees over 800 ms peaks near 0.79 deg/ms, under `slew`).
-    touch: { soft: 1.1, roll: 1.7, rollMs: 800, lean: 5, leanMs: 260, shuffle: 0.4, carry: 0.2 },
+    //: E6, the touch on the feet by how hard it came down (`came`, px/ms; the desk's line in `landing.py`, here at this
+    //: world's gravity: about a 190 px drop): soft, or a stumble (a lean forward and a shuffle on).
+    touch: { soft: 1.1, lean: 5, leanMs: 260, shuffle: 0.4 },
     //: E6, a soft touch of a side (a bounce, not a stick): pressed flat for `ms`, no more than `max` of its width, narrower and a
-    //: little taller about the wall's own edge (`transformOrigin`), by how fast it came (`full` px/ms is the whole of it).
+    //: little taller, kept against the wall by a shift (an origin at the wall would swing a turned body), by how fast it came
+    //: (`full` px/ms is the whole of it).
     edge: { max: 0.16, full: 0.7, ms: 180 },
     edgeFrames(side, v) {
       const E = companionThrowLand.edge;
       const a = E.max * Math.min(1, Math.abs(v) / E.full);
-      const transformOrigin = side < 0 ? "0% 50%" : "100% 50%";
-      return {
-        frames: [{ scale: "1 1", transformOrigin }, { scale: `${(1 - a).toFixed(3)} ${(1 + a / 2).toFixed(3)}`, transformOrigin, offset: 0.35 }, { scale: "1 1", transformOrigin }],
-        ms: E.ms,
-      };
+      const at = { scale: "1 1", translate: "0px 0px" };
+      const flat = { scale: `${(1 - a).toFixed(3)} ${(1 + a / 2).toFixed(3)}`, translate: `${(Math.sign(side) * a * 32).toFixed(1)}px 0px`, offset: 0.35 };
+      return { frames: [at, flat, at], ms: E.ms };
+    },
+    //: Squashed by how hard it came down (`hit`), across the way it lies, its lowest point kept on the ground.
+    squash(rot, hit, of) {
+      const a = Math.min(0.22, hit * 0.09);
+      const flat = Math.abs(Math.sin((rot * Math.PI) / 180)) > 0.7 ? `${1 - a} ${1 + a}` : `${1 + a} ${1 - a}`;
+      const down = (a * (companionThrowLand.tall + companionThrowLand.low(rot, of))).toFixed(1);
+      return { scale: ["1 1", flat, "1 1"], translate: ["0px 0px", `0px ${down}px`, "0px 0px"] };
     },
     touchOf(came) {
-      const T = companionThrowLand.touch;
-      return came < T.soft ? "soft" : came < T.roll ? "stumble" : "roll";
+      return came < companionThrowLand.touch.soft ? "soft" : "stumble";
     },
-    //: One step on the feet after the first contact: upright by an exponential turn, the touch's own move on top.
-    touchDown(n, dt, k) {
+    //: The eased move from the angle and rate it has to `goal` and still, the short way (a cubic Hermite, `landing.hermite`):
+    //: only the part of its turn that goes there is kept, and no more than arrives without passing it.
+    turnTo(n, goal, ms) {
+      const L = companionThrowLand;
+      const off = L.turn(n.base - goal);
+      const d = ms * Math.min(1, Math.abs(off) / L.turns.small);
+      const way = -Math.sign(off);
+      const rate = way * Math.min(Math.max(0, way * (n.rate || 0)), (3 * Math.abs(off)) / Math.max(1, d));
+      Object.assign(n, { rate: 0, base: goal, turn: d >= 16 ? { goal, off, rate, d, t: 0, at: goal + off } : null });
+    },
+    //: The first step on the ground: which way it goes. Near upright onto its feet, else down on the side it leans to.
+    meet(n, k) {
+      const L = companionThrowLand;
+      n.dir = n.vx >= 0 ? 1 : -1;
+      n.base = L.turn(n.rot);
+      const lean = L.turn(n.base + (n.rate || 0) * L.turns.ahead);
+      n.lie = 90 * (Math.abs(lean) > L.feet ? Math.sign(lean) : n.trip ? n.dir : 0);
+      Object.assign(n, { trip: false, lieT: 0, touch: n.lie ? "" : L.touchOf(n.came || 0), left: n.lie ? k.lieMs ?? 600 : 0 });
+      //: A stumble's lean is over by the clock's end (`k.ms`): less time left, a smaller one.
+      n.span = Math.min(L.touch.leanMs, Math.max(0, k.ms - n.t));
+      L.turnTo(n, n.lie, n.lie ? L.turns.down : L.turns.feet);
+    },
+    //: One step on the floor or a ledge: the turn under way, the rest on its side, then up from it.
+    step(n, dt, k, of) {
       const L = companionThrowLand;
       const T = L.touch;
-      if (n.touch === undefined) {
-        n.touch = L.touchOf(n.came || 0);
-        if (n.touch === "roll") {
-          n.roll = { a0: n.rot, raw: n.rot, t: 0 };
-          n.vx = n.dir * Math.max(Math.abs(n.vx), T.carry);
-        }
-      }
-      if (n.roll) {
-        n.roll.t += dt;
-        const u = Math.min(1, n.roll.t / T.rollMs);
-        const h = u * u * (3 - 2 * u);
-        n.roll.raw = n.roll.a0 + (n.dir * 360 - n.roll.a0) * h;
-        n.rot = L.turn(n.roll.raw);
-        if (u >= 1) n.roll = null;
-        return;
-      }
-      const lean = n.touch === "stumble" ? n.dir * T.lean * Math.max(0, 1 - n.lieT / T.leanMs) : 0;
-      n.rot += (lean - n.rot) * Math.min(1, dt / 110);
-      if (n.touch === "stumble" && n.lieT < T.leanMs) n.vx *= Math.exp(k.ground * T.shuffle * dt);
-    },
-    lie(n, k) {
-      const r = companionThrowLand.turn(n.rot);
-      if (Math.abs(r) <= companionThrowLand.feet) return 0;
-      let side = Math.abs(r) < 135 ? Math.sign(r) : Math.sign(n.vx || r);
-      if (n.hit > 1.2 && (k.over ?? 1) < 0.4) side = -side;
-      return side * 90;
-    },
-    //: One step on the floor or a ledge: down, it turns to its place and gets up from it.
-    step(n, dt, k) {
-      const L = companionThrowLand;
-      if (n.lie === undefined) {
-        n.dir = n.vx >= 0 ? 1 : -1;
-        n.lie = L.lie(n, k);
-        n.lieT = 0;
-      }
+      if (n.left === undefined) L.meet(n, k);
       n.lieT += dt;
-      n.rot = L.turn(n.rot);
-      if (!n.lie) {
-        L.touchDown(n, dt, k);
-        return;
+      if (n.turn) {
+        const { goal, off, rate, d, at } = n.turn;
+        const t = n.turn.t + dt;
+        const u = Math.min(1, t / d);
+        n.base = goal + off * (2 * u ** 3 - 3 * u ** 2 + 1) + d * rate * (u ** 3 - 2 * u ** 2 + u);
+        //: About the point it stands on: its middle goes the way it turns.
+        n.x += (((n.base - at) * Math.PI) / 180) * (L.tall + L.low(n.base, of));
+        n.turn = u < 1 ? { ...n.turn, t, at: n.base } : null;
       }
-      const down = n.lieT < (k.lieMs ?? 600) + 90;
-      n.rot += ((down ? n.lie : 0) - n.rot) * Math.min(1, dt / (down ? 60 : 150));
-      n.lying = down && Math.abs(n.rot - n.lie) < 6;
-      n.sink = Math.abs(Math.sin((n.rot * Math.PI) / 180)) * L.sink;
+      n.lying = n.left > 0 && Math.abs(L.turn(n.base - n.lie)) < 6;
+      if (!n.turn && n.left > 0 && (n.left -= dt) <= 0) L.turnTo(n, 0, L.turns.up);
+      const lean = n.touch === "stumble" && n.lieT < n.span ? n.dir * T.lean * (n.span / T.leanMs) * Math.sin((Math.PI * n.lieT) / n.span) : 0;
+      if (lean) n.vx *= Math.exp(k.ground * T.shuffle * dt);
+      n.rot = (n.turn ? n.turn.at : n.base) + lean;
+      n.sink = -L.low(n.rot, of);
+    },
+    busy(n) {
+      return Boolean(n.on && (n.left === undefined || n.left > 0 || Math.abs(n.rot) >= 1));
+    },
+    //: Off the end of what it was on: in the air from where it is drawn, and its next landing is a new one.
+    fall(n) {
+      n.y += n.sink || 0;
+      Object.assign(n, { on: null, sink: 0, turn: null, left: undefined, lying: false });
+    },
+    //: What its lowest point meets coming down (or turning, after a bounce): a bounce off it, or the ground from here on.
+    contact(s, n, world, k) {
+      const low = companionThrowLand.low(n.rot, world.of);
+      const foot = n.y + low;
+      const was = s.y + companionThrowLand.low(s.rot, world.of);
+      let on = null;
+      for (const l of world.ledges || []) {
+        if (was < l.y + (n.hop === l ? 12 : 0) && foot >= l.y && n.x >= l.left && n.x <= l.right && (!on || l.y < on.y)) on = l;
+      }
+      if (!on && foot < world.floor) return;
+      const line = on ? on.y : world.floor;
+      n.hit = Math.max(0, n.vy);
+      n.came = Math.max(n.came || 0, n.hit);
+      n.hop = on || "floor";
+      if (n.vy > k.stick) Object.assign(n, { y: line - low, vy: -n.vy * k.bounce, vx: n.vx * 0.85 });
+      else Object.assign(n, { y: line, sink: -low, vy: 0, on: n.hop });
     },
   };
   companionThrowLand.leave = {
@@ -544,10 +569,8 @@
     },
   };
 
-  //: The throw itself (moved here from avatars.js, INBOX 882): `plan` from
-  //: `companionThrowPlan` (made here when a sweep throws it), drawn a frame
-  //: at a time on transforms only, then its place. Reduced motion: straight
-  //: to where it comes down, a crossfade.
+  //: The throw itself (moved here from avatars.js, INBOX 882): `plan` from `companionThrowPlan` (made here when a sweep
+  //: throws it), drawn a frame at a time on transforms only, then its place. Reduced motion: straight there, a crossfade.
   function nameMarkBuddyThrow(buddy, vx, vy, world, plan = companionThrowPlan(nmb.x, nmb.y, vx, vy, world)) {
     nmb.flight?.stop();
     nmb.home = null;
@@ -568,7 +591,9 @@
       return;
     }
     const char = buddy.querySelector(".nm-buddy-char");
-    buddy.classList.add("nm-buddy-dragging");
+    //: `nmb-flight` (companion-throw-lazy.css): turned about its middle, with no easing of the page's own on that turn.
+    if (buddy.dataset.pose === "hang") buddy.dataset.pose = "float"; // a hang is drawn 12px down
+    buddy.classList.add("nm-buddy-dragging", "nmb-flight");
     nameMarkBuddyAloft.rest(false);
     //: The flight's own clock: hidden, frames stop and it waits in the air;
     //: back, it flies on from there rather than jumping a long step. Its
@@ -588,7 +613,7 @@
         clearTimeout(flight.timer);
         if (nmb.flight !== flight) return;
         nmb.flight = null;
-        buddy.classList.remove("nm-buddy-dragging", "nmb-splat", "nmb-climb", "nmb-slip", "nmb-bonk", "nmb-falling");
+        buddy.classList.remove("nm-buddy-dragging", "nmb-flight", "nmb-splat", "nmb-climb", "nmb-slip", "nmb-bonk", "nmb-falling");
         delete buddy.dataset.splat;
         nameMarkBuddySway(buddy, 0);
         if (!char) return;
@@ -597,7 +622,11 @@
         const r = ((((Number.parseFloat(char.style.rotate) || 0) + 180) % 360) + 360) % 360 - 180;
         char.style.rotate = "";
         char.style.animationDuration = "";
-        if (Math.abs(r) > 1 && typeof char.animate === "function") char.animate([{ rotate: `${r}deg` }, { rotate: "0deg" }], { duration: 260, easing: NMB_CURVE.out });
+        if (Math.abs(r) <= 1 || typeof char.animate !== "function") return;
+        //: The stylesheet's own easing of `rotate` would start here too, and outlast this one with a second turn.
+        char.style.transition = "none";
+        const done = () => { char.style.transition = ""; };
+        char.animate({ rotate: [`${r}deg`, "0deg"], transformOrigin: ["50% 50%", "50% 50%"] }, { duration: 260, easing: NMB_CURVE.out }).finished?.then(done, done);
       },
     };
     //: Writes only: nothing in a frame reads the page.
@@ -623,9 +652,7 @@
       if (char) char.style.rotate = `${shown.toFixed(1)}deg`;
       nameMarkBuddySway(buddy, Math.max(-28, Math.min(28, -s.vx * 10)));
       if (hit > 0.5 && char && typeof char.animate === "function") {
-        //: Squashed by how hard it came down.
-        const a = Math.min(0.22, hit * 0.09);
-        char.animate([{ scale: "1 1" }, { scale: `${1 + a} ${1 - a}` }, { scale: "1 1" }], { duration: 220, easing: NMB_CURVE.out });
+        char.animate(companionThrowLand.squash(shown, hit, world.of), { duration: 220, easing: NMB_CURVE.out });
       }
       if (bump && !s.splat && char && typeof char.animate === "function") {
         //: A soft touch of a side presses it flat against that side for a moment (a stick has its own, `.nmb-splat`).
@@ -686,10 +713,11 @@
       return;
     }
     buddy.dataset.splat = s.splat.side;
+    const way = s.splat.side === "l" ? -1 : 1;
     //: Its face a few frames on: the mood change is a restyle of the whole rig
     //: (38ms at 1x CPU), and shared the frame the splat's class change was.
     setTimeout(() => nmb.flight && nameMarkBuddyExpress("surprised", 1400, { drift: true }), 48);
-    if (char && typeof char.animate === "function") char.animate([{ scale: "0.6 1.2" }, { scale: "0.84 1.08" }], { duration: 240, easing: NMB_CURVE.out });
+    if (char && typeof char.animate === "function") char.animate([{ scale: "0.6 1.2", translate: `${way * 12.8}px 0px` }, { scale: "0.84 1.08", translate: `${way * 5}px 0px` }], { duration: 240, easing: NMB_CURVE.out });
   }
 
   //: **Bonked** (`int.ceiling_bonk`, 0.3 to 0.8 s): met the top bar hard and was not caught, so it is
@@ -709,7 +737,7 @@
   //: (the move to its place). A grab in the meantime stops the flight, and
   //: the climb with it.
   function companionThrowClimb(buddy, flight, land, fate) {
-    buddy.classList.remove("nm-buddy-dragging");
+    buddy.classList.remove("nm-buddy-dragging", "nmb-flight");
     buddy.dataset.pose = "hang";
     buddy.dataset.legs = "";
     const char = buddy.querySelector(".nm-buddy-char");
@@ -752,7 +780,7 @@ function companionThrowTipOver(buddy) {
   //: bounces off a panel and back to the top, I want it to do that, but vary
   //: how much it does that"). Each throw draws its own bounce, floor grip and
   //: air from a range by `roll` (three draws in [0, 1)), and one thrown hard
-  //: (past 1.9 px/ms) tumbles head over heels instead of leaning, by its speed.
+  //: (past 1.9 px/ms) turns head over heels in the air instead of leaning, by its speed.
   function nameMarkBuddyThrowFeel(roll, speed, k = NMB_THROW) {
     return {
       ...k,
@@ -760,25 +788,22 @@ function companionThrowTipOver(buddy) {
       ground: +(0.0045 + roll[1] * 0.0035).toFixed(5),
       air: +(0.0009 + roll[2] * 0.0004).toFixed(5),
       spin: speed > 1.9 ? 0.3 : 0,
-      //: How long it lies before it gets up (ms), and the roll for a hard landing that carries it over the other way.
+      //: How long it lies before it gets up (ms).
       lieMs: Math.round(420 + roll[1] * 520),
-      over: roll[2],
     };
   }
 
-  //: One step of a flight, pure: `s` its corner (`x`, `y`), speed (`vx`,
-  //: `vy`), lean (`rot`, degrees), time flown (`t`), what it slides on (`on`:
-  //: a ledge, "floor" or null) and `rest`; `dt` ms; `world` the box its corner
-  //: stays in (`left`, `right`, `top`, `floor`) and the `ledges` it can come
-  //: down on ({left, right, y}, for its corner). `hit` is the speed of a
-  //: landing this step, for the squash.
+  //: One step of a flight, pure: `s` its corner (`x`, `y`; drawn `sink` lower on the ground), speed (`vx`, `vy`), lean (`rot`,
+  //: degrees), time flown (`t`), what it slides on (`on`: a ledge, "floor" or null) and `rest`; `dt` ms; `world` the box its
+  //: corner stays in (`left`, `right`, `top`, `floor`), the `ledges` it can come down on ({left, right, y}, for its corner)
+  //: and whose outline it has (`of`). `hit` is the speed of a landing this step, for the squash.
   function nameMarkBuddyFlightStep(s, dt, world, k = NMB_THROW) {
     const n = { ...s, t: s.t + dt, hit: 0, bump: 0 };
     if (n.rest) return n;
     const ease = Math.min(1, dt / 90);
     if (n.on) {
       n.vx *= Math.exp(-k.ground * dt);
-      companionThrowLand.step(n, dt, k);
+      companionThrowLand.step(n, dt, k, world.of);
     } else {
       n.vy += k.g * dt;
       const drag = Math.exp(-k.air * dt);
@@ -793,10 +818,11 @@ function companionThrowTipOver(buddy) {
         n.fall = n.vy > 0 || k.shaken ? (n.fall || 0) + dt : 0;
         const [after, amp] = k.shaken ? [0, companionThrowLand.flail[1]] : companionThrowLand.flail;
         n.flail = n.fall > after ? amp * Math.min(1, (n.fall - after) / 200) * Math.sin(n.fall * 0.019) : 0;
-        n.rot += (Math.max(-40, Math.min(40, n.vx * k.tilt)) + n.flail - n.rot) * ease;
+        const most = companionThrowLand.slew * 0.8 * dt;
+        n.rot += Math.max(-most, Math.min(most, (Math.max(-40, Math.min(40, n.vx * k.tilt)) + n.flail - n.rot) * ease));
       }
+      n.rate = (n.rot - s.rot) / dt;
     }
-    const py = n.y;
     n.x += n.vx * dt;
     n.y += n.on ? 0 : n.vy * dt;
     if (n.x < world.left || n.x > world.right) {
@@ -813,27 +839,10 @@ function companionThrowTipOver(buddy) {
       n.vy = -n.vy * k.bounce;
     }
     //: Off the end of the ledge it slid along: it falls again.
-    if (n.on && n.on !== "floor" && (n.x < n.on.left || n.x > n.on.right)) n.on = null;
-    if (!n.on && n.vy > 0) {
-      let land = null;
-      for (const l of world.ledges || []) {
-        if (py < l.y && n.y >= l.y && n.x >= l.left && n.x <= l.right && (!land || l.y < land.y)) land = l;
-      }
-      if (land || n.y >= world.floor) {
-        n.y = land ? land.y : world.floor;
-        n.hit = n.vy;
-        n.came = Math.max(n.came || 0, n.vy);
-        if (n.vy > k.stick) {
-          n.vy = -n.vy * k.bounce;
-          n.vx *= 0.85;
-        } else {
-          n.vy = 0;
-          n.on = land || "floor";
-        }
-      }
-    }
-    //: A body lying down is let get up first: the clock's end is later by its rest.
-    if ((n.on && !n.roll && Math.abs(n.vx) < 0.02 && Math.abs(n.rot) < 1) || n.t >= k.ms + (n.lie || n.roll ? 2500 : 0)) n.rest = true;
+    if (n.on && n.on !== "floor" && (n.x < n.on.left || n.x > n.on.right)) companionThrowLand.fall(n);
+    if (!n.on && (n.vy > 0 || n.hop)) companionThrowLand.contact(s, n, world, k);
+    //: The clock's end waits for a turn on the ground and a rest on its side.
+    if (!companionThrowLand.busy(n) && ((n.on && Math.abs(n.vx) < 0.02) || n.t >= k.ms)) n.rest = true;
     return n;
   }
 

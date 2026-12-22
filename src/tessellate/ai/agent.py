@@ -78,6 +78,7 @@ from tessellate.ai.agent_turn import (
     _wrap_up_round,
     settle_round,
     stuck_answer,
+    OutsideSeen,
     _TurnPlan,
     _TurnState,
     recovery_for,
@@ -174,7 +175,7 @@ def _record_call(
         # until something writes.
         state.fresh_reads.add(signature)
     if ok and reads_outside(name):
-        state.outside = True
+        state.read_outside()
     if ok and name == "web_search":
         state.result_pages |= _result_urls(result)
     if ok and name in _WRITE_TOOLS and not result.get("dry_run"):
@@ -254,7 +255,7 @@ def _run_and_record(
     # imported document's): from here on the turn is tainted, exactly as
     # after a web read. Popped: the flag is for this loop, not the model.
     if isinstance(result, dict) and result.pop("from_outside", False):
-        state.outside = True
+        state.read_outside()
     # What changed, and the call that would put it back. Popped
     # rather than read: `undo` is for the user, and every field
     # left in the result is resent to the model on every later
@@ -903,7 +904,7 @@ def run_agent(
     must_call: bool = False,
     settle: bool = False,
     why: str = "",
-    outside: bool = False,
+    seen: OutsideSeen | None = None,
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -954,8 +955,12 @@ def run_agent(
         earlier=tuple(str(turn.get("question") or "") for turn in history or ()),
         why=" ".join(str(why or "").split())[:160],
     )
-    #: `outside`: the run's own instructions came from outside the app (a skill an outside program saved, L-chat-510).
-    state.outside = outside or _from_outside(notes)
+    #: `seen`: an earlier step of the run read outside text, or the run's own instructions came from outside
+    #: the app (a skill an outside program saved, L-chat-510).
+    if seen is not None:
+        state.seen, state.result_pages = seen, seen.pages
+    if _from_outside(notes) or (seen is not None and seen.outside):
+        state.read_outside()
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
     #: None for an ordinary chat turn: that is bounded per turn already, by

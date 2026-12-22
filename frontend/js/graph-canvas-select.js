@@ -222,7 +222,7 @@
     const write = pinned
       ? apiJson("/graph/pins", { method: "PUT", body: JSON.stringify({ pins: saved.map((c) => ({ id: c.id, x: c.after.x, y: c.after.y })) }) })
       : Promise.all(saved.map((c) => graphPinSave(c.id, null, null)));
-    if (saved.length) write.catch(() => toast("The pins were not saved.", true, { action: ["Try again", () => gcPinSelection(s, pinned)] }));
+    if (saved.length) write.then(() => toast.over("pins"), () => toast("The pins were not saved.", true, { about: "pins", action: ["Try again", () => gcPinSelection(s, pinned)] }));
     const words = nounCount(changes.length, "note");
     graphPinStep(pinned ? `Pinned ${words}` : `Unpinned ${words}`, changes);
     toast(pinned ? `Pinned ${words}.` : `Unpinned ${words}.`);

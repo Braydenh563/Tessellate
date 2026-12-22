@@ -432,7 +432,7 @@
 }
 
 /* At rest the field is alone. A picker open or a day chosen keeps the rest in sight. */
-.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > :is(.qa-chips, .list-add-go) {
+.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .qa-chips, .list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .list-add-go {
   display: none;
 }
 

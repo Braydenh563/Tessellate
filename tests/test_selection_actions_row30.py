@@ -79,7 +79,10 @@ def test_the_selection_bar_offers_both():
     assert "batchMoveToSpace" in more
     assert "batchExport" in more
     assert "/move-notes" in app
-    assert "/export/markdown?ids=" in app
+    #: `downloadExport` asks about private notes first (33db570654), then sends the picked ids.
+    assert 'downloadExport("markdown", ids)' in app
+    export = app.split("async function downloadExport(", 1)[1].split("\n}\n", 1)[0]
+    assert 'ids: ids.join(",")' in export and "`/export/${kind}?${query}`" in export
 
 
 def test_the_note_edit_form_counts_words_and_reading_time():

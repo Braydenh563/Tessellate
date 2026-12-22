@@ -139,6 +139,12 @@ _WANTED_MEDIA = text(
 )
 
 
+def is_sealed(session: Session, kind: str, row_id: int) -> bool:
+    """Whether this file ("attachment" or "upload") is a private one: what is read from it is private too."""
+    found = session.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
+    return bool(found and found[1])
+
+
 def media_names(content: str | None) -> set[str]:
     """The `/media` uploads a note's readable text embeds."""
     return set(MEDIA_NAME_RE.findall(content or ""))
@@ -154,6 +160,21 @@ def embed_media(session: Session, content: str | None) -> None:
     a locked session tells them from orphans by it) and sealed with the note.
     The caller holds the key: it has just read or written the note's text."""
     _embed(session, media_names(content))
+
+
+def lands_sealed(session: Session, private: bool) -> bool | None:
+    """Whether an upload is sealed as it lands: its space is private, or it is for a note about to be saved
+    private (L-general-3340: it was plain on disk until the note was). None with the vault shut: refuse it."""
+    if private and vault.key() is None and vault.exists(session):
+        return None
+    return (private and vault.key() is not None) or sealed_files.wanted(session, None)
+
+
+def landed(session: Session, row: MediaUpload, private: bool) -> None:
+    """Its row is flagged and sealed with it, as `embed_media` leaves it once the note is in."""
+    if private and vault.key() is not None:
+        row.in_private_note = True
+        seal_row(row, every_column=True)
 
 
 def _embed(session: Session, names: set[str]) -> None:

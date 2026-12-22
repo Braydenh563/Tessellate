@@ -204,7 +204,7 @@
       form.append("file", file);
       //: Private to the document until "Add to library", unless Settings files pasted pictures (L-documents-256).
       form.append("pasted", "true");
-      const uploaded = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
+      const uploaded = await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form }));
       if (!uploaded || !uploaded.url) throw new Error("no address");
       docUndoBreak();
       const at = Math.min(start, box.value.length);
@@ -251,6 +251,7 @@
   }, true);
 
   async function docImagePasteAsk(file) {
+    if (await ensureModule("heldFiles")) heldFilesKeep.hold(file); // through a reload while the question is up
     const said = await promptDialog("Describe this picture (optional)", "", { confirmLabel: "Add picture" });
     await docImageUpload(docSurface(), "doc-content", file, said);
   }

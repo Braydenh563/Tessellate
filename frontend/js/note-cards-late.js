@@ -212,7 +212,10 @@ Object.assign(filingChoiceChips, {
         entry.filing_choices = got[entry.id] || null;
         draw();
       }
-      fitNoteMetas(batch.map(([entry]) => document.querySelector(`#entry-list li[data-id="${entry.id}"] .entry-meta`)).filter(Boolean));
+      //: The rows on the page: one folded into a run is fitted as its run opens.
+      const ids = new Set(batch.map(([entry]) => String(entry.id)));
+      const drawn = [...document.querySelectorAll("#entry-list li[data-id]")].filter((row) => ids.has(row.dataset.id));
+      fitNoteMetas(drawn.map((row) => row.querySelector(".entry-meta")).filter(Boolean));
     }
   },
 });

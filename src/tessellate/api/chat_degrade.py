@@ -35,8 +35,7 @@ def _unbacked_throughout(text: str, prepared: dict, question: str, clock: list[s
 def falls_back(text: str, prepared: dict, question: str, messages: list[dict]) -> bool:
     """Whether a finished model answer is replaced by the composed draft: there is one, and the answer says nothing
     the notes back. `messages` is the prompt the model read, for its clock."""
-    preview = prepared.get("preview") or {}
-    if not preview.get("text"):
+    if not prepared.get("fallback_text"):
         return False
     return not text.strip() or _unbacked_throughout(text, prepared, question, source_check.prompt_clock(messages))
 
@@ -47,7 +46,7 @@ def fallback_events(prepared: dict, stats: dict | None, composition: dict, strea
     `rejected` is the model's finished answer when the notes backed none of it: the note then says so,
     since the model did not stop."""
     note = MODEL_UNBACKED_NOTE if rejected.strip() else MODEL_STOPPED_NOTE
-    said = f"{prepared['preview']['text']}\n\n{note}"
+    said = f"{prepared['fallback_text']}\n\n{note}"
     yield {"type": "answer_final", "text": said} if streamed_any else {"type": "answer", "delta": said}
     yield {"type": "stats", **(stats or {}), "composition": {**composition, "fallback": True}}
 

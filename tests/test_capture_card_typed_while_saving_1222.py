@@ -126,6 +126,7 @@ const prefs = { set: (k, v) => { stored = v; }, remove: () => { stored = null; }
 const quickAddClear = noop, quickAddSlots = async () => null, quickNoteStatus = noop, toast = noop, announceSavedNote = noop;
 const createNoteSafely = () => new Promise((ok) => { answer = ok; });
 createNoteSafely.lock = { ask: () => ({}) };
+const quickNoteFiles = { sending: () => ({ items: [], lines: "", names: "", held: { images: [], files: [] } }), remove: noop };
 let quickNoteSaving = false;
 const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 """

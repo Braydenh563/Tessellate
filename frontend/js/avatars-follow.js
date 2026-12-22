@@ -3,6 +3,21 @@
 (() => {
   const K = window.AvatarKit;
   const { NMB_CURVE, NMB_H, NMB_STANCES, NMB_W, nameMarkBuddyGlueBand, nameMarkBuddyNoTravel, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nmb } = K;
+  //: The same panel drawn again, not whatever is in its place now (INBOX 521: a board's note's path found a map's topic, and
+  //: it sat in the air at the note's offset from it). A list's row is found by its own `data-id` too: it comes back with a
+  //: state class on it (`rail-subject`, `row-shell`).
+  function nameMarkBuddyPanelAgain(g) {
+    if (g.el.isConnected || !g.sel) return;
+    try {
+      const id = g.el.dataset?.id;
+      let again = document.querySelector(g.sel);
+      if (id && again?.className !== g.cls) again = document.querySelector(`${g.sel.replace(/:nth-of-type\(\d+\)$/, "")}[data-id="${CSS.escape(id)}"]`);
+      if (again && (id || again.className === g.cls) && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) g.el = again;
+    } catch (e) {
+      // A selector the page no longer parses: the panel is simply gone.
+    }
+  }
+
   //: Puts it back on its panel. Its panel gone from the page (another tab, a
   //: list drawn again without it): it floats where it is and looks for a new
   //: perch on its own next beat, not at once. Its panel scrolled out of the
@@ -13,17 +28,7 @@
     const buddy = document.getElementById("nm-buddy");
     const g = nmb.glue;
     if (!buddy || !g || nmb.visit || nmb.flight || buddy.classList.contains("nm-buddy-dragging")) return;
-    if (!g.el.isConnected && g.sel) {
-      try {
-        //: The same panel drawn again, not whatever is in its place now
-        //: (INBOX 521: a board's note's path found a map's topic, and it sat
-        //: in the air at the note's offset from it).
-        const again = document.querySelector(g.sel);
-        if (again && again.className === g.cls && Math.abs(again.getBoundingClientRect().width - g.w) <= 8) g.el = again;
-      } catch (e) {
-        // A selector the page no longer parses: the panel is simply gone.
-      }
-    }
+    nameMarkBuddyPanelAgain(g);
     //: Folded away or faded out counts as gone (`nameMarkBuddyPerchShown`).
     //: The two style reads behind "folded" are the frame's costliest (each
     //: settles pending style): asked at most every 160ms, and at once when

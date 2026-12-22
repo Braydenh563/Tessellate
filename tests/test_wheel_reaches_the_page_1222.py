@@ -18,6 +18,8 @@ CONTAINS = {
     ".wb-export-body", ".dash-look-body", ".icon-picker-list", ".bookmark-groups-list", ".ocr-regions", ".wb-affinity-list",
     ".wb-format-body", ".lightbox-info", ".lightbox .lightbox-filmstrip", ".manual-contents", ".manual-topics",
     ".sp-viewport", ".stats-body",
+    # The Activity popup's one scrolling part, and the two panes of the OCR workspace, which covers the page.
+    ".activity-scroll", ".ocr-page", ".ocr-rail",
 }  # fmt: skip
 
 

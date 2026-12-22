@@ -73,7 +73,7 @@
       chip.addEventListener("click", () => wbStampPress(d.id, name, "toggle"));
       wrap.append(chip, kebabMenu([
         { label: "Remove one", title: "Takes one off the count", run: () => wbStampPress(d.id, name, "one") },
-        { label: "Clear all", title: "Clear every count of this stamp", description: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbStampPress(d.id, name, "all") },
+        { label: "Clear all", title: "Clear every count of this stamp", description: `Every count of this stamp; ${keysOr("undo", "Undo")} brings them back`, danger: true, run: () => wbStampPress(d.id, name, "all") },
       ], `${said} stamp options`));
       return wrap;
     }));
@@ -368,7 +368,7 @@
     wbScheduleRender();
     //: They start right of the last sticky, which on a full screen is out of sight.
     if (frames.length) wbZoomToFit({ bounds: wbAffinityBounds(frames), refit: false });
-    wbAnnounce(`${nounCount(frames.length, "frame")} made. Ctrl+Z takes them back.`);
+    wbAnnounce(`${nounCount(frames.length, "frame")} made. ${keysOr("undo", "Undo")} takes them back.`);
   }
 
   function wbAffinityBounds(frames) {

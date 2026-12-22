@@ -965,6 +965,8 @@ const remindersDone = { page: 50, cursor: null, token: 0 };
 appState.subscribe("reminders", (rows) => {
   armReminderTimer(rows);
   updateReminderBadge(rows);
+  //: The bell's rows follow their reminders (reminder-follow.js, which then listens for itself).
+  if (!window.followReminder && storedNotifications().some((row) => row.reminderId)) lazyScript("/js/reminder-follow.js").then(() => followReminder.look()).catch(() => {});
 });
 
 const reminderRows = windowRows.keyed();

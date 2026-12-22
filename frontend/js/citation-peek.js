@@ -289,8 +289,8 @@
   //: id (an attachment's picture is a file address, `#/library/file/N`, as the composer links it).
   async function kindLibraryItem(kind, id, title) {
     const fits = (item) => item.id === id && (kind === "board" ? ["board", "map"].includes(item.kind)
-      : kind === "image" ? item.kind === "image" && item.source === "media"
-        : kind === "file" ? item.kind === "file" || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
+      : kind === "image" ? item.source === "media"
+        : kind === "file" ? (item.kind === "file" && item.source !== "media") || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
     for (const q of [(title || "").replace(UPLOAD_PAGE, ""), ""]) {
       const found = (await apiJson(`/library?q=${encodeURIComponent(q)}`).catch(() => null))?.items?.find(fits);
       if (found) return found;
@@ -299,15 +299,21 @@
     return null;
   }
 
+  //: The list it was in, and why nothing opens over it.
+  function itemGone(word) {
+    openHistoryEntry(routeEntry(`#/library/${word}s`));
+    toast(`That ${word === "image" ? "file" : word} is no longer in the Library.`, "info");
+    return false;
+  }
+
   //: An upload opens in the app, never as a bare file in another tab: beside its text when it is a document or has been
   //: read (the link a saved reading carries leads back to where it was read, at the page its words name), else in the viewer.
   async function openUpload(id, label) {
     await ensureModule("library");
-    const row = (await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => [])).find((one) => one.id === id);
-    if (!row) {
-      openHistoryEntry(routeEntry("#/library/images"));
-      return toast("That file is no longer in the Library.", "info");
-    }
+    const files = await apiPagedList("/media", MEDIA_PAGE_SIZE, { silent: true }).catch(() => null);
+    if (!files) return toast(voiceLine("failed", "load the Library"), true, { action: ["Try again", () => openUpload(id, label)] }); // not read is not gone
+    const row = files.find((one) => one.id === id);
+    if (!row) return itemGone("image");
     row._isImage = isImageUrl(row.url);
     if (row._isImage && !mediaHasBeenRead(row)) return openLightbox([{ filename: row.original_name, getUrl: () => mediaSrc(row.url), id }], 0);
     const page = UPLOAD_PAGE.exec(label || "");
@@ -323,6 +329,14 @@
     return topics.join(" · ");
   }
 
+  const itemThumb = (item) => (item?.kind !== "image" ? "" : item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
+
+  //: What pressing the card's Open does for an address in the Library.
+  function itemDoor(word, id, label, item) {
+    if (word === "image") return () => openUpload(id, label);
+    return item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => itemGone(word);
+  }
+
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
   async function kindPeekSource(href, label) {
     const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
@@ -335,12 +349,10 @@
       return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
     }
     const item = await kindLibraryItem(word, id, label);
-    const kind = item?.kind === "map" ? "map" : word;
+    const kind = item?.kind === "map" || item?.kind === "file" ? item.kind : word;
     let content = item?.preview || "";
     if (kind === "map") content = (await mapWords(id)) || content;
-    const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
-    const open = word === "image" ? () => openUpload(id, label) : item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
-    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
+    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb: itemThumb(item), open: itemDoor(word, id, label, item) };
   }
 
   //: A read address as the peek's own fields: its tile, title, words, facts and door.
@@ -407,7 +419,18 @@
     await ensureModule("captureAskMore");
     return flashReminder.one(own[1], own[2]);
   };
+  //: The page opened at one item's address (a reload, a bookmark; router.js `routerRestore`): the Library list that
+  //: holds it goes under it, where the Dashboard was, and the address stays the item's, so a second reload finds it
+  //: too (L-general-3343). An item that is gone leaves the list's own address.
+  const linkPeekRestore = async (kind, id) => {
+    const address = `#/library/${kind}/${id}`;
+    if (!["image", "file", "recording"].includes(kind)) return linkPeekOpen(address);
+    const item = await kindLibraryItem(kind, Number(id), "");
+    const list = kind === "recording" ? "recordings" : (item?.kind || kind) === "image" ? "images" : "files";
+    await openHistoryEntry(routeEntry(`#/library/${list}`));
+    if ((await linkPeekOpen(address)) !== false) history.replaceState(history.state, "", address);
+  };
   //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
-  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });
+  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, restore: linkPeekRestore, kinds: KIND_PEEK });
   Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
 })();

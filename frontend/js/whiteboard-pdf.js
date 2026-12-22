@@ -26,7 +26,7 @@
     const form = new FormData();
     form.append("file", file);
     form.append("board", "true");
-    const up = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
+    const up = await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form }));
     return { stored: String(up.url || "").split("/").pop(), name: up.original_name || file.name || "document.pdf" };
   }
 
@@ -201,7 +201,7 @@
       formData.append("file", file);
       formData.append("board", "true");
       if (trust) formData.append("trust_svg", "true");
-      return apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData });
+      return heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData }));
     }
 
     async function chosen(file, uploaded) {

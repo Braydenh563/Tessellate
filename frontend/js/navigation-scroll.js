@@ -282,12 +282,7 @@ function coversAFormPrimary(button) {
     //: Off-screen footers cannot be covered, and skipping them keeps this to
     //: a handful of rect reads per scroll event.
     if (s.bottom < 0 || s.top > innerHeight) continue;
-    const clear =
-      f.right < s.left - pad ||
-      f.left > s.right + pad ||
-      f.bottom < s.top - pad ||
-      f.top > s.bottom + pad;
-    if (!clear) return true;
+    if (f.right >= s.left - pad && f.left <= s.right + pad && f.bottom >= s.top - pad && f.top <= s.bottom + pad) return true;
   }
   return false;
 }
@@ -334,9 +329,10 @@ function initScrollTopButton() {
     const scrollTop = target && !NO_SCROLL_TOP_TABS.has(tab) && scrolled.has(target) ? target.scrollTop : 0;
     //: The dashboard shows it sooner (the owner: "no back to top button appears on the dashboard??"): its first widget sits
     //: at y=613 under the hero, so 400px was barely one screen in; 200px is chat's figure.
-    //: The document editor shows it after about one screen of scroll.
-    const after = tab === "documents" ? target?.clientHeight || 400 : tab === "dashboard" ? 200 : 400;
-    const visible = scrollTop > after && !NO_SCROLL_TOP_TABS.has(tab) && !coversAFormPrimary(button);
+    //: A document shows it after half a screen: Read has no empty room at its foot as the editor has, so a list of under two
+    //: screens could never be scrolled a whole one and the arrow never came (the owner, 2026-12-22).
+    const after = tab === "documents" ? target?.clientHeight / 2 : tab === "dashboard" ? 200 : 400;
+    const visible = scrollTop > after && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
@@ -351,6 +347,7 @@ function initScrollTopButton() {
     //: shows, and once more on the frame it goes, so it hides where it was.
     if (visible || wasVisible) positionScrollTopForNested(button, tab);
     wasVisible = visible;
+    if (visible) ensureModule("navLate").then(() => liftScrollTop());
   };
   // Capture, because scroll events do not bubble: the listener has to see them
   // on whichever .tab-page is currently the scroll container, and that changes

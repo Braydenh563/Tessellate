@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, mark_outside_documents, _visible, graph_view_names
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
@@ -152,8 +152,12 @@ def board_items(session: Session, kinds: set[str] | None = None) -> list[_Item]:
     return out
 
 
+#: The kinds a `Document` row is listed as.
+DOCUMENT_KINDS = frozenset({"document", "diagram", "code", "deck"})
+
+
 def _documents(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
-    if not kinds & {"document", "diagram", "code", "deck"}:
+    if not kinds & DOCUMENT_KINDS:
         return []
     from tessellate.repo import study
 
@@ -325,6 +329,7 @@ def _list_everything(session: Session, args: dict) -> dict:
     for item in items:
         counts[item.kind] = counts.get(item.kind, 0) + 1
     rows, page = _page(items, args)
+    mark_outside_documents(session, (row["id"] for row in rows if row["kind"] in DOCUMENT_KINDS))
     window = windows.said(since, until)
     result = {
         "items": rows, "counts": counts, "summary": _summary(counts), **page,

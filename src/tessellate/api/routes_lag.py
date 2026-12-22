@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 
 from tessellate.api import routes_diag
+from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, lagwatch, maintenance
 from tessellate.core.deps import get_session
 
@@ -55,7 +56,7 @@ def lag_reports(limit: int = Query(default=200, ge=1, le=2000)) -> list[dict]:
     return lagwatch.recent(_logs_dir(), limit)
 
 
-@router.delete("/logs/lag")
+@router.delete("/logs/lag", dependencies=[Depends(this_computer_only)])
 def clear_lag_reports() -> dict:
     lagwatch.clear(_logs_dir())
     return {"cleared": True}
