@@ -455,6 +455,7 @@ function stopAnswer() {
 
 function newChat() {
   stopAnswer();
+  try { sessionStorage.removeItem("ask-open-question"); } catch {} // a reload keeps it new (`askReloadAnswer`)
   conversation = [];
   askTrail = [];
   askTrailPending = null;
