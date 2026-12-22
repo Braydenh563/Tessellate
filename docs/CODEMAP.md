@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17176, test files 5198, tests 34220, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10664, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17177, test files 5199, tests 34226, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10662)
+## Frontend functions (10664)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1761,18 +1761,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderQuickLinks` | frontend/js/app-features.js:734 |
 | `renderToolShortcutList` | frontend/js/app-features.js:325 |
 
-### frontend/js/app-import.js (8)
+### frontend/js/app-import.js (9)
 
 | Name | File:line |
 |---|---|
-| `importFromApp` | frontend/js/app-import.js:146 |
+| `importFromApp` | frontend/js/app-import.js:179 |
 | `importPreview` | frontend/js/app-import.js:22 |
-| `importReportButton` | frontend/js/app-import.js:235 |
-| `importReportCounts` | frontend/js/app-import.js:267 |
-| `importReportSection` | frontend/js/app-import.js:241 |
+| `importReportButton` | frontend/js/app-import.js:268 |
+| `importReportCounts` | frontend/js/app-import.js:300 |
+| `importReportSection` | frontend/js/app-import.js:274 |
 | `markdownRefusal` | frontend/js/app-import.js:116 |
-| `openImportReport` | frontend/js/app-import.js:275 |
+| `openImportReport` | frontend/js/app-import.js:308 |
 | `pickedMarkdown` | frontend/js/app-import.js:127 |
+| `watchImport` | frontend/js/app-import.js:149 |
 
 ### frontend/js/app-palette.js (46)
 
@@ -10020,25 +10021,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `waitForRestart` | frontend/js/settings-controls.js:1820 |
 | `wire` | frontend/js/settings-controls.js:31 |
 
-### frontend/js/settings-data.js (59)
+### frontend/js/settings-data.js (60)
 
 | Name | File:line |
 |---|---|
 | `backupNow` | frontend/js/settings-data.js:511 |
 | `backupScheduleWords` | frontend/js/settings-data.js:282 |
-| `clearPreviews` | frontend/js/settings-data.js:754 |
-| `dismissedWords` | frontend/js/settings-data.js:880 |
-| `guideTurns` | frontend/js/settings-data.js:760 |
+| `clearPreviews` | frontend/js/settings-data.js:755 |
+| `dismissedWords` | frontend/js/settings-data.js:881 |
+| `guideTurns` | frontend/js/settings-data.js:761 |
 | `humanBytes` | frontend/js/settings-data.js:448 |
 | `importDirectory` | frontend/js/settings-data.js:525 |
-| `importDocument` | frontend/js/settings-data.js:685 |
-| `importMarkdown` | frontend/js/settings-data.js:623 |
+| `importDocument` | frontend/js/settings-data.js:686 |
+| `importMarkdown` | frontend/js/settings-data.js:632 |
 | `importSummary` | frontend/js/settings-data.js:549 |
+| `markdownImported` | frontend/js/settings-data.js:624 |
 | `markdownPreview` | frontend/js/settings-data.js:592 |
-| `noteSettingChange` | frontend/js/settings-data.js:1079 |
-| `paintClearRow` | frontend/js/settings-data.js:765 |
-| `previewCaches` | frontend/js/settings-data.js:740 |
-| `previewCount` | frontend/js/settings-data.js:749 |
+| `noteSettingChange` | frontend/js/settings-data.js:1080 |
+| `paintClearRow` | frontend/js/settings-data.js:766 |
+| `previewCaches` | frontend/js/settings-data.js:741 |
+| `previewCount` | frontend/js/settings-data.js:750 |
 | `privacyAddressLine` | frontend/js/settings-data.js:36 |
 | `privacyDestinationRow` | frontend/js/settings-data.js:44 |
 | `privacyGroups` | frontend/js/settings-data.js:20 |
@@ -10047,40 +10049,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupRetention` | frontend/js/settings-data.js:497 |
 | `renderBackupSchedule` | frontend/js/settings-data.js:301 |
 | `renderBackups` | frontend/js/settings-data.js:345 |
-| `renderExportsList` | frontend/js/settings-data.js:1395 |
+| `renderExportsList` | frontend/js/settings-data.js:1396 |
 | `renderIntegrityNotice` | frontend/js/settings-data.js:485 |
 | `renderPrivacyRange` | frontend/js/settings-data.js:90 |
 | `renderPrivacyReceipt` | frontend/js/settings-data.js:135 |
-| `renderSettingsClear` | frontend/js/settings-data.js:772 |
-| `renderSettingsHistory` | frontend/js/settings-data.js:1378 |
+| `renderSettingsClear` | frontend/js/settings-data.js:773 |
+| `renderSettingsHistory` | frontend/js/settings-data.js:1379 |
 | `renderStorageBreakdown` | frontend/js/settings-data.js:205 |
 | `renderStorageSpaceNotice` | frontend/js/settings-data.js:464 |
-| `restoreGuideTurns` | frontend/js/settings-data.js:941 |
+| `restoreGuideTurns` | frontend/js/settings-data.js:942 |
 | `saveBackupCopyDir` | frontend/js/settings-data.js:323 |
-| `searchRecentAll` | frontend/js/settings-data.js:1132 |
-| `searchRecentClearAll` | frontend/js/settings-data.js:1144 |
-| `searchRecentRestore` | frontend/js/settings-data.js:1150 |
-| `settingChangeWords` | frontend/js/settings-data.js:1040 |
-| `settingItemKey` | frontend/js/settings-data.js:993 |
-| `settingLabelFor` | frontend/js/settings-data.js:1033 |
-| `settingListWords` | frontend/js/settings-data.js:1015 |
-| `settingName` | frontend/js/settings-data.js:988 |
-| `settingShown` | frontend/js/settings-data.js:977 |
-| `settingSide` | frontend/js/settings-data.js:996 |
-| `settingsClearCount` | frontend/js/settings-data.js:734 |
-| `settingsClearDone` | frontend/js/settings-data.js:893 |
-| `settingsHistoryAdd` | frontend/js/settings-data.js:1190 |
-| `settingsHistoryApply` | frontend/js/settings-data.js:1217 |
-| `settingsHistoryDropLast` | frontend/js/settings-data.js:1202 |
-| `settingsHistoryEntry` | frontend/js/settings-data.js:1171 |
-| `settingsHistoryFind` | frontend/js/settings-data.js:1210 |
-| `settingsHistoryLoad` | frontend/js/settings-data.js:1161 |
-| `settingsHistoryRedo` | frontend/js/settings-data.js:1330 |
-| `settingsHistoryRow` | frontend/js/settings-data.js:1344 |
-| `settingsHistorySave` | frontend/js/settings-data.js:1165 |
-| `settingsHistoryUndo` | frontend/js/settings-data.js:1313 |
-| `settingsPrefsSeen` | frontend/js/settings-data.js:1057 |
-| `settingsSent` | frontend/js/settings-data.js:1053 |
+| `searchRecentAll` | frontend/js/settings-data.js:1133 |
+| `searchRecentClearAll` | frontend/js/settings-data.js:1145 |
+| `searchRecentRestore` | frontend/js/settings-data.js:1151 |
+| `settingChangeWords` | frontend/js/settings-data.js:1041 |
+| `settingItemKey` | frontend/js/settings-data.js:994 |
+| `settingLabelFor` | frontend/js/settings-data.js:1034 |
+| `settingListWords` | frontend/js/settings-data.js:1016 |
+| `settingName` | frontend/js/settings-data.js:989 |
+| `settingShown` | frontend/js/settings-data.js:978 |
+| `settingSide` | frontend/js/settings-data.js:997 |
+| `settingsClearCount` | frontend/js/settings-data.js:735 |
+| `settingsClearDone` | frontend/js/settings-data.js:894 |
+| `settingsHistoryAdd` | frontend/js/settings-data.js:1191 |
+| `settingsHistoryApply` | frontend/js/settings-data.js:1218 |
+| `settingsHistoryDropLast` | frontend/js/settings-data.js:1203 |
+| `settingsHistoryEntry` | frontend/js/settings-data.js:1172 |
+| `settingsHistoryFind` | frontend/js/settings-data.js:1211 |
+| `settingsHistoryLoad` | frontend/js/settings-data.js:1162 |
+| `settingsHistoryRedo` | frontend/js/settings-data.js:1331 |
+| `settingsHistoryRow` | frontend/js/settings-data.js:1345 |
+| `settingsHistorySave` | frontend/js/settings-data.js:1166 |
+| `settingsHistoryUndo` | frontend/js/settings-data.js:1314 |
+| `settingsPrefsSeen` | frontend/js/settings-data.js:1058 |
+| `settingsSent` | frontend/js/settings-data.js:1054 |
 | `undoImport` | frontend/js/settings-data.js:559 |
 | `zippedNotes` | frontend/js/settings-data.js:615 |
 
@@ -18064,7 +18066,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:392 |
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:57 |
 | `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:315 |
-| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:811 |
+| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:830 |
 | `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:328 |
 | `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:81 |
 | `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:196 |
@@ -18174,7 +18176,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:149 |
 | `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:127 |
 | `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:585 |
-| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:705 |
+| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:724 |
 | `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:605 |
 | `/import/markdown/preview` | POST | `preview_markdown_zip` | src/tessellate/api/routes_import.py:181 |
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:319 |
@@ -18742,7 +18744,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17176)
+## Backend modules (17177)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34400,15 +34402,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:413 |
 | `_check_upload` | src/tessellate/api/routes_settings_transfer.py:237 |
 | `_copy_into` | src/tessellate/api/routes_settings_transfer.py:267 |
-| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:787 |
+| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:806 |
 | `_export_rows` | src/tessellate/api/routes_settings_transfer.py:46 |
 | `_exported_created` | src/tessellate/api/routes_settings_transfer.py:362 |
 | `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:514 |
 | `_import_directory_files` | src/tessellate/api/routes_settings_transfer.py:537 |
-| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:653 |
+| `_import_markdown_files` | src/tessellate/api/routes_settings_transfer.py:663 |
 | `_is_png` | src/tessellate/api/routes_settings_transfer.py:263 |
 | `_is_svg` | src/tessellate/api/routes_settings_transfer.py:255 |
-| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:639 |
+| `_link_imported` | src/tessellate/api/routes_settings_transfer.py:649 |
 | `_note_from_vault_file` | src/tessellate/api/routes_settings_transfer.py:486 |
 | `_parse_frontmatter` | src/tessellate/api/routes_settings_transfer.py:379 |
 | `_run_directory_import` | src/tessellate/api/routes_settings_transfer.py:460 |
@@ -34420,11 +34422,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:158 |
 | `export_backup` | src/tessellate/api/routes_settings_transfer.py:58 |
 | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:316 |
-| `export_csv` | src/tessellate/api/routes_settings_transfer.py:812 |
+| `export_csv` | src/tessellate/api/routes_settings_transfer.py:831 |
 | `export_json` | src/tessellate/api/routes_settings_transfer.py:83 |
 | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:197 |
 | `import_directory` | src/tessellate/api/routes_settings_transfer.py:586 |
-| `import_document` | src/tessellate/api/routes_settings_transfer.py:706 |
+| `import_document` | src/tessellate/api/routes_settings_transfer.py:725 |
 | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:607 |
 | `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:178 |
 
@@ -39190,7 +39192,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ReadResult` | src/tessellate/entry/import_types.py:31 |
 | `_text` | src/tessellate/entry/import_types.py:39 |
 
-### src/tessellate/entry/importer.py (17)
+### src/tessellate/entry/importer.py (18)
 
 | Name | File:line |
 |---|---|
@@ -39203,14 +39205,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_member` | src/tessellate/entry/importer.py:156 |
 | `can_read` | src/tessellate/entry/importer.py:45 |
 | `convert_to_markdown` | src/tessellate/entry/importer.py:55 |
+| `how_many` | src/tessellate/entry/importer.py:180 |
 | `is_plain_text` | src/tessellate/entry/importer.py:50 |
-| `markdown_files` | src/tessellate/entry/importer.py:180 |
+| `markdown_files` | src/tessellate/entry/importer.py:190 |
 | `markitdown_available` | src/tessellate/entry/importer.py:36 |
-| `preview_row` | src/tessellate/entry/importer.py:210 |
+| `preview_row` | src/tessellate/entry/importer.py:220 |
 | `read_markdown_upload` | src/tessellate/entry/importer.py:90 |
 | `split_into_sections` | src/tessellate/entry/importer.py:70 |
 | `too_many` | src/tessellate/entry/importer.py:121 |
-| `unticked` | src/tessellate/entry/importer.py:223 |
+| `unticked` | src/tessellate/entry/importer.py:233 |
 
 ### src/tessellate/entry/link_facts.py (7)
 
@@ -41962,7 +41965,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34220)
+## Tests (34226)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44606,6 +44609,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_import_many_files.py | 2 |
 | tests/test_import_many_files_411.py | 4 |
 | tests/test_import_markdown_links.py | 3 |
+| tests/test_import_markdown_stop_1222.py | 6 |
 | tests/test_import_markdown_zip_1222.py | 12 |
 | tests/test_import_module_cycles.py | 2 |
 | tests/test_import_name_tags.py | 4 |
@@ -47573,12 +47577,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:152 |
+| Needs hardware | docs/roadmap/LEDGER.md:151 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:144 |
+| Owner calls | docs/roadmap/LEDGER.md:143 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47761,7 +47765,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:372 |
+| Plan session briefs | docs/roadmap/LEDGER.md:371 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47819,27 +47823,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:388 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:472 |
+| chat | docs/roadmap/LEDGER.md:387 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:471 |
 | documents | docs/roadmap/LEDGER.md:70 |
 | documents | docs/roadmap/LEDGER.md:93 |
-| documents | docs/roadmap/LEDGER.md:412 |
+| documents | docs/roadmap/LEDGER.md:411 |
 | general | docs/roadmap/LEDGER.md:109 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:376 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:484 |
+| graph | docs/roadmap/LEDGER.md:375 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:483 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
 | mindmap | docs/roadmap/LEDGER.md:95 |
-| mindmap | docs/roadmap/LEDGER.md:424 |
+| mindmap | docs/roadmap/LEDGER.md:423 |
 | timeline | docs/roadmap/LEDGER.md:103 |
-| timeline | docs/roadmap/LEDGER.md:448 |
+| timeline | docs/roadmap/LEDGER.md:447 |
 | ui-modernisation | docs/roadmap/LEDGER.md:97 |
-| ui-modernisation | docs/roadmap/LEDGER.md:436 |
+| ui-modernisation | docs/roadmap/LEDGER.md:435 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:400 |
+| whiteboard | docs/roadmap/LEDGER.md:399 |
 | world-class | docs/roadmap/LEDGER.md:105 |
-| world-class | docs/roadmap/LEDGER.md:460 |
+| world-class | docs/roadmap/LEDGER.md:459 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

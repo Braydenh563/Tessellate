@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate import __version__
-from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
+from tessellate.core import activity, backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
@@ -621,9 +621,16 @@ def import_markdown(
             f"({MAX_IMPORT_FILES} max): split it into smaller batches.",
         )
     made: list = []
-    with jobruns.job_run("import", origin="you") as run:
+    #: A row in Activity with its count and Stop: a big zip is one request (L-general-3193).
+    with jobruns.job_run("import", origin="you") as run, activity.track("import", "Importing notes", ledger=False) as job:
+
+        def going_on(done: int, total: int) -> bool:
+            run.step(done, total, "Writing notes")
+            job.update(done, total, f"{done} of {total} notes")
+            return not job.stopped
+
         try:
-            result = _import_markdown_files(files, session, made, left_out)
+            result = _import_markdown_files(files, session, made, left_out, going_on)
         except importer.TooManyNotes as exc:
             raise HTTPException(status_code=422, detail=importer.too_many(exc.count)) from None
         except Exception:
@@ -633,6 +640,9 @@ def import_markdown(
         run.result = f"imported {result['imported']} note{'' if result['imported'] == 1 else 's'}" + (
             f", skipped {len(result['skipped'])}" if result["skipped"] else ""
         )
+        if result["stopped"]:
+            run.cancel(f"stopped: {run.result}")
+        job.result = run.result
     return result
 
 
@@ -650,7 +660,11 @@ def _link_imported(session: Session, entries: list) -> None:
     session.commit()
 
 
-def _import_markdown_files(files: list[UploadFile], session: Session, made: list, left_out: set[str] = frozenset()) -> dict:
+def _import_markdown_files(
+    files: list[UploadFile], session: Session, made: list, left_out: set[str] = frozenset(), going_on=lambda done, total: True
+) -> dict:
+    """`going_on(done, total)` hears of each file before it is read, and answers False to stop there; what came in
+    stays, and the same files again bring the rest."""
     imported = binned = 0
     skipped: list[str] = []
     #: The notes this import made, so the client's Undo can bin exactly
@@ -661,7 +675,12 @@ def _import_markdown_files(files: list[UploadFile], session: Session, made: list
     #: whose text are already a note is passed over; an edited one comes in.
     known = _already_imported(session)
     already = 0
-    for name, text, refusal, _ in importer.markdown_files(files, MAX_IMPORT_BYTES, left_out):
+    stopped = False
+    total = importer.how_many(files, left_out)
+    for done, (name, text, refusal, _) in enumerate(importer.markdown_files(files, MAX_IMPORT_BYTES, left_out)):
+        if not going_on(min(done, total), total):
+            stopped = True
+            break
         if refusal:
             skipped.append(f"{name}: {refusal}")
             continue
@@ -689,7 +708,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session, made: list
     manager.log_action(session, "imported", "data", detail=detail)
     session.commit()
     deps.mark_index_stale(imported)
-    return {"imported": imported, "skipped": skipped, "ids": ids, "already": already, "binned": binned}
+    return {"imported": imported, "skipped": skipped, "ids": ids, "already": already, "binned": binned, "stopped": stopped}
 
 
 #: A PDF or slide deck, not a video, well past what a document-conversion

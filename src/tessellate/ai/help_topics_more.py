@@ -106,7 +106,7 @@ MORE_TOPICS: list[dict] = [
             "duplicates finds notes that say much the same thing, no AI "
             "needed; merging keeps every tag, bins the rest. Import "
             "markdown files, a .zip of them (this app's Markdown export is one) or a folder under Import notes (Obsidian "
-            "frontmatter is understood; a preview lists the notes first, so you can untick any), "
+            "frontmatter is understood; a preview lists the notes first, to untick any; Stop keeps what is in), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
             "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "

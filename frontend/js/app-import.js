@@ -143,6 +143,39 @@
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
   ];
 
+  //: A running import's status line: its count from Activity's own row, and that row's Stop (L-general-3193: one request
+  //: for a whole file said nothing until it was over). The words change in place, so Stop keeps the focus, and the
+  //: ticking count is not read out. It ends when the line says something else. `stopped`: Stop was pressed.
+  function watchImport(status, label) {
+    const watch = { stopped: false };
+    let count = null;
+    let running = null;
+    const stop = smallButton("ph:stop Stop", "Stop here. The notes already in stay, and the same files again bring the rest", async () => {
+      watch.stopped = true;
+      stop.disabled = true;
+      if (await ensureModule("activity")) await ActivityKit.stopJob(running, "import");
+    });
+    setLabel(status, `ph:spin ${label}…`);
+    const mark = status.firstChild;
+    const look = async () => {
+      const body = mark.isConnected && (await apiJson("/activity", { silent: true }).catch(() => null));
+      if (!mark.isConnected) return;
+      const job = (body?.jobs || []).find((row) => row.kind === "import" && row.stoppable);
+      if (job) {
+        running = job.id;
+        if (!count) {
+          count = document.createElement("span");
+          count.setAttribute("aria-live", "off");
+          status.append(" ", count, " ", stop);
+        }
+        count.textContent = job.detail;
+      }
+      setTimeout(look, 1000);
+    };
+    setTimeout(look, 1000);
+    return watch;
+  }
+
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
@@ -193,7 +226,7 @@
     }
     const form = new FormData();
     if (left.length) form.append("exclude", JSON.stringify(left));
-    setLabel(status, `ph:spin Importing from ${spec.label}…`);
+    watchImport(status, `Importing from ${spec.label}`);
     try {
       //: `api.upload` throws the server's own words on a refusal; the catch
       //: below shows them.
@@ -306,5 +339,5 @@
     importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
     if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
-  Object.assign(window, { importPreview, openImportReport, pickedMarkdown });
+  Object.assign(window, { importPreview, openImportReport, pickedMarkdown, watchImport });
 })();
