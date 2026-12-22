@@ -1051,6 +1051,8 @@ select,
    between the gradient and the app content (Wave J). */
 html {
   min-height: 100%;
+  /* Inherited: every native radio, checkbox, slider and bar draws in the accent, never the browser's blue. */
+  accent-color: var(--accent);
   /* Pre-paint fallback for the WebView shell (pywebview/WebView2): before
      CSS variables resolve and before the gradient layers paint, the canvas
      is whatever `background-color` says. Without this it is transparent,

@@ -1487,3 +1487,19 @@ def test_a_neutral_tint_is_a_share_of_the_looks_own_ink() -> None:
     for name in ("border", "chip-bg", "row-hover-bg", "control-edge", "surface-2", "surface-3", "divider"):
         first = re.search(rf"--{name}:\s*([^;]+);", text).group(1)
         assert first.startswith("color-mix(in srgb, var(--ink) "), (name, first)
+
+
+def test_every_native_control_takes_the_accent_from_the_page():
+    """Hub list 2026-12-22: 10 radios, sliders and ticks drew in the browser's blue; `accent-color` is inherited,
+    so it is set once on `html`."""
+    sheet = (FRONTEND_DIR / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    page = sheet[sheet.index("\nhtml {") :]
+    assert "accent-color: var(--accent);" in page[: page.index("}")]
+
+
+def test_goals_and_tasks_empty_states_leave_the_filled_button_to_the_dock():
+    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words."""
+    goals = (FRONTEND_DIR / "js" / "goals-view.js").read_text(encoding="utf-8")
+    tasks = (FRONTEND_DIR / "js" / "tasks-view.js").read_text(encoding="utf-8")
+    assert 'add.className = "ghost small";' in goals
+    assert 'first.classList.add("accent")' not in tasks

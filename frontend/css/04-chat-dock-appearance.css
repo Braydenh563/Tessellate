@@ -2104,15 +2104,6 @@ label.setting-check,
   margin-top: calc(var(--space-1) * -1);
 }
 
-/* Sizing and the top margin removed: the app-wide pill-switch recipe in
-   06-timeline-dialogs.css owns this input's look, and the 1.1rem box with a
-   0.15rem top offset it used to get here left the "Tools it can use" knobs
-   a different shape and a hair lower than every other switch (reported,
-   with a screenshot). */
-.setting-check input[type="checkbox"] {
-  accent-color: var(--accent);
-}
-
 .setting-check>span {
   display: flex;
   flex-direction: column;

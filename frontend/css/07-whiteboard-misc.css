@@ -1160,9 +1160,6 @@ body.scroll-top-visible .skills-split > .tab-main {
   overflow: clip;
   overflow-clip-margin: 14px;
 }
-.accent-check {
-  accent-color: var(--accent);
-}
 
 .skills-split {
   display: grid;

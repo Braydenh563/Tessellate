@@ -58,8 +58,9 @@ def test_the_edit_head_folds_its_lesser_controls_into_a_kebab():
 def test_a_quick_edit_tile_leaves_room_for_its_menu_button():
     """At 768 the button is 44px (`--target-min` under touch) and a fixed
     `--space-9` (32px) left 17px of "Ask your notes" under it."""
-    body = _body(".quick-edit-tile > .quick-link")
-    assert re.search(r"padding-right:\s*calc\(var\(--target-min\)", body), "the room follows the button's own size"
+    bodies = re.findall(r"\.quick-edit-tile > \.quick-link\s*\{([^{}]*)\}", CSS)
+    room = [m for body in bodies for m in re.findall(r"padding-right:([^;]*);", body)]
+    assert room and "var(--target-min)" in room[-1], "the room follows the button's own size, in the rule that wins"
 
 
 def test_the_header_ring_offset_spares_the_panel_grip():

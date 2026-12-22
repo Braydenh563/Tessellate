@@ -722,10 +722,6 @@
 .graph-options .doc-dock-menu-item {
   font-size: var(--text-md);
 }
-/* The switches' accent, not the browser's own blue. */
-.graph-options input[type="range"] {
-  accent-color: var(--accent);
-}
 .graph-options .graph-view-tools > .doc-dock-menu-item,
 .graph-options .graph-options-foot > .doc-dock-menu-item {
   flex: 1 1 0;
