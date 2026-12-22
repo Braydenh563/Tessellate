@@ -77,6 +77,9 @@ MID_LATE_TOPICS.extend(
             ),
             "body": (
                 "Notes, Tasks shows every checklist line in your notes as one list. "
+                "Drag a task by its grip (or Alt+Up and Alt+Down) to reorder it; "
+                "its details hold a priority and free-text notes; Atlas can add, tick, "
+                "park, rename, prioritise and delete tasks. "
                 "A task is a line written as - [ ] something; a box indented under it "
                 "is its sub-task; the note that holds them is the project, named by its "
                 "first line. New task adds to your Inbox (a note headed Inbox, made with "

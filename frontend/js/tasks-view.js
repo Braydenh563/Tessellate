@@ -190,6 +190,15 @@
             await send(project, "/delete", named(cur), "Moved a task");
           }, "move that");
         });
+        const notes = document.createElement("textarea");
+        notes.rows = 4;
+        notes.maxLength = 4000;
+        notes.value = cur.notes || "";
+        notes.setAttribute("aria-label", "Notes");
+        notes.addEventListener("change", async () => {
+          await change(() => send(project, "/notes", { ...named(cur), notes: notes.value }, "Changed a task's notes"), "save those notes");
+          cur.notes = notes.value;
+        });
         const open = smallButton("ph:note Open the note", "Show the note this task is written in", () => { close(); flashEntry(project.entry_id); });
         const drop = smallButton("ph:trash Delete", "Take it out of the note", async () => { close(); await removeTask(project, cur); });
         drop.classList.add("danger");
@@ -208,7 +217,7 @@
           await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
           subs.append(part("li", "muted", text));
         });
-        card.append(field("Task", title), field("Due", due), field("Priority", level), field("Project", where), field("Sub-tasks", part("div", "task-subs")), subs, sub, part("div", "task-details-actions"));
+        card.append(field("Task", title), field("Due", due), field("Priority", level), field("Project", where), field("Notes", notes), field("Sub-tasks", part("div", "task-subs")), subs, sub, part("div", "task-details-actions"));
         card.querySelector(".task-subs").remove();
         card.querySelector(".task-details-actions").append(open, drop);
         title.focus();
@@ -227,6 +236,68 @@
     return chip;
   }
 
+  //: A task put before or after another of its own list: the note's lines move, sub-tasks and notes with them.
+  function moveTask(project, task, target, after) {
+    tasksView.moved = { project: project.entry_id, text: task.text };
+    return change(() => send(project, "/move", { ...named(task), target_line: target.line, target_text: target.text, after }, "Moved a task", true), "move that");
+  }
+
+  const findTask = (project, line) => [...flatTasks(project.tasks)].find((one) => String(one.line) === line);
+  const siblings = (row) => [...row.parentElement.children].filter((one) => one.classList.contains("task-row"));
+
+  //: The grip: pointer events, not the browser's drag, so a finger moves a row as a mouse does. Escape or a cancelled pointer moves nothing.
+  function taskGrip(project, task, row) {
+    const grip = document.createElement("button");
+    grip.type = "button";
+    grip.className = "ghost small icon-only task-grip";
+    grip.setAttribute("aria-label", `Move ${task.text} (drag, or Alt+Up and Alt+Down)`);
+    const dots = document.createElement("i");
+    dots.className = "ph ph-dots-six-vertical";
+    dots.setAttribute("aria-hidden", "true");
+    grip.append(dots);
+    grip.addEventListener("pointerdown", (down) => {
+      if (down.button !== 0) return;
+      down.preventDefault();
+      grip.focus();
+      grip.setPointerCapture(down.pointerId);
+      let drop = null;
+      const mark = (next) => {
+        drop?.row.classList.remove("is-drop-before", "is-drop-after");
+        drop = next;
+        drop?.row.classList.add(drop.after ? "is-drop-after" : "is-drop-before");
+      };
+      const over = (event) => {
+        const rows = siblings(row);
+        const at = rows.find((one) => event.clientY < one.getBoundingClientRect().bottom) || rows.at(-1);
+        if (at === row) return mark(null);
+        const box = at.getBoundingClientRect();
+        mark({ row: at, after: event.clientY > box.top + box.height / 2 });
+      };
+      const end = (event) => {
+        const to = event.type === "pointerup" ? drop : null;
+        mark(null);
+        row.classList.remove("is-dragging");
+        grip.removeEventListener("pointermove", over);
+        grip.removeEventListener("pointerup", end);
+        grip.removeEventListener("pointercancel", end);
+        grip.removeEventListener("keydown", escape);
+        const target = to && findTask(project, to.row.dataset.line);
+        if (target) moveTask(project, task, target, to.after);
+      };
+      const escape = (event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        end(event);
+      };
+      row.classList.add("is-dragging");
+      grip.addEventListener("pointermove", over);
+      grip.addEventListener("pointerup", end);
+      grip.addEventListener("pointercancel", end);
+      grip.addEventListener("keydown", escape);
+    });
+    return grip;
+  }
+
   function taskRow(project, task) {
     const li = document.createElement("li");
     li.className = `task-row${task.done ? " is-done" : ""}`;
@@ -243,11 +314,12 @@
     title.className = "task-title";
     title.textContent = task.text || "Untitled task";
     title.addEventListener("click", () => openDetails(project, task));
-    line.append(label, title);
+    line.append(taskGrip(project, task, li), label, title);
     const meta = part("span", "task-meta");
     if (task.priority && task.priority !== "normal") meta.append(part("span", `task-chip task-priority is-${task.priority}`, task.priority === "high" ? "High" : "Low"));
     if (task.due_at) meta.append(dueChip(task));
     if (task.children.length) meta.append(part("span", "task-chip", `${task.children.filter((kid) => kid.done).length}/${task.children.length}`));
+    if (task.notes) meta.append(part("span", "task-chip", "Notes"));
     if (meta.children.length) line.append(meta);
     const actions = part("span", "task-actions");
     actions.append(taskMenu(project, task));
@@ -381,7 +453,7 @@
   function focusSpot(list) {
     const held = document.activeElement;
     if (!held || !list.contains(held)) return null;
-    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), title: held.classList.contains("task-title") };
+    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), title: held.classList.contains("task-title"), grip: held.classList.contains("task-grip") };
   }
 
   //: The cards to draw: those with a task in this view. The Inbox leads the open list, a real note when one is headed so, else a card that becomes the note with its first task.
@@ -398,11 +470,17 @@
       //: The Inbox card had no note until its first task, so it is found again as the first card.
       const card = list.querySelector(`[data-project="${spot.project}"]`) || (spot.project === "null" ? list.querySelector(".task-project") : null);
       if (spot.add) listAddOpen(card?.querySelector(".list-add"));
-      else card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : "input"}`)?.focus();
+      else card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : spot.grip ? ".task-grip" : ".task-check input"}`)?.focus();
     }
     if (tasksView.compose) {
       tasksView.compose = false;
       listAddOpen(list.querySelector(".list-add"));
+    }
+    //: A moved task is at another line, so its title is found by its words.
+    if (tasksView.moved) {
+      const { project, text } = tasksView.moved;
+      tasksView.moved = null;
+      [...list.querySelectorAll(`[data-project="${project}"] .task-title`)].find((one) => one.textContent === text)?.focus();
     }
     if (tasksView.added) {
       const { project, text } = tasksView.added;
@@ -471,6 +549,18 @@
     });
     //: Keys on a task's title: x ticks, Delete takes it out (its Undo is the toast's), arrows move between tasks.
     $("tasks-list").addEventListener("keydown", (event) => {
+      const held = event.target.closest?.(".task-title, .task-grip");
+      if (held && event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        const row = held.closest(".task-row");
+        const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
+        const rows = siblings(row);
+        const other = rows[rows.indexOf(row) + (event.key === "ArrowDown" ? 1 : -1)];
+        const task = project && findTask(project, row.dataset.line);
+        const target = other && project && findTask(project, other.dataset.line);
+        if (task && target) moveTask(project, task, target, event.key === "ArrowDown");
+        return;
+      }
       const title = event.target.closest?.(".task-title");
       if (!title || event.ctrlKey || event.metaKey || event.altKey) return;
       const all = [...$("tasks-list").querySelectorAll(".task-title")];
@@ -485,7 +575,7 @@
         event.preventDefault();
         const row = title.closest(".task-row");
         const project = tasksView.projects.find((one) => String(one.entry_id) === row.closest("[data-project]").dataset.project);
-        const task = project && [...flatTasks(project.tasks)].find((one) => String(one.line) === row.dataset.line);
+        const task = project && findTask(project, row.dataset.line);
         if (task) removeTask(project, task);
       }
     });

@@ -268,7 +268,40 @@
   opacity: 1;
 }
 
+/* The grip shows as the kebab does; a list of one has nothing to move. */
+.task-line .task-grip {
+  flex: none;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.task-line:hover .task-grip,
+.task-line:focus-within .task-grip {
+  opacity: 1;
+}
+
+.task-row:only-child > .task-line .task-grip {
+  visibility: hidden;
+}
+
+.task-row.is-dragging {
+  opacity: 0.6;
+}
+
+.task-row.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.task-row.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
 @media (hover: none) {
+  .task-line .task-grip {
+    opacity: 1;
+  }
+
   .task-actions {
     opacity: 1;
   }
