@@ -1848,7 +1848,7 @@ TAIL_TOPICS.extend(
                 "the strip's Live, Source and Read buttons change how the box shows (Live by default, Read is the finished note), "
                 "/ (or Ctrl+/) opens the blocks and commands menu (your goals, meetings and files too), Ctrl+J asks "
                 "Atlas to write at the cursor, and selecting text shows an actions "
-                "menu (Ctrl+Shift+E from the keyboard). From anywhere, Ctrl+Shift+N "
+                "menu (Ctrl+Shift+E). From anywhere, Ctrl+Shift+N "
                 "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "
                 "meeting. In the list, Up and Down move note to note and Tab walks "
                 "that note's buttons. The filter box understands, with no AI: two words (both, "

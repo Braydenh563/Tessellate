@@ -1,5 +1,5 @@
 // documents-code-run.js: run output, problems and console panels, plus completion name tables.
-// Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
+// Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time; at load it only adds the panel's key listener.
 
 //: Show one of the panel's tabs. Problems is drawn as it is shown; the
 //: grip (documents-ide.js) hears `mm-panel-tab` and sets that tab's height.
@@ -39,8 +39,7 @@ function docPanelToggle(tab = null) {
   return true;
 }
 
-//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and
-//: done. Read by the editor's keymap (documents-ide.js) and the panel's own.
+//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and done (also documents-ide.js's keymap).
 function docPanelChord(event) {
   if (matchesShortcut(event, "Ctrl+J")) return docPanelToggle(null);
   for (const tab of DOC_PANEL_TABS) {
@@ -49,9 +48,8 @@ function docPanelChord(event) {
   return false;
 }
 
-//: The panel's chords reach an open code file from anywhere in the window, before the app's table (audit a3): after
-//: Run, Ctrl+Shift+D was "new document". A key typed in the editor keeps its own path (documents-ide.js `docIdeKeydown`).
-//: The key first, then the boxes: asked on every key, the editor's box laid out a page still changing (134 to 320 ms a key).
+//: The panel's chords reach an open code file from anywhere in the window, before the app's table (after Run,
+//: Ctrl+Shift+D was "new document"). The key first, then the boxes: measured on every key, they cost 134 to 320 ms a key.
 document.addEventListener("keydown", (event) => {
   if (!docCmView || !["Ctrl+J", ...DOC_PANEL_TABS.map((tab) => tab.keys)].some((keys) => keys !== "none" && matchesShortcut(event, keys))) return;
   if (!docCmView.dom.getClientRects().length || docCmView.dom.contains(event.target) || [...document.querySelectorAll(".modal-overlay:not(.hidden), dialog[open]")].some((m) => m.getClientRects().length)) return;

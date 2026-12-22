@@ -11,7 +11,6 @@ import io
 import json
 import logging
 import os
-import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -32,6 +31,7 @@ from tessellate.repo import notes as notes_repo
 from tessellate.entry import importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file, people
 from tessellate.repo import relation_types
+from tessellate.api import picture_kinds
 from tessellate.api.export_rows import export_rows
 from tessellate.api.routes_settings_audit import _csv_safe
 from tessellate.entry.cleantext import import_path
@@ -246,29 +246,9 @@ def _check_upload(upload: UploadFile, limit: int, what: str, magic) -> bool:
     reading the file into memory. The caller names the refusal, a fixed sentence."""
     if _upload_size(upload) > limit:
         raise HTTPException(status_code=413, detail=f"The {what} is too large to export.")
-    head = upload.file.read(_SVG_HEAD_BYTES)
+    head = upload.file.read(picture_kinds.HEAD_BYTES)
     upload.file.seek(0)
     return bool(magic(head))
-
-
-#: What may come before an SVG's `<svg`: an XML declaration, comments and a
-#: DOCTYPE (review of #222: an editor's file with a BOM, its "Generator"
-#: comment or the SVG 1.1 DOCTYPE was refused). Skipped, never trusted: what
-#: follows must still be `<svg`.
-_SVG_PROLOGUE = re.compile(rb"\s*(?:<\?xml[^>]{0,400}\?>|<!--.{0,4000}?-->|<!DOCTYPE[^>\[]{0,400}(?:\[[^\]]{0,4000}\])?\s*>)", re.S | re.I)
-_SVG_HEAD_BYTES = 16 * 1024
-
-
-def _is_svg(head: bytes) -> bool:
-    head = head.removeprefix(b"\xef\xbb\xbf")
-    at = 0
-    while match := _SVG_PROLOGUE.match(head, at):
-        at = match.end()
-    return head[at:].lstrip().startswith(b"<svg")
-
-
-def _is_png(head: bytes) -> bool:
-    return head.startswith(b"\x89PNG")
 
 
 def _copy_into(archive: zipfile.ZipFile, arcname: str, source, *, utf8: bool = False) -> None:
@@ -339,10 +319,10 @@ def export_board_folder(
         raise HTTPException(status_code=422, detail="The note list could not be read.") from None
     if len(note_ids) > 5000:
         raise HTTPException(status_code=422, detail="That is too many notes for one export.")
-    if not _check_upload(svg, BOARD_SVG_MAX, "picture", _is_svg):
+    if not _check_upload(svg, BOARD_SVG_MAX, "picture", picture_kinds.is_svg):
         raise HTTPException(status_code=422, detail="That is not an SVG picture.")
     if png is not None:
-        if not _check_upload(png, BOARD_PNG_MAX, "PNG", _is_png):
+        if not _check_upload(png, BOARD_PNG_MAX, "PNG", picture_kinds.is_png):
             raise HTTPException(status_code=422, detail="The PNG could not be read.")
     private = {entry.id for entry in notes_repo.by_ids(session, note_ids) if entry.is_private}
     note_ids = [i for i in note_ids if i not in private]
