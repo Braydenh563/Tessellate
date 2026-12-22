@@ -172,3 +172,13 @@ def test_what_you_use_draws_tiles_that_open_and_chips_not_run_on_lines():
     for helper in ("statsCard.tiles = statsTiles", "statsCard.chips = statsChips", "statsCard.openFeature = statsOpenFeature"):
         assert helper in stats
     assert "Show all (" in stats and "Show fewer" in stats
+
+
+def test_health_and_hardware_readings_are_tiles():
+    """Read as source text: the drawing needs a real browser (measured there)."""
+    health = _source("settings-health.js")
+    assert health.count("statsCard.tiles(") == 3
+    assert "statsCard.tiles(" in _source("settings-models.js")
+    page = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    for element in ("health-counts", "health-search", "health-latency"):
+        assert f'<div class="setting-control muted stats-wide" id="{element}">' in page

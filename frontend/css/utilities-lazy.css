@@ -62,6 +62,7 @@
 }
 
 .stats-tile-value {
+  color: var(--text);
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32615, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10336, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32616, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10335)
+## Frontend functions (10336)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9818,14 +9818,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingsNavFollow` | frontend/js/settings-find.js:473 |
 | `settingsPaneTitleHead` | frontend/js/settings-find.js:426 |
 
-### frontend/js/settings-health.js (5)
+### frontend/js/settings-health.js (6)
 
 | Name | File:line |
 |---|---|
+| `healthSearchTiles` | frontend/js/settings-health.js:298 |
 | `renderHealthBlock` | frontend/js/settings-health.js:79 |
-| `renderLatencyAndBudgets` | frontend/js/settings-health.js:303 |
-| `renderSamplingRows` | frontend/js/settings-health.js:334 |
-| `scheduleSamplingSave` | frontend/js/settings-health.js:316 |
+| `renderLatencyAndBudgets` | frontend/js/settings-health.js:310 |
+| `renderSamplingRows` | frontend/js/settings-health.js:346 |
+| `scheduleSamplingSave` | frontend/js/settings-health.js:328 |
 | `speedRow` | frontend/js/settings-health.js:9 |
 
 ### frontend/js/settings-late.js (4)
@@ -9886,7 +9887,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `buildModelCard` | frontend/js/settings-models.js:389 |
-| `checkCustomModel` | frontend/js/settings-models.js:817 |
+| `checkCustomModel` | frontend/js/settings-models.js:819 |
 | `modelAction` | frontend/js/settings-models.js:356 |
 | `modelBase` | frontend/js/settings-models.js:70 |
 | `modelBytes` | frontend/js/settings-models.js:328 |
@@ -9899,7 +9900,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelFitTitle` | frontend/js/settings-models.js:130 |
 | `modelGb` | frontend/js/settings-models.js:120 |
 | `modelGroupOpen` | frontend/js/settings-models.js:549 |
-| `modelHardwareSentence` | frontend/js/settings-models.js:698 |
+| `modelHardwareTiles` | frontend/js/settings-models.js:698 |
 | `modelHidesBig` | frontend/js/settings-models.js:62 |
 | `modelInstalledName` | frontend/js/settings-models.js:80 |
 | `modelMenuItems` | frontend/js/settings-models.js:265 |
@@ -9911,15 +9912,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelSignature` | frontend/js/settings-models.js:341 |
 | `modelState` | frontend/js/settings-models.js:97 |
 | `modelUse` | frontend/js/settings-models.js:229 |
-| `openModelHardwareForm` | frontend/js/settings-models.js:737 |
-| `paintModelHardware` | frontend/js/settings-models.js:713 |
-| `putModelHardware` | frontend/js/settings-models.js:750 |
-| `refreshModelHardware` | frontend/js/settings-models.js:723 |
-| `renderCustomCards` | frontend/js/settings-models.js:789 |
-| `renderEmbeddingPicker` | frontend/js/settings-models.js:890 |
+| `openModelHardwareForm` | frontend/js/settings-models.js:739 |
+| `paintModelHardware` | frontend/js/settings-models.js:711 |
+| `putModelHardware` | frontend/js/settings-models.js:752 |
+| `refreshModelHardware` | frontend/js/settings-models.js:725 |
+| `renderCustomCards` | frontend/js/settings-models.js:791 |
+| `renderEmbeddingPicker` | frontend/js/settings-models.js:892 |
 | `renderInstalledModels` | frontend/js/settings-models.js:571 |
 | `renderSuggested` | frontend/js/settings-models.js:587 |
-| `saveModelHardware` | frontend/js/settings-models.js:756 |
+| `saveModelHardware` | frontend/js/settings-models.js:758 |
 | `updateModelProgress` | frontend/js/settings-models.js:508 |
 | `wireModelCards` | frontend/js/settings-models.js:368 |
 
@@ -16842,7 +16843,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7426 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1119 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10109 |
-| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:573 |
+| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:575 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5218 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:265 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5671 |
@@ -17118,7 +17119,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:908 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5641 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:696 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:698 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20351 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1647 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1351 |
@@ -17274,7 +17275,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:984 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2831 |
 | what each run can do and say (L-chat-860) | frontend/css/agent-runs-lazy.css:224 |
-| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:397 |
+| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:399 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1446 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5134 |
 | what the answering model is | frontend/css/02-chat-graph.css:4845 |
@@ -17365,7 +17366,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 87 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 949 |
+| frontend/css/settings-controls-lazy.css | 951 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
@@ -17378,7 +17379,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/ui-reveal-lazy.css | 142 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 46 |
-| frontend/css/utilities-lazy.css | 516 |
+| frontend/css/utilities-lazy.css | 517 |
 | frontend/css/value-field.css | 58 |
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
@@ -40088,7 +40089,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32615)
+## Tests (32616)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44643,7 +44644,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_update_verify_1031.py | 14 |
 | tests/test_upgrade_keeps_data_folder.py | 6 |
 | tests/test_upgrade_pre_brief7_db.py | 4 |
-| tests/test_usage_ledger.py | 12 |
+| tests/test_usage_ledger.py | 13 |
 | tests/test_usage_offer_l226.py | 5 |
 | tests/test_user_profile_context.py | 8 |
 | tests/test_utilities_gaps_1114.py | 12 |

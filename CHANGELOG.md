@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, About and Models: the note, file and reminder counts, the search index, the model latency and "This computer" are tiles instead of one run-on line each.
 - Settings, General: What you use draws the most used tabs and commands as count cards that open them, and the unused ones as chips with "Show all"; the Statistics page lists "Not used lately" the same way (owner, 2026-12-22: "could this be shown better in cards??").
 - Settings: a "Go to Notes" style palette row is no longer counted as a feature of its own when its tab is already counted, so it stops showing as unused beside a tab used daily.
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).

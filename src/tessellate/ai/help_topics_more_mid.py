@@ -948,7 +948,7 @@ MID_TOPICS.extend(
                 "(chat and filing, bigger machines, search, images, reading "
                 "text), each with its size on disk, the memory it asks for, what "
                 "it is good at and whether it fits this computer, and one "
-                "starting pick per group. A line above the cards shows the "
+                "starting pick per group. Tiles above the cards show the "
                 "memory, free memory and graphics card it detected, and Edit "
                 "corrects them when they are wrong; the badges use the "
                 "corrected numbers and the memory free now. One button downloads it (it waits until Ollama is "
