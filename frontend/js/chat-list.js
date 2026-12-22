@@ -504,3 +504,19 @@ async function openConversation(id, turn = null) {
     flashRevealed($("chat-messages").querySelectorAll(".msg")[turn]);
   } else restoreChatPosition(full.id);
 }
+
+//: **The box after a reload**: half-written words are kept for this tab as the page goes and put back once, as
+//: Capture's are. A private chat's never leave the page.
+onSurface("chat", () => {
+  const box = $("chat-input"), key = "chat-box";
+  try {
+    if (!box.value) box.value = sessionStorage.getItem(key) || "";
+    sessionStorage.removeItem(key);
+  } catch {} // storage is off: nothing is kept
+  autoGrow(box);
+  addEventListener("pagehide", () => {
+    try {
+      if (box.value.trim() && !chatConv.private) sessionStorage.setItem(key, box.value);
+    } catch {}
+  });
+});
