@@ -58,6 +58,17 @@ class Led:
     extra: dict = field(default_factory=dict)
 
 
+def under_lead(question, led, steps, lead, sentences, second) -> list[str]:  # noqa: ANN001
+    """What goes under the lead: the steps, or one more sentence. A table row's
+    sentences are the whole answer, so nothing is added under them."""
+    if steps:
+        return ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))]
+    if led.extra.get("alone"):
+        return []
+    more = second(question, own_topic(led.topics, lead, sentences)["body"], lead)
+    return [more] if more else []
+
+
 def own_topic(topics: list[dict], lead: str, sentences) -> dict:  # noqa: ANN001
     """The topic the lead sentence is in, not the best-ranked one: its second
     sentence is that topic's own (G14 g: the export answer's was about duplicates)."""

@@ -278,10 +278,7 @@ MID_TOPICS.extend(
                 "filing settings",
             ),
             "body": (
-                "Filing's switches, in Settings, Background tasks. There is no switch that turns filing off; "
-                "you can choose a note's category yourself in the Filing box on the Capture tab. Ask me "
-                "when "
-                "filing is not sure (off by default; also the Filing options "
+                "Filing's switches, in Settings, Background tasks. There is no switch that turns filing off; you can choose a note's category yourself in the Filing box on the Capture tab. Ask me when filing is not sure (off by default; also the Filing options "
                 "menu beside Filing on the Capture tab) keeps a filing under 70% "
                 "from being applied: the note waits in Uncategorised and offers "
                 "the closest two or three to pick from, in the Capture hint and "
@@ -430,9 +427,7 @@ MID_TOPICS.extend(
                 "splits and deletes categories, asking where the notes "
                 "go; every change can be undone, and deleting one can always keep "
                 "its notes in Uncategorised. To rename a category, choose Rename in its three-dot menu. To "
-                "delete a category, choose Delete there; it asks where its notes go. A split can be "
-                "suggested from the "
-                "notes' tags or by Atlas, which reads the notes and proposes "
+                "delete a category, choose Delete there; it asks where its notes go. A split can be suggested from the notes' tags or by Atlas, which reads the notes and proposes "
                 "named groups to review. Colour gives a category one of twelve "
                 "swatches (or Automatic), shown on its dots, chips, graph nodes, "
                 "the Timeline and the Dashboard; Icon puts an emoji or icon in "
@@ -961,8 +956,7 @@ MID_TOPICS.extend(
                 "corrects them when they are wrong; the badges use the "
                 "corrected numbers and the memory free now. One button downloads it (it waits until Ollama is "
                 "installed and running; the cards show what fits either way) or puts it to "
-                "use, with progress on the card. To cancel a model download, press Cancel download there; "
-                "Remove and Copy name "
+                "use, with progress on the card. To cancel a model download, press Cancel download there; Remove and Copy name "
                 "are in its menu. Hide models too big for this computer leaves "
                 "out the ones that will not fit. Download another model takes any "
                 "Ollama model name or a Hugging Face link and says what it is "

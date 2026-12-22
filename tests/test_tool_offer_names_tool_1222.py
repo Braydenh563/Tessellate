@@ -1,4 +1,5 @@
-"""A Help pointer is for a tool the words name (audit 1222 c1): "health
+"""Source text: the two copy checks read sentences only a running browser
+draws. A Help pointer is for a tool the words name (audit 1222 c1): "health
 notes", "plant watering" and "quotes" are asks of the notes, and each was
 offered "a tool for that too" from a topic that only used the word."""
 

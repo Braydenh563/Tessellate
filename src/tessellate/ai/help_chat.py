@@ -1046,8 +1046,7 @@ def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | Non
     steps = tuple(meta.get("steps") or ()) if led.steps else ()
     lead = led.lead or _stated_lead(question, topics)
     lines, where, walk = _guide_opening(question, path, steps, lead)
-    more = "" if steps or led.extra.get("alone") else _second_sentence(question, guide_lead.own_topic(topics, lead, help_sentences)["body"], lead)
-    lines += ["\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1))] if steps else [more] if more else []
+    lines += guide_lead.under_lead(question, led, steps, lead, help_sentences, _second_sentence)
     #: The click path comes right under the lead sentence (the owner, 2026-11-12,
     #: L725): a question naming an act is still led by the sentence naming it.
     if path and not where and not walk:
