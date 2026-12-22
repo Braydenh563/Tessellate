@@ -33,7 +33,8 @@ const check = (label, ok, detail = '') => {
     await page.waitForTimeout(800);
   };
   const clickMenu = async (scope, text) => {
-    await page.keyboard.press('Escape');
+    //: Only with a menu open: with none, Escape leaves Edit layout.
+    if (await page.locator('.menu-item:visible').count()) await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     //: Scrolled to first and let settle: Playwright's own scroll-to-click on a
     //: phone's sideways row fires a scroll event that closes a menu opened in
@@ -71,7 +72,7 @@ const check = (label, ok, detail = '') => {
   check('manager leaves out existing tiles from More commands',
     (await page.locator('ul[aria-label="More commands"] .note-picker-text', { hasText: /^New note$/ }).count()) === 0);
   await shot('picker');
-  await page.fill('.quick-pick-search', 'graph');
+  await page.fill('.quick-pick-search input', 'graph');
   await page.waitForTimeout(200);
   const first = await page.locator('ul[aria-label="More commands"] .note-picker-text').first().textContent();
   await page.locator('ul[aria-label="More commands"] .note-picker-row').first().click();
