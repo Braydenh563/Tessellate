@@ -569,6 +569,13 @@
     return `${parts.join(", ")}.`;
   }
 
+  //: A memory row's presses stay together at the row's end (DESIGN.md "A row in a Settings list").
+  const memoryActions = (...presses) => {
+    const box = Object.assign(document.createElement("span"), { className: "memory-actions" });
+    box.append(...presses.filter(Boolean));
+    return box;
+  };
+
   async function renderMemorySettings() {
     const list = $("memory-list");
     const empty = $("memory-empty");
@@ -791,11 +798,3 @@
   Object.assign(SC, { pickJsonFile, textToInputs, textToSteps });
   Object.assign(window, { renderSessions, lanAllowHere, lanEmptyRow, lanNetworkRows, lanTrustNetwork, renderLanAccess, renderLanAddresses, renderLanState, renderMemorySettings, settingsControlState });
 })();
-//: A memory row's presses stay together, at the row's end, on whichever line they land (DESIGN.md "A row in a Settings list").
-function memoryActions(...presses) {
-  const box = document.createElement("span");
-  box.className = "memory-actions";
-  box.append(...presses.filter(Boolean));
-  return box;
-}
-
