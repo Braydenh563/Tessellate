@@ -144,7 +144,7 @@ def test_the_perch_panels_scroll_area_is_found_in_the_read_and_kept_for_the_writ
     src = _src("avatars-ride.js")  # `nmb.place` and the walks moved out of avatars.js
     read = _body(src, "  read(spot, hold = false) {").split("\n  },")[0]
     assert "this.areas.set(el, scroller)" in read, "the read keeps the area it found"
-    walk = _body(src, "function nameMarkBuddyScroller(el)")
+    walk = _body(src, "function nameMarkBuddyScroller(el, ")
     assert walk.index("nmb.place.areas?.has(el)") < walk.index("getComputedStyle"), "the walk answers from the read first"
     assert "this.bands.set(el, { scroller, ...nameMarkBuddyBand(scroller, el) })" in read, "the band, sticky bars included, is worked out in the read"
     band = _body(src, "function nameMarkBuddyBand(scroller, el = null)")

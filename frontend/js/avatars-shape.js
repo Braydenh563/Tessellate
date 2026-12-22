@@ -513,14 +513,15 @@
       lines = [];
       nmb.wordsCache?.set(page, lines);
       const range = document.createRange();
-      const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+      const walker = nmb.drawnWords(page);
+      const areas = new Map();
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const el = n.parentElement;
-        if (!el || !n.textContent.trim() || el.closest("#nm-buddy")) continue;
-        if (typeof el.checkVisibility === "function" && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        if (n.nodeType !== 3 || !n.textContent.trim() || el.closest("#nm-buddy")) continue;
         const box = el.getBoundingClientRect();
-        if (box.width <= 2 || box.height <= 2) continue;
-        const scroller = K.nameMarkBuddyScroller(el);
+        if (box.width <= 2 || box.height <= 2 || box.top >= innerHeight) continue;
+        if (typeof el.checkVisibility === "function" && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const scroller = K.nameMarkBuddyScroller(el, areas);
         const clip = scroller ? scroller.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
         range.selectNodeContents(n);
         for (const raw of range.getClientRects()) {

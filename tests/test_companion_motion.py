@@ -1890,7 +1890,7 @@ def test_the_companions_words_check_counts_only_drawn_text():
     js = frontend_text("avatars.js")
     body = js[js.index("function nameMarkBuddyWordsUnder("):].split("\nconst NMB_WORDS_PX", 1)[0]
     body += js[js.index("  rootWords(root) {") : js.index("\n  },", js.index("  rootWords(root) {"))]  # the walk moved to nmb.rootWords (INBOX 1575)
-    assert "checkVisibility()" in body and "FILTER_REJECT" in body
+    assert "node.checkVisibility(" in body and "FILTER_REJECT" in body
     assert body.index("n.textContent.trim()") < body.index("seen += 1")
 
 
