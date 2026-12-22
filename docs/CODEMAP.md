@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16576, test files 5022, tests 33099, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16583, test files 5022, tests 33100, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -18407,7 +18407,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16576)
+## Backend modules (16583)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19196,25 +19196,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/ask_claim.py:216 |
 | `same` | src/tessellate/ai/ask_claim.py:128 |
 
-### src/tessellate/ai/ask_compare.py (15)
+### src/tessellate/ai/ask_compare.py (21)
 
 | Name | File:line |
 |---|---|
-| `Figure` | src/tessellate/ai/ask_compare.py:35 |
-| `_amounts` | src/tessellate/ai/ask_compare.py:64 |
-| `_beside` | src/tessellate/ai/ask_compare.py:101 |
-| `_capital` | src/tessellate/ai/ask_compare.py:75 |
-| `_dated` | src/tessellate/ai/ask_compare.py:151 |
-| `_figures` | src/tessellate/ai/ask_compare.py:45 |
-| `_holds` | src/tessellate/ai/ask_compare.py:60 |
-| `_like` | src/tessellate/ai/ask_compare.py:51 |
-| `_quoted` | src/tessellate/ai/ask_compare.py:70 |
-| `_rows` | src/tessellate/ai/ask_compare.py:56 |
-| `_side_verdict` | src/tessellate/ai/ask_compare.py:139 |
-| `_sides` | src/tessellate/ai/ask_compare.py:112 |
-| `_than` | src/tessellate/ai/ask_compare.py:79 |
-| `_trend` | src/tessellate/ai/ask_compare.py:164 |
-| `said` | src/tessellate/ai/ask_compare.py:185 |
+| `Figure` | src/tessellate/ai/ask_compare.py:44 |
+| `_amounts` | src/tessellate/ai/ask_compare.py:89 |
+| `_bare` | src/tessellate/ai/ask_compare.py:71 |
+| `_beside` | src/tessellate/ai/ask_compare.py:126 |
+| `_capital` | src/tessellate/ai/ask_compare.py:100 |
+| `_dated` | src/tessellate/ai/ask_compare.py:188 |
+| `_days` | src/tessellate/ai/ask_compare.py:182 |
+| `_figures` | src/tessellate/ai/ask_compare.py:60 |
+| `_held` | src/tessellate/ai/ask_compare.py:137 |
+| `_holds` | src/tessellate/ai/ask_compare.py:85 |
+| `_like` | src/tessellate/ai/ask_compare.py:66 |
+| `_pair` | src/tessellate/ai/ask_compare.py:143 |
+| `_priced` | src/tessellate/ai/ask_compare.py:76 |
+| `_quoted` | src/tessellate/ai/ask_compare.py:95 |
+| `_rows` | src/tessellate/ai/ask_compare.py:81 |
+| `_side_verdict` | src/tessellate/ai/ask_compare.py:170 |
+| `_sides` | src/tessellate/ai/ask_compare.py:152 |
+| `_than` | src/tessellate/ai/ask_compare.py:104 |
+| `_trend` | src/tessellate/ai/ask_compare.py:202 |
+| `_unit` | src/tessellate/ai/ask_compare.py:55 |
+| `said` | src/tessellate/ai/ask_compare.py:223 |
 
 ### src/tessellate/ai/ask_events.py (1)
 
@@ -19310,25 +19316,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_who` | src/tessellate/ai/ask_sentence.py:59 |
 | `said` | src/tessellate/ai/ask_sentence.py:152 |
 
-### src/tessellate/ai/ask_shape.py (15)
+### src/tessellate/ai/ask_shape.py (16)
 
 | Name | File:line |
 |---|---|
-| `_budget_left` | src/tessellate/ai/ask_shape.py:116 |
-| `_checklist` | src/tessellate/ai/ask_shape.py:65 |
-| `_decision` | src/tessellate/ai/ask_shape.py:179 |
-| `_guess` | src/tessellate/ai/ask_shape.py:186 |
-| `_heading_words` | src/tessellate/ai/ask_shape.py:78 |
-| `_holding` | src/tessellate/ai/ask_shape.py:133 |
-| `_notes` | src/tessellate/ai/ask_shape.py:48 |
-| `_often` | src/tessellate/ai/ask_shape.py:137 |
-| `_section` | src/tessellate/ai/ask_shape.py:97 |
-| `_sections` | src/tessellate/ai/ask_shape.py:83 |
-| `_title` | src/tessellate/ai/ask_shape.py:54 |
-| `_titled` | src/tessellate/ai/ask_shape.py:58 |
-| `_warned` | src/tessellate/ai/ask_shape.py:152 |
-| `_why` | src/tessellate/ai/ask_shape.py:163 |
-| `said` | src/tessellate/ai/ask_shape.py:197 |
+| `_budget_left` | src/tessellate/ai/ask_shape.py:119 |
+| `_checklist` | src/tessellate/ai/ask_shape.py:68 |
+| `_decision` | src/tessellate/ai/ask_shape.py:193 |
+| `_guess` | src/tessellate/ai/ask_shape.py:200 |
+| `_heading_words` | src/tessellate/ai/ask_shape.py:81 |
+| `_holding` | src/tessellate/ai/ask_shape.py:145 |
+| `_notes` | src/tessellate/ai/ask_shape.py:51 |
+| `_often` | src/tessellate/ai/ask_shape.py:149 |
+| `_section` | src/tessellate/ai/ask_shape.py:100 |
+| `_sections` | src/tessellate/ai/ask_shape.py:86 |
+| `_spent_of` | src/tessellate/ai/ask_shape.py:134 |
+| `_title` | src/tessellate/ai/ask_shape.py:57 |
+| `_titled` | src/tessellate/ai/ask_shape.py:61 |
+| `_warned` | src/tessellate/ai/ask_shape.py:166 |
+| `_why` | src/tessellate/ai/ask_shape.py:177 |
+| `said` | src/tessellate/ai/ask_shape.py:214 |
 
 ### src/tessellate/ai/ask_slot.py (11)
 
@@ -40807,7 +40814,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33099)
+## Tests (33100)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42141,7 +42148,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_web_2210.py | 12 |
 | tests/test_composer_welcome_1026.py | 9 |
 | tests/test_composer_whats_next_l741.py | 1 |
-| tests/test_composer_which_1222.py | 8 |
+| tests/test_composer_which_1222.py | 9 |
 | tests/test_composer_who_paragraph_l210.py | 2 |
 | tests/test_composer_window_matrix_l326.py | 3 |
 | tests/test_composer_window_topic_l326.py | 3 |

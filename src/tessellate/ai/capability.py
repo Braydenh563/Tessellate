@@ -303,7 +303,7 @@ _PRIVACY = lazy_compile(
 
 #: "Is it safe to eat raw dough": the safety of a doing, not of the notes, unless it is keeping something here.
 _SAFE_DOING = lazy_compile(r"^(?:is|are) (?:it|this) (?:\w+ )?(?:safe|secure|private)\b(?= (?:to|for|if|when|on|in|after)\b)"
-                           r"(?!.*\b(?:notes?|notebook|data|passwords?|files?|here|app|computer|information|documents?)\b)", re.I)
+                           r"(?!.*\b(?:notes?|notebook|data|passwords?|files?|here|app|computer|information|documents?|you|atlas|tessellate|private(?:ly)?|online|offline|cloud|syncs?|backups?)\b)", re.I)
 
 
 def asks(question: str) -> bool:

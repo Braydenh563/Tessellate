@@ -11,7 +11,7 @@ change over time, when the notes date both readings. Otherwise None: the turn go
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
@@ -28,6 +28,15 @@ _TREND = re.compile(rf"{_LEAD}(?:is|are|has|have)\s+(?P<what>.+?)\s+(?:(?:been\s
 _UPWARD = frozenset("up higher rising risen increasing increased".split())
 _LOW = frozenset("less lower smaller fewer cheaper under below shorter lighter cheapest least".split())
 _FIGURE = re.compile(r"(?<![\w./])(?:(?P<sign>[£$€¥])\s?)?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:/(?P<n2>\d+(?:\.\d+)?))?(?![\w/])(?!\s?%)")
+#: Measures and their one name: 30 minutes is neither more nor less than 5 km.
+_UNITS = {alias: names.split()[0] for names in (
+    "km kms kilometre kilometres kilometer kilometers", "mi mile miles", "m metre metres meter meters", "cm", "mm", "ft foot feet", "kg kgs kilo kilos", "g gram grams",
+    "lb lbs", "oz ounce ounces", "st stone", "l litre litres liter liters", "ml", "sec secs second seconds", "min mins minute minutes", "h hr hrs hour hours",
+    "day days", "week weeks", "month months", "year years", "page pages", "step steps", "people guests", "bpm", "mph", "kph", "c", "f", "gb", "mb", "point points", "°c", "°f") for alias in names.split()}
+_UNIT = re.compile(r"\s?(?P<unit>°?[a-z]+)\b", re.I)
+#: What makes a bare number a price: "budget: flights 312, apartment 940".
+_COSTS = re.compile(r"\b(?:costs?|prices?|paid|pays?|budget|bills?|fees?|rent|subscriptions?|quotes?d?|spent|tickets?|charge[sd]?)\b|\d\.\d\d\b", re.I)
+_CHEAP = frozenset("cheaper cheapest dearer dearest pricier priciest".split())
 _PERIOD = re.compile(r"\b(?:a|an|per|each|every)\s+(day|week|fortnight|month|quarter|year)\b", re.I)
 
 
@@ -40,17 +49,33 @@ class Figure:
     sign: str
     per: str
     at: int
+    unit: str = ""
+
+
+def _unit(after: str) -> str:
+    m = _UNIT.match(after)
+    return _UNITS.get(m["unit"].lower(), "") if m else ""
 
 
 def _figures(sentence: str) -> list[Figure]:
     per = _PERIOD.search(sentence)
-    return [Figure(m.group().strip(), tuple(float(n.replace(",", "")) for n in (m["n"], m["n2"]) if n), m["sign"] or "", per[1].lower() if per else "", m.start())
+    return [Figure(m.group().strip(), tuple(float(n.replace(",", "")) for n in (m["n"], m["n2"]) if n), m["sign"] or "", per[1].lower() if per else "", m.start(), _unit(sentence[m.end():]))
             for m in _FIGURE.finditer(sentence)]
 
 
 def _like(a: Figure, b: Figure) -> bool:
-    """One kind of figure: the same shape, no two currencies, no two periods."""
-    return len(a.value) == len(b.value) and not (a.sign and b.sign and a.sign != b.sign) and not (a.per and b.per and a.per != b.per)
+    """One kind of figure: the same shape and measure, no two currencies, no two periods."""
+    return len(a.value) == len(b.value) and a.unit == b.unit and not (a.sign and b.sign and a.sign != b.sign) and not (a.per and b.per and a.per != b.per)
+
+
+def _bare(asked: Figure, said: Figure) -> Figure:
+    """The figure asked with the note's measure when none was typed: "is the run longer than 5" is in the note's km."""
+    return asked if asked.unit else replace(asked, unit=said.unit)
+
+
+def _priced(way: str, one: tuple, two: tuple) -> bool:
+    """"Cheaper" compares prices: a currency, a period, or a line that prices what it lists."""
+    return not (way.lower().split()[0] in _CHEAP or "expensive" in way.lower()) or all(f.sign or f.per or (not f.unit and _COSTS.search(s)) for f, s, *_ in (one, two))
 
 
 def _rows(session: Session, words: ask_claim.Words) -> list[tuple[int, str, tuple[str, ...], str]]:
@@ -84,7 +109,7 @@ def _than(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # no
     about, found = words(m["what"]), []
     for note_id, content, title, sentence in rows:
         amounts = _amounts(sentence, now)
-        if len(amounts) == 1 and _like(amounts[0], asked[0]) and _holds(about, set(words(sentence)) | set(title)):
+        if len(amounts) == 1 and _like(amounts[0], _bare(asked[0], amounts[0])) and _holds(about, set(words(sentence)) | set(title)):
             found.append((_holds(about, set(words(sentence))), amounts[0], sentence, note_id, content))
     found.sort(key=lambda row: not row[0])
     if not found or len({row[1].value for row in found if row[0] == found[0][0]}) > 1:
@@ -109,6 +134,21 @@ def _beside(sentence: str, stems: list[str], others: list[str], now: datetime, w
     return after[0] if after else None
 
 
+def _held(stems: list[str], others: list[str], rows: list, now: datetime, words: ask_claim.Words) -> dict[int, tuple]:
+    """The lines that give one side a figure, by their place in `rows`."""
+    said = ((i, row, _beside(row[3], stems, others, now, words)) for i, row in enumerate(rows) if _holds(stems, set(words(row[3]))))
+    return {i: (figure, sentence, note_id, content) for i, (note_id, content, _, sentence), figure in said if figure}
+
+
+def _pair(found: list[dict[int, tuple]]) -> tuple[tuple, tuple] | None:
+    """The two figures set side by side: of one line that gives both, else of the only line for each."""
+    if both := sorted(set(found[0]) & set(found[1])):
+        return found[0][both[0]], found[1][both[0]]
+    if len(found[0]) == 1 and len(found[1]) == 1:
+        return next(iter(found[0].values())), next(iter(found[1].values()))
+    return None
+
+
 def _sides(a: str, b: str, way: str, rows: list, now: datetime, words: ask_claim.Words, *, polar: bool = False):  # noqa: ANN202
     """"Which is cheaper, Netflix or Spotify": the figure beside each name, one line that gives both before two."""
     #: "The gym pass or the pool pass": what tells them apart is the name.
@@ -117,21 +157,12 @@ def _sides(a: str, b: str, way: str, rows: list, now: datetime, words: ask_claim
     named = [(a, first, second), (b, second, first)]
     if not first or not second:
         return None
-    found: list[dict[int, tuple]] = []
-    for _, stems, others in named:
-        held = {}
-        for i, (note_id, content, title, sentence) in enumerate(rows):
-            if _holds(stems, set(words(sentence))) and (figure := _beside(sentence, stems, others, now, words)):
-                held[i] = (figure, sentence, note_id, content)
-        found.append(held)
-    both = sorted(set(found[0]) & set(found[1]))
-    if both:
-        one, two = found[0][both[0]], found[1][both[0]]
-    elif len(found[0]) == 1 and len(found[1]) == 1:
-        one, two = next(iter(found[0].values())), next(iter(found[1].values()))
-    else:
+    pair = _pair([_held(stems, others, rows, now, words) for _, stems, others in named])
+    if pair is None:
         return None
-    if not _like(one[0], two[0]):
+    one, two = pair
+    #: Two lines give two periods or none: "£12 a month" is not set against a bare 90.
+    if not _like(one[0], two[0]) or not _priced(way, one, two) or (one[1] != two[1] and one[0].per != two[0].per):
         return None
     return _side_verdict(a, b, way, one, two, polar=polar), one[2], f"{a} {b}"
 
@@ -148,17 +179,24 @@ def _side_verdict(a: str, b: str, way: str, one: tuple, two: tuple, *, polar: bo
     return f"{lead}. {_capital(a)} is {one[0].shown} and {b} is {two[0].shown}: {cites}."
 
 
+def _days(sentence: str, now: datetime) -> list[tuple[int, date]]:
+    """(where it is written, the day) of each date in a sentence, a range by its first day."""
+    spans = [(s.start, s.value[0] if isinstance(s.value, tuple) else s.value) for s in recognise.recognise(sentence, now=now) if s.rank == 0 and s.kind in ("date", "range")]
+    return [(at, d.date() if isinstance(d, datetime) else d) for at, d in spans if isinstance(d, date)]
+
+
 def _dated(sentence: str, now: datetime) -> list[tuple[date, Figure]]:
-    """Each figure of a sentence with the day written after it: "122/79 in December, was 128/82 in October"."""
-    days = [(s.start, s.value[0] if isinstance(s.value, tuple) else s.value) for s in recognise.recognise(sentence, now=now)
-            if s.rank == 0 and s.kind in ("date", "range") and isinstance(s.value[0] if isinstance(s.value, tuple) else s.value, date)]
-    figures, out = _amounts(sentence, now), []
-    for i, figure in enumerate(figures):
-        until = figures[i + 1].at if i + 1 < len(figures) else len(sentence)
-        day = next((d for at, d in days if figure.at < at < until), None)
-        if day:
-            out.append((day.date() if isinstance(day, datetime) else day, figure))
-    return out
+    """Each figure of a sentence with the day written beside it: "122/79 in December, was 128/82 in October", or the
+    day before it where the sentence opens with one ("In October 128/82, in December 122/79")."""
+    days, figures = _days(sentence, now), _amounts(sentence, now)
+    if not days or not figures:
+        return []
+    edges = [f.at for f in figures]
+    first = min(at for at, _ in days) < edges[0]
+    #: The stretch of the sentence each figure's day is written in: before it, or after it.
+    spans = zip([-1, *edges], edges) if first else zip(edges, [*edges[1:], len(sentence)])
+    found = [(next((d for at, d in days if a < at < b), None), f) for f, (a, b) in zip(figures, spans, strict=False)]
+    return [(d, f) for d, f in found if d]
 
 
 def _trend(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # noqa: ANN202

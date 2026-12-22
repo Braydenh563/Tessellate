@@ -30,10 +30,13 @@ _RATE = re.compile(
     r"\b(?:every|each) (?:(?:\d+|other|second|third|few|two|three|four|five|six|seven|eight|ten|twelve) )?(?:hour|day|night|morning|evening|week|fortnight|month|quarter|year|[a-z]+day)s?\b"
     r"|\b(?:once|twice|\w+ times) (?:a|an|per|each|every) \w+|\b(?:hourly|daily|nightly|weekly|fortnightly|monthly|quarterly|yearly|annually)\b", re.I)
 _SAFE = re.compile(rf"{_LEAD}is it (?:\w+ )?(?:safe|ok|okay|fine|alright|all right|allowed|good|wise)(?: for (?:me|us))? to (?P<what>.+?){_END}", re.I)
-_WARNS = re.compile(r"\b(?:do not|don['’]t|never|avoid|not safe|unsafe|not allowed|must not|should not|shouldn['’]t|cannot|can['’]t)\b", re.I)
+_WARNS = re.compile(r"\b(?:do not|don['’]t|never|avoid|not safe|unsafe|not allowed|must not|should not|shouldn['’]t)\b", re.I)
+#: A warning reaches to the end of its clause: "carrots are fine to eat raw, never the dough".
+_CLAUSE = re.compile(r"[,;:]|\b(?:but|although|though|unless|except)\b", re.I)
 _WHY = re.compile(rf"{_LEAD}(?:why|how come) (?:(?:is|are|was|were|did|do|does|has|have|had|am) )?(?P<what>.+?){_END}", re.I)
 #: A guess is what the note says of the reason; "because" and its kin are the composer's.
 _GUESS = re.compile(r"\b(?:probably|perhaps|maybe|likely|possibly|might be|may be|must have|may have|might have|i (?:think|suspect|reckon|guess)|looks like|seems|thanks to|down to|blame)\b", re.I)
+_STATED = re.compile(r"\b(?:because|due to|the reason|owing to|caused by)\b", re.I)
 _CHOICE = frozenset("choos chose chosen pick decid decis decision select opt went".split())
 _TASK = re.compile(r"^\s*[-*+]\s*\[(?P<x>[ xX])\]\s*(?P<text>\S.*)$")
 _HEAD = re.compile(r"^\s*#{1,6}\s+(?P<text>\S.*?)\s*#*\s*$")
@@ -116,18 +119,27 @@ def _section(notes: list[Row], question: str, words: ask_claim.Words) -> Said | 
 def _budget_left(notes: list[Row], thing: str, words: ask_claim.Words) -> Said | None:
     """"Spent $31,200 of $84,000": what is left is the second less the first."""
     stems = [w for w in words(thing) if w not in ("budget", "money")]
-    for note_id, content in reversed(notes):
-        if not stems or not all(ask_claim.same(w, set(words(content))) for w in stems):
+    for note_id, content in _holding(notes[::-1], stems, words):
+        spent = [(s, pair) for s in ask_focus._sentences(content) if (pair := _spent_of(s))]  # noqa: SLF001
+        named = [(s, pair) for s, pair in spent if all(ask_claim.same(w, set(words(s))) for w in stems)]
+        #: A line that does not name the thing is its budget only when it is the note's one budget.
+        if len(named or spent) != 1:
             continue
-        for sentence in ask_focus._sentences(content):  # noqa: SLF001
-            figures = ask_compare._figures(sentence)  # noqa: SLF001
-            if len(figures) != 2 or not _SPENT_OF.search(sentence) or not all(f.sign == figures[0].sign and f.sign and len(f.value) == 1 for f in figures):
-                continue
-            spent, whole = figures[0].value[0], figures[1].value[0]
-            left = whole - spent
-            verdict = f"{figures[0].sign}{abs(left):,.10g} {'left' if left >= 0 else 'over'}"
-            return f"{verdict}: {ask_compare._quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, thing  # noqa: SLF001
+        sentence, (sign, left) = (named or spent)[0]
+        verdict = f"{sign}{abs(left):,.10g} {'left' if left >= 0 else 'over'}"
+        return f"{verdict}: {ask_compare._quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, thing  # noqa: SLF001
     return None
+
+
+def _spent_of(sentence: str) -> tuple[str, float] | None:
+    """(the currency, what is left) of "spent $31,200 of $84,000" or "of $84,000, $31,200 spent", else None."""
+    figures = ask_compare._figures(sentence)  # noqa: SLF001
+    if len(figures) != 2 or not _SPENT_OF.search(sentence) or not all(f.sign == figures[0].sign and f.sign and len(f.value) == 1 for f in figures):
+        return None
+    whole = [f for f in figures if re.search(r"\bof(?: (?:the|our|my|a))?\s*$", sentence[: f.at], re.I)]
+    if len(whole) != 1:
+        return None
+    return figures[0].sign, 2 * whole[0].value[0] - sum(f.value[0] for f in figures)
 
 
 def _holding(notes: list[Row], stems: list[str], words: ask_claim.Words) -> list[Row]:
@@ -138,9 +150,11 @@ def _often(session: Session, notes: list[Row], question: str, what: str, words: 
     """The rate a note gives; with "should", a note on the thing that gives none is shown as that."""
     stems = [w for w in words(re.sub(r"\b(?:i|we|be|need|needs|to|have)\b", " ", what, flags=re.I))]
     for note_id, content in _holding(notes, stems, words):
+        title = set(words(_title(content)))
         for sentence in ask_focus._sentences(content):  # noqa: SLF001
             said = set(words(sentence))
-            if _RATE.search(sentence) and any(ask_claim.same(w, said) for w in stems):
+            #: "The cat is brushed daily" is no rate for feeding the cat: what the line leaves out, the title says.
+            if _RATE.search(sentence) and any(ask_claim.same(w, said) for w in stems) and all(ask_claim.same(w, said | title) for w in stems):
                 quote = ask_compare._quoted(sentence)  # noqa: SLF001
                 return f"{quote}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
     if not _SHOULD.search(question):
@@ -155,7 +169,7 @@ def _warned(notes: list[Row], what: str, words: ask_claim.Words) -> Said | None:
     stems = words(what)
     for note_id, content in _holding(notes, stems, words):
         for sentence in ask_focus._sentences(content):  # noqa: SLF001
-            if _WARNS.search(sentence) and all(ask_claim.same(w, set(words(sentence))) for w in stems):
+            if any(_WARNS.search(c) and all(ask_claim.same(w, set(words(c))) for w in stems) for c in _CLAUSE.split(sentence)):
                 return f"No. {ask_compare._quoted(sentence)}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
     return None
 
@@ -184,7 +198,10 @@ def _decision(content: str, words: ask_claim.Words) -> str:
 
 
 def _guess(content: str, stems: list[str], words: ask_claim.Words) -> str:
-    """The sentence that guesses at the reason, in the same paragraph as the thing asked about."""
+    """The sentence that guesses at the reason, in the same paragraph as the thing asked about; none in a note that
+    states a reason, which the composer reads."""
+    if _STATED.search(content):
+        return ""
     for block in re.split(r"\n\s*\n", content):
         sentences = ask_focus._sentences(block)  # noqa: SLF001
         at = next((i for i, s in enumerate(sentences) if any(ask_claim.same(w, set(words(s))) for w in stems)), None)

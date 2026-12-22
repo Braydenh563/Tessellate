@@ -166,3 +166,31 @@ def test_a_search_by_meaning_alone_says_no_note_holds_the_word(client, session, 
     body = {} if chat else {"notes_only": True, "answer_from": "notes"}
     said = _ask(client, "do I have any notes on tax?", **body)["text"]
     assert "about “tax”" not in said or "no notes" in said.lower(), said
+
+
+#: A verdict the note only looks to support: (the notes, the question, what the answer never opens with, what it holds).
+LEANING = [
+    (["Morning run: 30 minutes round the lake"], "is my morning run longer than 5 km", ("Yes", "No,"), []),
+    (["Morning run: 6 km round the lake"], "is my morning run longer than 5 km", (), ["Yes, it is 6"]),
+    (["# Budgets\n\nAster: spent £500 of £1,000.\n\nBryony: spent £700 of £2,000."], "how much is left in the Bryony budget", ("£500",), ["£1,300 left"]),
+    (["Of £2,000 for the Clover budget, £700 is spent."], "how much is left in the Clover budget", ("-",), ["£1,300 left"]),
+    (["Clover budget: spent £2,100 of £2,000."], "how much is left in the Clover budget", (), ["£100 over"]),
+    (["Dana can't swim yet, lessons on Tuesdays."], "is it safe to swim", ("No.",), []),
+    (["Carrots are fine to eat raw, never the kidney beans."], "is it ok to eat raw carrots", ("No.",), []),
+    (["# Cat\n\nThe cat is brushed daily. Feed her tuna."], "how often should I feed the cat", ("“The cat is brushed",), []),
+    (["# Weigh-ins\n\nWeight: in July it was 80, in August it was 90, in October it was 78."], "is my weight going up", ("Yes",), []),
+    (["# Weigh-ins\n\nWeight: in July it was 80, in August it was 90, in October it was 78."], "is my weight going down", (), ["Yes, from 80 to 78"]),
+    (["Shopping: 3 lemons, 9 limes"], "which is cheaper, lemons or limes", ("Lemons.",), []),
+    (["Tide pass £12 a month", "Moor pass £90"], "which is cheaper, the tide pass or the moor pass", ("The tide pass.", "Tide pass."), []),
+    (["The bread was flat because the yeast was dead. Maybe try a new oven."], "why was the bread flat", ("“Maybe",), ["yeast was dead"]),
+]
+
+
+@pytest.mark.parametrize("notes,question,never,holds", LEANING, ids=[f"{i}-{row[1][:30]}" for i, row in enumerate(LEANING)])
+def test_a_verdict_is_given_only_when_the_note_supports_it(client, session, monkeypatch, notes, question, never, holds):
+    pin_clock(monkeypatch, NOW)
+    for text in notes:
+        manager.create_entry(session, text, "Personal")
+    session.commit()
+    said = _ask(client, question)["text"]
+    assert not (never and said.startswith(never)) and all(h in said for h in holds), said
