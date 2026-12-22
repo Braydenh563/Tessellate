@@ -79,12 +79,64 @@ Has and works: answers reminders/to-dos/birthdays from the data, confirm before 
 Drove (no model): ten how-do-I questions in the Guide, the bell, a reminder coming due, a 10 minute timer across a reload, bulk select. Not reached: the Help overlay pages, alarm and stopwatch, sound, companion.
 Has and works: Guide answers with a place and a button; bell keeps Undo; clock does timers, stopwatch, alarms, takes "timer 10 minutes" in Ctrl+K and survives reload.
 
-- [medium] [ai] the Guide answers "how do I rename a task?" with "Say it in Chat: rename the gym note to Strength plan", a note rename; a task is renamed by clicking its title | repro: status bar Guide, ask it | measured: answer text "Say it in Chat: “rename the gym note to Strength plan”. Go to Chat"; topics shown "Rename a note, Reminders, Editor offers" | cause: the Tasks help topic (src/tessellate/ai/help_topics_more_mid_late.py:84) says rename without saying how, so the note-rename topic wins | fix: add the click-the-title step to the Tasks topic | size: S
+- [medium] [ai] the Guide answers "how do I rename a task?" with "Say it in Chat: rename the gym note to Strength plan", a note rename; a task is renamed by clicking its title | repro: status bar Guide, ask it | measured: answer text "Say it in Chat: “rename the gym note to Strength plan”. Go to Chat"; topics shown "Rename a note, Reminders, Editor offers" | cause: the Guide answers from the note-rename chat act (src/tessellate/ai/act_registry.py:176); the Tasks topic lists rename without saying how | fix: add the click-the-title step to the Tasks topic and match it for task questions | size: S
 - [low] [ai] "how do I add a tag to many notes?" is answered with the one-note way only, though Notes, Select has a Tags button for all ticked | repro: ask the Guide; then Notes, Select, Ctrl+A | measured: answer names a note's own row or Capture; the bar shows "7 selected · Tags". (Its "type #word to tag" line is also untrue while editing, L-general-4616.) | cause: src/tessellate/ai/help_topics_core_mid.py:430 | fix: add the Select, Tags sentence | size: S
 - [low] [missing] the bell's "Came due" notice offers Open and Done, no Snooze, though the system notification and the reminder's menu both snooze | repro: make a reminder a minute ahead, open the bell when it is due | measured: buttons "Open", "Done" | cause: frontend/js/status.js:625 | fix: add Snooze 10 min beside Done | size: S
 
 ## Settings, appearance, keyboard, backup, sync
-Drove: settings search (18 words), Import & export expanded, shortcuts list (?), theme and text size rows. Not reached: restore from a file, pairing a second computer, updates, screensaver, companion.
+Drove: settings search (18 words), Import & export expanded, shortcuts list (?), theme and text size rows. Not reached: restore from a file, pairing a second computer, screensaver. Updates: Ctrl+K "update" leads to Settings, About (no check run, offline).
 Has and works: searchable settings, rebindable shortcuts with a filter, full backup, daily backup with Restore, imports from Notion, Obsidian, Evernote, Apple Notes, Readwise, Kindle, two ways to sync.
 
 - [low] [ux] searching settings for "dark" lists Night shift, "check what it learned each night", a night cap and Dim after above the dark mode switch (named "Mode"), and the pane jumps to "What it knows about you" | repro: Settings, type "dark" | measured: Mode is 6th of 8 results | cause: frontend/js/settings-find.js:122 treats "night" and "dark" as one word and scores them alike | fix: score the typed word above its synonyms | size: S
+
+## Phone width and companion
+Drove: 11 views at 390x844 (notes, tasks, goals, reminders, timeline, graph, chat, library, contacts, a board, settings); companion shown with Ctrl+Shift+Y and right-clicked. Not reached: touch gestures, soft keyboard, companion on the desktop.
+No finding: page width 390 on all 11 views; the companion has a full menu (stay, tuck, reset, size, quieter, hide).
+
+## The jobs, as driven
+Format: job: first place looked, result, presses. "read" = seen in the page or code, not driven.
+- Home: 1 quick access, New note, yes, 1 to start; 2 Reminders widget, yes, 0; 3 same widget, no; 4 Customise/Widgets, yes; 5 home search box, yes, 1.
+- Tasks: 6 add box, yes, Enter; 7 add box, no (one item); 8 click the words, details sheet, yes, 1; 9 hover grip, yes, 1 drag; 10 and 11 reminder sentence, yes; 12 not verified; 13 row menu, read; 14 Done filter, read; 15 Ctrl/Shift+click, no; 16 toast Undo, yes, 1; 17 list head, no search or sort; 18 not tried.
+- Reminders: 19 sentence, yes; 20 row menu yes, bell no; 21 row menu Edit, read; 22 sentence, yes if a time is given; 23 not verifiable headless.
+- Goals: 24 Goals tab, yes; 25 not tried.
+- Calendar: 26 Timeline, third icon, yes, 2; 27 double-click a day, yes; 28 drag, yes; 29 event fields in the form, read; 30 and 31 list menu, read; 32 month/year head, read; 33 week span, read.
+- Contacts: 34 New contact, yes; 35 no; 36 no; 37 not tried.
+- Boards: 38 double-click, yes; 39 paste, yes; 40 Ctrl+C/V, yes; 41 Ctrl+Z, yes; 42 export dialog, yes; 43 Tab/Enter, yes; 44 Ctrl+P, yes.
+- Graph: 45 click then card, yes; 46 highlight search, yes; 47 right-click, yes (short menu); 48 export PNG, read.
+- Chat: 49 yes; 50 and 51 message actions, read; 52 rename/delete yes, search read; 53 Save as document, read.
+- Bell, clock: 54 header bell, yes, 1; 55 Ctrl+K "timer 10 minutes", yes.
+- Settings and the rest: 56 yes; 57 header moon, yes, 1; 58 Appearance, read; 59 "?", yes, 1; 60 pencil, read; 61 Import & export, read; 62 note history and daily backups, read; 63 Import from another app, read (OneNote unnamed, L-general-4636); 64 Sync panel, read; 65 About, read; 66 status bar Guide, yes; 67 yes.
+
+## Compared with the apps people come from
+From my own knowledge of them; their help pages were not fetched.
+| Feature (app) | Here |
+|---|---|
+| Command palette, quick open (VS Code, Obsidian) | has |
+| Wiki links, graph, templates, daily note, web clipper (Obsidian, Notion) | has |
+| Natural-language and repeating reminders, sub-tasks, drag order (Todoist) | has |
+| Paste lines as separate tasks, multi-select, task search and filters (Todoist) | lacks, missed |
+| Rename a checklist line in place (Apple Notes, Todoist) | lacks, missed |
+| Month, week, drag to move, .ics in and out (Google Calendar) | has, hard to find (no calendar tab) |
+| Birthdays on the calendar, vCard (Google Calendar, phone contacts) | lacks, missed |
+| Stickies, connectors, mind map, export (Miro) | has |
+| Version history, bin, undo (Word, Notion) | has |
+| Open an existing notebook on first launch (Obsidian) | weaker: only after setup |
+| Right-click everywhere (VS Code, OneNote) | weaker on task rows and graph dots |
+| Shared calendars, invites, live co-editing, cloud sync, plugin market | lacks, rightly: offline, local, one person |
+
+## Top fifteen
+1. [high] Pasted list becomes one task or line (tasks, goals).
+2. [high] Chat answers about goals and lists show raw link syntax.
+3. [high] A list line or goal step cannot be renamed.
+4. [high] A reminder with a day and no time is dropped by the next sentence.
+5. [medium] An open right-click menu survives Back and floats over the next page with Move to bin.
+6. [medium] A contact's birthday never reaches the calendar or home.
+7. [medium] The home Reminders widget cannot tick or snooze.
+8. [medium] Double-clicking a list line to fix it ticks it.
+9. [medium] No multi-select for tasks, lines or reminders.
+10. [medium] First run cannot restore a notebook from another computer.
+11. [medium] Task rows have no right-click menu.
+12. [medium] No vCard import or export.
+13. [medium] No tab or obvious door called Calendar.
+14. [medium] Guide answers "rename a task" with a note rename.
+15. [medium] Empty contact details have no add button.
