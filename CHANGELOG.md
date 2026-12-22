@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The line being typed stays on screen when the document editor gets shorter, as when a phone's keyboard opens or a window is made smaller.
 - Find anything's row of kinds fits again when the window changes width. It kept the chips that fitted the width it opened at.
 - The document command "Comment on the selection" leaves a remark on the words chosen. It wrapped the whole paragraph in a hidden HTML comment, which is what Ctrl+/ does and is now listed as "Hide the line as a comment".
 - Enter in the word-count goal box sets the goal.

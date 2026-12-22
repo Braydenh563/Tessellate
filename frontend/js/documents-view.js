@@ -300,6 +300,38 @@ ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js")).then
   }
 });
 
+//: **A caret in view stays in view when the editor gets shorter** (a phone's keyboard opening, a window made smaller, a
+//: panel docked under it): the engine keeps the top of the page, so the line being typed slid under the edge. One the
+//: person has scrolled away from is left where it is.
+docCmExtensions.keepCaret = (CM) => CM.view.ViewPlugin.define((view) => {
+  const box = view.scrollDOM;
+  let height = 0;
+  let seen = false;
+  const note = {
+    key: "docKeepCaret",
+    read: () => {
+      const line = view.lineBlockAt(view.state.selection.main.head);
+      seen = line.bottom > box.scrollTop && line.top < box.scrollTop + height;
+    },
+  };
+  const job = {
+    read: () => box.clientHeight,
+    write: (now) => {
+      const hold = height && seen && view.hasFocus;
+      height = now;
+      if (hold) view.dispatch({ effects: CM.view.EditorView.scrollIntoView(view.state.selection.main.head, { y: "nearest", yMargin: 6 }) });
+      else view.requestMeasure(note);
+    },
+  };
+  const scrolled = () => view.requestMeasure(note);
+  box.addEventListener("scroll", scrolled, { passive: true });
+  observeSize(box, job);
+  return {
+    update: (update) => { if (update.selectionSet || update.docChanged) scrolled(); },
+    destroy: () => { box.removeEventListener("scroll", scrolled); observeSize.stop(box, job); },
+  };
+});
+
 function docCmExtensions(CM) {
   const type = docFileType();
   docCmParts.language = new CM.state.Compartment();
@@ -318,6 +350,7 @@ function docCmExtensions(CM) {
     //: line numbers, where every code editor the owner compares this with
     //: puts it.
     docCmParts.code.of(docCodeTools(CM)),
+    docCmExtensions.keepCaret(CM),
     //: Live's decorations, off until `setDocView` turns them on. Findings are
     //: a separate plugin because they are drawn in *every* view: an underline
     //: under a misspelling is not a rendering of the markdown, it is the
