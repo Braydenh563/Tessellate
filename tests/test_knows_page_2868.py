@@ -126,7 +126,7 @@ def test_every_learning_switch_is_on_when_it_learns():
 
 def test_undoing_a_first_edit_gives_the_row_back_to_the_model():
     """A PATCH of the old words left "Edited by you" on it, so no later run could correct it."""
-    edit = _js("settings-controls-learned.js").split("async function learnedEdit", 1)[1].split("\n  }\n", 1)[0]
+    edit = _js("settings-controls-learned.js").split("function learnedEdit", 1)[1].split("\n  }\n", 1)[0]
     assert 'fact.edited_by_user ? [path, "PATCH"' in edit and '[`${path}/reset`, "POST"]' in edit
 
 

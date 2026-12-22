@@ -122,13 +122,12 @@ def test_a_list_drawn_again_keeps_the_open_words_and_the_focus() -> None:
     assert out == [["half written", True, True], "half written", 2]
 
 
-#: Every list Settings lets a person edit: the function its Edit runs, and the file it is in.
+#: Every list Settings lets a person edit: the function its Edit runs, and the file it is in (a memory line goes through `adaptEditing` too).
 EDITS = {
     "editGuide": "settings-controls-about.js",
     "editSkill": "skill-editor.js",
     "editTemplate": "settings-templates.js",
     "editPersona": "personas-pane.js",
-    "editMemory": "settings-controls-lan.js",
     "learnedEdit": "settings-controls-learned.js",
     "adaptEditing": "settings-controls-adapt.js",
 }
