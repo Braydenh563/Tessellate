@@ -172,12 +172,19 @@
     position: relative;
   }
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) {
+    /* Not sticky: a head of no height has nothing behind its actions, and "Expand all" floated over the rows. */
+    position: static;
     height: 0;
     min-height: 0;
     margin: 0;
     padding: 0;
     border: 0;
     overflow: visible;
+  }
+  /* A head that keeps its title ends where a collapsed one does, so "Account & security" and its action share a line. */
+  #settings-modal .settings-section > .dock.settings-pane-title:not(:has(h3.jump-echo)) {
+    padding-inline-end: 0;
+    column-gap: 0;
   }
   /* `--ring-room` down from the top: flush with the pane's scrolling edge,
      the buttons' rings lost their top 4px to it (wrapzoom at 768). */

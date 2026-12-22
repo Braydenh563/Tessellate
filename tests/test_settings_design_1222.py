@@ -142,3 +142,9 @@ def test_a_press_rows_hint_runs_the_full_width_on_a_phone():
     """Beside a long button the hint was a 144px column of three-word lines."""
     rule = LAZY_CSS.split(".setting-row.is-act > .setting-label > small {", 1)[1].split("}", 1)[0]
     assert "grid-column: 1 / -1" in rule
+
+
+def test_a_head_of_no_height_does_not_float_its_buttons_over_the_page():
+    """On a phone the title goes and the dock shrinks to nothing; sticky, its "Expand all" stood over the rows."""
+    rule = LAZY_CSS.split("h3.jump-echo:only-child):has(> .dock-actions) {", 1)[1].split("}", 1)[0]
+    assert "position: static" in rule and "height: 0" in rule
