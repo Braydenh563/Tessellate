@@ -241,6 +241,25 @@
     wbContextMoreWrap()?.classList.toggle("hidden", !keepMore);
   }
 
+  //: Where a strip `el` stands over the dock, in the view's own pixels: centred on
+  //: the dock it belongs to, not on the board (at 1024 the dock is left of centre,
+  //: clear of the zoom buttons, and the pen's options hung off its end). A side dock
+  //: is a column, so there the board's middle is the centre.
+  function wbOverDock(el) {
+    const host = document.getElementById("library-view-whiteboard").getBoundingClientRect();
+    const rail = document.getElementById("wb-tools-panel")?.getBoundingClientRect();
+    const w = el.offsetWidth;
+    const row = rail && rail.width > rail.height;
+    const middle = row ? rail.left - host.left + rail.width / 2 : host.width / 2;
+    const left = Math.max(8, Math.min(Math.max(8, host.width - w - 8), middle - w / 2));
+    // Ten pixels over the rail, and never off the top: on a short window the
+    // rail's own top edge can be less than the bar's height from the top bar.
+    const railTop = rail && rail.height ? rail.top - host.top : host.height - 72;
+    const topBar = document.getElementById("wb-topbar")?.getBoundingClientRect();
+    const floor = topBar ? topBar.bottom - host.top + 8 : 56;
+    return { left, top: Math.max(floor, railTop - el.offsetHeight - 10) };
+  }
+
   //: **The bar with nothing selected sits over the rail.** Placed here rather
   //: than in `wbUpdateSelectionBar` for one measured reason: that function runs
   //: on every frame of every pan (`handleWbZoom`), and this position depends on
@@ -260,18 +279,10 @@
     bar.classList.remove("hidden");
     // One bar over this canvas, never two (the map strip's own rule).
     document.getElementById("wb-map-strip")?.classList.add("hidden");
-    const hostRect = host.getBoundingClientRect();
-    const rail = document.getElementById("wb-tools-panel")?.getBoundingClientRect();
-    const w = bar.offsetWidth;
-    const h = bar.offsetHeight;
-    const left = Math.max(8, Math.min(Math.max(8, hostRect.width - w - 8), hostRect.width / 2 - w / 2));
-    // Ten pixels over the rail, and never off the top: on a short window the
-    // rail's own top edge can be less than the bar's height from the top bar.
-    const railTop = rail && rail.height ? rail.top - hostRect.top : hostRect.height - 72;
-    const topBar = document.getElementById("wb-topbar")?.getBoundingClientRect();
-    const floor = topBar ? topBar.bottom - hostRect.top + 8 : 56;
+    const { left, top } = wbOverDock(bar);
     bar.style.left = `${Math.round(left)}px`;
-    bar.style.top = `${Math.round(Math.max(floor, railTop - h - 10))}px`;
+    bar.style.top = `${Math.round(top)}px`;
+    wbFmtState.hints?.placeToolHint(); // it stands over these options
   }
 
   //: Filled first, placed second, never the other way round: the bar is centred
@@ -455,5 +466,5 @@
   //: The file's surface: what other files call (L634).
   //: For the sweeps: which context-bar kind a selection reads as (maptwokinds, wb1005-library).
   wbUpdateContextBar.sweep = { wbContextKindOf };
-  Object.assign(window, { wbSelectedSketchOrNull, wbSelectedTextObjectOrNull, wbPickStyle, wbStickerSize, wbCopySelectedStyle, wbPasteCopiedStyle, wbResetSelectedStyle, wbContextMoreWrap, wbUpdateContextBar });
+  Object.assign(window, { wbSelectedSketchOrNull, wbSelectedTextObjectOrNull, wbPickStyle, wbStickerSize, wbCopySelectedStyle, wbPasteCopiedStyle, wbResetSelectedStyle, wbContextMoreWrap, wbUpdateContextBar, wbOverDock });
 })();

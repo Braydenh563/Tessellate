@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: the tool dock is ordered Move, Add, Shapes and links, Draw, Edit, More, with a word under every tool in the sheet; Delete moved to More, and a phone's quick bar and tool sheet share one left-aligned grid.
+- Boards: the header names the board alone in bold (its kind is an icon, its size a chip), and Present is the one filled button; the separate Map chip is gone.
+- Boards: a tool's hint is a line over the dock that goes with the tool, no longer a toast in the corner; the pen and shape strips centre on the dock.
+- Boards: a text box shows its dashed edge only while it is empty, pointed at or selected.
+- Boards: the right-click menu has an icon on every row, its shortcuts at the end, hairlines between groups, Duplicate, and Delete last in the danger colour.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

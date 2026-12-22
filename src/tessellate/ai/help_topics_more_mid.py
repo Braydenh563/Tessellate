@@ -1165,8 +1165,8 @@ MID_TOPICS.extend(
             "body": (
                 "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
-                "corner. A text box (T) is words on the board, with no fill and a "
-                "faint dashed edge. Select a sticky and its bar starts with a Paper "
+                "corner. A text box (T) is words on the board, with no fill and no edge; a "
+                "dashed one shows while it is empty, pointed at or selected. Select a sticky and its bar starts with a Paper "
                 "button that drops down seven papers (yellow, orange, pink, purple, blue, green, grey); any other "
                 "colour, and a text box's own fill or edge, are under the bar's ... "
                 "menu, Box. The folded corner can be switched off for one note (Format "

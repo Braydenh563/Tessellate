@@ -51,11 +51,15 @@ def test_every_insert_item_with_a_key_shows_that_key_and_none_shows_a_wrong_one(
 # U14 ------------------------------------------------------------------------
 
 
-def test_delete_stands_apart_from_undo_and_redo_in_the_dock_but_not_in_the_side_grid():
-    rule = _block(LAZY, '.wb-tool-section-row > [data-tool="delete"] {', "}")
-    assert "margin-inline-end: var(--space-3)" in rule  # 2px gap + 8px = 10px, over the 8px the audit asks
-    side = _block(LAZY, '[data-dock="side"] .wb-tool-section-row > [data-tool="delete"] {', "}")
-    assert "margin-inline-end: 0" in side  # the side dock is a four-cell grid that spaces its own cells
+def test_delete_is_not_beside_undo_and_redo():
+    """U14 wanted a gap between Delete and Undo; since the dock's 1222 redesign they are in different
+    sections altogether: Undo and Redo in Edit, Delete a worded row at the end of More tools."""
+    surface = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    edit = surface[surface.index('id="wb-undo"') : surface.index('id="wb-more-picker"')]
+    assert 'id="wb-redo"' in edit and 'data-tool="delete"' not in edit
+    more = surface[surface.index('id="wb-more-menu"') :]
+    row = more[more.index('data-tool="delete"') :]
+    assert '<span class="wb-tool-word">' in row[: row.index("</button>")]
 
 
 # U24 ------------------------------------------------------------------------
@@ -97,8 +101,8 @@ def test_the_phone_bar_is_one_row_and_the_format_panel_stays_reachable_from_more
     # The button goes, the command stays: More lists every command the bar does not carry (wbPhoneCarries).
     commands = frontend_text("whiteboard-commands.js")
     assert 'id: "format-panel"' in commands and 'menu: "Format panel"' in commands
-    # The picker's phone face is the name alone and its tooltip the whole row.
-    assert "opt.dataset.faceNarrow = board.title;" in WB
+    # The picker's face is the name alone, at every width since 1222 (its kind is the icon, its count a chip).
+    assert "opt.textContent = board.title;" in WB
 
 
 # U25 ------------------------------------------------------------------------
@@ -164,21 +168,24 @@ def test_the_size_readout_is_one_scale_never_pixels():
 
 
 def test_the_tools_sheet_puts_each_tools_name_under_its_icon_and_takes_it_out_on_close():
-    sheet = WB[WB.index("function wbOpenToolsSheet(") :]
-    sheet = sheet[: sheet.index("\n  }\n")]
+    sheet = WB[WB.index("const WB_TOOL_SHORT = {") :]
+    sheet = sheet[: sheet.index("\n  }\n", sheet.index("function wbOpenToolsSheet("))]
     assert 'className = "wb-tool-word"' in sheet and 'classList.add("wb-tool-worded")' in sheet
     # The key hint in the tooltip is not part of the word, and the rail is untouched above the sheet.
     assert r'.replace(/\s*\(.*$/, "")' in sheet
     close = sheet[sheet.index("onClose:") :]
     assert 'classList.remove("wb-tool-worded")' in close and "word.remove()" in close
     tile = _block(LAZY, ".wb-tools-palette button.wb-tool-worded {", "}")
-    assert "flex-direction: column" in tile and "aspect-ratio: auto" in tile and "max-width: 4.75rem" in tile
+    assert "flex-direction: column" in tile and "aspect-ratio: auto" in tile
+    # The tile's width is its column of the sheet's one grid (1222), where it was its own up to a cap.
+    assert "grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));" in _block((CSS / "board-lazy.css").read_text(encoding="utf-8"), "\n.wb-tools-palette .wb-tool-section-row {", "}")
+
     word = _block(LAZY, ".wb-tool-word {", "}")
     assert "text-overflow: ellipsis" in word and "var(--text-xs)" in word
     # Two lines then cut, centred in a box of its own width: a one-line nowrap word was cut on both sides.
     assert "line-clamp: 2" in word and "width: 100%" in word and "text-align: center" in word
     # The two sentence-length names get one short word each, which the full name still contains.
-    for full, word in re.findall(r'^\s+"([\w ]+)": "(\w+)",$', _block(sheet, "const short = {", "};"), re.M):
+    for full, word in re.findall(r'^\s+"([\w ]+)": "(\w+)",$', _block(sheet, "const WB_TOOL_SHORT = {", "};"), re.M):
         assert word.lower() in full.lower()
     assert '"Upload an image onto the board": "Image"' in sheet and '"Lasso select": "Lasso"' in sheet
 

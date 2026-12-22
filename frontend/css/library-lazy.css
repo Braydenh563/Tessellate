@@ -10170,9 +10170,9 @@ body.printing-doc #doc-preview p,
      sheet is for. */
   .wb-tools-palette #wb-tool-group {
     display: flex;
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: stretch;
-    gap: var(--space-3);
+    gap: var(--space-4);
     overflow: visible;
   }
 
@@ -10183,10 +10183,6 @@ body.printing-doc #doc-preview p,
     border-left: 0;
     padding-left: 0;
     margin-left: 0;
-  }
-
-.wb-tools-palette .wb-tool-section-row {
-    flex-wrap: wrap;
   }
 
 .wb-tools-palette :is(button, summary, .wb-shape-toggle) {
@@ -10455,15 +10451,20 @@ body.printing-doc #doc-preview p,
      2026-10-10: "there's no real way to visually distinguish between a
      text box and a note"). Both were the same white glass card with the
      same shadow, the sticky only yellow. A text box now has no fill, no
-     blur and no lift: its words sit on the board, inside a faint dashed
-     edge that says where the box is (an empty one stays findable; an
-     earlier report found a text box "hard to tell apart from the board"
-     when it had no edge at all). A fill or edge set in the "..." menu
-     still wins: those are inline. The sticky's paper is `.wb-sticky`. */
+     blur and no lift: its words sit on the board. Its faint dashed edge
+     says where the box is when that is a question: while it is empty (an
+     earlier report found one "hard to tell apart from the board" with no
+     edge at all), under the pointer, selected or being typed in. At rest a
+     heading is a heading, on the board, on a slide and in an export alike.
+     A fill or edge set in the "..." menu still wins: those are inline. The
+     sticky's paper is `.wb-sticky`. */
   background: transparent;
-  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+  border: 1px dashed transparent;
   box-shadow: none;
   padding: var(--space-3) var(--space-4);
+}
+.wb-object-text:is(:hover, .wb-selected, .wb-text-editing, :has(> .wb-text-content:empty)) {
+  border-color: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 
 /* The paper: the note's colour (`--wb-paper`, set with its `bg`), no
@@ -15400,7 +15401,8 @@ sheet-host.doc-history-dialog {
   background: var(--accent-soft);
 }
 
-.wb-board-menu .wb-menu-item > kbd {
+.wb-board-menu .wb-menu-item > kbd,
+.wb-ctx-menu .menu-item > kbd {
   margin-inline-start: auto;
 }
 
@@ -16310,14 +16312,6 @@ sheet-host.doc-history-dialog {
    more shapes"): nine tools as a grid of five, so the flyout stays about as
    wide as the four boxes and the two lines above them rather than a row of
    nine. */
-/* In a phone's Tools sheet the kind menu opens below its button: above it,
-   the sheet card's overflow cut it off and a tap on Line fell through to the
-   overlay (toolpop.js at 390: menu top 267, card top 299). A board rule, so
-   it loads with the board, not at boot. */
-.sheet-card .wb-shape-menu {
-  bottom: auto;
-  top: calc(100% + 0.5rem);
-}
 .wb-shape-menu-more {
   display: grid;
   grid-template-columns: repeat(5, auto);
@@ -18669,17 +18663,6 @@ input[type="color"].wb-mixed {
    Lazy on purpose: the boot stylesheets are at their gzip cap
    (tests/test_boot_budget.py), so a board's rule lands here. */
 
-/* **Delete stands apart from Undo and Redo** (U14: 2px between the one tool
-   that destroys and the two that take it back, so a slip on Undo deleted).
-   2px of row gap plus this margin is 10px at the default density; the side
-   dock's grid spaces its own cells. */
-.wb-tool-section-row > [data-tool="delete"] {
-  margin-inline-end: var(--space-3);
-}
-.whiteboard-floating-panel[data-dock="side"] .wb-tool-section-row > [data-tool="delete"] {
-  margin-inline-end: 0;
-}
-
 /* **The sidebar's tabs are 32px, 44px under touch** (U16: 28px was the
    24px floor with 4px to spare, beside a rail of 36px tools). The id keeps
    it over `button.icon-only`'s own floor. */
@@ -18738,20 +18721,19 @@ input[type="color"].wb-mixed {
 }
 
 /* **The tools sheet names its tiles** (U21): the icon over its word, the word
-   from the button's own name (whiteboard.js, `wbOpenToolsSheet`). A tile is as
-   wide as its word up to 4.75rem; a longer name wraps to two lines and is then
-   cut with an ellipsis, so "Rounded rectangle" never pushes a row wider than
-   the sheet. Rounded square rather than the rail's circle: a circle cannot hold
+   from the button's own name (whiteboard.js, `wbOpenToolsSheet`). A tile
+   fills its column of the sheet's grid (board-lazy.css); a longer name wraps
+   to two lines and is then cut with an ellipsis, so "Rounded rectangle" never
+   pushes a row wider than the sheet. Rounded square rather than the rail's circle: a circle cannot hold
    a caption. */
 .wb-tools-palette button.wb-tool-worded {
-  width: auto;
+  width: 100%;
   height: auto;
-  min-width: 3.5rem;
-  max-width: 4.75rem;
   aspect-ratio: auto;
   flex-direction: column;
+  justify-content: flex-start;
   gap: var(--space-1);
-  padding: var(--space-1);
+  padding: var(--space-2) 0;
   border-radius: var(--radius-sm);
 }
 .wb-tool-word {

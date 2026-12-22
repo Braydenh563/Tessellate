@@ -96,18 +96,36 @@
   }
 }
 
-/* The Map chip (07-whiteboard-misc.css hides it under 600px, so the gap rule is for wider screens only). */
-@media (min-width: 600px) {
-  .wb-topbar #wb-map-chip:not([hidden]) {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-inline-start: var(--space-2);
+/* The count beside the board's name: a quiet fact, never squeezed, and the
+   first thing to go where the name needs the room. */
+#wb-board-count {
+  flex: none;
+  margin-inline-start: var(--space-1);
+}
+#wb-board-count:empty {
+  display: none;
+}
+/* Under 76rem the count goes, and the menus' carets with it: a bar of menu
+   names needs no arrows to say so, and the name keeps its last word. */
+@media (max-width: 76rem) {
+  #wb-board-count,
+  .wb-topbar .wb-menu-toggle:has(.wb-menu-label) .wb-menu-caret {
+    display: none;
   }
 }
-#wb-map-chip .ph-lead {
-  margin: 0;
+/* The name is what the bar is about: heavier than the menus beside it. */
+.wb-topbar .select-shell:has(#wb-board-select) > .select-opener {
+  font-weight: 600;
+}
+/* The panels' toggles keep the ink of the menus; Present is the one filled
+   button, so what a finished board is for is the first thing the bar says. */
+.wb-topbar :is(#wb-add-note, #wb-format-btn, #wb-back-to-boards) > .ph-lead {
+  color: inherit;
+}
+.wb-topbar button#wb-present-btn {
+  margin-inline-start: var(--space-2);
+  background: var(--button-ground);
+  color: var(--on-accent);
 }
 /* A closed sidebar ends with its last tab (L-whiteboard-124); open, the panel gives the height back. */
 .wb-sidebar:has(>.hidden) {
@@ -630,13 +648,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
     flex-shrink: 0;
   }
 }
-@media (max-width: 599.98px) {
-  /* The picker's closed face is the map's name alone here (data-face-narrow),
-     so it takes the chip's room: at 390 the name read "Min...". */
-  #wb-map-chip {
-    display: none;
-  }
-}
 /* The empty board's card (INBOX 566, the features audit 9.4): one line and
    the next step, no key list. Still click-through outside the card so an
    empty board can be drawn on with it up. The keys are the help sheet's. */
@@ -898,6 +909,151 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 #wb-rail-ink::-webkit-color-swatch {
   border: none;
   border-radius: 50%;
+}
+/* The first-time line on a tool, over the dock (whiteboard-hints.js). */
+.wb-tool-hint {
+  position: absolute;
+  z-index: var(--layer-raised);
+  width: max-content;
+  max-width: min(32rem, calc(100% - 1rem));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.wb-presenting .wb-tool-hint {
+  display: none;
+}
+/* A dock list whose tools have names (Connect, More tools): the board menus'
+   own row, icon, name and key, over the round tool button's fixed box. */
+.wb-tool-list {
+  flex-direction: column;
+}
+.wb-tool-list > .wb-menu-item {
+  justify-content: stretch;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 11rem;
+  height: var(--control-h-lg);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.wb-tool-list .wb-tool-word {
+  font-size: var(--text-sm);
+  text-align: start;
+}
+/* In a phone's sheet every list lies open, its tools tiles among the rest,
+   so the button that would open it goes. */
+.wb-tools-palette .wb-shape-picker > button,
+.wb-tools-palette .wb-tool-list kbd,
+.wb-tools-palette .wb-shape-menu-divider {
+  display: none;
+}
+.wb-tools-palette .wb-shape-picker,
+.wb-tools-palette .wb-shape-menu,
+.wb-tools-palette .wb-shape-menu-group {
+  display: contents;
+}
+.wb-tools-palette .wb-tool-list > .wb-menu-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: auto;
+  color: var(--muted);
+  font-weight: 600;
+}
+.wb-tools-palette .wb-tool-list .wb-tool-word {
+  font-size: var(--text-xs);
+  text-align: center;
+}
+/* One grid down the whole sheet: every section's tiles stand under the last
+   section's, from the same left edge, where each row was centred on itself
+   and no two lined up. */
+.wb-tools-palette .wb-tool-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.wb-tools-palette .wb-tool-section-label {
+  text-align: start;
+  color: var(--muted);
+}
+.wb-tools-palette .wb-tool-section-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  align-items: start;
+  gap: var(--space-2) var(--space-1);
+}
+.wb-tools-palette .wb-tool-section-row > .select-shell {
+  grid-column: 1 / -1;
+}
+.wb-tools-palette .wb-tool-section-row > #wb-rail-ink {
+  justify-self: center;
+}
+/* The map's two pickers sit in a row of tools, so they are drawn as tools:
+   no box of their own at rest, and only their picture where a dock with
+   every word would run past the board. */
+.wb-rail .wb-tool-section-row .select-opener:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (min-width: 600px) and (max-width: 76rem) {
+  .wb-rail .wb-tool-section-row > .select-shell {
+    min-width: 0;
+  }
+  .wb-rail .wb-tool-section-row > .select-shell .select-value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* A phone's bar: the tools a board is made with, 44px each, and More. */
+@media (max-width: 599.98px) {
+  #wb-tools-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: visible;
+  }
+  #wb-tools-panel > #wb-tool-group {
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+  }
+  #wb-tools-panel > #wb-tool-group .wb-tool-section {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section:not(:has([data-wb-quick])), .wb-tool-section-row > :not([data-wb-quick])) {
+    display: none;
+  }
+  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section-row, .wb-shape-picker) > button {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+  #wb-tools-panel .wb-shape-caret {
+    display: none;
+  }
+  /* An open list stands over the zoom cluster above the bar. */
+  #wb-tools-panel:has(.wb-shape-menu:not(.hidden)) {
+    z-index: var(--layer-bar);
+  }
+  /* Centred on the bar, not on its button: the grid is wider than the room
+     either side of it. */
+  #wb-tools-panel .wb-shape-picker {
+    position: static;
+  }
 }
 /* ==================== GRIPS AT A CONSTANT SIZE ON SCREEN ==================
    Measured on a real board: every handle on this canvas was 20px across at

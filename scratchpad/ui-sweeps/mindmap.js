@@ -90,10 +90,10 @@ function check(label, ok, detail) {
     notNote.inBoardsOnly, JSON.stringify(notNote));
 
   const chipVisible = await page.evaluate(() => {
-    const c = document.getElementById("wb-map-chip");
-    return Boolean(c && !c.hidden && c.getBoundingClientRect().width > 0);
+    const c = document.querySelector(".wb-topbar .select-shell .ph-tree-structure");
+    return Boolean(c && c.getBoundingClientRect().width > 0);
   });
-  check("the Map chip shows in the board top bar", chipVisible);
+  check("the map icon shows on the board picker", chipVisible);
   const layoutValue = await page.evaluate(() => {
     const s = document.getElementById("wb-map-layout");
     return s && !s.hidden ? s.value : null;
@@ -495,7 +495,7 @@ function check(label, ok, detail) {
   });
   await page.waitForTimeout(2500);
   const plainBoard = await page.evaluate(async () => {
-    const chip = document.getElementById("wb-map-chip");
+    const chip = document.querySelector(".wb-topbar .select-shell .ph-tree-structure");
     const picker = document.getElementById("wb-map-layout");
     const tidy = document.getElementById("wb-map-tidy");
     const before = document.querySelectorAll(".wb-object").length;
@@ -503,7 +503,7 @@ function check(label, ok, detail) {
     await new Promise((r) => setTimeout(r, 900));
     const box = document.querySelector(".wb-object-text");
     return {
-      chipHidden: chip.hidden, pickerHidden: picker.hidden, tidyHidden: tidy.hidden,
+      chipHidden: !chip, pickerHidden: picker.hidden, tidyHidden: tidy.hidden,
       isMap: window.wbIsMap(),
       edges: document.querySelectorAll(".wb-map-edges").length,
       mapNodes: document.querySelectorAll(".wb-map-node").length,

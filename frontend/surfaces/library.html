@@ -691,14 +691,9 @@
         <select id="wb-board-select" aria-label="Which board or map to show" title="Which board or map to show" class="ghost small">
           <option value="">Default board</option>
         </select>
-        <!-- The map controls (MINDMAP_PLAN.md §5 Phase 2). All three are
-  `hidden` until `wbSyncMapChrome` finds the open board is a map,
-  rather than disabled: a control that can never apply to an
-  ordinary whiteboard is not one worth reading past on every board.
-  The chip is `.dock-chip`, a fact beside the name (the Graph's
-  count wears it): it was `.library-chip.active`, the filter chip's
-  on state, which read as a toggle already pressed (INBOX 479). -->
-        <span id="wb-map-chip" class="dock-chip" hidden><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> Map</span>
+        <!-- How much is on it, a fact beside the name (`.dock-chip`, as the Graph's count): "topics" on a map, "items" on a
+  board, kept by `wbSyncBoardCount`. The kind is the icon on the picker, so the Map chip that stood here is gone. -->
+        <span id="wb-board-count" class="dock-chip"></span>
       </div>
       <div class="wb-topbar-right">
         <!-- Three grouped menus, Insert, View, Board, see whiteboard.js
@@ -1031,31 +1026,27 @@
           </div>
         </div>
         <span class="wb-topbar-divider" aria-hidden="true"></span>
-        <button id="wb-add-note" class="ghost small wb-panel-primary" title="Sidebar" aria-description="The sidebar: shapes, icons and frames, your notes, and the layers" aria-controls="wb-sidebar-panel"><i class="ph ph-shapes ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Sidebar</span></button>
+        <button id="wb-add-note" class="ghost small wb-panel-primary" title="Sidebar" aria-description="The sidebar: shapes, icons and frames, your notes, and the layers" aria-controls="wb-sidebar-panel"><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Sidebar</span></button>
         <button id="wb-format-btn" type="button" class="ghost small wb-panel-primary" aria-pressed="false" aria-controls="wb-format" title="Format panel (Ctrl+Shift+P)" aria-description="Format panel: style, text, arrange and data for what is selected (Ctrl+Shift+P)"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Format</span></button>
-        <button id="wb-present-btn" type="button" class="ghost small wb-panel-primary" title="Present full screen" aria-description="Present full screen: a frame or a branch at a time, arrow keys to move, Esc to leave"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Present</span></button>
+        <button id="wb-present-btn" type="button" class="small" title="Present full screen" aria-description="Present full screen: a frame or a branch at a time, arrow keys to move, Esc to leave"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Present</span></button>
       </div>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
       <div class="wb-tool-group" id="wb-tool-group" role="toolbar" aria-label="Whiteboard tools">
-      <!-- **Seven labelled sections, not forty-two loose icons.** This panel held 42 controls with one group and no labels: 882px of icons docked to the bottom,
-  592px docked to the side. It now uses the board panel's `.wb-panel-group` + `.wb-panel-group-label` pattern. The sections sit inside `#wb-tool-group`
-  on purpose: its click listener is delegated there, so every `[data-tool]` button works through the wrappers and the order could change with no JS change.
-  A label says what a group is, which the old `.header-divider` rules never could. -->
-      <!-- **Select and Hand are peers, and Select is home.** They were a Pan button plus a dropdown holding Select and Lasso, so the most-used switch on a board
-  did not look like one choice. Now three peers, one click each, opening in select, as in the whiteboards people already know. Panning never needed the button:
-  held space and the middle mouse button pan from any tool (`wbZoomFilter`), which is what makes select-by-default safe. -->
+      <!-- **One row, in the order a board is made** (design pass 2026-12-22): pick and pan, add a thing, draw over it, the seldom-used rest, take it back. The
+  dock had grown to 20 icons in seven sections, wrapped to two rows at 1024 with Undo and the ink orphaned on the second, and drew a line three ways side by
+  side. A tool with a kind is one button and a list (`.wb-shape-picker`: Shapes, Connect), and what a key or the selection strip also does is a named row
+  under More tools. The sections stay inside `#wb-tool-group`: its click listener is delegated there, so every `[data-tool]` works through the wrappers.
+  `data-wb-quick` marks the few a phone keeps on its bar; the sheet holds them all. -->
+      <!-- Select is home, one click each: held space and the middle mouse button pan from any tool (`wbZoomFilter`). -->
       <div class="wb-tool-section" role="group" aria-label="Select and move">
         <span class="wb-tool-section-label" title="Pick things up, or pan the board">Move</span>
         <div class="wb-tool-section-row">
-        <button class="ghost icon-button active" data-tool="select" title="Select (V)" aria-description="Select (V): click a card or sketch, Delete to remove it" aria-label="Select (V)">
+        <button data-wb-quick class="ghost icon-button active" data-tool="select" title="Select (V)" aria-description="Select (V): click a card or sketch, Delete to remove it" aria-label="Select (V)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7 17 2-7 7-2z"></path></svg>
         </button>
         <button class="ghost icon-button" data-tool="pan" title="Hand (H)" aria-description="Hand (H): drag to pan the board. Holding space, or the middle or right mouse button, pans from any tool" aria-label="Hand (H)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a1.5 1.5 0 0 0-3 0"></path><path d="M15 6V4.5a1.5 1.5 0 0 0-3 0V6"></path><path d="M12 6V5a1.5 1.5 0 0 0-3 0v7"></path><path d="M9 12V8.5a1.5 1.5 0 0 0-3 0V14a7 7 0 0 0 7 7h1a7 7 0 0 0 7-7v-3a1.5 1.5 0 0 0-3 0"></path></svg>
-        </button>
-        <button class="ghost icon-button" data-tool="lasso" title="Lasso select (K)" aria-description="Lasso select (K): draw a freeform loop around anything whose centre falls inside it" aria-label="Lasso select (K)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3C4 3 2 6 2 9c0 4 4 5 4 8 0 1.5-1 2-1 2"></path><path d="M8 3c5 0 8 2 8 6 0 3-2 4-5 4"></path><circle cx="5" cy="19.5" r="1.5"></circle></svg>
         </button>
         </div>
       </div>
@@ -1076,10 +1067,10 @@
       <div class="wb-tool-section" data-wb-surface="map" role="group" aria-label="Topics">
         <span class="wb-tool-section-label" title="Trunks and focus" aria-description="Start a new trunk, or read the map one branch at a time">Map</span>
         <div class="wb-tool-section-row">
-        <button id="wb-map-add-root" class="ghost icon-button" type="button" title="Add a top-level topic" aria-description="Add a top-level topic: a map can have several trunks" aria-label="Add a top-level topic">
+        <button data-wb-quick id="wb-map-add-root" class="ghost icon-button" type="button" title="Add a top-level topic" aria-description="Add a top-level topic: a map can have several trunks" aria-label="Add a top-level topic">
           <i class="ph ph-plus-square" aria-hidden="true"></i>
         </button>
-        <button id="wb-map-focus-here" class="ghost icon-button" type="button" title="Focus on this branch (F)" aria-label="Show this branch and its neighbours only (F)">
+        <button data-wb-quick id="wb-map-focus-here" class="ghost icon-button" type="button" title="Focus on this branch (F)" aria-label="Show this branch and its neighbours only (F)">
           <i class="ph ph-crosshair" aria-hidden="true"></i>
         </button>
         <button id="wb-map-add-sticker" class="ghost icon-button" type="button" title="Emoji and icons" aria-description="Emoji and icons: drag one onto a topic to make it the topic's icon, or press one to place it" aria-label="Emoji and icons">
@@ -1132,32 +1123,48 @@
   the layout because the two are read together. A topic's own line
   Shape in the strip still beats it. -->
         <select id="wb-map-link-style" class="ghost small" aria-label="How this map's lines are drawn" title="How this map's lines are drawn" hidden>
-          <option value="curve">Curved lines</option>
-          <option value="straight">Straight lines</option>
-          <option value="elbow">Elbow lines</option>
+          <option value="curve" data-icon="bezier-curve">Curved lines</option>
+          <option value="straight" data-icon="line-segment">Straight lines</option>
+          <option value="elbow" data-icon="steps">Elbow lines</option>
         </select>
-        <button id="wb-map-tidy" class="ghost icon-button" type="button" title="Lay every unpinned node out again" aria-label="Lay every unpinned node out again" hidden><i class="ph ph-broom" aria-hidden="true"></i></button>
+        <button data-wb-quick id="wb-map-tidy" class="ghost icon-button" type="button" title="Lay every unpinned node out again" aria-label="Lay every unpinned node out again" hidden><i class="ph ph-broom" aria-hidden="true"></i></button>
         </div>
       </div>
-      <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Draw">
-        <span class="wb-tool-section-label" title="Freehand, highlighter, eraser and fill">Draw</span>
+      <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Add">
+        <span class="wb-tool-section-label" title="Text and pictures">Add</span>
         <div class="wb-tool-section-row">
-        <button class="ghost icon-button" data-tool="draw" title="Pen (P)" aria-label="Pen (P)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+        <button data-wb-quick class="ghost icon-button" data-tool="sticky" title="Sticky note (N)" aria-description="Sticky note (N): click the canvas, or press Enter on it, to place one, or drag to draw it at a size" aria-label="Sticky note (N)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v10l-6 6H4z"></path><path d="M14 20v-6h6"></path></svg>
         </button>
-        <button class="ghost icon-button" data-tool="highlighter" title="Highlighter (M)" aria-label="Highlighter (M)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l6-6 4 4-6 6H9v-4z"></path><path d="M4 20l3.5-3.5"></path><path d="M13 5l4-4"></path></svg>
+        <button data-wb-quick class="ghost icon-button" data-tool="text" title="Text box (T)" aria-description="Text box (T): click the canvas, or press Enter on it, to place one, or drag to draw it at a size" aria-label="Text box (T)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line><line x1="9" y1="20" x2="15" y2="20"></line></svg>
         </button>
-        <button class="ghost icon-button" data-tool="eraser" title="Eraser (E)" aria-description="Eraser (E): drag over strokes and cards to remove them" aria-label="Eraser (E)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16C2.5 15.5 2.5 14.5 3 14L13 4C13.5 3.5 14.5 3.5 15 4L20 9C20.5 9.5 20.5 10.5 20 11L11 20"></path><path d="M17 14L7 14"></path></svg>
+        <button class="ghost icon-button" data-tool="frame" title="Frame (F)" aria-description="Frame (F): click the canvas, or press Enter on it, to place one, or drag to draw it around what it should hold" aria-label="Frame (F)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="3" x2="7" y2="21"></line><line x1="17" y1="3" x2="17" y2="21"></line><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>
         </button>
-        <button class="ghost icon-button" data-tool="bucket" title="Fill (B)" aria-description="Fill (B): click a shape to fill it with the stroke colour" aria-label="Fill (B)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.5 8.5a2 2 0 0 0 0 2.83l5.67 5.67a2 2 0 0 0 2.83 0L19 11z"></path><path d="M5 7l8 8"></path><path d="M22 17c0 1.66-1.34 3-3 3s-3-1.34-3-3c0-1.5 3-5 3-5s3 3.5 3 5z"></path></svg>
+        <button id="wb-add-image" class="ghost icon-button" type="button" data-wb-key="i" title="Upload an image onto the board (I)" aria-label="Upload an image onto the board (I)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
         </button>
+        <!-- The emoji and icon library on the dock (the owner, 2026-10-10: "I
+  thought you added draggable emojis and an emoji and icon
+  library?? Idk where it is or how to use it"): it was only Insert,
+  Emoji and icons…. Press one to place it mid-view, or drag it. -->
+        <button id="wb-add-sticker" class="ghost icon-button" type="button" title="Emoji and icons" aria-description="Emoji and icons: press one to place it, or drag it onto the board" aria-label="Emoji and icons">
+          <i class="ph ph-smiley-sticker" aria-hidden="true"></i>
+        </button>
+        <input type="file" id="wb-image-file-input" aria-label="Choose an image or PDF to place on the board" title="Place an image or PDF" accept="image/*,application/pdf" class="hidden" aria-hidden="true">
+        <!-- The picture that goes *in* a map topic (MINDMAP_PLAN.md §12.1
+  item 2's fourth), as against the one above, which goes on the
+  board as an object of its own. In the markup rather than built in
+  whiteboard.js, which is this app's own way with file inputs (the
+  board background's is here too): a file input needs an accessible
+  name and a hidden class whichever way it is made, and one written
+  here is one the id/handler lints can see. -->
+        <input type="file" id="wb-map-picture-input" aria-label="Choose a picture for this topic" title="Choose a picture for this topic" accept="image/*" class="hidden" aria-hidden="true">
         </div>
       </div>
-      <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Shapes">
-        <span class="wb-tool-section-label" title="Lines and boxes" aria-description="Lines, arrows and boxes, with their fill and stroke">Shapes</span>
+      <div class="wb-tool-section" role="group" aria-label="Shapes and links">
+        <span class="wb-tool-section-label" title="Lines, boxes and links">Shapes and links</span>
         <div class="wb-tool-section-row">
         <!-- The shape tools (line/arrow, the four boxes, and the more shapes) collapsed
   into one dropdown: asked for directly ("the tool bar is getting
@@ -1166,7 +1173,7 @@
   `e.target.closest("button[data-tool]")`) picks them up with no
   JS change; only the open/close and "which icon is showing" logic
   is new (wbInitShapeMenu). -->
-        <div class="wb-shape-picker" id="wb-shape-picker">
+        <div class="wb-shape-picker" id="wb-shape-picker" data-wb-surface="board" data-wb-quick>
           <button type="button" class="ghost icon-button" id="wb-shape-toggle" title="Shapes (L/A/R/O/G/D)" aria-haspopup="true" aria-expanded="false" aria-label="Shapes (L/A/R/O/G/D)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="wb-shape-toggle-icon"><line x1="5" y1="19" x2="19" y2="5"></line></svg>
             <svg class="wb-shape-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -1236,59 +1243,48 @@
             </div>
           </div>
         </div>
+        <!-- Connect: one button for the two link tools, showing the one last used. -->
+        <div class="wb-shape-picker" id="wb-connect-picker">
+          <button type="button" class="ghost icon-button" id="wb-connect-toggle" title="Connect two things (C)" aria-haspopup="true" aria-expanded="false" aria-label="Connect two things (C)">
+            <svg class="wb-shape-toggle-icon" id="wb-connect-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
+            <svg class="wb-shape-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="wb-shape-menu hidden" id="wb-connect-menu" role="menu" aria-label="Connect">
+            <div class="wb-shape-menu-group wb-tool-list">
+              <button type="button" class="wb-menu-item" data-tool="link-straight" title="Straight link (C)" aria-description="Straight link (C): drag from one card to another" aria-label="Straight link (C)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
+                <span class="wb-tool-word">Straight link</span><kbd>C</kbd>
+              </button>
+              <button type="button" class="wb-menu-item" data-tool="link-curved" title="Curved link (Shift+C)" aria-description="Curved link (Shift+C): drag from one card to another" aria-label="Curved link (Shift+C)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 Q4 4 20 4"></path><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
+                <span class="wb-tool-word">Curved link</span><kbd>Shift+C</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
         </div>
       </div>
-      <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Add">
-        <span class="wb-tool-section-label" title="Text and pictures">Add</span>
+      <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Draw">
+        <span class="wb-tool-section-label" title="Freehand, highlighter, eraser and ink">Draw</span>
         <div class="wb-tool-section-row">
-        <button class="ghost icon-button" data-tool="sticky" title="Sticky note (N)" aria-description="Sticky note (N): click the canvas, or press Enter on it, to place one, or drag to draw it at a size" aria-label="Sticky note (N)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v10l-6 6H4z"></path><path d="M14 20v-6h6"></path></svg>
+        <button data-wb-quick class="ghost icon-button" data-tool="draw" title="Pen (P)" aria-label="Pen (P)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
         </button>
-        <button class="ghost icon-button" data-tool="text" title="Text box (T)" aria-description="Text box (T): click the canvas, or press Enter on it, to place one, or drag to draw it at a size" aria-label="Text box (T)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line><line x1="9" y1="20" x2="15" y2="20"></line></svg>
+        <button class="ghost icon-button" data-tool="highlighter" title="Highlighter (M)" aria-label="Highlighter (M)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l6-6 4 4-6 6H9v-4z"></path><path d="M4 20l3.5-3.5"></path><path d="M13 5l4-4"></path></svg>
         </button>
-        <button class="ghost icon-button" data-tool="frame" title="Frame (F)" aria-description="Frame (F): click the canvas, or press Enter on it, to place one, or drag to draw it around what it should hold" aria-label="Frame (F)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="3" x2="7" y2="21"></line><line x1="17" y1="3" x2="17" y2="21"></line><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="17" x2="21" y2="17"></line></svg>
+        <button class="ghost icon-button" data-tool="eraser" title="Eraser (E)" aria-description="Eraser (E): drag over strokes and cards to remove them" aria-label="Eraser (E)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16C2.5 15.5 2.5 14.5 3 14L13 4C13.5 3.5 14.5 3.5 15 4L20 9C20.5 9.5 20.5 10.5 20 11L11 20"></path><path d="M17 14L7 14"></path></svg>
         </button>
-        <button id="wb-add-image" class="ghost icon-button" type="button" data-wb-key="i" title="Upload an image onto the board (I)" aria-label="Upload an image onto the board (I)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-        </button>
-        <!-- The emoji and icon library on the dock (the owner, 2026-10-10: "I
-  thought you added draggable emojis and an emoji and icon
-  library?? Idk where it is or how to use it"): it was only Insert,
-  Emoji and icons…. Press one to place it mid-view, or drag it. -->
-        <button id="wb-add-sticker" class="ghost icon-button" type="button" title="Emoji and icons" aria-description="Emoji and icons: press one to place it, or drag it onto the board" aria-label="Emoji and icons">
-          <i class="ph ph-smiley-sticker" aria-hidden="true"></i>
-        </button>
-        <input type="file" id="wb-image-file-input" aria-label="Choose an image or PDF to place on the board" title="Place an image or PDF" accept="image/*,application/pdf" class="hidden" aria-hidden="true">
-        <!-- The picture that goes *in* a map topic (MINDMAP_PLAN.md §12.1
-  item 2's fourth), as against the one above, which goes on the
-  board as an object of its own. In the markup rather than built in
-  whiteboard.js, which is this app's own way with file inputs (the
-  board background's is here too): a file input needs an accessible
-  name and a hidden class whichever way it is made, and one written
-  here is one the id/handler lints can see. -->
-        <input type="file" id="wb-map-picture-input" aria-label="Choose a picture for this topic" title="Choose a picture for this topic" accept="image/*" class="hidden" aria-hidden="true">
-        </div>
-      </div>
-      <div class="wb-tool-section" role="group" aria-label="Connect">
-        <span class="wb-tool-section-label" title="Join two things together">Connect</span>
-        <div class="wb-tool-section-row">
-        <button class="ghost icon-button" data-tool="link-straight" title="Straight link (C)" aria-description="Straight link (C): drag from one card to another" aria-label="Straight link (C)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"></line><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
-        </button>
-        <button class="ghost icon-button" data-tool="link-curved" title="Curved link (Shift+C)" aria-description="Curved link (Shift+C): drag from one card to another" aria-label="Curved link (Shift+C)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 Q4 4 20 4"></path><circle cx="4" cy="20" r="2.2"></circle><circle cx="20" cy="4" r="2.2"></circle></svg>
-        </button>
+          <!-- The ink swatch sits with the pens it colours (WHITEBOARD_PLAN.md decision 1): a real `<input type="color">`, the drawing colour outright. -->
+          <input type="color" id="wb-rail-ink" class="wb-color-picker wb-rail-ink" value="#3355ff"
+            aria-label="Ink colour" title="Ink colour" aria-description="Ink colour: what the pen, the shapes and the lines draw with">
         </div>
       </div>
       <div class="wb-tool-section" role="group" aria-label="Edit">
-        <span class="wb-tool-section-label" title="Undo, redo, delete">Edit</span>
+        <span class="wb-tool-section-label" title="Undo and redo">Edit</span>
         <div class="wb-tool-section-row">
-        <button class="ghost icon-button" data-tool="delete" title="Delete (X): click a stroke or card" aria-label="Delete (X)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-        </button>
-        <button id="wb-undo" class="ghost icon-button" title="Undo (Ctrl+Z)" disabled aria-label="Undo (Ctrl+Z)">
+        <button data-wb-quick id="wb-undo" class="ghost icon-button" title="Undo (Ctrl+Z)" disabled aria-label="Undo (Ctrl+Z)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
         </button>
         <button id="wb-redo" class="ghost icon-button" title="Redo (Ctrl+Y)" disabled aria-label="Redo (Ctrl+Y)">
@@ -1296,31 +1292,40 @@
         </button>
         </div>
       </div>
-      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1): the colour about to be drawn was only in the properties
-  drawer, so the rail showed a pen as active and not what it would draw. A real `<input type="color">` (the native picker is
-  the app's only one, and Chromium opens none for an input in a shut panel). It is the drawing colour outright and has no key of
-  its own. `data-wb-surface="board"`, like the pen: a map's colours belong to its own strip and rings. -->
-      <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Ink">
-        <span class="wb-tool-section-label" title="Ink colour" aria-description="The colour the pen, the shapes and the lines draw with">Ink</span>
+      <div class="wb-tool-section" role="group" aria-label="More tools">
+        <span class="wb-tool-section-label" title="Lasso, fill and delete">More</span>
         <div class="wb-tool-section-row">
-          <input type="color" id="wb-rail-ink" class="wb-color-picker wb-rail-ink" value="#3355ff"
-            aria-label="Ink colour" title="Ink colour" aria-description="Ink colour: what the pen, the shapes and the lines draw with">
+        <div class="wb-shape-picker" id="wb-more-picker">
+          <button type="button" class="ghost icon-button" id="wb-more-toggle" title="More tools" aria-haspopup="true" aria-expanded="false" aria-label="More tools">
+            <svg class="wb-shape-toggle-icon" id="wb-more-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg>
+          </button>
+          <div class="wb-shape-menu hidden" id="wb-more-menu" role="menu" aria-label="More tools">
+            <div class="wb-shape-menu-group wb-tool-list">
+              <button type="button" class="wb-menu-item" data-tool="lasso" title="Lasso select (K)" aria-description="Lasso select (K): draw a freeform loop around anything whose centre falls inside it" aria-label="Lasso select (K)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3C4 3 2 6 2 9c0 4 4 5 4 8 0 1.5-1 2-1 2"></path><path d="M8 3c5 0 8 2 8 6 0 3-2 4-5 4"></path><circle cx="5" cy="19.5" r="1.5"></circle></svg>
+                <span class="wb-tool-word">Lasso select</span><kbd>K</kbd>
+              </button>
+              <button type="button" class="wb-menu-item" data-tool="bucket" data-wb-surface="board" title="Fill (B)" aria-description="Fill (B): click a shape to fill it with the stroke colour" aria-label="Fill (B)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.5 8.5a2 2 0 0 0 0 2.83l5.67 5.67a2 2 0 0 0 2.83 0L19 11z"></path><path d="M5 7l8 8"></path><path d="M22 17c0 1.66-1.34 3-3 3s-3-1.34-3-3c0-1.5 3-5 3-5s3 3.5 3 5z"></path></svg>
+                <span class="wb-tool-word">Fill</span><kbd>B</kbd>
+              </button>
+              <button type="button" class="wb-menu-item" data-tool="delete" title="Delete (X): click a stroke or card" aria-label="Delete (X)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                <span class="wb-tool-word">Delete</span><kbd>X</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
         </div>
       </div>
       </div>
-      <!-- **The whole rail behind one button below 600** (Phase 11 item 7,
-  "creation tools in a sheet"). Measured at 390x844 before it: the
-  rail is a 364x56 band under a 364x604 canvas holding 835px of tools
-  scrolled through a 358px window, so 16 of its 31 buttons were on
-  screen and the Shapes section showed one of its seven. The sheet is
-  `openSheet`, and what it holds is `#wb-tool-group` itself, moved in
-  and put back on close: the delegated `[data-tool]` listener, every
-  section label and every key is the one that was already there.
-  Hidden above 600, where the rail is the rail. -->
+      <!-- **The rest of the rail, below 600** (Phase 11 item 7, "creation tools in a sheet"): the bar keeps the `data-wb-quick`
+  tools, and this opens the sheet holding `#wb-tool-group` itself, moved in and put back on close, so the delegated
+  `[data-tool]` listener, every section label and every key is the one that was already there. Hidden above 600. -->
       <button type="button" id="wb-tools-opener" class="ghost small wb-tools-opener"
-        title="Tools" aria-haspopup="dialog" aria-expanded="false">
+        title="All tools" aria-haspopup="dialog" aria-expanded="false">
         <i class="ph ph-toolbox ph-lead" aria-hidden="true"></i>
-        <span id="wb-tools-opener-label">Tools</span>
+        <span id="wb-tools-opener-label">More</span>
       </button>
     </div>
 
@@ -1378,6 +1383,9 @@
   level, Zoom in, Fit, Full screen, the same as the graph's strip. -->
       <button id="wb-fullscreen" class="ghost small icon-only" title="Full screen (Esc to leave)" aria-label="Full screen"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
     </div>
+
+    <!-- One line on the tool just picked, the first time it is picked (whiteboard-hints.js). -->
+    <p id="wb-tool-hint" class="wb-tool-hint hidden" role="status"></p>
 
     <!-- The context bar (WHITEBOARD_PLAN.md decision 2): one surface in place of the floating selection bar and the
   properties drawer, built from `WB_CONTEXT_CONTROLS` (kind to controls) so a new kind adds a row, not a panel.

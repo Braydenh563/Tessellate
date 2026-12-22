@@ -37,21 +37,6 @@ function makeMenuItem(label, title, run) {
 // rather than trusting a one-time build.
 const SELECT_ENHANCED = "data-enhanced-select";
 
-//: **A row may draw a shorter face on a phone** (`data-face-narrow`, blind test
-//: 1031: the boards picker read "Min..." at 390 because every row opens with
-//: its kind and ends with its count). The menu still lists the whole row; only
-//: the closed button changes, and it follows the window across the breakpoint.
-const NARROW_FACE = window.matchMedia("(max-width: 599.98px)");
-const narrowFaceWatched = new WeakSet();
-function selectFaceText(option, resync) {
-  const short = option.dataset.faceNarrow;
-  if (short && !narrowFaceWatched.has(resync)) {
-    narrowFaceWatched.add(resync);
-    NARROW_FACE.addEventListener("change", resync);
-  }
-  return short && NARROW_FACE.matches ? short : option.textContent.trim();
-}
-
 //: Its opener's arrow keys do nothing as a row of an open menu (Notes, Sort and view): the menu's arrows walk
 //: past it (navigation.js), and opening here too left its list up, orphaned, once Escape closed the menu (L-world-class-875).
 function enhanceSelect(select) {
@@ -160,14 +145,10 @@ function enhanceSelect(select) {
   let faceGlyph = null; // the chosen option's picture, if it names one
   const syncValue = () => {
     const chosen = select.options[select.selectedIndex];
-    valueText.textContent = chosen ? selectFaceText(chosen, syncValue) : "";
+    valueText.textContent = chosen ? chosen.textContent.trim() : "";
     faceGlyph?.remove();
     faceGlyph = optionGlyph(chosen);
     if (faceGlyph) opener.insertBefore(faceGlyph, valueText);
-    //: A face cut down for a phone keeps the whole row in the tooltip.
-    opener.title = chosen?.dataset.faceNarrow && NARROW_FACE.matches
-      ? chosen.textContent.trim()
-      : select.title || label;
     //: **The name contains what is written on the button** (WCAG 2.5.3, Label
     //: in Name; axe `label-content-name-mismatch`, 22 findings in 2026-10-10's
     //: sweep, every sort and model picker). "Sort notes" was the whole name

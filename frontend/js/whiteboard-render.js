@@ -432,18 +432,28 @@ async function initWhiteboard() {
     boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
-  // The six shape tools folded into the toolbar's own dropdown: asked for
-  // directly ("the tool bar is getting quite long"). Kept as one list so
-  // the toggle button's own icon/active-state and the arrow-style control's
-  // relevance can both key off it without drifting apart.
-  const WB_SHAPE_TOOLS = new Set(["line", "arrow", "rect", "circle", "triangle", "diamond", ...Object.keys(WB_MORE_SHAPES)]);
-  let lastShapeTool = null; // what a plain click on the toggle selects; null until one is picked (L-whiteboard-1586)
-  const shapeToggle = document.getElementById("wb-shape-toggle");
-  const shapeToggleIcon = document.getElementById("wb-shape-toggle-icon");
-  const shapeMenu = document.getElementById("wb-shape-menu");
+  //: The dock's three folded lists (Shapes, Connect, More tools): the button that stands for each, its icon, and the
+  //: tools its list holds, read from the markup so a tool added there needs no second edit. `last` is what a plain press
+  //: picks: nothing until a shape is picked (L-whiteboard-1586), the link its button already draws, and never a tool for
+  //: More, whose press always opens the list.
+  const toolFolds = ["shape", "connect", "more"].map((name) => {
+    const menu = document.getElementById(`wb-${name}-menu`);
+    const icon = document.getElementById(`wb-${name}-toggle-icon`);
+    const tools = new Set([...(menu?.querySelectorAll("button[data-tool]") || [])].map((b) => b.dataset.tool));
+    return { name, menu, icon, tools, toggle: document.getElementById(`wb-${name}-toggle`), rest: icon?.innerHTML, last: name === "connect" ? "link-straight" : null };
+  }).filter((fold) => fold.menu && fold.toggle);
 
-  // The selection tools were a dropdown; they are three peer buttons now
-  // (see index.html) so there is no toggle left to keep in sync.
+  //: A fold's button shows the tool of its list that is in hand and reads as on, as any tool does. Shapes and Connect keep
+  //: the last one drawn; More goes back to its three dots.
+  function showToolFold(fold, tool) {
+    wbCloseDockedMenu(fold.menu, fold.toggle);
+    const on = fold.tools.has(tool);
+    fold.toggle.classList.toggle("active", on);
+    if (on && fold.name !== "more") fold.last = tool;
+    const chosen = on && fold.menu.querySelector(`button[data-tool="${tool}"] svg`);
+    if (chosen) fold.icon.innerHTML = chosen.innerHTML;
+    else if (fold.name === "more") fold.icon.innerHTML = fold.rest;
+  }
 
   // The one place a tool switch happens, so the toolbar click and the
   // keyboard shortcuts below can never drift out of sync with each other.
@@ -470,23 +480,12 @@ async function initWhiteboard() {
   //: its own tool (L-whiteboard-61): a stroke or a drag still going on is left alone (an embed's
   //: reload swaps boards for its draw, mid-stroke included), and no first-use hint is shown.
   function showWbTool(tool) {
+    //: Closed first: an open list in the side dock hangs off <body>, outside the group the next line marks.
+    for (const fold of toolFolds) showToolFold(fold, tool);
     if (toolGroup) {
       //: The active tool is a state, not only a colour (L-whiteboard-92).
       toolGroup.querySelectorAll("button[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.classList.toggle("active", b.dataset.tool === tool))));
     }
-    // The toggle shows whichever shape is actually active (and reads as
-    // "on" the same way any other tool button does) instead of a fixed
-    // icon: picking "circle" from the menu should look exactly like
-    // picking "circle" used to when it was its own top-level button.
-    if (shapeToggle && WB_SHAPE_TOOLS.has(tool)) {
-      lastShapeTool = tool;
-      const chosen = shapeMenu?.querySelector(`button[data-tool="${tool}"] svg`);
-      if (chosen && shapeToggleIcon) shapeToggleIcon.innerHTML = chosen.innerHTML;
-      shapeToggle.classList.add("active");
-    } else if (shapeToggle) {
-      shapeToggle.classList.remove("active");
-    }
-    if (shapeMenu && shapeToggle) wbCloseDockedMenu(shapeMenu, shapeToggle);
     wbRefreshArrowStyleControlRef?.();
     wbToolsOpenerSync.fn?.();
     updateWbCursor();
@@ -514,7 +513,9 @@ async function initWhiteboard() {
   //: Tools sheet and docked menus (whiteboard-toolsheet.js): it shares only the names passed and returned here.
   const { wbCloseDockedMenu, wbWireToggleGestures } = wbInitToolsSheet({ toolGroup, wbToolsOpenerSync, selectWbTool });
 
-  wbWireToggleGestures(shapeToggle, shapeMenu, () => lastShapeTool);
+  //: A press picks what the button shows; with that tool already in hand it opens the list, so a finger (no caret on a
+  //: phone's bar) reaches the other kinds too.
+  for (const fold of toolFolds) wbWireToggleGestures(fold.toggle, fold.menu, () => (fold.tools.has(window.currentTool) ? null : fold.last));
 
   //: Board menus and keyboard shortcuts (whiteboard-menus.js): it shares only the names passed and returned here.
   wbInitMenus({ updateWbCursor, undoBtn, selectWbTool });

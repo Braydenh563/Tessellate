@@ -541,10 +541,8 @@ function wbSyncMapChrome() {
       menu.style.maxHeight = "";
     }
   }
-  const chip = document.getElementById("wb-map-chip");
   const picker = document.getElementById("wb-map-layout");
   const tidy = document.getElementById("wb-map-tidy");
-  if (chip) chip.hidden = !isMap;
   if (tidy) tidy.hidden = !isMap;
   if (picker) {
     picker.hidden = !isMap;

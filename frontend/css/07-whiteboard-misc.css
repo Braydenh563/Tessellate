@@ -6613,6 +6613,7 @@ body.library-media-selecting
   background: transparent;
 }
 .wb-menu-item kbd,
+.wb-ctx-menu .menu-item > kbd,
 .wb-help-row-keys kbd {
   font-family: var(--mono, ui-monospace, monospace);
   font-size: var(--text-xs);
@@ -6658,20 +6659,6 @@ body.library-media-selecting
     max-width: 14rem;
     min-width: 6rem;
     flex: 0 1 auto;
-  }
-}
-@media (max-width: 76rem) {
-  /* Visually hidden, not display:none: the word stays the button's accessible
-     name (dog3 item 21: it was the tooltip's description, 'Undo, select,
-     duplicate, delete', for Edit). */
-  .wb-topbar #wb-add-note .wb-menu-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 /* Narrow boards: the menus keep their carets and the Library its icon;

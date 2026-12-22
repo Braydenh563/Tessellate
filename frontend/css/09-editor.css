@@ -1572,17 +1572,11 @@ sheet-host[hidden] {
 }
 
 /* --- Phase 11 item 7: the whiteboard and the mind map on a phone -----------
-   Measured at 390x844 on a fresh board before any of this: the tool rail is a
-   364x56 band under a 364x604 canvas, and inside it 835px of tools scroll
-   through a 358px window, so 16 of its 31 buttons are on screen and the
-   Shapes section shows one of its seven. The top bar above is 88px of two
-   rows holding eleven controls, every one of them 36px tall against this
-   band's 44px floor.
-   The rail becomes one button (`#wb-tools-opener`, whose label is the tool
-   in hand) opening the sheet that `wbOpenToolsSheet` fills with the rail's
-   own `#wb-tool-group`. Nothing is removed and nothing is rebuilt: the group
-   goes into the sheet and comes back, which is why a tool added to the rail
-   needs no second edit here. */
+   835px of tools scrolled through a 358px window at 390. The bar keeps the
+   `data-wb-quick` tools (board-lazy.css) and `#wb-tools-opener` opens the
+   sheet that `wbOpenToolsSheet` fills with the rail's own `#wb-tool-group`:
+   it goes in and comes back, so a tool added to the rail needs no second
+   edit here. */
 /* By id: the opener is also `.ghost.small`, whose `display: inline-flex`
    comes later in the cascade and won, so above 600 the phone's opener sat
    under the full rail as a second row ("Select (V)"), measured at 947x608
@@ -1592,9 +1586,6 @@ sheet-host[hidden] {
 }
 
 @media (max-width: 599.98px) {
-  #wb-tools-panel > #wb-tool-group {
-    display: none;
-  }
   #wb-dock-toggle {
     display: none;
   }
