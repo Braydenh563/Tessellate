@@ -222,6 +222,7 @@ def _starts_sealed(session: Session, body) -> tuple[bool, bool]:
         return True, False
     sources = (session.get(Entry, i) for i in (body.from_note_id, body.parent_id) if i is not None)
     derived = any(source is not None and source.is_private for source in sources) or private_files.is_private_source(session, body.from_file)
+    derived = derived or (body.from_note_id or 0) < 0  # private words whose note cannot be named (a shut space's)
     try:
         ask = private_space.starts_private(True if derived else body.private)
     except private_space.VaultLocked as locked:

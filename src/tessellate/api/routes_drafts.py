@@ -21,7 +21,6 @@ from sqlalchemy.orm import Session
 from tessellate.ai import composer_mermaid, diagram_ask, drafter, no_model_text, writing_guides
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, deps
-from tessellate.entry import private_words
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import promises as promise_rows
 
@@ -98,12 +97,6 @@ def _with_diagram(body: ComposeBody, result: dict) -> dict:
         return {**result, "diagram": "", "diagram_error": result["message"]}
     source, why = composer_mermaid.source_of(result.get("draft") or "")
     return {**result, "diagram": source, "diagram_error": why}
-
-
-@router.get("/private-words")
-def private_note_words(session: Session = Depends(deps.get_session)) -> list[dict]:
-    """For a desk draft the browser stored without saying which note it came from."""
-    return private_words.private_words(session)
 
 
 @router.post("/compose")

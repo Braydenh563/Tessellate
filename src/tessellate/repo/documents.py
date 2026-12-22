@@ -72,7 +72,8 @@ def get_any(session: Session, document_id: int) -> Document:
 def create(session: Session, *, title: str, content: str, file_type: str, from_note_id: int | None = None) -> Document:
     """A new document with its id; the route logs and commits. Refused when words are expanded from a private note."""
     source = session.get(Entry, from_note_id) if from_note_id is not None else None
-    if source is not None and source.is_private and content.strip():
+    private = (from_note_id or 0) < 0 or (source is not None and source.is_private)  # below 0: a note that cannot be named
+    if private and content.strip():
         raise Invalid("A private note's words stay in the note: make it public to expand it.")
     document = Document(title=title, content=content, file_type=file_type)
     session.add(document)

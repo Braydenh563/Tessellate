@@ -35,7 +35,7 @@ from tessellate.core import crypto, spacelock, vault
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Document, Entry, impersonate_workspace
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import private_space
+from tessellate.entry import private_space, private_words
 
 router = APIRouter(prefix="/kept-words", tags=["kept-words"])
 
@@ -95,7 +95,12 @@ def _in_private_space(session: Session, key: str) -> bool:
 
 
 @router.put("")
-def keep(body: KeptWordsIn, session: Session = Depends(get_session), config: ConfigManager = Depends(get_config)) -> dict:
+def keep(
+    body: KeptWordsIn,
+    session: Session = Depends(get_session),
+    config: ConfigManager = Depends(get_config),
+    x_auth_token: str | None = Header(default=None),
+) -> dict:
     """Seal the typed fields, or hold a private draft. 409 when there is no key to seal
     with (sign-in off: nothing is private then, and the page keeps the words where they are)."""
     dek = vault.key()
@@ -105,14 +110,31 @@ def keep(body: KeptWordsIn, session: Session = Depends(get_session), config: Con
         now = _load(config, dek)
         fields = now["fields"] if body.fields is None else {k[:80]: v for k, v in body.fields.items() if v}
         held = now["held"]
+        desk = None
         for key, text in body.held.items():
+            if key.startswith("desk:") and text:
+                desk = _hold_desk(session, held, key, text, x_auth_token)
+                continue
             held.pop(key[:80], None)
             if text:
                 held[key[:80]] = {"text": text, "space": _in_private_space(session, key)}
         _refuse_over(list(fields.values()))
         _refuse_over([one["text"] for one in held.values()])
         _store(config, dek, fields, held)
-    return {"kept": len(fields)}
+    return {"kept": len(fields), **({"desk": desk} if desk else {})}
+
+
+def _hold_desk(session: Session, held: dict, asked: str, text: str, token: str | None) -> dict:
+    """The writing desk's draft, held as "desk:draft". "desk:check" is held only when private words are found in it.
+    One belonging to a private space that is shut is never written over."""
+    said = private_words.source_of(session, text)
+    private = said is not None or asked == "desk:draft"
+    old = held.get("desk:draft")
+    kept = private and not (old and old["space"] and not spacelock.opened(token))
+    space = bool(said and said["space"]) or bool(old and old["space"] and said is None)
+    if kept:
+        held["desk:draft"] = {"text": text, "space": space}
+    return {"private": private, "held": kept, "id": said and said["id"], "space": bool(said and said["space"])}
 
 
 @router.get("")
