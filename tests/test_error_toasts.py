@@ -298,7 +298,9 @@ FAULTS = {
     },
     'statistics.js': {
         'voiceLine("failed", "open that")': 'opening what a chart point or tile counts failed',
-        'voiceLine("failed", "change the range")': 'the growth chart request for a new range failed',
+        'voiceLine("failed", "read the rest")': 'the next fifty rows of a counted list failed to load',
+    },
+    'statistics-ask.js': {
         'voiceLine("failed", "answer that")': 'the Statistics Ask request failed',
     },
     'skills.js': {

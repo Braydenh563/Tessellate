@@ -20,7 +20,7 @@ from tessellate.ai import (
     tools,
 )
 from tessellate.core import clock, deps
-from tessellate.core.config import user_now
+from tessellate.core.config import user_now, week_first_day
 from tessellate.entry import manager, private_space
 from tessellate.search import search_manager
 from tessellate.repo import memberships
@@ -122,6 +122,16 @@ def _runs(session: Session, question: str):
     return StatAnswer("runs", said) if said else None
 
 
+def _counted(session: Session, question: str):
+    """**A count, read as the Statistics page's ask box reads it** (`ai/stats_say.reply`), so the two give one number
+    (owner, 2026-12-22). Only where the question asks for a number: one that asks to see things is still answered
+    with the things."""
+    from tessellate.ai import composer_lists, stats_say
+
+    config = deps.get_config()
+    return stats_say.for_chat(question, session, user_now(config), week_first_day(config), by_name=bool(composer_lists.counted_things(question)))
+
+
 def _activity(session: Session, question: str):
     """**What the person did in a window, every kind** (owner-1026b K20):
     notes, documents, boards, maps and reminders made, edited, binned or
@@ -146,7 +156,7 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
     #: is never read as a question about what was done.
     if detected == intent.SMALLTALK and _social_line(question):
         return detected, None
-    stats = (_runs(session, question) or _activity(session, question)) if as_of is None and not attached else None
+    stats = (_runs(session, question) or _counted(session, question) or _activity(session, question)) if as_of is None and not attached else None
     if stats is not None:
         return intent.NOTES, stats
     stats = notebook_stats.answer_chat(question, session, as_of, user_now(deps.get_config())) if detected == intent.NOTES else None

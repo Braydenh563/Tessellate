@@ -29,8 +29,8 @@ def test_the_review_and_the_count_read_one_week(client, session, monkeypatch):
     happened = _chat(client, "what happened this week")["text"]
     #: Read aloud: "This week (7 to 12 December) you made four notes: ..."
     assert happened.startswith("This week (7 to 12 December) you made four notes"), happened
-    #: Read aloud: "You have written 4 notes this week."
-    assert _chat(client, "how many notes did I write this week")["text"] == "You have written 4 notes this week."
+    #: Read aloud: "You wrote 4 notes this week.", the Statistics page's own sentence since 2026-12-22.
+    assert _chat(client, "how many notes did I write this week")["text"] == "You wrote 4 notes this week."
 
 
 def test_the_days_ahead_from_a_saturday_are_not_called_this_week(client, session, monkeypatch):

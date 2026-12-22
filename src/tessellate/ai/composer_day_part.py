@@ -9,9 +9,8 @@ from __future__ import annotations
 from datetime import datetime, time
 
 from tessellate.ai import realise, recognise
+from tessellate.core.calendar_words import DAY_PARTS
 
-#: First and last minute of each part; an evening overlaps the end of the afternoon, as people say it.
-_HOURS = {"morning": (0, 12 * 60 - 1), "afternoon": (12 * 60, 18 * 60 - 1), "evening": (17 * 60, 24 * 60 - 1), "night": (18 * 60, 24 * 60 - 1)}
 
 
 def _minute(ev, now: datetime) -> int | None:  # noqa: ANN001
@@ -28,7 +27,7 @@ UNTIMED = 24 * 60
 
 def split(found: list, part: str, now: datetime) -> tuple[list, list, list]:
     """The day's items in the part asked, those with no time, and the rest."""
-    first, last = _HOURS[part]
+    first, last = DAY_PARTS[part]
     inside, untimed, rest = [], [], []
     for ev in found:
         at = _minute(ev, now)

@@ -612,18 +612,11 @@ DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
 
 // --- activity heatmap (a year of capture activity, GitHub-style) ------------
 
-async function renderHeatmapWidget(body) {
-  const data = await apiJson("/insights/heatmap").catch(() => null);
-  if (!data) {
-    body.textContent = "Couldn't load your activity.";
-    body.classList.add("muted");
-    return;
-  }
-  if (!data.total) {
-    dashEmpty(body, "Save some notes and your activity shows up here.", { label: "ph:plus New note", run: "capture" });
-    return;
-  }
-
+//: The days grid and its key, for the dashboard's year and the Statistics page's stretch: each
+//: cell holds its day's place in `counts` as `data-i`.
+renderHeatmapWidget.grid = function heatGrid(counts, first, label) {
+  const start = new Date(`${first}T00:00:00`);
+  const busiest = Math.max(...counts);
   const grid = document.createElement("div");
   grid.className = "heatmap";
   //: `overflow-x: auto` makes this a scroll container, and Chromium gives
@@ -639,57 +632,37 @@ async function renderHeatmapWidget(body) {
   //: in one sentence. This is a graphic drawn out of divs, so it announces
   //: as one, and the tab stop Chromium gives it still scrolls with arrows.
   grid.setAttribute("role", "img");
-  grid.setAttribute("aria-label", `Activity over the last year, ${nounCount(data.total, "note")}`);
+  grid.setAttribute("aria-label", label);
   //: axe `scrollable-region-focusable` (serious): the grid scrolls sideways
   //: and nothing in it takes focus. An explicit stop, with a ring below
   //: (`.heatmap:focus-visible`), so the arrow keys reach the older weeks.
   grid.tabIndex = 0;
-  body.appendChild(grid);
-
-  //: **Full size, full year, scrolled rather than shrunk.** The first
-  //: version of this widget shrank its cells to fit whatever width the
-  //: widget had (reported "the heatmap on the dashboard is a little
-  //: small" at 2.7px cells), and the fix after that kept the cells at
-  //: their real size by showing fewer weeks instead, so nothing ever
-  //: scrolled. Reported again, 2026-09-09: "the whole thing fits into the
-  //: small not wide dashboard, it looked better bigger and scrolled to the
-  //: right" -- a year read a glance at a time is still the point, but the
-  //: owner's own preference is the wider, scrollable shape over the
-  //: cropped one, so this reverses the second fix and keeps the first: the
-  //: whole year at `--heat-cell-max` (03-dashboard-widgets.css sets the
-  //: grid's own columns to that width now, rather than a `1fr` this
-  //: function used to divide up), the grid scrolls horizontally
-  //: (`.heatmap`'s `overflow-x: auto`), and it opens scrolled to today
-  //: (below) rather than to the oldest day, so the crop this replaces is
-  //: not missed on first paint.
-  function paint() {
-    const counts = data.counts;
-    const start = new Date(`${data.start}T00:00:00`);
-    // Pad so each column is a whole week starting on Sunday, and the last one is whole too.
-    const lead = start.getDay();
-    const cells = [];
-    for (let i = 0; i < Math.ceil((lead + counts.length) / 7) * 7; i++) {
-      const cell = document.createElement("span");
-      const index = i - lead;
-      if (index < 0 || index >= counts.length) cell.className = "heat-cell heat-blank";
-      else {
-        const count = counts[index];
-        // Five buckets, scaled against the busiest day so quiet notebooks still show contrast.
-        cell.className = `heat-cell heat-${count === 0 ? 0 : Math.min(4, Math.ceil((count / data.busiest) * 4))}`;
-        const day = new Date(start);
-        day.setDate(day.getDate() + index);
-        cell.title = `${day.toLocaleDateString()}, ${nounCount(count, "note")}`;
-      }
-      cells.push(cell);
+  //: **Full size, scrolled rather than shrunk** (2026-09-09: "it looked better bigger and scrolled to the
+  //: right"): cells at `--heat-cell-max` in 03-dashboard-widgets.css, the whole stretch, opened at its end.
+  // Pad so each column is a whole week starting on Sunday, and the last one is whole too.
+  const lead = start.getDay();
+  const cells = [];
+  for (let i = 0; i < Math.ceil((lead + counts.length) / 7) * 7; i++) {
+    const cell = document.createElement("span");
+    const index = i - lead;
+    if (index < 0 || index >= counts.length) cell.className = "heat-cell heat-blank";
+    else {
+      const count = counts[index];
+      // Five buckets, scaled against the busiest day so quiet notebooks still show contrast.
+      cell.className = `heat-cell heat-${count === 0 ? 0 : Math.min(4, Math.ceil((count / busiest) * 4))}`;
+      const day = new Date(start);
+      day.setDate(day.getDate() + index);
+      cell.dataset.i = index;
+      cell.title = `${day.toLocaleDateString()}, ${nounCount(count, "note")}`;
     }
-    //: **Opens at today by CSS alone** (INBOX 1578, then 1741). The grid is `direction: rtl`, so a
-    //: scroll box starts at its right edge, and its columns run right to left: the weeks are
-    //: appended newest first, which draws them oldest to newest, left to right. The end was read
-    //: from the last cell's rect (a layout read of 13k nodes, 70ms at 4x) and re-taken on every
-    //: refit; nothing reads it now, and a reader who scrolls away is simply left there.
-    for (let w = cells.length - 7; w >= 0; w -= 7) grid.append(...cells.slice(w, w + 7));
+    cells.push(cell);
   }
-  paint();
+  //: **Opens at today by CSS alone** (INBOX 1578, then 1741). The grid is `direction: rtl`, so a
+  //: scroll box starts at its right edge, and its columns run right to left: the weeks are
+  //: appended newest first, which draws them oldest to newest, left to right. The end was read
+  //: from the last cell's rect (a layout read of 13k nodes, 70ms at 4x) and re-taken on every
+  //: refit; nothing reads it now, and a reader who scrolls away is simply left there.
+  for (let w = cells.length - 7; w >= 0; w -= 7) grid.append(...cells.slice(w, w + 7));
 
   const legend = document.createElement("div");
   legend.className = "heat-legend muted";
@@ -704,7 +677,23 @@ async function renderHeatmapWidget(body) {
   const more = document.createElement("span");
   more.textContent = "More";
   legend.appendChild(more);
-  body.appendChild(legend);
+  return [grid, legend];
+};
+
+async function renderHeatmapWidget(body) {
+  const data = await apiJson("/insights/heatmap").catch(() => null);
+  if (!data) {
+    body.textContent = "Couldn't load your activity.";
+    body.classList.add("muted");
+    return;
+  }
+  if (!data.total) {
+    dashEmpty(body, "Save some notes and your activity shows up here.", { label: "ph:plus New note", run: "capture" });
+    return;
+  }
+
+  const [grid, legend] = renderHeatmapWidget.grid(data.counts, data.start, `Activity over the last year, ${nounCount(data.total, "note")}`);
+  body.append(grid, legend);
 
   const summary = document.createElement("p");
   summary.className = "muted";

@@ -79,6 +79,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Animated background: seven of the screensaver's places are backgrounds too (Lake, Night hill, Deep water, Folding tiles, Paper hills, Watercolour, Pale tiles), shown only as strongly as leaves the words readable.
 - Screensaver: any scene can be started for once, from the palette, a right-click on Lock, or by asking ("start the lake screensaver"); "shuffle the screensavers" and "hide the logo on the screensaver" are understood.
 - Screensaver: dimmed, the time is at least 6 to 1 against every scene, at a third of the screen's light.
+- Statistics: one period (week, month, year, all time or your own dates) that every figure and chart follows, each with its change against the stretch before.
+- Statistics: every figure, bar and column opens the things it counts, and the list holds the number shown.
+- Statistics: sections for writing, subjects, links, tasks and reminders, files, storage and the app itself; hide or move them, copy a figure, save the page as CSV or a picture.
+- Statistics: a chart is drawn only where there is a shape to see, and an empty section stays away.
+- Ask your statistics: reads far more questions (periods, comparisons, misspellings, "and last month?"), charts several numbers, offers next questions it can answer, and says what it can count when it cannot answer.
+- Ask your statistics: a short thread with Clear, the up arrow for your last question, and Continue in Chat.
+- Chat and Statistics give the same number for the same question, with or without a model.
+- Ask your statistics: "June or July" and "mornings or evenings" name the one with more, "why did I write so little this week" says what the week was made of, and "when is my next reminder" says which and when.
+- Ask your statistics: a person is counted in every note that mentions them, by that name or not, as the page counts them; the next questions offered read as English.
+- Statistics ask box: "seeds or lisbon", "seeds than lisbon" and "tell me about June" are read; "about seeds" is the tag where no note says the word.
+- Statistics: "how many notes have a tag" counts them, and open tasks include a document's boxes and a goal's steps, as Chat's list does.
+- Statistics ask box and Chat: "how many notes have photos" (or files, reminders, open tasks) counts those notes; days between two dates and "which do you mean" are no longer taken for counts.
+- Chat: a draft or a blank note is in none of its counts, as everywhere else.
+- Statistics: your own dates end today, so "1 june" typed there is the last one, and dates given the wrong way round are put right.
+- Statistics: on the Dashboard's own menu and in the phone's More; Back returns to the place on the page you left.
+- Fixed: on a phone a tap on a chart's column did nothing, and Escape did not leave a list on the Statistics page.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

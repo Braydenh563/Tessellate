@@ -76,6 +76,11 @@
           close();
           openHelpChat();
         }));
+        //: The Statistics page, whose other doors are on dashboard cards a person may not have.
+        list.appendChild(sheetRow("ph ph-chart-bar tab-icon", "Statistics", () => {
+          close();
+          openStatistics();
+        }));
         //: The agent's runs, which the status bar holds above 600 (INBOX 430).
         const runs = phoneMoreRunCount();
         if (runs) {

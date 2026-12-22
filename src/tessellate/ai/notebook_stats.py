@@ -33,14 +33,13 @@ before.
 from __future__ import annotations
 
 import contextvars
-import copy
 import difflib
 import re
 import sys
 from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
 
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core import first_line
@@ -48,8 +47,7 @@ from tessellate.ai import composer_frame, note_recency, plain_words, spelling, s
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.listing import listed
-from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, UNCATEGORISED, utcnow, writes
-from tessellate.core.read_scope import scope
+from tessellate.core.database import Category, Entry, EntryLink, UNCATEGORISED, utcnow
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
@@ -1069,7 +1067,7 @@ _COVERAGE = re.compile(
     rf"|^(?:give me |show me |can i get |i want )?(?:an? )?(?:overview|summary|rundown|run down|breakdown|tour) of (?:my |the )?(?:notes|notebook|everything){_SOFAR}$"
     #: The notebook itself is the subject, not a word to search for (audit
     #: 1030 Z17: "summarise my notebook" said no note mentions "notebook").
-    rf"|^(?:summari[sz]e|describe|sum up) (?:my |the )?(?:whole |entire )?(?:notes|notebook|everything){_SOFAR}$"
+    rf"|^(?:summari[sz]e|describe|sum up|tell me about) (?:my |the )?(?:whole |entire )?(?:notes|notebook|everything){_SOFAR}$"
     rf"|^what(?:'s| is) (?:my |the )?(?:notes|notebook) about{_SOFAR}$"
     rf"|^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas){_SOFAR}$"
 )
@@ -1193,284 +1191,8 @@ def _span_words(made: list[datetime]) -> str:
     return f", {said[0]} to {said[1]}"
 
 
-# --- the Statistics page (UI_MODERNISATION statistics rows 1 and 2) ----------
-#
-# The page asks once (`GET /statistics`) and draws what comes back: every
-# figure on it is a count made here, from rows, with no model. Bounded: twelve
-# months of growth, two weeks of review, the usage ledger's top rows.
-
-GROWTH_MONTHS = 12
-USAGE_ROWS = 200
-
-
 def _words(text: str | None) -> int:
     return composer_frame.note_words(text)
-
-
-def _month_keys(now: datetime, months: int = GROWTH_MONTHS) -> list[str]:
-    year, month = now.year, now.month
-    keys = []
-    for _ in range(months):
-        keys.append(f"{year:04d}-{month:02d}")
-        year, month = (year, month - 1) if month > 1 else (year - 1, 12)
-    return keys[::-1]
-
-
-#: The growth chart's range: the last 3 months, the last year, or since the
-#: first note (capped, so a decade of notes is still one chart).
-GROWTH_ALL_MAX = 240
-
-
-def _growth_keys(now: datetime, growth: str, made: Counter) -> list[str]:
-    if growth != "all":
-        return _month_keys(now, int(growth))
-    first = min(made, default=None)
-    if first is None:
-        return _month_keys(now, 3)
-    year, month = int(first[:4]), int(first[5:])
-    span = (now.year - year) * 12 + now.month - month + 1
-    return _month_keys(now, max(3, min(GROWTH_ALL_MAX, span)))
-
-
-def _left_out(session: Session) -> dict:
-    """Notes the page counts but does not read: the words, tags, links and
-    growth below skip a private note (a figure that moves when a note is made
-    private leaks it) and an archived one (audit 1029 X13: 7 of 8 notes read,
-    said nowhere). The page says so in one line."""
-    counted = manager.note_filter(select(func.count()).select_from(Entry))
-    private = session.scalar(counted.where(Entry.is_private.is_(True))) or 0
-    archived = session.scalar(counted.where(Entry.is_private.is_(False), Entry.archived_at.is_not(None))) or 0
-    return {"private": private, "archived": archived}
-
-
-#: **One pass over the live notes, kept until a note moves** (perf3 1031): the words, distinct tags and months cost 100
-#: to 150 ms per 2,000 notes, asked again on every open. Held per (database, space, zone) against a fingerprint read by
-#: one aggregate query: how many, the sum of their ids, the newest `updated_at` and the total length of text and tags.
-_PASS_CACHE: dict[tuple, tuple[tuple, int, int, Counter]] = {}
-_PASS_CACHE_MAX = 8
-
-
-def _notes_fingerprint(session: Session) -> tuple:
-    # `writes(Entry)`: two edits in one clock tick share every column below.
-    return (writes(Entry), *session.execute(
-            _visible(
-                select(
-                    func.count(Entry.id),
-                    func.coalesce(func.sum(Entry.id), 0),
-                    func.max(Entry.updated_at),
-                    func.coalesce(func.sum(func.length(Entry.content)), 0),
-                    func.coalesce(func.sum(func.length(Entry.tags)), 0),
-                )
-            )
-        ).one()
-    )
-
-
-def _note_pass(session: Session, zone) -> tuple[int, int, Counter]:  # noqa: ANN001
-    """(words, distinct tags, notes made per "YYYY-MM") over the live notes."""
-    key = (scope(session), str(zone))
-    seen = _notes_fingerprint(session)
-    held = _PASS_CACHE.get(key)
-    if held and held[0] == seen:
-        return held[1], held[2], held[3]
-    tags: set[str] = set()
-    words = 0
-    made: Counter = Counter()
-    for content, raw, created in session.execute(_visible(select(Entry.content, Entry.tags, Entry.created_at))):
-        words += _words(content)
-        tags.update(_tags_of(raw))
-        if created is not None:
-            made[(created.astimezone(zone) if created.tzinfo else created).strftime("%Y-%m")] += 1
-    if len(_PASS_CACHE) >= _PASS_CACHE_MAX and key not in _PASS_CACHE:
-        _PASS_CACHE.pop(next(iter(_PASS_CACHE)))
-    _PASS_CACHE[key] = (seen, words, len(tags), made)
-    return words, len(tags), made
-
-
-def _notebook_block(session: Session, now: datetime, growth_range: str = "12") -> dict:
-    """Notes, words, tags and growth from one pass over the live notes; the
-    other counts are one aggregate query each."""
-    words, tag_count, made = _note_pass(session, now.tzinfo)
-    keys = _growth_keys(now, growth_range, made)
-    growth = {key: made.get(key, 0) for key in keys}
-    #: A link counts only between two counted notes: a link to a binned or
-    #: private one would say that hidden note is joined to something.
-    near, far = aliased(Entry), aliased(Entry)
-    visible_link = (
-        select(EntryLink.id, near.id.label("near"), far.id.label("far"))
-        .join(near, near.id == EntryLink.source_entry_id)
-        .join(far, far.id == EntryLink.target_entry_id)
-    )
-    for end in (near, far):
-        visible_link = visible_link.where(
-            end.deleted_at.is_(None), end.is_private.is_(False), end.is_board.is_(False)
-        )
-    #: A note is linked when it is an end of a counted link. The ends are read
-    #: once and the notes are tested against that set: the per-note
-    #: `EXISTS (... id IN (subquery))` this replaced re-ran the join for every
-    #: note (1,889 ms of the 2,000-note page's 2.2 s; 6 to 9 s at 5,000).
-    ends = visible_link.subquery()
-    linked = Entry.id.in_(select(ends.c.near).union(select(ends.c.far)))
-    return {
-        "notes": manager.count_notes(session),
-        "left_out": _left_out(session),
-        "words": words,
-        "tags": tag_count,
-        "categories": session.scalar(select(func.count(Category.id))) or 0,
-        "documents": study_repo.plain_document_count(session),
-        "links": session.scalar(select(func.count()).select_from(ends)) or 0,
-        "orphans": session.scalar(_visible(select(func.count(Entry.id)).where(~linked))) or 0,
-        "growth": [{"label": key, "value": growth[key]} for key in keys],
-        "growth_range": growth_range,
-    }
-
-
-def _reminder_block(session: Session, now: datetime) -> dict:
-    """Made, done, late and open, in one aggregate query (binned reminders
-    are out of every select, `_hide_binned`)."""
-    moment = now.astimezone(utcnow().tzinfo)
-    open_ = Reminder.done.is_(False)
-    made, done, late = session.execute(
-        select(
-            func.count(Reminder.id),
-            func.coalesce(func.sum(case((Reminder.done.is_(True), 1), else_=0)), 0),
-            func.coalesce(func.sum(case((and_(open_, Reminder.due_at < moment), 1), else_=0)), 0),
-        )
-    ).one()
-    return {"made": made, "done": int(done), "late": int(late), "open": made - int(done)}
-
-
-def week_start(now: datetime, first_day: int = 0) -> datetime:
-    """00:00 of the first day of `now`'s week, on `now`'s own clock.
-    `first_day` is Python's weekday number: 0 Monday, 5 Saturday, 6 Sunday."""
-    day = now.date() - timedelta(days=(now.weekday() - first_day) % 7)
-    return datetime.combine(day, time(0), now.tzinfo)
-
-
-def _words_added_by_edits(session: Session, a: datetime, b: datetime) -> int:
-    """Words added to notes made before `a` by edits made in `[a, b)` (ledger 1525).
-
-    No per-edit delta is stored, but `EntryRevision` keeps each text an edit
-    replaced, so an edit's gain is the words of what came after it (the next
-    revision, or the note as it stands) less the words of what it replaced.
-    Only gains count: a trim is not "words written". A revision the app folded
-    into a recent one (rapid saves) is one edit here, so this is a floor.
-    """
-    ids = [
-        row[0]
-        for row in session.execute(
-            _visible(select(Entry.id))
-            .join(EntryRevision, EntryRevision.entry_id == Entry.id)
-            .where(Entry.created_at < a, EntryRevision.created_at >= a, EntryRevision.created_at < b)
-            .distinct()
-        )
-    ]
-    if not ids:
-        return 0
-    current = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(ids))).all())
-    chain: dict[int, list[tuple[datetime, str]]] = {}
-    for entry_id, made, content in session.execute(
-        select(EntryRevision.entry_id, EntryRevision.created_at, EntryRevision.content)
-        .where(EntryRevision.entry_id.in_(ids))
-        .order_by(EntryRevision.entry_id, EntryRevision.id)
-    ):
-        chain.setdefault(entry_id, []).append((made, content))
-    added = 0
-    for entry_id, revisions in chain.items():
-        for index, (made, before) in enumerate(revisions):
-            if not (a <= made < b):
-                continue
-            after = revisions[index + 1][1] if index + 1 < len(revisions) else current.get(entry_id)
-            added += max(0, _words(after) - _words(before))
-    return added
-
-
-def _week_counts(session: Session, start: datetime, end: datetime) -> dict:
-    a, b = start.astimezone(utcnow().tzinfo), end.astimezone(utcnow().tzinfo)
-    texts = session.scalars(
-        _visible(select(Entry.content)).where(Entry.created_at >= a, Entry.created_at < b)
-    ).all()
-    done = session.scalar(
-        select(func.count(Reminder.id)).where(Reminder.done_at >= a, Reminder.done_at < b)
-    ) or 0
-    return {
-        "start": start.date().isoformat(),
-        "end": (end - timedelta(seconds=1)).date().isoformat(),
-        "notes": len(texts),
-        "words": sum(_words(text) for text in texts),
-        "edited_words": _words_added_by_edits(session, a, b),
-        "reminders_done": done,
-    }
-
-
-def _week_daily(session: Session, start: datetime, end: datetime) -> dict:
-    """Notes, words and reminders done for each of the fourteen days from
-    `start` (last week's first day) to `end`, for the sparkline under each
-    week row. Days still to come count zero. One query for the notes, one
-    for the ticks."""
-    zone = start.tzinfo
-    days = (end - start).days
-    a, b = start.astimezone(utcnow().tzinfo), end.astimezone(utcnow().tzinfo)
-    notes, words, done = [0] * days, [0] * days, [0] * days
-
-    def slot(stamp: datetime) -> int:
-        local = stamp.astimezone(zone) if stamp.tzinfo else stamp
-        return (local.date() - start.date()).days
-
-    for content, created in session.execute(
-        _visible(select(Entry.content, Entry.created_at)).where(Entry.created_at >= a, Entry.created_at < b)
-    ):
-        if 0 <= (i := slot(created)) < days:
-            notes[i] += 1
-            words[i] += _words(content)
-    for (ticked,) in session.execute(select(Reminder.done_at).where(Reminder.done_at >= a, Reminder.done_at < b)):
-        if 0 <= (i := slot(ticked)) < days:
-            done[i] += 1
-    return {"start": start.date().isoformat(), "notes": notes, "words": words, "reminders_done": done}
-
-
-def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
-    """This week so far against the whole of last week (Screen Time's shape):
-    notes made, words written in them, reminders ticked off. "Done" is when
-    the tick was made (`Reminder.done_at`); one ticked before that column
-    existed has no week, so it is in neither. Kept until a note, an edit or a reminder is written, or the day
-    turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
-    written = (writes(Entry), writes(EntryRevision), writes(Reminder))
-    key = (scope(session), written, now.date(), str(now.utcoffset()), first_day)
-    found = _WEEK_MEMO.get("found")
-    if _WEEK_MEMO.get("key") != key or found is None:
-        found = _week_review(session, now, first_day)
-        _WEEK_MEMO.update(key=key, found=found)
-    return copy.deepcopy(found)
-
-
-_WEEK_MEMO: dict = {}
-
-
-def _week_review(session: Session, now: datetime, first_day: int) -> dict:
-    this = week_start(now, first_day)
-    last = this - timedelta(days=7)
-    return {
-        "this": _week_counts(session, this, now + timedelta(seconds=1)),
-        "last": _week_counts(session, last, this),
-        "daily": _week_daily(session, last, this + timedelta(days=7)),
-    }
-
-
-def page(session: Session, now: datetime, usage_summary: dict, first_day: int = 0, growth: str = "12") -> dict:
-    """Everything the Statistics page draws, in one answer."""
-    features = list(usage_summary.get("features") or [])[:USAGE_ROWS]
-    return {
-        "as_of": now.isoformat(),
-        "notebook": _notebook_block(session, now, growth),
-        "reminders": _reminder_block(session, now),
-        "week": week_review(session, now, first_day),
-        "usage": {
-            "features": features,
-            "unused_days": usage_summary.get("unused_days"),
-            "uses": sum(int(f.get("count") or 0) for f in features),
-        },
-    }
 
 
 #: Questions about the collection, first match wins, each (does it ask, what

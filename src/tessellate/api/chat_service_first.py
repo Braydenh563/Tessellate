@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_extra, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_extra, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -320,6 +320,25 @@ def _this_note_answer(req: _StreamRequest, entry, attached: bool = True) -> str 
     if composer_this.asks_when_it_is(req.question or "") and any(re.search(r"\d", p) for _s, _e, p in when_words.find(entry.content or "")):
         return None  # a note that names a day answers "when is it" with that day (open_note_answer), not with when it was written
     return composer_this.answer(req.question, entry.content or "", *composer_this.local(now, entry.created_at, entry.edited_at), now.date())
+
+
+def _of_the_table(req: _StreamRequest, tables) -> bool:  # noqa: ANN001
+    history = req.history or []
+    above = tables.latest(history, str((history[-1] or {}).get("answer") or "")) if history else None
+    return bool(above) and tables.answer(above, req.question or "") is not None
+
+
+def miscounts(req: _StreamRequest, events: list[dict]) -> bool:
+    """**One question, one number** (owner, 2026-12-22): a reader of its own said a count that is not the shared one
+    ("You made no images this year" with three added), so the turn goes to the shared count (`_counted`).
+    "How many words in total" under a table is of that table."""
+    from tessellate.ai import composer_working_table, stats_say
+
+    if req.skill or req.images_raw or req.body.as_of or req.body.note_ids or _of_the_table(req, composer_working_table):
+        return False
+
+    counted = chat_service_retrieve._counted(req.session, req.question or "")
+    return counted is not None and counted.value is not None and not stats_say.states("".join(str(e.get("delta") or "") for e in events), counted.value)
 
 
 def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001

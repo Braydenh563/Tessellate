@@ -202,7 +202,7 @@ async function overlayGo(entry) {
   if (entry.tab === "Manual") {
     if (await lazyScript("/js/manual.js")) await openManual();
   } else if (entry.tab === "Statistics") {
-    openStatistics();
+    openStatistics(null, true);
   } else {
     return false;
   }

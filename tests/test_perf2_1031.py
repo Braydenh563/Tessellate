@@ -64,7 +64,7 @@ def test_orphans_are_counted_against_the_link_ends_not_per_note(client):
 
     from sqlalchemy import event
 
-    from tessellate.ai import notebook_stats
+    from tessellate.ai import stats_page, stats_period
     from tessellate.core import deps
     from tessellate.core.database import Entry, EntryLink
 
@@ -76,7 +76,7 @@ def test_orphans_are_counted_against_the_link_ends_not_per_note(client):
             session.flush()
             notes.append(entry)
         a, b, c, d, e, f, g = notes
-        d.archived_at = datetime(2026, 10, 1, tzinfo=timezone.utc)  # still a counted end
+        d.archived_at = datetime(2026, 10, 1, tzinfo=timezone.utc)  # not counted: no end
         e.deleted_at = datetime(2026, 10, 1, tzinfo=timezone.utc)  # binned: no end
         f.is_private = True  # private: no end
         session.add_all(
@@ -85,7 +85,7 @@ def test_orphans_are_counted_against_the_link_ends_not_per_note(client):
                 EntryLink(source_entry_id=c.id, target_entry_id=c.id),  # a note linked to itself
                 EntryLink(source_entry_id=g.id, target_entry_id=e.id),  # to a binned note: not a link
                 EntryLink(source_entry_id=f.id, target_entry_id=g.id),  # from a private note: not a link
-                EntryLink(source_entry_id=d.id, target_entry_id=a.id),  # from an archived note: a link
+                EntryLink(source_entry_id=d.id, target_entry_id=a.id),  # from an archived note: not a link
             ]
         )
         session.commit()
@@ -97,13 +97,14 @@ def test_orphans_are_counted_against_the_link_ends_not_per_note(client):
         engine = session.get_bind()
         event.listen(engine, "before_cursor_execute", record)
         try:
-            page = notebook_stats.page(session, datetime(2026, 10, 14, 15, tzinfo=timezone.utc), {"features": []})
+            now = datetime(2026, 10, 14, 15, tzinfo=timezone.utc)
+            page = stats_page.page(session, now, stats_period.named("all", now.date()))
         finally:
             event.remove(engine, "before_cursor_execute", record)
-    book = page["notebook"]
-    # Counted notes: a, b, c, d (archived is out of every count but "notes" is 4 live ones: a b c g).
-    assert book["links"] == 3  # a-b, c-c, d-a
-    assert book["orphans"] == 1  # g alone (d is archived, so it is not in the count at all)
+    figures = {one["key"]: one["value"] for one in page["headline"] + [f for section in page["sections"] for f in section["figures"]]}
+    # Counted notes: a, b, c and g; a link is between two of them (the archived one's is not counted since 2026-12-22).
+    assert figures["links"] == 2  # a-b, c-c
+    assert figures["unlinked"] == 1  # g alone
     assert not [s for s in seen if "count(entries.id)" in s and "EXISTS" in s.upper()]
 
 

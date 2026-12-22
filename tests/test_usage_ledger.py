@@ -169,7 +169,7 @@ def test_what_you_use_draws_tiles_that_open_and_chips_not_run_on_lines():
     assert "closeSettingsModal()" in ledger and "statsCard.openFeature(" in ledger
     assert '.join(" · ")' not in ledger and '.join(", ")' not in ledger
     stats = _source("statistics.js")
-    for helper in ("statsCard.tiles = statsTiles", "statsCard.chips = statsChips", "statsCard.openFeature = statsOpenFeature"):
+    for helper in ("tiles: statsTiles", "chips: statsChips", "openFeature: statsOpenFeature"):
         assert helper in stats
     assert "Show all (" in stats and "Show fewer" in stats
 

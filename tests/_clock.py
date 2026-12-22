@@ -50,7 +50,6 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.learned_audit_run", "utcnow"),
     ("tessellate.ai.notebook_stats", "utcnow"),
     ("tessellate.ai.questions", "utcnow"),
-    ("tessellate.ai.stats_ask", "utcnow"),
     ("tessellate.ai.tools._common", "user_now"),
     ("tessellate.ai.tools.chats", "user_now"),
     ("tessellate.ai.adapt_feeds", "user_now"),

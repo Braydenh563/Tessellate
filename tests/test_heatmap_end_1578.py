@@ -17,7 +17,7 @@ from tests._app_js import frontend_text
 
 def _widget() -> str:
     text = frontend_text("dashboard.js")
-    return text.split("async function renderHeatmapWidget(", 1)[1].split("\n// --- category breakdown", 1)[0]
+    return text.split("function heatGrid(", 1)[1].split("\n// --- category breakdown", 1)[0]
 
 
 ROOT = Path(__file__).resolve().parents[1]

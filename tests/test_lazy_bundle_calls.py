@@ -146,6 +146,14 @@ def _top_level_functions(path: Path) -> set[str]:
     return set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)", source, re.M)) | _window_exports(source)
 
 
+def _own_values(source: str) -> set[str]:
+    """The names one file gives an arrow function of its own (`const paint = () => ...`) or takes as an arrow's only
+    parameter (`forEach((paint) => ...)`), or loops over (`for (const paint of ...)`): a call to one in that file is no other file's function. Kept to the file it
+    is in, where `_declared_anywhere` is for every boot file. Four files' own `paint` read as graph.js's once the heat
+    map's nested `function paint` was gone (2026-12-22)."""
+    return set(re.findall(r"\b(?:const|let) ([A-Za-z_$][\w$]*) (?:of |= (?:async )?(?:\(|[A-Za-z_$][\w$]* =>))", source)) | set(re.findall(r"\(([A-Za-z_$][\w$]*)\) =>", source))
+
+
 def _declared_anywhere(path: Path) -> set[str]:
     """Every function declaration in the file, nested ones included.
 
@@ -672,12 +680,15 @@ def test_no_boot_file_silently_depends_on_a_lazy_bundle():
     unaccounted: list[str] = []
     still_known: set[str] = set()
     for name in boot:
-        lines = (FRONTEND / "js" / name).read_text(encoding="utf-8").split("\n")
+        source = (FRONTEND / "js" / name).read_text(encoding="utf-8")
+        lines, own = source.split("\n"), _own_values(source)
         for number, line in enumerate(lines, 1):
             if line.lstrip().startswith(("//", "*", "/*")):
                 continue
             for match in call.finditer(line):
                 symbol = match.group(1)
+                if symbol in own:
+                    continue
                 bundle = candidates[symbol]
                 if any(symbol in entries.get(b, set()) for b in arrives_with[symbol]):
                     continue

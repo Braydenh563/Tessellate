@@ -122,7 +122,8 @@ def test_a_table_of_reminders_has_the_day_each_is_due(ask, client, session):
 
 KEPT = [
     ("thank you so much", [], ["obrigado", "note about", "no board"]),
-    ("how many notes are tagged harbor", ["wo notes tagged harbor"], []),
+    ("how many notes are tagged harbor", ["2 notes tagged harbor"], []),
+    # ^ in the figures of the Statistics page's ask box since 2026-12-22, which gives Chat its counts (owner)
     ("what if I move to Lisbon", ["Your notes do not say what would happen."], []),
 ]
 

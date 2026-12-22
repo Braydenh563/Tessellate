@@ -205,15 +205,16 @@
     return new Date(year, (month || 1) - 1, 1).toLocaleDateString(undefined, { month: "short" });
   }
 
-  function replyStatCards(page) {
-    const book = page.notebook || {};
-    const rem = page.reminders || {};
-    const week = page.week || { this: {}, last: {} };
-    const growth = (book.growth || []).map((row) => Number(row.value) || 0);
-    const busiest = (book.growth || []).reduce((best, row) => (row.value > (best?.value || 0) ? row : best), null);
-    const thisWeek = week.this || {};
-    const lastWeek = week.last || {};
-    const linked = Math.max(0, (book.notes || 0) - (book.orphans || 0));
+  //: The Statistics page's own payload, all time and this week: a figure or a chart by its key, 0 where it has none.
+  function replyStatCards(all, weekPage) {
+    const figure = (page, key) => [...page.headline, ...page.sections.flatMap((section) => section.figures)].find((one) => one.key === key) || { value: 0, before: 0 };
+    const count = (key) => figure(all, key).value;
+    const book = { notes: count("notes"), words: count("words"), tags: count("tags"), categories: count("categories"), links: count("links") };
+    const rem = { open: count("reminders_open"), made: count("reminders"), done: count("reminders_done"), late: count("reminders_late") };
+    const months = (all.sections.flatMap((section) => section.charts).find((chart) => chart.key === "notes-month")?.rows || []).slice(-12);
+    const growth = months.map((row) => row.value);
+    const busiest = months.reduce((best, row) => (row.value > (best?.value || 0) ? row : best), null);
+    const [thisWeek, lastWeek, linked] = [...["value", "before"].map((side) => ({ notes: figure(weekPage, "notes")[side] || 0, words: figure(weekPage, "words")[side] || 0 })), count("linked")];
     const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
     return [
       {
@@ -221,41 +222,41 @@
         value: book.notes,
         label: plural(book.notes, "note"),
         line: busiest ? `Most in ${replyMonthName(busiest.label)}` : "None in the last year",
-        chart: replySpark(growth, `Notes made per month, the last ${growth.length} months: ${growth.join(", ")}`),
+        chart: growth.length > 2 && replySpark(growth, `Notes made per month, the last ${growth.length} months: ${growth.join(", ")}`),
       },
       {
         icon: "text-aa",
         value: book.words,
         label: plural(book.words, "word"),
-        line: `${(thisWeek.words || 0).toLocaleString()} this week, ${(lastWeek.words || 0).toLocaleString()} last`,
-        chart: replyCompare(thisWeek.words || 0, lastWeek.words || 0, `Words this week ${thisWeek.words || 0}, last week ${lastWeek.words || 0}`),
+        line: `${thisWeek.words.toLocaleString()} this week, ${lastWeek.words.toLocaleString()} by now last week`,
+        chart: replyCompare(thisWeek.words, lastWeek.words, `Words this week ${thisWeek.words}, by now last week ${lastWeek.words}`),
       },
       {
         icon: "hash",
         value: book.tags,
         label: plural(book.tags, "tag"),
-        line: `In ${(book.categories || 0).toLocaleString()} ${plural(book.categories || 0, "category", "categories")}`,
+        line: `In ${book.categories.toLocaleString()} ${plural(book.categories, "category", "categories")}`,
       },
       {
         icon: "graph",
         value: book.links,
         label: plural(book.links, "link"),
-        line: `${linked.toLocaleString()} of ${(book.notes || 0).toLocaleString()} notes joined`,
-        chart: replyMeter(book.notes ? linked / book.notes : 0, `${linked} of ${book.notes || 0} notes have a link`),
+        line: `${linked.toLocaleString()} of ${book.notes.toLocaleString()} notes joined`,
+        chart: replyMeter(book.notes ? linked / book.notes : 0, `${linked} of ${book.notes} notes have a link`),
       },
       {
         icon: "bell",
         value: rem.open,
-        label: `${plural(rem.open || 0, "reminder")} open`,
-        line: `${(rem.done || 0).toLocaleString()} done${rem.late ? `, ${rem.late} late` : ""}`,
-        chart: replyMeter(rem.made ? rem.done / rem.made : 0, `${rem.done || 0} of ${rem.made || 0} reminders done`),
+        label: `${plural(rem.open, "reminder")} open`,
+        line: `${rem.done.toLocaleString()} done${rem.late ? `, ${rem.late} late` : ""}`,
+        chart: replyMeter(rem.made ? rem.done / rem.made : 0, `${rem.done} of ${rem.made} reminders done`),
       },
       {
         icon: "calendar-check",
         value: thisWeek.notes,
-        label: `${plural(thisWeek.notes || 0, "note")} this week`,
-        line: `${(lastWeek.notes || 0).toLocaleString()} last week`,
-        chart: replyCompare(thisWeek.notes || 0, lastWeek.notes || 0, `Notes this week ${thisWeek.notes || 0}, last week ${lastWeek.notes || 0}`),
+        label: `${plural(thisWeek.notes, "note")} this week`,
+        line: `${lastWeek.notes.toLocaleString()} by now last week`,
+        chart: replyCompare(thisWeek.notes, lastWeek.notes, `Notes this week ${thisWeek.notes}, by now last week ${lastWeek.notes}`),
       },
     ];
   }
@@ -304,9 +305,9 @@
     grid.className = "reply-stat-grid";
     grid.setAttribute("aria-busy", "true");
     panel.appendChild(grid);
-    apiJson("/statistics")
-      .then((page) => {
-        grid.replaceChildren(...replyStatCards(page).map(replyStatCard));
+    Promise.all(["all&sections=true", "week"].map((period) => apiJson(`/statistics?period=${period}`)))
+      .then((pages) => {
+        grid.replaceChildren(...replyStatCards(...pages).map(replyStatCard));
         grid.removeAttribute("aria-busy");
         replyFillMeters(panel);
       })
