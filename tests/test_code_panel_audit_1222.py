@@ -131,8 +131,8 @@ def test_a_run_on_screen_does_not_open_activity_and_a_preview_is_not_a_job():
 
 def test_an_open_code_files_chords_come_before_the_apps():
     """Ctrl+Shift+D, pressed after clicking Run, started a new document instead of showing the Debug tab."""
-    ide = frontend_text("documents-ide.js")
-    chords = ide[ide.index('document.addEventListener("keydown", (event) => {') :][:600]
+    run = frontend_text("documents-code-run.js")
+    chords = run[run.index('document.addEventListener("keydown", (event) => {') :][:600]
     assert "docPanelChord(event)" in chords and "stopImmediatePropagation" in chords and "}, true);" in chords
 
 

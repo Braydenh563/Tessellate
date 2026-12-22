@@ -177,6 +177,14 @@
     const want = scope.dataset.footOpen === "evidence";
     if (evidence && (evidence.getAttribute("aria-expanded") === "true") !== want) evidence.click();
     answerFootGather(scope);
+    if (scope.dataset.footOpen) answerFootReveal(scope);
+  }
+
+  //: The last answer's row sits at the foot of the pane, so what a chip opened was wholly below it and the press looked
+  //: dead. As much of the part as fits, the row still in view above it.
+  function answerFootReveal(scope) {
+    [...scope.querySelectorAll(".answer-foot-part")].find((part) => part.getClientRects().length)?.scrollIntoView({ block: "nearest" });
+    scope.querySelector(":scope > .answer-foot-bar")?.scrollIntoView({ block: "nearest" });
   }
 
   //: `root` is one scope (Ask), or holds one per `scopes` match (Chat's

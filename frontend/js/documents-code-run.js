@@ -49,6 +49,13 @@ function docPanelChord(event) {
   return false;
 }
 
+//: The panel's chords reach an open code file from anywhere in the window, before the app's table (audit a3): after
+//: Run, Ctrl+Shift+D was "new document". A key typed in the editor keeps its own path (documents-ide.js `docIdeKeydown`).
+document.addEventListener("keydown", (event) => {
+  if (!docCmView?.dom.getClientRects().length || docCmView.dom.contains(event.target) || [...document.querySelectorAll(".modal-overlay:not(.hidden), dialog[open]")].some((m) => m.getClientRects().length)) return;
+  if (docPanelChord(event)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true);
+
 //: Clear clears the tab you are looking at; Problems is the checks', not
 //: yours to clear.
 function docRunClearTab() {

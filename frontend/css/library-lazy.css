@@ -13114,6 +13114,19 @@ i.wb-library-item-thumb {
 #doc-editor.doc-split-on > .doc-split-view {
   border-inline-start: 1px solid var(--border);
 }
+/* One above the other on a phone: side by side each half was 174px at 390, and the line numbers took 107 of them. */
+@media (max-width: 599.98px) {
+  #doc-editor.doc-split-on {
+    flex-direction: column;
+  }
+  #doc-editor.doc-split-on > .cm-editor {
+    min-height: 0;
+  }
+  #doc-editor.doc-split-on > .doc-split-view {
+    border-block-start: 1px solid var(--border);
+    border-inline-start: 0;
+  }
+}
 
 /* The keybindings sheet's search (Ctrl+K Ctrl+S): the field's whole height
    is the input's, at the target floor, so a finger on the field lands in it
@@ -17308,7 +17321,10 @@ input[type="color"].wb-mixed {
 
 /* A list starts where the editor draws it (--space-8 in from the text's edge, a box on the edge
    itself), so Edit and Read do not move the words sideways: they were 40px in. */
-#doc-preview > :is(ul, ol),
+#doc-preview > ul,
+#doc-preview > ol {
+  padding-inline-start: var(--space-8);
+}
 #doc-preview li > :is(ul, ol) {
   padding-inline-start: var(--space-8);
 }

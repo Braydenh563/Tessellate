@@ -85,7 +85,7 @@ def _step(**arguments) -> list[dict]:  # noqa: ANN003
 
 
 def _where(parsed: dict) -> str:
-    """ "This chat" said in Ask, which keeps none, is the one open in the Chat tab: said before anything is asked (L-chat-2427)."""
+    """ "This chat" said in Ask, which keeps none, is the one open in the Chat tab: said before anything is asked (L-chat-3242)."""
     named = parsed["chat"] != THIS
     if not parsed.get("in_ask") or (named and not parsed.get("open_chat")):
         return ""

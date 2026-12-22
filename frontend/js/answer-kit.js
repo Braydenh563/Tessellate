@@ -1218,8 +1218,13 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: The heading counts by kind, "4 notes · 2 files", rather than saying
     //: "6 sources". A reader deciding whether to open this wants to know what
     //: is in it, and the breakdown is the same length as the total was.
-    //: A contact's row is said here, in lazy code: the table itself loads at boot, where there is no room.
-    const groups = [...CHAT_SOURCE_GROUPS, { key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }];
+    //: The kinds a search can match beyond the boot table's (which has no room), said here in lazy code: a kind missing
+    //: from both left "Sources:" with nothing after it, over a chat drawn as a note. The finder's words and glyphs.
+    const groups = [...CHAT_SOURCE_GROUPS, ...[
+      ["contact", "address-book", "contact", "contacts"], ["chat", "chat-circle", "chat", "chats"], ["meeting", "users-three", "meeting", "meetings"],
+      ["study", "cards", "study set", "study sets"], ["space", "circles-four", "space", "spaces"], ["view", "funnel", "saved search", "saved searches"],
+      ["template", "file-dashed", "template", "templates"],
+    ].map(([key, icon, one, many]) => ({ key, icon: `ph:${icon}`, one, many }))];
     const counts = groups.map((g) => {
       const n = sources.filter((s) => s.kind === g.key).length;
       return n ? `${n} ${n === 1 ? g.one : g.many}` : null;

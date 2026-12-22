@@ -156,5 +156,5 @@ def test_a_contact_among_the_sources_is_counted_as_one():
     """Chat's "Sources:" line counts by kind; a kind with no row there was counted as nothing."""
     kit = (ROOT / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
     panel = kit[kit.index("  function chatSourcesPanel(") :]
-    assert '{ key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }' in panel
+    assert '["contact", "address-book", "contact", "contacts"]' in panel
     assert "const counts = groups.map(" in panel
