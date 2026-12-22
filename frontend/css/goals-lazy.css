@@ -386,7 +386,7 @@
 }
 
 .list-add-form:focus-within {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .task-details {

@@ -4672,44 +4672,6 @@ html[data-chrome="native"] #top-bar #brand-logo {
 /* Accept and Ignore: quiet squares of one size, the ink arriving with the
    pointer. */
 
-/* A narrow panel (the right dock, focus mode, a phone) stacks the row the
-   same way, the words over the reason, rather than ellipsising both. */
-@container doc-prose (max-width: 34rem) {
-  .doc-finding-line-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-2);
-  }
-  .doc-finding-line-row > .doc-finding-dot {
-    grid-row: 1;
-  }
-  .doc-finding-line-row > .doc-finding-why {
-    grid-column: 2;
-  }
-  /* The stacked line takes the button's width (a flex item with min-width 0 shrank
-     to its content's floor, so the word showed as "c...", L-documents-268). The
-     flagged text wraps in full; the reason keeps two lines and the rest is the
-     title on hover and focus. */
-  .doc-finding-line-row {
-    flex: 1 1 0;
-    align-items: start;
-  }
-  .doc-finding-line-row > .doc-finding-words {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-overflow: clip;
-  }
-  .doc-finding-line-row > .doc-finding-why {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    white-space: normal;
-  }
-  .doc-prose-rowhead {
-    align-items: start;
-  }
-}
 /* The head of the menu says the same three things stacked, because the menu is
    a column 15rem wide and the reason is a sentence. */
 .doc-finding-line-head {

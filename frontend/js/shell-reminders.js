@@ -1206,23 +1206,8 @@ function reminderItem(reminder, label) {
   checkbox.setAttribute("aria-label", `${reminder.done ? "Reopen" : "Mark done"}: ${reminder.text || "this reminder"}`);
   checkbox.addEventListener("change", async () => {
     const before = { due_at: reminder.due_at, done: reminder.done };
-    //: Completing a repeating reminder rolls it on to its next time, read
-    //: by the server from the rule (every weekday, the last Friday of the
-    //: month) in this person's own days; its undo puts the due time back.
-    if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") {
-      const rolled = await apiJson(`/reminders/${reminder.id}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}&expected_due_at=${encodeURIComponent(reminder.due_at)}`, { method: "POST" }).catch(() => null);
-      //: A 409 means another tab or press already rolled this occurrence: show the new time, roll nothing.
-      if (!rolled) { loadReminders(); return; }
-      const put = (body) => async () => {
-        await apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-        loadReminders();
-      };
-      pushUndo("Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: false }));
-      loadReminders();
-      toast(voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
-      reminder.entry_id && loadReminders.act("outcome", reminder);
-      return;
-    }
+    //: A repeating one rolls on to its next time instead (reminder-edit.js).
+    if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return lazyScript("/js/reminder-edit.js").then(() => loadReminders.roll(reminder, before));
     await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "");
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {

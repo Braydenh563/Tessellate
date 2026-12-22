@@ -5,9 +5,11 @@
 // (core/spaced.py). Notes join by category here; a card's words are read from the note each time.
 (() => {
   async function reviewCategories(select) {
-    const rows = await apiJson("/categories").catch(() => []);
-    select.replaceChildren(new Option("Add a category's notes", ""));
-    for (const row of Array.isArray(rows) ? rows : rows.categories || []) select.append(new Option(row.name, String(row.id)));
+    await loadSurface(select.parentElement, "your categories", async () => {
+      const rows = await apiJson("/categories");
+      select.replaceChildren(new Option("Add a category's notes", ""));
+      for (const row of Array.isArray(rows) ? rows : rows.categories || []) select.append(new Option(row.name, String(row.id)));
+    });
   }
 
   function reviewButton(label, run, extra = "ghost small") {

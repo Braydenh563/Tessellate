@@ -206,10 +206,8 @@ def test_the_perch_list_leads_with_the_tabs_own_only_for_a_visit() -> None:
 def test_a_resting_choice_never_settles_on_a_tab_own_perch() -> None:
     choose = _fn("nameMarkBuddyChoose")
     assert 'const settling = !!best && !visit && !nmb.fitting && ["dock", "card", "under"].includes(best.kind);' in choose
-    assert choose.index("if (best && !settling) return best;") < choose.index("if (settling) return nameMarkBuddySettlePick(")
-    #: The settling pick is its own function since 8ae9ef5.
-    assert "if (settling) return nameMarkBuddySettlePick(" in choose
-    window = _fn("nameMarkBuddySettlePick")
+    assert choose.index("if (best && !settling) return best;") < choose.index("if (settling) return nameMarkBuddyRestSettle(")
+    window = _fn("nameMarkBuddyRestSettle")
     assert 'spot.legs === "peek"' in window and "nmb.windowFit(tab, obstacles)" in window and "|| best" in window
     # The fitted search stays on the window's own kinds and puts the scale back.
     fit = AV[AV.index("windowFit: (tab, obstacles) =>") :]

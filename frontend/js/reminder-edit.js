@@ -201,6 +201,23 @@
     });
   }
 
+  //: Completing a repeating reminder rolls it on to its next time, read by the server from
+  //: the rule (every weekday, the last Friday of the month) in this person's own days; its
+  //: undo puts the due time back.
+  loadReminders.roll = async function (reminder, before) {
+    const rolled = await apiJson(`/reminders/${reminder.id}/complete?tz_offset_minutes=${-new Date().getTimezoneOffset()}&expected_due_at=${encodeURIComponent(reminder.due_at)}`, { method: "POST" }).catch(() => null);
+    //: A 409 means another tab or press already rolled this occurrence: show the new time, roll nothing.
+    if (!rolled) return loadReminders();
+    const put = (body) => async () => {
+      await apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
+      loadReminders();
+    };
+    pushUndo("Rescheduled a reminder", put(before), put({ due_at: rolled.due_at, done: false }));
+    loadReminders();
+    toast(voiceLine("done", `Rescheduled to ${reminderDueText(rolled.due_at)}`));
+    if (reminder.entry_id) loadReminders.act("outcome", reminder);
+  };
+
   //: A reminder to the bin, and its Undo restores rather than recreating (row 30).
   loadReminders.binOne = async function (reminder) {
     await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });

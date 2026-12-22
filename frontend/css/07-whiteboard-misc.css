@@ -302,20 +302,13 @@ aside[data-resizable].sidebar-collapsed {
    promoted together) and to stop promoting cards individually. A blanket
    `will-change` on every card is the documented anti-pattern anyway: it is a
    hint for an imminent change, and dozens of permanent layers cost memory
-   for nothing. Promoted on hover instead, which is when a card's own
-   transform actually animates. */
+   for nothing.
+   No transition on the transform either: a card turned past upright goes from
+   -1 to 359 degrees, and an eased transform took it the long way round (the
+   owner, 2026-12-22: "they do this like 360 flip"). */
 .wb-card,
 .library-chip {
-  transition: transform var(--motion-slow) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out);
-}
-@media (hover: hover) {
-  .wb-card:hover,
-  .library-chip:hover,
-  .wb-card:is(:focus-visible, :has(:focus-visible)),
-  .library-chip:is(:focus-visible, :has(:focus-visible)) {
-    will-change: transform, box-shadow;
-  }
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 /* The three layers a pan transforms. Promoted together so they are composited
    the same way and land in the same frame, see the desync note above.

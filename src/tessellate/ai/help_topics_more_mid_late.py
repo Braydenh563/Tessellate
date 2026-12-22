@@ -123,7 +123,7 @@ MID_LATE_TOPICS.extend(
         #: L-general-749: ai/briefing.py, Settings, General, Briefing.
         {
             "id": "briefing",
-            "keywords": ("briefing", "morning briefing", "daily briefing", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
+            "keywords": ("briefing", "morning briefing", "daily briefing", "daily brief", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
             "body": (
                 "Settings, General, Briefing writes a chat for you on a schedule: never (the "
                 "default), every day, on weekdays or every Monday, at the time you pick. It "
