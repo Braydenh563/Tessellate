@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10665, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17192, test files 5200, tests 34242, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10667, frontend ids 3133, CSS sections 550, backend routes 909, backend modules 17195, test files 5200, tests 34247, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10665)
+## Frontend functions (10667)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -486,11 +486,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `notebookCard` | frontend/js/chat-agent.js:232 |
 | `paintAssistantAvatar` | frontend/js/chat-agent.js:392 |
 | `paintAssistantHeads` | frontend/js/chat-agent.js:408 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:927 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:929 |
 | `paintUserMarks` | frontend/js/chat-agent.js:270 |
 | `paneWordCount` | frontend/js/chat-agent.js:865 |
 | `pushDraftUndo` | frontend/js/chat-agent.js:890 |
-| `putDraftBack` | frontend/js/chat-agent.js:916 |
+| `putDraftBack` | frontend/js/chat-agent.js:917 |
 | `renderDraftSources` | frontend/js/chat-agent.js:765 |
 | `renderDraftTarget` | frontend/js/chat-agent.js:835 |
 | `renderDraftVersions` | frontend/js/chat-agent.js:797 |
@@ -11388,21 +11388,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `valueField` | frontend/js/value-field.js:20 |
 | `valueFieldParse` | frontend/js/value-field.js:8 |
 
-### frontend/js/vault-unlock.js (12)
+### frontend/js/vault-unlock.js (13)
 
 | Name | File:line |
 |---|---|
 | `dropPrivateDocDrafts` | frontend/js/vault-unlock.js:75 |
 | `ensureVaultOpen` | frontend/js/vault-unlock.js:33 |
 | `fieldsOf` | frontend/js/vault-unlock.js:68 |
-| `jumpToTyped` | frontend/js/vault-unlock.js:208 |
+| `jumpToTyped` | frontend/js/vault-unlock.js:215 |
 | `keepTypedWords` | frontend/js/vault-unlock.js:110 |
-| `loadAfresh` | frontend/js/vault-unlock.js:220 |
-| `openLeftOff` | frontend/js/vault-unlock.js:195 |
-| `restoreTypedWords` | frontend/js/vault-unlock.js:150 |
+| `loadAfresh` | frontend/js/vault-unlock.js:227 |
+| `openLeftOff` | frontend/js/vault-unlock.js:202 |
+| `restoreTypedWords` | frontend/js/vault-unlock.js:163 |
 | `settleOpenEdits` | frontend/js/vault-unlock.js:91 |
+| `takeDeskSource` | frontend/js/vault-unlock.js:150 |
 | `typedFields` | frontend/js/vault-unlock.js:69 |
-| `typedWords` | frontend/js/vault-unlock.js:228 |
+| `typedWords` | frontend/js/vault-unlock.js:235 |
 | `unlockPrivateNotes` | frontend/js/vault-unlock.js:12 |
 
 ### frontend/js/web-clip.js (11)
@@ -13995,26 +13996,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `wikiPeek` | frontend/js/wiki-peek.js:11 |
 
-### frontend/js/writing-desk.js (16)
+### frontend/js/writing-desk.js (17)
 
 | Name | File:line |
 |---|---|
-| `addDraftSource` | frontend/js/writing-desk.js:499 |
+| `addDraftSource` | frontend/js/writing-desk.js:514 |
 | `composeDraft` | frontend/js/writing-desk.js:20 |
-| `draftSaveMenuInit` | frontend/js/writing-desk.js:370 |
+| `draftSaveMenuInit` | frontend/js/writing-desk.js:385 |
 | `draftWithHeading` | frontend/js/writing-desk.js:264 |
 | `drawDraftDiagram` | frontend/js/writing-desk.js:152 |
-| `gateDraftSelect` | frontend/js/writing-desk.js:469 |
+| `findDraftSource` | frontend/js/writing-desk.js:271 |
+| `gateDraftSelect` | frontend/js/writing-desk.js:484 |
 | `landDraft` | frontend/js/writing-desk.js:108 |
 | `markDraftComposed` | frontend/js/writing-desk.js:167 |
-| `markDraftQuickstart` | frontend/js/writing-desk.js:452 |
-| `renderDraftQuickstarts` | frontend/js/writing-desk.js:421 |
-| `saveDraftAsNote` | frontend/js/writing-desk.js:269 |
-| `setDraftBusy` | frontend/js/writing-desk.js:353 |
-| `setDraftWorking` | frontend/js/writing-desk.js:348 |
+| `markDraftQuickstart` | frontend/js/writing-desk.js:467 |
+| `renderDraftQuickstarts` | frontend/js/writing-desk.js:436 |
+| `saveDraftAsNote` | frontend/js/writing-desk.js:283 |
+| `setDraftBusy` | frontend/js/writing-desk.js:368 |
+| `setDraftWorking` | frontend/js/writing-desk.js:363 |
 | `streamDraft` | frontend/js/writing-desk.js:180 |
 | `suggestDraftTitle` | frontend/js/writing-desk.js:211 |
-| `syncDraftGate` | frontend/js/writing-desk.js:481 |
+| `syncDraftGate` | frontend/js/writing-desk.js:496 |
 
 ### frontend/sw.js (7)
 
@@ -17830,7 +17832,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (908)
+## Backend routes (909)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17984,8 +17986,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/command/run` | POST | `run_command` | src/tessellate/api/routes_chat.py:40 |
 | `/commands` | GET | `list_commands` | src/tessellate/api/routes_chat_meta.py:143 |
 | `/commands/args` | GET | `command_arguments` | src/tessellate/api/routes_chat_meta.py:152 |
-| `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:102 |
-| `/compose/stream` | POST | `compose_draft_stream` | src/tessellate/api/routes_drafts.py:146 |
+| `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:114 |
+| `/compose/stream` | POST | `compose_draft_stream` | src/tessellate/api/routes_drafts.py:158 |
 | `/compress` | POST | `compress_history` | src/tessellate/api/routes_chat_meta.py:187 |
 | `/compute` | POST | `compute` | src/tessellate/api/routes_resurface.py:95 |
 | `/config/check` | POST | `check_board_config` | src/tessellate/api/routes_board_convert.py:41 |
@@ -18017,7 +18019,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/desktop/fullscreen` | GET | `desktop_fullscreen_state` | src/tessellate/api/routes_tasks.py:879 |
 | `/desktop/fullscreen` | POST | `desktop_fullscreen_toggle` | src/tessellate/api/routes_tasks.py:894 |
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
-| `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:243 |
+| `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:255 |
 | `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:875 |
 | `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:958 |
 | `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:879 |
@@ -18332,6 +18334,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/preferences/export` | GET | `export_preferences` | src/tessellate/api/routes_settings.py:1240 |
 | `/preferences/import` | POST | `import_preferences` | src/tessellate/api/routes_settings.py:1288 |
 | `/preview` | POST | `preview_merge` | src/tessellate/api/routes_duplicates.py:132 |
+| `/private-source` | POST | `private_source` | src/tessellate/api/routes_drafts.py:108 |
 | `/private-spaces/lock` | POST | `lock` | src/tessellate/api/routes_private_spaces.py:125 |
 | `/private-spaces/status` | GET | `status` | src/tessellate/api/routes_private_spaces.py:34 |
 | `/private-spaces/touch` | POST | `touch` | src/tessellate/api/routes_private_spaces.py:118 |
@@ -18521,7 +18524,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tidy-proposals` | GET | `tidy_proposals` | src/tessellate/api/routes_vision.py:235 |
 | `/tidy-proposals/dismiss` | POST | `dismiss_tidy` | src/tessellate/api/routes_vision.py:259 |
 | `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:271 |
-| `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:263 |
+| `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:275 |
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:506 |
 | `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:181 |
 | `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:214 |
@@ -18745,7 +18748,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (17192)
+## Backend modules (17195)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32824,26 +32827,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_section` | src/tessellate/api/routes_documents_from_notes.py:37 |
 | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:49 |
 
-### src/tessellate/api/routes_drafts.py (16)
+### src/tessellate/api/routes_drafts.py (18)
 
 | Name | File:line |
 |---|---|
-| `ComposeBody` | src/tessellate/api/routes_drafts.py:36 |
-| `DiagramAskBody` | src/tessellate/api/routes_drafts.py:235 |
-| `DiagramEdgeIn` | src/tessellate/api/routes_drafts.py:195 |
-| `DiagramGroupIn` | src/tessellate/api/routes_drafts.py:202 |
-| `DiagramModelIn` | src/tessellate/api/routes_drafts.py:208 |
-| `DiagramNodeIn` | src/tessellate/api/routes_drafts.py:188 |
-| `KindBlockIn` | src/tessellate/api/routes_drafts.py:216 |
-| `KindModelIn` | src/tessellate/api/routes_drafts.py:231 |
-| `TitleBody` | src/tessellate/api/routes_drafts.py:79 |
-| `_guide_text` | src/tessellate/api/routes_drafts.py:83 |
-| `_sources` | src/tessellate/api/routes_drafts.py:57 |
-| `_with_diagram` | src/tessellate/api/routes_drafts.py:88 |
-| `compose_draft` | src/tessellate/api/routes_drafts.py:103 |
-| `compose_draft_stream` | src/tessellate/api/routes_drafts.py:147 |
-| `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:244 |
-| `draft_title` | src/tessellate/api/routes_drafts.py:264 |
+| `ComposeBody` | src/tessellate/api/routes_drafts.py:37 |
+| `DiagramAskBody` | src/tessellate/api/routes_drafts.py:247 |
+| `DiagramEdgeIn` | src/tessellate/api/routes_drafts.py:207 |
+| `DiagramGroupIn` | src/tessellate/api/routes_drafts.py:214 |
+| `DiagramModelIn` | src/tessellate/api/routes_drafts.py:220 |
+| `DiagramNodeIn` | src/tessellate/api/routes_drafts.py:200 |
+| `KindBlockIn` | src/tessellate/api/routes_drafts.py:228 |
+| `KindModelIn` | src/tessellate/api/routes_drafts.py:243 |
+| `PrivateSourceBody` | src/tessellate/api/routes_drafts.py:103 |
+| `TitleBody` | src/tessellate/api/routes_drafts.py:80 |
+| `_guide_text` | src/tessellate/api/routes_drafts.py:84 |
+| `_sources` | src/tessellate/api/routes_drafts.py:58 |
+| `_with_diagram` | src/tessellate/api/routes_drafts.py:89 |
+| `compose_draft` | src/tessellate/api/routes_drafts.py:115 |
+| `compose_draft_stream` | src/tessellate/api/routes_drafts.py:159 |
+| `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:256 |
+| `draft_title` | src/tessellate/api/routes_drafts.py:276 |
+| `private_source` | src/tessellate/api/routes_drafts.py:109 |
 
 ### src/tessellate/api/routes_duplicates.py (8)
 
@@ -39716,6 +39721,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `seal_legacy` | src/tessellate/entry/private_tags.py:120 |
 | `unseal` | src/tessellate/entry/private_tags.py:112 |
 
+### src/tessellate/entry/private_words.py (1)
+
+| Name | File:line |
+|---|---|
+| `source_of` | src/tessellate/entry/private_words.py:18 |
+
 ### src/tessellate/entry/properties.py (12)
 
 | Name | File:line |
@@ -41071,7 +41082,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_seal` | src/tessellate/repo/reminders_private.py:95 |
 | `_space_private` | src/tessellate/repo/reminders_private.py:89 |
 | `app_text` | src/tessellate/repo/reminders_private.py:65 |
-| `carried` | src/tessellate/repo/reminders_private.py:196 |
+| `carried` | src/tessellate/repo/reminders_private.py:197 |
 | `exact_copy` | src/tessellate/repo/reminders_private.py:38 |
 | `guard` | src/tessellate/repo/reminders_private.py:112 |
 | `release` | src/tessellate/repo/reminders_private.py:180 |
@@ -41079,7 +41090,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `restore_orphans` | src/tessellate/repo/reminders_private.py:187 |
 | `said` | src/tessellate/repo/reminders_private.py:84 |
 | `seal_for` | src/tessellate/repo/reminders_private.py:141 |
-| `take_in` | src/tessellate/repo/reminders_private.py:205 |
+| `take_in` | src/tessellate/repo/reminders_private.py:206 |
 
 ### src/tessellate/repo/resurface.py (1)
 
@@ -41986,7 +41997,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34242)
+## Tests (34247)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44934,7 +44945,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lock_reopen_l262.py | 2 |
 | tests/test_lock_reveal.py | 1 |
 | tests/test_lock_screen_notices_1553.py | 14 |
-| tests/test_lock_seals_doc_drafts.py | 10 |
+| tests/test_lock_seals_doc_drafts.py | 11 |
 | tests/test_lock_setup_note_short_ui4.py | 2 |
 | tests/test_lock_title.py | 1 |
 | tests/test_lock_type_anywhere_l572.py | 1 |
@@ -45774,7 +45785,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_chat_tools.py | 17 |
 | tests/test_private_chat_ui.py | 10 |
 | tests/test_private_copies_keep_own_words.py | 17 |
-| tests/test_private_copies_round_two.py | 8 |
+| tests/test_private_copies_round_two.py | 12 |
 | tests/test_private_derived_copies.py | 12 |
 | tests/test_private_derived_l1010.py | 2 |
 | tests/test_private_drafts_sealed.py | 10 |

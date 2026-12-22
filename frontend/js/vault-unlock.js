@@ -145,6 +145,19 @@
     return true;
   }
 
+  //: Where the desk's words came from is set before any box is refilled: a refill fires `input`, whose listener
+  //: stores the desk in this browser unless it knows the words are a private note's.
+  function takeDeskSource(fields, deskFree) {
+    if (!fields["@desk-from"]) return;
+    const refills = ["draft-thoughts", "draft-text"].some((id) => fields[id] && !document.getElementById(id)?.value);
+    if (!deskFree && !refills) return;
+    const desk = JSON.parse(fields["@desk-from"]);
+    if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = desk);
+    else draftFromNote ||= desk.from;
+    renderDraftTarget();
+    saveDraftLocally(); // with a private source set, this removes any copy already stored
+  }
+
   //: After an unlock: hand the sealed words back to fields that are still empty (never over
   //: something typed since), tell the fields, and offer the way to pick them up.
   async function restoreTypedWords() {
@@ -153,18 +166,12 @@
     //: Only onto a desk still empty: what it says belongs to the words coming back, not to newer ones.
     const deskFree = !fieldsOf(["draft-thoughts", "draft-text"]).length;
     let back = 0;
+    takeDeskSource(kept?.fields || {}, deskFree);
     for (const [id, value] of entries) {
       if (id === `@${EDIT_DRAFT}`) {
         //: Back in this browser's store; the edit form offers it beside its note (note-edit-panels.js).
         if (!prefs.has(EDIT_DRAFT)) prefs.set(EDIT_DRAFT, value);
         if (typeof offerKeptNoteEdit === "function") offerKeptNoteEdit();
-        continue;
-      }
-      if (id === "@desk-from") {
-        if (deskFree) {
-          ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = JSON.parse(value));
-          renderDraftTarget();
-        }
         continue;
       }
       if (id.startsWith("@") && KEPT_TEXT_KEYS.includes(id.slice(1))) {

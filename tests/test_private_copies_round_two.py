@@ -186,3 +186,28 @@ def test_a_folder_export_brings_the_reminders_words_back(client, session, locked
 )
 def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
     assert shape in all_js_text()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [NOTE, f"Draft in progress.\n{NOTE}\nAnd more.", "an edited translation with none of the words"],
+)
+def test_a_draft_from_an_earlier_build_is_traced_to_its_private_note(client, session, text):
+    note = _note(client, private=True)
+    said = client.post("/drafts/private-source", json={"text": text, "note_ids": []}).json()
+    assert said == {"note_id": note["id"] if NOTE in text else None}
+    by_id = client.post("/drafts/private-source", json={"text": text, "note_ids": [note["id"]]}).json()
+    assert by_id == {"note_id": note["id"]}
+
+
+def test_a_draft_holding_only_readable_words_has_no_private_source(client, session):
+    note = _note(client)
+    _note(client, "Another thing entirely, kept to myself", private=True)
+    said = client.post("/drafts/private-source", json={"text": NOTE, "note_ids": [note["id"]]}).json()
+    assert said == {"note_id": None}
+
+
+def test_the_desk_asks_for_a_stored_drafts_source_before_it_can_be_saved():
+    code = all_js_text()
+    assert 'onSurface("notes", findDraftSource);' in code
+    assert "await findDraftSource();" in code

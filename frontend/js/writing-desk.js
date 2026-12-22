@@ -266,6 +266,20 @@
     return `# ${title}\n\n${rest.replace(/^\n+/, "")}`;
   }
 
+  //: A draft stored by an earlier build says nothing of where its words came from. The server is asked, when
+  //: the desk opens and again before a save, so a private note's words are neither kept here nor filed readable.
+  async function findDraftSource() {
+    const text = [$("draft-thoughts").value, $("draft-text").value].join("\n");
+    const note_ids = [draftNoteId, ...draftSources.map((s) => Number(s.id))].filter(Boolean);
+    if (draftFromNote || (!text.trim() && !note_ids.length)) return;
+    const found = await apiJson("/drafts/private-source", { method: "POST", body: JSON.stringify({ text, note_ids }), silent: true }).catch(() => null);
+    if (!found?.note_id || draftFromNote) return;
+    draftFromNote = found.note_id;
+    saveDraftLocally();
+    toast("This draft came from a private note, so it is no longer kept in this browser. Save it to keep it.");
+  }
+  onSurface("notes", findDraftSource);
+
   async function saveDraftAsNote(asDraft = false) {
     const content = $("draft-text").value.trim();
     const status = $("draft-status");
@@ -276,6 +290,7 @@
     }
     status.classList.remove("error");
     setLabel(status, "ph:spin Saving…");
+    await findDraftSource();
     const tags = $("draft-tags")
       .value.split(",")
       .map((t) => t.trim())

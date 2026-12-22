@@ -892,12 +892,13 @@ function pushDraftUndo() {
   const point = {
     thoughts: $("draft-thoughts").value,
     draft: $("draft-text").value,
+    from: draftFromNote, // a step back brings the words' source with them
   };
   let after = null;
   point.action = pushUndo(
     "Writing desk: the last AI pass",
     () => {
-      after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value };
+      after = { thoughts: $("draft-thoughts").value, draft: $("draft-text").value, from: draftFromNote };
       const at = draftUndoStack.indexOf(point);
       if (at !== -1) draftUndoStack.splice(at, 1);
       putDraftBack(point);
@@ -914,6 +915,7 @@ function pushDraftUndo() {
 }
 
 function putDraftBack(point) {
+  draftFromNote ||= point.from;
   $("draft-thoughts").value = point.thoughts;
   // Stepping back past a pass means those thoughts were not folded in after
   // all: otherwise the next Draft would skip them and silently drop an idea.
