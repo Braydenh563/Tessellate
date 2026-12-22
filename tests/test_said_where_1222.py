@@ -38,7 +38,7 @@ def test_deleted_notes_are_counted_in_the_bin(client, sentence):
     assert "bin is empty" in said(events(client, sentence)).lower()
     for text in ("Old list", "Older list"):
         _bin(client, note(client, text))
-    assert said(events(client, sentence)).startswith("2 notes are in the bin.")
+    assert said(events(client, sentence)).startswith("You have 2 notes in the bin.")
 
 
 def test_did_i_delete_reads_the_bin_and_the_notes(client):
