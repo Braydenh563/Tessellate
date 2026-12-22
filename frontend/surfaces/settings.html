@@ -198,24 +198,22 @@
                    the picker shows the stored choice, which is not the model
                    in use while smart model routing is off. -->
               <p id="utility-model-note" class="muted" aria-live="polite"></p>
-              <div class="stack-top-gap">
-                <label class="checkbox-label row align-center">
-                  <input type="checkbox" id="pref-smart-model-routing">
-                  <span>Use smart model routing for background jobs</span>
-                </label>
-              </div>
-              <p class="muted">On: filing, the weekly digest, tidy suggestions and writing fixes run on the utility model. Off: they run on the chat model.</p>
-              <div class="row help-head stack-top-gap">
-                <label class="checkbox-label row align-center">
-                  <input type="checkbox" id="pref-pick-model-by-task">
-                  <span>Pick the model by task</span>
-                </label>
+              <label class="setting-check" data-synonyms="smart model routing">
+                <input type="checkbox" id="pref-smart-model-routing">
+                <span>
+                  Use the utility model for background jobs
+                  <small class="muted">Filing, the weekly digest, tidy suggestions and writing fixes. Off, they use the chat model.</small>
+                </span>
+              </label>
+              <label class="setting-check" for="pref-pick-model-by-task">
+                <input type="checkbox" id="pref-pick-model-by-task">
+                <span>Pick the model by task</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="pick-model-by-task-help" aria-controls="pick-model-by-task-help" aria-expanded="false"
                   title="About picking the model by task" aria-label="About picking the model by task">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+              </label>
               <div class="help-body hidden" id="pick-model-by-task-help" role="dialog" aria-label="About picking the model by task" data-guide="models#Choose and tune">
                 <p>Use a small model for quick questions and your chat model for long ones.</p>
                 <ul>
@@ -599,18 +597,18 @@
                    question is asked once, in a notice; this row turns
                    the download on later, or off again. Off, search stays on
                    keywords and Settings, Packages keeps its manual Install. -->
-              <div class="row help-head">
-                <label class="setting-check">
-                  <input type="checkbox" id="pref-semantic-auto-install" aria-describedby="semantic-auto-install-hint">
-                  <span><span id="semantic-auto-install-label">Download search by meaning</span></span>
-                </label>
+              <label class="setting-check" for="pref-semantic-auto-install">
+                <input type="checkbox" id="pref-semantic-auto-install">
+                <span>
+                  <span id="semantic-auto-install-label">Download search by meaning</span>
+                  <small class="muted" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
+                </span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="semantic-auto-install-help" aria-controls="semantic-auto-install-help" aria-expanded="false"
                   title="About downloading search by meaning" aria-label="About downloading search by meaning">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
-              <small class="muted switch-hint" id="semantic-auto-install-hint">Off, search uses keywords. About 130 MB, once, from huggingface.co and pypi.org.</small>
+              </label>
               <div class="help-body hidden" id="semantic-auto-install-help" role="dialog" aria-label="About downloading search by meaning" data-guide="search-models#Install and rebuild">
                 <p>Search by meaning finds notes that say the same in other words.</p>
                 <ul>
@@ -620,17 +618,15 @@
                 </ul>
               </div>
               <!-- L-chat-824: the helper model orders the top 20 hits; off by default. -->
-              <div class="row help-head">
-                <label class="setting-check">
-                  <input type="checkbox" id="pref-search-rerank">
-                  <span>Re-rank search results with the helper model</span>
-                </label>
+              <label class="setting-check" for="pref-search-rerank">
+                <input type="checkbox" id="pref-search-rerank">
+                <span>Re-rank search results with the helper model</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="search-rerank-help" aria-controls="search-rerank-help" aria-expanded="false"
                   title="About re-ranking search results" aria-label="About re-ranking search results">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+              </label>
               <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results" data-guide="search-wording-rerank">
                 <p>A small model gives search results a second look and moves the best up.</p>
                 <ul>
@@ -3013,8 +3009,11 @@
                 </ul>
               </div>
               <div class="setting-row" id="capture-hotkey-row">
-                <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
-                <input type="text" id="pref-capture-hotkey" class="setting-control small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+                <div class="setting-label"><span><label for="pref-capture-hotkey-on">Capture hotkey</label></span></div>
+                <div class="row setting-control">
+                  <input type="text" id="pref-capture-hotkey" class="small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+                  <input type="checkbox" id="pref-capture-hotkey-on">
+                </div>
               </div>
               <p class="muted small" id="capture-hotkey-status" role="status"></p>
               <div class="row gap">
@@ -6124,15 +6123,11 @@
                     <button id="maintenance-shortcut" class="ghost small" type="button">Make a desktop shortcut</button>
                   </div>
                 </div>
-                <div class="setting-row is-act" id="start-with-row">
-                  <div class="setting-label">
-                    <span id="start-with-name">Start with this computer</span>
-                    <small class="muted">In the background when you sign in, with no window, so reminders still ring.</small>
-                  </div>
-                  <div class="row setting-control setting-check">
-                    <input type="checkbox" id="start-with-computer" role="switch" aria-labelledby="start-with-name">
-                  </div>
-                </div>
+                <label class="setting-check" id="start-with-row" for="start-with-computer">
+                  <input type="checkbox" id="start-with-computer" role="switch">
+                  <span><span id="start-with-name">Start with this computer</span>
+                    <small class="muted">In the background when you sign in, with no window, so reminders still ring.</small></span>
+                </label>
                 <div class="setting-row is-act">
                   <div class="setting-label">
                     <span>Uninstall</span>

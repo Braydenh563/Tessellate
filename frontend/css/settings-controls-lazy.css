@@ -226,34 +226,22 @@
 /* An Extras skeleton is about a package row's height (K21). */
 .extras-list > .skeleton { height: calc(var(--control-h-lg) * 5.5); }
 
-/* A switch with its "?" on one row (the desktop companion). The switch's
-   label does not shrink by default, so its text made the row 524.7px wide in
-   a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
-   to the "?" instead and its words wrap. As wide as its words, never the row,
-   so the "?" sits right after them (DESIGN.md "A help '?'"). */
-/* A switch's head does not wrap: `.row` wraps, and a label as wide as the row
-   ("Re-rank search results with the helper model" at 390) left the "?" alone
-   on the next line. The words give way and wrap instead. */
-#settings-modal .row.help-head:has(> .setting-check) {
-  flex-wrap: nowrap;
-  padding-block: var(--space-1); /* the '?' keeps a full step from the row's line */
+/* An on/off setting ends in its switch, on the edge every dropdown, field and button of the page stands on (the owner,
+   2026-12-22): the words, their "?" right after them, then the switch. The markup keeps the switch first, so the label
+   names it. A pick-list (a skill's tools, the status bar's parts) keeps the box beside its word. */
+#settings-modal .setting-check:not(.tool-picker > *) {
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
 }
-#settings-modal .help-head > .setting-check {
-  flex: 0 1 auto;
-  min-width: 0;
+#settings-modal .setting-check:not(.tool-picker > *) > span,
+#settings-modal .tool-row.setting-check > span > * {
+  grid-column: 1;
 }
-
-#settings-modal .help-head > .setting-check > span {
-  overflow: visible;
-  text-overflow: clip;
+#settings-modal .setting-check:not(.tool-picker > *) > :is(.setting-hint-toggle, .graph-help-toggle) {
+  grid-area: 1 / 2;
 }
-
-/* The hint of a switch that has its own "?": the line under both, on the switch's words. */
-#settings-modal .switch-hint {
-  display: block;
-  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
-  padding-inline-start: calc(2rem + var(--space-4));
-  font-size: var(--text-base);
+#settings-modal .setting-check:not(.tool-picker > *) > input[type="checkbox"] {
+  grid-column: 4;
 }
 /* A folded hint keeps its height of nothing, and now its width too: the label's track is as wide as its widest
    line, and a hidden sentence sent every folded "?" to the row's far end (the owner, 2026-12-13: after the words). */
