@@ -61,6 +61,7 @@ ALIASES: dict[str, str] = {
     "set-backups": "backup, backups, back up, snapshot, restore a backup",
     "set-export": "export, download my notes, download everything, export my notes",
     "set-import-md": "import, obsidian, vault, markdown import, import notes",
+    "set-screensaver": "screensaver, screen saver, lock screen picture, lock screen scene, screensaver settings",
     "set-updates": "update, updates, version, check for updates",
     "set-search-relevance": "search strictness, relevance",
     "settings:models": "model, models, ai model, llm, ollama, chat model, language model",
@@ -173,6 +174,7 @@ _PLACE_OF_PREFIX = (
     ("set-import-md", "Settings, Import & export"),
     ("set-backups", "Settings, Import & export"),
     ("set-updates", "Settings, About"),
+    ("set-screensaver", "Settings, Account & security"),
 )
 
 _TAB_NAMES = {"notes": "Notes", "library": "Library", "graph": "Graph", "timeline": "Timeline", "reminders": "Reminders",

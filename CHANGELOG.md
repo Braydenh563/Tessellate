@@ -68,6 +68,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Welcome: one sentence instead of five, since setup has just said the rest; what goes online is under "Where are my notes kept?".
 - Welcome: an answer is kept at once, so closing the window right after it no longer brings the welcome back.
 - Launcher's splash: a failed step no longer cuts "Stopped at step 4 of 6" short, and the reason may take two lines.
+- Screensaver: its own group in Settings, Account, with a live preview: four scenes (companion home, companion at rest, the notebook constellation, a clock), how long it waits, whether it may also start in the open app, locking, dimming, the room's hour, whose figure, colours, movement and the time; Reset to default, with Undo.
+- Screensaver: the key or press that ends it does nothing else (it was typed into the password box), and focus and scroll are where they were.
+- Screensaver: the companion at rest no longer runs 29 animations behind a still picture.
+- Screensaver: the companion home takes a quarter of the processor it did (12% of a core instead of 48%, drawn in software at 1920 by 1080): it walks to a place, does its act and then rests, and dimmed it is still.
+- Screensaver: dimmed, the time dims too and can still be read in a light look (contrast 5.5 to 1, from 19 in the dark and 1.7 in the light); a screen reader is told what covers the page; Reset to default keeps the focus, a wait that is off looks off, and the group names the shortcut.
+- Screensaver: its shortcut works on the lock screen too, and pressing it while the scene is up only ends it.
+- Chat: "put the screensaver on now" and "screensaver please" start it, "what are my screensaver settings" opens them, "reset the screensaver" puts its defaults back with Undo; Help no longer promises Alt+Shift+S to someone who chose other keys.
+- Screensaver settings: a wait outside 1 to 60 minutes says so (0 silently became 3), and an empty box keeps what was set.
+- Links into Settings open the group the control is in.
+- Chat: "start the screensaver" starts it at once; "turn the screensaver off", "make the screensaver wait ten minutes", "set the screensaver to the clock" (and "wait ten minutes" or "turn it off" right after) are a card with Confirm and Undo, with and without a model; the AI's `set_setting` takes screensaver.
+- Chat with a model in agent mode: a sentence that opens a place ("open settings") opens it when the model made no call; it was dropped.
+- Screensaver: start it with Alt+Shift+S, from the command palette, Find anything (first for "screensaver", "screen saver" and "lock screen picture"), Tools and features, a right-click on Lock, the phone's App menu or the lock screen.
+- Keyboard shortcuts: Delete leaves an action with no key, and keys a browser or Windows keeps (Ctrl+W, Alt+F4) are refused with the reason.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

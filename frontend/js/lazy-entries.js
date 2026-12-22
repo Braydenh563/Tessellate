@@ -635,25 +635,21 @@ LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
-//: **The screensaver** (screensaver.js; L-documents-264, 265): the lock screen gives way to the companion's home after
-//: this long locked, unless Settings, Account says Off. Armed when the lock shows, put off when it goes, and again when the
-//: scene hands back to the lock.
-LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver.js"];
-//: One global: the lock screen's own show (app.js `showLockScreen`) and the scene's hand-back call it. The timer's callback
-//: looks at the lock again, so a lock that went away meanwhile shows nothing and no observer is needed.
-const screensaverArm = (() => {
-  let timer = 0;
-  return () => {
-    clearTimeout(timer);
-    const lock = document.getElementById("lock-overlay");
-    if (!lock || lock.classList.contains("hidden") || lock.dataset.mode !== "unlock" || prefs.get("screensaver", "home") === "off") return;
-    timer = setTimeout(() => {
-      const now = document.getElementById("lock-overlay");
-      if (now.classList.contains("hidden") || now.dataset.mode !== "unlock") return;
-      Promise.all([ensureModule("companionMenu"), ensureModule("screensaver")]).then(() => screensaverShow());
-    }, 3 * 60 * 1000);
-  };
-})();
+//: **The screensaver** (screensaver-control.js; L-documents-264, L-general-3386): fetched once the lock screen has stood a
+//: while, or at once when a start locked the app first (`screensaver-now`). The wait and every setting are that file's.
+LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver.js", "/js/screensaver-control.js"];
+LAZY_MODULES.screensaverSettings = ["/js/screensaver-settings.js"];
+installStandIns({ screensaver: ["screensaverDo"] });
+//: The one shortcut a locked notebook answers (settings-wiring.js drops the rest): the scene shows nothing of it.
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey || e.altKey) || !notebookLocked() || !matchesShortcut(e, shortcuts.screensaver.keys)) return;
+  e.preventDefault();
+  screensaverDo("start");
+});
+const screensaverArm = () => {
+  const wait = sessionStorage.getItem("screensaver-now") ? 0 : 20000;
+  setTimeout(() => document.getElementById("lock-overlay").classList.contains("hidden") || screensaverDo("arm", wait), wait);
+};
 
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the

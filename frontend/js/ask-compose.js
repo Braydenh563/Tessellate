@@ -177,8 +177,12 @@
     }
     for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {
       const { key, value } = step.arguments;
-      const [was, next] = chatOpenActTarget.setting(key, value);
-      for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
+      const keep = ([was, next]) => {
+        for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
+      };
+      const did = chatOpenActTarget.setting(key, value);
+      if (did.then) did.then(keep); // the screensaver's record is fetched first (`screensaverDo`)
+      else keep(did);
     }
     return result;
   }

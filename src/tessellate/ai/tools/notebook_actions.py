@@ -14,7 +14,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import study
+from tessellate.ai import screensaver_asks, study
 import tessellate.ai.tools.names as names
 from tessellate.ai.tools._common import ToolError, _readable, _require_note, _visible
 from tessellate.ai.tools.everything import board_items
@@ -179,7 +179,7 @@ SETTINGS: dict[str, tuple[str, str, tuple[str, ...]]] = {
 }
 #: What a never-set preference reads as, so a first change can still be undone.
 _DEFAULTS = {"active_persona": "Atlas", "spelling_variant": "auto"}
-_DEVICE_ONLY = ("text size", "font size", "zoom", "theme", "dark mode", "density", "motion")
+_DEVICE_ONLY = ("text size", "font size", "zoom", "theme", "dark mode", "density", "motion", "screensaver", "screen saver")
 _TEXT_SIZES = {"small": "small", "smaller": "-1", "normal": "normal", "default": "normal", "large": "large", "larger": "+1", "bigger": "+1", "big": "+1", "huge": "large", "tiny": "small"}
 _THEMES = {"light": "light", "dark": "dark", "system": "system", "auto": "system"}
 
@@ -188,7 +188,11 @@ def _device_setting(wanted: str, raw) -> dict:  # noqa: ANN001
     """A setting the browser keeps (text size, zoom, theme): nothing is written here, the result carries the value
     for the page to apply (`client.setting`, L-chat-403). The page puts back what was showing for Undo."""
     text = " ".join(str(raw if raw is not None else "").lower().split())
-    if "zoom" in wanted:
+    if "saver" in wanted:
+        if (patch := screensaver_asks.asked(raw)) is None:
+            raise ToolError("Screensaver is start, on, off, a scene (companion at home, companion at rest, constellation, clock) or a wait of 1 to 60 minutes.")
+        key, value, said = "screensaver", patch, screensaver_asks.label(patch, past=True)
+    elif "zoom" in wanted:
         percent = re.sub(r"\s*%$", "", text)
         if not percent.isdigit() or not 50 <= int(percent) <= 200:
             raise ToolError("Zoom is a percentage between 50 and 200.")

@@ -689,5 +689,6 @@
     quiet: async () => Boolean((await apiJson("/adapt/quiet", { silent: true, cacheMs: 60000 }).catch(() => null))?.quiet),
   };
 
+  renderFocusTimerWidget.running = () => focusTimer.running; // the screensaver asks (screensaver-control.js)
   Object.assign(window, { adaptPace, dashActionRow, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();

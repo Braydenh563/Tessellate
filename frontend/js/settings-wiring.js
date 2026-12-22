@@ -1001,6 +1001,7 @@ const DEFAULT_SHORTCUTS = {
   //: for the reason `askAgent` records: collisions are checked here, and the
   //: shortcuts sheet is built from this table.
   toggleCompanion: { keys: "Ctrl+Shift+Y", label: "Show or hide the companion" },
+  screensaver: { keys: "Alt+Shift+S", label: "Start the screensaver" },
   //: INBOX 896, the owner: "add a hotkey" for the status bar's Other devices
   //: panel. Alt+L was free here and in the browsers this runs in; L for LAN.
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
@@ -1881,3 +1882,15 @@ function singleKeysOn() {
 onSurface("graph", () => {
   $("link-suggest-btn").addEventListener("click", () => openSuggestionsInbox("links"));
 });
+
+//: What goes with locking, on the button's own menu (its tooltip names the right-click), and the lock screen's button.
+function openLockMenu(event) {
+  event.preventDefault?.();
+  screensaverDo("menu", $("lock-btn"));
+}
+function startScreensaver() {
+  screensaverDo("start");
+}
+$("lock-btn").addEventListener("contextmenu", openLockMenu);
+wireLongPress($("lock-btn"), openLockMenu);
+$("lock-screensaver").addEventListener("click", startScreensaver);

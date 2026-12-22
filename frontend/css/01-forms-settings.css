@@ -2462,7 +2462,7 @@ button:not(.ghost) > .spinner {
    action has "Not now". The card, while open, takes the lock card's place
    (account-recovery.js opens and closes it), and never shows in another
    mode. CSS rather than script: app.js is at its gzip ratchet. */
-#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-forgot-card),
+#lock-overlay:not([data-mode="unlock"]) :is(#lock-forgot, #lock-screensaver, #lock-forgot-card),
 #lock-overlay:has(#lock-forgot-card:not(.hidden)) #lock-card {
   display: none;
 }
