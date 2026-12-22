@@ -16,9 +16,8 @@ import pytest
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 from tests.test_composer_route_688 import _ask
-from tests.test_engine_identity import _seed
+from tests.test_engine_identity import SHIPS, _seed
 
-COMPOSED = "Ship Harbor to the public on the 14th of next month."
 QUESTIONS = ("What is the Harbor launch plan?", "when does Harbor ship?", "tell me about the harbor launch")
 
 
@@ -81,13 +80,13 @@ def _final(out: dict) -> str:
 @pytest.mark.parametrize("question", QUESTIONS)
 @pytest.mark.parametrize("failure", list(FAILURES))
 def test_the_bubble_keeps_the_composed_answer(ai_client, fake_ollama, session, monkeypatch, failure, question):
-    _seed(session)
+    _seed(session, monkeypatch)
     from tessellate.core import deps
 
     monkeypatch.setattr(deps, "get_ollama", lambda: _Failing(fake_ollama, FAILURES[failure]))
     out = _ask(ai_client, question, notes_only=True, use_tools=False, answer_from="ai")
     final = _final(out)
-    assert COMPOSED in final, (failure, final)
+    assert SHIPS in final, (failure, final)
     #: A finished answer the notes do not back says so; every other failure says the model stopped (review 5899348594).
     assert (MODEL_UNBACKED_NOTE if failure == "unsupported" else MODEL_STOPPED_NOTE) in final, (failure, final)
     assert "cancelled in 2019" not in final
