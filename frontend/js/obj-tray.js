@@ -222,6 +222,12 @@
   //: What `scratchpad/ui-sweeps/objgrip.js` and `objmove.js` read and reset; a property, not a name in the shared scope.
   OBJ_RENDERERS.tray.sweep = { get held() { return objTray.length; }, clear() { objTray = []; objTrayChanged(); }, objTrayAdd };
 
+  //: Emptied by a lock, filled again by the unlock (vault-unlock.js).
+  document.addEventListener("tab-words-changed", () => {
+    objTray = objTrayRead();
+    objTrayPaint();
+  });
+
   (async () => {
     const button = $("status-tray");
     const panel = $("obj-tray");

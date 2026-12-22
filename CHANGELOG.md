@@ -17,6 +17,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Web pages, pictures, bookmark icons, web searches and update checks: a site that sends its answer a byte at a time is given up on when the time is up (15 seconds for a clip); it could hold the fetch open for as long as it liked.
+- Backups: the copies in your second backup folder can be read by your account only, on macOS and Linux; copies already there are closed at the next backup.
+- Files: an upload that could not be saved leaves no stray file behind, and an undo that failed can be tried again.
+- Lock: the tray and the notes filter are sealed with your other typed words and come back after you unlock; their words stayed in the browser tab behind the lock screen.
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.
