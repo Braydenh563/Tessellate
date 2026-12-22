@@ -202,6 +202,25 @@ def _narrow_asked(narrow: Narrow) -> str:
     return out + (f" {hours_said(narrow.hours)}" if narrow.hours else "")
 
 
+def _bare(noun: str) -> str:
+    """"how many open tasks" as "open tasks"."""
+    return noun.removeprefix("how many ").removeprefix("how much ")
+
+
+def _part(ask: Ask, bare: str, kept: str, verb: str) -> str:
+    """What a share is of: a state says its own verb ("reminders are open"), a whole needs none, the rest say who did it."""
+    key = ask.things[0]
+    if key in _SHARED:
+        return f"{_SHARED[key]}{kept}"
+    return f"{bare}{kept}{'' if key in ('notes', 'words', 'storage') else verb}"
+
+
+def _against(kept: list[str], when: list[str]) -> str:
+    """The sides of a comparison: the second drops the word it shares with the first ("in May with June")."""
+    first, *rest = _sides(kept, when)
+    return " with ".join(["".join(first), *(f"{k}{w}".removeprefix(" in " if w else " ") for k, w in rest)])
+
+
 def question(ask: Ask, today: date, first_day: int = 0) -> str:
     """The question in full, which reads back as the same `Ask`: what the thread keeps, what Chat is handed, and what a
     follow-on is read after."""
@@ -211,18 +230,17 @@ def question(ask: Ask, today: date, first_day: int = 0) -> str:
     when = [f" {said}" if (said := stats_period.words(one, today, first_day)) else "" for one in ask.periods] or [""]
     verb = f" {did if when[0] else have}"
     tail = f"{kept[0]}{verb}{when[0]}"
-    bare = noun.removeprefix("how many ").removeprefix("how much ")
     unit = UNIT_SAID.get(ask.by, ask.by)
-    of = " and ".join(_NOUN.get(key) or _ASKED[key][0].removeprefix("how many ").removeprefix("how much ") for key in ask.things)
+    of = " and ".join(_NOUN.get(key) or _bare(_ASKED[key][0]) for key in ask.things)
     said: dict[str, Callable[[], str]] = {
         "count": lambda: f"{noun}{tail}",
         "why": lambda: f"{noun}{tail}",
         "group": lambda: f"{of}{kept[0]} by {unit}{when[0]}",
         "end": lambda: f"which {unit} has the {'fewest' if ask.least else 'most'} {of}{kept[0]}{when[0]}",
-        "compare": lambda: f"compare {of}" + " with ".join(f"{k}{w}".removeprefix(" in " if i and w else " ") if i else f"{k}{w}" for i, (k, w) in enumerate(_sides(kept, when))),
+        "compare": lambda: f"compare {of}{_against(kept, when)}",
         "average": lambda: f"average {'words' if ask.per == 'note' else of}{kept[0]} per {ask.per}{f' by {unit}' if ask.by else ''}{when[0]}",
-        "share": lambda: f"what share of my {_SHARED.get(ask.things[0]) or bare}{kept[0]}{'' if ask.things[0] in _SHARED or ask.things[0] in ('notes', 'words', 'storage') else verb}{when[0]}",
-        "size": lambda: f"how much space {verb.strip() if ask.things[0] == 'storage' else f'do my {bare} take up'}{when[0]}",
+        "share": lambda: f"what share of my {_part(ask, _bare(noun), kept[0], verb)}{when[0]}",
+        "size": lambda: f"how much space {verb.strip() if ask.things[0] == 'storage' else f'do my {_bare(noun)} take up'}{when[0]}",
         "streak": lambda: f"what is my {'current' if ask.per == 'current' else 'longest'} streak{when[0]}",
         "last": lambda: f"{'how long since' if ask.since else 'when did'} I last {_did(ask)}{kept[0]}{when[0]}",
         "first": lambda: f"when did I first {_did(ask)}{kept[0]}{when[0]}",
@@ -251,4 +269,4 @@ def _did(ask: Ask) -> str:
     verb = did.removeprefix("did I ").removeprefix("do I ").removeprefix("were ")
     first, _, rest = verb.partition(" ")
     first = _PAST.get(first, f"{first}ed") if ask.since else first
-    return f"{first} {noun.removeprefix('how many ').removeprefix('how much ')}" + (f" {rest}" if rest else "")
+    return f"{first} {_bare(noun)}" + (f" {rest}" if rest else "")
