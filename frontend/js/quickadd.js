@@ -878,7 +878,7 @@
       try {
         const reminder = await apiJson("/reminders", {
           method: "POST",
-          body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal", recurring: "none" }),
+          body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, from_note: Boolean(state.opts.entryId), priority: "normal", recurring: "none" }),
         });
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));

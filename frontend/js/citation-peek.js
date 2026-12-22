@@ -83,6 +83,7 @@
     const panel = document.createElement("div");
     panel.className = "help-popover citation-peek";
     panel.id = "citation-peek";
+    if (source.noteId) panel.dataset.noteId = source.noteId;
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", `Source ${source.number}`);
     const go = () => {

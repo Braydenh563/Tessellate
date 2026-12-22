@@ -311,9 +311,8 @@
         // popup's draft.
         entry = await apiJson("/entries", {
           method: "POST",
-          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, from_note_id: Number(prefs.get("deskFromNote")) || null }),
+          body: JSON.stringify({ content, tags, is_draft: asDraft === true, defer_filing: true, from_note_id: draftFromNote }),
         });
-        prefs.remove("deskFromNote");
       }
       const wroteBack = draftNoteId !== null;
       clearDraftTarget();

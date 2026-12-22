@@ -19,13 +19,20 @@
 // keep/drop), not those.
 let extractProposal = null;
 
+//: The note an element is showing, from the closest thing that says so: a list row, a dashboard card, or
+//: anything marked `data-note-id` (board card, popup, Library card, timeline row, citation, lightbox).
+function noteIdOf(el) {
+  const at = el?.closest?.('[data-note-id], [data-obj^="note:"], #entry-list li[data-id], .note-page-list li[data-id]');
+  return at ? Number(at.dataset.noteId || at.dataset.obj?.slice(5) || at.dataset.id) || null : null;
+}
+
 async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId = null } = {}) {
   const trimmed = (text || "").trim();
   if (!trimmed) {
     toast("Select some text to extract notes from first.");
     return;
   }
-  extractProposal = { source_document_id: sourceDocumentId };
+  extractProposal = { source_document_id: sourceDocumentId, source_entry_ids: sourceEntryIds };
   const panel = $("extract-panel");
   panel.classList.remove("hidden");
   //: A dialog takes focus as it opens: from the document's menu it fell to `<body>` (L-documents-195).
@@ -41,7 +48,7 @@ async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId 
       method: "POST",
       body: JSON.stringify({ text: trimmed, source_entry_ids: sourceEntryIds }),
     });
-    extractProposal = { ...body, source_document_id: sourceDocumentId };
+    extractProposal = { ...body, source_document_id: sourceDocumentId, source_entry_ids: sourceEntryIds };
     await lazyScript("/js/extract-preview.js");
     renderExtractPreview(body);
   } catch (error) {

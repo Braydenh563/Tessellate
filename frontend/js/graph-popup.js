@@ -113,6 +113,7 @@ async function openGraphPopup(event, node) {
   event.stopPropagation();
   if (graphPopupId !== node.id && !(await graphPopupMayLeave())) return;
   graphPopupId = node.id;
+  $("graph-popup").dataset.noteId = node.id;
   graphLate.popupDragged = false;
   //: The open note wears the focus ring (graph-canvas.js `openId`).
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);

@@ -1,14 +1,10 @@
 // selection-popup.js: the selected-text popup menu, built when a selection first asks for it (boot gzip budget; a stand-in in app.js loads it).
 
-//: The note a selection was made in, so its reminder links back to it: the
-//: Notes list row holding the selection (or the editor field inside it), else
-//: the note page on a phone. null elsewhere (chat, a document), where the
-//: reminder stands alone.
+//: The note a selection was made in (`noteIdOf`), so what is made from it can say where it came from. null
+//: elsewhere (a document, a chat answer), where it stands alone.
 function selectionNoteId() {
   const node = selectionPopupField?.el || window.getSelection()?.anchorNode;
-  const el = node && (node.nodeType === 1 ? node : node.parentElement);
-  const row = el?.closest?.("#entry-list li[data-id], .note-page-list li[data-id]");
-  return row ? Number(row.dataset.id) || null : null;
+  return noteIdOf(node && (node.nodeType === 1 ? node : node.parentElement));
 }
 
 function selectionMenuItems() {
@@ -51,7 +47,7 @@ function selectionMenuItems() {
       saveSelectionAsNote(text, { draft: true, from: noteId })
     ),
     makeMenuItem("ph:plus-circle Add to a note…", "Append this to a note you already have", () =>
-      appendSelectionToNote(text)
+      appendSelectionToNote(text, { from: noteId })
     )
   );
 
@@ -196,7 +192,7 @@ async function remindFromSelection(text, entryId = null) {
       method: "POST",
       // Our clock, so "tomorrow evening" resolves against the time the user
       // can see rather than the server's UTC: same as magicAddReminder.
-      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), entry_id: entryId }),
+      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), entry_id: entryId, from_note: Boolean(entryId) }),
     });
     reminderMadeUndo(reminder);
     toast(`Reminder set: ${relativeWhen(reminder.due_at)}.`);
@@ -323,9 +319,14 @@ async function saveSelectionAsNote(text, { draft = false, source = null, from = 
 // Attach picker is the composer's). `jump` is for the writing desk's "Insert
 // into a note": `flashEntry` would walk off its half-written draft, so the
 // trip is offered (`toastAction`) instead.
-async function appendSelectionToNote(text, { jump = true, message = null, what = "the selected text" } = {}) {
+async function appendSelectionToNote(text, { jump = true, message = null, what = "the selected text", from = null } = {}) {
   const entry = await pickEntryDialog(message || "Add the selected text to which note?");
   if (!entry) return;
+  //: A private note's words into a readable note is the person's call, asked, never done quietly. A source
+  //: that cannot be read is taken as private.
+  if (from && !entry.is_private && (await apiJson(`/entries/${from}`).then((n) => n.is_private, () => true))) {
+    if (!(await confirmDialog("These words come from a private note, and that note is readable. Add them to it anyway?"))) return;
+  }
   const before = entry.content;
   const after = `${before.trimEnd()}\n\n${text}`;
   try {

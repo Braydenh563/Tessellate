@@ -1049,13 +1049,15 @@ class ExtractPreviewBody(BaseModel):
     source_entry_ids: list[int] = Field(default_factory=list)
 
 
+def _refuse_private_split(session: Session, ids: list[int] | None) -> None:
+    if any(note.is_private for note in notes_repo.by_ids(session, ids or [])):
+        raise HTTPException(status_code=422, detail="A private note's words stay in the note: make it public to split it.")
+
+
 @router.post("/extract/preview")
 def extract_preview(body: ExtractPreviewBody, session: Session = Depends(get_session)) -> dict:
-    """Propose one or more notes from `body.text`, with the links they'd get
-    and why: nothing saved yet. See `ai.extractor.build_extraction`."""
-    if any(note.is_private for note in notes_repo.by_ids(session, body.source_entry_ids or [])):
-        #: Refused before anything reads the text: the split would be new, readable notes.
-        raise HTTPException(status_code=422, detail="A private note's words stay in the note: make it public to split it.")
+    """Propose notes from `body.text`, with their links and why: nothing saved yet (`extractor.build_extraction`)."""
+    _refuse_private_split(session, body.source_entry_ids)  # before anything reads the text
     try:
         return extractor.build_extraction(
             session,
@@ -1096,6 +1098,7 @@ class ExtractCommitBody(BaseModel):
     # When extracting from a Document's body, attach every note created here
     # to it: the same connection `POST /documents/{id}/notes` makes by hand.
     source_document_id: int | None = None
+    source_entry_ids: list[int] = Field(default_factory=list)  #: what the text came from
 
 
 @router.post("/extract/commit", status_code=201)
@@ -1107,6 +1110,7 @@ def extract_commit(body: ExtractCommitBody, session: Session = Depends(get_sessi
     for ref in refs:
         if refs.count(ref) > 1:
             raise HTTPException(status_code=400, detail=f"Each note needs its own reference, and '{ref}' is used by more than one.")
+    _refuse_private_split(session, body.source_entry_ids)
     created, links_created = entry_service.commit_extraction(
         session,
         [(note.ref, note.content, note.category, note.tags) for note in body.notes],

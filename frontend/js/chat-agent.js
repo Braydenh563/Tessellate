@@ -720,6 +720,7 @@ function saveDraftLocally() {
         sources: draftSources,
         versions: draftVersions,
         noteId: draftNoteId,
+        fromNote: draftFromNote,
         noteLabel: draftNoteLabel,
       })
     );
@@ -750,6 +751,7 @@ function restoreDraftLocally() {
     draftVersions = Array.isArray(saved.versions) ? saved.versions.slice(-MAX_DRAFT_VERSIONS) : [];
     draftNoteId = Number.isInteger(saved.noteId) ? saved.noteId : null;
     draftNoteLabel = saved.noteLabel || "";
+    draftFromNote = saved.fromNote || null;
     renderDraftSources();
     renderDraftVersions();
     renderDraftTarget();
@@ -826,6 +828,8 @@ function renderDraftVersions() {
 //: difference between carrying a note on and rewriting it somewhere else.
 let draftNoteId = null;
 let draftNoteLabel = "";
+//: The private note the desk's words were taken from (Translate): what is made from them says so.
+let draftFromNote = null;
 
 function renderDraftTarget() {
   const chip = $("draft-target");
@@ -842,7 +846,7 @@ function renderDraftTarget() {
 }
 
 function clearDraftTarget() {
-  draftNoteId = null;
+  draftNoteId = draftFromNote = null;
   draftNoteLabel = "";
   renderDraftTarget();
 }

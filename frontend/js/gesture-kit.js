@@ -360,6 +360,7 @@
           notes,
           links,
           source_document_id: extractProposal.source_document_id || null,
+          source_entry_ids: extractProposal.source_entry_ids || [],
         }),
       });
       closeExtractPreview();

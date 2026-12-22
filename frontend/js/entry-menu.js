@@ -649,8 +649,7 @@
     showNotesSection("writing-room");
     $("draft-thoughts").value = entry.content || "";
     //: Saved from the desk, a private note's translation is private too (writing-desk.js).
-    if (entry.is_private) prefs.set("deskFromNote", String(entry.id));
-    else prefs.remove("deskFromNote");
+    draftFromNote = entry.is_private ? entry.id : null;
     $("draft-text").value = "";
     $("draft-kind").value = draftTranslateKind();
     $("draft-kind").dispatchEvent(new Event("change"));

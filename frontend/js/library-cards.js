@@ -110,6 +110,7 @@ function libraryCard(item) {
   // Lets a caller (flashLibraryItem) find one specific card to scroll to and
   // highlight, the same way #entry-list li[data-id] already works for notes.
   card.dataset.id = item.id;
+  if (["note", "shelved", "archived", "draft"].includes(item.kind)) card.dataset.noteId = item.id;
   const meta = LIBRARY_KINDS.find((k) => k.key === item.kind);
 
   // A thumbnail where there is one to show. A grid of picture files that shows

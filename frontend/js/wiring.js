@@ -50,7 +50,7 @@ onSurface("notes", () => {
   }
 });
 onSurface("notes", () => {
-  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value));
+  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: draftFromNote ? [draftFromNote] : [] }));
 });
 $("extract-close").addEventListener("click", closeExtractPreview);
 $("extract-cancel").addEventListener("click", closeExtractPreview);

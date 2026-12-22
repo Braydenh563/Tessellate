@@ -284,8 +284,10 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     if (returnFocusTo && returnFocusTo.isConnected) returnFocusTo.focus();
     returnFocusTo = null;
   };
+  let fromNote = null; // read before full view moves the block out of its note
   full.addEventListener("click", () => {
     if (block.classList.contains("is-full")) return leave();
+    fromNote = noteIdOf(block);
     //: Read before the move: `document.activeElement` is the ⋯ opener the row
     //: was chosen from, and one line later that button is inside a panel that
     //: has left its bubble.
@@ -333,7 +335,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
       {
         label: "ph:note-pencil Save as a note",
         title: "Save the table as a new note", description: "File this table in your notebook as a new note",
-        run: () => saveSelectionAsNote(rawTable.join("\n"), { from: Number(actions.closest("#entry-list li[data-id], .note-page-list li[data-id]")?.dataset.id) || null }),
+        run: () => saveSelectionAsNote(rawTable.join("\n"), { from: block.classList.contains("is-full") ? fromNote : noteIdOf(actions) }),
       },
       {
         label: "ph:file-csv Save as CSV",
