@@ -6,14 +6,19 @@
   const GC = window.GraphCanvasKit;
   const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
-  //: How many landmarks the overview asks for. A small map on a wide screen (`roomy`) asks for every
-  //: name that fits (audit b3: 17 of 48 named, bare dots with room round them); else no more than the
-  //: map has room for, 28,000 px each: 25 names on a 706x333 map were a tangle with no dot under it.
+  //: **How many names the overview asks for: a share of the notes, and no more than the map has room for**
+  //: (28,000 px a name). The owner has said it three times: 0.3.31 ("the labels on the graph are a bit much"),
+  //: INBOX 693 (hubs only by default) and 2026-12-22 ("my graph looks really busy again"). The last came back
+  //: because a rule here asked for every name on a map of 100 notes or fewer, for an audit that read bare dots as
+  //: a fault. A bare dot is the design: zoom, hover, focus and search name it, and Text fade names them all.
+  //: `tests/test_graph_calm_1222.py` holds the share.
   function gcLandmarkCount(s, big, grouped) {
-    if (s.nodes.length <= 100 && s.dims.w >= 600) return { count: s.nodes.length, roomy: true };
     const room = Math.max(5, Math.floor((s.dims.w * s.dims.h) / 28000));
-    const count = Math.min(room, big || grouped ? GC_LABEL_LANDMARKS : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE)));
-    return { count, roomy: false };
+    return Math.min(room, big || grouped ? GC_LABEL_LANDMARKS : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE)));
+  }
+
+  function gcPhoneMap(s) {
+    return s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
   }
 
   function gcAddLandmarkLabels(f, labelled, drawn) {
@@ -41,7 +46,7 @@
     }
     if (labelsOn && labelled.length < drawn.length && k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
       const already = new Set(labelled.map((node) => node.id));
-      const degree = (node) => (s.adj.get(node.id) || { size: 0 }).size;
+      const degree = (node) => GC.gcNameWeight(node, s);
       // A big map keeps its dozen hubs of degree 2+; a mid-sized one names
       // its best-connected third, a lone note included only if it has a link.
       //: **Hubs only, in every shape but Organic** (INBOX 693, the
@@ -56,8 +61,8 @@
       // best-connected third on pills, the look the owner kept.
       const grouped = s.straightFor === s.nodes ? s.straightAll : s.nodes.some((node) => node._straight);
       const big = s.nodes.length > GC_LABEL_ALL_MAX;
-      const { count, roomy } = gcLandmarkCount(s, big, grouped);
-      const heads = grouped && !big && !roomy; // hubs only, a head for each category
+      const count = gcLandmarkCount(s, big, grouped);
+      const heads = grouped && !big; // hubs only, a head for each category
       const minDegree = big ? 2 : 0;
       let pool;
       if (!heads) {
@@ -337,7 +342,7 @@
       const y = node.y * k + t.y;
       return x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h;
     };
-    const links = (node) => (s.adj.get(node.id) || { size: 0 }).size;
+    const links = (node) => GC.gcNameWeight(node, s);
     //: Each note's link count is read once (L-graph-1506: the sort read it at every comparison, 2,000 notes in view).
     const ranked = drawn.filter((node) => !node._dim && seen(node)).map((node) => [node, links(node)]).filter((e) => e[1] >= 2).sort((a, b) => b[1] - a[1]);
     //: A note as well linked as the tenth is a landmark too: which of a tie is "the tenth" is only the order.
@@ -358,14 +363,14 @@
     const zoomed = !beside && Boolean(s.dotZoomed);
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
     //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
-    const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
-    const near = s.dims.w * s.dims.h < 380000; // a phone or a short window: leaders would be the busiest thing on it
-    //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named: its name
-    //: sat in view on a line leading nowhere (audit c3).
+    const overview = !beside && k <= f.labelZoom;
+    const plate = overview && gcPhoneMap(s);
+    //: The overview at rest: a name stands clean beside its own dot or waits for the zoom (`gcPlaceLabels`).
+    const rest = overview && !s.tree;
+    //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named (audit c3).
     const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
     const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
     for (const node of seatable) {
-      //: A dot off the canvas is not named: its name sat in view on a line leading nowhere (audit c3).
       let text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom
@@ -412,9 +417,10 @@
         align: seat ? seat.align : beside ? "left" : "center",
         alts,
         landmark: landmarkIds.has(node.id),
-        plated: plate && landmarkIds.has(node.id), near,
+        plated: plate && landmarkIds.has(node.id),
         cand: Boolean(f.candIds?.has(node.id)),
         cross: zoomed,
+        rest,
       });
     }
     return items;
@@ -538,7 +544,7 @@
       if (pause()) return false;
     }
     const { items, discs, lines } = job;
-    job.placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, job.blocked, job.frame, f.candCap, GC.gcLabelFar, job.slice);
+    job.placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, job.blocked, job.frame, f.candCap, job.slice);
     return Boolean(job.placed);
   }
 
@@ -647,8 +653,7 @@
       if (!node || !at || !Number.isFinite(node.x)) continue;
       const mx = (v) => node.x + (v - at[0]) * scale;
       const my = (v) => node.y + (v - at[1]) * scale;
-      const lead = box.lead ? box.lead.map((v, i) => (i % 2 ? my(v) : mx(v))) : box.lead;
-      out.push({ ...box, x: mx(box.x), y: my(box.y), left: mx(box.left), right: mx(box.right), top: my(box.top), bottom: my(box.bottom), lead });
+      out.push({ ...box, x: mx(box.x), y: my(box.y), left: mx(box.left), right: mx(box.right), top: my(box.top), bottom: my(box.bottom) });
     }
     return out;
   }

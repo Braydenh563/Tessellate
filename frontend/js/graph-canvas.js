@@ -398,8 +398,10 @@
   //: cascade because a canvas has no elements to ask: there is no
   //: `.graph-edge-similar` in the DOM to run `getComputedStyle` against. The
   //: colours still come from tokens (above), so a theme change moves both.
+  //: A link is thinner than the names and the dots are strong (2026-12-22, "really busy again"); how strong its
+  //: colour is stays, held to 3:1 by `tests/test_graph_edge_contrast_38.py`. Link thickness still scales it.
   const GC_EDGE_STYLES = {
-    link: { width: 1.3, alpha: 1, dash: null, colour: "ink" },
+    link: { width: 1.1, alpha: 1, dash: null, colour: "ink" },
     thread: { width: 1.4, alpha: 1, dash: [7, 4], colour: "ink" },
     similar: { width: 1.2, alpha: 1, dash: [2, 5], colour: "accent" },
     map: { width: 1.3, alpha: 0.9, dash: [1, 4], colour: "accent" },
@@ -549,7 +551,7 @@
   //: **In slices** (L-graph-67): with `slice` ({ pause }), the walk over `items` stops when `pause()`
   //: says the slice's time is up and returns null; the next call with the same `slice` resumes at its
   //: `i`, its `placed` and counters kept, so a seating cut into any number of slices is the same seating.
-  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, far = null, slice = null) {
+  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, slice = null) {
     let cell = 0;
     for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
     cell = Math.max(cell * 4, 1);
@@ -671,34 +673,61 @@
     //: 2 drawn). A hub in the dense middle has no free place; the overview
     //: queues more candidates than it wants and stops at `candCap` placed, so
     //: the best-connected notes that have room are named instead.
-    for (; at.i < items.length; at.i++) {
-      if (slice && slice.pause()) return null;
-      const box = items[at.i];
-      if (box.cand && !box.force && at.cand >= candCap) continue;
+    //: **A crowd still names its hubs**: at rest the walk is made a second time when fewer than half the names
+    //: asked for found a clean place (500 notes: 1 of 12), and there a hub takes the place crossing the fewest lines.
+    const rounds = Number.isFinite(candCap) ? 2 : 1;
+    const waits = (box, again) =>
+      again
+        ? !box.rest || at.cand + at.plated >= candCap / 2 || placed.some((spot) => spot.id === box.id)
+        : box.cand && !box.force && at.cand >= candCap;
+    const seat = (box, again) => {
       const spots = [box, ...(box.alts || []).map((spot) => ({ ...box, ...spot, alts: undefined }))];
       const clear = (spot) => !clashes(spot) && !coversDisc(spot) && !nearerOther(spot);
       if (box.force) {
         //: Asked for by name: drawn whatever it lands on, at the clearest
         //: place that covers no label and no dot if there is one.
-        placed.push(
-          best(spots, clear) ||
-            best(spots, (spot) => !clashes(spot) && !coversDisc(spot)) ||
-            gcClampBox(box, bounds)
-        );
-        continue;
+        return best(spots, clear) || best(spots, (spot) => !clashes(spot) && !coversDisc(spot)) || gcClampBox(box, bounds);
       }
-      //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
-      //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
-      //: On a phone's overview a landmark with none stands on its plate over the dots, clear of names (L-graph-68).
-      //: A tree's name (set beside, `align` left) has the one place: led out, it piled names at the map's edges (L-graph-96).
-      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark && box.align !== "left" ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
-      if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
-        placed.push(pick);
+      const pick = box.rest ? seatAtRest(box, spots.slice(0, GC_REST_SPOTS), clear, again) : seatZoomed(box, spots, clear);
+      if (pick) {
         if (box.cand) at.cand += 1;
-      } else if (box.plated && at.plated < GC_LABEL_LANDMARKS && (pick = best(spots, (spot) => !clashes(spot)))) placed.push(pick), (at.plated += 1);
+        return pick;
+      }
+      //: On a phone's overview, while still under half are named, a landmark with none stands on its plate over the
+      //: dots, clear of names (L-graph-68: 500 notes named none).
+      const over = again && box.plated && best(spots, (spot) => !clashes(spot));
+      if (over) at.plated += 1;
+      return over ? { ...over, over: true } : null;
+    };
+    //: **At rest every name is clean or absent** (owner, 2026-12-22: names "over links and far from their dot", about
+    //: ten grey leaders that read as links): right beside its own dot (`GC_REST_SPOTS`), on no line, or left for the
+    //: zoom, the hover, the focus or the search; the next best connected with room is named instead. The leader a
+    //: name could be led out on (L-general-170) is gone: it was the largest part of what made the map look busy.
+    const seatAtRest = (box, spots, clear, again) => {
+      const pick = best(spots, clear);
+      return fewest === 0 || (again && (box.landmark || box.cand)) ? pick : null;
+    };
+    //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
+    //: clear place, else the ring (`gcLabelRing`); any other name only a line-free place.
+    //: A tree's name (set beside, `align` left) has the one place: led out, it piled names at the map's edges (L-graph-96).
+    const seatZoomed = (box, spots, clear) => {
+      const mark = box.landmark || box.cand;
+      const pick = best(spots, clear) || (mark && box.align !== "left" ? best(gcLabelRing(box, own.get(box.id)), clear) : null);
+      const crosses = () => box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE);
+      return mark || fewest === 0 || crosses() ? pick : null;
+    };
+    for (; at.i < items.length * rounds; at.i++) {
+      if (slice && slice.pause()) return null;
+      const box = items[at.i % items.length];
+      const again = at.i >= items.length;
+      if (waits(box, again)) continue;
+      const spot = seat(box, again);
+      if (spot) placed.push(spot);
     }
     return placed;
   }
+  //: The places touching the dot: under it, above, right, left and the four corners (`gcLabelAlts` begins with these).
+  const GC_REST_SPOTS = 8;
   const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];
   //: Places for a hub's name further out round its own dot `mine`, nearest first (L-general-88).
   function gcLabelRing(box, mine) {
@@ -909,7 +938,7 @@
     return Math.max(GC_SIM_FLOOR, Math.min(0.95, value / 100));
   }
 
-  const GC_EDGE_REASONED = { width: 1.9, alpha: 0.62, dash: null, colour: "accent" };
+  const GC_EDGE_REASONED = { width: 1.4, alpha: 0.62, dash: null, colour: "accent" };
 
   const GC_EDGE_CONTRADICTS = { width: 2.2, alpha: 0.85, dash: [6, 4], colour: "error" };
 
@@ -930,10 +959,12 @@
   //: drawn twice (both directions) lands on itself. Shared by the paint and the
   //: pointer's hit test, which has to find the line where it is drawn.
   //: Label backgrounds (the owner: "can we make the dark background behind the
-  //: graph labels togglable??"): on by default, read like Curved links.
+  //: graph labels togglable??"): read like Arrows. **Off unless asked for** since 2026-12-22 (the owner, a second
+  //: time about them: "looks really busy again"): a name at rest stands on no line now, so a box behind it hides
+  //: nothing and is only one more shape. A choice already stored is kept.
   function gcLabelPlates(s = gcTab) {
     const box = s.size === "full" ? GC.gcEl("graph-label-plates") : null;
-    return box ? box.checked : prefs.get("graph-label-plates", null) !== "0";
+    return box ? box.checked : prefs.get("graph-label-plates", null) === "1";
   }
 
   //: Text fade (GRAPH_PLAN 514 (5)): the zoom past which a big map names every
