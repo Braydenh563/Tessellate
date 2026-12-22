@@ -84,7 +84,8 @@ def test_everything_deleted_after_a_backup_comes_back_with_it(client, settled):
     assert row["files"] == 4 and row["files_missing"] == 0
     assert row["files_bytes"] == sum(len(data) for data in before.values())
 
-    assert client.delete(f"/media/{made['picture']['id']}").status_code == 200
+    answer = client.delete(f"/media/{made['picture']['id']}")
+    assert answer.status_code == 200
     for kind in ("upload", "recording"):
         made[kind].unlink()
     made["skill"].write_text("changed by hand", encoding="utf-8")
@@ -144,7 +145,8 @@ def test_a_deleted_backup_takes_only_the_files_no_other_backup_names(client):
     second = _back_up(client)["name"]
     held = {p.read_bytes() for p in _objects()}
     assert {PNG, b"spoken words" * 20, b"a second take" * 9} <= held
-    assert client.delete(f"/backups/{first}").status_code == 200
+    answer = client.delete(f"/backups/{first}")
+    assert answer.status_code == 200
     held = {p.read_bytes() for p in _objects()}
     assert PNG in held and b"a second take" * 9 in held and b"spoken words" * 20 not in held
     client.delete(f"/backups/{second}")

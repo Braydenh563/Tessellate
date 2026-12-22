@@ -319,7 +319,7 @@ onSurface("library", () => {
     const ids = [...libraryDocsSelection];
     if (!ids.length) return;
     const ok = await confirmDialog(
-      `Delete ${nounCount(ids.length, "document")}? This cannot be undone.`
+      `Delete ${nounCount(ids.length, "document")}?\n\n${GO_TO_BIN.promise(ids.length)}`
     );
     if (!ok) return;
     let deleted = 0;
@@ -335,14 +335,15 @@ onSurface("library", () => {
     }
     if (gone.length) {
       pushRoutePairUndo(
-        `Deleted ${nounCount(gone.length, "document")}`,
+        `Deleted ${nounCount(deleted, "document")}`,
         gone.map((id) => [`/documents/${id}/restore`, "POST"]),
         gone.map((id) => [`/documents/${id}`, "DELETE"]),
-        () => renderLibraryDocuments()
+        () => renderLibraryDocuments(),
+        `Moved ${nounCount(deleted, "document")} to the bin.`,
+        { also: GO_TO_BIN }
       );
     }
     libraryDocsSelection.clear();
-    if (deleted) toast(`Deleted ${nounCount(deleted, "document")}.`);
     const failed = ids.length - deleted;
     if (failed) toast(`${nounCount(failed, "document")} couldn't be deleted.`, true, { action: ["Reload the list", renderLibraryDocuments] });
     renderLibraryDocuments();

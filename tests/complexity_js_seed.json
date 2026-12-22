@@ -171,7 +171,7 @@
  "help-chat.js::submitHelpChatQuestion#0": 51,
  "lag-watch.js::lagNote#0": 29,
  "library-cards.js::libraryCard#0": 28,
- "library-cards.js::openLibraryItem#0": 28,
+ "library-cards.js::openLibraryItem#0": 26,
  "library-contents-more.js::contentsTreeKeys#0": 29,
  "library-contents-more.js::renderContents#0": 46,
  "library-create-skills.js::skillCard#0": 26,

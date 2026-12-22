@@ -107,6 +107,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     # media cookie, on their own gate rather than widening `locked` for every
     # route. See require_unlock_media's docstring.
     Row("routes_files", "media_router", MEDIA, "/files /media"),
+    Row("routes_file_bin", "router", LOCKED, "/file-bin"),  # deleted pictures and files in the bin (L-general-4623)
+    Row("routes_file_bin", "media_router", MEDIA, "/media"),
     Row("routes_search", "router", LOCKED, "/search"),
     Row("routes_tags", "router", LOCKED, "/tags"),
     Row("routes_categories", "router", LOCKED, "/categories"),

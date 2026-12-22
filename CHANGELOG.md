@@ -7,6 +7,15 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A deleted picture or file goes to the bin like a note, with its preview, and comes back to the note it was in; it is kept as long as the bin keeps a note, not two weeks.
+- The bin's button is at the end of the Library's row of kinds as soon as it holds anything, "Open the bin" opens it from every Library page, and it counts items, not notes.
+- The Library's All page is up to date after a delete on Images, Files or Documents, and Everything no longer counts the bin.
+- Everything that goes to the bin says so and offers Undo and Go to bin.
+- Several files dropped at once are one step to undo.
+- Backups hold the pictures, attached files, recordings and skills too, and Restore puts back the ones that are gone; each row says how many it holds, and a backup from before this says it has none. The same picture is stored once, however many backups hold it.
+- Restore: a computer switched off half way through finishes putting the files back at the next start, and a full disk changes nothing.
+- Delete everything: the copy it takes holds the pictures and files, and nothing is deleted if one of them cannot be copied. Daily backups no longer push that copy out of the list.
+- Backups: after a restore the panel no longer says the daily backup has not run yet.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

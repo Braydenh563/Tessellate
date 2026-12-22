@@ -12,6 +12,8 @@ from __future__ import annotations
 READABLE = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
 #: What every browser draws in an `<img>`.
 DRAWN = READABLE | {".avif", ".ico", ".svg"}
+#: What `/media` keeps and serves: a picture, a PDF, or a video a document plays.
+MEDIA = DRAWN | {".pdf", ".mp4", ".webm"}
 #: Any picture, by its name: with what a scanner (`.tif`), a phone (`.heic`) and some Windows tools (`.jfif`) write.
 PICTURES = DRAWN | {".tif", ".tiff", ".heic", ".heif", ".jfif", ".apng"}
 #: `PICTURES` as one regular expression alternation, without the dot.

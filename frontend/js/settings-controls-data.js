@@ -38,11 +38,11 @@
       $("erase-password").value = $("erase-word").value = "";
       button.disabled = false;
       status.textContent = "Deleted. A copy was saved first.";
-      //: Undo restores that copy (the notes, not attached files); redo points back here, as it needs the password again.
-      offerUndo("Deleted everything", "Everything was deleted. Undo brings your notes back from the copy.",
+      //: Undo restores that copy, files and all; redo points back here, as it needs the password again.
+      offerUndo("Deleted everything", "Everything was deleted. Undo brings it all back from the copy.",
         async () => {
-          await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) });
-          toast("Notes restored from the copy. Attached files are not in it.");
+          await ensureModule("settingsData");
+          toast(BackupsKit.restored(await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) })));
           location.reload();
         },
         async () => toast("To delete everything again, use Delete everything in Settings.", "info"));

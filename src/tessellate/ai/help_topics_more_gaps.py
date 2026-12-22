@@ -145,7 +145,7 @@ GAPS_TOPICS.extend([
             "set in Settings, General, Bin and chat history (or Empty the bin at once). Everything "
             "else is in the data folder (Settings, About shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
-            "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
+            "for your password and the word DELETE, saves a copy first, pictures and files with it (Undo restores it all) and keeps your password "
             "and settings. There is no account to delete: it all lives on this computer. Uninstalling "
             "the app keeps your notes, in the data folder, until you delete that folder. Take a copy "
             "first with Export full backup (Settings, Import & export). Nothing is kept anywhere else."

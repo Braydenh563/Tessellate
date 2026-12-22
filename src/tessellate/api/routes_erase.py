@@ -4,8 +4,8 @@ Every note, document, board, reminder, file and chat goes, in every space, the
 bin included; spaces other than the default are removed and the default stays,
 empty. The password, the settings and the other copies in Backups stay. A copy
 of the notebook is taken first, whatever the screen asked, and named in the
-answer, so the notes can be brought back through Backups. The copy holds the notebook's
-database, not attached files, recordings or images."""
+answer, so it can be brought back through Backups: the notes, and the pictures, files
+and recordings with them (L-general-4646). A copy that lacks one of those deletes nothing."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from tessellate.api.routes_auth_lan import _check_password_for_lan
 from tessellate.api.routes_backups import _jobs_held, _retention
 from tessellate.api.routes_spaces import RESERVED_SPACE_IDS, purge_space_contents
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import backup, deps, jobruns, text_memo
+from tessellate.core import backup, backup_records, deps, jobruns, text_memo, undo_bin
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.repo import spaces as spaces_repo
@@ -65,6 +65,12 @@ def erase_notebook(body: EraseBody, request: Request, session: Session = Depends
         with jobruns.job_run("backup", origin="you") as run:
             kept = backup.backup_now(config.db_path, config.data_dir, _retention(config), run, origin="erase")
             run.result = f"saved {kept.name}"
+        lacks = backup_records.read_record(kept).get("files_missing") or 0
+        if lacks:
+            raise HTTPException(
+                status_code=507,
+                detail=f"The copy could not hold {lacks} of your pictures and files, so nothing was deleted. Free some space and try again.",
+            )
     except HTTPException:
         raise
     except OSError as exc:
@@ -90,4 +96,5 @@ def erase_notebook(body: EraseBody, request: Request, session: Session = Depends
             path.unlink(missing_ok=True)
         except OSError:
             log.debug("could not remove %s", path, exc_info=True)
+    undo_bin.empty(config.data_dir)  # the bin included: deleted pictures and files wait here
     return {"erased": True, "backup": kept.name}

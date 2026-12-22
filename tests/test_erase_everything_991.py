@@ -92,3 +92,48 @@ def test_a_locked_private_space_refuses_the_erase_and_deletes_nothing(here):
     assert got.status_code == 423 and "private" in got.json()["detail"].lower()
     assert not [b for b in backup.list_backups(Path(deps.get_config().data_dir)) if b.get("origin") == "erase"]
     spacelock.close_all()
+
+
+def _files_of(data: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(data)): path.read_bytes()
+        for name in ("media", "uploads", "recordings")
+        for path in (data / name).rglob("*")
+        if path.is_file()
+    }
+
+
+def test_the_copy_brings_back_the_pictures_and_files_too(here):
+    """L-general-4646: the copy was the database alone, so Undo gave back notes whose pictures were gone."""
+    data = Path(deps.get_config().data_dir)
+    _fill(here)
+    picture = here.post("/media/upload", files={"file": ("fern.png", io.BytesIO(b"\x89PNG\r\n\x1a\n fern"), "image/png")}).json()
+    here.post("/entries", json={"content": f"![fern]({picture['url']})"})
+    before = _files_of(data)
+    assert len(before) == 2
+    body = here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}).json()
+    assert _files_of(data) == {} and not (data / "undo-bin").exists()
+    assert here.post("/backups/restore", json={"name": body["backup"]}).json()["files"] == 2
+    assert _files_of(data) == before
+
+
+def test_nothing_is_deleted_when_a_file_could_not_be_copied(here, monkeypatch):
+    from tessellate.core import backup_files
+
+    def full(*_args, **_kwargs):
+        raise OSError(28, "No space left on device")
+
+    _fill(here)
+    monkeypatch.setattr(backup_files, "_copy_in", full)
+    refused = here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"})
+    assert refused.status_code == 507 and "nothing was deleted" in refused.json()["detail"]
+    assert here.get("/entries").json()
+
+
+def test_daily_backups_of_the_empty_notebook_never_push_the_copy_out(here):
+    _fill(here)
+    name = here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"}).json()["backup"]
+    config = deps.get_config()
+    for _ in range(3):
+        backup.backup_now(config.db_path, config.data_dir, keep=1, origin="daily")
+    assert name in [b["name"] for b in backup.list_backups(Path(config.data_dir))]

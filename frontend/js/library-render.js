@@ -356,13 +356,7 @@ function libraryActions(item) {
     const bin = binRoutes(item);
     return [
       makeMenuItem("ph:arrow-u-up-left Restore", `Put this ${bin.noun} back`, async () => {
-        const back = await apiJson(bin.restore, { method: "POST" }).catch((e) => toast(e.message, true));
-        if (back && item.subtype !== "reading") {
-          pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
-        }
-        if (back !== undefined) toast(voiceLine("done", "Restored"));
-        reload();
-        bin.reload();
+        if (await bringBack([item])) toast(voiceLine("done", "Restored"));
       }),
       // The bin's other half. Without it the Library can show you a binned
       // note and take you back to the old panel to get rid of it, which is the
@@ -513,11 +507,13 @@ function libraryActions(item) {
       // own ⋯ menu specifically; bulk-select delete already worked
       // (`library-bulk-delete` already has a `file` branch), but nothing
       // offered it from the one place someone looks first.
-      makeMenuItem("ph:trash Delete", "Remove this file permanently", async () => {
-        if (!(await confirmDialog(`Delete "${item.title}"?\n\nIt moves out of the Library; Undo brings it back.`))) return;
+      makeMenuItem("ph:trash Delete", "Move this file to the bin", async () => {
+        if (!(await confirmDialog(`Delete "${item.title}"?\n\n${GO_TO_BIN.promise()}`))) return;
         const gone = await apiJson(door.del, { method: "DELETE" }).catch((e) => toast(e.message, true));
-        if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload);
-        if (gone) toast(voiceLine("done", `Deleted “${item.title}”`));
+        if (gone) {
+          pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
+            `Moved “${item.title}” to the bin.`, { also: GO_TO_BIN });
+        }
         reload();
       }),
     ];
@@ -579,8 +575,8 @@ libraryActions.chat = (item, reload) => {
   ];
 };
 
-//: **The bin holds five kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with
-//: boards and maps), documents, reminders, OCR readings and recordings, told apart by `subtype`
+//: **The bin holds seven kinds** (WORLD_CLASS_PLAN 5 item 10): notes (with
+//: boards and maps), documents, reminders, OCR readings, recordings, pictures and files, told apart by `subtype`
 //: (`routes_library._archive`). Restore is one route for every kind with a
 //: bin mark (`POST /bin/{kind}/{id}/restore`, audit 1031 row 2a); `bin` is
 //: the kind's own DELETE (Undo of a restore), and purge stays per kind.
@@ -592,6 +588,11 @@ function binRoutes(item) {
   //: a row with a bin mark, so it keeps its own restore.
   if (kind === "reading") {
     return { noun: "reading", restore: `/reading-bin/${item.id}/restore`, purge: `/reading-bin/${item.id}/purge`, reload: () => renderLibraryImagesGallery() };
+  }
+  //: A deleted picture or file (L-general-4623): its id is its token in the bin, and it goes back by that.
+  if (kind === "picture" || kind === "file") {
+    const base = item.source === "attachment" ? "/files" : "/media";
+    return { noun: kind, restore: `${base}/restore`, base, token: item.id, purge: `/file-bin/${item.id}`, reload: () => renderLibraryImagesGallery() };
   }
   if (kind === "document") return { ...one, noun: "document", bin: `/documents/${item.id}`, purge: `/documents/${item.id}/purge` };
   if (kind === "reminder") return { ...one, noun: "reminder", bin: `/reminders/${item.id}`, purge: `/reminders/${item.id}/purge`, reload: () => loadReminders() };
@@ -635,9 +636,9 @@ function renderLibraryContextBars() {
     // bin you can trust to clear itself and one you assume you have to empty.
     const days = prefsCache ? prefsCache.recycle_bin_days : 30;
     $("library-bin-note").textContent = count
-      ? `${nounCount(count, "note")} in the bin, kept for ${days} days ` +
+      ? `${nounCount(count, "item")} in the bin, kept for ${days} days ` +
         "then cleared automatically. Open one to read it, or use its ⋯ menu."
-      : `The bin is empty. Deleted notes are kept here for ${nounCount(days, "day")} ` +
+      : `The bin is empty. What you delete is kept here for ${nounCount(days, "day")} ` +
         "(change that in Preferences) before they clear.";
     $("library-bin-empty").disabled = !count;
   }

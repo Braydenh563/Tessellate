@@ -454,19 +454,12 @@ function openLibraryItem(item) {
     // reading the note in full is the one thing a card cannot do, so that is
     // all this opens. It used to send the user to #bin-panel, which is the
     // only reason that panel outlived the Library's Bin chip. A binned
-    // document or reminder has nothing to read that its card does not show,
+    // thing of any other kind has nothing to read that its card does not show,
     // so opening one offers to bring it back (WORLD_CLASS_PLAN 5 item 10).
-    if (item.subtype === "document" || item.subtype === "reminder" || item.subtype === "reading") {
-      const bin = binRoutes(item);
+    if (item.subtype !== "note") {
       confirmDialog(`“${item.title}” is in the bin. Restore it?`, { confirmLabel: "Restore" }).then(async (yes) => {
         if (!yes) return;
-        const back = await apiJson(bin.restore, { method: "POST" }).catch((e) => toast(e.message, true));
-        if (back && item.subtype !== "reading") {
-          pushBinPairUndo(`Restored “${item.title}” from the bin`, bin.bin, bin.restore, true, () => Promise.all([loadLibrary(), bin.reload()]));
-        }
-        loadLibrary();
-        bin.reload();
-        if (item.subtype === "document") openDocumentFromNote(item.id);
+        if ((await bringBack([item])) && item.subtype === "document") openDocumentFromNote(item.id);
       });
     } else {
       openBinnedNote(item.id);
@@ -569,6 +562,7 @@ onSurface("library", () => {
 // actually lives (routes_library.py's _archive(), kind "archived").
 async function flashLibraryItem(kind, id) {
   switchTab("library"); // already kicks off its own loadLibrary() in the background
+  flashLibraryItem.all();
   libraryKind = kind;
   const showBinned = $("library-show-binned");
   if (kind === "archived" && showBinned) showBinned.checked = true;
@@ -600,6 +594,13 @@ async function flashLibraryItem(kind, id) {
   clearTimeout(flashLibraryItem.timer);
   flashLibraryItem.timer = setTimeout(() => card.classList.remove("flash"), 2700);
 }
+
+//: The All sub-tab, where the kinds are: the Library opens on the one it was left on, and the bin's
+//: address over Images or Documents showed that sub-tab's live things (L-general-4659).
+flashLibraryItem.all = () => {
+  const all = $("library-subtab-all");
+  if (all?.getAttribute("aria-selected") !== "true") all?.click();
+};
 
 // "+ New Skill" on the Library's AI Skills page. Reported as doing nothing,
 // and it did nothing: the button was in the markup and no handler was ever
@@ -714,6 +715,7 @@ onSurface("library", () => {
   $("library-show-binned").addEventListener("change", () => {
     libraryCurrentPage = 1;
     syncLibraryFilterButton();
+    renderLibraryFilters();
     renderLibrary();
   });
 });
@@ -736,7 +738,7 @@ onSurface("library", () => {
   $("library-bin-empty").addEventListener("click", async () => {
     const count = libraryCounts.archived || 0;
     const ok = await confirmDialog(
-      `Permanently delete ${nounCount(count, "note")} in the bin?\n\n` +
+      `Permanently delete ${nounCount(count, "item")} in the bin?\n\n` +
         "This cannot be undone."
     );
     if (!ok) return;

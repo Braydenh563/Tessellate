@@ -154,7 +154,8 @@ def test_note_toasts_name_the_note_l169():
     library = frontend_text("library.js")
     #: Said through the realiser's done line since L-chat-255, which ends the sentence.
     assert 'voiceLine("done", `Archived \u201c${item.title}\u201d`)' in library
-    assert 'voiceLine("done", `Deleted \u201c${item.title}\u201d`)' in library
+    #: The words moved with L-general-4623: a deleted file goes to the bin, and the toast says so.
+    assert '`Moved \u201c${item.title}\u201d to the bin.`' in library
 
 
 def test_autofill_is_composed_before_any_model_l174():

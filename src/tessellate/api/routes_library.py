@@ -34,7 +34,7 @@ from tessellate.core.database import (
     Entry,
     like_escape,
 )
-from tessellate.core import reading_bin, recordings
+from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
@@ -320,7 +320,29 @@ def _other_binned(session: Session) -> list[dict]:
                  "a recording", recording.size_bytes, recording.mime)
         for recording in recordings.binned(session)[:PER_KIND_LIMIT]
     )
+    items.extend(_binned_file(held) for held in file_bin.binned(session, deps.get_config().data_dir)[:PER_KIND_LIMIT])
     return items
+
+
+def _binned_file(held: file_bin.Held) -> dict:
+    """A deleted picture or file (L-general-4623); its id is its token in the bin."""
+    noun = "a picture" if held.picture else "a file"
+    return {
+        "kind": "archived",
+        "subtype": "picture" if held.picture else "file",
+        "source": held.kind,
+        "id": held.token,
+        "title": held.title,
+        "preview": "",
+        "updated_at": held.deleted_at.isoformat(),
+        "detail": f"{noun}, in the bin",
+        "size": held.size,
+        "entry_id": None,
+        "mime": held.mime,
+        "pinned": False,
+        "thumb_attachment_id": None,
+        "thumb_url": f"/media/binned/{held.token}" if held.picture else None,
+    }
 
 
 def _first_image_by_entry(session: Session, entry_ids: list[int]) -> dict[int, int]:

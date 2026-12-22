@@ -319,6 +319,19 @@ def _binned(data_dir: Path) -> dict[str, Path]:
     return found
 
 
+def _elsewhere(needed: set[str], folder: Path, data_dir: Path) -> dict[str, tuple[Path, list | None]]:
+    """The `needed` files the other backups hold, then the ones only the bin does."""
+    found: dict[str, tuple[Path, list | None]] = {}
+    for other in lists_in(folder):
+        for rel, row in (_list_or_none(other) or {}).items():
+            if rel in needed and rel not in found and _holds(folder, row[0], row[1]):
+                found[rel] = (_object(folder, row[0]), row)
+    for rel, held in _binned(data_dir).items():
+        if rel in needed and rel not in found and held.is_file():
+            found[rel] = (held, None)
+    return found
+
+
 def sources(backup: Path, plain_db: Path, data_dir: Path) -> tuple[dict[str, tuple[Path, list | None]], list[str]]:
     """Where each file a restore of `backup` needs is now: `{path: (its bytes, its row)}`, and the
     ones nobody has. A backup from before the lists has none of its own, so what its notebook names
@@ -331,13 +344,7 @@ def sources(backup: Path, plain_db: Path, data_dir: Path) -> tuple[dict[str, tup
             found[rel] = (_object(folder, row[0]), row)
     needed = named_by(plain_db) - set(found)
     if needed:
-        for other in lists_in(folder):
-            for rel, row in (_list_or_none(other) or {}).items():
-                if rel in needed and rel not in found and _holds(folder, row[0], row[1]):
-                    found[rel] = (_object(folder, row[0]), row)
-        for rel, held in _binned(data_dir).items():
-            if rel in needed and rel not in found and held.is_file():
-                found[rel] = (held, None)
+        found.update(_elsewhere(needed, folder, data_dir))
     lost = [rel for rel in sorted((needed | set(own)) - set(found)) if not _is_here(data_dir, rel)]
     #: A file the notebook has now under that name, when the backup does not say which bytes it held.
     borrowed = [rel for rel in found if rel not in own and _is_here(data_dir, rel)]

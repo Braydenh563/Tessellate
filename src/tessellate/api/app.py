@@ -564,9 +564,11 @@ def _purge_expired_bin_entries() -> None:
             with events.acting_as("system:recycle-bin"):
                 manager_purge.purge_expired_deleted(session, days, uploads_dir=config.uploads_dir)
                 # The bin's documents and reminders, on the same rule.
+                from tessellate.core import file_bin
                 from tessellate.entry import bin as other_bin
 
                 other_bin.purge_expired(session, days)
+                file_bin.purge_expired(config.data_dir, days)
             manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()

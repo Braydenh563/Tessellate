@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from tessellate.api.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
-from tessellate.core import deps, paths, spacelock, vault
+from tessellate.core import deps, file_bin, paths, spacelock, vault
 from tessellate.core.database import Entry, Space
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_session
@@ -270,6 +270,7 @@ def _delete_space_moving(session: Session, space: Space, move_to: str) -> SpaceD
     manifest = _move_space_contents(session, space_id, move_to)
     space_repo.delete(session, space)
     session.commit()
+    file_bin.leave_space(deps.get_config().data_dir, space_id, move_to)
     from tessellate.search import index as search_index
 
     # Every moved row's index entry still names the old space.
@@ -347,6 +348,7 @@ def _purge_space(session: Session, space: Space) -> SpaceDeleted:
     to_unlink = purge_space_contents(session, space_id)
     space_repo.delete(session, space)
     session.commit()
+    file_bin.leave_space(deps.get_config().data_dir, space_id)
     for path in to_unlink:
         try:
             path.unlink(missing_ok=True)

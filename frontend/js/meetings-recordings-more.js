@@ -243,8 +243,7 @@
       toast(error.message || voiceLine("failed", "delete that recording"), true);
       return;
     }
-    pushUndo("Deleted a recording", undo, redo);
-    toastAction(`“${rec.title || "Recording"}” is in the bin.`, "Undo", undo);
+    offerUndo("Deleted a recording", `“${rec.title || "Recording"}” is in the bin.`, undo, redo, { also: GO_TO_BIN });
   }
 
   //: The ⋯'s Transcribe: a background run (V1), its progress on the card and

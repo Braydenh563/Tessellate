@@ -73,7 +73,7 @@ CASES = [
     ("which things cannot be undone", "undo-bin", NO_UNDO),
     ("can I undo delete for good", "undo-bin", NO_UNDO),
     ("is delete permanent", "undo-bin", NO_UNDO),
-    ("can I undo deleting a space", "undo-bin", "A deleted picture or file"),
+    ("can I undo deleting a space", "undo-bin", "A deleted space"),
     # moving and filing
     ("how do I move a note", "tags-categories", MOVE),
     ("how do I move a note to a space", "tags-categories", MOVE),

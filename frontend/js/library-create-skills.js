@@ -22,38 +22,56 @@ onSurface("library", () => {
     openLibraryItem(chosen[0]);
   });
 });
+//: **Out of the bin, whatever the kinds** (one card's Restore, or the ticked ones'): how many came back, with one
+//: Undo for them all. What did not is counted and says why; a reading has no way back in, so it has no Undo. Notes
+//: come first, since a file of one goes back only to a note that is there.
+async function bringBack(items) {
+  const send = (step) =>
+    apiJson(step.bin.restore, { method: "POST", ...(step.bin.token ? { body: JSON.stringify({ token: step.bin.token }) } : {}) });
+  const back = [];
+  const refused = [];
+  for (const item of [...items].sort((a, b) => (b.subtype === "note") - (a.subtype === "note"))) {
+    const step = { item, bin: binRoutes(item) };
+    try {
+      step.made = await send(step);
+      back.push(step);
+    } catch (error) {
+      refused.push(error);
+    }
+  }
+  const redraw = () => Promise.all([loadLibrary(), loadEntries(), loadReminders(), ...(back.some((step) => step.bin.token) ? [renderLibraryImagesGallery()] : [])]);
+  const undoable = back.filter((step) => step.bin.bin || step.bin.token);
+  if (undoable.length) {
+    pushUndo(
+      `Restored ${undoable.length === 1 ? `“${undoable[0].item.title}”` : nounCount(undoable.length, "item")} from the bin`,
+      async () => {
+        for (const step of undoable) {
+          const gone = await apiJson(step.bin.token ? `${step.bin.base}/${step.made.id}` : step.bin.bin, { method: "DELETE" });
+          if (step.bin.token) step.bin.token = gone.undo_token;
+        }
+        await redraw();
+      },
+      async () => {
+        for (const step of undoable) step.made = await send(step);
+        await redraw();
+      }
+    );
+  }
+  const failed = refused.length;
+  if (refused.some((error) => !(error.status < 500))) {
+    toast(`${nounCount(failed, "item")} couldn't be restored.`, true, { action: ["Reload the list", loadLibrary] });
+  } else if (failed) {
+    toast(failed === 1 ? refused[0].message : `${nounCount(failed, "item")} couldn't be restored. ${refused[0].message}`, "info");
+  }
+  redraw().catch(() => {});
+  return back.length;
+}
 onSurface("library", () => {
   $("library-bulk-restore").addEventListener("click", async () => {
     const chosen = librarySelectedItems().filter((i) => i.kind === "archived");
     if (!chosen.length) return;
-    // Was `.catch(() => {})` then an unconditional "Restored N notes." for
-    // every item *attempted*: a per-item 404/500 was silently swallowed and
-    // still counted as a success. Track real outcomes instead.
-    let restored = 0;
-    const back = [];
-    for (const item of chosen) {
-      try {
-        await apiJson(binRoutes(item).restore, { method: "POST" });
-        restored++;
-        if (item.subtype !== "reading") back.push(item);
-      } catch {
-        // counted below
-      }
-    }
-    if (back.length) {
-      pushRoutePairUndo(
-        `Restored ${nounCount(back.length, "item")} from the bin`,
-        back.map((item) => [binRoutes(item).bin, "DELETE"]),
-        back.map((item) => [binRoutes(item).restore, "POST"]),
-        () => Promise.all([loadLibrary(), loadEntries(), loadReminders()])
-      );
-    }
+    const restored = await bringBack(chosen);
     if (restored) toast(`Restored ${nounCount(restored, "item")}.`);
-    const failed = chosen.length - restored;
-    if (failed) toast(`${nounCount(failed, "item")} couldn't be restored.`, true, { action: ["Reload the list", loadLibrary] });
-    loadLibrary();
-    loadEntries();
-    loadReminders();
   });
 });
 onSurface("library", () => {
@@ -68,7 +86,7 @@ onSurface("library", () => {
       `Delete ${nounCount(chosen.length, "item")}?\n\n` +
         (permanent
           ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be destroyed permanently.`
-          : "Notes and documents go to the bin; files, pictures and chats leave the Library, and Undo brings them back.")
+          : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.")
     );
     if (!ok) return;
     // Same fix as library-bulk-restore just above: a per-item failure used to
