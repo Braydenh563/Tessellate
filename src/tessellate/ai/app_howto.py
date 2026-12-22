@@ -89,11 +89,24 @@ def _says_all(rest: str, texts: list[str]) -> bool:
     return bool(wanted) and all(re.search(rf"\b{re.escape(w[:4])}", said) for w in wanted)
 
 
+#: "how do I search it": the process is the earlier turn's, so the follow-on reading keeps it.
+_POINTS_BACK = lazy_compile(r"\b(?:it|that|this|them|those|these|one|there|again|instead)\b", re.I)
+
+
+def standalone(question: str) -> bool:
+    """A how-to that names its own process, so an earlier turn's subject is not part of it (L-chat-1907)."""
+    read = asked(question)
+    return bool(read and read[0] == "how" and read[1] and not _POINTS_BACK.search(read[1]))
+
+
 def notes_say(question: str, texts: list[str]) -> bool:
     """The found notes say every word asked: "how do I start a conversation"
     with a social skills guide on it, or "try physics" with physics notes, is
     the notes' answer, not the Guide's (L-chat-480)."""
     read = asked(question)
+    #: "back up" is one verb: a library book due "back" does not say it.
+    if read and (phrase := re.search(r"\b\w+ (?:up|out|off)\b", read[1].lower())) and not any(phrase[0] in t.lower() for t in texts):
+        return False
     return bool(read and read[1]) and not _names_tool(read[1]) and _says_all(read[1], texts)
 
 

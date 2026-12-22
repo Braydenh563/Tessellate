@@ -20,7 +20,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import agent_policy, verdicts, vocative, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
+from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
@@ -472,7 +472,7 @@ def _stream_lines(req: _StreamRequest) -> Iterator[str]:
     started = time.perf_counter()
     #: A typed yes or no to the card that waits, model on or off: nothing else reads it (`ai/consent.py`).
     if (found := consent.read(req.body.question or "", req.history)) is not None:
-        for event in consent_events(req.session, found):
+        for event in card_amend.events(req.session, found["id"], found["due"]) if found["verdict"] == "when" else consent_events(req.session, found):
             yield _event(event)
         yield _event({"type": "done"})
         return
