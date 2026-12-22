@@ -43,3 +43,7 @@ scratchpad/ui-sweeps/out/
 .claude/work-order.last
 .claude/inputs/
 tests/js_props/node_modules/
+
+# The code map is built by scripts/codemap.py (session hook, gate); committed, it conflicted in 546 of 617 merges.
+docs/CODEMAP.md
+docs/CODEMAP.*.part

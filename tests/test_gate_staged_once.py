@@ -142,26 +142,7 @@ def test_staged_with_nothing_staged_lints_the_working_tree_once(scratch):
     assert "staged-lints (nothing staged" in out
 
 
-def test_staged_builds_the_code_map_from_the_index_not_the_folder(scratch):
-    """2026-11-02: the map was built from the folder and staged, so a commit made while
-    other files had unstaged edits carried a map of code it did not hold, and
-    test_codemap_fresh failed in the staged lints (twice this session, and repo3a-1102)."""
-    _stage_a_change(scratch)
-    _gate(scratch, "--staged")
-    done = subprocess.run(["git", "-C", str(scratch["repo"]), "show", ":docs/CODEMAP.md"],
-                          capture_output=True, text=True, check=True)
-    assert done.stdout.strip() == "map of staged"
-
-
 def test_a_plain_gate_builds_the_code_map_from_the_folder(scratch):
     (scratch["repo"] / "marker.txt").write_text("working", encoding="utf-8")
     _gate(scratch)
     assert (scratch["repo"] / "docs" / "CODEMAP.md").read_text(encoding="utf-8").strip() == "map of working"
-
-
-def test_staged_with_a_clean_folder_leaves_the_folder_map_matching_the_index(scratch):
-    marker = scratch["repo"] / "marker.txt"
-    marker.write_text("staged", encoding="utf-8")
-    _git(scratch["repo"], "add", "marker.txt")
-    _gate(scratch, "--staged")
-    assert (scratch["repo"] / "docs" / "CODEMAP.md").read_text(encoding="utf-8").strip() == "map of staged"

@@ -38,6 +38,6 @@ def test_a_file_with_an_iife_in_the_middle_keeps_column_zero_only():
 
 
 def test_the_sketch_pad_is_on_the_map():
-    text = (ROOT / "docs" / "CODEMAP.md").read_text(encoding="utf-8")
+    text = _codemap().build(ROOT, "2026-12-22")
     assert "| `saveNote` | frontend/js/sketch-pad.js:" in text
     assert "| `floodFill` |" in text or "| `fit` | frontend/js/sketch-pad.js:" in text

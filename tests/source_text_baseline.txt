@@ -172,8 +172,6 @@ test_code_editor_leftovers.py
 test_code_file_chords.py
 test_code_ide_b42.py
 test_code_vscode.py
-test_codemap_closure_z10.py
-test_codemap_fresh.py
 test_codeql_shapes.py
 test_command_row_shape.py
 test_companion_band_html_1726.py

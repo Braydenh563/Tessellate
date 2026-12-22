@@ -46,11 +46,14 @@ latest dated additions are at the top of
    2026-12-20 (standing): efficient and token-saving, nothing unnecessary,
    but thorough: fix at the cause, no shortcuts that leave issues for later.
 5a. **Speed without losing quality:** targeted tests plus `scripts/gate.sh`
-   per step; before every push, docs-only included, the lint set (`pytest` over `gate.sh --list-lints`, two minutes); never push while the head's CI Tests run is unfinished unless it is red (a push cancels it), at most one push per 45 minutes; the full suite only at session end or for changes targeted tests
-   cannot see (migrations, event bus, conftest), never by agents (four cores);
-   before a push that carries agent merges also run `GATE_BASE=<last pushed head> scripts/gate.sh --changed` (tests naming the changed files); after an agent merge also run the ratchets outside the lint set (`test_atlas_access`, `test_composer_boundary`,
-   `test_typo_routing`, `test_phosphor_subset`, `test_connected_results`);
-   run merged agents' tests serially (the repo-`data/` guard and some ratchets
+   per step. Before every push, docs-only included, the lint set (`pytest` over
+   `gate.sh --list-lints`, two minutes); at most one push per 45 minutes.
+   Before a push that carries agent merges, and before a base is handed to
+   workers, `python scripts/ci_red.py` (the last CI run's red tests, run again
+   here, about half a minute): a red it names is fixed first, by whoever hands
+   the base out, and no brief lists "known reds". The full suite only at
+   session end or for changes targeted tests cannot see (migrations, event
+   bus, conftest), never by agents (four cores). Run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and
    swept in one pass; briefs name files, selectors, line areas, measured
    numbers and the sweep to run.
@@ -123,15 +126,15 @@ Run targeted tests against the base branch first.
 ## 7. Working here
 
 - No torch or `sentence-transformers`; the venv recipe is in WORKING.md.
-  `PYTHONPATH=src` to run the app. The suite collects 61,121 tests (measured
-  2026-12-06); time it with `-n auto` before quoting one.
+  `PYTHONPATH=src` to run the app. The suite is 74,452 tests, about 80
+  minutes on CI in two legs (2026-12-22): run what a change touches.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
 - The app's code is 44 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
-  at the root. `python scripts/codemap.py` regenerates CODEMAP
-  (`tests/test_codemap_fresh.py`).
+  at the root. `python scripts/codemap.py` builds CODEMAP
+  (not in git; the session hook and the gate build it).
 - DOM lints (`test_style_scale`, `test_css_braces`, `test_frontend_ids`, ...)
   have found something real when they fail: fix the cause, never widen a rule.
 - Strict-xfail spec tests: remove a marker only when its test passes alone.
