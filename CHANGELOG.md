@@ -4,6 +4,18 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: every tab's toolbar is one shape, name and count, search, sort, view, then one filled button; New diagram moved into Documents' more menu, and on a phone each tab's button floats with its word.
+- Library: Files is a table, the name over its facts, one reading button (Text or Read this), the date and the ⋯ in columns (it was up to five blocks a row).
+- Library: Images shows each picture whole in a frame, with its name, ⋯ and facts under it; nothing sits on the picture but its tick.
+- Library: Recordings, Bookmarks and Contacts take the Library's row, a hairline between rows and no boxes; a recording's name, wave, time, speed and mark are one line.
+- Library: Bookmarks keep one button a row, the ⋯, which now has Pin; on a phone the folder and tag chips are one line that scrolls (it was six lines before the first bookmark).
+- Library: a skill that needs a model says so in one quiet button beside Run (it was a boxed notice on each card).
+- Library: on a phone the bar of a selection is one line, its acts as icons with their names kept.
+- Library: an empty tab says so in one place at one height, with its own buttons as the only way in (Boards, Recordings and Contacts showed the toolbar's button as well).
+- Attach from Library: a video shows a video icon, not a broken picture.
+- Library: a checklist's preview reads as its words ("Passport, Charger" with no "[ ]").
+- Library: Rows on All, Documents, and Boards and maps is one table with the same columns in the same order (it was three layouts, a box round every row); a document's card shows its opening lines at reading size, and phones open every list in rows.
+- Library: a document's word count on All leaves out the marks, as Documents and the editor already did ("7 words" beside "2 words" for one checklist).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

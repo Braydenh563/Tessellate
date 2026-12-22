@@ -128,7 +128,7 @@ HELP_TOPICS: list[dict] = [
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
             "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
-            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed with the reason on the card: they are unavailable while no model is connected. "
+            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed, with Needs a model beside it: press it to connect one. "
             'Asking how to do something in the app ("run a skill", "how do I back up my notes", "help me with the app") answers with the Guide\'s steps and a button that opens or runs the tool, in Chat and the Agent, with no model; a how-to your notes hold is still answered from them.'
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -366,7 +366,7 @@ HELP_TOPICS: list[dict] = [
             "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
             "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. A "
+            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it. A "
             "picture placed on a board or map is the exception: it stays on the board, "
             "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save to Library "
             "in Format (then it is filed and read like any other). Captions, in the row "

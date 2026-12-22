@@ -326,52 +326,82 @@
   font-size: var(--text-sm);
 }
 
-/* The contact book (L-general-747, contacts.js): the Library tab's rows are the
-   Recordings rows' shape (one surface tile, a name, a quiet line and the log's
-   size); a contact's sheet is the entity page's sections, with a section head
-   that can carry one action (Log). */
+/* The contact book (L-general-747, contacts.js): the tab's rows are the Library's row (DESIGN.md "A row in a Library
+   list"): the mark, the name, what is said about them, the log's size. A contact's sheet is the entity page's
+   sections, with a section head that can carry one action (Log). */
 .contacts-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--row-gap);
-  margin: var(--space-4) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
+
+.contacts-row {
+  border-bottom: 1px solid var(--divider);
+}
+
 .contacts-row-open {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 5fr) minmax(0, 7fr) 15rem;
+  align-items: center;
+  column-gap: var(--space-4);
   width: 100%;
-  min-height: var(--row-h);
+  min-height: var(--target-min);
   padding: var(--space-3);
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--text);
+  background: none;
+  color: var(--ink);
+  font-weight: 400;
   text-align: start;
 }
-.contacts-row-open:hover,
-.contacts-row-open:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--border);
+
+.contacts-row-open > .ph {
+  justify-self: center;
+  color: var(--muted);
 }
-.contacts-row-name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.contacts-row-sub,
-.contacts-row-meta {
-  max-width: 100%;
+
+.contacts-row-open > span {
   overflow: hidden;
-  font-size: var(--text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.contacts-row-meta:empty,
-.contacts-row-sub:empty {
-  display: none;
+
+@media (hover: hover) {
+  .contacts-row-open:hover {
+    background: var(--surface-3);
+  }
 }
+
+.contacts-row-name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.contacts-row-meta {
+  font-size: var(--text-sm);
+  text-align: end;
+}
+
+@media (max-width: 819.98px) {
+  .contacts-row-open {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+  }
+
+  .contacts-row-open > span {
+    grid-column: 2;
+    text-align: start;
+  }
+
+  .contacts-row-sub {
+    font-size: var(--text-sm);
+  }
+
+  .contacts-row-open > span:empty {
+    display: none;
+  }
+}
+
 .contact-section-head {
   display: flex;
   align-items: center;

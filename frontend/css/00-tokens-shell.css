@@ -2148,24 +2148,11 @@ p.status {
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: var(--space-6);
 }
+/* No box and no blur: the picture is the tile, its name stands under it on the page (DESIGN.md, "A picture in a gallery"). */
 .library-image-tile {
+  position: relative;
+  min-width: 0;
   margin: 0;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  /* `visible`, not `hidden`, since the kebab menu opens over the tile's own
-     edge and a clipped menu is an unusable one. The rounded top corners the
-     clip used to provide are set on the image itself below, the only child
-     that ever reached the tile's edge. */
-  overflow: visible;
-  background: var(--card);
-  /* `--card` is a translucent glass fill, meant to always be paired with the
-     blur that makes it read as frosted glass rather than a smudge, every
-     other `.card` in the app carries both together. This tile had the fill
-     without the blur, so whatever sat behind it (the page's own background
-     blobs) showed through as an odd, uncontrolled tint. Reported live as a
-     "weird coloured background behind the images". */
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
 }
 .library-image-menu-list {
   /* **Fixed, not absolute**: see the long note above `placeMenu` in
@@ -2195,8 +2182,7 @@ p.status {
   height: 9rem;
   object-fit: cover;
   cursor: zoom-in;
-  /* Was the tile's `overflow: hidden` doing this; see the note there. */
-  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  border-radius: var(--radius-lg);
 }
 /* The "Attach from Library" picker (app.js's attachFromLibrary) reuses this
    same tile/grid shape rather than a third gallery layout, the button
@@ -2229,9 +2215,9 @@ p.status {
   background: var(--inner);
 }
 .library-image-tile figcaption {
-  padding: var(--space-3);
+  padding: var(--space-2) 0;
   font-size: var(--text-md);
-  color: var(--muted);
+  color: var(--ink);
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2240,96 +2226,6 @@ p.status {
 .library-image-tile figcaption:hover,
 .library-image-tile figcaption:is(:focus-visible, :has(:focus-visible)) {
   color: var(--accent-text);
-}
-/* **A card with nothing in it is short, not padded** (INBOX 115: "the bottom
-   of the image cards in the library images subsaection needs a desperate
-   redesign"). Measured at 1440x900 before this, on three cards seeded full,
-   half and empty: all three stood 371.8px tall, because the grid stretches
-   every tile to its row's height while the picture was pinned at 9rem. The
-   emptiest card therefore carried about 73px of nothing under its last
-   label, and the fullest one still fit: the height was never the content's.
-   The grid still wants equal heights, a gallery whose cards do not line up
-   is a worse answer, so the slack goes to the one part of a picture card
-   that is worth more of it. The tile is a column, the frame is the only
-   child that grows, and the picture fills whatever the frame ends up being.
-   A card with a long description keeps the 9rem floor; the card beside it
-   with none gets a taller photograph instead of a taller hole.
-   **A two-row subgrid was built, measured and taken back out**, because the
-   owner's third report ("the cards are uneven in height because some have the
-   disclosure and some do not") sounds exactly like the case for one. With
-   `grid-template-rows: subgrid` the parent sizes the picture track and the foot
-   track from the tallest card in the row, so every picture came out 144px and
-   every foot 118.5px with its first line on one baseline: and the slack came
-   straight back as a hole, 75px under the shortest card and 1 to 70px under
-   four of the other five, which is word for word what INBOX 118 reported and
-   this rule's own comment above was written to remove. There are only three
-   places to put the difference between a card with a caption and one without,
-   a bigger picture, a hole, or cards of unequal height, and the first is still
-   the least bad. What the report is actually about is the *number of rows* and
-   the *number of type sizes* under the picture, and those are fixed where they
-   live: one facts line instead of two rows (`.library-image-meta`,
-   07-whiteboard-misc.css) and two type sizes instead of three
-   (`.library-image-caption` below).
-   `:has(> .library-image-frame)` rather than a grid class, because the frame
-   is exactly what makes a tile a picture card: the Files rows and the
-   "Attach from Library" picker (app.js) build the same tile without one, and
-   both keep the layouts they already have. */
-.library-image-tile:has(> .library-image-frame) {
-  display: flex;
-  flex-direction: column;
-}
-/* A scrim, not a bar: a solid strip would be a second surface on the card,
-   and the picture behind the name is worth keeping. Built from --scrim, the
-   token the command palette's dim already uses, mixed towards black so it
-   carries white text over a *white* photograph too: --scrim alone is 0.45
-   alpha, which leaves white-on-white at about 3.2:1, under AA for text this
-   size. The mix takes it to about 0.67 and roughly 6:1.
-   White ink rather than --ink, for the reason `.lightbox-info` records about
-   its own panel: this is a fixed dark surface in both themes, so a theme
-   token that flips would be wrong on one of them.
-   **The scrim is solid where the words are and only fades above them.** A
-   gradient that starts fading at the bottom edge puts the text in the middle
-   of its own ramp: measured with scratchpad/pngpixel.py on the seeded
-   gallery, the pixels behind the filename came out (134, 134, 137), which is
-   3.6:1 against white and under AA for text this size. Held at full strength
-   for the bottom two thirds (which is the whole padded text band) it
-   measures dark enough to clear it, and the fade still hides the edge. */
-/* A vision model's own description of the image, below the filename, 
-   deliberately not <figcaption> (that already names the filename above;
-   this is metadata about what's IN the picture, not what it's called).
-   Clamped to two lines by default so one long caption doesn't grow a single
-   tile taller than its grid siblings - unconditionally at first, with no way
-   to read the rest (reported: "the image caption can't be expanded or
-   collapsed"). Now matches the app's existing long-text pattern
-   (`.entry-clamped` on the Notes list, `.wb-card-content-clamped` on a
-   whiteboard's attached notes): the clamp only applies while
-   `.library-image-caption-clamped` is present, and whiteboard.js toggles it
-   off/on with a "Show more"/"Show less" button for a caption long enough to
-   need one. */
-
-/* --- a card that opens does not inflate the six beside it -----------------
-   UI_MODERNISATION_PLAN.md Phase 11 (the INBOX 164 block's leftover), measured
-   at 1440 on a row of seven seeded picture cards: at rest every card is 240.7px
-   with a 144px picture and 42.6px of tail. Open one card's fold and every card
-   in the row becomes 411.1px, and six of them are carrying 213px of empty card
-   under their last line.
-   The recorded decision this does *not* remake is about the row at rest: the
-   cards are equalised there, and the leftover goes under the shortest one,
-   because the alternatives (a bigger picture, unequal cards) were measured and
-   rejected. What is being fixed is a different moment. The stretch is what
-   equalises at rest; it is also what copies one card's disclosure onto its six
-   neighbours, and that second effect was never chosen. Measured: the pictures
-   do *not* grow when the row does (144px open and shut), so the 213px is
-   entirely empty card, which also corrects the note in
-   `archive/agent-remaining/ui-phase-11.md` that said the pictures grow to their
-   `max-height` ceiling.
-   `align-self` on the tile rather than `align-items` on the grid, and only
-   while a fold in the grid is open: at rest the grid stretches exactly as it
-   did, and `.library-image-grid:has(details[open])` is the state where the
-   stretch stops paying for itself. One selector, no JS, and it reverts the
-   moment the fold shuts. */
-.library-image-grid:has(.library-image-card-fold[open]) .library-image-tile {
-  align-self: start;
 }
 
 /* The rows' hover transitions stand down while a page scrolls (app.js sets

@@ -2638,8 +2638,6 @@ label.setting-check,
 }
 
 
-
-
 .setup-snippet {
   background: var(--chip-bg);
   padding: var(--space-4) var(--space-5);
@@ -4092,45 +4090,6 @@ span > .chip {
    the other application design style"). This gives it the same card
    language, border, icon, hover state, the "All" library view's cards
    already use, rather than a third, once again different, look. */
-/* Reported: "can't rename, multi select, or delete documents in the library
-   subtab" - each row was only ever the Open button below. Reported again
-   after that first pass: the tick and ⋯ menu it gained were squeezed in as
-   extra flex siblings instead of living *inside* the row the way a
-   library-card's own tick and menu do. `.doc-list-item` is now the same
-   article-not-button shape `libraryCard()` uses (a button cannot contain
-   another button, which the tick and the kebab both are), `position:
-   relative` so `.doc-list-menu` below can pin itself to a corner, the tick
-   an ordinary inline child in `.doc-list-top` instead of a permanent flex
-   sibling, and the kebab hover/focus-revealed like every other Library
-   view's card menu rather than always visible. */
-.doc-list-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  width: 100%;
-  text-align: left;
-  padding: var(--space-5);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  color: inherit;
-  cursor: pointer;
-}
-
-.doc-list-item:hover,
-.doc-list-item:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.doc-list-title {
-  font-weight: 600;
-  font-size: var(--text-lg);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .doc-main {
   display: flex;

@@ -21,7 +21,6 @@ Chromium, pinned here so it cannot quietly regress.
 from __future__ import annotations
 
 import io
-import re
 from pathlib import Path
 
 from tessellate.core import deps
@@ -182,25 +181,15 @@ def test_the_rows_facts_are_one_line_rather_than_three_blocks():
     improvement and redesign, and better function", with a screenshot of a
     name, a meta strip, a reading pill and a lot of empty space.
 
-    Measured in Chromium at 1440 before this: the text column is 1218px wide
-    and held five full-width blocks, each carrying one short string, so one
-    row stood 257px tall. The three muted ones are statements of fact about
-    one file at one rank, so they share a line; measured after, 176px.
+    Measured in Chromium at 1440 then: five full-width blocks, each carrying
+    one short string, 257px a row. Since 2026-12-22 (DESIGN.md, "A file in a
+    list") the facts are one clipped line under the name, and what is said
+    about the file, its text and when it came in are columns of the same row.
     """
-    assert 'facts.className = "library-file-facts"' in LIBRARY
-    assert "facts.append(fileMetaLine(image), strip, usage)" in LIBRARY
-    assert "fig.append(img, actions, cap, facts, fields, provenance)" in LIBRARY
+    assert '"library-file-facts"' in LIBRARY
+    assert "fig.append(img, cap, facts, t.captionField, read, when, actions, visionField)" in LIBRARY
     rule = CSS.split(".library-file-facts {")[1].split("}")[0]
-    assert "flex-wrap: wrap" in rule, "a narrow window gets the stack back, not a clipped line"
-    # The usage row is a *section* of the Images card: a rule above it and
-    # rhythm on both sides. On one line that rule is a hairline hanging in
-    # the middle of the row.
-    # The rule moved to library-lazy.css (L-ui-modernisation-51) in guarded pieces with its shorthands
-    # written as longhands: the same declarations, read across every piece.
-    neutralised = "".join(re.findall(r"\.library-file-facts > \.library-image-usage \{([^}]*)\}", CSS))
-    assert ("border-top: 0" in neutralised or "border-top-width: 0" in neutralised) and (
-        "margin: 0" in neutralised or all(f"margin-{side}: 0" in neutralised for side in ("top", "right", "bottom", "left"))
-    )
+    assert "white-space: nowrap" in rule and "overflow: hidden" in rule
 
 
 def test_a_file_row_can_hand_over_the_file():

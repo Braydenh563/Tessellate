@@ -450,12 +450,11 @@ let librarySelection = new Set();
 
 const LIBRARY_VIEW_KEY = "libraryView";
 
-//: `phoneRows`: the lists that choose by hand (boards, documents) take rows on a phone with no saved
-//: choice (a card is about 318 px tall there, L-whiteboard-102). Every Rows/Cards switch is a
-//: `button[data-library-view]`; they share the one stored choice.
-function libraryView(phoneRows = false) {
+//: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
+//: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
+function libraryView() {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
-  if (phoneRows && saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
+  if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
   return saved === "list" ? "list" : "grid";
 }
 
@@ -470,7 +469,7 @@ function renderLibraryView() {
   //: on the Boards sub-tab has to come back pressed on the All sub-tab, or
   //: the two read as unrelated controls that happen to look the same.
   //: The Documents list follows the same choice, as one class on its list (the rows are the same elements).
-  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView(true) === "grid");
+  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView() === "grid");
   for (const button of document.querySelectorAll("button[data-library-view]")) {
     const active = button.dataset.libraryView === current;
     button.classList.toggle("active", active);
@@ -573,10 +572,8 @@ function renderLibraryOverview() {
   if (libraryOverview.private_notes) {
     parts.push(`${libraryOverview.private_notes} private (locked, never previewed here)`);
   }
-  note.textContent = parts.length
-    ? parts.join(" · ")
-    : "Everything you make is managed from here: notes, documents, chats and files.";
-  box.appendChild(note);
+  note.textContent = parts.join(" · ");
+  if (parts.length) box.appendChild(note);
 }
 
 function renderLibraryFilters() {

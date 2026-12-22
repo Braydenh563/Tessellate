@@ -1674,9 +1674,17 @@ initKeyboardInset();
 // it on the body would have needed a second mechanism to answer that.
 //: Not below 421px tall (WCAG 2.4.11): at 400% zoom it covered focused rows.
 const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";
+//: The Library's sub-tabs each float their own, into their own section (`.library-view-section`), so it hides with it.
 const FAB_IDS = [
   "graph-add-node",
   "library-new-doc",
+  "library-docs-new",
+  "wb-boards-new",
+  "library-images-upload",
+  "recordings-record",
+  "skills-add-new",
+  "bookmark-add",
+  "contacts-new",
   "timeline-jump-today",
   "notes-new-note",
   "reminders-new",
@@ -1684,9 +1692,10 @@ const FAB_IDS = [
 
 function floatPrimaryActions(floating) {
   for (const id of FAB_IDS) {
-    const button = document.getElementById(id);
+    const named = document.getElementById(id);
+    const button = named?.closest(".split-button") || named; // a split button floats whole, caret and all
     if (!button) continue;
-    const page = button.closest(".tab-page");
+    const page = button.closest(".library-view-section, .tab-page");
     if (!page) continue;
     if (floating) {
       if (button.parentElement === page) continue;

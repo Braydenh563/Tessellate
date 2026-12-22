@@ -60,6 +60,8 @@
     //: Speaker labels are an optional package: the notice shows where transcripts are, until it is installed or hidden.
     if (rows.some((row) => row.transcribed)) extraNoticeMount($("xn-speakers"), "speakers");
     if (!q) nounCount.dock?.("library-recordings", rows.length, "recording");
+    //: With none, the empty state's Open recorder is the one button (as on Documents and Images).
+    if (!q) $("recordings-record")?.classList.toggle("hidden", !rows.length);
     const was = document.activeElement;
     const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
     clearSkeletons(list);
@@ -162,7 +164,7 @@
       actions.className = "row empty-actions";
       const record = document.createElement("button");
       record.type = "button";
-      record.className = "small";
+      record.className = "ghost small";
       const mic = document.createElement("i");
       mic.className = "ph ph-microphone ph-lead";
       mic.setAttribute("aria-hidden", "true");
@@ -205,11 +207,11 @@
     return "not transcribed";
   }
 
-  //: **One recording, one card** (Brief 96, INBOX 859: "its hard to see the
-  //: audio progress ... no vertical line ... or a time stamp"). The head is
-  //: the name and its facts on one line with the actions at its end; under it
-  //: the player: play, the waveform with a playhead and the marks as ticks,
-  //: and "1:12 / 4:30"; then the marks as a list, each a time and a comment.
+  //: **One recording, one row** (Brief 96, INBOX 859: "its hard to see the
+  //: audio progress ... no vertical line ... or a time stamp"): play, the name
+  //: over its facts, the waveform with a playhead and the marks as ticks,
+  //: "1:12 / 4:30", the speed and the pin, the ⋯. Under the waveform, what
+  //: belongs to a moment in it: the marks, the line a search found, the words.
   function recordingRow(rec) {
     const li = document.createElement("li");
     li.className = "recording-row";
@@ -223,11 +225,9 @@
       await recordingReady(audio);
       audio.play();
     });
-    play.classList.add("recording-play");
+    play.className = "recording-play";
     audio.addEventListener("play", () => setLabel(play, "ph:pause"));
     audio.addEventListener("pause", () => setLabel(play, "ph:play"));
-    const head = document.createElement("div");
-    head.className = "recording-head";
     const name = document.createElement("span");
     name.className = "recording-title";
     name.textContent = rec.title || "Recording";
@@ -235,24 +235,22 @@
     const facts = document.createElement("span");
     facts.className = "muted recording-facts";
     facts.textContent = recordingFacts(rec);
+    const speed = recordingSpeed(audio);
     const act = document.createElement("div");
     act.className = "recording-act";
-    const speed = recordingSpeed(audio);
-    act.append(speed, kebabMenu(kit.recordingMenu(rec), `More actions for ${label}`));
-    head.append(name, facts, act);
-    const player = document.createElement("div");
-    player.className = "recording-player";
     const time = document.createElement("span");
     time.className = "muted recording-time";
     const wave = recordingWave(rec, audio, time);
     const mark = smallButton("ph:push-pin", `Mark this moment in ${label} (M)`, () => addRecordingMark(li));
     mark.classList.add("recording-mark-add");
-    player.append(play, wave, time, mark);
+    act.append(time, speed, mark);
+    const more = kebabMenu(kit.recordingMenu(rec), `More actions for ${label}`);
+    more.classList.add("recording-more");
     const marks = document.createElement("ol");
     marks.className = "recording-marks";
     marks.setAttribute("aria-label", "Marks");
     li.recording = { rec, audio, wave, marks, facts };
-    li.append(head, player, marks);
+    li.append(play, name, facts, wave, act, more, marks);
     //: A search that found its words in the talk shows the line and when it was
     //: said; pressing it plays from there.
     if (rec.match) {

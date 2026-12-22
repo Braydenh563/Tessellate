@@ -378,7 +378,7 @@
         stop.classList.add("quiet");
         line.append(stop);
       }
-      li.querySelector(".recording-player").after(line);
+      li.querySelector(".recording-more").after(line);
     }
     const bar = line.querySelector("progress");
     if (rec.transcription.progress == null) bar.removeAttribute("value");

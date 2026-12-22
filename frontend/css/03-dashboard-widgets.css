@@ -666,8 +666,6 @@ header#top-bar select,
    off. Every one is here now; the lint fails on the next. */
 :root[data-glass="off"] .graph-fullscreen,
 :root[data-glass="off"] .library-image-menu-list,
-:root[data-glass="off"] .library-image-tile,
-:root[data-glass="off"] .library-image-tile .library-image-actions > .menu-wrap > button.ghost,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,

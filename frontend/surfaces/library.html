@@ -96,14 +96,13 @@
               <option value="100">100 per page</option>
             </select>
                   </div>
+                  <div id="library-overview" class="library-overview" role="group" aria-label="Your notebook at a glance"></div>
                 </div>
               </details>
               <button id="library-new-doc" class="small" type="button"
                 title="Start a new document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New document</button>
             </div>
           </div>
-          <div id="library-overview" class="library-overview" role="group"
-            aria-label="Your notebook at a glance"></div>
           <div id="library-filters" class="library-filters edge-fade scroll-row" role="group"
             aria-label="Filter by kind"></div>
           <!-- Two strips that appear only when they have something to say: the
@@ -118,7 +117,7 @@
             </span>
           </div>
           <div id="library-activitybar" class="library-contextbar hidden">
-            <span class="muted">Everything you and Atlas did, oldest first. Export it to hand over.</span>
+            <span class="muted">Everything you and Atlas did. Export it to hand over.</span>
             <span class="library-contextbar-end">
               <button id="library-activity-export" class="ghost small" type="button"
                 title="Export the activity log" aria-description="Save the activity log as a spreadsheet: when, who, what, which item"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export activity</button>
@@ -128,12 +127,12 @@
         <div id="library-selectbar" class="library-contextbar selectbar hidden" role="group"
           aria-label="Actions for the selected items">
           <span id="library-selected-count" class="library-selected-count"></span>
-          <button class="ghost small" type="button" data-select-all-for="library-grid" title="Tick everything shown, or untick it all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> Select all</button>
+          <button class="ghost small" type="button" data-select-all-for="library-grid" title="Tick everything shown, or untick it all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> <span class="ph-text">Select all</span></button>
           <span class="library-contextbar-end">
-            <button id="library-bulk-open" class="ghost small" type="button"><i class="ph ph-arrow-square-out ph-lead" aria-hidden="true"></i> Open</button>
-            <button id="library-bulk-restore" class="ghost small hidden" type="button"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Restore</button>
+            <button id="library-bulk-open" class="ghost small" type="button"><i class="ph ph-arrow-square-out ph-lead" aria-hidden="true"></i> <span class="ph-text">Open</span></button>
+            <button id="library-bulk-restore" class="ghost small hidden" type="button"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> <span class="ph-text">Restore</span></button>
             <span id="library-batch-more-host"></span>
-            <button id="library-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete</button>
+            <button id="library-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> <span class="ph-text">Delete</span></button>
             <button id="library-clear-selection" class="ghost small" type="button">Done</button>
           </span>
         </div>
@@ -234,8 +233,8 @@
             <button id="library-docs-refresh" class="ghost small icon-only" type="button" data-fold-narrow
               title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
             <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents">
-              <p>A document is a longer piece of writing with its own editor, outline and history. Rows and Cards, beside Sort, set how the list looks: a row shows the first lines on a small page, or the first picture as its cover; a card shows the title, opening lines and when it changed. Open one to keep writing. Import a file, in the more menu, turns a Word file, PDF, spreadsheet, Markdown or code file into a document. The property menu narrows the list by a front matter value; the more menu sets how many show per page.</p>
-              <p>Today, beside New document, opens the document named for today, or starts it from the Daily template.</p>
+              <p>A document is a longer piece of writing with its own editor, outline and history. Rows and Cards, beside Sort, set how the list looks: a row shows the title, the opening words, the length and when it changed; a card shows the opening lines on a page, or the first picture as its cover. Open one to keep writing. Import a file, in the more menu, turns a Word file, PDF, spreadsheet, Markdown or code file into a document. The property menu narrows the list by a front matter value; the more menu sets how many show per page.</p>
+              <p>Today, beside New document, opens the document named for today, or starts it from the Daily template. New diagram is in the more menu.</p>
               <p>A document can sit under another: its ⋯ menu has New sub-page and Move under, and the arrow before a parent shows or hides the pages under it. Deleting a parent takes its sub-pages to the bin with it.</p>
               <p>Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
             </div>
@@ -278,10 +277,6 @@
             </div>
           </div>
         </div>
-        <p class="muted library-lede">
-          Everything you have written long-form. Open one to keep writing, or
-          start a new one, the editor is the same either way.
-        </p>
         <!-- Reported: "can't rename, multi select, or delete documents in the
   library subtab" - this list only ever had an Open button. The
   "All" library view could already do all three for a document
@@ -292,9 +287,9 @@
         <div id="library-docs-selectbar" class="library-contextbar selectbar hidden" role="group"
           aria-label="Actions for the selected documents">
           <span id="library-docs-selected-count" class="library-selected-count"></span>
-          <button class="ghost small" type="button" data-select-all-for="library-docs-list" title="Tick everything shown, or untick it all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> Select all</button>
+          <button class="ghost small" type="button" data-select-all-for="library-docs-list" title="Tick everything shown, or untick it all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> <span class="ph-text">Select all</span></button>
           <span class="library-contextbar-end">
-            <button id="library-docs-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete</button>
+            <button id="library-docs-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> <span class="ph-text">Delete</span></button>
             <button id="library-docs-clear-selection" class="ghost small" type="button">Done</button>
           </span>
         </div>
@@ -387,7 +382,7 @@
         <aside class="card sidebar-panel" id="skills-sidebar">
           <div class="row space-between library-head sidebar-head">
             <h2 id="skills-logs-heading">Skill logs</h2>
-            <button id="skills-logs-clear" class="ghost small" type="button" title="Clear this log">Clear</button>
+            <button id="skills-logs-clear" class="ghost small icon-only" type="button" title="Clear this log" aria-label="Clear this log"><i class="ph ph-broom" aria-hidden="true"></i></button>
           </div>
           <div id="skills-logs-list" class="entry-list"></div>
         </aside>
@@ -2599,21 +2594,6 @@
               placeholder="Search filenames, captions and text found in files"
               aria-label="Search the images">
           </div>
-          <!-- **Files is a reading list now, so it filters by whether a thing has been read.** Asked for directly: "because the ocr worspace exists, redesign the files library subtab and its capabilities." The workspace is where a document gets read; the only question this list could not answer was which ones already had been, so every scan looked identical to every other and the way to find out was to open each one. Files only: an image is not "unread" in any sense a person means, so `setLibraryMediaKind` hides this on the Images tab rather than offering a filter that would divide pictures by whether OCR happened to have run on them. A filter narrows what is shown, so it sits in `find` beside search rather than in `arrange` with sort. -->
-          <select id="library-media-read" class="hidden"
-            aria-label="Filter by whether it has been read"
-            title="Filter by whether it has been read">
-            <option value="all">Read or not</option>
-            <option value="read">Read</option>
-            <option value="unread">Not read yet</option>
-          </select>
-          <select id="library-media-marks" aria-label="Filter by rating and flag" title="Filter by rating and flag">
-            <option value="all">Any mark</option>
-            <option value="flagged">Flagged</option>
-            <option value="rated">Rated</option>
-            <option value="top">4 stars or more</option>
-            <option value="unrated">Not rated</option>
-          </select>
           <!-- **Images only: which kind of picture** (the owner, 2026-09-23:
   filter the Images sub-tab by sketches and uploaded images,
   keeping the sort). The Timeline's "Kinds" dock menu, the recipe
@@ -2629,6 +2609,22 @@
           </details>
         </div>
         <div class="dock-group dock-arrange">
+          <!-- Read or not is Files only (`setLibraryMediaKind` hides it on Images). Both filters stand with Sort, as
+  Documents' property filter does, so a narrow dock folds them together and keeps search and Kinds. -->
+          <select id="library-media-read" class="hidden"
+            aria-label="Filter by whether it has been read"
+            title="Filter by whether it has been read">
+            <option value="all">Read or not</option>
+            <option value="read">Read</option>
+            <option value="unread">Not read yet</option>
+          </select>
+          <select id="library-media-marks" aria-label="Filter by rating and flag" title="Filter by rating and flag">
+            <option value="all">Any mark</option>
+            <option value="flagged">Flagged</option>
+            <option value="rated">Rated</option>
+            <option value="top">4 stars or more</option>
+            <option value="unrated">Not rated</option>
+          </select>
           <!-- Reported: "the library subtabs are missing sorting and filtering
   options." Measured: none of the six sub-tabs had a sort control at
   all; only the "All" view did. -->
@@ -2682,9 +2678,9 @@
       <div id="library-media-selectbar" class="library-contextbar selectbar hidden" role="group"
         aria-label="Actions for the selected files">
         <span id="library-media-selected-count" class="library-selected-count"></span>
-        <button class="ghost small" type="button" data-select-all-for="library-images-grid" title="Tick everything shown, or untick it all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> Select all</button>
+        <button class="ghost small" type="button" data-select-all-for="library-images-grid" title="Tick everything shown, or untick it all"><i class="ph ph-checks ph-lead" aria-hidden="true"></i> <span class="ph-text">Select all</span></button>
         <span class="library-contextbar-end">
-          <button id="library-media-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete</button>
+          <button id="library-media-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> <span class="ph-text">Delete</span></button>
           <button id="library-media-clear-selection" class="ghost small" type="button">Done</button>
         </span>
       </div>
@@ -2766,8 +2762,6 @@
             <i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add bookmark</button>
         </div>
       </div>
-      <p class="muted library-lede">Save links to websites you visit often: a bookmark
-        shelf that lives in the notebook instead of the browser.</p>
       <!-- Folded until "Add link" asks for it (pass2.md finding 18): a
   three-field form open above every list duplicated the dock's own
   "Add link", and was the heaviest thing on the page for a job done
@@ -2787,7 +2781,7 @@
         <button type="submit" class="small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
         <button type="button" id="bookmark-form-done" class="ghost small" title="Fold the form away (Esc)">Done</button>
       </form>
-      <div id="bookmark-group-chips" class="row bookmark-group-chips" role="group" aria-label="Filter bookmarks"></div>
+      <div id="bookmark-group-chips" class="row bookmark-group-chips edge-fade scroll-row" role="group" aria-label="Filter bookmarks"></div>
       <div id="bookmark-folder-bar" class="row bookmark-folder-bar hidden"></div>
       <p id="bookmark-count" class="muted text-xs bookmark-count" role="status" aria-live="polite"></p>
       <div id="bookmark-list" class="bookmark-list"></div>
@@ -2843,7 +2837,6 @@
             <i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
         </div>
       </div>
-      <p class="muted library-lede">People you know, their details and what happened when.</p>
       <ul id="contacts-list" class="contacts-list" aria-label="Contacts" data-holds-notebook></ul>
     </section>
   </div>
@@ -2866,20 +2859,23 @@
         </div>
         <div class="dock-actions">
           <!-- Live captions' door where a person looks for audio (V6). -->
-          <button id="recordings-captions" class="small ghost" type="button" title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
+          <button id="recordings-captions" class="small ghost" type="button" data-fold-narrow title="Live captions" aria-description="Live captions: what the microphone hears, written as it is said">
             <i class="ph ph-closed-captioning ph-lead" aria-hidden="true"></i> Captions</button>
-          <button id="recordings-import" class="small ghost" type="button" title="Import an audio file" aria-description="Keep an audio file from this computer as a recording">
-            <i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Import audio</button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
           <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings">
-            <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 10 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
+            <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio, in the more menu, keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 10 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
             <p>Play at 0.5 to 2x; press or drag the waveform to jump. M or the pin marks the playhead with an optional comment (M or Marker marks a moment while recording too); a mark plays from its time and opens the transcript there. In the more menu, Download audio saves the file and Transcribe runs in the background, with progress and a Stop on the card and a notification when it is done. Trim keeps a part as a new recording (the original stays until you empty the bin); Delete puts it in the bin. Transcript lists the lines with their times: press one to play from there, and the more menu downloads them as subtitles (SRT or VTT). With the Speakers bundle (Settings, Packages) the transcript labels who speaks by voice, as Speaker 1, Speaker 2 and so on, on this computer; Label speakers by voice does it for a transcript you have, and Rename a speaker names a label for that recording. Without it, with the local AI on, each turn is labelled from what was said (Name the speakers does it again). Kept as recorded (webm or ogg), or wav after a trim.</p>
           </div>
+          <details class="doc-dock-menu dock-menu dock-more" id="recordings-more-menu">
+            <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list dock-menu-list">
+              <button id="recordings-import" class="doc-dock-menu-item" type="button" title="Import an audio file" aria-description="Keep an audio file from this computer as a recording"><i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Import audio…</button>
+            </div>
+          </details>
           <button id="recordings-record" class="small" type="button" title="Open the recorder for a voice note">
             <i class="ph ph-microphone ph-lead" aria-hidden="true"></i> Open recorder</button>
         </div>
       </div>
-      <p class="muted library-lede">Meetings, lectures and voice notes, kept as audio.</p>
       <div id="xn-speakers"></div>
       <ul id="recordings-list" class="recordings-list" aria-label="Recordings"></ul>
     </section>

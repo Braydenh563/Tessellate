@@ -3551,42 +3551,6 @@ input[type="url"]:hover:not(:focus) {
    round was solving, and taking the affordance away to make it quieter would
    just trade one report for the other. */
 
-/* Library image cards: the model name and the "Read by ..." row are facts
-   about the picture. Same recipe, same reason. The usage chip stays
-   `cursor: pointer` because it really does navigate to the note it names.
-   **`.library-image-model-chip` was a selector that matched nothing.** It was
-   written here from the shape of the feature rather than from the markup, and
-   `document.querySelectorAll('.library-image-model-chip').length` is 0 on a
-   Library with images in it (`scratchpad/ui-sweeps/imagebadges.js`), so the
-   half of item 7 this rule was meant to settle never ran once.
-   Measured on one card, with the badges given text and unhidden, before this:
-     usage chip           h=24    no border   1.6/9.6  12px    weight 500
-     caption badge        h=28    1px border  4/8      12px    weight 400
-     vision OCR badge     h=26.8  1px border  4/8      11.2px  weight 400
-   Three heights, two borders, two paddings, two sizes and two weights for
-   three pieces of the same kind of information in the same card. The meta
-   recipe is no border, no hover, muted, and the usage chip is already on it,
-   so the badges came to it.
-   **The three badges are gone entirely now** (INBOX 56): who described the
-   picture and who read it are one muted line at the foot of the card, in
-   plain text, because a pill next to the usage chips read as another button.
-   `.library-image-caption-badge`, `.library-image-vision-ocr-badge` and
-   `.library-image-ocr-badge` are struck from this rule with them, rather
-   than left behind: a selector kept "in case it gains a call site" is the
-   `.library-image-model-chip` mistake this comment already records, one
-   paragraph up. */
-.library-image-usage-chip,
-.library-image-tile .chip:not(.chip.tag) {
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-4);
-  background: var(--chip-bg);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  box-shadow: none;
-}
-
 /* The category is the one fact that names where the note lives, so it is
    the one chip on the line: a soft neutral pill with the category's own
    colour as a dot (app.js `categoryDotColour`, stable per name). Revised
@@ -4251,9 +4215,11 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 @media (pointer: coarse) {
   .library-card-tick,
   .doc-list-tick,
+  .library-tile-tick,
   #reminder-groups .entry-list input[type="checkbox"]:not(.sr-only),
   .library-card-tick:checked,
   .doc-list-tick:checked,
+  .library-tile-tick:checked,
   #reminder-groups .entry-list input[type="checkbox"]:not(.sr-only):checked {
     border-color: transparent;
     background: transparent;
@@ -4261,6 +4227,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   }
   .library-card-tick::before,
   .doc-list-tick::before,
+  .library-tile-tick::before,
   #reminder-groups .entry-list input[type="checkbox"]:not(.sr-only)::before {
     content: "";
     position: absolute;
@@ -4280,6 +4247,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   }
   .library-card-tick:checked::before,
   .doc-list-tick:checked::before,
+  .library-tile-tick:checked::before,
   #reminder-groups .entry-list input[type="checkbox"]:not(.sr-only):checked::before {
     background: var(--accent);
     border-color: var(--accent);
@@ -4914,16 +4882,6 @@ rect.board-minimap-card,
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
-}
-.library-image-tile {
-  position: relative;
-}
-.library-image-tile:has(> .library-image-frame):hover > .library-tile-tick,
-.library-image-tile:has(> .library-image-frame):focus-within > .library-tile-tick,
-.library-image-tile:has(> .library-image-frame) > .library-tile-tick:checked,
-body.library-media-selecting
-  .library-image-tile:has(> .library-image-frame) > .library-tile-tick {
-  opacity: 1;
 }
 
 .menu-item .ph-text {
@@ -6964,42 +6922,6 @@ body.library-media-selecting
 
 .entry-meta.note-meta > .chip.is-icon > .ph-lead {
   margin-inline-end: 0;
-}
-
-/* 17. The Boards & maps dock at a phone's width was four rows (198px): the
-       title, then New board and New mind map, then refresh, help and the
-       menu, then search. It is now one New split button (INBOX 1520: a press
-       makes a board, the arrow holds the kinds) and refresh folds into
-       the ⋯ (`foldDockActions`, phone-shell.js). New keeps its icon and
-       hides its word, the `.toolbar-word` recipe (DESIGN.md: hidden, not
-       dropped; its aria-label and title still name it), so the title, New,
-       help and the ⋯ share the title's row: 114px, the other Library docks'
-       height. */
-@media (max-width: 599.98px) {
-  #wb-boards-new-menu .toolbar-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-  /* Its words are hidden here, so its icon is alone: centred in its
-     control rather than moved onto words (INBOX 592). */
-  #wb-boards-new-menu .ph-lead:has(~ .toolbar-word) {
-    translate: none;
-  }
-  #wb-boards-new-menu > .split-button-main {
-    min-width: var(--target-min);
-    padding-inline: var(--space-3);
-  }
-  #wb-boards-new-menu > .split-button-main > .ph-lead {
-    margin-inline-end: 0;
-  }
 }
 
 #raw-results .result-reason-why > .ph {
@@ -9377,17 +9299,6 @@ header#top-bar {
       column either way, so nothing moves when the tick arrives. A touch
       screen has no hover, so there every tick stays, as it did. */
 @media (hover: hover) {
-  .doc-list-top {
-    position: relative;
-    justify-content: center;
-    min-width: var(--target-min);
-  }
-  .doc-list-top > .doc-list-tick {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-  }
   .bookmark-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
@@ -10840,26 +10751,10 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   box-shadow: none;
   color: var(--ink);
 }
-/* --- the Library tab's floating action is not the whiteboard's -------------
-   Found while measuring the rail's ink swatch at 390x844: the swatch read
-   `3a53ca` from y=692 down instead of the ink colour, and `elementFromPoint`
-   at its centre returned `BUTTON#library-new-doc.dock-fab`. "New document" is
-   the Library *tab's* one filled action, and `floatPrimaryActions` (phone-shell.js)
-   moves it out to `.tab-page` on a phone precisely so it is hidden with its
-   tab. But this tab has four sub-tabs, and on the Whiteboards one the button
-   makes nothing: it floats bottom-right, which is where this board keeps its
-   tool rail and its zoom cluster, and it covered the last group of both.
-   Hidden rather than moved, so the Notes/Images/Files sub-tabs keep the
-   action exactly where Phase 9 put it. `:has()` rather than a JS toggle
-   because which sub-tab is showing is already written in the DOM and a second
-   mechanism would be a second thing to keep in step. */
 @media (max-width: 599.98px) {
   /* The Notes + opens Capture, so while Capture is the section showing it
      would float over the box it opens and offer what is already there. */
   .tab-page:where(#tab-notes):has(#capture:not(.hidden)) > #notes-new-note.dock-fab {
-    display: none;
-  }
-  .tab-page:has(> #library-view-whiteboard:not(.hidden)) > .dock-fab {
     display: none;
   }
 }
@@ -14316,7 +14211,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 
-
 .dash-reminder-text,
 .dash-reminder-when {
   display: block;
@@ -15363,7 +15257,6 @@ input[type="file"]:active::file-selector-button {
 }
 
 
-
 /* --- motion: the opening curtain lifts (INBOX 577) --------------------------
    After the password, the lock screen stays up while the first tab draws
    (`curtainShell`, app.js) and then fades once over the finished page;
@@ -15997,7 +15890,6 @@ input[type="file"]:active::file-selector-button {
 #reminder-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
-
 
 
 /* The chat's suggestions fill the page's width (`max-width: 100%`), so the

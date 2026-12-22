@@ -54,7 +54,7 @@
       actions.className = "row empty-actions";
       const make = document.createElement("button");
       make.type = "button";
-      make.className = "small";
+      make.className = "ghost small";
       make.append(contactIcon("ph-plus"), " New contact");
       make.dataset.emptyAction = "new-contact";
       actions.appendChild(make);
@@ -73,7 +73,7 @@
     open.title = c.locked ? "A private contact: unlock to read it" : `Open ${c.name}`;
     const name = document.createElement("span");
     name.className = "contacts-row-name";
-    name.append(contactIcon(c.is_private ? "ph-lock-simple" : "ph-user"), c.name);
+    name.textContent = c.name;
     const sub = document.createElement("span");
     sub.className = "muted contacts-row-sub";
     const first = c.first_detail;
@@ -81,7 +81,7 @@
     const meta = document.createElement("span");
     meta.className = "muted contacts-row-meta";
     meta.textContent = c.interactions ? `${nounCount(c.interactions, "interaction")}, last ${contactWhen(c.last_at)}` : "";
-    open.append(name, sub, meta);
+    open.append(contactIcon(c.is_private ? "ph-lock-simple" : "ph-user"), name, sub, meta);
     open.addEventListener("click", () => openContact(c.id));
     li.appendChild(open);
     return li;
@@ -113,6 +113,9 @@
       return;
     }
     const rows = body.contacts || [];
+    if (!q) nounCount.dock?.("library-contacts", body.total || rows.length, "contact");
+    //: With none, the empty state's New contact is the one button (as on Documents and Images).
+    if (!q) $("contacts-new")?.classList.toggle("hidden", !(body.total || rows.length));
     list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [contactsEmpty(q && body.total ? "match" : "none")]));
   }
 

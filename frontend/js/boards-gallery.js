@@ -204,6 +204,7 @@ function drawLibraryBoardsGallery(listed) {
   }
   surfaceRecovered(empty);
   nounCount.dock("library-boards", boards.length, "board or map", "boards and maps");
+  boardsNewShown(boards.length > 0);
   const counts = drawLibraryBoardsGallery.counts(boards);
   renderBoardTypeFilter(counts);
   //: The picker's static "Default board" row is not a board while the gallery
@@ -219,7 +220,7 @@ function drawLibraryBoardsGallery(listed) {
   //: a board card is already a `.library-card`, so this is the whole change:
   //: the same class the All sub-tab toggles, driven by the same preference.
   //: Rows by default on a phone, where a card is about 318 px tall and two fit a screen (L-whiteboard-102); a saved choice wins.
-  grid.classList.toggle("library-list", libraryView(true) === "list");
+  grid.classList.toggle("library-list", libraryView() === "list");
   grid.replaceChildren();
   if (!shown.length) {
     //: First-run copy only with no boards at all (L-whiteboard-99).
@@ -238,7 +239,7 @@ function drawLibraryBoardsGallery(listed) {
     // already closed for documents. Not a button by role either (INBOX
     // 433): the title opens it, stretched over the card (`cardOpener`).
     const card = document.createElement("article");
-    card.className = "library-card library-board-card";
+    card.className = "library-card library-card-bare library-board-card";
     card.wbBoard = board; // the tick's board (`syncLibraryBoardsTicks`)
     //: What a drag, a copy and the tray read the card as (obj-ref.js).
     Object.assign(card.dataset, { obj: `${board.type === "map" ? "map" : "board"}:${board.id}`, objTitle: board.title });
@@ -389,6 +390,11 @@ function drawLibraryBoardsGallery(listed) {
     grid.appendChild(card);
   }
 }
+//: With none, the empty state's two buttons are the way in (as on Documents and Images).
+function boardsNewShown(shown) {
+  $("wb-boards-new")?.closest(".split-button")?.classList.toggle("hidden", !shown);
+}
+
 //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
 //: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
 drawLibraryBoardsGallery.open = async function (id) {

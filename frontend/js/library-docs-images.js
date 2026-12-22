@@ -59,10 +59,13 @@ libraryDocsScroll.item = function (doc) {
     //: A code file is its lines and its type ("6 lines · JavaScript"), not
     //: its words (1031 CE8; `docSizeText` is the one rule).
     const words = docSizeText(doc, true);
-    meta.textContent = [words, doc.updated_at ? relativeTime(doc.updated_at) : ""].filter(Boolean).join(" · ");
+    //: Two spans, so Rows can stand each in a column of its own; the dot between them is the stylesheet's.
+    const when = doc.updated_at ? relativeTime(doc.updated_at) : "";
+    meta.append(...[words && mk("span", "doc-list-size", words), when && mk("span", "doc-list-when", when)].filter(Boolean));
     //: Named for what the row shows (kind, size, when), as the Library cards are.
-    cardOpener(title, openDoc, `${doc.title || "Untitled"}, ${meta.textContent}`);
+    cardOpener(title, openDoc, `${doc.title || "Untitled"}${words ? `, ${words}` : ""}${when ? `, ${when}` : ""}`);
     body.append(title, meta);
+    if (!doc.preview) open.classList.add("doc-list-bare");
 
     // The document's own opening, which is the thing that actually tells four
     // similarly-named drafts apart: a title, a word count and a date do not.
@@ -163,11 +166,10 @@ libraryDocsScroll.thumb = (doc, docPreview, code = false) => {
   page.className = "doc-list-page";
   page.setAttribute("aria-hidden", "true");
   const leaf = mk("span", "doc-list-page-leaf");
-  const leafHead = mk("span", "doc-list-page-head");
-  leafHead.textContent = doc.title || "Untitled";
   const leafLines = mk("span", code ? "doc-list-page-lines doc-list-page-lines-code" : "doc-list-page-lines");
-  leafLines.textContent = docPreview;
-  leaf.append(leafHead, leafLines);
+  //: The title is on the card already, so the page is the words alone; a page with none says so.
+  leafLines.textContent = docPreview || "Nothing written yet";
+  leaf.append(leafLines);
   page.append(leaf);
   //: The document's first picture is the page's cover (L-documents-80): the summary names it, the image loads lazily, and a broken one leaves the text page.
   if (doc.cover) {
@@ -683,16 +685,13 @@ function metaLine(parts, extraClass = "") {
   return line;
 }
 
-function fileMetaLine(image) {
+function fileMetaLine(image, usage) {
   const parts = [];
   parts.push(mediaFileKind(image.original_name || image.url || ""));
   const size = formatFileSize(image.size_bytes);
   if (size) parts.push(size);
   if (image.page_count) parts.push(nounCount(image.page_count, "page"));
-  if (image.created_at) {
-    const when = new Date(image.created_at);
-    if (!Number.isNaN(when.getTime())) parts.push(`added ${when.toLocaleDateString()}`);
-  }
+  parts.push(usage);
   return metaLine(parts);
 }
 
