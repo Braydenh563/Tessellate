@@ -25,7 +25,7 @@ _SELF = lazy_compile(
     r"|\bhow (?:old|many (?:years|months|days|weeks) old) (?:are|r) (?:you|u)\b|\bhow old you (?:are|r)\b|\byou (?:are|r|re) how old\b"
     r"|\bhow (?:old|long ago) (?:were|was) (?:you|u) (?:born|made|created|built)\b|\bwhen (?:were|was|did) (?:you|u) (?:born|made|created|built)\b|\bwhen (?:you|u) (?:were|was) (?:born|made|created|built)\b"
     r"|\b(?:who|what) (?:made|created|built|programmed|designed|trained|owns|employs|gave) (?:you|u|your)\b"
-    r"|\b(?:you|u|ya)(?: \w+){0,3} (?:work|works|working|toil|employed)\b(?! (?:out|on|with|it|well|properly)\b)"
+    r"|\b(?:you|u|ya)(?: (?!(?:as|with|under|tag|label|file|move)\b)\w+){0,3} (?:work|works|working|toil|employed)\b(?! (?:out|on|with|it|well|properly)\b)"
     r"|\bwork(?:s|ing)? for (?:you|u)\b|\b(?:do|did) (?:you|u) have (?:another |a )?job\b"
     r"|\b(?:(?:are|r) (?:you|u)|you (?:are|r|re)) (?:really |actually |just )?(?:an? )?(?:real |actual )?(?:person|human|human being|bot|robot|ai|machine|computer)\b"
     r"|\bwhen (?:did|do) (?:you|u) (?:come to )?exist\b|\bwhat age (?:is|are) (?:the ai|you|u|atlas)\b|\bhow long (?:have|has) (?:you|u|the ai) been (?:around|on|alive|here|working|running)\b|\bhow many years have (?:you|u) been\b"

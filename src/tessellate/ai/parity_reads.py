@@ -66,7 +66,7 @@ _EXPORT = re.compile(
 )
 
 
-def _bin(session: Session) -> str:
+def bin_line(session: Session) -> str:
     from tessellate.ai.composer_frame import note_title
     from tessellate.entry import manager
 
@@ -161,7 +161,7 @@ def _related_of(session: Session, found: re.Match) -> str | None:
 _READERS = (
     (_CONTRADICTION, lambda session, _found: _contradictions(session), True),
     (_DOCUMENT, lambda _session, found: None if place_acts.read(found.string) else _DOCUMENT_LINE, True),  # a blank one opens (L-chat-1112)
-    (_BIN, lambda session, _found: _bin(session), False),
+    (_BIN, lambda session, _found: bin_line(session), False),
     (_HISTORY, _history_of, False),
     (_RELATED, _related_of, False),
     (_EXPORT, lambda _session, _found: _EXPORT_LINE, False),

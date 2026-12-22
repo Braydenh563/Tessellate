@@ -16,7 +16,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import object_acts
+from tessellate.ai import object_acts, skill_names
 
 INTENTS = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
 
@@ -29,6 +29,7 @@ _DELETE_CATEGORY = (
 )
 _MERGE = re.compile(
     rf"{_LEAD}merge\s+(?:the |my )?(?:(?:{_CATEGORY})\s+)?(?P<a>.+?)\s+(?:into|with|and|to)\s+(?:the |my )?(?:(?:{_CATEGORY})\s+)?(?P<b>.+?)(?:\s+(?:{_CATEGORY}))?$", re.I)
+_OTHER_MERGE = re.compile(r"\b(?:notes?|entr(?:y|ies)|topics?|tags?|labels?|documents?|docs?|boards?|maps?|lists?|goals?|contacts?|people|person|them|these|those|this|that|it|one|two|both|duplicates?|pdfs?|files?|chats?)\b", re.I)
 _DELETE_TAG = re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:tag|label)\s+(?:called |named )?(?P<name>.+)$", re.I)
 _EDIT = re.compile(
     rf"{_LEAD}(?:edit|change|update|rewrite|replace)\s+(?:the )?(?P<target>[^:]+?)\s*(?::|\bto say\b|\bto read\b|\bso (?:that )?it (?:says|reads)\b)\s*(?P<text>.+)$", re.I | re.S)
@@ -106,6 +107,9 @@ def _read_category_and_tag(text: str) -> dict | None:
         first, second = _clean(found.group("a")), _clean(found.group("b"))
         if first and second:
             return {"intent": "merge_categories", "from": first, "into": second}
+    if not _OTHER_MERGE.search(text) and (found := _MERGE.match(text)) and len(text.split()) <= 9:
+        #: "merge Reading into Ideas" says no kind: two categories by those names are, anything else is told where.
+        return {"intent": "merge_categories", "from": _clean(found.group("a")), "into": _clean(found.group("b")), "guessed": True}
     return None
 
 
@@ -150,7 +154,9 @@ def _read_reminders(text: str, resolve) -> dict | None:  # noqa: ANN001
 
 
 def _read_skill(text: str) -> dict | None:
-    """"run the daily review skill", "start the skill called Fix my links": a skill by its name."""
+    """"run the daily review skill", "start the skill called Fix my links": a skill by its name, or the name alone (`skill_names`)."""
+    if called := skill_names.read(text):
+        return {"intent": "run_skill", "name": called}
     found = _SKILL.match(text)
     name = _clean(found.group("a") or found.group("b") or "") if found else ""
     return {"intent": "run_skill", "name": name} if name and name.lower() not in _NO_SKILL else None
@@ -189,6 +195,10 @@ def _merge(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
     names = [row["name"] for row in rows]
     found = {key: object_acts._find(parsed[key], names) for key in ("from", "into")}  # noqa: SLF001
     for key in ("from", "into"):
+        if found[key] is None and parsed.get("guessed"):
+            from tessellate.ai import act_registry
+
+            return {"line": act_registry.app_verb_line("merge")}
         if found[key] is None:
             return {"line": object_acts._unknown("category", parsed[key], names, "merge")}  # noqa: SLF001
     source, target = found["from"], found["into"]

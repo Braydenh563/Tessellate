@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, commands, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, consent_store, forms, realise, run_query
+from tessellate.ai import act_registry, activity, commands, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, consent_store, forms, realise, run_query, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -711,6 +711,8 @@ def slot_reply(session: Session, question: str, history: list[dict]) -> str:
     question itself when the last answer was not asking for a note."""
     if question.strip() == composer_web.NOTES_INSTEAD:
         return notes_instead(history) or question
+    if picked := which_one.fill(question, composer_suggest.reference(question), history):
+        return picked  # "Which note about “harbor”: ...?", answered
     if not composer_suggest.pending_kind(history):
         return question
     #: The notes the other readers here read (`_notes`: visible, newest 400), not a query of its own.

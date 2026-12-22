@@ -323,3 +323,11 @@ def _put_back(value, pairs: list[tuple[str, str, bool]]):  # noqa: ANN001, ANN20
     for chosen, typed, _ in pairs:
         value = re.sub(rf"\b{re.escape(chosen)}\b", lambda m, t=typed: t[:1].upper() + t[1:] if m.group(0)[:1].isupper() else t, value, flags=re.I)
     return value
+
+
+def _untagged(tags: list[str], target: str) -> dict | None:
+    """The untag of a note named after "from", or None: "remove the work notes from X" names notes, not a tag."""
+    if not tags:
+        return None
+    found = _target(target) or (None if re.search(r"\bnotes?$", tags[0], re.I) else _bare_target(target))
+    return {"intent": "untag", **found, "tags": tags} if found else None

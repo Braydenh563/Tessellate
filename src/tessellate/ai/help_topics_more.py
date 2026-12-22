@@ -1278,7 +1278,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "chat-asking", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "writing-guides", "personas", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
@@ -1394,6 +1394,26 @@ MORE_TOPICS.append({
     ),
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}
+MORE_TOPICS.append({
+    "id": "chat-asking",
+    "title": "Asking Chat in plain words",
+    "keywords": (
+        "jot this down", "note to self", "remember that i", "undo that", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+    "body": (
+        "With no model, say what you want the way you would to a person. "
+        "Save: \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note of your words, line breaks kept; "
+        "\"remember that I am allergic to nuts\" goes to What it remembers. "
+        "Plan: \"schedule lunch with Priya on Thursday at 1pm\" adds an event, and \"I need to call the plumber tomorrow\" offers Make this a reminder. "
+        "Several at once: \"remove the tag work from all notes\", \"cancel all reminders about the boiler\" and \"link my two harbor notes\" list each thing on the card first. Your whole list of reminders is not cleared in one go. "
+        "If more than one note fits, Chat asks which: answer with its title, a word from it, or \"the second\". "
+        "Go to: \"go to the bin\", \"open the guide\" or \"open backup settings\" gives the button for that place. "
+        "\"undo that\" takes back the last change and says so in the chat. "
+        "Chat does not empty the bin, make a note private or close the app; it says where you can."
+    ),
+})
+TOPIC_META["chat-asking"] = {"title": "Asking Chat in plain words", "path": "Chat tab"}
 
 
 #: A slip read in context (INBOX 1745): `ai/typo_context.py`.
