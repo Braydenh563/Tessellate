@@ -505,20 +505,26 @@ async function offerFreshBackup(since = "") {
 }
 
 //: **A private note goes out readable**, so the person says first how many and may leave them out (audit
-//: 2026-12-22). `ids` narrows it to the Notes selection. Downloads need the auth header, so not a plain `<a href>`.
+//: 2026-12-22). Resolves null for cancel, else whether to leave them out. `ids` narrows it to those notes.
+async function askPrivateExport(ids = []) {
+  const { count } = await apiJson(`/export/private?${new URLSearchParams(ids.length ? { ids: ids.join(",") } : {})}`);
+  if (!count) return { leave: false };
+  const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
+    confirmLabel: "Export",
+    danger: false,
+    checkbox: { label: "Leave private notes out" },
+  });
+  return answer?.ok ? { leave: Boolean(answer.checked) } : null;
+}
+
+//: Downloads need the auth header, so not a plain `<a href>`.
 async function downloadExport(kind, ids = []) {
+  const asked = await askPrivateExport(ids);
+  if (!asked) return;
   const query = new URLSearchParams(ids.length ? { ids: ids.join(",") } : {});
-  const { count } = await apiJson(`/export/private?${query}`);
-  if (count) {
-    const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
-      confirmLabel: "Export",
-      danger: false,
-      checkbox: { label: "Leave private notes out" },
-    });
-    if (!answer?.ok) return;
-    if (answer.checked) query.set("leave_private", "true");
-  }
-  await downloadFromApi(`/export/${kind}?${query}`, `tessellate-export.${kind === "markdown" ? "zip" : kind}`);
+  if (asked.leave) query.set("leave_private", "true");
+  const name = kind === "folder" ? "tessellate-notebook.zip" : `tessellate-export.${kind === "markdown" ? "zip" : kind}`;
+  await downloadFromApi(`/export/${kind}?${query}`, name);
 }
 
 //: The browser's own download of a Blob: the one copy of the hidden-anchor

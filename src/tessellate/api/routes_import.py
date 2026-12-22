@@ -310,11 +310,13 @@ def import_report_page(report_id: str) -> dict:
 
 
 @router.get("/export/folder")
-def export_notebook_folder(background_tasks: BackgroundTasks, session: Session = Depends(get_session)) -> FileResponse:
-    return folder_zip(session, background_tasks, "tessellate-notebook.zip", "folder")
+def export_notebook_folder(
+    background_tasks: BackgroundTasks, session: Session = Depends(get_session), leave_private: bool = False
+) -> FileResponse:
+    return folder_zip(session, background_tasks, "tessellate-notebook.zip", "folder", leave_private)
 
 
-def folder_zip(session: Session, background_tasks: BackgroundTasks, filename: str, detail: str) -> FileResponse:
+def folder_zip(session: Session, background_tasks: BackgroundTasks, filename: str, detail: str, leave_private: bool = False) -> FileResponse:
     """The whole notebook as a markdown folder in a zip (WORLD_CLASS 25b):
     every note with its sidecar and attachments, documents, boards and an
     `index.json`. Written to a temporary file, not memory, because the
@@ -324,7 +326,7 @@ def folder_zip(session: Session, background_tasks: BackgroundTasks, filename: st
     background_tasks.add_task(lambda: Path(tmp_path).unlink(missing_ok=True))
     uploads_dir = deps.get_config().uploads_dir
     with jobruns.job_run("export", origin="you") as run, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as archive:
-        done = export_folder.export(session, uploads_dir, archive, progress=lambda n, total: run.step(n, total, "Writing notes"))
+        done = export_folder.export(session, uploads_dir, archive, lambda n, total: run.step(n, total, "Writing notes"), leave_private)
         counts = done.manifest["counts"]
         run.result = f"{counts['notes']} notes, {counts['attachments']} attachments" + (
             f", {counts['missing']} attachment files missing" if counts["missing"] else "")

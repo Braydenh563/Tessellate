@@ -1759,9 +1759,9 @@ def main() -> None:
     parser.add_argument(
         "--export",
         metavar="PATH",
-        help="write your notes to PATH as a Markdown zip and exit "
-        "(the same archive Settings downloads)",
+        help="write your notes to PATH as a Markdown zip (as Settings downloads) and exit",
     )
+    parser.add_argument("--leave-private", action="store_true", help="with --export: leave private notes out")
     parser.add_argument(
         "--mcp",
         action="store_true",
@@ -1823,7 +1823,7 @@ def main() -> None:
         raise SystemExit(_run_mcp(print_config=args.print_config))
     if args.export:
         _close_bootloader_splash()
-        raise SystemExit(_export_markdown(args.export))
+        raise SystemExit(_export_markdown(args.export, args.leave_private))
     if args.reset_password:
         _close_bootloader_splash()
         raise SystemExit(_reset_password())

@@ -353,6 +353,7 @@ def export_board_folder(
     png: UploadFile | None = None,
     name: str = Form(default="", max_length=200),
     ids: str = Form(default="", max_length=60_000),
+    leave_private: bool = Form(default=False),
     session: Session = Depends(get_session),
 ) -> Response:
     """A board or map as a folder (WORLD_CLASS_PLAN decision 66): its picture
@@ -373,7 +374,7 @@ def export_board_folder(
             raise HTTPException(status_code=422, detail="The PNG could not be read.")
     #: The ASCII form: it names the download in a header, which is Latin-1.
     slug = paths.slug(name, 60, ascii_only=True, fallback="board")
-    write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix)) if note_ids else None
+    write_notes = (lambda archive, prefix: write_markdown_notes(session, note_ids, archive, prefix, leave_private)) if note_ids else None
     spool = build_board_folder(svg.file, png.file if png is not None else None, slug, write_notes)
     return StreamingResponse(
         _stream_and_close(spool),

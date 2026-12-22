@@ -260,7 +260,7 @@ def document_record(document, related: _Related) -> dict:  # noqa: ANN001
     return record
 
 
-def board_canvas(session, board_id: int) -> dict:  # noqa: ANN001
+def board_canvas(session, board_id: int, gone=frozenset()) -> dict:  # noqa: ANN001
     """A board's cards, drawings and shapes. A shape's parent is named by its
     place in the list, since shape ids are new on import."""
     from sqlalchemy import select
@@ -271,7 +271,7 @@ def board_canvas(session, board_id: int) -> dict:  # noqa: ANN001
         return list(session.scalars(select(model).where(model.board_id == board_id).order_by(model.id)))
 
     objects = rows(WhiteboardObject)
-    nodes, sketches = rows(WhiteboardNode), rows(WhiteboardSketch)
+    nodes, sketches = [n for n in rows(WhiteboardNode) if n.entry_id not in gone], rows(WhiteboardSketch)
     place = {obj.id: i for i, obj in enumerate(objects)}
     shapes = []
     for obj in objects:
@@ -359,6 +359,7 @@ def _front_matter(record: dict) -> tuple[list[str], str]:
         front.append(f"tags: [{', '.join(record['tags'])}]")
     if record.get("pinned"):
         front.append("pinned: true")
+    front += ["private: true"] if record.get("is_private") else []  # so importing keeps it private
     text = record["content"]
     end = 0 if record["sealed"] else note_properties.block_end(text)
     if end:
@@ -379,7 +380,7 @@ def note_markdown(record: dict, folder_name: str) -> str:
 
 def _note_base(record: dict) -> str:
     folder = BIN_FOLDER if record.get("is_deleted") else paths.slug(record["category"])
-    title = "private" if record["sealed"] else _front_matter(record)[1]  # the words, not a properties block
+    title = "private" if record.get("is_private") else _front_matter(record)[1]  # the words, not a properties block
     return f"notes/{folder}/{record['id']}-{paths.slug(title)}"
 
 
@@ -449,7 +450,7 @@ def _write_documents(archive: zipfile.ZipFile, session, related: _Related) -> li
     return rows
 
 
-def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) -> ExportResult:  # noqa: ANN001
+def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, leave_private=False) -> ExportResult:  # noqa: ANN001
     """Write the whole notebook into `archive`. `progress(done, total)` is
     called after every note, for the job's bar."""
     from tessellate import __version__
@@ -459,12 +460,15 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) 
     related = _related(session)
     stored = _stored_names(related)
     entries = list(walk(session, ("note", "board")))
+    gone = {e.id for _adapter, e in entries if e.is_private} if leave_private else set()  # left out, links and cards with them
+    entries = [pair for pair in entries if pair[1].id not in gone]
+    related.links.update({at: [ln for ln in found if ln.target_entry_id not in gone] for at, found in related.links.items()})
     notes, boards, missing = [], [], []
     for done, (adapter, entry) in enumerate(entries, 1):
         record = note_record(entry, related, uploads_dir)
         if adapter.kind == "board":
-            record["canvas"] = board_canvas(session, entry.id)
-            path = f"boards/{entry.id}-{paths.slug(record['content'])}.json"
+            record["canvas"] = board_canvas(session, entry.id, gone)
+            path = f"boards/{entry.id}-{paths.slug('private' if entry.is_private else record['content'])}.json"
             archive.writestr(path, json.dumps(record, ensure_ascii=False, indent=1))
             boards.append({"id": entry.id, "file": path})
         else:

@@ -1,0 +1,142 @@
+"""The board's notes folder, the notebook folder and `--export` ask about, or
+say, what becomes of private notes (review 2026-12-22, L-general-3010)."""
+
+import io
+import json
+import re
+import shutil
+import subprocess
+import zipfile
+
+import pytest
+
+from tessellate.core import deps, vault
+from tests._app_js import frontend_text
+
+WORDS = "zanzibar"
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
+
+
+@pytest.fixture(autouse=True)
+def open_vault(session):
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()
+
+
+@pytest.fixture
+def two(client):
+    plain = client.post("/entries", json={"content": "plain note"}).json()
+    secret = client.post("/entries", json={"content": f"{WORDS} secret"}).json()
+    client.post("/links", json={"source_id": plain["id"], "target_id": secret["id"]})
+    assert client.post(f"/entries/{secret['id']}/privacy", json={"private": True}).status_code == 200
+    return plain["id"], secret["id"]
+
+
+def _files(response) -> dict:
+    assert response.status_code == 200, response.text
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        return {name: archive.read(name).decode("utf-8", "replace") for name in archive.namelist()}
+
+
+def _board_folder(client, ids, **extra):
+    files = {"svg": ("board.svg", SVG.encode(), "image/svg+xml")}
+    data = {"name": "b", "ids": ",".join(map(str, ids)), **extra}
+    return _files(client.post("/export/board-folder", data=data, files=files))
+
+
+def test_the_boards_notes_folder_can_leave_private_notes_out(client, two):
+    assert WORDS in "".join(_board_folder(client, two).values())
+    left = _board_folder(client, two, leave_private="true")
+    assert WORDS not in "".join(left.values()) and "plain note" in "".join(left.values())
+
+
+def test_the_notebook_folder_names_and_marks_a_private_note(client, two):
+    files = _files(client.get("/export/folder"))
+    assert not [name for name in files if WORDS in name], list(files)
+    md = next(text for name, text in files.items() if name.endswith("-private.md"))
+    assert "private: true" in md and WORDS in md
+
+
+def test_the_notebook_folder_can_leave_private_notes_out(client, two):
+    files = _files(client.get("/export/folder?leave_private=true"))
+    assert WORDS not in "".join(files.values())
+    index = json.loads(files["index.json"])
+    assert [n["id"] for n in index["notes"]] == [two[0]]
+    sidecar = json.loads(files[index["notes"][0]["sidecar"]])
+    assert sidecar["links"] == []
+
+
+def test_the_command_line_says_what_it_could_not_write(client, two, tmp_path, capsys):
+    from tessellate.launcher_tools import _export_markdown
+
+    vault.close()
+    assert _export_markdown(str(tmp_path / "out.zip")) == 0
+    said = capsys.readouterr().out
+    assert "1 private note" in said and "--leave-private" in said
+    assert _export_markdown(str(tmp_path / "left.zip"), leave_private=True) == 0
+    with zipfile.ZipFile(tmp_path / "left.zip") as archive:
+        assert len(archive.namelist()) == 1
+    assert deps.get_db() is not None
+
+
+# --- the dialog the three folder and file exports share ----------------------
+
+
+def _function(source: str, name: str) -> str:
+    match = re.search(rf"^async function {name}\(.*?^\}}", source, re.S | re.M)
+    assert match, f"{name} is gone"
+    return match.group(0)
+
+
+def run_dialog(call: str, *, count=2, answer=None, unlock=True) -> dict:
+    """`call` run against the real script with the app around it stubbed."""
+    source = frontend_text("skills.js")
+    stubs = f"""
+const said = {{ asked: [], calls: [], unlocks: 0, downloads: [] }};
+async function apiJson(path) {{ said.calls.push(path); return {{ count: {count} }}; }}
+async function confirmDialog(text, options) {{ said.asked.push(text); return {json.dumps(answer)}; }}
+async function ensureVaultOpen() {{ said.unlocks += 1; return {json.dumps(unlock)}; }}
+async function downloadFromApi(path, name) {{ said.downloads.push([path, name]); }}
+function nounCount(n, noun) {{ return `${{n}} ${{noun}}${{n === 1 ? "" : "s"}}`; }}
+"""
+    script = (
+        stubs
+        + _function(source, "askPrivateExport")
+        + "\n"
+        + _function(source, "downloadExport")
+        + f"\n{call}.then((out) => {{ said.out = out ?? null; process.stdout.write(JSON.stringify(said)); }});"
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+@needs_node
+def test_cancelling_the_dialog_writes_nothing():
+    said = run_dialog('downloadExport("folder")', answer=None)
+    assert said["asked"] and not said["downloads"]
+
+
+@needs_node
+def test_leaving_private_notes_out_reaches_the_folder_export():
+    said = run_dialog('downloadExport("folder")', answer={"ok": True, "checked": True})
+    assert said["downloads"] == [["/export/folder?leave_private=true", "tessellate-notebook.zip"]]
+
+
+@needs_node
+def test_no_private_notes_asks_nothing():
+    said = run_dialog('downloadExport("json")', count=0)
+    assert not said["asked"] and said["downloads"][0][1] == "tessellate-export.json"
+
+
+def test_the_board_and_the_settings_button_go_through_the_dialog():
+    """Source text: a board export and the Settings button need the drawn app."""
+    board = frontend_text("whiteboard-export.js")
+    run = board[board.index("async function wbExportBoardFolder(") :][:2500]
+    assert "askPrivateExport(" in run and 'form.append("leave_private"' in run
+    assert 'downloadExport("folder")' in frontend_text("settings-controls.js")

@@ -471,7 +471,7 @@
     return { minX: box.minX - pad, minY: box.minY - pad, width: box.width + pad * 2, height: box.height + pad * 2 };
   }
 
-  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null } = {}) {
+  function wbBuildExportSvg(scope, { transparent = false, pad = 0, skipSketches = null, skipNotes = null } = {}) {
     const { minX, minY, width, height } = wbExportBox(scope, pad);
     const onlyKeys = scope === "selection" ? wbSelectedKeys() : null;
     //: Everything read off the drawn page comes through this one object, once a drop's held links are drawn.
@@ -537,7 +537,7 @@
     // it has no private-note masking of its own to match either).
     const exportEntriesById = new Map(allEntries.map((e) => [String(e.id), e]));
     const drawNode = (node) => {
-      if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node)) return;
+      if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node) || skipNotes?.has(node.entry_id)) return;
       const entry = exportEntriesById.get(String(node.entry_id));
       const { w, h, paint: cardPaint } = look.card(node);
       const label = entry ? notePreviewText(entry.content || "") : `Note ${node.entry_id}`;
@@ -1346,16 +1346,21 @@
       note: "A zip: the picture as SVG and PNG, with every note on it as Markdown.",
       run: async function wbExportBoardFolder(scope) {
         const { scale, transparent } = wbExportPngPrefs();
-        const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
-        const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
         const keys = scope === "selection" ? wbSelectedKeys() : null;
         const ids = [...new Set(wbState.nodes.filter((n) => n.entry_id && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
+        //: Left out of the picture too, or their words go out in it.
+        const asked = ids.length ? await askPrivateExport(ids) : { leave: false };
+        if (!asked) return;
+        const skipNotes = asked.leave ? new Set(allEntries.filter((e) => e.is_private).map((e) => e.id)) : null;
+        const { svg, width, height } = wbBuildExportSvg(scope, { transparent, skipNotes });
+        const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
         const name = wbBoardTitleForExport() || "Board";
         //: Uploads, not JSON: a board with its pictures inlined passes the
         //: 16 MB JSON cap, and an upload keeps the large one.
         const form = new FormData();
         form.append("name", name);
         form.append("ids", ids.join(","));
+        form.append("leave_private", String(asked.leave));
         form.append("svg", new Blob([await wbInlineSvgImages(svg)], { type: "image/svg+xml" }), "board.svg");
         if (png) form.append("png", png, "board.png");
         const response = await api("/export/board-folder", { method: "POST", body: form });
