@@ -711,7 +711,7 @@
   docViewsGroup?.classList.add("doc-edit-views");
 
   //: **Four groups with a hairline between, not one list of twenty** (the design pass,
-  //: 2026-12-22): the file, the tools a phone's dock leaves out, what is done to the
+  //: 2026-12-22): the tools a phone's dock leaves out (first, the ones used while working), the file, what is done to the
   //: text, how it is edited; Delete is on its own. The rows are moved, never rebuilt.
   (() => {
     const list = docDownloadGroup?.parentElement;
@@ -719,8 +719,8 @@
     const [goLine, goSymbol] = docCodeRows;
     const [layout, writing] = syncDocFileType.groups;
     const groups = [
-      [docDownloadGroup, docObjectGroup, "doc-copy-link", "doc-history", "doc-connections"],
-      ["doc-ai", "doc-code-snippets-open", "doc-code-format", "doc-code-assist-open", "doc-csv-grid", goLine, goSymbol, "doc-find-toggle", "doc-focus-toggle"],
+      ["doc-ai", "doc-find-toggle", "doc-code-format", "doc-code-assist-open", "doc-code-snippets-open", goLine, goSymbol, "doc-csv-grid", "doc-focus-toggle"],
+      ["doc-filed-menu", docDownloadGroup, docObjectGroup, "doc-copy-link", "doc-history", "doc-connections"],
       ["doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
       [docViewsGroup, layout, writing, "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all", "doc-vim-row", "doc-ai-model", "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],
       ["doc-delete"],

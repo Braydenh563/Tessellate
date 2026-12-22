@@ -12735,6 +12735,9 @@ sheet-host.doc-history-dialog {
 #tab-documents.doc-is-code .doc-phone-only[data-click-proxy="doc-code-snippets-open"] {
   display: flex;
 }
+#tab-documents.doc-is-code .menu-sep.doc-phone-only {
+  display: block;
+}
 #doc-problems-chip[data-tone="error"] > .ph {
   color: var(--error);
 }
