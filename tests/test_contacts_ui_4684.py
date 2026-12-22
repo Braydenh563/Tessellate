@@ -32,3 +32,13 @@ def test_a_pressed_toast_stays_where_it_is():
     """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`."""
     js = frontend_text("status.js")
     assert 'if (box?.contains(target)) return box.classList.remove("is-yielding");' in js
+
+
+def test_birthdays_are_read_by_the_calendar_the_dashboard_and_reminders():
+    """L-general-4686: one reader (birthdays.js), three places."""
+    assert '"/contacts/birthdays?' not in JS and "/contacts/birthdays?start=" in frontend_text("birthdays.js")
+    assert "birthdays.between(first, last)" in frontend_text("timeline-cal-holidays.js")
+    assert "timelineCal.birthdays[key]" in frontend_text("timeline-calendar.js")
+    assert "birthdays.soon()" in frontend_text("dashboard-cards.js")
+    assert "birthdays.soon(0)" in frontend_text("dashboard.js")
+    assert "birthdays.onReminders(" in frontend_text("shell-reminders.js")
