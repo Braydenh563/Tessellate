@@ -39,8 +39,7 @@
     const at = cards.indexOf(name);
     await toggleDashWidgetHidden(name);
     const next = cards[at + 1] || cards[at - 1];
-    if (dashEditMode && next) renderDashboard.andFocus(next, "button");
-    else renderDashboard();
+    renderDashboard.andFocus(next, "button");
     toastAction(`${TITLE(name)} is off your dashboard`, "Undo", async () => {
       if (dashLayout().hidden.includes(name)) await toggleDashWidgetHidden(name);
       renderDashboard();
@@ -79,8 +78,8 @@
     const controls = document.createElement("span");
     controls.className = "entry-actions dash-edit-actions";
     title.title = title.textContent.trim();
-    controls.appendChild(smallButton("ph:x", "Remove this widget from the dashboard", () => remove(name)));
-    const label = "Widget layout options";
+    controls.appendChild(smallButton("ph:x", `Remove ${title.title}`, () => remove(name)));
+    const label = `Layout options for ${title.title}`;
     const menu = kebabMenu(null, label);
     menu.firstElementChild.addEventListener("click", () => kebabMenu.fill(menu, moves(name), label).press(), { once: true });
     const handle = document.createElement("span");
@@ -100,7 +99,10 @@
     const items = moves(name);
     items.push({ label: "ph:x Remove", title: `Take ${TITLE(name)} off your dashboard`, group: "page", run: () => remove(name) });
     if (!dashEditMode) items.push({ label: "ph:arrows-out-cardinal Edit layout", title: "Arrange the tiles and widgets", group: "page", run: () => $("dash-edit").click() });
-    openMenuAtPoint(items, TITLE(name), x, y);
+    //: The focus goes back to what held it in the card, or its first control: the menu's own opener is a point.
+    const card = $("dash-grid").querySelector(`[data-widget="${name}"]`);
+    const held = document.activeElement;
+    openMenuAtPoint(items, TITLE(name), x, y, card.contains(held) ? held : renderDashboard.firstControl(card));
   };
 
   //: Escape leaves the mode, unless something over the page is there to take it first.

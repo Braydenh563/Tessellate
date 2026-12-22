@@ -250,10 +250,13 @@ renderDashboard.andFocus = async (name, control = ".kebab-opener") => {
   await renderDashboard();
   await window.dashSettled;
   afterFrames(() => {
-    const lost = !document.activeElement || document.activeElement === document.body;
-    if (lost) $("dash-grid").querySelector(`[data-widget="${name}"] .dash-edit-actions ${control}`)?.focus({ preventScroll: true });
+    const held = document.activeElement;
+    if (held && held !== document.body && !held.matches(".pointer-menu-anchor")) return;
+    const card = $("dash-grid").querySelector(name ? `[data-widget="${name}"]` : ".empty-state");
+    (card?.querySelector(`.dash-edit-actions ${control}`) || renderDashboard.firstControl(card))?.focus({ preventScroll: true });
   }, 2);
 };
+renderDashboard.firstControl = (card) => card?.querySelector('button:not(:disabled), a[href], input, [tabindex="0"]') || null;
 //: One widget card's head: the title and, while editing, the layout controls (`renderDashboard.tools`, dash-edit.js).
 renderDashboard.head = (card, widget, name) => {
   const header = document.createElement("div");
@@ -382,26 +385,7 @@ function dashWidgetToggle(label, title, pressed, onClick) {
   return button;
 }
 
-async function moveDashWidget(name, delta) {
-  const layout = dashLayout();
-  //: Reordered against the *visible* row order, not the full list: moving a
-  //: widget "up" past three hidden ones looks like nothing happening.
-  const visible = layout.order.filter((n) => !layout.hidden.includes(n));
-  const from = visible.indexOf(name);
-  const to = from + delta;
-  if (from < 0 || to < 0 || to >= visible.length) return;
-  visible.splice(to, 0, ...visible.splice(from, 1));
-  //: Hidden widgets keep their relative places by being appended after: they
-  //: are not on the dashboard, so their order is not something the user is
-  //: looking at, and preserving it means un-hiding one puts it back where it
-  //: was rather than at the end.
-  layout.order = [...visible, ...layout.order.filter((n) => layout.hidden.includes(n))];
-  await saveDashLayout(dashLayout.home.lock(name, layout));
-  renderDashboard();
-  renderDashWidgetsList($("dash-widgets-search").value);
-}
-
-function dashWidgetRow(name, layout, position = null) {
+function dashWidgetRow(name, layout) {
   const widget = DASH_WIDGETS[name];
   const hidden = layout.hidden.includes(name);
   const isWide = layout.wide.includes(name);
@@ -432,43 +416,35 @@ function dashWidgetRow(name, layout, position = null) {
   //: That is the "everything is a button" complaint in one surface.
   //:
   //: The shape now: "Wide" stays a labelled toggle, because it is a property
-  //: of the widget and its state has to be readable without hovering, and the
-  //: three verbs (up, down, add/remove) become one icon cluster at the row's
-  //: end. Add/remove loses its word and keeps its name: `smallButton` puts the
-  //: title on `aria-label`, so it is still announced, and the icon already
-  //: carries the meaning (plus against x) that the word repeated.
+  //: of the widget and its state has to be readable without hovering, and
+  //: add/remove is a glyph at the row's end, named with its widget: 35
+  //: buttons said "Add this widget to the dashboard" to a screen reader.
+  //: **No Move up and Move down here**: the page has columns, so "down" sent
+  //: a card sideways. Edit layout and a right-click move a card where it
+  //: stands (dash-edit.js).
   const controls = document.createElement("div");
   controls.className = "dash-widget-row-controls entry-actions";
-  if (!hidden) {
-    controls.appendChild(
-      dashWidgetToggle(
-        "ph:arrows-out-line-horizontal Wide",
-        isWide ? "Spanning two columns: press to narrow" : "Span two columns",
-        isWide,
-        async () => {
-          await toggleDashWidgetWide(name);
-          renderDashboard();
-          renderDashWidgetsList($("dash-widgets-search").value);
-        },
-      ),
+  const named = widget.title.replace(PH_LABEL, "").trim();
+  //: In one column (a phone) wide is no wider, so it is not offered, as in the card's own menu.
+  if (!hidden && getComputedStyle($("dash-grid")).gridTemplateColumns.trim().includes(" ")) {
+    const wide = dashWidgetToggle(
+      "ph:arrows-out-line-horizontal Wide",
+      isWide ? `Wide: ${named} spans two columns, press to narrow` : `Wide: show ${named} across two columns`,
+      isWide,
+      async () => {
+        await toggleDashWidgetWide(name);
+        renderDashboard();
+        renderDashWidgetsList($("dash-widgets-search").value);
+      },
     );
+    wide.setAttribute("aria-label", `Wide, ${named}`);
+    controls.appendChild(wide);
   }
   const cluster = document.createElement("div");
   cluster.className = "dash-widget-row-cluster";
-  if (!hidden && position) {
-    //: Only where they can do something: the first row's "up" and the last
-    //: row's "down" are disabled rather than absent, so the control cluster
-    //: keeps one width and the rows stay aligned down the list.
-    const up = smallButton("ph:arrow-up", "Move up", () => moveDashWidget(name, -1));
-    up.disabled = position.index === 0;
-    const down = smallButton("ph:arrow-down", "Move down", () => moveDashWidget(name, 1));
-    down.disabled = position.index === position.total - 1;
-    for (const button of [up, down]) button.classList.add("icon-button");
-    cluster.append(up, down);
-  }
   const onOff = smallButton(
     hidden ? "ph:plus" : "ph:x",
-    hidden ? "Add this widget to the dashboard" : "Remove this widget from the dashboard",
+    hidden ? `Add ${named}` : `Remove ${named}`,
     async () => {
       await toggleDashWidgetHidden(name);
       renderDashboard();
@@ -578,35 +554,26 @@ function renderDashWidgetsList(filterText = "") {
     return haystack.toLowerCase().includes(q);
   });
 
-  const addGroup = (label, list, ordered) => {
+  const addGroup = (label, list, shown) => {
     if (!list.length) return;
     const heading = document.createElement("h4");
     heading.className = "dash-widgets-group-label";
     heading.textContent = `${label} (${list.length})`;
-    if (ordered) {
+    if (shown) {
       const line = document.createElement("div");
       line.className = "row space-between";
       line.append(heading, dashWidgetsReset());
       container.appendChild(line);
     } else container.appendChild(heading);
-    list.forEach((name, index) => {
-      //: Position is the *unfiltered* one: with a search term typed, "up"
-      //: still means one place up the dashboard, not one place up the four
-      //: rows that happen to match.
-      const position = ordered
-        ? { index: ordered.indexOf(name), total: ordered.length }
-        : null;
-      container.appendChild(dashWidgetRow(name, layout, position));
-    });
+    container.append(...list.map((name) => dashWidgetRow(name, layout)));
   };
   //: The dashboard's own order, so the list reads top-to-bottom the way the
-  //: page does: a picker that lists widgets in a different order from the
-  //: thing it is editing makes "move up" unreadable.
+  //: page does.
   const onDashboard = layout.order.filter((n) => !layout.hidden.includes(n));
   addGroup(
     "On your dashboard",
     onDashboard.filter((n) => names.includes(n)),
-    onDashboard,
+    true,
   );
   //: **The rest, grouped by what they are for.** Thirteen hidden widgets in one
   //: flat list called "Available" is a wall: you scroll it once, take nothing
@@ -616,15 +583,17 @@ function renderDashWidgetsList(filterText = "") {
     addGroup(
       label,
       available.filter((n) => (DASH_WIDGET_GROUPS[n] || "other") === group),
-      null,
+      false,
     );
   }
 
   if (!names.length) {
-    const empty = document.createElement("p");
-    empty.className = "muted empty-line";
-    empty.textContent = "No widgets match that search.";
-    container.appendChild(empty);
+    dashEmpty(container, `No widgets match “${filterText.trim()}”.`, null);
+    container.lastChild.append(smallButton("Clear", "Clear the filter", () => {
+      $("dash-widgets-search").value = "";
+      renderDashWidgetsList();
+      $("dash-widgets-search").focus();
+    }));
   }
   back();
 }

@@ -2677,30 +2677,20 @@ dialog[data-panel-moved]::backdrop {
 .dash-widget-row-desc {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
-  /* One line. A picker is a list you scan, and nineteen three-line rows is a
-     scroll rather than a list, the full text stays in the widget itself. */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Whole: this line is how a widget is chosen, and cut to one line 31 of 39
+     lost their end on a phone (9 at 1440). Most still take one. */
 }
-/* A fixed track, not `auto`: a row on the dashboard has four controls and a
+/* A fixed track, not `auto`: a row on the dashboard has two controls and a
    row in "Available" has one, so an auto cluster put every row's buttons at a
    different x. Right-aligned inside it, so the last button lines up down the
    whole list: the same rule as the Library's rows view. */
 .dash-widget-row-controls {
   flex: 0 0 auto;
 }
-/* Disabled at the ends of the list rather than removed, see
-   `dashWidgetRow`: an absent button would change the cluster's width and
-   take the alignment with it. */
-.dash-widget-row-controls button[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 
-/* A widget row is a name and its controls, not five boxes. The three verbs
-   are one cluster at the row's end; "Wide" keeps its word because its state
-   has to be readable without hovering. Quiet at rest, tint under the pointer,
+/* A widget row is a name and its controls, not boxes. "Wide" keeps its word
+   because its state has to be readable without hovering; add or remove is a
+   glyph at the row's end. Quiet at rest, tint under the pointer,
    which is the icon recipe and the same move the docks made. */
 .dash-widget-row-controls {
   display: flex;
@@ -9253,7 +9243,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   #dash-quicklinks .launch-row-start:not(.quick-edit-row) .quick-link-hint {
     display: none;
   }
-  #dash-quicklinks .launch-row-start:not(.quick-edit-row) .quick-link-label {
+  #dash-quicklinks .quick-link-label {
     font-size: var(--text-sm);
     font-weight: 500;
     line-height: 1.3;
@@ -14472,6 +14462,7 @@ input[type="file"]:active::file-selector-button {
 :is(
   .tabs-line > button,
   .doc-crumbs .doc-crumb,
+  .dash-body button.ghost.small,
   #graph-legend .legend-toggle,
   .sidebar-resize,
   #category-list li,

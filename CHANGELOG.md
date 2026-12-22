@@ -10,7 +10,9 @@ project follows a "waves and phases" development history (see the milestones
 - Dashboard widgets: right-click one, or hold it on a touch screen, to move, widen or remove it without entering Edit layout: two presses instead of four.
 - Dashboard menus: Customise is View, Widgets and Edit layout; the tiles' rows are only in the Quick access menu. A widget's menu offers only the moves that go somewhere.
 - Widgets list: every widget is under a named group; 17 of 39 were under "Everything else". Reset layout is on the line of the widgets it resets.
+- Widgets list: each description is whole (31 of 39 were cut on a phone), each button is named with its widget, and a filter that finds nothing names it and offers Clear. Its Move up and Move down, which could send a card sideways, are gone: Edit layout and a right-click move a card where it stands.
 - An emptied Dashboard says so and offers Widgets.
+- Dashboard, keyboard: the focus returns to the card after its menu, to its neighbour after Remove, and to Customise when Widgets closes after a change; it was lost all three times.
 - Recent activity: names the document, board or reminder, opens it, and says a run of the same change once ("3 times").
 - Reminders and Goals widgets: rows like every other list, and a near reminder is said by its day ("Tomorrow, 9:00 AM").
 - Widgets: lists show whole before they scroll (six were cut), a tag cloud's rare tags are as dark as its common ones, and the pie, stopwatch and alarm lost their second frame.

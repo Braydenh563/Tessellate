@@ -132,3 +132,24 @@ def test_the_feed_names_what_it_is_about_and_never_a_private_one(client, session
     assert names["document", open_id] == "Harbor plan"
     assert names["document", shut_id] == ""
     assert "Call the harbor" in names.values()
+
+
+def test_the_focus_has_somewhere_to_go_after_a_widget_menu_and_after_the_list():
+    """Escape from the right-click menu left the focus on its 1 by 0 px anchor, and the list, closed after a change,
+    on the page: the button that opened it had been drawn anew."""
+    edit, page = EDIT, frontend_text("dashboard.js")
+    assert "card.contains(held) ? held : renderDashboard.firstControl(card)" in edit
+    more = page[page.index("async function renderDashMore") : page.index("async function openFeatures")]
+    assert "kebabMenu.rows(menu, items)" in more and "!refill(custom, dashCustomiseItems())" in more
+
+
+def test_each_control_of_the_list_names_its_widget_and_goes_where_it_says():
+    """35 buttons were all named "Add this widget to the dashboard", and Move down sent a card sideways."""
+    row = WIDGETS[WIDGETS.index("function dashWidgetRow") : WIDGETS.index("const DASH_WIDGET_GROUPS")]
+    assert "`Add ${named}` : `Remove ${named}`" in row
+    assert '"Move up"' not in row and "moveDashWidget" not in WIDGETS
+    assert "gridTemplateColumns" in row  # Wide is offered only where there are two columns
+
+
+def test_a_filter_with_no_match_names_it_and_clears():
+    assert "No widgets match “${filterText.trim()}”." in WIDGETS and '"Clear the filter"' in WIDGETS

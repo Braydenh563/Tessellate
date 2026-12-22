@@ -1601,7 +1601,14 @@ async function renderDashMore() {
   if (!host) return;
   const serial = ++dashMoreSerial;
   const custom = $("dash-customise");
-  if (custom) {
+  //: Refilled in place once drawn: a new opener on every draw dropped the focus of the dialog it had opened to the page.
+  const refill = (wrap, items) => {
+    const menu = wrap?.querySelector(".action-menu");
+    menu?.replaceChildren();
+    if (menu) kebabMenu.rows(menu, items);
+    return Boolean(menu);
+  };
+  if (custom && !refill(custom, dashCustomiseItems())) {
     const menu = kebabMenu(dashCustomiseItems(), "Customise the dashboard");
     const opener = menu.querySelector("button");
     //: The word in its own span so a phone can keep only the glyph.
@@ -1615,7 +1622,7 @@ async function renderDashMore() {
     opener.classList.add("ghost");
     custom.replaceChildren(menu);
   }
-  const build = (entries) => host.replaceChildren(kebabMenu(dashMoreItems(entries), "More actions"));
+  const build = (entries) => refill(host, dashMoreItems(entries)) || host.replaceChildren(kebabMenu(dashMoreItems(entries), "More actions"));
   build(entriesEverLoaded ? allEntries : []);
   if (entriesEverLoaded) return;
   const entries = await dashEntries().catch(() => []);
