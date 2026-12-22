@@ -49,6 +49,8 @@ def upgrade() -> None:
     """Upgrade schema."""
     for table in TABLES:
         have = _existing_columns(table)
+        if not have:
+            continue  # no such table here: the app makes it whole, these columns in it, on its next start
         with op.batch_alter_table(table, schema=None) as batch_op:
             if "tags" not in have:
                 batch_op.add_column(sa.Column("tags", sa.Text(), nullable=False, server_default="[]"))
@@ -65,6 +67,8 @@ def downgrade() -> None:
     op.execute("DROP VIEW IF EXISTS readings")
     for table in TABLES:
         have = _existing_columns(table)
+        if not have:
+            continue
         _drop_indexes_on(table, ("properties", "category_id", "tags"))
         with op.batch_alter_table(table, schema=None) as batch_op:
             for name in ("properties", "category_id", "tags"):

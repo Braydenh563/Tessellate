@@ -193,6 +193,10 @@ UNTIL = lazy_compile(r"\bhow (?:many (?:more )?(?:days?|weeks?|months?|years?|ho
 QUOTED = lazy_compile(r"(?i)\b(?:words|letters|characters) (?:are )?(?:there )?in [\"“][^\"”]+ [^\"”]+[\"”]")
 #: "What is the best note about Lisbon": a judgement of what the notes say.
 OPINION = lazy_compile(r"\b(?:best|worst|greatest|nicest) (?:notes?|entry|entries|ideas?)\b")
+#: "How much has my rent changed": the amount a note gives, not notes edited. "How much has my writing changed" is a count.
+CHANGED = lazy_compile(r"^how much (?:has|have|had|did) (?:my|our|the|his|her|their|its)\b(?!.*\b(?:writ|notes?\b|notebook|words?\b|entries|output|streak|tags?\b|links?\b)).* (?:chang|go(?:ne)? (?:up|down)|went (?:up|down)|increas|decreas|ris|rose|fall|fell|drop)")
+#: "My smallest board": one board by what is on it, which Chat's list of boards knows, not the month with the fewest.
+ONE_BOARD = lazy_compile(r"\b(?:biggest|largest|smallest|fullest|emptiest) (?:(?:white ?)?board|(?:mind ?)?map)\b(?! (?:month|week|day|year))")
 #: "How often do I go to the gym": a habit the notes tell of, dated by what they say, not by how many there are.
 HABIT = lazy_compile(r"^how (?:often|frequently) (?:do|did|have|am) i\b(?!.*\b(?:writ|wrote|jot|not(?:e|ing)\b|add|made?\b|mak|creat|tag|link|fil|finish|complet|tick|mention|us(?:e|ing)\b|open|captur|record))")
 #: Asked of the world and not of the notebook, where nothing counted is named after it.

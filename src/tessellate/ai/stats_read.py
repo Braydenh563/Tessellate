@@ -136,7 +136,7 @@ class _Reader:
         return True
 
     def ask(self) -> Ask | Miss | None:
-        if w.UNTIL.search(self.text) or w.OPINION.search(self.text) or w.HABIT.match(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
+        if w.UNTIL.search(self.text) or w.CHANGED.match(self.text) or w.ONE_BOARD.search(self.text) or w.OPINION.search(self.text) or w.HABIT.match(self.text) or w.DOINGS.search(self.text) and "how m" not in self.text and not self._a_stretch_told():
             return None
         self._opening()
         if self._whole():
@@ -521,6 +521,9 @@ class _Reader:
         if self.said.get("by") in NAMES:
             self.take(re.compile(rf"\b(?:{w.STATES[NAMES[self.said['by']]][0][0]})\b"))
         if found:
+            #: "Boards" are the mind maps too, as the Library and Chat's own list have them; "whiteboards" are not.
+            if found == ["boards"] and "whiteboard" not in self.typed.lower() and self.book.all("maps") and self.said.get("op", "count") == "count":
+                found.append("maps")
             keys = [self._state(key) for key in found]
             self.said["things"] = tuple(self._noun_of_group(["words_added" if older and key == "words" else key for key in keys]))
             return

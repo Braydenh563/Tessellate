@@ -302,7 +302,11 @@ def test_reinstall_is_wired_into_main_and_never_touches_notes():
     main_node = next(n for n in ast.walk(ast.parse(main_text)) if isinstance(n, ast.FunctionDef) and n.name == "main")
     main_src = ast.get_source_segment(main_text, main_node)
     assert "args.reinstall" in main_src
-    assert "_repair_install()" in main_src
+    # Through the check for a running copy, whose window holds the profile open (the clean-up would half-delete it).
+    assert "_repair_unless_open()" in main_src
+    assert "_repair_install()" in ast.get_source_segment(main_text, next(
+        n for n in ast.walk(ast.parse(main_text)) if isinstance(n, ast.FunctionDef) and n.name == "_repair_unless_open"
+    ))
     # Falls through to the ordinary startup path: a repair that does not
     # then open the app is not "one click" (INBOX 253's own phrase).
     reinstall_at = main_src.index("args.reinstall")

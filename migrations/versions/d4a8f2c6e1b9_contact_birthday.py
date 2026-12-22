@@ -40,5 +40,6 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Downgrade schema."""
     if "birthday" in _existing_columns():
-        with op.batch_alter_table("contacts", schema=None) as batch_op:
+        # The rebuild copies the table alone: a table it points at may not be here yet (the app makes those itself).
+        with op.batch_alter_table("contacts", schema=None, reflect_kwargs={"resolve_fks": False}) as batch_op:
             batch_op.drop_column("birthday")

@@ -9262,6 +9262,7 @@ Chat: a date the person typed small ("12 november", "1 january") is said with it
 
 ### Fixed
 
+- "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - Filing: a sensitive note is held on every path (words, embedder, model) until the Settings switch is on, and only a category named as the sensitive topic itself holds a note; "Dad Jokes" was held as Relationships.
 - Draft tag suggestions with a model running no longer fail on an unbound name; the "I meant ..." correction follow-on no longer fails on its second form.
 - The code editor's output grip states its height to assistive technology and remembers it through the preferences door; the Word writer's load failure offers Try again.

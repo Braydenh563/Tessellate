@@ -63,7 +63,7 @@
    "id": "help-07",
    "question": "how do I connect a model",
    "topic": "models",
-   "sentence_id": "models#0",
+   "sentence_id": "models#1",
    "cue": "Connect a model in Settings, Models",
    "controls": [
     "settings-btn"
@@ -137,8 +137,8 @@
    "id": "help-15",
    "question": "how do I tag a note",
    "topic": "tags-categories",
-   "sentence_id": "tags-categories#0",
-   "cue": "Atlas files each note into a category",
+   "sentence_id": "tags-categories#1",
+   "cue": "Type #word in a note to tag it",
    "controls": [
     "entry-tags"
    ]

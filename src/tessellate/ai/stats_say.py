@@ -72,11 +72,25 @@ def _count(ask: Ask, desk: Desk) -> Counted:
             said += f", in {amount(THINGS['notes'], desk.count('notes', period, narrow))}"
         parts.append(said)
         facts.append({"label": THINGS[key].many or "size", "count": n, "opens": opens(key, period, narrow)})
-    text = ". ".join(parts) + "." + _beside(ask, desk)
+    text = _one_sentence(parts) + "." + _beside(ask, desk)
     if ask.yes_no and len(parts) == 1:
         n = facts[0]["count"]
         text = f"Yes: {text[0].lower() + text[1:] if text.startswith('You') else text}" if n else f"No. {text}"
     return Counted("mention-count" if narrow.word else "count", text, facts, value=facts[0]["count"], opens=facts[0]["opens"] if facts[0]["count"] else None)
+
+
+def _one_sentence(parts: list[str]) -> str:
+    """Counts told alike as one sentence: "You have 2 boards" and "You have 1 mind map" are "You have 2 boards and 1
+    mind map". Counts told differently stay sentences of their own."""
+    told = [re.match(r"(\D+ )(\d.*)", part) for part in parts]
+    if len(parts) < 2 or not all(told) or len({found[1] for found in told if found}) > 1:
+        return ". ".join(parts)
+    counts = [found[2].split() for found in told if found]
+    alike = 0
+    while all(len(words) > alike + 2 for words in counts) and len({words[-1 - alike] for words in counts}) == 1:
+        alike += 1
+    held = [" ".join(words[: len(words) - alike]) for words in counts]
+    return " ".join([told[0][1].strip(), listed(held), *counts[0][len(counts[0]) - alike :]])
 
 
 def _beside(ask: Ask, desk: Desk) -> str:

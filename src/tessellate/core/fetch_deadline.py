@@ -29,7 +29,7 @@ from contextlib import contextmanager
 
 import requests
 
-from tessellate.core import egress
+from tessellate.core import egress, jobs
 
 #: How often a fetch that is over time is cut again: a connection being made as the time ran out
 #: is not there to shut yet.
@@ -110,7 +110,7 @@ def within(seconds: float) -> Iterator[Limit]:
     egress.install()  # the hook that sees connections; once per process
     limit, outer = Limit(seconds), getattr(_active, "limits", ())
     _active.limits = (*outer, limit)
-    threading.Thread(target=limit._watch, name="fetch-limit", daemon=True).start()
+    ending = jobs.timer(seconds, limit._watch)
     try:
         yield limit
     except TookTooLong:
@@ -125,3 +125,5 @@ def within(seconds: float) -> Iterator[Limit]:
     finally:
         _active.limits = outer
         limit._finish()
+        ending.cancel()
+        ending.join(1.0)  # both flags are set, so it ends at once
