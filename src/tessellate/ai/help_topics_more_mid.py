@@ -1049,7 +1049,7 @@ MID_TOPICS.extend(
                 "forget panel position",
             ),
             "body": (
-                "On a computer with a mouse, any panel "
+                "With a mouse, any panel "
                 "with a title row (the agent, Find anything, Statistics, Settings "
                 "and the rest) can sit where you want it: drag its head to move it "
                 "and drag any edge or corner to resize it from that side. "
