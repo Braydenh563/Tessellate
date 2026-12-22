@@ -15,7 +15,7 @@ import logging
 import re
 from datetime import datetime
 
-from sqlalchemy import and_, delete, func, or_, select, tuple_
+from sqlalchemy import delete, func, or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -33,32 +33,11 @@ from tessellate.core.database import (
 from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
+from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing  # noqa: F401
 from tessellate.entry.tagnames import normalise_tags
 
 # Where entries land when no AI is available or the AI can't decide.
 UNCATEGORISED = "Uncategorised"
-
-#: Below this a filing is worth a person's look: the one line behind the card's "Check this" chip, the review
-#: queue, `is:review` and the saved line (L-general-3201). Every reader calls `needs_check` or `unsure_filing`,
-#: and the page is told the verdict, never the number. Measured 2026-12-22 on the filing sets in tests/fixtures
-#: (315 words filings, 23 wrong): the old 50 caught none; 64, with a kind or an opening the words contradict
-#: lowered under it (`filing_first.file_first`), catches 7 of the 23 and bothers 21 of the 292 right ones; 70
-#: catches 11 and bothers 75. A small local model's filings of 60 held-out notes (53 filed, 12 wrong): 64 catches 4
-#: and bothers 6 of the 41 right ones, and 70 catches no more and bothers 9. Held by tests/test_filing_check_1222.py.
-REVIEW_CONFIDENCE = 64
-
-
-def needs_check(entry) -> bool:  # noqa: ANN001
-    """The app filed this note, is not sure of it, and nobody has settled it. A note still being filed is not one yet."""
-    if entry.user_filed or (getattr(entry, "filing_state", "") or "") == "pending":
-        return False
-    return 0 < (entry.ai_confidence or 0) < REVIEW_CONFIDENCE
-
-
-def unsure_filing():  # noqa: ANN201
-    """`needs_check`'s number, as a query's clause."""
-    return and_(Entry.ai_confidence > 0, Entry.ai_confidence < REVIEW_CONFIDENCE)
-
 
 def review_queue_count(session: Session) -> int:
     """How many live notes wait for a person to look at their filing: the
@@ -616,10 +595,6 @@ AUTO_FILED = "auto"
 #: Filed by meaning because the model missed the wait; its answer replaces
 #: this when it lands, or on the next launch if the app closed first.
 STAND_IN = "standin"
-#: Filed by the notebook's own words with no model (`ai/lexical_filing.py`,
-#: INBOX 434): not the AI's decision, and said so, but like one in that a
-#: later move by hand is a correction the next filing learns from.
-WORDS_FILED = "words"
 #: Filing stopped by hand: nothing files it again unless asked (re-evaluate).
 FILING_STOPPED = "stopped"
 

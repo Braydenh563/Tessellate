@@ -240,10 +240,10 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Each new note is filed into a category in the background. A filing "
-                "Atlas is sure of says nothing more on the card. One it is not sure of "
+                "Atlas is sure of says nothing more. One it is not sure of "
                 "shows Check this beside the category: press it for the reason, File in the "
                 "category it would try next, Keep in the one it chose, or Choose another "
-                "category. The next best category is also a button of its own beside it, "
+                "category. The next best is also a button beside it, "
                 "and every answer can be undone. How sure it was, as a percentage, is in "
                 "the category's own menu and in History, which names the model; it is Atlas's "
                 "estimate, not the model's raw number, lowered when your other notes disagree "

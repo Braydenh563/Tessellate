@@ -71,7 +71,7 @@ TOPIC_LEADS: dict[str, str] = {
     "meetings": "Set up a meeting note with an agenda, decisions and actions, and record into it.",
     # Filing, tags and categories
     "tags-categories": "How notes get a category and tags, and how to change them yourself.",
-    "filing": "What the percentage beside a note's category means, and who filed it.",
+    "filing": "What Check this beside a note's category means, and who filed it.",
     "filing-settings": "Ask me when filing is not sure, the search model at launch and the filing style.",
     "suggested-tags": "Add or turn down the tags, title and links Atlas suggested when it filed a note.",
     "tag-manager": "Rename, merge or remove tags across all your notes at once.",

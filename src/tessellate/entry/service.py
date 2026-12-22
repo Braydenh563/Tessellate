@@ -24,6 +24,7 @@ from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hol
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
+from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
 
@@ -474,10 +475,6 @@ def _filing_similar(session: Session, entry) -> dict | None:  # noqa: ANN001
     return {"id": other.id, "preview": connection_label(other, 60)}
 
 
-#: The line of a choice that only fills the row: used lately, nothing in the note points to it.
-RECENT_WHY = "A category you used recently, not matched to this note."
-
-
 def _choices_filled(session: Session, content: str, entry_id: int, category: str, choices: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """The filing call's choices, then recent categories by the words, up to three, never the current one."""
     explained = [(name, reason) for name, reason in choices if name != category]
@@ -488,26 +485,6 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
                 explained.append((name, reason or RECENT_WHY))
                 taken.add(name)
     return explained
-
-
-#: Why an unsure filing is worth a look when no other category stands out.
-LITTLE_WHY = "Little in your other notes says where this goes."
-#: And when an edit took the words it was filed by away (`editing._reread_filing`).
-EDITED_WHY = "You edited it after it was filed, and its words point elsewhere now."
-
-
-def runner_up(names: list[str], reasons: dict[str, str]) -> str | None:
-    """The first offered category the note's own words point to; one only used lately is not a runner-up."""
-    return next((name for name in names if reasons.get(name) and reasons[name] != RECENT_WHY), None)
-
-
-def check_why(entry, runner: str | None) -> str:  # noqa: ANN001
-    """Why the app asks about a filing it is not sure of (L-general-3201), in one line."""
-    from tessellate.entry import editing
-
-    if entry.filing_state == manager.WORDS_FILED and entry.ai_confidence <= editing.EDITED_AWAY_CONFIDENCE:
-        return EDITED_WHY
-    return f"It also reads like your {runner} notes." if runner else LITTLE_WHY
 
 
 def _proposal_chip(entry, category: str, call) -> dict | None:  # noqa: ANN001

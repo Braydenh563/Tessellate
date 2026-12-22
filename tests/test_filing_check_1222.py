@@ -1,4 +1,7 @@
-"""One rule for "Check this" (L-general-3201): a sure filing says nothing, an unsure one is asked about.
+"""Source text: the chip, its menu and the graph popup are drawn by classic page scripts with no Python seam,
+so those tests read them; the rule, the offer and the measurement run.
+
+One rule for "Check this" (L-general-3201): a sure filing says nothing, an unsure one is asked about.
 
 The line is `manager.REVIEW_CONFIDENCE`, held once and read everywhere; no page file holds a number. The
 measurement behind it is `test_the_line_catches_more_wrong_than_the_old_one`, on the repository's own filing
@@ -13,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import filing_first, lexical_filing
-from tessellate.entry import filing_choices, manager, service
+from tessellate.entry import filing_check, filing_choices, manager, service
 from tessellate.search import derived_is
 from tests._app_js import app_js_text
 
@@ -57,7 +60,7 @@ def test_no_other_file_types_the_line_again():
         for path in source.rglob("*.py")
         if re.search(r"^REVIEW_(?:CONFIDENCE|THRESHOLD|BELOW|LINE)\s*=\s*\d", path.read_text(encoding="utf-8"), re.M)
     ]
-    assert typed == ["entry/manager.py"]
+    assert typed == ["entry/filing_check.py"]
     assert "REVIEW_THRESHOLD" not in app_js_text()
 
 
@@ -85,7 +88,7 @@ def test_an_unsure_filing_with_no_runner_up_still_says_why(session):
     entry = _note(session, "Zorblax quarnifies", "Cooking", manager.REVIEW_CONFIDENCE - 1, state=manager.AUTO_FILED)
     offered = filing_choices.card_choices(session, entry)
     assert offered["categories"] == []
-    assert offered["check"] == service.LITTLE_WHY
+    assert offered["check"] == filing_check.LITTLE_WHY
 
 
 def test_a_sure_or_settled_filing_is_offered_nothing(session):
