@@ -92,7 +92,7 @@ def _attachment_row(att, want: str = "file") -> Row | None:  # noqa: ANN001
     )
 
 
-_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".tif", ".tiff", ".svg", ".heic"})
+_IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".tif", ".tiff", ".svg", ".heic", ".heif", ".ico", ".jfif", ".apng"})
 
 
 def _media_is_image(filename: str | None) -> bool:

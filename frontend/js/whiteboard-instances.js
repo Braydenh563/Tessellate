@@ -392,7 +392,8 @@
   //: a `pending-` id and sent with a `client_key` the server dedupes (a resend whose answer was lost gets the first
   //: row, not a second); a move keeps where it was dropped and is saved again. A picture's bytes stay on this tab
   //: (`keepFile`) and are uploaded with its create. Kept for this tab's life only: a reload while offline loses them
-  //: (IndexedDB was not worth its weight for a local server that is rarely down). Sent when the server answers again
+  //: (IndexedDB was not worth its weight for a local server that is rarely down), but not the picture: held-files.js
+  //: keeps its bytes, and the next page offers it for the Library. Sent when the server answers again
   //: (`noteServerUp`) or the browser says it is online. Only a network failure is held (a `TypeError`, as `api()`
   //: throws one); a refusal from the server still goes the old way.
   const jobs = [];
@@ -449,6 +450,7 @@
   function keepFile(file) {
     const url = URL.createObjectURL(file);
     files.set(url, file);
+    ensureModule("heldFiles").then((ok) => ok && files.has(url) && heldFilesKeep.hold(file)); // a reload offers it back (L-general-3340)
     return url;
   }
   //: A picture for a board item's address (a replaced picture, a fill, a topic's picture): its stored address, or
@@ -469,7 +471,7 @@
     const form = new FormData();
     form.append("file", file);
     form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
-    return (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+    return (await heldFilesKeep("uploads", file, () => apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form }))).url;
   }
   //: The pictures an item names that are still on this tab go up first; the item then names the stored copies.
   async function sendFiles(item) {
@@ -512,6 +514,7 @@
     const job = jobs.find((j) => j.create && j.item === item);
     if (!job) return false;
     job.dropped = true;
+    heldFilesKeep.letGo?.(files.get(item.data?.url));
     if (files.delete(item.data?.url)) URL.revokeObjectURL(item.data.url);
     const list = WB_KIND_INFO[job.kind].list;
     if (wbState?.[list]) wbState[list] = wbState[list].filter((r) => r !== item);

@@ -57,55 +57,57 @@
     return { named: named || marked, noted: noted || marked, asked: asked || marked, samples, offered: Boolean(sample.added) };
   }
 
-  function firstStepButton({ number, done, icon, label, note, doneNote, run }) {
+  //: The mark in front of a step, the bell's own pair: an open circle, then the tick.
+  function firstStepMark(done) {
+    const glyph = document.createElement("span");
+    glyph.className = "start-step-icon";
+    glyph.setAttribute("aria-hidden", "true");
+    setLabel(glyph, done ? "ph:check-circle" : "ph:circle");
+    return glyph;
+  }
+
+  function firstStepText(label, note) {
+    const text = document.createElement("span");
+    text.className = "start-step-text";
+    const title = document.createElement("strong");
+    title.textContent = label;
+    const line = document.createElement("span");
+    line.className = "muted";
+    line.textContent = note;
+    text.append(title, line);
+    return text;
+  }
+
+  function firstStepButton({ done, label, note, doneNote, run }) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "start-step";
     button.classList.toggle("is-done", done);
-    const glyph = document.createElement("span");
-    glyph.className = "start-step-icon";
-    glyph.setAttribute("aria-hidden", "true");
-    setLabel(glyph, done ? "ph:check-circle" : icon);
-    const text = document.createElement("span");
-    const title = document.createElement("strong");
-    title.textContent = `${number}. ${label}`;
-    const line = document.createElement("span");
-    line.className = "muted";
-    line.textContent = done ? doneNote : note;
-    text.append(title, line);
-    button.append(glyph, text);
+    const go = document.createElement("span");
+    go.className = "start-step-go";
+    go.setAttribute("aria-hidden", "true");
+    setLabel(go, "ph:caret-right");
+    button.append(firstStepMark(done), firstStepText(label, done ? doneNote : note), go);
     //: No `aria-label` when done: its note starts "Done.", and a name that is not
     //: the visible words fails WCAG 2.5.3 (axe label-content-name-mismatch).
     button.addEventListener("click", run);
     return button;
   }
 
-  //: Step one is typed where it is asked: a name field in the tile, Enter
+  //: Step one is typed where it is asked: a name field in the row, Enter
   //: saves it (`PUT /preferences`), rather than a door into Settings, Profile,
   //: whose Save button is three presses further on.
-  function firstStepName(host) {
+  function firstStepName(host, step) {
     const form = document.createElement("form");
     form.className = "start-step start-step-form";
-    const glyph = document.createElement("span");
-    glyph.className = "start-step-icon";
-    glyph.setAttribute("aria-hidden", "true");
-    setLabel(glyph, "ph:hand-waving");
-    const text = document.createElement("span");
-    const title = document.createElement("strong");
-    title.textContent = "1. Your name";
     const input = document.createElement("input");
     input.type = "text";
     input.id = "first-steps-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    //: Short enough to show whole after the tile's own "Your name": the field
-    //: has 49px in the three-column card, so "Your first name" clipped to
-    //: "Your firs".
-    input.placeholder = "Type it";
     input.enterKeyHint = "done";
     input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
-    text.append(title, input);
-    form.append(glyph, text);
+    form.append(firstStepMark(false), firstStepText(step.label, step.note), input);
     //: Leaving the field with a name in it saves it too: Enter is not on show
     //: anywhere, and a phone's keyboard may offer no key for it.
     input.addEventListener("change", () => {
@@ -131,16 +133,16 @@
         return;
       }
       renderDashboardGreeting();
-      renderFirstSteps(host);
-      host.querySelector("input, button")?.focus({ preventScroll: true });
+      //: Drawn first, then on to the next step: the field that held the focus is gone (audit 1222, it fell to the page).
+      await renderFirstSteps(host);
+      (host.querySelector("button.start-step:not(.is-done)") || host.querySelector("button"))?.focus({ preventScroll: true });
     });
     return form;
   }
 
-  async function firstStepsSample(host, add, event) {
+  async function firstStepsSample(host, add, button) {
     //: Eight saves, each indexed for search: seconds on a first launch, so the
     //: press says it is working and cannot be pressed twice.
-    const button = event?.currentTarget;
     if (button) {
       setBusy(button, true, add ? "Adding the sample notes" : "Removing the sample notes");
     }
@@ -149,7 +151,8 @@
       if (add) {
         const made = await apiJson("/help/sample-notebook", { method: "POST" });
         ids = made.ids || [];
-        toast(`Added ${made.created} sample notes. Try asking "where is the spare key?"`);
+        const line = `Added ${made.created} sample notes. Try asking "where is the spare key?"`;
+        offerUndo("Added the sample notes", line, () => firstStepsSample(host, false), () => firstStepsSample(host, true));
       } else {
         const gone = await apiJson("/help/sample-notebook", { method: "DELETE" });
         ids = gone.ids || [];
@@ -158,12 +161,16 @@
       }
     } catch (err) {
       toast(`The sample notes could not be ${add ? "added" : "removed"}: ${err.message}`, true);
+      if (button) setBusy(button, false);
       renderFirstSteps(host);
       return;
     }
     //: The eight notes it touched, and the categories it made or emptied.
     await Promise.all([refreshEntries(ids), loadCategories()]);
+    if (button) setBusy(button, false);
     renderFirstSteps(host);
+    //: The empty map offers them too (owner, 2026-12-22): draw what they make.
+    if ($("tab-graph")?.classList.contains("hidden") === false) renderGraph();
   }
 
   //: **Hide and Mark all as done** (INBOX 1301 D3, the owner: "the user should
@@ -220,8 +227,8 @@
   }
 
   //: **One compact checklist** (INBOX 1301 D2): a head row (the name, "1 of 3
-  //: done", a progress bar, fold and menu) over three tiles of one fixed height,
-  //: so ticking a step changes a tile's words, never the card's size. It was a
+  //: done", a progress bar, fold and menu) over three rows of one fixed height,
+  //: so ticking a step changes a row's words, never the card's size. It was a
   //: centred 350px panel (658px on a phone) with a paragraph and a row of doors.
   function firstStepsCard(host, state) {
     const card = document.createElement("section");
@@ -252,7 +259,7 @@
     fold.classList.add("ghost", "first-steps-fold");
     fold.setAttribute("aria-expanded", String(open));
     fold.setAttribute("aria-controls", "first-steps-body");
-    const tour = smallButton("ph:compass Take the tour", "Two minutes through what is here", () => openTour("basics"));
+    const tour = smallButton("ph:compass Take the tour", "Four cards on the basics, then each part of Tessellate. Finish whenever you like.", () => openTour("basics"));
     tour.classList.add("ghost", "first-steps-tour");
     const menu = kebabMenu(firstStepsMenuItems(host, state), "More about the first steps");
     head.append(title, count, bar, tour, fold, menu);
@@ -260,25 +267,8 @@
     steps.className = "start-steps";
     steps.id = "first-steps-body";
     steps.hidden = !open;
-    steps.append(
-      state.named
-        ? firstStepButton({
-            number: 1, done: true, icon: "ph:hand-waving", label: "Your name",
-            doneNote: "Done. Change it in Settings, Profile.",
-            run: () => openSettingsModal("preferences"),
-          })
-        : firstStepName(host),
-      firstStepButton({
-        number: 2, done: state.noted, icon: "ph:pencil-simple", label: "Write a note",
-        note: writeNoteHint(), doneNote: "Done. Write another any time.",
-        run: () => startNewNote(),
-      }),
-      firstStepButton({
-        number: 3, done: state.asked, icon: "ph:chat-circle", label: "Ask your notes",
-        note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
-        run: () => openAskFromDashboard(),
-      })
-    );
+    //: The name is typed in its own row; the rest, and a name already given, are doors.
+    steps.append(...getStartedSteps(state).map((step, at) => (at || step.done ? firstStepButton(step) : firstStepName(host, step))));
     card.classList.toggle("is-folded", !open);
     card.append(head, steps);
     return card;
@@ -313,11 +303,13 @@
   //: Customise, the palette or Settings, Help (`getStartedShow`), and while a
   //: step is left the same checklist is the first row of the notifications
   //: panel (`firstStepsBellRow`, called from `openNotifications`).
+  //: One list for the card and the bell: each step's words are short enough for one line on a phone, so a tick
+  //: (whose words are short too) never changes a row's height.
   function getStartedSteps(state) {
     return [
       {
         done: state.named, label: "Add your name",
-        note: "For the greeting and Atlas.", doneNote: "Done. Change it in Settings, Profile.",
+        note: "Used in greetings.", doneNote: "Done. Change it in Settings, Profile.",
         run: () => openSettingsModal("preferences"),
       },
       {
@@ -327,7 +319,7 @@
       },
       {
         done: state.asked, label: "Ask your notes",
-        note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
+        note: "No AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
         run: () => openAskFromDashboard(),
       },
     ];
@@ -373,5 +365,6 @@
     row.append(icon, body);
     return row;
   }
+  renderFirstSteps.addSamples = (button) => firstStepsSample($("dash-first-steps"), true, button);
   Object.assign(window, { firstStepsBellRow, getStartedShow, renderFirstSteps });
 })();

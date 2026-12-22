@@ -298,12 +298,7 @@ async function api(path, options = {}) {
       ...fetchOptions,
       headers: {
         ...(fetchOptions.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-        "X-Auth-Token": authToken(),
-        // Which space this request is scoped to. The server reads it in
-        // get_session() and adds a loader criterion for it, so leaving it off
-        // means every request silently sees every space, the switcher would
-        // change the label in the header and nothing else.
-        "X-Workspace-ID": activeSpaceId(),
+        ...authHeaders(),
         ...fetchOptions.headers,
       },
     });
@@ -429,7 +424,8 @@ api.stream = api;
 //
 // `GET /documents`, `GET /media`, `GET /reminders` and the rest each return a page and an `X-Total-Count` header saying how big the selection really is (INBOX 117; `GET /entries` has worked this way for longer, see `loadEntries`). A caller that needs every row asks for the next page until it has them all, which is the half that makes a cap safe: a cap with no offset makes everything past it permanently unreachable, and that is exactly the failure the old uncapped list was avoiding.
 //
-// **It lives here, immediately below `api()`, and that placement is the whole of a crash report.** It used to live in documents.js, whose own comment argued that "both call it from inside a function body, so load order is satisfied either way". That stopped being true the moment app.js called it from boot code: index.html loads app.js first and documents.js ten lines later, so `initNotesSubtabs` running at the bottom of this file reached a function that did not exist yet, and the Notes tab died with `ReferenceError: apiPagedList is not defined` before it drew anything. Six frontend files call this now; the file every one of them is loaded after is this one. `tests/test_frontend_load_order.py` is the rule, so the next shared helper cannot be put somewhere only some callers can see.
+// **It lives here, right below `api()`, because boot code calls it**: from documents.js, loaded ten lines later, the Notes
+// tab died with `ReferenceError: apiPagedList is not defined`. `tests/test_frontend_load_order.py` holds the rule.
 //
 // `options` is passed through to `api()` untouched (library.js wants `{ silent: true }`). A page that comes back empty ends the loop whatever the header says, so a stale or wrong total can never spin forever.
 async function apiPagedList(path, pageSize, options = {}) {
@@ -811,11 +807,10 @@ function startApp() {
   const draftBox = document.getElementById("entry-content");
   if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
   if (draftBox) draftBox.held = "";
-  // Whatever the shell was last saying about being unable to reach the server
-  // is now provably false, we are about to talk to it. Left uncleared, the
-  // "check it's running, then refresh" line sat under the capture form for the
-  // whole session after one slow start, telling the user the app was broken
-  // while it worked perfectly. Screenshotted.
+  //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
+  if (prefs.has("heldFilesWaiting")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
+  // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
+  // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
   const shellStatus = document.getElementById("save-status");
   if (shellStatus) shellStatus.textContent = "";
   // Warm the filing model, retry stand-ins (routes_models.warm_filing).
@@ -823,21 +818,7 @@ function startApp() {
   // The notebook file's quick check at start: silent when it passed.
   watchBackups();
 
-  // The desktop window's own title bar already shows the app's icon, so the
-  // header's logo tile under it is the same mark twice (INBOX 705). The server
-  // says whether this page runs in that window (`window_hook`, the same
-  // answer the documents full screen asks); the answer is kept on this
-  // device so the next launch paints without the tile, rather than drawing
-  // it and pulling it back when the reply lands. A browser tab keeps it.
-  document.documentElement.dataset.chrome = prefs.get("windowChrome", "");
-  apiJson("/desktop/fullscreen", { silent: true })
-    .then((state) => {
-      const chrome = state?.available ? "native" : "";
-      appFullscreen.set(state);
-      document.documentElement.dataset.chrome = chrome;
-      prefs.set("windowChrome", chrome);
-    })
-    .catch(() => {});
+  appFullscreen.ask();
 
   // A failed load must be visible, and one broken endpoint must never stop the
   // rest: each bootstrap step is isolated, so a rejection surfaces a toast.
@@ -1174,7 +1155,7 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
-  settingsData: ["/js/settings-data.js"],
+  settingsData: ["/js/settings-data.js", "/js/settings-exports.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
@@ -1190,8 +1171,6 @@ const LAZY_MODULES = {
   ocrEngine: ["/js/ocr-engine.js"],
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
-  //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded below; boot code is at its cap.
-  quickNote: ["/js/notes-list-late.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
   dateField: ["/css/date-field-lazy.css", "/js/date-field.js"],
@@ -1203,14 +1182,14 @@ const LAZY_MODULES = {
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
   inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
-  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
+  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js", "/js/shortcut-fixed.js"],
   onboarding: ["/js/onboarding.js"],
   tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
   appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
   notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
-  attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
+  attachTo: ["/js/pick-row.js", "/js/chat-picker.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
   iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
@@ -1222,7 +1201,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-add-files.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/editor.js", "/js/note-templates.js"],
   meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
@@ -1270,8 +1249,9 @@ const LAZY_MODULES = {
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
     "/js/undo-store.js", //: First: both editors and the list read it.
+    "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
+    "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
     "/css/value-field.css",
     "/js/value-field.js",
     "/js/image-layout.js",
@@ -1540,7 +1520,7 @@ const LAZY_ENTRY_POINTS = {
   semanticNotice: ["semanticOffer"],
   questionsView: ["initQuestionsView", "loadQuestions"],
   //: 2026-10-05, the next six: async or unread, reached by a gesture.
-  reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "flashRevealed", "renderShortcutList"],
+  reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "openShortcutRow", "flashRevealed", "renderShortcutList"],
   onboarding: ["openOnboarding", "maybeShowConsoleViewIntro"],
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
@@ -1548,7 +1528,7 @@ const LAZY_ENTRY_POINTS = {
   notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],
-  attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList"],
+  attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList", "openNotePicker", "setNotePickerSource", "notePickerKeydown"],
   noteTemplates: ["openNoteTemplateDialog", "useNoteTemplate", "templateCatalogue"],
   quickAdd: ["quickAddAttach", "quickAddSlots", "quickAddAsk", "quickAddClear", "magicAddReminder"],
   //: Opened by a gesture; the closers are called only once it is open.

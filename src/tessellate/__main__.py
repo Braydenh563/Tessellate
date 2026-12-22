@@ -25,7 +25,7 @@ from tessellate.launcher_loading import (
 #: Names other modules read from here; they live in `launcher_loading` now.
 from tessellate.launcher_loading import (
     _LOADING_HTML,
-    _recolour_loading_page,
+    _colour_loading_page,
 )
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
     _app_icon_path,
@@ -94,7 +94,7 @@ def restart_app() -> bool:
 #: Re-exported: tests read them as `__main__._LOADING_HTML`.
 __all__ = [
     "_LOADING_HTML",
-    "_recolour_loading_page",
+    "_colour_loading_page",
 ]
 
 # **A packaged build writes no bytecode into its own folder.** The bundle's
@@ -887,12 +887,13 @@ def _open_window_onto(port: int) -> None:
         return
     from tessellate.core.config import resolved_data_dir
 
-    from tessellate.core import window_fit
+    from tessellate.core import opening, window_fit
 
     width, height = window_fit.WINDOW_SIZE
     window = webview.create_window(
         "Tessellate", url=url, width=width, height=height, min_size=window_fit.CREATE_MIN, text_select=True,
         shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
+        background_color=opening.window_ground(str(resolved_data_dir())),  # not a white frame first
     )
     window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
@@ -1006,8 +1007,12 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
 
     _claim_notebook()
     _splash_status("Opening the window...")
-    from tessellate.core import window_fit
+    from tessellate.core import opening, window_fit
+    from tessellate.core.config import resolved_data_dir
 
+    folder = str(resolved_data_dir())
+    #: For the splash of the next launch: a look saved before the splash could follow it is caught here.
+    opening.remember(folder, opening.saved(folder)[0])
     window = webview.create_window(
         "Tessellate",
         html=_loading_html(),
@@ -1020,6 +1025,7 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         # ("can't highlight or copy text in the desktop view").
         text_select=True,
         shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
+        background_color=opening.window_ground(folder),  # not a white frame first
     )
     _track_window_state(window)
     # Snap needs a smallest size that fits half the screen (L-general-433,

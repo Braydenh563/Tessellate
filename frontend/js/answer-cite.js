@@ -82,23 +82,26 @@
 
   //: **A reminder's one fact is when it is due, and its acts are the list's own** (owner, 2026-12-22: "there was
   //: no card or hyperlink to go to the reminder or do anything"): Done and Tomorrow, each undone from its toast.
+  //: The card shows where the reminder stands, wherever it was ticked, undone or moved (reminder-follow.js).
   function reminderFacts(li, entry, date) {
-    const due = (iso) => `Due ${reminderDueText(iso)}`;
-    date.textContent = entry.state === "done" ? "Done" : due(entry.created_at);
-    if (entry.state === "done") return;
     const actions = Object.assign(document.createElement("div"), { className: "row record-acts" });
-    const settle = (words) => { date.textContent = words; actions.remove(); };
+    let stands = { done: entry.state === "done", due_at: entry.created_at };
+    const draw = () => {
+      date.textContent = stands.gone ? "In the bin" : stands.done ? "Done" : `Due ${reminderDueText(stands.due_at)}`;
+      const held = actions.contains(document.activeElement);
+      if (stands.gone || stands.done) actions.remove();
+      else li.append(actions);
+      if (held && !actions.isConnected) li.focus();
+    };
     actions.append(
-      smallButton("ph:check Done", "Mark this reminder done", () =>
-        reminderPutUndoably(entry.id, "Completed a reminder", { done: false }, { done: true }, "Reminder done.").then(() => settle("Done"))),
-      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () => {
-        const when = presetDate("tomorrow");
-        lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo({ id: entry.id, due_at: entry.created_at, done: false }, when)).then(() => settle(due(when.toISOString())));
-      }),
+      smallButton("ph:check Done", "Mark this reminder done", () => followReminder.done(entry.id)),
+      smallButton("ph:arrow-right Tomorrow", "Snooze to tomorrow 9am", () =>
+        lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo({ id: entry.id, due_at: stands.due_at, done: false }, presetDate("tomorrow")))),
     );
     //: The card opens on a press; a press on an act is the act's own.
     actions.addEventListener("click", (event) => event.stopPropagation());
-    li.append(actions);
+    draw();
+    lazyScript("/js/reminder-follow.js").then(() => followReminder(entry.id, li, (now) => { stands = now; draw(); }, stands)).catch(() => {});
   }
 
   function clickableResult(entry) {

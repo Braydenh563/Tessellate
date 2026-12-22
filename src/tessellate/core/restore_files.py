@@ -13,6 +13,7 @@ which a rename keeps, so the start knows whether the swap happened.
 from __future__ import annotations
 
 import contextlib
+import errno
 import json
 import logging
 import os
@@ -29,10 +30,6 @@ logger = logging.getLogger(__name__)
 _MARK = "swap.json"
 _FILES = "files"
 
-#: What reading a damaged member raises: a wrong checksum, bytes that are not
-#: the compressed stream, or a stream that stops early.
-DAMAGED = (zipfile.BadZipFile, zlib.error, EOFError)
-
 
 def staging(data_dir: Path) -> Path:
     return Path(data_dir) / ".restore-files"
@@ -42,7 +39,7 @@ def unpack(
     archive: zipfile.ZipFile, data_dir: Path, targets: Callable[[str], Path | None], skip: tuple[str, ...], chunk: int
 ) -> tuple[int, int]:
     """Unpack every file into the staging folder: (files, refused). Reading a
-    member to its end checks it, so a damaged one raises one of `DAMAGED` here,
+    member to its end checks it, so a damaged one raises one of `zipread.UNREADABLE` here,
     before anything live is touched."""
     shutil.rmtree(staging(data_dir), ignore_errors=True)
     root = (staging(data_dir) / _FILES).resolve()
@@ -69,8 +66,23 @@ def mark(data_dir: Path, incoming: Path) -> None:
 
 
 def _put(staged: Path, target: Path) -> None:
+    """A folder on another drive (a mounted `uploads/`) takes no rename from this one, so the file is copied
+    beside its target first: the live one is whole until the last step. One name for each target, so a copy a
+    kill cut is written over when the next start finishes the restore."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    os.replace(staged, target)
+    try:
+        os.replace(staged, target)
+        return
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+    beside = target.with_name(f".restore-{zlib.crc32(target.name.encode()):08x}.tmp")
+    try:
+        shutil.copyfile(staged, beside)
+        os.replace(beside, target)
+    finally:
+        beside.unlink(missing_ok=True)
+    staged.unlink(missing_ok=True)
 
 
 def swapped(data_dir: Path, db_path: Path) -> bool:

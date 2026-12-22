@@ -589,6 +589,36 @@ body.scroll-top-visible .library-view-section {
   padding-bottom: var(--scroll-top-clearance);
 }
 
+/* A tab's panel reaches the foot of the window however little is in it, and an
+   empty state sits in the middle of that room (owner 2026-12-22: "half screened
+   when empty"; the panels were 276 to 311px of 476). */
+.library-view-section > section.card,
+#wb-boards-landing > section.card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
+.library-view-section > section.card > *,
+#wb-boards-landing > section.card > * {
+  flex: none;
+}
+
+.library-view-section > section.card > .empty-state,
+#wb-boards-landing > section.card > .empty-state,
+.recordings-empty,
+.contacts-empty {
+  margin-block: auto;
+}
+
+/* These two draw theirs as the list's one row. */
+.library-view-section > section.card > :is(.recordings-list, .contacts-list) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 /* The ring room (08-consistency.css) is padding with the same negative
    margin, which only cancels when the box grows into the margin. A page's
    children are `width: 100%` and centred (`.tab-page > *`), so the margin
@@ -3540,7 +3570,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) :is(.wb-resize-handle, .wb-rotate-handle) {
+#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) .wb-resize-handle, #whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) .wb-rotate-handle {
   display: block;
   opacity: 1;
   pointer-events: auto;
@@ -4983,10 +5013,9 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   font-weight: 600;
 }
 
-/* An item's comment count (WHITEBOARD_PLAN decision 17): a zero-size pin on
-   the item's top-right corner, scaled back to screen size like a grip
-   (`WB_INV_ZOOM_GRIPS`), holding an accent pill up and right of the corner so
-   the resize handle stays free. Lifted over every item by `zIndex` in JS. */
+/* An item's comment count (WHITEBOARD_PLAN decision 17): a zero-size pin
+   scaled back to screen size like a grip (`WB_INV_ZOOM_GRIPS`), holding an
+   accent pill inside the item's corner. Lifted over every item by `zIndex`. */
 .wb-comment-marks {
   width: 0;
   height: 0;
@@ -6402,50 +6431,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
     height: var(--target-min);
     transform: translate(-50%, -50%);
   }
-}
-
-.cm-md-task-hit::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0;
-  width: var(--target-min);
-  /* The line's height, and never under the 24px a target needs (audit 1102
-     DX21: 1.6em is 23.5px at the editor's size). */
-  height: max(1.6em, 24px);
-  transform: translateY(-50%);
-}
-
-/* **One task box, drawn once, for the note editor and the document editor**
-   (INBOX 710: "the rendering of the selection tick boxes is different on the
-   notes to the document editor"). Both mount the same CodeMirror live view
-   (`docLiveExtensions`, one `DocTaskWidget`), and the same input drew two
-   ways: native and 15px in a document, but in a note's edit form, which is an
-   `.entry-list` row, the list's own tick rule (07-whiteboard-misc.css) made
-   it a 28px outlined slab. That rule now skips `.cm-md-task`, and this is the
-   look for both: the text's size, the app's tick (muted outline, accent fill
-   and a drawn checkmark when done, the square radius every other tick has),
-   so the two editors can only differ if this rule does. */
-.cm-md-task-hit > .cm-md-task {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  width: 1.1em;
-  height: 1.1em;
-  min-width: 0;
-  min-height: 0;
-  /* Room before the task's words (the owner, 2026-10-06: "no gap next to
-     radio button on document templates"). */
-  margin: 0 var(--space-2) 0 0;
-  vertical-align: top;
-  cursor: pointer;
-  border: 1px solid var(--muted);
-  border-radius: calc(var(--radius) * 0.4);
-  background: transparent;
-  box-shadow: none;
-  transition:
-    background var(--ui-fast) var(--ease-out),
-    border-color var(--ui-fast) var(--ease-out);
 }
 
 /* A note that runs long scrolls inside its own box rather than pushing the
@@ -8112,53 +8097,6 @@ Here rather than in `docCmTheme`: a CodeMirror theme injects a stylesheet
    the page cannot read back with `cssRules`, so a rule written there can be
    reasoned about but not measured, and this one exists because of a
    measurement. */
-.cm-md-task {
-  accent-color: var(--accent);
-}
-
-/* The task box at the text's size, and its press area at the app's floor
-   (the reason is beside `DocTaskWidget` in documents.js). Two classes, so the
-   global `input[type="checkbox"]` floor (0,1,1) does not size the box again.
-   The strip is `--target-min` wide, its right edge where the text begins,
-   and one line tall (1.6em, the editor's line height), so it reaches left
-   over the list's bullet rather than over the words, and the strips of two
-   task lines meet without overlapping. The box sits above its strip so a
-   press on the box is a press on the box. */
-.cm-md-task-hit {
-  position: relative;
-  display: inline-block;
-  /* The list's whole hanging indent, so a wrapped line sits under the words. */
-  width: 1.6em;
-  line-height: 1;
-  vertical-align: -0.15em;
-  /* An inline-block is a block container, so it inherits the list line's
-     hanging `text-indent` (minus one indent) and drew the box a whole indent
-     left of its own span, out of the strip's reach. */
-  text-indent: 0;
-}
-
-.cm-md-task-hit > .cm-md-task:hover,
-.cm-md-task-hit > .cm-md-task:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-}
-
-.cm-md-task-hit > .cm-md-task:checked {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.cm-md-task-hit > .cm-md-task:checked::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 0.28em;
-  height: 0.56em;
-  border: solid var(--on-accent);
-  border-width: 0 2px 2px 0;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
 .cm-md-figure {
   display: inline-block;
   max-width: 100%;
@@ -8927,13 +8865,17 @@ body.printing-doc #doc-preview p,
   text-align: center;
 }
 
+/* The marks (comment count, link, lock) are centred on their pin, which JS
+   puts inside the object's corner (`wbMarkPlace`, L-general-3291). */
 .wb-comment-mark {
   position: absolute;
-  left: var(--space-1);
-  bottom: var(--space-1);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
   min-height: 0;
   padding: var(--space-1) var(--space-2);
   border: 0;
@@ -8949,6 +8891,24 @@ body.printing-doc #doc-preview p,
   pointer-events: auto;
 }
 
+/* The press area is the app's own floor, whatever is drawn. */
+.wb-comment-mark::after,
+.wb-link-mark::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target-min)) / 2));
+}
+
+/* Its whole item is under another: the mark goes out of sight with it, and
+   comes back while it has the focus. */
+.wb-comment-marks > .is-covered:not(:focus-within) {
+  opacity: 0;
+}
+
+.wb-comment-marks > .is-covered:not(:focus-within) > * {
+  pointer-events: none;
+}
+
 /* Every comment resolved: a quiet tick, still a button. */
 .wb-comment-mark.is-resolved {
   background: var(--card);
@@ -8956,17 +8916,44 @@ body.printing-doc #doc-preview p,
   box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--divider);
 }
 
-.wb-comment-mark:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Small on screen the count folds to a dot, and the lock and link marks are
+   not drawn: dots told apart by colour alone say nothing. A border and not a
+   shadow, so it is still drawn in forced colours. */
+.wb-comment-mark.is-dot {
+  box-sizing: border-box;
+  padding: 0; /* width, height and press area (font size) set per item by the painter */
+  border: 1px solid var(--card);
+  border-radius: var(--radius-pill);
 }
 
-@media (pointer: coarse) {
-  .wb-comment-mark {
-      min-width: var(--target-min);
-      min-height: var(--target-min);
-      justify-content: center;
-    }
+.wb-comment-mark.is-dot.is-resolved {
+  background: var(--muted);
+}
+
+.wb-comment-mark.is-dot > * {
+  display: none;
+}
+
+.wb-comment-mark.is-dot::after {
+  inset: calc((100% - 1em) / 2);
+}
+
+.wb-comment-mark.is-selected {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+}
+
+.wb-comment-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* The object a pointed-at, focused or open badge is on. */
+.wb-comment-ring {
+  position: absolute;
+  border-radius: var(--radius-sm);
+  outline: calc(2px * var(--wb-inv-zoom)) solid var(--accent);
+  outline-offset: calc(3px * var(--wb-inv-zoom));
+  pointer-events: none;
 }
 
 .wb-map-boundary {
@@ -10784,8 +10771,9 @@ body.printing-doc #doc-preview p,
 
 .wb-lock-mark {
   position: absolute;
-  left: var(--space-1);
-  bottom: var(--space-1);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14777,7 +14765,7 @@ input[type="color"].wb-mixed {
    a selection's bar was hit-tested as the heading line below it). Raised
    only while the mode is on. Equal to the page's 1000 and later in the DOM,
    so they paint over it. */
-:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .doc-block-bar, #doc-suggest-menu, #doc-complete-list) {
+:root[data-fullscreen~="documents"] :is(.selection-bar, .editor-menu, .doc-block-bar, .scroll-top, #doc-suggest-menu, #doc-complete-list) {
   z-index: var(--layer-sheet);
 }
 
@@ -14938,13 +14926,13 @@ input[type="color"].wb-mixed {
   min-width: 20rem;
 }
 
-/* A shape's own link (wb2, draw.io Edit link): a quiet chip up and left of
-   the item's top-left corner, in the comment pin's scaled pin, so the two
-   marks never meet and the resize grips stay free. */
+/* A shape's own link (wb2, draw.io Edit link): a quiet chip inside the
+   item's bottom-left corner, in the comment pin's scaled pin. */
 .wb-link-mark {
   position: absolute;
-  right: var(--space-1);
-  bottom: var(--space-1);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14966,12 +14954,7 @@ input[type="color"].wb-mixed {
   outline-offset: 2px;
 }
 
-@media (pointer: coarse) {
-  .wb-link-mark {
-    min-width: var(--target-min);
-    min-height: var(--target-min);
-  }
-}
+
 
 /* Reorder by dragging (wb2): the line across the gap a held topic would
    take among its siblings, in the accent, the drop target's own cue colour. */
@@ -16371,7 +16354,7 @@ input[type="color"].wb-mixed {
 #doc-preview > ol {
   padding-inline-start: var(--space-8);
 }
-#doc-preview li > :is(ul, ol) {
+#doc-preview li > ul, #doc-preview li > ol {
   padding-inline-start: var(--space-8);
 }
 
@@ -18346,7 +18329,7 @@ input[type="color"].wb-mixed {
    columns block, the title and the properties) takes the full width as a child of the body. */
 #doc-preview.doc-body-cols-2 { column-count: 2; column-gap: var(--space-8); }
 #doc-preview.doc-body-cols-3 { column-count: 3; column-gap: var(--space-8); }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h1, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h2, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h3, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h4, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h5, #doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) .md-h6 {
   break-inside: avoid;
   break-after: avoid;
 }

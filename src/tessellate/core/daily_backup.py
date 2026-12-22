@@ -13,7 +13,7 @@ import logging
 import math
 import threading
 
-from tessellate.core import backup, backup_age, deps, jobruns
+from tessellate.core import backup, backup_age, backup_records, deps, jobruns
 
 logger = logging.getLogger("tessellate.startup")
 
@@ -78,7 +78,7 @@ def stale() -> str:
     last = next((row for row in jobruns.last_runs() if row["kind"] == "backup"), None)
     if not last or last["status"] in ("never", "ok", "running"):
         return ""
-    newest = next(iter(backup.backup_files(config.data_dir)), None)
+    newest = next(iter(backup_records.own(backup.backup_files(config.data_dir))), None)  # a phone's is no daily one
     hours = backup_age.age_hours(newest) if newest else math.inf
     if hours < STALE_DAYS * 24:
         return ""

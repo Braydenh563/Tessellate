@@ -30,8 +30,8 @@ def test_a_blank_draft_is_not_saved():
 def test_a_blank_draft_is_not_restored():
     code = _draft_code()
     restore = code[code.index('prefs.get("captureDraft", null)') :]
-    guard = restore.index("if (!draft.trim())")
-    assert guard < restore.index("box.value = draft"), "blank drafts must be dropped before the box is filled"
+    guard = restore.index("if (!stored.trim())")
+    assert guard < restore.index("box.value = stored"), "blank drafts must be dropped before the box is filled"
     assert 'prefs.remove("captureDraft")' in restore[guard : guard + 200]
 
 

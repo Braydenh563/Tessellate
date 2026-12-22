@@ -554,35 +554,26 @@ const CARD_KINDS = {
     icon: "ph:alarm",
     title: "Open this reminder",
     open: (item) => flashReminder(item.id),
-    actions: (item) =>
-      item.done
-        ? []
-        : [
-            smallButton("ph:check-circle Mark done", "Complete this reminder", async () => {
-              try {
-                await reminderPutUndoably(item.id, "Completed a reminder", { done: false }, { done: true });
-                item.done = true;
-                toast("Reminder marked done.");
-                //: Only when the tab is actually showing them, `loadReminders`
-                //: re-renders a list that is not on screen otherwise, and the
-                //: dashboard's own poll will pick the change up regardless.
-                if (prefs.get("activeTab", null) === "reminders") loadReminders();
-              } catch (error) {
-                toast(error?.message || "That reminder could not be updated.");
-              }
-            }),
-          ],
+    //: Always made, and hidden while the reminder is settled, so an undo anywhere brings it back.
+    actions: (item) => {
+      const done = smallButton("ph:check-circle Mark done", "Complete this reminder", () =>
+        lazyScript("/js/reminder-follow.js").then(() => followReminder.done(item.id)));
+      done.classList.add("reminder-card-done");
+      done.classList.toggle("hidden", Boolean(item.done || item.gone));
+      return [done];
+    },
     preview: (item, holder) => {
-      holder.replaceChildren();
       const line = document.createElement("div");
       line.className = "tool-preview-body";
-      const due = item.due_at ? new Date(item.due_at) : null;
-      line.textContent = due && !Number.isNaN(due.valueOf())
-        ? `${item.done ? "Done" : "Due"} ${whenText(due)}`
-        : item.done
-          ? "Done"
-          : "No due date.";
-      holder.appendChild(line);
+      const draw = () => {
+        const due = item.due_at ? new Date(item.due_at) : null;
+        const when = due && !Number.isNaN(due.valueOf()) ? ` ${whenText(due)}` : "";
+        line.textContent = item.gone ? "In the bin." : item.done ? `Done${when}` : when ? `Due${when}` : "No due date.";
+        holder.parentElement?.querySelector(".reminder-card-done")?.classList.toggle("hidden", Boolean(item.done || item.gone));
+      };
+      draw();
+      holder.replaceChildren(line);
+      lazyScript("/js/reminder-follow.js").then(() => followReminder(item.id, holder, (now) => { Object.assign(item, now); draw(); }, item)).catch(() => {});
     },
   },
 };

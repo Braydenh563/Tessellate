@@ -9,7 +9,7 @@
 // `$...$` into the box, and the cursor in an equation reopens it to edit.
 //
 //   BASE=http://127.0.0.1:8937 VIEW=390 node scratchpad/ui-sweeps/mathedit.js
-const { boot } = require("./lib.js");
+const { boot, clickNoteBox } = require("./lib.js");
 
 const WIDTH = Number(process.env.VIEW || 1440);
 
@@ -64,7 +64,7 @@ const WIDTH = Number(process.env.VIEW || 1440);
       console.log(`--- ${surface} at ${WIDTH}`);
       if (surface === "note") {
         await page.evaluate(async () => { switchTab("notes"); showNotesSection("capture"); await new Promise((r) => setTimeout(r, 1200)); });
-        await page.click("#entry-content");
+        await clickNoteBox(page);
       } else if (surface === "document") {
         await page.evaluate(async (id) => {
           switchTab("documents");

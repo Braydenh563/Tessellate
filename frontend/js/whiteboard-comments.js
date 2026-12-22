@@ -136,13 +136,47 @@
     openMenuAtPoint(items, "Link", at ? (topic ? at.right : at.left) : 80, at ? at.bottom + 4 : 80);
   }
 
+  //: A layer of marks, in the board it belongs to (an embed has its own).
+  function wbMarkHost(layer, name, wanted) {
+    let host = layer.querySelector(`:scope > [data-wb-marks="${name}"]`);
+    if (!wanted) {
+      host?.replaceChildren();
+      return null;
+    }
+    if (!host) {
+      host = document.createElement("div");
+      host.dataset.wbMarks = name;
+      if (!wbInstances.active.container) host.id = `wb-${name}-marks`;
+      host.className = "wb-comment-marks";
+      layer.appendChild(host);
+    }
+    //: Over every item: the card layer paints by stack rank (`wbStackRanks`).
+    host.style.zIndex = String(wbStackOrder().length + 2);
+    return host;
+  }
+
+  //: One button in a zero-size pin, which takes no drag and no double click.
+  function wbMarkPin(className, press) {
+    const pin = document.createElement("div");
+    pin.className = "wb-comment-pin";
+    const mark = document.createElement("button");
+    mark.type = "button";
+    mark.className = className;
+    mark.addEventListener("pointerdown", (event) => event.stopPropagation());
+    mark.addEventListener("dblclick", (event) => event.stopPropagation());
+    mark.addEventListener("click", (event) => {
+      event.stopPropagation();
+      press(mark);
+    });
+    pin.appendChild(mark);
+    return pin;
+  }
+
   //: The link marks, in their own host beside the comment marks and painted
-  //: with them: a pin at the item's top-left corner, the button up and left of
-  //: it, clear of the resize grip.
-  function wbPaintLinkMarks() {
+  //: with them, inside the item's bottom-left corner (words start at the top left).
+  function wbPaintLinkMarks(pass) {
     const layer = wbInstances.layer("wb-html-layer");
     if (!layer) return;
-    let host = document.getElementById("wb-link-marks");
     const wanted = [];
     for (const kind of ["object", "sketch"]) {
       for (const item of wbState[WB_LIST_BY_KIND[kind]] || []) {
@@ -150,43 +184,19 @@
         if (link) wanted.push([kind, item, link]);
       }
     }
-    if (!wanted.length) {
-      host?.replaceChildren();
-      return;
-    }
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "wb-link-marks";
-      host.className = "wb-comment-marks";
-      layer.appendChild(host);
-    }
-    //: Over every item: the card layer paints by stack rank (`wbStackRanks`).
-    const top = wbStackOrder().length + 1;
-    host.style.zIndex = String(top + 1);
+    const host = wbMarkHost(layer, "link", wanted.length);
+    if (!host) return;
     const old = new Map([...host.children].map((pin) => [pin.dataset.linkKey, pin]));
     for (const [kind, item, link] of wanted) {
       const key = wbMultiKey(kind, item.id);
-      const box = typeof item._liveD === "string" ? wbPathBBox(item._liveD) : wbItemBBox(kind, item);
-      if (!box) continue;
       let pin = old.get(key);
       old.delete(key);
       if (!pin) {
-        pin = document.createElement("div");
-        pin.className = "wb-comment-pin";
+        pin = wbMarkPin("wb-link-mark", (mark) => wbOpenItemLink(mark.dataset.link));
         pin.dataset.linkKey = key;
-        const mark = document.createElement("button");
-        mark.type = "button";
-        mark.className = "wb-link-mark";
         const icon = document.createElement("i");
         icon.setAttribute("aria-hidden", "true");
-        mark.appendChild(icon);
-        mark.addEventListener("pointerdown", (event) => event.stopPropagation());
-        mark.addEventListener("dblclick", (event) => event.stopPropagation());
-        mark.addEventListener("click", (event) => {
-          event.stopPropagation();
-          wbOpenItemLink(mark.dataset.link);
-        });
-        pin.appendChild(mark);
+        pin.firstElementChild.appendChild(icon);
         host.appendChild(pin);
       }
       const mark = pin.firstElementChild;
@@ -196,25 +206,113 @@
       const words = pageWords || (toFile ? "Your file" : inApp ? appAddressLabel(link) : link);
       mark.dataset.link = link;
       mark.firstElementChild.className = `ph ${pageWords ? "ph-presentation" : toFile ? "ph-paperclip" : link.startsWith("#/docs/") ? "ph-file-text" : inApp ? "ph-note" : "ph-arrow-square-out"}`;
-      mark.setAttribute("aria-label", `Open the link: ${words}`);
+      mark.setAttribute("aria-label", `Open the link on ${wbPaintCommentMarks.called(kind, item)}: ${words}`);
       mark.title = words;
-      pin.style.left = `${box.minX}px`;
-      pin.style.top = `${box.minY}px`;
+      pass.mark(pin, mark, kind, item, [22, 22], { sx: -1, sy: -1 });
     }
     for (const pin of old.values()) pin.remove();
   }
 
-  //: The marks, from state, after every render and every drag frame (the
-  //: selection bar's frame, `wbQueueSelectionBar`). A zero-size pin at the
-  //: item's top-right corner, scaled back to screen size like a grip, holds
-  //: the button up and to the right of the corner, clear of the resize handle.
+  //: What the item is called, for a badge's name. A private note's title is never part
+  //: of it, not even through a name the item was given.
+  wbPaintCommentMarks.called = (kind, item) => {
+    const spoken = wbItemSpokenName(kind, item);
+    if (/(^|: )Private note$/.test(spoken)) return "Private note";
+    const own = kind === "sketch" ? wbSketchParsedData(item)?.name : kind === "object" ? item.data?.name : null;
+    if (own) return own;
+    const bare = spoken.replace(/^(Note card|Sticky note|Text box|Picture|Frame|Topic|Linked note|Document|File|Link|Mermaid [\w ]*diagram): /, "");
+    //: A kind with no words of its own reads as one inside a sentence.
+    return bare === spoken ? spoken.toLowerCase() : bare;
+  };
+
+  //: The object the badge is on, outlined while the badge is pointed at, focused or open.
+  wbPaintCommentMarks.ring = (key) => {
+    const layer = wbInstances.layer("wb-html-layer");
+    const shown = key || wbCommentState?.key;
+    layer?.querySelector(":scope > [data-wb-marks] > .wb-comment-ring")?.remove();
+    if (!shown) return;
+    const [kind, id] = shown.split(":");
+    const item = wbFindItem(kind, Number(id));
+    const shape = item && wbPaintCommentMarks.shape(kind, item);
+    if (!shape || !layer) return;
+    //: Made here for a first comment: nothing is counted yet, and the outline is.
+    const host = wbMarkHost(layer, "comment", true);
+    const ring = document.createElement("div");
+    ring.className = "wb-comment-ring";
+    ring.dataset.ringKey = shown;
+    const { box } = shape;
+    ring.style.left = `${box.minX}px`;
+    ring.style.top = `${box.minY}px`;
+    ring.style.width = `${box.maxX - box.minX}px`;
+    ring.style.height = `${box.maxY - box.minY}px`;
+    if (kind !== "sketch" && item.rotation) ring.style.transform = `rotate(${item.rotation}deg)`;
+    host.prepend(ring);
+  };
+
+  //: A selected object's badge is marked too.
+  wbPaintCommentMarks.selected = () => {
+    const lone = wbSelectedItem ? wbMultiKey(wbSelectedItem.kind, wbSelectedItem.id) : "";
+    for (const pin of wbInstances.queryAll("#wb-html-layer .wb-comment-pin[data-comment-key]")) {
+      const key = pin.dataset.commentKey;
+      pin.firstElementChild.classList.toggle("is-selected", key === lone || wbMultiSelection.has(key));
+    }
+  };
+
+  //: A zoom came to rest: a mark's size is in screen px, so its place is worked out again.
+  wbPaintCommentMarks.zoomed = () => {
+    wbPaintLocks();
+    wbPaintCommentMarks();
+  };
+
+  function wbNewCommentPin(kind, id) {
+    const key = wbMultiKey(kind, id);
+    const pin = wbMarkPin("wb-comment-mark", (mark) => wbOpenComments(kind, id, mark));
+    pin.dataset.commentKey = key;
+    const mark = pin.firstElementChild;
+    mark.setAttribute("aria-haspopup", "dialog");
+    mark.setAttribute("aria-expanded", "false");
+    const icon = document.createElement("i");
+    icon.className = "ph ph-chat-circle";
+    icon.setAttribute("aria-hidden", "true");
+    mark.append(icon, document.createElement("span"));
+    mark.addEventListener("pointerenter", () => wbPaintCommentMarks.ring(key));
+    mark.addEventListener("focus", () => wbPaintCommentMarks.ring(key));
+    mark.addEventListener("pointerleave", () => wbPaintCommentMarks.ring(document.activeElement === mark ? key : null));
+    mark.addEventListener("blur", () => wbPaintCommentMarks.ring(null));
+    return pin;
+  }
+
+  function wbWriteCommentMark(mark, kind, item, count) {
+    mark.lastElementChild.textContent = count ? String(count) : "";
+    mark.classList.toggle("is-resolved", !count);
+    mark.firstElementChild.className = `ph ${count ? "ph-chat-circle" : "ph-check"}`;
+    const name = wbPaintCommentMarks.called(kind, item);
+    const words = count ? `${count} comment${count === 1 ? "" : "s"} on ${name}` : `Every comment on ${name} is resolved`;
+    mark.setAttribute("aria-label", `${words}. Open the thread`);
+    mark.title = words;
+  }
+
+  //: The pill's size in screen px, read once per thing it says (a layout read).
+  function wbCommentMarkSize(mark) {
+    const says = mark.lastElementChild.textContent;
+    if (mark.dataset.says !== says) {
+      mark.classList.remove("is-dot");
+      mark.style.width = mark.style.height = mark.style.fontSize = "";
+      if (mark.offsetWidth) Object.assign(mark.dataset, { says, w: mark.offsetWidth, h: mark.offsetHeight });
+    }
+    return [Number(mark.dataset.w) || 36, Number(mark.dataset.h) || 22];
+  }
+
+  //: The marks, from state, after every render, every drag frame (the selection
+  //: bar's frame, `wbQueueSelectionBar`) and every zoom. A zero-size pin, scaled
+  //: back to screen size like a grip, holds the button inside the item's corner.
   function wbPaintCommentMarks() {
-    wbPaintLinkMarks();
     const layer = wbInstances.layer("wb-html-layer");
     if (!layer) return;
+    const pass = wbPaintCommentMarks.pass();
+    wbPaintLinkMarks(pass);
     //: A thread open on an item that is gone (deleted, another board) goes too.
     if (wbCommentState && !wbFindItem(wbCommentState.kind, wbCommentState.id)) wbCloseComments();
-    let host = document.getElementById("wb-comment-marks");
     const wanted = [];
     for (const kind of ["node", "object", "sketch"]) {
       for (const item of wbState[WB_LIST_BY_KIND[kind]] || []) {
@@ -226,59 +324,32 @@
         if (thread.length) wanted.push([kind, item, thread.filter((c) => !shut.has(c.id) && !shut.has(c.reply_to)).length]);
       }
     }
-    if (!wanted.length) {
-      host?.replaceChildren();
-      return;
-    }
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "wb-comment-marks";
-      host.className = "wb-comment-marks";
-      layer.appendChild(host);
-    }
-    //: Over every item: the card layer paints by stack rank (`wbStackRanks`).
-    const top = wbStackOrder().length + 1;
-    host.style.zIndex = String(top + 1);
-    const old = new Map([...host.children].map((pin) => [pin.dataset.commentKey, pin]));
-    for (const [kind, item, count] of wanted) {
+    for (const open of layer.querySelectorAll(":scope > .node-card > .wb-card-open")) open.style.marginTop = "";
+    const host = wbMarkHost(layer, "comment", wanted.length || wbCommentState);
+    if (!host) return;
+    const old = new Map([...host.querySelectorAll(":scope > .wb-comment-pin")].map((pin) => [pin.dataset.commentKey, pin]));
+    const written = wanted.map(([kind, item, count]) => {
       const key = wbMultiKey(kind, item.id);
-      const box = typeof item._liveD === "string" ? wbPathBBox(item._liveD) : wbItemBBox(kind, item);
-      if (!box) continue;
       let pin = old.get(key);
       old.delete(key);
-      if (!pin) {
-        pin = document.createElement("div");
-        pin.className = "wb-comment-pin";
-        pin.dataset.commentKey = key;
-        const mark = document.createElement("button");
-        mark.type = "button";
-        mark.className = "wb-comment-mark";
-        mark.setAttribute("aria-haspopup", "dialog");
-        mark.setAttribute("aria-expanded", "false");
-        const icon = document.createElement("i");
-        icon.className = "ph ph-chat-circle";
-        icon.setAttribute("aria-hidden", "true");
-        mark.append(icon, document.createElement("span"));
-        mark.addEventListener("pointerdown", (event) => event.stopPropagation());
-        mark.addEventListener("dblclick", (event) => event.stopPropagation());
-        mark.addEventListener("click", (event) => {
-          event.stopPropagation();
-          wbOpenComments(kind, item.id, mark);
-        });
-        pin.appendChild(mark);
-        host.appendChild(pin);
-      }
-      const mark = pin.firstElementChild;
-      mark.lastElementChild.textContent = count ? String(count) : "";
-      mark.classList.toggle("is-resolved", !count);
-      mark.firstElementChild.className = `ph ${count ? "ph-chat-circle" : "ph-check"}`;
-      const words = count ? `${count} open comment${count === 1 ? "" : "s"}` : "Every comment resolved";
-      mark.setAttribute("aria-label", `${words}. Open the thread`);
-      mark.title = words;
-      pin.style.left = `${box.maxX}px`;
-      pin.style.top = `${box.minY}px`;
+      if (!pin) pin = host.appendChild(wbNewCommentPin(kind, item.id));
+      wbWriteCommentMark(pin.firstElementChild, kind, item, count);
+      return { kind, item, pin, size: wbCommentMarkSize(pin.firstElementChild) };
+    });
+    //: A locked item's corner holds the lock; the count stands beside it.
+    for (const lock of layer.querySelectorAll(':scope > [data-wb-marks="lock"] > .wb-lock-pin')) pass.take(lock.wbBox);
+    //: Placed from the top of the stack down, so of two at one place the one seen keeps
+    //: the corner; the pins stay in the order they are tabbed through.
+    written.sort((a, b) => pass.rank(b.kind, b.item) - pass.rank(a.kind, a.item));
+    for (const { kind, item, pin, size } of written) {
+      const at = pass.mark(pin, pin.firstElementChild, kind, item, size, { dots: true });
+      //: A card's own open button is at that corner: it sits under the count.
+      const open = at && !at.dot && at.home && kind === "node" ? wbItemElement(kind, item.id)?.querySelector(":scope > .wb-card-open") : null;
+      if (open) open.style.marginTop = `${(size[1] + pass.grip + 2) / pass.k}px`;
     }
     for (const pin of old.values()) pin.remove();
+    wbPaintCommentMarks.selected();
+    wbPaintCommentMarks.ring(host.querySelector(":scope > .wb-comment-ring")?.dataset.ringKey);
   }
 
 
@@ -295,14 +366,14 @@
     wbCloseComments();
     const target = anchor?.isConnected
       ? anchor
-      : document.querySelector(`.wb-comment-pin[data-comment-key="${key}"] .wb-comment-mark`) ||
-        document.querySelector(WB_SELECTOR_BY_KIND[kind](id));
+      : wbInstances.query(`.wb-comment-pin[data-comment-key="${key}"] .wb-comment-mark`) ||
+        wbInstances.query(WB_SELECTOR_BY_KIND[kind](id));
     if (!target) return;
     const panel = document.createElement("div");
     panel.className = "help-popover wb-comments";
     panel.id = "wb-comments";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Comments");
+    panel.setAttribute("aria-label", `Comments on ${wbPaintCommentMarks.called(kind, item)}`);
     const list = document.createElement("div");
     list.className = "wb-comments-list";
     list.setAttribute("role", "list");
@@ -478,6 +549,7 @@
   function wbFillComments() {
     const state = wbCommentState;
     if (!state) return;
+    wbPaintCommentMarks.ring(state.key);
     const item = wbFindItem(state.kind, state.id);
     const list = state.panel.querySelector(".wb-comments-list");
     list.replaceChildren();
@@ -557,14 +629,14 @@
         comment.resolved ? "Reopen this comment" : "Resolve this comment",
         () => change(
           (list) => list.map((c) => (c.id === comment.id ? { ...c, resolved: comment.resolved ? undefined : true } : c)),
-          comment.resolved ? "Comment reopened." : "Comment resolved. Ctrl+Z reopens it."
+          comment.resolved ? "Comment reopened." : `Comment resolved. ${keysOr("undo", "Undo")} reopens it.`
         )
       );
       tools.appendChild(resolve);
     }
     const del = smallButton("ph:trash", "Delete this comment", async () => {
       //: Its replies go with it: an answer to nothing reads as a stray.
-      await change((list) => list.filter((c) => c.id !== comment.id && c.reply_to !== comment.id), "Comment deleted. Ctrl+Z brings it back.");
+      await change((list) => list.filter((c) => c.id !== comment.id && c.reply_to !== comment.id), `Comment deleted. ${keysOr("undo", "Undo")} brings it back.`);
       //: The focus goes where the reader is: the button, or the box when
       //: the last comment went and the thread is empty again.
       const button = state.panel.querySelector(".wb-comments-new");
@@ -693,8 +765,9 @@
     document.removeEventListener("pointerdown", state.outside, true);
     state.panel.remove();
     if (state.anchor.classList.contains("wb-comment-mark")) state.anchor.setAttribute("aria-expanded", "false");
+    wbPaintCommentMarks.ring(null);
     if (restoreFocus) {
-      const mark = document.querySelector(`.wb-comment-pin[data-comment-key="${state.key}"] .wb-comment-mark`);
+      const mark = wbInstances.query(`.wb-comment-pin[data-comment-key="${state.key}"] .wb-comment-mark`);
       (mark || wbInstances.container())?.focus({ preventScroll: true });
     }
   }

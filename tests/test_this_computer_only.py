@@ -19,7 +19,10 @@ HOST_ONLY = {
     "routes_bench": {"", "/stop"},  # model-heavy, like /pull (L-chat-817)
     "routes_auth_lan": {"/lan-certificate"},  # moved out of routes_auth with its router (L-world-class-914)
     "routes_auth_recovery": {"/recovery-key/save"},
-    "routes_backups": {"/backups/restore", "/backups/bundle/restore"},
+    "routes_backups": {"/backups/restore", "/backups/bundle/restore", "/backups/retention", "/backups/replace",
+                       "/backups/{name:path}"},  # the copies are the way back from what a phone did (w-security-1222)
+    "routes_lag": {"/logs/lag"},
+    "routes_settings_audit": {"/audit"},
     "routes_folder_sync": {"/folder"},  # a path on this computer's disk (CodeQL path injection review)
     "routes_files_exports": {"/files/open-exports-folder", "/files/save"},  # moved out of routes_files
     "routes_maintenance": {"/system/maintenance", "/system/doctor", "/system/reinstall-on-start",

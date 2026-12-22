@@ -487,7 +487,8 @@ function libraryActions(item) {
   if (item.kind === "activity") return [];
   // A passage is part of its note: opening the card is the one thing to do.
   if (item.kind === "highlight") return [];
-  if (item.kind === "file") {
+  if (item.kind === "file" || item.kind === "image") {
+    const door = libraryActions.door(item);
     return [
       // `window.open` never attaches the `X-Auth-Token` header a plain
       // navigation can't carry: the same gap `mediaSrc` already exists to
@@ -498,7 +499,7 @@ function libraryActions(item) {
         //: window goes to the system browser, which holds neither the header
         //: nor the media cookie (WORLD_CLASS_PLAN §12, S1), and this app's
         //: own save path is the one that works in both shells.
-        downloadFromApi(`/files/${item.id}`, item.title || "file");
+        downloadFromApi(door.get, item.title || "file");
       }),
       //: The same way into a chat every other object's menu offers (INBOX
       //: 393's vocabulary); a file's read text and caption are searchable by
@@ -514,8 +515,8 @@ function libraryActions(item) {
       // offered it from the one place someone looks first.
       makeMenuItem("ph:trash Delete", "Remove this file permanently", async () => {
         if (!(await confirmDialog(`Delete "${item.title}"?\n\nIt moves out of the Library; Undo brings it back.`))) return;
-        const gone = await apiJson(`/files/${item.id}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
-        if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [`/files/${item.id}`, "DELETE"], restore: "/files/restore", token: gone.undo_token }], reload);
+        const gone = await apiJson(door.del, { method: "DELETE" }).catch((e) => toast(e.message, true));
+        if (gone) pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload);
         if (gone) toast(voiceLine("done", `Deleted “${item.title}”`));
         reload();
       }),
@@ -523,6 +524,12 @@ function libraryActions(item) {
   }
   return [];
 }
+//: Where a file's bytes, its delete and its way back are. A file on a note and one uploaded to the Library are two
+//: tables whose ids meet, so an upload asked for as `/files/5` would be somebody else's file (L-general-3341).
+libraryActions.door = (item) => {
+  if (item.source !== "media") return { get: `/files/${item.id}`, del: `/files/${item.id}`, restore: "/files/restore" };
+  return { get: item.url || item.thumb_url, del: `/media/${item.id}`, restore: "/media/restore" };
+};
 //: The chat row's menu, split from `libraryActions`.
 libraryActions.chat = (item, reload) => {
   return [

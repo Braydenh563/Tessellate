@@ -260,6 +260,7 @@
     //: bar, and this form's own toolbar. Safe to be a constant rather than a
     //: per-note id: the note slice (`appState.get("note")`) allows exactly one open edit form at a time.
     textarea.id = "entry-edit-content";
+    if (entry.is_private) textarea.dataset.private = "1"; // a picture put in goes up sealed (attach-accept.js)
     textarea.className = "note-edit-box";
     textarea.dataset.autocorrect = "";
     //: Ctrl+B/Ctrl+I/Ctrl+Shift+S, same as the capture box (documents.js: `wireMdFormatShortcuts`). The element

@@ -33,7 +33,9 @@ def test_settle_lives_in_the_lazy_file_and_settings_loads_it():
     assert 'ensureModule("quickNote").then(() => routerSettle())' in (JS / "settings.js").read_text(encoding="utf-8")
     # The bundle carries router-overlays.js; it may carry more (chat-ghost.js joined it, decision 69).
     # Which file comes first is not this test's matter (notes-list-late.js leads it now, for its own load order).
-    assert '"/js/router-overlays.js"' in re.search(r'quickNote: \[([^\]]*)\]', APP).group(1)
+    lazy = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    row = next(m for m in re.findall(r"quickNote: \[([^\]]*)\]", APP + lazy) if ".js" in m)
+    assert '"/js/router-overlays.js"' in row
 
 
 def test_every_closer_the_hook_calls_is_a_global_function():

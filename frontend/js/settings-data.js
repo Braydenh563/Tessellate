@@ -991,12 +991,24 @@
   }
 
   const settingItemKey = (item) => (item && typeof item === "object" ? String(item.name ?? JSON.stringify(item)) : String(item));
+  //: An object gets back only the parts the change touched, as a list does: a later act on another part stays.
+  function settingPartsSide(from, whole, now) {
+    if (![from, whole, now].every((v) => v && typeof v === "object" && !Array.isArray(v)) || JSON.stringify(now) === JSON.stringify(from)) return whole;
+    const next = { ...now };
+    for (const k of new Set([...Object.keys(from), ...Object.keys(whole)])) {
+      if (JSON.stringify(from[k]) === JSON.stringify(whole[k])) continue;
+      if (k in whole) next[k] = whole[k];
+      else delete next[k];
+    }
+    return next;
+  }
+
   //: The value to write so that `change` stands on `side` again; undefined unsets the key. A list gets back only what the
   //: change itself added, took out or edited: whole, undoing one skill's delete dropped every skill made since.
   function settingSide(change, side) {
     const whole = side === "old" && change.unset ? undefined : change[side];
     const [from, back, now] = [change[side === "old" ? "new" : "old"] ?? [], whole ?? [], prefsCache?.[change.key]];
-    if (![from, back, now].every(Array.isArray)) return whole;
+    if (![from, back, now].every(Array.isArray)) return settingPartsSide(change[side === "old" ? "new" : "old"], whole, now);
     const was = new Map(from.map((item) => [settingItemKey(item), JSON.stringify(item)]));
     const stays = new Set(back.map(settingItemKey));
     const returned = back.filter((item) => was.get(settingItemKey(item)) !== JSON.stringify(item));
@@ -1075,6 +1087,16 @@
   //: The change a coalescing tick continues, and the toast that will offer its Undo.
   const settingFresh = { last: null };
 
+  //: What a change touched inside a list or an object, so two acts on one key stay two steps (L-general-3231: a skill
+  //: deleted and another added at once was one Undo). An item added or taken is never a tick of the change before it.
+  function settingPart(c) {
+    const [was, now] = [c.old ?? (Array.isArray(c.new) ? [] : {}), c.new ?? (Array.isArray(c.old) ? [] : {})];
+    if (typeof was !== "object" || typeof now !== "object") return c.key;
+    if (Array.isArray(now) && was.length !== now.length) return `${c.key}#${(settingFresh.n = (settingFresh.n || 0) + 1)}`;
+    const parts = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k]));
+    return `${c.key}.${parts.join("+")}`;
+  }
+
   //: `change`: {kind, changes: [{key, old, new}], ...}; `words` overrides the
   //: line; `quiet` keeps it off the toast (the caller raised its own Undo).
   function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
@@ -1084,14 +1106,16 @@
       quiet = true;
       change.words = settingsLook.quietWords || change.words;
     }
-    change.sig = `${change.kind}:${change.words || ""}:${change.changes.map((c) => c.key).sort().join(",")}`;
+    change.sig = `${change.kind}:${change.words || ""}:${change.changes.map(settingPart).sort().join(",")}`;
     //: A slider or a typed field is one change, however many ticks: the first
     //: value it had stays the way back.
     const last = settingFresh.last;
     let joined = false;
-    if (last && last.change.sig === change.sig && change.at - last.change.at < 2500) {
+    const first = (c) => last.change.changes.find((p) => p.key === c.key);
+    const back = () => last.change.changes.length === change.changes.length && change.changes.every((c) => first(c) && JSON.stringify(first(c).old) === JSON.stringify(c.new));
+    if (last && change.at - last.change.at < 2500 && (last.change.sig === change.sig || back())) {
       change.changes.forEach((c, i) => {
-        const before = last.change.changes.find((p) => p.key === c.key);
+        const before = first(c);
         if (before) change.changes[i] = { ...c, old: before.old };
       });
       clearTimeout(last.timer);
@@ -1123,9 +1147,9 @@
     //: `getAnimations()` here forced a layout of the whole page, 87 to 189 ms per change, L-general-649) makes way for this one, which waits for it.
     settingFresh.last.timer = setTimeout(() => {
       for (const note of toastHost().querySelectorAll(".toast:not(.error)")) {
-        if (Date.now() - (note.toastAt || 0) < 700) note.remove();
+        if (note.about !== "setting" && Date.now() - (note.toastAt || 0) < 700) note.remove();
       }
-      toastAction(change.label, "Undo", () => settingsHistoryUndo(change), { ms: 10000, record: false });
+      toastAction(change.label, "Undo", () => settingsHistoryUndo(change), { ms: 10000, record: false, about: "setting" });
     }, 600);
   }
 
@@ -1390,43 +1414,5 @@
     list.replaceChildren(...entries.map(settingsHistoryRow));
   }
 
-  //: **The exports folder, as a list in Settings** (INBOX 159). Fed by `GET /files/exports`, newest first; each row
-  //: downloads through `GET /files/exports/{name}` with the app's own auth header, since a bare link cannot carry the
-  //: token.
-  async function renderExportsList() {
-    const list = $("exports-list");
-    const empty = $("exports-empty");
-    if (!list || !empty) return;
-    const body = await apiJson("/files/exports", { silent: true }).catch(() => null);
-    const files = (body && body.files) || [];
-    list.replaceChildren();
-    empty.classList.toggle("hidden", files.length > 0);
-    empty.textContent = body
-      ? `Nothing saved here yet. Saved files land in ${body.path}.`
-      : "The exports folder could not be read.";
-    for (const file of files) {
-      const row = document.createElement("li");
-      row.className = "exports-row";
-      const name = document.createElement("span");
-      name.className = "exports-name";
-      name.textContent = file.filename;
-      name.title = file.filename;
-      const facts = document.createElement("span");
-      facts.className = "muted text-sm exports-facts";
-      const size = formatFileSize(file.bytes);
-      facts.textContent = `${size} · ${relativeTime(file.modified_at)}`;
-      const get = smallButton("ph:download-simple Download", `Download ${file.filename}`, async () => {
-        try {
-          const response = await api(`/files/exports/${encodeURIComponent(file.filename)}`);
-          downloadBlob(await response.blob(), file.filename);
-        } catch (error) {
-          toast(error.message || voiceLine("failed", `fetch ${file.filename}`), true);
-        }
-      });
-      get.classList.add("ghost");
-      row.append(name, facts, get);
-      list.appendChild(row);
-    }
-  }
-  Object.assign(window, { renderPrivacyRange, renderPrivacyReceipt, renderStorageBreakdown, renderBackups, renderBackupRetention, backupNow, importDirectory, undoImport, importMarkdown, importDocument, renderSettingsClear, settingsClearDone, settingsPrefsSeen, settingsHistoryBigKept, renderSettingsHistory, renderExportsList });
+  Object.assign(window, { renderPrivacyRange, renderPrivacyReceipt, renderStorageBreakdown, renderBackups, renderBackupRetention, backupNow, importDirectory, undoImport, importMarkdown, importDocument, renderSettingsClear, settingsClearDone, settingsPrefsSeen, settingsHistoryBigKept, renderSettingsHistory });
 })();

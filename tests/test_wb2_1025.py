@@ -133,7 +133,8 @@ def test_a_shape_link_is_a_web_page_or_an_app_view_and_opens_from_its_mark():
     assert 'kind === "node"' in _function(WB, "wbTakesLink")  # a note card is a note already
     opener = _function(WB, "wbOpenItemLink")
     assert 'location.hash = link' in opener and '"noopener,noreferrer"' in opener
-    assert "wbPaintLinkMarks();" in _function(WB, "wbPaintCommentMarks")
+    # Painted with the comment marks, and handed their pass so both place alike.
+    assert "wbPaintLinkMarks(pass);" in _function(WB, "wbPaintCommentMarks")
     assert 'id: "item-link"' in cmds and 'needs: "linkable"' in cmds
     assert 'data-wb-ctx="more-link" data-wb-cmd="item-link"' in html
     assert ".wb-link-mark {" in LAZY_CSS

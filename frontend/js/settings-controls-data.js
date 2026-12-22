@@ -291,7 +291,7 @@
     { key: "reminders", label: "Reminders", hint: "Open and due reminders" },
     { key: "nav", label: "Back and forward", hint: "Move between the pages you have visited" },
     { key: "undo", label: "Undo and redo", hint: "The same undo the rest of the app uses" },
-    { key: "command", label: "Command palette hint", hint: "The Ctrl-K reminder" },
+    { key: "command", label: "Command palette hint", hint: "The keys that open the command palette" },
     {
       key: "agent",
       label: "Ask the agent",

@@ -950,21 +950,21 @@ const POPUP_TOOLS = [
     id: "timer", name: "Start a timer", icon: "ph:timer", group: "Plan & focus", widget: "clock",
     keywords: "timer countdown pomodoro",
     about: "Opens the Clock.",
-    keys: "Ctrl+K", where: "Start a timer",
+    get keys() { return keysOr("palette", "the command palette"); }, where: "Start a timer",
     guide: "timer", open: () => ensureModule("utilities").then(() => openClockPanel("timer")),
   },
   {
     id: "stopwatch", name: "Start a stopwatch", icon: "ph:timer", group: "Plan & focus", widget: "stopwatch",
     keywords: "stopwatch count up",
     about: "Opens the Clock.",
-    keys: "Ctrl+K", where: "Start a stopwatch",
+    get keys() { return keysOr("palette", "the command palette"); }, where: "Start a stopwatch",
     guide: "timer", open: () => ensureModule("utilities").then(() => openClockPanel("stopwatch")),
   },
   {
     id: "alarm", name: "Set an alarm", icon: "ph:alarm", group: "Plan & focus", widget: "alarm",
     keywords: "alarm",
     about: "Opens the Clock.",
-    keys: "Ctrl+K", where: "Set an alarm",
+    get keys() { return keysOr("palette", "the command palette"); }, where: "Set an alarm",
     guide: "timer", open: () => ensureModule("utilities").then(() => openClockPanel("alarm")),
   },
   //: The Diagram builder (INBOX 1588): one opener, `diagramModel.door` (documents-mermaid.js), for every list.
@@ -973,7 +973,7 @@ const POPUP_TOOLS = [
     id: "diagram", name: "Diagram builder", icon: "ph:flow-arrow", group: "Documents", widgetExempt: "It needs a full dialog or a document, too big for a card.",
     keywords: "flowchart mind map timeline sequence mermaid mmd draw process boxes arrows",
     about: "Build a flowchart, mind map, timeline or sequence diagram from blocks, into what you write, a board or a new .mmd file.",
-    keys: "/diagram", where: "Diagram builder, from Insert or Ctrl+K",
+    keys: "/diagram", where: "Diagram builder, from Insert or the command palette",
     guide: "diagram-builder", open: (t) => (t ? ensureModule("library") : lazyScript("/js/documents-mermaid.js")).then(() => diagramModel.door({ target: t || null })),
   },
 ];

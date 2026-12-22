@@ -44,18 +44,31 @@
 //: picture either: the same rule `commitStagedImages` follows for chat.
 //: A picture already sent (a save the server then refused, pressed again) keeps
 //: its url and is not sent twice, as in the capture card (capture-stage.js).
-async function commitCaptureImages() {
-  const urlByKey = {};
-  for (const image of captureStagedImages) {
-    if (!image.uploaded) {
-      const form = new FormData();
-      form.append("file", image.file);
-      image.uploaded = (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
-    }
-    urlByKey[image.key] = image.uploaded;
-  }
+//: Only the pictures `content` still names, and each sealed as it lands when the note is to be private: one
+//: sent readable before Private was pressed is sent again (L-general-3340).
+async function commitCaptureImages(content, asked = createNoteSafely.lock?.ask() || {}) {
+  const named = captureStagedImages.filter((image) => content.includes(stagedImageUrl(image.key)));
+  await commitCaptureImages.send(named, asked.private ?? Boolean(prefsCache?.new_notes_private));
+  const urlByKey = Object.fromEntries(named.map((image) => [image.key, image.uploaded]));
+  //: Still sealed, or not back yet after a reload: a note is never saved naming a picture nobody has.
+  const missing = [...content.matchAll(/!\[([^\]\n]*)\]\(staged:([^)\n]+)\)/g)].find(([, , key]) => !urlByKey[key]);
+  if (missing) throw new Error(`“${missing[1] || "A picture"}” is not open here yet. Unlock the notebook, or take its line out, then save.`);
   return urlByKey;
 }
+
+//: The one sender of a new note's pictures: the Capture page's, the capture card's and a quick note's. Each picture
+//: (`{ file }`) is left with its address in `uploaded`, so a save pressed again does not send it twice.
+commitCaptureImages.send = async (images, isPrivate, silent = false) => {
+  for (const image of images) {
+    if (image.uploaded && (image.sealed || !isPrivate)) continue;
+    const form = new FormData();
+    form.append("file", image.file);
+    if (isPrivate) form.append("private", "true");
+    const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form, silent });
+    if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
+    Object.assign(image, { uploaded: sent.url, sealed: isPrivate });
+  }
+};
 
 //: The note is saved and the box is on to the next one by now, so a file the
 //: server refused is offered again from its notice (`again`), to this same note.
@@ -72,7 +85,7 @@ async function uploadStagedFiles(entryId, again = null) {
     form.append("file", file);
     // `api.upload` (F5): multipart keeps its own type, and both headers ride.
     try {
-      await api.upload(`/entries/${entryId}/files`, form);
+      await heldFilesKeep("uploads", file, () => api.upload(`/entries/${entryId}/files`, form));
     } catch (error) {
       failures++;
       toastAction(`${file.name}: ${error.message}`, "Try again", () => uploadStagedFiles(entryId, [file]));

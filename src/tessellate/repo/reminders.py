@@ -10,7 +10,7 @@ import hashlib
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders, reminder_detail
@@ -36,6 +36,26 @@ def find(session: Session, reminder_id: int) -> Reminder | None:
 def by_ids(session: Session, ids: list[int]) -> dict[int, Reminder]:
     """The reminders with these ids, by id; one that is gone is left out."""
     return {r.id: r for r in session.query(Reminder).filter(Reminder.id.in_(ids))}
+
+
+def states(session: Session, ids: list[int]) -> list[dict]:
+    """Where each of these reminders stands now, whatever space is open: a card or a notice stays on
+    screen after its space is left. One in a locked private space is left out: nothing is said of it."""
+    from tessellate.entry.bin import including_binned
+
+    held = {key: session.info.pop(key) for key in ("workspace_id", "hidden_workspaces") if key in session.info}
+    try:
+        with including_binned(session):
+            rows = by_ids(session, ids)
+    finally:
+        session.info.update(held)
+    unseen = [i for i in ids if i not in rows]
+    #: A plain statement is not narrowed to what may be read, so it tells a purged one from a locked one.
+    kept = set(session.execute(text("SELECT id FROM reminders")).scalars()) if unseen else set()
+    return [
+        {"id": r.id, "gone": r.deleted_at is not None, "done": bool(r.done), "due_at": r.due_at, "recurring": r.recurring}
+        for r in rows.values()
+    ] + [{"id": i, "gone": True, "done": False, "due_at": None, "recurring": None} for i in unseen if i not in kept]
 
 
 def its_note(session: Session, reminder: Reminder) -> Entry | None:

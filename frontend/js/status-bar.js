@@ -8,10 +8,6 @@
 //: was invisible.
 let backgroundTasks = [];
 
-//: ⌘ on a Mac, Ctrl everywhere else. `userAgentData` where it exists because
-//: `navigator.platform` is deprecated and lies inside some embedded shells;
-//: the fallback is what the desktop window still answers.
-const STATUS_META_KEY = SHORTCUT_MAC ? "⌘K" : "Ctrl K";
 
 // One item: an icon, a number, and a word. The number is bold and tabular so
 // the row does not twitch sideways as counts change, a status bar that moves
@@ -152,7 +148,8 @@ function renderStatusBar() {
   command.replaceChildren();
   const key = document.createElement("span");
   key.className = "status-key";
-  key.textContent = shortcutHint("palette") || STATUS_META_KEY;
+  key.textContent = shortcutHint("palette");
+  key.hidden = !key.textContent;
   const word = document.createElement("span");
   word.textContent = "Commands";
   command.append(key, word);
@@ -175,9 +172,6 @@ function renderStatusBar() {
     //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
     //: names the button here so a screen reader and voice control keep it.
     agent.setAttribute("aria-label", "Agent");
-    //: The chord comes from the table (`shortcutTitle`), not from a modifier
-    //: guessed here: `STATUS_META_KEY` is the whole "Ctrl K"/"⌘K" hint, and
-    //: appending to it once produced "Ctrl K+Shift+A", no shortcut at all.
     agent.title = shortcutTitle("Ask the agent anything, from any tab", "askAgent");
   }
 

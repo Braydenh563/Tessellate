@@ -350,7 +350,7 @@
         //: item 2 asked for the honest reason in the UI rather than a control
         //: that quietly does nothing. Computed above, beside the button it
         //: belongs to; pushed here so it reads as one line with the rest.
-        notes.push(...editNotes);
+        notes.push(...editNotes, ...[item.note].filter(Boolean));
         lb.docNote.textContent = notes.join(" · ");
         lb.docNote.classList.toggle("hidden", !notes.length);
       }

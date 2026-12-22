@@ -42,7 +42,7 @@ def test_the_save_as_note_paths_use_it_instead_of_a_bare_toast():
     assert "Sketch saved to your notebook" in sketch
     assert "toast(" not in sketch
     assert "announceSavedNote(made" in _body(_src("web-clip.js"), "saveWebPageAsNote")
-    assert "announceSavedNote(created" in frontend_text("library.js")
+    assert "announceSavedNote(result.saved" in frontend_text("library-link-groups.js")
 
 
 def test_the_sketch_opener_is_the_one_the_overlay_already_keeps():

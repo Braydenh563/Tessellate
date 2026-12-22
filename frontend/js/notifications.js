@@ -111,18 +111,15 @@
     button.className = "ghost small quiet notif-cta notif-reminder-done";
     button.textContent = "Done";
     button.setAttribute("aria-label", `Done: ${item.title}`);
-    //: The row's own stored line, set to `done` (or back) so the panel says what happened.
-    const mark = (done, detail) => {
+    //: The row's own stored line, set to done so the panel says what happened.
+    //: An undo or a redo of it is followed like any other change (reminder-follow.js).
+    const mark = (detail) => {
       const items = storedNotifications();
       const row = items.find((n) => n.id === item.id);
-      if (row) {
-        if (done) row.reminderDone = true;
-        else delete row.reminderDone;
-        row.detail = detail;
-        prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items));
-      }
+      if (!row) return;
+      Object.assign(row, { reminderDone: true, waiting: item.detail, detail });
+      prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items));
     };
-    const was = item.detail;
     //: After Done the row re-renders without its button, so focus goes to the row's next
     //: control (or the next row's, or Close), never to the plain text line, and the live
     //: region says what happened.
@@ -151,7 +148,7 @@
         if (error?.status === 409) {
           const now = error.detail?.reminder;
           const detail = !now || now.done ? "Already done" : `Already done, next ${reminderDueText(now.due_at)}`;
-          mark(true, detail);
+          mark(detail);
           loadReminders().catch(() => {});
           land(detail);
           return;
@@ -161,24 +158,22 @@
         return;
       }
       const said = rolled.done ? "Done" : `Done, next ${reminderDueText(rolled.due_at)}`;
-      mark(true, said);
+      mark(said);
       //: Undo puts the due time back and reopens it (`restore`: that time is past);
       //: redo sets the rolled time, the same pair the Reminders tab's tick pushes.
-      const put = (body, done, detail) => async () => {
+      const put = (body) => async () => {
         await apiJson(`/reminders/${item.reminderId}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-        mark(done, detail);
         loadReminders().catch(() => {});
       };
       if (item.reminderDue) {
-        const back = put({ due_at: item.reminderDue, done: false }, false, was);
+        const back = put({ due_at: item.reminderDue, done: false });
         const action = pushUndo(rolled.done ? "Completed a reminder" : "Rescheduled a reminder",
           back,
-          put({ due_at: rolled.due_at, done: rolled.done }, true, said));
+          put({ due_at: rolled.due_at, done: rolled.done }));
         //: The same act as the Reminders tab's tick: a toast with Undo, not only Ctrl+Z (L-ui-modernisation-355).
         toastAction(`${said}.`, "Undo", async () => {
           settleUndoFromToast(action);
           await back();
-          openNotifications({ keepWatermark: true }).catch(() => {});
         });
       }
       loadReminders().catch(() => {});

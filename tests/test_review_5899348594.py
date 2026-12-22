@@ -61,7 +61,7 @@ def test_an_unbacked_answer_gets_its_own_note_and_a_stopped_one_keeps_its_own():
     from tessellate.api import chat_degrade
     from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 
-    prepared = {"preview": {"text": "Composed."}}
+    prepared = {"fallback_text": "Composed."}
     rejected = list(chat_degrade.fallback_events(prepared, None, {}, True, "Harbor ships on the 28th."))
     stopped = list(chat_degrade.fallback_events(prepared, None, {}, True))
     assert rejected[0]["text"].endswith(MODEL_UNBACKED_NOTE) and MODEL_STOPPED_NOTE not in rejected[0]["text"]

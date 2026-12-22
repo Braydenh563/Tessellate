@@ -204,7 +204,8 @@ def test_16_first_steps_names_what_it_opens_not_a_generic_get_started():
     assert "Hide first steps" in topic["body"] and "Hide Get started" not in topic["body"]
     # The longer title takes two lines beside the buttons on a phone; the count joins the bar below it.
     phone = _css("first-run-lazy.css")
-    phone = phone[phone.index("max-width: 599.98px") :]
+    #: By the card's own width since 2026-12-22: the same two lines beside Quick capture at 1024.
+    phone = phone[phone.index("@container first-steps (max-width: 599.98px)") :]
     assert "grid-area: title" in phone and "grid-area: count" in phone and "grid-area: bar" in phone
 
 
@@ -223,7 +224,7 @@ def test_17_the_empty_chat_sidebar_is_the_empty_state_recipe():
     body = js[helper : js.index("\n}\n", helper)]
     for part in ('icon.className = "empty-icon"', 'setLabel(icon, "ph:chats")', 'title.className = "empty-title"', 'start.dataset.emptyAction = "new-chat"', '"ph:plus New chat"'):
         assert part in body, part
-    assert 'action === "new-chat"' in frontend_text("navigation.js")
+    assert '"new-chat": () => {' in frontend_text("navigation.js")
 
 
 def test_18_an_empty_state_does_not_repeat_the_dock_button_above_it():

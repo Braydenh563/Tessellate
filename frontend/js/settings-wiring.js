@@ -321,7 +321,7 @@ function lockFailed(error) {
   const tick = () => {
     const left = Math.ceil((end - Date.now()) / 1000);
     if (left > 0) {
-      submit.textContent = `${submit.dataset.label} in ${left}`;
+      submit.textContent = `${submit.dataset.label} in ${left} s`;
       submit._waitTimer = setTimeout(tick, 1000);
       return;
     }
@@ -493,11 +493,13 @@ $("lock-password-confirm").addEventListener("keydown", (e) => {
 });
 $("lock-password").addEventListener("keydown", (e) => {
   if (e.key === "Enter") submitLockForm();
-  if (e.key === "Escape" && lockPrompt) {
-    e.preventDefault();
-    e.stopPropagation();
-    settleLockPrompt(false);
-  }
+});
+//: On the whole card, not the field: Escape from Cancel or the button did nothing (audit 1222).
+$("lock-overlay").addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !lockPrompt) return;
+  e.preventDefault();
+  e.stopPropagation();
+  settleLockPrompt(false);
 });
 $("lock-cancel").addEventListener("click", () => settleLockPrompt(false));
 //: "Forgot your password?" (INBOX 663): the card is account-recovery.js's.
@@ -555,8 +557,8 @@ onSurface("notes", () => {
 //: truth about being locked, and a second source of truth is how a boundary
 //: like this drifts back open.
 function notebookLocked() {
-  const overlay = $("lock-overlay");
-  return Boolean(overlay) && !overlay.classList.contains("hidden");
+  //: The first run's welcome holds the keys as well: "m" then "n" left it for Notes with the card still up.
+  return ["lock-overlay", "onboarding-overlay"].some((id) => $(id)?.classList.contains("hidden") === false);
 }
 
 //: Item 9: a key within 1.5 s of typing in an editor is not a command. The
@@ -591,6 +593,13 @@ typingBurst.skips = (id, e) => {
   return false;
 };
 
+//: **Caps Lock never changes a chord** (L-documents-3254): under it a shifted letter comes in lower case, and the
+//: editor took Ctrl+Shift+A for Ctrl+A. Ahead of every other listener, a chord's letter gets the case Shift says.
+window.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^[a-z]$/i.test(e.key)) return;
+  Object.defineProperty(e, "key", { value: e.shiftKey ? e.key.toUpperCase() : e.key.toLowerCase() });
+}, true);
+
 //: **Ctrl+R and F5 reload in the desktop window** (owner, 2026-12-22: "no ctrl r to refresh??"). pywebview turns the web
 //: view's own keys off, so nothing answered them; a browser still does it itself. On `window`, after every `document`
 //: listener, so a board's Turn 90 degrees, the debugger and a rebound chord keep the key; `beforeunload` guards unsaved work.
@@ -607,7 +616,7 @@ document.addEventListener("keydown", (e) => {
   // untouched (this returns before dispatch), so the password field still works.
   if (notebookLocked()) return;
   // Rebinding swallows everything while it's listening.
-  if (captureShortcutKey(e)) {
+  if (rebindTook(e)) {
     e.preventDefault();
     return;
   }
@@ -659,6 +668,8 @@ document.addEventListener("keydown", (e) => {
     $("notif-btn").setAttribute("aria-expanded", "false");
     return;
   }
+  //: A dialog opened from an overlay takes its own Escape: the recovery key's also ended the welcome behind it.
+  if (e.key === "Escape" && document.querySelector("dialog:modal")) return;
   if (e.key === "Escape" && $("onboarding-overlay")?.classList.contains("hidden") === false) {
     closeOnboarding();
     return;
@@ -688,12 +699,9 @@ document.addEventListener("keydown", (e) => {
     closeImprove();
     return;
   }
-  if (e.key === "Escape" && !$("connections-overlay").classList.contains("hidden")) {
-    $("connections-overlay").classList.add("hidden");
-    return;
-  }
-  if (e.key === "Escape" && !$("history-overlay").classList.contains("hidden")) {
-    $("history-overlay").classList.add("hidden");
+  const plain = e.key === "Escape" && document.querySelector("#connections-overlay:not(.hidden), #history-overlay:not(.hidden)");
+  if (plain) {
+    plain.classList.add("hidden");
     return;
   }
   if (e.key === "Escape" && !$("shortcuts-overlay").classList.contains("hidden")) {
@@ -1012,7 +1020,8 @@ function loadShortcuts() {
   }
   const merged = {};
   for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
-    merged[id] = { ...def, keys: saved[id] || def.keys };
+    //: "" is a shortcut whose keys were removed, so `??`: an empty one is kept, not put back to the default.
+    merged[id] = { ...def, keys: typeof saved?.[id] === "string" ? saved[id] : def.keys };
   }
   return merged;
 }
@@ -1030,27 +1039,65 @@ SHORTCUT_SOURCE.table = () => shortcuts;
 //: paints itself (the status bar's) call `shortcutTitle` at the paint, and
 //: `tests/test_shortcut_hints.py` fails for an action with a button that does
 //: neither, and for a chord written next to a `data-shortcut`.
-const SHORTCUT_TITLE_CHORD = /\s*\([^()]*(?:Ctrl|Alt|Shift|⌘|⌥|⇧)[^()]*\)\s*$/;
-
 function stampShortcutTitles(root = document) {
   for (const button of root.querySelectorAll("[data-shortcut]")) {
-    const combo = shortcuts[button.dataset.shortcut]?.keys;
-    if (!combo) continue;
-    const base = (button.title || "").replace(SHORTCUT_TITLE_CHORD, "") || button.getAttribute("aria-label") || button.textContent.trim();
-    button.title = shortcutTitle(base, button.dataset.shortcut);
-    button.setAttribute("aria-keyshortcuts", combo.replace(/\bCtrl\b/g, SHORTCUT_MAC ? "Meta" : "Control"));
+    const action = button.dataset.shortcut;
+    if (!shortcuts[action] || button.closest(".shortcut-list")) continue;
+    //: The last stamp comes off first, whatever the key was ("(F2)" has no modifier to know it by), and so does today's
+    //: chord where a script wrote the title through `shortcutTitle` itself (the theme button, Other devices).
+    const title = button.title || "";
+    const was = [button.chordEnd, shortcutTitle("", action)].find((end) => end && title.endsWith(end)) || "";
+    const base = title.slice(0, title.length - was.length) || button.getAttribute("aria-label") || button.textContent.trim();
+    button.title = shortcutTitle(base, action);
+    button.chordEnd = button.title.slice(base.length);
+    const combo = shortcuts[action].keys;
+    if (combo) button.setAttribute("aria-keyshortcuts", combo.replace(/\bCtrl\b/g, SHORTCUT_MAC ? "Meta" : "Control"));
+    else button.removeAttribute("aria-keyshortcuts");
+  }
+  paintKeys(root);
+}
+
+//: **Keys said in words** read the binding (the owner, 2026-12-22: no key written by hand). `<kbd data-keys="palette"></kbd>`
+//: in help, and the `button.setting-keys` chip beside a setting a shortcut changes, are empty in the markup and filled
+//: here; one with no keys is hidden, so the sentence round it must read without it, and words that only make sense with
+//: the keys go in a `<span data-keys-clause="palette">` that hides with them. `tests/test_shortcut_words.py` holds the rule.
+function paintKeys(root = document) {
+  for (const el of root.querySelectorAll("[data-keys-clause]")) el.hidden = !shortcutHint(el.dataset.keysClause);
+  //: These two alone: a help topic's `data-keys` is its keywords (settings-find.js).
+  for (const el of root.querySelectorAll("kbd[data-keys], .setting-keys")) {
+    const hint = shortcutHint(el.dataset.keys);
+    el.textContent = hint;
+    el.hidden = !hint;
+    if (!el.matches(".setting-keys")) continue;
+    el.title = `Change the shortcut for: ${shortcuts[el.dataset.keys].label}, now ${hint}`;
+    el.setAttribute("aria-label", el.title);
   }
 }
 
-//: Titles that name a *fixed* chord (Bold, Italic, the board's own keys), not
+//: The chip goes to its own row in the Shortcuts list (`openShortcutRow`, shortcut-fixed.js).
+document.addEventListener("click", (event) => {
+  const chip = event.target.closest?.(".setting-keys[data-keys]");
+  if (!chip) return;
+  event.preventDefault();
+  openShortcutRow(chip.dataset.keys);
+});
+
+//: Words that name a *fixed* chord (Bold, Italic, the board's own keys), not
 //: one from the table, are written "Ctrl+B" in the markup; on a Mac they read
-//: with the Command symbol. The static ones only: a title a script sets later
-//: is written through `shortcutTitle` or `chordLabel` where it is set.
+//: with the Command symbol, in a title, a help sentence and a menu's key. The static
+//: ones only (this runs on markup, before any note is drawn): words a script sets
+//: later are written through `shortcutTitle` or `chordLabel` where they are set.
 function localizeStaticChords(root = document) {
   if (!SHORTCUT_MAC) return;
-  const chord = /\b(?:(?:Ctrl|Alt|Shift)\+)+[^\s)(,;]+/g;
-  for (const el of root.querySelectorAll('[title*="Ctrl+"], [title*="Alt+"], [title*="Shift+"]')) {
-    el.title = el.title.replace(chord, (match) => chordLabel(match));
+  const mac = (text) => text.replace(/\b(?:(?:Ctrl|Alt|Shift)\+)+[^\s)(,;:.]+/g, (match) => chordLabel(match));
+  for (const name of ["title", "aria-label", "aria-description", "placeholder"]) {
+    for (const el of root.querySelectorAll(`[${name}*="Ctrl+"], [${name}*="Alt+"], [${name}*="Shift+"]`)) el.setAttribute(name, mac(el.getAttribute(name)));
+  }
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const text = texts.currentNode;
+    if (text.parentNode.localName === "kbd") text.data = SHORTCUT_MAC_SYMBOLS[text.data] || mac(text.data);
+    else if (text.data.includes("+") && !/^(script|style|template)$/.test(text.parentNode.localName)) text.data = mac(text.data);
   }
 }
 
@@ -1058,8 +1105,6 @@ function localizeStaticChords(root = document) {
 //: paint their own, are redone from the new table.
 function restampShortcutHints() {
   stampShortcutTitles();
-  const dashKeys = document.querySelector(".dash-find-keys");
-  if (dashKeys) dashKeys.textContent = shortcutHint("findAnything");
   renderStatusBar();
   renderUndoBar();
   paintTabHistory();
@@ -1198,41 +1243,8 @@ function matchesShortcut(event, combo) {
 
 
 let capturingShortcut = null; // the id being rebound, or null
+const rebindTook = (event) => capturingShortcut && captureShortcutKey(event);
 
-// While rebinding, this handler runs before everything else and swallows the
-// keypress: otherwise pressing Ctrl+K to rebind it would also open the
-// palette you're trying to move.
-function captureShortcutKey(event) {
-  if (!capturingShortcut) return false;
-  //: Only while the row being changed holds the focus: Settings closed mid-change took the next letter typed anywhere.
-  const left = event.target?.closest?.(".shortcut-key")?.closest("[data-shortcut]")?.dataset.shortcut !== capturingShortcut;
-  if (left || event.key === "Escape") {
-    capturingShortcut = null;
-    setShortcutStatus("");
-    renderShortcutList();
-    return !left;
-  }
-  const combo = comboFromEvent(event);
-  if (!combo) return true; // still holding modifiers
-
-  const clash = Object.entries(shortcuts).find(
-    ([otherId, def]) => otherId !== capturingShortcut && def.keys === combo
-  );
-  if (clash) {
-    // Refuse rather than silently stealing it, two actions on one key means
-    // one of them quietly stops working.
-    setShortcutStatusError(true);
-    setShortcutStatus(`${combo} is already used for "${clash[1].label}".`);
-    return true;
-  }
-  shortcuts[capturingShortcut].keys = combo;
-  saveShortcutOverrides();
-  capturingShortcut = null;
-  setShortcutStatusError(false);
-  setShortcutStatus(`Set to ${combo}.`);
-  renderShortcutList();
-  return true;
-}
 
 function closeShortcuts() {
   // Stop listening for a rebind. Without this, closing the dialog mid-capture
@@ -1428,7 +1440,8 @@ function renderEntryAttachmentChips(boxId = "entry-content", hostId = "entry-att
     return;
   }
   const pattern = /!?\[([^\]]{0,200})\]\(((?:\/media\/|\/files\/|staged:)[^)\s]{1,500})\)/g;
-  const matches = [...textarea.value.matchAll(pattern)];
+  //: A staged picture whose bytes are not back yet after a reload has nothing to draw (held-files.js redraws then).
+  const matches = [...textarea.value.matchAll(pattern)].filter(([, , url]) => !url.startsWith(STAGED_URL_PREFIX) || stagedImageByUrl(url));
   const staged = textarea.id === "entry-content" ? captureStagedFiles : [];
   const sig = matches.map(([markdown, , url]) => `${markdown}\u0000${stagedImageByUrl(url) ? 1 : 0}`)
     .concat(staged.map((file) => `${file.name}\u0000${file.size}`)).join("\u0001");
@@ -1450,6 +1463,7 @@ function renderEntryAttachmentChips(boxId = "entry-content", hostId = "entry-att
 //: waiting for Save changes: they are drawn in the same row now.
 function renderCaptureFiles() {
   renderEntryAttachmentChips();
+  heldFilesKeep("capture", [...captureStagedImages, ...captureStagedFiles.map((file) => ({ file }))]); // through a reload (held-files.js)
   //: The clear button counts staged files as something to clear (field-clear.js).
   if (typeof fieldClearSyncAll === "function") fieldClearSyncAll();
 }
@@ -1550,50 +1564,22 @@ onSurface("notes", () => {
   });
 });
 
-//: A staged picture's bytes live in this tab and nowhere else, so a restored
-//: draft cannot show one, the Blob went with the page that made it. Left in,
-//: the note would carry `![x](staged:img-…)` forever: a dead link that Save
-//: would happily write to disk, since the rewrite only knows about images
-//: staged in *this* session.
-//:
-//: Removed rather than kept-and-warned, because there is nothing the reader
-//: can do about it and nothing to recover, the picture was never uploaded.
-//: The line below says so once, so a vanished screenshot is explained rather
-//: than mysterious.
-const STAGED_IN_DRAFT = /!\[[^\]\n]{0,200}\]\(staged:[^)\n]{1,120}\)\n?/g;
-
-// Restore an unsaved draft on load.
+// Restore an unsaved draft on load. A picture in it is an address (`staged:<key>`) whose bytes held-files.js puts
+// back; one that cannot be is taken out of the words there, and named, so no note is ever saved with a dead address.
 onSurface("notes", () => {
     const stored = prefs.get("captureDraft", null);
     if (!stored) return;
-    const draft = stored.replace(STAGED_IN_DRAFT, "");
-    const lostImages = draft !== stored;
-    //: A draft that is only blank lines (older builds saved those, and removing
-    //: a staged image can leave nothing else) restores as nothing, so the
-    //: box stays empty and its placeholder shows.
-    if (!draft.trim()) {
-      prefs.remove("captureDraft");
-      if (lostImages) toast("Your restored draft only held images that were never uploaded, so it was cleared.");
-      return;
-    }
+    //: A draft that is only blank lines (older builds saved those) restores as nothing, so the box stays empty and
+    //: its placeholder shows.
+    if (!stored.trim()) return prefs.remove("captureDraft");
     const box = $("entry-content");
-    box.value = draft;
+    box.value = stored;
     autoGrow(box); // a long restored draft shouldn't arrive in a one-line box
-    $("entry-count").textContent = captureCountText(draft);
+    $("entry-count").textContent = captureCountText(stored);
     renderEntryAttachmentChips();
     const status = $("save-status");
     if (status) status.textContent = "Restored your unsaved draft.";
-    //: A toast rather than the status line for the images, because this runs at
-    //: module load, before the lock screen is even answered, and every status
-    //: line written here is overwritten by the boot sequence that follows.
-    //: Measured: the line came back empty in a driven browser. `toast` queues
-    //: and shows once the app is up, which is when there is somebody to read it.
-    if (lostImages) {
-      toast(
-        "Your restored draft mentioned images that were never uploaded, they " +
-          "could not come back, so those lines were removed.",
-      );
-    }
+    if (stored.includes(`](${STAGED_URL_PREFIX}`)) ensureModule("heldFiles");
 });
 
 //: The title and the tags are the draft too (INBOX 434): measured, a reload
@@ -1735,6 +1721,7 @@ document.addEventListener("dragleave", (e) => {
 //: image pasted into Capture and a file dropped on it both vanished. The
 //: listeners run in the capture phase, ahead of the editor's own handling.
 function fileDropBox(el) {
+  if (el?.closest?.(".capture-card")) return null; // the card stages its own (capture-stage.js); taken here they went to the Library unsaved
   if (el?.tagName === "TEXTAREA") return el;
   //: The document editor is neither a textarea nor a note surface; documents-embeds.js
   //: answers for it (`docFileDropBox`, docdog-1026).
@@ -1762,15 +1749,8 @@ document.addEventListener("drop", async (e) => {
   }
 
   if (box.id === "command-palette-input") return agentStageFiles(Array.from(e.dataTransfer.files));
-  if (box.id === "chat-input") {
-    const files = Array.from(e.dataTransfer.files);
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length) await attachImageFiles(images);
-    if (images.length < files.length) {
-      toast("Only images can be attached to a chat message right now.", "info");
-    }
-    return;
-  }
+  //: A picture or a file, as the paperclip takes them: a PDF was turned away here and taken there.
+  if (box.id === "chat-input") return attachChatFiles(e.dataTransfer.files);
 
   const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/") || f.type.startsWith("application/") || f.type.startsWith("text/") || f.type.startsWith("video/") || f.type.startsWith("audio/"));
   if (!files.length) return;
@@ -1800,14 +1780,7 @@ document.addEventListener("paste", async (e) => {
 
   if (box.id === "command-palette-input") return agentStageFiles(files);
 
-  if (box.id === "chat-input") {
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length) await attachImageFiles(images);
-    if (images.length < files.length) {
-      toast("Only images can be attached to a chat message right now.", "info");
-    }
-    return;
-  }
+  if (box.id === "chat-input") return attachChatFiles(files);
 
   await handleFileUpload(box, files);
 }, true);

@@ -70,8 +70,8 @@ def test_the_popover_takes_a_host_so_a_textarea_can_use_it():
 
 
 def test_it_rides_the_quick_note_bundle():
-    app = (JS / "app.js").read_text(encoding="utf-8")
-    assert '"/js/composer-lint.js"' in app
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert '"/js/composer-lint.js"' in entries
     from tests._app_js import LAZY_PIECES
     assert "composer-lint.js" in LAZY_PIECES
 

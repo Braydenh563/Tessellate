@@ -70,9 +70,9 @@ MOTION.query.addEventListener?.("change", () => {
 (function () {
   const _r = document.documentElement;
   //: Opened by the desktop loading window (`_handoff_url`, __main__.py): that
-  //: window already showed the progress, so the app's own boot splash shows
-  //: only the lock screen's ground instead of flashing a second, different
-  //: loading screen before the lock screen (owner, 2026-12-13).
+  //: window already showed the progress, so the app's own boot splash holds
+  //: the same picture with its bar full (owner, 2026-12-13: a second loading
+  //: screen "blinks a different aesthetic for a split second").
   if (/[?&]from=loading(?:&|$)/.test(location.search)) {
     _r.dataset.boot = "handoff";
     const url = new URL(location.href);
@@ -123,6 +123,8 @@ MOTION.query.addEventListener?.("change", () => {
   if (palette && palette !== "default") _r.dataset.palette = palette;
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
+  //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.
+  _r.style.setProperty("--opening-hue", pref("opening-hue", ""));
   if (localStorage.getItem("contrast") === "on") _r.dataset.contrast = "on";
 
   _r.dataset.fontsize = pref("fontsize", "normal");

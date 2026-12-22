@@ -38,6 +38,9 @@
     lanWatchState.version = state.version;
     lanPaintIcon(lanLookFromWatch(state));
     lanNoticeSwitchedOff(state.switched_off);
+    //: Answered in Settings, or gone: its question is over.
+    const waiting = new Set((state.pending || []).map((device) => device.id));
+    for (const id of lanWatchState.seen) if (!waiting.has(id)) toast.over(`lan-device:${id}`);
     if (changed) lanRefreshOpenPanel();
     if (!state.serving) {
       lanWatchState.heldKey = "";
@@ -87,6 +90,7 @@
     const title = `${device.name} at ${device.address} wants to open this notebook`;
     toastAction(title, "Allow", () => lanAnswerDevice(device, "allow"), {
       sticky: true,
+      about: `lan-device:${device.id}`,
       record: false,
       also: { label: "Deny", run: () => lanAnswerDevice(device, "deny") },
     });
@@ -131,11 +135,13 @@
   //: on and unused switches itself off (lanlive.switch_off_if_unused), and the
   //: person learns it here once, in a toast and the bell, until they say OK.
   function lanNoticeSwitchedOff(date) {
+    if (!date) toast.over("lan-off");
     if (!date || lanWatchState.offKey === date) return;
     lanWatchState.offKey = date;
     const title = `Other devices were turned off on ${date}`;
     toastAction(title, "Review", () => lanOpenPanel(), {
       sticky: true,
+      about: "lan-off",
       record: false,
       also: { label: "OK", run: () => lanDismissSwitchedOff() },
     });

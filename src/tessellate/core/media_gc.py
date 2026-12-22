@@ -25,7 +25,7 @@ import json
 from sqlalchemy import Text, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
-from tessellate.core import reading_bin
+from tessellate.core import file_drop, reading_bin
 from tessellate.core.database import (
     BoardLibraryItem,
     Conversation,
@@ -310,7 +310,7 @@ def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool
     for upload in orphans:
         candidate = (media_dir / upload.filename).resolve()
         if candidate.is_relative_to(media_dir):
-            candidate.unlink(missing_ok=True)
+            file_drop.after_commit(session, candidate)
         session.delete(upload)
     reading_bin.forget_page_reads(session, "upload", [u["id"] for u in deleted])
     session.commit()
