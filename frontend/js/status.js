@@ -231,8 +231,8 @@ function renderNotifMuteToggle() {
   const button = $("notif-mute-toggle");
   if (!button) return;
   const muted = notificationsMuted();
-  setLabel(button, muted ? "ph:bell-slash" : "ph:bell");
-  // button.textContent = muted ? "Bell Unmute" : "bell slash Mute";
+  //: Always the crossed bell, lit while on: an open bell here was the panel's own icon twice.
+  setLabel(button, "ph:bell-slash");
   button.title = muted
     ? "Stop muting notifications"
     : "Mute notifications except reminders";

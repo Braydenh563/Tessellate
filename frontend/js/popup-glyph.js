@@ -48,7 +48,9 @@ function popupGlyphFor(title) {
 
 function popupGlyphHead(head) {
   const title = head.querySelector(".dialog-head-title");
-  if (!title || head.querySelector(".pop-glyph")) return;
+  //: A menu's sheet is its rows, each with an icon of its own; its title names
+  //: the thing acted on, and a glyph guessed from a note's name meant nothing.
+  if (!title || head.querySelector(".pop-glyph") || head.closest('[data-sheet="action-menu"]')) return;
   const own = title.querySelector(":scope > .ph");
   if (own) {
     own.classList.remove("ph-lead");

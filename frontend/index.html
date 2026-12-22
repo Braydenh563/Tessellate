@@ -238,17 +238,16 @@
                sits here rather than in Settings because this *is* the
                somewhere else: the control belongs beside the place the
                notices go. -->
-          <!-- One row: the activity picker, then the two list actions as
-               icon buttons. It was three stacked rows (label + picker, Mark
-               all read, Clear all) under a sentence of prose, reported as
-               needing "redesigning and restructuring". The sentence now
-               lives in the mute button's tooltip, which is where "why is
-               nothing arriving while the app is closed" gets asked. -->
+          <!-- One row: the activity picker, then the two list actions in
+               words at the right edge (a double tick and a bin said neither).
+               On a phone the pair takes a second line. "Why is nothing
+               arriving while the app is closed" is in the mute button's
+               description. -->
           <div class="notif-tools">
             <label class="notif-tools-label" for="notif-activity-mode">AI activity</label>
             <select id="notif-activity-mode" class="ghost small notif-activity-mode"
               title="Where Atlas's own activity is announced">
-              <option value="toasts">Pop-ups + panel</option>
+              <option value="toasts">Pop-ups</option>
               <option value="centre">Panel only</option>
             </select>
             <!-- Asked for directly: "also allow marking notifications as unread
@@ -257,10 +256,12 @@
                  unread needs one gesture that puts the whole list back to
                  read. It also clears the per-row overrides, "all read" means
                  the same thing whichever way a row became unread. -->
-            <button id="notif-mark-all-read" class="ghost small icon-only" type="button"
-              title="Mark all as read" aria-label="Mark all as read"><i class="ph ph-checks" aria-hidden="true"></i></button>
-            <button id="notif-clear" class="ghost small icon-only notif-clear" type="button"
-              title="Clear all notifications" aria-label="Clear all notifications"><i class="ph ph-trash" aria-hidden="true"></i></button>
+            <span class="notif-tools-acts">
+              <button id="notif-mark-all-read" class="ghost small quiet" type="button"
+                title="Mark all as read">Read all</button>
+              <button id="notif-clear" class="ghost small quiet" type="button"
+                title="Clear all notifications">Clear all</button>
+            </span>
           </div>
         </div>
       </span>
@@ -2278,9 +2279,12 @@
     <div class="card" id="palette-card">
       <!-- A close x for a hand that does not know Escape (INBOX 1603); no minimise. -->
       <div class="palette-head">
-        <input id="palette-input" type="text" placeholder="Run a command or go to a place"
+        <div class="search-field">
+        <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+        <input id="palette-input" type="text" class="search-field-input" placeholder="Run a command or go to a place"
           autocomplete="off" aria-label="Command or place" aria-controls="palette-list"
           role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-autocomplete="list">
+        </div>
         <button type="button" id="palette-close" class="icon-only ghost small dialog-head-btn"
           title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>

@@ -1387,10 +1387,11 @@ body.graph-fullscreen-on .sidebar-panel {
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
-#palette-input {
+.palette-head > .search-field {
   flex: 1;
   min-width: 0;
-  margin: 0;
+}
+#palette-input {
   font-size: var(--text-body);
 }
 /* A rich picker (rich-picker.js, DESIGN.md's recipe index): the list and,

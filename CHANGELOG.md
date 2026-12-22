@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notifications: Read all and Clear all are words at the panel's foot instead of two bare icons, a row's toggle shows what it does, and the silence bell lights up instead of changing shape.
+- Find on this page: on a phone the bar spans the screen under the header, and its arrows and close are 44px.
+- Command palette: its field has the magnifier every other search field has.
+- Agent popup: each group's heading sits on its own suggestions, and on a phone Close is at the right edge like every sheet's.
+- Tray: Clear all appears only when the tray holds something. A menu opened as a phone sheet no longer guesses an icon for its title.
 - Tools and features: its parts are listed down the side with how many things each holds, pressing one shows that part alone, and rows sit in two columns where there is room.
 - Keyboard shortcuts: grouped by what they are for, words first and keys lined up at the right, and rows stay on one line on a phone.
 - Menus: rows sit closer so groups read as groups, submenu arrows line up at the right edge, and Copy and arrange no longer sits against Move to bin.

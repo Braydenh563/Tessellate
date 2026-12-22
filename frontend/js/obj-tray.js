@@ -124,9 +124,8 @@
     //: Its head (`popoverHead`) is in the lazy status-panels.js, loaded at wiring.
     if (typeof popoverHead !== "function") return;
     const rows = objTray.map(objTrayRow);
-    const clear = smallButton("Clear all", "Take everything out of the tray", objTrayClear);
-    clear.disabled = !rows.length;
-    const head = popoverHead("Tray", [clear], holder.id === "obj-tray" ? holder : null);
+    const clear = rows.length ? [smallButton("Clear all", "Take everything out of the tray", objTrayClear)] : [];
+    const head = popoverHead("Tray", clear, holder.id === "obj-tray" ? holder : null);
     const body = document.createElement(rows.length ? "ul" : "p");
     body.className = rows.length ? "obj-tray-list" : "obj-tray-empty muted";
     if (rows.length) body.append(...rows);

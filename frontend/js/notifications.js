@@ -305,10 +305,12 @@
       const readToggle = document.createElement("button");
       readToggle.type = "button";
       readToggle.className = "ghost small icon-only notif-read-toggle";
-      readToggle.setAttribute("aria-pressed", String(unread));
       readToggle.title = unread ? "Mark as read" : "Mark as unread";
       readToggle.setAttribute("aria-label", readToggle.title);
-      setLabel(readToggle, unread ? "ph:circle" : "ph:check-circle");
+      //: What the press does, not what the row is (the dot and the weight say that):
+      //: a hollow circle beside the dot was a second, unexplained "unread", and a
+      //: ticked one read as the row's own "done" icon.
+      setLabel(readToggle, unread ? "ph:check" : "ph:envelope-simple");
       readToggle.addEventListener("click", (event) => {
         event.stopPropagation();
         // Reported: "the individual mark as complete buttons don't work". A
