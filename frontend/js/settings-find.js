@@ -336,9 +336,22 @@
     return item;
   }
 
+  //: The settings the typed words match, one line each with its section and group: made at
+  //: the first search, so no boot parses it.
+  function settingResultsList() {
+    const made = $("settings-results");
+    if (made) return made;
+    const list = document.createElement("ul");
+    list.id = "settings-results";
+    list.className = "settings-results hidden";
+    list.setAttribute("aria-label", "Matching settings");
+    list.addEventListener("keydown", (event) => settingResultsKey(event) && event.preventDefault());
+    $("settings-search-count").after(list);
+    return list;
+  }
+
   function renderSettingResults(query) {
-    const list = $("settings-results");
-    if (!list) return 0;
+    const list = settingResultsList();
     list.replaceChildren();
     const found = query.trim().length >= 2 ? findSettings(query) : [];
     //: filterSettings opens the first one's pane from this list rather than searching again.

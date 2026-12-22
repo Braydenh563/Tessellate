@@ -111,10 +111,14 @@ def test_a_worked_out_row_takes_a_verdict_and_gives_it_back(ai_client, fake_olla
     row = next(r for r in ai_client.get("/learned").json()["items"] if r["kind"] == "claim" and r["entry_id"] == note)
     done = ai_client.post(f"/learned/{row['id']}/verdict", json={"verdict": "wrong"})
     assert done.status_code == 201, done.text
-    assert row["id"] not in [r["id"] for r in ai_client.get("/learned").json()["items"]]
-    assert ai_client.delete(f"/learned/{done.json()['id']}").status_code == 204
-    assert ai_client.post(f"/learned/{row['id']}/restore").status_code == 200
-    assert row["id"] in [r["id"] for r in ai_client.get("/learned").json()["items"]]
+    gone = ai_client.get("/learned").json()["items"]
+    assert row["id"] not in [r["id"] for r in gone]
+    dropped = ai_client.delete(f"/learned/{done.json()['id']}")
+    assert dropped.status_code == 204
+    restored = ai_client.post(f"/learned/{row['id']}/restore")
+    assert restored.status_code == 200
+    back = ai_client.get("/learned").json()["items"]
+    assert row["id"] in [r["id"] for r in back]
 
 
 def _node(script: str):
@@ -142,20 +146,25 @@ def test_an_error_on_a_phone_is_moved_never_hidden():
       contains: (n) => s.has(n), toggle: (n, on) => (on ? s.add(n) : s.delete(n)) }; };
     const rect = (x, y, w, h) => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h });
     const out = {};
-    for (const [name, wide, kind] of [["phoneError", 390, "error"], ["phonePlain", 390, "info"], ["deskError", 1440, "error"]]) {
+    for (const [name, wide, kind] of [["phone", 390, "error"], ["desk", 1440, "error"]]) {
       globalThis.innerWidth = wide; globalThis.innerHeight = 844;
-      const box = { id: "toast-box", children: [{ className: `toast ${kind}`, classList: list("toast", kind), getBoundingClientRect: () => rect(8, 700, 370, 110) }], classList: list(),
+      const box = { id: "toast-box", children: [{ className: `toast ${kind}`, classList: list("toast", kind), getBoundingClientRect: () => (box.classList.contains("is-yielding") ? rect(8, 12, 370, 110) : rect(8, 700, 370, 110)) }], classList: list(),
         contains: () => false, offsetHeight: 110, getBoundingClientRect: () => rect(8, 700, 370, 110) };
       globalThis.$ = (id) => (id === "toast-box" ? box : null);
       const target = { closest: () => null, matches: () => false, getBoundingClientRect: () => rect(330, 720, 24, 24) };
       globalThis.document = { body: {}, activeElement: target, querySelectorAll: () => [], querySelector: () => null };
       toastYield(target);
+      toastYield(target); //: a second focus: still read at the top, not dropped back onto the control
       out[name] = [...box.classList.s];
     }
     console.log(JSON.stringify(out));
     """
     said = _node(body + run)
-    assert said == {"phoneError": ["is-above"], "phonePlain": ["is-yielding"], "deskError": ["is-yielding"]}
+    assert said == {"phone": ["is-yielding"], "desk": ["is-yielding"]}
+    css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    touch = css[css.index("#toast-box.is-yielding:has(> .error) {"):]
+    assert "top: calc(" in touch[:200]
+    assert re.search(r"is-yielding:has\(> \.error\) > \.toast\.toast \{\s*opacity: 1;", touch)
 
 
 def test_a_phone_has_the_row_menus_sheet_before_the_server_can_go():
@@ -194,3 +203,20 @@ def test_a_kept_row_is_good_for_one_clock_only():
     setup = 'const windowRows = {}; let choice = "auto"; const clockOptions = { choice: () => choice }; const document = { activeElement: null };\n'
     assert _node(setup + body + run) == [True, False]
     assert 'if (key === "time_format") refreshActiveTab();' in _js("settings-panes.js")
+
+
+def test_packages_that_cannot_be_read_say_so_with_try_again():
+    """Two empty boxes under Bundles and Each package read as "nothing here"."""
+    body = _function((ROOT / "frontend" / "js" / "settings-packages.js").read_text(encoding="utf-8"), "packagesFailed")
+    assert 'surfaceFailed(failed, "the packages", renderExtras)' in body
+
+
+def test_a_mark_on_a_one_line_switch_sits_beside_its_name():
+    """"On this device" went under Simple mode's name, at the end of the words, when the switch had no small line."""
+    body = _function((ROOT / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8"), "settingMarkHost")
+    assert "if (words) return { host: settingNameLine(words), before: null };" in body
+
+
+def test_the_search_results_are_made_at_the_first_search_not_at_boot():
+    assert 'id="settings-results"' not in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'list.id = "settings-results"' in (ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8")

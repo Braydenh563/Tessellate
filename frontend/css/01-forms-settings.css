@@ -3155,6 +3155,15 @@ body.notebook-locked #toast-box {
   #toast-box.is-yielding > .toast.toast {
     opacity: 0;
   }
+  /* Never an error (L-ui-modernisation-2931): it goes to the top, where the focus is not. */
+  #toast-box.is-yielding:has(> .error) {
+    top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+    bottom: auto;
+  }
+  #toast-box.is-yielding:has(> .error) > .toast.toast {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 /* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
 #toast-box.is-yielding.is-peek > .toast.toast {

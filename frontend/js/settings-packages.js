@@ -33,6 +33,15 @@
     packagesUi.poll = setTimeout(renderExtras, 1500);
   }
 
+  //: Two empty boxes read as "nothing here". Rows already drawn stay.
+  function packagesFailed() {
+    if (packagesUi.body) return;
+    const failed = document.createElement("li");
+    failed.className = "empty-state";
+    $("extras-bundles").replaceChildren(failed);
+    surfaceFailed(failed, "the packages", renderExtras);
+  }
+
   async function renderExtras() {
     const list = $("extras-list");
     if (!list) return;
@@ -44,7 +53,7 @@
     showSkeletons(list, packagesUi.body?.extras.length || 12, "li");
     const body = await apiJson("/extras", { silent: true }).catch(() => null);
     clearSkeletons(list);
-    if (!body) return;
+    if (!body) return packagesFailed();
     packagesUi.body = body;
     const bulk = body.bulk || { items: [], running: false };
     if (bulk.running) packagesUi.bulkSeen = true;

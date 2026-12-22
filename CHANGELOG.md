@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Settings, Packages says when it could not be read and offers Try again; "On this device" sits beside a one-line switch's name; an empty date field under its own label reads "Pick a date".
 - Settings, Learned from your notes: a row is one line at every width (190px a row on a phone before, about 60 to 130 now), its box is the size of a box, what it is leads the small line, and 20 are shown at a time.
 - Settings: skills, writing guides, templates and personas mark the ones that are yours, instead of "Built-in" on every other row; on a phone "On this device" stands under a setting's name and Profile's parts are two to a row.
 - Phones: with the server gone, a row's ⋯ still opens its menu, and the notice that an act was not done moves to the top of the window instead of being hidden (L-ui-modernisation-2931).

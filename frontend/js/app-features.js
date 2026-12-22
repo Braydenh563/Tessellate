@@ -68,9 +68,8 @@ function featureCatalog() {
       { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture", chord: "newNote" },
       { name: "Templates", desc: "Start a note from a prefilled shape (daily plan, project, decision, trip…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
-      // The writing room is a sub-tab of Notes and was in the palette but in no catalogue row, the
-      // shape this audit was for: a surface that shipped, got a command, and never got its line in
-      // the list of what the app can do.
+      // The writing room is a sub-tab of Notes: it was in the palette but in no row of
+      // this list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
       { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
@@ -457,8 +456,7 @@ function paletteCommands() {
     //: board at all rings the button that makes one.
     { label: "ph:map-trifold Board overview", reveal: "board-overview", about: "The whole board at once, to jump to any part of it." },
     { label: "ph:magnifying-glass Find on this board", reveal: "board-find", about: "Search the open board's cards, text and labels; Ctrl+H replaces." },
-    //: Capture is a sub-tab of Notes, and focusing its box while another
-    //: sub-tab was showing did nothing (the dashboard's own New note says so).
+    //: Capture is a sub-tab of Notes: focusing its box while another was showing did nothing.
     { label: "ph:pencil-simple New note", reveal: "notes-capture", chord: "newNote" },
     //: Every chord is in the palette or says why it cannot be (tests/test_consistency_contract.py).
     { label: "ph:calendar-check Open today's note", reveal: "todays-note", chord: "todaysNote", about: "Today's page, or a new one titled with the day." },

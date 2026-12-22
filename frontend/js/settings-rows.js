@@ -329,7 +329,7 @@
     const named = rowEl.querySelector(":scope > .setting-label > span:first-child");
     if (named) return { host: named, before: null };
     const words = rowEl.matches("label.setting-check") ? rowEl.querySelector(":scope > span") : null;
-    if (words?.querySelector(":scope > small")) return { host: settingNameLine(words), before: null };
+    if (words) return { host: settingNameLine(words), before: null };
     return { host: rowEl, before: null };
   }
 

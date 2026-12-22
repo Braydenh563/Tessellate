@@ -24,7 +24,8 @@ def signed_in(client):
 
 def _private(client, words: str) -> int:
     note = client.post("/entries", json={"content": words, "tags": ["errand"]}).json()
-    assert client.post(f"/entries/{note['id']}/privacy", json={"private": True}).json()["is_private"] is True
+    made = client.post(f"/entries/{note['id']}/privacy", json={"private": True}).json()
+    assert made["is_private"] is True
     return note["id"]
 
 

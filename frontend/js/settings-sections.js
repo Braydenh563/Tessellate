@@ -84,6 +84,7 @@
       }));
     }
     if (name === "tasks") {
+      comes(renderTasks()); // fill it in now, then poll
       comes(renderAutonomousReview());
       setPreference.read()
         .then((prefs) => {
@@ -137,7 +138,6 @@
         });
       });
     }
-    if (name === "tasks") comes(renderTasks()); // fill it in now, then poll
     if (name === "extras") comes(renderExtras());
     if (name === "searchindex") {
       //: Search suggestions are kept on this device (search-suggest.js).

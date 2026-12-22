@@ -1745,9 +1745,6 @@ $("settings-search")?.addEventListener("keydown", (e) => {
     document.querySelector("#settings-results .settings-result")?.click();
   }
 });
-$("settings-results")?.addEventListener("keydown", (e) => {
-  if (typeof settingResultsKey === "function" && settingResultsKey(e)) e.preventDefault();
-});
 // Cross-links between settings screens ("web search lives over there").
 // Delegated, so a link added to the markup later needs no wiring.
 $("settings-modal").addEventListener("click", (event) => {
