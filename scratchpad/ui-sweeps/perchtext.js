@@ -12,6 +12,9 @@ const VW = Number(process.env.VW || 1440);
 const VH = Number(process.env.VH || 900);
 const TABS = (process.env.TABS || 'notes,dashboard,chat,dashboard,library,dashboard').split(',');
 
+// A far move is one of the calm ways (companion-travel.js, INBOX 1429 and 1692), drawn with the poof's class: its own name, not a poof.
+const WAYS = ['portal', 'smoke', 'edge', 'blink', 'cloud', 'bubble', 'wind'];
+
 (async () => {
   const { browser, page } = await boot({ viewport: { width: VW, height: VH } });
   await page.evaluate((k) => { localStorage.removeItem('nm-buddy-spots'); const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, process.env.KIND || 'atlas');
@@ -41,11 +44,11 @@ const TABS = (process.env.TABS || 'notes,dashboard,chat,dashboard,library,dashbo
   });
   const rows = [];
   await page.waitForTimeout(6000);
-  rows.push({ ...(await measure()), moves: await page.evaluate(() => window.__moves.splice(0).map((m) => m.how)) });
+  rows.push({ ...(await measure()), moves: await page.evaluate((WAYS) => window.__moves.splice(0).map((m) => (m.how === 'poof' && WAYS.includes(m.route) ? m.route : m.how)), WAYS) });
   for (const tab of TABS) {
     await page.click(`#tab-btn-${tab}`);
     await page.waitForTimeout(7000);
-    rows.push({ ...(await measure()), moves: await page.evaluate(() => window.__moves.splice(0).map((m) => m.how)) });
+    rows.push({ ...(await measure()), moves: await page.evaluate((WAYS) => window.__moves.splice(0).map((m) => (m.how === 'poof' && WAYS.includes(m.route) ? m.route : m.how)), WAYS) });
   }
   console.log(JSON.stringify(rows));
   await browser.close();
