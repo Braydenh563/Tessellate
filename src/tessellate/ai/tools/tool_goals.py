@@ -45,7 +45,9 @@ def _create(session: Session, action: str, args: dict) -> dict:
     kind = action.removeprefix("make_")
     lines = [{"text": t} if isinstance(t, str) else t for t in args.get("items") or [] if isinstance(t, (str, dict))]
     made = goals.create(session, str(args.get("goal") or ""), kind, str(args.get("target_date") or ""), lines, str(args.get("term") or ""), str(args.get("repeat") or ""),
-                        str(args.get("period_start") or ""), args.get("history") if isinstance(args.get("history"), list) else None)
+                        str(args.get("period_start") or ""), args.get("history") if isinstance(args.get("history"), list) else None,
+                        #: Only `delete`'s own Undo carries it: not in the schema, so it costs no prompt.
+                        restore=args.get("restore") if isinstance(args.get("restore"), dict) else None)
     session.commit()
     return {"id": made.id, "label": f"ph:target Made the {kind} “{made.title[:50]}”", "undo": _undo(action="delete", goal=str(made.id))}
 
@@ -131,8 +133,9 @@ def _edit_goals(session: Session, args: dict) -> dict:
         if action == "delete":
             gone = goals.delete(session, goal.id)
             session.commit()
-            return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=[{"text": i["text"], "done": i["done"]} for i in gone["items"]],
-                                                                                                                                                      term=gone["term"], repeat=gone["repeat"], period_start=gone["period_start"], history=gone["history"])}
+            back = {key: gone[key] for key in ("id", "done_at", "created_at", "links")}
+            return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=gone["items"],
+                                                                                                                                      term=gone["term"], repeat=gone["repeat"], period_start=gone["period_start"], history=gone["history"], restore=back)}
         if action == "rename":
             before = goal.title
             goals.update(session, goal.id, title=str(args.get("value") or ""))

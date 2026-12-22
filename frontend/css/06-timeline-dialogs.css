@@ -823,6 +823,10 @@
   line-clamp: var(--note-preview-lines);
   overflow: hidden;
 }
+/* A chip's reach past its line reads as a longer question to the fold above. */
+.msg.user .msg-body .wiki-link::after {
+  content: none;
+}
 .entry-more {
   background: none;
   border: none;

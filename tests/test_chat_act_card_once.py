@@ -25,5 +25,6 @@ def test_a_done_acts_card_does_not_repeat_the_answer():
     assert 'if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);' in body
     # The Confirm path is the only place its sentence is drawn, so it still is.
     # 543f7352d2 (L-chat-1112) also hands it what was made, for its Open button; `said` stays false here.
-    assert "done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);" in body
+    # A card of ticked suggestions hands on the steps that ran (`card.picks`), so Redo repeats those alone.
+    assert "done(result.summary, result.undo, card.picks?.()?.map((at) => event.steps[at]) || event.steps, false, false, result.open ? null : result.made);" in body
     assert "if (card.childElementCount) holder.appendChild(card);" in body

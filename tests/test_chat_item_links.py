@@ -156,5 +156,15 @@ def test_a_contact_among_the_sources_is_counted_as_one():
     """Chat's "Sources:" line counts by kind; a kind with no row there was counted as nothing."""
     kit = (ROOT / "frontend" / "js" / "answer-kit.js").read_text(encoding="utf-8")
     panel = kit[kit.index("  function chatSourcesPanel(") :]
-    assert '{ key: "contact", icon: "ph:address-book", one: "contact", many: "contacts" }' in panel
+    assert '["contact", "address-book", "contact", "contacts"]' in panel
     assert "const counts = groups.map(" in panel
+
+
+def test_an_at_sign_before_a_linked_name_goes_into_the_link(monkeypatch):
+    """"@Ada Lovelace" in an answer is one link, and a [[@link]] already is one."""
+    from tessellate.api import chat_named_links as links
+
+    monkeypatch.setattr(links, "_candidates", lambda session, text: [("Ada Lovelace", "#/library/contacts/1", True)])
+    assert links.link_names(None, "Met @Ada Lovelace twice.") == "Met [@Ada Lovelace](#/library/contacts/1) twice."
+    assert links.link_names(None, "Met Ada Lovelace twice.") == "Met [Ada Lovelace](#/library/contacts/1) twice."
+    assert links.link_names(None, "Met [[@Ada Lovelace]] twice.") == "Met [[@Ada Lovelace]] twice."

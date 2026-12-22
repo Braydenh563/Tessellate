@@ -270,6 +270,8 @@
 
   function citationInsertionPoint(node, offset, targets) {
     let end = offset + 1;
+    //: A number is one word with its decimals and unit: "75[1]%" (audit a1).
+    if (/\d/.test(node.data[offset])) end += /^(?:[.,:]?\d)*(?:%|‰|°[CF]?)?/.exec(node.data.slice(end))[0].length;
     while (end < node.data.length && CITATION_CLOSING.test(node.data[end])) end += 1;
     //: An emoticon ends its sentence with the words (INBOX 1420: "for a bit9 :(").
     end += (/^ ?[:;=]-?[()DPp]+/.exec(node.data.slice(end)) || [""])[0].length;
@@ -627,6 +629,7 @@
       line,
       support.by_model === false
         ? "ph:info Most of this is how the app read your pictures; no model wrote any of it."
+        : !supported ? "ph:warning None of this comes from your notes. It is the model's own writing, treat it as a draft."
         : `ph:warning Only ${supported} of ${sentences} sentences here ` +
             `${supported === 1 ? "comes" : "come"} from your notes. ` +
             "The rest is the model's own writing, treat it as a draft."

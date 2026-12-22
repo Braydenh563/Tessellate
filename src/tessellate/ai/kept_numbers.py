@@ -59,6 +59,8 @@ _SYNONYM = {"bp": "blood pressure", "slept": "sleep", "sleeping": "sleep", "weig
             "running": "run", "walk": "walked", "hr": "heart rate", "temp": "temperature"}
 _NAMED = {("sleep",): "Sleep", ("weight",): "Weight"}
 RUN_WORDS = frozenset(("run", "runs"))
+#: Every way a kilometre is written; a distance is named by the first ("5 km" is 5k).
+KILOMETRES = ("k", "km", "kms", "kilometre", "kilometer", "kilometres", "kilometers")
 _ACTIVITY = frozenset("swim swam row rowed cycle cycled ride rode bike biked walk walked hike hiked ski skied".split())
 #: What besides a distance makes "1:45" a stopwatch time and not a clock.
 _TIMED = frozenset("plank parkrun lap laps marathon mile hold sit crossword sprint erg sudoku cube hang wordle".split())
@@ -192,17 +194,45 @@ def clock(seconds: float) -> str:
 # --- one note ---------------------------------------------------------------------------
 
 
-def _lines(content: str) -> Iterable[str]:
+def _lines(content: str) -> Iterable[str | None]:
+    """Each line with words in it, without its list mark; None where a fence, a task, a table or a quote breaks in."""
     fenced = False
     lines = content[:SCAN_CHARS].splitlines()
     if lines and lines[0].strip() == "---":
         end = next((i for i, line in enumerate(lines[1:], 1) if line.strip() in ("---", "...")), 0)
         lines = lines[end + 1:] if end else lines
     for line in lines:
-        if line.lstrip().startswith(("```", "~~~")):
-            fenced = not fenced
-        elif not fenced and not _SKIPPED.match(line) and any(c.isdigit() for c in line):
+        fence = line.lstrip().startswith(("```", "~~~"))
+        fenced ^= fence
+        if fence or fenced or _SKIPPED.match(line):
+            yield None
+        elif line.strip():
             yield _BULLET.sub("", line)
+
+
+def _heading(line: str) -> str:
+    """The name a line gives the dated figures under it ("## Weight:"), or "": a few words, no figure but a distance."""
+    name = line.strip().rstrip(":").strip()
+    if not name or name[-1] in ".?!" or len(name.split()) > LABEL_WORDS + 1:
+        return ""
+    spans = _spans(name)
+    if any(s.dimension != "length" for s in spans) or _days(name, None):
+        return ""
+    return name if spans or _is_name(_tokens(name)[0], "") else ""
+
+
+def _under(name: str, line: str, on: date | None) -> str:
+    """`line` with the name above it, when the line is a day and a figure and nothing else ("Tue - 82.1kg"), or ""."""
+    if not name or not any(c.isdigit() for c in line):
+        return ""
+    text = kept_numbers_words.figures_only(line)
+    phrases = _days(text, on)
+    blanked = _blank(text, phrases)
+    spans = _spans(blanked)
+    if not phrases or len(spans) != 1 or (blanked[:spans[0].start] + blanked[spans[0].end:]).strip(" :,.()-–\t"):
+        return ""
+    at = spans[0].start
+    return f"{name} {line[:at].rstrip(' :,-–')} {line[at:]}"
 
 
 def _opens(part: str) -> bool:
@@ -235,7 +265,12 @@ def names(text: str, words: Iterable[str]) -> bool:
     """Whether a note could hold a reading named by all of `words`, by their letters alone: no reading is missed,
     and a note of prose costs a search and not a parse."""
     low = text.lower()
-    return all(any(said in low for said in (w[:-1] if len(w) > 3 and w.endswith("s") else w, *_WRITTEN.get(w, ()))) for w in words)
+    return all(any(said in low for said in (w[:-1] if len(w) > 3 and w.endswith("s") else w, *_written(w))) for w in words)
+
+
+def _written(word: str) -> tuple[str, ...] | list[str]:
+    """How else a word of a name stands in a note: "5k" as "5 km" too."""
+    return (f"{word[:-1]} k",) if word[:1].isdigit() and word.endswith("k") else _WRITTEN.get(word, ())
 
 
 #: How else each word of a name is written: "blood" as "bp", "sleep" as "slept".
@@ -249,8 +284,14 @@ def name_words(text: str) -> list[str]:
     """The words of a name in one spelling, a distance kept whole: "Ran 5k" is run and 5k, "BP" blood and pressure."""
     out: list[str] = []
     for word in text.split():
-        out += [word.lower()] if word[:1].isdigit() else _tokens(word)[0]
+        out += [_in_k(word.lower())] if word[:1].isdigit() else _tokens(word)[0]
     return out
+
+
+def _in_k(word: str) -> str:
+    """ "5km" and "5kms" as "5k"; any other figure as it is."""
+    figure = word.rstrip("abcdefghijklmnopqrstuvwxyz")
+    return f"{figure}k" if word[len(figure):] in KILOMETRES else word
 
 
 @dataclass
@@ -321,7 +362,7 @@ def _smaller(unit: str) -> tuple[str, int]:
 
 def _distance(span: _Span) -> str:
     """The distance as a name: "5k", "3 miles"."""
-    if span.unit in ("k", "km", "kms", "kilometres", "kilometers"):
+    if span.unit in KILOMETRES:
         return f"{plain(span.values[0] / 1000)}k"
     name = recognise_units.UNITS[span.unit][2]
     return f"{plain(span.values[0] / recognise_units.UNITS[span.unit][1])}{'m' if name == 'metres' else ' ' + name}"
@@ -484,11 +525,18 @@ def readings_in(content: str, on: date | None = None) -> list[_Found]:
     """The readings in one note's text, in the order written, the first of each name, kind and day. `on` is the day the
     note was written: what "yesterday" and "last year" beside a figure are counted from."""
     out: dict[tuple, _Found] = {}
+    name = ""
     for line in _lines(content or ""):
-        at, text = 0, kept_numbers_words.figures_only(line)
+        headed = _under(name, line, on) if line else ""
+        if not headed:
+            name = _heading(line) if line else ""
+        read = headed or line or ""
+        at, text = 0, kept_numbers_words.figures_only(read)
         for cut in [*_SENTENCES.finditer(text), None]:
             end = cut.start() if cut else len(text)
-            for found in _in_sentence(text[at:end], line[at:end], on):
+            for found in _in_sentence(text[at:end], read[at:end], on):
+                #: The words kept are the line as written, which a click has to find in the note.
+                found = replace(found, words=" ".join(line.split())[:160]) if headed else found
                 out.setdefault((found.tokens, found.dimension, found.back), found)
             at = cut.end() if cut else end
     return list(out.values())
@@ -518,9 +566,17 @@ def _in_sentence(sentence: str, shown: str, on: date | None) -> list[_Found]:
             continue
         carried = carried_on
         back = kept_numbers_words.day_named(sentence[start:end], figure, inside, on) if inside else days
+        if found is None and inside and carried and text[end:].lstrip(" -–(")[:1].isdigit():
+            days = _day_of_name(sentence[start:end], inside, on, days)
         if found is not None and back is not None:
             out.append(replace(found, back=back, words=" ".join(shown.split())[:160]))
     return out
+
+
+def _day_of_name(part: str, inside: list[tuple[int, int, str]], on: date, days: int) -> int:
+    """"Weight 12 July - 82.4": the day stands with the name, and is the day of the figure after the dash."""
+    named = kept_numbers_words.day_named(part, (len(part), len(part)), inside, on)
+    return days if named is None else named
 
 
 def _days(sentence: str, on: date | None) -> list[tuple[int, int, str]]:

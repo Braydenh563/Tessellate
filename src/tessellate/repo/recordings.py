@@ -12,7 +12,7 @@ import json
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Recording, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Entry, Recording, like_escape
 
 
 def find(session: Session, recording_id: int) -> Recording | None:
@@ -27,8 +27,15 @@ def find_by_query(session: Session, recording_id: int) -> Recording | None:
     return session.scalar(select(Recording).where(Recording.id == recording_id).limit(1))
 
 
-def page(session: Session, needle: str, offset: int, limit: int) -> tuple[list[Recording], int]:
-    """Saved recordings newest first: one page and the whole count. `needle`
+ORDERS = {
+    "newest": (Recording.created_at.desc(), Recording.id.desc()),
+    "oldest": (Recording.created_at, Recording.id),
+    "longest": (Recording.duration_ms.desc(), Recording.created_at.desc(), Recording.id.desc()),
+}
+
+
+def page(session: Session, needle: str, offset: int, limit: int, sort: str = "newest") -> tuple[list[Recording], int]:
+    """Saved recordings in `sort`'s order (a key of `ORDERS`, or "az"): one page and the whole count. `needle`
     keeps those whose name or transcript has the words; the transcript is
     stored as JSON, so a quote in the words is an escaped quote there."""
     where = [Recording.state == "saved"]
@@ -41,10 +48,21 @@ def page(session: Session, needle: str, offset: int, limit: int) -> tuple[list[R
             )
         )
     total = session.scalar(select(func.count(Recording.id)).where(*where)) or 0
-    rows = list(
-        session.scalars(select(Recording).where(*where).order_by(Recording.created_at.desc()).offset(offset).limit(limit))
-    )
+    if sort == "az":
+        #: By the name as read: a private one is sealed in the column, so SQL cannot order it.
+        named = sorted(session.scalars(select(Recording).where(*where)), key=lambda row: (row.title.casefold(), row.id))
+        return named[offset : offset + limit], int(total)
+    rows = list(session.scalars(select(Recording).where(*where).order_by(*ORDERS[sort]).offset(offset).limit(limit)))
     return rows, int(total)
+
+
+def notes_of(session: Session, rows: list[Recording]) -> dict[int, Entry]:
+    """The notes these recordings are in, by the note's id: the binned ones too, for one that is private."""
+    wanted = {row.entry_id for row in rows if row.entry_id}
+    if not wanted:
+        return {}
+    found = session.scalars(select(Entry).where(Entry.id.in_(wanted)))
+    return {entry.id: entry for entry in found}
 
 
 def add(session: Session, row: Recording) -> Recording:

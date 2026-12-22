@@ -230,7 +230,6 @@
     //: with no steps has something to show (L-chat-860; INBOX 69 had the empty fold the other way round).
     for (const [index, text] of steps.entries()) agentRunAddStep(run, index, text);
 
-    agentMonitorRuns.appendChild(el);
     agentRuns.push(run);
     // Oldest first out, and never one that is still going: a run scrolled off
     // the list while it was running is a run whose end is never shown.
@@ -243,10 +242,9 @@
     renderActivityStatusItem();
     $("agent-monitor-empty")?.classList.add("hidden");
     $("activity-count-runs").textContent = String(agentRuns.length);
-    //: The list is chronological and it scrolls, so without this a run that
-    //: starts while eight are already listed is appended out of sight, the
-    //: same tail-following the log it replaced has always done.
-    agentMonitorRuns.scrollTop = agentMonitorRuns.scrollHeight;
+    //: Newest first, under its day (activity-runs.js, which also holds a new row back while the pointer is on the list).
+    if (ActivityKit.arrangeRuns) ActivityKit.arrangeRuns();
+    else agentMonitorRuns.prepend(el);
     return run;
   }
 
@@ -330,16 +328,15 @@
     }) }).catch((error) => console.warn("Activity: the run was not kept", error));
   }
 
-  //: The kept runs, once a page, ahead of any run that began since the reload.
+  //: The kept runs, once a page, ahead of any run that began since the reload: the newest that fit, so that
+  //: adding one never pushes a run of this page off the list.
   let agentRunsRestored = false;
   async function restoreAgentRuns() {
     if (agentRunsRestored) return;
     agentRunsRestored = true;
     const body = await apiJson("/activity/runs", { silent: true }).catch(() => null);
-    const list = $("agent-monitor-runs");
-    const first = list?.firstElementChild;
-    for (const [index, kept] of (body?.runs || []).entries()) {
-      if (agentRuns.some((run) => run.id === kept.id)) continue;
+    const unseen = (body?.runs || []).filter((kept) => !agentRuns.some((run) => run.id === kept.id));
+    for (const [index, kept] of unseen.slice(Math.max(0, unseen.length - Math.max(0, AGENT_RUN_LIMIT - agentRuns.length))).entries()) {
       const run = addAgentRun({ kind: kept.kind, name: kept.name, icon: kept.icon, detail: kept.detail });
       if (!run) return;
       Object.assign(run, { id: kept.id, state: kept.state, startedAt: kept.started * 1000, endedAt: kept.ended * 1000 });
@@ -352,10 +349,10 @@
       run.stepCount = run.steps.length;
       agentRuns.splice(agentRuns.indexOf(run), 1);
       agentRuns.splice(index, 0, run);
-      if (first) list.insertBefore(run.el, first);
       renderAgentRunSummary(run);
       ActivityKit.paintRunExtras?.(run);
     }
+    ActivityKit.arrangeRuns?.();
     renderActivityStatusItem();
   }
 

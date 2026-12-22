@@ -205,7 +205,7 @@ onDomReady(() => onSurface("library", () => {
     const files = [...input.files];
     input.value = ""; // so picking the same file twice still fires "change"
     if (!files.length) return;
-    let uploaded = 0;
+    const taken = [];
     for (const file of files) {
       const form = new FormData();
       form.append("file", file);
@@ -224,13 +224,13 @@ onDomReady(() => onSurface("library", () => {
         //: space being worked in. A refusal throws the server's sentence.
         const made = await (await api.upload("/media/upload", form)).json().catch(() => null);
         pushUploadUndo(`Uploaded “${file.name}”`, "/media", made, renderLibraryImagesGallery);
-        uploaded++;
+        taken.push(file);
       } catch (error) {
         toast(`${file.name}: ${error.message}`, true);
       }
     }
-    if (uploaded > 0) {
-      toast(uploaded === 1 ? "Uploaded." : `Uploaded ${uploaded} files.`);
+    if (taken.length) {
+      renderLibraryImagesGallery.said(taken);
       renderLibraryImagesGallery();
     }
   });

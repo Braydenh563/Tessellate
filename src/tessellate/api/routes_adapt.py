@@ -1,4 +1,4 @@
-"""Settings, Adapt to me: one route over `ai/adapt.py`'s registry (L-world-class-2074)."""
+"""Settings, Learned from you: one route over `ai/adapt.py`'s registry (L-world-class-2074)."""
 
 from __future__ import annotations
 

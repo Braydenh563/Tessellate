@@ -2749,15 +2749,10 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      Cross-axis alignment is the property that actually owns this. */
   align-self: center;
 }
-/* A canvas uses every pixel. These three are the surfaces where more width is
-   more information rather than a longer line to read: the graph, the timeline
-   and the whiteboard/library canvas. Capping them would be the mirror of the
-   bug this fixes. */
-/* The Timeline's table is rows to read, not a canvas: at 2560 its Title took
-   about 2,000px between Date and Kind (L-ui-modernisation-479), so it keeps
-   the page's one width. */
-#tab-graph,
-#tab-timeline:not(.is-table) {
+/* A canvas uses every pixel: more width there is more information, not a longer
+   line to read. The Timeline is rows to read, feed and table alike (at 2560
+   they ran 40 to 2510), so it keeps the page's one width. */
+#tab-graph {
   --content-max: none;
 }
 /* Direct children of a page are already inside the gutter, so they carry only

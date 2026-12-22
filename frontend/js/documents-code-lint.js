@@ -101,19 +101,21 @@
   }
 
   //: Ruff, loaded once. `ready` is whether the extra is installed: a yes is kept, a no is asked again after half a minute.
-  const RUFF = { workspace: null, loading: null, asked: 0, ready: false };
+  const RUFF = { mod: null, workspace: null, loading: null, asked: 0, ready: false };
 
-  async function ruffReady() {
+  //: `fresh`: a press of Format asks again, so an install just made counts at once.
+  async function ruffReady(fresh = false) {
     if (RUFF.workspace) return true;
     if (!RUFF.ready) {
-      if (Date.now() - RUFF.asked < 30000) return false;
+      if (!fresh && Date.now() - RUFF.asked < 30000) return false;
       RUFF.asked = Date.now();
-      const body = await apiJson("/extras", { silent: true }).catch(() => null);
+      const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
       RUFF.ready = Boolean(body?.extras?.find((e) => e.id === "ruff")?.installed);
       if (!RUFF.ready) return false;
     }
     RUFF.loading = RUFF.loading || (async () => {
       const mod = await DOC_LINT_CONFIG.codeLint.load();
+      RUFF.mod = mod;
       RUFF.workspace = new mod.Workspace({ lint: { select: ["E4", "E7", "E9", "F"] } }, mod.PositionEncoding.Utf16);
     })().catch(() => {
       //: A load that failed is forgotten so the next check tries again, a half minute on.
@@ -157,6 +159,29 @@
     });
   }
 
+  //: Ruff's own formatter, once `ready` said yes: a whole file, or whole lines of one. The wasm has no range
+  //: format, so an indented selection is moved to the margin, formatted and moved back.
+  function format(text, unit) {
+    const lines = text.split("\n");
+    const lead = /^[ \t]*/.exec(lines.find((line) => line.trim()) || "")[0];
+    if (lines.some((line) => line.trim() && !line.startsWith(lead))) return { error: "Not formatted: the selection is not whole statements." };
+    const flat = lines.map((line) => line.slice(lead.length)).join("\n");
+    const style = unit === "\t" ? { "indent-style": "tab" } : {};
+    const workspace = new RUFF.mod.Workspace({ "indent-width": unit === "\t" ? 4 : unit.length, format: style }, RUFF.mod.PositionEncoding.Utf16);
+    let out;
+    try {
+      out = workspace.format(flat);
+    } catch (error) {
+      return { error: `Not formatted: ${String(error?.message || error).replace(/\.$/, "")}.` };
+    } finally {
+      workspace.free();
+    }
+    if (!flat.endsWith("\n")) out = out.replace(/\n$/, "");
+    if (!lead) return { text: out };
+    //: Two blank lines are the rule at the margin only; inside a block it is one.
+    return { text: out.replace(/\n{3,}/g, "\n\n").split("\n").map((line) => (line ? lead + line : line)).join("\n") };
+  }
+
   //: A dynamic import is the one way a classic script reaches a module; the path is this server's own. A field
   //: so a test can hand over a stand-in for the 10 MB wasm.
   async function load() {
@@ -165,5 +190,24 @@
     return mod;
   }
 
-  DOC_LINT_CONFIG.codeLint = { js, py, load };
+  //: **A misspelt CSS property parses** (`paddding: 4px`), so the tree says
+  //: nothing; the browser knows its own names. An at-rule's descriptors, custom
+  //: properties and vendor prefixes are left alone.
+  function cssNames(CM, state) {
+    const found = [];
+    CM.language.syntaxTree(state).iterate({
+      enter: (node) => {
+        if (node.name === "AtRule" || found.length >= 50) return false;
+        if (node.name !== "PropertyName") return true;
+        const name = state.doc.sliceString(node.from, node.to);
+        if (!name.startsWith("-") && !CSS.supports(name, "initial")) {
+          found.push({ from: node.from, to: node.to, severity: "warning", message: `“${name}” is not a CSS property this browser knows` });
+        }
+        return true;
+      },
+    });
+    return found;
+  }
+
+  DOC_LINT_CONFIG.codeLint = { js, py, css: cssNames, load, ready: ruffReady, format };
 })();

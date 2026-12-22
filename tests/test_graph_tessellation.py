@@ -262,8 +262,9 @@ def test_the_drawing_and_hit_test_are_wired():
     assert "gcTess.titleAt(" in CANVAS
     assert "gcTess.fit(" in _function(CANVAS, "gcDrawTreemap")
     assert "gcEllipsize(" not in _function(CANVAS, "gcDrawTreemap")
+    # The width and height are one pair since the tree gets its fit's room too (2026-12-22, `gcLayoutRoom`).
     # L-world-class-175 added the sliders as a sixth argument; the info still rides fifth.
-    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, cells, height, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
+    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, ...room, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
 
 
 def test_the_module_adds_one_name_to_the_shared_scope():
@@ -277,7 +278,8 @@ def test_the_help_names_the_view():
 
     text = help_core_text()
     assert "Tessellation" in text and "Cells" in text and "Hexes" in text
-    view_help = HTML[HTML.index('id="graph-view-help"') :][:1500]
+    #: The View's one help button is the Layout row's since L-ui-modernisation-2904, and these are its words.
+    view_help = HTML[HTML.index('id="graph-layout-help"') :][:2500]
     assert "Tessellation" in view_help and "Cells" in view_help and "Hexes" in view_help
 
 

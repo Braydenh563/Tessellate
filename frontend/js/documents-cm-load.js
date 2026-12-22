@@ -211,11 +211,23 @@
       //: paragraph is re-parsed inline whole on every key, and one 90,000-character paragraph
       //: made that a long task per key at 4x CPU (L-documents-131); paragraphs that long are
       //: pasted text, not writing, and lose only the marks drawn past that point.
-      case "md": return CM.markdown.markdown({
+      case "md": {
+        //: A shortcode has a letter (or +1, -1) and starts a word: the parser's own rule coloured the ":30:"
+        //: of "10:30:15" and half of a ratio as an emoji (audit b2).
+        const shortcode = {
+          name: "Shortcode",
+          parse(cx, next, pos) {
+            if (next !== 58 || /[\w:]/.test(cx.slice(pos - 1, pos))) return -1;
+            const match = /^:(?:[+-]1|[\w+-]*[a-z][\w+-]*):/i.exec(cx.slice(pos, pos + 64));
+            return match ? cx.addElement(cx.elt("Emoji", pos, pos + match[0].length)) : -1;
+          },
+        };
+        return CM.markdown.markdown({
         base: CM.markdown.markdownLanguage,
         codeLanguages: (info) => docPairInput.fenceLanguage(CM, info),
-        extensions: [{ parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
+        extensions: [{ remove: ["Emoji"], parseInline: [shortcode] }, { parseInline: [{ name: "LongParagraphTail", before: "Escape", parse: (cx, next, pos) => (pos - cx.offset >= 10000 ? cx.end : -1) }] }],
       });
+      }
       //: `jsx: true` because a React file is a `.js` file as often as not,
       //: and without it every `<div>` in one was an error node, underlined as
       //: a syntax error in code that runs. TypeScript stays without it: TSX

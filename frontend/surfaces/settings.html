@@ -912,7 +912,7 @@
             </div>
             <!-- Decision 43 (L519): the currency table the calculator and Chat
                  answer with, dated and set by hand, never fetched. Filled and
-                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings.js). -->
+                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings-sections.js). -->
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
@@ -926,20 +926,22 @@
               </div></summary>
               <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates">
                 <p>
-                  Currency answers in Chat and the calculator use this table,
-                  never a rate fetched from the internet, and say its date.
-                  One currency per line: its code and how many of it make one
-                  US dollar. A currency left out keeps the built-in rate.
+                  Currency answers in Chat and the calculator use this table
+                  and say where each rate is from. One currency per line: its
+                  code and how many of it make one US dollar. A line you change
+                  is yours and takes the date you give; a line left as it is, or
+                  left out, stays a built-in rate with the built-in date.
                 </p>
               </div>
+              <p id="currency-rates-from" class="muted">The built-in rates are approximate market rates, typed in by hand on 1 June 2025. Nothing is fetched from the internet.</p>
               <div class="setting-row">
                 <div class="setting-label">
-                  <span><label for="currency-rates-date">Rates as of</label></span>
+                  <span><label for="currency-rates-date">Date for the rates you change</label></span>
                 </div>
                 <input id="currency-rates-date" type="date" class="setting-control">
               </div>
               <label for="currency-rates-text" class="stacked-label">Per US dollar, one per line</label>
-              <textarea id="currency-rates-text" rows="6" spellcheck="false"></textarea>
+              <textarea id="currency-rates-text" rows="6" spellcheck="false" aria-describedby="currency-rates-status"></textarea>
               <div class="row">
                 <button id="currency-rates-save" class="ghost small" type="button">Save rates</button>
                 <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
@@ -968,6 +970,7 @@
             </div>
             <p class="muted">A persona is Atlas's voice; pick the active one in the Chat tab.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
+              <button type="button" data-target='[data-fold-key="personas-list"]'><i class="ph ph-users-three pop-tab-glyph ph-lead" aria-hidden="true"></i>Your personas</button>
               <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Answer style</button>
               <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Dashboard greeting</button>
               <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
@@ -983,7 +986,10 @@
                 voice opens and closes each answer; the facts stay the same.
               </p>
             </div>
-            <ul id="persona-list" class="entry-list"></ul>
+            <details class="settings-group settings-fold" data-fold-key="personas-list" open>
+              <summary><h3 class="inline-h3">Your personas</h3></summary>
+              <ul id="persona-list" class="entry-list"></ul>
+            </details>
             <details class="settings-group settings-fold" data-fold-key="personas-answer-style" open>
             <summary><h3 class="inline-h3">Answer style</h3></summary>
             <p class="muted">How Atlas words its answers, whichever persona is active. With no model, Concise answers with the first note and Detailed names more notes.</p>
@@ -1142,7 +1148,16 @@
             <p id="dashboard-greeting-status" class="status"></p>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-add-your-own">
-            <summary><h3 class="inline-h3">Add your own</h3></summary>
+            <summary><h3 class="inline-h3" data-synonyms="draft generate create make persona character voice few words">Add your own</h3></summary>
+            <!-- The owner, 2026-12-22: "option to generate a persona with atlas?" Fills the two fields under it; Add saves. Works with no model
+                 (persona_draft.py `from_words`), so it carries no `data-needs-model`. -->
+            <label class="stacked-label" for="persona-words">In a few words</label>
+            <div class="row draft-row">
+              <input id="persona-words" type="text" maxlength="200" placeholder="A blunt editor who hates adverbs">
+              <button id="persona-draft" class="ghost small" type="button"
+                title="Draft a name and a voice" aria-description="Atlas writes the name and the prompt into the fields below; nothing is saved until you press Add persona"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
+            </div>
+            <p id="persona-draft-status" class="status" role="status"></p>
             <label class="stacked-label" for="persona-name">Name</label>
             <input id="persona-name" type="text" maxlength="40" placeholder="Pirate">
             <label class="stacked-label" for="persona-prompt">How it talks</label>
@@ -1151,7 +1166,7 @@
             <p class="muted text-sm" id="persona-placeholder-hint">Write <code>{ai_name}</code> where the name should go and it is replaced with Atlas. Optional.</p>
             <div class="row">
               <button id="persona-add" class="small">Add persona</button>
-              <span id="persona-status" class="status"></span>
+              <span id="persona-status" class="status" role="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" data-fold-key="personas-share">
@@ -1179,7 +1194,7 @@
                 <!-- The pane's main action in its bar (design-rows-1005): opens
                      Add your own, ends an edit, and puts the cursor in Name.
                      A ghost: Add skill in the form is the page's filled one. -->
-                <button type="button" class="ghost small settings-pane-new" data-opens="skill-name" data-cancel="skill-cancel"
+                <button type="button" class="ghost small settings-pane-new" data-opens="skill-name"
                   title="Write a new skill"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New skill</span></button>
               </div>
             </div>
@@ -1211,8 +1226,8 @@
               </p>
             </div>
             <!-- Two folds (DESIGN.md, the settings-fold recipe): the list open,
-                 the form to write one folded until wanted; editing a skill
-                 opens the form (`startEditingSkill`). The pane was 2,615px
+                 the form to write one folded until wanted; a skill is edited
+                 in its own row (row-edit.js). The pane was 2,615px
                  with both at full length. -->
             <details class="settings-group settings-fold" data-fold-key="skills-list" open>
             <summary><h3 class="inline-h3">Your skills</h3></summary>
@@ -1323,8 +1338,7 @@
                  own value): this one had been missed. -->
             <div class="row settings-row-spaced-6">
               <button id="skill-add" class="small">Add skill</button>
-              <button id="skill-cancel" class="ghost small hidden">Cancel edit</button>
-              <span id="skill-status" class="status"></span>
+              <span id="skill-status" class="status" role="status"></span>
             </div>
             </details>
             <!-- Writing guides (L-chat-842): a format contract for one answer, attached
@@ -1351,8 +1365,8 @@
               </span>
             </label>
             <div class="row settings-row-spaced-6">
-              <button id="guide-save" class="ghost small">Save guide</button>
-              <span id="guide-status" class="status"></span>
+              <button id="guide-save" class="ghost small">Add guide</button>
+              <span id="guide-status" class="status" role="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" id="skill-share" data-fold-key="skills-share">
@@ -1377,7 +1391,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
               <div class="dock-actions">
-                <button type="button" class="ghost small settings-pane-new" data-opens="template-name" data-cancel="template-cancel"
+                <button type="button" class="ghost small settings-pane-new" data-opens="template-name"
                   title="Write a new template"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New template</span></button>
               </div>
             </div>
@@ -1404,7 +1418,10 @@
                 insert template in the command palette (Ctrl+K) and pick it.
               </p>
             </div>
-            <ul id="template-list" class="entry-list"></ul>
+            <div class="settings-group">
+              <h3>Your templates</h3>
+              <ul id="template-list" class="entry-list"></ul>
+            </div>
             <div class="settings-group">
             <h3>Add your own</h3>
             <label class="stacked-label" for="template-name">Name</label>
@@ -1425,32 +1442,54 @@
               <button id="template-draft" class="ghost small edged" type="button" data-needs-model="Drafting a template needs the local AI"
                 data-model-offer="Writing the template by hand and saving it works without one."
                 title="Draft the template with Atlas" aria-description="Atlas writes the template from its name and line; press again for another version"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
-              <button id="template-cancel" class="ghost small hidden">Cancel edit</button>
-              <span id="template-status" class="status"></span>
+              <span id="template-status" class="status" role="status"></span>
             </div>
             </div>
           </template>
           </section>
 
           <!-- AI Tools: toggle what the chat AI is allowed to do -->
+          <!-- What it knows about you (L-ui-modernisation-2868): What it remembers, What it learned and Adapt to me, one page in
+               the order a person needs it: see it and correct it, stop it, forget it. The two old names stay as the ids of
+               their groups, so an address, a saved chat or a bookmark that says `learned` or `adapt` lands on its group
+               (`openSettingsModal`). -->
           <section class="settings-section hidden" id="settings-memory">
           <template data-surface="settings-memory">
             <div class="dock settings-pane-title" data-dock-name="settings-memory">
-              <div class="dock-identity"><h3>What it remembers</h3>
+              <div class="dock-identity"><h3>What it knows about you</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="memory-help" aria-controls="memory-help" aria-expanded="false"
-                  title="About what it remembers" aria-label="About what it remembers">
+                  data-help-for="knows-help" aria-controls="knows-help" aria-expanded="false"
+                  title="About this page" aria-label="About this page">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted">Standing instructions Atlas follows in every conversation, from either side.</p>
+            <p class="muted">Everything Atlas remembers or has learned, yours to correct, stop or forget.</p>
+            <nav class="tabs-line popup-kinds pane-tabs" id="knows-tabs" aria-label="What it knows sections">
+              <button type="button" data-target='[data-fold-key="memory-remembers"]'><i class="ph ph-brain pop-tab-glyph ph-lead" aria-hidden="true"></i>What it remembers</button>
+              <button type="button" data-target='[data-fold-key="adapt-from-you"]'><i class="ph ph-student pop-tab-glyph ph-lead" aria-hidden="true"></i>Learned from you</button>
+              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Learned from your notes</button>
+              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>Stop learning</button>
+              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Export or forget</button>
+            </nav>
+            <div class="help-body hidden" id="knows-help" role="dialog" aria-label="About this page">
+              <p>
+                The first three groups are what Atlas knows: what you told it to
+                remember, what it learned from how you work, and what it worked
+                out while reading your notes. Each line can be corrected or
+                forgotten there.
+              </p>
+              <p>
+                Below them are two switches that stop it learning, then a way to
+                export or forget all of it at once. None of it changes your notes.
+              </p>
+            </div>
             <div class="help-body hidden" id="memory-help" role="dialog" aria-label="About what it remembers">
               <p>
                 Atlas can keep standing instructions, say
                 <em>"always answer in British English"</em> and it will keep
                 doing that in every conversation from then on. This is the
-                whole list, and you can switch any of them off or delete
-                them.
+                whole list, and you can switch any of them off, change its
+                words or forget it.
               </p>
               <p>
                 When Atlas spots one of these in conversation it
@@ -1475,102 +1514,17 @@
                 Notes, documents and edits are never changed by these.
               </p>
             </div>
-            <p class="muted" id="memory-budget"></p>
-            <!-- Adding one by hand. The tool covers "tell it in conversation";
-                 this covers "I already know what I want it to always do". -->
-            <div class="settings-group" data-fold-exempt="the page's one list">
-              <h3>Your instructions</h3>
-              <label class="stacked-label" for="memory-new"
-                data-keys="memory remember standing instructions what it remembers always">Something to always do in answers</label>
-              <div class="row memory-add">
-                <input id="memory-new" data-autocorrect type="text" maxlength="200"
-                  placeholder="Always answer in British English">
-                <button id="memory-add" class="small">Remember this</button>
-              </div>
-              <p class="status hidden" id="memory-status" role="status"></p>
-              <div id="memory-list" class="memory-list"></div>
-              <p class="muted empty-line hidden" id="memory-empty">Nothing saved yet. You can also tell Atlas a preference in chat and ask it to remember.</p>
-            </div>
-            <!-- Confirmed patterns (CHAT_PLAN B9) are built on first draw
-                 (settings-controls.js `confirmedHost`), not shipped in the page. -->
-          </template>
-          </section>
-
-          <!-- What the notebook learned (WORLD_CLASS_PLAN I9). The backend has
-               been complete since 2026-09-13 and had no caller at all: a scan
-               of every route against every path the frontend fetches found
-               `GET /learned`, its switches, its export and its whole
-               edit/delete/reset lifecycle unreachable from the app. This is
-               the section the plan specified, built against what the backend
-               actually ships (so no bulk actions: there is no
-               `POST /learned/bulk`).
-
-               Next to "What it remembers" on purpose, and the pair is the
-               reason both names are short: one is what you told it, the other
-               is what it worked out, and the only way a person finds the
-               second is by recognising it beside the first. -->
-          <section class="settings-section hidden" id="settings-adapt">
-          <template data-surface="settings-adapt">
-            <div class="dock settings-pane-title" data-dock-name="settings-adapt">
-              <div class="dock-identity"><h3>Adapt to me</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="adapt-help" aria-controls="adapt-help" aria-expanded="false"
-                  title="About adapting to you" aria-label="About adapting to you">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button></div>
-            </div>
-            <p class="muted">Everything it learned about you, with why, yours to change or forget.</p>
-            <div class="settings-group" data-fold-exempt="the page's one switch, always in view">
-              <label class="setting-check">
-                <input type="checkbox" id="pref-adapt-on" checked>
-                <span>Learn from what I do
-                  <small class="muted">Off, nothing new is learned and what it learned is ignored, not deleted.</small>
-                </span>
-              </label>
-              <p class="status hidden" id="adapt-off-note" role="status">Off now: the rows below are kept and not used.</p>
-            </div>
-            <p class="status hidden" id="adapt-status" role="status"></p>
-            <div id="adapt-sources"></div>
             <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
-              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, what you told it to remember, how you asked it to answer, which suggested words you take, the category it guesses and the tags it offers for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
-              <p>Each row says why it exists. Edit changes it, Remove forgets that one, Reset forgets the whole group. Word suggestions and answer style sit together under your writing: add one, turn one up or down, or Reset all. The switch stops all learning and makes the app ignore what it learned. Private notes never feed it.</p>
+              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, which suggested words you take, the category it guesses and the tags it offers for a new note, and the home widgets and tab you use most. Those move up and open first; a widget you move stays where you put it.</p>
+              <p>Each row says why it exists. Edit changes it, Forget drops that one, Forget all drops the whole group; each has an Undo. Word suggestions can be added, or turned up or down from their menu. Learn from what I do, under Stop learning, stops all of it and makes the app ignore what it learned. Private notes never feed it.</p>
               <p>Suggestions have More of this and Less of this in their menu. In a quiet hour nothing is offered unasked: learned from the hours you turn suggestions down, or set with Edit, such as 22, 23 or none.</p>
-            </div>
-          </template>
-          </section>
-
-          <section class="settings-section hidden" id="settings-learned">
-          <template data-surface="settings-learned">
-            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
-            <div class="dock settings-pane-title" data-dock-name="settings-learned">
-              <div class="dock-identity"><h3>What it learned</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="learned-help" aria-controls="learned-help" aria-expanded="false"
-                  title="About what it learned" aria-label="About what it learned">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button></div>
-              <div class="dock-actions">
-                <button type="button" id="learned-check" class="ghost small"
-                  title="Check what it learned again" aria-description="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
-              </div>
-            </div>
-            <p class="muted">Everything Atlas worked out on its own, yours to correct, delete or switch off.</p>
-            <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
-              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>What may run</button>
-              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>What it worked out</button>
-              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All of it at once</button>
-            </nav>
-            <p class="muted hidden" id="learned-from-you" role="status"></p>
-            <!-- Decision 68: what the last check retired (with its Undo) and the
-                 count it flagged; the lines of a running check come up in the
-                 job line. Drawn by settings-controls.js (`learnedCheckShow`). -->
-            <p class="status job-line" role="status" data-job-line="learned-audit"></p>
-            <div class="settings-group hidden" id="learned-check-result" data-fold-exempt="a status result with no title">
-              <p class="status" id="learned-check-summary" role="status"></p>
-              <ul id="learned-check-list" class="entry-list"></ul>
-              <div class="row">
-                <button type="button" id="learned-check-undo" class="ghost small hidden"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
-              </div>
+              <p>
+                "Learned from you" counts your corrections (a note moved to
+                another category, a suggestion dismissed) and how many of the
+                notes it filed itself you left where it put them: the older
+                half of the last 200 against the newer half, so you can see
+                whether your moves taught it anything.
+              </p>
             </div>
             <div class="help-body hidden" id="learned-help" role="dialog" aria-label="About what it learned">
               <p>
@@ -1583,7 +1537,7 @@
               <p>
                 A model that is wrong quietly is worse than no model, so all
                 of it is yours: edit a row and no later run overwrites it,
-                delete one and the same thing is never worked out again, or
+                forget one and the same thing is never worked out again, or
                 switch the whole thing off and keep your notes exactly as
                 they are.
               </p>
@@ -1595,46 +1549,58 @@
                 sentence you marked wrong, a repeat. It flags, and keeps, what
                 needs your eye: two notes that disagree, a date that has passed.
                 A flag has Keep it, which clears it for good. It also runs by itself with
-                each background pass, unless the switch above is off.
-              </p>
-              <p>
-                "Learned from you" counts your corrections (a note moved to
-                another category, a suggestion dismissed) and how many of the
-                notes it filed itself you left where it put them: the older
-                half of the last 200 against the newer half, so you can see
-                whether your moves taught it anything.
+                each background pass, unless its switch is off.
               </p>
             </div>
-
-            <details class="settings-group settings-fold" id="learned-switches-group" data-fold-key="learned-what-may-run" open>
-              <summary><h3 class="inline-h3">What may run</h3></summary>
-              <p class="muted">Each of these reads your notes in the background. Off means it computes nothing and shows nothing.</p>
-              <p class="status hidden" id="learned-paused-banner" role="status"></p>
-              <div id="learned-switches"></div>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-learned-audit">
-                <span>Check what it learned each night
-                  <small class="muted">Re-reads it against your notes as they are now. Off, only Check what it learned does.</small>
-                </span>
-              </label>
-              <!-- `POST /night/run` had no caller either: the pass ran on its
-                   own schedule and there was no way to say "do it now". It is
-                   here rather than in Background tasks because the switch it
-                   obeys is the first row above it, and "why did nothing
-                   happen" is answered by the two being in one place. -->
-              <div class="setting-row is-act">
-                <div class="setting-label">
-                  <span>Run it once, now</span>
-                  <small class="muted" id="learned-run-note"></small>
-                </div>
-                <button type="button" id="learned-run-now" class="small setting-control">Read my notes now</button>
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                data-help-for="memory-help" aria-controls="memory-help" aria-expanded="false"
+                title="About what it remembers" aria-label="About what it remembers">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            <details class="settings-group settings-fold" data-fold-key="memory-remembers" open>
+              <summary><h3 class="inline-h3">What it remembers</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <div id="memory-list" class="memory-list"></div>
+              <p class="muted empty-line hidden" id="memory-empty">Nothing saved yet. You can also tell Atlas a preference in chat and ask it to remember.</p>
+              <p class="muted" id="memory-budget"></p>
+              <label class="stacked-label" for="memory-new"
+                data-keys="memory remember standing instructions what it remembers always">Something to always do in answers</label>
+              <div class="row memory-add">
+                <input id="memory-new" data-autocorrect type="text" maxlength="200"
+                  placeholder="Always answer in British English">
+                <button id="memory-add" class="small">Remember this</button>
               </div>
-              <p class="status job-line" role="status" data-job-line="night-shift"></p>
+              <p class="status hidden" id="memory-status" role="status"></p>
+              <!-- An answer style picked from a list (settings-controls-adapt.js), and Forget all of these. -->
+              <div id="told-style"></div>
+              <div id="told-reset"></div>
+              <!-- Confirmed patterns (CHAT_PLAN B9) are built on first draw
+                   (settings-controls.js `confirmedHost`), not shipped in the page. -->
             </details>
-
-            <details class="settings-group settings-fold" data-fold-key="learned-what-it-worked-out">
-              <summary><h3 class="inline-h3">What it worked out</h3></summary>
-              <p class="muted">One row per thing derived, newest first.</p>
+            </div>
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                data-help-for="adapt-help" aria-controls="adapt-help" aria-expanded="false"
+                title="About learning from you" aria-label="About learning from you">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            <details id="settings-adapt" class="settings-group settings-fold" data-fold-key="adapt-from-you" open>
+              <summary><h3 class="inline-h3" data-synonyms="adapt quiet hours habits what it learned">Learned from you</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <p class="muted">From what you do: notes you move, words you take, suggestions you dismiss.</p>
+              <p class="muted hidden" id="learned-from-you" role="status"></p>
+              <p class="status hidden" id="adapt-status" role="status"></p>
+              <div id="adapt-sources"></div>
+            </details>
+            </div>
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                data-help-for="learned-help" aria-controls="learned-help" aria-expanded="false"
+                title="About what it learned from your notes" aria-label="About what it learned from your notes">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            <details id="settings-learned" class="settings-group settings-fold" data-fold-key="learned-what-it-worked-out" open>
+              <summary><h3 class="inline-h3" data-synonyms="what it learned facts">Learned from your notes</h3> <span class="fold-help-slot" aria-hidden="true"></span></summary>
+              <p class="muted">What Atlas worked out by itself while reading, newest first.</p>
               <div class="row align-center">
                 <select id="learned-kind" aria-label="Kind of derived fact" title="Kind of derived fact">
                   <option value="">All kinds</option>
@@ -1653,7 +1619,7 @@
                 <span id="learned-selected-count" class="library-selected-count" role="status">0 selected</span>
                 <span class="library-contextbar-end">
                   <button id="learned-bulk-reset" class="ghost small" type="button"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset</button>
-                  <button id="learned-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete</button>
+                  <button id="learned-bulk-delete" class="ghost small" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Forget</button>
                   <button id="learned-bulk-done" class="ghost small" type="button">Done</button>
                 </span>
               </div>
@@ -1666,11 +1632,64 @@
                 <span class="muted" id="learned-count"></span>
                 <button type="button" id="learned-next" class="ghost small">Older</button>
               </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Check it against your notes</span>
+                  <small class="muted">Retires what no longer holds, each with its reason and an Undo.</small>
+                </div>
+                <button type="button" id="learned-check" class="ghost small setting-control"
+                  title="Check what it learned again" aria-description="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
+              </div>
+              <!-- Decision 68: what the last check retired (with its Undo) and the
+                   count it flagged; the lines of a running check come up in the
+                   job line. Drawn by settings-controls.js (`learnedCheckShow`). -->
+              <p class="status job-line" role="status" data-job-line="learned-audit"></p>
+              <div class="settings-group hidden" id="learned-check-result" data-fold-exempt="a status result with no title">
+                <p class="status" id="learned-check-summary" role="status"></p>
+                <ul id="learned-check-list" class="entry-list"></ul>
+                <div class="row">
+                  <button type="button" id="learned-check-undo" class="ghost small hidden"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
+                </div>
+              </div>
             </details>
-
+            </div>
+            <details id="learned-switches-group" class="settings-group settings-fold" data-fold-key="learned-what-may-run">
+              <summary><h3 class="inline-h3" data-synonyms="pause learning from your notes what may run">Stop learning</h3></summary>
+              <p class="muted">Two switches: what you do, and what you write. With both off nothing new is learned, and what it already learned is kept.</p>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-adapt-on" checked>
+                <span>Learn from what I do
+                  <small class="muted">Off, nothing new is learned and what it learned is ignored, not deleted.</small>
+                </span>
+              </label>
+              <p class="status hidden" id="adapt-off-note" role="status">Off now: what it learned from you is kept and not used.</p>
+              <h4 class="setting-subhead">Learning from your notes</h4>
+              <p class="muted">Each can be switched off by itself. Off, it computes nothing and shows nothing.</p>
+              <p class="status hidden" id="learned-paused-banner" role="status"></p>
+              <div id="learned-switches"></div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-learned-audit">
+                <span>Check what it learned each night
+                  <small class="muted">Re-reads it against your notes as they are now. Off, only Check what it learned does.</small>
+                </span>
+              </label>
+              <!-- `POST /night/run` had no caller either: the pass ran on its
+                   own schedule and there was no way to say "do it now". It is
+                   here rather than in Background tasks because the switch it
+                   obeys is the first row above it, and "why did nothing
+                   happen" is answered by the two being in one place. -->
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Run it once, now</span>
+                  <small class="muted" id="learned-run-note"></small>
+                </div>
+                <button type="button" id="learned-run-now" class="ghost small setting-control">Read my notes now</button>
+              </div>
+              <p class="status job-line" role="status" data-job-line="night-shift"></p>
+            </details>
             <details class="settings-group settings-fold" data-fold-key="learned-all-of-it-at-once">
-              <summary><h3 class="inline-h3">All of it at once</h3></summary>
-              <p class="muted">Your notes are never touched by either.</p>
+              <summary><h3 class="inline-h3" data-synonyms="everything clear delete reset">Export or forget</h3></summary>
+              <p class="muted">Your notes are never touched by any of these.</p>
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Read it outside the app</span>
@@ -1680,10 +1699,17 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
-                  <span>Start again</span>
-                  <small class="muted">Deletes all of it from this computer.</small>
+                  <span>Forget the learned part only</span>
+                  <small class="muted">Learned from your notes and your corrections. What you told it stays.</small>
                 </div>
-                <button type="button" id="learned-forget" class="ghost small danger setting-control">Forget everything learned</button>
+                <button type="button" id="learned-forget" class="ghost small setting-control">Forget what it learned</button>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Forget everything</span>
+                  <small class="muted">What it remembers and all it learned, from you and from your notes.</small>
+                </div>
+                <button type="button" id="knows-forget" class="ghost small danger setting-control">Forget everything</button>
               </div>
             </details>
           </template>
@@ -2167,7 +2193,7 @@
                 </div>
               </div>
 
-              <div class="setting-row setting-row-stack">
+              <div class="setting-row setting-row-stack accent-tabs-row">
                 <div class="setting-label">
                   <span>Accent per tab</span>
                   <small class="muted">Give a tab its own colour; the others keep yours.</small>
@@ -2773,7 +2799,7 @@
                 <p>While the desktop app runs, your companion is on your desktop when the window is minimised or in the tray, and goes when it opens. Appearance picks who; Atlas if none.</p>
                 <p><strong>What it does.</strong> Atlas floats like a wind spirit; others walk the bottom edge. It stays in one place for minutes, alive in place, and sleeps when you are away. Its trips are walking, running, out at one edge and in at the other, or through a portal. It hangs from the top, peeks up from behind the taskbar, and brings you a card when a reminder falls due.</p>
                 <p><strong>Moving it.</strong> It can be picked up and thrown. Let go gently near a title bar and it hangs, then pulls up, swings down or lets go with a start. Now and then it climbs onto the top of a window, and never moves it; Roam over windows turns that off.</p>
-                <p><strong>Its menus.</strong> Click it for a quick note, search or reminder; right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once), Stay here or Roam, Activity and Turn off.</p>
+                <p><strong>Its menus.</strong> Click it for a quick note, search or reminder; right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once), Stay here or Roam, Activity and Turn off; a setting keeps the menu open with its new tick.</p>
                 <p>It stands still when Companion movement is Fades only or Windows animation effects are off. Locked, it only offers Open. On Linux it needs X11; on Wayland it stays in the app.</p>
               </div>
               <!-- Each thing it does on its own, one switch a row (the owner,
@@ -3787,7 +3813,7 @@
               <div class="help-body hidden" id="simple-mode-help" role="dialog" aria-label="About simple mode">
                 <p>
                   Hides the Graph, Timeline and Reminders tabs, the Library's
-                  Boards &amp; maps, What it learned and the advanced response
+                  Boards &amp; maps and the advanced response
                   settings, until you want them. Nothing is turned off: every
                   hidden place still opens from the command palette (Ctrl+K),
                   and reminders still ring. Remembered on this device.
@@ -4494,6 +4520,12 @@
                   keeps all of those.
                 </p>
                 <p>
+                  Before writing private notes as readable text, an export
+                  says how many and can leave them out. A Markdown file keeps
+                  the private mark, and importing it needs private notes
+                  unlocked.
+                </p>
+                <p>
                   Export notebook folder is the notebook as files you can read
                   anywhere: one markdown file per note with its attachments
                   beside it, a .json file beside each with every field (dates,
@@ -4674,6 +4706,11 @@
                   first snapshots the current state,
                   so even a restore can be undone. Backups live in your
                   data folder, they never leave this computer.
+                </p>
+                <p>
+                  A backup made before a note was made private still has its
+                  text. Make private says how many there are and offers a fresh
+                  backup in their place.
                 </p>
                 <p>
                   In the desktop app, "Also copy each backup to" sends a second
@@ -5864,7 +5901,7 @@
                   <span><label for="account-local-name">Short name on this computer</label></span>
                   <small class="muted">Opens the app at this name instead of 127.0.0.1.</small>
                 </div>
-                <div class="row setting-control">
+                <div class="row setting-control address-name-field">
                   <input id="account-local-name" type="text" maxlength="63" autocomplete="off" spellcheck="false"
                     placeholder="tessellate">
                   <span class="muted" id="account-local-name-suffix">.localhost</span>
@@ -5876,12 +5913,13 @@
                   <span><label for="account-domains">Domain names for a reverse proxy</label></span>
                   <small class="muted">Separate several with a comma.</small>
                 </div>
-                <input id="account-domains" class="setting-control" type="text" autocomplete="off" spellcheck="false"
+                <input id="account-domains" class="setting-control address-name-field" type="text" autocomplete="off" spellcheck="false"
                   placeholder="notes.example.com">
               </div>
               <p class="muted text-sm flush hidden" id="account-domains-env"></p>
               <div class="row settings-row-spaced">
                 <button id="account-names-save" class="ghost small" type="button">Save names</button>
+                <button id="account-names-reset" class="ghost small" type="button">Reset to default</button>
                 <span id="account-names-status" class="status" role="status"></span>
               </div>
             </details>
@@ -6447,10 +6485,10 @@
                    "why did search not find my note" report, which is whether
                    the thing was indexed at all and whether the vectors are
                    loaded. -->
-              <div class="setting-row is-fact">
+              <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Search index</span>
-                  <small class="muted">What search can see, by kind.</small>
+                  <small class="muted" id="health-search-state">What search can see, by kind.</small>
                 </div>
                 <div class="setting-control muted stats-wide" id="health-search">, </div>
               </div>

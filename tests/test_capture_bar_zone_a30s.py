@@ -46,7 +46,7 @@ def test_the_bar_sits_a_gap_below_the_docks_line_and_draws_none_of_its_own():
     assert "margin: var(--space-4) 0" in rule
     assert "border" not in rule and "background" not in rule
     head = _rule(CSS, ".card > .dock:first-child")
-    assert "border-width: 0 0 1px" in head
+    assert "border-color: transparent transparent var(--border)" in head
 
 
 def test_the_row_at_rest_is_quiet_text_with_no_field_look():

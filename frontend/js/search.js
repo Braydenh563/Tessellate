@@ -329,6 +329,7 @@ function finderRenderNothing(results) {
   box.append(title, body, action);
   results.appendChild(box);
   if (indexed && query) finderOffer(action, query);
+  if (query) finderState.kinds.makeOffer(box, query);
 }
 
 function finderWhyNothing(query) {

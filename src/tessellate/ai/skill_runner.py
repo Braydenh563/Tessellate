@@ -51,7 +51,7 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import presets
+from tessellate.ai import presets, tool_says
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai import budget as run_budget, plan_writes, skills, tools
 from tessellate.ai import skill_scan as scan_steps
@@ -395,19 +395,14 @@ def _unmet_reason(spec: dict) -> str:
     Phase D asks for "why did this stall?" in one sentence; this is that
     sentence, and it is written now because the information only exists here.
     """
-    named = ", ".join(spec.get("tools") or [])
     if spec.get("expects") == "notes_changed":
-        return (
-            f"this step had to change something with {named} and nothing changed"
-            if named
-            else "this step had to change something and nothing changed"
-        )
+        return "this step had to change something and nothing changed"
     if spec.get("expects") == "answer_only":
         return "this step had to answer in words and nothing was said"
     return (
-        f"this step had to call {named} and it wasn't called"
-        if named
-        else "this step had to call a tool and none were called"
+        f"this step had to {' and '.join(tool_says.said(name) for name in spec['tools'])}, and the model did not"
+        if spec.get("tools")
+        else "this step had to use a tool, and the model used none"
     )
 
 
@@ -797,6 +792,9 @@ class _RunState:
     stopped_at: int | None = None
     paused: bool = False
     replans: int = 0
+    #: By step: how often it was tried over all its wordings, and the reply its last wording ended on.
+    tries: dict[int, int] = dc_field(default_factory=dict)
+    refused: dict[int, str] = dc_field(default_factory=dict)
     #: Did any step run out of pages before its read ran out of notes?
     truncated: bool = False
     #: The sentence explaining the stop, set the first time a step hits the
@@ -1069,6 +1067,17 @@ def _done_event(st: _StepState, step_changes: list[dict], called: set[str]) -> d
     return done
 
 
+def _stall(run: _RunState, st: _StepState, answer: str, replannable: bool = True) -> dict:
+    """The step is out of tries: stalled, never `done`, with how often it was tried in all."""
+    run.refused[st.index] = answer
+    tried = run.tries.get(st.index, 1)
+    reason = (
+        f"{_unmet_reason(st.spec)}. Tried {'once' if tried == 1 else f'{tried} times'}. Resume starts again from this "
+        "step; if there was nothing to do in it, resume from the next one."
+    )
+    return _halt(run, st, "stalled", reason, _unmet_reason(st.spec), replannable)
+
+
 def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
     """Decide what the turn means for the step: sets `st.outcome` when the step
     is over, and leaves it None when the step is to be tried again."""
@@ -1113,6 +1122,12 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
         run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated), "whole": True})
         st.outcome = "done"
         return
+    run.tries[st.index] = run.tries.get(st.index, 0) + 1
+    if answer and answer == run.refused.get(st.index):
+        #: The rewritten step drew the words the last wording ended on: asking again is one more full generation for
+        #: the same reply (nine of them, audit 2026-12-22 a1 harness). The run stops here and says how often it tried.
+        yield _stall(run, st, answer, replannable=False)
+        return
     if st.attempt < st.attempts:
         # **Re-prompted, not skipped.** A small model that narrated the step
         # instead of doing it is told, literally, which call to make; the UI
@@ -1129,13 +1144,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
             "reason": _unmet_reason(st.spec),
         }
         return
-    # Out of attempts. Stalled: never `done`, which is the whole point.
-    reason = (
-        f"{_unmet_reason(st.spec)} after {st.attempts} attempt(s). Resume "
-        "continues from here: or, if there was genuinely nothing "
-        "to do in this step, skip past it by resuming from the next."
-    )
-    yield _halt(run, st, "stalled", reason, _unmet_reason(st.spec))
+    yield _stall(run, st, answer)
 
 
 def _replan_or_stop(setup: _RunSetup, run: _RunState, st: _StepState) -> Iterator[dict]:
@@ -1470,6 +1479,7 @@ def _plan_event(
         "steps": steps,
         "step_specs": specs,
         "tools": skill.get("tools") or [],
+        "tools_said": [tool_says.said(name) for name in skill.get("tools") or []],
         "small_model": bool(small_model),
         # Which shape of run this is, so the UI can title it. A saved skill and
         # a plan the model drew for one request (§35K) both run through here.
@@ -1636,11 +1646,11 @@ def _unchecked_reason(run: _RunState) -> str:
     if run.out_of_budget:
         return run.out_of_budget
     if run.paused:
-        return "the run is paused part-way through, so its postcondition was not checked"
+        return "the run is paused part-way through, so the result was not checked"
     if run.stopped_at is not None:
         return (
-            f"the run stopped at step {run.stopped_at + 1} of {len(run.steps)}, so its "
-            "postcondition was not checked"
+            f"the run stopped at step {run.stopped_at + 1} of {len(run.steps)}, so the "
+            "result was not checked"
         )
     return ""
 

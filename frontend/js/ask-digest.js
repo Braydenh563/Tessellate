@@ -1,4 +1,4 @@
-// ask-digest.js: the answer's shape and its "show more" button, out of ask-compose.js whole (L624 size cap).
+// ask-digest.js: the answer's shape, its "show more" button and a card's ticked suggestions (`actPickList`), out of ask-compose.js whole (L624 size cap).
 // Classic script like its host; answer-kit.js calls both at run time and ask-browser.js hangs `digestMore.around` on one at load, so this loads before it.
 
 //: **The answer's shape follows its kind** (CHAT_PLAN decision 71): a count
@@ -81,5 +81,37 @@
       setLabel(button, open ? "ph:caret-up Show fewer" : `ph:caret-down ${more.label}`);
     });
   }
+  //: A card of separate suggestions (`event.pick`, one item for each step): every row is ticked and can be left out, the
+  //: Attach picker's row. Confirm posts the places ticked, never steps. `list.picks()` is null while all are.
+  function actPickList(items, buttons) {
+    const list = document.createElement("ul");
+    list.className = "act-picks";
+    const boxes = items.map((title) => {
+      const row = document.createElement("li");
+      const label = document.createElement("label");
+      label.className = "note-picker-row";
+      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, className: "visually-hidden note-picker-box" });
+      //: A press in part says how many it will do; none ticked is nothing to confirm.
+      box.addEventListener("change", () => {
+        const on = boxes.filter((one) => one.checked).length;
+        setLabel(buttons.firstChild, on < boxes.length ? `Confirm ${on} of ${boxes.length}` : "Confirm");
+        buttons.firstChild.disabled = !on;
+      });
+      const text = document.createElement("span");
+      text.className = "note-picker-text";
+      text.textContent = title;
+      const check = document.createElement("span");
+      check.className = "note-picker-check";
+      check.setAttribute("aria-hidden", "true");
+      setLabel(check, "ph:check");
+      label.append(box, text, check);
+      row.appendChild(label);
+      list.appendChild(row);
+      return box;
+    });
+    list.picks = () => (boxes.every((box) => box.checked) ? null : boxes.flatMap((box, at) => (box.checked ? [at] : [])));
+    return list;
+  }
+  window.AnswerKit.actPickList = actPickList;
   Object.assign(window, { digestShape, digestMore });
 })();

@@ -192,7 +192,7 @@ def test_the_constellation_keeps_its_shape_and_its_height_across_a_theme_change(
     assert "p.millis() * 0.0003" not in js
     # One place reads it, `drift`, which every draw goes through (the frame, Save PNG, the repaint after a
     # resize or under a pointer), so none of them can move the stars by reading it differently.
-    assert js.count("artDriftMs()") == 1 and "scene(drift())" in js and "scene(drift(), true)" in js
+    assert js.count("artDriftMs(clock)") == 1 and "scene(drift())" in js and "scene(drift(), true, " in js
 
 
 @needs_node

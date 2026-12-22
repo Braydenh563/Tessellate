@@ -75,7 +75,9 @@ def test_repeating_the_same_call_earns_nothing(ai_client, fake_ollama):
 
     Exactly one round is earned, and it should be: the *first* of those calls
     was new work. Every one after it is the same call with the same arguments,
-    whose result the model already has in front of it."""
+    whose result the model already has in front of it. Since the 2026-12-22 audit
+    it is also the end: the tools are withdrawn after the first repeat and the
+    turn answers from what it read, where it used to run out its rounds."""
     note_id = _note(ai_client, "a note to read again and again")
     fake_ollama.tool_script = [
         [{"name": "get_note", "arguments": {"note_id": note_id}}]
@@ -83,8 +85,8 @@ def test_repeating_the_same_call_earns_nothing(ai_client, fake_ollama):
     ]
     events = _events(ai_client, "look at that note", use_tools=True)
     calls = [e for e in events if e["type"] == "tool"]
-    assert len(calls) == agent.MAX_ROUNDS + 1
-    assert any(e["type"] == "limit" for e in events)
+    assert len(calls) == 3  # the read, its repeat, and the call made with no tools offered
+    assert any(e["type"] == "answer" and e["delta"].strip() for e in events)
 
 
 def test_a_failing_call_earns_nothing(ai_client, fake_ollama):

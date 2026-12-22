@@ -75,6 +75,7 @@ SCRIPTS = (
     "tidy.js",
     #: Contacts (L-general-747), a lazy bundle.
     "contacts.js",
+    "other-names.js",
 )
 
 

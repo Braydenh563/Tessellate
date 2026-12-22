@@ -118,6 +118,8 @@ function routerBackHook(event) {
   const navId = event.state && event.state.navId;
   const to = navId ? tabHistory.stack.findIndex((entry) => entry.navId === navId) : -1;
   const delta = to - tabHistory.index;
+  //: Back off an address a link pushed (a note's link to a picture): the same tab entry, so nothing to walk, and what the link opened closes.
+  if (to >= 0 && !delta && routerCloseTopOverlay()) return true;
   if (to < 0 || !delta || !routerCloseTopOverlay()) return false;
   routerBack.swallow = 1;
   //: A refused traversal would leave the flag eating the next real Back.

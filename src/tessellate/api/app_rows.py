@@ -98,8 +98,9 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
     Row("routes_files_exports", "router", LOCKED, "/files /media"),  # exports and the media upload routes of files (L-world-class-914)
-    Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr /ocr-readers"),  # the OCR routes of files and media (K24)
+    Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr-readers"),  # the OCR routes of files and media (K24)
     Row("routes_files_readings", "router", LOCKED, "/files /media"),  # the reading-side routes of files and media (K24)
+    Row("routes_ocr_corrections", "router", LOCKED, "/files /media /ocr"),  # a corrected section or page of a reading
     Row("routes_reading_bin", "router", LOCKED, "/files /media /reading-bin"),  # bin, restore and purge a reading (split from the readings routes)
     # A plain `<img src>` (or a note's own inline `![]()` markdown) never
     # attaches the X-Auth-Token header, so only these routes also accept the
@@ -118,7 +119,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_tidy", "router", LOCKED, "/tidy"),
     Row("routes_drafts", "router", LOCKED, "/drafts"),
     Row("routes_guides", "router", LOCKED, "/guides"),  # writing guides: the list and the composer's offer (L-chat-842)
-    Row("routes_adapt", "router", LOCKED, "/adapt"),  # Settings, Adapt to me: the registry of everything learned (L-world-class-2074)
+    Row("routes_adapt", "router", LOCKED, "/adapt"),  # Settings, Learned from you: the registry of everything learned (L-world-class-2074)
     Row("routes_learned", "router", LOCKED, "/learned"),
     Row("routes_learned_audit", "router", LOCKED, "/learned"),
     Row("routes_night", "router", LOCKED, "/night"),
@@ -159,7 +160,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_recordings", "router", LOCKED, "/recordings"),
     Row("routes_recordings", "media_router", MEDIA, "/media"),
     Row("routes_captions", "router", LOCKED, "/voice"),
-    Row("routes_tasks", "router", LOCKED, "/activity /desktop /jobs /running-copies /shutdown /tasks"),
+    Row("routes_tasks", "router", LOCKED, "/desktop /jobs /running-copies /shutdown /tasks"),
+    Row("routes_activity", "router", LOCKED, "/activity"),  # the Activity panel: running, ended, history, Stop
     Row("routes_activity_runs", "router", LOCKED, "/activity"),
     Row("routes_timeline", "router", LOCKED, "/timeline"),
     Row("routes_library", "router", LOCKED, "/bin /library"),

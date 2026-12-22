@@ -1,0 +1,40 @@
+"""Source text: how the Bookmarks and Contents lists fill a wide window is CSS, which pytest cannot lay out.
+
+The owner, 2026-12-22: "a lot of empty space in some pages". At 2000x1050 thirty bookmarks left 68% of the page bare and
+thirty notes in Contents 69%, a name at the left of a 1,770px row. Both now run in columns from 1100."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+
+
+def _wide(selector: str) -> str:
+    """The body of `selector` inside a `min-width: 1100px` block, or an empty string."""
+    for block in re.findall(r"@media \(min-width: 1100px\) \{\n(.*?)\n\}\n", CSS, re.S):
+        hit = re.search(rf"^  {re.escape(selector)} \{{(.*?)\n  \}}", block, re.S | re.M)
+        if hit:
+            return hit.group(1)
+    return ""
+
+
+def test_bookmark_rows_run_across_in_columns():
+    """Across, not down: a long list is read by scrolling one way. The Cards view keeps its own grid."""
+    body = _wide(".bookmark-list:not(.is-cards),\n  .bookmark-list:not(.is-cards) .bookmark-site-body")
+    assert "display: grid" in body and "repeat(auto-fill, minmax(28rem, 1fr))" in body
+    assert "grid-column: 1 / -1" in _wide(".bookmark-list:not(.is-cards) .bookmark-site")
+
+
+def test_contents_sections_stand_side_by_side():
+    """Whole sections, so Up and Down still walk a section's own rows before the next one's. A short index (under four
+    sections and seven rows) stays one column: side by side it left 75% bare, stacked 65%."""
+    body = _wide(".contents-outline:has(> :nth-child(4), > .contents-section > .contents-list > :nth-child(7))")
+    assert "display: grid" in body and "repeat(auto-fit, minmax(28rem, 1fr))" in body
+    assert "align-items: start" in body
+
+
+def test_a_group_head_sticks_under_the_bar():
+    """At `top: 0` it stuck behind the bar (101 to 138px, the bar 98 to 144)."""
+    assert "top: 2.75rem" in _wide(".library-view-section .contents-heading")

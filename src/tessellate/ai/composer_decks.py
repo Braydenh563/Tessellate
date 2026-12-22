@@ -167,10 +167,11 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict, limit: int = 24, spec: st
     deck = quiz_set.deck(deck, spec, composer_frame.note_title(note), limit)
     label = "Save these as a note"
     shown = deck[:CARDS_SHOWN]
+    count, first = "one flashcard" if len(deck) == 1 else f"{len(deck)} flashcards", f". The first {len(shown)}" if len(deck) > 1 else ""
     lines = [pick(ctx.seed, "flashhead", (
-        f"I made {len(deck)} flashcards from {_link(note)}. The first {len(shown)}:",
-        f"{len(deck)} flashcards from {_link(note)}, straight from its own words. The first {len(shown)}:",
-        f"Here are {len(deck)} cards from {_link(note)}. A few to start:",
+        f"I made {count} from {_link(note)}{first}:",
+        f"{count[:1].upper() + count[1:]} from {_link(note)}, straight from its own words{first}:",
+        f"Here are {len(deck)} cards from {_link(note)}. A few to start:" if first else f"Here is one card from {_link(note)}:",
     )), ""]
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]

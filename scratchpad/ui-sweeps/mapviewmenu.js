@@ -1,11 +1,13 @@
 // **The map's View menu, measured** (MINDMAP_PLAN.md, the professional
 // refinement row in agent-remaining/OPEN.md: "the map's View menu is 714px
-// tall"). DESIGN.md's recipe index: a menu past five rows is grouped by a
-// hairline, not by a printed heading over every group, because the headings
-// are what make a ten-row menu seventeen rows tall. This opens View on a map
-// and on a board, and asserts the height fits the window with room to spare,
-// no printed group headings, a hairline between groups, and no row that is
-// only a second copy of a control already on screen.
+// tall"). This opens View on a map and on a board and asserts the height fits
+// the window with room to spare, no row that is only a second copy of a
+// control already on screen, and the groups as 20e497b148 drew them (design
+// pass 2026-12-22, DESIGN.md "A menu behind a button"): View alone of the
+// board menus is columns side by side, so each group carries its own name,
+// the columns start on one line, and a group under another is parted from it
+// by a hairline. The names cost no height there, which is why the recipe's
+// "not printed" rule (for a one-column list) does not reach it.
 //
 //   BASE=http://127.0.0.1:8795 SCRATCH=/tmp/mm-agentM \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapviewmenu.js
@@ -49,12 +51,18 @@ const CEILING = 450;
       // one with another group above it in the same column does (the groups are
       // placed on a grid, so the DOM order no longer says which column).
       const ruled = sections.filter((s) => sections.some((o) => o !== s && Math.abs(o.getBoundingClientRect().left - s.getBoundingClientRect().left) < 4 && o.getBoundingClientRect().top < s.getBoundingClientRect().top));
-      const hairlines = ruled.filter((s) => parseFloat(getComputedStyle(s).borderTopWidth) > 0).length;
+      // In one column (below 820) the line over a column's first group is the column's.
+      const lined = (el) => el && parseFloat(getComputedStyle(el).borderTopWidth) > 0;
+      const hairlines = ruled.filter((s) => lined(s) || (sections.find((o) => o.parentElement === s.parentElement) === s && lined(s.closest(".wb-menu-col")))).length;
       const expected = ruled.length;
+      const named = sections.filter((s) => [...s.querySelectorAll(":scope > .wb-panel-group-label")].filter(shown).length === 1).length;
+      // The top of each column's first name: one value when the columns line up.
+      const cols = [...menu.querySelectorAll(".wb-menu-col")].filter(shown);
+      const colTops = cols.map((c) => Math.round([...c.querySelectorAll(".wb-panel-group-label")].filter(shown)[0]?.getBoundingClientRect().top ?? -1));
       return {
         inView: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight,
         height: Math.round(b.height), scroll: menu.scrollHeight > menu.clientHeight + 1,
-        headings, rows: rows.length, sections: sections.length, hairlines, expected,
+        headings, named, colTops, rows: rows.length, sections: sections.length, hairlines, expected,
         texts: rows.map((r) => r.textContent.trim().replace(/\s+/g, " ")),
         // Each column's height and its rows' heights, to rebalance by.
         cols: [],
@@ -103,8 +111,10 @@ const CEILING = 450;
   console.log("    " + JSON.stringify(map));
   if (W >= 600) check(`the map's View menu is under ${CEILING}px`, map.height > 0 && map.height <= CEILING && !map.scroll, `${map.height}px, ${map.rows} rows`);
   else check("the map's View menu is inside the window", map.height > 0 && map.inView, `${map.height}px, ${map.rows} rows`);
-  check("its groups are hairlines, not printed headings", map.headings === 0 && map.hairlines === map.expected,
-    `${map.headings} headings, ${map.hairlines} hairlines over ${map.sections} groups`);
+  const grouped = (m) => m.named === m.sections && m.headings === m.sections && m.hairlines === m.expected
+    && (W < 820 || (m.colTops.length === 3 && Math.max(...m.colTops) - Math.min(...m.colTops) <= 1));
+  const groups = (m) => `${m.named} of ${m.sections} groups named, ${m.hairlines} of ${m.expected} hairlines, column tops ${m.colTops.join(" ")}`;
+  check("its groups are named, ruled and in aligned columns", grouped(map), groups(map));
   check("no zoom row that the zoom bar already shows", !map.texts.some((t) => /^Zoom in|^Zoom out/.test(t)), map.texts.filter((t) => /Zoom/.test(t)).join(" | "));
 
   await page.evaluate(async () => {
@@ -140,6 +150,7 @@ const CEILING = 450;
   console.log("    " + JSON.stringify(board));
   if (W >= 600) check(`a board's View menu is under ${CEILING}px too`, board.height > 0 && board.height <= CEILING && !board.scroll, `${board.height}px, ${board.rows} rows`);
   else check("a board's View menu is inside the window too", board.height > 0 && board.inView, `${board.height}px, ${board.rows} rows`);
+  check("a board's groups are named, ruled and in aligned columns too", grouped(board), groups(board));
 
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);

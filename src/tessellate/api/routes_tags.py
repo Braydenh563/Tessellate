@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
+from tessellate.entry.tagnames import normalise_tags
+from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
 
 router = APIRouter(prefix="/tags", tags=["tags"])
@@ -64,10 +66,16 @@ class BulkBody(BaseModel):
 class RestoreBody(BaseModel):
     #: JSON object keys are strings; they are note ids.
     notes: dict[int, list[str]] = Field(max_length=5000)
+    #: `library` as the write answered it: tags by row id, by kind (document, media, bookmark).
+    library: dict[str, dict[int, list[str]]] = Field(default_factory=dict, max_length=3)
 
 
-def _answer(before: dict[int, list[str]]) -> dict:
-    return {"changed": len(before), "before": {str(i): tags for i, tags in before.items()}}
+def _answer(before: dict[int, list[str]], library: dict[str, dict[int, list[str]]] | None = None) -> dict:
+    """`changed` counts notes, `also` the documents, files and bookmarks that followed, when any did."""
+    answer = {"changed": len(before), "before": {str(i): tags for i, tags in before.items()}}
+    if library:
+        answer |= {"also": sum(len(rows) for rows in library.values()), "library": library}
+    return answer
 
 
 @router.post("/rename")
@@ -75,11 +83,12 @@ def rename_tag(body: RenameBody, session: Session = Depends(get_session)) -> dic
     """Rename a tag everywhere; renaming onto an existing tag merges them."""
     try:
         before = tags_repo.rename(session, [body.old], body.new)
+        library = library_meta.retag_everywhere(session, [body.old], normalise_tags([body.new])[0])
     except ValueError as exc:
         # A blank new name: a plain 400, not a tag of "" on every note.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     session.commit()
-    return _answer(before)
+    return _answer(before, library)
 
 
 @router.post("/merge")
@@ -87,10 +96,11 @@ def merge_tags(body: MergeBody, session: Session = Depends(get_session)) -> dict
     """Fold several tags into one name (which may be new or already exist)."""
     try:
         before = tags_repo.rename(session, body.names, body.into)
+        library = library_meta.retag_everywhere(session, body.names, normalise_tags([body.into])[0])
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     session.commit()
-    return _answer(before)
+    return _answer(before, library)
 
 
 @router.post("/delete")
@@ -99,9 +109,9 @@ def delete_tag(body: DeleteBody, session: Session = Depends(get_session)) -> dic
     wanted = [t for t in [body.name, *body.names] if t.strip()]
     if not wanted:
         raise HTTPException(status_code=400, detail="Say which tag to remove.")
-    before = tags_repo.remove(session, wanted)
+    before, library = tags_repo.remove(session, wanted), library_meta.retag_everywhere(session, wanted)
     session.commit()
-    return _answer(before)
+    return _answer(before, library)
 
 
 @router.post("/bulk")
@@ -115,6 +125,7 @@ def bulk_edit_tags(body: BulkBody, session: Session = Depends(get_session)) -> d
 @router.post("/restore")
 def restore_tags(body: RestoreBody, session: Session = Depends(get_session)) -> dict:
     """Put notes' tags back to the given lists: the undo of the writes above."""
+    library_meta.restore_tags(session, body.library)
     before = tags_repo.restore(session, body.notes)
     session.commit()
     return _answer(before)

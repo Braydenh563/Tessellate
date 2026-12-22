@@ -43,6 +43,8 @@ CSS_FILES = [
     #: Not linked by index.html: loaded with the Library bundle (app.js
     #: `LAZY_MODULES.library`), and so after every file above.
     CSS_DIR / "library-lazy.css",
+    #: The OCR workspace (`LAZY_MODULES.libraryOcr`), after the Library's.
+    CSS_DIR / "ocr-lazy.css",
     #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
     CSS_DIR / "agent-runs-lazy.css",
     CSS_DIR / "slash-args-lazy.css",
@@ -83,6 +85,7 @@ CSS_FILES = [
     CSS_DIR / "help-chat-lazy.css",
     #: The chips under a quick-add field (quickadd.js, CHAT_PLAN decision 50).
     CSS_DIR / "quickadd-lazy.css",
+    CSS_DIR / "date-field-lazy.css",
     #: The search box's kind chip, Show more and saved-search rows (search.js).
     CSS_DIR / "search-lazy.css",
     #: The faces, the companion and Atlas (`LAZY_MODULES.characters`, UI plan
@@ -96,6 +99,7 @@ CSS_FILES = [
     CSS_DIR / "reply-kit-lazy.css",
     #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
     CSS_DIR / "reminders-lazy.css",
+    CSS_DIR / "file-preview-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).
     CSS_DIR / "reply-items-lazy.css",
     #: The keypad recipe (`.key-grid`): the equation editor and the calculator.
@@ -131,6 +135,8 @@ CSS_FILES = [
     #: The ```graph and ```base blocks of a document (`LAZY_MODULES.docGraph`, `LAZY_MODULES.docBase`).
     CSS_DIR / "doc-graph-lazy.css",
     CSS_DIR / "doc-base-lazy.css",
+    #: Editing one item in its own row (row-edit.js, the settingsControls bundle).
+    CSS_DIR / "row-edit.css",
     #: The csv and tsv grid (`LAZY_MODULES.docCsvGrid`, L328).
     CSS_DIR / "doc-csv-grid-lazy.css",
     #: The highlight tints: a source's quoted span and the Library reader's find (`LAZY_MODULES.highlightTints`, Brief 88).

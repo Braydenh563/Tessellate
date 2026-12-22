@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, presets, skill_composer, skills, writing_guides
+from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
 from tessellate.api.settings_apply import (  # the write path lives there
     _apply_preference,
@@ -181,7 +181,7 @@ class SuggestThinkingWordsBody(BaseModel):
 
 @router.post("/personas/suggest-thinking-words")
 def suggest_persona_thinking_words(body: SuggestThinkingWordsBody) -> dict:
-    """"Suggest with AI" in the persona editor: about sixteen thinking
+    """"Suggest with Atlas" in the persona editor: about sixteen thinking
     words in this persona's own voice, from its prompt, the same
     utility-model-completion shape `POST /suggest-tags` uses. Takes the name
     and prompt directly (not a saved persona) so this works for one not
@@ -198,6 +198,24 @@ def suggest_persona_thinking_words(body: SuggestThinkingWordsBody) -> dict:
         )
         words = []
     return {"thinking_words": words}
+
+
+class DraftPersonaBody(BaseModel):
+    words: str = Field(min_length=3, max_length=300)
+    #: What the form holds: a name already typed is kept, and the voice there is not written again.
+    name: str = Field(default="", max_length=40)
+    current: str = Field(default="", max_length=2000)
+
+
+@router.post("/personas/draft")
+def draft_persona(body: DraftPersonaBody) -> dict:
+    """"Draft with Atlas" in Settings, Personas: a name and a voice from a few words, for the form. Nothing is saved.
+    With no model, or one that failed, `source` is "words": written from the words alone, and `reason` says why."""
+    saved = deps.get_config().get_preference("personas", [])
+    taken = [str(one.get("name", "")) for one in [*librarian.BUILTIN_PERSONAS, *saved]]
+    return persona_draft.draft(
+        body.words, body.name.strip(), body.current, taken, deps.get_model_manager(), deps.get_ollama()
+    )
 
 
 class DraftTemplateBody(BaseModel):
@@ -594,7 +612,7 @@ class PreferencesBody(BaseModel):
     # autonomous pass could never actually pick up any candidates no matter
     # what the checkbox showed.
     auto_stale_review_enabled: bool | None = None
-    #: L584: the scheduled Check what it learned (Settings, What it learned).
+    #: L584: the scheduled Check what it learned (Settings, Learned from your notes).
     learned_audit_enabled: bool | None = None
     #: ANALYSIS.md §60 item 2. Declared here as well as in the response and
     #: `settings_apply._AUTONOMOUS_PREFS`: the comment above this block records what
@@ -1083,8 +1101,15 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     #: off, never on (L-general-449).
     "autonomous_tasks_enabled": False,
     "tools_enabled": False,
-    #: What other software on this computer may do to the notebook (audit c2, 2026-12-22).
+    #: An outside program changing notes, a browser-like fetch made from here,
+    #: a model downloaded here, this computer's own hotkey, and a tool switched
+    #: back on ("more": the switched-off list may only grow).
     "mcp_writes_enabled": False,
+    "web_browser_reads": False,
+    "voice_model": None,
+    "quick_capture_hotkey": None,
+    "quick_capture_hotkey_on": None,
+    "disabled_tools": "more",
 }
 
 
@@ -1103,6 +1128,8 @@ def _loosens(key: str, value: object, current: dict) -> bool:
     if value == before:
         return False
     safe = _THIS_COMPUTER_PREFERENCES[key]
+    if safe == "more":
+        return not set(before or []) <= set(value or [])  # type: ignore[arg-type, call-overload]
     if safe == "shorter":
         try:
             return int(value) > int(before or 720)  # type: ignore[arg-type]

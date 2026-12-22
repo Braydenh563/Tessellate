@@ -89,6 +89,12 @@
   cursor: pointer;
 }
 
+/* Before "and" or a comma the words bring their own space. */
+.promise-head .promise-who:has(+ .muted) {
+  min-width: 0;
+  padding-inline-end: 0;
+}
+
 .promise-head .promise-who:hover,
 .promise-head .promise-who:focus-visible {
   background: var(--surface-2);

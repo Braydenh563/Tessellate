@@ -118,8 +118,8 @@ SENSES: dict[str, Cues] = {
         _c(f"{DATE} {NAME} _digit mum mom dad nan gran"), _c("since until till written wrote week month year ago monday tuesday wednesday thursday friday saturday sunday yesterday today tomorrow")),
     "form": Cues(
         _c("a the this that tax sign fill filled filling application contact new blank google booking feedback web paper "
-           "online order entry consent"),
-        _c("for about to is was has needs and"), _c("fill filled filling sign submit submitted tax application field fields")),
+           "online order entry consent submit send print post return complete upload scan in"),
+        _c("for about to is was has needs and _code"), _c("fill filled filling sign submit submitted tax application field fields")),
     "skill": Cues(
         _c("new your useful learn learned teach teaching life soft hard"),
         _c("for to and called named list set levels level"), _c("run use using skills learn learning improve practice train add make")),
@@ -196,6 +196,8 @@ def _hits(word: str, left: str, right: str, right_raw: str, words: Counter) -> s
         found.add(("right", DATE))
     elif "_digit" in cues.right and right[:1].isdigit():
         found.add(("right", "_digit"))
+    elif "_code" in cues.right and re.fullmatch(r"(?=.*\d)(?=.*[a-z])[a-z\d-]{2,6}", right):
+        found.add(("right", "_code"))  # "form B12", "form W-2": a form's own name
     elif NAME in cues.right and right_raw[:1].isupper():
         found.add(("right", NAME))
     found.update(("near", w) for w in cues.near if w != word and words.get(w, 0) > 0)

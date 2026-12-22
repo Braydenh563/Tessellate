@@ -15,9 +15,13 @@ the activity panel's Running now rows on the card's gap tokens.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
+import pytest
 
 from tests._app_js import frontend_text
 
@@ -188,9 +192,33 @@ def test_an_answers_actions_are_in_its_head_row() -> None:
 
 def test_running_now_rows_are_on_the_card_gaps() -> None:
     """B7: measured 11, 0 and 6px between the model line, a job's name row,
-    its fold and its bar; 8px (`--space-3`) inside a job after."""
-    start = POP.index(".activity-running .pop-card-body,\n.activity-running .entry-list > li {")
-    block = POP[start : POP.index(".activity-running .entry-list {", start)]
-    assert "flex-direction: column;\n  gap: var(--space-3);" in block
-    assert ".activity-running .pop-card-body {\n  gap: var(--space-4);" in block
-    assert "margin-block: 0;" in block
+    its fold and its bar. The panel's redesign (the owner, 2026-12-22) took the
+    cards away: a row's one gap is its summary's padding, its bar lies on the
+    hairline and takes no room, and no row keeps a margin of its own."""
+    runs = (ROOT / "frontend/css/agent-runs-lazy.css").read_text(encoding="utf-8")
+    row = runs[runs.index(".activity-row > details > summary {") :]
+    assert "padding: var(--space-2) var(--space-1);" in row[: row.index("}")]
+    bar = runs[runs.index(".activity-bar-line {") :]
+    bar = bar[: bar.index("}")]
+    assert "position: absolute;" in bar and "margin: 0;" in bar
+    assert "margin" not in runs[runs.index(".activity-row {") : runs.index(".activity-row > details {")]
+    assert ".activity-running" not in POP, "the replaced card rules are gone, not layered under the new ones"
+
+
+def test_an_opened_part_is_brought_into_view_with_its_row_above_it():
+    """Runs the lifted function: at the foot of a chat the opened part was wholly below the pane (found at 390, 2026-12-22)."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    js = (ROOT / "frontend" / "js" / "answer-foot.js").read_text(encoding="utf-8")
+    reveal = "function answerFootReveal(" + js.split("function answerFootReveal(")[1].split("\n  }\n")[0] + "\n}"
+    script = f"""{reveal}
+const seen = [], el = (name, boxes) => ({{ getClientRects: () => Array(boxes), scrollIntoView: (o) => seen.push([name, o.block]) }});
+const parts = [el("shut", 0), el("sources", 1)];
+answerFootReveal({{ querySelectorAll: () => parts, querySelector: () => el("row", 1) }});
+answerFootReveal({{ querySelectorAll: () => [], querySelector: () => null }});
+console.log(JSON.stringify(seen));"""
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(out.stdout) == [["sources", "nearest"], ["row", "nearest"]]
+    toggle = js.split("function answerFootToggle(")[1].split("\n  }\n")[0]
+    assert "if (scope.dataset.footOpen) answerFootReveal(scope);" in toggle

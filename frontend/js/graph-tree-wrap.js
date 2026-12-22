@@ -1,60 +1,151 @@
-//: **The tree wraps a long list of notes into columns to follow the canvas** (L-graph-100: 36 notes
-//: at 1440x900 were one column, 15% of the width at k 0.45 and 4px dots). `d3.tree` lays the levels
-//: left to right and every note of a category in one column; a wide canvas has no use for that
-//: height. Here each category whose notes have no replies is wrapped into 1..n columns (filled top
-//: to bottom), and the column count is the one whose drawing fits the canvas at the largest zoom, so
-//: a wide canvas gets a wide tree and a tall one stays a single column. Pure maths over the d3
-//: hierarchy: `gcLayouts.treeWrap.layout(laid, width, height, row, col)`.
+//: **The Tree's shape: a bracket per category, its notes in columns** (L-graph-100: 36 notes at 1440x900
+//: were one column, 15% of the width at k 0.45). A category's notes stand in columns of at most `most`
+//: notes, and `most` is the height whose drawing fits the canvas at the largest zoom, so a wide canvas
+//: gets a wide tree and a tall one a single column.
+//: **Siblings never read as a chain** (the owner, 2026-12-22: "it kinda looks like all the nodes have one
+//: which links to the next which links to the next"): the columns were filled across, one row for most
+//: categories, and every line ran through the dots before its own (71 crossings on the 51-note seed). A
+//: line leaves the category on a trunk, runs above the block to its column, down beside it and in to its
+//: note, so it passes between dots; a column is two notes or more. A note with replies keeps a row of its
+//: own under the columns, each reply one column on from the note it answers.
+//: Pure maths over the d3 hierarchy: `x` is down, `y` across, as `d3.tree` has them.
 window.gcLayouts.treeWrap = (() => {
-  const LEAF_COL = 180; // world px between wrapped columns: a name plus the dot beside the next
-  const LABEL = 140; // room the last column's names take to the right of its dots
-  const flatKids = (cat) => (cat.children && cat.children.length > 1 && cat.children.every((k) => !k.children) ? cat.children : null);
-  const extent = (cat) => {
-    let lo = cat.x, hi = cat.x;
-    cat.each((p) => { lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); });
-    return [lo, hi];
-  };
-  const rowsFor = (n, cols) => Math.ceil(n / Math.min(cols, n));
-  function plan(cats, cols, row) {
-    let total = 0;
-    for (const cat of cats) {
-      const kids = flatKids(cat);
-      total += (kids ? rowsFor(kids.length, cols) * row : extent(cat)[1] - extent(cat)[0] + row) + row;
+  const PITCH = 272; // screen px from one column to the next: a name cut to 30 characters and its date, its dot, the trunk
+  const LAST = 44; // and past the last column's names, the fit's own margins
+  const NARROW = 150; // the same on a phone, whose names are cut to 14 (`gcLabelText`)
+  const STUB = 24; // world units from a trunk to the dots it serves
+  const CURL = 36; // and from where a reply's line leaves its note's row to the reply
+  const WHOLE = 0.4; // `frameTree` shows a tree whole down to this zoom,
+  const READ = 0.5; // and past it pans at this one, where a row (34) is as tall as a name
+  const rowsOf = (n, most) => (n ? Math.ceil(n / Math.ceil(n / most)) : 0);
+
+  //: The zoom a tree of `most` notes a column would be framed at, `frameTree`'s margins counted.
+  function plan(blocks, most, { width, height, row, col, name }) {
+    let rows = blocks.length - 1;
+    let across = 1;
+    for (const { flat, used } of blocks) {
+      rows += rowsOf(flat.length, most) + used;
+      across = Math.max(across, Math.ceil(flat.length / most));
     }
-    return total - row;
+    return { k: Math.min(1, (height - 20) / ((rows - 1) * row + 80), (width - LAST - across * name) / (2 * col)), most };
   }
+
+  //: A note and its replies: the rows it takes, the note level with the middle of its replies.
+  function seat(point, y, top, row, step) {
+    point.y = y;
+    let used = 0;
+    for (const kid of point.children || []) {
+      kid.route = { curl: CURL };
+      used += seat(kid, y + step, top + used * row, row, step);
+    }
+    const [first, last] = [point.children?.[0], point.children?.at(-1)];
+    point.x = first ? (first.x + last.x) / 2 : top + row / 2;
+    return used || 1;
+  }
+
+  //: The note one nearer the category on the same trunk (`route.near`), for `trunks` below.
+  function along(flat, deep, rows, mid) {
+    const first = [...flat.slice(0, rows), ...deep];
+    first.forEach((note, i) => { note.route.near = [first[i + 1], first[i - 1]].find((n) => n && (note.x < mid ? n.x > note.x && n.x <= mid : n.x < note.x && n.x >= mid)); });
+    for (let i = rows; i < flat.length; i += 1) if (i % rows) flat[i].route.near = flat[i - 1];
+  }
+
   function layout(laid, width, height, row, col) {
-    d3.tree().nodeSize([Math.max(24, row), col])(laid);
-    const cats = laid.children || [];
-    const widest = Math.max(0, ...cats.map((c) => flatKids(c)?.length || 0));
-    if (!cats.length || widest < 2) return laid;
-    const leafCol = LEAF_COL * (col / 235);
-    let best = 1, bestScale = -1;
-    for (let cols = 1; cols <= widest; cols += 1) {
-      const w = 2 * col + (Math.min(cols, widest) - 1) * leafCol + LABEL;
-      const scale = Math.min(width / w, height / (plan(cats, cols, row) + row));
-      if (scale > bestScale * 1.02) { best = cols; bestScale = scale; }
+    row = Math.max(24, row);
+    const name = width < 600 ? NARROW : PITCH;
+    const blocks = (laid.children || []).map((cat) => {
+      const kids = cat.children || [];
+      const deep = kids.filter((k) => k.children);
+      return { cat, deep, flat: kids.filter((k) => !k.children), used: deep.reduce((n, k) => n + k.leaves().length, 0) };
+    });
+    const widest = Math.max(1, ...blocks.map((b) => b.flat.length));
+    const reach = Math.max(1, ...blocks.flatMap((b) => b.deep.map((k) => k.height + 1)));
+    const room = { width, height, row, col, name };
+    let best = plan(blocks, widest, room);
+    for (let n = widest - 1; n >= 2; n -= 1) {
+      const next = plan(blocks, n, room);
+      if (next.k > best.k + 0.01) best = next;
     }
-    if (best < 2) return laid;
+    let { k, most } = best;
+    if (k < WHOLE) {
+      //: Too tall to show whole: the columns the width holds at the zoom it is read at.
+      k = READ;
+      col = Math.max(130, Math.min(col, (width - LAST - name) / (2 * k)));
+      most = Math.max(2, Math.ceil(widest / Math.max(1, Math.floor((width - LAST - 2 * col * k) / name))));
+    }
+    const pitch = (name / k) * Math.max(1, col / 235);
+    //: A reply chain too long for the width closes up to stay in it.
+    const step = Math.max(72, Math.min(pitch, ((width - LAST - name) / k - 2 * col) / Math.max(1, reach - 1)));
     let top = 0;
-    for (const cat of cats) {
-      const kids = flatKids(cat);
-      if (kids) {
-        const rows = rowsFor(kids.length, best);
-        kids.forEach((kid, i) => {
-          kid.x = top + (i % rows + 0.5) * row;
-          kid.y += Math.floor(i / rows) * leafCol;
-        });
-        cat.x = top + (rows * row) / 2;
-        top += rows * row + row;
-      } else {
-        const [lo, hi] = extent(cat);
-        cat.each((p) => { p.x += top - lo + row / 2; });
-        top += hi - lo + row + row;
+    for (const { cat, flat, deep } of blocks) {
+      const rows = rowsOf(flat.length, most);
+      flat.forEach((note, i) => {
+        const at = i % rows;
+        const column = Math.floor(i / rows);
+        note.x = top + (at + 0.5) * row;
+        note.y = 2 * col + column * pitch;
+        note.route = { stub: STUB, up: column ? (at + 0.5) * row : 0, first: col - STUB };
+      });
+      let used = rows;
+      for (const note of deep) {
+        note.route = { stub: STUB, up: 0 };
+        used += seat(note, 2 * col, top + used * row, row, step);
       }
+      cat.x = top + (Math.max(1, used) * row) / 2;
+      along(flat, deep, rows, cat.x);
+      cat.y = col;
+      cat.route = { stub: STUB, up: 0 };
+      top += (Math.max(1, used) + 1) * row;
     }
-    laid.x = (cats[0].x + cats[cats.length - 1].x) / 2;
+    laid.x = blocks.length ? (blocks[0].cat.x + blocks.at(-1).cat.x) / 2 : 0;
+    laid.y = 0;
     return laid;
   }
-  return { layout };
+
+  //: The zoom `frameTree` shows a tree at. "Nearly fits" is 0.4; past it the Tree pans at the zoom its columns were
+  //: chosen for, and any other shape fits its width.
+  const fit = (both, wide, own) => (both >= WHOLE ? both : own && gcTab.layoutKind === "tree" ? READ : wide);
+
+  return { layout, fit };
 })();
+
+//: The line itself, square with small rounded corners, hung from its two ends so it follows them in a glide.
+//: A reply's runs level behind its note's name and curves only at the end.
+window.gcLayouts.treeWrap.path = ({ source: a, target: b, route }) => {
+  if (route.on) {
+    const [x, by] = [b.x - route.on, Math.sign(b.y - a.y) * 7];
+    return `M${x},${a.y - by}L${x},${b.y - by}Q${x},${b.y} ${x + 7},${b.y}L${b.x},${b.y}`;
+  }
+  if (route.curl) {
+    const [from, mid] = [b.x - route.curl, b.x - route.curl / 2];
+    return `M${a.x},${a.y}L${from},${a.y}C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}`;
+  }
+  const trunk = b.x - route.stub;
+  const turn = a.x + route.first;
+  const over = b.y - route.up;
+  const via = route.up ? [[turn, a.y], [turn, over], [trunk, over], [trunk, b.y]] : [[trunk, a.y], [trunk, b.y]];
+  const points = [[a.x, a.y], ...via, [b.x, b.y]].filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 0.01);
+  const at1 = (p) => `${Math.round(p[0] * 10) / 10},${Math.round(p[1] * 10) / 10}`; // two thousand of these a paint
+  let d = `M${at1(points[0])}`;
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const [from, at, to] = [points[i - 1], points[i], points[i + 1]];
+    const cut = (p) => {
+      const long = Math.hypot(p[0] - at[0], p[1] - at[1]);
+      const r = Math.min(7, long / 2) / long;
+      return [at[0] + (p[0] - at[0]) * r, at[1] + (p[1] - at[1]) * r];
+    };
+    d += `L${at1(cut(from))}Q${at1(at)} ${at1(cut(to))}`;
+  }
+  return `${d}L${at1(points.at(-1))}`;
+};
+
+//: **A trunk is drawn once** (L-graph-2702): each note's own line is the whole way from its category, so a category of
+//: 140 laid 140 strokes on one trunk, most of them for notes off screen. For a map at rest each note's line is only
+//: its step along the trunk from the note before it: the same picture, and a note out of view costs nothing.
+window.gcLayouts.treeWrap.trunks = (edges) => {
+  const by = new Map(edges.map((e) => [e.route, e]));
+  return edges.map((e) => {
+    const near = by.get(e.route?.near?.route)?.target;
+    return near ? ({ kind: e.kind, source: near, target: e.target, route: { on: e.route.stub } }) : e;
+  });
+};

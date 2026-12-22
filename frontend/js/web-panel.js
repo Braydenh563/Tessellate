@@ -70,9 +70,12 @@ function closeWebReader() {
 function toggleWebPanel(force) {
   const panel = $("web-panel");
   const show = force ?? panel.classList.contains("hidden");
+  const held = !show && panel.contains(document.activeElement);
   panel.classList.toggle("hidden", !show);
   //: A class the narrow layout's CSS reads, not a `:has()` on the column (AI9).
   panel.closest(".tab-main")?.classList.toggle("web-open", show);
+  //: Escape and the X hand the focus back to Web, or on a phone (Web is in the shut sheet) to the gear that holds it.
+  if (held) [$("web-search-toggle"), $("chat-dock-more-btn")].find((el) => el.checkVisibility())?.focus();
   if (show) {
     // Say up front when searching cannot work, rather than after a search has
     // failed. Web access is off by default, this is a local-first app and
@@ -334,7 +337,7 @@ async function askAboutPage(url, title) {
   toggleWebPanel(false);
   input.focus();
   //: The mode follows the request: Agent goes on, or the question stays in the box (L-chat-178).
-  if (!agentModeAvailable()) return toast("Agent mode needs a model, so the question stays in the box.", "info");
+  if (!agentModeAvailable()) return toast("Agent mode needs a model, or the Needle extra, so the question stays in the box.", "info");
   if (!$("tools-toggle").checked) setChatMode("agent");
   // Sent with tools forced on, whatever the toggle says: the request is
   // meaningless without the one tool that can fetch the page.

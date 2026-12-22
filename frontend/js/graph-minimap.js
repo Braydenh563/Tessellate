@@ -157,29 +157,6 @@ const GRAPH_MINIMAP_W = 168;
 
 const GRAPH_MINIMAP_H = 112;
 
-//: Every link once, as `[aId, bId]`. `graphAdjacency` holds both directions, so
-//: a naive walk draws every line twice, which at 600 lines of 0.5px is visibly
-//: heavier ink for no more information. Keyed on the adjacency map's own
-//: identity: `renderGraph` replaces it whenever the set of notes or links
-//: changes, so this recomputes exactly then and never on a pan.
-function graphMinimapEdgePairs() {
-  if (graphMinimapPairsFrom === graphAdjacency && graphMinimapPairs) return graphMinimapPairs;
-  const pairs = [];
-  if (graphAdjacency) {
-    for (const [from, neighbours] of graphAdjacency) {
-      for (const to of neighbours) {
-        //: One direction only, by a stable comparison rather than a `Set` of
-        //: joined keys: String() because an id can arrive as a number from the
-        //: API and as a string from a tree layout's own copies.
-        if (String(from) < String(to)) pairs.push([from, to]);
-      }
-    }
-  }
-  graphMinimapPairs = pairs;
-  graphMinimapPairsFrom = graphAdjacency;
-  return pairs;
-}
-
 // Where the nodes are, scaled into the minimap box. Recomputed on every paint
 // rather than cached: the force layout keeps moving until it cools, so a
 // cached extent would be wrong for the first few seconds, which is exactly
@@ -254,59 +231,48 @@ function graphMinimapSet(el, name, value) {
   el.setAttribute(name, value);
 }
 
-//: The arcs of an arc layout as paths (L-graph-92); `toMini` maps a map point to the picture.
-graphMinimapPaint.arcs = (edgesGroup, arcLinks, toMini) => {
-  if (edgesGroup.dataset.kind !== "arc") {
-    edgesGroup.replaceChildren();
-    edgesGroup.dataset.kind = "arc";
-  }
-  const paths = graphMinimapChildren(edgesGroup, arcLinks.length, "path", "graph-minimap-edge graph-minimap-arc");
-  for (let i = 0; i < paths.length; i++) {
-    const [ax, ay] = toMini(arcLinks[i].source.x, arcLinks[i].source.y);
-    const [bx, by] = toMini(arcLinks[i].target.x, arcLinks[i].target.y);
-    const along = Math.abs(bx - ax) < 0.01 && by !== ay;
-    const half = Math.max((along ? Math.abs(by - ay) : bx - ax) / 2, 0.5);
-    const rise = half * ARC_FIT.rise * (arcLinks[i].riseBy ?? 1);
-    const d = along
-      ? `M${ax.toFixed(1)},${ay.toFixed(1)}A${rise.toFixed(1)},${half.toFixed(1)} 0 0,${ay <= by ? 0 : 1} ${bx.toFixed(1)},${by.toFixed(1)}`
-      : `M${ax.toFixed(1)},${ay.toFixed(1)}A${half.toFixed(1)},${rise.toFixed(1)} 0 0,1 ${bx.toFixed(1)},${by.toFixed(1)}`;
-    graphMinimapSet(paths[i], "d", d);
-  }
+//: **Where the map will show a note** (the owner, 2026-12-22: "the tree layout in the graph looks funky
+//: in the mini map"). A new layout glides its notes in from the last one, and the picture was painted at
+//: the glide's start from `x`, then never again: measured 15 to 352 px off, every layout but force drew
+//: the one before it. `_toX` is where the note lands; the one in the hand is where the hand has it.
+//: A plain copy of what a line reads, never `Object.create(n)`: a note used as a prototype is slow to read from
+//: then on, and every loop over the map took five to eight times as long (L-graph-2702).
+graphMinimapPaint.at = (n) => (n._toX === undefined || n === gcTab.dragNode ? n
+  : { id: n.id, x: n._toX, y: n._toY, angle: n.angle, radius: n.radius, _straight: n._straight, _hub: n._hub, _cluster: n._cluster });
+
+//: **The lines are the map's own** (`gcTab.edges`, its path functions), so the picture is the map made
+//: small: a tree's brackets, a radial's curves, an arc's arcs, force's bows, and none where the map draws
+//: none. A plain tree is one path in the map's units under a transform, whole; the others are an element
+//: each in the picture's, at most 600, evenly strided.
+//: A tree's or an arc's line in map units, kept on the link until an end or its rise moves: a paint at rest
+//: at 2,000 notes spent two thirds of its time writing the same strings.
+graphMinimapPaint.whole = (edge, e, tree) => {
+  const key = [e.source.x, e.source.y, e.target.x, e.target.y, e.riseBy].join();
+  if (edge._miniKey !== key) [edge._miniKey, edge._miniD] = [key, tree.arc ? arcPath(e) : hierarchyPath(e, tree.radial)];
+  return edge._miniD;
 };
 
-//: A layout that draws its own links (Matrix, Timeline, Subway: `tree.miniPath`) as paths, at most 600.
-graphMinimapPaint.paths = (edgesGroup, tree, toMini) => {
-  if (edgesGroup.dataset.kind !== "own") edgesGroup.replaceChildren();
-  edgesGroup.dataset.kind = "own";
-  const stride = Math.max(1, Math.ceil(tree.links.length / 600));
-  const shown = tree.links.filter((l, i) => i % stride === 0 && Number.isFinite(l.source?.x) && Number.isFinite(l.target?.x));
-  const paths = graphMinimapChildren(edgesGroup, shown.length, "path", "graph-minimap-edge");
-  for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", tree.miniPath(shown[i], toMini));
-};
-
-//: The straight links of the other layouts, at most 600 of them.
-graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
-  if (["arc", "own"].includes(edgesGroup.dataset.kind)) edgesGroup.replaceChildren();
-  edgesGroup.dataset.kind = "";
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const pairs = graphMinimapEdgePairs();
-  const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
-  const ends = [];
-  for (let i = 0; i < pairs.length; i += edgeStride) {
-    const from = byId.get(pairs[i][0]);
-    const to = byId.get(pairs[i][1]);
-    if (from && to) ends.push(from, to);
+graphMinimapPaint.links = (group, toMini, scale) => {
+  const { tree, edges } = gcTab;
+  const at = graphMinimapPaint.at;
+  const ends = (e) => ({ source: at(e.source), target: at(e.target), route: e.route, riseBy: e.riseBy, _side: e._side });
+  const seen = (edges || []).filter((e) => Number.isFinite(e.source?.x) && Number.isFinite(e.target?.x));
+  const whole = tree && !tree.map && !tree.miniPath;
+  const stride = Math.max(1, Math.ceil(seen.length / 600));
+  const { gcBowPoint, gcCurvedLinks } = GraphCanvasKit;
+  const curved = gcCurvedLinks();
+  const mini = (p) => toMini(p.x, p.y).map((v) => v.toFixed(1)).join();
+  const ds = [];
+  for (let i = 0; i < seen.length; i += stride) {
+    const e = ends(seen[i]);
+    if (whole) ds.push(graphMinimapPaint.whole(seen[i], e, tree));
+    else if (tree?.miniPath) ds.push(tree.miniPath(e, toMini));
+    else ds.push(`M${mini(e.source)}${curved ? `Q${mini(gcBowPoint(e.source, e.target, null, e._side))} ` : "L"}${mini(e.target)}`);
   }
-  const lines = graphMinimapChildren(edgesGroup, ends.length / 2, "line", "graph-minimap-edge");
-  for (let i = 0; i < lines.length; i++) {
-    const [ax, ay] = toMini(ends[i * 2].x, ends[i * 2].y);
-    const [bx, by] = toMini(ends[i * 2 + 1].x, ends[i * 2 + 1].y);
-    const line = lines[i];
-    graphMinimapSet(line, "x1", ax.toFixed(1));
-    graphMinimapSet(line, "y1", ay.toFixed(1));
-    graphMinimapSet(line, "x2", bx.toFixed(1));
-    graphMinimapSet(line, "y2", by.toFixed(1));
-  }
+  const drawn = whole ? [ds.join("")] : ds;
+  const paths = graphMinimapChildren(group, drawn.length, "path", "graph-minimap-edge");
+  for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", drawn[i]);
+  graphMinimapSet(group, "transform", whole ? `translate(${toMini(0, 0).map((v) => v.toFixed(2)).join()}) scale(${scale.toFixed(5)})` : "");
 };
 
 //: **A dot holds 3:1 on its panel** (L-graph-103, WCAG 1.4.11): the category colour, eased toward
@@ -336,11 +302,9 @@ function graphMinimapPaint() {
     graphMinimapShown(false);
     return;
   }
-  //: An arc layout's notes sit where they are going (`_toX`); the others the tree does not place are left out.
-  const arcs = typeof gcTab !== "undefined" && gcTab.tree?.arc ? gcTab.tree : null;
-  const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y) && (!arcs || n._toX !== undefined));
-  const px = (n) => (arcs ? n._toX : n.x);
-  const py = (n) => (arcs ? n._toY : n.y);
+  const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+  const px = (n) => graphMinimapPaint.at(n).x;
+  const py = (n) => graphMinimapPaint.at(n).y;
   if (!nodes.length) {
     graphMinimapShown(false);
     return;
@@ -353,14 +317,13 @@ function graphMinimapPaint() {
   const maxX = Math.max(...xs);
   let minY = Math.min(...ys);
   const maxY = Math.max(...ys);
-  //: **An arc layout's minimap draws its arcs** (L-graph-92: its notes share one baseline, so the straight
-  //: lines between them were one dotted line that said nothing). The picture takes the tallest arc's room.
-  const spot = (n) => ({ x: n._toX ?? n.x, y: n._toY ?? n.y });
-  const arcLinks = arcs ? arcs.links.map((l) => ({ source: spot(l.source), target: spot(l.target), riseBy: l.riseBy })).filter((l) => Number.isFinite(l.source.x) && Number.isFinite(l.target.x)) : [];
-  const arcRise = (l) => (Math.abs(l.target.x - l.source.x) < 0.5 ? Math.abs(l.target.y - l.source.y) : l.target.x - l.source.x) / 2 * ARC_FIT.rise * (l.riseBy ?? 1);
-  for (const l of arcLinks) {
-    if (arcs.vertical) minX = Math.min(minX, l.source.x - arcRise(l));
-    else minY = Math.min(minY, l.source.y - arcRise(l));
+  //: An arc's notes share one baseline (L-graph-92): the picture takes the tallest arc's room.
+  const arcs = gcTab.tree?.arc ? gcTab.tree : null;
+  for (const l of arcs ? gcTab.edges : []) {
+    const [a, b] = [l.source, l.target].map(graphMinimapPaint.at);
+    const rise = ((arcs.vertical ? Math.abs(b.y - a.y) : b.x - a.x) / 2) * ARC_FIT.rise * (l.riseBy ?? 1);
+    if (arcs.vertical) minX = Math.min(minX, a.x - rise);
+    else minY = Math.min(minY, a.y - rise);
   }
   // A single node, or a perfectly straight line of them, gives a zero-width
   // extent and a division by zero further down.
@@ -380,19 +343,8 @@ function graphMinimapPaint() {
   const frame = document.getElementById("graph-minimap-frame");
   if (!dots || !frame) return;
 
-  //: **The links, under the dots.** Strided for the same reason the dots are,
-  //: and with the same kind of stride: evenly, so a dense notebook draws the
-  //: whole shape faintly rather than one corner of it solidly. A line whose
-  //: other end is not in this render (a filtered-out note) is skipped rather
-  //: than drawn to the origin, which is the obvious way for this to produce a
-  //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
-  const own = typeof gcTab !== "undefined" && gcTab.tree?.miniPath ? gcTab.tree : null;
-  if (edgesGroup) {
-    if (own) graphMinimapPaint.paths(edgesGroup, own, toMini);
-    else if (arcs) graphMinimapPaint.arcs(edgesGroup, arcLinks, toMini);
-    else graphMinimapPaint.lines(edgesGroup, nodes, toMini);
-  }
+  if (edgesGroup) graphMinimapPaint.links(edgesGroup, toMini, scale);
 
   // One <circle> per node, over the lines above. Deliberately not reusing the
   // main render path: the minimap has no labels, no arrowheads, no halos and no

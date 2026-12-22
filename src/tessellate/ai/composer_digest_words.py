@@ -81,6 +81,15 @@ def _verb_led(text: str) -> bool:
     return not (len(words) >= 2 and words[1].lower() in _NOUN_AFTER)
 
 
+#: A step of a recipe or a manual is true on any day: "Simmer 25 minutes" is not a thing done "on 12 November" (audit 1222).
+_STEP = lazy_compile(r"^\s*(?:then )?(?:simmer|bake|boil|roast|fry|grill|steam|poach|braise|chill|cool|cook|prove|proof|knead|soak|marinate|leave|let|cover|heat|preheat|stir|mix|rest|blend|toast)\b(?!ed|ing)", re.I)
+
+
+def is_a_step(text: str) -> bool:
+    """Whether the line tells how to do something, so the day it was written says nothing of it."""
+    return bool(_STEP.match(text or "")) or _verb_led(text)
+
+
 _WEEKDAY_ALONE = lazy_compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?P<at> at .+)?$", re.I)
 
 

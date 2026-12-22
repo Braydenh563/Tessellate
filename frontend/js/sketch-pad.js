@@ -1,47 +1,41 @@
-// sketch-pad.js: Quick sketch, a small raster paint pad (INBOX 1352, the
-// owner 2026-10-26: "prioritise the quick sketch improvements, redesign and
-// extension ... I want to copy it to a separate repo"). Loaded on the first
+// sketch-pad.js: Quick sketch, a small raster paint pad (INBOX 1352, the owner 2026-10-26: "prioritise the quick
+// sketch improvements, redesign and extension ... I want to copy it to a separate repo"). Loaded on the first
 // `openSketch` (media.js) with sketch-pad.css.
 //
-// **Self-contained on purpose.** Everything the pad needs from the app goes
-// through the one `host` object handed to `SketchPad.open` (saving as a note,
-// the toast, the confirm dialog, preferences, the menu and help recipes, the
-// highlighter's numbers); `SKETCH_HOST_DEFAULTS` below is what it falls back
-// to with no app, so `tools/sketch-standalone/` runs it from three files.
-// It builds its own markup into the element it is given and reads nothing
-// global but `window`, `document` and the host.
+// **Self-contained on purpose.** Everything the pad needs from the app goes through the one `host` object handed to
+// `SketchPad.open` (saving as a note, the toast, the confirm dialog, preferences, the menu and help recipes, the
+// highlighter's numbers); `SKETCH_HOST_DEFAULTS` below is what it falls back to with no app, so
+// `tools/sketch-standalone/` runs it from three files. It builds its own markup into the element it is given and reads
+// nothing global but `window`, `document` and the host.
 //
-// The tools are the ones every paint program teaches (the PaintZ and Ongkon
-// audit in docs/roadmap/agent-remaining/paint-1026.md; ideas only, neither has
-// a licence): a shape is drawn corner to corner, Alt draws it from its centre,
-// Shift makes it square or round and snaps a line to 45 degrees; one letter
-// picks each tool and every tooltip says which.
+// The tools are the ones every paint program teaches (the PaintZ and Ongkon audit in
+// docs/roadmap/agent-remaining/paint-1026.md; ideas only, neither has a licence): a shape is drawn corner to corner,
+// Alt draws it from its centre, Shift makes it square or round and snaps a line to 45 degrees; one letter picks each
+// tool and every tooltip says which.
 
 (() => {
   "use strict";
 
-  //: What the pad asks of the page it lives in. Each member is optional; a
-  //: missing one takes the value here, which is enough to run with no app.
+  //: What the pad asks of the page it lives in. Each member is optional; a missing one takes the value here, which is
+  //: enough to run with no app.
   const SKETCH_HOST_DEFAULTS = {
     title: "Quick sketch",
     //: async (blob, caption) => void. Null hides Save as note.
     save: null,
-    //: What the save button and the caption say, when the host files the
-    //: picture somewhere other than a new note (the capture card adds it to
-    //: the note being written).
+    //: What the save button and the caption say, when the host files the picture somewhere other than a new note (the
+    //: capture card adds it to the note being written).
     saveLabel: "Save as note",
     saveTitle: "Save as a new note",
     captionHint: "Caption (becomes the note text)",
     //: (message, isError) => void. Null leaves the status line to say it.
     toast: null,
-    //: (message, label, run) => void: a notice with one button. Null leaves
-    //: the status line to say it, without the button.
+    //: (message, label, run) => void: a notice with one button. Null leaves the status line to say it, without the
+    //: button.
     toastAction: null,
     //: (message, { confirmLabel, cancelLabel }) => Promise<boolean>.
     confirm: async (message) => window.confirm(message),
-    //: { get(key, fallback), set(key, value) }. With none the settings last
-    //: the visit: storage is the page's to choose (the app's `prefs`, the
-    //: standalone page's localStorage in its boot.js), never the pad's.
+    //: { get(key, fallback), set(key, value) }. With none the settings last the visit: storage is the page's to choose
+    //: (the app's `prefs`, the standalone page's localStorage in its boot.js), never the pad's.
     prefs: {
       memo: new Map(),
       get(key, fallback) {
@@ -51,8 +45,8 @@
         this.memo.set(key, value);
       },
     },
-    //: The app hands over its own table (HIGHLIGHTER_STYLE, media.js), so the
-    //: pad and the whiteboard keep one answer to "what is a highlighter".
+    //: The app hands over its own table (HIGHLIGHTER_STYLE, media.js), so the pad and the whiteboard keep one answer
+    //: to "what is a highlighter".
     highlighter: { alpha: 0.4, widthMultiplier: 4, minWidth: 12, maxWidth: 24, blendOnLight: "multiply" },
     //: (items, label) => element. Null builds the pad's own small menu.
     menu: null,
@@ -63,8 +57,9 @@
     close: null,
   };
 
-  const W = 960;
-  const H = 600;
+  //: The page, wide by default; `shapePage` stands it up on a tall screen.
+  let [W, H] = [960, 600];
+  const spPageShape = (width, height) => (height > width * 1.15 ? [600, 960] : [960, 600]);
   const UNDO_DEPTH = 30;
   const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
   const FILL_TOLERANCE = 32;
@@ -74,8 +69,8 @@
     ["#3b82f6", "Blue"], ["#6366f1", "Indigo"], ["#a855f7", "Purple"], ["#ec4899", "Pink"],
   ];
 
-  //: One row per tool: its key, its name, its icon, its help line, and
-  //: whether a press paints from the pointer (`brush`) or draws a shape.
+  //: One row per tool: its key, its name, its icon, its help line, and whether a press paints from the pointer
+  //: (`brush`) or draws a shape.
   const TOOLS = [
     { id: "select", key: "S", label: "Select", icon: "selection", group: "pick", tip: "drag a box, then drag it to move it; Delete clears it" },
     { id: "pencil", key: "P", label: "Pencil", icon: "pencil-simple", group: "draw", brush: true, tip: "hard edge; Shift draws a straight line" },
@@ -96,9 +91,8 @@
 
   // --- Pure geometry (tests/test_sketch_pad.py runs these in node) ----------
 
-  //: The box a drag from (x0, y0) to (x, y) draws: corner to corner, or with
-  //: Alt the press is the centre; Shift makes the sides equal, keeping the
-  //: direction of the drag so the shape grows towards the pointer.
+  //: The box a drag from (x0, y0) to (x, y) draws: corner to corner, or with Alt the press is the centre; Shift makes
+  //: the sides equal, keeping the direction of the drag so the shape grows towards the pointer.
   function spBox(x0, y0, x, y, mods = {}) {
     let dx = x - x0;
     let dy = y - y0;
@@ -111,8 +105,7 @@
     return { x: Math.min(x0, x0 + dx), y: Math.min(y0, y0 + dy), w: Math.abs(dx), h: Math.abs(dy) };
   }
 
-  //: The point at the same distance from (x0, y0) on the nearest multiple of
-  //: 45 degrees.
+  //: The point at the same distance from (x0, y0) on the nearest multiple of 45 degrees.
   function spSnap45(x0, y0, x, y) {
     const step = Math.PI / 4;
     const angle = Math.round(Math.atan2(y - y0, x - x0) / step) * step;
@@ -120,17 +113,15 @@
     return { x: x0 + Math.round(Math.cos(angle) * d * 1000) / 1000, y: y0 + Math.round(Math.sin(angle) * d * 1000) / 1000 };
   }
 
-  //: A line's two ends: Shift snaps the far end, Alt mirrors it through the
-  //: press so the press is the middle.
+  //: A line's two ends: Shift snaps the far end, Alt mirrors it through the press so the press is the middle.
   function spLineEnds(x0, y0, x, y, mods = {}) {
     const end = mods.shift ? spSnap45(x0, y0, x, y) : { x, y };
     const start = mods.alt ? { x: 2 * x0 - end.x, y: 2 * y0 - end.y } : { x: x0, y: y0 };
     return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
   }
 
-  //: An arrow's shaft and head. The shaft stops at the head's base: run to
-  //: the tip, its round cap poked out past a thick arrow's point. A head
-  //: longer than the line shrinks to it, so it never reaches behind the start.
+  //: An arrow's shaft and head. The shaft stops at the head's base: run to the tip, its round cap poked out past a
+  //: thick arrow's point. A head longer than the line shrinks to it, so it never reaches behind the start.
   function spArrow(l, size) {
     const angle = Math.atan2(l.y2 - l.y1, l.x2 - l.x1);
     const len = Math.min(size * 3 + 8, Math.hypot(l.x2 - l.x1, l.y2 - l.y1));
@@ -140,11 +131,9 @@
     return { shaft, head: [{ x: l.x2, y: l.y2 }, wing(-Math.PI / 6), wing(Math.PI / 6)] };
   }
 
-  //: The pixels a fill from (sx, sy) reaches: every 4-connected pixel whose
-  //: colour is within `tol` of the seed's on each channel, then one pixel
-  //: more, so the fill tucks under an antialiased edge instead of leaving a
-  //: pale seam inside it. A scanline walk over typed arrays: a 960x600 sheet
-  //: is under 20 ms.
+  //: The pixels a fill from (sx, sy) reaches: every 4-connected pixel whose colour is within `tol` of the seed's on
+  //: each channel, then one pixel more, so the fill tucks under an antialiased edge instead of leaving a pale seam
+  //: inside it. A scanline walk over typed arrays: a 960x600 sheet is under 20 ms.
   function spFloodMask(data, w, h, sx, sy, tol = FILL_TOLERANCE) {
     const mask = new Uint8Array(w * h);
     const p0 = (sy * w + sx) * 4;
@@ -166,8 +155,7 @@
     return spGrow(mask, w, h);
   }
 
-  //: One run of a scanline fill, rightwards from (x, y), queueing the first
-  //: pixel of each run above and below it.
+  //: One run of a scanline fill, rightwards from (x, y), queueing the first pixel of each run above and below it.
   function spFillRun(mask, near, stack, w, h, x, y) {
     let up = false;
     let down = false;
@@ -258,10 +246,9 @@
     return h("i", { class: `ph ph-${name}`, "aria-hidden": "true" });
   }
 
-  //: A square icon button of the app's ghost recipe, its name and key in the
-  //: tooltip as every other tool in the app has them.
-  //: A tooltip says the name, the key, and for a tool what its modifiers do,
-  //: so nothing has to be learned from the help panel first.
+  //: A square icon button of the app's ghost recipe, its name and key in the tooltip as every other tool in the app
+  //: has them. A tooltip says the name, the key, and for a tool what its modifiers do, so nothing has to be learned
+  //: from the help panel first.
   function iconButton(name, label, onclick, { key = "", tip = "", extra = "", data = {} } = {}) {
     const title = (key ? `${label} (${key})` : label) + (tip ? `: ${tip}` : "");
     const attrs = { type: "button", class: `ghost icon-button sp-btn ${extra}`.trim(), title, "aria-label": label, onclick };
@@ -286,9 +273,8 @@
       "data-help-for": "sketch-help", "aria-controls": "sketch-help", "aria-expanded": "false",
       title: "About the sketch pad", "aria-label": "About the sketch pad",
     }, icon("question"));
-    //: One line per area, the tools as a key and a name: each tool's own
-    //: tooltip says what Shift and Alt do, and the panel fits without
-    //: scrolling (it scrolled at 548px in a 510px popover with a line each).
+    //: One line per area, the tools as a key and a name: each tool's own tooltip says what Shift and Alt do, and the
+    //: panel fits without scrolling (it scrolled at 548px in a 510px popover with a line each).
     const keys = TOOLS.map((t) => h("li", {}, h("kbd", {}, t.key), ` ${t.label}`));
     const areas = [
       ["Tools", "pick one on the left or press its letter. A shape runs corner to corner; Alt draws it from the centre, Shift keeps it square, round or at 45 degrees."],
@@ -319,11 +305,10 @@
     return rail;
   }
 
-  //: The two wells stay on the bar at every width. Below 820 (the 44px
-  //: touch floor) the palette, the size and the shape style fold into one
-  //: popover under "Colour, size and style", so a phone's page is over half
-  //: the screen (it was 34%, the controls taking 555 of 844px); wider, the
-  //: popover is `display: contents` and its groups sit on the bar.
+  //: The two wells stay on the bar at every width. Below 820 (the 44px touch floor) the palette, the size and the
+  //: shape style fold into one popover under "Colour, size and style", so a phone's page is over half the screen (it
+  //: was 34%, the controls taking 555 of 844px); wider, the popover is `display: contents` and its groups sit on the
+  //: bar.
   function buildColours() {
     const wells = h("div", { class: "sp-group sp-colours sp-wells", role: "group", "aria-label": "Colours", "data-sp": "wells", "data-rove": "" },
       h("button", { type: "button", class: "sp-well sp-well-ink active", "data-sp": "well-ink", title: "Ink colour", "aria-description": "Ink colour: lines, text, fill and outlines", "aria-label": "Ink colour", "aria-pressed": "true", onclick: () => setWell("ink") }),
@@ -337,16 +322,14 @@
       h("span", { class: "sp-visually-hidden" }, "Pick any colour"),
       h("input", { type: "color", "data-sp": "custom", value: S.ink, oninput: (e) => setColour(e.target.value), onchange: (e) => rememberColour(e.target.value) }),
       icon("eyedropper"));
-    //: The current colour, kept as a swatch again (the owner, 2026-10-29: a
-    //: removed swatch was "hard to resave"): a plus that is live while the
-    //: colour is not already one of the swatches, and says why when it is not.
+    //: The current colour, kept as a swatch again (the owner, 2026-10-29: a removed swatch was "hard to resave"): a
+    //: plus that is live while the colour is not already one of the swatches, and says why when it is not.
     const keep = h("button", { type: "button", class: "ghost icon-button sp-keep", "data-sp": "keep", title: "Save colour", "aria-label": "Save colour", "aria-disabled": "true", onclick: keepColour }, icon("plus"));
     const palette = h("div", { class: "sp-group sp-palette", role: "group", "aria-label": "Palette and any colour", "data-sp": "palette", "data-rove": "" }, swatches, recent, custom, keep);
     return [wells, h("div", { class: "sp-style", id: "sp-style", "data-sp": "style" }, palette, buildStroke())];
   }
 
-  //: The popover's own open and close; at 820 and wider it never opens, as
-  //: its button is not shown there.
+  //: The popover's own open and close; at 820 and wider it never opens, as its button is not shown there.
   function toggleStyle(force) {
     const pop = S.el.style;
     const open = force ?? !pop.classList.contains("open");
@@ -364,8 +347,8 @@
     return true;
   }
 
-  //: Swap sits between the wells on the bar and leads the palette in the
-  //: popover, where the bar has no room for an eighth button.
+  //: Swap sits between the wells on the bar and leads the palette in the popover, where the bar has no room for an
+  //: eighth button.
   function placeSwap() {
     const narrow = NARROW?.matches;
     if (narrow && S.el.swap.parentElement !== S.el.palette) S.el.palette.prepend(S.el.swap);
@@ -393,8 +376,7 @@
   }
 
   function buildActions() {
-    //: Clear is the bar's bin and Download the foot's button: the menu holds
-    //: only what has no button of its own.
+    //: Clear is the bar's bin and Download the foot's button: the menu holds only what has no button of its own.
     const items = [
       { label: "Add a picture under the ink", run: () => S.el.image.click() },
       { label: "Paper colour", run: () => (S.el.paper.showPicker ? S.el.paper.showPicker() : S.el.paper.click()) },
@@ -409,8 +391,7 @@
       h("input", { type: "color", class: "sp-picker-anchor", tabindex: "-1", "data-sp": "paper", "aria-label": "Paper colour", value: S.paper, oninput: (e) => setPaper(e.target.value), onchange: (e) => S.host.prefs.set("paper", e.target.value) }));
   }
 
-  //: The menu the pad draws when the page gives it none: a button, a list,
-  //: Escape and an outside press close it.
+  //: The menu the pad draws when the page gives it none: a button, a list, Escape and an outside press close it.
   function fallbackMenu(items) {
     const list = h("div", { class: "sp-menu hidden", role: "menu" },
       items.map((item) => h("button", { type: "button", role: "menuitem", class: `sp-menu-row${item.danger ? " danger" : ""}`, onclick: () => { list.classList.add("hidden"); item.run(); } }, item.label)));
@@ -445,9 +426,8 @@
     return h("span", { class: "sp-menu-wrap" }, opener, list);
   }
 
-  //: Right-aligned to its button, then moved back inside the window: on a
-  //: phone the button is not at the right edge and the menu ran 7px off
-  //: the left.
+  //: Right-aligned to its button, then moved back inside the window: on a phone the button is not at the right edge
+  //: and the menu ran 7px off the left.
   function clampMenu(list) {
     list.style.transform = "";
     const r = list.getBoundingClientRect();
@@ -465,8 +445,8 @@
     for (const [type, fn] of [["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onCancelPointer], ["pointerleave", onLeave], ["dblclick", onDouble]]) {
       stage.addEventListener(type, fn);
     }
-    //: A Tab stop, so a zoomed page scrolls from the keyboard, and where the
-    //: focus starts: on the page, not on a tool a Space would press.
+    //: A Tab stop, so a zoomed page scrolls from the keyboard, and where the focus starts: on the page, not on a tool
+    //: a Space would press.
     const viewport = h("div", { class: "sp-viewport", "data-sp": "viewport", tabindex: "0", role: "group", "aria-label": "Page", onwheel: onWheel, onscroll: () => { S.rect = null; } }, stage);
     return viewport;
   }
@@ -476,9 +456,8 @@
       h("span", { class: "sp-readout", "data-sp": "pos", title: "Pointer position" }),
       h("span", { class: "sp-readout", "data-sp": "box", title: "Size of the shape or selection" }),
       h("span", { class: "sp-readout sp-dim", "data-sp": "dims", title: "Page size" }, `${W} × ${H} px`),
-      //: The pad's messages live in the status row, which has a fixed
-      //: height: in the foot a message (an offline save) rewrapped the foot
-      //: and moved the page.
+      //: The pad's messages live in the status row, which has a fixed height: in the foot a message (an offline save)
+      //: rewrapped the foot and moved the page.
       h("span", { class: "status sp-message", role: "status", "data-sp": "message" }),
       h("span", { class: "sp-zoom", role: "group", "aria-label": "Zoom", "data-rove": "" },
         iconButton("magnifying-glass-minus", "Zoom out", () => stepZoom(-1), { key: "-" }),
@@ -519,9 +498,8 @@
 
   // --- One Tab stop per group ---------------------------------------------------------
 
-  //: The rail and each bar group are one Tab stop (roving tabindex, the APG
-  //: toolbar pattern): the arrows walk the group, Home and End go to its
-  //: ends. Tab crossed 45 stops before; the slider keeps its own arrows.
+  //: The rail and each bar group are one Tab stop (roving tabindex, the APG toolbar pattern): the arrows walk the
+  //: group, Home and End go to its ends. Tab crossed 45 stops before; the slider keeps its own arrows.
   function roveItems(group) {
     return [...group.querySelectorAll("button:not(.sp-unpick), input[type=color]")].filter((el) => el.closest("[data-rove]") === group
       && !el.closest("[role=menu], .action-menu") && el.getClientRects().length);
@@ -741,11 +719,24 @@
     ctx.drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
   }
 
+  //: Only ever a clean page: resizing a canvas clears it.
+  function shapePage(width, height) {
+    const [w, h] = spPageShape(width, height);
+    if (w === W) return false;
+    [W, H] = [w, h];
+    for (const canvas of [S.el.paperCanvas, S.el.inkCanvas, S.el.preview]) Object.assign(canvas, { width: W, height: H });
+    S.el.dims.textContent = `${W} × ${H} px`;
+    return true;
+  }
+
   async function setImage(file) {
     if (!file) return;
     try {
       S.image = await createImageBitmap(file);
+      //: A picture under a page with nothing on it brings its own shape.
+      const turned = !S.undo.length && !S.dirty && shapePage(S.image.width, S.image.height);
       drawPaper();
+      if (turned) fit();
       setDirty(true);
       say("");
     } catch {
@@ -1785,6 +1776,7 @@
       build(root);
       viewportWatch?.observe(S.el.viewport);
     }
+    shapePage(S.el.viewport.clientWidth, S.el.viewport.clientHeight);
     reset();
     S.open = true;
     if (options.caption && S.el.caption) S.el.caption.value = options.caption;
@@ -1872,7 +1864,7 @@
     isOpen: () => S.open,
     isDirty: () => S.dirty,
     //: For tests and sweeps: the pure helpers and the live state.
-    _geometry: { spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
+    _geometry: { spPageShape, spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
     _state: S,
   };
 })();

@@ -22,7 +22,7 @@ def _rule(css: str, selector: str) -> str:
 def test_the_contact_and_chat_rows_stand_at_the_touch_floor():
     """Read from the CSS: a 390px press measured 41.6 and 38px, and no unit test renders."""
     css = css_text()
-    assert "min-height: max(var(--row-h), var(--target-min))" in _rule(css, ".contacts-row-open")
+    assert "min-height: var(--target-min)" in _rule(css, ".contacts-row-open")
     assert "min-height: var(--target-min)" in _rule(css, "#conversation-list .conv-title")
 
 

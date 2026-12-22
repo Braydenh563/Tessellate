@@ -605,8 +605,7 @@ async function flashLibraryItem(kind, id) {
 // have to be kept in step with the first.
 onSurface("library", () => $("skills-add-new")?.addEventListener("click", async () => {
   await openSettingsModal("skills");
-  await skillEditor("stop");           // clears the form and resets the button label
-  $("skill-name")?.focus();
+  document.querySelector('[data-opens="skill-name"]')?.click();
 }));
 
 // The Library (§4, §36F). Filter and sort are first-class here rather than an

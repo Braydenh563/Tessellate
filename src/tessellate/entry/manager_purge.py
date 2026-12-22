@@ -17,7 +17,7 @@ from datetime import timedelta
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import private_board
+from tessellate.entry import move_lessons, private_board
 
 from pathlib import Path
 
@@ -49,10 +49,9 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.core import events, paths, reading_bin
-from tessellate.entry.manager import (
-    log_action,
-)
+from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
+from tessellate.repo import tags as tag_repo
 
 
 def board_type_of(entry: Entry | None) -> str:
@@ -340,6 +339,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     pictures = set().union(*(private_files.media_names(readable_content(e)) for e in entries if e.is_private))
     pictures |= private_files.board_media(session, [e.id for e in entries if e.is_private and e.is_board])  # L-general-789
     seal_private_events(session, [e.id for e in entries if e.is_private])
+    importlib.import_module("tessellate.entry.stay_home").keep(session, Entry, ids)
     empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
     _delete_entry_dependents(session, ids)
@@ -367,7 +367,9 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .where(Entry.filing_similar_id.in_(ids))
         .values(filing_similar_id=None)
     )
+    tags = {tag for e in entries for tag in tags_from_json(e.tags)}
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
+    move_lessons.untaught(tags - set(tag_repo.counts(session)) if tags else set())
     private_files.release_media(session, pictures)
     return len(ids)
 

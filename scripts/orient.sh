@@ -3,6 +3,10 @@
 # bash, grep, sed, head only, so it works in any sandbox and finishes well under a second.
 cd "$(dirname "$0")/.." || exit 0
 H=docs/roadmap/HANDOVER.md
+# LEDGER.md merges by row id (.gitattributes names the driver; git wants the command in its own config).
+git config merge.ledger.driver "python3 scripts/ledger.py merge %O %A %B" 2> /dev/null
+# The code map is built, not committed (1.5 s, in the background so the hook stays short).
+(python3 scripts/codemap.py > /dev/null 2>&1 &)
 echo "== Now (HANDOVER) =="
 sed -n '/^\*\*Now (/,/^$/p' "$H" | head -12 | sed 's/^\(.\{200\}\).*/\1.../'
 echo "== Owner notes (HANDOVER, above the first heading) =="

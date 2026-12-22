@@ -566,31 +566,9 @@ function renderOnThisDayWidget(body) {
     shown.push({ entry, when });
     if (shown.length >= 4) break;
   }
-  const list = document.createElement("ul");
-  list.className = "dash-list";
-  list.setAttribute("role", "group"); // rows are buttons (dashActionRow says why)
-  for (const { entry, when } of shown) {
-    const li = document.createElement("li");
-    li.setAttribute("role", "button");
-    li.tabIndex = 0;
-    const stamp = document.createElement("span");
-    stamp.className = "chip dash-onthisday-when";
-    chipWords(stamp, when);
-    const text = document.createElement("span");
-    text.className = "dash-list-text";
-    renderInlineMarkdown(text, noteLabel(entry, 90), null, true);
-    li.append(stamp, text);
-    const open = () => flashEntry(entry.id);
-    li.addEventListener("click", open);
-    li.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        open();
-      }
-    });
-    list.appendChild(li);
-  }
-  body.appendChild(list);
+  //: The shared note row: the note's title, its words, its picture or its file, under when it was written.
+  const when = new Map(shown.map((row) => [row.entry.id, row.when]));
+  miniEntryList(body, shown.map((row) => row.entry), "", null, (entry) => when.get(entry.id));
 }
 
 //: **Writing pace.** The streak widget answers "did I show up"; this answers

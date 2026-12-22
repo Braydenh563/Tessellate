@@ -238,7 +238,7 @@
       grounding: groundingRows,
       meta: historyMeta,
     });
-    if (groundingRows.length) {
+    if (renderAnswerGrounding.due(groundingRows, turn.support)) {
       renderAnswerGrounding(
         $("ai-answer-grounding"),
         groundingRows,

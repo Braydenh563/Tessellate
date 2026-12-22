@@ -46,7 +46,9 @@
       //: the words); asked again for each answer, so a late reply to an older
       //: query cannot overwrite the list for the newer one.
       const ask = ++recordingsAsk;
-      body = await apiJson(`/recordings?limit=500${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+      const sort = prefs.get("recordings-sort", "newest");
+      if ($("recordings-sort")) $("recordings-sort").value = sort;
+      body = await apiJson(`/recordings?limit=500&sort=${sort}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
       if (ask !== recordingsAsk) return;
     } catch {
       clearSkeletons(list);
@@ -183,14 +185,24 @@
     return li;
   }
 
-  function recordingFacts(rec) {
+  //: Written `into` the row: the facts, then the note that holds it as a way there. A private note is said, never named.
+  function recordingFacts(rec, into) {
     const when = parseServerTime(rec.created_at) || new Date(rec.created_at);
     const facts = [when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)];
     if (rec.derived === "enhanced") facts.push("enhanced");
     else if (rec.derived === "overview" || rec.derived === "brief") facts.push(rec.derived);
     else if (rec.source_id) facts.push("trimmed");
     if (rec.recovered) facts.push("recovered");
-    return facts.join(" · ");
+    if (rec.note?.private) facts.push("in a private note");
+    into.textContent = facts.join(" · ");
+    if (!rec.note?.id || rec.note.private) return;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "linklike recording-note";
+    open.textContent = noteNamePlain(rec.note.title) || "Untitled note";
+    open.title = "Open the note this recording is in";
+    open.addEventListener("click", () => flashEntry(rec.note.id));
+    into.append(" · in ", open);
   }
 
   //: The transcript's state in words, on the card's one line of facts.
@@ -230,7 +242,7 @@
     name.title = `${rec.title || "Recording"} (${meetingContainerName(rec.mime)})`;
     const facts = document.createElement("span");
     facts.className = "muted recording-facts";
-    facts.textContent = recordingFacts(rec);
+    recordingFacts(rec, facts);
     const speed = recordingSpeed(audio);
     const act = document.createElement("div");
     act.className = "recording-act";
@@ -562,7 +574,7 @@
     Object.assign(rec, { markers: body.markers, marks: body.marks });
     recordingMarksFill(li);
     li.recording.wave.recordingDraw();
-    li.recording.facts.textContent = recordingFacts(rec);
+    recordingFacts(rec, li.recording.facts);
   }
 
   //: M or the pin: a mark at the playhead, with a comment if one is typed.
@@ -604,6 +616,11 @@
     pushUndo("Removed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
     toastAction(`Removed the mark at ${meetingClockText(mark.at)}.`, "Undo", () => saveRecordingMarks(li, before));
   }
+  SURFACES.wire("recordings-sort", "change", (event) => {
+    prefs.set("recordings-sort", event.target.value);
+    renderRecordings();
+  });
+
   Object.assign(kit, { openRecordings, recordingFacts, recordingReady, renderRecordings });
   Object.assign(window, { openRecordings, renderRecordings });
 })();

@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry
+from tessellate.entry import people_names
 
 #: The kinds stored as read, never narrowed by a model.
 EXACT_KINDS = ("date", "entity", "duplicate")
@@ -58,12 +59,12 @@ def lookups(session: Session, entries: list[Entry]) -> Lookups:
     entry_ids = [entry.id for entry in entries]
     for at in range(0, len(entry_ids), _CHUNK):
         chunk = entry_ids[at:at + _CHUNK]
-        for entry_id, name, aliases in session.execute(
-            select(EntityMention.entry_id, Entity.name, Entity.aliases)
+        for entry_id, name, aliases, kind in session.execute(
+            select(EntityMention.entry_id, Entity.name, Entity.aliases, Entity.kind)
             .join(Entity, EntityMention.entity_id == Entity.id)
             .where(EntityMention.entry_id.in_(chunk))
         ):
-            out.mentions.setdefault(entry_id, []).append((name, aliases or []))
+            out.mentions.setdefault(entry_id, []).append((name, aliases or [], kind))
     live = (Entry.is_deleted.is_(False), Entry.is_private.is_(False))
     for first, content in session.execute(
         select(func.min(Entry.id), Entry.content).where(*live).group_by(Entry.content).having(func.count() > 1)
@@ -74,14 +75,11 @@ def lookups(session: Session, entries: list[Entry]) -> Lookups:
 
 def entities_in(found: Lookups, entry_id: int, content: str) -> list[Found]:
     """The entities this note is a mention of, placed where the note names them."""
-    low = content.casefold()
     out: list[Found] = []
-    for name, aliases in found.mentions.get(entry_id, []):
-        for word in [name, *aliases]:
-            at = low.find(str(word).casefold()) if word else -1
-            if at >= 0:
-                out.append(("entity", content[at:at + len(word)], at, at + len(word), 0.8))
-                break
+    for name, aliases, kind in found.mentions.get(entry_id, []):
+        hit = people_names.Names([name, *aliases], person=kind in (None, "person")).first(content)
+        if hit is not None:
+            out.append(("entity", content[slice(*hit)], *hit, 0.8))
     return out[:MAX_PER_KIND]
 
 

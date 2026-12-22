@@ -61,15 +61,13 @@
   white-space: nowrap;
 }
 
+/* Wraps rather than being cut off: the note it is in is part of the line, and a way there. */
 .recording-facts {
   grid-column: 2;
   grid-row: 2;
   align-self: start;
   min-width: 0;
-  overflow: hidden;
   font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .recording-act {

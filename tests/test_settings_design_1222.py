@@ -79,8 +79,8 @@ def test_adapt_names_the_empty_sources_in_one_line():
 
 
 def test_the_nightly_check_sits_with_the_other_things_that_may_run():
-    pane = _pane("learned")
-    group = pane.split('data-fold-key="learned-what-may-run"', 1)
+    pane = _pane("memory")
+    group = pane.split('id="learned-switches-group"', 1)
     assert 'id="pref-learned-audit"' in group[-1].split("</details>", 1)[0]
 
 

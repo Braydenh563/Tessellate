@@ -12,6 +12,7 @@ import re
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import recognise, resolve
+from tessellate.ai.recognise_days import same_day_months_on
 from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,
     number_word_value,
@@ -23,7 +24,6 @@ from tessellate.ai.recognise_windows import (
     _NUMBERS,
     _WEEKDAYS,
     _amount,
-    same_day_months_on,
 )
 from tessellate.core.text_memo import lru
 from tessellate.core.lazyre import lazy_compile

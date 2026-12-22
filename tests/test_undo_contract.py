@@ -18,7 +18,8 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 DECL = re.compile(r"^(?:async\s+)?function\s+([A-Za-z0-9_$]*[Uu]ndo[A-Za-z0-9_$]*)\s*\(", re.M)
 NEXT = re.compile(r"^(?:async\s+)?function\s", re.M)
-CONTRACT = re.compile(r"\b(pushUndo|offerUndo|settleUndoFromToast|performUndo)\(")
+#: `chatWriteRecord("chatPinUndo", ...)` fetches chat-undo.js and calls the helper named, which is read here itself.
+CONTRACT = re.compile(r"\b(?:(?:pushUndo|offerUndo|settleUndoFromToast|performUndo)\(|chatWriteRecord\(\"chat\w+Undo\")")
 
 #: Whole files that are the contract or a surface's own history.
 OWNERS = {

@@ -16,7 +16,7 @@ def test_no_new_body_has_rules():
     found = set()
     for path in sorted(CSS.glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
-        for match in re.finditer(r"body:has\([#.]?[\w-]*", text):
+        for match in re.finditer(r"(?<![\w-])body:has\([#.]?[\w-]*", text):
             found.add((path.name, match.group(0)))
     assert found <= ALLOWED, sorted(found - ALLOWED)
 

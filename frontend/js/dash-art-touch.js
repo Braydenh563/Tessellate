@@ -22,7 +22,8 @@
       tip.classList.toggle("is-on", Boolean(star));
       if (!star) return;
       name.textContent = star.note.title;
-      about.textContent = `${star.cat}, ${day.format(new Date(star.note.created_at))}`;
+      const links = star.near.length ? `, ${nounCount(star.near.length, "link")}` : "";
+      about.textContent = `${star.cat}, ${day.format(new Date(star.note.created_at))}${links}`;
       const { offsetWidth: w, offsetHeight: h } = tip;
       const x = Math.min(Math.max(at.x - w / 2, 6), at.width - w - 6);
       const y = at.y - h - 14 < 6 ? at.y + 14 : at.y - h - 14;
@@ -32,7 +33,8 @@
   }
 
   //: `sky` is the sketch's own: `stars()` and `clusters()` as drawn, `place(point)` on screen, `hold(star)`
-  //: to stop the drift with a ring on it, `focus(name)` to look closer, `held()` and `focused()` to read back.
+  //: to stop the drift with a ring on it, `focus(name)` to look closer, `held()` and `focused()` to read back,
+  //: `leave()` what the larger view does before a note opens.
   window.dashArtStill.touch = function artTouch(holder, sky) {
     const tip = artTip(holder);
     const named = () => sky.stars().filter((star) => star.note && (!sky.focused() || star.cat === sky.focused()));
@@ -57,7 +59,10 @@
       const near = event.pointerType === "touch" ? REACH_TOUCH : REACH;
       return nearest(event, named(), (star) => Math.max(near, star.drawSize));
     };
-    const open = (star) => flashEntry(star.note.id);
+    const open = (star) => {
+      sky.leave?.();
+      flashEntry(star.note.id);
+    };
     //: The star a finger's press is naming: its second press opens it, as there is no pointing first.
     let tapped = null;
 
@@ -88,6 +93,7 @@
           const cat = cats[(cats.indexOf(sky.held()?.cat) + jump + cats.length + (at < 0 && jump < 0 ? 1 : 0)) % cats.length];
           hold(stars.find((star) => star.cat === cat));
         } else if (event.key === "Enter" && at >= 0) open(stars[at]);
+        else if (event.key === " ") sky.focus(sky.focused() ? null : (sky.held() || stars[0])?.cat ?? null);
         else if (event.key === "Escape" && (at >= 0 || sky.focused())) at >= 0 ? hold(null) : sky.focus(null);
         else return;
         event.preventDefault();

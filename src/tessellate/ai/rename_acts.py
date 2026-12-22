@@ -99,6 +99,10 @@ def _goal(session: Session, parsed: dict, c: dict) -> dict:
     from tessellate.ai import goal_acts
 
     goal, refusal = goal_acts._goal(session, parsed["old"])  # noqa: SLF001
+    if refusal and parsed["kind"] == "list":
+        #: "rename the reading list to Books" with no such list, and a note titled "Reading list": the note is meant.
+        note = c["plan"](session, {"intent": "rename", "about": f"{parsed['old']} list", "single": True, "title": parsed["new"]})
+        return note if note.get("card") else refusal
     if refusal:
         return refusal
     if parsed["kind"] in ("goal", "list") and goal.kind != parsed["kind"]:

@@ -1,4 +1,4 @@
-"""Source text run in node: what Settings, Adapt to me draws and where focus is left (settings-controls-adapt.js),
+"""Source text run in node: what Settings, Learned from you draws and where focus is left (settings-controls-adapt.js),
 over a few lines of stand-in DOM. Review of 2026-12-22: focus fell to <body> after Add and after "Suggest less
 often" (the redraw replaces every row), and the style picker opened on the first choice, "Pirate talk", which was
 not the style in use."""
@@ -52,8 +52,8 @@ class Node_ {
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
 }
 const make = (tag, className = "") => Object.assign(new Node_(tag), { className });
-const host = make("div"), box = make("input"), note = make("p"), off = make("p");
-const ids = { "adapt-sources": host, "pref-adapt-on": box, "adapt-status": note, "adapt-off-note": off };
+const host = make("div"), box = make("input"), note = make("p"), off = make("p"), told = make("div"), all = make("div");
+const ids = { "adapt-sources": host, "pref-adapt-on": box, "adapt-status": note, "adapt-off-note": off, "told-style": told, "told-reset": all };
 let words = [], menus = [], sent = [];
 const data = () => ({ on: true, sources: [
   { id: "words", label: "Word suggestions", group: "writing", can_add: true, can_edit: true, can_remove: true, can_reset: true, choices: [],
@@ -61,9 +61,11 @@ const data = () => ({ on: true, sources: [
   { id: "style", label: "Answer style", group: "writing", can_add: true, choices: [{ value: "pirate", label: "Pirate talk" }], items: [] },
   { id: "filing", label: "Filing corrections", group: "", can_remove: true, choices: [], items: [] },
 ] });
-const win = { SettingsControlsKit: {} };
+const win = { SettingsControlsKit: { renderLearnedFromYou: async () => {} } };
 require("vm").runInNewContext(require("fs").readFileSync(process.argv[1], "utf8"), {
-  window: win, $: (id) => ids[id], dashLayout: {}, pushUndo() {}, encodeURIComponent, CSS: { escape: (s) => s },
+  //: The real one (row-edit.js) also names the row; here it only draws the list.
+  rowEdit: { row: (li) => li, fill: (list, rows) => list.replaceChildren(...rows) },
+  window: win, $: (id) => ids[id], dashLayout: {}, pushUndo() {}, offerUndo() {}, encodeURIComponent, CSS: { escape: (s) => s },
   document: { createElement: (tag) => make(tag) },
   Option: function (label, value) { return { label, value }; },
   smallButton: (label, title, run) => { const b = make("button"); b.label = label; b.on.click = run; return b; },
@@ -98,9 +100,10 @@ const pick = async (word, label) => {
 (async () => {
   const out = {};
   await win.renderAdapt();
-  const picker = host.querySelector(".adapt-add select");
+  // The picker sits with what it remembers since the three pages became one (L-ui-modernisation-2868).
+  const picker = told.querySelector(".adapt-add select");
   out.picker = { value: picker.value, first: picker.options[0].label };
-  host.querySelectorAll(".adapt-add button")[1].click();
+  told.querySelector(".adapt-add button").click();
   await wait();
   out.nothing = sent.filter((path) => path.startsWith("POST /adapt/style"));
   for (const [word, key] of [["standup", "add"], ["retro", "enter"], ["sprint", "add"]]) {
@@ -116,7 +119,7 @@ const pick = async (word, label) => {
   leaves = true;
   await pick("retro", "Suggest less often");
   out.goes = where();
-  await pick("sprint", "Remove");
+  await pick("sprint", "Forget");
   out.removed = where();
   words = ["only"]; await win.renderAdapt();
   await pick("only", "Suggest less often");

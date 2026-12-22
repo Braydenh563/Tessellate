@@ -42,6 +42,7 @@ function renderDocList() { calls.push("render"); }
 function loadDocuments() { calls.push("loadDocuments"); return Promise.resolve(); }
 function docPutFields(id, fields) { calls.push("PUT " + id); return Promise.resolve({ id, title: fields.title, updated_at: "t1", words: 7, content_hash: "other" }); }
 function offerUndo() {}
+function offerWikiRename() { return Promise.resolve(); }
 function clipText(s) { return s; }
 """
         + fns.replace("async function renameDocumentWithUndo", "globalThis.renameDocumentWithUndo = async function")

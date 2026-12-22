@@ -458,11 +458,10 @@
 .legend-edge-key .legend-line:not(:first-child) {
   margin-left: var(--space-2);
 }
-/* INBOX 693: a line between two category clusters, thin and faint
-   (`GC_CROSS_WIDTH`, `GC_CROSS_ALPHA` in graph-canvas.js). */
+/* INBOX 693: a line between two category clusters, thinner than a link and
+   as dark as the map draws it: no fainter than 3:1 (`gcLineInk`). */
 .legend-line-cross {
   border-top-width: 1px;
-  opacity: 0.5;
 }
 .graph-trace-arrow {
   color: var(--muted);
@@ -506,11 +505,6 @@
   background: var(--border);
 }
 
-/* Filing edges (category → note) are quieter than a link the user made. */
-.graph-edge-filing {
-  stroke-dasharray: 3 3;
-  opacity: 0.45;
-}
 /* The ends picked so far, read back as chips; the line beside them says what
    the next press does. */
 .trace-chip {
@@ -773,7 +767,7 @@
   }
   .dock[data-dock-name="graph"] > .dock-actions {
     flex: none;
-    gap: 0;
+    gap: var(--space-1);
   }
   .dock[data-dock-name="graph"] #graph-options-toggle {
     padding-inline: var(--space-2);
@@ -786,53 +780,63 @@
   }
 }
 
-/* **The legend wraps to two rows, then scrolls** (audit 1029 G9). It was one
-   row that scrolled sideways (a legend of three rows had eaten the canvas, when
-   it sat in the page's flow); it floats over the map now and is bounded, so it
-   wraps to two rows and scrolls down past them. Measured at 1440x900 with 17
-   entries: scrollWidth 2088 in 1308, five of them out of sight. A chip keeps
-   its size; the row's height is the bound. */
+/* **The legend is one row; what wraps past it folds behind "N more"** (`gcLegendFold`, graph-canvas-legend.js;
+   the owner, 2026-12-22: two full rows of key under a busy map). The chips still wrap, so the fold is read off
+   where each one landed; the row's height is the bound. Open, the key grows upward over the map on its own ground
+   while the row keeps its size, so the map is not framed again for it. */
+.graph-legend-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+.graph-legend-row.legend-folds {
+  width: 100%;
+}
 .graph-legend-row #graph-legend {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   flex-wrap: wrap;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   font-size: var(--text-base);
-  max-height: calc(2 * max(var(--control-h-lg), var(--target-min)) + 0.4rem);
-  min-height: 0;
-  scrollbar-width: thin;
+  min-width: 0;
+  max-height: max(var(--control-h-lg), var(--target-min));
 }
-.graph-legend-row #graph-legend > * {
+.graph-legend-row #graph-legend > *,
+#graph-legend-more {
   flex: 0 0 auto;
 }
-
-/* A cue that the legend scrolls (L-ui-modernisation-444: 3 of 9 entries showed
-   at 390 with nothing to say so). The bottom edge fades while there is more
-   below and the top edge once it has been scrolled; an element that does not
-   scroll has no scroll timeline, so the animation does not run and nothing is masked. */
-@keyframes legend-fade {
-  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 1.1em), transparent); }
-  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
-  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
+.graph-legend-row .legend-folded {
+  visibility: hidden;
 }
-@supports (animation-timeline: scroll()) {
-  .graph-legend-row #graph-legend {
-    animation: legend-fade linear both;
-    animation-timeline: scroll(self);
-  }
+#graph-legend-more {
+  /* One width for "N more" and "Fewer", so opening does not move where the chips wrap. */
+  min-width: 6rem;
+  justify-content: center;
+  color: var(--muted);
+}
+.graph-legend-row.legend-open {
+  height: calc(max(var(--control-h-lg), var(--target-min)) + 2 * var(--space-1) + 2px);
+}
+.graph-legend-row.legend-open #graph-legend {
+  max-height: 50vh;
+  overflow-y: auto;
+  /* Its own ground, drawn out to the row's edge. */
+  margin: calc(-1 * var(--space-1) - 1px);
+  padding: var(--space-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
 }
 /* **Up to a small laptop, one row that scrolls sideways** (at 1024 the key took a second row for one entry; L-graph-2137: at 390x844 with 12 entries the key was
    two 44 px rows of four, 246 px of content in 94, Research, Travel and Work out of reach behind a fade
    that covered the lower half of one row; the box and the zoom strip under it took 165 px of a 698 px
    map). The recipe row (`scroll-row` on `edge-fade`, DESIGN.md): one chip row, the edge fade where more
-   lies behind, the swipe the control. It replaces the earlier two-row vertical scroll. */
+   lies behind, the swipe the control. Nothing wraps here, so nothing folds. */
 @media (max-width: 1099.98px), (pointer: coarse) {
   .graph-legend-row #graph-legend {
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     max-height: none;
-    animation: none;
   }
 }
 
@@ -936,6 +940,11 @@
   border: 0;
   background: none;
   box-shadow: none;
+}
+
+/* The sheet pads its own content, so a section's inset was a second left edge (the head at 15, the rows at 30). */
+.sheet-card .graph-options .dock-menu-section {
+  padding-inline: 0;
 }
 
 /* The time filter: its read-out ends the label's line, and the slider has the next line to itself beside Play. */

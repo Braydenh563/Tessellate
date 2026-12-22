@@ -646,7 +646,7 @@ function tickOnce() {
     const cool = ramp.n ? 0 : smoothstep(1 - simulation.alpha() / DAMP_BAND);
     simulation.velocityDecay(VELOCITY_DECAY + (VELOCITY_DECAY_REST - VELOCITY_DECAY) * cool);
   }
-  simulation.tick();
+  frameTick(() => simulation.tick());
 }
 
 //: The alphaTarget a drag raises the simulation to, and the plan's number.
@@ -1184,6 +1184,7 @@ function pendingStep() {
   const done = settleUntangled(Date.now() + PENDING_SLICE_MS, deadline, cap);
   if (done === true) {
     pendingEnd();
+    frameStretch();
     if (pending.open) introInto(pending.sx, pending.sy, pending.record, pending.bloom);
     else settleGlideFrom(pending.sx, pending.sy);
     return;
@@ -1220,6 +1221,7 @@ function pendingStep() {
     untangle.cleaned = true;
     untangle.holding = false;
     landTargets();
+    frameStretch();
     settleGlideFrom(pending.sx, pending.sy);
   }
 }
@@ -1496,10 +1498,10 @@ self.onmessage = (event) => {
         node.fy = node.y;
         node.frozenByDrag = true;
       });
+      frameForget();
       indexById = new Map(nodes.map((n, i) => [n.id, i]));
       world = message.world || null;
-      orbit.reach = null;
-      orbit.items = [];
+      Object.assign(orbit, { reach: null, items: [] });
       COLLIDE_PAD = collidePadFor(nodes.length);
       const edges = (message.edges || [])
         .filter((e) => indexById.has(e.source) && indexById.has(e.target))

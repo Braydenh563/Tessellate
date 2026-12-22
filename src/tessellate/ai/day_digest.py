@@ -49,11 +49,18 @@ def _after_frontmatter(lines: list[str]) -> list[str]:
     return lines[1:]
 
 
+#: A list item's mark, with its checkbox: how the line is drawn, not its words.
+_LIST_MARK = re.compile(r"^[-*+][ \t]+(?:\[[ xX]\][ \t]+)?")
+
+
 def _first_line(text: str) -> str:
     """The first line with words in it, after any frontmatter: a rule (`---`, `***`)
-    or a bare mark is not something to quote (audit 1031 Z16)."""
+    or a bare mark is not something to quote (audit 1031 Z16), and a table's row
+    reads as its cells, as it does in every other list."""
     for line in _after_frontmatter((text or "").splitlines()):
-        line = line.strip().lstrip("#").strip()
+        line = _LIST_MARK.sub("", line.strip().lstrip("#").strip(), count=1)
+        if line.startswith("|"):
+            line = " · ".join(cell.strip() for cell in line.split("|") if cell.strip())
         if any(ch.isalnum() for ch in line):
             return line
     return ""

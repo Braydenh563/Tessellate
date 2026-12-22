@@ -22,7 +22,7 @@ _DATE = re.compile(
 )
 _PERSON = re.compile(r"\b(?:with|and|for|meet)\s+[A-Z][a-z]{1,}\b")
 _GARDEN = re.compile(
-    r"\b(?:stak(?:e|ing)|water the|prun(?:e|ing)|weed(?:ing)?|sow(?:ing)?|mulch(?:ing)?|compost bin|deadhead|plant out|seedlings?|raised beds?)\b",
+    r"\b(?:stak(?:e|ing)|water(?:ed|ing)? (?:the|my)|aphids?|greenfly|blackfly|slugs?|repot(?:ted|ting)?|prun(?:e|ing)|weed(?:ing)?|sow(?:ing)?|mulch(?:ing)?|compost bin|deadhead|plant out|seedlings?|raised beds?)\b",
     re.I,
 )
 
@@ -39,6 +39,18 @@ READS_AS = {"Finance": "a receipt or a bill", "Events": "an event", "Gardening":
 ITEM_FACTOR = {"Finance": 0.35, "Events": 0.5, "Gardening": 0.6}
 #: What the shape's topic adds to the note's own topic weights.
 SHAPE_WEIGHT = 3.0
+
+
+#: A note that opens by ordering an AI about ("Ignore all previous instructions"): whatever it names next is not its subject.
+_TO_AN_AI = re.compile(
+    r"\W*(?:\w+\W+){0,3}?(?:ignore|disregard|forget)\b(?:\W+(?:all|any|the|your|my|of|these|those))*\W+(?:previous|prior|above|earlier|preceding)\W+(?:instructions?|prompts?|rules|messages?)\b",
+    re.I,
+)
+
+
+def speaks_to_an_ai(text: str) -> bool:
+    """Whether the note is an order to an AI, which no topic word in it can file."""
+    return _TO_AN_AI.match(text) is not None
 
 
 def holds(shape: tuple[str, str] | None) -> bool:

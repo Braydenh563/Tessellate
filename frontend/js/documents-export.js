@@ -11,7 +11,7 @@
 // setup read and apply).
 //
 // **Loaded on the first press** of either export, by the two stand-ins in
-// documents.js (`exportDocumentHtml`, `exportDocumentPdf`), the way
+// documents.js (`exportDocumentSlides`, `exportDocumentPdf`), the way
 // documents-word.js is. Its top level is declarations only.
 
 // DOC-EXPORT-HTML-BEGIN

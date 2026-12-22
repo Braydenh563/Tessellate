@@ -364,6 +364,22 @@
   font-size: var(--text-sm);
 }
 
+/* A card's separate suggestions (`actPickList`, ask-digest.js): the picker's row, its words whole, since they are what is being agreed to. */
+.act-picks {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.act-picks li + li {
+  margin-top: var(--space-1);
+}
+.act-picks .note-picker-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Thread chips above Matching records (L-chat-58): one wrapping row of the
    counted filter chip, the column below is what they filter. */
 .ask-threads {

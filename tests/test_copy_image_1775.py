@@ -145,10 +145,11 @@ def test_a_staged_picture_without_clipboard_support_does_not_copy_a_blob_link():
 
 
 @needs_node
-def test_right_click_on_a_picture_offers_copy_image_and_save_image():
+def test_right_click_on_a_picture_offers_its_text_copy_image_and_save_image():
+    """Its text came first with the OCR workspace's redesign (2026-12-22): a kept picture opens beside what it says."""
     got = _run("menu")
     menu = next(row for row in got["log"] if row[0] == "menu")
-    assert [label.split(" ", 1)[1] for label in menu[1]] == ["Copy image", "Save image"]
+    assert [label.split(" ", 1)[1] for label in menu[1]] == ["See text on the page", "Copy image", "Save image"]
     assert menu[2] == "Picture actions"
     assert ["prevented", True] in got["log"]
 

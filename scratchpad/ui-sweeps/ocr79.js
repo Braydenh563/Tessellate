@@ -50,6 +50,14 @@ const MEASURE = require("fs").readFileSync(__dirname + "/deepen72a.js", "utf8").
   const key = async (combo) => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press(combo); await page.waitForTimeout(1500); };
   await page.route("**/region-read", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ mode: "read", page: 0, text: "Lecture 4: memory", model: "stub", message: "" }) }));
 
+  // The kebab's rows are drawn when it opens.
+  await page.evaluate(() => {
+    window.pressMore = async (re) => {
+      document.querySelector("#ocr-tools-more button").click();
+      await new Promise((done) => setTimeout(done, 300));
+      [...document.querySelectorAll(".action-menu:not(.hidden) .menu-item, .sheet-card .menu-item")].find((b) => re.test(b.textContent)).click();
+    };
+  });
   if (ONLY.includes("undo")) {
     const acts = {};
     const probe = async (name, setup, act, state) => {
@@ -73,10 +81,10 @@ const MEASURE = require("fs").readFileSync(__dirname + "/deepen72a.js", "utf8").
       await page.evaluate(() => { ocrOpenEdit(); document.getElementById("ocr-edit-box").value = "Lecture 4: memory, corrected."; document.getElementById("ocr-edit-save").click(); });
     }, meta);
     await probe("delete", (m) => setText(m, "vision-ocr", "Read chapter 7 before Friday."), async () => {
-      await page.evaluate(() => document.getElementById("ocr-delete-reading").click());
+      await page.evaluate(() => pressMore(/Delete this reading/));
     }, meta);
     await probe("clean", (m) => setText(m, "vision-ocr", Array(12).fill("Test, Test").join("\n")), async () => {
-      await page.evaluate(() => document.getElementById("ocr-clean-loops").click());
+      await page.evaluate(() => pressMore(/Clean up repeated lines/));
     }, meta);
     out.stubbed.push("region-read answered by the sweep");
     await probe("region", async () => {}, async () => {
@@ -89,7 +97,7 @@ const MEASURE = require("fs").readFileSync(__dirname + "/deepen72a.js", "utf8").
       return route.continue();
     });
     await probe("read", (m) => setText(m, "vision-ocr", "An older reading."), async () => {
-      await page.evaluate(async () => { ocrReaders.vision = true; const s = document.getElementById("ocr-reader"); if (s) s.value = "vision"; await ocrReadImage(ocrWorkspaceCurrent, document.getElementById("ocr-read")); });
+      await page.evaluate(async () => { ocrReaders.vision = true; const s = document.getElementById("ocr-reader"); if (s) s.value = "vision"; ocrSyncCanRead(); document.getElementById("ocr-read-page").click(); await new Promise((done) => setTimeout(done, 1500)); });
     }, meta);
     await page.unroute("**/media/*/vision-ocr");
     out.undo = acts;

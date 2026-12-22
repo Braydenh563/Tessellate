@@ -26,7 +26,7 @@ def test_listeners_are_told_before_the_property_is_written():
     #: L-ui-modernisation-401: the toast lift is no longer told by an event; it is a job in the same resize phase
     #: (prefs.js), whose reads all run before any write. Same intent: it reads before the properties are written.
     block = _panel_metrics_block()
-    assert block.index("const panelWrite") < block.index("setProperty")
+    assert block.index("const panelWrite") < block.index("observeSize.vars(")
     assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in frontend_text("whiteboard.js")
 
 

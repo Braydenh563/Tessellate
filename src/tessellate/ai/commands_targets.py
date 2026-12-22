@@ -37,3 +37,11 @@ def like_recurring(session, text: str, recurring: str) -> str:  # noqa: ANN001
         return ""
     rows = session.scalars(select(Reminder.text).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.recurring == recurring).limit(200)).all()
     return next((t for t in rows if wanted <= set(study.content_stems(t or ""))), "")
+
+
+def asked_which(parsed: dict, entries: list, resolve) -> tuple[list, str]:  # noqa: ANN001
+    """The one note an act names by its words (not its number), or the question which, as pin and delete ask."""
+    if not (parsed.get("single") and parsed.get("about")) or re.fullmatch(r"(?:note )?#?\d+", parsed["about"]):
+        return entries, ""
+    one, question = resolve(parsed["about"])
+    return [one] if one else [], question

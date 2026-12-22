@@ -420,7 +420,6 @@ def _rows_by_id(db: Session, model, ids: list[int], noun: str) -> dict[int, obje
 
 
 @router.put("/items/save-many")
-@events.writes("whiteboard_object", "edited")
 def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     """Save a whole selection's move in one request and one transaction.
 
@@ -430,8 +429,9 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     request per item, each its own transaction, and a half-saved selection
     for as long as they took. This takes the same bodies the three `PUT`s take
     and applies them through the same helpers; the batch is all or nothing,
-    every id and board and note checked before anything is written, and
-    whatever it records folds into the one event `events.writes` opens.
+    every id and board and note checked before anything is written. Not
+    `events.writes`: the board's History replays one row per item, and one
+    folded row kept the first item's move alone.
     """
     nodes = _rows_by_id(db, WhiteboardNode, [n.id for n in body.nodes], "node")
     sketches = _rows_by_id(db, WhiteboardSketch, [n.id for n in body.sketches], "sketch")

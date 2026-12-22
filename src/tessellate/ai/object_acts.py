@@ -173,7 +173,7 @@ _RESTORE_HEADS = ("restore ", "undelete ", "un-delete ", "bring back ", "get bac
 _BIN_ONLY_HEADS = ("get back ", "recover ", "put back ")
 #: "restore the last deleted note", "bring back the note I just deleted", "undelete the last one": the newest in the bin.
 _LATEST = re.compile(
-    r"(?:the |my )?(?:(?:last|latest|most recent|newest|previous)(?: (?:deleted|binned))?(?: one| note| thing)?|(?:note|one|thing) i (?:just |last |recently )?(?:deleted|binned|threw away)|deleted note|one i just deleted)",
+    r"(?:the |my )?(?:(?:last|latest|most recent|newest|previous)(?: (?:deleted|binned))?(?: one| note| thing)?|(?:note|one|thing) i (?:just |last |recently )?(?:deleted|binned|threw away)|deleted note|one i just deleted|(?:it|that|this)(?: one)?)",  # "put it back"
     re.IGNORECASE,
 )
 _ALL_NOTES = re.compile(r"(?:all|every|everything)(?: of)?(?: (?:my|the))?(?: notes?)?", re.IGNORECASE)

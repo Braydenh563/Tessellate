@@ -36,6 +36,15 @@ def test_a_22px_root_title_wraps_inside_its_box():
     assert all(len(line) * level * 0.55 <= 172 for line in lines)
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_link_is_exported_as_its_words():
+    """The picture drew "[[@Ada Lovelace]]" where the board shows the name (mentions, 2026-12-22)."""
+    script = _wrap_source() + "console.log(JSON.stringify(wbSvgWrapLines('Ask [[@Sam Lee#3|@Sam Lee]] and [[Budget]]', 400)));"
+    lines = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert lines == ["Ask @Sam Lee and Budget"]
+    assert "wbRunChars(String(text).replace(" in SRC
+
+
 def test_the_topic_label_wraps_at_its_own_size():
     assert "wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, level * 0.55)" in SRC
     assert "wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, 7.5)" not in SRC

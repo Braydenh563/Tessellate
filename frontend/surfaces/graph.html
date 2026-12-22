@@ -155,8 +155,8 @@
  scrolled inside the panel). The Options sections carry their own
  '?' for the rest. -->
           <p class="muted">
-            <strong>Drag a note to move it.</strong> Double-click to pin it; again
-            to let it go.
+            <strong>Drag a note to move it.</strong> Double-click pins it, or
+            frees it.
           </p>
           <ul class="muted">
             <li><strong>Hover a note</strong> for its dates, links and tags
@@ -167,7 +167,7 @@
             <li><strong>Trace</strong>, under More, shows how two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
             <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
-            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
+            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it; N more shows all.</li>
             <li>Other layouts stay still; Layout's ? says each.</li>
             <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
             <li>The zoom buttons are one Tab stop; arrows move.</li>
@@ -207,28 +207,13 @@
  are not easy to understand. The four pickers are the map's
  main mechanisms and had no words beyond their names; this is
  the Show section's `data-help-for` recipe, one line each. -->
-            <div class="dock-menu-section-head">
-              <span class="muted dock-menu-label" id="graph-view-label">View</span>
-              <button type="button" class="icon-only ghost small graph-help-toggle"
-                data-help-for="graph-view-help" aria-controls="graph-view-help"
-                aria-expanded="false" title="What Layout, Shape, Colour and Size do"
-                aria-label="What Layout, Shape, Colour and Size do">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="help-body hidden" id="graph-view-help" role="dialog"
-              aria-label="What Layout, Shape, Colour and Size do">
-              <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (under Look, Cells size by links and Hexes are one size).</p>
-              <p>Shape is Force's own: Organic follows the links, Clusters gathers each category, Galaxy puts the best-connected notes in the middle.</p>
-              <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one.</p>
-              <p>Match strength appears while Similarity (under Show) is on: raise it to keep only the closest matches.</p>
-            </div>
+            <span class="muted dock-menu-label" id="graph-view-label">View</span>
             <div class="graph-option-row">
               <span class="graph-option-lead">
                 <label for="graph-layout" id="graph-layout-label">Layout</label>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="graph-layout-help" aria-controls="graph-layout-help" aria-expanded="false"
-                  title="What each layout shows" aria-label="What each layout shows">
+                  title="What Layout, Shape, Colour and Size do" aria-label="What Layout, Shape, Colour and Size do">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
               </span>
@@ -254,13 +239,17 @@
               </select>
             </div>
             <div class="help-body hidden" id="graph-layout-help" role="dialog"
-              aria-label="What each layout shows">
+              aria-label="What Layout, Shape, Colour and Size do">
+              <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (under Look, Cells size by links and Hexes are one size).</p>
+              <p>Shape is Force's own: Organic follows the links, Clusters gathers each category, Galaxy puts the best-connected notes in the middle.</p>
+              <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one.</p>
               <p>Map of meaning: the closer two notes sit, the more alike they are in meaning, and a name over a group says what its notes share. Faint lines join each note to its nearest by meaning.</p>
               <p>With no search model installed it places notes by the words they share instead; Settings, Search and index installs one for the real map.</p>
               <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
               <p>Matrix lists the notes down and across by category, a filled square where two are linked; past 300 notes it groups by category.</p>
               <p>Timeline puts the notes left to right by when they were made, with links as arcs above.</p>
               <p>Subway draws each category as a coloured line, each note a station, links at straight or 45 degree angles around the stations and names. It is under More: clear on a small notebook, crowded past a few hundred notes.</p>
+              <p>Match strength appears while Similarity (under Show) is on: raise it to keep only the closest matches.</p>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
  (`setGraphPhysicsEnabled`). -->
@@ -291,7 +280,7 @@
               <select id="graph-colour" class="ghost small" aria-labelledby="graph-colour-label"
                 title="What the colours mean">
                 <option value="category">Category</option>
-                <option value="cluster">Cluster (links and tags)</option>
+                <option value="cluster">Cluster, with tags</option>
                 <option value="topic">Topic</option>
                 <option value="kind">Kind</option>
                 <option value="type">Note type</option>
@@ -547,7 +536,8 @@
                 <li>Show details on hover: a card of dates, links and properties beside the note you point at; its X or Esc hides it, and off turns it away.</li>
                 <li>Curved links: links bend gently instead of running straight.</li>
                 <li>Cluster glow: a faint wash of colour behind each cluster.</li>
-                <li>Label backgrounds: a plate behind each name, so a line under it stops at its edge.</li>
+                <li>Labels: at rest the best-connected notes and your favourites are named where there is room. Zoom in, point at a note, or move Text fade to its right end for the rest.</li>
+                <li>Label backgrounds: a plate behind each name, so a line under it stops at its edge. Off at first.</li>
                 <li>Arrows: a spark on each link, pointing away from the note that made it.</li>
                 <li>Fit on view change: the map is framed again when you change layout or resize.</li>
                 <li>Text fade: to the right, names stay visible from further out on a big map.</li>
@@ -566,7 +556,7 @@
               </select>
             </div>
             <div class="graph-toggle-grid">
-              <label class="graph-option-row tools-toggle" title="Show note names" aria-description="Show names for the best-connected notes, more as you zoom in (off = a name only when you hover)">
+              <label class="graph-option-row tools-toggle" title="Show note names" aria-description="Name the best-connected notes and favourites, more as you zoom in; Text fade at its right end names every note (off = a name only when you hover)">
                 <span>Labels</span>
                 <input type="checkbox" id="graph-labels" checked>
               </label>
@@ -582,9 +572,9 @@
                 <span>Cluster glow</span>
                 <input type="checkbox" id="graph-nebula" checked>
               </label>
-              <label class="graph-option-row tools-toggle" title="Plate behind names" aria-description="A plate in the map's own colour behind each name, so a line under it stops at its edge (off = the name with a thin outline)">
+              <label class="graph-option-row tools-toggle" title="Plate behind names" aria-description="A plate in the map's own colour behind each name, so a line under it stops at its edge (off = the name alone, with a thin outline)">
                 <span>Label backgrounds</span>
-                <input type="checkbox" id="graph-label-plates" checked>
+                <input type="checkbox" id="graph-label-plates">
               </label>
               <label class="graph-option-row tools-toggle" title="Link direction sparks" aria-description="A spark on each link pointing away from the note that made it, the line wider at that end">
                 <span>Arrows</span>
@@ -598,7 +588,7 @@
             <div class="graph-option-row">
               <label for="graph-label-fade">Text fade</label>
               <input id="graph-label-fade" type="range" data-unit="" min="0" max="100" value="50"
-                title="Name distance" aria-description="How far out names stay on a big map: to the right, names show from further away">
+                title="Name distance" aria-description="How far out names stay: to the right, names show from further away, and at the end every note with room is named">
             </div>
             <div class="graph-option-row">
               <label for="graph-link-width">Link thickness</label>
@@ -737,7 +727,8 @@
  04-chat-dock-appearance.css) is what collapses this whole div
  via the toolbar button. -->
       <div class="graph-legend-row">
-        <div id="graph-legend" class="recent edge-fade scroll-row"></div>
+        <div id="graph-legend" class="recent edge-fade scroll-row" role="group" aria-label="Key: show or hide categories"></div>
+        <button id="graph-legend-more" class="legend-item hidden" type="button" aria-expanded="false" aria-controls="graph-legend">More</button>
       </div>
       <div id="graph-box">
           <!-- Floats over the canvas, bottom-right. Inside #graph-box rather

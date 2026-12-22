@@ -36,7 +36,7 @@ def _run(script: str) -> dict:
     return json.loads(run.stdout)
 
 
-PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
+PLACE = "const GC = { gcDotGrid };\n" + _function(CANVAS, "gcDotGrid") + _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
 
 
 def _box(id_, x, y, w=40, h=10, alts=()):
@@ -68,11 +68,13 @@ def test_a_name_with_only_ambiguous_places_is_left_for_the_hover() -> None:
 
 
 def test_names_stay_out_from_under_the_maps_overlays() -> None:
-    body = _function(CANVAS, "gcOverlayBoxes")
-    for selector in ("#graph-minimap", "#graph-zoom"):
-        assert selector in body
-    assert "GC_FIT_OVERLAYS" in body
-    assert "gcOverlayBoxes(s" in CANVAS.replace(body, ""), "the label pass blocks the overlays"
+    # The boxes are read by `gcReadOverlays`; the minimap is one of the fit's own (2026-11-30).
+    assert "gcReadOverlays(s" in _function(CANVAS, "gcOverlayBoxes")
+    body = _function(CANVAS, "gcReadOverlays")
+    fit = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") :]
+    assert "#graph-zoom" in body and "GC_FIT_OVERLAYS" in body
+    assert "#graph-minimap" in fit[: fit.index("];")]
+    assert "...gcOverlayBoxes(s" in CANVAS, "the label pass blocks the overlays"
 
 
 def test_two_notes_with_one_title_are_told_apart() -> None:

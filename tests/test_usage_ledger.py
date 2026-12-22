@@ -182,3 +182,6 @@ def test_health_and_hardware_readings_are_tiles():
     page = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
     for element in ("health-counts", "health-search", "health-latency"):
         assert f'<div class="setting-control muted stats-wide" id="{element}">' in page
+        # Full width under its name: beside it, thirteen kinds stood right-aligned in two columns (owner, 2026-12-22).
+        row = page[page.rindex('<div class="setting-row', 0, page.index(f'id="{element}"')) :]
+        assert row.startswith('<div class="setting-row setting-row-stack">'), element

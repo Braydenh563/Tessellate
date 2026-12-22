@@ -680,10 +680,7 @@
   //: A row opens where it lives, as the feed's row actions do.
   function timelineCalOpenRow(row) {
     if (row.kind === "reminder") return flashReminder(row.id);
-    if (row.kind === "goal") {
-      switchTab("notes");
-      return showNotesSection("goals", { focus: true });
-    }
+    if (row.kind === "goal") return ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
     if (row.kind === "photo") return openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0);
     if (row.kind === "document") {
       switchTab("documents");

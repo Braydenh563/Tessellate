@@ -39,7 +39,10 @@
   panelAdopt.rimHover = (e) => {
     const scrim = e.currentTarget;
     const panel = scrim.classList.contains("panel-movable-on") ? scrim : scrim.querySelector(".panel-movable-on");
-    if (!panel || (scrim !== panel && e.target !== scrim)) return;
+    if (!panel) return;
+    //: Off the dimmed layer and into the panel: the layer's edge cursor goes, or everything in the panel with no
+    //: cursor of its own inherits it (the owner, 2026-12-22: the up and down arrows over the enlarged companion).
+    if (scrim !== panel && e.target !== scrim) return void (scrim.style.cursor &&= "");
     const st = panelSt(panel);
     if (e.buttons || panel.classList.contains("panel-moving") || !panelMovableOn()) return;
     if (!st.rim) {

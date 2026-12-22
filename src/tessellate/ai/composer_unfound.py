@@ -64,7 +64,7 @@ _INSTRUCTION_STEMS = frozenset(
     for w in """main two three four five six seven eight nine ten both sentence paragraph line point bullet tag category categories
     improve improvement related similar recur recurring older newer oldest newest favourite favorite best worst everything
     summary list top first second third biggest largest smallest cheapest priciest
-    gist overview story stuff style preferred prefer relationship give quick rough general overall kind sort type
+    gist overview story stuff style preferred prefer relationship give quick rough general overall kind sort type common
     recorded outgoing mean meaning refer referring exact
     number figure amount value count tally mark fit archive finish show tell pin flag
     find display fetch dig pull out bring grab locate retrieve""".split()

@@ -43,7 +43,8 @@ def test_a_sentence_after_a_labelled_one_is_not_under_the_label(client, session,
 @pytest.mark.parametrize("question", ["new chat", "a new chat", "fresh conversation"])
 def test_a_bare_new_chat_is_the_chat_tool(ask, question):
     said = ask(question)
-    assert "starts a new chat" in said, said
+    #: Chat opens it (`place_acts`), where it used to say which key does.
+    assert said == "Starting a new chat. This one stays in your chats.", said
     assert "one of the app's own tools" not in said, said
 
 

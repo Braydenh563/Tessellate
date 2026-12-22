@@ -66,8 +66,8 @@ _OWN_TITLE = re.compile(r"^my\s+(?:(?!(?:about|everything|anything|all|what|wher
 
 def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
     """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
-    if kind == "note" and re.match(r"(?:about|where|which|that|mentioning)\b", rest, re.I):
-        return True  # "open the note about the boiler": the note search's
+    if kind == "note" and re.match(r"(?i:about|where|which|that|mentioning|containing)\b|(?:on|with|from|of|for)\b", rest):
+        return True  # "open the note about the boiler", "find my note on blood pressure": the note search's
     if kind == "note" and (rest.isdigit() or re.search(r"\snote$", raw, re.I)):
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
     if kind is not None or quoted:

@@ -32,7 +32,8 @@ def instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool, w
     if missed or result.get("steps_unsaid"):
         found = ask_nearest.said(req.session, question, words, everything=personal.general(question)) or ask_nearest.priced(req.session, question, words)
     else:
-        found = _better(req, question, result, words)
+        #: A comparison is built from each side's notes: one note naming both sides does not answer it better.
+        found = None if "compare" in str(result.get("shape")) else _better(req, question, result, words)
     return _events(found, result.get("next") or ()) if found else None
 
 

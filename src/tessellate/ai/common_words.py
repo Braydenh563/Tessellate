@@ -295,3 +295,10 @@ withdraw witness workforce workplace worldwide worthwhile worthy
 youngster
 """.split()
 )
+
+#: First names that are also words, so a sentence opening on one is still a person (`promises_read`, `entry/people_names`).
+NAME_TOO = frozenset(
+    "mark will grace rose bill frank grant hope faith joy dawn lily jack rob pat sue drew art miles chase may june april "
+    "amber ruby daisy ivy holly iris violet summer autumn carol victor ray dean earl max sandy penny ginger jade pearl "
+    "heather robin martin jean gene tony guy christian mason tyler hunter cooper carter parker taylor baker".split()
+)

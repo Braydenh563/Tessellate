@@ -17,6 +17,32 @@ GAPS_META: dict[str, dict] = {}
 #: own. `tests/test_guide_gaps.py` holds the probe's table at 1.0.
 GAPS_TOPICS.extend([
     {
+        "id": "ocr-correct",
+        "keywords": (
+            "correct the text", "correct a word", "fix a misread word", "ocr is wrong", "wrong word in a scan",
+            "underlined words", "unsure words", "words to check", "save the reading", "save a scan as a note",
+            "save a scan as a document", "put the reading back", "undo a correction", "see a word in the picture",
+        ),
+        "body": (
+            "Correct what was read by typing in it: the OCR workspace shows the "
+            "picture on one side and its text on the other, and the text is "
+            "yours to change. Point at a word, or put the caret in it, and its "
+            "place is marked in the picture; point at a word in the picture and "
+            "its place in the text is marked. A dotted underline is a word the "
+            "reader was unsure of: F8 goes to the next one, Shift+F8 to the one "
+            "before. A correction saves itself and the line under the text says "
+            "so; with no connection it waits and saves when the app is back. "
+            "Ctrl+Z takes it back, Put back beside a changed section returns it "
+            "to what the reader read, and Undo my corrections in the tool row's "
+            "⋯ does the whole page. When it is "
+            "right, Save keeps it as a new note; the arrow beside Save keeps it as "
+            "a document or adds it to a note you have. The note names the file it "
+            "came from, and that link opens the picture beside its text again. On "
+            "a phone Read, Copy, Ask and Save are along the foot."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
         "id": "address-names",
         "keywords": ("custom domain", "domain name", "localhost", "tessellate.localhost", "short name", "reverse proxy",
                      "caddy", "nginx", "traefik", "my own domain", "address names", "allowed hosts", "rename localhost"),
@@ -83,7 +109,7 @@ GAPS_TOPICS.extend([
             "the certificate it names matches Other devices there and press Pair again "
             "(the password is sent only then), Allow this computer there, and press Sync now. Sync through a folder, for "
             "computers not on the same network: see Sync through a folder. Notes, "
-            "documents, boards and attached files come over; a change made on both "
+            "documents, boards, reminders, saved links and attached files come over, each in its space; a change made on both "
             "keeps the later one and the other words go to History. Pairing while both "
             "notebooks are unlocked lets each open the other's private notes, which "
             "stay encrypted on both, and the paired notebook keeps your key: Remove in "
@@ -101,8 +127,9 @@ GAPS_TOPICS.extend([
             "Their tags are sealed the same way: while the app is locked they are not in the tag list, "
             "and a backup holds them only as ciphertext (copies made before this stay as they were). "
             "Other notes are stored as they are written, in the data folder on your "
-            "computer, so your disk's own encryption is what keeps them. A full "
-            "backup can be sealed with a password (Settings, Import & export). A "
+            "computer, so your disk's own encryption is what keeps them. There is no switch that "
+            "encrypts every note: Make private encrypts one. A full backup can be sealed with a password "
+            "(Settings, Import & export). A "
             "recovery key (Settings, Account & security) opens private notes if the "
             "password is forgotten, and Re-encrypt private notes makes a new key."
         ),
@@ -119,8 +146,9 @@ GAPS_TOPICS.extend([
             "else is in the data folder (Settings, Import & export shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
             "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
-            "and settings. To remove the app and its data too, close it, delete the data folder, then "
-            "uninstall. Nothing is kept anywhere else."
+            "and settings. There is no account to delete: it all lives on this computer. Uninstalling "
+            "the app keeps your notes, in the data folder, until you delete that folder. Take a copy "
+            "first with Export full backup (Settings, Import & export). Nothing is kept anywhere else."
         ),
         "badge": {"label": "General", "section": "general"},
     },
@@ -194,16 +222,16 @@ GAPS_TOPICS.append({
         "\"dates day first\" or \"call me Captain in this chat\". It holds in Chat, Ask, the popup agent, the "
         "Guide and the documents assistant, and a reopened chat still holds it. It asks once, as two chips "
         "under the answer: Just this chat, or Always (typing either works too). "
-        "Always saves it in Settings, What it remembers, which every chat reads, the app's own "
+        "Always saves it in Settings, What it knows about you, which every chat reads, the app's own "
         "answers as well as the model's. \"Stop the pirate talk\" ends one; \"stop that\" or \"talk normally\" "
         "ends them all; \"stop using British spelling\" turns a saved one off in this chat, and \"forget "
         "British spelling\" turns it off for good. \"What's on today in 24 hour time\" is for that answer only, "
         "and \"make it shorter\" says the last answer again. Notes, documents, drafts, autocorrect and edits "
         "are never changed by any of it."
     ),
-    "badge": {"label": "What it remembers", "section": "memory"},
+    "badge": {"label": "What it knows about you", "section": "memory"},
 })
-GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it remembers"}
+GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it knows about you"}
 
 #: L-chat-627: decisions asked about like a database (moved here whole from
 #: `help_topics_more.py`, which is at its size cap).
@@ -244,7 +272,8 @@ GAPS_TOPICS.append({
         "the ones you finished, in a period (this month, in November), how many, the next one or the next few, the first or last you made, "
         "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status). "
         "\"What's on tomorrow morning?\" lists that part of the day. After an answer that gives a day, \"remind me a month before\" "
-        "(or two weeks, or the day before) counts back from it."
+        "(or two weeks, or the day before) counts back from it. \"What's due for the car?\" lists the reminders that name it. "
+        "\"How often should I feed the starter?\" gives the rate a note states, such as every 12 hours."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })
@@ -350,13 +379,40 @@ GAPS_TOPICS.append({
         "Writing guides are instructions the AI follows while it writes: four come with the app (Assignment, LaTeX, "
         "Diagram and Meeting notes). Settings, Skills, Writing guides lists them; add your own with a name, when it "
         "applies (a few words, comma separated) and what it asks for. A guide can carry examples, sent only when "
-        "Send the examples too is ticked, since they take room from your notes. Saving a guide with a built-in's name "
-        "replaces it, and Reset brings the built-in back. In Chat, writing a request a guide fits offers Use the "
+        "Send the examples too is ticked, since they take room from your notes. Edit opens a guide in its "
+        "own row, with Save and Cancel; Reset brings a built-in back. In Chat, writing a request a guide fits offers Use the "
         "guide under the box; up to three stay on as chips until you remove them. In a document, the AI panel's "
         "Writing guide picker applies one to an edit."
     ),
     "badge": {"label": "Skills", "section": "skills"},
 })
+#: The owner, 2026-12-22: "there is no way to cancel edits on writing guides in settings".
+GAPS_TOPICS.append({
+    "id": "settings-row-edit",
+    "keywords": ("edit a skill", "edit a persona", "edit a writing guide", "edit a memory", "cancel an edit", "cancel editing",
+                 "discard an edit", "rename a skill", "edit something in settings"),
+    "body": (
+        "Edit on a row in Settings opens that item in its own place in the list: a writing guide, a skill, a persona, a "
+        "template, something it remembers, something it learned or a line under Adapt to me. Save keeps it; Cancel or Escape "
+        "puts the row back, asking first when words would be lost. The Add form under a list only makes new items, "
+        "so a name the list already has is refused there. A saved edit can be undone from its message or Recent changes."
+    ),
+    "badge": {"label": "Skills", "section": "skills"},
+})
+GAPS_META["settings-row-edit"] = {"title": "Editing an item in Settings", "path": "Settings, Skills, Your skills"}
+GAPS_TOPICS.append({
+    "id": "persona-draft",
+    "keywords": ("generate a persona", "draft a persona", "make a persona", "create a persona", "write a persona for me", "persona with atlas",
+                 "new persona from a few words"),
+    "body": (
+        "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs. Type them in Settings, Personas, "
+        "Add your own. The button fills in a name and a prompt for you to edit; "
+        "nothing is saved until you press Add persona. Stop ends a draft part way and Undo puts back what the form held. "
+        "With no model connected the draft is put together from your words alone and the form says so."
+    ),
+    "badge": {"label": "Personas", "section": "personas"},
+})
+GAPS_META["persona-draft"] = {"title": "Drafting a persona", "path": "Settings, Personas, Add your own"}
 GAPS_META["writing-guides"] = {"title": "Writing guides", "path": "Settings, Skills, Writing guides; Chat, Use the guide; a document, AI panel"}
 
 
@@ -389,13 +445,70 @@ GAPS_TOPICS.extend([
         "keywords": ("make a note private", "make note private", "make it private", "make private"),
         "body": (
             "Open the note's menu and pick Make private: the note is sealed with your vault password and leaves search, "
-            "the graph, the timeline, exports and Atlas until you open it again. Make readable takes it back. "
+            "the graph, the timeline and Atlas until you open it again. Make readable takes it back. "
+            "A backup made before still has the text: Make private counts them and offers a fresh one in their place. "
+            "An export says how many private notes it would write as readable text, "
+            "unlocks first and can leave them out; a board's never writes one: its card reads Private note. python -m tessellate --export "
+            "asks for no password, so it writes them without their text (--leave-private drops them). "
             "To keep many notes private, use a private space (Private spaces). Atlas cannot make a note private from Chat; use the menu."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
+    {
+        "id": "needle",
+        "keywords": ("needle",),
+        "body": (
+            "Needle, the extra Tool calling without Ollama (about 36 MB, in Settings, Packages), is a small built-in model "
+            "that picks and fills the app's tools when no model server is running. It runs tools; it does not write replies."
+        ),
+        "badge": {"label": "Packages", "section": "extras"},
+    },
+    {
+        "id": "plan-mode",
+        "keywords": ("plan mode",),
+        "body": (
+            "Plan mode is the Plan button in Chat: your next request has its steps shown first, before anything is done. "
+            "It needs a model, and turning it on switches Chat to Agent. It is also Plan first in the / menu."
+        ),
+        "badge": {"label": "Chat", "tab": "chat"},
+    },
+    {
+        "id": "markdown",
+        "keywords": ("markdown", "add a table"),
+        "body": (
+            "Notes and documents take Markdown: # makes a heading, - a list, - [ ] a to-do, two asterisks round a word bold and [[ a link to a note. "
+            "Type / for the block menu: headings, lists, Table, Chart, callouts and more. To add a table, type / in a note "
+            "or a document and pick Table; on a board, Insert, Table."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
+        "id": "merge-duplicate",
+        "keywords": ("merge notes", "combine notes", "duplicate a note"),
+        "body": (
+            "There is no button that merges any two notes you pick. Notes that say much the same can be merged: Notes, Tidy, "
+            "Near-duplicate notes, or Settings, Import & export, Tidy up duplicates; every tag is kept and the others go to the bin. "
+            "To join two other notes, copy the text of one into the other, then delete it. To duplicate a note, open its "
+            "three-dot menu and choose Duplicate."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
+        "id": "app-language",
+        "keywords": ("app language", "interface language"),
+        "body": (
+            "The app's menus and help are in English only; there is no interface language setting. Spelling can also check "
+            "French, German and Spanish (Settings, Packages), and dictation and Translate each have their own language choice."
+        ),
+        "badge": {"label": "Packages", "section": "extras"},
+    },
 ])
 GAPS_META.update({
+    "needle": {"title": "Tool calling without Ollama (needle)", "path": "Settings, Packages"},
+    "plan-mode": {"title": "Plan mode", "path": "Chat tab, Plan"},
+    "markdown": {"title": "Markdown and the / menu", "path": "A note or a document"},
+    "merge-duplicate": {"title": "Merging and duplicating notes", "path": "Notes tab, Tidy"},
+    "app-language": {"title": "The app's language", "path": "Settings, Packages"},
     "what-is-note": {"title": "What a note is", "path": "Capture"},
     "what-is-board": {"title": "What a board is", "path": "Library, Boards & maps"},
     "private-note": {"title": "Making a note private", "path": "The note's menu, Make private"},
@@ -410,28 +523,29 @@ GAPS_TOPICS.append(
             "learned about my writing", "what it learned about your writing", "learned words", "word preferences",
         ),
         "body": (
-            "Settings, Adapt to me lists everything the notebook learned from you. First, What it learned about your "
-            "writing: Word suggestions (words you took or typed past) and Answer style (how you asked it to answer). Add "
-            "one, turn one up or down from its menu (suggest more or less often; shorter or longer, friendlier or more "
-            "formal), or Reset all; writing guides and What it remembers are linked there. Then one group each: Suggestion "
+            "Settings, What it knows about you has a group, Learned from you, that lists what the notebook picked up "
+            "from what you do. Word suggestions come first (words you took or typed past): add one, turn one up or down "
+            "from its menu, or Forget all; writing guides are linked there. How you asked it to answer is in What it remembers, "
+            "at the top of the page: pick an answer style, or turn one up or down (shorter or longer, friendlier or more "
+            "formal). Then one group each: Suggestion "
             "pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing "
             "corrections (notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), "
-            "What it remembers, New note defaults (under Save, the New note form shows a guessed category, which Save "
+            "New note defaults (under Save, the New note form shows a guessed category, which Save "
             "takes unless you press it off, and tags on offer with a plus, added only when you press one), Home (the widgets and tab you use most, which move up and open first; a widget you "
             "move stays where you put it), and Answer defaults and reminder times (ask for shorter, longer or plainer answers three "
             "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
-            "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
-            "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
+            "edits it (where the group allows) or forgets it; Forget all on a group drops the lot, and each change has an "
+            "Undo. Learn from what I do, under Stop learning, stops all of it and makes the app ignore what it learned; it "
             "keeps it, so switching on again brings it back. Private notes never feed any of it. More of this and Less "
             "of this are in the menu on a Rediscover card, a forgotten connection, a pattern, a note's suggested tags "
             "and each suggestion row; Less shows fewer of that kind. Quiet hours are the hours you mostly turn "
             "suggestions down, or the ones you give with Edit (22, 23 or none): then the Dashboard, the Tidy count "
             "and the nudges offer nothing, and a list you open yourself still shows."
         ),
-        "badge": {"label": "Adapt to me", "section": "adapt"},
+        "badge": {"label": "Learned from you", "section": "memory", "target": "settings-adapt"},
     }
 )
-GAPS_META["adapt"] = {"title": "Adapt to me", "path": "Settings, Adapt to me"}
+GAPS_META["adapt"] = {"title": "Learned from you", "path": "Settings, What it knows about you"}
 
 GAPS_TOPICS.append(
     {
@@ -457,3 +571,21 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["app-packages"] = {"title": "What comes with the app", "path": "Settings, Packages"}
+
+GAPS_TOPICS.append(
+    {
+        "id": "private-by-default",
+        "keywords": (
+            "new notes start private", "private by default", "make all notes private", "every new note private",
+            "lock all my notes", "list my private notes",
+        ),
+        "body": (
+            "To have every new note sealed from its first save, turn on New notes start private in Settings, Account & "
+            "security (off by default). Such a note is not filed and not indexed. Make all notes private, beside it, "
+            "locks every ordinary note after a confirm. The Private row in the Notes sidebar lists them."
+        ),
+        "badge": {"label": "Account & security", "section": "account"},
+    }
+)
+GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}
+GAPS_META["ocr-correct"] = {"title": "Correct and keep what was read", "path": "The OCR workspace, the text beside the picture"}

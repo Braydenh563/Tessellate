@@ -300,6 +300,8 @@ function filterLibraryImagesGallery() {
   const noun = libraryMediaKind === "files" ? "file" : "image";
   nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
+  filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
     empty?.classList.remove("hidden");
     noMatch?.classList.add("hidden");
@@ -310,6 +312,24 @@ function filterLibraryImagesGallery() {
   if (noMatch && !images.length) nounCount.noMatch(noMatch, `No ${noun}s match \u201C${query}\u201D`, "library-images-search");
   for (const image of images) filterLibraryImagesGallery.steps.tile(image, images, grid);
 }
+
+//: A place a file is used: its mark, and the way to it (the ⋯ menu's rows and the preview pane's).
+filterLibraryImagesGallery.use = {
+  icon: (use) =>
+    ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
+    "ph:link",
+  open(use) {
+    if (use.kind === "note") {
+      switchTab("notes");
+      flashEntry(use.id);
+    } else if (use.kind === "document") {
+      switchTab("documents");
+      openDocument(use.id);
+    } else if (use.kind === "board") {
+      openWhiteboardBoard(use.id ?? null);
+    }
+  },
+};
 
 filterLibraryImagesGallery.steps = {
   thumbMedia(t) {
@@ -933,20 +953,7 @@ filterLibraryImagesGallery.steps = {
     //: Where a use goes, and what it looks like, said once. The card's menu
     //: rows and the Files row's chips are two shapes for the same navigation
     //: and they were two copies of this switch.
-    const useIcon = (use) =>
-      ({ note: "ph:note", document: "ph:file-text", board: "ph:squares-four" })[use.kind] ||
-      "ph:link";
-    const openUse = (use) => {
-      if (use.kind === "note") {
-        switchTab("notes");
-        flashEntry(use.id);
-      } else if (use.kind === "document") {
-        switchTab("documents");
-        openDocument(use.id);
-      } else if (use.kind === "board") {
-        openWhiteboardBoard(use.id ?? null);
-      }
-    };
+    const { icon: useIcon, open: openUse } = filterLibraryImagesGallery.use;
 
     const openBtn = document.createElement("button");
     openBtn.type = "button";
@@ -1272,7 +1279,7 @@ filterLibraryImagesGallery.steps = {
     const when = document.createElement("span");
     when.className = "library-file-when";
     when.textContent = image.created_at ? relativeTime(image.created_at) : "";
-    when.title = image.created_at ? `Added ${new Date(image.created_at).toLocaleString()}` : "";
+    when.title = image.created_at ? `Added ${whenText(image.created_at)}` : "";
     const read = document.createElement("button");
     read.type = "button";
     read.className = "ghost small library-read-open";
@@ -1307,8 +1314,10 @@ filterLibraryImagesGallery.steps = {
     frame.className = "library-image-frame";
     frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)));
     const known = links.length || image.usage_incomplete;
-    const facts = metaLine([image.created_at ? relativeTime(image.created_at) : "", known ? usageFact : ""], "library-image-meta");
-    if (known) facts.lastChild.title = "Open the menu to go to any";
+    //: A tile's line also holds Text, so its use is a count ("1 use"; 186px, where the row's sentence
+    //: ran 32px under the button) and in full in the tooltip.
+    const facts = metaLine([image.created_at ? relativeTime(image.created_at) : "", known ? (links.length ? nounCount(links.length, "use") : usageFact) : ""], "library-image-meta");
+    if (known) facts.lastChild.title = `${usageFact}. Open the menu to go to any`;
     //: The reading opens the picture with its text (INBOX 279): a tile has no room for a transcription. Correcting one by hand
     //: is the menu's "Type the text in this picture", which mounts the editable panel through `revealReading`.
     if (mediaHasBeenRead(image)) {
@@ -1407,4 +1416,15 @@ filterLibraryImagesGallery.marks.badge = (image) => {
   span.setAttribute("aria-label", [image.rating ? `Rated ${image.rating} of 5` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", "));
   span.title = [image.rating ? `${image.rating} of 5 stars` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", ");
   return [span];
+};
+
+//: A file is taken on either tab of the Library and listed on its own one, so the toast says where it went (audit b3).
+renderLibraryImagesGallery.said = (taken) => {
+  const onFiles = libraryMediaKind === "files";
+  const other = onFiles ? "Images" : "Files";
+  const elsewhere = taken.filter((file) => (file.type.startsWith("image/") || isImageUrl(file.name)) === onFiles).length;
+  const said = taken.length === 1 ? "Uploaded." : `Uploaded ${taken.length} files.`;
+  const where = taken.length === 1 ? "It is" : elsewhere === taken.length ? "They are" : `${elsewhere} ${elsewhere === 1 ? "is" : "are"}`;
+  if (!elsewhere) return toast(said);
+  toast(`${said} ${where} under ${other}.`, false, { action: ["Open", () => $(`library-subtab-${other.toLowerCase()}`).click()] });
 };

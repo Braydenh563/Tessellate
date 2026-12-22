@@ -276,7 +276,7 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? "Agent mode needs a model"
+      ? "Needs a model or the Needle extra"
       : engine
         ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;
@@ -320,6 +320,7 @@ async function setChatMode(mode) {
   // choice: the same preference the checkbox always wrote.
   await apiJson("/preferences", {
     method: "PUT",
+    noToast: true, // the pressed button shows it; the settings toast sat on it
     body: JSON.stringify({ tools_enabled: agent }),
   }).catch(() => {});
 }
@@ -405,8 +406,8 @@ async function refreshBackgroundTasks() {
 const QUIET_TASK_KINDS = new Set([
   "job-warm-filing", "job-file-entry", "filing-late",
   "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
-  "job-caption", "caption", "page-read", "pull", "extra",
-  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "backup",
+  "job-caption", "caption", "page-read", "ocr-range", "pull", "extra",
+  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "job-names", "backup",
 ]);
 
 // --- optional extras and embedding models: Settings, Packages, is settings-packages.js (lazy, INBOX 595) ---
@@ -465,7 +466,7 @@ async function refreshModelStatus() {
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
     featureModelRows = modelStatus.feature_models;
-    featureModelNames = (modelStatus.installed_models || []).map((m) => m.name);
+    featureModelNames = answeringNames(modelStatus);
   }
   syncFeatureModelSelects();
   renderAiPill();

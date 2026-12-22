@@ -166,6 +166,28 @@ def test_close_in_meaning_ranks_the_rows_by_cosine(client, monkeypatch):
     assert 0 not in [n["i"] for n in got["near"]]
 
 
+def test_a_first_ask_over_many_rows_stops_at_its_time_and_the_next_goes_on():
+    """The owner's log, 2026-12-22: one ask held 9.4 s while every row was read for the first time."""
+    clock = [0.0]
+    letters = _Letters()
+
+    def slow(texts):
+        clock[0] += 0.02 * len(texts)
+        return letters.embed_many(texts)
+
+    rows = [f"row for the time test {n}" for n in range(200)]
+    asks, more = 0, True
+    while more:
+        began = clock[0]
+        more = meaning.learn_rows(rows, slow, tick=lambda: clock[0])
+        assert clock[0] - began <= meaning.NEAR_SECONDS + 0.02 * meaning.NEAR_BATCH
+        asks += 1
+    assert 2 <= asks <= 10
+    began = clock[0]
+    assert meaning.learn_rows(rows, slow, tick=lambda: clock[0]) is False
+    assert clock[0] == began, "rows already read are not read again"
+
+
 def test_the_boxes_ask_for_close_in_meaning():
     for name in ("settings-find.js", "app-palette.js"):
         source = (JS / name).read_text(encoding="utf-8")

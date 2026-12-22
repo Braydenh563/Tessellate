@@ -134,7 +134,7 @@
   //: agenda, notes, decisions and action items are written. `notes` and
   //: `then` are the recorder's: a recording saved as a new meeting arrives
   //: with its transcript under Notes.
-  async function openNewMeeting({ title = "", notes = "", then = null } = {}) {
+  async function openNewMeeting({ title = "", notes = "", then = null, stay = false } = {}) {
     //: One at a time: a double click on a Create row (whose dialog fades
     //: rather than vanishing) pressed it twice and stacked two sheets.
     if (document.querySelector('[data-sheet="new-meeting"]')) return;
@@ -236,12 +236,14 @@
           if (then) then(made);
           const binned = meetingBinPair("note", made.id);
           pushUndo("Started a meeting", binned.undo, binned.redo);
+          //: From the "/" menu: the link is written where the person is, so they stay there.
+          if (stay && !record) return toastAction("Meeting started and linked here.", "Open", () => openMeetingSheet(made.id));
           //: Straight into the note: the meeting is where the writing happens.
           await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
           await openNoteEditor(made.id);
           //: After the editor's own focus frame, which was asked for first.
-          requestAnimationFrame(() => meetingCaretUnderNotes(made.id));
+          setTimeout(() => meetingCaretUnderNotes(made.id), 60);
           toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
@@ -308,9 +310,7 @@
     const act = document.createElement("span");
     act.className = "meeting-action-act";
     if (item.reminder_id) {
-      act.appendChild(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => {
-        switchTab("reminders");
-      }));
+      act.appendChild(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => flashReminder(item.reminder_id)));
     } else if (!item.done) {
       const remind = smallButton("ph:alarm Remind me", "Make this action item a reminder: when it says, or when you say", () => meetingRemind(entryId, item, remind, redraw));
       remind.classList.add("meeting-remind");

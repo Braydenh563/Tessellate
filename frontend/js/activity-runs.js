@@ -16,7 +16,7 @@
   const FINISHED_WORDS = { done: "Done", failed: "Failed", stalled: "Stopped before it finished", paused: "Waiting for you", running: "Running" };
   const runFilter = { value: "all" };
 
-  const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  const clock = (ms) => ActivityKit.clock(ms / 1000);
 
   function runDuration(run) {
     const seconds = ((run.endedAt || Date.now()) - run.startedAt) / 1000;
@@ -104,8 +104,38 @@
     run.kebab = menu;
   }
 
+  //: "7:22 pm · 12 s" ahead of the steps or the detail: the second line every row in this panel has.
+  function paintRunWhen(run) {
+    if (!run.whenEl) {
+      run.whenEl = Object.assign(document.createElement("span"), { className: "agent-run-when" });
+      run.progressWrap.prepend(run.whenEl);
+    }
+    run.whenEl.textContent = run.endedAt ? `${clock(run.startedAt)} · ${ActivityKit.took(run.endedAt - run.startedAt)}` : clock(run.startedAt);
+    run.progressWrap.classList.remove("hidden");
+  }
+
+  //: The list, newest first, each day's runs under its name. While the pointer or the keyboard is on it a new run waits.
+  const dayHeads = new Map();
+  function arrangeRuns() {
+    const list = $("agent-monitor-runs");
+    if (!list || (ActivityKit.held(list) && list.childElementCount)) return;
+    const nodes = [];
+    let day = "";
+    for (const run of [...agentRuns].reverse()) {
+      const words = ActivityKit.dayWords(run.startedAt / 1000);
+      if (words !== day && !run.el.classList.contains("hidden")) {
+        day = words;
+        if (!dayHeads.has(day)) dayHeads.set(day, Object.assign(document.createElement("h4"), { className: "activity-day", textContent: day }));
+        nodes.push(dayHeads.get(day));
+      }
+      nodes.push(run.el);
+    }
+    ActivityKit.settle(list, nodes);
+  }
+
   function paintRunExtras(run) {
     if (!run.body || !run.el) return;
+    paintRunWhen(run);
     paintRunFacts(run);
     paintRunKebab(run);
     applyRunFilter();
@@ -123,6 +153,7 @@
     none.classList.toggle("hidden", Boolean(shown.length) || !agentRuns.length || !$("agent-monitor-logs").classList.contains("hidden"));
     const failed = agentRuns.filter((run) => run.state === "failed").length;
     $("agent-runs-clear-failed")?.classList.toggle("hidden", !failed);
+    arrangeRuns();
   }
 
   //: Takes the runs `match` names out of the list (a run still going is never one), then repaints what counts them.
@@ -139,10 +170,8 @@
     repaintRunCount();
     if (!offer || !gone.length) return;
     const undo = () => {
-      const list = $("agent-monitor-runs");
       for (const [index, run] of gone.entries()) {
         agentRuns.splice(at[index], 0, run);
-        list?.insertBefore(run.el, list.children[at[index]] || null);
         ActivityKit.saveRun(run);
       }
       repaintRunCount();
@@ -152,7 +181,7 @@
   }
 
   function repaintRunCount() {
-    $("activity-count-runs").textContent = String(agentRuns.length);
+    $("activity-count-runs").textContent = agentRuns.length ? String(agentRuns.length) : "";
     $("agent-monitor-empty")?.classList.toggle("hidden", agentRuns.length > 0 || !$("agent-monitor-logs")?.classList.contains("hidden"));
     ActivityKit.statusItem();
     applyRunFilter();
@@ -162,6 +191,7 @@
   Object.assign(ActivityKit, {
     paintRunExtras,
     applyRunFilter,
+    arrangeRuns,
     clearFinished: () => removeAgentRuns((run) => run.state !== "failed"),
     clearFailedRuns: () => removeAgentRuns((run) => run.state === "failed"),
   });
@@ -174,4 +204,5 @@
 
   //: Runs that began before this file loaded have no kebab or facts yet.
   for (const run of agentRuns) paintRunExtras(run);
+  ActivityKit.whenLeft($("agent-monitor-runs"), arrangeRuns);
 })();

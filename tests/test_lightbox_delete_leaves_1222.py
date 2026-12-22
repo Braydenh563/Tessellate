@@ -40,7 +40,7 @@ const renderLibraryImagesGallery = async () => { painted += 1; };
   const items = [1, 2, 3].map((id) => ({ id, filename: `p${id}.png` }));
   const seen = [];
   const lb = { items, index: 1, closed: 0, topActions: { insertBefore() {} }, renderInfo() {}, overlay: { isConnected: true },
-    img: { classList: { contains: () => false } }, shownText: () => "", mediaId: () => null, openTabRow: { label: "Open in a new tab" } };
+    img: { classList: { contains: () => false } }, shownText: () => "", mediaId: () => null, openTabRow: { label: "Open in a new tab" }, canOpenBeside: () => false };
   lb.show = (i) => { lb.index = (i + items.length) % items.length; seen.push(items[lb.index].id); lb.syncMoreMenu(items[lb.index]); };
   lb.close = () => { lb.closed += 1; };
   window.openLightbox.parts.menu(lb);

@@ -328,3 +328,12 @@ def test_rapidocr_lines_are_cut_into_words_in_order():
     assert [w["text"] for w in words] == ["Read", "chapter", "7"]
     assert words[0]["x"] < words[1]["x"] < words[2]["x"]
     assert abs(words[-1]["x"] + words[-1]["w"] - 0.7) < 0.01
+
+
+def test_one_line_paragraphs_in_one_block_keep_their_lines(monkeypatch):
+    """Tesseract numbers lines from one in every paragraph: a whiteboard's five lines came back as one run-on line."""
+    data = _rows([("Ship", 96, 1, 1, 1, 10, 10, 40, 12), ("Friday.", 95, 1, 1, 1, 55, 10, 40, 12), ("Book", 96, 1, 1, 1, 10, 40, 40, 12)])
+    data["par_num"] = [1, 1, 2]
+    _install_fake(monkeypatch, data)
+    found = ocr.extract_regions(Path("x.png"))
+    assert [region["text"] for region in found["regions"]] == ["Ship Friday.\nBook"]

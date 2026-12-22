@@ -29,6 +29,7 @@ let grow;
 const observeSize = (el, job) => {{ grow = job.write; grow(); }};
 observeSize.stop = () => {{}};
 const setTimeout = () => {{}};
+const whenRowStill = () => {{}};
 const list = {{ scrollHeight: 2000, clientHeight: 700, scrollTop: 0, parentElement: null, getBoundingClientRect: () => ({{ top: 50 }}) }};
 const li = {{ parentElement: list, offsetHeight: 80, getBoundingClientRect: () => ({{ top: 300 - list.scrollTop }}) }};
 const document = {{ body: {{}} }};

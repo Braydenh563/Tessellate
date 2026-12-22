@@ -79,12 +79,12 @@ def test_the_dashboard_sky_does_not_parse_a_p5_colour_per_shape():
     `fill`s per star, every frame. The scene draws on the canvas context with
     one gradient for the wash and a colour string per shape, and reads the
     accent's hue once."""
-    start = DASH.index("    const scene = (t, settled = false) => {")
+    start = DASH.index("    const scene = (t, settled = false, onto = ")
     scene = DASH[start : DASH.index("\n    };\n", start)]
     for call in ("p.fill(", "p.stroke(", "p.rect(", "p.circle(", "p.line(", "p.color("):
         assert call not in scene, call
     #: The wash is painted once per arrangement and copied each frame, so no gradient is made in one.
-    assert "createLinearGradient" not in scene and "ctx.drawImage(ground, 0, 0, width, height)" in scene
+    assert "createLinearGradient" not in scene and "ctx.drawImage(onto.ground, 0, 0, width, height)" in scene
     assert "currentAccentHex()" not in scene
 
 

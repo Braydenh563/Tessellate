@@ -41,8 +41,8 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
    padding through `--card-pad-y` and `--card-pad-x`, never `padding`, or the head misses the card's edge.
 5. **The title names the page** in ink, `h2` at `--text-body` and 600, a count quiet beside it. Where the tab above
    already names it, the title is how much is there ("145 items"), in the same type; never a third way.
-6. **The dock sticks**. While stuck it is opaque and the rows fade out under it over `--space-6`. Nothing shows above
-   or beside it. Never blur.
+6. **The dock sticks and floats**. Stuck, it stands clear of what is above it, opaque, its whole border showing and
+   `--shadow-sm` under it. The rows fade out below over `--space-6`; nothing shows above or beside it. Never blur.
 7. **The body** starts `--space-4` under the head. Side panels are the same card, their title level with the page's (`--sidebar-toggle-top`).
 
 A phone keeps this order. The dock's search takes its own row, and the filled action becomes the floating button.
@@ -190,7 +190,7 @@ not put an icon on every row: use one where it tells two kinds apart.
 | `ph-strategy` | the agent |
 | `ph-lightning` | skills |
 | `ph-magic-wand` | tidied by rule, no model |
-| `ph-brain` | what it remembers about you |
+| `ph-brain` | what it knows about you |
 | `ph-asterisk` | a section break |
 | `⬇`, `⭳` | download and export, the one plain arrow |
 

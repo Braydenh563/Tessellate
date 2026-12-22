@@ -1,7 +1,8 @@
-"""Acts on the contacts (L-chat-1908): add a contact and log a call, a meeting or a message against one. One sentence
-is one card that waits for Confirm, over the `edit_contacts` tool; its Undo is the tool's own, so the composer
-and a model are one write. The reader finds the sentence, the planner resolves the contact's name (a private contact
-is never touched). Nothing here writes. `commands.py` lends its card helpers (`_parity_helpers`)."""
+"""Acts on the contacts (L-chat-1908): add a contact, log a call, a meeting or a message against one, and give or
+take off a nickname ("call Genevieve Gen", w-nicknames-1222; `ai/nickname_words.py` reads it). One sentence is one
+card that waits for Confirm, over the `edit_contacts` tool; its Undo is the tool's own, so the composer and a model
+are one write. The reader finds the sentence, the planner resolves the contact's name (a private contact is never
+touched). Nothing here writes. `commands.py` lends its card helpers (`_parity_helpers`)."""
 
 from __future__ import annotations
 
@@ -9,7 +10,9 @@ import re
 
 from sqlalchemy.orm import Session
 
-INTENTS = frozenset({"contact_add", "contact_log"})
+from tessellate.ai import nickname_words
+
+INTENTS = frozenset({"contact_add", "contact_log", "contact_nickname", "contact_unnickname"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _ADD = re.compile(rf"{_LEAD}(?:add|make|create|save|new)\s+(?:me\s+)?(?:a\s+|the\s+)?(?:new\s+)?contact(?:\s+(?:called|named|for))?[\s:]+(?P<rest>.+)$", re.I)
@@ -37,7 +40,7 @@ def read(text: str) -> dict | None:
         details = {m.group("k").lower(): _clean(m.group("v")) for m in _DETAIL.finditer("," + rest if not rest.startswith(",") else rest)}
         name = _clean(re.split(r"[,;]", rest, maxsplit=1)[0])
         return {"intent": "contact_add", "name": name, "details": details, "about": name} if name else None
-    return None
+    return nickname_words.read(text)
 
 
 def words() -> frozenset[str]:
@@ -47,11 +50,28 @@ def words() -> frozenset[str]:
     return frozenset(w for a in act_registry.ACTS.values() if a.intent in INTENTS for w in re.findall(r"[a-z]{4,}", f"{a.verb} {a.label} {a.example}".lower()))
 
 
+def _plan_nickname(session: Session, parsed: dict, c: dict) -> dict:
+    """The card for a nickname set or taken off; a name somebody has already is asked about on it."""
+    from tessellate.ai.tools._common import ToolError
+    from tessellate.ai.tools.tool_contacts import nickname_of
+
+    name, setting = parsed["name"], parsed["intent"] == "contact_nickname"
+    try:
+        who, asked = nickname_of(session, parsed["contact"], name, setting)
+    except ToolError as exc:
+        return {"line": f"{str(exc).rstrip('.')}."}
+    label = f"Also call {who[:48]} “{name}”" if setting else f"Stop calling {who[:48]} “{name}”"
+    arguments = {"action": "nickname" if setting else "unnickname", "contact": parsed["contact"], "name": name, **({"anyway": True} if asked else {})}
+    return {"line": f"{asked} {c['confirm'](label)}".strip(), "card": c["card"](label, [{"name": "edit_contacts", "arguments": arguments}])}
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     from tessellate.ai.tools._common import ToolError
     from tessellate.ai.tools.tool_contacts import find
 
+    if parsed["intent"] in ("contact_nickname", "contact_unnickname"):
+        return _plan_nickname(session, parsed, c)
     if parsed["intent"] == "contact_add":
         name = parsed["name"][:60]
         extra = {k: v for k, v in parsed["details"].items() if k in _KINDS and v}

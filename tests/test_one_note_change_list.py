@@ -35,8 +35,8 @@ refreshEntries(%(ids)s).then(() => process.stdout.write(JSON.stringify({ list: a
 """
 
 
-def _function(name: str) -> str:
-    text = (JS / "notes-list-load.js").read_text(encoding="utf-8")
+def _function(name: str, file: str = "notes-list-load.js") -> str:
+    text = (JS / file).read_text(encoding="utf-8")
     match = re.search(rf"^(?:async )?function {name}\(.*?^\}}", text, re.S | re.M)
     assert match, f"{name} is gone"
     return match.group(0)
@@ -45,7 +45,7 @@ def _function(name: str) -> str:
 def _patched(before: list, answer, ids: list[int]) -> dict:
     limit = re.search(r"^const REFRESH_ENTRIES_MAX = \d+;", (JS / "notes-list-load.js").read_text(encoding="utf-8"), re.M)
     script = HARNESS % {
-        "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntries")]),
+        "source": "\n".join([limit.group(0), _function("entryListOrder"), _function("refreshEntries"), _function("linkNeighbours", "notes-list.js")]),
         "before": json.dumps(before),
         "answer": json.dumps(answer.json()),
         "total": json.dumps(answer.headers["X-Total-Count"]),
@@ -79,11 +79,14 @@ def test_the_list_after_a_star_a_tag_an_archive_and_an_undo_is_the_whole_list(cl
     ]
     one = made[3]
     put = lambda body: lambda: client.put(f"/entries/{one}", json=body)  # noqa: E731
-    assert _after(client, put({"pinned": True}), [one])[0]["id"] == one
-    assert _after(client, put({"pinned": False}), [one])[0]["id"] != one
+    pinned = _after(client, put({"pinned": True}), [one])
+    assert pinned[0]["id"] == one
+    unpinned = _after(client, put({"pinned": False}), [one])
+    assert unpinned[0]["id"] != one
     tagged = _after(client, put({"tags": ["tag3", "new tag"]}), [one])
     assert sum("new tag" in e["tags"] for e in tagged) == 1
-    assert not any("new tag" in e["tags"] for e in _after(client, put({"tags": ["tag3"]}), [one]))
+    untagged = _after(client, put({"tags": ["tag3"]}), [one])
+    assert not any("new tag" in e["tags"] for e in untagged)
     assert one not in {e["id"] for e in _after(client, lambda: client.post(f"/entries/{one}/archive"), [one])}
     assert one in {e["id"] for e in _after(client, lambda: client.post(f"/entries/{one}/unarchive"), [one])}
     assert one not in {e["id"] for e in _after(client, lambda: client.delete(f"/entries/{one}"), [one])}

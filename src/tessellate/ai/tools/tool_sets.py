@@ -274,7 +274,7 @@ TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
             "pin chat", "pin this chat", "pin the chat", "rename the chat", "chat folder",
         ),
     ),
-    (("edit_contacts",), ("contact", "address book", "phone number", "log a call", "log a meeting", "add a contact")),
+    (("edit_contacts",), ("contact", "address book", "phone number", "log a call", "log a meeting", "add a contact", "nickname", "also called")),
     (("list_goals", "edit_goals"), ("goal", "my lists", "the list", "a list", "checklist", "shopping list", "packing list", "progress")),
     (
         ("list_skills", "run_skill", "save_skill", "delete_skill"),

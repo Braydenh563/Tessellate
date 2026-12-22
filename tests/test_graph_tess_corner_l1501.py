@@ -47,5 +47,5 @@ def test_a_cut_past_half_is_not_made():
 def test_the_layout_gets_the_cut_width_and_the_frame_the_full_one():
     text = (JS / "graph-canvas-render.js").read_text(encoding="utf-8")
     assert "GC.gcTreemapWidth(width, height" in text
-    assert "s.layoutKind, cells, height" in text
+    assert "s.layoutKind, ...room, gcTess" in text  # the tree gets its fit's own room the same way (2026-12-22)
     assert "frameTree(s.svg, s.zoom, gcTreeFrameNodes(s.tree, nodes), width, height" in text

@@ -28,6 +28,21 @@
       lb.lightboxLoadExtractedText?.();
     };
 
+    //: The picture's door into the workspace (the ⋯ row and the button by its text): where a line came from is asked
+    //: while looking at the page. Only for a type the reader can open, told by the file's own address too: a picture in
+    //: a note is named by its words, which end in no `.jpg`.
+    lb.canOpenBeside = (item) => Boolean(lb.mediaId(item) || item.attachmentId) && /\.(png|jpe?g|gif|webp|bmp)$/im.test(`${item.ownName || item.filename || ""}\n${String(item.getUrl?.() || "").split("?")[0]}`);
+    //: The viewer closes first: two stacked overlays leave the page behind unreachable.
+    lb.openBeside = () => {
+      if (lb.docPageCount) return lb.readWithAi();
+      const item = lb.items[lb.index];
+      lb.close();
+      //: `_src`, not `url`: `getUrl` has run it through `mediaSrc` already (a staged picture is a blob).
+      return window.openOcrWorkspace?.({
+        id: lb.mediaId(item) || item.attachmentId, _isAttachment: !lb.mediaId(item), _isImage: true, _src: item.attachmentId ? mediaSrc(`/files/${item.attachmentId}`) : item.getUrl(), original_name: item.ownName || item.filename,
+      }, []);
+    };
+
     //: **Edit / Save / Cancel for a text file**, §R7.1 item 2. Set by
     //: `showDocument` for whichever file is open; null while the lightbox is
     //: showing a picture or a PDF's pages, which is what keeps these three
@@ -282,7 +297,10 @@
 
   function readRows(lb, item) {
     if (lb.docPageCount) return [{ label: "ph:sparkle Read text with AI", title: "Open the page reader at this page", group: "read", run: lb.readWithAi }];
-    if (!lb.mediaId(item) || lb.img.classList.contains("hidden")) return [];
+    const beside = lb.canOpenBeside(item)
+      ? [{ label: "ph:selection-all See text on the page", title: "Open the file beside its text", description: "Open this file beside the text read from it", group: "read", run: lb.openBeside }]
+      : [];
+    if (!lb.mediaId(item) || lb.img.classList.contains("hidden")) return beside;
     const jobs = lb.jobs(item);
     const rows = [
       { label: "ph:sparkle Describe with AI", title: "Write a caption for this image", group: "read", run: jobs.describe },
@@ -299,22 +317,7 @@
         run: jobs.ocr,
       });
     }
-    //: The other door into the OCR workspace: where a line came from is asked while looking at the page. Only for a type
-    //: the extractor can open. The viewer closes first: two stacked overlays leave the page behind unreachable.
-    if (/\.(png|jpe?g|gif|webp|bmp)$/i.test(item.filename || "")) {
-      rows.push({
-        label: "ph:selection-all See text on the page",
-        title: "Open the file beside its text",
-        description: "Open this file beside the text read from it",
-        group: "read",
-        run: () => {
-          lb.close();
-          //: `_src`, not `url`: `getUrl` has run it through `mediaSrc` already (a staged picture is a blob).
-          window.openOcrWorkspace?.({ id: lb.mediaId(item), _src: item.getUrl(), original_name: item.filename, _isImage: true }, []);
-        },
-      });
-    }
-    return rows;
+    return [...rows, ...beside];
   }
 
   //: Rename and delete are the Library's to offer (`item.id`): taken from a note's picture, a delete would leave a hole

@@ -46,10 +46,11 @@ def _run(script: str):
     return json.loads(run.stdout)
 
 
-def test_the_legend_wraps_to_two_rows_and_scrolls_past_them() -> None:
+def test_the_legend_is_one_row_that_folds_the_rest() -> None:
+    """Two rows that scrolled until 2026-12-22 (the owner: "my graph looks really busy again", 12 categories and
+    5 keys in two full rows): one row now, the rest behind "N more" (`gcLegendFold`)."""
     rule = re.search(r"\.graph-legend-row #graph-legend \{(.*?)\}", LAZY, re.S).group(1)
-    assert "flex-wrap: wrap" in rule and "overflow-y: auto" in rule and "max-height: calc(2 * max(var(--control-h-lg), var(--target-min)) + 0.4rem)" in rule
-    assert "overflow-x: hidden" in rule
+    assert "flex-wrap: wrap" in rule and "overflow: hidden" in rule and "max-height: max(var(--control-h-lg), var(--target-min))" in rule
     assert not re.search(r"^#graph-legend \{[^}]*nowrap", BOOT_CSS, re.M | re.S), "the one-row rule is gone from boot CSS"
 
 

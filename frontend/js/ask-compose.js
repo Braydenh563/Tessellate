@@ -205,12 +205,13 @@
   function renderActCard(holder, event) {
     if (settledBySentence(event)) return;
     const restored = typeof event.state === "string";
+    if (restored && event.state !== "expired" && event.state !== "open") chatHistoryToSend.asked(holder.closest(".msg.assistant"));
     if (event.state === "cancelled" || event.state === "undone") return void holder.appendChild(toolChip(`ph:${event.state === "undone" ? "check" : "x"} ${event.notice}`));
     if (event.form) return void lazyScript("/js/ask-form.js").then(() => renderActCard.form(holder, event, (values) => apiJson("/chat/form/submit", { method: "POST", silent: true, body: JSON.stringify({ consent_id: event.consent_id, values }) }))).catch((e) => toast(e.message, true)); // a form to fill in (L-chat-2239)
     const card = document.createElement("div");
     card.className = "tool-confirm";
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
-    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
+    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null, only: (steps === event.steps && card.picks?.()) || null }) })
         .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), (card.querySelector("button") || document.getElementById("chat-input"))?.focus())) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
@@ -240,23 +241,22 @@
       row.className = "row";
       if (undo?.length) {
         let inverse = undo;
+        let taken = null; // the "Undone." chip in the card's place, so Redo puts the card back
+        const gone = (saved = chatHistoryToSend.settle(card, event, "undone")) => (card.replaceWith((taken = toolChip("ph:arrow-counter-clockwise Undone."))), saved);
         const action = again
           ? null
           : pushUndo(
-              summary.replace(/^Done:\s*/, "").replace(/\.$/, ""),
-              () => post(inverse),
+              (event.label || summary.replace(/^Done:\s*/, "")).replace(/\.$/, ""), // the act, never its reply ("Undone: All set, I will remind you")
+              () => post(inverse).then(() => gone()),
               async () => {
-                const redone = await post(steps);
-                inverse = redone.undo || [];
+                inverse = (await post(steps)).undo || [];
+                taken?.replaceWith(card);
+                await chatHistoryToSend.settle(card, event, "done");
               }
             );
         row.appendChild(
           smallButton("Undo", "Take this back", () =>
-            run(inverse, () => {
-              if (action) settleUndoFromToast(action);
-              chatHistoryToSend.settle(card, event, "undone");
-              card.replaceWith(toolChip("ph:arrow-counter-clockwise Undone."));
-            }, row)
+            run(inverse, () => { if (action) settleUndoFromToast(action); gone(); }, row)
           )
         );
       }
@@ -270,22 +270,19 @@
       }
       line(`ph:check-circle ${summary}`, row);
     };
-    //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
-    if (event.done && !restored) applyThemeSteps(event.steps, event);
-    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
-    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);
-    else {
+    const ask = () => {
       const notice = document.createElement("p");
       notice.className = "muted";
       notice.textContent = event.notice;
       const row = document.createElement("div");
       row.className = "row";
-      const itemList = actItemList(event.items);
+      const itemList = event.pick && event.state !== "expired" ? window.AnswerKit.actPickList(event.items, row) : actItemList(event.items);
+      card.picks = itemList?.picks;
       row.append(
         smallButton("Confirm", "Do this", () =>
           run(event.steps, (result) => {
             chatHistoryToSend.settle(card, event, "done", { made: result.made });
-            done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);
+            done(result.summary, result.undo, card.picks?.()?.map((at) => event.steps[at]) || event.steps, false, false, result.open ? null : result.made);
             chatOpenActTarget(result.open);
           }, row),
         false),
@@ -301,11 +298,16 @@
         card.replaceChildren(notice, ...(itemList ? [itemList] : []), row);
       } else line(`ph:warning ${event.label}`, notice, ...(itemList ? [itemList] : []), row);
       //: Its notice says to ask again; two dead buttons said it could still be pressed.
-      if (event.state === "expired") return void (row.remove(), holder.appendChild(card));
+      if (event.state === "expired") return void row.remove();
       //: Open until Confirm settles it (`done` clears this) or Cancel replaces the card; the page tells the server (`chatHistoryToSend`).
       card.dataset.pendingAct = card.dataset.askedAct = event.label || "";
       card.consentId = event.consent_id || ""; // the server holds what a typed yes runs (`chatHistoryToSend`)
-    }
+    };
+    //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
+    if (event.done && !restored) applyThemeSteps(event.steps, event);
+    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
+    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored && !event.fresh);
+    else ask();
     if (card.childElementCount) holder.appendChild(card);
     chatScrollToEnd();
   }
@@ -538,16 +540,13 @@
           return;
         }
         if (offer.kind === "reminder") {
-          const made = await apiJson("/reminders/parse", {
-            method: "POST",
-            body: JSON.stringify({ text: offer.text, tz_offset_minutes: -new Date().getTimezoneOffset() }),
-          });
-          const repeats = { daily: ", then every day", weekly: ", then every week", monthly: ", then every month" }[made.recurring] || (made.repeat_words ? `, then ${made.repeat_words}` : "");
-          said = `Reminder set: ${made.text}, ${relativeWhen(made.due_at)}${repeats}.`;
+          const made = await reminderMadeUndo.make(offer.text, null, true);
+          said = `${made.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(made)}.`;
+          const each = async (path, method) => { for (const one of [made, made.also].filter(Boolean)) await apiJson(`/reminders/${one.id}${path}`, { method }); };
           label = "Set a reminder from an answer";
           const repaint = () => loadReminders();
-          undo = () => apiJson(`/reminders/${made.id}`, { method: "DELETE" }).then(repaint);
-          redo = () => apiJson(`/reminders/${made.id}/restore`, { method: "POST" }).then(repaint);
+          undo = () => each("", "DELETE").then(repaint);
+          redo = () => each("/restore", "POST").then(repaint);
           repaint();
         } else if (offer.kind === "checklist" || offer.kind === "note") {
           const items = (offer.items || []).map((item) => `- [ ] ${item}`).join("\n");
@@ -862,7 +861,7 @@
     const strip = $("ask-followups");
     if (!strip) return;
     //: A composed answer's own next questions and its "ask" offer are one list: `[]` once hid the offer (2026-12-13).
-    given = given?.length ? [...new Set([...given, ...(askOfferAsks || [])])].slice(0, 4) : askOfferAsks || given;
+    given = given?.length ? AnswerKit.nextPicks(askOfferAsks, given) : askOfferAsks || given;
     askOfferAsks = null;
     strip.replaceChildren();
     strip.classList.add("hidden");
@@ -1304,7 +1303,7 @@
           related: relatedItems,
           stats: answerStats,
         });
-        if (groundedSentences.length) {
+        if (renderAnswerGrounding.due(groundedSentences, groundedSupport)) {
           renderAnswerGrounding(
             $("ai-answer-grounding"),
             groundedSentences,

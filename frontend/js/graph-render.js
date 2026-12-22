@@ -150,14 +150,11 @@
   //: The categories' ring (`categoryRing`, notes-list-view.js) made for `n` groups, so a cluster, a topic or a
   //: rule's value is coloured like a category: one lightness, no pastel or olive. Tableau ten and Set3 at 78% put
   //: Set3's pale yellows and greys on the map, under 2:1 on the light ground (L-ui-modernisation-1369).
-  function graphCalmScheme(n = 12) {
+  //: Clusters and topics ask for every fifth hue of twelve (`stride`): in ring order, four topics in a
+  //: row were four near-identical teals (audit c3).
+  function graphCalmScheme(n = 12, stride = 1) {
+    if (stride !== 1) return graphCalmScheme(n).map((_, i, ring) => ring[(i * stride) % ring.length]);
     return categoryRing(Math.min(Math.max(n, 6), 24));
-  }
-
-  //: Clusters and topics take every fifth hue: in ring order, four topics in a row were four near-identical teals (audit c3).
-  function graphFarApartScheme() {
-    const ring = graphCalmScheme();
-    return ring.map((_, i) => ring[(i * 5) % ring.length]);
   }
 
   async function renderGraph() {
@@ -376,7 +373,7 @@
     box.setAttribute(
       "aria-label",
       "Map of your notes. Arrow keys move between notes, Shift with an arrow " +
-        "pans the view, plus and minus zoom, 0 fits the whole map, Enter opens " +
+        "pans the view, N steps through a note's links, plus and minus zoom, 0 fits the whole map, Enter opens " +
         "a note, Escape leaves the map."
     );
 
@@ -724,5 +721,5 @@
     } else graphGlide(svg, zoomBehavior, "transform", [framed], 500).on("end", balance);
   }
 
-  Object.assign(window, { graphResolveGroups, graphRenderGroups, initGraphGroups, graphSyncFocusChip, renderGraph, graphCalmScheme, graphFarApartScheme, graphLocalQuery, graphEndpoint, graphFill, graphNodeById, focusGraphNode, graphNodeScreenPoint, initGraphKeyboard, fitGraphToView, graphZoomFloor, gcFitFloor, graphFitFrame, graphFitClear });
+  Object.assign(window, { graphResolveGroups, graphRenderGroups, initGraphGroups, graphSyncFocusChip, renderGraph, graphCalmScheme, graphLocalQuery, graphEndpoint, graphFill, graphNodeById, focusGraphNode, graphNodeScreenPoint, initGraphKeyboard, fitGraphToView, graphZoomFloor, gcFitFloor, graphFitFrame, graphFitClear });
 })();

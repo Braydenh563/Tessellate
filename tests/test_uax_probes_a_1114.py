@@ -67,8 +67,10 @@ def test_a13_what_is_open_lists_unticked_items_with_their_notes(ask):
     assert "Eight unticked checklist items are still open" in said and "Renew passport" in said
 
 
-def test_a14_what_contradicts_names_the_dropped_plan(ask):
-    assert "no later note picks up your plan to see Kyoto and Nara" in ask("what contradicts")
+def test_a14_what_contradicts_leaves_out_a_plan_left_open(ask):
+    """A plan no later note picks up is no contradiction (audit 1222 b1): it stays a pattern, not a change of mind."""
+    said = ask("what contradicts")
+    assert "no change of mind" in said and "Kyoto" not in said, said
 
 
 def test_a15_patterns_state_recurrence_with_dates(ask):

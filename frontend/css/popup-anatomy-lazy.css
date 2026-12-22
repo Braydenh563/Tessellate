@@ -46,6 +46,15 @@
 .popup-kinds > button[hidden] {
   display: none;
 }
+/* On a phone Activity's three tabs do not fit with their glyphs (444px in 358). */
+@media (max-width: 599.98px) {
+  .activity-tabs .pop-tab-glyph {
+    display: none;
+  }
+  .activity-tabs > button {
+    padding-inline: var(--space-3);
+  }
+}
 .pop-count {
   margin-inline-start: var(--space-2);
   padding: 0 var(--space-2);
@@ -110,50 +119,80 @@
   margin-block: 0;
 }
 
-/* --- The Activity popup (the Tasks popup) ---------------------------------
-   Its cards made it taller than a short window, and it had no cap: the head
-   went off the top with the close button in it. The panel scrolls inside the
-   window and its head stays. The head is bare at rest and takes the opaque
-   ground only when stuck (07-whiteboard-misc.css, INBOX 1503): a ground of its
-   own made a darker block inset in the glass panel. */
+/* --- The Activity popup --------------------------------------------------
+   **One height** (the owner, 2026-12-22: "it keeps changing in height"). It
+   was as tall as its tab's rows: 242px with nothing running, 516 with three
+   jobs, 804 on History, and the head and tabs scrolled away with them. The
+   panel is a column of a set height: the head, the tabs and the tab's one bar
+   stand still, and `.activity-scroll` is the only part that scrolls. */
 .agent-monitor {
-  max-height: calc(100dvh - var(--space-9) * 3);
+  display: flex;
+  flex-direction: column;
+  height: min(32rem, calc(100dvh - var(--space-9) * 3));
+}
+.agent-monitor > *,
+.activity-tab > * {
+  flex: none;
+}
+.agent-monitor > .activity-tab,
+.activity-tab > .activity-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.activity-tab {
+  display: flex;
+  flex-direction: column;
+}
+.activity-scroll {
   overflow-y: auto;
-  padding-top: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
-.agent-monitor > .monitor-header {
-  position: sticky;
-  top: 0;
-  z-index: calc(var(--layer-stuck) - 1);
-  padding-top: var(--space-4);
-}
-/* **Running now's rows on the card's two gaps** (CHAT_PLAN B7, the owner:
-   "there is no vertical spacing for these agent run elements"). Measured at
-   1440 with one agent job and one filing job: the model line, the job's name
-   row, "What it's doing" and the bar sat 11, 0 and 6px apart, and a detail
-   line 2px under its name. A job's rows are one group (`--space-3`), the
-   model line and each job are groups (`--space-4`), each row's own margin
-   zeroed so the gap is the only space. */
-.activity-running .pop-card-body,
-.activity-running .entry-list > li {
+/* The tab's own controls, one row and one height on every tab. */
+.activity-bar {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: calc(max(var(--control-h-body), var(--target-min)) + var(--space-4));
 }
-.activity-running .pop-card-body {
-  gap: var(--space-4);
+.activity-bar > * {
+  margin: 0;
 }
-.activity-running .pop-card-body > *,
-.activity-running .entry-list > li > * {
-  margin-block: 0;
+.activity-model {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.activity-running .entry-list > li {
-  margin-bottom: 0;
+/* Three short words share the strip; a count is a quiet number, not a chip. */
+.activity-tabs > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--space-2);
 }
-.activity-running .entry-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.activity-tabs > button > .pop-count {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+.activity-tabs > button > .pop-count:empty {
+  display: none;
+}
+/* A head button that is another tab's keeps its place, so the head stands still. */
+.monitor-header-actions > .is-away {
+  visibility: hidden;
+}
+@media (max-width: 599.98px) {
+  .agent-monitor {
+    height: min(32rem, 62dvh);
+  }
+  /* Three words and three numbers first: with the glyphs, 150% text was 11px too wide for its tab at 390px. */
+  .activity-tabs > button > .pop-tab-glyph {
+    display: none;
+  }
 }
 
 /* --- The reference's glass, the parts that keep the words readable --------

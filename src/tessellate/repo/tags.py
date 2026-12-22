@@ -174,7 +174,7 @@ def _retag(session: Session, entries, change) -> dict[int, list[str]]:
     return before
 
 
-def rename(session: Session, olds: list[str], new: str) -> dict[int, list[str]]:
+def rename(session: Session, olds: list[str], new: str, only: list[int] | None = None) -> dict[int, list[str]]:
     """Rename (or merge, if `new` already exists, or if several `olds` are
     given) tags everywhere, in one transaction.
 
@@ -183,7 +183,7 @@ def rename(session: Session, olds: list[str], new: str) -> dict[int, list[str]]:
     intact and put an empty-string tag on every note that had `old`
     (measured: four notes). The result on each note is normalised too, so
     renaming onto a tag the note already has in another case ("Food" onto a
-    note with "food") folds into that one instead of leaving both.
+    note with "food") folds into that one instead of leaving both. `only` keeps to the notes it names.
     """
     cleaned = normalise_tags([new])
     if not cleaned:
@@ -200,7 +200,8 @@ def rename(session: Session, olds: list[str], new: str) -> dict[int, list[str]]:
             return tags
         return [t for t in tags if t not in wanted] + [new]
 
-    holders = [e for e in session.scalars(select(Entry)) if wanted.intersection(entry_tags(e))]
+    among = select(Entry) if only is None else select(Entry).where(Entry.id.in_(only))
+    holders = [e for e in session.scalars(among) if wanted.intersection(entry_tags(e))]
     return _retag(session, holders, change)
 
 

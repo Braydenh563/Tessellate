@@ -461,8 +461,7 @@
       `Deleted ${nounCount(done.length, "category", "categories")}. Their notes are in ${target.name}.`,
       async () => {
         for (const result of done) {
-          if (result.moved_ids.length) await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: result.moved_ids, category: result.name }) });
-          else await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.name }) });
+          await refileCategory(result, result.name);
         }
       },
       async () => {
@@ -529,6 +528,16 @@
     });
   }
 
+  //: What a merge or a delete moved, filed under `name` again: its notes, and its documents and files, which came
+  //: back unfiled. With nothing to move, the empty category itself.
+  async function refileCategory(result, name) {
+    const post = (path, body) => apiJson(path, { method: "POST", body: JSON.stringify(body) });
+    if (result.moved_ids.length) await post("/categories/move", { entry_ids: result.moved_ids, category: name });
+    const library = Object.entries(result.moved_library || {});
+    if (!result.moved_ids.length && !library.length && !categoryMeta.has(name)) await post("/categories", { name });
+    for (const [kind, ids] of library) await post("/library/meta/bulk", { kind, ids, category: name });
+  }
+
   //: Several categories folded into one, one undo for the lot. `target` given
   //: (a look-alike suggestion's busiest name) skips the choice.
   async function mergeCategoriesFromPanel(metas, target = null) {
@@ -551,13 +560,11 @@
       `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".`,
       async () => {
         for (const result of done) {
-          if (result.moved_ids.length) await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: result.moved_ids, category: result.from }) });
-          else await apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.from }) });
+          await refileCategory(result, result.from);
         }
       },
       async () => {
-        const ids = done.flatMap((result) => result.moved_ids);
-        if (ids.length) await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: target.name }) });
+        for (const result of done) await refileCategory(result, target.name);
       }
     );
     await refreshAfterCategoryChange();
@@ -632,11 +639,10 @@
     try {
       const result = await apiJson(`/categories/${meta.id}/merge`, { method: "POST", body: JSON.stringify({ into: target.id }) });
       if (activeCategory === meta.name) activeCategory = result.into;
-      const ids = result.moved_ids;
       offerCategoryUndo(
         `Merged "${result.from}" into "${result.into}".`,
-        () => (ids.length ? apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: result.from }) }) : apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.from }) })),
-        () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids.length ? ids : [0], category: result.into }) }).catch(() => null)
+        () => refileCategory(result, result.from),
+        () => refileCategory(result, result.into).catch(() => null)
       );
       await refreshAfterCategoryChange();
     } catch (error) {
@@ -653,10 +659,9 @@
       const into = target.name === "Uncategorised" ? "" : `?into=${target.id}`;
       const result = await apiJson(`/categories/${meta.id}${into}`, { method: "DELETE" });
       if (activeCategory === meta.name) activeCategory = null;
-      const ids = result.moved_ids;
       offerCategoryUndo(
         `Deleted "${result.name}". Its notes are in ${result.into || "Uncategorised"}.`,
-        () => (ids.length ? apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category: result.name }) }) : apiJson("/categories", { method: "POST", body: JSON.stringify({ name: result.name }) })),
+        () => refileCategory(result, result.name),
         async () => {
           await loadCategories();
           const again = categoryMeta.get(result.name);
@@ -806,7 +811,7 @@
     if (target) {
       const ok = await confirmDialog(
         `"${name}" already exists. Merge "${currentName}" into it?\n\n` +
-          `Its notes move across, nothing is deleted. "${name}" would then ` +
+          `Its notes, documents and files move across, nothing is deleted. "${name}" would then ` +
           `hold ${target.count + meta.count} notes.`,
         { confirmLabel: "Merge", danger: false }
       );

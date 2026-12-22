@@ -2004,6 +2004,19 @@ kbd {
   gap: var(--space-2);
   min-width: 0;
 }
+/* Accent per tab: seven wells in columns under the words, not one tall column at the row's far end. */
+.accent-tabs-row {
+  flex-wrap: wrap;
+}
+#accent-tabs {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+#accent-tabs > .row {
+  flex-wrap: nowrap;
+}
 .accent-custom-block .setting-control {
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -2619,11 +2632,10 @@ kbd {
    choice, and these are the places a new person does not need until they
    reach for them: the Graph, Timeline and Reminders tabs (in the tab bar and
    wherever the phone shell puts the same buttons), the Library's Boards and
-   maps, What it learned, and the advanced response settings with their '?'.
+   maps, and the advanced response settings with their '?'.
    Hidden, never disabled: each still opens from the command palette. */
 :root[data-simple="on"] #tab-bar button[role="tab"]:is([data-tab="graph"], [data-tab="timeline"], [data-tab="reminders"]),
 :root[data-simple="on"] [role="tab"][data-target="library-view-whiteboard"],
-:root[data-simple="on"] #settings-nav [data-section="learned"],
 :root[data-simple="on"] #sampling-box,
 :root[data-simple="on"] [data-help-for="sampling-help"] {
   display: none;
@@ -3114,9 +3126,10 @@ html {
    that says "this cluster is dense and that one is a chain", and drawn at the
    dots' own weight they swamp the notes they join. `currentColor` so they take
    the panel's accent with everything else in it. */
-/* `fill: none` for the arcs, which are paths (L-graph-92). */
+/* The map's own paths, a tree's drawn in the map's units under a transform, so the width does not scale. */
 .graph-minimap-edge {
   fill: none;
+  vector-effect: non-scaling-stroke;
   stroke: currentColor;
   stroke-width: 0.5;
   opacity: 0.3;
@@ -3927,7 +3940,8 @@ details[open] > .fold-summary::after {
   /* A long list of web pages scrolls inside the bubble instead of stretching it (L730, decision 37). */
   max-height: min(24rem, 55vh);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Never `contain` in a transcript: the browser applies it to a box with nothing to scroll too, so a wheel over three
+     cards moved nothing at all (the owner, 2026-12-22). */
 }
 /* **A link the AI wrote on a line of its own** (CHAT_PLAN.md decision 12).
    The source card's recipe, deliberately: this is the same object (something
@@ -4546,6 +4560,14 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
      is behind it, which here is the map (a zoom, or a scroll of the page).
      `contain` keeps the last notch inside the panel. */
   overscroll-behavior: contain;
+}
+/* On a small window the open panel is in front of notes, and the map does not
+   move for it (L-graph-2700): at most two fifths of the map, the rest
+   scrolls. Under 600px it is a sheet (03-dashboard-widgets.css), not this. */
+@media (max-width: 1099.98px) {
+  .graph-overlay .graph-options {
+    max-height: max(12rem, 40%);
+  }
 }
 /* The legend: the map's key, floating bottom left, clear of the zoom strip at
    the bottom right. It keeps its single non-wrapping scrolling row (see

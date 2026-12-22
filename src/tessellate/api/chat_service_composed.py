@@ -10,11 +10,11 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_nearest, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -94,7 +94,8 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
 def _compose_for(req: _StreamRequest, prepared: dict, follow, current: list, today) -> dict:  # noqa: ANN001
     """The composed answer; with a model running it picks among numbered readings (decision 45)."""
     one = lambda pool: _compose_over(req, prepared, follow, pool, today)  # noqa: E731
-    return chat_pick.settle(req, one(current), current, one)
+    #: The draft shown while the model wakes asks it nothing.
+    return one(current) if prepared.get("drafting") else chat_pick.settle(req, one(current), current, one)
 
 
 def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, today) -> dict:  # noqa: ANN001
@@ -140,6 +141,14 @@ def _path_walk(req: _StreamRequest, current: list, today) -> dict | None:  # noq
 
 
 def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
+    """`_answered` with everybody known by every name they go by: "when is Gen's birthday" is Genevieve's note."""
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    with composer_extra.composer_aliases.called(chat_people.groups(req.session, prepared.get("notes") or [])):
+        return _answered(req, prepared)
+
+
+def _answered(req: _StreamRequest, prepared: dict) -> tuple:
     """The composer's result with the follow-on it answered, the notes it read
     and the older ones those replaced."""
     follow = prepared.get("follow_on")
@@ -469,12 +478,17 @@ def _missed_events(req: _StreamRequest, follow, ollama_running: bool, result: di
     message nothing placed), or turn to the web when it is on and was asked
     for or the question is about the world; None leaves the composer's own words."""
     if not follow and not ollama_running and not req.images_raw:
-        asked = _asked_back_events(req, result)
+        asked = _to_do_events(req) or _asked_back_events(req, result)
         if asked is not None:
             return asked
     if ollama_running or not _web_allowed(req):
         return None
     return _web_events_or_down(req, follow.question if follow else req.question) if follow or composer_unplaced.worthy(req.question or "") else None
+
+
+def _to_do_events(req: _StreamRequest) -> list | None:
+    """"I need to call the plumber tomorrow": how to be reminded; the page draws its chip in Chat only."""
+    return said_where.to_do(req.question or "", user_now(deps.get_config()), not req.body.notes_only)
 
 
 def _asked_back_events(req: _StreamRequest, result: dict) -> list | None:

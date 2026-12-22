@@ -1,0 +1,95 @@
+/* The preview pane beside the Files list (file-preview.js; DESIGN.md, "A wide list of things to look into"). The list's own
+   column rule is in library-lazy.css, so the room is there before this arrives. */
+.file-pane {
+  display: none;
+}
+
+@media (min-width: 1100px) and (hover: hover) {
+  .file-pane:not(.hidden) {
+    position: sticky;
+    /* Under the bar, which is sticky itself. */
+    top: 3.5rem;
+    display: grid;
+    gap: var(--space-4);
+    max-height: calc(100dvh - 17rem);
+    padding: var(--space-4);
+    overflow-y: auto;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-lg);
+    container: file-pane / inline-size;
+  }
+}
+
+.file-pane-head {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.file-pane-head > h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.file-pane-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+/* A quiet button's words start on the edge of the words above it. */
+.file-pane-acts,
+.file-pane-words section > button.ghost {
+  margin-inline-start: calc(-1 * var(--space-5));
+}
+
+.file-pane-body,
+.file-pane-words {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.file-pane-words section {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+.file-pane-words section > button.ghost {
+  text-align: start;
+}
+.file-pane-words h4,
+.file-pane-words p {
+  margin: 0;
+}
+.file-pane-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* The page as it is on paper: a hairline round it, nothing cropped. */
+.file-pane-page.ghost {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: none;
+}
+.file-pane-page > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+@container file-pane (min-width: 600px) {
+  .file-pane-body:has(> .file-pane-page) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* The row the pane is showing. */
+.library-file-rows > .library-image-tile.is-shown {
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}

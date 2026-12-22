@@ -31,7 +31,7 @@ function featureModelState(row) {
 //: The Settings pane's draw of the per-feature model rows (statusSettings and settingsControls bundles carry this file).
 function renderFeatureModels(status) {
   featureModelRows = status.feature_models || [];
-  featureModelNames = (status.installed_models || []).map((m) => m.name);
+  featureModelNames = answeringNames(status);
   featureModelFollow = status.feature_model_follow || featureModelFollow;
   syncFeatureModelSelects();
   //: The rows themselves are Settings' own (settings-controls-panes.js registers

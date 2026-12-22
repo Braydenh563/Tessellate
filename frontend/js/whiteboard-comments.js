@@ -656,6 +656,28 @@
     }
   }
 
+  //: **A topic, and a text box with its markdown off, show a [[link]] and an "@Name" as the words that open them**, not
+  //: as brackets. As with a topic's web link the first press picks the item (the stylesheet lets it through) and the
+  //: next opens; the second half of a double-click is the edit's.
+  function wbTextLinks(el) {
+    if (!/\[\[|@/.test(el.textContent)) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const runs = [];
+    while (walker.nextNode()) if (walker.currentNode.data.includes("[[") && !walker.currentNode.parentElement.closest("a, code, .katex")) runs.push(walker.currentNode);
+    for (const run of runs) {
+      run.replaceWith(...run.data.split(/((?<!!)\[\[[^[\]\n]{1,120}\]\])/).filter(Boolean).map((piece) => {
+        if (!piece.startsWith("[[") || !piece.endsWith("]]")) return piece;
+        const drawn = document.createElement("span");
+        renderNoteInline(drawn, piece, []);
+        return drawn.querySelector(".wiki-link") || piece;
+      }));
+    }
+    drawMentions(el);
+    if (el._wbLinked) return;
+    el._wbLinked = true;
+    el.addEventListener("click", (event) => event.detail > 1 && event.target.closest(".wiki-link") && event.stopImmediatePropagation(), true);
+  }
+
   //: The two comment boxes are editing surfaces of their own context.
   function wbRegisterCommentSurfaces() {
     if (typeof EDITOR_SURFACES !== "object") return;
@@ -678,5 +700,5 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbTakesComments, wbItemComments, wbFindItem, wbTakesLink, wbItemLink, wbEditItemLink, wbPaintCommentMarks, wbOpenComments, wbCloseComments });
+  Object.assign(window, { wbTakesComments, wbItemComments, wbFindItem, wbTakesLink, wbItemLink, wbEditItemLink, wbPaintCommentMarks, wbOpenComments, wbCloseComments, wbTextLinks });
 })();

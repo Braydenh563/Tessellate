@@ -348,6 +348,14 @@
     return `${choice.name} ${choice.aliases || ""} ${groupLabel}`.toLowerCase();
   }
 
+  //: The colon list's order (`docEmojiMatches`): the name that is what was typed, then the shortest that
+  //: starts with it, so "fire" and Enter is the flame and not the firefighter (audit b2).
+  iconPickerState.rank = (found, query) => {
+    const first = query.split(/\s+/)[0];
+    const tier = (c) => (c.name === query ? 0 : c.name.startsWith(first) ? 1 : 2);
+    return found.sort((a, b) => tier(a) - tier(b) || (tier(a) === 1 ? a.name.length - b.name.length : 0));
+  };
+
   //: **Skin tones** (L-ui-modernisation-1376): 0 is the default yellow, 1 to 5 the
   //: Fitzpatrick modifiers U+1F3FB to U+1F3FF. A row's `tones` is 1 when the tone
   //: goes after its first code point (in place of a variation selector), or the
@@ -751,8 +759,7 @@
             if (words.every((w) => hay.includes(w))) found.push(choice);
           }
         }
-        found.sort((a, b) => (a.name.startsWith(words[0]) ? 0 : 1) - (b.name.startsWith(words[0]) ? 0 : 1));
-        addGroup(`${found.length} found`, found.slice(0, 240), "found");
+        addGroup(`${found.length} found`, iconPickerState.rank(found, q).slice(0, 240), "found");
         if (!found.length) {
           const none = document.createElement("p");
           none.className = "muted icon-picker-empty empty-line";

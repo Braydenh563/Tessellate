@@ -246,9 +246,9 @@ def events(question: str, config, running: bool) -> list[dict] | None:
     if _hit(_PRIVACY, said) and not capability.safe_doing(said):
         state = "Web search is on right now." if _web_on(config) else "Web search is off right now."
         return _reply(_PRIVATE + state, _open("settings:websearch", "Open Settings, Web search"))
-    if _hit(_MODEL, said) or _hit(_CONNECT, said):
+    if _hit(_MODEL, said.rstrip("? ")) or _hit(_CONNECT, said):  # the pattern ends at a full stop: "which model are you using?" was a note search
         name = str(config.get_preference("chat_model", "") or "your chat model") if config else "your chat model"
-        return _model_events(said, running, name)
+        return _model_events(said.rstrip("? "), running, name)
     return _web_events(said, config)
 
 

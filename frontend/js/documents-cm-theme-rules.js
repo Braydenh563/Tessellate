@@ -64,7 +64,10 @@
       //: A SQL statement's result (Brief 69, D5): the count on the row's
       //: first line, the table under it at the row's full width, scrolling
       //: sideways inside the row rather than widening the panel.
-      ".cm-run-row.is-table": { flexWrap: "wrap" },
+      //: A line with its button: the button wraps under the words on a phone.
+      ".cm-run-row.is-table, .cm-run-row.is-offer": { flexWrap: "wrap" },
+      ".cm-run-row.is-offer > button": { fontFamily: "var(--ui-font)" },
+      ".cm-run-row.is-offer > .cm-run-text": { minWidth: "20ch" },
       ".cm-run-table-wrap": { flexBasis: "100%", minWidth: "0", overflowX: "auto" },
       ".cm-run-table": { borderCollapse: "collapse", fontSize: "var(--text-sm)" },
       ".cm-run-table th, .cm-run-table td": {

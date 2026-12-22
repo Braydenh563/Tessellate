@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR, app_js_text
+from tests._app_js import JS_DIR, app_js_text, with_pieces
 
 
 def test_a_jump_leaves_focus_in_an_open_editor():
@@ -24,3 +24,9 @@ def test_a_started_meeting_opens_after_the_jump_with_the_caret_under_notes():
     make = source.split("const make = async", 1)[1].split("const recordButton", 1)[0]
     assert make.index("await flashEntry(made.id)") < make.index("await openNoteEditor(made.id)")
     assert "meetingCaretUnderNotes(made.id)" in make
+
+
+def test_a_redraw_keeps_the_caret_in_the_open_note():
+    """One start in three, filing redrew the list after the caret was placed and the words went to the end."""
+    assert "to.setSelectionRange(selectionStart, selectionEnd)" in with_pieces("notes-list-view.js")
+    assert "renderEditForm.caret?.(entry.id, surface)" in with_pieces("note-edit-panels.js")

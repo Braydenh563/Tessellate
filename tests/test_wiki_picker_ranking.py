@@ -34,11 +34,15 @@ def _run(entries: list[dict], query: str) -> list[str]:
 const allEntries = {json.dumps(entries)};
 const editorDocumentCache = [];
 const editorFileCache = [];
+const editorMenuState = {{}};
+const stripFrontmatter = (content) => String(content || '');
 // Boards come from the map-chip index (editor.js reads it on every `[[` keystroke); none are wanted here.
 const mapBoardRows = () => [];
 const loadMapBoardIndex = () => {{}};
 // editorLinkMatches names a note by noteNamePlain (chat-attach.js, INBOX 820); its own tests cover the Markdown.
 const noteNamePlain = (content, limit = 0) => {{ const name = String(content).split('\\n').find((l) => l.trim()).replace(/^#+\\s*/, '').trim(); return limit ? name.slice(0, limit) : name; }};
+const editorMenuState = {{}};
+const stripFrontmatter = (content) => content;
 {match.group(0)}
 process.stdout.write(JSON.stringify(editorLinkMatches({json.dumps(query)}).filter((i) => i.group === 'Notes').map((i) => i.value)));
 """
