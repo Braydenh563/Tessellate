@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import zipfile
 import zlib
+from collections.abc import Iterator
 from lzma import LZMAError
 
 #: What reading a damaged, cut, locked or unknown member raises, `OSError` from
@@ -49,3 +50,50 @@ def member_bytes(archive: zipfile.ZipFile, info: zipfile.ZipInfo, cap: int) -> b
     if len(data) > cap:
         raise MemberTooLarge(info.filename)
     return bytes(data)
+
+
+class Member:
+    """A member still in its zip, for a file too large to hold beside the others: read when it is
+    written, and read through once here first, so a damaged one is named before anything is made."""
+
+    def __init__(self, archive: zipfile.ZipFile, info: zipfile.ZipInfo, cap: int) -> None:
+        if info.file_size > cap:
+            raise MemberTooLarge(info.filename)
+        self._archive, self._info, self._cap = archive, info, cap
+        self._size = sum(len(step) for step in self.steps())
+
+    def __len__(self) -> int:
+        return self._size
+
+    def steps(self) -> Iterator[bytes]:
+        """Its bytes a step at a time, never more than the cap of them."""
+        seen = 0
+        try:
+            with self._archive.open(self._info) as member:
+                while step := member.read(STEP_BYTES):
+                    seen += len(step)
+                    if seen > self._cap:
+                        raise MemberTooLarge(self._info.filename)
+                    yield step
+        except (*UNREADABLE, OSError) as exc:
+            raise MemberUnreadable(self._info.filename) from exc
+
+
+class Loose:
+    """The same for a file already on disk by itself: one of a picked folder's, staged by its parts."""
+
+    def __init__(self, path: str, size: int) -> None:
+        self._path, self._size = path, size
+
+    def __len__(self) -> int:
+        return self._size
+
+    def steps(self) -> Iterator[bytes]:
+        with open(self._path, "rb") as fh:
+            while step := fh.read(STEP_BYTES):
+                yield step
+
+
+def steps(data: bytes | Member | Loose) -> Iterator[bytes]:
+    """The bytes of a file read whole or still where it lies, a step at a time."""
+    return iter((data,)) if isinstance(data, bytes) else data.steps()

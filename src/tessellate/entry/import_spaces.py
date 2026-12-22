@@ -37,6 +37,20 @@ def space_for(session, space: object, made: dict) -> str | None:  # noqa: ANN001
     return made[key]
 
 
+def place_in(session, row, record: dict, made: dict, said: list[str]) -> bool:  # noqa: ANN001
+    """The space the row came from. One from a private space goes into a
+    private space or nowhere: it would be written readable anywhere else."""
+    space = record.get("space")
+    private = isinstance(space, dict) and bool(space.get("is_private"))
+    opened = session.info.get("workspace_id")
+    where = space_for(session, space, made) if private or opened in (None, "default", "all") else None
+    if where is not None:
+        row.workspace_id = where
+    elif private:
+        said.append("a chat, reminder, file or link from a private space: unlock the vault and import again")
+    return where is not None or not private
+
+
 def vault_space(session, made: dict) -> str | None:  # noqa: ANN001
     """A sealed note exported without its space's name (L-world-class-871):
     the first private space here, made ("Private") when there is none; with

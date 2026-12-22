@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 247 | 1 | 7 | 15 | 248 |
-| all | 0 | 428 | 8 | 10 | 63 | 436 |
+| general | 0 | 234 | 1 | 7 | 15 | 235 |
+| all | 0 | 415 | 8 | 10 | 63 | 423 |
 
 ## Dispatch
 
@@ -317,7 +317,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4612** `general` open, S: Attaching a sound or video to a note is refused only after the note is saved. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:47 (steps, numbers, cause, fix)
 - [ ] **L-general-4613** `general` open, S: There is no way to group pictures: no album, no folder, and the category and tags that could stand in for one are not shown or filterable. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:48 (steps, numbers, cause, fix)
 - [ ] **L-general-4614** `general` open, S: A picture's own menu cannot put it anywhere: only "Copy markdown reference". From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:49 (steps, numbers, cause, fix)
-- [ ] **L-general-4615** `general` open, S: Undo after dropping several files takes them away one at a time. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:50 (steps, numbers, cause, fix)
 - [ ] **L-general-4616** `general` open, S: A #tag typed while editing a note is not a tag. From audit2-a-gap1-1222. Evidence: high, bug; scratchpad/audit2-1222/a-gap1.md:57 (steps, numbers, cause, fix)
 - [ ] **L-general-4617** `general` open, M: Only notes can change space: a document, picture, file, bookmark or recording stays for good in the space it was made in. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:58 (steps, numbers, cause, fix)
 - [ ] **L-general-4618** `general` open, S: One note cannot be moved to a space from its own menu. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:59 (steps, numbers, cause, fix)
@@ -325,17 +324,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4620** `general` open, M: "Tags" sits among the places in the sidebar but opens a tool for managing tags. From audit2-a-gap1-1222. Evidence: medium, misplaced; scratchpad/audit2-1222/a-gap1.md:61 (steps, numbers, cause, fix)
 - [ ] **L-general-4621** `general` open, M: Nested tags stop half way: search knows the family, nothing else does. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:62 (steps, numbers, cause, fix)
 - [ ] **L-general-4622** `general` open, M: Categories cannot nest and a note has one, so Uni, Biology, Lectures from any other app arrives flat. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:63 (steps, numbers, cause, fix)
-- [ ] **L-general-4623** `general` open, M: A deleted picture or Library file never reaches the bin. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:70 (steps, numbers, cause, fix)
-- [ ] **L-general-4624** `general` open, S: The bin has no place a person can see. From audit2-a-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:71 (steps, numbers, cause, fix)
-- [ ] **L-general-4625** `general` open, S: The bin counts everything as notes. From audit2-a-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:72 (steps, numbers, cause, fix)
-- [ ] **L-general-4626** `general` open, S: The Library's All list keeps showing a picture and a file after they are deleted. From audit2-a-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:73 (steps, numbers, cause, fix)
-- [ ] **L-general-4627** `general` open, M: The notebook folder export leaves out every picture kept in the Library, so documents come back with dead pictures. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:80 (steps, numbers, cause, fix)
-- [ ] **L-general-4628** `general` open, S: An Obsidian vault picked as a folder loses every picture and PDF without a word, and importing again does not mend it. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:81 (steps, numbers, cause, fix)
 - [ ] **L-general-4629** `general` open, S: Inline #tags are lost on every import. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:82 (steps, numbers, cause, fix)
 - [ ] **L-general-4630** `general` open, M: A picture or PDF embedded by name shows as "!cell.png Create" above its own attachment. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:83 (steps, numbers, cause, fix)
 - [ ] **L-general-4631** `general` open, S: A link to a heading in another note says the note does not exist. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:84 (steps, numbers, cause, fix)
 - [ ] **L-general-4632** `general` open, S: The folders of a vault are dropped when no model is there to file. From audit2-a-gap1-1222. Evidence: medium, data; scratchpad/audit2-1222/a-gap1.md:85 (steps, numbers, cause, fix)
-- [ ] **L-general-4633** `general` open, S: A zip kept with a note does not come back from a notebook folder export. From audit2-a-gap1-1222. Evidence: low, data; scratchpad/audit2-1222/a-gap1.md:86 (steps, numbers, cause, fix)
 - [ ] **L-general-4634** `general` open, S: A note from another year shows no year. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:87 (steps, numbers, cause, fix)
 - [ ] **L-general-4635** `general` open, S: Nothing takes one category, one tag or one search out of the notebook as a file or a printout. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:88 (steps, numbers, cause, fix)
 - [ ] **L-general-4636** `general` open, S: Word files come in one at a time and OneNote, Google Keep and Bear are not named. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:89 (steps, numbers, cause, fix)
@@ -347,9 +339,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4642** `general` open, S: Pasting a list into a to-do makes one to-do. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:101 (steps, numbers, cause, fix)
 - [ ] **L-general-4643** `general` open, S: "New code file" opens with an empty language list the first time. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:108 (steps, numbers, cause, fix)
 - [ ] **L-general-4644** `general` open, M: A backup can only replace everything; one note, document or picture cannot be taken out of it. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:115 (steps, numbers, cause, fix)
-- [ ] **L-general-4645** `general` open, M: The daily backup does not hold pictures, files or recordings, and nothing on the screen says so: after Restore they are gone for good. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:116 (steps, numbers, cause, fix)
-- [ ] **L-general-4646** `general` open, S: "Delete everything" promises "One is saved for you anyway", but that copy has none of the pictures, files or recordings it deletes. From audit2-a-gap1-1222. Evidence: high, data; scratchpad/audit2-1222/a-gap1.md:117 (steps, numbers, cause, fix)
-- [ ] **L-general-4647** `general` open, S: After a restore the panel says the daily backup never ran. From audit2-a-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:118 (steps, numbers, cause, fix)
 - [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4649** `general` open, S: Ctrl+Shift+V does one thing outside a document and another inside it. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:220 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
@@ -361,8 +350,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4656** `general` open, S: With no model, each saved note raises two notices, the first a promise to file that is not kept. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:269 (steps, numbers, cause, fix).
 - [ ] **L-general-4657** `general` open, S: An empty category says no notes match your filter. From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:270 (steps, numbers, cause, fix).
 - [ ] **L-general-4658** `general` open, S: Ctrl or Shift and a press on a note selects text, not notes, until Select is on. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:271 (steps, numbers, cause, fix).
-- [ ] **L-general-4659** `general` open, S: "Open the bin" shows Pictures or Documents when that was the last Library tab. From audit2-b-gap1-1222. Evidence: high, bug; scratchpad/audit2-1222/a-gap1.md:278 (steps, numbers, cause, fix).
-- [ ] **L-general-4660** `general` open, S: A deleted document offers Undo only, a note Undo and Go to bin. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:283 (steps, numbers, cause, fix).
 - [ ] **L-general-4661** `general` open, S: Tags, category and properties are not in one document's own menus, only behind ticking its card. From audit2-b-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:281 (steps, numbers, cause, fix).
 - [ ] **L-general-4662** `general` open, S: Any dropped .md file is labelled "Imported from Obsidian". From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:285 (steps, numbers, cause, fix).
 - [ ] **L-general-4663** `general` open, S: A code file named app.js stays Python and downloads as app.js.py. From audit2-b-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:292 (steps, numbers, cause, fix).

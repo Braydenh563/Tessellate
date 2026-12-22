@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Export notebook folder carries the Library's pictures, recordings and bookmarks, points the notes' pictures at them, and says in its index.json what it left out; a zip kept with a note comes back as the file it was, and a large notebook is no longer refused at 200 MB.
+- An Obsidian vault or Apple Notes folder brings the pictures and files its notes point at, of any size up to 2 GB, says how many came and how many no note names, and a second import puts missing files on the notes already here.
 - A deleted picture or file goes to the bin like a note, with its preview, and comes back to the note it was in; it is kept as long as the bin keeps a note, not two weeks.
 - The bin's button is at the end of the Library's row of kinds as soon as it holds anything, "Open the bin" opens it from every Library page, and it counts items, not notes.
 - The Library's All page is up to date after a delete on Images, Files or Documents, and Everything no longer counts the bin.

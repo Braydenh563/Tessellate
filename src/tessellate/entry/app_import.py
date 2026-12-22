@@ -39,17 +39,18 @@ from __future__ import annotations
 
 import importlib
 from tessellate.core import clock
-from tessellate.entry import provenance
+from tessellate.entry import folder_files, import_files, provenance
 import hashlib
 import io
 import logging
 import posixpath
 import re
+import shutil
 import zipfile
 from datetime import datetime, time
-from typing import BinaryIO
+from typing import BinaryIO, Callable
 from urllib.parse import unquote
-from tessellate.core import zipread
+from tessellate.core import deps, zipread
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
@@ -96,9 +97,60 @@ def _bytes(data: "bytes | BinaryIO") -> bytes:
     return data.read()
 
 
+def _own_handle(data: "bytes | BinaryIO") -> "BinaryIO | str":
+    """What the zip is opened from. Its files may be read after `expand` returns, when a staged
+    upload has been closed, so such a zip is opened again by its path."""
+    if isinstance(data, bytes):
+        return io.BytesIO(data)
+    name = getattr(data, "name", None)
+    return name if isinstance(name, str) else data
+
+
+def _wanted(info: zipfile.ZipInfo) -> bool:
+    """A file, and not one macOS puts beside each it zips."""
+    inner = info.filename.replace("\\", "/")
+    return not (info.is_dir() or inner.startswith("__MACOSX/") or posixpath.basename(inner).startswith("._"))
+
+
+def _member(read, archive: zipfile.ZipFile, info: zipfile.ZipInfo, cap: int, skipped: list[str]):  # noqa: ANN001, ANN202
+    """One member as `read` hands it back, or None with why it was left out in `skipped`."""
+    try:
+        return read(archive, info, cap)
+    except (zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
+        skipped.append("{}: {}".format(info.filename.replace("\\", "/"), zipread.why_not(info, exc, cap)))
+        return None
+
+
+class _Room:
+    """What an import has taken: files counted, bytes held in memory, and bytes that wait on disk."""
+
+    def __init__(self) -> None:
+        self.members = self.held = self.waiting = 0
+
+    def count(self, members: int) -> None:
+        self.members += members
+        if self.members > MAX_MEMBERS:
+            raise TooBig(f"That export holds more files than this app will unpack ({MAX_MEMBERS:,}).")
+
+    def hold(self, size: int) -> None:
+        self.held += size
+        if self.held > MAX_ARCHIVE_BYTES:
+            raise TooBig("That export is larger than 200 MB unpacked.")
+
+    def wait(self, size: int) -> None:
+        self.waiting += size
+        if self.waiting > shutil.disk_usage(deps.get_config().data_dir).free:
+            raise TooBig("There is not enough free disk space for the pictures and files in that export.")
+
+
 def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | None = None,
-           max_file: int = MAX_FILE_BYTES) -> list[tuple[str, bytes]]:
-    """Every file, with zips (and zips inside zips, one level) opened.
+           max_file: int = MAX_FILE_BYTES, waits: "Callable[[str], bool] | None" = None,
+           zips: int = 2) -> list[tuple[str, "bytes | zipread.Member | zipread.Loose"]]:
+    """Every file, with zips (and zips inside zips, `zips` levels in all) opened.
+
+    `waits` names the files a note keeps, which stay where they are until they are written: a notebook
+    or a vault full of pictures is held to neither the caps below nor to memory (L-general-4627, 4628).
+    A Tessellate folder's own zip is opened and none inside it, which is such a file (L-general-4633).
 
     Nothing is written to disk: members are read into memory, so a name with
     `..` in it is only a string. The sizes are capped as they are read. A
@@ -110,37 +162,34 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     """
     skipped = [] if skipped is None else skipped
     out: list[tuple[str, bytes]] = []
-    total = members = 0
+    room = _Room()
+    waits = waits or (lambda _name: False)
 
     def add(name: str, data: "bytes | BinaryIO", depth: int) -> None:
-        nonlocal total, members
-        if name.lower().endswith(".zip") and depth < 2:
+        if name.lower().endswith(".zip") and depth < zips:
             try:
-                archive = zipfile.ZipFile(io.BytesIO(data) if isinstance(data, bytes) else data)
+                archive = zipfile.ZipFile(_own_handle(data))
             except zipfile.BadZipFile:
                 skipped.append(f"{name}: not a zip that can be opened")
                 return
             infos = archive.infolist()
-            members += len(infos)
-            if members > MAX_MEMBERS:
-                raise TooBig(f"That export holds more files than this app will unpack ({MAX_MEMBERS:,}).")
-            for info in infos:
-                if info.is_dir():
+            room.count(len(infos))
+            for info in filter(_wanted, infos):
+                inner = info.filename.replace("\\", "/")
+                if waits(inner):
+                    room.wait(info.file_size)
+                    if (held := _member(zipread.Member, archive, info, folder_files.MAX_FILE_BYTES, skipped)) is not None:
+                        out.append((inner.lstrip("/"), held))
                     continue
                 #: The declared size, checked before a byte is inflated; a
                 #: member that lies about it is cut at it (`core/zipread.py`).
-                total += info.file_size
-                if total > MAX_ARCHIVE_BYTES:
-                    raise TooBig("That export is larger than 200 MB unpacked.")
-                inner = info.filename.replace("\\", "/")
-                if inner.startswith("__MACOSX/") or posixpath.basename(inner).startswith("._"):
-                    continue
-                try:
-                    body = zipread.member_bytes(archive, info, MAX_ARCHIVE_BYTES)
-                except (zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
-                    skipped.append(f"{inner}: {zipread.why_not(info, exc, MAX_ARCHIVE_BYTES)}")
-                    continue
-                add(inner, body, depth + 1)
+                room.hold(info.file_size)
+                if (body := _member(zipread.member_bytes, archive, info, MAX_ARCHIVE_BYTES, skipped)) is not None:
+                    add(inner, body, depth + 1)
+            return
+        if waits(name) and isinstance(getattr(data, "name", None), str):
+            room.wait(size_of(data))
+            out.append((name.replace("\\", "/").lstrip("/"), zipread.Loose(data.name, size_of(data))))
             return
         if size_of(data) > max_file and not name.lower().endswith(".enex"):
             skipped.append(f"{name}: larger than {max_file // (1024 * 1024)} MB")
@@ -282,11 +331,15 @@ _REF = re.compile(r"!?\[\[([^\[\]|#]+)[^\[\]]*\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+
 
 
 def _attach(note: Imported, name: str, data: bytes) -> None:
-    """Keep `data` as one of the note's attachments under `name` (once)."""
+    """Keep `data` as one of the note's attachments (once), under `name` or, when another file has it, "name (2)"."""
     record = note.record = note.record or {}
     held = record.setdefault("attachments", [])
-    if any(a["filename"] == name for a in held):
+    if any(there is data for there in note.files.values()):
         return
+    taken, (stem, suffix), number = {a["filename"] for a in held}, posixpath.splitext(name), 1
+    while name in taken:
+        number += 1
+        name = f"{stem} ({number}){suffix}"
     stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
     held.append({"file": stored, "filename": name})
     note.files[stored] = data
@@ -440,6 +493,7 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
         title = posixpath.splitext(posixpath.basename(name))[0].strip() or _title_from_body(body)
         folder = posixpath.basename(posixpath.dirname(name))
         result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), hint=folder or None, path=name))
+    _attach_referenced(result.notes, files)
     return result
 
 
@@ -447,12 +501,24 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
     if source not in SOURCES:
         raise ValueError(source)
     skipped: list[str] = []
-    result = _read_expanded(source, expand(files, skipped, _max_file(source)), parse_frontmatter)
+    result = _read_expanded(source, expand(files, skipped, _max_file(source), _waits(source), zips=1 if source == "memorymap" else 2), parse_frontmatter)
     result.skipped[:0] = skipped
     if len(result.notes) > MAX_NOTES:
         result.skipped.append(f"{len(result.notes) - MAX_NOTES} more notes past the {MAX_NOTES} one import takes")
         result.notes = result.notes[:MAX_NOTES]
     return result
+
+
+#: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
+_READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip")
+#: The exports whose files wait on disk: the rest are one file read whole.
+WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple")
+
+
+def _waits(source: str) -> "Callable[[str], bool] | None":
+    if source == "memorymap":
+        return folder_files.lazy
+    return (lambda name: not name.lower().endswith(_READ_WHOLE)) if source in WAIT_ON_DISK else None
 
 
 def _max_file(source: str) -> int:
@@ -540,20 +606,21 @@ def source_key(source: str, key: str) -> str:
     return f"{source}:{key}"[:500]
 
 
-def _already_here(session, keys: list[str]) -> set[str]:  # noqa: ANN001
+def _already_here(session, keys: list[str]) -> dict[str, int]:  # noqa: ANN001
+    """The keys of the notes already here, each with its note's id."""
     from sqlalchemy import select
 
     from tessellate.core.database import Entry
 
-    existing: set[str] = set()
-    live = select(Entry.source_path).where(Entry.is_deleted.is_(False))
+    existing: dict[str, int] = {}
+    live = select(Entry.source_path, Entry.id).where(Entry.is_deleted.is_(False))
     for at in range(0, len(keys), 500):
-        existing.update(session.scalars(live.where(Entry.source_path.in_(keys[at : at + 500]))).all())
+        existing.update(session.execute(live.where(Entry.source_path.in_(keys[at : at + 500]))).tuples().all())
     #: A sealed note remembers a digest of its key, not the key (`provenance.sealed_path`).
     hidden = {provenance.hidden_path(key): key for key in keys}
-    for stored in session.scalars(live.where(Entry.source_path.contains(provenance.SEALED_PATH, autoescape=True))):
+    for stored, entry_id in session.execute(live.where(Entry.source_path.contains(provenance.SEALED_PATH, autoescape=True))):
         if (key := hidden.get(provenance.path_key(stored))) is not None:
-            existing.add(key)
+            existing[key] = entry_id
     return existing
 
 
@@ -658,8 +725,10 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     already here, so the person can untick before anything is written."""
     shown = notes[:limit]
     existing = _already_here(session, [source_key(source, n.key) for n in shown])
+    lost = import_files.missing(session, {existing[key]: note for note in shown if (key := source_key(source, note.key)) in existing})
     rows = []
     for note in shown:
+        here = existing.get(source_key(source, note.key))
         body = " ".join(note.body.split())
         if body.startswith(note.title):
             body = body[len(note.title):].strip()
@@ -669,8 +738,9 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "snippet": body[:140],
             "path": note.path,
             "tags": note.tags[:5],
-            "already": source_key(source, note.key) in existing,
+            "already": here is not None,
             "files": len(note.files),
+            "missing": len(lost.get(here, ())),
         })
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
@@ -692,7 +762,9 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     already = 0
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
-    attached = 0
+    said: list[str] = []
+    mended = import_files.put_back(session, existing, zip(keys, notes), uploads_dir, said)
+    attached = sum(mended.values())
     with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
         for done, (note, key) in enumerate(zip(notes, keys), 1):
             if progress.stopped is not None and progress.stopped():
@@ -708,7 +780,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
             entry = _make(session, note, key, names)
             if note.files and uploads_dir is not None:
                 session.flush()  # the id the attachment rows point at
-                export_folder._write_attachments(session, entry, note, uploads_dir)
+                import_files.write_files(session, entry, note, uploads_dir)
                 attached += len(note.files)
             for kind, found in names.items():
                 named[kind].update(found)
@@ -719,4 +791,4 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     session.commit()
     _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
-            "attachments": attached, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
+            "attachments": attached, "mended": list(mended), "said": said, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

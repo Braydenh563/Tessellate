@@ -644,7 +644,7 @@ HELP_TOPICS: list[dict] = [
             "and Export full backup saves everything in one file (sealed with a password if you like). "
             "Under Backups, Back up now makes a copy at once, Restore puts one back, and Restore from a file reads a full backup. "
             "Export notebook folder saves each note as markdown with its attachments and a .json file of "
-            "every field, plus documents and boards, and From a Tessellate folder reads it back. "
+            "every field, plus documents, boards, pictures, recordings and bookmarks, and From a Tessellate folder reads it back. "
             "Settings, About names the folder, and its Health section says how big it is."
         ),
         "badge": {"label": "Import & export", "section": "data"},

@@ -78,7 +78,14 @@ class _ManyFilesRoute(APIRoute):
 router = APIRouter(tags=["import"], route_class=_ManyFilesRoute)
 
 
-def _received(files: list[UploadFile]) -> list[tuple[str, BinaryIO]]:
+def _too_big(total: int, source: str) -> None:
+    """200 MB for an export read whole. A Tessellate folder or a vault holds every picture, and only its
+    words are held in memory (`app_import.expand`, which caps those), so the disk is its limit (`app_guards`)."""
+    if source not in app_import.WAIT_ON_DISK and total > app_import.MAX_ARCHIVE_BYTES:
+        raise HTTPException(status_code=413, detail="That export is larger than 200 MB.")
+
+
+def _received(files: list[UploadFile], source: str = "") -> list[tuple[str, BinaryIO]]:
     """The uploads as the spooled files Starlette already wrote (K34): sized
     by seeking, never read whole here; `app_import.expand` opens a zip from
     the file and reads one member at a time."""
@@ -88,8 +95,7 @@ def _received(files: list[UploadFile]) -> list[tuple[str, BinaryIO]]:
     total = 0
     for upload in files:
         total += app_import.size_of(upload.file)
-        if total > app_import.MAX_ARCHIVE_BYTES:
-            raise HTTPException(status_code=413, detail="That export is larger than 200 MB.")
+        _too_big(total, source)
         raw.append((upload.filename or "note", upload.file))
     return raw
 
@@ -125,9 +131,9 @@ def open_batch() -> dict:
 
 
 @router.post("/import/app/batches/{batch_id}")
-def add_to_batch(batch_id: str, files: list[UploadFile]) -> dict:
+def add_to_batch(batch_id: str, files: list[UploadFile], source: str = "") -> dict:
     """One part: its files are copied to the batch in order, held to the same
-    caps as one request (`MAX_FILES`, 200 MB) over every part."""
+    caps as one request (`MAX_FILES`, `_too_big`) over every part."""
     folder = _batch(batch_id)
     with _BATCH_LOCK:
         staged = _batch_list(folder)
@@ -137,8 +143,7 @@ def add_to_batch(batch_id: str, files: list[UploadFile]) -> dict:
         for upload in files:
             size = app_import.size_of(upload.file)
             total += size
-            if total > app_import.MAX_ARCHIVE_BYTES:
-                raise HTTPException(status_code=413, detail="That export is larger than 200 MB.")
+            _too_big(total, source)
             with open(folder / str(len(staged)), "wb") as out:
                 shutil.copyfileobj(upload.file, out)
             staged.append([upload.filename or "note", size])
@@ -239,7 +244,7 @@ def import_app(
     left_out = _excluded(exclude)
     label = DROPPED_LABEL if dropped else None
     if not batch:
-        received = _received(files)
+        received = _received(files, source)
         return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
@@ -344,8 +349,8 @@ def folder_zip(session: Session, background_tasks: BackgroundTasks, filename: st
     with jobruns.job_run("export", origin="you") as run, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as archive:
         done = export_folder.export(session, uploads_dir, archive, lambda n, total: run.step(n, total, "Writing notes"), leave_private)
         counts = done.manifest["counts"]
-        run.result = f"{counts['notes']} notes, {counts['attachments']} attachments" + (
-            f", {counts['missing']} attachment files missing" if counts["missing"] else "")
+        run.result = f"{counts['notes']} notes, {counts['attachments']} attachments, {counts['pictures']} pictures" + (
+            f", {counts['missing']} files missing" if counts["missing"] else "")
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()
     return FileResponse(tmp_path, media_type="application/zip", filename=filename, background=background_tasks)

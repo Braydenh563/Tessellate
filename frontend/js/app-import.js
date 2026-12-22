@@ -28,7 +28,7 @@
         resolve(value);
       };
       //: Each row's tick, read by Import and set by Select all; the boxes write it.
-      const ticked = rows.map((row) => !row.already);
+      const ticked = rows.map((row) => !row.already || row.missing > 0);
       const boxes = [];
       openSheet({
         label: "Import preview",
@@ -46,8 +46,10 @@
           }, false);
           run.classList.add("accent");
           const refresh = () => {
+            const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
             const n = ticked.filter(Boolean).length + more;
-            summary.textContent = `${nounCount(n, "note")} will be imported.` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+            const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
+            summary.textContent = `${nounCount(n - mend, "note")} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
             setLabel(run, `ph:check Import ${n}`);
             run.disabled = n === 0;
           };
@@ -81,7 +83,8 @@
             tick.append(box, name);
             const detail = document.createElement("p");
             detail.className = "muted task-detail";
-            detail.textContent = (row.already ? "Already here. " : "") + (row.snippet || "");
+            const here = row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. ";
+            detail.textContent = (row.already ? here : "") + (row.snippet || "");
             li.append(tick, detail);
             return li;
           };
@@ -133,11 +136,30 @@
     return { chosen, skipped };
   }
 
+  //: What of a picked folder is sent: its notes, and every file a note points at (L-general-4628: the pictures were
+  //: dropped here without a word). `.obsidian/` and other dot folders stay, and `unused` counts what no note names.
+  const NOTE_FILE = /\.(md|markdown|txt|html?)$/i;
+  const POINTS_AT = /\[\[([^\]|#]+)|\]\(<?([^()<>\s]+)|\bsrc="([^"]+)"/g;
+  async function pickedFolder(picked) {
+    const seen = picked.filter((file) => !/(^|\/)\./.test(file.webkitRelativePath || file.name));
+    const base = (path) => path.split("/").pop().trim().toLowerCase();
+    const named = new Set();
+    for (const file of seen.filter((one) => NOTE_FILE.test(one.name))) {
+      for (const [, wiki, link, src] of (await file.text().catch(() => "")).matchAll(POINTS_AT)) {
+        const target = wiki || link || src;
+        named.add(base(target));
+        try { named.add(base(decodeURIComponent(target))); } catch { /* a bare % is only itself */ }
+      }
+    }
+    const files = seen.filter((file) => NOTE_FILE.test(file.name) || named.has(base(file.name)));
+    return { files, unused: seen.length - files.length };
+  }
+
   const APP_IMPORTS = [
     { source: "notion", button: "import-notion", input: "import-notion-file", label: "Notion" },
-    { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", keep: /\.(md|markdown|txt)$/i },
+    { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", folder: true },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
-    { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", keep: /\.(md|markdown|txt|html?)$/i },
+    { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
     { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
@@ -176,14 +198,24 @@
     return watch;
   }
 
+  //: What an import did, for its status line. `unused`: files of the folder no note points at.
+  function importedLine(body, label, unused) {
+    const parts = [`Imported ${nounCount(body.imported, "note")} from ${label}.`];
+    if (body.attachments) parts.push(`${nounCount(body.attachments, "file")} came in.`);
+    if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
+    if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
+    if (unused) parts.push(`${nounCount(unused, "file")} no note points at stayed in the folder.`);
+    if (!body.found) parts.splice(0, parts.length, `No ${label} notes in what you chose.`);
+    if (body.stopped) parts.unshift("Stopped part way.");
+    return parts.join(" ");
+  }
+
   async function importFromApp(spec) {
     const input = $(spec.input);
     const status = $("import-app-status");
-    //: A folder picker hands over everything in the folder (a vault's
-    //: `.obsidian/`, its pictures and PDFs); only the files a reader can use are
-    //: sent, as the markdown import does.
-    const files = [...input.files].filter((file) => !spec.keep || spec.keep.test(file.webkitRelativePath || file.name));
+    const picked = [...input.files];
     input.value = "";
+    const { files, unused } = spec.folder ? await pickedFolder(picked) : { files: picked, unused: 0 };
     if (!files.length) {
       $("import-app-status").textContent = `No ${spec.label} notes in what you chose.`;
       return;
@@ -203,7 +235,7 @@
         if (files.length > PART) setLabel(status, `ph:spin Reading ${spec.label}: ${Math.min(at + PART, files.length)} of ${nounCount(files.length, "file")}…`);
         const part = new FormData();
         for (const file of files.slice(at, at + PART)) part.append("files", file, file.webkitRelativePath || file.name);
-        await api.upload(`/import/app/batches/${batch}`, part);
+        await api.upload(`/import/app/batches/${batch}?source=${spec.source}`, part);
       }
       const seen = await (await api.upload(`/import/app?source=${spec.source}&dry_run=1&batch=${batch}`)).json();
       if (!seen.found) {
@@ -232,15 +264,10 @@
       //: below shows them.
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}`, form);
       const body = await response.json().catch(() => ({}));
-      const parts = [`Imported ${nounCount(body.imported, "note")} from ${spec.label}.`];
-      if (body.already) parts.push(`${body.already} ${body.already === 1 ? "was" : "were"} already here.`);
-      if (body.skipped && body.skipped.length) parts.push(`Left out ${body.skipped.length}: ${body.skipped.slice(0, 2).join("; ")}.`);
-      if (!body.found) parts.splice(0, parts.length, `No ${spec.label} notes in what you chose.`);
-      if (body.stopped) parts.unshift("Stopped part way.");
-      status.textContent = parts.join(" ");
+      status.textContent = importedLine(body, spec.label, unused);
       if (body.report) status.append(" ", importReportButton(body.report));
       if (body.ids && body.ids.length && (await ensureModule("settingsData"))) undoImport(body, status);
-      refreshEntries(body.ids || []).catch(() => {});
+      refreshEntries([...(body.ids || []), ...(body.mended || [])]).catch(() => {});
       refreshJobRuns();
     } catch (error) {
       status.textContent = error.message || `Couldn't import from ${spec.label}.`;

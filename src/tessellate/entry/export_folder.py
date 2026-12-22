@@ -16,6 +16,7 @@ reminders were lost on the way in again. This writes, inside one zip:
     documents/<id>-<title>.md, .json   each document and its sidecar
     documents/_recycle-bin/...         binned documents, like binned notes
     boards/<id>-<title>.json           each board: its note and its canvas
+    media/, recordings/, bookmarks.json  what the Library keeps (`folder_files`)
 
 **The sidecar wins.** On the way in (`read`, the "memorymap" source of
 `app_import.read`) a note with a readable sidecar is restored from it field
@@ -43,7 +44,7 @@ from urllib.parse import quote
 
 from tessellate.core import clock
 from tessellate.core import paths, sealed_files
-from tessellate.entry import folder_rest
+from tessellate.entry import folder_files, folder_rest, import_files
 from tessellate.entry.import_spaces import space_for
 from tessellate.entry.rows import _row, _parsed, _restore, _decoded, _json, _keep_updated
 
@@ -160,6 +161,8 @@ class _Related:
     groups: dict = field(default_factory=dict)
     #: What the person said of each note's promises: note id to marks (`repo/promises.py`).
     promise_marks: dict = field(default_factory=dict)
+    #: The names of the Library's pictures in this folder: the reading copies point at them.
+    media: set = field(default_factory=set)
 
 
 def _grouped(rows: list, key: str) -> dict:
@@ -361,12 +364,12 @@ def _note_base(record: dict) -> str:
     return f"notes/{folder}/{record['id']}-{paths.slug(title)}"
 
 
-def _write_note(archive: zipfile.ZipFile, record: dict, uploads_dir: Path, stored: dict) -> tuple[dict, list[str]]:
+def _write_note(archive: zipfile.ZipFile, record: dict, uploads_dir: Path, stored: dict, media: set) -> tuple[dict, list[str]]:
     """The note's three parts. Returns its manifest row and the attachments
     whose file was missing from the uploads folder."""
     base = _note_base(record)
     folder_name = posixpath.basename(base)
-    archive.writestr(f"{base}.md", note_markdown(record, folder_name))
+    archive.writestr(f"{base}.md", folder_files.pointed(note_markdown(record, folder_name), base, media))
     archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
     files, missing = [], []
     for attachment in record["attachments"]:
@@ -421,7 +424,7 @@ def _write_documents(archive: zipfile.ZipFile, session, related: _Related) -> li
         record = document_record(document, related)
         folder = f"documents/{BIN_FOLDER}" if document.deleted_at else "documents"
         base = f"{folder}/{document.id}-{paths.slug(document.title)}"
-        archive.writestr(f"{base}.md", document.content or "")
+        archive.writestr(f"{base}.md", folder_files.pointed(document.content or "", base, related.media))
         archive.writestr(f"{base}.json", json.dumps(record, ensure_ascii=False, indent=1))
         rows.append({"id": document.id, "md": f"{base}.md", "sidecar": f"{base}.json"})
     return rows
@@ -440,6 +443,8 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, 
     gone = {e.id for _adapter, e in entries if e.is_private} if leave_private else set()  # left out, links and cards with them
     entries = [pair for pair in entries if pair[1].id not in gone]
     related.links.update({at: [ln for ln in found if ln.target_entry_id not in gone] for at, found in related.links.items()})
+    kept = folder_files.kept(session, related.spaces, gone, leave_private)
+    related.media = kept.names
     notes, boards, missing = [], [], []
     for done, (adapter, entry) in enumerate(entries, 1):
         record = note_record(entry, related, uploads_dir)
@@ -449,13 +454,13 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, 
             archive.writestr(path, json.dumps(record, ensure_ascii=False, indent=1))
             boards.append({"id": entry.id, "file": path})
         else:
-            row, lost = _write_note(archive, record, uploads_dir, stored)
+            row, lost = _write_note(archive, record, uploads_dir, stored, related.media)
             notes.append(row)
             missing.extend(lost)
         if progress is not None:
             progress(done, len(entries))
     documents = _write_documents(archive, session, related)
-    rest = folder_rest.export(session, archive, related.spaces)
+    rest = folder_rest.export(session, archive, related.spaces, kept, missing)
     manifest = {
         "format": FORMAT, "version": VERSION, "app_version": __version__,
         "exported_at": clock.utc().astimezone().isoformat(),
@@ -463,6 +468,7 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, 
                    "attachments": sum(len(n["attachments"]) for n in notes), "missing": len(missing), **rest},
         "categories": _categories(session),
         "notes": notes, "boards": boards, "documents": documents, "missing": missing,
+        "left_out": folder_files.left_out(session, kept),
     }
     archive.writestr(MANIFEST, json.dumps(manifest, ensure_ascii=False, indent=1))
     return ExportResult(manifest=manifest, missing=missing, seconds=time.perf_counter() - t0)
@@ -520,7 +526,7 @@ def _place(rel: str, data: bytes, bases: set[str], groups: dict) -> bool:
 
 def _group(files: list[tuple[str, bytes]], prefix: str, skipped: list[str]) -> tuple[dict, dict | None]:
     """The notes', documents' and boards' parts, and the manifest."""
-    groups: dict = {"notes": {}, "documents": {}, "boards": {}, "chats": {}, "reminders": None}
+    groups: dict = {"notes": {}, "documents": {}, "boards": {}, "chats": {}, "reminders": None, "kept": {}}
     manifest = None
     inside = [(name[len(prefix):], name, data) for name, data in files if name.startswith(prefix)]
     bases = {posixpath.splitext(rel)[0] for rel, _, _ in inside if rel.endswith((".md", ".json"))}
@@ -543,7 +549,7 @@ def _from_markdown(text: str, parse_frontmatter) -> dict:  # noqa: ANN001
     matter says, the rest at the defaults."""
     meta, body = parse_frontmatter(text) if parse_frontmatter else ({}, text)
     created = meta.get("created")
-    return {"content": _strip_attachments(body).strip(), "sealed": False, "category": meta.get("category"),
+    return {"content": folder_files.addressed(_strip_attachments(body)).strip(), "sealed": False, "category": meta.get("category"),
             "tags": list(meta.get("tags") or []), "pinned": bool(meta.get("pinned")),
             "created_at": created.isoformat() if isinstance(created, datetime) else None,
             "attachments": [], "links": [], "reminders": []}
@@ -600,7 +606,7 @@ def _documents_in(documents: dict, skipped: list[str]) -> list[dict]:
         if record is None and text is None:
             skipped.append(f"{base}: the document could not be read")
             continue
-        out.append(record or {"title": posixpath.basename(base), "content": text, "file_type": "md"})
+        out.append(record or {"title": posixpath.basename(base), "content": folder_files.addressed(text or ""), "file_type": "md"})
     return out
 
 
@@ -623,7 +629,7 @@ def read(files: list[tuple[str, bytes]], parse_frontmatter=None) -> tuple[list[d
         notes.append(_imported(base, record, _Parts(), skipped))
     extra = {"documents": _documents_in(groups["documents"], skipped),
              "categories": (manifest or {}).get("categories") or [],
-             **folder_rest.read(groups["reminders"], groups["chats"], skipped)}
+             **folder_rest.read(groups["reminders"], groups["chats"], skipped), **folder_files.read(groups["kept"], skipped)}
     return notes, skipped, extra
 
 
@@ -698,24 +704,6 @@ def _fresh_bin_period(entry) -> None:  # noqa: ANN001
     binned = clock.aware_utc(binned)
     if binned is None or binned < now - timedelta(days=days):
         entry.deleted_at = now
-
-
-def _write_attachments(session, entry, note, uploads_dir: Path) -> None:  # noqa: ANN001
-    import uuid
-
-    from tessellate.core.database import Attachment
-
-    uploads_dir.mkdir(parents=True, exist_ok=True)
-    for record in note.record.get("attachments") or []:
-        data = note.files.get(record.get("file"))
-        if data is None:
-            continue
-        stored = f"{uuid.uuid4().hex}{posixpath.splitext(record['file'])[1][:12].lower()}"
-        #: A private space's or private note's file is sealed as it lands (L-world-class-670, L-general-643); locked, this raises.
-        sealed_files.append(uploads_dir / stored, data, sealed=sealed_files.wanted_for_note(session, entry))
-        attachment = Attachment(entry_id=entry.id, filename=record.get("filename") or record["file"], stored_name=stored, size=len(data))
-        _restore(attachment, record, _ROW_LEFT_OUT | {"entry_id", "stored_name", "size", "file", "sha1", "sha256"})
-        session.add(attachment)
 
 
 def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> None:  # noqa: ANN001
@@ -903,6 +891,27 @@ class Progress:
     every: int = 100
 
 
+def _write_first(landing: folder_files.Landing, result, existing: dict, uploads_dir: Path) -> dict[int, int]:  # noqa: ANN001
+    """What comes before the notes: the pictures they show, and the files a note already here is missing."""
+    folder_files.room_for(result.extra, result.notes)
+    folder_files.write_media(landing, result.extra.get("media") or [])
+    keyed = [(_fingerprint(note.created, note.body), note) for note in result.notes]
+    mended = import_files.put_back(landing.session, existing, keyed, uploads_dir, landing.said)
+    landing.files += sum(mended.values())
+    return mended
+
+
+def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tuple[int, int]:
+    """What comes after the notes it points at. The documents made, and the ones already here."""
+    docmap: dict = {}
+    session, said = landing.session, landing.said
+    documents = _write_documents_in(session, extra.get("documents") or [], idmap, said, docmap)
+    folder_rest.write(session, extra, idmap, docmap, landing.spaces, said)
+    folder_files.write_recordings(landing, extra.get("recordings") or [], idmap)
+    folder_files.write_bookmarks(landing, extra.get("bookmarks") or [], idmap, docmap)
+    return documents
+
+
 def write(session, result, uploads_dir: Path, progress: Progress | None = None) -> dict:  # noqa: ANN001
     """Make the notes, boards and documents not already here. Returns the
     counts, the ids made, the old-to-new id map, and lines worth saying."""
@@ -915,6 +924,8 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None) 
     merged = 0
     stopped = False
     spaces: dict = {}
+    landing = folder_files.Landing(session, spaces, said)
+    mended = _write_first(landing, result, existing, uploads_dir)
     for done, note in enumerate(result.notes, 1):
         if progress.stopped is not None and progress.stopped():
             stopped = True
@@ -927,19 +938,16 @@ def write(session, result, uploads_dir: Path, progress: Progress | None = None) 
         else:
             entry = _make_entry(session, note.record, said, spaces)
             idmap[old] = entry.id
-            _write_attachments(session, entry, note, uploads_dir)
+            landing.files += import_files.write_files(session, entry, note, uploads_dir)
             made.append((entry, note.record))
             if done % progress.every == 0:
                 session.commit()
         if progress.step is not None and (done % progress.every == 0 or done == len(result.notes)):
             progress.step(done, len(result.notes))
     _second_pass(session, made, idmap, said)
-    documents = (0, 0)
-    if not stopped:
-        docmap: dict = {}
-        documents = _write_documents_in(session, result.extra.get("documents") or [], idmap, said, docmap)
-        folder_rest.write(session, result.extra, idmap, docmap, spaces, said)
+    documents = (0, 0) if stopped else _write_extra(landing, result.extra, idmap)
     session.commit()
     return {"imported": len(made), "already": merged, "ids": [e.id for e, _ in made], "entries": [e for e, _ in made],
             "idmap": idmap, "said": said, "stopped": stopped, "documents": documents[0], "documents_already": documents[1],
+            "attachments": landing.files, "mended": list(mended),
             "people": [], "places": []}
