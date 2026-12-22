@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 28 | 0 | 0 | 2 | 28 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
+| ui-modernisation | 0 | 45 | 0 | 0 | 10 | 45 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 235 | 1 | 7 | 17 | 236 |
-| all | 0 | 418 | 8 | 10 | 66 | 426 |
+| all | 0 | 420 | 8 | 10 | 66 | 428 |
 
 ## Dispatch
 
@@ -151,6 +151,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3005** `ui-modernisation` open, S: Tour: go on from the step it was left at. From w-opening-1222 2026-12-22. Evidence: blind-tester: left at step 2 of 4, Take the tour starts at step 1 again
 - [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390
 - [ ] **L-ui-modernisation-3041** `ui-modernisation` open, S: Typed text in fields does not grow with 200% text on a phone (font-size is a flat 16px). From ux audit of Improve writing, 2026-12-22. Evidence: frontend/css/02-chat-graph.css:2679, 16px at a 32px root
+- [ ] **L-ui-modernisation-3160** `ui-modernisation` open, M: A board can be opened to look at only: no accidental drag or delete, said on the top bar, with one press to edit. From board controls pass, 2026-12-22. Evidence: Board settings and the Board menu have no such state; Lock everything (Ctrl+A, Ctrl+Shift+L) is the nearest
+- [ ] **L-ui-modernisation-3161** `ui-modernisation` open, M: A link to one card or frame on a board, to paste in a note or on another board. From board controls pass, 2026-12-22. Evidence: Miro's Copy link to item; [[Board]] links open the whole board only
 
 ## timeline
 

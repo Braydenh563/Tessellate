@@ -373,8 +373,8 @@
     { id: "view-reset", group: "View", icon: "ph:arrows-in", label: "Reset the view to 100%", keys: "Shift+Home", surface: "board", run: () => wbFmtState.keys.reset() },
     { id: "zoom-selection", group: "View", icon: "ph:selection", label: "Zoom to the selection", keys: "Shift+2", surface: "both", needs: "selection", run: () => wbZoomToSelection() },
     { id: "overview", group: "View", icon: "ph:map-trifold", label: "Board overview", keys: "Shift+N", surface: "both", run: () => wbToggleNavigator() },
-    //: The View menu's background, grid and colour rows (row 9), each pressing
-    //: or setting the menu's own control, so the two cannot disagree.
+    //: The board settings' background and grid rows (row 9), each pressing
+    //: or setting the panel's own control, so the two cannot disagree.
     { id: "bg-reset", group: "View", icon: "ph:arrow-counter-clockwise", label: "Reset the background colour to the theme default", menu: "Reset the background colour", keys: "", surface: "both", run: wbClickId("wb-bg-color-reset") },
     { id: "bg-image", group: "View", icon: "ph:image", label: "Set a background image", keys: "", surface: "both", run: wbClickId("wb-bg-image") },
     ...[["none", "None"], ["lines", "Lines"], ["dots", "Dots"], ["iso", "Isometric"]].map(([value, name]) => (

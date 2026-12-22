@@ -6,7 +6,7 @@
 //: dropdown of values and a `label.setting-check` for an on/off. Nothing new
 //: is drawn on the canvas for it: §13b took the topic strip from fourteen
 //: controls to five and §13's decision 5 says nothing is added, so this is
-//: one row inside the View menu's existing Map section.
+//: one row beside the map's Colour by.
 //:
 //: Every control saves as it is changed, the way the View menu's own
 //: background and grid do; there is no OK, because a dialog of looks with an

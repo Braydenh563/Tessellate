@@ -477,7 +477,7 @@
     if (wbMultiSelection.size > 0 || wbSelectedItem) {
       subItem("Export", (sub) => {
         sub("Export selection…", "The selection as a PNG or SVG, with its links", () => wbExportBoard());
-        sub("Copy as image", "A PNG of the selection on the clipboard", () => wbCopyAsImage());
+        sub("Copy as an image", "A PNG of the selection on the clipboard", () => wbCopyAsImage());
         sub("Copy as SVG", "The selection as SVG text on the clipboard", () => wbCopyAsSvg());
       });
     }
