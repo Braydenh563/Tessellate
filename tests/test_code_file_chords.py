@@ -89,13 +89,13 @@ def test_a_code_files_exports_are_its_source_not_an_empty_page():
     head = html.split("withDocPreviewShown")[0]
     assert "!docFileType().previewable" in head
     assert "<pre><code>" in head
-    for name in ("function exportDocumentBundle()", "async function exportDocumentDocx()"):
+    for name in ("function exportDocumentBundle()",):
         body = source[source.index(name) :].split("\n}\n")[0]
         assert "docCodeExportRefused(" in body
     sync = source[source.index("function docSyncExportRows(") :].split("\n  }\n")[0].split("\n}\n")[0]
     # Print is no longer refused for a code file: it prints a listing
     # (tests/test_code_editor_leftovers.py), so its row stays.
-    assert '["doc-export-zip", "doc-export-docx", "doc-map-headings"]' in sync
+    assert '["doc-export-zip", "doc-map-headings"]' in sync
 
 
 def test_an_export_name_keeps_a_code_files_extension():

@@ -173,9 +173,13 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
-  //: The width the cells are laid out in: Tessellation and Treemap leave the minimap's corner free (L-graph-1501).
-  function gcCellsWidth(s, width, height) {
-    return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width;
+  //: The room a shape is laid out in: Tessellation and Treemap leave the minimap's corner free (L-graph-1501), a tree
+  //: picks its columns for the part of the map its fit frames it in (`frameTree`).
+  function gcLayoutRoom(s, width, height) {
+    if (s.layoutKind === "treemap" || s.layoutKind === "tessellation") return [GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)), height];
+    if (s.layoutKind !== "tree") return [width, height];
+    const ins = GC.gcFitInsets(s, true);
+    return [Math.max(1, width - ins.left - ins.right), Math.max(1, height - ins.top - ins.bottom)];
   }
 
   //: A layout switch holds the busy line to its own end (`renderGraphCanvas.held`); a fetch's clearing leaves it.
@@ -333,7 +337,7 @@ function gcKeepStraight(s, nodes) {
     graphMinimapShown(data.nodes.length > 0);
 
     const colour = categoryDotColour;
-    const clusterColour = d3.scaleOrdinal(graphFarApartScheme());
+    const clusterColour = d3.scaleOrdinal(graphCalmScheme(12, 5));
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
       ? await apiJson(`/graph/structure${colourMode === "topic" ? "?topics=1" : ""}`).catch(() => null)
@@ -408,11 +412,11 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
-    const cells = gcCellsWidth(s, width, height);
+    const room = gcLayoutRoom(s, width, height);
     s.tree =
       s.layoutKind === "force"
         ? null
-        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, cells, height, gcTess.info(visibleEdges), gcWorkerParams(s));
+        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, ...room, gcTess.info(visibleEdges), gcWorkerParams(s));
     //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
     if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
 
@@ -535,7 +539,7 @@ function gcKeepStraight(s, nodes) {
       //: The stale simulation could still have spent the flag during the
       //: awaits above (it is only cut off by the epoch bump, just now).
       if (reframe) gcSetAutoFitDone(s, false);
-      gcStartWorker(nodes, edges, gcWorldFor(nodes.length, width, height), s, {
+      gcStartWorker(nodes, edges, gcWorldFor(nodes.length, width, height, 120), s, {
         alpha: heldForAdd ? GC_ADD_ALPHA : viewPositions && !unplacedByView ? 0 : 1,
         freezeIds: heldForAdd || seededUnpinnedIds,
         restore: restoring,

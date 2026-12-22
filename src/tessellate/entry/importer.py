@@ -177,6 +177,16 @@ class NoteFile(NamedTuple):
     key: str = ""
 
 
+def how_many(files: list, left_out: set[str] = frozenset()) -> int:
+    """How many `markdown_files` will read, for a progress line: each loose file, and the notes ticked in each zip."""
+    zips = _opened_zips(files)
+    ticked = (
+        f"{files[at].filename}//{info.filename}" not in left_out
+        for at, archive in zips.items() if archive is not None for info in _members(archive)[0]
+    )
+    return len(files) - len(zips) + sum(ticked)
+
+
 def markdown_files(files: list, limit: int, left_out: set[str] = frozenset()) -> Iterator[NoteFile]:
     """Every uploaded file, a .zip opened into the notes in it: the app's own Markdown export, or a vault zipped up
     (audit a1). `left_out` holds the keys unticked in the preview. One file in memory at a time."""

@@ -18,7 +18,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_outbound, tools
+from tessellate.ai import agent_outbound, tool_says, tools
 from tessellate.ai.agent_policy import (
     _RECOVERY_HINTS,
     _WRITE_TOOLS,
@@ -71,8 +71,9 @@ class _Call:
     ) -> tuple[dict, list[dict]]:
         """What a guard says: the result the model is handed in place of running
         the tool, and the one failed step the person sees (`shown` when it is
-        worded differently from the model's own error)."""
-        label = f"ph:{label}".replace("{}", self.name.replace("_", " "))
+        worded differently from the model's own error). `label` is an icon and why it did not run."""
+        icon, _, why = label.partition(" ")
+        label = tool_says.failed(self.name, why=why, icon=icon)
         event = {"type": "tool", "label": label, "ok": False, "error": shown or error, **extra}
         return {"error": error, "what_to_do": what_to_do}, [event]
 
@@ -96,7 +97,7 @@ def _barred(c: _Call) -> _Verdict | None:
         return None
     c.state.dead_ends += 1
     c.failed()
-    return c.refuse(f"{c.name} cannot be used inside a run", _RECOVERY_HINTS["already_running"], "warning {} isn't available here")
+    return c.refuse(f"{c.name} cannot be used inside a run", _RECOVERY_HINTS["already_running"], "warning a skill is already running")
 
 
 def _not_permitted(c: _Call) -> _Verdict | None:
@@ -108,7 +109,7 @@ def _not_permitted(c: _Call) -> _Verdict | None:
     c.state.dead_ends += 1
     hint = REPEATED_CALL_NOTE if c.signature in c.state.failed_calls else _RECOVERY_HINTS["not_in_skill"]
     c.failed()
-    return c.refuse(f"{c.name} is not part of this skill's tools", hint, f"warning {c.name} isn't part of this skill")
+    return c.refuse(f"{c.name} is not part of this skill's tools", hint, "warning not part of this skill")
 
 
 def _unreadable_arguments(c: _Call) -> _Verdict | None:
@@ -121,7 +122,7 @@ def _unreadable_arguments(c: _Call) -> _Verdict | None:
     return c.refuse(
         f"{c.name}: the arguments were not valid JSON, so nothing ran",
         f"Call {c.name} again with its arguments as one JSON object, for example {tools.example_arguments(c.name)}.",
-        "warning {}, arguments unreadable",
+        "warning the model asked in a way that could not be read",
         tool=c.name,
         arguments={"unreadable": c.call["invalid_arguments"]},
     )
@@ -158,7 +159,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
             "Nothing more can be queued for them.",
             "Stop. The user has to approve what is already waiting before anything else destructive "
             "can be prepared. Tell them what is queued and why, and do not call this tool again.",
-            "prohibit {}, too many waiting for approval",
+            "prohibit too many changes already wait for you",
         )
     #: The card names what the press will act on (L-chat-808): the arguments are read in the schema's own names, as the
     #: executor reads them, once, for the sentence and for the card; a call that names nothing to act on (or that
@@ -169,7 +170,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
         return c.refuse(
             problem or f"{c.name}: the call names no id to act on, so nothing was parked for approval",
             f"Call {c.name} again naming what it acts on, for example {tools.example_arguments(c.name)}.",
-            "warning {}, no target named",
+            "warning the model did not say which one",
         )
     #: Parked, not run (L-chat-511): `ran_writes` holds executed calls only, so "I deleted it" above the card is caught.
     c.state.did_write = True
@@ -209,7 +210,7 @@ def _tool_spent(c: _Call) -> _Verdict | None:
     return c.refuse(
         f"{c.name} has failed {failures} times in this turn and is no longer available for it",
         TOOL_EXHAUSTED_NOTE,
-        "prohibit {}, stopped after repeated failures",
+        "prohibit it failed too often in this turn",
     )
 
 
@@ -227,7 +228,7 @@ def _repeated_failure(c: _Call) -> _Verdict | None:
         f"You already called {c.name} with these exact arguments and it failed. You must try a "
         "different approach, change your arguments, or stop and ask the user.",
         REPEATED_CALL_NOTE,
-        "warning {}, repeated failure",
+        "warning it failed the same way before",
         "Repeated failure intercepted",
     )
 
@@ -238,7 +239,7 @@ def _note_copy(c: _Call) -> _Verdict | None:
     return c.refuse(
         "That note already exists: this is a copy of a note you read or changed this turn.",
         "Do not make a new note. Tell the user what you did to the existing note.",
-        "warning create note, a copy of an existing note",
+        "warning it copies a note you have",
         "Copy of an existing note intercepted",
     )
 
@@ -252,7 +253,7 @@ def _repeated_write(c: _Call) -> _Verdict | None:
         f"You already called {c.name} with these exact arguments earlier in this turn and it succeeded. "
         "Do not run the same write tool twice with the same arguments.",
         "Move on to the next step of your plan.",
-        "warning {}, already done",
+        "warning it is already done",
         "Duplicate write intercepted",
     )
 
@@ -276,7 +277,7 @@ def _repeated_read(c: _Call) -> _Verdict | None:
         "running the tool again, and move on."
     )
     return {"already_done": True, "note": note}, [
-        {"type": "tool", "label": f"↩︎ {c.name.replace('_', ' ')}, already read", "ok": True}
+        {"type": "tool", "label": tool_says.again(c.name), "ok": True}
     ]
 
 

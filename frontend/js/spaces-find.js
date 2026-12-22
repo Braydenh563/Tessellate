@@ -555,121 +555,6 @@ initSpaceSwitcher();
   });
 }
 
-// --- capture templates, Settings pane (extends Wave B) ------------------------------
-//
-// Every template is editable, the built-ins included (INBOX 409, "templates
-// cant be edited"): the persona pane's shape, where editing a built-in saves
-// a copy under the same name into the same preference the person's own live
-// in (`templateCatalogue`, near the Capture form, is where that copy wins),
-// the row then says "Edited" and grows Reset, and Reset removes the copy.
-// The server's only refusal is two saved templates with one name
-// (routes_settings._validated_templates).
-
-// Which template (by name) the editor is currently editing, if any,
-// same tracking `editingSkillName` does, so Save updates in place on a
-// rename instead of leaving a duplicate behind.
-let editingTemplateName = null;
-
-// The saved list as stored: the person's own templates and the edited
-// built-ins together, which is what every PUT writes back.
-function customTemplates() {
-  return prefsCache?.custom_templates || [];
-}
-
-function startEditingTemplate(template) {
-  editingTemplateName = template.name;
-  const name = $("template-name");
-  name.value = template.name;
-  //: A built-in's edit keeps the built-in's name: the name is what makes the
-  //: saved copy an edit of it rather than a fifth template beside it, so the
-  //: field is shown but not for typing. A person who wants a "Journal" of a
-  //: different name adds their own.
-  name.readOnly = Boolean(template.builtin);
-  $("template-description").value = template.description || "";
-  $("template-body").value = template.content;
-  $("template-add").textContent = "Save changes";
-  $("template-cancel").classList.remove("hidden");
-  $("template-status").textContent = template.builtin
-    ? `Editing the built-in “${template.name}”…`
-    : `Editing “${template.name}”…`;
-  (template.builtin ? $("template-body") : name).focus();
-}
-
-function stopEditingTemplate() {
-  editingTemplateName = null;
-  for (const id of ["template-name", "template-description", "template-body"]) {
-    $(id).value = "";
-  }
-  $("template-name").readOnly = false;
-  $("template-add").textContent = "Add template";
-  $("template-cancel").classList.add("hidden");
-  $("template-status").textContent = "";
-}
-
-async function saveTemplateList(templates) {
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ custom_templates: templates }),
-  });
-  await loadTemplates();
-  renderTemplateSettings();
-}
-
-// One row in the Settings list, deliberately the same shape as `skillRow`
-// (same classes, same chip-then-blurb-then-actions layout) so the two panes
-// that manage a "named, user-editable list of markdown" read as one pattern
-// rather than two. `textContent` throughout: template bodies are untrusted
-// user text and are never rendered as HTML.
-function templateRow(template) {
-  const li = document.createElement("li");
-  const row = document.createElement("div");
-  row.className = "entry-meta skill-row";
-  row.appendChild(chip(template.name, "item-title"));
-  //: The persona row's two words: a shipped template that has been edited
-  //: says so, and the word is what tells the reader the Reset beside it
-  //: has something to restore.
-  if (template.builtin) {
-    row.appendChild(chip(template.overridden ? "Edited" : "Built-in", "item-label"));
-  }
-  const note = document.createElement("span");
-  note.className = "muted skill-blurb";
-  note.textContent = template.description || template.content;
-  row.appendChild(note);
-  const actions = document.createElement("span");
-  actions.className = "entry-actions";
-  actions.appendChild(
-    smallButton("Edit", "Edit this template", () => startEditingTemplate(template))
-  );
-  if (template.builtin && template.overridden) {
-    actions.appendChild(
-      smallButton("Reset", "Restore the original template", async () => {
-        if (editingTemplateName === template.name) stopEditingTemplate();
-        await saveTemplateList(customTemplates().filter((t) => t.name !== template.name));
-      })
-    );
-  }
-  if (!template.builtin) {
-    actions.appendChild(
-      smallButton("Delete", "Remove this template", async () => {
-        if (!(await confirmDialog(`Delete the “${template.name}” template?`))) return;
-        if (editingTemplateName === template.name) stopEditingTemplate();
-        await saveTemplateList(customTemplates().filter((t) => t.name !== template.name));
-      })
-    );
-  }
-  li.append(row, actions);
-  return li;
-}
-
-async function renderTemplateSettings() {
-  await loadTemplates();
-  const list = $("template-list");
-  list.replaceChildren();
-  const { builtin, custom } = await templateCatalogue();
-  for (const template of [...custom, ...builtin]) list.appendChild(templateRow(template));
-}
-
-
 // Upgrade every dropdown in the app, and keep upgrading the ones that
 // appear later. Last line of the file on purpose: by here every panel this
 // script builds up front exists, and the observer inside covers the rest.
@@ -683,6 +568,7 @@ onSurface("chat", () => $("chat-jump-latest")?.addEventListener("click", () => {
   if (!pane) return;
   pane.scrollTo({ top: pane.scrollHeight, behavior: reducedMotionWanted() ? "auto" : "smooth" });
   pane.dataset.stuck = "1";
+  keepAtBottom.lift?.(pane);
   syncChatJumpLatest();
 }));
 

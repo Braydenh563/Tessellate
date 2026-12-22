@@ -407,15 +407,8 @@
         const shownIn = (id) => packagesUi.bulkBundle || (body.bundles || []).find((each) => each.extras.includes(id))?.id;
         const mine = (bulk.items || []).filter((item) => bundle.extras.includes(item.id) && shownIn(item.id) === bundle.id);
         if (mine.length && (bulk.running || packagesUi.bulkSeen)) {
-          if (bulk.running) {
-            const bar = document.createElement("progress");
-            bar.className = "task-progress";
-            bar.max = mine.length;
-            bar.value = mine.filter((item) => item.outcome !== "queued" && item.outcome !== "running").length;
-            bar.setAttribute("aria-label", `${bundle.label}: ${bar.value} of ${mine.length} done`);
-            li.appendChild(bar);
-          }
-          li.appendChild(taskSteps(mine));
+          if (bulk.running) li.appendChild(taskTotalBar(mine, bundle.label, (body.extras || []).find((each) => each.installing)?.fraction));
+          li.appendChild(taskSteps(mine, { bars: false }));
         }
         return li;
       })
@@ -510,7 +503,7 @@
       busy.append(text, bar);
       actions.appendChild(busy);
     } else if (extra.queued) {
-      //: Waiting its turn in a bulk action: said beside the name, with no
+      //: Waiting its turn (a bulk action, or pressed during an install): said beside the name, with no
       //: button, since one would only be refused.
       title.appendChild(chip("ph:hourglass-medium Waiting", "item-label"));
     } else if (packagesHere(extra)) {
@@ -523,8 +516,7 @@
       title.appendChild(extra.no_build ? chip("ph:prohibit Not for this computer", "item-label extras-soon") : chip("ph:hourglass Not ready yet", "item-label extras-soon"));
     } else {
       const install = smallButton("ph:download-simple Install", `Install ${extra.label}`, () => packagesInstallOne(extra));
-      install.disabled = Boolean(body.running);
-      if (body.running) install.title = "Wait for the install in hand to finish.";
+      if (body.running) install.title = "Installs after the current one.";
       actions.appendChild(install);
     }
     head.appendChild(actions);

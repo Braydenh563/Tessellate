@@ -347,3 +347,13 @@ def test_a_deleted_branch_is_gone_from_later_moments(client):
     out = client.delete(f"/whiteboard/objects/{root}")
     assert out.status_code < 300, out.text
     assert _at(client, bid, _last_event(client))["objects"] == []
+
+
+def test_a_group_move_is_replayed_item_by_item(client):
+    """`items/save-many` is how a selection is moved: every later moment must hold all of them where they went."""
+    bid = _board(client)["id"]
+    made = [_text(client, bid, word) for word in ("Alpha", "Beta")]
+    bodies = [{"id": o["id"], "kind": "text", "data": {"content": w}, "board_id": bid, "x": 400, "y": 300, "width": 120, "height": 40} for o, w in zip(made, ("Alpha", "Beta"))]
+    out = client.put("/whiteboard/items/save-many", json={"objects": bodies})
+    assert out.status_code == 200, out.text
+    assert [o["x"] for o in _at(client, bid, _last_event(client))["objects"]] == [400, 400]

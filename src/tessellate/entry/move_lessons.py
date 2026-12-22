@@ -27,6 +27,13 @@ def taught(session: Session, entry: Entry, category: str) -> None:
         importlib.import_module("tessellate.ai.adapt_capture").learn_move(category)
 
 
+def untaught(gone: set[str]) -> None:
+    """The last note with each of these tags was deleted for good: the tag is forgotten, so its name does not stay
+    readable in the data folder (`adapt/capture.json`)."""
+    if gone:
+        importlib.import_module("tessellate.ai.adapt_capture").forget_deleted_tags(gone)
+
+
 def taught_by(session: Session, moved: list[dict], name_of) -> None:  # noqa: ANN001
     """`taught` for each row of an applied Tidy move, filed where it now is (`name_of` is the
     manager's, passed in: it imports this file)."""

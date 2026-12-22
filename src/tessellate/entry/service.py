@@ -540,19 +540,6 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
     return suggestions, reasons, proposal, held, why
 
 
-def by_hand_offer(session: Session, entry) -> tuple[str, str]:  # noqa: ANN001
-    """`(detail, change)` of Tidy's row for a note nothing filed, read from the note's own
-    status so the two never disagree: Tidy said "No clear match" where the card offered
-    Work, Hobbies and People (L-general-618). Only choices the note's words point to count;
-    which of them is right is the person's to say, so the row is never ticked."""
-    names, reasons, _proposal, _held, why = _offered_categories(session, entry, manager.category_name_for(session, entry))
-    names = [name for name in names if reasons.get(name) and reasons[name] != RECENT_WHY]
-    if not names:
-        return "No clear match in your other notes", "File it by hand"
-    offered = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
-    return why or reasons[names[0]], f"File it by hand: {offered}"
-
-
 def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
     """The one line behind a filing by words, or an empty string."""
     try:

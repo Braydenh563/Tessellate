@@ -232,9 +232,11 @@ personaOptions.pill = function chatVoicePill() {
   //: At a phone's width the pill sits in the options panel, so the gear says who is answering (L-chat-787).
   const gear = $("chat-dock-more-btn");
   if (gear) gear.title = `Chat options: answering as ${persona.value}`;
+  //: The menu is held here: open, it is moved out of the wrap, and a second press wrote its rows into the pill (the owner, 2026-12-22).
+  const menu = wrap.lastChild;
   wrap.addEventListener("click", () => {
-    wrap.querySelector(".menu-heading") || kebabMenu.rows(wrap.lastChild, items);
-    wrap.querySelector(".menu-heading").textContent = personaHeading();
+    if (!menu.firstChild) kebabMenu.rows(menu, items);
+    menu.querySelector(".menu-heading").textContent = personaHeading();
   }, true);
   slot.replaceChildren(wrap);
   if (hadFocus) opener.focus();

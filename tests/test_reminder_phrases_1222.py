@@ -107,8 +107,6 @@ ASKED = [
     ("pay card on the 5th and 20th", "two days"),
     ("pay card on the 5th and 20th of every month at 9am", "two days"),
     ("call mum on friday or saturday", "two days"),
-    ("take the pills tomorrow at 9 and again at 5", "two times"),
-    ("call mum tomorrow and pay rent on friday", "two days"),
     ("swim twice a week", "twice a week"),
     ("stretch every 2 hours", "every 2 hours"),
     ("stretch every hour", "every hour"),
@@ -123,6 +121,19 @@ def test_a_time_that_could_be_two_things_is_asked(typed, says):
     assert parsed["due_at"] is None and says in parsed["ask"]
     read = reading.read(typed, now=NOW, context={"surface": "reminder", "locale": "en-GB"})
     assert read.slots["due_at"] is None and read.band not in ("sure", "likely") and says in read.question
+
+
+@pytest.mark.parametrize(("typed", "says", "times"), [
+    ("take the pills tomorrow at 9 and again at 5", "two times", ("at 09:00", "at 17:00")),
+    ("call mum tomorrow and pay rent on friday", "two days", ("Call mum", "Pay rent")),
+])
+def test_two_reminders_in_one_line_are_asked_and_quick_add_names_both(typed, says, times):
+    """What to do with one reminder is asked; Quick add's field names the two it would make (finding 14)."""
+    parsed = reminder_parser.read_by_rule(typed, NOW)
+    assert parsed["due_at"] is None and says in parsed["ask"]
+    read = reading.read(typed, now=NOW, context={"surface": "reminder", "locale": "en-GB"})
+    assert read.slots["due_at"] is None and read.band not in ("sure", "likely")
+    assert read.question.startswith("That is two reminders") and all(words in read.question for words in times)
 
 
 @pytest.mark.parametrize(("typed", "repeat"), [

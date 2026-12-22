@@ -141,6 +141,12 @@ def _tables() -> None:
         _LEMMAS = frozenset({lemma for lemma, _p, _pp in _IRREGULAR} | _REGULAR)
 
 
+def is_verb(word: str) -> bool:
+    """Whether a word is the plain form of a doing the rules know ("move", "ask")."""
+    _tables()
+    return word in _LEMMAS
+
+
 #: Where an event's object stops: a time or place phrase, a clause break.
 _OBJECT_STOP = frozenset("on at in after before during since until for with by from because but and so then when while".split())
 _NEGATORS = frozenset("not no never didn't don't doesn't won't can't cannot isn't wasn't aren't weren't haven't hasn't hadn't nothing".split())

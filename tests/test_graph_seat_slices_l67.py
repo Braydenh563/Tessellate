@@ -31,7 +31,7 @@ const items = view.slice(0, 120).map((n, i) => { const r = 5; const y = n.y + r 
   return { id: n.id, rank: 2, force: i === 3, landmark: i < 10, cand: true, left: n.x - width / 2 - padX, right: n.x + width / 2 + padX, top: y - half, bottom: y + half, x: n.x, y, alts: gcLabelAlts(n, r, k, width, padX, half) }; });
 const discs = view.map((n) => ({ id: n.id, x: n.x, y: n.y, r: 5 }));
 const bounds = { left: -w / 2, right: w / 2, top: -h / 2, bottom: h / 2 };
-const place = (slice) => gcPlaceLabels(items, discs, (bx, limit) => gcBoxLineCount(grid, bx, limit), [], bounds, 12, gcLabelFar, slice);
+const place = (slice) => gcPlaceLabels(items, discs, (bx, limit) => gcBoxLineCount(grid, bx, limit), [], bounds, 12, slice);
 const whole = place(null);
 let calls = 0, out = null; const slice = { i: 0, cand: 0, plated: 0, pause: () => (slice.n = (slice.n || 0) + 1) % 3 === 0 };
 while (!out && calls < 1000) { out = place(slice); calls += 1; }

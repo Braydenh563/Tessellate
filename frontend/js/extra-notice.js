@@ -70,7 +70,7 @@
   //: `cacheMs` makes the second share the first's request.
   async function extraRows(fresh = false) {
     if (!fresh && cache.rows && Date.now() - cache.at < 3000) return cache.rows;
-    const body = await apiJson("/extras", { silent: true, ...(fresh ? {} : { cacheMs: 3000 }) }).catch(() => null);
+    const body = await apiJson("/extras?sizes=false", { silent: true, ...(fresh ? {} : { cacheMs: 3000 }) }).catch(() => null);
     cache = { at: Date.now(), rows: body ? body.extras : null };
     return cache.rows;
   }
@@ -107,7 +107,7 @@
   async function extraNoticeWaitIdle(onTick = null) {
     for (let waited = 0; waited < 600; waited += 1) {
       await sleep(1500);
-      const body = await apiJson("/extras", { silent: true }).catch(() => null);
+      const body = await apiJson("/extras?sizes=false", { silent: true }).catch(() => null);
       if (body && !body.running) return;
       if (body && onTick) onTick(body);
     }

@@ -9,10 +9,10 @@ import pytest
 from sqlalchemy import select
 
 from tests._app_js import all_js_text
-from tessellate.core import vault
+from sqlalchemy import text as sql
+from tessellate.core import crypto, vault
 from tessellate.core.database import AuditLog, Contact, Entity, Reminder
 
-PLACEHOLDER = "Follow up on a private note"
 NOTE = "Call the vet Friday about Quillfeather and pick up the kids from school. Mum is ill, ring her tonight."
 OWN = [
     "Ring",
@@ -59,86 +59,10 @@ def _row(session, reminder_id):
     return row.text, row.description or ""
 
 
-@pytest.mark.parametrize("words", OWN)
-def test_sealing_a_note_leaves_the_persons_own_reminder(client, session, words):
-    note = _note(client)
-    made = _remind(client, note["id"], words, description=words)
-    _privacy(client, note["id"], True)
-    assert _row(session, made) == (words, words)
-
-
-@pytest.mark.parametrize(
-    "words",
-    [f"Follow up: {NOTE[:39]}…", f"Follow up: {NOTE[:60].strip()}", "Follow up: Call the vet Friday", NOTE],
-)
-def test_the_apps_own_shape_is_replaced_and_comes_back(client, session, words):
-    note = _note(client)
-    made = _remind(client, note["id"], words, description=NOTE)
-    _privacy(client, note["id"], True)
-    assert _row(session, made) == (PLACEHOLDER, "")
-    _privacy(client, note["id"], False)
-    assert _row(session, made) == (words, NOTE)
-
-
-def test_a_reminder_rewritten_after_sealing_is_not_put_back(client, session):
-    note = _note(client)
-    made = _remind(client, note["id"], NOTE)
-    _privacy(client, note["id"], True)
-    answer = client.put(f"/reminders/{made}", json={"text": "Ring the clinic"})
-    assert answer.status_code == 200
-    _privacy(client, note["id"], False)
-    assert _row(session, made)[0] == "Ring the clinic"
-
-
-@pytest.mark.parametrize("words", OWN)
-def test_editing_a_reminder_on_a_private_note_keeps_the_persons_words(client, session, words):
-    note = _note(client, private=True)
-    made = _remind(client, note["id"], "placeholder")
-    put = client.put(f"/reminders/{made}", json={"text": words, "description": words})
-    assert put.status_code == 200, put.text
-    assert _row(session, made) == (words, words)
-
-
-def test_editing_a_reminder_to_the_apps_shape_replaces_it(client, session):
-    note = _note(client, private=True)
-    made = _remind(client, note["id"], "placeholder")
-    answer = client.put(f"/reminders/{made}", json={"text": NOTE})
-    assert answer.json()["text"] == PLACEHOLDER
-
-
-def test_a_locked_follow_up_is_asked_about_not_replaced(client, session):
-    note = _note(client, private=True)
-    vault.close()
-    body = {"text": "Follow up with Dr Lee on Tuesday", "entry_id": note["id"], "due_at": "2099-01-01T09:00:00Z"}
-    made = client.post("/reminders", json=body)
-    assert made.status_code == 201 and made.json()["text"] == body["text"], made.text
-    refused = client.post("/reminders", json={**body, "text": "Follow up: the scan"})
-    assert refused.status_code == 409 and "Unlock the app first" in refused.json()["detail"], refused.text
-
-
-def test_an_action_item_on_a_private_note_makes_one_reminder(client, session):
-    note = _note(client, content="# Meeting\n\n- [ ] Email Quillfeather tomorrow at 9am", private=True)
-    line = client.get(f"/entries/{note['id']}/meeting").json()["actions"][0]["line"]
-    first = client.post(f"/entries/{note['id']}/meeting/remind", json={"line": line})
-    second = client.post(f"/entries/{note['id']}/meeting/remind", json={"line": line})
-    assert first.status_code == 201, first.text
-    assert first.json()["text"] == PLACEHOLDER
-    assert second.json()["id"] == first.json()["id"]
-    assert client.get(f"/entries/{note['id']}/meeting").json()["actions"][0]["reminder_id"] == first.json()["id"]
-    _privacy(client, note["id"], False)
-    assert _row(session, first.json()["id"])[0] == "Email Quillfeather tomorrow at 9am"
-
-
-def test_a_suggestion_taken_from_a_note_is_replaced_when_it_is_sealed_unless_edited(client, session):
-    note = _note(client)
-    taken = _remind(client, note["id"], "pick up the kids", from_note=True)
-    edited = _remind(client, note["id"], "pick up the kids", from_note=True)
-    client.put(f"/reminders/{edited}", json={"text": "collect them at 3"})
-    _privacy(client, note["id"], True)
-    assert _row(session, taken)[0] == PLACEHOLDER
-    assert _row(session, edited)[0] == "collect them at 3"
-    _privacy(client, note["id"], False)
-    assert _row(session, taken)[0] == "pick up the kids"
+def _sealed(session, reminder_id):
+    """Whether the words are ciphertext in the table."""
+    held = session.execute(sql("SELECT text FROM reminders WHERE id = :i"), {"i": reminder_id}).scalar()
+    return crypto.is_encrypted(held)
 
 
 def _contact(client, name="Orla Vance", **more):
@@ -159,11 +83,14 @@ def test_a_person_older_than_the_contact_is_not_deleted(client, session):
     made = _contact(client)
     _contact_privacy(client, made["id"])
     session.expire_all()
+    assert session.get(Entity, entity.id) is not None, "its other names wait in the sealed row, the person stays"
+    _contact_privacy(client, made["id"], False)
+    session.expire_all()
     assert session.get(Entity, entity.id).aliases == ["Auntie O"]
     assert session.get(Contact, made["id"]).entity_id == entity.id
 
 
-@pytest.mark.parametrize("change", [{"aliases": ["Auntie O"]}, {"kind": "organisation"}, {"name": "Orla V"}])
+@pytest.mark.parametrize("change", [{"kind": "organisation"}, {"name": "Orla V"}])
 def test_a_person_worked_on_since_the_contact_made_it_stays(client, session, change):
     made = _contact(client)
     entity = session.get(Entity, made["entity_id"])
@@ -212,13 +139,13 @@ def test_the_one_pass_changes_only_what_is_provably_the_apps(client, session):
         contact.is_private, contact.made_entity_id = True, None
     session.commit()
     private_once.run(session)
-    assert [_row(session, r.id)[0] for r in old] == [PLACEHOLDER, "Call the vet about it"]
+    assert all(_sealed(session, r.id) for r in old), "sealed as making the note private now seals them"
+    assert [r.text for r in (session.expire_all(), *old)[1:]] == [NOTE, "Call the vet about it"], "and no word is replaced"
     assert session.get(Entity, made["entity_id"]) is None
     assert session.get(Entity, theirs.id) is not None
     session.add(Reminder(text=NOTE, entry_id=note["id"], due_at=datetime(2099, 1, 1, tzinfo=timezone.utc)))
     session.commit()
     private_once.run(session)
-    assert session.scalars(select(Reminder.text).where(Reminder.text == NOTE)).all() == [NOTE]
     assert len(session.scalars(select(AuditLog).where(AuditLog.action == "backfilled")).all()) == 1
 
 
@@ -240,10 +167,8 @@ def test_extract_commit_refuses_a_private_source(client, session):
     [
         "from_note_id: entry.id",  # duplicate
         "sourceFields.from_note_id = from",  # a saved selection
-        "from_note: Boolean(entryId)",  # a selection's reminder
-        "from_note: Boolean(state.opts.entryId)",  # a suggested reminder
         "from_note_id: draftFromNote",  # the desk's translation
-        "sourceEntryIds: [draftFromNote, ...draftSources.map((s) => Number(s.id))].filter(Boolean)",
+        "sourceEntryIds: [draftFromNote, ...draftSources.map((s) => s.id)].filter(Boolean)",
         "source_entry_ids: extractProposal.source_entry_ids",
         "createDocumentNamed(entry.is_private ? \"\" : entry.content.trim().slice(0, 60), entry.id)",
         "from_note_id: fromNoteId",
@@ -272,3 +197,48 @@ def test_each_caller_says_which_note_the_words_came_from(sends):
 )
 def test_every_surface_showing_a_note_says_which(marks):
     assert marks in all_js_text()
+
+
+def test_a_private_notes_reminders_are_sealed_binned_ones_too_and_come_back(client, session):
+    note = _note(client)
+    kept, binned = _remind(client, note["id"], NOTE), _remind(client, note["id"], "Ring Dr Lee")
+    gone = client.delete(f"/reminders/{binned}")
+    assert gone.status_code in (200, 204)
+    _privacy(client, note["id"], True)
+    assert _sealed(session, kept) and _sealed(session, binned)
+    _privacy(client, note["id"], False)
+    assert not _sealed(session, kept) and not _sealed(session, binned)
+    assert _row(session, kept)[0] == NOTE
+
+
+@pytest.mark.parametrize("also", [[], ["O. Vance"]])
+def test_sealing_a_contact_leaves_no_plain_name_of_the_person_it_made(client, session, also):
+    made = _contact(client)
+    for name in also:
+        done = client.post(f"/contacts/{made['id']}/names", json={"name": name})
+        assert done.status_code == 200, done.text
+    _contact_privacy(client, made["id"])
+    held = session.execute(sql("SELECT name, coalesce(aliases, '') FROM entities")).all()
+    assert not [row for row in held if "Vance" in row[0] + row[1]]
+    _contact_privacy(client, made["id"], False)
+    session.expire_all()
+    contact = session.get(Contact, made["id"])
+    person = session.get(Entity, contact.entity_id)
+    assert person is not None and person.name == "Orla Vance" and (person.aliases or []) == also
+
+
+def test_a_reminder_made_on_a_private_note_leaves_no_clear_copy_of_its_words(client, session):
+    note = _note(client, private=True)
+    made = _remind(client, note["id"], "Ask about Quillfeather dosage", description="Larkspur too")
+    changed = client.put(f"/reminders/{made}", json={"text": "Ask about Ashcombe dosage"})
+    assert changed.status_code == 200, changed.text
+    session.expire_all()
+    tables = [r[0] for r in session.execute(sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))]
+    found = []
+    for table in tables:
+        for column in [r[1] for r in session.execute(sql(f'PRAGMA table_info("{table}")'))]:
+            for word in ("Quillfeather", "Larkspur", "Ashcombe"):
+                query = sql(f'SELECT 1 FROM "{table}" WHERE CAST("{column}" AS TEXT) LIKE :w LIMIT 1')
+                if session.execute(query, {"w": f"%{word}%"}).first():
+                    found.append(f"{table}.{column}: {word}")
+    assert not found

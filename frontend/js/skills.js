@@ -17,8 +17,8 @@ async function loadSkills() {
 
 
 
-//: Stand-in: the skill form's fill, reset, tool pickers and verify row live in the lazy skill-editor.js.
-//: `step` is start, stop, tools, verify or sync; the form is only drawn once Settings, Skills is open.
+//: Stand-in for the lazy skill-editor.js: `step` is edit (a skill, in its own row), add (the Add form's button) or blank (that form, emptied).
+//: Settings, Skills is open by then.
 function skillEditor(step, arg) {
   return lazyScript("/js/skill-editor.js").then(() => skillEditor[step](arg));
 }
@@ -307,6 +307,7 @@ function buildSkillsPanel(box, label, select, run, trigger) {
   }, { signal });
   // Running one is the end of the interaction, so the menu gets out of the way.
   run.addEventListener("click", () => close(true));
+  run.addEventListener("click", () => chatDockMoreSheetClose?.()); // a phone's sheet lay over the run
 
   // The trigger says which skill is armed, so the dock still answers "what is
   // this about to do?" without being opened.
@@ -434,8 +435,8 @@ async function saveSkillList(skills) {
 //: Library's cards and `skillsCache` as they were, for the next save to write back.
 saveSkillList.shown = async () => {
   await loadSkills();
-  renderSkillSettings();
   loadChatSkills();
+  await renderSkillSettings();
   if ($("skills-dashboard-list")?.checkVisibility?.()) window.renderSkillsDashboard?.();
 };
 
@@ -490,6 +491,50 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
     }
     if (!error?.isLockout && error?.detail !== "Unlock first.") toast(error.message || voiceLine("failed", "download that"), true);
   }
+}
+
+//: A backup made before a note was sealed still has its text readable: say how many are kept and offer
+//: a fresh one in their place (`backupNow(names)`; the server takes it before it deletes). `since`: the note's
+//: `created_at`, so copies made before the note existed are left out.
+async function offerFreshBackup(since = "") {
+  try {
+    const at = (stamp) => Date.parse(/Z|[+-]\d\d:\d\d$/.test(stamp) ? stamp : `${stamp}Z`);
+    const held = (await apiJson("/backups?elsewhere=true", { silent: true })).filter((copy) => !since || at(copy.created_at) >= at(since));
+    if (!held.length) return;
+    const ask = `Replace older backups?\n\nKept backups made before this, with the text still readable in them: ${held.length}. A fresh backup is made first, then those are deleted, with the only copy of any note deleted since.`;
+    if (!(await confirmDialog(ask, { confirmLabel: "Replace backups" }))) return;
+    const done = await backupNow(held.map((copy) => copy.name));
+    if (done.kept_elsewhere) toast(done.kept_elsewhere, "info");
+    else toast("Older backups replaced by a fresh one.");
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+//: **A private note goes out readable**, so the person says first how many and may leave them out (audit
+//: 2026-12-22). Resolves null for cancel, else whether to leave them out. `ids` narrows it to those notes.
+async function askPrivateExport(ids = [], kind = "markdown", space = "") {
+  const { count } = await apiJson(`/export/private?${new URLSearchParams({ kind, ...(space && { space }), ...(ids.length && { ids: ids.join(",") }) })}`);
+  if (!count) return { leave: false };
+  const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
+    confirmLabel: "Export",
+    danger: false,
+    checkbox: { label: "Leave private notes out" },
+  });
+  if (!answer?.ok) return null;
+  //: Locked, the file would hold the placeholder instead of the text.
+  if (!answer.checked && !(await ensureVaultOpen())) return null;
+  return { leave: Boolean(answer.checked) };
+}
+
+//: Downloads need the auth header, so not a plain `<a href>`.
+async function downloadExport(kind, ids = []) {
+  const asked = await askPrivateExport(ids, kind);
+  if (!asked) return;
+  const query = new URLSearchParams(ids.length ? { ids: ids.join(",") } : {});
+  if (asked.leave) query.set("leave_private", "true");
+  const name = kind === "folder" ? "tessellate-notebook.zip" : `tessellate-export.${kind === "markdown" ? "zip" : kind}`;
+  await downloadFromApi(`/export/${kind}?${query}`, name);
 }
 
 //: The browser's own download of a Blob: the one copy of the hidden-anchor

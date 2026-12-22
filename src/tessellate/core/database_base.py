@@ -284,13 +284,6 @@ class SealedTitle(SealedText):
     cache_ok = True
 
 
-class KeptWords:
-    """A reminder's words before a note turned private replaced them, sealed, so making it readable puts them back
-    (`repo/reminders_private`); or the mark of words the app copied from a readable note."""
-
-    kept_words: Mapped[str | None] = mapped_column(SealedText(), default=None)
-
-
 class EventFields:
     """A reminder that is an event (TIMELINE_PLAN 12 rows 7 and 8): `kind` is "reminder" or "event", an event
     runs from `due_at` to `end_at`. Decision 27 holds: no events table. Its place and people are the

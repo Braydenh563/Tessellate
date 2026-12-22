@@ -168,10 +168,11 @@
     let r = 0;
     for (const el of document.querySelectorAll(".panel-movable-on")) {
       const st = PANEL_STATE.get(el);
-      const side = st && panelShown(el) ? panelPushSide(el, st.dock) : "";
-      if (!side || !panelPushOn()) continue;
+      //: The dock first: it is a stored word, and a layout is only owed for a panel docked to a side.
+      if (st?.dock !== "left" && st?.dock !== "right") continue;
+      if (!panelShown(el) || !panelPushSide(el, st.dock) || !panelPushOn()) continue;
       const b = el.getBoundingClientRect();
-      if (side === "left") l = Math.max(l, Math.round(b.right));
+      if (st.dock === "left") l = Math.max(l, Math.round(b.right));
       else r = Math.max(r, Math.round(vw - b.left));
     }
     if (vw - l - r < PANEL_PUSH_MIN) l = r = 0;

@@ -353,4 +353,9 @@ WRITTEN_SHAPES = {
     "email": lazy_compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[A-Za-z]"),
     "phone": lazy_compile(r"(?<![\w.,/-])(?!\d{4}-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}(?![\w/])"),
     "formula": lazy_compile(r"[A-Za-z)]\s?=\s?[\w(√π-]"),
+    "distance": lazy_compile(r"\d\s?(?:k|kms?|mi|miles?|kilomet(?:re|er)s?|met(?:re|er)s?|m|cm|mm|ft|feet|foot|inch(?:es)?|yards?)\b", re.I),
+    "angle": lazy_compile(r"\d\s?(?:°(?!\s?[CF])|degrees?\b)", re.I),
+    "weight": lazy_compile(r"\d\s?(?:kgs?|kilos?|g|grams?|lbs?|pounds?|stone|oz|ounces?|tonnes?)\b", re.I),
+    #: A colour by its own word, or a paint's or yarn's name after the label ("Paint for the hall: Skimming Stone").
+    "colour": lazy_compile(r":\s+[A-Z][a-z]+|\b(?:is|in)\s+[A-Z][a-z]+|\b(?:red|orange|yellow|green|blue|purple|pink|brown|black|white|gr[ae]y|navy|teal|cream|beige|sage)\b"),
 }

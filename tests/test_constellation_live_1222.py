@@ -36,7 +36,7 @@ const node = (tag) => {
     remove() { const gone = (x) => { all.splice(all.indexOf(x), all.includes(x) ? 1 : 0); x.children?.forEach(gone); }; gone(el); },
     append: (...kids) => { for (const kid of kids) { if (kid && typeof kid === "object") kid.parentElement = el; el.children.push(kid); } },
     appendChild: (kid) => el.append(kid), replaceChildren: (...kids) => { el.children = []; el.append(...kids); },
-    addEventListener: (type, f) => { (on[type] ||= []).push(f); }, removeEventListener() {}, fire: (type) => (on[type] || []).forEach((f) => f({})),
+    addEventListener: (type, f) => { (on[type] ||= []).push(f); }, removeEventListener() {}, fire: (type, event = {}) => (on[type] || []).forEach((f) => f(event)),
     closest: (s) => (s === ".dash-filling" && filling ? el : null), querySelector: (s) => el.querySelectorAll(s)[0] || null,
     querySelectorAll: (s) => { const names = [...s.matchAll(/\\.([\\w-]+)/g)].map((m) => m[1]); return all.filter((x) => String(x.className || "").split(" ").some((c) => names.includes(c))); } };
   all.push(el);
@@ -49,7 +49,7 @@ Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () 
   categoryDotColour: () => "#884422", observeSize: Object.assign(() => {}, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
   smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }) });
 let sky = [{ id: 1, category: "Work", title: "a", length: 40, created_at: "2026-12-01" }, { id: 2, category: "Work", title: "b", length: 90, created_at: "2026-12-01" }, { id: 3, category: "Home", title: "c", length: 60, created_at: "2026-12-01" }];
-const fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });
+let fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });
 const apiJson = async () => { if (!sky) throw new Error("refused"); return sky; };
 Object.assign(globalThis, { fetchDashStats, apiJson });
 //: `ms` of frames at sixty a second.

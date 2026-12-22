@@ -16,6 +16,8 @@ const W = +(process.env.W || 1440);
   await page.evaluate(() => switchTab('reminders')); await page.waitForTimeout(1200);
   //: On a phone the form is folded behind New reminder.
   if (W < 820) { await page.click('#reminders-new'); await page.waitForTimeout(600); }
+  //: The fields are under More options.
+  await page.evaluate(() => { const d = document.getElementById('reminder-more'); if (d) d.open = true; }); await page.waitForTimeout(600);
   const fails = [];
   const ok = (cond, msg) => { if (!cond) fails.push(msg); };
   const state = () => page.evaluate(() => {

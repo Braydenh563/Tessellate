@@ -24,7 +24,7 @@ def test_the_persona_pill_does_not_build_the_chat_page_to_find_its_slot():
 def test_the_persona_pill_builds_its_rows_on_the_first_press():
     pill = PANEL[PANEL.index("personaOptions.pill = function chatVoicePill"):]
     assert 'kebabMenu([], "Persona and answer length")' in pill
-    assert "kebabMenu.rows(wrap.lastChild, items)" in pill
+    assert "kebabMenu.rows(menu, items)" in pill
 
 
 def test_unlock_does_not_build_the_notes_page_to_look_for_a_held_draft():

@@ -15,11 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _counts() -> dict[str, int]:
+def _module():
     spec = importlib.util.spec_from_file_location("codemap_1031", ROOT / "scripts" / "codemap.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.script_counts(ROOT)
+    return module
+
+
+def _counts() -> dict[str, int]:
+    return _module().script_counts(ROOT)
 
 
 def _read(name: str) -> str:
@@ -28,7 +32,7 @@ def _read(name: str) -> str:
 
 def test_the_map_carries_the_numbers():
     counts = _counts()
-    line = next(row for row in _read("docs/CODEMAP.md").splitlines() if row.startswith("Counts:"))
+    line = next(row for row in _module().build(ROOT, "2026-12-22").splitlines() if row.startswith("Counts:"))
     for label, value in counts.items():
         assert f"{label} {value}" in line, (label, value)
 

@@ -2,7 +2,8 @@
 
 "That is the only note you have on it so far." sat over a footer that read
 "Sources: 5 notes · 1 document". The line is said only when the answer read
-one note; with several read it says one of those read mentions it. Fixed day.
+one note; with several read nothing is said, because a count of the notes read
+after a right answer read as a doubt of it (audit 1222). Fixed day.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ ONLY = ("only note", "just the one note")
 def test_several_notes_read_never_say_only_note(question):
     said = composer_digest.answer(question, [LIGHTHOUSE, *OTHERS], today=TODAY)["text"]
     assert "only note" not in said and "so far" not in said, said
-    assert "Of the notes I read" in said, said
+    assert "10am" in said and "Of the notes I read" not in said, said
 
 
 @pytest.mark.parametrize("question", ["what about the lighthouse", "tell me about the lighthouse"])

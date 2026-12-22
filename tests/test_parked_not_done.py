@@ -4,9 +4,11 @@ Allow card and saved; the note still existed."""
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
-from tessellate.ai import act_registry, agent
+from tessellate.ai import act_registry, agent, turn_claims
 from tessellate.ai.agent_policy import unsupported_claims, waiting_claims
 from tests.test_agent_recovery import _FakeModels, _Session
 
@@ -48,8 +50,33 @@ def test_the_answer_says_it_is_waiting_while_the_card_is_pending(monkeypatch, ap
     assert not any("Heads up" in str(e.get("delta", "")) for e in events)
 
 
+@pytest.mark.parametrize("said", ["Done. I have changed it.", "All set, the note now says x.", "I moved it to the bin for you.", "Your note has been amalgamated.", "Deleted the pancakes note."])
+def test_no_wording_of_done_stands_alone_above_a_waiting_card(monkeypatch, app_state, said):
+    """The check knew a list of verbs; "changed", "moved" and "all set" were not on it."""
+    events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], said)
+    final = [e for e in events if e.get("type") == "answer_final"][-1]["text"]
+    assert final.startswith("Waiting for you to allow: Move “Pancakes” to the recycle bin.")
+    assert "amalgamated" in said or final.endswith("recycle bin.")
+
+
+def test_what_was_answered_beside_the_waiting_card_is_kept(monkeypatch, app_state):
+    events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], "Pancakes need:\n1. 200 ml of milk.\n2. Two eggs. I have moved the note to the bin.")
+    assert [e for e in events if e.get("type") == "answer_final"][-1]["text"].endswith("recycle bin.\n\nPancakes need:\n1. 200 ml of milk.\n2. Two eggs.")
+
+
 def test_a_parked_tool_is_not_listed_as_written(monkeypatch, app_state):
     events = _turn(monkeypatch, [{"name": "delete_note", "arguments": {"note_id": 4}}], "It is waiting for you.")
     assert not [e for e in events if e.get("type") == "answer_final"]
     for event in events:
         assert "delete_note" not in (event.get("wrote") or [])
+
+
+@pytest.mark.parametrize("said, kept", [
+    ("Those are done.", ""), ("All done.", ""), ("Both have been made.", ""),
+    ("I linked it to the soup note.", "I linked it to the soup note."), ("They are both in Recipes.", "They are both in Recipes."),
+])
+def test_all_of_it_is_not_done_when_part_of_it_waits(said, kept):
+    """A link ran and the delete waited: "Those are done." stood under the card (fake transport, 2026-12-22)."""
+    state = SimpleNamespace(prose=[], parked={"delete_note": 1}, ran_writes={"link_notes"}, waiting_labels=["Move “Pancakes” to the recycle bin"])
+    line = "Waiting for you to allow: Move “Pancakes” to the recycle bin."
+    assert turn_claims.waiting_answer(state, said) == ("" if kept else line)

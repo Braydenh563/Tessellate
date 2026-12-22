@@ -298,7 +298,7 @@ def test_a_deep_link_paints_through_its_target_until_the_card_exists():
     assert "(await renderEntries()) === false" in flash, "flashEntry draws without waiting for the card file"
     assert re.search(r"finally \{\s*noteEngine\.jumpId = null;", flash), "jumpId is cleared before the late draw"
     # The lookup is `noteRowFor` since rows fold into runs (L-world-class-873).
-    assert flash.index("await renderEntries()") < flash.index("noteRowFor(id)")
+    assert flash.index("await renderEntries()") < flash.index("whenRowStill(id")
     notes = frontend_text("notes-list.js")
     render = notes[notes.index("function renderEntries(") :].split("\n  const list =", 1)[0]
     assert "return renderEntries.waiting;" in render and "lazyLoadFailed(" in render and "return false;" in render

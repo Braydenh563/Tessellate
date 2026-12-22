@@ -362,7 +362,7 @@ def _terms(ctx: Ctx, topic: str, *, more: bool = False) -> Reply | None:
 _OPEN = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?P<verb>open|show me|show|go to|take me to|pull up|bring up|jump to|find and open)\s+(?:my |the |all my |all the )?(?P<t>.+?)\W*$", re.I)
 #: "the Sara note", "my Dentist note": a note said by its title and nothing more.
 _BARE_NOTE = lazy_compile(r"^(?:the|my)\s+(?P<t>[\w'’ -]{1,60}?)\s+note\W*$", re.I)
-_OPEN_NOT = lazy_compile(r"^(?:a new|new|a|an|settings?|chat|the chat|help|guide|the guide|tab|statistics|calendar|timeline|graph|reminders?|tasks?|whiteboard|board|map|the app|search|library|inbox|today)\b", re.I)
+_OPEN_NOT = lazy_compile(r"^(?:a new|new|a|an|settings?|chat|the chat|help|guide|the guide|tab|statistics|calendar|timeline|graph|reminders?|tasks?|whiteboard|board|map|the app|search|library|inbox|today)\b|(?:recycle |rubbish )?(?:bin|trash)$|(?:the )?archive$|appearance$|(?:keyboard )?shortcuts$|[\w ]+ settings$", re.I)
 
 
 #: "Show notes from October": the notes of a time, not a note called that

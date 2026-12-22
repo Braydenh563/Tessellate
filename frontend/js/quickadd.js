@@ -197,7 +197,7 @@
     qaFields.set(field, state);
     //: The question was about the words before (audit b2): new words, or their next Enter, ask their own.
     field.addEventListener("input", () => { if (state.text !== field.value) { state.answered = false; qaSetAsk(state, ""); } qaSchedule(state); });
-    if (field.value.trim()) qaSchedule(state);
+    if (field.value.trim()) qaSchedule(state); else if (opts.always) qaDraw(Object.assign(state, { reading: { spans: [], slots: {} } })); //: the offers stand by an empty field.
     return state;
   }
 
@@ -217,7 +217,7 @@
   async function qaRead(state) {
     const text = state.field.value;
     const seq = ++state.seq;
-    const reading = text.trim() ? await qaFetch(text, state.surface) : null;
+    const reading = (text.trim() ? await qaFetch(text, state.surface) : null) || (state.opts.always ? { spans: [], slots: {} } : null);
     //: A reply that came back after the next key is dropped: only the newest
     //: words decide the chips.
     if (seq !== state.seq) return state.reading;
@@ -287,7 +287,7 @@
     }
     quickAddAttach.edit?.draw(state, spans, qaDraw, qaSlotsOf);
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
-    row.classList.toggle("hidden", !spans.length && ask.classList.contains("hidden"));
+    row.classList.toggle("hidden", !spans.length && !state.opts.always && ask.classList.contains("hidden"));
     state.opts.onSlots?.(qaSlotsOf(state));
   }
 
@@ -298,6 +298,8 @@
     state.row.classList.toggle("hidden", !words && !state.row.querySelector(".qa-chip"));
   }
 
+  //: Whether the words have a clock: a chip says it, or a span of two hours does ("from 3pm to 5pm").
+  const qaClocked = (state, slots) => !!(slots.time || slots.seconds) || state.reading.spans.some((span) => span.kind === "range" && /\d:\d/.test(JSON.stringify(span.value)));
   //: The values the chips say, for a save. `null` when there is no reading
   //: (the caller then does what it did before quick add existed).
   function qaSlotsOf(state) {
@@ -329,7 +331,7 @@
     //: no chip is pressed off, since an off chip's words are words again.
     const own = state.reading.slots || {};
     const allOn = !qaSpans(state).some((span) => !qaIsOn(state, span));
-    if (allOn && own.due_at && qaIntent(state.reading, "remind") && (slots.time || slots.seconds)) {
+    if (allOn && own.due_at && qaIntent(state.reading, "remind") && qaClocked(state, slots)) {
       const dt = qaDateTime(own.due_at);
       slots.date = dt.date;
       slots.time = dt.time;
@@ -338,11 +340,7 @@
     if (allOn && typeof own.recurring === "string" && qaRecurring(own.recurring)) slots.recurring = qaRecurring(own.recurring);
     quickAddAttach.edit?.apply(state, slots);
     if (slots.date && !slots.range && state.surface === "timeline") slots.range = { start: slots.date, end: slots.date };
-    //: The words with the read spans taken out, end first so the offsets
-    //: stay true; the reading's own title when it gives one.
-    //: A joining word left hanging where a span was cut ("pay rent on the",
-    //: "dentist at") goes with it; the span is the reading's, the joint is
-    //: only tidied.
+    //: The words less the read spans (end first, offsets stay true) and any joining word left hanging ("pay rent on the"), or the reading's own title.
     //: Overlapping spans ("every friday" and "friday at 4pm") are cut as one.
     const runs = [];
     for (const span of cut.filter((x) => x.start >= 0).sort((x, y) => x.start - y.start)) {
@@ -372,7 +370,7 @@
   function qaMissing(state) {
     const slots = qaSlotsOf(state);
     if (!slots || state.surface !== "reminder") return "";
-    if (slots.ask) return slots.ask;
+    if (slots.ask) return !slots.both || !state.pair ? slots.ask : state.answered ? "" : slots.both;
     //: Unsure (two readings of the same words): asked once, then Enter takes the chips as shown.
     if (slots.due) return state.reading.band === "unsure" && state.reading.question && !state.answered && state.reading.slots?.due_at !== null ? state.reading.question : "";
     if (state.reading.question && !slots.date && !slots.time) return state.reading.question;
@@ -394,14 +392,15 @@
   }
 
   //: Asks the surface's one question when a slot is missing; answers whether
-  //: it asked, so the save stops there and nothing is guessed.
-  function quickAddAsk(field) {
+  //: it asked, so the save stops there and nothing is guessed. `pair`: its next Add saves two reminders said in one line.
+  function quickAddAsk(field, pair = false) {
     const state = qaFields.get(field);
     if (!state?.reading) return false;
+    state.pair = pair;
     const question = qaMissing(state);
     if (!question) return false;
     qaSetAsk(state, question);
-    if (state.reading.band === "unsure" && qaSlotsOf(state).due) state.answered = true;
+    if ((pair && qaSlotsOf(state).both) || (state.reading.band === "unsure" && qaSlotsOf(state).due)) state.answered = true;
     return true;
   }
 
@@ -449,9 +448,8 @@
 
   // --- The surfaces ----------------------------------------------------------
 
-  //: The reminders box (moved from shell-reminders.js with quick add): what
-  //: the chips say is saved through `POST /reminders`; with no reading, the
-  //: old door (`/reminders/parse`: rules, then the model) as before.
+  //: The reminders box: what the chips say is saved through `POST /reminders`; two reminders in one line, or no
+  //: reading, through `/reminders/parse` (rules, then the model).
   async function magicAddReminder() {
     const input = $("reminder-magic");
     const status = $("reminder-magic-status");
@@ -465,7 +463,7 @@
     status.classList.remove("error");
     quickAddAttach(input, "reminder", { after: input });
     const slots = qaResume(input, await quickAddSlots(input), text);
-    if (slots && !slots.joined && quickAddAsk(input)) {
+    if (slots && !slots.joined && quickAddAsk(input, true)) {
       qaHold(input, slots, text);
       //: The question is said once, in the chips' own status line (W28).
       status.textContent = "";
@@ -473,21 +471,17 @@
     }
     setLabel(status, "ph:spin Adding…");
     try {
-      const reminder = slots
+      const reminder = slots && !slots.both
         ? await apiJson("/reminders", {
             method: "POST",
             body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
           })
-        : await apiJson("/reminders/parse", {
-            method: "POST",
-            //: Our clock, so "tomorrow evening" is this person's evening.
-            body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset() }),
-          });
+        : await reminderMadeUndo.make(text, null, true);
       input.value = "";
       quickAddClear(input);
       reminderFormClear(); // the form's own error is about words no longer there (L-ui-modernisation-447)
       reminderMadeUndo(reminder);
-      status.textContent = `Added “${reminder.text}”: ${relativeWhen(reminder.due_at)}. Edit it below if needed.`;
+      status.textContent = `Added ${reminderMadeUndo.says(reminder)}. Edit ${reminder.also ? "them" : "it"} below if needed.`;
       if (reminder.duplicate) toast(`You already had “${reminder.text}” at that time, so there are now two.`, "info");
       askNotificationPermission();
       loadReminders();
@@ -540,7 +534,8 @@
     let due = $("reminder-due").value;
     let recurring = $("reminder-recurring").value;
     const slots = text ? await quickAddSlots(box).catch(() => null) : null;
-    if (quickAddAttach.edit?.formAsks(slots) && quickAddAsk(box)) return box.focus();
+    if (quickAddAttach.edit?.formAsks(slots) && quickAddAsk(box, true)) return box.focus();
+    if (slots?.both && !$("reminder-compose").dataset.dueByHand) return quickAddAttach.edit.addBoth(text, reminderComposeDone, reminderFormError);
     if (slots?.title && !slots.ask && (slots.due || slots.date || slots.recurring)) {
       text = slots.title;
       due = slots.due ? toLocalInputValue(slots.due.toISOString()) : slots.date ? `${slots.date}T${due.slice(11)}` : due;
@@ -553,8 +548,13 @@
     } catch (error) {
       return reminderFormError(error.message, "reminder-date");
     }
-    box.value = "";
-    quickAddClear(box);
+    reminderComposeDone();
+  }
+
+  //: The form as it opens, once what it held is saved.
+  function reminderComposeDone() {
+    $("reminder-text").value = "";
+    quickAddClear($("reminder-text"));
     $("reminder-priority").value = "normal";
     $("reminder-recurring").value = "none";
     snoozeReminderTo.event.reset();
@@ -598,7 +598,7 @@
         ? reminderDueText(slots.due)
         : slots.date && !slots.ask
           ? `${new Date(`${slots.date}T12:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, what time?`
-          : "when?";
+          : slots.both ? "two reminders" : "when?";
       return {
         group: "Do it",
         label: `ph:bell Remind you: ${slots.title || query.trim()} (${words})`,
@@ -646,7 +646,7 @@
       input.value = text;
       quickAddAttach(input, "reminder", { after: input });
       await quickAddSlots(input);
-      quickAddAsk(input);
+      quickAddAsk(input, true);
       input.focus();
       return;
     }
@@ -878,7 +878,7 @@
       try {
         const reminder = await apiJson("/reminders", {
           method: "POST",
-          body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, from_note: Boolean(state.opts.entryId), priority: "normal", recurring: "none" }),
+          body: JSON.stringify({ text: offer.value.text, due_at: offer.value.due_at, entry_id: state.opts.entryId || null, priority: "normal", recurring: "none" }),
         });
         loadReminders();
         toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}, on the timeline and the calendar.`, "Show on calendar", () => noteOfferCalendar(reminder.due_at));

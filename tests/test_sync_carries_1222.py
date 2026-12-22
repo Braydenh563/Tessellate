@@ -12,9 +12,9 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select, text
 
-from tessellate.core import crypto, sync_state, vault
-from tessellate.core.database import Entry, EntryRevision
-from tessellate.entry import folder_sync, manager, manager_text, provenance, sync_segments
+from tessellate.core import crypto, sealed_files, sync_state, vault
+from tessellate.core.database import Attachment, Entry, EntryRevision
+from tessellate.entry import folder_sync, manager, manager_text, provenance, sync_extras, sync_segments
 from tessellate.entry.manager_private import set_private
 from tests.test_folder_sync_q34 import PASS, two  # noqa: F401  # the shared-folder pair
 from tests.test_sync_segments import Link, Notebook, _at, pair  # noqa: F401  # the fixture
@@ -389,3 +389,52 @@ def test_opening_a_note_does_not_beat_an_edit_made_on_the_other_computer(pair): 
     b.session.refresh(copy)
     assert copy.updated_at == was
     assert pull(b)["applied"] == 1 and b.texts() == ["Second wording"]
+
+
+# --- a private note's file -------------------------------------------------------
+
+
+def _private_note_with_file(book: Notebook, keys, sealed: bool):  # noqa: ANN001, ANN202
+    note = book.write("Results", 1)
+    uploads = book.dir / "uploads"
+    uploads.mkdir(exist_ok=True)
+    data = b"\x89PNG fake bytes"
+    if sealed:
+        sealed_files.append(uploads / "x.bin", data, sealed=True)
+    else:
+        (uploads / "x.bin").write_bytes(data)
+    assert set_private(book.session, note, True)
+    book.session.add(Attachment(entry_id=note.id, filename="biopsy.png", stored_name="x.bin", mime="image/png", size=len(data)))
+    book.session.commit()
+    return note
+
+
+@pytest.mark.parametrize("sealed", [True, False])
+def test_a_private_notes_file_name_never_leaves_in_plain_text(keyed, sealed):
+    """L-general-3173: asked while the vault is open, which a request over the network can be."""
+    a, b, sync, keys = keyed
+    _private_note_with_file(a, keys, sealed)
+    keys.at(a)
+    listed = sync_extras.manifest(a.session, a.dir, a.device)
+    [sid] = [x["sid"] for x in listed["items"] if x["kind"] == "file"]
+    sent = sync_extras.items(a.session, a.dir, a.device, "file", [sid])
+    assert "biopsy" not in json.dumps([listed, sent])
+    assert len(sent) == (0 if sealed else 1)
+    done = sync(b)
+    assert done["error"] == "" and done["waiting"] == 0  # one that stays home is not one that waits for a key
+    assert [x.filename for x in b.session.scalars(select(Attachment))] == ([] if sealed else ["biopsy.png"])
+    assert "biopsy" not in str(b.session.execute(text("SELECT * FROM attachments")).all())
+
+
+def test_a_sealed_file_name_waits_for_both_keys(keyed):
+    a, b, sync, keys = keyed
+    note = a.write("Results", 1)
+    sync(b)
+    keys.at(a)
+    _private_note_with_file(a, keys, sealed=False)
+    a.session.scalars(select(Attachment)).one().entry_id = note.id
+    assert set_private(a.session, note, True)
+    a.session.commit()
+    sync_state.save_link(b.dir, host="127.0.0.1", port=1, peer_key="")  # paired before the keys were shared
+    assert sync(b)["error"] == ""
+    assert b.session.scalars(select(Attachment)).all() == []

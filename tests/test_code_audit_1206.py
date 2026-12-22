@@ -194,7 +194,6 @@ def test_the_prose_only_commands_are_marked_so_a_code_file_does_not_list_them():
         "quote",
         "link",
         "export-md",
-        "export-docx",
         "paste-code",
     ):
         row = next(line for line in text.splitlines() if f'{{ id: "{command}"' in line)

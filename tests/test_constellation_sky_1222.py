@@ -4,10 +4,13 @@
 private one, by the title every other list gives it.
 """
 
+from collections import Counter
 from datetime import datetime, timedelta
 
+from sqlalchemy import select
+
 from tessellate.api import routes_insights_sky
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Entry, EntryLink
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
 
@@ -58,4 +61,27 @@ def test_the_route_names_each_star_and_reads_no_whole_note(session):
     _write(session, "Home", 1)
     [star] = routes_insights_sky.sky(session)
     assert star["title"] == "Home 0" and star["category"] == "Home"
-    assert set(star) == {"id", "title", "category", "length", "created_at"}
+    assert set(star) == {"id", "title", "category", "length", "created_at", "links"}
+
+
+def test_a_star_carries_its_links_to_the_other_stars_and_no_others(session):
+    """The owner, 2026-12-22, "can the notebook constellation be improved any further??": its lines were decoration.
+    A link to a private or binned note is not said, or the line would give the note away."""
+    _write(session, "Home", 3)
+    _write(session, "Work", 1)
+    _write(session, "Secret", 1, is_private=True)
+    a, b, c, work, secret = session.scalars(select(Entry).order_by(Entry.id))
+    for source, target in ((a, b), (b, a), (a, work), (a, secret), (c, c)):
+        session.add(EntryLink(source_entry_id=source.id, target_entry_id=target.id))
+    session.flush()
+    links = {star["id"]: star["links"] for star in routes_insights_sky.sky(session)}
+    assert links == {a.id: [b.id, work.id], b.id: [a.id], c.id: [], work.id: [a.id]}
+
+
+def test_the_larger_view_asks_for_more_of_each_and_never_for_the_whole_notebook(client):
+    for i in range(30):
+        client.post("/entries", json={"content": f"# Note {i}", "category": "Home"})
+    stars = client.get("/insights/sky").json()
+    more = client.get("/insights/sky?each=96").json()
+    assert max(Counter(s["category"] for s in stars).values()) == 24 and len(more) == 30
+    assert client.get("/insights/sky?each=5000").status_code == 422

@@ -94,10 +94,6 @@ function batchSelection() {
   return ids;
 }
 
-// Which custom skill (by name) the editor is currently editing, if any.
-// Tracking it lets Edit rename a skill instead of leaving a duplicate.
-let editingSkillName = null;
-
 //: The skills saved in Settings, which are what `saveSkillList` writes back.
 //: Not the folder's: those are the person's own files, and copying one into
 //: the preferences would leave a second copy behind when the file is deleted.
@@ -109,8 +105,8 @@ function batchNoun(ids) {
   return nounCount(ids.length, "note");
 }
 
-//: Why a skill that writes in its own words cannot run with no model; the Library's skill cards read it before skills.js is in.
-const SKILL_NEEDS_MODEL = "Unavailable while no model is connected: this skill writes in its own words. Connect one in Settings, Models.";
+//: Why a skill the composer does not run cannot run with no model; the Library's skill cards read it before skills.js is in.
+const SKILL_NEEDS_MODEL = "Unavailable while no model is connected: this skill needs one. Connect one in Settings, Models.";
 
 //: The name a response gives its file: the UTF-8 `filename*` when there is one (the ASCII `filename=`
 //: has lost every accented or non-Latin letter), else `filename=`, else "".

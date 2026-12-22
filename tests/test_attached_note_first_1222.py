@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from tessellate.ai import attached_ask
+from tessellate.ai import attached_ask, composer_ask
 
 SOURDOUGH = "Sourdough method\nUse 75% hydration and proof overnight."
 BAKE = "Sourdough bake 14\nUsed 80% hydration, a bit slack."
@@ -66,4 +66,4 @@ def test_an_attached_document_or_file_is_read_the_same_way(either):
     ("search all my notes for hydration", False), ("what is related to this", False), ("is the hydration the same anywhere else", False),
 ])
 def test_which_questions_are_about_the_attached_note(question, only):
-    assert attached_ask.only(question, [SOURDOUGH]) is only
+    assert attached_ask.only(question, composer_ask.subject_terms(question), [SOURDOUGH]) is only

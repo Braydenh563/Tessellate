@@ -291,20 +291,30 @@
       else {
         await ensureModule("statistics");
         search.replaceChildren(statsCard.tiles(healthSearchTiles(stats)));
+        $("health-search-state").textContent = healthMeaningLine(stats);
       }
     }
     renderLatencyAndBudgets(latency, health);
   }
 
-  // What the search can see, a tile a kind, and the meaning-based half's state.
+  // What the search can see, a tile a kind, the most first. The meaning half is
+  // the line under the name: as a last tile it held three lines and stood alone.
+  const HEALTH_KIND_MANY = { study: "study cards", code: "code files", chat: "chats", bookmark: "bookmarks" };
   function healthSearchTiles(stats) {
     const tiles = Object.entries(stats.index || {})
       .filter(([, n]) => n > 0)
-      .map(([kind, n]) => [n, kind, `${kind}s`]);
-    if (!tiles.length) tiles.push([0, "item indexed", "items indexed"]);
-    const state = !stats.vectors ? " yet\nkeyword search only" : stats.vectors_warm ? "" : "\nnot loaded yet";
-    tiles.push([stats.vectors || 0, `vector${state}`, `vectors${state}`]);
-    return tiles;
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([kind, n]) => {
+        const many = HEALTH_KIND_MANY[kind] || `${kind}s`;
+        return [n, many.slice(0, -1), many];
+      });
+    return tiles.length ? tiles : [[0, "item indexed", "items indexed"]];
+  }
+
+  function healthMeaningLine(stats) {
+    if (!stats.vectors) return "By words only: nothing is ready for search by meaning yet.";
+    const ready = `${nounCount(stats.vectors, "item")} ready for search by meaning`;
+    return stats.vectors_warm ? `${ready}.` : `${ready}, loaded on the first search.`;
   }
 
   // The jobs' typical and slow times, and the speed budgets' Time it button

@@ -25,10 +25,10 @@
   // A rough character-count wrap, no live font metrics are available while
   // building a string that isn't in the DOM yet. Good enough for a legible
   // label in an export, not typeset text. `maxLines` caps height (a card's
-  // own export label is deliberately short; a text box gets more room).
+  // own export label is deliberately short; a text box gets more room). A [[link]] is its words, as on screen.
   function wbSvgWrapLines(text, maxWidth, maxLines = 6, charWidth = 7) {
     const charsPerLine = Math.max(10, Math.floor(maxWidth / charWidth));
-    const words = String(text).split(/\s+/).filter(Boolean);
+    const words = String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1").split(/\s+/).filter(Boolean);
     const lines = [];
     let line = "";
     for (const word of words) {
@@ -65,9 +65,9 @@
   //: and fill; a highlight is a rect behind it, at the position that count
   //: gives. `x`, `y` are the first line's left and baseline.
   function wbSvgRunLines(text, { x, y, maxWidth, maxLines, fontSize, fill, lineHeight, charWidth }) {
-    const words = [];
-    let word = null;
-    for (const c of wbFmtState.textMore?.markScripts(wbRunChars(text)) ?? wbRunChars(text)) {
+    let words = [], word = null;
+    const mark = wbFmtState.textMore?.markScripts ?? ((chars) => chars);
+    for (const c of mark(wbRunChars(String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")))) {
       if (/\s/.test(c.ch)) {
         word = null;
       } else {
@@ -558,7 +558,7 @@
     // way real SVG does, a simplified rect + label stands in for the live
     // card, matching what the live card itself shows (raw content, truncated;
     // it has no private-note masking of its own to match either).
-    const exportEntriesById = new Map(allEntries.map((e) => [String(e.id), e]));
+    const exportEntriesById = wbBoardNotes();
     const drawNode = (node) => {
       if ((onlyKeys && !onlyKeys.has(wbMultiKey("node", node.id))) || wbItemHidden("node", node)) return;
       const entry = exportEntriesById.get(String(node.entry_id));
@@ -1245,8 +1245,7 @@
     const scope = wbMultiSelection.size > 0 || wbSelectedItem ? "selection" : "visible";
     try {
       if (!navigator.clipboard?.writeText) throw new Error("This browser cannot copy text. Export an SVG instead.");
-      const { svg } = wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent });
-      await navigator.clipboard.writeText(svg);
+      await navigator.clipboard.writeText(wbBuildExportSvg(scope, { transparent: wbExportPngPrefs().transparent }).svg);
       toast(voiceLine("done", "Copied the SVG. Paste it into an editor"));
     } catch (err) {
       toast(err.message || voiceLine("failed", "copy the SVG"), true);
@@ -1353,18 +1352,16 @@
       //: "Folder with notes" was 4px wider than its tile in a 438px dialog (mapdepth2 mapxmind); tiles do not wrap.
       value: "folder", label: "Notes folder", scopes: ["selection", "whole"], picture: true,
       group: "Document", about: "Picture and notes",
-      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown.",
+      note: "A zip: the picture as SVG and PNG, with every note on it as Markdown. Private notes are left out.",
       run: async function wbExportBoardFolder(scope) {
         const { scale, transparent } = wbExportPngPrefs();
-        const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
-        const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
         const keys = scope === "selection" ? wbSelectedKeys() : null;
         const ids = [...new Set(wbState.nodes.filter((n) => n.entry_id && (!keys || keys.has(wbMultiKey("node", n.id)))).map((n) => n.entry_id))];
-        const name = wbBoardTitleForExport() || "Board";
-        //: Uploads, not JSON: a board with its pictures inlined passes the
-        //: 16 MB JSON cap, and an upload keeps the large one.
-        const form = new FormData();
-        form.append("name", name);
+        const { svg, width, height } = wbBuildExportSvg(scope, { transparent });
+        const png = await wbRasterizeSvg(svg, width * scale, height * scale, "image/png").catch(() => null);
+        //: An upload: pictures inlined pass the 16 MB JSON cap.
+        const form = new FormData(); //: below, ids are all cards: the server leaves the private ones out
+        form.append("name", wbBoardTitleForExport() || "Board");
         form.append("ids", ids.join(","));
         form.append("svg", new Blob([await wbInlineSvgImages(svg)], { type: "image/svg+xml" }), "board.svg");
         if (png) form.append("png", png, "board.png");

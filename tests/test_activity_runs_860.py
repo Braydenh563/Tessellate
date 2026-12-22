@@ -60,7 +60,8 @@ def test_every_run_has_a_menu_and_opens_to_its_facts_even_with_no_steps(live):
     assert live["rows"] == 3
     assert live["kebabs"] == [True, True, True]
     assert live["opensWithoutSteps"] is True
-    done, failed, running = live["facts"]
+    # Newest first since the panel's redesign (the owner, 2026-12-22), so the run still going leads.
+    running, failed, done = live["facts"]
     for label in ("What it is", "Started by", "State", "Started", "Finished", "Took"):
         assert label in done
     assert "The vision model was not loaded" in failed, "a failed run says why"
@@ -80,8 +81,8 @@ def test_a_runs_menu_stops_copies_opens_the_log_and_removes_only_when_it_can(liv
 @needs_node
 def test_the_filter_and_clear_failed_sit_beside_clear_finished(live):
     assert live["filterFailed"] == [False, True, False]
-    assert live["filterRunning"] == [False, False, True]
-    assert live["filterFinished"] == [True, False, False]
+    assert live["filterRunning"] == [True, False, False]
+    assert live["filterFinished"] == [False, False, True]
     assert live["clearFailedShown"] is True
     assert live["afterClearFinished"] == ["Describing sketch"], "Clear finished leaves a failed run for Clear failed"
     assert live["afterClearFailed"] == []

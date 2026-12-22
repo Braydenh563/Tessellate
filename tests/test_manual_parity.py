@@ -46,14 +46,14 @@ MANUAL = {
     "unlink_notes": ("graph.js", '/links/${edge.id}`, { method: "DELETE" })', "Graph, click a link, Remove"),
     "audit_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
     "restore_link_reasons": ("entry-card.js", "/reason`", "a note's links, Edit reason"),
-    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it learned, Check what it learned"),
+    "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it knows about you, Check what it learned"),
     "delete_note": ("note-cards.js", "async function binNoteWithUndo(entry)", "a note's menu, Move to bin"),
     "restore_note": ("note-cards.js", '/restore`, { method: "POST"', "the recycle bin, Restore"),
     "set_reminder": ("shell-reminders-late.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
     "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
     "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),
-    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove from all notes"),
+    "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove everywhere"),
     "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
@@ -77,7 +77,7 @@ MANUAL = {
     "rename_board": ("whiteboard-boards.js", 'apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });', "a board's name, click and type"),
     "duplicate_board": ("boards-gallery.js", "apiJson(`/whiteboard/boards/${board.id}/duplicate`, {", "Library, Boards & maps, a board's menu, Duplicate"),
     "export_note": ("entry-menu.js", "downloadFromApi(`/entries/${entry.id}/export.md`", "a note's ⋮ menu, Download as markdown"),
-    "export_notes": ("batch-more.js", "downloadFromApi(`/export/markdown?ids=${ids.join(\",\")}`", "Notes, select several, Export"),
+    "export_notes": ("batch-more.js", 'downloadExport("markdown", ids)', "Notes, select several, Export"),
     "delete_reminder": ("reminder-edit.js", "loadReminders.binOne = async function (reminder)", "Reminders, a reminder's delete"),
     "set_setting": ("companion-menu.js", 'await setPreference("desktop_companion", !onDesktop);', "Settings, and the companion's menu"),
     "add_board_shape": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library's shapes and frames"),
@@ -554,7 +554,7 @@ def test_confirmed_patterns_are_managed_where_the_guide_and_the_help_say():
     from tessellate.ai import help_chat
 
     topics = {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}
-    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it remembers", "its tag still reaches it"):
+    for words in ("Edit", "Not right", "Remove", "Undo", "Settings, What it knows about you", "its tag still reaches it"):
         assert words in topics["patterns"], words
     assert "patterns you confirmed" in topics["memory"]
     html = index_html_text()
@@ -911,7 +911,7 @@ def test_answer_length_personas_off_supersedes_and_tools_are_in_the_guide_and_se
 
 #: way id -> (file, a line proving it exists): every way the Guide lists to link two notes (hub, 2026-12-01).
 LINK_WAYS = {
-    "editor": ("editor.js", 'label: "Link to a note", about: "Pick a note, document or board to link", keys: "[["'),
+    "editor": ("editor.js", 'label: "Link to a note", about: "Or a document, board, goal, reminder, file", keys: "[["'),
     "graph": ("graph-popup-more.js", 'title: "Link: start linking this note to another"'),
     "note-menu": ("entry-menu.js", '{ label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) }'),
     "library": ("library-render.js", 'makeMenuItem("ph:link Link to…", "Connect this note to another one"'),

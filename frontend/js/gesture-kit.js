@@ -268,19 +268,31 @@
   //: first notes: "the AI reads answers aloud; explains what you entered"). The
   //: note's words, then each note it links to with the reason the link carries,
   //: read with the browser's own voices (`speakText`, which a second press stops)
-  //: and shown in a sheet as it is read. From the links' reasons, so it works
-  //: with the model off; a link nobody gave a reason says so.
+  //: and shown in a sheet as it is read. From the note's own facts and the links'
+  //: reasons, so it works with the model off; links nobody gave a reason share one line.
+  function noteAccount(full) {
+    const all = (list) => (list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list.join(""));
+    const facts = [`Written ${shortDate(full.created_at)}`];
+    if (full.category && full.category !== "Uncategorised") facts.push(`in ${full.category}`);
+    if (full.tags?.length) facts.push(`tagged ${all(full.tags)}`);
+    const boxes = (full.content || "").match(/^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[[ xX]\]/gm) || [];
+    const open = boxes.filter((box) => box.endsWith("[ ]")).length;
+    const tasks = open ? ` ${open} of ${nounCount(boxes.length, "task")} ${open === 1 ? "is" : "are"} still open.` : "";
+    const links = full.links || [];
+    const name = (link) => `“${noteNamePlain(link.preview).slice(0, 80) || "a note"}”`;
+    const lines = links.filter((link) => link.reason).map((link) => `${name(link)}: ${link.reason}.`);
+    const bare = links.filter((link) => !link.reason).map(name);
+    if (bare.length) lines.push(`${all(bare)}, with no reason given.`);
+    return { lead: `${facts.join(", ")}.${tasks}`, head: links.length ? `It links to ${nounCount(links.length, "note")}:` : "It links to no other notes yet.", lines };
+  }
+
   async function explainNote(entry) {
     const full = await apiJson(`/entries/${entry.id}`).catch(() => null);
     if (!full) return toast(voiceLine("failed", "read this note"), true, { action: ["Try again", () => explainNote(entry)] });
     const words = stripFrontmatter(full.content || "").replace(/^#+\s*/gm, "").trim();
-    const links = full.links || [];
-    const name = (link) => noteNamePlain(link.preview).slice(0, 80) || "a note";
-    const lines = links.map((link) => `“${name(link)}”: ${link.reason ? link.reason : "no reason was given for this link"}.`);
-    const about = links.length
-      ? `It links to ${nounCount(links.length, "note")}. ${lines.join(" ")}`
-      : "It links to no other notes yet.";
-    speakText(`${words}\n\n${about}`);
+    const { lead, head: linksTo, lines } = noteAccount(full);
+    const aloud = `${lead}\n\n${words}\n\n${linksTo.replace(/:$/, ".")} ${lines.join(" ")}`;
+    speakText(aloud);
     openSheet({
       label: "Explain this note",
       name: "explain-note",
@@ -290,24 +302,27 @@
       build: (card) => {
         const body = document.createElement("div");
         body.className = "explain-note-body";
+        const about = document.createElement("p");
+        about.className = "explain-note-lead";
+        about.textContent = lead;
         const text = document.createElement("p");
         text.className = "explain-note-text";
         text.textContent = words || "This note has no words of its own.";
         const head = document.createElement("p");
         head.className = "muted text-sm";
-        head.textContent = links.length ? `It links to ${nounCount(links.length, "note")}:` : "It links to no other notes yet.";
-        body.append(text, head);
-        if (links.length) {
+        head.textContent = linksTo;
+        body.append(about, text, head);
+        if (lines.length) {
           const list = document.createElement("ul");
           list.className = "explain-note-links";
-          for (const [i, link] of links.entries()) {
+          for (const line of lines) {
             const li = document.createElement("li");
-            li.textContent = lines[i];
+            li.textContent = line;
             list.appendChild(li);
           }
           body.appendChild(list);
         }
-        const again = smallButton("ph:speaker-high Read again", "Read it aloud again, or stop", () => speakText(`${words}\n\n${about}`));
+        const again = smallButton("ph:speaker-high Read again", "Read it aloud again, or stop", () => speakText(aloud));
         body.appendChild(again);
         card.appendChild(body);
       },

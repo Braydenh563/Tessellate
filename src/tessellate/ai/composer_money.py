@@ -401,10 +401,14 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
 _PAID = lazy_compile(r"\b(?:paid|spent|bought|booked|purchased|ordered|charged|got)\b", re.I)
 
 
+#: An order with its number has been placed: the day it arrives is no plan to spend ("Order 4471 arrives Tuesday").
+_PLACED = lazy_compile(r"\border\s+(?:(?:#|no\.?\s*|number\s+)[\w-]*\d|\d{4,}\b)", re.I)
+
+
 def _planned(view, today: date) -> bool:  # noqa: ANN001
     """A note about something still ahead (a dated trip) that says nothing was
     paid: its amounts are prices, not spending (audit 1030 Z30)."""
-    return not any(_PAID.search(s.text) for s in view.sentences) and bool(composer_lists._dated(view, today, "future"))  # noqa: SLF001
+    return not any(_PAID.search(s.text) or _PLACED.search(s.text) for s in view.sentences) and bool(composer_lists._dated(view, today, "future"))  # noqa: SLF001
 
 
 def spent_only(items: list[Item], today: date) -> list[Item]:

@@ -464,13 +464,14 @@
     // not refreshed) is skipped rather than sent as empty text, it still
     // counts as a source id, just contributes nothing to read from. A clipped
     // row is read whole (`fullEntry`).
-    const rows = await Promise.all(entryIds.map((id) => allEntries.some((e) => e.id === id) ? fullEntry(id).catch(() => null) : null));
+    const rows = await Promise.all(entryIds.map((id) => allEntries.some((e) => e.id === id && !e.is_private) ? fullEntry(id).catch(() => null) : null));
     const text = rows
       .map((row) => row?.content)
       .filter(Boolean)
       .join("\n\n---\n\n");
     if (!text.trim()) {
-      toast(voiceLine("failed", "read the selected notes' content: try reloading the Notes tab first"));
+      const hidden = allEntries.some((e) => e.is_private && entryIds.includes(e.id));
+      toast(hidden ? "A private note's words stay off the board." : voiceLine("failed", "read the selected notes' content: try reloading the Notes tab first"));
       return;
     }
     openExtractPreview(text, { sourceEntryIds: entryIds });

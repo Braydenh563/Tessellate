@@ -54,6 +54,8 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
     best = help_line(question, help_chat.topics_for(question or ""))
     if best is None:
         return None
+    if not _named_for(best[1], words):
+        return None
     #: The thing asked for is named in the help line itself: "spare key
     #: where" is a lost key, not the keyboard shortcuts (test_composer_eval_741).
     #: Outside the line's own examples: "who is Sam" is a person, not the
@@ -65,6 +67,13 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
     if not wanted or not all(re.search(rf"\b{re.escape(w)}", line, re.I) for w in wanted):
         return None
     return best
+
+
+def _named_for(topic_id: str, words: list[str]) -> bool:
+    """A tool is one the topic is named for: "plant watering" only shared a
+    word with what the companion does (audit 1222 c1)."""
+    title = {_stem(w) for w in re.findall(r"[a-z]+", _topic_named(topic_id).lower())}
+    return bool(_undo_lead(words)) or {_stem(w) for w in words} <= title
 
 
 def _undo_lead(words: list[str]) -> str:
@@ -447,9 +456,9 @@ def _act_sentence(question: str, topics: list[dict], act: str) -> tuple[str, str
 
 def _named_act(question: str) -> bool:
     """Whether a phrasing names an act the aliases know ("get rid of a note" is a delete): its own sentence leads."""
-    from tessellate.ai import guide_aliases
+    from tessellate.ai import help_chat
 
-    return any(name in guide_aliases.HARD for name, _ids in guide_aliases.intents(question))
+    return help_chat.names_a_topic_hard(question)
 
 
 def _title_lead(question: str, topic: dict) -> str:

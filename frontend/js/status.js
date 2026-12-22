@@ -622,7 +622,7 @@ async function checkDueReminders() {
       title: reminder.text,
       detail: `${reminder.early ? "Coming up" : "Came due"}${reminder.target_title ? `, about ${toastName(reminder.target_title)}` : ""}`,
       key: reminderNoticeKey(reminder),
-      action: { tab: "reminders" },
+      action: { open: "reminder", id: reminder.id },
       //: Done from the bell (an early alert is not due yet, so it has none).
       reminderId: reminder.early ? null : reminder.id,
       reminderDue: reminder.due_at,
@@ -1374,6 +1374,7 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
   note.toastKept = true;
   toastStack(box, () => box.appendChild(note));
+  return note;
 }
 
 //: The notebook file's check at start (`GET /backups/integrity`, WORLD_CLASS
@@ -1780,7 +1781,7 @@ let settingsHistoryBusy = false;
       const was = settingsPrefsLast;
       settingsPrefsLast = JSON.stringify(data);
       if (was && options.method === "PUT" && !settingsHistoryBusy && !options.noHistory) {
-        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body));
+        ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data, options.body, options.noToast));
       }
     }
     return data;

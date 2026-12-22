@@ -1,5 +1,4 @@
-"""The Guide's reference, part two: every Settings section, the companion, the
-faces, and the app's layout, plus how each entry is laid out as an answer.
+"""The Guide's reference, part two: every Settings section, the companion, the faces, the app's layout, each as an answer.
 
 INBOX 430 (the owner): "expand the help content massively, covering every
 tab, setting and feature", after the Guide told him the corner companion was
@@ -93,8 +92,7 @@ MORE_TOPICS: list[dict] = [
         "id": "import-export",
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
-            "import as a document", "slide deck", "merge duplicates",
-            "tidy up duplicates", "full backup", "mmenc", "seal a backup",
+            "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
             "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
@@ -105,9 +103,9 @@ MORE_TOPICS: list[dict] = [
             "Open exports folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
             "needed; merging keeps every tag, bins the rest. Import "
-            "markdown files, a .zip of them (this app's Markdown export is one) or a folder under Import notes (Obsidian "
-            "frontmatter is understood; a preview lists the notes first, so you can untick any), "
-            "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
+            "markdown files, a .zip of them or a folder under Import notes, or a PDF, Word file or "
+            "slide deck, one note per chapter or slide (once installed). The .zip Export writes reads back; "
+            "Obsidian frontmatter is understood, and a preview lists the notes first, to untick any; Stop keeps what is in. "
             "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "
@@ -207,7 +205,7 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background",
-            "wallpaper", "background style", "constellation", "fireflies",
+            "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
             "rain background", "lightest background", "background cost",
             "wander", "drift", "pen strokes", "paused background",
         ),
@@ -222,9 +220,11 @@ MORE_TOPICS: list[dict] = [
             "how strong it is. Page background in Theme & colour sets the "
             "colour under it. Performance mode and Battery-efficient mode both "
             "stop it, and so does Motion off. The dashboard's constellation "
-            "is separate: a star is a note, sized by its length. Point at one for its name, press it to "
-            "open the note, press a category to look closer. It appears "
-            "once three notes are written and one is filed in a category."
+            "is separate: a star is a note, sized by its length, a line is a link between two notes, "
+            "and this week's notes shine. Point at a star for its name, press it to open the note, press a "
+            "category to look closer. Larger view, under it, names the stars near the pointer, has a list of "
+            "categories, a slider for the sky on any day since the first star and Watch it grow; Save PNG "
+            "is large enough to print. It appears once three notes are written and one is filed in a category."
         ),
         "badge": {"label": "Animated background", "section": "appearance", "target": "bg-style-row"},
     },
@@ -312,7 +312,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger, set text size to large, hide the companion, be more brief, or change my persona to Coach (a near spelling finds the persona; a role such as the pirate persona is made and switched to); a card names the setting, and Undo puts it back. Its sections "
             "are grouped: AI (Models, Search and index, Personas, Skills, Tools "
-            "it can use, What it remembers, What it learned, Web search), "
+            "it can use, What it knows about you, Web search), "
             "Notebook (Profile, General, Templates, Import & export), Look and "
             "feel (Appearance, Keyboard shortcuts), Privacy and security "
             "(Account & security, Privacy), System (Packages, Background tasks, "
@@ -384,7 +384,7 @@ MORE_TOPICS: list[dict] = [
             "cut off shows as stopped, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
-            "learned, What may run, Model bench. Once a test has finished, the "
+            "knows about you, Stop learning, Model bench. Once a test has finished, the "
             "bench in Settings, Models suggests that model with its scores, if it is installed and is "
             "not already the chat model: Use this one switches, Not now leaves it. When the stored chat model is "
             "not installed, the first launch picks the largest one that is, and "
@@ -413,9 +413,9 @@ MORE_TOPICS: list[dict] = [
             "button beside the word count is the same switch, and the cards "
             "sit under the text. It is off until you turn it on, "
             "remembered on this device, and can be switched off everywhere in "
-            "Settings, What it learned, What may run, Margin reader."
+            "Settings, What it knows about you, Stop learning, Margin reader."
         ),
-        "badge": {"label": "What it learned", "section": "learned"},
+        "badge": {"label": "Stop learning", "section": "memory", "target": "learned-switches-group"},
     },
     {
         "id": "web-clipper-bookmark",
@@ -450,8 +450,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault",
-            "import from another app", "move my notes from", "switch from notion", "switch from evernote",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
@@ -484,7 +483,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Settings, General, Simple mode: Show only Dashboard, Notes, Chat and "
             "Library. It hides the Graph, Timeline and Reminders tabs, the "
-            "Library's Boards & maps, What it learned and the advanced response "
+            "Library's Boards & maps and the advanced response "
             "settings until you want them. Nothing is turned off: every hidden "
             "place still opens from the command palette (Ctrl+K), and reminders "
             "still ring. It is remembered on this device; turn it off in the same place to bring the tabs back."
@@ -576,7 +575,7 @@ MORE_TOPICS: list[dict] = [
             "and Copy is the way out. The keypad is one Tab stop the "
             "arrow keys move around. Units picks a kind (length, "
             "weight, currency and more), an amount and two units, with a swap "
-            "button; currency rates are dated, set in Settings, Search and index. "
+            "button; currency names its source, set in Settings, Search and index. "
             "Time zone takes a time and two places (09:00, London, Tokyo), offline. "
             "The Equation tab is the equation editor (see Equation editor); an "
             "equation of numbers shows its value under it. The arrow keys, Home and End move "
@@ -593,12 +592,12 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Currency conversions ('50 usd in eur', Units, /calc) read one table and "
-            "say its date in the answer, for example 'at the rates from 1 October'. "
-            "Nothing is fetched. To change it, open Settings, Search and index, "
-            "Currency rates: pick the day the rates are from, then write one line per "
-            "currency, a code and how many units of it make one US dollar (EUR 0.92). "
-            "Save rates keeps it; a code you leave out keeps its built-in rate. Reset "
-            "to the built-in table puts back the rates this version shipped with."
+            "say where the rate is from, for example 'at the built-in rates from 1 "
+            "June 2025' or 'at your rate from 1 October 2026'. Nothing is fetched: "
+            "the built-in rates are approximate market rates typed in by hand. To "
+            "use your own, open Settings, Search and index, Currency rates: change a line "
+            "(EUR 0.92 is how many make one US dollar), give the date and press Save "
+            "rates. Only the lines you changed carry that date. Use the built-in table resets."
         ),
         "badge": {"label": "Search and index", "section": "searchindex", "target": "currency-rates-group"},
     },
@@ -618,7 +617,7 @@ MORE_TOPICS: list[dict] = [
             "is on, the chat is not saved in the chat list and does not come "
             "back after a reload, the question is not offered again under Ask "
             "again, the notes it read are not counted as used, and the AI "
-            "neither reads what it was taught (Settings, What it remembers, and "
+            "neither reads what it was taught (Settings, What it knows about you, and "
             "what you said of insights and sentences) nor can save anything "
             "new about you. It still answers from your notes, and Agent mode "
             "still works on them. New chat, opening another chat, Delete this "
@@ -633,7 +632,7 @@ MORE_TOPICS: list[dict] = [
         "id": "private-spaces",
         "keywords": (
             "private space", "vault space", "lock a space", "locked space", "unlock private spaces",
-            "make a space private", "seal a space", "secret space", "new notes start private", "private by default",
+            "make a space private", "seal a space", "secret space", 
         ),
         "body": (
             "A private space seals everything in it with your vault password, "
@@ -644,7 +643,8 @@ MORE_TOPICS: list[dict] = [
             "gets sealed. A locked private space shows its name with a lock and "
             "nothing else: its notes, documents and boards are out of search, "
             "the graph, the timeline, the dashboard, exports and Atlas, and a "
-            "reminder from it says A private reminder. Opening it asks for your "
+            "reminder from it says A private reminder, as does a private note's. An export that would "
+            "write private words asks first and can leave them out. Opening it asks for your "
             "vault password, or your PIN or Windows Hello on this computer; one password opens "
             "every private space. They lock again after the idle minutes in "
             "Settings, Account & security (Lock private spaces when idle, ten "
@@ -660,11 +660,7 @@ MORE_TOPICS: list[dict] = [
             "shows Locked picture, unlock to see it. A locked private space cannot "
             "be deleted or brought back with Undo. An export leaves it out "
             "unless unlocked and you ask, and backups keep it encrypted. "
-            "Recordings and files are read while open; pictures on Read again. "
-            "New notes start private (Account & security, off by default) seals "
-            "each new note from its first save, unfiled and unindexed. Make all "
-            "notes private, beside it, locks every ordinary note after a confirm, "
-            "and the Private row in the Notes sidebar lists them."
+            "Recordings and files are read while open; pictures on Read again."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -685,7 +681,7 @@ MORE_TOPICS: list[dict] = [
             "total, fastest and slowest named), Pause and Reset. Space starts and pauses, L laps, R resets. Alarm: a time, a label "
             "and repeat days (none rings once), then Set alarm. Each row has an on/off switch, when it next rings, Edit, Delete, "
             "and while ringing Snooze 10 min and Dismiss. An alarm is an ordinary reminder, and its changes undo. The Dashboard's "
-            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each. The "
+            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each, and with alarms listed there, New alarm opens the form. The "
             "Dashboard's Focus timer is a separate ring: 5, 15, 25, 50 or 60 minutes, or any length from 1 to 180 (minus and plus "
             "step one minute below 10 and five above), a chime, Breaks, and today's focused minutes. While the app is locked "
             "nothing is announced; a timer that ran out speaks after you unlock. Settings, Account & security, Show timers and "
@@ -818,8 +814,8 @@ MORE_TOPICS: list[dict] = [
             "Press Sync through a folder, type the folder and a sync passphrase (at least 8 characters, the same on "
             "every computer; it is never saved) and press Sync now. Each computer writes only its own file there, "
             "encrypted, and reads the others'; press it on each computer to bring them level. Notes with "
-            "their dates, links and replies, documents, boards and attached files travel; reminders, saved links, recordings, "
-            "chats, contacts and goals do not yet, and the last-synced line counts them. Private notes never go into the folder, and a note, document or board made "
+            "their dates, links and replies, documents, boards, reminders, saved links (Refresh fetches a page's icon and text) and attached files travel, each in its space (never a private one); recordings, "
+            "chats, contacts and goals do not yet, and the last-synced line counts them. A file or reminder on a private note stays where it is. Private notes never go into the folder, and a note, document or board made "
             "private after it was shared is withdrawn from the other computer, with its History there (one changed "
             "there is kept and says so). A change made on both computers keeps "
             "the later one and the other words stay in History; a note moved to the bin on one "
@@ -1012,13 +1008,14 @@ TOPIC_META: dict[str, dict] = {
     "graph": {"title": "The graph", "path": "Graph tab"},
     "reminders": {"title": "Reminders", "path": "Reminders tab", "steps": (
         "Open the Reminders tab (t then r).", "Type it under Add a reminder, with a time such as \"tomorrow at 5pm\".",
-        "Press Add; More options has a priority, a repeat and the rest.")},
+        "Press Add; More options has a priority, a repeat and the rest.",
+        "In a wide window, press a day in the month under the form to see its reminders or add one for it.")},
     "dashboard": {"title": "The dashboard", "path": "Dashboard tab"},
     "library": {"title": "The Library", "path": "Library tab"},
     "documents": {"title": "Documents", "path": "Library tab, Documents"},
     "whiteboard": {"title": "Whiteboards", "path": "Library tab, Boards & maps"},
     "timeline": {"title": "The Timeline", "path": "Timeline tab"},
-    "memory": {"title": "What it remembers", "path": "Settings, What it remembers"},
+    "memory": {"title": "What it remembers", "path": "Settings, What it knows about you"},
     "spaces": {"title": "Spaces", "path": "The picker at the top of the sidebar"},
     "appearance": {"title": "Appearance", "path": "Settings, Appearance"},
     "statusbar": {"title": "The status bar", "path": "Settings, Appearance, Status bar"},
@@ -1080,7 +1077,7 @@ TOPIC_META: dict[str, dict] = {
     "faces": {"title": "Generated faces", "path": "Settings, Appearance, Atlas and faces"},
     "profile": {"title": "Your profile", "path": "Settings, Profile"},
     "tools-setting": {"title": "Tools it can use", "path": "Settings, Tools it can use"},
-    "learned": {"title": "What it learned", "path": "Settings, What it learned"},
+    "learned": {"title": "Learned from your notes", "path": "Settings, What it knows about you"},
     "general-settings": {"title": "General settings", "path": "Settings, General"},
     "briefing": {"title": "Scheduled briefing", "path": "Settings, General, Briefing"},
     "currency-rates": {"title": "Currency rates", "path": "Settings, Search and index, Currency rates"},
@@ -1127,7 +1124,7 @@ TOPIC_META: dict[str, dict] = {
     #: link" from a tab, that tab's way leads and `tab_badges` is its button (hub, 2026-12-01:
     #: on the Graph the answer named only [[ and its button was Notes).
     "links": {"title": "Linking notes", "path": "Type [[ in a note", "ways": (
-        ("editor", "notes", "Link one note to another by typing [[ and picking its title from the list."),
+        ("editor", "notes", "Link one note to another by typing [[ and picking its title from the list (goals, reminders, recordings and saved links are there too)."),
         ("graph", "graph", "On the Graph, click a note, then Link and click the other note, or open its ... menu and choose Link to… to pick the other by name; Suggest links there offers notes that mean something similar. Mentioned, not linked lists notes that name it, with a one-click Link. Holding Alt and dragging one note onto another works too, and each way asks how the two connect."),
         ("note-menu", "", "A note's menu, Link to another, then Link on the other note."),
         ("library", "library", "In the Library, a note's menu, Link to…, then pick the other note."),
@@ -1239,7 +1236,7 @@ TOPIC_META: dict[str, dict] = {
     "notes-list": {"title": "Sorting and browsing notes", "path": "Notes tab, Your notes"},
     "card-content": {"title": "What a note's card draws", "path": "Notes tab, a note's card"},
     "addresses": {"title": "Every view has an address", "path": "The browser's address bar"},
-    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"},
+    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"}, "contact-names": {"title": "Mentions and nicknames", "path": "Any text box, @; Library tab, Contacts, Also called"},
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (
         "Open Ask on the Notes tab.", "Turn the AI switch off beside the answer length.", "Ask: the answer is quoted from your notes, with no AI.")},
@@ -1280,7 +1277,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Asking Atlas", (
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
-        "contradictions", "skills", "writing-guides", "personas", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
+        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
@@ -1291,12 +1288,12 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
-        "library", "library-controls", "bookmarks", "contacts", "web-clipper-bookmark", "contents", "library-skills",
-        "files-images", "image-viewer", "ocr-workspace", "ocr-engine", "object-move", "archive", "undo-bin",
+        "library", "library-controls", "bookmarks", "contacts", "contact-names", "web-clipper-bookmark", "contents", "library-skills",
+        "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
         "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
-        "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "statistics",
+        "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
@@ -1313,7 +1310,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
-        "profile", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
+        "profile", "app-language", "needle", "plan-mode", "markdown", "merge-duplicate", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
     )),
 ]
 
@@ -1395,6 +1392,26 @@ MORE_TOPICS.append({
     ),
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}
+MORE_TOPICS.append({
+    "id": "chat-asking",
+    "title": "Asking Chat in plain words",
+    "keywords": (
+        "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+    "body": (
+        "With no model, say what you want the way you would to a person. "
+        "Save: \"jot this down: ...\", \"note to self: ...\" or \"save this as a note: ...\" makes a note of your words, line breaks kept; "
+        "\"remember that I am allergic to nuts\" goes to What it remembers. "
+        "Plan: \"schedule lunch with Priya on Thursday at 1pm\" adds an event, and \"I need to call the plumber tomorrow\" offers Make this a reminder. "
+        "Several at once: \"remove the tag work from all notes\", \"cancel all reminders about the boiler\" and \"link my two harbor notes\" list each thing on the card first. Your whole list of reminders is not cleared in one go. "
+        "If more than one note fits, Chat asks which: answer with its title, a word from it, or \"the second\". "
+        "Go to: \"go to the bin\", \"open the guide\" or \"open backup settings\" gives the button for that place. "
+        "\"undo that\" takes back the last change and says so in the chat. "
+        "Chat does not empty the bin, make a note private or close the app; it says where you can."
+    ),
+})
+TOPIC_META["chat-asking"] = {"title": "Asking Chat in plain words", "path": "Chat tab"}
 
 
 #: A slip read in context (INBOX 1745): `ai/typo_context.py`.
@@ -1479,13 +1496,13 @@ MORE_TOPICS.append({
         "still open, a decision you went back on, or a busy week. They change as you write, "
         "since each is counted again whenever the dashboard draws. Press the "
         "pattern on the dashboard's line to see the notes behind it; Notes, Tidy "
-        "lists every pattern whole. Its ... menu has Confirm, which says it as a "
+        "lists every pattern whole. The ... beside the greeting has Confirm, which says it as a "
         "fact from then on, and Not right, which never shows it or anything like "
         "it again. In Tidy, a pattern you answered keeps an Undo on its row. A plan still open also has Done: it removes your Confirm and "
         "never shows that plan again, and a later note that shares the plan's "
-        "words does the same on its own. A confirmed pattern's ... menu has Edit "
+        "words does the same on its own. Once confirmed, that menu has Edit "
         "(your own words, or what it is about; its tag still reaches it), Not right "
-        "and Remove, each with an Undo, and a plan's Done. When two confirmed cards rest on the same notes, Merge puts the other into this one and its tag still reaches it; Settings, What it remembers lists every confirmed pattern with "
+        "and Remove, each with an Undo, and a plan's Done. When two confirmed cards rest on the same notes, Merge puts the other into this one and its tag still reaches it; Settings, What it knows about you lists every confirmed pattern with "
         "the day you confirmed it and its notes, to manage them in one place."
     ),
     "badge": {"label": "Dashboard", "tab": "dashboard"},

@@ -31,7 +31,6 @@ point at the right notes in a notebook that already had others.
 from __future__ import annotations
 
 import hashlib
-import importlib
 import json
 import posixpath
 import re
@@ -141,8 +140,7 @@ def _link_record(link) -> dict:  # noqa: ANN001
 
 
 def _reminder_record(reminder) -> dict:  # noqa: ANN001
-    kept = importlib.import_module("tessellate.repo.reminders_private").carried(reminder)
-    return {**_row(reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"}), "kept_words": kept}
+    return _row(reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"})
 
 
 @dataclass
@@ -195,6 +193,14 @@ def _related(session) -> _Related:  # noqa: ANN001
     )
 
 
+def _opened_name(stored: str | None) -> str | None:
+    """The export is readable, so a sealed note's file name goes out readable too."""
+    from tessellate.core import vault
+    from tessellate.entry import provenance
+
+    return provenance.opened_path(stored, vault.key()) if vault.key() else stored
+
+
 def note_record(entry, related: _Related, uploads_dir: Path) -> dict:  # noqa: ANN001
     """The sidecar of one note: every field, with what hangs off it."""
     from tessellate.entry import manager
@@ -211,11 +217,15 @@ def note_record(entry, related: _Related, uploads_dir: Path) -> dict:  # noqa: A
         #: L-world-class-871: sealed text beside a plain space name would list the private spaces.
         record["space"] = {"is_private": True}
     record.update(_row(entry, ENTRY_LEFT_OUT))
+    if not sealed and entry.is_private:
+        record["source_path"] = _opened_name(entry.source_path)
     record["attachments"] = [
         _attachment_record(a, name, uploads_dir) for a, name in zip(attachments, _attachment_names(attachments))
     ]
     record["links"] = [_link_record(link) for link in related.links.get(entry.id, [])]
     record["reminders"] = [_reminder_record(r) for r in related.reminders.get(entry.id, [])]
+    if sealed:  # and one an older version left plain, before the first unlock seals it
+        record["reminders"] = [{**r, "text": "A private reminder", "description": "", "location": "", "people": "[]"} for r in record["reminders"]]
     record["promise_marks"] = [] if sealed else related.promise_marks.get(entry.id, [])
     return record
 
@@ -227,7 +237,7 @@ def document_record(document, related: _Related) -> dict:  # noqa: ANN001
     return record
 
 
-def board_canvas(session, board_id: int) -> dict:  # noqa: ANN001
+def board_canvas(session, board_id: int, gone=frozenset()) -> dict:  # noqa: ANN001
     """A board's cards, drawings and shapes. A shape's parent is named by its
     place in the list, since shape ids are new on import."""
     from sqlalchemy import select
@@ -238,7 +248,7 @@ def board_canvas(session, board_id: int) -> dict:  # noqa: ANN001
         return list(session.scalars(select(model).where(model.board_id == board_id).order_by(model.id)))
 
     objects = rows(WhiteboardObject)
-    nodes, sketches = rows(WhiteboardNode), rows(WhiteboardSketch)
+    nodes, sketches = [n for n in rows(WhiteboardNode) if n.entry_id not in gone], rows(WhiteboardSketch)
     place = {obj.id: i for i, obj in enumerate(objects)}
     shapes = []
     for obj in objects:
@@ -326,6 +336,7 @@ def _front_matter(record: dict) -> tuple[list[str], str]:
         front.append(note_properties._line("tags", record["tags"]))
     if record.get("pinned"):
         front.append("pinned: true")
+    front += ["private: true"] if record.get("is_private") else []  # so importing keeps it private
     text = record["content"]
     end = 0 if record["sealed"] else note_properties.block_end(text)
     if end:
@@ -346,7 +357,7 @@ def note_markdown(record: dict, folder_name: str) -> str:
 
 def _note_base(record: dict) -> str:
     folder = BIN_FOLDER if record.get("is_deleted") else paths.slug(record["category"])
-    title = "private" if record["sealed"] else _front_matter(record)[1]  # the words, not a properties block
+    title = "private" if record.get("is_private") else _front_matter(record)[1]  # the words, not a properties block
     return f"notes/{folder}/{record['id']}-{paths.slug(title)}"
 
 
@@ -416,7 +427,7 @@ def _write_documents(archive: zipfile.ZipFile, session, related: _Related) -> li
     return rows
 
 
-def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) -> ExportResult:  # noqa: ANN001
+def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None, leave_private=False) -> ExportResult:  # noqa: ANN001
     """Write the whole notebook into `archive`. `progress(done, total)` is
     called after every note, for the job's bar."""
     from tessellate import __version__
@@ -426,12 +437,15 @@ def export(session, uploads_dir: Path, archive: zipfile.ZipFile, progress=None) 
     related = _related(session)
     stored = _stored_names(related)
     entries = list(walk(session, ("note", "board")))
+    gone = {e.id for _adapter, e in entries if e.is_private} if leave_private else set()  # left out, links and cards with them
+    entries = [pair for pair in entries if pair[1].id not in gone]
+    related.links.update({at: [ln for ln in found if ln.target_entry_id not in gone] for at, found in related.links.items()})
     notes, boards, missing = [], [], []
     for done, (adapter, entry) in enumerate(entries, 1):
         record = note_record(entry, related, uploads_dir)
         if adapter.kind == "board":
-            record["canvas"] = board_canvas(session, entry.id)
-            path = f"boards/{entry.id}-{paths.slug(record['content'])}.json"
+            record["canvas"] = board_canvas(session, entry.id, gone)
+            path = f"boards/{entry.id}-{paths.slug('private' if entry.is_private else record['content'])}.json"
             archive.writestr(path, json.dumps(record, ensure_ascii=False, indent=1))
             boards.append({"id": entry.id, "file": path})
         else:
@@ -721,7 +735,6 @@ def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> N
     for reminder in record.get("reminders") or []:
         row = Reminder(entry_id=entry.id, text=reminder.get("text") or "", due_at=_parsed("due_at", reminder.get("due_at")))
         _restore(row, reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"})
-        importlib.import_module("tessellate.repo.reminders_private").take_in(row)
         session.add(row)
 
 

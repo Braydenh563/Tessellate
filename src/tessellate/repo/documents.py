@@ -30,7 +30,7 @@ from tessellate.core.database import (
     like_escape,
     utcnow,
 )
-from tessellate.entry import private_words
+from tessellate.entry import private_files, private_words
 from tessellate.repo import Invalid, NotFound
 from tessellate.repo.references import like_part
 
@@ -69,10 +69,12 @@ def get_any(session: Session, document_id: int) -> Document:
     return document
 
 
-def create(session: Session, *, title: str, content: str, file_type: str, from_note_id: int | None = None) -> Document:
+def create(session: Session, *, title: str, content: str, file_type: str, from_note_id: int | None = None, from_file: str | None = None) -> Document:
     """A new document with its id; the route logs and commits. Refused when words are expanded from a private note."""
     if private_words.private_source(session, [from_note_id]) and content.strip():
         raise Invalid("A private note's words stay in the note: make it public to expand it.")
+    if private_files.is_private_source(session, from_file):
+        raise Invalid("That picture or file is private, so its words stay private: save them as a note.")
     document = Document(title=title, content=content, file_type=file_type)
     session.add(document)
     session.flush()

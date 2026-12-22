@@ -121,7 +121,7 @@ function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li"
   if (tag === "button") row.type = "button";
   if (role) {
     row.setAttribute("role", role);
-    row.setAttribute("aria-selected", "false");
+    if (role === "option") row.setAttribute("aria-selected", "false");
   }
   if (id) row.id = id;
   row.appendChild(richPickerTile({ icon, tint, face }));
@@ -150,7 +150,7 @@ function richPickerRow({ icon, tint, face, label, about, keys, query, tag = "li"
   //: ("Numbered list Steps, in order 1.") with the name, and the keycap was
   //: missing from it. The keycap is last, so the name still starts with the
   //: label and reads as a phrase.
-  if (about) row.setAttribute("aria-label", [title.textContent, about, keys].filter(Boolean).join(", "));
+  if (about && role !== "presentation") row.setAttribute("aria-label", [title.textContent, about, keys].filter(Boolean).join(", "));
 
   if (keys) {
     const cap = document.createElement("kbd");

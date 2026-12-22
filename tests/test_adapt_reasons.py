@@ -4,13 +4,14 @@ from them (review of 2026-12-22: a typed word read "Suggested more often: you to
 from __future__ import annotations
 
 from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_pacing, learning
-from tessellate.api import routes_adapt  # noqa: F401  (registers the sources, as the app does)
+from tessellate.api import routes_adapt
 from tessellate.core import deps
 from tessellate.core.database import UserPreference, utcnow
 from tests._clock import SUITE_NOW, pin_clock
 
 
 def _whys(session, source_id):
+    assert routes_adapt.router, "the route's import registers the sources, as the app does"
     source = next(s for s in adapt.overview(session)["sources"] if s["id"] == source_id)
     return {i["id"]: i["why"] for i in source["items"]}
 

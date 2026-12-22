@@ -1,9 +1,9 @@
-"""contacts.made_entity_id and reminders.kept_words: what the app made or replaced for a private note
+"""contacts.made_entity_id: the person entity a contact made itself
 
 Additive only. NULL for every older row, which reads as "not known to be the app's": nothing of it is changed.
 
 Revision ID: d5e9a2b7c4f1
-Revises: c4d8e1f7a2b9
+Revises: d3b7e1f9a5c4
 Create Date: 2026-12-22
 
 """
@@ -21,11 +21,11 @@ import sqlalchemy as sa
 # changing any behaviour.
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "d5e9a2b7c4f1"
-down_revision: Union[str, Sequence[str], None] = "c4d8e1f7a2b9"
+down_revision: Union[str, Sequence[str], None] = "d3b7e1f9a5c4"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-_COLUMNS = (("contacts", "made_entity_id", sa.Integer()), ("reminders", "kept_words", sa.Text()))
+_COLUMNS = (("contacts", "made_entity_id", sa.Integer()),)
 
 
 def _existing_columns(table: str) -> set:

@@ -7,13 +7,11 @@ from __future__ import annotations
 import io
 
 import pytest
-from sqlalchemy import text as sql
 
 from tests._app_js import all_js_text
 from tessellate.core import deps, vault
 from tessellate.core.database import Entry, Reminder
 
-PLACEHOLDER = "Follow up on a private note"
 NOTE = "Call the vet Friday about Quillfeather"
 
 
@@ -55,57 +53,6 @@ def _purge(client, note_id):
     assert answer.status_code in (200, 204)
     done = client.delete(f"/entries/{note_id}/purge")
     assert done.status_code == 200, done.text
-
-
-@pytest.mark.parametrize("words", [NOTE, "Follow up: Call the vet Friday"])
-def test_deleting_the_private_note_for_good_gives_the_reminder_its_words_back(client, session, words):
-    note = _note(client)
-    made = _remind(client, note["id"], words)
-    _privacy(client, note["id"], True)
-    assert _row(session, made)[0] == PLACEHOLDER
-    _purge(client, note["id"])
-    assert _row(session, made) == (words, None)
-
-
-def test_a_purge_while_locked_keeps_the_words_sealed_until_the_next_unlock(client, session):
-    from tessellate.entry import manager_purge, private_once
-
-    note = _note(client)
-    made = _remind(client, note["id"], NOTE)
-    _privacy(client, note["id"], True)
-    answer = client.delete(f"/entries/{note['id']}")
-    assert answer.status_code in (200, 204)
-    vault.close()
-    session.expire_all()
-    manager_purge.purge_expired_deleted(session, days=-1, uploads_dir=deps.get_config().uploads_dir)
-    assert _row(session, made) == (PLACEHOLDER, None)
-    stored = session.execute(sql("SELECT kept_words FROM reminders WHERE id = :i"), {"i": made}).scalar()
-    assert stored and "Quillfeather" not in stored
-    assert vault.open_with(session, "test-passphrase")
-    private_once.run(session)
-    assert _row(session, made) == (NOTE, None)
-
-
-def test_a_purge_while_locked_gives_back_a_description_on_a_reminder_with_its_own_words(client, session):
-    from tessellate.entry import manager_purge, private_once
-
-    note = _note(client)
-    body = {"text": "ring the clinic", "description": NOTE, "entry_id": note["id"], "due_at": "2099-01-01T09:00:00Z"}
-    made = client.post("/reminders", json=body).json()["id"]
-    _privacy(client, note["id"], True)
-    answer = client.delete(f"/entries/{note['id']}")
-    assert answer.status_code in (200, 204)
-    vault.close()
-    session.expire_all()
-    manager_purge.purge_expired_deleted(session, days=-1, uploads_dir=deps.get_config().uploads_dir)
-    session.commit()
-    vault.open_with(session, "test-passphrase")
-    private_once.run(session)
-    session.commit()
-    session.expire_all()
-    row = session.get(Reminder, made)
-    assert (row.text, row.description, row.entry_id) == ("ring the clinic", NOTE, None)
-    assert row.kept_words is None
 
 
 def test_a_private_contacts_name_leaves_the_database_file(client, session):
@@ -153,39 +100,14 @@ def test_words_read_from_a_picture_a_private_note_shows_start_private(client, se
     assert session.get(Entry, made.json()["id"]).is_private is True
 
 
-@pytest.mark.parametrize("locked_at_export", [False, True])
-def test_a_folder_export_brings_the_reminders_words_back(client, session, locked_at_export):
-    note = _note(client)
-    made = _remind(client, note["id"], NOTE)
-    _privacy(client, note["id"], True)
-    if locked_at_export:
-        vault.close()
-    archive = client.get("/export/folder").content
-    if locked_at_export:
-        assert vault.open_with(session, "test-passphrase")
-    _purge(client, note["id"])
-    answer = client.delete(f"/reminders/{made}")
-    assert answer.status_code in (200, 204)
-    done = client.post("/import/app?source=memorymap", files=[("files", ("tessellate-notebook.zip", archive, "application/zip"))])
-    assert done.status_code == 201, done.text
-    session.expire_all()
-    new_id, words, entry_id, kept = session.execute(
-        sql("SELECT id, text, entry_id, kept_words FROM reminders WHERE entry_id IS NOT NULL ORDER BY id DESC LIMIT 1")
-    ).one()
-    assert words == PLACEHOLDER
-    assert kept and "Quillfeather" not in kept, "the kept words are stored sealed"
-    _privacy(client, entry_id, False)
-    assert _row(session, new_id)[0] == NOTE
-
-
 @pytest.mark.parametrize(
     "shape",
     [
-        "if (peek === true) return detail;",
+        "if (peek > 0) return detail;",
         "fields[\"@desk-from\"]",
         "if (entry.is_private) draftFromNote = entry.id;",
         "from_note_id: rec.entry_id",
-        "from_file: raw",
+        "defer_filing: true, from_file }",
     ],
 )
 def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
@@ -199,7 +121,7 @@ def test_the_browser_keeps_no_private_desk_words_and_says_the_source(shape):
         "Not kept: this draft is only on this screen. Save it to keep it.",
         'window.addEventListener("beforeunload"',
         '"writingRoomDraft"',
-        "new CustomEvent(\"mm-desk-save\", { detail })",
+        "new CustomEvent(\"mm-desk\", { detail })",
         "This draft was also changed in another window. Both are kept.",
     ],
 )

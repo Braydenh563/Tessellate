@@ -73,7 +73,7 @@ def test_draw_fills_from_the_plan_and_a_redraw_drops_what_is_pending() -> None:
     assert "drawn += 1;" in draw.split("for (const b of tabs.children)")[0], "a redraw drops the old slices"
     assert "if (pending.length) fillSoon(drawn);" in draw
     # The search is drawn the same way, so a keystroke does not lay out 240 tiles at once.
-    assert 'addGroup(`${found.length} found`, found.slice(0, 240), "found")' in draw
+    assert 'addGroup(`${found.length} found`, iconPickerState.rank(found, q).slice(0, 240), "found")' in draw
 
 
 def test_the_slices_run_when_idle_and_stop_with_the_panel_or_a_redraw() -> None:

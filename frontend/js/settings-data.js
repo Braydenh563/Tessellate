@@ -508,13 +508,12 @@
     input.title = `Between ${storage.backup_retention_min} and ${storage.backup_retention_max}`;
   }
 
-  async function backupNow() {
-    const status = $("backup-status");
-    const button = $("backup-now");
-    button.disabled = true;
+  async function backupNow(older) {
+    //: Given names (Make private's offer), those older backups are swapped for the fresh one.
+    if (Array.isArray(older)) return apiJson("/backups/replace", { method: "POST", body: JSON.stringify({ names: older }) }).finally(() => $("backup-list") && renderBackups());
+    const status = $("backup-status"), button = Object.assign($("backup-now"), { disabled: true });
     try {
-      const made = await apiJson("/backups", { method: "POST" });
-      status.textContent = `Saved ${made.name}.`;
+      status.textContent = `Saved ${(await apiJson("/backups", { method: "POST" })).name}.`;
       renderBackups();
     } catch (error) {
       status.textContent = error.message;
@@ -620,6 +619,15 @@
     return (await read(form)).json();
   }
 
+  //: What a markdown import did. `already`: passed over, the same file and text are a note here.
+  function markdownImported(total, left) {
+    const more = total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : "";
+    return [total.stopped && "Stopped part way.", `Imported ${nounCount(total.imported, "note")}.`,
+      total.binned && `${total.binned} went to the bin, where ${total.binned === 1 ? "it was" : "they were"} when exported.`,
+      total.already && `${total.already} already in your notebook, left as they are.`, left,
+      total.skipped.length ? `Skipped: ${total.skipped.slice(0, 20).join("; ")}${more}` : ""].filter(Boolean).join(" ");
+  }
+
   async function importMarkdown(inputId = "import-md-files") {
     const input = $(inputId);
     const status = $("import-md-status");
@@ -650,26 +658,18 @@
       const IMPORT_MARKDOWN_BATCH = 500;
       for (let at = 0; at < keep.length; at += IMPORT_MARKDOWN_BATCH) {
         const form = new FormData();
-        for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) {
-          form.append("files", file, file.webkitRelativePath || file.name);
-        }
+        for (const file of keep.slice(at, at + IMPORT_MARKDOWN_BATCH)) form.append("files", file, file.webkitRelativePath || file.name);
         if (exclude.length) form.append("exclude", JSON.stringify(exclude));
-        setLabel(status, `ph:spin Importing ${nounCount(keep.length, "file")}…` + (at ? ` ${at} done` : ""));
+        const label = `Importing ${nounCount(keep.length, "file")}${at ? `, ${at} done` : ""}`;
+        const watch = window.watchImport ? watchImport(status, label) : setLabel(status, `ph:spin ${label}…`);
         // `api.upload` (F5) sends X-Workspace-ID, without which the notes land in the default space.
         const part = await (await api.upload("/import/markdown", form)).json();
-        total.imported += part.imported;
-        total.already += part.already || 0;
-        total.binned += part.binned || 0;
-        total.skipped.push(...part.skipped);
-        total.ids.push(...part.ids);
+        for (const key of ["imported", "already", "binned"]) total[key] += part[key] || 0;
+        for (const key of ["skipped", "ids"]) total[key].push(...part[key]);
+        total.stopped = part.stopped || Boolean(watch?.stopped && at + IMPORT_MARKDOWN_BATCH < keep.length);
+        if (total.stopped) break;
       }
-      status.textContent =
-        `Imported ${nounCount(total.imported, "note")}.` +
-        (total.binned ? ` ${total.binned} went to the bin, where ${total.binned === 1 ? "it was" : "they were"} when exported.` : "") +
-        //: Passed over because the same file and text are already a note.
-        (total.already ? ` ${total.already} already in your notebook, left as they are.` : "") +
-        (skipped ? ` ${skipped}` : "") +
-        (total.skipped.length ? ` Skipped: ${total.skipped.slice(0, 20).join("; ")}${total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : ""}` : "");
+      status.textContent = markdownImported(total, skipped);
       undoImport(total, status);
       loadEntries().catch(() => {});
     } catch (error) {
@@ -984,7 +984,7 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  const SETTING_NAMES = { sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
+  const SETTING_NAMES = { custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
@@ -1017,13 +1017,14 @@
     const next = Array.isArray(change.new) ? change.new : change.new == null ? [] : null;
     if (!old || !next) return "";
     const nameOf = (item) => String(item?.name ?? item?.title ?? item).replace(/[_-]+/g, " ");
-    const had = new Set(old.map(settingItemKey));
-    const has = new Set(next.map(settingItemKey));
-    const added = next.filter((item) => !had.has(settingItemKey(item)));
-    const removed = old.filter((item) => !has.has(settingItemKey(item)));
+    const apart = (list, other, by) => ((seen) => list.filter((item) => !seen.has(by(item))))(new Set(other.map(by)));
+    const added = apart(next, old, settingItemKey);
+    const removed = apart(old, next, settingItemKey);
+    const where = settingName(change.key).toLowerCase(); // below: one item edited in its row, or "Skills: 1 item to 1 item"
+    const [edited, second] = old.length === next.length ? apart(next, old, (item) => JSON.stringify(item)) : [];
+    if (edited && !second) return added.length ? `Renamed ${nameOf(removed[0])} to ${nameOf(edited)} in ${where}` : `Edited ${nameOf(edited)} in ${where}`;
     if (added.length + removed.length !== 1) return "";
     const [item] = added.length ? added : removed;
-    const where = settingName(change.key).toLowerCase();
     if (change.key === "disabled_tools") return `${added.length ? "Turned off" : "Turned on"} ${nameOf(item)}`;
     return `${added.length ? "Added" : "Removed"} ${nameOf(item)} ${added.length ? "to" : "from"} ${where}`;
   }
@@ -1054,7 +1055,7 @@
   //: A `/preferences` PUT, diffed against the answer before it (status.js hands both over) on the keys it sent
   //: (`body` and its `unset`), never a flag the server set beside them (L-world-class-941). The look settings
   //: reach the notebook as the `ui_state` copy (ai-tools.js `saveUiState`), each look key a change of its own.
-  function settingsPrefsSeen(before, data, body) {
+  function settingsPrefsSeen(before, data, body, noToast) {
     const changes = [];
     const asked = settingsSent(body);
     const sent = asked && new Set([...Object.keys(asked), ...[asked.unset || []].flat()]);
@@ -1063,7 +1064,7 @@
       if (JSON.stringify(data[key]) === JSON.stringify(before[key])) continue;
       changes.push({ key, old: before[key], new: data[key] });
     }
-    if (changes.length) noteSettingChange({ kind: "prefs", changes });
+    if (changes.length) noteSettingChange({ kind: "prefs", changes }, { noToast });
     const [was, now] = sent && !sent.has("ui_state") ? [{}, {}] : [before.ui_state || {}, data.ui_state || {}];
     const looks = [...new Set([...Object.keys(was), ...Object.keys(now)])]
       .filter((key) => (LOOK_KEYS.includes(key) || key === "themePreset") && was[key] !== now[key])
@@ -1076,7 +1077,7 @@
 
   //: `change`: {kind, changes: [{key, old, new}], ...}; `words` overrides the
   //: line; `quiet` keeps it off the toast (the caller raised its own Undo).
-  function noteSettingChange(change, { quiet = false } = {}) {
+  function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
     change.at = Date.now();
     //: A look the Appearance buttons changed raised its own toast and Undo (settings.js).
     if (change.kind === "look" && settingsLook.quiet > change.at) {
@@ -1116,7 +1117,7 @@
       action.settingChange = change;
       settingFresh.last.action = action;
     }
-    if (quiet) return;
+    if (quiet || noToast) return;
     //: One notice, with the Undo and long enough to use: the toast the control
     //: raised for its own change (a "Saved", found by its age: `toastAt`, stamped when it was drawn;
     //: `getAnimations()` here forced a layout of the whole page, 87 to 189 ms per change, L-general-649) makes way for this one, which waits for it.
@@ -1405,7 +1406,7 @@
       : "The exports folder could not be read.";
     for (const file of files) {
       const row = document.createElement("li");
-      row.className = "row exports-row";
+      row.className = "exports-row";
       const name = document.createElement("span");
       name.className = "exports-name";
       name.textContent = file.filename;

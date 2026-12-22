@@ -187,7 +187,8 @@
   /* A head that keeps its title ends where a collapsed one does, so "Account & security" and its action share a line. */
   #settings-modal .settings-section > .dock.settings-pane-title:not(:has(h3.jump-echo)) {
     padding-inline-end: 0;
-    column-gap: 0;
+    /* A token, not nothing: "Reset 2 changes" wraps onto the actions' line and met "Expand all". */
+    column-gap: var(--space-1);
   }
   /* `--ring-room` down from the top: flush with the pane's scrolling edge,
      the buttons' rings lost their top 4px to it (wrapzoom at 768). */
@@ -196,14 +197,16 @@
     inset-block-start: var(--ring-room);
     inset-inline-end: 0;
   }
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p {
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p:not(:has(+ .pane-tabs-bar)) {
     padding-inline-end: var(--target-min);
   }
   /* A pane with a jump row keeps the actions on their own line above it. The row is one opaque sticky strip, so
-     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep). */
-  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar) {
+     anything laid over its end was painted out and could not be pressed ("Expand all" and "Pop out", touch sweep).
+     The same with a line of words between them, which "Expand all" was drawn across (What it knows about you). */
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions):has(+ .pane-tabs-bar, + p + .pane-tabs-bar) {
     height: auto;
   }
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ p + .pane-tabs-bar) > .dock-actions,
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(+ .pane-tabs-bar) > .dock-actions {
     position: static;
     margin-inline-start: auto;
@@ -381,6 +384,10 @@
    tint and ring lost 4px; and a button inside a sentence (Clear kept pages, the Logs'
    filtered-out count) pulled its tint 4px over the word before it. Both keep their own box. */
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+/* Nor beside its label: hung from the control column it met the label's '?' at 390 (Export notebook folder). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 /* Only the first control on a row hangs: one after a sibling took the -8px out of the row's
@@ -932,6 +939,8 @@
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
 #settings-modal .settings-section > .pane-tabs-bar {
+  /* Whatever comes first stands off the row: the profile's picture touched its line (the owner, 2026-12-22). */
+  margin-bottom: var(--space-6);
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
@@ -1090,7 +1099,18 @@
   padding-bottom: var(--space-6);
 }
 
-/* Adapt to me (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
+/* What it remembers: beside its buttons a line kept 12px of a phone's 390, one letter to a row (592px tall). The words
+   take the row's width and the buttons go under them. */
+.memory-list > .memory-row {
+  flex-wrap: wrap;
+}
+.memory-list > .memory-row > .memory-text {
+  flex: 1 1 14rem;
+}
+#told-reset {
+  margin-block-end: var(--space-4);
+}
+/* Learned from you (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
 .adapt-source {
   margin-block-start: var(--space-4);
 }
@@ -1130,15 +1150,10 @@
   margin: 0;
   font-size: var(--text-sm);
 }
-.adapt-edit {
-  grid-area: text;
-  min-width: 0;
-}
-
-/* **A list inside a group is rows, not a stack of cards** (backups, sessions, devices, tools, background jobs, what it
-   learned): the group is already the card, so a tone and a margin per row was a box inside a box. Hairlines between
-   rows, the row's text on the group's own edge. */
-#settings-modal .settings-group .entry-list > li {
+/* **The Settings row** (DESIGN.md "A row in a Settings list"): a list sits in a group and the group is the card, so a
+   box, a tone or a margin per row was a box inside a box. Hairlines between rows, the row's text on the group's own
+   edge. Every list takes this one rule: personas, templates, skills, guides, memory, exports, backups, sessions, jobs. */
+#settings-modal .settings-group :is(.entry-list > li, .memory-row, .exports-row) {
   margin: 0;
   padding: var(--space-3) 0;
   border: 0;
@@ -1147,8 +1162,13 @@
   background: none;
   box-shadow: none;
 }
-#settings-modal .settings-group .entry-list > li:last-child {
+#settings-modal .settings-group :is(.entry-list > li, .memory-row, .exports-row):last-child {
   border-bottom: 0;
+}
+/* A suggestion nobody has answered yet is the one row asking for something: a tint says so, never a box. */
+#settings-modal .settings-group .memory-row.is-proposed {
+  padding-inline: var(--space-3);
+  background: var(--accent-soft);
 }
 /* Background jobs (INBOX 437 (4)): the name, how its last run went and when it runs next, with its one press at the
    row's end. The press used to follow the words, so every row's Run now stood somewhere else. */
@@ -1242,10 +1262,6 @@
 #settings-modal .settings-group > div > .setting-row:first-child {
   border-top: 0;
 }
-/* The first group stands off the tab row whether or not a '?' wraps it. */
-#settings-modal .settings-section > .pane-tabs-bar + .fold-help-wrap {
-  margin-top: var(--space-6);
-}
 /* On a phone a row stacks its field under its name. A row whose one control is a press keeps it at the row's end: stacked,
    seven exports took 115px each for one short word (measured at 390). Its hint runs the row's full width below the two:
    beside a long button it was a 144px column of three-word lines. */
@@ -1286,6 +1302,26 @@
 #settings-modal #help-topics > .help-group-fold {
   margin: 0;
   border-top: 1px solid var(--divider);
+}
+/* The fold's head is the group's h3, level with its chevron: the group heading's own 16px and 8px margins sat it 3px low
+   (the owner, 2026-12-22, with a screenshot). */
+#settings-modal #help-topics > .help-group-fold > summary > h3 {
+  margin: 0;
+}
+/* A switch row is a filled box, so it stands off whatever is not a row: the memory tiles met it (the owner, 2026-12-22). */
+#settings-modal .settings-section .settings-group > :not(.setting-check, .setting-row, .help-head, h3, h4, summary) + .setting-check,
+#settings-modal .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
+  margin-top: var(--space-4);
+}
+#settings-modal :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+  margin-top: var(--space-2);
+}
+/* A field and its one button stay on one line; the field gives way. */
+#settings-modal .modal-content #sync-pair-row .setting-control {
+  flex-wrap: nowrap;
+}
+#settings-modal .settings-section #sync-pair-row .setting-control > input {
+  min-width: 0;
 }
 /* A task's Logs button is the row's one action, so it shows at rest. */
 #settings-modal #task-history .entry-actions {
@@ -1339,4 +1375,17 @@
   #settings-modal #settings-appearance #harmony-apply {
     margin-inline-start: calc(-1 * var(--space-3));
   }
+}
+
+/* Address names: both fields one width, the ".localhost" ending beside its field (it had wrapped under it). */
+@media (min-width: 600px) {
+  .setting-row > .address-name-field {
+    width: min(20rem, 45vw);
+  }
+}
+#settings-modal .settings-section .row.address-name-field {
+  flex-wrap: nowrap;
+}
+#settings-modal .settings-section .row.address-name-field > input[type="text"] {
+  min-width: 0;
 }

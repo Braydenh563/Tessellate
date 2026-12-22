@@ -10,13 +10,15 @@ split): the day a phrase counts from is read by `recognise_windows`.
 from __future__ import annotations
 
 import re
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 from tessellate.ai.recognise_around import same_day_months_on
+from tessellate.ai.recognise_units import UNITS
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = "monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
+_NAMED_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _COUNT = r"\d{1,2}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve"
 _ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
 
@@ -37,6 +39,9 @@ _COUNTED = lazy_compile(
     rf"(?:(?P<n>{_COUNT}|the) (?P<u>days?|weeks?|fortnights?|months?|evening|night)|day(?= after tomorrow)) (?P<w>before|after) "
 )
 _WEEK_AFTER_NEXT = lazy_compile(rf"\b(?:(?:on )?(?P<a>{_NAMES}) )?(?:in )?(?:the )?week after next(?:,? (?:on )?(?P<b>{_NAMES}))?\b")
+#: "the monday after next". Said on a Tuesday the coming Monday is next week's, so it is the one after; "friday after
+#: next" with a Friday still to come this week is one of two days, and asked (`which_after_next`).
+_DAY_AFTER_NEXT = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>{_NAMES}|weekend) after next\b(?! (?:week|month|year|{_NAMES})\b)")
 #: "the 1st of the month": one day, the next to come, its "of the month" with it.
 _OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})(?: day)?) of the month\b")
 
@@ -96,6 +101,23 @@ def _in_two_weeks(found: re.Match, today: date) -> date | None:
     return monday + timedelta(days=_WEEKDAY_CODES.index(name[:2].upper())) if name else None
 
 
+def _after_next(found: re.Match, today: date) -> tuple[date, bool]:
+    """The first day "the monday after next" can be, and whether the week after's is as likely."""
+    weekday = 5 if found["d"] == "weekend" else _WEEKDAY_CODES.index(found["d"][:2].upper())
+    ahead = (weekday - today.weekday()) % 7 or 7
+    return today + timedelta(days=ahead + 7), weekday > today.weekday()
+
+
+def which_after_next(low: str, today: date) -> str:
+    """The question "friday after next" leaves open while this week's Friday is still to come, else ""."""
+    found = _DAY_AFTER_NEXT.search(low)
+    first, open_ = _after_next(found, today) if found else (today, False)
+    if not open_:
+        return ""
+    later = first + timedelta(days=7)
+    return f"Is that {_NAMED_DAYS[first.weekday()]} {first.day} {first:%B} or {_NAMED_DAYS[later.weekday()]} {later.day} {later:%B}?"
+
+
 def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
     """Every day `low` names by counting from another, longest reading of its words."""
     out = list(_from_a_day(low, today, tense or "future"))
@@ -109,6 +131,7 @@ def counted_days(low: str, today: date, tense: str | None = None) -> list[Base]:
         day = _in_two_weeks(found, today)
         if day:
             out.append((found.start(), found.end(), day, None))
+    out.extend((found.start(), found.end(), _after_next(found, today)[0], None) for found in _DAY_AFTER_NEXT.finditer(low))
     out.extend(
         (found.start(), found.end(), _next_numbered(found["d"], today), None)
         for found in _OF_THE_MONTH.finditer(low) if 1 <= int(re.sub(r"\D", "", found["d"]) or 1) <= 31
@@ -124,6 +147,14 @@ _DOTTED = lazy_compile(
 )
 
 
+def ahead(now: datetime, gap: timedelta) -> datetime:
+    """`now` and so many hours or minutes on, as they pass: "in 3 hours" on the night the clocks change is three hours
+    away, not three figures round the dial. Whole days keep the clock time."""
+    if now.tzinfo is None or gap % timedelta(days=1) == timedelta(0):
+        return now + gap
+    return (now.astimezone(timezone.utc) + gap).astimezone(now.tzinfo)
+
+
 def dotted_clocks(low: str) -> str:
     """"5.30pm" and "at 5.30" with the colon the clock readers look for: the same length, so offsets hold. A price
     or a measure ("at 5.30 each", "at 2.50") is left alone."""
@@ -135,6 +166,104 @@ def said_half(digits: str, half: str | None) -> str | None:
     zero ("05:30"): five in the morning, unless the phrase says evening (audit a3, 2026-12-22)."""
     written = half is None and len(digits) == 2 and digits[0] == "0" and digits != "00"
     return "24" if written else (half or "").replace(".", "") or None
+
+
+# --- clocks said aloud -------------------------------------------------------
+
+_SPOKEN_HOURS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12,
+}
+_SPOKEN_MINUTES = {"half": 30, "quarter": 15, "five": 5, "ten": 10, "twenty": 20, "twenty-five": 25, "twenty five": 25}
+
+
+#: "quarter past midnight" is in the night of the day it is said with, as midnight is (`recognise._midnight`).
+_NAMED_HOURS = {"midnight": (24, None), "noon": (12, "pm"), "midday": (12, "pm")}
+
+
+_HALF_LEAD = lazy_compile(r"(?:at|by|around|about) ")
+_HALF_ENDS = lazy_compile(r"\s*(?:$|[,.;!?]|(?:on|today|tomorrow|tonight|this|next|in the|every|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b)")
+
+
+def _by_named_hour(minutes: str | None, direction: str, said: str) -> tuple[int, int, str | None]:
+    """"Quarter past midnight", "ten to noon"."""
+    minute = _SPOKEN_MINUTES.get(minutes or "") or int(minutes or 0)
+    hour, named = _NAMED_HOURS[said]
+    return (hour, minute, named) if direction == "past" else (hour - 1, 60 - minute, "am" if hour == 12 else None)
+
+
+def _half_is_clock(found: re.Match, said: str) -> bool:
+    """"At half eight", "half eight tomorrow": a word on one side says it is a time."""
+    return bool(_HALF_LEAD.match(found.group(0)) or (said != "one" and _HALF_ENDS.match(found.string, found.end())))
+
+
+def _spoken_clock(found: re.Match) -> tuple[int, int, str | None] | None:
+    """(hour, minute, "am"/"pm"/None) of "half past 4", "a quarter to five",
+    "ten past 6pm": the clock as people say it aloud. "To" counts back from
+    the next hour, so "quarter to 5" is 4:45. "Half eight" is 8:30, when a
+    word before it or the end of the phrase after it says it is a time."""
+    minutes, direction, half, said, meridiem = found.groups()
+    if said in _NAMED_HOURS:
+        return None if half else _by_named_hour(minutes, direction, said)
+    if half and not (meridiem or _half_is_clock(found, said)):
+        return None
+    hour = int(said) if said.isdigit() else _SPOKEN_HOURS[said]
+    if not 1 <= hour <= 12:
+        return None
+    minute = 30 if half else _SPOKEN_MINUTES.get(minutes) or int(minutes)
+    if direction == "to":
+        minute, hour = 60 - minute, 12 if hour == 1 else hour - 1
+    return hour, minute, (meridiem or "").replace(".", "") or None
+
+
+_WORD_MINUTES = {
+    "fifteen": 15, "twenty": 20, "twenty-five": 25, "twenty five": 25, "thirty": 30, "thirty-five": 35,
+    "thirty five": 35, "forty": 40, "forty-five": 45, "forty five": 45, "fifty": 50, "fifty-five": 55,
+    "fifty five": 55,
+}
+#: Words after a bare word hour that make it a count, not a time ("at three
+#: people"); "at one" alone is never read (it is "at one point" as often).
+_NOT_A_CLOCK_NEXT = frozenset({"of", "more", "x", "people", "point", "time", "with", "another"})
+
+
+def _word_clock(found: re.Match) -> tuple[int, int, str | None] | None:
+    """(hour, minute, "am"/"pm"/None) of "3 o'clock", "at three", "at ten
+    thirty", "at 1530", "at 15h30". The figure forms are 24-hour notation, so
+    their hour is stated, never guessed: 1 to 11 is am, 12 is noon, 0 and
+    13 to 23 stand as written. The word and o'clock forms keep the bare-hour
+    rule (`_hour24`) unless they say am or pm."""
+    got = found.groupdict()
+    if got["o"] or got["w"]:
+        said = got["o"] or got["w"]
+        hour = int(said) if said.isdigit() else _SPOKEN_HOURS[said]
+        meridiem = (got["wa"] or "").replace(".", "") or None
+        return (hour, _WORD_MINUTES.get(got["wm"] or "", 0), meridiem) if 1 <= hour <= 12 else None
+    hour, minute = int(got["hh"] or got["h2"]), int(got["mm"] or got["m2"])
+    if hour > 23:
+        return None
+    return hour, minute, "am" if 1 <= hour <= 11 else "pm" if hour == 12 else None
+
+
+def _word_clock_ok(low: str, found: re.Match) -> bool:
+    """A bare word hour ("at three") is a time unless a count follows it
+    ("at three people"), and never "one" ("at one point")."""
+    got = found.groupdict()
+    if not got["w"] or got["wm"] or got["wa"]:
+        return True
+    rest = low[found.end():].split()
+    return got["w"] != "one" and not (rest and (rest[0].endswith("s") or rest[0] in UNITS or rest[0] in _NOT_A_CLOCK_NEXT))
+
+
+def _hour24(hour: int, meridiem: str | None, evening: bool) -> int:
+    if meridiem == "am":
+        return 0 if hour == 12 else hour
+    if meridiem == "pm":
+        return hour if hour == 12 else hour + 12
+    if hour > 12 or hour == 0:
+        return hour
+    if evening:
+        return hour if hour == 12 else hour + 12
+    return hour + 12 if 1 <= hour <= 6 and meridiem != "24" else hour
 
 
 # --- a day no calendar has ---------------------------------------------------
@@ -176,6 +305,76 @@ def no_such_day(low: str, today: date) -> tuple[int, int, str] | None:
                 year = f" in {said[2] or today.year + 1}" if (said[0], said[1]) == (29, 2) else ""
                 return found.start(), found.end(), f"{said[0]} {name}{year}" if name else found.group(0).split()[-1]
     return None
+
+
+#: "3-5pm", "3 to 5pm", "between 8 and 10": a window of the clock, its end's am or pm lent to its start.
+_ORDINARY = r"(?:chapters?|ch|pages?|pp?|sections?|questions?|q|exercises?|units?|weeks?|episodes?|ep|verses?|acts?|scenes?|levels?|steps?|parts?|items?|"\
+    r"problems?|lessons?|rooms?|routes?|bus|train|flight|gate|bay|floor|numbers?|no|version|v|issue|ticket|task|form|table|page|kilometres?|km|size)"
+_FIGURE = r"\d{1,2}(?::\d\d)?(?:\s?[ap]\.?m)?"
+
+
+def window_opens(start: str, end: str, half: str | None) -> str | None:
+    """The am or pm of a window's bare start: its end's, unless that would put the start after it ("11 to 1pm", "10-12pm")."""
+    if not half or int(start) > 12:
+        return None
+    return half if int(start) % 12 < int(end) % 12 else {"a": "pm", "p": "am"}[half[0].lower()]
+
+
+#: "at 3 or 4", "at 3-4", "at 10 to 4": two hours, or ten to four. An end with am or pm is a window, unless "to" could count back.
+_TWO_HOURS = lazy_compile(
+    rf"\b(?:at|by|around|about)\s(?P<said>{_FIGURE}\s?(?:(?:or|/|-|\u2013|to)\s?){_FIGURE})(?![\w:/])"
+    rf"|(?<![\w.:/-])(?P<loose>{_FIGURE}\sor\s\d{{1,2}}(?::\d\d)?\s?[ap]m)\b"
+)
+_COUNTS_BACK = lazy_compile(r"(?:5|10|20|25)\sto\s\d")
+#: A clock written so no reader takes it: an hour no day has, or figures that could as well be an amount or a year.
+_NO_CLOCK = lazy_compile(r"(?<![\w.:/$\u00a3\u20ac-])(?:\d{1,2}:\d\d(?:\s?[ap]\.?m)?|\d{1,2}\s?[ap]\.?m)(?![\w:/%])")
+_MAYBE_CLOCK = lazy_compile(
+    r"(?<![\w.:/$\u00a3\u20ac-])(?:(?P<h>[01]?\d|2[0-3])\.(?P<m>[0-5]\d)|(?P<hh>[01]\d|2[0-3])(?P<mm>[0-5]\d)|(?P<h1>[1-9])(?P<m1>00|15|30|45)"
+    r"|(?P<a>\d{1,2})\s?(?:-|\u2013|/|to|or)\s?\d{1,2})(?![\w:/%.]\d|[\w%])"
+)
+_COUNTED_NOUN = lazy_compile(rf"\b{_ORDINARY}\.?\s?#?(?:from\s|between\s)?\Z")
+
+
+def _two_hours_said(low: str) -> str:
+    for found in _TWO_HOURS.finditer(low):
+        said = found["said"] or found["loose"]
+        ends_named = re.search(r"[ap]\.?m$", said)
+        if found["said"] and ends_named and "or" not in said and not _COUNTS_BACK.match(said):
+            continue  # "at 3-5pm" is a window, for when it opens
+        return said
+    return ""
+
+
+def _by_a_day(found: re.Match, low: str, left: str, days: list[tuple[int, int]]) -> bool:
+    """Whether the figure touches a day that was read, on either side."""
+    return any(
+        not left[end:found.start()].strip(" ,") if found.start() >= end else not low[found.end():start].strip(" ,")
+        for start, end in days
+    )
+
+
+def _may_be_clock(found: re.Match, low: str) -> bool:
+    """Not "chapter 3-4", nor a pair no clock face has."""
+    return not _COUNTED_NOUN.search(low[:found.start()]) and (not found["a"] or 1 <= int(found["a"]) <= 12)
+
+
+def unread_clock(low: str, left: str, days: list[tuple[int, int]], clocked: bool) -> str:
+    """What to ask of a clock no reader took, or took half of, else "". `left` is `low` with the words that were read
+    blanked, `days` where a day was read and `clocked` whether a time was: a figure beside a day, with no time said,
+    may be its clock ("17.45 friday", "1800 tomorrow"), and nine in the morning is never saved in its place."""
+    if said := _two_hours_said(low):
+        return f"\u201c{said}\u201d could be more than one time. Which one is it?"
+    if clocked:
+        return ""
+    if found := _NO_CLOCK.search(left):
+        return f"{found[0]} is not a time on the clock. What time should it remind you?"
+    found = next((f for f in _MAYBE_CLOCK.finditer(left) if _by_a_day(f, low, left, days) and _may_be_clock(f, low)), None)
+    if found is None:
+        return ""
+    if found["a"]:
+        return f"\u201c{found[0]}\u201d could be more than one time. Which one is it?"
+    hour, minute = found["h"] or found["hh"] or found["h1"], found["m"] or found["mm"] or found["m1"]
+    return f"Is \u201c{found[0]}\u201d the time? Say \u201cat {hour}:{minute}\u201d, or give the time it should remind you."
 
 
 def in_part(at: time, part: str | None, words: str) -> time:

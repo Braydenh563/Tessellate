@@ -37,5 +37,6 @@ def test_an_attachment_reading_written_with_a_model_names_that_model(client):
 def test_the_fresh_read_undo_carries_the_model_before_and_after():
     js = frontend_text("library.js")
     assert 'const beforeModel = image.vision_ocr_model || "";' in js
-    assert "ocrTextWriter(image, kind, before, false, beforeModel)" in js
+    # `before` holds both kinds since a page's read is one undo (2026-12-22).
+    assert "ocrTextWriter(image, kind, before[kind], false, beforeModel)" in js
     assert 'if (kind === "vision-ocr" && model !== undefined) payload.model = model;' in js

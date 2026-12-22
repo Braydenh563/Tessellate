@@ -489,7 +489,11 @@ function applyLibraryMediaView() {
   //: all of that or grows to a different height than its neighbours. The
   //: grid keeps one class and the CSS does the rest, so both sub-tabs keep
   //: rendering through the one builder.
-  if (grid) grid.classList.toggle("library-file-rows", libraryMediaKind === "files");
+  const files = libraryMediaKind === "files";
+  if (grid) grid.classList.toggle("library-file-rows", files);
+  //: The list leaves the room its preview pane takes from the first paint, so nothing moves when the pane arrives.
+  grid?.parentElement.classList.toggle("has-file-pane", files);
+  if (files) setTimeout(() => ensureModule("filePreview"), 0);
   //: **Hidden on Images, where it would do nothing.** Reported: "the one in
   //: the image subtab doesnt do anything", correct, and it never could. The
   //: toggle chooses between a file's rendered first page and its type glyph,
@@ -541,7 +545,7 @@ const LIBRARY_MEDIA_COPY = {
     icon: "ph ph-file-text ph-lead",
     emptyTitle: "No files yet",
     emptyBody:
-      "Drop a PDF or a document into a note, or use Upload above, and it shows up here.",
+      "Drop a PDF or a document into a note, or upload one here, and it shows up.",
     search: "Search filenames and text found in files…",
     searchName: "Search the files",
   },
@@ -736,7 +740,26 @@ function mediaFileKind(url) {
 const ocrUi = {
   activeRegion: null,
   readerPicked: false,
-  more: { canEdit: false, canAdd: false },
+  //: What is on the text side: the answer it was drawn from, whether any page
+  //: of the file has words, and whether the page on screen does (`canUse`).
+  reading: { body: null, has: false, page: 0, canUse: false },
+  //: What the next drawing of the page says first ([words, tone, action]):
+  //: how the read that led to it ended.
+  readNote: null,
+  //: Fit's two meanings, "width" and "page", and the page last brought into view.
+  fitMode: "width",
+  revealed: "",
+  //: A correction changed a card behind the workspace; drawn on the way out.
+  galleryStale: false,
+  //: Pages whose reading was just deleted or stopped: opening one again does
+  //: not read it unasked, or the reading was back before the toast faded.
+  setAside: new Set(),
+  //: The regions address the page on screen was drawn from.
+  asked: "",
+  //: The file and page to reopen if the workspace is closed over a read.
+  lastOpened: null,
+  //: A page answered while the whole-page box was being typed in.
+  waiting: false,
   dockFrame: 0,
   dockObserver: null,
   //: The step the dock last fitted at, and for which width and content: an

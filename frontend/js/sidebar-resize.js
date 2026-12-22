@@ -291,6 +291,12 @@
       const open = find();
       if (!open || covered()) return;
       event.stopPropagation();
+      //: The first Escape clears a search with words in it: the browser cleared it as the list shut and said no `input`.
+      const field = event.target;
+      if (field.type === "search" && field.value) {
+        field.value = "";
+        return field.dispatchEvent(new Event("input"));
+      }
       close(open);
     }, true);
     document.addEventListener("pointerdown", (event) => {

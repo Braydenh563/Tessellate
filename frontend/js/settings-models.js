@@ -895,10 +895,11 @@
     //: model's name, so with Ollama in use nothing said which one was working
     //: (owner, 0.3.31: "idk if it is using the built in one or not").
     const builtinName = status.builtin_embedding_model || "the built-in model";
-    $("builtin-model-name").textContent =
-      status.embedding_backend === "ollama"
-        ? `${builtinName}, downloaded once on first use`
-        : `${builtinName}, in use`;
+    //: "In use" only when it is: a missing engine said so here and "not installed" above (audit 1222 b2).
+    const builtinState = status.embedding_backend === "ollama" ? "downloaded once on first use"
+      : status.builtin_embedding_installed === false ? "not installed"
+      : status.semantic_off ? "not in use" : "in use";
+    $("builtin-model-name").textContent = `${builtinName}, ${builtinState}`;
     //: The built-in model needs the fastembed package, which the app installs by itself,
     //: once, after a yes: about 60 MB over the internet. Said here, with the
     //: alternative that needs neither.

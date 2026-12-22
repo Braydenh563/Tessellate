@@ -36,7 +36,7 @@ import json
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -347,6 +347,8 @@ jobs_router = APIRouter(tags=["documents"])
 
 class RunJobBody(BaseModel):
     label: str = Field(default="Running a code document", max_length=120)
+    #: How long it had already run when the tab listed it.
+    ran_ms: int = Field(default=0, ge=0, le=120_000)
 
 
 def _run_job(job_id: str):
@@ -367,6 +369,9 @@ def start_run_job(body: RunJobBody) -> dict:
         raise HTTPException(status_code=429, detail="Too many runs are listed already.")
     label = " ".join(body.label.split())[:120] or "Running a code document"
     job = activity.start(RUN_JOB_KIND, label, stoppable=True, lease=RUN_JOB_LEASE_S)
+    if body.ran_ms:
+        job.started -= body.ran_ms / 1000
+        job.run.backdate(body.ran_ms)
     return {"id": job.id, "lease": RUN_JOB_LEASE_S}
 
 
@@ -379,18 +384,18 @@ def beat_run_job(job_id: str) -> dict:
 
 
 @jobs_router.delete("/documents/run-jobs/{job_id}")
-def end_run_job(job_id: str, outcome: str = "") -> dict:
+def end_run_job(job_id: str, outcome: str = "", limit: float = Query(10, ge=1, le=120)) -> dict:
     """The run ended in the tab: its row goes.
 
     `outcome` says how it ended when it did not simply finish: `timeout` is the
-    tab's 10 second limit, `stopped` the Stop button, so Activity's record says
-    so instead of "completed" (L-documents-293).
+    tab's time limit (`limit` seconds), `stopped` the Stop button, so Activity's
+    record says so instead of "completed" (L-documents-293).
     """
     from tessellate.core import activity
 
     job = _run_job(job_id)
     if job.run is not None and outcome == "timeout":
-        job.run.cancel("Stopped after 10 seconds: the run was still going.")
+        job.run.cancel(f"Stopped after {limit:g} seconds: the run was still going.")
     elif job.run is not None and outcome == "stopped":
         job.run.cancel("Stopped.")
     activity.finish(job)

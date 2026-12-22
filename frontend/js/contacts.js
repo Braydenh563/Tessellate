@@ -1,6 +1,6 @@
 // contacts.js: the contact book (L-general-747).
 //
-// Lazy, its own bundle (app.js, `LAZY_MODULES.contacts`): `renderContacts()`
+// Lazy, its own bundle (lazy-entries.js, `LAZY_MODULES.contacts`): `renderContacts()`
 // draws the Library's Contacts tab, `openContact(id)` a contact as a sheet
 // (from that list, the entity page's Contact and, later, an @ mention), and
 // `openContactEditor(page)` the form that makes or changes one. A contact is
@@ -91,7 +91,8 @@
     const mark = cell("contacts-avatar", c.is_private ? contactIcon("ph-lock-simple") : initials(c.name));
     mark.setAttribute("aria-hidden", "true");
     const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
-    const about = c.description || (c.locked ? "Unlock to read it" : "");
+    const also = c.also_called?.length ? `Also called ${c.also_called.join(", ")}` : "";
+    const about = [also, c.description || (c.locked ? "Unlock to read it" : "")].filter(Boolean).join(" · ");
     if (about) who.append(cell("muted contacts-row-sub", about));
     open.append(mark, who);
     const first = c.first_detail;
@@ -109,7 +110,7 @@
     let body = null;
     let want = Infinity;
     while (rows.length < want) {
-      const res = await api(`/contacts?limit=500&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
+      const res = await api(`/contacts?limit=500&sort=${prefs.get("contacts-sort", "az")}&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
       body = await res.json();
       const page = body.contacts || [];
       want = Number(res.headers.get("X-Total-Count")) || page.length;
@@ -123,6 +124,7 @@
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
+    if ($("contacts-sort")) $("contacts-sort").value = prefs.get("contacts-sort", "az");
     const turn = (renderContacts.turn = (renderContacts.turn || 0) + 1);
     const body = await contactPages(q).catch(() => null);
     //: A slower answer to an earlier search never replaces the later one's.
@@ -223,6 +225,7 @@
     });
     if (!page) return null;
     if (done) toast(done);
+    window.mentionStale?.();
     renderContacts();
     return page;
   }
@@ -238,6 +241,7 @@
     const text = document.createElement("p");
     text.className = "contact-log-text";
     text.textContent = item.text;
+    drawMentions(text);
     const base = `/contacts/${page.id}/interactions/${item.id}`;
     const notes = document.createElement("div");
     notes.className = "row contact-log-notes";
@@ -275,9 +279,16 @@
   function contactEventRow(e) {
     const row = document.createElement("div");
     row.className = "inbox-row";
-    const what = document.createElement("span");
-    what.className = "inbox-row-title";
+    //: Pressable, as the notes naming them are: the event or reminder in Reminders.
+    const what = document.createElement("button");
+    what.type = "button";
+    what.className = "linklike inbox-row-title";
+    what.title = e.kind === "event" ? "Open this event" : "Open this reminder";
     what.append(contactIcon(e.kind === "event" ? "ph-calendar-blank" : "ph-alarm"), e.text);
+    what.addEventListener("click", () => {
+      contactClose?.();
+      flashReminder(e.id);
+    });
     const when = document.createElement("span");
     when.className = "muted entity-row-sub";
     when.textContent = [contactWhen(e.due_at), e.location].filter(Boolean).join(", ");
@@ -330,7 +341,7 @@
     const remake = async () => {
       const made = await apiJson("/contacts", {
         method: "POST",
-        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, entity_id: page.entity_id, is_private: page.is_private }),
+        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
       });
       for (const item of [...page.log].reverse()) {
         await apiJson(`/contacts/${made.id}/interactions`, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: item.notes.map((n) => n.id) }) });
@@ -403,6 +414,8 @@
           about.push(p);
         }
         body.append(contactSection("About", about, "No description yet."));
+        //: The names they also go by, matched wherever their name is (other-names.js).
+        body.append(contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""));
         body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet."));
         let field = null;
         if (!page.fields.length) {
@@ -413,8 +426,11 @@
         const log = smallButton("ph:plus Log", "Log what happened, with the day and its notes", () => openInteractionEditor(page, null));
         log.id = "contact-log-add";
         body.append(contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log));
-        body.append(contactSection("Events", page.events.map(contactEventRow), "No event or reminder names them."));
-        body.append(contactSection("Named in", page.named_in.map(contactNamedRow), "No visible note names them."));
+        const mention = (row) => mentionedInRow(row, () => contactClose?.());
+        const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
+        const listed = new Set(page.events.map((event) => event.id));
+        body.append(contactSection("Events", [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)], "No event or reminder names them."));
+        body.append(contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "No visible note, document or board names them."));
         card.appendChild(body);
       },
     });
@@ -638,6 +654,7 @@
           dirty = false;
           close();
           openContact(done.id);
+          offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
           nameRow,
@@ -735,5 +752,10 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call.
+  SURFACES.wire("contacts-sort", "change", (event) => {
+    prefs.set("contacts-sort", event.target.value);
+    renderContacts();
+  });
+
   Object.assign(window, { openContact, openContactEditor, renderContacts });
 })();

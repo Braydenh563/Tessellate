@@ -101,7 +101,8 @@
       //: Not installed: a sheet with the one optional-package notice, whose Install is the way on.
       openSheet({
         label: "Translate this",
-        sub: status?.hint || "Translating needs the offline translator.",
+        //: Not installed: the notice below says so, with Install; a line here said it twice.
+        sub: status && !status.installed ? "" : "Translating needs the offline translator.",
         name: "translate",
         build: (card) => {
           const slot = document.createElement("div");

@@ -574,6 +574,7 @@
       pushUndo(makingPrivate ? "Made a note private" : "Made a note readable", setPrivacy(!makingPrivate), setPrivacy(makingPrivate));
       toast(makingPrivate ? "Note encrypted." : "Note is readable again.");
       await refreshEntries([entry.id]);
+      if (makingPrivate) await offerFreshBackup(entry.created_at);
     } catch (error) {
       toast(error.message, true);
     }

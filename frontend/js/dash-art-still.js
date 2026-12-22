@@ -64,8 +64,8 @@
         size(w, h);
         p.draw?.();
       },
-      saveCanvas(name, ext) {
-        canvas.toBlob((blob) => {
+      saveCanvas(name, ext, from = canvas) {
+        from.toBlob((blob) => {
           const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${name}.${ext}` });
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);

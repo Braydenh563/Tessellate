@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, questions, skills, study_say, tools, vocative
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -88,6 +88,8 @@ class ChatTurn(BaseModel):
     #: The id the server parked that card under (`ai/consent_store.py`), sent with it so a typed
     #: yes runs what was proposed. The page never sends back steps or arguments.
     pending_id: str | None = Field(default=None, max_length=40)
+    #: The places still ticked on that card when some were unticked (`acts.picked`): a typed yes runs those alone.
+    pending_only: list[int] | None = Field(default=None, max_length=60)
     #: The id the server parked the answer's note offer under (Gather them, Track your lifts; `consent.py`),
     #: sent on the last turn while the offer stands, so a typed yes makes that note.
     offer_id: str | None = Field(default=None, max_length=40)
@@ -307,7 +309,7 @@ class ChatRequest(BaseModel):
     #: "questions": answer from the notes that still hold an unanswered question
     #: (WORLD_CLASS_PLAN I3, row 7: "what am I still undecided about?"), and
     #: only from them. Resolved into `note_ids` and `attached_notes_only` by
-    #: `_apply_scope` before anything reads either.
+    #: `chat_service_scope.apply` before anything reads either.
     scope: Literal["questions"] | None = None
     #: What is open where the question was asked (CHAT_PLAN B10): the note
     #: being read or edited, and the category the sidebar filters to. Read
@@ -330,12 +332,11 @@ class ChatRequest(BaseModel):
     #: Ask box's "From your notes" under an AI answer): read-only, so it is
     #: not saved as a second turn in Ask history, and always the composed one.
     peek: bool = False
-    #: One id per send (E70, L682): a repeated POST with the same id gets the first turn's
-    #: result back instead of a second run (`ai/turn_once.py`). A "Try again" is a new send, so a new id.
+    #: One id per send (E70, L682): a repeated POST gets the first turn's result (`ai/turn_once.py`); a "Try again" is a new id.
     turn_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
-    #: "Try again" on the same question (CHAT_PLAN decision 34): the how-many-
-    #: th retry, so an answer composed from the notes is worded anew rather
-    #: than repeated word for word. 0 for a first ask.
+    #: The words of a stopped answer Continue carries on from; `question` is still the one asked (`chat_carry`).
+    continue_from: str | None = Field(default=None, max_length=20_000)
+    #: "Try again" (CHAT_PLAN decision 34): the how-many-th retry, so a composed answer is worded anew. 0 for a first ask.
     attempt: int = Field(default=0, ge=0, le=10_000)
     #: **A private chat** (INBOX 1481): the turn answers from the notes and
     #: leaves nothing behind. No `queried` row (so no Ask again chip), no
@@ -367,21 +368,6 @@ def _check_refs(session: Session, body: ChatRequest) -> None:
             wrong.append(("note_ids", "One of the attached notes does not exist."))
     if wrong:
         raise RequestValidationError([{"loc": ("body", field), "msg": msg, "type": "value_error"} for field, msg in wrong])
-
-
-def _apply_scope(session: Session, body: ChatRequest) -> None:
-    """Turn a scope into the closed set of notes it means.
-
-    With no unanswered question anywhere the turn falls back to ordinary
-    retrieval: an Ask over an empty set would answer from nothing, and the
-    Ask box says beforehand that there are none (`askScopeQuestions`).
-    """
-    if body.scope != "questions":
-        return
-    ids = questions.open_note_ids(session)
-    if ids:
-        body.note_ids = ids
-        body.attached_notes_only = True
 
 
 #: The most notes a "summarise Travel" reads: the overview's own limit.
@@ -862,15 +848,6 @@ def _composed(req: _StreamRequest, ollama_running: bool) -> bool:
     Ask-box turn that asked for it, or any Ask-box turn with no model to ask.
     The Chat tab composes too, but only when no model runs (`_plain_events`)."""
     return bool(req.body.notes_only) and (req.body.answer_from == "notes" or not ollama_running)
-
-
-class CommandRunBody(BaseModel):
-    """A confirmed act's steps, or an act's undo steps (decision 38). `consent_id`
-    is the card's own id: the steps parked under it run, in the card's words."""
-
-    consent_id: str | None = Field(default=None, max_length=40)
-    steps: list[dict] = Field(default_factory=list, max_length=60)
-    skipped: list[dict] = Field(default_factory=list, max_length=60)
 
 
 @dataclass

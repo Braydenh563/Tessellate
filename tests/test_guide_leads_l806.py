@@ -23,7 +23,7 @@ def test_what_leaves_the_computer_says_nothing_does():
 
 
 def test_no_model_says_what_still_works():
-    assert _lead("what happens with no model").startswith("Everything except Chat")
+    assert _lead("what happens with no model").startswith("With no model, Ask and Chat")
 
 
 def test_reading_my_notes_is_the_chats_job_not_word_count():

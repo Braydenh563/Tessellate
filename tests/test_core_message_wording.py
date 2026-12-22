@@ -64,6 +64,7 @@ SOURCES: tuple[Source, ...] = (
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
     Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
     Source("entry/private_space.py", consts=("MOVE_OUT_TO_SHARE",)),
+    Source("api/routes_reminders.py", consts=("UNREAD_TIME",)),
     Source("api/routes_recordings.py", consts=("SEALED_OUTSIDE_PRIVATE",)),
     Source("core/sealed_files.py", consts=("LOCKED_DETAIL", "DAMAGED_DETAIL", "LOOKS_SEALED_DETAIL", "CHANGED_DETAIL", "BACKGROUND_LOCKED_DETAIL")),
     Source("core/backup.py", raises=("FileNotFoundError", "ValueError"), functions=("restore_backup",)),
@@ -313,6 +314,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
     ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
     ("routes_meetings.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",
     ("routes_settings_extras.py", "bundled_updates.UNREADABLE"): "a fixed sentence, core/bundled_updates.py (in SOURCES)",
@@ -379,7 +381,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_files_readings.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_ocr.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_ocr.py", "ocr.unavailable_reason('rapidocr')"): "core/ocr.py unavailable_reason",
-    ("routes_files_ocr.py", "str(exc)"): "ValueError from core/ocr.py set_language",
+    ("routes_ocr_corrections.py", "str(exc)"): "ValueError from core/ocr.py set_language",
     ("routes_auth.py", "REFUSAL"): "a fixed sentence, the constant in api/this_computer.py",
     ("routes_map_from_notes.py", "str(exc)"): "ValueError from map_from_note_entry in this module: a fixed sentence with the note id",
     ("routes_files.py", "edit_message"): "core/docview.py editability",

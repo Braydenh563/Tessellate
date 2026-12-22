@@ -122,12 +122,12 @@ sentence.
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/reader.png" alt="The page reader open on a three-page scanned PDF: the page images in a rail, page one with its regions outlined, and its reading beside it" width="850">
+  <img src="docs/screenshots/reader.png" alt="The OCR workspace on a three-page scanned PDF: the pages in a rail, page one with its paragraphs outlined, and its text beside it" width="850">
   <br><sub><b>Page reader</b>: a scanned PDF read page by page</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ocr.png" alt="The page reader on a scanned whiteboard photo, with the text it found outlined on the page and read out beside it" width="850">
+  <img src="docs/screenshots/ocr.png" alt="The OCR workspace on a whiteboard photo: the picture with what was read outlined, and its text beside it line for line" width="850">
   <br><sub><b>OCR workspace</b>: text read from a picture, region by region</sub>
 </p>
 
@@ -275,7 +275,7 @@ None is needed for the core app.
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |
 | French, German and Spanish spelling (Hunspell) | Spelling checks for a document whose language is set to one of them; a pinned download of 237 to 343 KB each that works offline |
 | Run Python files (Pyodide) | Runs a `.py` document in a sandbox; a pinned download that works offline |
-| Python lint (Ruff) | Underlines unused imports and undefined names in a `.py` document; a pinned download that works offline |
+| Python lint (Ruff) | Underlines unused imports and undefined names in a `.py` document, and Format lays it out; a pinned download that works offline |
 | Tool calling without Ollama (needle) | A small built-in model that picks tools when no model server is running; a pinned download that works offline |
 | Speaker labels, engine (sherpa-onnx) | Tells voices apart in a recording so a transcript reads Speaker 1, Speaker 2; the Speakers bundle installs it with its models |
 | Speaker labels, models (pyannote and WeSpeaker) | The two small models it reads, a pinned 34 MB download kept in the data folder; works offline |
@@ -356,7 +356,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 34,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 35,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

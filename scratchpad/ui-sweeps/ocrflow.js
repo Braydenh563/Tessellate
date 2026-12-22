@@ -37,8 +37,8 @@ async function engineLine(page) {
   });
 }
 
-async function menuItem(page, pattern) {
-  await page.evaluate(() => document.querySelector("#ocr-more button").click());
+async function menuItem(page, pattern, opener = "#ocr-tools-more button") {
+  await page.evaluate((id) => document.querySelector(id).click(), opener);
   await page.waitForTimeout(300);
   await page.evaluate((source) => {
     const re = new RegExp(source);
@@ -50,11 +50,12 @@ async function menuItem(page, pattern) {
 async function panel(page) {
   return page.evaluate(() => ({
     message: document.getElementById("ocr-message")?.textContent.trim(),
+    empty: document.getElementById("ocr-empty")?.textContent.replace(/\s+/g, " ").trim(),
     readLabel: document.getElementById("ocr-read-page-label")?.textContent.trim(),
     source: document.getElementById("ocr-source")?.textContent.trim(),
     regions: [...document.querySelectorAll("#ocr-region-list > li")].map((r) => r.textContent.replace(/\s+/g, " ").trim()),
     reader: document.getElementById("ocr-reader")?.value,
-    editShown: Boolean(document.querySelector("#ocr-more .menu-item:not(.menu-item-unavailable)")),
+    editShown: Boolean(document.querySelector("#ocr-region-list .ocr-region-text[contenteditable]")),
   }));
 }
 
@@ -65,7 +66,7 @@ async function panel(page) {
   await page.evaluate(() => {
     new MutationObserver((list) => {
       for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList?.contains("toast")) window.__toast(n.textContent.trim());
-    }).observe(document.getElementById("toast-box"), { childList: true });
+    }).observe(document.getElementById("toast-box"), { childList: true, subtree: true });
   });
   const scan = await (await browser.newContext()).newPage();
   await scan.setViewportSize({ width: 900, height: 400 });
@@ -110,11 +111,11 @@ async function panel(page) {
     await page.evaluate(() => document.getElementById("ocr-read-page").click());
     await page.waitForTimeout(800);
     // RapidOCR joined Tesseract, and Read is aria-disabled while nothing can
-    // read (ocrSyncCanRead): the press toasts the reason and opens the reader
-    // menu on the installs (ocrRefusedPress), it no longer writes into the panel.
+    // read (ocrSyncCanRead): the empty page has the reason and an Install,
+    // and the press opens the reader menu on them (ocrRefusedPress).
     let p = await panel(page);
     const menuOpen = await page.evaluate(() => !!document.getElementById("ocr-reader-menu")?.open);
-    check("missing: Read says what to do", toasts.some((t) => /Nothing can read yet/.test(t)) && menuOpen, toasts.join(" | ") + " menuOpen=" + menuOpen);
+    check("missing: Read says what to do", /Install/.test(p.empty) && menuOpen, p.empty + " menuOpen=" + menuOpen);
     check("missing: no 'Read <file>.' success toast", !toasts.some((t) => /^Read .*\.$/.test(t) && !/can't|Nothing/.test(t)), toasts.join(" | "));
     // The Install flow, with the server's answers mocked so nothing is installed.
     let installed = false;
@@ -126,7 +127,7 @@ async function panel(page) {
       installed = true;
       return route.fulfill({ json: { extras: [], running: false, installing: "", step: "Search inside images (Tesseract OCR) is ready. Tesseract installed.", outcome: "completed", log: [] } });
     });
-    await page.route("**/ocr-readers", async (route) => {
+    await page.route("**/ocr-readers*", async (route) => {
       const response = await route.fetch();
       const body = await response.json();
       if (installed) body.engine = { ...body.engine, ready: true, binary: true, package: true, version: "5.3.4", reason: "", fix: "", languages: [{ code: "eng", name: "English" }, { code: "deu", name: "German" }] };
@@ -149,11 +150,12 @@ async function panel(page) {
     await page.screenshot({ path: `${SHOTS}/ocrflow-missing-after-install.png` });
     // Failure path.
     await page.unroute("**/extras");
-    await page.unroute("**/ocr-readers");
+    await page.unroute("**/ocr-readers*");
     await page.route("**/extras/ocr/install", (route) => route.fulfill({ json: { started: true, message: "Installing" } }));
     await page.route("**/extras", (route) => route.fulfill({ json: { extras: [], running: false, installing: "", step: "The Python part is installed, but the Tesseract program is not. Couldn't find a package manager to install Tesseract automatically on this system, install it by hand (see INSTALL.md).", outcome: "completed", log: [] } }));
     await close();
     await open();
+    await page.waitForFunction(() => [...document.querySelectorAll("#ocr-engine button")].some((b) => /Install Tesseract/.test(b.textContent)), null, { timeout: 15000 });
     await page.evaluate(() => [...document.querySelectorAll("#ocr-engine button")].find((b) => /Install Tesseract/.test(b.textContent)).click());
     await page.waitForTimeout(400);
     await page.evaluate(() => [...document.querySelectorAll(".confirm-overlay button")].find((b) => /install|ok|yes|confirm/i.test(b.textContent) && !/cancel/i.test(b.textContent))?.click());
@@ -217,7 +219,7 @@ async function panel(page) {
     check("language: remembered after closing and reopening", line.select === "deu", `select ${line.select}`);
     // Edit and save.
     p = await panel(page);
-    await menuItem(page, /Edit the text/);
+    await menuItem(page, /Edit all the text/);
     await page.fill("#ocr-edit-box", "Project kickoff\n\nCorrected by hand.");
     await page.evaluate(() => document.getElementById("ocr-edit-save").click());
     await page.waitForTimeout(1500);
@@ -231,7 +233,7 @@ async function panel(page) {
       return r.id;
     });
     await page.evaluate(() => loadEntries?.());
-    await menuItem(page, /Add to an existing note/);
+    await menuItem(page, /Add to an existing note/, "#ocr-save-menu");
     await page.waitForTimeout(900);
     const picked = await page.evaluate(() => {
       const row = [...document.querySelectorAll(".entry-pick-list > *")].find((r) => /A note to add to/.test(r.textContent));

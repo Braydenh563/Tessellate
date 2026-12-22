@@ -164,7 +164,8 @@ TAIL_LATE_TOPICS.extend(
             "body": (
                 "Numbers you keep are the ones you write down again and again: a blood pressure, a 5k time, a weight, hours "
                 "slept, the pressure on a boiler. Write a number the same way in three notes (Dad BP 131/80, Ran 5k 31:20) and "
-                "the app reads them as one number over time, with no AI and nothing to set up. Open Numbers you keep from the "
+                "the app reads them as one number over time, with no AI and nothing to set up. A name alone on a line (Weight) "
+                "also names the lines under it that are only a day and a figure (Mon 82.4). Open Numbers you keep from the "
                 "command palette, a number under a note's Connections, or one the dashboard's Digest names when it reaches a new "
                 "lowest or highest. Its page has a line of it, every reading with its day (click one to open its note at that "
                 "sentence), and a box for today's, which saves an ordinary note in the words you use. Its ⋯ has Copy as a list, "

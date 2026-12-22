@@ -18,14 +18,14 @@ import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import captioning, vision_ocr
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.downloads import unsealed
-from tessellate.core import activity, deps, ocr, pdfpages
+from tessellate.core import activity, deps, ocr, pdfpages, reading_bin
 from tessellate.core.deps import get_session
 from tessellate.core.last_answer import LastAnswer
 from tessellate.repo import page_reads as page_reads_repo
@@ -63,6 +63,8 @@ class OcrWordOut(BaseModel):
     y: float
     w: float
     h: float
+    #: How sure the reader was, 0 to 100. None is unknown (an older cache), not unsure.
+    confidence: float | None = None
 
 
 class OcrRegionOut(BaseModel):
@@ -86,6 +88,7 @@ class OcrRegionOut(BaseModel):
     #: WORLD_CLASS_PLAN 28.4 row 7). Empty for a reading, which has no pixels,
     #: and for a cache stored before words were kept.
     words: list[OcrWordOut] = []
+    original: str | None = None  #: the reader's own words, once corrected
 
 
 class OcrStoredReadingOut(BaseModel):
@@ -146,6 +149,8 @@ class OcrRegionsOut(BaseModel):
     #: tried. Nothing emits it now.
     source: str
     message: str = ""
+    #: The reader's words, when the page's text was corrected as a whole; "" when it was not.
+    original: str = ""
     #: How many pages this file has, when it is a document the workspace can
     #: page through (a PDF). 1 for an image, one page, no rail. The page rail
     #: is built from this rather than from a second request, because the
@@ -675,6 +680,8 @@ class OcrPageReadOut(BaseModel):
     #: those pages, so the panel can list them without any of them claiming to
     #: be a transcription somebody asked for. See `PageRead.regions`.
     regions_text: str = ""
+    #: The reading this read replaced, in the bin, so Undo can put it back.
+    binned_id: int | None = None
 
 
 #: **A vision read scoped to the page you are looking at.**
@@ -894,7 +901,7 @@ def _page_read_key(attachment_id: int | None, upload_id: int | None) -> tuple[st
     return None
 
 
-def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, reader: str) -> None:
+def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, reader: str) -> int | None:
     """Store one page's reading, replacing any earlier one for the same page.
 
     Silent on failure and never raises: a reading that reached the caller is a
@@ -902,14 +909,23 @@ def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, rea
     reader sees. Empty readings are not stored, "the model found nothing on
     page 4" is not a transcription, and storing it would stop a later, better
     reader from being asked.
+
+    Returns the bin row of the reading it replaced, when that said something
+    else: reading a page again used to lose every correction made to it.
     """
     if not key or not (result.text or "").strip():
-        return
+        return None
     rf._forget_region_misses(key, int(result.page))
     kind, source_id = key
     try:
         with deps.get_db().session() as session:
             row = page_reads_repo.find_or_add(session, kind, source_id, result.page)
+            replaced = (row.text or "").strip()
+            binned_id = (
+                reading_bin.bin_page(session, kind, source_id, result.page, keep=True)
+                if replaced and replaced != result.text.strip()
+                else None
+            )
             row.reader = reader
             row.model = result.model or ""
             row.text = result.text
@@ -928,8 +944,10 @@ def _remember_page_read(key: tuple[str, int] | None, result: OcrPageReadOut, rea
             #: and `with` on one closes it without committing, the whole point
             #: of this table is that the reading outlives the request.
             session.commit()
+            return binned_id
     except Exception:  # noqa: BLE001 - a cache write must never fail a read
         logger.debug("could not store the page reading", exc_info=True)
+        return None
 
 
 def _reindex_file(session, kind: str, source_id: int) -> None:  # noqa: ANN001
@@ -1010,10 +1028,10 @@ def _page_read_text_map(kind: str, ids: list[int]) -> dict[int, str]:
         return {}
     out: dict[int, list[str]] = {}
     for row in rows:
-        text = (row.text or "").strip()
-        if text:
-            out.setdefault(row.source_id, []).append(text)
-    #: A form feed between pages: the Files row draws a "Page N" mark at each (the one reader of this map).
+        if text := (row.text or "").strip():
+            parts = out.setdefault(row.source_id, [])
+            parts.extend([""] * (row.page - len(parts)) + [text])
+    #: A form feed between pages, an unread one keeping its place: the Files row draws a "Page N" mark at each.
     return {source_id: "\n\n\f\n\n".join(parts) for source_id, parts in out.items()}
 
 
@@ -1138,7 +1156,7 @@ def _read_page(
         #: should keep the half it managed. See `PageRead`. A local reading is
         #: stored under the local reader's id, "tesseract", whichever engine
         #: ran; `model` says which one did (INBOX 717).
-        rf._remember_page_read(key, result, "tesseract" if local else reader)
+        result.binned_id = rf._remember_page_read(key, result, "tesseract" if local else reader)
         return result
     finally:
         vision_ocr.finish_page_read(token)
@@ -1350,21 +1368,3 @@ def _whose_readers() -> object:
 
 #: A look is `tesseract --version`, `--list-langs` and the runner's model list: `core/last_answer.py`.
 READERS_ANSWER = LastAnswer("ocr-readers", _look_at_readers, _whose_readers)
-
-
-class OcrLanguageBody(BaseModel):
-    #: A Tesseract language code (`eng`, `deu`, `eng+deu`), or "" for the
-    #: engine's default.
-    language: str = Field(default="", max_length=80)
-
-
-@router.post("/ocr/language")
-def set_ocr_language(body: OcrLanguageBody) -> dict:
-    """Remember which language Tesseract reads in. One setting for every read
-    (see `ocr.LANGUAGE_PREFERENCE`); the answer is the engine status, so the
-    caller repaints from the truth rather than from what it sent."""
-    try:
-        ocr.set_language(body.language)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return ocr.engine_status()

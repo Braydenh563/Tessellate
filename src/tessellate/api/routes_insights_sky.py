@@ -4,7 +4,9 @@ Split from `routes_insights.py` (its file-size cap); same `/insights` prefix."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from tessellate.core.deps import get_session
@@ -16,12 +18,19 @@ router = APIRouter(prefix="/insights", tags=["insights"])
 #: The constellation draws this many clusters, and this many stars in one (dash-art-sky.js `CATEGORIES`, `EACH`).
 SKY_CATEGORIES = 8
 SKY_EACH = 24
+#: The larger view has room for more of each (dash-art-view.js asks for this many).
+SKY_EACH_MOST = 96
 
 
 @router.get("/sky")
-def sky(session: Session = Depends(get_session)) -> list[dict]:
+def sky(
+    session: Session = Depends(get_session), each: Annotated[int, Query(ge=1, le=SKY_EACH_MOST)] = SKY_EACH
+) -> list[dict]:
     """The notes the dashboard's constellation draws, one star each: the newest in each of the biggest
-    categories, by name, so pointing at a star says which note it is and a press opens it."""
+    categories, by name, so pointing at a star says which note it is and a press opens it. `links` are the
+    other stars it is linked to: the sky's lines. A link to a note that is no star (a private one) is left out."""
+    rows = insights_repo.sky(session, SKY_CATEGORIES, each)
+    linked = insights_repo.sky_links(session, [row.id for row in rows])
     return [
         {
             "id": row.id,
@@ -29,6 +38,7 @@ def sky(session: Session = Depends(get_session)) -> list[dict]:
             "category": row.category,
             "length": row.length or 0,
             "created_at": row.created_at.isoformat(),
+            "links": linked.get(row.id, []),
         }
-        for row in insights_repo.sky(session, SKY_CATEGORIES, SKY_EACH)
+        for row in rows
     ]

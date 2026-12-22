@@ -63,8 +63,12 @@ def _split_key(line: str) -> tuple[str, str] | None:
         return None
     return head, rest
 
-#: A block list item under a key: `  - value`.
-_ITEM = lazy_compile(r"^[ \t]*-[ \t]?(.*)$")
+
+def _item(line: str) -> str | None:
+    """The value of a block list item under a key (`  - value`), or None."""
+    line = line.lstrip(" \t")
+    return line[2 if line[1:2] in (" ", "\t") else 1 :] if line.startswith("-") else None
+
 
 #: Bounds, because this runs per row of a list that can be the whole notebook.
 #: A document with three hundred tags is not a document anybody filters by; it
@@ -82,8 +86,34 @@ MAX_VALUES_PER_KEY = 40
 MAX_FENCE_LINES = 200
 
 
-#: One item of an inline `[a, "b, c"]` list: a quoted one keeps its commas.
-_LIST_ITEM = re.compile(r"""\s*(?:"(?:\\.|[^"\\])*"|'[^']*')\s*(?=,|$)|[^,]+""")
+def _quoted_end(text: str, at: int) -> int:
+    """Where the quoted item starting at `at` ends (its comma or the end of the text), or -1: not one."""
+    while at < len(text) and text[at].isspace():
+        at += 1
+    mark = text[at : at + 1]
+    if mark not in ('"', "'"):
+        return -1
+    at += 1
+    while at < len(text) and text[at] != mark:
+        at += 2 if mark == '"' and text[at] == "\\" else 1
+    at += 1
+    while at < len(text) and text[at].isspace():
+        at += 1
+    return at if at == len(text) or text[at : at + 1] == "," else -1
+
+
+def _list_items(text: str) -> list[str]:
+    """The items of an inline `[a, "b, c"]` list: a quoted one keeps its commas."""
+    items: list[str] = []
+    at = 0
+    while at < len(text):
+        end = _quoted_end(text, at)
+        if end < 0:
+            comma = text.find(",", at)
+            end = len(text) if comma < 0 else comma
+        items.append(text[at:end])
+        at = end + 1
+    return [item for item in items if item]
 
 
 def _unquote(value: str) -> str:
@@ -114,10 +144,10 @@ def _block_list(lines: list[str], index: int, close: int) -> tuple[list[str], in
     values: list[str] = []
     look = index + 1
     while look < close:
-        item = _ITEM.match(lines[look])
-        if not item:
+        item = _item(lines[look])
+        if item is None:
             break
-        values.append(_unquote(item.group(1)))
+        values.append(_unquote(item))
         look += 1
     return values, look - 1
 
@@ -146,7 +176,7 @@ def properties(text: str) -> dict[str, list[str]]:
         rest = rest.strip()
         values: list[str] = []
         if rest.startswith("[") and rest.endswith("]"):
-            values = [_unquote(part) for part in _LIST_ITEM.findall(rest[1:-1])]
+            values = [_unquote(part) for part in _list_items(rest[1:-1])]
         elif rest:
             values = [_unquote(rest)]
         else:

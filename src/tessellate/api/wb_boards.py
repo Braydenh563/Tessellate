@@ -8,6 +8,7 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 from __future__ import annotations
 
 import json
+import re
 
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
@@ -549,6 +550,8 @@ def rename_board(board_id: int, body: BoardRename, db: Session = Depends(get_ses
 #: The kinds of board object whose `content` is words a name can come from:
 #: a map's topics, a frame's title, a text box, a sticky.
 _NAMED_KINDS = ("topic", "frame", "text", "sticky")
+#: What a new map's centre topic reads until it is typed over: not a word to name it from.
+_DEFAULT_NAME = re.compile(r"untitled (map|board)( \d+)?", re.IGNORECASE)
 
 
 def _board_words(db: Session, board_id: int) -> str:
@@ -563,7 +566,7 @@ def _board_words(db: Session, board_id: int) -> str:
             content = (json.loads(obj.data or "{}") or {}).get("content")
         except ValueError:
             continue
-        if isinstance(content, str) and content.strip():
+        if isinstance(content, str) and content.strip() and not _DEFAULT_NAME.fullmatch(content.strip()):
             lines.append(content.strip())
     for entry in whiteboard_repo.entries(db, [node.entry_id for node in whiteboard_repo.board_nodes(db, board_id)]):
         if entry.is_private or entry.is_deleted:

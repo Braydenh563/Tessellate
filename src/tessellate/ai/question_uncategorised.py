@@ -11,9 +11,9 @@ import re
 
 from tessellate.core.lazyre import lazy_compile
 
-_LEAD = r"(?:(?:please |pls )?(?:show|list|give|find|get)(?: me)?|what are|which are|what)\s+"
+_LEAD = r"(?:(?:please |pls )?(?:show|list|give|find|get)(?: me)?|what are|which are|what|which|are there|do i have)\s+"
 _NONE = r"(?:uncategori[sz]ed|unfiled|unsorted|uncategori[sz]ed or unfiled)"
-_WITHOUT = r"(?:(?:with|having) (?:no|zero) (?:categor(?:y|ies)|folder)|without (?:a |any )?(?:categor(?:y|ies)|folder)|(?:that|which) (?:have|has|are in) (?:no|not in any|not in a) (?:categor(?:y|ies)|folder)|(?:not|aren't|are not) (?:in|filed (?:in|under)) (?:any|a) (?:categor(?:y|ies)|folder))"
+_WITHOUT = r"(?:(?:with|having) (?:no|zero) (?:categor(?:y|ies)|folder)|without (?:a |any )?(?:categor(?:y|ies)|folder)|(?:(?:that|which) )?(?:(?:have|has|are in) (?:no|not in any|not in a)|(?:haven't got|have not got|don't have|do not have|lack) (?:any|a)) (?:categor(?:y|ies)|folder)|(?:not|aren't|are not) (?:in|filed (?:in|under)) (?:any|a) (?:categor(?:y|ies)|folder))"
 _NOTES = r"(?:notes?|entries)"
 _ASK = lazy_compile(
     rf"^\s*(?:{_LEAD})?(?:(?:all |any )?(?:of )?(?:my |the )?)?(?:(?:{_NONE}\s+{_NOTES})|(?:{_NOTES}\s+(?:{_WITHOUT}|that are {_NONE}|i have {_NONE}))|(?:{_NOTES}\s+{_NONE}))\s*[?.]*\s*$",

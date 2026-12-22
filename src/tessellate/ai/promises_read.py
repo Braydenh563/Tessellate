@@ -19,7 +19,7 @@ nothing. What a promise means across notes (the same one again, settled, gone qu
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
@@ -41,8 +41,20 @@ _ROLES = (
     "housemate|roommate|cousin|aunt|uncle|gran|nan|grandma|grandad|parents|kids|children|twins|in-laws|family|tenants?|"
     "students|class|committee|office|hairdresser|optician|pharmacy|library|hospital|clinic|printers|mum|mom|dad|coach|vendor|supplier|courier"
 )
-_NAME = r"[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?(?: (?!I\b)[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?)?"
-_WHO = rf"(?:(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_NAME})"
+#: Capitalised words that are never somebody's second name: "buy Jayden Christmas crackers".
+#: The weekdays are the recogniser's own list (`tests/test_one_reader.py`).
+_DAYS = "|".join(recognise._WEEKDAY_NAMES)  # noqa: SLF001
+_NOT_SECOND = f"I|Christmas|Xmas|Easter|Halloween|New|{_DAYS}"
+_NAME = rf"[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?(?: (?!(?:{_NOT_SECOND})\b)[A-Z][a-zà-öø-ÿ]+(?:[-'’][A-Z][a-zà-öø-ÿ]+)?)?"
+#: Somebody who is somebody else's: "Jayden's teacher". Only people, so "Jayden's school bag" stays a thing.
+_KIN = (
+    "teacher|tutor|coach|boss|doctor|nurse|mum|mom|dad|gran|nan|grandma|grandad|parents|partner|girlfriend|boyfriend|"
+    "wife|husband|sister|brother|son|daughter|flatmate|housemate|neighbour|neighbor|carer|childminder"
+)
+_ONE = rf"(?:{_NAME}['’]s (?:{_KIN})\b|(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_NAME})"
+#: One person, or several said together: "Gene, Jayden and Sam", "mum & dad". `names_in` takes them apart.
+_WHO = rf"{_ONE}(?:(?:,\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+){_ONE})*"
+_BETWEEN = re.compile(r",\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+")
 _PRONOUN = r"(?:he|she|they|He|She|They)"
 _THEM = r"(?:him|her|them)"
 _SUBJECT = rf"(?P<who>{_WHO}|{_PRONOUN})"
@@ -154,10 +166,10 @@ _MAKES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (THEIRS, _rx(rf"^(?:I(?:'ve|’ve| have)? )?[Aa]sked {_OBJECT} to {_DO}(?P<rest>.*)"), ""),
     (THEIRS, _rx(rf"\b{_SUBJECT}{_WILL} {_SOON}{_DO}(?P<rest>.*)"), "will"),
     (THEIRS, _rx(rf"\b{_SUBJECT}(?: is| are|'s|’s|'re|’re| will be|'ll be|’ll be) (?:just |also |now )?(?P<verb>{'|'.join(_ON_ITS_WAY)})\b(?! (?:was|were|is|are)\b)(?P<rest>.*)"), "will"),
-    (THEIRS, _rx(rf"^(?P<who>{_WHO})(?: and {_NAME})? to {_DO}(?P<rest>.*)"), ""),
+    (THEIRS, _rx(rf"^(?P<who>{_WHO}) to {_DO}(?P<rest>.*)"), ""),
 )
 #: On a list line any verb is an action: "Tom to rethink the footer".
-_LISTED = _rx(rf"^(?P<who>{_WHO})(?: and {_NAME})?(?: to|:) (?P<verb>[a-z]+)\b(?P<rest>.*)")
+_LISTED = _rx(rf"^(?P<who>{_WHO})(?: to|:) (?P<verb>[a-z]+)\b(?P<rest>.*)")
 #: A list line that opens on the verb is mine: "Email Tom about the invoice".
 _LISTED_MINE = re.compile(rf"^(?P<verb>{_GIVE})\b(?P<rest>.*)", re.IGNORECASE)
 
@@ -218,8 +230,24 @@ _HANGING = re.compile(r"(?:^|[\s,])(?:by|before|on|at|until|till|for|in|from|abo
 _TIMEY = re.compile(r"\b(?:by|before|on|at|until|till|for|in|this|next)\s*$", re.IGNORECASE)
 
 
-def timed(rest: str, written: datetime) -> tuple[str, date | None]:
-    """The words without their time, and the day it names on the note's own clock."""
+#: A day that can also be the kind of thing: "a christmas present", "a Friday shirt".
+_DAY_KIND = re.compile(rf"(?:christmas(?: day| eve)?|xmas|easter|halloween|new year(?:['’]s)?(?: day| eve)?|{_DAYS})", re.IGNORECASE)
+#: What can follow such a day and leave it a day: "Friday morning", "Christmas for the kids".
+_STILL_A_DAY = frozenset(
+    "for to with at on in by from before after and or the a an about of but so because if when then too though please "
+    "morning afternoon evening night lunchtime first latest earliest week weekend is are was will can should i we he she they my".split()
+)
+_AS_A_DAY = re.compile(r"\b(?:on|by|before|until|till|next|this|last)\s+$", re.IGNORECASE)
+
+
+def _names_a_kind(before: str, phrase: str, after: str) -> bool:
+    noun = re.match(r"\s+([^\W\d_]+)", after)
+    return bool(noun) and noun.group(1).casefold() not in _STILL_A_DAY and _DAY_KIND.fullmatch(phrase.strip()) is not None and not _AS_A_DAY.search(before)
+
+
+def timed(rest: str, written: datetime) -> tuple[str, date | None, bool]:
+    """The words without their time, the day it names on the note's own clock, and whether that day is a guess:
+    "christmas" in "a christmas present" stays in the words, and is only a hint of when."""
     phrases = recognise.find(rest)
     for start, end, phrase in reversed(phrases):
         when = recognise.resolve(phrase, written)
@@ -227,9 +255,11 @@ def timed(rest: str, written: datetime) -> tuple[str, date | None]:
             continue
         if rest[:start].rstrip().endswith("about"):
             continue  # "text Daniel about the 25th" is what it is about
+        if _names_a_kind(rest[:start], rest[start:end], rest[end:]):
+            return rest, when.date(), True
         head = _TIMEY.sub("", rest[:start]).rstrip(" ,")
-        return f"{head} {rest[end:].lstrip(' ,')}".strip(), when.date()
-    return rest, None
+        return f"{head} {rest[end:].lstrip(' ,')}".strip(), when.date(), False
+    return rest, None, False
 
 #: Words that carry no meaning when two sentences are held against each other.
 _EMPTY = frozenset(
@@ -246,12 +276,8 @@ _NOT_PEOPLE = frozenset(
     "mon tue tues wed thu thur thurs fri sat sun jan feb mar apr jun jul aug sep sept oct nov dec chase still "
     "flight train trip phase version chapter section figure step room price budget invoice launch".split()
 )
-#: First names that are also words, so a sentence opening on one is still a person.
-_NAME_TOO = frozenset(
-    "mark will grace rose bill frank grant hope faith joy dawn lily jack rob pat sue drew art miles chase may june april "
-    "amber ruby daisy ivy holly iris violet summer autumn carol victor ray dean earl max sandy penny ginger jade pearl "
-    "heather robin martin jean gene tony guy christian mason tyler hunter cooper carter parker taylor baker".split()
-)
+#: Never read as a name when written small: each is far more often the plain word.
+_NEVER_SMALL = frozenset("will may can".split())
 
 
 @dataclass(frozen=True)
@@ -270,6 +296,12 @@ class Line:
     people: tuple[str, ...] = field(default=())  # everyone the note has named by here
     parts: tuple[frozenset[str], ...] = ()  # what was kept, a set for each thing: "the scope", "the wireframes"
     deed: str = ""  # its plain verb, "" when it names none: what settles it (`ai/promises_deeds.py`)
+    others: tuple[str, ...] = ()  # everyone else it is with, when the sentence names several
+    guess: bool = False  # `due` is read from the kind of thing it is, not from a day somebody named
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        return (self.who, *self.others) if self.who else ()
 
 
 def who_key(name: str) -> str:
@@ -294,16 +326,21 @@ def _stem(word: str) -> str:
     return tag_stem.stem(word)
 
 
+def names_in(who: str) -> list[str]:
+    """The people said together in `who`: "Gene, Jayden and Sam"."""
+    return [one for one in _BETWEEN.split(who) if one]
+
+
 def is_person(name: str, known: frozenset[str], *, opens: bool) -> bool:
     """Whether a capitalised word is somebody. A name the notebook knows always is; a word that opens a sentence is
     capitalised whoever it is, so there it must not be an ordinary word."""
     key = who_key(name)
-    if key in known or re.fullmatch(_ROLES, key):
+    if key in known or re.fullmatch(_ROLES, key) or re.fullmatch(rf"\S+'s (?:{_KIN})", key):
         return True
     first = key.split()[0]
-    if first in _NOT_PEOPLE and not (first in _NAME_TOO and " " in key):
+    if first in _NOT_PEOPLE and not (first in common_words.NAME_TOO and " " in key):
         return False
-    if first in _NAME_TOO:
+    if first in common_words.NAME_TOO:
         return True
     return first not in _EMPTY and not (opens and _ordinary(first))
 
@@ -314,9 +351,9 @@ def names_somebody(text: str, known: frozenset[str]) -> bool:
     words = re.findall(r"[^\W\d_]{2,}", text.casefold())
     if any(f" {name} " in f" {' '.join(words)} " for name in known):
         return True
-    if any(is_person(m.group(0), known, opens=m.start() == 0) for m in re.finditer(_WHO, text)):
+    if any(is_person(one, known, opens=m.start() == 0) for m in re.finditer(_WHO, text) for one in names_in(m.group(0))):
         return True
-    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in _NAME_TOO)
+    return any(not _ordinary(word) for word in words if word not in _EMPTY and word not in _NOT_PEOPLE and word not in common_words.NAME_TOO)
 
 
 def _ordinary(word: str) -> bool:
@@ -331,6 +368,7 @@ class _Reader:
     def __init__(self, content: str, written: datetime, known: frozenset[str]) -> None:
         self.content, self.written, self.known = content, written, known
         self.people: list[str] = []
+        self._small = _small_names(known)
         self.found: list[Line] = []
         self._held: tuple[re.Match, str] | None = None  # the last sentence, when it said whose thing is here
 
@@ -358,14 +396,17 @@ class _Reader:
     # -- one sentence --------------------------------------------------------
 
     def _sentence(self, sentence: str, *, listed: bool, box: bool | None, at: int) -> None:
+        said = sentence
+        #: A known name written small is read as the name, at the same length, and quoted as it was written.
+        if self._small:
+            sentence = self._small.sub(lambda m: m.group(0).title(), sentence)
         if not sentence.endswith("?"):
             line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
             if line is not None:
-                self.found.append(line)
-                if line.kind == "keeps":
-                    self.found.extend(self._and_did(line))
+                found = [line, *(self._and_did(line) if line.kind == "keeps" else ())]
+                self.found.extend(replace(one, quote=said) if one.quote == sentence else one for one in found)
         held = _HOLDS.match(sentence)
-        self._held = (held, sentence) if held else None
+        self._held = (held, said) if held else None
         self._meet(sentence)
 
     def _goes_back(self, sentence: str, box: bool | None, at: int) -> Line | None:
@@ -383,9 +424,11 @@ class _Reader:
     def _named(self, text: str) -> list[str]:
         """Who `text` names, in order. "Lena at Northwind" is Lena: a name after "at" or "in" is a place."""
         return [
-            m.group(0)
+            one
             for m in re.finditer(_WHO, text)
-            if not _PLACED.search(text[: m.start()]) and is_person(m.group(0), self.known, opens=m.start() == 0)
+            if not _PLACED.search(text[: m.start()])
+            for i, one in enumerate(names_in(m.group(0)))
+            if is_person(one, self.known, opens=m.start() == 0 and i == 0)
         ]
 
     def _who(self, said: str, opens: bool, before: str = "") -> str | None:
@@ -393,7 +436,10 @@ class _Reader:
         if re.fullmatch(rf"{_PRONOUN}|{_THEM}", said):
             here = self._named(before)
             return here[0] if here else self.people[-1] if self.people else None
-        return said if is_person(said, self.known, opens=opens) else None
+        several = names_in(said)
+        if all(is_person(one, self.known, opens=opens and i == 0) for i, one in enumerate(several)):
+            return said
+        return several[0] if is_person(several[0], self.known, opens=opens) else None
 
     def _made(self, sentence: str, listed: bool, box: bool | None, at: int) -> Line | None:
         until = promises_doubt.made_until(sentence)
@@ -428,14 +474,19 @@ class _Reader:
         who = self._whom(sentence, m, how, verb, rest)
         if who is None or _YOU.match(rest):
             return None
-        rest, due = timed(rest, self.written)
+        #: The commas of "Gene, Jayden and Sam" are no end of a clause: the list is said with "and" from here.
+        if "," in who:
+            said, who = who, " and ".join(names_in(who))
+            rest = rest.replace(said, who)
+        rest, due, guess = timed(rest, self.written)
         what = _thing(how, verb, rest, who)
         if not what:
             return None
         #: "Chase up the invoice from the plumber, he has not sent it": what "it" is was said before.
         told = sentence[: m.start("who")] if _IT.fullmatch(rest.strip(" .,!")) else _bare(rest, verb)
-        words = words_of(_WHERE.sub("", told) if how == "give back" else told, besides=who)
-        return Line("makes", side, who, what, sentence, words, due, box, at, tuple(self.people), deed=_deed(how, verb))
+        first, *others = names_in(who)
+        words = words_of(_WHERE.sub("", told) if how == "give back" else told, besides=_said_names(who))
+        return Line("makes", side, first, what, sentence, words, due, box, at, tuple(self.people), deed=_deed(how, verb), others=tuple(others), guess=guess)
 
     def _whom(self, sentence: str, m: re.Match, how: str, verb: str, rest: str) -> str | None:
         if how == "will" and _TOLD.search(sentence[: m.start("who")]):
@@ -464,7 +515,7 @@ class _Reader:
         for hit in (_DIRECT.match(rest), _HANDED_TO.search(rest)):
             if hit is None or rest[hit.end():].startswith(("'s", "’s")):
                 continue
-            said = hit.group("who")
+            said = names_in(hit.group("who"))[0]
             if re.fullmatch(_THEM, said):
                 if said != "her" or re.match(r"\s*(?:$|[.,]|(?:the|a|an|some)\b)", rest[hit.end():]):
                     return True
@@ -486,9 +537,10 @@ class _Reader:
                 continue
             said = m.groupdict().get("who") or "they"
             who = self._who(said, opens=m.start() == 0, before=sentence[: m.start()])
-            words = words_of(_bare(m.group("rest")), besides=who or "")
+            words = words_of(_bare(m.group("rest")), besides=_said_names(who or ""))
             if who and words:
-                return Line("chases", MINE, who, "", sentence, words, None, None, at, tuple(self.people))
+                first, *others = names_in(who)
+                return Line("chases", MINE, first, "", sentence, words, None, None, at, tuple(self.people), others=tuple(others))
         return None
 
     def _kept(self, sentence: str, at: int) -> Line | None:
@@ -507,11 +559,13 @@ class _Reader:
             if who is None:
                 continue
             verb = (groups.get("verb") or "").lower()
-            words = words_of(rest, besides=who)
-            parts = tuple(filter(None, (words_of(part, besides=who) for part in _AND.split(rest))))
-            people = tuple(dict.fromkeys((*self.people, *([who] if who else []))))
+            several = names_in(who)
+            besides = _said_names(who)
+            words = words_of(rest, besides=besides)
+            parts = tuple(filter(None, (words_of(part, besides=besides) for part in _AND.split(rest))))
+            people = tuple(dict.fromkeys((*self.people, *several)))
             done = _with_back(promises_deeds.base(verb), rest) if verb else deed
-            return Line("keeps", side, who, verb, sentence, words, None, None, at, people, parts, done)
+            return Line("keeps", side, several[0] if several else "", verb, sentence, words, None, None, at, people, parts, done, others=tuple(several[1:]))
         return None
 
     def _and_did(self, first: Line) -> list[Line]:
@@ -521,9 +575,10 @@ class _Reader:
         found = []
         for m in _AND_DID.finditer(first.quote, 0, promises_doubt.kept_until(first.quote)):
             hit = _recipient(m.group("rest"))
-            who = (self._who(hit.group("who"), opens=False) if hit else None) or first.who
-            words, deed = words_of(m.group("rest"), besides=who), _with_back(promises_deeds.base(m.group("verb")), m.group("rest"))
-            found.append(Line("keeps", first.side, who, m.group("verb"), first.quote, words, None, None, first.at, first.people, (words,), deed))
+            who = self._who(hit.group("who"), opens=False) if hit else None
+            several = names_in(who) if who else list(first.names)
+            words, deed = words_of(m.group("rest"), besides=_said_names(" and ".join(several))), _with_back(promises_deeds.base(m.group("verb")), m.group("rest"))
+            found.append(Line("keeps", first.side, several[0] if several else "", m.group("verb"), first.quote, words, None, None, first.at, first.people, (words,), deed, others=tuple(several[1:])))
         return found
 
     def _did_it(self, sentence: str, m: re.Match, side: str, rest: str) -> str | None:
@@ -537,6 +592,25 @@ class _Reader:
 
 #: The sentences that say it happened: (side, pattern, the deed when the sentence has no verb of its own).
 _KEEPS = ((MINE, _I_GAVE, ""), (THEIRS, _HEARD, "reply"), (THEIRS, _GOT, "arrive"), (THEIRS, _THEY_GAVE, ""), ("", _CAME, ""), (MINE, _I_DID, ""))
+
+
+def _said_names(who: str) -> str:
+    """The words of everyone in `who`, to leave out of what the thing is."""
+    return " ".join(who_key(one) for one in names_in(who))
+
+
+def _small_names(known: frozenset[str]) -> re.Pattern[str] | None:
+    """The known names to read as names when written small: "buy gene a present". One that is also a word ("mark",
+    "rose") only where a person goes."""
+    plain, words = [], []
+    for name in sorted(known, key=len, reverse=True):
+        if name in _NOT_PEOPLE - common_words.NAME_TOO or name in _NEVER_SMALL or not re.fullmatch(r"[^\W\d_]{2,}", name) or re.fullmatch(_ROLES, name):
+            continue
+        (words if name in common_words.NAME_TOO or _ordinary(name) else plain).append(re.escape(name))
+    ways = [rf"\b(?:{'|'.join(plain)})\b"] if plain else []
+    if words:
+        ways.append(rf"(?:(?<=\bto )|(?<=\bfor )|(?<=\band )|(?<=\bbuy )|(?<=\bget )|(?<=\bsend )|(?<=\bcall )|(?<=\bowe )|(?<=, )|(?<=& ))(?:{'|'.join(words)})\b")
+    return re.compile("|".join(ways)) if ways else None
 
 
 def _recipient(rest: str) -> re.Match | None:
@@ -590,8 +664,13 @@ def _to_nobody(verb: str, rest: str, who: str) -> str:
     #: "send her two case studies" is to her; "look over her CV" is about hers.
     if named and named.group("who") in ("her", "them", "him") and verb and verb.split()[0] not in _TO_SOMEONE:
         named = None
-    if named and not rest[named.end():].startswith(("'s", "’s")):
-        rest = rest[named.end():].strip(" .,")
+    #: "send Gene, Friday's notes" reads `who` as Gene alone, so only Gene comes off the front.
+    end = 0
+    if named:
+        said = named.group("who")
+        end = named.start("who") + len(who) if said != who and said.startswith(who) else named.end()
+    if named and not rest[end:].startswith(("'s", "’s")):
+        rest = rest[end:].strip(" .,")
         rest = f"them {rest}" if verb == "let" else rest
     trailing = re.search(rf"\s(?:to|for|from) {re.escape(who)}$", rest)
     if trailing:

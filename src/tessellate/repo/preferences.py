@@ -29,6 +29,11 @@ def active(session: Session) -> list[UserPreference]:
     return list(session.scalars(select(UserPreference).where(UserPreference.active == True)))  # noqa: E712
 
 
+def said_alike(words: str) -> str:
+    """The words a rule is compared by: "always answer in british english." is "Always answer in British English"."""
+    return " ".join((words or "").casefold().split()).rstrip(" .!,;:")
+
+
 def add(session: Session, content: str) -> UserPreference:
     row = UserPreference(content=content)
     session.add(row)

@@ -228,7 +228,7 @@ async function refreshNoteSearchWhy() {
   //: ("showing results for") lists other notes when nothing matched, or stops
   //: doing so; only then does the list redraw.
   const noRows = !$("entry-list").querySelector(":scope > li[data-id]");
-  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries();
+  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries.again();
   else paintSearchWhy();
 }
 
@@ -254,6 +254,7 @@ function noMatchHint(box) {
   const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
   line.textContent = bad
     ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
 

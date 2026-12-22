@@ -33,10 +33,10 @@ def _read(name: str) -> str:
 
 
 def _function(source: str, name: str) -> str:
-    start = re.search(rf"^(?:async )?function {name}\(", source, re.M)
+    start = re.search(rf"^( *)(?:async )?function {name}\(", source, re.M)
     assert start, f"{name} not found"
     rest = source[start.end():]
-    return rest[: re.search(r"^}", rest, re.M).start()]
+    return rest[: re.search(rf"^{start[1]}}}", rest, re.M).start()]
 
 
 def test_one_main_landmark_wraps_the_tab_pages():
@@ -88,7 +88,9 @@ def test_dimmed_labels_are_dimmed_by_colour_not_opacity():
 def test_a_list_of_button_rows_is_a_group():
     dash = frontend_text("dashboard.js")
     assert 'if (!ul.hasAttribute("role")) ul.setAttribute("role", "group");' in _function(dash, "dashActionRow")
-    assert 'list.setAttribute("role", "group");' in dash
+    #: The note rows (Pinned, Most opened, On this day) are drawn by miniEntryList: the same two roles.
+    notes = _function(_read("dashboard-cards.js"), "miniEntryList")
+    assert 'ul.setAttribute("role", "group");' in notes and 'li.setAttribute("role", "button");' in notes
     assert 'id="ask-history-list" class="ask-history-list" role="group"' in _read("index.html")
 
 
@@ -192,6 +194,8 @@ EMPTY_MARKUP_BUTTONS = {
     #: The utility clock chip (Brief 89): hidden until a timer or stopwatch
     #: runs, and `paintUtilityChip` (utility-tools.js) names it before it shows.
     "status-timer",
+    #: The OCR page's two counts, hidden until there is one; each is written in the pass that shows it.
+    "ocr-check", "ocr-kept",
 }
 
 
@@ -260,7 +264,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
 def test_a_task_checkbox_in_a_note_card_is_named_by_its_task():
     """axe `label` (critical, 20 boxes, 2026-10-10): the disabled checkbox a
     "- [ ] task" line draws had no name. Done or To do, then the words."""
-    cards = frontend_text("notes-list.js")
+    cards = _read("notes-list-late.js")
     start = cards.index('box.type = "checkbox";')
     block = cards[start: start + 900]
     assert 'box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ' in block

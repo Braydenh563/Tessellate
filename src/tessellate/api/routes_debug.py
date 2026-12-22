@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate import __version__
-from tessellate.api import routes_tasks
+from tessellate.api import routes_activity, routes_tasks
 from tessellate.core import deps, jobs, logbuffer, selfcheck, taskhistory
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
@@ -240,7 +240,7 @@ def _trust(config, error_lines: list[dict]) -> dict:  # noqa: ANN001
         "checked_at": clock.utc().isoformat(),
         "last_backup": {"at": newest["created_at"], "name": newest["name"]} if newest else {"at": None, "name": ""},
         "last_error": {"at": last_error.get("time"), "line": str(last_error.get("message", ""))[:300]} if last_error else {"at": None, "line": ""},
-        "running": routes_tasks.activity_rows(),
+        "running": routes_activity.activity_rows(),
         "data_dir_bytes": data_dir_bytes,
         "data_dir_bytes_partial": data_dir_partial,
         "integrity": dict(_last_integrity),

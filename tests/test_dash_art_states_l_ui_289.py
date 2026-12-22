@@ -53,7 +53,7 @@ def test_no_step_can_leave_the_card_waiting():
     assert int(re.search(r"const ART_NAMES_MS = (\d+);", art).group(1)) <= 8000
     stats = frontend_text("dashboard-widgets.js") + frontend_text("dashboard.js") + frontend_text("dashboard-cards.js")
     assert re.search(r"/insights/stats[^;]*timeoutMs", stats, re.S)
-    start = art[art.index("function startArt(holder) {") :]
+    start = art[art.index("function startArt(holder, view = null) {") :]
     assert "async function startArt" not in art and "await" not in start[: start.index("Object.assign(window")]
     assert re.search(r"try \{\s+artInstance = artStill\(sketch, holder\);\s+\} catch \(error\) \{[^}]*artFailed\(", start)
     assert ".art-holder:empty" not in "".join(p.read_text(encoding="utf-8") for p in CSS_DIR.glob("*.css"))

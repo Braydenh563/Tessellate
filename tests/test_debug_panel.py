@@ -115,7 +115,7 @@ def test_a_missing_python_ends_the_debug_session_and_says_so_where_it_shows():
     const DOC_DEBUG = { on: true, said: "" };
     let docRun = { debug: true };
     const docRunRow = (_, text) => log.push("row"), docRunSetStatus = (text, on) => log.push(`status ${on}`);
-    const docRunShowTab = (tab) => log.push(`tab ${tab}`);
+    const docRunShowTab = (tab) => log.push(`tab ${tab}`), docRunOfferPython = () => {};
     const docDebugEnded = () => { DOC_DEBUG.on = docRun.debug = false; log.push("ended"); };
     %s
     docRunPythonMissing();

@@ -15,14 +15,17 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core.database import Entry, Reminder, utcnow
+from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
-from tessellate.repo import Conflict, NotFound, reminders_private
+from tessellate.repo import Conflict, NotFound
 
 MISSING = "That reminder could not be found."
 
 #: The order every list of reminders is read in: soonest first, the id the
 #: tiebreaker so two due in the same minute never swap between pages.
 ORDER = (Reminder.due_at, Reminder.id)
+#: The done ones, the last ticked first; one ticked before `done_at` was kept goes last.
+NEWEST_DONE = (Reminder.done_at.is_(None), Reminder.done_at.desc(), Reminder.due_at.desc(), Reminder.id.desc())
 
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
@@ -69,12 +72,15 @@ def page(
     only_done: bool = False,
     due_before: datetime | None = None,
     q: str | None = None,
+    newest: bool = False,
 ) -> tuple[list[Reminder], int]:
     """A page soonest first and the total of the same filtered set: a total
     that answers a different question from the rows is worse than none.
     `q` (L-timeline-1723) matches the words, details, place and people in
     Python, after the read: those columns are sealed for a private owner,
-    where a SQL LIKE would compare against ciphertext."""
+    where a SQL LIKE would compare against ciphertext.
+    `newest` is the last ticked first (the group under a short open list)."""
+    order = NEWEST_DONE if newest else ORDER
     filters = []
     if entry_id is not None:
         filters.append(Reminder.entry_id == entry_id)
@@ -87,10 +93,10 @@ def page(
     if due_before is not None:
         filters.append(Reminder.due_at <= due_before)
     if q and q.strip():
-        found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*ORDER)) if matches(r, q)]
+        found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*order)) if matches(r, q)]
         return found[offset : offset + limit], len(found)
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(select(Reminder).where(*filters).order_by(*ORDER).limit(limit).offset(offset))
+    rows = session.scalars(select(Reminder).where(*filters).order_by(*order).limit(limit).offset(offset))
     return list(rows), total
 
 
@@ -201,27 +207,12 @@ def people_links(session: Session, names: list[str]) -> list[dict]:
     now from the name, never stored beside it."""
     if not names:
         return []
-    from tessellate.ai.entities import _survivor
-    from tessellate.core.database import Entity
-
-    rows = list(session.scalars(select(Entity)))
-    by_name: dict[str, Entity] = {}
-    for row in rows:
-        by_name.setdefault((row.name or "").casefold(), row)
-    for row in rows:
-        for alias in row.aliases or []:
-            by_name.setdefault(str(alias).casefold(), row)
-    found = []
-    for name in names:
-        entity = _survivor(session, by_name.get(name.casefold()))
-        found.append({"name": name, "entity_id": entity.id if entity is not None else None})
-    return found
+    found = [people_names.holder(session, name) for name in names]
+    return [{"name": name, "entity_id": entity.id if entity is not None else None} for name, entity in zip(names, found, strict=True)]
 
 
-#: What a reminder says in place of a private note's words (it prints in a toast, locked or not).
-def create(session: Session, *, from_note: bool = False, **fields) -> Reminder:
+def create(session: Session, **fields) -> Reminder:
     reminder = Reminder(**fields)
-    reminders_private.guard(session, reminder, from_note=from_note)
     session.add(reminder)
     session.flush()
     log_action(session, "created", "reminder", reminder.id, (reminder.text or "")[:80])
@@ -253,6 +244,8 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     for column, value in reminder_detail.stored(said).items():
         setattr(reminder, column, value)
     session.flush()
+    if verb == "updated":
+        log_action(session, "edited", "reminder", reminder.id, "from a calendar file")
     return verb, reminder
 
 

@@ -771,7 +771,7 @@
       ranges.push(
         Decoration.mark({
           class: "cm-md-wiki",
-          attributes: { "data-doc-wiki": name, title: `Open “${wikiLinkTarget(name) || name}”` },
+          attributes: { "data-doc-wiki": name, title: `Open “${(name.startsWith("@") ? wikiLinkShown(name) : wikiLinkTarget(name)) || name}”` },
         }).range(from + 2 + lead + skip, to - 2)
       );
       if (rangeRevealed(from, to)) return;

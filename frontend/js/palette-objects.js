@@ -31,6 +31,13 @@
     reminder: { icon: "ph:alarm", group: "Reminders", empty: "Reminder" },
     goal: { icon: "ph:target", group: "Goals", empty: "Goal" },
     chat: { icon: "ph:chat-circle", group: "Chats", empty: "Chat" },
+    //: The kinds the search reads when asked (`search/extras.py`): the palette said nothing matched a contact's name.
+    contact: { icon: "ph:address-book", group: "Contacts", empty: "Contact" },
+    meeting: { icon: "ph:users-three", group: "Meetings", empty: "Untitled meeting" },
+    space: { icon: "ph:circles-four", group: "Spaces", empty: "Space" },
+    view: { icon: "ph:funnel", group: "Saved searches", empty: "Saved search" },
+    template: { icon: "ph:file-dashed", group: "Templates", empty: "Template" },
+    study: { icon: "ph:cards", group: "Study sets", empty: "Study set" },
   };
 
   function paletteObjectRows(typed) {

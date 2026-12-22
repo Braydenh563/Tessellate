@@ -1,25 +1,23 @@
-"""docs/CODEMAP.md matches what scripts/codemap.py generates from the tree now.
+"""The code map is built, never committed.
 
-The map is what the orient skill sends every session and agent to first, so a
-function that moved and a map that did not is a wrong line in every brief.
-The lint regenerates the map in memory, reads the generation date back from
-the committed file (the only input that is not the repository), and compares
-the two strings exactly. The fix for a failure is the command in the message,
-never an edit to the map by hand. Generation has to stay under three seconds:
-that is what keeps this lint cheap enough to run on every test pass.
+docs/CODEMAP.md is what the orient skill sends every session and agent to first. It was a tracked file until
+2026-12-22, and since every branch regenerated the whole of it, it conflicted in 546 of 617 merges in three days. It is
+now ignored by git and built by the session hook (scripts/orient.sh), by scripts/gate.sh, and by
+`python scripts/codemap.py`; so it cannot be stale in a commit, and what is left to hold is that it stays out of git,
+builds the same way twice, and builds fast enough to run at every session start.
 """
 
 import importlib.util
-import re
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tests._clock import cpu_time
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR = ROOT / "scripts" / "codemap.py"
-COMMITTED = ROOT / "docs" / "CODEMAP.md"
-DATE = re.compile(r"^Generated (\d{4}-\d{2}-\d{2})\b", re.M)
-BUDGET_SECONDS = 10.0  # 3 s unloaded; the lint runs beside agents
+BUDGET_SECONDS = 10.0  # 1.5 s unloaded; the lint runs beside agents
 
 
 def _generator():
@@ -29,14 +27,20 @@ def _generator():
     return module
 
 
-def test_codemap_matches_the_tree():
-    committed = COMMITTED.read_text(encoding="utf-8")
-    match = DATE.search(committed)
-    assert match, "docs/CODEMAP.md has no 'Generated YYYY-MM-DD' line; run python scripts/codemap.py"
+def test_the_map_builds_the_same_twice_inside_its_budget():
+    build = _generator().build
     with cpu_time() as cpu:
-        fresh = _generator().build(ROOT, match.group(1))
+        first = build(ROOT, "2026-12-22")
     elapsed = cpu.took
-    assert fresh == committed, "docs/CODEMAP.md is stale; run python scripts/codemap.py"
+    assert first == build(ROOT, "2026-12-22")
+    assert "| `create_app` | src/tessellate/api/app.py:" in first
     assert elapsed < BUDGET_SECONDS, (
         f"python scripts/codemap.py takes {elapsed:.2f}s, over the {BUDGET_SECONDS:.0f}s budget"
     )
+
+
+def test_the_map_is_not_a_tracked_file():
+    if not (ROOT / ".git").exists():
+        pytest.skip("gate.sh --staged lints a checkout of the index, which is not a repository")
+    tracked = subprocess.run(["git", "ls-files", "docs/CODEMAP.md"], cwd=ROOT, capture_output=True, text=True, check=True)
+    assert not tracked.stdout.strip(), "docs/CODEMAP.md is a build product: git rm --cached docs/CODEMAP.md"

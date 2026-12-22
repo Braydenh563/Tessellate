@@ -191,14 +191,9 @@ function showSelectionPopupAt(rect, text, source, point) {
 // tab's "magic add" box uses: not a second one.
 async function remindFromSelection(text, entryId = null) {
   try {
-    const reminder = await apiJson("/reminders/parse", {
-      method: "POST",
-      // Our clock, so "tomorrow evening" resolves against the time the user
-      // can see rather than the server's UTC: same as magicAddReminder.
-      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), entry_id: entryId, from_note: Boolean(entryId) }),
-    });
-    reminderMadeUndo(reminder);
-    toast(`Reminder set: ${relativeWhen(reminder.due_at)}${reminder.repeat_words ? `, repeats ${reminder.repeat_words}` : ""}.`);
+    await lazyScript("/js/shell-reminders-late.js");
+    const reminder = await reminderMadeUndo.make(text, entryId);
+    toast(`${reminder.also ? "Two reminders" : "Reminder"} set. ${reminderMadeUndo.says(reminder)}.`);
     askNotificationPermission();
     // Same fix as saveChatAnswerAsNote()/saveSelectionAsNote(): unconditional,
     // so a reminder created from wherever this popup was invoked doesn't sit

@@ -113,11 +113,22 @@ def _what_it_is(text: str) -> bool:
 
 def _read(text: str) -> tuple[str, frozenset[str]]:
     """What is asked for ("" for nothing) and the words left over, which should be a name."""
-    words = [_POSSESSIVE.sub("", w.lower()) for w in _TOKEN.findall(text)]
+    words = _joined([_POSSESSIVE.sub("", w.lower()) for w in _TOKEN.findall(text)])
     if _MOST <= set(words):
         words.remove("most")  # "most recent" is the latest, not the highest
     form = next((name for name, said in _FORMS if said.intersection(words)), "now" if _ASKS.intersection(words) else "")
     return form, frozenset(t for w in words if w and w not in _KNOWN for t in kept_numbers.name_words(w))
+
+
+def _joined(words: list[str]) -> list[str]:
+    """A distance typed apart is one word: "5 km" is "5km"."""
+    out: list[str] = []
+    for word in words:
+        if out and word in kept_numbers.KILOMETRES and out[-1].replace(".", "").isdigit():
+            out[-1] += word
+        else:
+            out.append(word)
+    return out
 
 
 def _timed(text: str, today: date) -> tuple[tuple[date, date, str] | None, str] | None:

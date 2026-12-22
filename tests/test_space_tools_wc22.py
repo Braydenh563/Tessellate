@@ -99,7 +99,7 @@ def test_the_space_menu_exports_every_space():
     assert 'privateSpaces("export", id)' in menu
     private = (JS / "private-spaces.js").read_text(encoding="utf-8")
     body = private.split("async function exportSpace(", 1)[1].split("\n  }\n", 1)[0]
-    assert "/export`" in body
+    assert "/export?leave_private=" in body  # the URL carries the private-notes answer now
     assert "exportSpace" not in (JS / "batch-space.js").read_text(encoding="utf-8")
 
 

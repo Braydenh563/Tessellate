@@ -207,3 +207,12 @@ def test_the_private_words_are_read_once_and_forgotten_at_a_lock(signed_in):
     assert private_words._CACHE
     signed_in.post("/auth/lock")
     assert not private_words._CACHE
+
+
+def test_text_read_from_a_private_notes_file_is_not_filed_as_a_readable_document(signed_in):
+    secret = _make(signed_in)
+    upload = signed_in.post(f"/entries/{secret}/files", files={"file": ("a.txt", b"words in a file", "text/plain")})
+    assert upload.status_code in (200, 201), upload.text
+    url = f"/files/{upload.json()['attachments'][0]['id']}"
+    refused = signed_in.post("/documents", json={"title": "x", "content": "words in a file", "from_file": url})
+    assert refused.status_code in (400, 409, 422), refused.text

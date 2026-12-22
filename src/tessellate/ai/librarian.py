@@ -399,35 +399,39 @@ LINKED_NOTE_CHARS = 240
 PINNED_NOTE_CHARS = 500  # a pinned note rides every turn (L-chat-846), so each is cut short; `api/chat_pinned.py` allows three
 
 
+def _note_limit(note: dict, limit: int) -> int:
+    if note.get("connected") and not note.get("attached"):
+        limit = min(limit, LINKED_NOTE_CHARS)
+    return min(limit, PINNED_NOTE_CHARS) if note.get("pinned") else limit
+
+
+def sent_note(note: dict, limit: int, can_fetch: bool = True) -> str:
+    """`note_for_prompt` for a prompt that goes out: how much of the note went stays on it (`why.sent_say`, the Evidence trail)."""
+    note["sent"] = min(_note_limit(note, limit), len(str(note.get("content", ""))))
+    return note_for_prompt(note, limit, can_fetch)
+
+
 def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = True) -> str:
     """A note's text, short enough to sit beside nine others.
 
-    `can_fetch` says whether the model has `get_note` available. It changes
-    only the marker, and the marker is the whole difference between a cut the
-    model can undo and a hole it cannot see the shape of.
+    `can_fetch` says whether the model has `get_note` available. It changes only the marker: the
+    difference between a cut the model can undo and a hole it cannot see the shape of.
     """
-    #: Fenced as quoted data (ai/fence.py, INBOX 430): a note is the
-    #: person's own, but so is anything they pasted into one.
+    #: Fenced as quoted data (ai/fence.py, INBOX 430): a note is the person's own, but so is anything they pasted into one.
     from tessellate.ai.fence import READERS, fence, source_noun
 
     content = str(note.get("content", ""))
-    if note.get("connected") and not note.get("attached"):
-        limit = min(limit, LINKED_NOTE_CHARS)
-    if note.get("pinned"):
-        limit = min(limit, PINNED_NOTE_CHARS)
-    note["sent"] = min(limit, len(content))  # what the Evidence trail says was sent (`why.sent_say`)
-    #: A note clipped from a page or brought in by an import says so in its
-    #: fence (row 24): the model is told what the text is, not just that it
-    #: is quoted, and `from_outside` is the same flag the agent's guard reads.
+    limit = _note_limit(note, limit)
+    #: A note clipped from a page or brought in by an import says so in its fence (row 24): the model is told what
+    #: the text is, not just that it is quoted, and `from_outside` is the same flag the agent's guard reads.
     #: A document, board or recording is fenced as itself, not as a note (the owner, 2026-12-13: the AI must
     #: "properly reference and see" records that are not notes).
     kind = source_noun(note) + (" from outside" if note.get("from_outside") else "")
     reader = READERS.get(str(note.get("kind") or "note"))
     can_fetch = can_fetch and reader is not None
     if note.get("briefed") and len(content) <= limit:
-        #: Cut by the composer to the parts on the question (`composer.brief`).
-        #: With tools the model is told how to read the rest; without, the
-        #: brief's one header line above the notes says what "…" means.
+        #: Cut by the composer to the parts on the question (`composer.brief`). With tools the model is told how to
+        #: read the rest; without, the brief's one header line above the notes says what "…" means.
         if can_fetch and note.get("id"):
             return fence(kind, f"{content} [cut to the parts on this question, {reader}({note['id']}) reads it all]")
         return fence(kind, content)
@@ -435,14 +439,12 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
         return fence(kind, content)
     note_id = note.get("id")
     if can_fetch and note_id:
-        # Naming the tool and the id: a truncation the model cannot act on is
-        # just a missing piece of the note.
+        # Naming the tool and the id: a truncation the model cannot act on is just a missing piece of the note.
         where = f", call {reader}({note_id}) to read it in full"
         if note.get("attached"):  # its first part is long and here, so the rest is what is asked for
             where = f" at {limit:,} of {len(content):,} characters, call {reader}({note_id}, start={max(0, limit - 200)}) for the rest"
     else:
-        # No tools this turn. Say it is cut and say nothing about fixing it,
-        # so the model reports the gap instead of promising to look.
+        # No tools this turn: say it is cut and nothing about fixing it, so the model reports the gap, not a promise to look.
         where = ", the rest is in the note itself"
     return fence(kind, f"{content[:limit].rstrip()}… [cut{where}]")
 
@@ -866,14 +868,13 @@ def build_messages(
     most = context.attached_limit(notes, budget.notes_chars if budget else 0, UNTOOLED_NOTE_CHARS)
 
     def render(note: dict) -> str:
-        return note_for_prompt(note, most if note.get("attached") else UNTOOLED_NOTE_CHARS, can_fetch=False)
+        write = note_for_prompt if budget is None else sent_note
+        return write(note, most if note.get("attached") else UNTOOLED_NOTE_CHARS, can_fetch=False)
 
     dropped_notes = 0
     if budget is not None:
-        # Same render function the loop below uses, so what `fit_notes`
-        # measures is what actually goes on the wire, measuring one shape and
-        # sending another is how a budget passes its own check and overruns
-        # anyway.
+        # Same render function the loop below uses, so what `fit_notes` measures is what goes on the wire: measuring
+        # one shape and sending another is how a budget passes its own check and overruns anyway.
         notes, dropped_notes = context.fit_notes(notes, budget.notes_chars, render)
 
     numbered = "\n".join(_note_line(i, note, notes, question, render) for i, note in enumerate(notes, start=1))
@@ -1307,7 +1308,7 @@ def draft_template(
 #: The `PersonaItem.thinking_words` field's own rules (routes_settings.py),
 #: kept alongside the one place that generates a list rather than accepting
 #: one by hand: a model-written word that fails validation there is dropped
-#: here first, so "Suggest with AI" cannot hand back something the save
+#: here first, so "Suggest with Atlas" cannot hand back something the save
 #: would refuse a moment later.
 _EM_DASH = chr(0x2014)
 

@@ -17,7 +17,7 @@ from tessellate.api import bounds, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.core import chat_view, deps
+from tessellate.core import chat_view, deps, run_chat
 from tessellate.core.conversation_text import conversation_matches
 from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
@@ -479,7 +479,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         assistant["elapsed_ms"] = turn.elapsed_ms
     assistant.update(_search_fields(turn))
     assistant.update(_picture_fields(turn))
-    if turn.sentence_grounding:
+    if turn.sentence_grounding is not None:  # [] is a model's answer no note backs
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
         #: (`grounding.support`) the live stream used, so a reopened chat keeps
@@ -705,6 +705,7 @@ def create_conversation(body: TurnBody, session: Session = Depends(get_session))
     log_action(session, "created", "conversation", conversation.id)
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -829,6 +830,7 @@ def append_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -915,6 +917,7 @@ def replace_last_turn(
     conversation.updated_at = utcnow()
     session.commit()
     _process_committed_media(session, body)
+    run_chat.saved(body.question, conversation.id)
     return _summary(conversation)
 
 
@@ -1103,13 +1106,15 @@ class ActOutcomeBody(BaseModel):
 
 def _may_become(card: dict, outcome: str) -> bool:
     """The only moves a card makes: done once (a card the server saw pressed; an offer from the page),
-    cancelled once while it waits, undone only from done; an offer may be pressed again after its Undo."""
+    cancelled once while it waits, undone only from done, and done again from undone (Redo)."""
     state = _act_state(card)
     key = card.get("consent_id") or ""
     if outcome == "undone":
         return state == "done"
+    if outcome == "done" and state == "undone":
+        return True
     if card.get("type") == "offer":
-        return outcome == "done" and state in ("pending", "undone")
+        return outcome == "done" and state == "pending"
     if outcome == "cancelled":
         return state == "cancelled" or (state in ("pending", "expired") and not consent_store.was_spent(key))
     return state == "done" and not card.get("outcome") and not card.get("done")
@@ -1121,6 +1126,10 @@ def _apply_outcome(card: dict, body: ActOutcomeBody, session: Session) -> None:
     if body.outcome == "done" and card.get("type") == "offer":
         consent_store.take(key)
         card["summary"] = body.summary
+    elif card.get("outcome") == "undone":
+        #: Redo ran the act afresh, so the steps kept from the first run would take back the wrong thing:
+        #: the page's own Undo has the new ones, and a reopened chat offers none.
+        card["undo"] = []
     elif body.outcome == "done":
         result = consent_store.result_of(key) or {}
         card["summary"] = str(result.get("summary") or result.get("label") or card.get("label") or "")[:600]

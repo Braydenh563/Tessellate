@@ -34,34 +34,42 @@ def _scales(width: int) -> dict:
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
-@needs_node
-def test_a_phone_canvas_opens_at_1_to_1_with_the_root_centred():
-    # Owner 2026-12-21 (L-ui-modernisation-480): a map opens at 1:1 on its root,
-    # not fitted; the old 0.65 phone floor cut topics at the edges at 390.
-    scales = _scales(364)
-    assert scales == {"open": 1, "pad": 16, "centre": True}
-
-
-@needs_node
-def test_a_phone_fallback_centres_the_root_where_desktop_starts_at_the_content_edge():
+def _target(bounds: dict, root: dict, k: float, pad: int, phone: str) -> dict:
     start = WB.index("function wbMapOpenTarget(")
     fn = WB[start : WB.index("\n}\n", start) + 3]
     free = {"left": 0, "top": 0, "right": 372, "bottom": 700}
-    b = {"minX": 0, "minY": 0, "maxX": 2000, "maxY": 1500}
-    r = {"minX": 0, "minY": 0, "maxX": 200, "maxY": 44}
+    script = fn + f"console.log(JSON.stringify(wbMapOpenTarget({json.dumps(bounds)}, {json.dumps(root)}, {json.dumps(free)}, {k}, {pad}, {phone})));"
+    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
-    def run(centre: str) -> dict:
-        script = fn + f"console.log(JSON.stringify(wbMapOpenTarget({json.dumps(b)}, {json.dumps(r)}, {json.dumps(free)}, 0.65, 48, {centre})));"
-        return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
-    edge, centred = run("false"), run("true")
-    assert edge["x"] > 0  # content edge: the root sits near the left
-    assert abs(centred["x"] + 0.65 * 100 - 186) < 1 and abs(centred["y"] + 0.65 * 22 - 350) < 1
+def _box(x0: int, y0: int, x1: int, y1: int) -> dict:
+    return {"minX": x0, "minY": y0, "maxX": x1, "maxY": y1}
+
+
+@needs_node
+def test_a_phone_opens_a_large_map_at_055():
+    # Owner 2026-12-22 (L-mindmap-2191), over the 1:1 of 2026-12-21: at 1:1 a
+    # 390 screen showed 1 topic of 26.
+    assert _scales(364) == {"open": 0.55, "pad": 16, "phone": True}
+
+
+@needs_node
+def test_a_phone_puts_the_root_at_the_edge_its_branches_grow_from():
+    root = _box(0, 0, 200, 44)
+    right = _target(_box(0, -700, 900, 800), root, 0.55, 16, "true")
+    assert right["x"] == 16  # the root at the left, its branches beside it
+    assert abs(right["y"] + 0.55 * 22 - 350) < 1  # and between them
+    left = _target(_box(-700, -700, 200, 800), root, 0.55, 16, "true")
+    assert abs(left["x"] + 0.55 * 200 - (372 - 16)) < 1
+    both = _target(_box(-700, -700, 900, 800), root, 0.55, 16, "true")
+    assert abs(both["x"] + 0.55 * 100 - 186) < 1
+    down = _target(_box(-500, 0, 700, 900), root, 0.55, 16, "true")
+    assert down["y"] == 16 and abs(down["x"] + 0.55 * 100 - 186) < 1
 
 
 @needs_node
 def test_a_wide_canvas_opens_at_1_to_1_from_the_content_edge():
-    assert _scales(1200) == {"open": 1, "pad": 64, "centre": False}
+    assert _scales(1200) == {"open": 1, "pad": 64, "phone": False}
 
 
 def test_the_frame_uses_the_scales_and_a_tidy_that_spills_frames_a_narrow_canvas_the_same_way():
@@ -107,7 +115,7 @@ def test_a_phone_fits_a_map_that_reads_fitted_and_keeps_a_wide_one_at_1_to_1():
 def test_the_phone_frame_fits_only_what_wbmapfitsphone_allows():
     start = WB.index("function wbFrameMapOnOpen(")
     body = WB[start : WB.index("\n}\n", start)]
-    assert "scales.centre && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)" in body
+    assert "scales.phone && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)" in body
 
 
 def test_a_new_map_takes_keyboard_focus_on_its_canvas():

@@ -108,14 +108,21 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
     return True
 
 
-def _answer_say(say, composed: bool, model, matched: int, context: bool, sent: str = "") -> None:
+def _cited(used: int, matched: int, composed: bool) -> str:
+    """How many of the notes found the answer cites, in words."""
+    if not used:
+        return "Cited none of them by line" if composed else "It names none of them, so check it against them"
+    return "Cited the one note found" if matched == 1 else f"Cited {used} of the {matched}"
+
+
+def _answer_say(say, composed: bool, model, matched: int, used: int, context: bool, sent: str = "") -> None:
     """Who wrote the answer, and whether it was handed the app's own."""
     if composed:
         say("answered", "The composer wrote it from your notes, with no model: every line comes from a note it cites.")
     elif model:
         if sent:
             say("searched", sent)
-        say("answered", f"The model, {model}, wrote it{' from the notes found' if matched else ''}.")
+        say("answered", f"The model, {model}, wrote it{' from the notes found' if used else '. It was given the notes found' if matched else ''}.")
         if context:
             say("answered", "It was handed the app's own answer as a fact to use, not as the reply.")
     else:
@@ -183,16 +190,12 @@ def lines(
     else:
         retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
     kind = (shape or "").split(":", 1)[-1]
-    _answer_say(say, composed, model, matched, context, sent)
+    _answer_say(say, composed, model, matched, used, context, sent)
     #: One source has nothing to group or rank, so the shaping line and the "1 of the 1" count are skipped (L-chat-785).
     if kind in SHAPES and not (matched == 1 and kind in ("overview", "likes")):
         say("answered", f"Shaped as {SHAPES[kind]}.")
     if retrieval and matched:
-        if matched == 1 and used:
-            cited = "Cited the one note found"
-        else:
-            cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
-        say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
+        say("done", f"{_cited(used, matched, composed)}{'; the rest are listed with the sources' if used and used < matched else ''}.")
     if web_failed:
         say("searched", WEB_FAILED_LINE)
     took = marks.get("done", 0.0)
@@ -206,7 +209,7 @@ SENT_NAMED = 3
 
 
 def sent_say(notes: list[dict]) -> str:
-    """How much of each note the model was sent, from the record `librarian.note_for_prompt` leaves on it, or "".
+    """How much of each note the model was sent, from the record `librarian.sent_note` leaves on it, or "".
 
     A note cut to its first 900 characters was named as read, and nothing on screen said so (audit 1222 C1)."""
     cut, whole = [], []

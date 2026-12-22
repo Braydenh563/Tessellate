@@ -69,8 +69,9 @@ def test_the_arc_is_balanced_on_its_names_and_apex_when_the_camera_has_arrived()
 
 
 def test_the_minimap_draws_the_arcs_on_the_notes_places():
+    # The arcs are the map's own `arcPath` now, drawn in test_graph_minimap_same_picture_1222.py.
     mini = frontend_text("graph-minimap.js")
-    assert '"path", "graph-minimap-edge graph-minimap-arc"' in mini
+    assert "tree.arc ? arcPath(e)" in mini
     assert "n._toX" in mini
 
 

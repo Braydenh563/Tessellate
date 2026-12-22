@@ -123,7 +123,7 @@ MID_TOPICS: list[dict] = [
             "chats and recordings (by title and by what was said) at once, by your words and by meaning; each result wears "
             "its kind, and the chips narrow it to one. Operators: tag:work, "
             "in:work for a space or category, cat:work (or -cat:work), tags:<2 for how many tags, kind:chat, before:tuesday, after:2025-06-30, "
-            "has:image, is:pinned, title:budget for titles only, is:deleted to look in the bin "
+            "has:task, is:pinned, title:budget for titles only, is:deleted to look in the bin "
             '(otherwise left out), a "quoted phrase", and -word or -tag:work (also -kind:, -is:, -title:) to leave something '
             "out. An unknown filter is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo that "
             "finds nothing is searched as the nearest word your notes use, "
@@ -168,16 +168,16 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Link one note to another by typing [[ and picking its title "
-            "from the list. Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
+            "from the list (goals, meetings and files too). Hover or focus a [[link]] to preview its note. The link shows on both notes as a "
             "connection, with a menu to add a reason, open or remove it. Atlas "
             "also suggests links as you write, and a note's menu has Link "
-            "to. The Graph draws them; a note's popup there has Link to… and Suggest links. A note's menu also has Copy wiki "
+            "to, as its popup on the Graph does. The menu also has Copy wiki "
             "link (a [[link]] for another note) and Copy app link (an address "
             "that opens the note). Delete the [[name]] and its link "
-            "goes with it; a rename offers to update "
-            "[[links]] (not in code). A binned link offers Restore. A note's Connections show the "
+            "goes with it; rename a note and a toast offers "
+            "to update the [[links]] to it (not in code). A binned link offers Restore. A note's Connections show the "
             'sentence each linking note says it in, and "Mentioned, not '
-            'linked" with a Link button (greyed out, with the reason, for a '
+            'linked" with a Link button (greyed out for a '
             "note whose opening line has a square bracket). Suggestions (Find links to add on the "
             "Dashboard's Loose ends, Suggest links in the Graph's options, or "
             "the command palette) is one sheet of four kinds: Links lists pairs "
@@ -230,9 +230,9 @@ MID_TOPICS: list[dict] = [
             "If Atlas does not answer, the message says why and has Try again and "
             "Settings, Models beside it: Models says whether a "
             "model is connected. Start Ollama (or LM Studio, or a llama.cpp "
-            "server), pick a model and press Connect. Everything except Chat, "
-            "drafting and skills works without one, and Notes, Ask answers from "
-            "your notes. Settings, Logs shows the last errors (a finished task's "
+            "server), pick a model and press Connect. With no model, Ask and Chat "
+            "still answer from your notes; drafting, the skills marked needs a model "
+            "and Agent mode without the Needle extra wait for one. Settings, Logs shows the last errors (a finished task's "
             "Logs, in Background tasks, opens them filtered to it), which is what to "
             "send if you report a problem. If something looks out of date or "
             "broken after an update, open Settings, Import & export and press "
@@ -517,7 +517,8 @@ MID_TOPICS: list[dict] = [
             "A reminder's row also has Done, which completes it here (a repeating "
             "one moves to its next time). "
             "Reminders also pop up on their own while a tab or the "
-            "desktop app is open."
+            "desktop app is open. To quiet them, turn on Mute notifications except reminders (Settings, "
+            "General, Notifications and briefing); a due reminder still gets through."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },

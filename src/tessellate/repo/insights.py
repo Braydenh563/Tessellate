@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Entry, EntryLink
 
 
 def _notes():  # noqa: ANN202
@@ -67,6 +67,19 @@ def sky(session: Session, categories: int, each: int) -> list:
             .order_by(ranked.c.place)
         )
     )
+
+
+def sky_links(session: Session, ids: list[int]) -> dict[int, list[int]]:
+    """Each of these notes' links to another of them, by id, once however many links join the two."""
+    linked: dict[int, set[int]] = {}
+    pairs = select(EntryLink.source_entry_id, EntryLink.target_entry_id).where(
+        EntryLink.source_entry_id.in_(ids), EntryLink.target_entry_id.in_(ids)
+    )
+    for a, b in session.execute(pairs):
+        if a != b:
+            linked.setdefault(a, set()).add(b)
+            linked.setdefault(b, set()).add(a)
+    return {note: sorted(others) for note, others in linked.items()}
 
 
 def on_this_day(session: Session, now: datetime, limit: int = 5) -> list[Entry]:

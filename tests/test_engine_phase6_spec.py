@@ -554,7 +554,7 @@ def test_unit_conversion_is_computed():
 def test_currency_answer_names_the_rate_date():
     result = _ask("how much is 100 dollars in euros")
     computed = [p[1] for p in result["parts"] if p[0] == "computed"]
-    assert computed and "at the rates from" in computed[0]
+    assert computed and "at the built-in rates from" in computed[0]
 
 
 # --- Decision 45: ambiguity ----------------------------------------------------------------------

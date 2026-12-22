@@ -273,7 +273,7 @@
   const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, lost: false, load: null, loaded: false, queue: null };
   const DESK_ROOM = 150000; // characters: earlier versions give way before the seal's cap is near
 
-  document.addEventListener("mm-desk-save", (event) => {
+  document.addEventListener("mm-desk", (event) => {
     slot.waiting = event.detail;
     keepDeskIn(600);
   });
@@ -304,7 +304,7 @@
     const first = !slot.loaded;
     await loadSealedDesk();
     const event = slot.waiting;
-    const desk = first && slot.loaded ? saveDraftLocally(true) : event;
+    const desk = first && slot.loaded ? saveDraftLocally(1) : event;
     const blank = blankDesk(desk);
     const body = blank ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev };
     await ensureModule("notePanels");
@@ -349,7 +349,7 @@
   function putSealedDesk(found) {
     const held = found.pop(); // the newest is the desk; the others are earlier drafts
     Object.assign(slot, { id: held.id, rev: held.rev, merged: found.map((one) => [one.id, one.rev]) });
-    const now = saveDraftLocally(true);
+    const now = saveDraftLocally(1);
     const empty = !(now.thoughts + now.draft).trim();
     const texts = found.flatMap((one) => [...(one.versions || []).map((v) => v.text), one.thoughts, one.draft]);
     if (!empty) texts.push(held.thoughts, held.draft, now.draft);

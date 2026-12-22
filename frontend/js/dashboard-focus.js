@@ -116,7 +116,7 @@
       list.appendChild(card);
     }
     body.appendChild(list);
-    //: I9: what Rediscover was told to hide, and why, is in What it learned.
+    //: I9: what Rediscover was told to hide, and why, is in Learned from your notes.
     body.appendChild(openSettingsModal.learnedLink(""));
   }
 
@@ -157,7 +157,7 @@
       const text = document.createElement("div");
       text.className = "random-note";
       //: renderMarkdown has no `[[...]]`; the list rows unwrap it the same way (L-ui-modernisation-67).
-      renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content).replace(/\[\[([^[\]]{1,120})\]\]/g, "$1"), 239));
+      renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"), 239));
       body.appendChild(text);
 
       // A sketch's picture is never in `note.content` at all: the sketch pad
@@ -681,7 +681,7 @@
             return toast(error.message, true);
           }
           if (token) offerUndo(name, said, back, press);
-          else toast("Adapt to me is off, so nothing was learned.");
+          else toast("Learn from what I do is off, so nothing was learned.");
         },
       }));
     },

@@ -7,10 +7,9 @@ import pytest
 from sqlalchemy import text
 
 from tessellate.core import vault
-from tessellate.core.database import Entity, Entry, Reminder
+from tessellate.core.database import Entity, Entry
 
 SECRET = "Quillfeather diagnosis 55103"
-PRIVATE_WORDS = "Follow up on a private note"
 
 
 @pytest.fixture(autouse=True)
@@ -94,41 +93,6 @@ def _remind(client, note_id, words, **more):
     made = client.post("/reminders", json={"text": words, "entry_id": note_id, "due_at": "2099-01-01T09:00:00Z", **more})
     assert made.status_code in (200, 201), made.text
     return made.json()
-
-
-#: Only the app's own shapes: its "Follow up:" line and an exact copy. A bare two-word opening was replaced
-#: before and is now left, because a person may have typed it (review, 2026-12-22).
-@pytest.mark.parametrize("words", ["Follow up: Quillfeather diagnosis", f"Follow up: {SECRET}", SECRET])
-def test_a_reminder_made_from_a_private_note_takes_none_of_its_words(client, session, words):
-    note = _note(client)
-    assert _remind(client, note["id"], words)["text"] == PRIVATE_WORDS
-    assert _clear(session) == []
-
-
-def test_a_reminder_on_a_private_note_keeps_words_of_the_persons_own(client, session):
-    note = _note(client)
-    assert _remind(client, note["id"], "Ring the clinic")["text"] == "Ring the clinic"
-
-
-def test_a_reminder_read_from_a_selection_in_a_private_note_takes_none_of_its_words(client, session):
-    note = _note(client)
-    body = {"text": f"{SECRET} tomorrow at 9am", "entry_id": note["id"], "from_note": True}
-    made = client.post("/reminders/parse", json=body)
-    assert made.status_code == 201, made.text
-    assert made.json()["text"] == PRIVATE_WORDS
-
-
-def test_making_a_note_private_rewords_the_reminders_that_quote_it(client, session):
-    note = _note(client, private=False)
-    made = _remind(client, note["id"], "Follow up: Quillfeather diagnosis", recurring="weekly", description=SECRET)
-    own = _remind(client, note["id"], "Ring the clinic")
-    _seal(client, note["id"])
-    session.expire_all()
-    row = session.get(Reminder, made["id"])
-    assert (row.text, row.recurring, row.description or "") == (PRIVATE_WORDS, "weekly", "")
-    assert row.due_at.isoformat().startswith("2099-01-01T09:00")
-    assert session.get(Reminder, own["id"]).text == "Ring the clinic"
-    assert _clear(session) == []
 
 
 def test_the_graph_gives_no_tags_for_a_private_note_while_unlocked(client, session):

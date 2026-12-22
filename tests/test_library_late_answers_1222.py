@@ -50,6 +50,7 @@ const list = { rows: [], replaceChildren(...rows) { this.rows = rows; } };
 const $ = (id) => (id === "contacts-search" ? box : list);
 const contactPages = (q) => held(q, { contacts: [q], total: 1 });
 const contactListRow = (row) => row, contactsEmpty = (kind) => kind;
+const prefs = { get: (_key, fallback) => fallback };
 """
         + _function(source, "  async function renderContacts() {", "\n  }\n")
         + """

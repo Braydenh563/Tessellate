@@ -143,6 +143,9 @@
                 note. Start typing <code>[[</code> and a list of your notes
                 appears; pick one to complete it. The link becomes a
                 clickable chip on the saved note.</li>
+              <li><code>@</code> and a name, picks one of your contacts, or
+                makes a new one on the spot. The name opens the contact on
+                the saved note.</li>
               <li><code># A title</code> on the first line becomes the
                 note's title: the same thing the "Optional title" box
                 above writes for you.</li>
@@ -209,7 +212,7 @@
               aria-label="Optional title: becomes the note's leading heading">
             <textarea id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"
               placeholder="Type anything: a joke, a shopping list, a race result…
-Link to another note with [[its first few words]]."></textarea>
+Link to another note with [[its first few words]], or name somebody with @."></textarea>
             <!-- Read (L-documents-53): the finished note, drawn by renderMarkdown as a document reads; the editor is hidden meanwhile and keeps its text. -->
             <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
             <!-- A toolbar for notes like the documents one (asked for directly): the same `.doc-toolbar` markup and `data-md` contract, wired to the same MD_ACTIONS table, so the two editors cannot drift.
@@ -713,7 +716,7 @@ Link to another note with [[its first few words]]."></textarea>
             <i class="ph ph-sparkle ask-composer-icon" aria-hidden="true"></i>
             <!-- `data-no-selection-popup`: a question, not writing, so the
   selection menu leaves it alone (`fieldSelection`, selection.js). -->
-            <input id="question" data-autocorrect type="text" data-no-selection-popup
+            <input id="question" data-autocorrect data-mention type="text" data-no-selection-popup
               placeholder="e.g. What jokes have I saved?"
               aria-label="Ask your notes a question">
             <button type="button" id="ask-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
@@ -1034,11 +1037,12 @@ Link to another note with [[its first few words]]."></textarea>
               its sub-task; the note that holds them is the project, named by
               its first line. Tick a box here and the note is edited, with
               the change in its History.</p>
-            <p>New task writes to your Inbox, a note headed Inbox. Press + Add a
-              task at the foot of a project to type one there. Type a
-              date or time ("fri 3pm") and it becomes the due time, shown as a
-              chip before you press Enter; the priority picker beside the
-              field (or "!high", "!low" typed) sets the priority.
+            <p>New task writes to your Inbox, a note headed Inbox, whose field
+              is always there; on a project, press + Add a task at its foot.
+              Type a day or time ("fri 3pm") and it becomes the due time, and
+              "every friday" repeats it, shown as chips before you press Enter
+              or Add. The Day, Time and Priority chips set what you did not
+              type ("!high" and "!low" work too).
               Click a task for its details. Keys: n new task, x tick, arrows
               move, Delete removes (the toast has Undo). Drag a task by its grip,
               press Alt+Up and Alt+Down, or use Move up and Move down in its
@@ -1246,6 +1250,7 @@ Link to another note with [[its first few words]]."></textarea>
             <p class="muted">The filter understands a few shortcuts, all of these work without any AI:</p>
             <ul class="search-help-list">
               <li><code>bread proving</code>, both words, in any order</li>
+              <li><code>cafe</code> finds <code>café</code>, and <code>18500</code> finds <code>18,500</code></li>
               <li><code>"proving times"</code>, that exact phrase</li>
               <li><code>tag:work</code> or <code>#work</code>, only notes carrying that tag (and its nested tags, like <code>work/meetings</code>)</li>
               <li><code>cat:recipes</code> or <code>in:recipes</code>, only that category</li>

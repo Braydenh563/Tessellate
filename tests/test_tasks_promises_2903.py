@@ -20,8 +20,9 @@ def _blocks(css: str, selector: str) -> str:
 
 # 1. The add row asks only for what it keeps, and the words have room.
 def test_the_add_row_offers_no_chip_for_what_it_does_not_read():
-    """Source text: the chips are drawn by a browser after a server reading."""
-    assert 'quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] })' in _read("frontend/js/tasks-view.js")
+    """Source text: the chips are drawn by a browser after a server reading. The add row keeps a priority now that the
+    select beside it is gone, so it offers that chip too."""
+    assert 'adds: ["date", "time", "priority"]' in _read("frontend/js/tasks-view.js")
     assert 'state.opts.adds || ["date", "time", "recurring", "priority"]' in _read("frontend/js/quickadd-edit.js")
 
 
@@ -29,7 +30,7 @@ def test_the_add_rows_priority_wraps_below_a_narrow_field():
     """Source text: a wrapped flex line needs a layout engine."""
     css = _read("frontend/css/goals-lazy.css")
     assert "flex-wrap: wrap" in _blocks(css, "\n.list-add-form")
-    assert "flex: 1 1 12rem" in _blocks(css, "\n.list-add-form input")
+    assert "flex: 1 1 12rem" in _blocks(css, "\n.list-add-form > input")
 
 
 # 2. A project is named by its words, not by its first line's marks.

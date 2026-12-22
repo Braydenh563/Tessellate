@@ -131,8 +131,8 @@ def test_a_run_on_screen_does_not_open_activity_and_a_preview_is_not_a_job():
 
 def test_an_open_code_files_chords_come_before_the_apps():
     """Ctrl+Shift+D, pressed after clicking Run, started a new document instead of showing the Debug tab."""
-    ide = frontend_text("documents-ide.js")
-    chords = ide[ide.index('document.addEventListener("keydown", (event) => {') :][:600]
+    run = frontend_text("documents-code-run.js")
+    chords = run[run.index('document.addEventListener("keydown", (event) => {') :][:600]
     assert "docPanelChord(event)" in chords and "stopImmediatePropagation" in chords and "}, true);" in chords
 
 
@@ -212,3 +212,8 @@ def test_a_stopped_job_reads_as_one_word():
     """Source text: a job the person stopped read "Stalled cancelled", two states for one ending."""
     assert 'if (state === "stalled") return "ph:pause-circle Stopped";' in frontend_text("agent-activity.js")
     assert 'endAgentRun(row, { state: "stalled" });' in frontend_text("status-tasks.js")
+
+
+def test_a_phone_drops_the_counts_for_the_runner_notice():
+    """At 360 the notice was cut to "Python run..." (73 of 92px) beside "12,000 lines"."""
+    assert re.search(r"\.doc-statusbar:has\(> #doc-py-chip:not\(\.hidden\)\) > #doc-counts \{\s*display: none;", CSS)

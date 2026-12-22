@@ -891,6 +891,12 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   pointer-events: none;
   z-index: 1;
 }
+/* A touch screen has no `?` to press. */
+@media (pointer: coarse) {
+  .wb-cue-keys {
+    display: none;
+  }
+}
 .wb-map-text code {
   background: var(--chip-bg);
   border-radius: var(--radius-sm);
@@ -1236,11 +1242,22 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   #wb-tools-panel > #wb-tool-group {
     flex: 1 1 auto;
     justify-content: space-evenly;
+    column-gap: var(--space-1);
   }
-  #wb-tools-panel > #wb-tool-group .wb-tool-section {
-    border: 0;
-    padding: 0;
-    margin: 0;
+  /* The groups are the sheet's; on the bar every tool is its neighbours' neighbour, a token apart. */
+  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section, .wb-tool-section-row) {
+    display: contents;
+  }
+  #wb-tools-panel > #wb-tools-opener {
+    gap: 0;
+    padding-inline: var(--space-2);
+  }
+  /* Six tools and More's word need 390 (Undo stood 17px under More at 360): below it the word has no width, by
+     arithmetic and not by a width query of its own, and it stays the button's name. */
+  #wb-tools-panel #wb-tools-opener-label {
+    max-width: clamp(0px, (100vw - 389.98px) * 99999, 10rem);
+    margin-inline-start: clamp(0px, (100vw - 389.98px) * 99999, var(--space-1));
+    overflow: hidden;
   }
   #wb-tools-panel > #wb-tool-group :is(.wb-tool-section:not(:has([data-wb-quick])), .wb-tool-section-row > :not([data-wb-quick])) {
     display: none;

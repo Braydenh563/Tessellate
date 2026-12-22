@@ -249,6 +249,12 @@ def rewrite(session: Session, old: str, new: str, item) -> dict | None:  # noqa:
     plan = _plan(session, old, new, item)
     if plan["blocked"]:
         return None
+    entity = "document" if isinstance(item, Document) else "entry"
+    return apply(session, plan, entity, item.id, f"renamed [[{old}]]")
+
+
+def apply(session: Session, plan: dict, entity: str, item_id: int, said: str) -> dict:
+    """Write a plan's `swap` over its notes and documents, in one commit."""
     notes, documents = [], []
     for holder in plan["notes"]:
         text, kept = plan["swap"](holder.content), manager.record_revision(session, holder).id
@@ -261,8 +267,7 @@ def rewrite(session: Session, old: str, new: str, item) -> dict | None:  # noqa:
         _write_document(session, holder, text)
     total = len(notes) + len(documents)
     if total:
-        entity = "document" if isinstance(item, Document) else "entry"
-        manager.log_action(session, "edited", entity, item.id, f"renamed [[{old}]] in {total} places")
+        manager.log_action(session, "edited", entity, item_id, f"{said} in {total} places")
     session.commit()
     return {"rewritten": total, "notes": notes, "documents": documents, **_left(plan)}
 

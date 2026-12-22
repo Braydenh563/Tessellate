@@ -14,10 +14,11 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Document, MediaUpload
+from tessellate.core.database import Bookmark, Category, Document, MediaUpload
 from tessellate.entry.manager import category_label, get_or_create_category, tags_from_json
 from tessellate.entry.tagnames import normalise_tags
 from tessellate.repo import Invalid
+from tessellate.repo.bookmarks import clean_tags, tag_list
 
 MODELS = {"document": Document, "media": MediaUpload}
 #: How many properties one row may hold, and how long a name and a value may be.
@@ -89,10 +90,19 @@ def _property_args(prop_name: str | None, prop_value: str | None) -> tuple[str, 
     return name, (prop_value or "").strip()[:MAX_VALUE]
 
 
-def _chosen_category(session: Session, category: str | None):  # noqa: ANN202
-    if not (category and category.strip()):
-        return None
-    return get_or_create_category(session, category_label(category))
+def _file_under(session: Session, row, category: str | None) -> None:  # noqa: ANN001
+    """The row filed under the name in its own space (from All spaces the default one's was taken), or in none."""
+    named = category and category.strip()
+    row.category_id = get_or_create_category(session, category_label(category), row.workspace_id).id if named else None
+
+
+def file_back(session: Session, name: str, ids_by_kind: dict[str, list[int]]) -> int:
+    """Documents and files filed under `name` again: the undo of a category that went away. Answers how many."""
+    rows = [row for kind, ids in ids_by_kind.items() for row in _rows(session, kind, ids)]
+    for row in rows:
+        _file_under(session, row, name)
+    session.flush()
+    return len(rows)
 
 
 def bulk_edit(
@@ -115,12 +125,12 @@ def bulk_edit(
     add_tags = normalise_tags(add or [])
     gone = {t.casefold() for t in normalise_tags(remove or [], split=False)}
     name, value = _property_args(prop_name, prop_value)
-    chosen = _chosen_category(session, category)
+    files = bool(category and category.strip()) or clear_category
     for row in rows:
         if add_tags or gone:
             _retag(row, add_tags, gone)
-        if chosen is not None or clear_category:
-            row.category_id = chosen.id if chosen is not None else None
+        if files:
+            _file_under(session, row, category)
         if name:
             _set_property(row, name, value)
     session.flush()
@@ -136,9 +146,59 @@ def restore(session: Session, kind: str, items: list[dict]) -> list[dict]:
         if row is None:
             continue
         row.tags = json.dumps(normalise_tags(item.get("tags") or []), ensure_ascii=False)
-        wanted = item.get("category")
-        row.category_id = get_or_create_category(session, category_label(wanted)).id if wanted else None
+        _file_under(session, row, item.get("category"))
         props = {str(k)[:MAX_NAME]: str(v)[:MAX_VALUE] for k, v in list((item.get("properties") or {}).items())[:MAX_PROPERTIES]}
         row.properties = json.dumps(props, ensure_ascii=False)
     session.flush()
     return before
+
+
+def _tag_rows(session: Session, kind: str) -> list:
+    model = Bookmark if kind == "bookmark" else _model(kind)
+    return list(session.scalars(select(model).where(model.tags.not_in(("", "[]")))))
+
+
+def _tags(row) -> list[str]:  # noqa: ANN001
+    return tag_list(row.tags) if isinstance(row, Bookmark) else tags_from_json(row.tags)
+
+
+def _write_tags(row, tags: list[str]) -> None:  # noqa: ANN001
+    row.tags = clean_tags(tags) if isinstance(row, Bookmark) else json.dumps(normalise_tags(tags, split=False), ensure_ascii=False)
+
+
+def retag_everywhere(
+    session: Session, olds: list[str], new: str = "", only: dict[str, list[int]] | None = None
+) -> dict[str, dict[int, list[str]]]:
+    """`repo/tags.py`'s rename and remove (`new` empty) on the documents, files and bookmarks: a tag is one name
+    wherever it is, and it used to stay behind on these. The names match as they do there, letter for letter; `only`
+    keeps to the rows it names. Answers each changed row's tags from before, by kind."""
+    gone, held = set(olds), {}
+    for kind in (*MODELS, "bookmark"):
+        for row in _tag_rows(session, kind):
+            tags = _tags(row)
+            if gone.intersection(tags) and (only is None or row.id in only.get(kind, ())):
+                held.setdefault(kind, {})[row.id] = tags
+                _write_tags(row, [t for t in tags if t not in gone] + ([new] if new else []))
+    session.flush()
+    return held
+
+
+def add_tag(session: Session, name: str, ids_by_kind: dict[str, list[int]]) -> int:
+    """The tag put on the named documents, files and bookmarks. Answers how many of them there are."""
+    count = 0
+    for kind, ids in ids_by_kind.items():
+        model = Bookmark if kind == "bookmark" else _model(kind)
+        for row in session.scalars(select(model).where(model.id.in_(ids))):
+            _write_tags(row, [*(t for t in _tags(row) if t != name), name])
+            count += 1
+    session.flush()
+    return count
+
+
+def restore_tags(session: Session, held: dict[str, dict[int, list[str]]]) -> None:
+    """The undo of `retag_everywhere`; a row gone since is passed over."""
+    for kind, rows in held.items():
+        model = Bookmark if kind == "bookmark" else _model(kind)
+        for row in session.scalars(select(model).where(model.id.in_(rows))):
+            _write_tags(row, rows[row.id])
+    session.flush()

@@ -64,3 +64,23 @@ def test_the_gallery_menu_offers_it_and_renames_with_undo():
     item = js[js.index('"ph:sparkle Suggest a name"'):][:600]
     helper = js[js.index("const renameBoardWithUndo"):][:600]
     assert "/suggest-title" in item and "renameBoardWithUndo(" in item and "pushUndo(" in helper
+
+
+def test_a_default_topic_is_not_a_name_to_suggest(client):
+    """c2#17: a new map's centre topic reads "Untitled map 1", so that was the
+    suggestion, the name it already had, and the press did nothing."""
+    bid = _board(client, "map")["id"]
+    _text(client, bid, "Untitled map 1", kind="topic")
+    out = client.post(f"/whiteboard/boards/{bid}/suggest-title")
+    assert out.status_code == 422, out.text
+    _text(client, bid, "Garden plans for spring", kind="topic")
+    named = client.post(f"/whiteboard/boards/{bid}/suggest-title").json()
+    assert named["title"].lower().startswith("garden plans"), named
+
+
+def test_every_suggest_a_name_says_when_the_name_stays():
+    """The same name back was a silent return in the board's menu, the
+    gallery card's and a document's."""
+    for name in ("whiteboard-pan.js", "boards-gallery.js", "documents-surface.js"):
+        js = (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
+        assert 'toast("No better name found, so it keeps this one.")' in js, name

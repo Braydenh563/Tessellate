@@ -29,7 +29,6 @@ from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
 from tessellate.core import activity, config, deps
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
-from tessellate.repo import reminders_private
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.entry import manager_text
@@ -85,7 +84,7 @@ def _reminders_for(session: Session, entry_id: int) -> dict:
     """The note's reminders by their text, so an item already turned into
     one says so instead of offering to make a second."""
     rows = reminder_repo.on_note(session, entry_id)
-    return {reminders_private.said(r).strip().lower(): r for r in rows}
+    return {(r.text or "").strip().lower(): r for r in rows}
 
 
 @router.get("/entries/{entry_id}/meeting")
@@ -161,7 +160,7 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
         due = due.replace(tzinfo=zone)
     due = due.astimezone(timezone.utc)
     routes_reminders._reject_if_in_the_past(due)
-    reminder = reminder_repo.create(session, text=text, due_at=due, entry_id=entry.id, priority="normal", from_note=True)
+    reminder = reminder_repo.create(session, text=text, due_at=due, entry_id=entry.id, priority="normal")
     session.commit()
     return routes_reminders._to_out(session, reminder)
 

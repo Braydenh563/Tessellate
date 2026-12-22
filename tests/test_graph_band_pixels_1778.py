@@ -45,3 +45,23 @@ def test_both_band_painters_use_the_build_count_not_the_constant():
         assert "/ b.n)" in body and "/ GC_SLICE_BANDS)" not in body, name
     assert "n: gcBands(s)" in _fn("gcRestBuild")
     assert "b.n ||= gcBands(s)" in _fn("gcLayerBand")
+
+
+def test_a_band_that_ran_long_is_halved_and_the_next_starts_where_it_ended():
+    """Audit 1222 c3, row 35: equal pixels are not equal work. The middle bands of 2,000 notes ran 95 to 215 ms at 4x
+    CPU on Graph's first visit, the edge ones 60; halved once one runs long, none passed 95."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    src = f"""const GC_SLICE_BANDS = 8, GC_WARM_LONG_MS = 50;
+{_fn('gcBands')}
+{_fn('gcWarmFiner')}
+const s = {{ dims: {{ w: 1440, h: 900 }}, dpr: 1 }};
+const b = {{ i: 3, n: 8 }};
+const seen = [];
+for (const ms of [20, 90, 90, 90]) {{ gcWarmFiner(s, b, ms); seen.push(`${{b.i}}/${{b.n}}`); }}
+console.log(seen.join(" "));"""
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, timeout=30, check=True)
+    assert out.stdout.strip() == "3/8 6/16 12/32 12/32"
+    assert "gcWarmFiner(s, w.b, performance.now() - began)" in _fn("gcSceneWarm")
+    assert "n: w.b.n" in _fn("gcWarmStep"), "the dim layer starts as fine as the rest layer ended"

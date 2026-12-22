@@ -12,7 +12,6 @@ from __future__ import annotations
 import os
 import sys
 from collections.abc import Callable
-from datetime import date
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -207,26 +206,10 @@ def _validated_context_windows(value: object) -> dict[str, int | None]:
 
 
 def _validated_currency_rates(value: object) -> dict:
-    """A dated table of positive rates by three-letter code; a bad date or no usable rate is the empty (built-in) table."""
-    if not isinstance(value, dict) or not isinstance(value.get("rates"), dict):
-        return {}
-    try:
-        when = date.fromisoformat(str(value.get("date")))
-    except ValueError:
-        return {}
+    """The rates a person changed, each with its day; no usable one is the empty (built-in) table."""
     from tessellate.ai import currency_rates
 
-    rates: dict[str, float] = {}
-    for code, rate in value["rates"].items():
-        key = str(code).strip().upper()
-        try:
-            number = float(rate)
-        except (TypeError, ValueError, OverflowError):
-            continue
-        #: Only codes the recogniser can name: a rate for any other could never be asked for.
-        if key in currency_rates.RATES and key != "USD" and 0 < number < 1e9:
-            rates[key] = number
-    return {"date": when.isoformat(), "rates": rates} if rates else {}
+    return currency_rates.table_of(currency_rates.own_rates(value))
 
 
 def _validated_birthday(value):  # noqa: ANN001, ANN202

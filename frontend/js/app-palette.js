@@ -605,7 +605,8 @@
     //: An "Open X" row names its place too: "settings" is Open settings, not
     //: Settings, Models first by list position (blind test 2026-12-21).
     const place = row.tab ? label.replace(/^go to /, "") : !row.help && label.startsWith("open ") ? label.slice(5) : "";
-    if (place && (place === phrase || place === `${phrase}s` || `${place}s` === phrase)) return 5;
+    //: `row.was` is the name the place had before, still the one people say (L-ui-modernisation-2868).
+    if ([place, row.was].some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (label.includes(phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;

@@ -50,7 +50,7 @@ onSurface("notes", () => {
   }
 });
 onSurface("notes", () => {
-  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: [draftFromNote, ...draftSources.map((s) => Number(s.id))].filter(Boolean), from_desk: true }));
+  $("draft-extract").addEventListener("click", () => openExtractPreview($("draft-text").value, { sourceEntryIds: [draftFromNote, ...draftSources.map((s) => s.id)].filter(Boolean), from_desk: 1 }));
 });
 $("extract-close").addEventListener("click", closeExtractPreview);
 $("extract-cancel").addEventListener("click", closeExtractPreview);
@@ -497,7 +497,8 @@ function openGlobalFind(opts = {}) {
   // overlay it's not even visible through, the lightbox's find is real
   // extracted text with nothing else underneath it, the same job this bar
   // does for a tab.
-  const lightboxFind = document.querySelector(".lightbox-find:not(.hidden) input");
+  // The OCR workspace's find is the third of its kind.
+  const lightboxFind = document.querySelector(".lightbox-find:not(.hidden) input, #ocr-workspace:not(.hidden) #ocr-find");
   if (lightboxFind) {
     lightboxFind.focus();
     return;
@@ -1125,6 +1126,7 @@ onSurface("chat", () => {
     // Remember the choice so it survives restarts.
     await apiJson("/preferences", {
       method: "PUT",
+      noToast: true,
       body: JSON.stringify({ tools_enabled: $("tools-toggle").checked }),
     }).catch(() => {});
   });
@@ -1183,11 +1185,12 @@ onSurface("chat", () => {
     // under you and said so beats "why did nothing happen?".
     if (!$("tools-toggle").checked) {
       await setChatMode("agent");
-      toast("Plan mode on, and switched to Agent, a plan needs to be able to act.");
+      toast("Plan mode on, and switched to Agent: a plan has to act.");
     } else {
       toast("Plan mode on: your next message gets planned first.");
     }
-    $("chat-input").focus();
+    //: Under the phone's sheet it only raised the keyboard.
+    if (!chatDockMoreSheetClose) $("chat-input").focus();
   });
 
   renderPlanToggle();

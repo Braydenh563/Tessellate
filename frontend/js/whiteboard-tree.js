@@ -194,6 +194,7 @@
     if (!content) return;
     const entry = whole || allEntries.find((e) => e.id === node.entry_id) || node.note; // a waiting card's note (L-whiteboard-118)
     //: A clipped row is fetched whole first and edited from what `fullEntry` returns: the editor's text is what gets saved.
+    if (entry?.is_private) return void toast("Private note: open it in Notes to read or edit it.");
     if (entry?.content_truncated) return void fullEntry(entry.id).then((read) => wbEditNodeText(nodeId, firstKey, read), (error) => toast(error.message, true));
     const original = entry?.content || "";
     const opened = { ...entry }; // the text and hash a save is checked against

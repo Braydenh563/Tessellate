@@ -228,7 +228,7 @@
     const questions = apiJson("/questions/summary", { silent: true }).catch(() => null);
     await renderNightCard(body, latest);
     await renderForgottenConnection(body, connection);
-    //: I9: the card's own way into Settings, What it learned (all kinds); the
+    //: I9: the card's own way into Settings, Learned from your notes (all kinds); the
     //: open-questions line below has its own, kept to questions.
     const manageAll = () => body.appendChild(openSettingsModal.learnedLink(""));
     const summary = await questions;
@@ -279,7 +279,7 @@
         run.disabled = true;
         try {
           const reply = await apiJson("/night/run", { method: "POST", body: JSON.stringify({}) });
-          if (reply.paused) toast("Reading on its own is switched off in Settings, What it learned.");
+          if (reply.paused) toast("Reading on its own is switched off in Settings, What it knows about you.");
         } catch (error) {
           toast(error.message, true);
         }

@@ -198,7 +198,7 @@
         title: reminder.text,
         detail: `Due ${relativeTime(reminder.due_at)}`,
         key: reminderNoticeKey(reminder),
-        action: { tab: "reminders" },
+        action: { open: "reminder", id: reminder.id },
         reminderId: reminder.id,
         reminderDue: reminder.due_at,
       });

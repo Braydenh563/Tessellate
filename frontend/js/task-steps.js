@@ -14,7 +14,8 @@
     cancelled: "ph:stop-circle",
   };
   const TASK_STEP_WORDS = { queued: "waiting", running: "installing", completed: "done" };
-  function taskSteps(steps) {
+  //: `bars: false` where one bar already stands for the lot (`taskTotalBar`).
+  function taskSteps(steps, { bars = true } = {}) {
     const list = document.createElement("ul");
     list.className = "task-steps";
     for (const step of steps) {
@@ -23,7 +24,7 @@
       setLabel(li, `${TASK_STEP_ICONS[step.outcome] || "ph:info"} ${step.label}: ${step.word || TASK_STEP_WORDS[step.outcome] || step.outcome}`);
       if (step.message) li.title = step.message;
       //: pip reports no fraction, so the package in hand has an indeterminate bar.
-      if (step.outcome === "running") {
+      if (bars && step.outcome === "running") {
         const bar = document.createElement("progress");
         bar.className = "task-progress task-step-bar";
         bar.setAttribute("aria-label", step.label);
@@ -32,6 +33,19 @@
       list.appendChild(li);
     }
     return list;
+  }
+
+  //: One bar for a bulk action: packages done, plus how far the one in hand is. A lone package with no
+  //: fraction gets the moving bar; an empty one that never filled sat over it (the owner, 2026-12-22).
+  function taskTotalBar(steps, label, fraction) {
+    const bar = document.createElement("progress");
+    bar.className = "task-progress";
+    const done = steps.filter((step) => step.outcome !== "queued" && step.outcome !== "running").length;
+    const part = typeof fraction === "number" ? Math.min(1, Math.max(0, fraction)) : 0;
+    bar.max = steps.length;
+    if (done || part || steps.length > 1) bar.value = done + part;
+    bar.setAttribute("aria-label", `${label}: ${done} of ${steps.length} done`);
+    return bar;
   }
 
   // Which task logs the user has opened, kept across the 3-second re-render so
@@ -89,5 +103,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { taskSteps, taskRunFold, paintTaskRunLines });
+  Object.assign(window, { taskSteps, taskTotalBar, taskRunFold, paintTaskRunLines });
 })();

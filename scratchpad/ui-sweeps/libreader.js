@@ -91,6 +91,8 @@ const PNG_B64 =
       .filter(visible)
       .filter((e) => !e.closest('.dock-native-hidden, .visually-hidden, .sr-only'))
       .filter((e) => !e.classList.contains('seg'))
+      // A place on the paper is as large as what is printed there; its text beside it is the finger-sized way.
+      .filter((e) => !e.classList.contains('ocr-box'))
       .map(target);
     const small = [...new Set(controls)]
       .map((el) => {
@@ -108,7 +110,7 @@ const PNG_B64 =
       card: { w: Math.round(b.width), h: Math.round(b.height), x: Math.round(b.x), y: Math.round(b.y), radius: cs.borderRadius },
       panesColumns: pcs ? pcs.gridTemplateColumns : null,
       pagePane: box('#ocr-page-pane'),
-      regions: box('.ocr-regions'),
+      regions: box('.ocr-text'),
       rail: box('.ocr-rail-column'),
       toolbarOverflow: sideways('.ocr-toolbar'),
       pageOverflow: Math.round(document.documentElement.scrollWidth) - Math.round(document.documentElement.clientWidth),
@@ -116,7 +118,7 @@ const PNG_B64 =
       small,
       close: (() => { const c = document.getElementById('ocr-close'); return c ? { label: (c.getAttribute('aria-label') || c.textContent).trim(), icon: c.querySelector('i')?.className || '' } : null; })(),
       thumbBar: bar ? { shown: getComputedStyle(bar).display !== 'none', buttons: bar.querySelectorAll('button').length, bottom: Math.round(bar.getBoundingClientRect().bottom) } : null,
-      footActions: [...document.querySelectorAll('.ocr-regions-foot button')].filter((b2) => b2.offsetParent !== null).map((b2) => b2.id),
+      actions: [...document.querySelectorAll('#ocr-dock .ocr-read-group button')].filter((b2) => b2.checkVisibility()).map((b2) => b2.id),
     };
   }, 44);
   console.log(JSON.stringify(m, null, 1));
@@ -139,36 +141,32 @@ const PNG_B64 =
       check(m.close && /back/i.test(m.close.label), `the way out says "${m.close && m.close.label}", not Back`);
     } else {
       check(!m.thumbBar || !m.thumbBar.shown, 'the phone thumb bar is showing at desktop width');
-      // The rail goes at 1100 on purpose: which page you are on is answerable
-      // from the title, where a line sits on the page is not. What the fix
-      // here is about is that the *column* goes with it, so the two panes
-      // that are left take the two columns instead of leaving one empty and
-      // pushing the reading into a row of its own.
-      if (WIDTH > 1100) check(m.rail && m.rail.w > 0, 'the page rail is missing above 1100');
-      else check(!m.rail || m.rail.w === 0, `the rail column is still ${m.rail && m.rail.w}px wide under 1100`);
+      // The files and pages open from the row's own button since 2026-12-22.
+      // Closed, their *column* goes with them, so the two panes take the room.
+      if (WIDTH < 1100) check(!m.rail || m.rail.w === 0, `the rail column is still ${m.rail && m.rail.w}px wide under 1100`);
       check(m.pagePane && m.regions && m.pagePane.y === m.regions.y,
         `the page and the reading are not side by side: page at y=${m.pagePane && m.pagePane.y}, reading at y=${m.regions && m.regions.y}`);
-      check(m.pagePane && m.regions && m.pagePane.w > m.regions.w,
-        `the page pane (${m.pagePane && m.pagePane.w}) is narrower than the reading (${m.regions && m.regions.w})`);
+      check(m.pagePane && m.regions && Math.abs(m.pagePane.w - m.regions.w) <= 2,
+        `the page pane (${m.pagePane && m.pagePane.w}) and the reading (${m.regions && m.regions.w}) do not share the room`);
     }
     check(m.pageOverflow <= 0, `the page scrolls sideways by ${m.pageOverflow}px with the reader open`);
   }
 
   // The band is crossed while the reader is open: the actions go back into
-  // the reading's own foot, the bar goes away, and the way out is an X again.
+  // the one tool row, the bar goes away, and the way out is an X again.
   // A move that only runs on open leaves a phone bar on a desktop window.
   if (PHONE && m.open) {
     await page.setViewportSize({ width: 1024, height: 900 });
     await page.waitForTimeout(700);
     const wide = await page.evaluate(() => ({
       bar: !!document.getElementById('ocr-phone-bar'),
-      foot: [...document.querySelectorAll('.ocr-regions-foot button')].map((b) => b.id),
+      row: [...document.querySelectorAll('#ocr-dock .ocr-read-group button')].map((b) => b.id),
       close: (document.getElementById('ocr-close').getAttribute('aria-label') || '').trim(),
       page: document.querySelector('.ocr-card').classList.contains('sheet-card-page'),
     }));
     console.log('back at 1024', JSON.stringify(wide));
     check(!wide.bar, 'the phone thumb bar survived the move to 1024');
-    check(wide.foot.length >= 4, `the reading's actions did not come back: ${JSON.stringify(wide.foot)}`);
+    check(['ocr-read-page', 'ocr-copy-all', 'ocr-to-chat', 'ocr-to-note'].every((id) => wide.row.includes(id)), `the reading's actions did not come back: ${JSON.stringify(wide.row)}`);
     check(wide.close === 'Close', `the way out still says "${wide.close}" at 1024`);
     check(!wide.page, 'the card kept the page variant at 1024');
     await page.setViewportSize({ width: WIDTH, height: HEIGHT });

@@ -43,7 +43,15 @@ and at most once per dpi. The styles Snap and Snap Assist need are put back
 if anything took them off, and pywebview's `shadow` (a 1 px DWM frame margin
 meant for frameless windows) is off for this framed window.
 
-Nothing here runs on the window's thread except two short `BeginInvoke`s and
+Leaving full screen (the owner, 2026-12-22): pywebview 6.2.1's
+`toggle_fullscreen` sets the Normal state and re-applies the size and place the
+window had, which for a maximised one is 2586x1530 at -13,-13: it looks
+maximised, is Normal, and restores to that. `fullscreen_toggle` hands pywebview
+the normal bounds from before instead and maximises again, on the window's
+thread with window animations off. A window that comes out of maximised or
+minimised bigger than the work area is brought back to the first size.
+
+Nothing else runs on the window's thread except two short `BeginInvoke`s and
 the size event, which only notes the time and bounds (no work, no log).
 Unverified on real Windows: the fakes in tests/test_window_fit.py stand in for
 the form and user32.
@@ -82,6 +90,9 @@ FIRST_SHARE = 0.9
 
 #: pywebview's `shadow` for the app window: off, the native frame draws its own.
 SHADOW = False
+
+#: DwmSetWindowAttribute: no window animations while this is 1.
+DWMWA_TRANSITIONS_FORCEDISABLED = 3
 
 #: GWL_STYLE bits Snap needs (a sizing frame, a maximise box, a caption).
 WS_THICKFRAME, WS_MAXIMIZEBOX, WS_CAPTION = 0x00040000, 0x00010000, 0x00C00000
@@ -155,6 +166,11 @@ def oversized(current: tuple[int, int], asked: tuple[int, int], work: tuple[int,
     return current[0] > asked[0] * 1.25 or current[1] > asked[1] * 1.25
 
 
+def past_work(width: int, height: int, work: tuple[int, int, int, int] | None) -> bool:
+    """Bigger than the work area both ways: a window that only looks maximised."""
+    return work is not None and width > work[2] - work[0] and height > work[3] - work[1]
+
+
 def monitor_work(user32: Any, handle: int) -> tuple[int, int, int, int] | None:
     """The work area (physical) of the monitor that holds the window, or None."""
     import ctypes
@@ -173,11 +189,15 @@ def monitor_work(user32: Any, handle: int) -> tuple[int, int, int, int] | None:
 
 
 def _dotnet() -> dict[str, Any]:
-    """pythonnet's delegate, Size and Rectangle, which pywebview's WinForms backend loaded."""
+    """The .NET names pywebview's WinForms backend loaded, through pythonnet."""
     from System import Func, Type  # type: ignore[import-not-found]
-    from System.Drawing import Rectangle, Size  # type: ignore[import-not-found]
+    from System.Drawing import Point, Rectangle, Size  # type: ignore[import-not-found]
+    from System.Windows.Forms import FormWindowState  # type: ignore[import-not-found]
 
-    return {"delegate": Func[Type], "size": Size, "rect": Rectangle}
+    return {
+        "delegate": Func[Type], "size": Size, "rect": Rectangle, "point": Point,
+        "maximized": FormWindowState.Maximized,
+    }
 
 
 def _user32() -> Any:
@@ -194,6 +214,102 @@ def _is_normal(state: Any) -> bool:
         return int(state) == 0
     except (TypeError, ValueError):
         return str(state).endswith("Normal")
+
+
+def _is_maximised(state: Any) -> bool:
+    """FormWindowState.Maximized is 2."""
+    try:
+        return int(state) == 2
+    except (TypeError, ValueError):
+        return str(state).endswith("Maximized")
+
+
+def _window_dpi(user32: Any, handle: int) -> int:
+    try:
+        return int(user32.GetDpiForWindow(handle)) or 96
+    except (AttributeError, OSError, TypeError, ValueError):  # before Windows 10 1607 there is no such call
+        logger.debug("app window: no per-window dpi, taking 96", exc_info=True)
+        return 96
+
+
+def _dwmapi() -> Any:
+    if sys.platform != "win32":
+        return None
+    import ctypes
+
+    return ctypes.windll.dwmapi
+
+
+def _transitions(dwm: Any, handle: int, off: bool) -> None:
+    """Turn the window's minimise and maximise animations off (or back on)."""
+    if dwm is None:
+        return
+    import ctypes
+
+    try:
+        value = ctypes.c_int(int(off))
+        dwm.DwmSetWindowAttribute(handle, DWMWA_TRANSITIONS_FORCEDISABLED, ctypes.byref(value), ctypes.sizeof(value))
+    except (AttributeError, OSError, TypeError, ValueError):
+        logger.debug("app window: window animations stay as they are", exc_info=True)
+
+
+def fullscreen_toggle(
+    window: Any,
+    *,
+    user32: Any = None,
+    dwm: Any = None,
+    work: Callable[[Any, int], tuple[int, int, int, int] | None] = monitor_work,
+    dotnet: Callable[[], dict[str, Any]] = _dotnet,
+) -> Callable[[], None]:
+    """`window.toggle_fullscreen`, but leaving full screen returns a maximised
+    window to maximised, with the normal bounds it had for restore."""
+    before: list[tuple[bool, tuple[int, int, int, int]]] = []
+
+    def toggle() -> None:
+        form = getattr(window, "native", None)
+        if form is None or not hasattr(form, "is_fullscreen"):  # not the WinForms window
+            window.toggle_fullscreen()
+            return
+        net = dotnet()
+
+        def on_thread() -> None:
+            # pywebview's own Invoke runs straight through on the window's thread.
+            if not form.is_fullscreen:
+                maximised = _is_maximised(form.WindowState)
+                b = form.RestoreBounds if maximised else form.Bounds
+                before[:] = [(maximised, (b.X, b.Y, b.Width, b.Height))]
+                window.toggle_fullscreen()
+            elif not before:
+                window.toggle_fullscreen()
+            else:
+                _leave(window, form, net, *before.pop(), user32 or _user32(), dwm or _dwmapi(), work)
+
+        form.Invoke(net["delegate"](on_thread))
+
+    return toggle
+
+
+def _leave(
+    window: Any, form: Any, net: dict[str, Any], maximised: bool, bounds: tuple[int, int, int, int],
+    user32: Any, dwm: Any, work: Callable[[Any, int], tuple[int, int, int, int] | None],
+) -> None:
+    """Leave full screen (window's thread): pywebview applies `old_location` and
+    `old_size` to a Normal window, so it gets the normal bounds from before."""
+    handle = int(form.Handle.ToInt64())
+    area = work(user32, handle)
+    if bounds[2] <= 0 or bounds[3] <= 0 or past_work(bounds[2], bounds[3], area):
+        bounds = first_bounds(WINDOW_SIZE, _window_dpi(user32, handle), area) or bounds
+    form.old_location = net["point"](*bounds[:2])
+    form.old_size = net["size"](*bounds[2:])
+    if not maximised:
+        window.toggle_fullscreen()
+        return
+    _transitions(dwm, handle, True)  # Normal then maximised, with no second jump to see
+    try:
+        window.toggle_fullscreen()
+        form.WindowState = net["maximized"]
+    finally:
+        _transitions(dwm, handle, False)
 
 
 def _wh(size: Any) -> str:
@@ -230,6 +346,7 @@ class SnapWatch:
         self.skipped = 0
         self.started = False
         self.refit_dpis: set[int] = set()
+        self.was_normal = _is_normal(getattr(self.form, "WindowState", 0))
         b = self.form.Bounds
         self._settled.append((b.X, b.Y, b.Width, b.Height))
 
@@ -247,11 +364,7 @@ class SnapWatch:
             self._calls.append(name)
 
     def dpi(self) -> int:
-        try:
-            return int(self.user32.GetDpiForWindow(self.handle)) or 96
-        except (AttributeError, OSError, TypeError, ValueError):  # before Windows 10 1607 there is no such call
-            logger.debug("app window: no per-window dpi, taking 96", exc_info=True)
-            return 96
+        return _window_dpi(self.user32, self.handle)
 
     def arranged(self) -> bool:
         """Snapped (IsWindowArranged, Windows 10 and later); False when unknown."""
@@ -397,7 +510,26 @@ class SnapWatch:
                 text += f"; smallest size had moved to {_wh(ms)}, left ({'snapped' if arranged else 'not a plain window' if not normal else 'already set again at this dpi'})"
         elif self.arranged():
             text += "; snapped"
-        return text
+        return text + self._heal()
+
+    def _heal(self) -> str:
+        """A window just out of maximised or minimised, Normal and bigger than the
+        work area, gets the first size. One the user stretched is left alone."""
+        was, self.was_normal = self.was_normal, _is_normal(getattr(self.form, "WindowState", 0))
+        if was or not self.was_normal or self.arranged() or getattr(self.form, "is_fullscreen", False):
+            return ""
+        work, b = self.work(self.user32, self.handle), self.form.Bounds
+        bounds = first_bounds(WINDOW_SIZE, self.dpi(), work) if past_work(b.Width, b.Height, work) else None
+        if bounds is None:
+            return ""
+        form, rect = self.form, self.net["rect"]
+
+        def apply() -> None:
+            form.Bounds = rect(*bounds)
+
+        self.note_call("restored size")
+        self._invoke(apply)
+        return f"; restored bigger than the work area, set to {bounds[2]}x{bounds[3]}"
 
     def _line(self, text: str) -> None:
         if self.lines >= MAX_LINES:
@@ -405,6 +537,59 @@ class SnapWatch:
             return
         self.lines += 1
         logger.info("app window: %s%s", text, "; further lines are not logged" if self.lines == MAX_LINES else "")
+
+
+WINDOW_MEMORY: dict[int, dict[str, bool]] = {}
+
+
+def track_window_state(window) -> None:
+    """Remember whether the window is maximised and whether it is minimised, from
+    pywebview's own events. `restore()` sets the Normal state, so calling it on a
+    maximised window shrank it (INBOX 1688); a hide to the tray keeps the state, a
+    minimise keeps the maximised flag."""
+    mem = {"maximised": False, "minimised": False}  # fresh: an id can be reused
+    WINDOW_MEMORY[id(window)] = mem
+
+    def on(maximised: bool | None, minimised: bool):
+        def handler() -> None:
+            if maximised is not None:
+                mem["maximised"] = maximised
+            mem["minimised"] = minimised
+
+        return handler
+
+    def restored() -> None:
+        # Events run on their own threads: a late one must not forget a maximise
+        # made since (leaving full screen goes through Normal to Maximized).
+        state = getattr(getattr(window, "native", None), "WindowState", None)
+        on(state is not None and _is_maximised(state), False)()
+
+    try:
+        events = window.events
+        events.maximized += on(True, False)
+        events.restored += restored
+        events.minimized += on(None, True)
+    except Exception as exc:  # noqa: BLE001 - an older pywebview without the events
+        logger.debug("window state events are not available: %s", exc)
+
+
+def reassert_window_state(window) -> None:
+    """Before the window is shown again: restore only a minimised one, then put a
+    maximised one back to maximised (a restore from minimised on some backends
+    lands on Normal). A window that was never minimised is not touched."""
+    mem = WINDOW_MEMORY.get(id(window))
+    if not mem or not mem["minimised"]:
+        return
+    was_maximised = mem["maximised"]  # the restore event below clears it
+    try:
+        window.restore()
+    except Exception as exc:  # noqa: BLE001 - optional on older pywebview
+        logger.debug("window.restore() did not work: %s", exc)
+    if was_maximised:
+        try:
+            window.maximize()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("window.maximize() did not work: %s", exc)
 
 
 def wrap_calls(window: Any, note: Callable[[str], None]) -> None:

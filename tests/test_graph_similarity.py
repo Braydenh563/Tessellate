@@ -53,7 +53,11 @@ def model_source() -> str:
     stop = text.find(END)
     assert start != -1, f"{BEGIN} marker is missing from graph-canvas.js"
     assert stop > start, f"{END} marker is missing or before {BEGIN}"
-    return text[start + len(BEGIN) : stop]
+    #: The dot grid `gcPlaceLabels` asks is a sibling file's, reached through the kit.
+    canvas = canvas_text()
+    at = canvas.index("\nfunction gcDotGrid(")
+    grid = canvas[at : canvas.index("\n}\n", at) + 3]
+    return f"const GC = {{ gcDotGrid }};{grid}" + text[start + len(BEGIN) : stop]
 
 
 DRIVER = r"""

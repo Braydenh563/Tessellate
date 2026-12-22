@@ -66,6 +66,12 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
     ]
 
 
+#: `[[board:12|Plan]]` or `[[map:12|Plan]]`, what the board picker writes (`BOARD_REF_PATTERN`, notes-list.js): one
+#: by its id, so a renamed board keeps the link.
+#: Only the browser read it, so a board named that way had no backlink and no line in the graph.
+_BOARD_REF = re.compile(r"(?:board|whiteboard|map|mindmap)\s*:\s*(\d{1,18})")
+
+
 def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:
     """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
 
@@ -77,6 +83,9 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     wanted = wiki_target(name).lower()
     if not wanted:
         return None
+    if board := _BOARD_REF.fullmatch(wanted):
+        found = session.get(Entry, int(board[1]))
+        return found if found and found.is_board and found.is_deleted == deleted and not found.is_private else None
     for entry in vault_matches(session, wanted, deleted):
         return entry
     #: **A note that opens with a heading is named by the heading** (INBOX
@@ -105,7 +114,8 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     for entry in candidates:
         if wiki_opening(entry.content) == wanted:
             return entry  # its name, exactly: the whole opening line
-    return candidates[0]
+    #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
+    return None if wanted.startswith("@") else candidates[0]
 
 
 _HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")

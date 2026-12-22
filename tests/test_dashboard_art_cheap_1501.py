@@ -41,14 +41,15 @@ def _node(body: str):
         re.search(r"^const ART_TWINKLE_STEPS = .*$", SKY, re.M).group(0),
         re.search(r"^const artBucket = .*?^};", SKY, re.S | re.M).group(0),
         "const artCoreLight = () => 50; const artGlow = () => ({});",
+        _top("function", "artLine"),
         _top("function", "artDrawLines"),
         _top("function", "artDrawStars"),
         """
-class Path2D { constructor() { this.n = 0; } moveTo() {} lineTo() { this.n += 1; } arc() { this.n += 1; } }
+class Path2D { constructor() { this.n = 0; } moveTo() {} lineTo() { this.n += 1; } arc() { this.n += 1; } quadraticCurveTo() { this.n += 1; } }
 const calls = { stroke: 0, fill: 0, glows: 0, segments: 0, styles: new Set() };
 const ctx = {
   set strokeStyle(v) { calls.styles.add(v); }, set fillStyle(v) { calls.styles.add(v); },
-  set lineWidth(v) {}, set globalAlpha(v) {}, drawImage() { calls.glows += 1; },
+  set lineWidth(v) {}, set globalAlpha(v) {}, drawImage() { calls.glows += 1; }, setLineDash() {},
   stroke(p) { calls.stroke += 1; calls.segments += p.n; }, fill(p) { calls.fill += 1; calls.segments += p.n; },
 };
 """,
@@ -107,7 +108,7 @@ process.stdout.write(JSON.stringify(stars.map((s) => s.to?.i ?? null)));
 
 
 def test_the_scene_draws_through_the_batches_and_no_colour_is_built_per_shape():
-    scene = SOURCE[SOURCE.index("const scene = (t, settled = false) => {") : SOURCE.index("p.regenerate = ")]
+    scene = SOURCE[SOURCE.index("const scene = (t, settled = false, onto = ") : SOURCE.index("p.regenerate = ")]
     assert "artDrawLines(ctx, particles, lines, dark)" in scene
     assert "artDrawStars(ctx, leaving.concat(particles), t, dark)" in scene
     assert "createRadialGradient" not in scene and "ctx.arc(" not in scene and "ctx.stroke()" not in scene, "a shape drawn on its own is the cost this removed"
@@ -120,8 +121,8 @@ def test_the_sketch_draws_only_while_attended_and_wakes_on_the_card():
     # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
     rule = SOURCE[SOURCE.index("function artShouldRest(") :][:300]
     assert "performance.now() > attendUntil" in rule
-    assert "artShouldRest(" in draw[:400] and "attendUntil)" in draw[:400] and "rest();" in draw[:400]
-    assert "!glide && !fade && !camera.moving" in draw[:400], "a glide, a fade or a closer look in hand keeps the loop"
+    assert "artShouldRest(" in draw[:400] and "attendUntil, holder)" in draw[:400] and "rest();" in draw[:400]
+    assert "!glide && !fade && !camera.moving && !view?.tick()" in draw[:400], "a glide, a fade, a closer look or a growing sky in hand keeps the loop"
     # The listeners moved to `artAttention` (function size ratchet, 2026-12-22), which answers with what takes them off.
     heard = SOURCE[SOURCE.index("function artAttention(") :][:500]
     assert "const unattend = artAttention(holder, attend);" in sketch

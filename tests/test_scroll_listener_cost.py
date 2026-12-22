@@ -100,7 +100,7 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     draw = src[src.index("p.draw = () => {"):]
     draw = draw[: draw.index("paint()")]
     # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
-    assert "artShouldRest(" in draw and "attendUntil)" in draw
+    assert "artShouldRest(" in draw and "attendUntil, holder)" in draw
     assert "performance.now() > attendUntil" in src[src.index("function artShouldRest("):][:300]
     # Read live since the review of 2026-12-22 (a switch turned on while it drifted did nothing), so the build-time
     # constant is gone; tests/test_constellation_live_1222.py runs the same rule.
@@ -108,6 +108,6 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     assert "if (!held && !artHoldsStill()) wake();" in src, "a still sketch must not be woken into motion"
     sketch = src[src.index("const rest = () => {"):src.index("p.draw = () => {")]
     assert "p.noLoop()" in sketch and "p.loop()" in sketch
-    assert "artClock.skip(p.rested)" in sketch
+    assert "clock.skip(p.rested)" in sketch
     assert re.search(r"const artClock = \{\s*epoch: performance\.now\(\),", src)
-    assert "if (since) artClock.epoch += performance.now() - since" in src
+    assert "if (since) this.epoch += performance.now() - since" in src

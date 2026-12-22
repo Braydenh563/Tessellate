@@ -27,7 +27,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, lazy_modules_source, with_pieces, documents_text
+from tests._app_js import JS_DIR, MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, lazy_modules_source, with_pieces, documents_text
 from tests._js_scope import unwrapped, canvas_text
 from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
@@ -5300,15 +5300,18 @@ def test_the_autonomous_override_names_what_it_falls_back_to():
 
 
 def test_the_ocr_toolbars_segment_track_grows_round_its_touch_buttons() -> None:
-    """OPEN.md, "the OCR workspace head": `.ocr-head .seg` is `height:
-    var(--control-h)`, and below 600 the segments lift to `--target-min`, so
-    the 32px page-size track sat 12px short of its 44px buttons and the
-    buttons 6px below their neighbours (`wbtopbar.js` with `ONLY=ocr`). The
-    track grows round them on the same band."""
-    css = sheets(*FORMER_10)
-    at = css.index("  .sheet-card-page .ocr-toolbar .seg-compact {\n")
-    block = css[at : css.index("}", at)]
-    assert "height: auto;" in block and "min-height: var(--target-min);" in block
+    """OPEN.md, "the OCR workspace head": the segment's track was 32px while a
+    finger's buttons in it were 44, so it sat 12px short and they sat 6px below
+    their neighbours. The workspace's one dock has one height for all of it, at
+    least a finger's: the track, the zoom's buttons and the presses beside them
+    read `--control-h`."""
+    css = sheets("ocr-lazy.css")
+    at = css.index("@media (pointer: coarse), (max-width: 819.98px) {")
+    block = css[at : css.index("\n}\n", at)]
+    assert "--control-h: max(var(--control-h-lg), var(--target-min));" in block
+    assert re.search(r"\.ocr-zoom > button \{\s*height: var\(--control-h\);", block)
+    base = sheets(*FORMER_10)
+    assert re.search(r"\.seg \{[^}]*height: var\(--control-h\)", base)
 
 
 #: **A control inside a rounded container takes the container's tokens**
@@ -6164,9 +6167,11 @@ def test_the_chat_strip_is_one_pill_family() -> None:
     """DESIGN.md, Bar controls (L-world-class-250): Chat, the busiest screen,
     counted 12 control recipes, three of them pills in one row (the chips,
     the chosen Ask | Agent segment on a fill with no edge, the other on
-    none) and the Ask Atlas offer on a hairline with no ground. Each segment
-    is a chip now, the well behind them stepped back, and the offer rests on
-    the chip's ground and lifts to the chip's accent."""
+    none) and the Ask Atlas offer on a hairline with no ground. The Ask |
+    Agent pair is one chip: the track carries the ground and the unchosen
+    half none (a chip each read as two buttons, the owner, 2026-12-22, "could
+    be better"), and the offer rests on the chip's ground and lifts to the
+    chip's accent."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
@@ -6183,9 +6188,11 @@ def test_the_chat_strip_is_one_pill_family() -> None:
     )
     for decl in ("border-radius: var(--radius-pill)", "border: 1px solid transparent", "background: var(--chip-bg)"):
         assert decl in family, decl
-    assert "background: none" in rules.get(".chat-dock-controls .seg", ""), "the well behind the segments draws no second ground"
+    track = rules.get(".chat-dock-controls .seg", "")
+    for decl in ("background: var(--chip-bg)", "border-radius: var(--radius-pill)", "overflow: hidden"):
+        assert decl in track, f"the pair is one track: {decl}"
     unchosen = rules.get('.chat-dock-controls .seg>button:not(.active, [aria-pressed="true"])', "")
-    assert "background: var(--chip-bg)" in unchosen, "an unchosen segment rests on the chip ground"
+    assert "background: none" in unchosen, "an unchosen segment shows the track, not a second ground"
     offer = rules.get(".help-atlas > .atlas-suggest", "")
     assert "background: var(--chip-bg)" in offer and "border: 1px solid transparent" in offer
     lift = rules.get(".help-atlas > .atlas-suggest:hover, .help-atlas > .atlas-suggest:focus-visible", "")
@@ -6355,7 +6362,6 @@ HEAD_GROUND_ALLOWED = {
     ".modal-card > .dialog-head",
     ".modal-overlay.peeking .modal-card > .dialog-head",
     ".appearance-panel.peeking > .dialog-head",
-    ".agent-monitor > .monitor-header",
 }
 
 
@@ -7662,7 +7668,7 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
     # the arrows come with the fade, and only for the class
     fade = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
     sync = fade.split("function syncEdgeFade(", 1)[1].split("\n}\n", 1)[0]
-    assert 'bar.matches(".scroll-row")' in sync and "scrollRowArrows(bar, hidden > 1)" in sync
+    assert 'bar.matches(".scroll-row")' in sync and "scrollRowArrows(bar, hidden > 1" in sync
     # the arrows are a lazy file the first overflowing row fetches (`lazyScript`), not boot's weight
     assert 'lazyScript("/js/scroll-row.js")' in sync
     arrows = (ROOT / "frontend" / "js" / "scroll-row.js").read_text(encoding="utf-8")
@@ -8138,7 +8144,8 @@ def test_every_slider_with_a_readout_is_a_value_field():
     built = sorted(
         p.name for p in JS if re.search(r'type = "range"|type: "range"', p.read_text(encoding="utf-8"))
     )
-    assert built == ["meetings-recordings-more.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
+    # dash-art-view.js reads a date ("5 November 2026"), as graph-time-slider does: no number there to type.
+    assert built == ["dash-art-view.js", "meetings-recordings-more.js", "settings-health.js", "sketch-pad.js", "whiteboard-format-colour.js"], built
 
 
 def test_a_picked_sidebar_row_keeps_a_row_of_room():
@@ -9013,9 +9020,9 @@ def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
     block = block[: block.index("observeSize(panel, { read: panelRead, write: panelWrite });")]
     read, write = block.split("const panelWrite = ", 1)
     assert "offsetTop" in read and "borderBoxSize" in read
-    for writes in ("setProperty", "classList", "dispatchEvent", ".style."):
+    for writes in ("setProperty", "observeSize.vars", "classList", "dispatchEvent", ".style."):
         assert writes not in read, f"the read half writes ({writes})"
-    assert "setProperty" in write and 'classList.toggle("wb-rail-wrapped"' in write
+    assert "observeSize.vars(" in write and 'classList.toggle("wb-rail-wrapped"' in write
     menus = frontend_text("whiteboard-menus.js")
     assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
     assert "wb-panel-resize" not in menus + pan
@@ -9027,7 +9034,7 @@ def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
     last `left` and "Read text" wrapped (42.8px against Describe's 32 at 1280).
     It takes its own natural width, wraps its parts rather than a label, and is
     measured from the pane's left edge."""
-    css = sheets("07-whiteboard-misc.css")
+    css = sheets("ocr-lazy.css")
     bar = next(body for sel, body in _rules(css) if sel == ".ocr-region-popover")
     assert "width: max-content" in bar and "flex-wrap: wrap" in bar
     assert "max-width: calc(100% - var(--space-4))" in bar
@@ -9185,7 +9192,7 @@ def test_connection_tallies_are_quiet_outline_chips_with_singular_words_and_coll
     assert "#entry-list.is-rows li:not(.row-expanded) .entry-more" in css, "the id rule that shows Show more must lose in a row"
     assert ".entry-list.is-rows li:not(.row-expanded) .entry-md-block" in css
     assert "inline-size: var(--control-h-dense)" in css and "object-fit: cover" in css
-    assert "function noteRowGlance" in (ROOT / "frontend" / "js" / "note-cards.js").read_text(encoding="utf-8")
+    assert "function noteRowGlance" in (ROOT / "frontend" / "js" / "notes-list-late.js").read_text(encoding="utf-8")
 
 
 def test_a_jump_tab_whose_target_is_not_drawn_is_hidden() -> None:
@@ -9641,7 +9648,7 @@ def test_no_surface_keeps_its_own_loading_motion():
         assert f"@keyframes {gone}" not in every, gone
     graph = css["graph-lazy.css"]
     assert "animation: progress-sweep" in graph[graph.index('#graph-stats[aria-busy="true"] {') :][:300]
-    library = css["library-lazy.css"]
+    library = css["ocr-lazy.css"]
     assert "animation: spinner-pulse" in library[library.index(".ocr-engine-dot.is-busy {") :][:200]
     delayed = "ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"
     for name, selector in (("mermaid-lazy.css", ".md-mermaid-pending::before {"),
@@ -9828,13 +9835,26 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
     assert "backdrop-filter" not in block and not re.search(r"\d+px", re.sub(r"@media[^{]*", "", block).replace("1px solid", ""))
 
 
+def test_other_names_are_chips_with_one_field_1222():
+    """DESIGN.md, "The other names a record goes by": one builder on both pages, chips with a remove, one field."""
+    js = frontend_text("other-names.js")
+    for needed in ('"tag", remove)', "kept-add other-name-add", "confirmDialog(asked.message", "toastAction(", 'event.key !== "Escape"'):
+        assert needed in js, needed
+    assert ".style." not in js and "innerHTML" not in js
+    assert "alsoCalled(page, `/contacts/${page.id}`)" in frontend_text("contacts.js")
+    entity = frontend_text("entity-page.js")
+    assert "alsoCalled(page, `/entities/${page.id}`)" in entity and "separated by commas" not in entity
+    #: A sheet opens on its head, never on this field: a phone's keyboard would cover it.
+    assert "addForm(open)" in js and "other-name-add hidden" in js
+
+
 def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     """DESIGN.md, "A page that adds one kind of thing to a list it shows" (2026-12-22): the form is a rail beside
     the list from 1100 and a sheet below; a field per part under its own word; a row's facts are one line under
     its words; every act a row shows on hover is in its menu too, for a finger and a keyboard."""
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
     assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
-    assert "@media (max-width: 1099.98px) {\n  #tab-reminders > #reminder-compose {\n    display: none;" in css
+    assert "@media (max-width: 1099.98px) {\n  #tab-reminders > .reminders-rail {\n    display: none;" in css
     # Registered in lazy-entries.js since 2026-12-22: app.js is at its own cap.
     assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css", ' in lazy_modules_source()
     form = frontend_text("reminder-edit.js")
@@ -9879,9 +9899,21 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
         assert 'type = "checkbox"' not in view and 'createElement("progress")' not in view
         assert 'createElement("form")' not in view and "goal-add" not in view and "task-add" not in view
     css = (ROOT / "frontend" / "css" / "goals-lazy.css").read_text(encoding="utf-8")
-    assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
+    assert ".list-add-open {" in css and ".list-add-form > input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_settings_item_is_edited_in_its_own_row() -> None:
+    """The owner, 2026-12-22: "there is no way to cancel edits on writing guides in settings and it just pastes it below in the form".
+    An Edit in Settings is `rowEdit.button`, never a plain one that fills the Add form or asks in a prompt."""
+    loose = []
+    for path in sorted([*JS_DIR.glob("settings-*.js"), JS_DIR / "personas-pane.js", JS_DIR / "skill-editor.js"]):
+        source = path.read_text(encoding="utf-8")
+        loose += [f"{path.name}: {hit}" for hit in re.findall(r'smallButton\(\s*"Edit"[^)]{0,60}', source)]
+        for list_id in ("guide-list", "skill-list", "template-list", "persona-list", "memory-list", "learned-list"):
+            loose += [f"{path.name}: {list_id} drawn without rowEdit.fill"] if re.search(rf'\$\("{list_id}"\)\.replaceChildren\([^)]', source) else []
+    assert not loose, loose
 
 
 def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
@@ -9928,3 +9960,55 @@ def test_a_filing_field_wears_its_label_above_its_row() -> None:
         else:
             named = re.search(r'id="([^"]+)"', label).group(1)
             assert 'role="group"' in field and f'aria-labelledby="{named}"' in field
+
+
+#: Settings lists of items a person can act on, and the class that marks one as a row where it is not an `li` of an
+#: `.entry-list`.
+SETTINGS_ROW_CLASSES = (".memory-row", ".exports-row")
+
+
+def test_every_settings_list_draws_one_row() -> None:
+    """DESIGN.md, "A row in a Settings list" (2026-12-22): Settings drew its lists four ways (Templates and Personas as
+    cards, memory rows as boxes, exports as tinted pills, the rest divided). One now: the list sits in a group, the
+    group is the card, and a row is a `--divider` hairline with no box or ground of its own."""
+
+    class Lists(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.stack: list[tuple[str, str]] = []
+            self.loose: list[str] = []
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            classes = (attrs.get("class") or "").split()
+            wanted = "entry-list" in classes or attrs.get("id") in ("memory-list", "exports-list")
+            if wanted and not any("settings-group" in c.split() for _, c in self.stack):
+                self.loose.append(attrs.get("id"))
+            if tag not in ("br", "hr", "img", "input", "meta", "link", "path"):
+                self.stack.append((tag, attrs.get("class") or ""))
+
+        def handle_endtag(self, tag):
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i][0] == tag:
+                    del self.stack[i:]
+                    break
+
+    page = Lists()
+    page.feed((ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8"))
+    assert page.loose == [], f"Settings lists outside a group draw cards: {page.loose}"
+
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    rules = list(_rules(css))
+    shared = [
+        body
+        for selector, body in rules
+        if "#settings-modal .settings-group" in selector and all(row in selector for row in SETTINGS_ROW_CLASSES)
+    ]
+    assert any("var(--divider)" in body for body in shared), "no one rule divides every Settings row"
+    for selector, body in rules:
+        if selector.strip() in SETTINGS_ROW_CLASSES:
+            assert not re.search(r"(?<![-\w])(border|border-radius|background)\s*:", body), (
+                f"{selector.strip()} draws a box of its own: {body.strip()}"
+            )
+    # A phone: the row's words keep a line of their own width and its presses wrap under them (one word a line without).
+    assert any("flex-wrap: wrap" in body for selector, body in rules if selector.strip() == ".memory-row")

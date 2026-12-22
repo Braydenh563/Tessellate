@@ -293,8 +293,8 @@ function rememberNoteFilter(words) {
 //: **A typed query hands back the rows the last one drew** (L-general-509). Each key rebuilt every
 //: row on screen (`entryItem`, 25 to 56 ms a paint at 4x); a row for the same note object, depth and
 //: the state below is put back with its query's parts drawn again (`li.repaint`: the marked words,
-//: the reason and review lines). Only the box's own redraw (`renderEntries.typed`) reuses: any other
-//: redraw is a change a row may not show yet, so it builds afresh; the box clears its flag after its own draw
+//: the reason and review lines). Only a redraw for the query (`renderEntries.again`: the box, the index's answer, a
+//: corrected spelling) reuses: any other is a change a row may not show yet, so it builds afresh; the flag is cleared after the draw
 //: (one that returns early or only grows never reaches here), and the map is dropped after the first chunk, so rows
 //: built later on scroll or unfold are built afresh. Properties: the scope ratchet's cap.
 noteWindow.reuseBegin = () => {
@@ -303,6 +303,11 @@ noteWindow.reuseBegin = () => {
   renderEntries.typed = false;
   noteWindow.state = state;
   noteWindow.rows = new Map();
+};
+renderEntries.again = () => {
+  renderEntries.typed = true;
+  renderEntries();
+  renderEntries.typed = false;
 };
 noteWindow.reused = (entry, depth, build) => {
   const was = noteWindow.reuse?.get(entry.id);
@@ -373,6 +378,10 @@ function renderEntries(appendOnly = false) {
   if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
       && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
     focusBodyAfterRender = editing;
+    //: And where it was: the new box's caret is at its end, so a redraw moved the typing there.
+    const box = held.closest("li").querySelector(".note-edit-box");
+    const { selectionStart, selectionEnd } = box;
+    renderEditForm.caret = (id, to) => id === editing && to.setSelectionRange(selectionStart, selectionEnd);
   }
   //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its callers: a page of a
   //: full read painted while the person was typing a tag, after the read had looked for the focus (L-general-746).
@@ -700,12 +709,16 @@ function showSkeletons(container, count = 3, tag = "div") {
     container.appendChild(el);
   }
   //: Real rows and skeletons have different gaps between them, so the
-  //: skeletons are then sized to cover the same span the rows did.
-  const span = seen?.[2];
-  const first = container.firstElementChild;
-  if (span && first) {
-    const drawn = container.lastElementChild.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
-    const height = Math.max(8, seen[1] + (span - drawn) / seen[0]);
-    if (drawn > 0) for (const el of container.children) el.style.height = `${height}px`;
-  }
+  //: skeletons are then sized to cover the same span the rows did. In the next
+  //: frame's read phase, still before they are painted: read here it laid the
+  //: page out inside the press, once a list (four in a row on Settings, Account).
+  const rows = [...container.children];
+  if (!seen?.[2] || !rows.length) return;
+  resizeNextFrame({
+    read: () => (rows[0].isConnected ? rows.at(-1).getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top : 0),
+    write(drawn) {
+      const height = Math.max(8, seen[1] + (seen[2] - drawn) / seen[0]);
+      if (drawn > 0) for (const el of rows) el.style.height = `${height}px`;
+    },
+  });
 }

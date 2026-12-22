@@ -24,10 +24,12 @@ from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
+from tessellate.entry import people, people_names
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import entities as entities_repo
+from tessellate.repo import other_names
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import reminders as reminders_repo
 
@@ -82,25 +84,12 @@ def list_entities(
     return rows[:limit]
 
 
-def _hit(content: str, names: list[str]) -> tuple[int, int] | None:
-    """The first place the text says any of the names, as written, whole
-    words only (so "Sam" is not found in "Samples")."""
-    best: tuple[int, int] | None = None
-    for name in names:
-        if not name:
-            continue
-        match = re.search(rf"(?<!\w){re.escape(name)}(?!\w)", content, re.IGNORECASE)
-        if match and (best is None or match.start() < best[0]):
-            best = match.span()
-    return best
-
-
-def _mention_rows(notes: dict, names: list[str]) -> list[dict]:
+def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
     """The newest notes saying the name, each with its sentence and the hit's offsets."""
     mentions = []
     for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True)[:PAGE_MENTIONS]:
         content = entry.content or ""
-        span = _hit(content, names)
+        span = names.first(content)
         if span:
             context, start, end = sentence_around(content, *span)
         else:
@@ -148,8 +137,7 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         # otherwise outlive that note going private (sweep 1004).
         raise HTTPException(status_code=404, detail="That name could not be found.")
     notes = entities_repo.notes_by_ids(session, note_ids)
-    # Longest name first, so "Sam Lee" is marked whole rather than its "Sam".
-    names = sorted({entity.name, *(entity.aliases or [])}, key=len, reverse=True)
+    names = people_names.Names(people_names.names_of(entity), entity.kind in (None, "person"))
     mentions = _mention_rows(notes, names)
     related_rows = _related_rows(session, entity, note_ids)
     dates = [
@@ -159,6 +147,8 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
     seen = [e.created_at for e in notes.values() if e.created_at]
     return {
         **_row(entity, len(notes)),
+        "also_called": (called := other_names.of_entity(session, entity)),
+        "offered_names": other_names.offered(session, entity, called),
         "mentions": mentions,
         "related": related_rows,
         "dates": dates,
@@ -172,6 +162,7 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         "last_seen": max(seen).isoformat() if seen else None,
         # L-general-747: the contact that is this person's stored form, so the page opens it.
         "contact": contacts_repo.for_entity_ids(session, [entity.id]).get(entity.id),
+        "mentioned_in": people.entity_elsewhere(session, entity.id),
     }
 
 
@@ -184,16 +175,15 @@ PAGE_LINKS = 12
 _TASK = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\][ \t]*(.*)$")
 
 
-def _names_line(line: str, names: list[str]) -> bool:
+def _names_line(line: str, names: people_names.Names) -> bool:
     """Whether a line says one of the names, or `@` and its first word (the
     app's way of naming the owner of a task: "Sam Lee" is written `@Sam`)."""
-    if _hit(line, names):
+    if names.first(line):
         return True
-    firsts = {n.split()[0].casefold() for n in names if n.split()}
-    return any(m.casefold() in firsts for m in re.findall(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})", line))
+    return any(m.casefold() in names.firsts for m in re.findall(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})", line))
 
 
-def _open_items(session: Session, entity: Entity, notes: dict, names: list[str]) -> list[dict]:
+def _open_items(session: Session, entity: Entity, notes: dict, names: people_names.Names) -> list[dict]:
     """The unticked tasks in its notes and the reminders on them, not finished.
     A person's page keeps only the task lines and reminders that name them: a meeting note
     that names Sam holds ten tasks, and two are Sam's; a project's notes are
@@ -266,7 +256,7 @@ def _claim_row(entry: Entry, title: str, sentence: str, span: tuple[int, int] | 
     }
 
 
-def _claims(session: Session, notes: dict, names: list[str]) -> list[dict]:
+def _claims(session: Session, notes: dict, names: people_names.Names) -> list[dict]:
     """Each sentence in its notes that names it, cited to its note and span
     (B4, per-claim citations). One the person marked wrong (I7), or whose
     stored claim they deleted, is not said again here."""
@@ -290,7 +280,7 @@ def _claims(session: Session, notes: dict, names: list[str]) -> list[dict]:
     return rows
 
 
-def _changes(session: Session, notes: dict, names: list[str]) -> list[dict]:
+def _changes(session: Session, notes: dict, names: people_names.Names) -> list[dict]:
     """What changed about it: its notes' claims that name it, added, revised
     or dropped edit by edit (`timetravel.changes_over_time`, the same
     comparison a note's History draws)."""
@@ -364,16 +354,38 @@ def patch_entity(entity_id: int, body: EntityPatch, session: Session = Depends(g
             raise HTTPException(status_code=422, detail="That isn't a kind this notebook knows.")
         entity.kind = kind
     if "aliases" in sent:
-        seen = {entity.name.casefold()}
-        aliases = []
-        for alias in body.aliases or []:
-            alias = " ".join(alias.split())[:200]
-            if alias and alias.casefold() not in seen:
-                seen.add(alias.casefold())
-                aliases.append(alias)
-        entity.aliases = aliases or None
+        other_names.replace(session, entity, body.aliases or [])
     session.commit()
     return _row(entity, 0)
+
+
+class OtherNameIn(BaseModel):
+    name: str = Field(max_length=people_names.NAME_MAX)
+    #: Asked and answered: keep it although it is somebody else's name already.
+    anyway: bool = False
+
+
+@router.post("/{entity_id}/names")
+def add_name(entity_id: int, body: OtherNameIn, session: Session = Depends(get_session)) -> dict:
+    """"Also called": 409 with `taken_by` when the name is somebody else's, until `anyway`."""
+    done = other_names.add(session, body.name, entity=_live(session, entity_id), anyway=body.anyway)
+    session.commit()
+    return done
+
+
+@router.post("/{entity_id}/names/remove")
+def remove_name(entity_id: int, body: OtherNameIn, session: Session = Depends(get_session)) -> dict:
+    done = other_names.remove(session, body.name, entity=_live(session, entity_id))
+    session.commit()
+    return done
+
+
+@router.post("/names/{undo_id}/undo")
+def undo_name(undo_id: int, session: Session = Depends(get_session)) -> dict:
+    """Put an added or removed other name back as it was; asked again, it is done again."""
+    done = other_names.undo(session, undo_id)
+    session.commit()
+    return done
 
 
 class MergeInto(BaseModel):
@@ -387,6 +399,7 @@ def merge_into(entity_id: int, body: MergeInto, session: Session = Depends(get_s
     gone, keep = _live(session, entity_id), _live(session, body.into_id)
     if gone.id == keep.id:
         raise HTTPException(status_code=400, detail="That is one name already.")
+    other_names.refuse_sealed_merge(session, gone, keep)
     moved, undo_id = merge_with_undo(session, keep, gone)
     session.commit()
     return {"kept": keep.id, "name": keep.name, "aliases": keep.aliases or [], "moved": moved, "undo_id": undo_id}
