@@ -130,3 +130,19 @@ def test_an_open_code_files_chords_come_before_the_apps():
     wiring = frontend_text("settings-wiring.js")
     assert wiring.index("window.docPanelAppChord?.(e)") < wiring.index("for (const [id, def] of Object.entries(shortcuts)) {\n      if ((id === \"undo\"")
     assert "return docPanelChord(event);" in frontend_text("documents-ide.js")
+
+
+BLANK = """
+console.log(JSON.stringify([docIsUntouched("untitled.py", ""), docIsUntouched("untitled 2.js", ""), docIsUntouched("notes.py", ""),
+  docCodeTitle("py", []), docCodeTitle("py", ["Untitled.py", "untitled 2.py"])]));
+"""
+
+
+def test_new_code_file_has_a_blank_file_first():
+    """New code file offered only templates: no empty file and no language to pick."""
+    source = frontend_text("documents-templates.js")
+    assert source.index('id: "code-blank", group: "code"') < source.index('id: "p5"')
+    start = source.index("// DOC-UNTITLED-BEGIN")
+    block = source[start : source.index("// DOC-UNTITLED-END", start)]
+    out = subprocess.run(["node", "-e", block + BLANK], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, True, False, "untitled.py", "untitled 3.py"]

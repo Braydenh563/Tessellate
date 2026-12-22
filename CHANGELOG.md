@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: New code file starts on a blank file with a language picker that remembers the last one, titled with its extension.
 - Code editor: Ctrl+Shift+D, Ctrl+J, Ctrl+Shift+M and Ctrl+Shift+Y work on an open code file wherever the focus is, so Ctrl+Shift+D no longer swaps the code for a new document after pressing Run.
 - Code editor: running or debugging a file no longer opens Activity or raises a "finished" toast over it, and an HTML or CSS preview is not counted as a running job.
 - Code editor: Run on a file that has a program and a test beside it runs the program; Run tests runs the tests. A file of only tests still runs them.

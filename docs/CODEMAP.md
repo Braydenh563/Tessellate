@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10473, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33166, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10477, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33167, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10473)
+## Frontend functions (10477)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6033,24 +6033,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `read` | frontend/js/documents-tabs.js:18 |
 | `write` | frontend/js/documents-tabs.js:19 |
 
-### frontend/js/documents-templates.js (14)
+### frontend/js/documents-templates.js (18)
 
 | Name | File:line |
 |---|---|
-| `chooseDocTemplate` | frontend/js/documents-templates.js:416 |
-| `createDocument` | frontend/js/documents-templates.js:392 |
-| `docDropIfUntouched` | frontend/js/documents-templates.js:359 |
-| `docIsUntouched` | frontend/js/documents-templates.js:351 |
-| `docNextName` | frontend/js/documents-templates.js:355 |
-| `docTemplateFill` | frontend/js/documents-templates.js:308 |
-| `docTemplateListKeys` | frontend/js/documents-templates.js:447 |
-| `docUntitledName` | frontend/js/documents-templates.js:341 |
-| `ensureDocumentExists` | frontend/js/documents-templates.js:540 |
-| `openDocTemplateDialog` | frontend/js/documents-templates.js:467 |
-| `showDocTemplatePreview` | frontend/js/documents-templates.js:520 |
-| `slugify` | frontend/js/documents-templates.js:203 |
-| `startBlankDocument` | frontend/js/documents-templates.js:376 |
-| `useDocTemplate` | frontend/js/documents-templates.js:429 |
+| `chooseDocTemplate` | frontend/js/documents-templates.js:453 |
+| `createDocument` | frontend/js/documents-templates.js:429 |
+| `docChosenTemplate` | frontend/js/documents-templates.js:366 |
+| `docCodeLanguageRow` | frontend/js/documents-templates.js:373 |
+| `docCodeLanguages` | frontend/js/documents-templates.js:365 |
+| `docCodeTitle` | frontend/js/documents-templates.js:357 |
+| `docDropIfUntouched` | frontend/js/documents-templates.js:396 |
+| `docIsUntouched` | frontend/js/documents-templates.js:354 |
+| `docNextName` | frontend/js/documents-templates.js:392 |
+| `docTemplateFill` | frontend/js/documents-templates.js:311 |
+| `docTemplateListKeys` | frontend/js/documents-templates.js:485 |
+| `docUntitledName` | frontend/js/documents-templates.js:344 |
+| `ensureDocumentExists` | frontend/js/documents-templates.js:579 |
+| `openDocTemplateDialog` | frontend/js/documents-templates.js:505 |
+| `showDocTemplatePreview` | frontend/js/documents-templates.js:559 |
+| `slugify` | frontend/js/documents-templates.js:206 |
+| `startBlankDocument` | frontend/js/documents-templates.js:413 |
+| `useDocTemplate` | frontend/js/documents-templates.js:467 |
 
 ### frontend/js/documents-threads.js (10)
 
@@ -40823,7 +40827,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33166)
+## Tests (33167)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41607,7 +41611,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 8 |
+| tests/test_code_panel_audit_1222.py | 9 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |

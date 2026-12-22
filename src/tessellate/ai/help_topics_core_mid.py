@@ -392,7 +392,9 @@ MID_TOPICS: list[dict] = [
             "letter, report, essay, CV and one-page proposal), planning ones, "
             "and code ones that open in the code view (a Python script, a command "
             "line tool, a FastAPI endpoint, JavaScript with tests, an HTML page, a "
-            "SQL schema, a README, a notebook of cells and a p5.js sketch). The Today "
+            "SQL schema, a README, a notebook of cells and a p5.js sketch). New code file "
+            "starts on Blank file there: pick the language under the list, and it is made "
+            "as untitled.py, .js and so on. The Today "
             "button in Library, Documents opens today's document, or starts it from the Daily template. In a "
             'document, the "/" menu\'s Templates group inserts the writing and planning ones.'
         ),
