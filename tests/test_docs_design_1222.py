@@ -14,8 +14,8 @@ HTML = (ROOT / "frontend" / "surfaces" / "documents.html").read_text(encoding="u
 
 def _hidden_in_read(control: str) -> bool:
     """The control is one of the selectors of a rule that draws nothing while a document is read."""
-    rules = re.findall(r"([^{}]+)\{\s*display: none;\s*\}", LAZY)
-    lines = [line.strip() for rule in rules for line in rule.split(",\n")]
+    rules = [rule.split("{") for rule in LAZY.split("}")]
+    lines = [line.strip() for rule in rules if rule[-1].strip() == "display: none;" for line in rule[-2].split(",\n")]
     return any(line.startswith("#tab-documents:has(#doc-panes.reading) ") and line.endswith(control) for line in lines)
 
 

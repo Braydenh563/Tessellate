@@ -1,4 +1,5 @@
-"""The code editor's second half (Ctrl+\\), run in node with stubs.
+"""Source text: the functions of the code editor's second half (Ctrl+\\) are cut out and run in node with stubs, since
+the view they build needs a page; the one test that only reads says so.
 
 Each test here was a behaviour seen wrong in the app: the half kept the last
 file and typed into the next one, a blank page's first words came out scrambled

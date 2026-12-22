@@ -1,4 +1,5 @@
-"""The sheets for note groups and for a note's further categories, run in node with stubs.
+"""Source text: the sheets for note groups and for a note's further categories are run in node with stubs, since the
+app's scripts share one page and cannot be imported.
 
 Each test here was a behaviour seen wrong in the app: renaming the group on
 screen emptied the list, a refused category stayed ticked, and Undo of a big
