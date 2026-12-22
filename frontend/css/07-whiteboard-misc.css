@@ -1038,7 +1038,7 @@ textarea.drag-over {
    positioning root for .scroll-top when this tab is active, see
    04-chat-dock-appearance.css: so the button sits in the corner of this
    content panel instead of the viewport corner. */
-#tab-library:not(.hidden) {
+#tab-library:not(.hidden, .page-staying) {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -7643,11 +7643,6 @@ input[type="file"] {
   .dock-identity .dock-link,
   .dock-identity .dock-chip {
     display: none;
-  }
-  /* ...except the map's layout chip: a fixed layout that is not named looks
-     like a broken map, and a phone has no other place that says so. */
-  .dock-identity > #graph-layout-chip:not(.hidden) {
-    display: inline-flex;
   }
 
   /* Search on its own row; arrange and actions share the next one, the
@@ -14393,7 +14388,7 @@ input[type="file"]:active::file-selector-button {
 /* The page that scrolls holds the grid's loading outline (`dashFillingSkeleton`):
    placed against `body`, it stayed put while the page scrolled under it
    (L-ui-modernisation-402). */
-#tab-dashboard {
+#tab-dashboard:not(.page-staying) {
   position: relative;
 }
 

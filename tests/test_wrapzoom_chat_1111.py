@@ -30,12 +30,11 @@ def _rule(css: str, selector: str) -> str:
     return css[start : css.index("}", start)]
 
 
-def test_the_selection_dock_is_in_the_column_not_over_its_panels():
-    """Out of the flow it sat at the height of the topic's card and covered
-    its name: 137px at 1280x720, all of it at 768x1024."""
-    rule = _rule(GRAPH_CSS, ".graph-selection-dock")
-    assert "position: absolute" not in rule and "top:" not in rule
-    assert "align-self: center" in rule
+def test_the_selection_dock_is_at_the_foot_not_over_the_columns_panels():
+    """At the height of the topic's card it covered its name: 137px at 1280x720, all of it at 768x1024.
+    Intent moved 2026-12-22: at the map's foot (tests/test_graph_selection_dock_fit_l113.py)."""
+    rule = _rule(GRAPH_CSS, ".dock.graph-selection-dock")
+    assert "top:" not in rule and "bottom: var(--space-3)" in rule
 
 
 def test_the_selection_dock_keeps_one_row_by_losing_its_words():

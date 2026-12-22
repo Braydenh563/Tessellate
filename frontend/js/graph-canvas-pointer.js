@@ -27,7 +27,7 @@
   //: radius is generous by exactly the slop a pointer needs at the current zoom:
   //: a 4px dot at k=0.3 is a one-pixel target otherwise.
   function gcNodeAtWorld(x, y, s = gcTab, dotOnly = false) {
-    if (!s.nodes.length) return null;
+    if (!s.nodes.length || s.bubbles) return null; //: Zoomed out to bubbles, a press is a category's (`gcBubbleAt`).
     //: Q31, L-graph-131: in the Tessellation view the cell is the note and no
     //: dot is drawn, so the whole cell answers a hover and a click. A gesture
     //: (`dotOnly`: the pan filter, the lasso) finds no note at all: cells tile
@@ -111,6 +111,7 @@
   const gcTitleAt = (x, y, s) => (s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s));
 
   function gcEdgeAtWorld(x, y, s = gcTab) {
+    if (s.bubbles) return null;
     const tolerance = 8 / ((s.transform && s.transform.k) || 1);
     let best = null;
     let bestDistance = tolerance;
@@ -245,7 +246,10 @@
       // this filter d3-zoom claims the gesture first and a node can never be
       // picked up.
       .filter((event) => {
-        if (event.type === "wheel") return true;
+        if (event.type === "wheel") {
+          if (!s.panning) GC.gcZoomFloor(s);
+          return true;
+        }
         //: **The wheel pressed down pans from anywhere, over a node too** (B37:
         //: "pressing down the scroll wheel and dragging sometimes glitches a
         //: little initially"). Only the primary button was let through, so a
@@ -257,13 +261,18 @@
         // Shift and drag on empty map is the lasso, not a pan.
         if (event.shiftKey) return false;
         //: Two fingers are a pinch wherever they land (L-graph-35: a finger now finds the note under it).
-        if (event.touches?.length > 1) return true;
+        if (event.touches?.length > 1) {
+          GC.gcZoomFloor(s);
+          return true;
+        }
         const [x, y] = gcWorldPoint(event, s);
         //: Nor a topic's name plate in the force layout: that is its handle.
         return !gcNodeAtWorld(x, y, s, true) && !(s.layoutKind === "force" && gcPlateAtWorld(x, y, s));
       })
-      .on("start", () => {
+      .on("start", (event) => {
         s.panning = true;
+        //: The wheel is the pointer taking over, as a press is: the keyboard's note let go keeps no name lit.
+        if (event.sourceEvent && s === gcTab) clearGraphKeyboardFocus();
         gcSetHovered(s, null);
         gcRequestDraw(s, true);
       })
@@ -579,7 +588,7 @@
       if (s.panning || s.dragNode) return;
       const queued = s.pointerMove;
       s.pointerMove = event;
-      if (!queued) afterFrames(() => gcPointerHover(s), 1);
+      if (!queued) afterFrames(() => (s.bubbles ? GC.gcBubbleHover : gcPointerHover)(s), 1);
     });
     s.canvas.addEventListener("pointerleave", () => {
       s.pointerMove = null;
@@ -671,6 +680,11 @@
       //: tab's, and all three are placed against `#graph-box`. A pane that
       //: opened one would put it over a map on another tab.
       if (s.size !== "full") return;
+      const bubble = GC.gcBubbleAt(x, y, s);
+      if (bubble) {
+        GC.gcBubbleOpen(bubble, s);
+        return;
+      }
       const band = gcCat.at(x, y, s);
       if (band) {
         gcCat.select(band.category, s, event.shiftKey);

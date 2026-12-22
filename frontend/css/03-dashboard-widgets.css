@@ -3522,6 +3522,7 @@ button.answer-figure-open {
 /* The zoom strip is a row now (L-world-class-351) and takes most of a
      phone's width, so the legend stands on a line of its own above it, the
      strip's height (a target, two `--space-1` and its edge) and a step up. */
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
     max-width: calc(100% - var(--space-3) * 2);
   }
@@ -3536,6 +3537,7 @@ button.answer-figure-open {
     left: var(--space-3);
     bottom: clamp(var(--space-1), calc((343px - 100vw) * 1000), calc(var(--target-min) + var(--space-5)));
   }
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
     bottom: clamp(
       calc(var(--target-min) + var(--space-1) * 3 + 2px + var(--space-2)),
@@ -3753,7 +3755,7 @@ button.answer-figure-open {
    this it would fall back to the page (same reasoning as #graph-card's own
    comment, and #writing-room's in 04-chat-dock-appearance.css). */
 #tab-timeline > .card,
-#library-skills-section,
+#library-skills-section:not(.page-staying),
 #wb-boards-landing .card,
 #library-view-media .card,
 #capture {
@@ -3885,16 +3887,14 @@ button.answer-figure-open {
   flex: 0 0 auto;
 }
 
-/* A row's name with its '?' beside it (Layout): the pair stays left, the
-   picker keeps the one control column, and the '?' ring is not clipped. */
-.graph-option-row > span.graph-option-lead {
-  display: inline-flex;
+/* The first section's name with its '?' at the right edge, where the folds' own stand. */
+.graph-section-head {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  overflow: visible;
+  justify-content: space-between;
 }
 
-/* Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Reshuffle and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode

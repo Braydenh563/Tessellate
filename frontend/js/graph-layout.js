@@ -164,6 +164,8 @@ function setGraphPhysicsEnabled(layoutKind) {
   //: The Tessellation view's Look row (Cells or Hexes) shows under that layout only.
   const tess = $("graph-tess-row");
   if (tess) tess.hidden = layoutKind !== "tessellation";
+  const lines = $("graph-lines-row");
+  if (lines) lines.hidden = !applies;
   const shape = $("graph-shape");
   if (shape) {
     shape.disabled = !applies;

@@ -347,6 +347,7 @@ def nmb_curve_js() -> str:
 #: `graph-canvas.js` and the siblings it loads before they run, in the order `lazy-entries.js` lists them.
 GRAPH_CANVAS_FILES = (
     "graph-canvas.js",
+    "graph-canvas-lines.js",
     "graph-canvas-regions.js",
     "graph-canvas-legend.js",
     "graph-canvas-key.js",
@@ -362,6 +363,7 @@ GRAPH_CANVAS_FILES = (
     "graph-canvas-worker.js",
     "graph-canvas-render.js",
     "graph-canvas-pane.js",
+    "graph-canvas-bubbles.js",
 )
 
 

@@ -473,6 +473,7 @@ const MIRRORED_UI_EXTRAS = [
   "graph-colour",
   "graph-view-names",
   "graph-size",
+  "graph-lines",
   "graph-options-open",
   "graph-trace-open",
   // The options panel's folds, keyed `graph-fold-<the section's id>` by

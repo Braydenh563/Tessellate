@@ -93,7 +93,7 @@ def test_the_help_panel_is_short_lines_that_fit_without_scrolling() -> None:
     for item in items:
         words = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", item)).strip()
         assert len(words) <= 190, words
-    for phrase in ("Press its dot", "Hold Alt and drop one", "Focus", "bigger dot"):
+    for phrase in ("Press its dot", "Right-click or hold a dot", "Shift and drag", "Focus", "bigger dot"):
         assert phrase in text, phrase
     #: What the four rows leave out is in the Guide.
     guide = " ".join(topic["body"] for topic in HELP_TOPICS if topic["id"].startswith("graph"))

@@ -1463,9 +1463,9 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Keys, dragging, selecting and the gear's Options on the graph.\n"
-                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter or Space opens one.\n"
+                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
-                "## Mouse\n- Drag a note to move it; double-click to pin it, again to free.\n"
+                "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
                 "- Private on that form seals the note, and ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it, or Esc hides it.\n"
@@ -1473,13 +1473,13 @@ TAIL_TOPICS.extend(
                 "- A link there also has Edit reason, Two-way (no arrow) and Remove. Click a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
                 "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
-                "## Options (the gear)\n- View has Layout: Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway).\n"
-                "- It has Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
-                "- Legend hides the key, and N more on it opens the rest.\n"
+                "## Layout and Options\n- Layout, in the bar: Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"
+                "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
+                "- Legend hides the key; N more opens the rest.\n"
                 "## The other sections\n- Show has Similarity, Entities, Documents, Boards, Tags, Attachments, Unwritten links and Hide unlinked.\n"
                 "- Filter has a time slider you can play, and Groups paint notes matching some words one colour.\n"
                 "- Display has Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change and the minimap.\n"
-                "- Physics has Reshuffle layout, Gravity, Spread and Tidy spacing. More graph controls has Link force, Length by similarity and Group by category.\n"
+                "- Physics has Reshuffle layout, Gravity, Spread, Tidy spacing, Link force, Length by similarity and Group by category.\n"
                 "- Reset restores layout, colours, physics, switches, time filter and minimap, keeping groups and saved views.\n"
                 "- Saved views keep the layout, filters and position under a name."
             ),
@@ -1600,7 +1600,7 @@ TAIL_TOPICS.extend(
                 "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
                 "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
                 "- That includes layout, Shape, colour, size, physics, the switches, the time filter and the minimap.\n"
-                "## Menu and search\n- Right-click empty map for New note here, Fit to view, Select all and Paste as a note.\n"
+                "## Menu and search\n- Right-click empty map for New note here, Fit to screen, Select all and Paste as a note.\n"
                 "- Search beside the map shows which match Enter is on (2 of 4) and says when the legend, a group or the time slider hid some."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
@@ -1625,7 +1625,7 @@ TAIL_TOPICS.extend(
                 "## Draft from notes\n- Select notes, open the selection bar's ⋯ menu on the Graph and choose Compose into a draft.\n"
                 "- One document opens with a section per note, oldest first, and a line naming the notes it came from.\n"
                 "- The notes stay as they are, private notes are left out, and no AI is needed.\n"
-                "## Map of meaning\n- Options, View, Layout, Map of meaning places notes by meaning: closer is more alike.\n"
+                "## Map of meaning\n- Layout, Map of meaning places notes by meaning: closer is more alike.\n"
                 "- Groups are named, and faint lines join near notes.\n"
                 "- With no search model it uses shared words.\n"
                 "- In Similar notes, hover a note to see why it is offered: a shared tag, name or week, else similar in meaning."

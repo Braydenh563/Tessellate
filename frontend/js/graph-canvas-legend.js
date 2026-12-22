@@ -464,37 +464,11 @@
     line.title = unlinked
       ? "No links yet: select two, press Link"
       : shape;
-    graphSyncLayoutChip(layoutKind);
   }
 
   //: The stats line again after a filter the render did not run for (the time slider).
   function graphRestat(s = GC.s) {
     if (s.statsShown) graphRenderStats(s.statsShown, s.statsColour, s.statsLayout, s);
-  }
-
-  //: **The map says which layout it is in when it is not Force.** A saved Tree
-  //: or Arc is static by design (no drag, no settling), which read as a broken
-  //: graph to someone who had forgotten choosing it. The dock's chip names it
-  //: and opens the Layout choice (the gear's panel, or the phone's sheet).
-  function graphSyncLayoutChip(layoutKind) {
-    const chip = document.getElementById("graph-layout-chip");
-    if (!chip) return;
-    const named = layoutKind && layoutKind !== "force";
-    chip.classList.toggle("hidden", !named);
-    if (named) setLabel(chip, `ph:tree-structure ${layoutKind[0].toUpperCase()}${layoutKind.slice(1)} layout`);
-    if (chip._wired) return;
-    chip._wired = true;
-    chip.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (window.matchMedia(PHONE_TABS).matches) {
-        if (!graphSheetClose) openGraphControlsSheet(chip);
-      } else {
-        setGraphOptionsOpen(true);
-      }
-      //: A timeout, not a frame: the wake-source ratchet counts frame loops, and
-      //: this runs once after the panel or sheet is in place.
-      setTimeout(() => focusSelect(document.getElementById("graph-layout")), 0);
-    });
   }
 
   //: The time slider's bounds, recomputed every render. They used to be computed
@@ -601,5 +575,5 @@
     });
   })();
 
-  Object.assign(GC, { graphSyncLayoutChip, gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

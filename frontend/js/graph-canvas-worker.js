@@ -197,6 +197,9 @@
       };
       if (s.workerFailed) s.worker.onerror();
     }
+    //: **A map that was fitted is fitted again when a new layout of it rests**: the notes come to rest where
+    //: the forces put them, up to 360 px from where they were, and the camera stayed (1,101 px down on 801).
+    s.fitAgainAtEnd = s.size === "full" && gcAutoFitDone(s) && !s.userZoomed && graphAutoFitOn();
     s.fittedOnce = false;
     s.intro = false;
     s.ticksSeen = 0;
@@ -389,6 +392,7 @@
     //: Links drawn as hairlines while moving (`gcSetStroke`) are true at rest.
     if (s.hairDrawn) gcRequestDraw(s);
     if (s.size === "full") graphMinimapQueuePaint();
+    GC.gcZoomFloor(s);
     if (!gcAutoFitDone(s) && s.nodes.length) {
       gcSetAutoFitDone(s, true);
       //: Nothing moved since the first fit (the settled map as the one

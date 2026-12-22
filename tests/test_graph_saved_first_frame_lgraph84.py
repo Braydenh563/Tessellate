@@ -68,4 +68,4 @@ def test_only_the_kept_positions_covering_every_note_frame_early() -> None:
     body = CANVAS[at : CANVAS.index("\n}\n", at)]
     assert "const fromCache = Boolean(viewPositions) && viewPositions !== graphPendingViewPositions && viewPositions !== back;" in body
     assert "if (fromCache && !unplacedByView && reframe) gcFrameSaved(s, nodes);" in body
-    assert body.index("gcStartWorker(nodes, edges") < body.index("gcFrameSaved(s, nodes)")
+    assert body.index("gcStartWorker(nodes, lines.main") < body.index("gcFrameSaved(s, nodes)")

@@ -380,7 +380,7 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     assert "Force only, dimmed elsewhere" in help_text
 
 
-# The graph names a fixed layout with a chip, and notes leaving the picture fade out.
+# The bar names the layout, and notes leaving the picture fade out.
 
 
 CANVAS = canvas_text()
@@ -388,19 +388,19 @@ HTML = index_html_text()
 CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 
 
-def test_the_dock_chip_is_hidden_under_force_and_opens_the_layout_choice():
-    assert re.search(r'<button id="graph-layout-chip" class="[^"]*\bhidden\b[^"]*" type="button"', HTML)
-    body = CANVAS[CANVAS.index("function graphSyncLayoutChip(") :]
-    body = body[: body.index("\n}\n")]
-    assert 'layoutKind !== "force"' in body and 'classList.toggle("hidden", !named)' in body
-    assert "setGraphOptionsOpen(true)" in body and "openGraphControlsSheet(chip)" in body
-    assert 'focusSelect(document.getElementById("graph-layout"))' in body
-    # The stats line calls it, so it never leaves a stale chip.
-    assert "graphSyncLayoutChip(layoutKind);" in CANVAS
+def test_the_bar_itself_names_and_changes_the_layout():
+    """Moved 2026-12-22: a chip named a layout three presses deep; now the picker stands in the bar and is its own name."""
+    bar = HTML[HTML.index('data-dock-name="graph"') :]
+    bar = bar[: bar.index('id="graph-options"')]
+    assert re.search(r'<select id="graph-layout"[^>]*aria-label="Layout"', bar)
+    assert "graph-layout-chip" not in HTML + CSS + CANVAS
 
 
-def test_the_chip_survives_the_phone_dock_that_hides_every_other_chip():
-    assert re.search(r"\.dock-identity > #graph-layout-chip:not\(\.hidden\) \{\s*display: inline-flex;", CSS)
+def test_the_layout_stays_in_a_phones_one_row_bar():
+    fold = (ROOT / "frontend" / "js" / "phone-dock-folding.js").read_text(encoding="utf-8")
+    assert "fold && !dock.querySelector(\":scope > .dock-arrange[data-keep-narrow]\")" in fold
+    lazy = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
+    assert re.search(r"> \.dock-arrange > \.select-shell \{\s*width: 6\.5rem;\s*min-width: 0;", lazy)
 
 
 def test_a_note_leaving_the_picture_fades_instead_of_vanishing():

@@ -119,6 +119,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Code: the Assistant panel's "About ..." line follows a selection made with the keyboard.
 - Documents on a phone: the ⋯ menu opens on the tools (Find, Format, Assistant, Go to line), not on filing, and a code file no longer lists AI edit beside Assistant.
 - Code: a JavaScript file with `export` or `import` runs, instead of "Unexpected token 'export'"; `url(x)` in CSS is no longer an error.
+- Graph: a map past 60 links draws its main lines, the fewest that keep linked notes joined; point at a note for all of its links, or pick All lines under Options.
+- Graph: zoomed far out, the Force map becomes one bubble per category with its name and count; press one to go to its notes. Bubbles when zoomed out, under Options, turns it off.
+- Graph: Layout is in the bar, one press away; Suggest links and Go to mind maps are in the ⋯ menu, and on a phone the bar is one row.
+- Graph: the minimap stays away while the whole map is in view, and an empty notebook shows only New note, help and the menu.
+- Graph: a note's right-click menu goes read, link, place, keep, with the bin last; "Link" there is now "Link on the map", beside "Link to…".
+- Graph: the card on hover stands where it hides the fewest of the notes it lights, clear of the legend, and stays away while a menu is open.
+- Graph: a link with a reason is a heavier line in its own colour; the blue it had looked like a category.
+- Graph: Fit to screen brings in every note on a phone too, and any map zooms out as far as its bubbles.
+- Graph: Shift+F10 or the Menu key opens a note's menu, Shift+Space selects notes, and Escape clears a selection wherever the focus is.
+- Graph on a phone: the bar for selected notes is one row, with the rarer actions in its ⋯ menu.
+- The map no longer slides off its middle when you tag, link, hide or reload: the first page opened from the dashboard was laid out in a strip a quarter of its height, and the next redraw put up to 20 of 48 notes off screen.
+- Selecting notes on the map: the bar for them stands at the map's foot, so the map holds still between two clicks. On a phone a tap adds the next note, and hold and drag draws a box.
+- Link on a note's card waits for the note you press; it no longer opens a list over the map as well.
+- On a phone the map's search takes the whole row while you type.
+- On a touch screen the tick boxes in a note stand further apart, 32 px a line instead of 24.
+- Menus opened by right-click or a hold show whole wherever there is room on the screen, instead of scrolling on one side of the finger.
+- Graph: a saved view keeps its shape when you drag a note, and a note's card on a small window shows more of the note.
+- Ctrl+K finds Map layouts and Lines on the map.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

@@ -411,6 +411,9 @@ async function graphSuggestLinks(entry) {
   strip.scrollIntoView({ block: "nearest" });
 }
 
+//: The kinds of act on a note, in the order its menus list them: read it, link it, place it, keep it, the bin last.
+const GRAPH_ACTION_GROUPS = ["read", "link", "map", "keep"];
+
 function graphPopupActionList(entry) {
   const tracingFrom = Boolean(traceFromNode);
   const list = [
@@ -435,10 +438,7 @@ function graphPopupActionList(entry) {
       title: "Highlight similar notes", description: "Highlight notes that mean something similar",
       run: () => graphPopupRuns.similar(entry),
     },
-    // Two clicks, the same shape as Link: this note becomes one end of the
-    // trace, and the next one you pick becomes the other. The tooltip says
-    // which end it will be, because a button that does two different things
-    // without saying which is a button you have to try to understand.
+    // Two clicks, as Link is: this note is one end of the trace, the next one picked the other; the tooltip says which.
     {
       key: "trace",
       group: "read",
@@ -455,7 +455,7 @@ function graphPopupActionList(entry) {
     },
     {
       key: "grow",
-      group: "shape",
+      group: "link",
       icon: "plant",
       word: "Grow a linked note",
       title: "Grow: add a new note linked to this one",
@@ -465,7 +465,7 @@ function graphPopupActionList(entry) {
   if (graphFocusModeId !== entry.id) {
     list.push({
       key: "focus",
-      group: "shape",
+      group: "map",
       icon: "target",
       word: "Focus on this note",
       short: "Focus",
@@ -487,7 +487,7 @@ function graphPopupActionList(entry) {
     const pinned = mapNode.fx != null;
     list.push({
       key: "pin",
-      group: "shape",
+      group: "map",
       icon: pinned ? "push-pin-slash" : "push-pin",
       word: pinned ? "Unpin" : "Pin in place",
       short: pinned ? "Unpin" : "Pin",
@@ -502,21 +502,24 @@ function graphPopupActionList(entry) {
   list.push(
     {
       key: "link",
-      group: "shape",
+      group: "link",
       icon: "link",
-      word: "Link",
+      word: "Link on the map",
+      short: "Link",
       title: "Link: start linking this note to another",
       run: async () => {
         if (!(await closeGraphPopup())) return;
+        //: Waiting for a press on the map, as the Guide's "Start a link" does: with no source set it opened the
+        //: note picker over the map it had just asked to be pressed.
+        linkSource = "pick";
         beginOrCompleteLink(entry);
-        toast("Now click another note on the map to link them.");
       },
     },
     //: The editor's two link ways a map lacked: pick the other note by name, and suggestions
     //: by meaning. Both end in the same how-are-they-connected dialog as a drag.
     {
       key: "linkto",
-      group: "shape",
+      group: "link",
       icon: "link-simple",
       word: "Link to…",
       title: "Link to a note you choose", description: "Link to a note you choose from your notes, and say how they connect",
@@ -524,7 +527,7 @@ function graphPopupActionList(entry) {
     },
     {
       key: "suggest",
-      group: "shape",
+      group: "link",
       icon: "sparkle",
       word: "Suggest links",
       title: "Suggest similar notes to link", description: "Suggest notes that mean something similar, to link in one click",
@@ -532,7 +535,7 @@ function graphPopupActionList(entry) {
     },
     {
       key: "remind",
-      group: "shape",
+      group: "keep",
       icon: "alarm",
       word: "Remind me",
       title: "Remind me about this note",
@@ -579,7 +582,7 @@ function graphPopupActionList(entry) {
       },
     });
   }
-  return list;
+  return GRAPH_ACTION_GROUPS.flatMap((group) => list.filter((a) => a.group === group));
 }
 
 function renderGraphPopupActions(entry) {

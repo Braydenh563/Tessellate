@@ -110,7 +110,7 @@ def test_the_loading_outline_scrolls_with_the_page() -> None:
     from tests._css_paths import sheets
 
     css = sheets("07-whiteboard-misc.css")
-    rule = css[css.index("\n#tab-dashboard {") :].split("}", 1)[0]
+    rule = css[css.index("\n#tab-dashboard:not(.page-staying) {") :].split("}", 1)[0]
     assert "position: relative;" in rule
     body = _fn("dashFillingSkeleton")
     assert "const host = grid.offsetParent;" in body and 'host !== grid.parentElement' in body

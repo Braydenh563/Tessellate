@@ -484,7 +484,7 @@
 }
 /* The kinds follow the base in this one file: from the boot sheet they came before it, so every key line drew grey. */
 .legend-line-reasoned {
-  border-top-color: var(--accent);
+  border-top-width: 4px;
 }
 .legend-line-similar {
   border-top-style: dashed;
@@ -788,6 +788,12 @@
   .dock[data-dock-name="graph"] .dock-search {
     flex: 1 1 0;
     min-width: 0;
+    max-width: none;
+  }
+  /* While it is typed in, the search has the whole row ("sourdough" showed its last four letters). */
+  .dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-arrange,
+  .dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-actions {
+    display: none;
   }
   /* The number alone beside the words typed; "matches" is still read aloud. */
   .graph-search-word {
@@ -805,10 +811,25 @@
   .dock[data-dock-name="graph"] #graph-options-toggle {
     padding-inline: var(--space-2);
   }
+  /* The gear alone, named by its label, so Layout keeps its place in the row. */
+  .graph-options-word {
+    display: none;
+  }
+  /* One row on a phone: search takes what Layout, the gear and the menu leave, and the map keeps the second row. */
+  .dock[data-dock-name="graph"] > .dock-arrange {
+    flex: none;
+  }
+  .dock[data-dock-name="graph"] > .dock-arrange > .select-shell {
+    width: 6.5rem;
+    min-width: 0;
+  }
+  .dock[data-dock-name="graph"] > .dock-group.dock-find {
+    flex: 1 1 5rem;
+  }
   .dock[data-dock-name="graph"] > .dock-identity {
     flex: 0 0 auto;
   }
-  .dock[data-dock-name="graph"] > .dock-identity:not(:has(> .graph-focus-chip, > #graph-layout-chip:not(.hidden))) {
+  .dock[data-dock-name="graph"] > .dock-identity:not(:has(> .graph-focus-chip)) {
     display: none;
   }
 }
@@ -943,9 +964,14 @@
    19): the legend said "Bigger dot, more links" and the zoom strip floated
    over "Nothing to map yet". `gcShowEmpty` sets the class for that case only;
    a map the filters emptied keeps both, because they are how it comes back. */
+.graph-bare .dock[data-dock-name="graph"] > :is(.dock-find, .dock-arrange),
+.graph-bare #graph-options-toggle,
 .graph-bare .graph-legend-row,
 .graph-bare .graph-zoom {
   display: none;
+}
+.graph-empty-variant > .empty-actions {
+  justify-content: center;
 }
 
 /* The detail panel scrolls its body only (INBOX 1630): head, Save row and dock are fixed rows. */

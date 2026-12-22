@@ -420,7 +420,7 @@ function graphMinimapPaint() {
   //: Kept so a pan can move the rectangle without repainting the dots: the
   //: projection is a property of where the *notes* are, and a pan does not
   //: move a note. See `graphMinimapFrame`.
-  graphMinimapProjection = { toMini, frame };
+  graphMinimapProjection = { toMini, frame, notes: [...toMini(minX, minY), ...toMini(maxX, maxY)] };
   graphMinimapFrame();
 }
 
@@ -555,7 +555,7 @@ function graphMinimapFrame() {
     graphMinimapPaint();
     return;
   }
-  const { toMini, frame } = graphMinimapProjection;
+  const { toMini, frame, notes } = graphMinimapProjection;
   if (!frame.isConnected) {
     graphMinimapProjection = null;
     graphMinimapPaint();
@@ -608,13 +608,14 @@ function graphMinimapFrame() {
   //: says nothing at all, while still taking a corner of the canvas and a
   //: click. It fades out there and comes back the moment you zoom in.
   //:
-  //: The test is the rectangle's own area against the box, not the transform's
-  //: scale: "everything fits" is a fact about this graph's extent at this
-  //: window size, and a scale threshold would be wrong on the next notebook.
-  //: 0.985 rather than 1 because the clamps above land a hair inside the box.
+  //: The test is the notes' own box against the rectangle, not the transform's
+  //: scale: "everything fits" is a fact about this graph's extent at this window
+  //: size. It was the rectangle's area against the minimap's, which a wide or a
+  //: tall map never fills: the minimap stood over a whole map in view.
   const box = document.getElementById("graph-minimap");
   if (box) {
-    const covered = frameW * frameH >= GRAPH_MINIMAP_W * GRAPH_MINIMAP_H * 0.985;
+    const [left, top, right, bottom] = notes;
+    const covered = fx0 <= left + 1 && fy0 <= top + 1 && fx1 >= right - 1 && fy1 >= bottom - 1;
     box.classList.toggle("graph-minimap-redundant", covered);
   }
 }

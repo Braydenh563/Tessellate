@@ -136,12 +136,15 @@
       && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
   }
 
+  const gcNoCanvas = (s) => !s.ctx || !s.canvas;
+
   function gcDraw(s = gcTab) {
-    if (!s.ctx || !s.canvas) return;
+    if (gcNoCanvas(s)) return;
     if (gcTabHidden(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
     s.drawnCamera = { x: cam.x, y: cam.y, k: cam.k };
+    if (GC.gcBubbleFrame(s)) return;
     //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
     if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
     if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
@@ -283,6 +286,7 @@
   function gcEdgeList({ s, over, hl, moving }) {
     if (over && !s.searchOver) return gcOverEdges(s);
     const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
+    if (hl.hovering && !over && s.restEdges?.length) return s.edges.concat(s.restEdges.filter((e) => e.source.id === s.hoveredId || e.target.id === s.hoveredId));
     if (whole || s.layoutKind !== "tree") return s.edges;
     if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
     return s.trunks.list;
@@ -292,20 +296,21 @@
   //: edge for them was the largest script cost of a hover frame on 2,000 notes (L-graph-37).
   function gcOverEdges(s) {
     let ix = s.edgeIndex;
-    if (!ix || ix.edges !== s.edges || ix.n !== s.edges.length) {
+    const lines = GC.gcAllLines(s); //: A pointed-at note shows every line it has, the ones left out at rest too.
+    if (!ix || ix.edges !== lines || ix.n !== lines.length) {
       const by = new Map();
-      s.edges.forEach((e, i) => {
+      lines.forEach((e, i) => {
         for (const end of [e.source, e.target]) {
           const id = end && typeof end === "object" ? end.id : end;
           if (!by.has(id)) by.set(id, []);
           by.get(id).push(i);
         }
       });
-      ix = s.edgeIndex = { edges: s.edges, n: s.edges.length, by };
+      ix = s.edgeIndex = { edges: lines, n: lines.length, by };
     }
     const at = new Set();
     for (const id of s.overCentres.keys()) for (const i of ix.by.get(id) || []) at.add(i);
-    return [...at].sort((x, y) => x - y).map((i) => s.edges[i]);
+    return [...at].sort((x, y) => x - y).map((i) => lines[i]);
   }
 
   //: **A bucket of too many dashes is stroked solid at the dash's own coverage** (L-graph-2134). The raster expands

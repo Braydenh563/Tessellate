@@ -34,7 +34,7 @@ def test_label_items_mark_phone_landmarks_plated():
 def test_place_labels_seats_a_plated_landmark_over_dots_but_not_over_names():
     place = _body(CANVAS, "gcPlaceLabels")
     assert "box.plated" in place
-    m = re.search(r"box\.plated.{0,300}?best\(spots, \(spot\) => !clashes\(spot\)\)", place, re.S)
+    m = re.search(r"box\.plated.{0,300}?fewestDots\(spots\.filter\(\(spot\) => !clashes\(spot\)\)\)", place, re.S)
     assert m, "a plated landmark asks only that no other name or blocked box is under it"
     assert "again && box.plated" in place, "only after every name has been offered a clean place"
     assert "at.cand + at.plated >= candCap / 2" in place, "and only up to half the names asked for (at most twelve)"
