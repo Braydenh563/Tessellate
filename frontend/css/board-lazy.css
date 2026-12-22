@@ -134,6 +134,9 @@
 }
 .wb-topbar button#wb-present-btn {
   margin-inline-start: var(--space-2);
+}
+/* An empty board's Present is a plain button (`ghost`): filled too, its words were blue on blue. */
+.wb-topbar button#wb-present-btn:not(.ghost) {
   background: var(--button-ground);
   color: var(--on-accent);
 }
@@ -1139,6 +1142,12 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
      either side of it. */
   #wb-tools-panel .wb-shape-picker {
     position: static;
+  }
+}
+/* Two rows of a like length (1440 at 200% zoom is this width): the second held only Undo, Redo and More. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  #wb-tools-panel > #wb-tool-group {
+    max-width: 34rem;
   }
 }
 /* ==================== GRIPS AT A CONSTANT SIZE ON SCREEN ==================

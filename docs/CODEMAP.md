@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10345, frontend ids 3117, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32626, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10345, frontend ids 3117, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32627, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10345)
 
@@ -16771,7 +16771,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4270 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13637 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5639 |
-| BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:488 |
+| BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:491 |
 | BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5446 |
 | Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:6032 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:14205 |
@@ -16793,7 +16793,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Find anything: group heads read as heads | frontend/css/search-lazy.css:140 |
 | Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5812 |
 | GLASS THAT DOES NOT COST WHAT IT USED TO | frontend/css/03-dashboard-widgets.css:534 |
-| GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/board-lazy.css:1144 |
+| GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/board-lazy.css:1153 |
 | Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:8267 |
 | Help & guide: the topics box and the "Ask the guide" box are two | frontend/css/07-whiteboard-misc.css:13633 |
 | INBOX 1717: browser zoom (the window at 125 to 200 %) | frontend/css/09-editor.css:924 |
@@ -16838,7 +16838,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Phase 11 item 9: no hover-only affordance | frontend/css/07-whiteboard-misc.css:5935 |
 | Phase 11 items 2 and 3: no rail on a phone, an opener in the head | frontend/css/09-editor.css:1485 |
 | Phase 5: quick access + toasts | frontend/css/01-forms-settings.css:2884 |
-| Phase 5: the three things a map says about itself | frontend/css/board-lazy.css:349 |
+| Phase 5: the three things a map says about itself | frontend/css/board-lazy.css:352 |
 | Phones (roadmap §8: the layout had breakpoints but had never been driven at | frontend/css/05-sidebars-themes.css:3871 |
 | Placed at the end of this file on purpose. A panel keeps its original class | frontend/css/03-dashboard-widgets.css:4372 |
 | Plum: deep violet and magenta. The most saturated. | frontend/css/05-sidebars-themes.css:3311 |
@@ -17034,7 +17034,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | graph polish | frontend/css/03-dashboard-widgets.css:3729 |
 | graph: physics sliders + node popup | frontend/css/04-chat-dock-appearance.css:1574 |
 | heading hierarchy (§35L) | frontend/css/01-forms-settings.css:1 |
-| held space pans, from any tool | frontend/css/board-lazy.css:420 |
+| held space pans, from any tool | frontend/css/board-lazy.css:423 |
 | help | frontend/css/sketch-pad.css:615 |
 | help guide accordion | frontend/css/04-chat-dock-appearance.css:2493 |
 | help mini AI chat (item 40's second half) | frontend/css/04-chat-dock-appearance.css:2515 |
@@ -17065,7 +17065,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2632 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:15252 |
 | motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:15293 |
-| moved from 07-whiteboard-misc.css (L-world-class-1041): rules only an open board reads | frontend/css/board-lazy.css:268 |
+| moved from 07-whiteboard-misc.css (L-world-class-1041): rules only an open board reads | frontend/css/board-lazy.css:271 |
 | moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16491 |
 | moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14936 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:8914 |
@@ -17175,7 +17175,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1198 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4904 |
 | the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:18186 |
-| the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/board-lazy.css:944 |
+| the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/board-lazy.css:947 |
 | the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:17175 |
 | the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:7964 |
 | the bottom docks | frontend/css/07-whiteboard-misc.css:8842 |
@@ -17266,14 +17266,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1094 |
 | the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4328 |
-| the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/board-lazy.css:859 |
+| the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/board-lazy.css:862 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1978 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1523 |
 | the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4822 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:7500 |
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7114 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:288 |
-| the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:961 |
+| the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:964 |
 | the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2860 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4757 |
 | the trace strip | frontend/css/04-chat-dock-appearance.css:1 |
@@ -17281,7 +17281,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the two whiteboard controls that never joined the strip | frontend/css/07-whiteboard-misc.css:2900 |
 | the web-search engine picker | frontend/css/04-chat-dock-appearance.css:2660 |
 | the whiteboard top bar and the documents editor join the families | frontend/css/07-whiteboard-misc.css:7372 |
-| the whiteboard's panels are one surface each | frontend/css/board-lazy.css:279 |
+| the whiteboard's panels are one surface each | frontend/css/board-lazy.css:282 |
 | the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:9919 |
 | the writing room | frontend/css/04-chat-dock-appearance.css:3531 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1791 |
@@ -17323,7 +17323,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 411 |
 | frontend/css/atlas-lazy.css | 1534 |
-| frontend/css/board-lazy.css | 1271 |
+| frontend/css/board-lazy.css | 1280 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 209 |
 | frontend/css/characters-lazy.css | 4703 |
@@ -40108,7 +40108,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32626)
+## Tests (32627)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44774,7 +44774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_data_clip_keys.py | 5 |
 | tests/test_wb_default_link.py | 1 |
 | tests/test_wb_delete_board_name_l113.py | 1 |
-| tests/test_wb_design_1222.py | 15 |
+| tests/test_wb_design_1222.py | 16 |
 | tests/test_wb_diagram.py | 3 |
 | tests/test_wb_dimension.py | 5 |
 | tests/test_wb_dog1_fixb.py | 16 |

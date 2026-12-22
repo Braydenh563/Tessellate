@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: an empty board opens at 100% (it kept the last board's zoom), its Present button is readable, and the dock's two rows on a narrow window are of a like length.
 - Boards: a command that cannot run says what to select (Crop said "That is not on a mind map" on a board), and the canvas menu opens with what you can add.
 - Boards: on a phone the board's name has room for one line, Fit uses the screen's width, zoom is the level, Fit and Full screen (pinch or the level's list zooms), and each row of the boards list lines its name up with its counts.
 - Boards: presenting shows one slide; the frames around it fade back, a card that sticks out of its frame is shown whole, and the bar has a worded End, the outline switch in its menu, and two tidy rows on a phone.

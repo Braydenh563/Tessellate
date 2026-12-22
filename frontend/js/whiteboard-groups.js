@@ -634,8 +634,8 @@
     }
     if (wbIsMap()) return wbFrameMapOnOpen();
     //: With no view of its own the camera on screen is the last board's, so
-    //: it is never kept: the board is framed (INBOX 1428).
-    if (bounds) wbFrameBoardOnOpen();
+    //: it is never kept: the board is framed (INBOX 1428), an empty one at 100%.
+    wbFrameBoardOnOpen();
   }
 
   //: **A board on a narrow canvas never opens illegible** (L-whiteboard-147).

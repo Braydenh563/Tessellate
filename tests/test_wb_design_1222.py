@@ -191,3 +191,16 @@ def test_every_refused_command_says_what_it_needs():
     said = set(re.findall(r'^\s+(\w+): "', why, re.MULTILINE))
     needed = set(re.findall(r'needs: "(\w+)"', js))
     assert needed <= said, sorted(needed - said)
+
+
+def test_an_empty_board_opens_at_its_own_zoom_with_a_readable_present():
+    """After a board at 16% an empty one opened at 16%; its unfilled Present was blue words on blue."""
+    js = _js("whiteboard-groups.js")
+    restore = js[js.index("function wbRestoreOrFrameBoard(") :]
+    restore = restore[: restore.index("\n  }\n")]
+    assert restore.rstrip().endswith("wbFrameBoardOnOpen();")
+    assert "if (bounds) wbFrameBoardOnOpen" not in restore
+    css = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
+    filled = css[css.index(".wb-topbar button#wb-present-btn:not(.ghost) {") :][:160]
+    assert "background: var(--button-ground)" in filled
+    assert "color: var(--on-accent)" in filled
