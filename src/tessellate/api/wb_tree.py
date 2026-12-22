@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 
 from pydantic import BaseModel
+from tessellate.core import first_line
 from tessellate.core.database import WhiteboardObject
 from tessellate.repo import whiteboard as whiteboard_repo
 from fastapi import HTTPException
@@ -128,7 +129,7 @@ def _note_reference_label(db: Session, ref_id: int, fallback: str) -> str:
     if entry.is_private:
         return "Private note"
     text = manager_text.readable_content(entry)
-    return manager_text.extract_title(text) or text.strip().split("\n")[0][:80] or fallback
+    return manager_text.extract_title(text) or first_line.of(text)[:80] or fallback
 
 
 def _other_reference_label(db: Session, kind: str, ref_id: int) -> str:

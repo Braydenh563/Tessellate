@@ -7,6 +7,7 @@ and only a subject word is read (after about, is, of, for, ..., or last)."""
 from __future__ import annotations
 
 
+from tessellate.core import first_line
 from tessellate.ai import common_words, common_words_more, question_noise
 from tessellate.core.lazyre import lazy_compile
 
@@ -30,7 +31,7 @@ def _opens_a_sentence(text: str, at: int) -> bool:
 
 def _heading(note: dict) -> str:
     """The note's one-word name, lower case: its title, or the "# " line it opens with."""
-    first = str(note.get("title") or "").strip() or str(note.get("content") or "").lstrip().split("\n", 1)[0]
+    first = str(note.get("title") or "").strip() or first_line.of(note.get("content"))
     return first.lstrip("# ").strip().lower()
 
 

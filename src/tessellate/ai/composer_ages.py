@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.ai.composer_study import Ctx, Reply
 
 #: A checklist line (the same shape as `line_kind.TASK_LINE`, kept here so the composer's boundary does not grow).
@@ -101,7 +102,7 @@ def no_todo(question: str, notes: list[dict]) -> str | None:
     if not _TODO_ASK.match(" ".join((question or "").split())):
         return None
     for note in notes:
-        first = str(note.get("content") or "").lstrip().split("\n", 1)[0].lstrip("# ").strip().lower().rstrip(":")
+        first = first_line.unmarked(note.get("content")).lower().rstrip(":")
         if first in _TODO_TITLES or _TASK_LINE.search(str(note.get("content") or "")):
             return None
     return "You have no note called Todo, and no checklist yet. Write one with lines like “- [ ] buy stamps”."

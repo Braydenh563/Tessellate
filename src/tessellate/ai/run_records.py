@@ -19,7 +19,7 @@ from datetime import date
 
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import stopwatch_times
-from tessellate.core import clock
+from tessellate.core import clock, first_line
 from tessellate.core.sentence_end import SENTENCE_END
 
 #: A sentence about a run: "Ran 5km", "a 10k run", "jogged", "parkrun", "race".
@@ -87,7 +87,7 @@ def _tags(entry) -> set[str]:  # noqa: ANN001
 
 
 def _running_note(entry) -> bool:  # noqa: ANN001
-    title = (entry.content or "").strip().split("\n", 1)[0]
+    title = first_line.of(entry.content)
     return bool(_tags(entry) & _RUN_TAGS) or bool(re.search(r"\b(?:run|runs|running|jog|jogging|parkrun)\b", title, re.I))
 
 

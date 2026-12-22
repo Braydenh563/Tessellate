@@ -26,7 +26,7 @@ from functools import cache
 
 from tessellate import data
 from tessellate.ai import persona_vary_parts as parts
-from tessellate.core import text_memo
+from tessellate.core import first_line, text_memo
 from tessellate.core.calendar_words import MONTH_ALT
 
 _NUM = r"(?:no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)"
@@ -237,10 +237,6 @@ def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), qu
     return text, ""
 
 
-def _first_line(text: str) -> str:
-    return (text or "").strip().split("\n", 1)[0].strip()
-
-
 def _reworded(lead_line: str, said: str) -> bool:
     """Whether `said` is `lead_line` said another way: a source after it, or its slots in another frame."""
     if said.startswith(lead_line):
@@ -256,7 +252,7 @@ def repeats(text: str, history: list[dict] | None, same=None) -> bool:  # noqa: 
     `text` reworded here (its lead in another frame, a source said after it)."""
     if same is not None and same(text, history):
         return True
-    lead_line, said = _first_line(text), _first_line(str(((history or [{}])[-1] or {}).get("answer") or ""))
+    lead_line, said = first_line.of(text), first_line.of(((history or [{}])[-1] or {}).get("answer"))
     return bool(lead_line and said) and _reworded(lead_line, said)
 
 

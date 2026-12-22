@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
@@ -413,7 +414,7 @@ def with_titles(notes: list[dict]) -> list[dict]:
     for note in notes:
         title = " ".join(str(note.get("title") or "").split())
         body = str(note.get("content") or "")
-        first = _plain(re.sub(r"^#{1,6}\s+", "", body.lstrip().split("\n", 1)[0])).strip(" .:").lower()
+        first = _plain(re.sub(r"^#{1,6}\s+", "", first_line.of(body))).strip(" .:").lower()
         out.append(note if not title or first == title.strip(" .:").lower() else {**note, "content": f"# {title}\n{body}"})
     return out
 

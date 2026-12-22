@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from tessellate.core import first_line
 from tessellate.ai import realise
 from tessellate.ai.composer_clock import clean, computed
 from tessellate.ai.composer_study import Ctx, Reply
@@ -70,7 +71,7 @@ def read(text: str) -> dict | None:
 
 
 def title_of(note: dict) -> str:
-    first = next((line.strip() for line in str(note.get("content") or "").splitlines() if line.strip()), "")
+    first = first_line.of(note.get("content"))
     return first.lstrip("# ").strip()
 
 

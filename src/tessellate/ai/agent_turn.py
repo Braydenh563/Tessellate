@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -327,7 +328,7 @@ def _copies_what_was_read(arguments: dict, messages: list[dict], wrote: bool) ->
     content = str(arguments.get("content") or "")
     if _FENCE_TEXT.search(content):
         return True
-    first = content.strip().split("\n", 1)[0].strip()
+    first = first_line.of(content)
     if not wrote or len(first) < 20:
         return False
     return any(

@@ -10,6 +10,7 @@ import re
 from datetime import date
 from typing import NamedTuple
 
+from tessellate.core import first_line
 from tessellate.ai import composer_lists, composer_money, realise
 from tessellate.core.lazyre import lazy_compile
 
@@ -192,7 +193,7 @@ def holds(question: str, text: str) -> bool:
     line of it says "spent"."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
     m = _SPEND_ON.match(q) or _COST.match(q)
-    title = text.strip().split("\n", 1)[0].lstrip("# ")
+    title = first_line.unmarked(text)
     return bool(m and _AMOUNT.search(text) and _stems(m.group("x")) <= _stems(title))
 
 

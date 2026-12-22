@@ -127,7 +127,7 @@ def _candidate_row(db: Session, ref_id: int, skip_titles: set[str]) -> tuple[Ent
     if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
         return None
     text = manager_text.readable_content(entry)
-    title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+    title = _title_of(text)
     if title.casefold() in skip_titles:
         return None
     return entry, title, " ".join(text.replace(title, "", 1).split())[:NOTE_CHARS]
@@ -228,7 +228,7 @@ EXPAND_MAX = 12
 def _title_of(text: str) -> str:
     from tessellate.entry import manager_text
 
-    return (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+    return (manager_text.named(text) or "Untitled")[:100]
 
 
 def _refs_on_map(db: Session, board_id: int) -> set[int]:
@@ -345,7 +345,7 @@ def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = 
             entry = whiteboard_repo.entry(db, item.note_id)
             if entry is not None and not entry.is_deleted and not entry.is_private:
                 text = manager_text.readable_content(entry)
-                source = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+                source = _title_of(text)
         data = WhiteboardObjectData(content=item.text.strip(), note=f'From your note "{source}".' if source else None)
         obj = WhiteboardObject(
             board_id=board_id,

@@ -23,7 +23,7 @@ from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.core import clock
+from tessellate.core import clock, first_line
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
@@ -971,8 +971,8 @@ def _WORDED_PHRASES() -> list[str]:  # noqa: N802  # a cached table, read like o
 def repeats(text: str, history: list[dict] | None) -> bool:
     """Whether `text` opens as the last answer did: a follow-on that gives the answer before
     again ("and kyoto?" answered with the budget) was read wrongly."""
-    lead = (text or "").strip().split("\n", 1)[0].strip()
-    last = str(((history or [{}])[-1] or {}).get("answer") or "").strip().split("\n", 1)[0].strip()
+    lead = first_line.of(text)
+    last = first_line.of(((history or [{}])[-1] or {}).get("answer"))
     return bool(lead) and lead == last
 
 

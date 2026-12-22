@@ -64,7 +64,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import facts_kinds, line_kind, question_cues
 from tessellate.ai import presets
-from tessellate.core import jobruns, model_gate, undo_bin
+from tessellate.core import first_line, jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.sentence_end import ends_at
@@ -1340,7 +1340,7 @@ def _answered_ids(session: Session) -> set[int]:
 def _heading(content: str, question: str) -> str:
     """A note's first sentence, its title in effect, unless it is the
     question itself."""
-    first = sentences(content.lstrip().split("\n", 1)[0].lstrip("# ")) if content.strip() else []
+    first = sentences(first_line.unmarked(content))
     return first[0][0] if first and first[0][0] != question else ""
 
 

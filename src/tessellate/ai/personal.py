@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from tessellate.ai import realise
-from tessellate.core import clock, text_memo
+from tessellate.core import clock, first_line, text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.core.calendar_words import day_said
@@ -248,7 +248,7 @@ def _row(fact: Fact, line: str) -> dict:
     content = str(fact.note.get("content") or "")
     start = content.find(fact.source)
     row = {"sentence": line, "note_id": fact.note.get("id"), "source": fact.source, "score": 1.0, "digest": True,
-           "label": content.strip().splitlines()[0].lstrip("# ")[:60] if content.strip() else ""}
+           "label": first_line.unmarked(content)[:60]}
     if start >= 0:
         row.update(start=start, end=start + len(fact.source))
     return row

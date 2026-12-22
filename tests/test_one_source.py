@@ -120,3 +120,13 @@ def test_a_list_is_said_one_way():
     found = [f"{name}:{n}" for name in _trees() for n, line in enumerate((SRC / name).read_text(encoding="utf-8").splitlines(), 1) if own.search(line)]
     allowed = {"core/listing.py", "ai/realise.py", "ai/composer_compose.py"}  # the last joins in the voice's own way ("plus")
     assert not [f for f in found if f.split(":")[0] not in allowed], f"use listed() of core/listing.py: {found}"
+
+
+def test_the_first_line_of_a_note_is_read_one_way():
+    own = re.compile(r"""l?strip\(\)\.split(?:lines)?\((?:"\\n"(?:, 1)?)?\)\[0\]|next\(\((\w+)(?:\.strip\(\))? for \1 in .*split(?:lines)?\((?:"\\n")?\) if \1\.strip\(\)\), ""\)""")
+    found = [
+        f"{name}:{n}" for name in _trees() if name != "core/first_line.py"
+        for n, line in enumerate((SRC / name).read_text(encoding="utf-8").splitlines(), 1)
+        if own.search(line) and "reversed(" not in line and 'startswith("%%")' not in line  # a last line, and a diagram's first word
+    ]
+    assert not found, f"use core/first_line.py: {found}"

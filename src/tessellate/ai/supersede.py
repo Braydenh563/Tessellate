@@ -35,7 +35,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import realise, recognise_questions
-from tessellate.core import clock
+from tessellate.core import clock, first_line
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.search import query as query_understanding
 from tessellate.core.calendar_words import MONTHS, MONTH_ALT, MONTH_ALT_LOWER, day_said
@@ -263,7 +263,7 @@ def _dated_sentences(notes: list[dict], asked: frozenset, today: date, owners: f
     held = []
     for note in notes:
         written = _day(note)
-        title = str(note.get("content") or "").lstrip().split("\n", 1)[0].lstrip("# ")
+        title = first_line.unmarked(note.get("content"))
         for sentence in _sentences(str(note.get("content") or "")) if written else []:
             day = composer_ahead.date_in(sentence, today)
             if owners is not None and _owners(sentence) != owners:

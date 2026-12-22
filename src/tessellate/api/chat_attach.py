@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
-from tessellate.core import ai_reads, deps, docview, sealed_files
+from tessellate.core import ai_reads, deps, docview, first_line, sealed_files
 from tessellate.core.config import days_from_today
 from tessellate.core.database import MediaUpload
 from tessellate.repo import documents as documents_repo
@@ -86,7 +86,7 @@ _KEYED_APART = -10_000_000
 
 
 def _title_of(note: dict) -> str:
-    return str(note.get("title") or "").strip() or str(note.get("content") or "").strip().split("\n", 1)[0].lstrip("# ").strip()
+    return str(note.get("title") or "").strip() or first_line.unmarked(note.get("content"))
 
 
 def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:

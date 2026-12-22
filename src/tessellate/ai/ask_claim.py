@@ -26,6 +26,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import ask_focus, realise, recognise
 
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<aux>is|are|was|were|am|do|does|will)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -219,7 +220,7 @@ def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...
     for row in visible_notes.all_rows(session, boards=False):
         content = row.content or ""
         sentences = ask_focus._sentences(content)
-        heading = next((line for line in content.splitlines() if line.strip()), "")
+        heading = first_line.of(content)
         #: A first line that is the whole note is no title: every sentence was credited with every word of it (audit 1222).
         whole = heading.strip() == content.strip()
         title = tuple(words(heading)) if heading.lstrip().startswith("#") or (len(sentences) > 1 and not whole) else ()

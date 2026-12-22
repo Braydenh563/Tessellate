@@ -16,6 +16,8 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
+
 EXTRA_KINDS = ("space", "view", "template", "study", "meeting", "contact")
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
@@ -106,7 +108,7 @@ def _templates(config, terms: list[str]) -> list[dict]:  # noqa: ANN001
         name, text = str(item.get("name") or ""), str(item.get("content") or "")
         score = _score(terms, name, f"{item.get('description') or ''}\n{text}")
         if score:
-            out.append(_hit("template", "templates", name, name, text.strip().splitlines()[0] if text.strip() else "", score, why="matched the name" if _score(terms, name, "") else "matched the text", where="In Templates", type_word="Template"))
+            out.append(_hit("template", "templates", name, name, first_line.of(text), score, why="matched the name" if _score(terms, name, "") else "matched the text", where="In Templates", type_word="Template"))
     return out
 
 

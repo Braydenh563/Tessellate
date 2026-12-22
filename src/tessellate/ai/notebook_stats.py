@@ -43,6 +43,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
+from tessellate.core import first_line
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
@@ -355,8 +356,7 @@ def _a_note_is_named(text: str, session: Session) -> bool:
     if not re.fullmatch(r"stat(?:istic)?s", word):
         return False
     for (content,) in session.execute(_visible(select(Entry.content))).all():
-        first = next((ln for ln in str(content or "").splitlines() if ln.strip()), "")
-        if first.lstrip("# ").strip().lower() == word:
+        if first_line.unmarked(content).strip().lower() == word:
             return True
     return False
 
@@ -687,7 +687,7 @@ def _most_linked(session: Session) -> StatAnswer:
             continue  # binned or private since the link was made
         facts.append(
             {
-                "label": (row.content or "").strip().split("\n")[0][:60],
+                "label": first_line.of(row.content)[:60],
                 "count": counts[entry_id],
                 "id": row.id,
             }

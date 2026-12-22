@@ -15,6 +15,7 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.repo import visible_notes
 
 _LINKED = re.compile(r"\(#/notes/(\d+)\)")
@@ -53,5 +54,5 @@ def notes_for(session: Session, prepared: dict, facts: str) -> list[tuple[str, s
 
 
 def _title(content: str) -> str:
-    first = next((line for line in content.splitlines() if line.strip()), "")
+    first = first_line.of(content)
     return first.lstrip("# ").strip()[:80] or "Untitled note"

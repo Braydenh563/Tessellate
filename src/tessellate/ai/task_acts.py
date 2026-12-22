@@ -20,6 +20,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
 from tessellate.core.listing import listed
@@ -199,7 +200,7 @@ def note_called(session: Session, name: str):  # noqa: ANN201
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500)
     ).all()
-    return next((e for e in rows if (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip().lower() == name.strip().lower()), None)
+    return next((e for e in rows if first_line.unmarked(e.content).lower() == name.strip().lower()), None)
 
 
 def plan_into_list(session: Session, parsed: dict, card) -> dict | None:  # noqa: ANN001
@@ -496,9 +497,8 @@ def _name(item: dict) -> str:
 def _ask(items: list[dict], about: str, partial: bool) -> str:
     named = [_name(i) for i in items[:_NAMED]]
     more = f", and {len(items) - _NAMED} more" if len(items) > _NAMED else ""
-    names = listed(named, "or")
     lead = f"I found nothing named exactly “{about}”. Did you mean" if partial else "Which one do you mean"
-    return f"{lead}: {names}{more}? Say it again with more of its name."
+    return f"{lead}: {listed(named, 'or')}{more}? Say it again with more of its name."
 
 
 #: "<item> on|in|from the <note> (note|list)": the item and the note it is on.
@@ -790,7 +790,7 @@ def todo_note(session: Session):  # noqa: ANN201
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500)
     ).all()
-    return next((e for e in rows if _TODO_TITLE.match(_ARTICLE.sub("", (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip()).strip())), None)
+    return next((e for e in rows if _TODO_TITLE.match(_ARTICLE.sub("", first_line.unmarked(e.content)).strip())), None)
 
 
 def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict:  # noqa: ANN001

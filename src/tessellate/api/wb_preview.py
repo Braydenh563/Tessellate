@@ -514,7 +514,7 @@ def _card_label(entry: Entry | None) -> str:
     # on it. A private note contributes its position and nothing else: the
     # same rule the Connections block and the Library's file-usage chips follow.
     text = manager_text.readable_content(entry)
-    return (manager_text.extract_title(text) or text.strip().split("\n")[0])[:PREVIEW_LABEL_CHARS]
+    return manager_text.named(text)[:PREVIEW_LABEL_CHARS]
 
 
 def _card_preview_rows(db: Session, board_id: int | None) -> list[tuple]:

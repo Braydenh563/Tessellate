@@ -17,6 +17,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import composer_frame, realise, recognise
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
@@ -73,7 +74,7 @@ def _ahead(d: date, today: date) -> str:
 
 
 def _last_result(history: list[dict]) -> float | None:
-    lead = str((history[-1] if history else {}).get("answer") or "").strip().split("\n", 1)[0]
+    lead = first_line.of((history[-1] if history else {}).get("answer"))
     found = _CALC_LINE.match(lead)
     return float(re.sub(r"[^\d.\-]", "", found.group("v"))) if found else None
 

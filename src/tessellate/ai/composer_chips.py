@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer_chat, composer_figures, composer_frame, realise, recognise_questions
 from tessellate.core.sentence_end import SENTENCE_END
@@ -243,7 +244,7 @@ def resume_chips(session, history: list[dict] | None, today: str, question: str)
 
 def lead(text: str) -> str:
     """The first line of an answer, as the repeat check reads it."""
-    return str(text or "").strip().split("\n", 1)[0].strip()
+    return first_line.of(text)
 
 
 def kind(chip: str) -> str:

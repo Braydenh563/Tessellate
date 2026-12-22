@@ -26,7 +26,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from tessellate.core import sealed_files
+from tessellate.core import first_line, sealed_files
 
 #: Where a `%%…%%` is not a comment: inside a fence or inline code it is an
 #: example of the syntax, and in frontmatter it is a property's value. Same
@@ -132,7 +132,7 @@ def strip_comments(text: str) -> str:
 def with_title(content: str, title: str) -> str:
     """The first line is already the title as an H1 (the editor's habit), so
     an export does not put a second one above it."""
-    opening = next((ln for ln in content.splitlines() if ln.strip()), "")
+    opening = first_line.of(content)
     # String steps, not a regex: `(.*?)\s*#*\s*` over a line of spaces is
     # polynomial backtracking on user text (CodeQL, PR 204).
     heading = opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None

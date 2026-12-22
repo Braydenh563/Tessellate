@@ -17,7 +17,7 @@ from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
-from tessellate.core import deps
+from tessellate.core import deps, first_line
 from tessellate.core.config import user_now
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -708,7 +708,7 @@ def _turn_label(content: str) -> str:
     module, so the other way round was an import cycle, CodeQL 1998.)
     A note as a history turn names it (`chatTurnObjects` in chat-attach.js):
     its first line without heading or list marks, up to the first stop."""
-    first = re.sub(r"^[#*>\-\s]+", "", (content or "").strip().split("\n", 1)[0])
+    first = re.sub(r"^[#*>\-\s]+", "", first_line.of(content))
     return re.split(r"[:.!?]", first)[0].strip()[:80]
 
 

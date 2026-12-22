@@ -33,6 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from tessellate.core import first_line
 from tessellate.ai import grounding as _grounding, realise, source_check as _source_check
 from tessellate.core.calendar_words import MONTH_ALT
 
@@ -189,7 +190,7 @@ def maxims(result: dict, question: str = "", notes: list[dict] | None = None) ->
 
 
 def _title_of(note: dict) -> str:
-    first = str(note.get("content") or "").lstrip().split("\n", 1)[0]
+    first = first_line.of(note.get("content"))
     return " ".join(first.lstrip("#").split()) if first.lstrip().startswith("#") else str(note.get("title") or "")
 
 

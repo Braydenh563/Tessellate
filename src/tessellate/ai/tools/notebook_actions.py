@@ -14,6 +14,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import study
 import tessellate.ai.tools.names as names
 from tessellate.ai.tools._common import ToolError, _readable, _require_note, _visible
@@ -119,7 +120,7 @@ def _export_note(session: Session, args: dict) -> dict:
 
     entry = _note_named(session, args)
     content = _readable(entry)
-    title = extract_title(content) or content.strip().split("\n", 1)[0][:60] or "Untitled note"
+    title = extract_title(content) or first_line.of(content)[:60] or "Untitled note"
     body = content if extract_title(content) else f"# {title}\n\n{content.strip()}"
     saved = save_generated_file(SaveFileBody(filename=safe_filename(title, "md"), content_base64=base64.b64encode(body.encode()).decode()))
     return {

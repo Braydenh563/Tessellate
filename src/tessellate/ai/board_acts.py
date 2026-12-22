@@ -16,6 +16,8 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
+
 INTENTS = frozenset({
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link",
     "make_diagram", "make_document", "make_skill", "check_learned",
@@ -172,7 +174,7 @@ def _data(row) -> dict:  # noqa: ANN001
 
 
 def _first_line(text: str) -> str:
-    line = next((ln.strip() for ln in (text or "").splitlines() if ln.strip()), "")
+    line = first_line.of(text)
     return line.lstrip("#").strip()[:80]
 
 

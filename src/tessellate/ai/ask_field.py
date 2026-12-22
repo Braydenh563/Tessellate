@@ -18,6 +18,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import ask_claim, ask_focus, realise
 
 _LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
@@ -125,7 +126,7 @@ def _facts(session: Session, words: ask_claim.Words, asked: Asked) -> Iterator[F
 
     for row in visible_notes.all_rows(session, boards=False):
         content = row.content or ""
-        heading = next((line for line in content.splitlines() if line.strip()), "")
+        heading = first_line.of(content)
         title = set(words(heading)) | set(words(row.tags or ""))
         about = title | set(words(content))
         for reader in (_fields, _roles, _counts):
