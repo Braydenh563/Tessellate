@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16149, test files 4964, tests 32610, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16152, test files 4964, tests 32611, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16149)
+## Backend modules (16152)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19271,6 +19271,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `session_ended` | src/tessellate/ai/captions_process.py:278 |
 | `stop` | src/tessellate/ai/captions_process.py:309 |
 | `url` | src/tessellate/ai/captions_process.py:93 |
+
+### src/tessellate/ai/card_amend.py (3)
+
+| Name | File:line |
+|---|---|
+| `_reminder_step` | src/tessellate/ai/card_amend.py:29 |
+| `events` | src/tessellate/ai/card_amend.py:54 |
+| `new_due` | src/tessellate/ai/card_amend.py:34 |
 
 ### src/tessellate/ai/cards.py (16)
 
@@ -40088,7 +40096,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32610)
+## Tests (32611)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40753,7 +40761,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_route_capability_l65.py | 2 |
 | tests/test_chat_row_time_1111.py | 2 |
 | tests/test_chat_save_window_busy.py | 2 |
-| tests/test_chat_scripts_1907.py | 3 |
+| tests/test_chat_scripts_1907.py | 4 |
 | tests/test_chat_scroll_534.py | 4 |
 | tests/test_chat_scroll_859.py | 1 |
 | tests/test_chat_send_turn_split_l169.py | 1 |

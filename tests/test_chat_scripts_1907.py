@@ -87,6 +87,26 @@ def test_act_conversation(chat, ask, step):
     assert any(e.get("type") == "act" and e.get("done") for e in done["events"]), done["text"]
 
 
+#: A waiting reminder card, then a change of time said as people say it (L-chat-1907).
+AMENDS = [
+    ("make it saturday", "2026-12-26T17:00:00", "saturday"),
+    ("actually 6pm", "2026-12-25T18:00:00", "6pm"),
+    ("no, make it sunday at 9am", "2026-12-20T09:00:00", "sunday"),
+    ("change it to 7pm instead", "2026-12-25T19:00:00", "7pm"),
+]
+
+
+@pytest.mark.parametrize("said,due,_word", AMENDS, ids=[a for a, *_ in AMENDS])
+def test_waiting_reminder_is_amended(chat, said, due, _word):
+    chat.say("remind me to call mum on friday at 5pm")
+    old = chat.history[-1]["pending_id"]
+    turn = chat.say(said)
+    assert [s["name"] for s in turn["steps"]] == ["set_reminder"], turn["text"]
+    assert turn["steps"][0]["arguments"] == {"text": "Call mum", "due_at": due}
+    assert any(e.get("cancel") and e.get("consent_id") == old for e in turn["events"])
+    assert any(e.get("done") for e in chat.say("yes")["events"])
+
+
 #: How-to asks name a feature, not a count of the person's own things.
 HOWTO = [
     ("how do I make a mind map", "Boards & maps"),
