@@ -231,6 +231,8 @@ def _form(asked: _Asked, question: str, series: Series) -> str | None:
         return None
     if asked.form == "best" and not (clocked or series.dimension == "mass" and "weight" not in series.ordinary):
         return None
+    if asked.form == "now" and not asked.window and series.dimension in ("count", "number") and series.unit and _HOW_MANY.search(question):
+        return None  # a total, or a day's: the last one written is neither
     return asked.form
 
 
@@ -263,21 +265,20 @@ def answer(kept: list[Series], question: str, now: datetime) -> Answer | None:
     form = _form(asked, question, whole) if whole else None
     if form is None:
         return None
-    if form == "now" and not asked.window and whole.dimension in ("count", "number") and whole.unit and _HOW_MANY.search(question):
-        return None  # a total, or a day's: the last one written is neither
-    series = whole
-    if asked.window:
-        first, last, said = asked.window
-        inside = [r for r in whole.readings if first <= r.at.date() <= last]
-        if not inside:
-            form = "none"
-        else:
-            series = whole.of(inside)
-            form = "one" if len(inside) == 1 else "list" if form == "now" else form
+    series, form = _within(whole, form, asked.window) if asked.window else (whole, form)
     text = _say(series, form, today, asked.window)
     drawn = chart(series) if form in ("chart", "change", "list") else None
     stands_on = _shown_for(series) if form not in ("now", "one", "none") else series.readings[-1:]
     return Answer(text, drawn, [{"note_id": r.note_id, "sentence": r.words} for r in _each_note(stands_on)], whole)
+
+
+def _within(series: Series, form: str, window: tuple) -> tuple[Series, str]:
+    """The series over the days asked about, and what can be said of so many readings."""
+    first, last, _said = window
+    inside = [r for r in series.readings if first <= r.at.date() <= last]
+    if not inside:
+        return series, "none"
+    return series.of(inside), "one" if len(inside) == 1 else "list" if form == "now" else form
 
 
 def _for(said: str) -> str:

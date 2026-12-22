@@ -1587,30 +1587,10 @@ const LAZY_ENTRY_POINTS = {
   inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openKeptNumbers", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
-  graph: [
-    "clearTrace",
-    "closeGraphNewNote",
-    "openGraphControlsSheet",
-    "closeGraphPopup",
-    "exportGraphPng",
-    "openGraphNewNote",
-    "placeGraphPopup",
-    "renderGraph",
-    "saveGraphNewNote",
-    "saveGraphPopup",
-    //: The layout picker's change handler (navigation.js) calls it: on the
-    //: Graph tab before the bundle has arrived (a cold first visit, the
-    //: picker changed at once) it threw "setGraphPhysicsEnabled is not
-    //: defined" and the change was lost (the companion agent's
-    //: companionreact.js, 2026-09-26). Nobody reads its return value.
-    "setGraphPhysicsEnabled",
-    "setTracePanelOpen",
-    "syncGraphPopupSave",
-  ],
+  //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.
+  graph: ["clearTrace", "closeGraphNewNote", "openGraphControlsSheet", "closeGraphPopup", "exportGraphPng", "openGraphNewNote", "placeGraphPopup", "renderGraph", "saveGraphNewNote", "saveGraphPopup", "setGraphPhysicsEnabled", "setTracePanelOpen", "syncGraphPopupSave"],
   library: ["applyDocGutter", "applyMarkdown", "closeDocAiPanel", "createDocument", "expandNoteIntoDocument", "initDocSidebarTabs", "loadDocuments", "markDocDirty", "mountDocToolbarControlsFor", "mountGutterFor", "openDocDictionary", "openDocTemplateDialog", "openDocument", "renderDocStorage", "saveDocument", "showDocSidebarSection", "toggleDocFindBar", "wireMarkdownToolbar", "wireMdFormatShortcuts", "offerCreateUndo", "offerCreatedDocsUndo", "jumpToDocLine", "renameDocumentWithUndo", "archiveDocumentWithUndo", "deleteDocumentWithUndo"],
-  //: The Library's own list (audit FE-03(c)): library.js alone. A call from
-  //: it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js),
-  //: which fetch the editors on first use.
+  //: The Library's own list (audit FE-03(c)): library.js alone. A call from it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js), which fetch the editors on first use.
   libraryList: ["closeBinnedReader", "flashLibraryItem", "focusLibraryFile"],
 };
 
@@ -1623,8 +1603,7 @@ function installStandIns(table) {
       const standIn = (...args) =>
         ensureModule(module).then(() => {
           const real = window[name];
-          //: The module failed to load (offline, or the file is gone). Calling
-          //: the stand-in again here would recurse forever, so this is where it stops.
+          //: The module failed to load (offline, or the file is gone). Calling the stand-in again here would recurse forever, so this is where it stops.
           return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
@@ -1632,8 +1611,7 @@ function installStandIns(table) {
   }
 }
 installStandIns(LAZY_ENTRY_POINTS);
-//: Fetched soon after boot, not on first use: the outbox is for the moment
-//: the server is gone, when no script can be fetched (quick-note.js).
+//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js).
 //: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
 //: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).

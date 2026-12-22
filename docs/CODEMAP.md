@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10427, frontend ids 3118, CSS sections 555, backend routes 897, backend modules 16611, test files 5025, tests 33161, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10427, frontend ids 3118, CSS sections 555, backend routes 897, backend modules 16619, test files 5025, tests 33163, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10427)
 
@@ -50,7 +50,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1617 |
+| `installStandIns` | frontend/js/app.js:1597 |
 | `lazyAssetStamp` | frontend/js/app.js:1385 |
 | `lazyScript` | frontend/js/app.js:1403 |
 | `loadingLine` | frontend/js/app.js:1109 |
@@ -1754,12 +1754,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteCaughtNow` | frontend/js/app-features.js:12 |
 | `paletteCommands` | frontend/js/app-features.js:365 |
 | `paletteKeys` | frontend/js/app-features.js:24 |
-| `paletteRowParts` | frontend/js/app-features.js:734 |
+| `paletteRowParts` | frontend/js/app-features.js:733 |
 | `popupToolMaths` | frontend/js/app-features.js:299 |
-| `quickAccessCurrent` | frontend/js/app-features.js:702 |
-| `quickAccessItems` | frontend/js/app-features.js:693 |
-| `quickCatalogue` | frontend/js/app-features.js:671 |
-| `renderQuickLinks` | frontend/js/app-features.js:707 |
+| `quickAccessCurrent` | frontend/js/app-features.js:701 |
+| `quickAccessItems` | frontend/js/app-features.js:692 |
+| `quickCatalogue` | frontend/js/app-features.js:670 |
+| `renderQuickLinks` | frontend/js/app-features.js:706 |
 | `renderToolShortcutList` | frontend/js/app-features.js:315 |
 
 ### frontend/js/app-import.js (6)
@@ -18428,7 +18428,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16611)
+## Backend modules (16619)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25482,53 +25482,59 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `line` | src/tessellate/ai/job_line.py:24 |
 | `outcome` | src/tessellate/ai/job_line.py:17 |
 
-### src/tessellate/ai/kept_numbers.py (41)
+### src/tessellate/ai/kept_numbers.py (47)
 
 | Name | File:line |
 |---|---|
-| `Reading` | src/tessellate/ai/kept_numbers.py:92 |
-| `Series` | src/tessellate/ai/kept_numbers.py:119 |
-| `_Found` | src/tessellate/ai/kept_numbers.py:104 |
-| `_Span` | src/tessellate/ai/kept_numbers.py:238 |
-| `_adopt_bare` | src/tessellate/ai/kept_numbers.py:531 |
-| `_bare_ok` | src/tessellate/ai/kept_numbers.py:293 |
-| `_blank` | src/tessellate/ai/kept_numbers.py:209 |
-| `_counted` | src/tessellate/ai/kept_numbers.py:306 |
-| `_distance` | src/tessellate/ai/kept_numbers.py:278 |
-| `_in_sentence` | src/tessellate/ai/kept_numbers.py:433 |
-| `_is_name` | src/tessellate/ai/kept_numbers.py:371 |
-| `_kept` | src/tessellate/ai/kept_numbers.py:506 |
-| `_key` | src/tessellate/ai/kept_numbers.py:375 |
-| `_label` | src/tessellate/ai/kept_numbers.py:523 |
-| `_lines` | src/tessellate/ai/kept_numbers.py:190 |
-| `_named` | src/tessellate/ai/kept_numbers.py:393 |
-| `_names_something` | src/tessellate/ai/kept_numbers.py:286 |
-| `_noun` | src/tessellate/ai/kept_numbers.py:385 |
-| `_one_series` | src/tessellate/ai/kept_numbers.py:511 |
-| `_opens` | src/tessellate/ai/kept_numbers.py:203 |
-| `_placed` | src/tessellate/ai/kept_numbers.py:326 |
-| `_placed_pair` | src/tessellate/ai/kept_numbers.py:319 |
-| `_reading` | src/tessellate/ai/kept_numbers.py:343 |
-| `_said_end` | src/tessellate/ai/kept_numbers.py:381 |
-| `_series` | src/tessellate/ai/kept_numbers.py:496 |
-| `_spans` | src/tessellate/ai/kept_numbers.py:246 |
-| `_tokens` | src/tessellate/ai/kept_numbers.py:216 |
-| `_when` | src/tessellate/ai/kept_numbers.py:501 |
-| `_with_measures` | src/tessellate/ai/kept_numbers.py:258 |
-| `as_list` | src/tessellate/ai/kept_numbers.py:595 |
-| `clock` | src/tessellate/ai/kept_numbers.py:181 |
-| `ends` | src/tessellate/ai/kept_numbers.py:554 |
-| `facts` | src/tessellate/ai/kept_numbers.py:549 |
-| `forget` | src/tessellate/ai/kept_numbers.py:476 |
-| `known` | src/tessellate/ai/kept_numbers.py:471 |
-| `line_for` | src/tessellate/ai/kept_numbers.py:575 |
-| `name_words` | src/tessellate/ai/kept_numbers.py:229 |
-| `plain` | src/tessellate/ai/kept_numbers.py:175 |
-| `read` | src/tessellate/ai/kept_numbers.py:481 |
-| `readings_in` | src/tessellate/ai/kept_numbers.py:419 |
-| `record` | src/tessellate/ai/kept_numbers.py:564 |
+| `Reading` | src/tessellate/ai/kept_numbers.py:93 |
+| `Series` | src/tessellate/ai/kept_numbers.py:120 |
+| `_Found` | src/tessellate/ai/kept_numbers.py:105 |
+| `_Span` | src/tessellate/ai/kept_numbers.py:239 |
+| `_adopt_bare` | src/tessellate/ai/kept_numbers.py:562 |
+| `_bare_ok` | src/tessellate/ai/kept_numbers.py:305 |
+| `_blank` | src/tessellate/ai/kept_numbers.py:210 |
+| `_counted` | src/tessellate/ai/kept_numbers.py:318 |
+| `_cuts` | src/tessellate/ai/kept_numbers.py:483 |
+| `_distance` | src/tessellate/ai/kept_numbers.py:290 |
+| `_held` | src/tessellate/ai/kept_numbers.py:426 |
+| `_in_sentence` | src/tessellate/ai/kept_numbers.py:454 |
+| `_is_name` | src/tessellate/ai/kept_numbers.py:383 |
+| `_kept` | src/tessellate/ai/kept_numbers.py:537 |
+| `_key` | src/tessellate/ai/kept_numbers.py:387 |
+| `_label` | src/tessellate/ai/kept_numbers.py:554 |
+| `_lines` | src/tessellate/ai/kept_numbers.py:191 |
+| `_named` | src/tessellate/ai/kept_numbers.py:405 |
+| `_names_something` | src/tessellate/ai/kept_numbers.py:298 |
+| `_noun` | src/tessellate/ai/kept_numbers.py:397 |
+| `_one_series` | src/tessellate/ai/kept_numbers.py:542 |
+| `_opens` | src/tessellate/ai/kept_numbers.py:204 |
+| `_placed` | src/tessellate/ai/kept_numbers.py:338 |
+| `_placed_pair` | src/tessellate/ai/kept_numbers.py:331 |
+| `_reading` | src/tessellate/ai/kept_numbers.py:355 |
+| `_rest_of` | src/tessellate/ai/kept_numbers.py:276 |
+| `_said_end` | src/tessellate/ai/kept_numbers.py:393 |
+| `_series` | src/tessellate/ai/kept_numbers.py:527 |
+| `_smaller` | src/tessellate/ai/kept_numbers.py:285 |
+| `_spans` | src/tessellate/ai/kept_numbers.py:247 |
+| `_tokens` | src/tessellate/ai/kept_numbers.py:217 |
+| `_when` | src/tessellate/ai/kept_numbers.py:532 |
+| `_with_measures` | src/tessellate/ai/kept_numbers.py:259 |
+| `_within` | src/tessellate/ai/kept_numbers.py:479 |
+| `_worth_reading` | src/tessellate/ai/kept_numbers.py:450 |
+| `as_list` | src/tessellate/ai/kept_numbers.py:626 |
+| `clock` | src/tessellate/ai/kept_numbers.py:182 |
+| `ends` | src/tessellate/ai/kept_numbers.py:585 |
+| `facts` | src/tessellate/ai/kept_numbers.py:580 |
+| `forget` | src/tessellate/ai/kept_numbers.py:507 |
+| `known` | src/tessellate/ai/kept_numbers.py:502 |
+| `line_for` | src/tessellate/ai/kept_numbers.py:606 |
+| `name_words` | src/tessellate/ai/kept_numbers.py:230 |
+| `plain` | src/tessellate/ai/kept_numbers.py:176 |
+| `read` | src/tessellate/ai/kept_numbers.py:512 |
+| `readings_in` | src/tessellate/ai/kept_numbers.py:436 |
+| `record` | src/tessellate/ai/kept_numbers.py:595 |
 
-### src/tessellate/ai/kept_numbers_ask.py (28)
+### src/tessellate/ai/kept_numbers_ask.py (29)
 
 | Name | File:line |
 |---|---|
@@ -25538,11 +25544,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_average` | src/tessellate/ai/kept_numbers_ask.py:216 |
 | `_capital` | src/tessellate/ai/kept_numbers_ask.py:112 |
 | `_change` | src/tessellate/ai/kept_numbers_ask.py:187 |
-| `_each_note` | src/tessellate/ai/kept_numbers_ask.py:300 |
+| `_each_note` | src/tessellate/ai/kept_numbers_ask.py:301 |
 | `_end` | src/tessellate/ai/kept_numbers_ask.py:206 |
 | `_end_said` | src/tessellate/ai/kept_numbers_ask.py:166 |
 | `_ends` | src/tessellate/ai/kept_numbers_ask.py:172 |
-| `_for` | src/tessellate/ai/kept_numbers_ask.py:283 |
+| `_for` | src/tessellate/ai/kept_numbers_ask.py:284 |
 | `_form` | src/tessellate/ai/kept_numbers_ask.py:225 |
 | `_head` | src/tessellate/ai/kept_numbers_ask.py:120 |
 | `_linked` | src/tessellate/ai/kept_numbers_ask.py:158 |
@@ -25550,34 +25556,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_now` | src/tessellate/ai/kept_numbers_ask.py:182 |
 | `_read` | src/tessellate/ai/kept_numbers_ask.py:91 |
 | `_readings` | src/tessellate/ai/kept_numbers_ask.py:162 |
-| `_say` | src/tessellate/ai/kept_numbers_ask.py:307 |
-| `_shown_for` | src/tessellate/ai/kept_numbers_ask.py:292 |
+| `_say` | src/tessellate/ai/kept_numbers_ask.py:308 |
+| `_shown_for` | src/tessellate/ai/kept_numbers_ask.py:293 |
 | `_single` | src/tessellate/ai/kept_numbers_ask.py:126 |
 | `_timed` | src/tessellate/ai/kept_numbers_ask.py:100 |
-| `answer` | src/tessellate/ai/kept_numbers_ask.py:258 |
-| `asks` | src/tessellate/ai/kept_numbers_ask.py:253 |
-| `chart` | src/tessellate/ai/kept_numbers_ask.py:237 |
+| `_within` | src/tessellate/ai/kept_numbers_ask.py:275 |
+| `answer` | src/tessellate/ai/kept_numbers_ask.py:260 |
+| `asks` | src/tessellate/ai/kept_numbers_ask.py:255 |
+| `chart` | src/tessellate/ai/kept_numbers_ask.py:239 |
 | `day_words` | src/tessellate/ai/kept_numbers_ask.py:150 |
 | `match` | src/tessellate/ai/kept_numbers_ask.py:131 |
 | `summary` | src/tessellate/ai/kept_numbers_ask.py:177 |
 
-### src/tessellate/ai/kept_numbers_store.py (13)
+### src/tessellate/ai/kept_numbers_store.py (14)
 
 | Name | File:line |
 |---|---|
-| `_forget_gone` | src/tessellate/ai/kept_numbers_store.py:70 |
-| `_rows` | src/tessellate/ai/kept_numbers_store.py:41 |
-| `_series_of` | src/tessellate/ai/kept_numbers_store.py:45 |
-| `at_hand` | src/tessellate/ai/kept_numbers_store.py:120 |
-| `brief` | src/tessellate/ai/kept_numbers_store.py:127 |
-| `everything` | src/tessellate/ai/kept_numbers_store.py:36 |
-| `hidden` | src/tessellate/ai/kept_numbers_store.py:78 |
-| `in_note` | src/tessellate/ai/kept_numbers_store.py:98 |
-| `one` | src/tessellate/ai/kept_numbers_store.py:94 |
-| `put_away` | src/tessellate/ai/kept_numbers_store.py:83 |
-| `records` | src/tessellate/ai/kept_numbers_store.py:108 |
-| `series` | src/tessellate/ai/kept_numbers_store.py:88 |
-| `whole` | src/tessellate/ai/kept_numbers_store.py:133 |
+| `_forget_gone` | src/tessellate/ai/kept_numbers_store.py:66 |
+| `_read_behind` | src/tessellate/ai/kept_numbers_store.py:129 |
+| `_rows` | src/tessellate/ai/kept_numbers_store.py:40 |
+| `_series_of` | src/tessellate/ai/kept_numbers_store.py:44 |
+| `at_hand` | src/tessellate/ai/kept_numbers_store.py:118 |
+| `brief` | src/tessellate/ai/kept_numbers_store.py:135 |
+| `everything` | src/tessellate/ai/kept_numbers_store.py:35 |
+| `hidden` | src/tessellate/ai/kept_numbers_store.py:74 |
+| `in_note` | src/tessellate/ai/kept_numbers_store.py:94 |
+| `one` | src/tessellate/ai/kept_numbers_store.py:90 |
+| `put_away` | src/tessellate/ai/kept_numbers_store.py:79 |
+| `records` | src/tessellate/ai/kept_numbers_store.py:106 |
+| `series` | src/tessellate/ai/kept_numbers_store.py:84 |
+| `whole` | src/tessellate/ai/kept_numbers_store.py:141 |
 
 ### src/tessellate/ai/kept_numbers_words.py (5)
 
@@ -30025,7 +30033,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `warm` | src/tessellate/ai/warm_reads.py:30 |
-| `warm_in_background` | src/tessellate/ai/warm_reads.py:57 |
+| `warm_in_background` | src/tessellate/ai/warm_reads.py:59 |
 
 ### src/tessellate/ai/why.py (8)
 
@@ -40863,7 +40871,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33161)
+## Tests (33163)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43489,7 +43497,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_keep_answer_b12.py | 3 |
 | tests/test_kept_edit_restore_1102.py | 3 |
 | tests/test_kept_numbers.py | 23 |
-| tests/test_kept_numbers_api.py | 22 |
+| tests/test_kept_numbers_api.py | 24 |
 | tests/test_kept_numbers_ask.py | 17 |
 | tests/test_kept_numbers_page.py | 5 |
 | tests/test_kept_suggestions.py | 13 |

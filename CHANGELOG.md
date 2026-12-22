@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Numbers you keep: erasing the notebook, restoring a backup, hiding or switching a space is seen at once, and a switch of space reads no note twice.
 - Numbers you keep: a goal, a change ("up 2kg"), a denial, quoted words or last year's number is no reading; "yesterday" dates one; 12st 4lb, 82,4kg and -£40 are read whole.
 - Numbers you keep, answered: a how-to, "what did I read" and a total are left to their own readers, and "my" is never answered with another person's number.
+- Numbers you keep: a note made private empties what was read of it, the numbers are read again behind the page, and the first reading after an unlock opens no shut private space.
 - **Two readings are not one note twice**: "Boiler pressure 0.7" and "Boiler pressure 0.8" were warned about as repeats and offered to be merged; the figure now counts.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.

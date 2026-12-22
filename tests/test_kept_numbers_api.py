@@ -164,9 +164,30 @@ def test_the_digest_says_a_number_that_reached_a_new_end_and_no_other(book, sess
 def test_the_digest_waits_for_no_large_first_reading(book, session, monkeypatch):
     monkeypatch.setattr(kept_numbers, "_READ", {})
     monkeypatch.setattr(kept_numbers_store, "AT_HAND", 3)
+    behind = []
+    monkeypatch.setattr(kept_numbers_store.jobs, "enqueue", lambda kind, func, *args, **named: behind.append((func, args)))
     assert _digest_numbers(session) == []
-    kept_numbers_store.everything(session)
+    #: It is read behind the page, as the page's own space, and the next one has it.
+    [(func, args)] = behind
+    func(*args)
     assert _digest_numbers(session)
+
+
+def test_the_first_warm_reading_opens_no_shut_space(book, session, unlocked_vault, monkeypatch):
+    from tessellate.ai import warm_reads
+    from tessellate.core import deps
+    from tessellate.core.database import Space
+
+    space = _space(book, "Vault")
+    for days in (9, 5, 2):
+        _write(session, days, f"Weight 8{days}kg", workspace_id=space)
+    session.get(Space, space).is_private = True
+    session.commit()
+    monkeypatch.setattr(kept_numbers, "_READ", {})
+    monkeypatch.setitem(warm_reads._DONE, "ran", False)
+    warm_reads.warm(deps.get_db().session)
+    held = str(kept_numbers._READ)
+    assert "Boiler" in held and "Weight 8" not in held
 
 
 def test_no_model_rewords_a_reading(book, session):
@@ -252,21 +273,23 @@ def test_two_requests_at_once_each_get_their_own_space(book, session, monkeypatc
             own.info["workspace_id"] = place
             return [s.label for s in kept_numbers_store.everything(own)]
 
-    class Interrupted(dict):
-        busy = False
+    kept, busy = kept_numbers_store._KEPT.put, []
 
-        def _other(self) -> None:
-            if not self.busy:
-                self.busy = True
-                assert labels(space) == ["Bench press"]
+    def put(key, value):
+        kept(key, value)
+        if not busy:
+            busy.append(1)
+            assert labels(space) == ["Bench press"]
+        return value
 
-        def update(self, *a, **k):
-            super().update(*a, **k)
-            self._other()
-
-        def __setitem__(self, key, value):
-            super().__setitem__(key, value)
-            self._other()
-
-    monkeypatch.setattr(kept_numbers_store, "_KEPT", Interrupted())
+    monkeypatch.setattr(kept_numbers_store._KEPT, "put", put)
     assert "Bench press" not in labels("default")
+
+
+def test_a_sealed_note_leaves_no_line_of_itself(book, unlocked_vault):
+    """The registry empties both memories (`core/text_memo.py`), and the next question reads what is left."""
+    note = book.post("/entries", json={"content": "Weight 81kg"}).json()
+    assert _labels(book)
+    assert book.post(f"/entries/{note['id']}/privacy", json={"private": True}).status_code == 200
+    assert not kept_numbers._READ and not len(kept_numbers_store._KEPT)
+    assert "Weight" not in str(book.get("/kept-numbers").json())

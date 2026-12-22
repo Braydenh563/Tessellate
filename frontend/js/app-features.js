@@ -393,8 +393,7 @@ function paletteCommands() {
     // The inbox is a sheet; the board's overview and find bar live on a
     // board you have to be on already.
     { label: "ph:tray Suggestions: links, disagreements, names and link types", reveal: "suggestions" },
-    { label: "ph:users People and things in my notes", reveal: "entities" },
-    { label: "ph:hash Numbers I keep in my notes", reveal: "kept-numbers" },
+    { label: "ph:users People and things in my notes", reveal: "entities" }, { label: "ph:hash Numbers I keep in my notes", reveal: "kept-numbers" },
     { label: "ph:tag Kinds of link: Part of, Cites and your own", reveal: "relation-types" },
     { label: "ph:list-bullets Note types: Meeting, Book and their fields", reveal: "note-types" },
     { label: "ph:scales Tensions: find where I disagreed with myself", reveal: "tensions" },

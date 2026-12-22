@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import kept_numbers, kept_numbers_ask
 from tessellate.ai.kept_numbers import Series
-from tessellate.core import deps
+from tessellate.core import deps, jobs, read_scope, text_memo
 from tessellate.core.config import on_users_clock
 from tessellate.repo import visible_notes
 
@@ -26,9 +26,8 @@ NOTE_LIMIT = 6_000
 #: So many notes with a figure are read while a page waits, about 0.4 ms each.
 AT_HAND = 400
 
-#: What was read, by whose rows it is: (notebook file, space) -> (a mark of the rows, their series).
-_KEPT: dict[tuple, tuple[int, list[Series]]] = {}
-KEPT_MOST = 12
+#: What was read, by whose rows it is (`read_scope.scope`): (a mark of the rows, their series).
+_KEPT = text_memo.Rows(12)
 #: One reading at a time: a page opened while the notebook warms waits for that read instead of doing it over.
 _READING = threading.RLock()
 
@@ -48,7 +47,7 @@ def _series_of(session: Session, rows: list) -> list[Series]:
     The rows themselves are the key: a count of writes misses a bulk delete, a restored file and a space hidden or
     locked, and answers from notes that are gone."""
     settings = deps.get_config()
-    place = (str(session.get_bind().url), session.info.get("workspace_id"))
+    place = read_scope.scope(session)
     mark = hash((str(settings.get_preference("timezone", "") or ""), tuple((r.id, r.created_at, r.content) for r in rows)))
     known = _KEPT.get(place)
     if known is not None and known[0] == mark:
@@ -61,10 +60,7 @@ def _series_of(session: Session, rows: list) -> list[Series]:
     with _READING:
         _forget_gone(session, rows)
         series = kept_numbers.read([{"id": r.id, "content": r.content, "created_at": here(r.created_at)} for r in rows])
-    if len(_KEPT) >= KEPT_MOST and place not in _KEPT:
-        _KEPT.clear()
-    _KEPT[place] = (mark, series)
-    return series
+    return _KEPT.put(place, (mark, series))[1]
 
 
 def _forget_gone(session: Session, rows: list) -> None:
@@ -96,7 +92,9 @@ def one(session: Session, key: str) -> Series | None:
 
 
 def in_note(session: Session, note_id: int) -> list[dict]:
-    """The kept numbers a note holds a reading of, for its Connections."""
+    """The kept numbers a note holds a reading of, for its Connections, which wait for no first reading."""
+    if not at_hand(session):
+        return []
     out = []
     for kept in series(session):
         said = [kept.shown(r) for r in kept.readings if r.note_id == note_id]
@@ -119,9 +117,19 @@ def records(session: Session, today: date) -> list[dict]:
 
 def at_hand(session: Session) -> bool:
     """Whether a page can read the numbers as it draws: all but a few of these notes were read before (`warm_reads`).
-    A large notebook's first reading takes seconds, and the dashboard waits for nothing."""
+    A large notebook's first reading takes seconds, and a page waits for nothing: when they are not (a note was sealed,
+    which empties every memory of note text) they are read behind it, for the next page."""
     known = kept_numbers.known()
-    return sum(r.id not in known for r in _rows(session)) <= AT_HAND
+    if sum(r.id not in known for r in _rows(session)) <= AT_HAND:
+        return True
+    jobs.enqueue("warm", _read_behind, read_scope.scope(session), name="the numbers you keep", dedupe_key="numbers-warm")
+    return False
+
+
+def _read_behind(scoped: tuple) -> None:
+    with deps.get_db().session() as session:
+        read_scope.rescope(session, scoped)
+        everything(session)
 
 
 def brief(kept: Series, today: date) -> dict:
