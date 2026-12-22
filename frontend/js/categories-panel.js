@@ -1053,5 +1053,7 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { categoryColourName, chooseNoteCategory, deleteCategoryFromPanel, dropEmptyCategory, foldSide, mergeCategoryFromPanel, moveNotesToCategory, openManageCategories, refreshAfterCategoryChange, renameCategory, showCategoryNotes, splitCategoryFromPanel, swatchPicker });
+  //: What the look sheet (category-look.js, same bundle) needs of this panel.
+  Object.assign(openManageCategories, { dropEmpty: dropEmptyCategory, refresh: refreshAfterCategoryChange });
+  Object.assign(window, { categoryColourName, chooseNoteCategory, deleteCategoryFromPanel, foldSide, mergeCategoryFromPanel, moveNotesToCategory, openManageCategories, renameCategory, showCategoryNotes, splitCategoryFromPanel, swatchPicker });
 })();

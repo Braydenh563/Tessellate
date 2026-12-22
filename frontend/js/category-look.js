@@ -23,7 +23,7 @@
         await apiJson(`/categories/${meta.id}/${part}`, { method: "PUT", body: JSON.stringify({ [part]: look[part] }) });
       }
     }
-    await refreshAfterCategoryChange({ notes: false });
+    await openManageCategories.refresh({ notes: false });
   }
 
   async function saveLooks(metas, look) {
@@ -47,15 +47,15 @@
     if (made.created) {
       await wearLooks(dressed);
       pushUndo(`Made the category “${made.name}”`, async () => {
-        await dropEmptyCategory(made.name);
-        await refreshAfterCategoryChange();
+        await openManageCategories.dropEmpty(made.name);
+        await openManageCategories.refresh();
       }, async () => {
         await make();
         await wearLooks(dressed);
       });
     }
     toast(made.created ? `Made "${made.name}".` : `"${made.name}" already exists.`);
-    await refreshAfterCategoryChange();
+    await openManageCategories.refresh();
     return made.name;
   }
 
