@@ -6,15 +6,15 @@
 //   first   ms to the page's own content (KEY below, drawn at half opacity or more)
 //   shift   layout shift, input or not (under: behind the splash or the lock, which nobody sees);  long: the longest task;  done: the last burst's end
 //   BASE=http://127.0.0.1:8812 node scratchpad/ui-sweeps/pagearrive.js
-// WIDTH=390, THEME=dark, CPU=4, API=400 (ms added to every read), PAGES=dashboard,notes, SHEET=<dir> (a contact
-// sheet of 50 ms frames per arrival), VISITS=cold,warm,back, JSON=<file>, WHY=1 (what each burst was). GATE=1 exits 1 over the limits.
+// WIDTH=390, THEME=dark, CPU=4, API=400 (ms added to every read; 300-1500: each its own, the same every run), PAGES=dashboard,notes, SHEET=<dir> (a contact
+// sheet per arrival, 50 ms a frame, wider past 1.8 s), VISITS=cold,warm,back, JSON=<file>, WHY=1 (what each burst was). GATE=1 exits 1 over the limits.
 // Not counted: stars drifting in the constellation, and the graph's map settling where it stands once it has shown for 150 ms
 // (the movement is wanted, INBOX 775). RAW=1 counts both, to see what that leaves out.
 const { playwright: { chromium }, quietFirstRun, fillLock } = require('./lib.js');
 const fs = require('fs');
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = +(process.env.WIDTH || 1440), PHONE = WIDTH < 600, HEIGHT = PHONE ? 844 : 900;
-const CPU = +(process.env.CPU || 1), API = +(process.env.API || 0), WINDOW = +(process.env.WINDOW || (CPU > 1 || API ? 4000 : 2600)), RAW = !!process.env.RAW;
+const CPU = +(process.env.CPU || 1), [API, API_MOST = API] = (process.env.API || '0').split('-').map(Number), WINDOW = +(process.env.WINDOW || (API_MOST > 1000 ? 7000 : CPU > 1 || API ? 4000 : 2600)), RAW = !!process.env.RAW;
 //: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and three pages on
 //: their first ever visit: two load their own engine and lay out a map (not warmed ahead: hub decision, L-general-154), one reads every note.
 const LIMIT = { pieces: (r) => (API || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
@@ -119,10 +119,10 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
   details.forEach((d, i) => { const at = Math.max(0, from, d.t), to = Math.min(end, details[i + 1]?.t ?? end); if (to > at && d.n < final * 0.08) blank += to - at; });
   let png = null;
   if (sheet) {
-    const w = vw < 600 ? 130 : 240, h = Math.round((w * pics[0].bmp.height) / pics[0].bmp.width), per = vw < 600 ? 12 : 6, count = Math.min(36, Math.ceil(end / 50));
+    const w = vw < 600 ? 130 : 240, h = Math.round((w * pics[0].bmp.height) / pics[0].bmp.width), per = vw < 600 ? 12 : 6, step = Math.max(50, Math.ceil(end / 1800) * 50), count = Math.ceil(end / step);
     const s = new OffscreenCanvas(per * (w + 6), Math.ceil(count / per) * (h + 18)), x = s.getContext('2d');
     x.fillStyle = '#888'; x.fillRect(0, 0, s.width, s.height); x.fillStyle = '#000'; x.font = '11px sans-serif';
-    for (let i = 0; i < count; i++) { const f = pics.filter((p) => p.t <= i * 50).at(-1) || pics[0]; const px = (i % per) * (w + 6), py = Math.floor(i / per) * (h + 18); x.fillText(`${i * 50} ms`, px + 2, py + 11); x.drawImage(f.bmp, px, py + 14, w, h); }
+    for (let i = 0; i < count; i++) { const f = pics.filter((p) => p.t <= i * step).at(-1) || pics[0]; const px = (i % per) * (w + 6), py = Math.floor(i / per) * (h + 18); x.fillText(`${i * step} ms`, px + 2, py + 11); x.drawImage(f.bmp, px, py + 14, w, h); }
     const buf = new Uint8Array(await (await s.convertToBlob()).arrayBuffer()); png = ''; for (let i = 0; i < buf.length; i += 8192) png += String.fromCharCode(...buf.subarray(i, i + 8192)); png = btoa(png);
   }
   return { bursts: real, blank: Math.round(blank), png };
@@ -138,7 +138,7 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
   const lab = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  if (API) await page.route((url) => !/\.(js|css|woff2?|svg|png|ico|webmanifest|html|mjs|json)$/.test(url.pathname) && url.pathname !== '/', async (route) => { await new Promise((r) => setTimeout(r, API)); route.continue().catch(() => {}); });
+  if (API) await page.route((url) => !/\.(js|css|woff2?|svg|png|ico|webmanifest|html|mjs|json)$/.test(url.pathname) && url.pathname !== '/', async (route) => { await new Promise((r) => setTimeout(r, API + [...route.request().url()].reduce((n, c) => (n * 31 + c.charCodeAt()) % 9973, 7) % (API_MOST - API + 1))); route.continue().catch(() => {}); });
   const cdp = await ctx.newCDPSession(page);
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   let frames = null;
