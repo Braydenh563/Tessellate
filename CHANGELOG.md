@@ -25,6 +25,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
+- Boards: making a note private also drops the saved pictures of the boards that show it; the library kept showing its card's words.
 - Other devices: a phone or tablet can no longer delete or replace backups, clear the activity and speed logs, or start the first download of a dictation model; these stay on the computer Tessellate runs on. Every signed-in device is listed, however it signed in, and Lock everywhere, a new password and a new recovery key also end the connections of outside AI programs.
 - Deleting a file, emptying the bin, clearing unused pictures and saving a text file no longer lose the file when the disk fills or the database refuses half way: the file goes only once the delete is saved.
 - Importing a zip or opening a Word file that lies about its size stops at the limit instead of filling the computer's memory; a zip of more than 50,000 files is refused, and one damaged file in an import is named and skipped instead of failing the rest.
