@@ -17,7 +17,6 @@ written there often. Nothing is decided by a list of misspellings.
 
 from __future__ import annotations
 
-import calendar
 import math
 import os.path
 import re
@@ -27,11 +26,11 @@ from typing import NamedTuple
 
 from tessellate.ai.key_distance import _sub_cost
 from tessellate.ai import own_words, spelling, typo_context, variants
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.data import table
 
 _PUNCTUATION = "?!.,:;"
 _LEVELS = {c: n / 2 for n, c in enumerate("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP")}
-_LN2 = math.log(2)
 _START, _END, _FIGURE = "<s>", "</s>", "<num>"
 #: The costs, in natural-log units: how rarely each slip happens to a word, from the owner's banked typos
 #: (`tests/fixtures/owner_typos.json`: of 862 words 41 have two letters swapped, 35 one left out, 31 one too many, 20
@@ -289,7 +288,7 @@ def _hand_slip(word: str, made: str) -> bool:
 @lru_cache(maxsize=1)
 def _calendar() -> frozenset:
     """The days and the months: the names that everybody's lines hold."""
-    return frozenset(w.lower() for w in (*calendar.day_name, *calendar.month_name, "today", "tomorrow", "tonight", "yesterday") if w)
+    return frozenset((*WEEKDAYS_LOWER, *MONTHS_LOWER, "today", "tomorrow", "tonight", "yesterday"))
 
 
 def _titled(word: str, before: str, after: str, book: _Notebook) -> list[tuple[tuple[str, ...], float]]:
