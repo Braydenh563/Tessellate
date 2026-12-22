@@ -866,7 +866,8 @@ class TestTheWindowsSplash:
     def test_it_says_which_step_of_how_many(self):
         t = self.text
         assert '$counted = "Step $([Math]::Min($total, $done + 1)) of $total"' in t
-        assert '$count.Text = "Stopped at step $($step.Step) of $($step.Total)"' in t
+        # The status line says "failed"; "Stopped at step 4 of 6" was cut by its own label (2026-12-22).
+        assert '$count.Text = "Step $($step.Step) of $($step.Total)"' in t
 
     def test_it_does_not_repaint_what_did_not_change(self):
         """C38: "the splash popup flickers quite a bit". The form is double

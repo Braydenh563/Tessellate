@@ -46,6 +46,27 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion in the app: thrown or dropped, it lands on the part that hits first, lies on the ground rather than in it, and gets up in one move the short way. It could sink 100 px under its line and turn right over on the floor; the forward roll after a hard landing is gone.
 - Companion in the app: thrown at the window's side beside a panel, it no longer hangs against the side for up to 12 seconds before it stands.
 - Companion: sitting on a note scrolled out of view, it is still there when you scroll back; a redraw of the list in between made it lose its card and fade to another place.
+- Opening the app: the launcher's splash, the loading window, the page's splash and the lock screen are one picture now, with the mark, the name and the bar in one place and one size. It wears the hue of your accent, light or dark as you chose, and the Tessellate mark's indigo until you pick one (the splash was flat grey, the loading window always near black).
+- Opening the app: the progress bar carries on from the splash; it ran backwards when the loading window took over.
+- Lock screen and first run: the title and field stand on the opening's ground with no card around them, and the mark keeps its colours and place from the splash on.
+- Opening the app: when a part of the app does not load, the page names it and offers "Try again" at once, to a screen reader too. It used to freeze, so the button could not be pressed.
+- First run and updates: a question no longer opens on top of a tour that started while it waited.
+- Welcome: the greeting says your name as soon as you give it; it waited for the next start.
+- Welcome: opens with the caret in the name field, holds "m" and every other shortcut until it closes, and then hands the keyboard to "Write a note" (it was 23 Tabs away).
+- Welcome: "Make a recovery key" is still offered after a reload, and asks for the password; it used to vanish.
+- Settings, About: Data folder says where your notes are on disk. Copy details leaves the path out.
+- Capture: a note nothing fits yet is saved with "no filed notes read like it yet", not a missing model.
+- Settings, Privacy: the model line no longer says your notes are being read when no model is there.
+- Lock screen: the wait after wrong passwords counts in seconds ("Unlock in 4 s").
+- Recovery key: Escape on its window no longer closes the welcome behind it, or loses the name typed there; the window has no minimise or move controls.
+- First steps: Enter on your name moves on to "Write a note" for the keyboard; it used to drop back to the top of the page.
+- Password prompt: Escape closes it from any of its controls, and "Forgot your password?" keeps Tab inside its card.
+- Welcome: fits a short window (420 px high) whole; it was cut off at the top.
+- Tour: the keyboard stays on the card while a page opens, and the button no longer promises two minutes for eleven parts.
+- First steps: one checklist of flat rows, each one line on a phone, instead of three boxes inside a box; the menu no longer drops to a line of its own.
+- Welcome: one sentence instead of five, since setup has just said the rest; what goes online is under "Where are my notes kept?".
+- Welcome: an answer is kept at once, so closing the window right after it no longer brings the welcome back.
+- Launcher's splash: a failed step no longer cuts "Stopped at step 4 of 6" short, and the reason may take two lines.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

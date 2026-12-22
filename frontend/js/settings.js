@@ -665,6 +665,8 @@ function applyEffectiveAccent() {
   const preset = chosen && chosen !== "indigo" ? ACCENTS.find((a) => a.name === chosen) : null;
   if (preset) root.dataset.accent = preset.name;
   else delete root.dataset.accent;
+  //: The opening wears the notebook's own pick, as picked: it takes only the hue (`--opening-hue`).
+  root.style.setProperty("--opening-hue", prefs.get("accent-custom", null) || preset?.swatch || "");
   if (custom) return applyCustomAccent(custom); // a picked hex wins outright
   applyCustomAccent(preset ? preset.swatch : null);
 }

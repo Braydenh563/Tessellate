@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 5 | 0 | 1 | 2 | 5 |
 | documents | 0 | 25 | 0 | 0 | 1 | 25 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 32 | 0 | 0 | 10 | 32 |
+| ui-modernisation | 0 | 37 | 0 | 0 | 10 | 37 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 131 | 1 | 5 | 14 | 132 |
-| all | 0 | 298 | 8 | 8 | 62 | 306 |
+| all | 0 | 303 | 8 | 8 | 62 | 311 |
 
 ## Dispatch
 
@@ -132,11 +132,16 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2950** `ui-modernisation` open, S: Library Recordings and Contacts with one to three things leave most of a wide window bare: a preview pane as Files has, once the owner has used that one. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050 with 1 and 3 items: Recordings 82 and 71%, Contacts 81 and 70%, Images 87 and 83%, Boards 83 and 85%
 - [ ] **L-ui-modernisation-2951** `ui-modernisation` open, M: Chat, a short Timeline and short Notes keep a reading measure in a wide window; what their sides could hold is the owner's choice. From empty-space sweep, 2026-12-22. Evidence: bare share at 2000x1050: Chat 72 to 75%, Timeline 81, 72, 59, 45% and Notes 77, 68, 57, 43% with 0, 1, 3, 30 items; a Library tab with nothing in it 83 to 89%
 - [ ] **L-ui-modernisation-2952** `ui-modernisation` open, S: Contents with one long group is still one wide column: its rows need to run down in columns without a scroll back up. From empty-space sweep, 2026-12-22. Evidence: frontend/css/library-lazy.css, .contents-outline:has(...): 30 notes in one category and 30 documents make two columns, a single group makes one 1,770px wide
-- [ ] **L-ui-modernisation-2953** `ui-modernisation` open, M: One opening from launcher splash to lock screen, in the colour of the look in use (w-opening-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2954** `ui-modernisation` open, L: Design passes: notes, home, library, editor, chat, settings, time, boards, overlays, phone, words (w-dsgn-*-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2956** `ui-modernisation` open, M: Every setting and tooltip shows its shortcut as the owner set it (w-shortcuts-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2958** `ui-modernisation` open, M: Quick sketch: custom colours shown, redesign (w-sketch-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2960** `ui-modernisation` open, L: DESIGN.md, tokens, recipes and structure analysed against what renders, and every fault fixed. From owner 2026-12-22, brief w-dsgn-system-1222 in .claude/briefs-1222.json.
+- [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap
+- [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced
+- [ ] **L-ui-modernisation-3002** `ui-modernisation` open, S: Capture editor: say that Escape then Tab leaves it. From w-opening-1222 2026-12-22. Evidence: blind-tester: after a save the caret is back in the editor and 80 Tabs only indent; Escape then Tab leaves, nothing says so
+- [ ] **L-ui-modernisation-3003** `ui-modernisation` open, S: Phone, Ask: the New note button covers part of the answer. From w-opening-1222 2026-12-22. Evidence: blind-tester at 390: the New note button lies over the answer on Notes, Ask
+- [ ] **L-ui-modernisation-3004** `ui-modernisation` open, S: Ask: the model picker's first word means nothing to a new user. From w-opening-1222 2026-12-22. Evidence: blind-tester: the picker beside Ask reads Inherited, then Model: off after the first question
+- [ ] **L-ui-modernisation-3005** `ui-modernisation` open, S: Tour: go on from the step it was left at. From w-opening-1222 2026-12-22. Evidence: blind-tester: left at step 2 of 4, Take the tour starts at step 1 again
 - [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390
 
 ## timeline

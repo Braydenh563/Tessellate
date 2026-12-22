@@ -701,8 +701,8 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "A new notebook opens on one welcome card: what Tessellate is, your name (optional), Where are my notes kept?, and on a fresh setup Make a recovery key; "
             "Get started closes it and a note offers the tour, which is never started for you. Settings holds regional choices such as week start and date order. "
-            "A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
-            "2. Write a note, 3. Ask your notes, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
+            "A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook with a checklist: Add your name, "
+            "Write a note and Ask your notes, with a bar showing how many are done. The name is typed in its row and saved by Enter or by leaving the field. Each is ticked "
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "
             "Saved. The caret folds the steps to one line. The card's ... menu holds Connect a model, which opens Settings, Models, and Try a sample notebook, which adds eight example notes, tagged "
@@ -712,7 +712,7 @@ MORE_TOPICS: list[dict] = [
             "Restore brings one back, and takes away the categories they made. The steps leave once all three are done and "
             "the sample notes are gone. Mark all as done ticks every step and puts the card away; Hide first steps "
             "hides the card. Settings, Help (Show first steps), Customise, the hide notice's Show again or the palette ({keys:palette}, Show first steps) brings them back. "
-            "The card's menu also has Take the tour, and the same checklist "
+            "Take the tour is in the card's head, and the same checklist "
             "is the first row of the notifications bell until all three are done."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},

@@ -8,8 +8,8 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(1200);
   console.log(JSON.stringify(await p.evaluate(() => {
     const splash = document.querySelector('.boot-splash');
-    const cs = getComputedStyle(splash);
-    return { position: cs.position, image: cs.backgroundImage, font: getComputedStyle(splash.querySelector('p')).fontFamily, height: splash.getBoundingClientRect().height, vh: innerHeight };
+    const cs = getComputedStyle(splash), line = splash.querySelector('span:last-child');
+    return { position: cs.position, ground: cs.backgroundColor, page: getComputedStyle(document.documentElement).getPropertyValue('--opening-hue'), font: getComputedStyle(line).fontFamily, height: splash.getBoundingClientRect().height, vh: innerHeight };
   })));
   await b.close();
 })();

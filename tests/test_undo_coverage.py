@@ -602,7 +602,7 @@ EXEMPT: dict[str, str] = {
     "account-recovery.js:openResetLogs": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:requestResetCode": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:onMake": "auth: sign-in, recovery or lock; no user data",
-    "onboarding.js:recoveryButton": "auth: a recovery key is shown once and replaces the last; there is no previous key to restore",
+    "onboarding.js:recoveryKey": "auth: a recovery key is shown once and replaces the last; there is no previous key to restore",
     "onboarding.js:saveOnboardingName": "settings: the first-run name; Settings, Preferences changes it back",
     "account-recovery.js:saveRecoveryKeyFile": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:submit": "auth: sign-in, recovery or lock; no user data",

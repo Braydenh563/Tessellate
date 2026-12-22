@@ -85,21 +85,57 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   [System.Windows.Forms.Application]::EnableVisualStyles()
   [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 
-  # The default look's (Quiet utilitarian, dark) neutrals and accent, so the
-  # splash reads as the app it opens (owner, 2026-12-21: "make the launcher
-  # splash colour more in line with the default aesthetic"). The ground is the
-  # look's card grey, a shade above its page, which keeps the "slightly
-  # lighter grey" the owner chose on 2026-12-13.
-  $bg     = [System.Drawing.Color]::FromArgb(30, 30, 28)
-  $ink    = [System.Drawing.Color]::FromArgb(236, 235, 232)
-  $muted  = [System.Drawing.Color]::FromArgb(181, 179, 173)
-  $dim    = [System.Drawing.Color]::FromArgb(117, 115, 110)
-  $accent = [System.Drawing.Color]::FromArgb(120, 168, 255)
-  $good   = [System.Drawing.Color]::FromArgb(74, 157, 122)
-  $warn   = [System.Drawing.Color]::FromArgb(229, 161, 58)
-  $bad    = [System.Drawing.Color]::FromArgb(229, 143, 143)
-  $panel  = [System.Drawing.Color]::FromArgb(36, 36, 34)
-  $track  = [System.Drawing.Color]::FromArgb(47, 47, 44)
+  # The opening's colours (src/tessellate/core/opening.py): one hue, the accent
+  # the notebook last wore, at a fixed lightness for light and for dark, so the
+  # loading window, the boot splash and the lock screen carry on from this
+  # window. The app writes them to <data dir>/opening.json. With nothing saved
+  # they are these, the Tessellate mark's indigo; tests/test_opening.py holds
+  # them to the Python.
+  $tones = @{
+    dark = @{
+      ground = "#1b2651"; panel = "#25315a"; track = "#39456e"; bar = "#90acff"; muted = "#bbc4dc"
+      ink = "#f1f3fa"; good = "#7fd6a4"; warn = "#f0be72"; bad = "#ffaca6"
+    }
+    light = @{
+      ground = "#e1e9ff"; panel = "#eef3ff"; track = "#bfcae9"; bar = "#3f57c2"; muted = "#48526c"
+      ink = "#1c2130"; good = "#1c6840"; warn = "#774900"; bad = "#a3232a"
+    }
+  }
+  $theme = "system"
+  try {
+    if ($DataDir) {
+      $savedFile = Join-Path $DataDir "opening.json"
+      if (Test-Path -LiteralPath $savedFile) {
+        $saved = Get-Content -LiteralPath $savedFile -Raw | ConvertFrom-Json
+        foreach ($m in @("dark", "light")) {
+          foreach ($name in @($tones[$m].Keys)) {
+            $value = [string]$saved.$m.$name
+            if ($value -match '^#[0-9a-fA-F]{6}$') { $tones[$m][$name] = $value }
+          }
+        }
+        if (@("light", "dark") -contains $saved.theme) { $theme = $saved.theme }
+      }
+    }
+  } catch {
+  }
+  if ($theme -eq "system") {
+    $theme = "light"
+    try {
+      $apps = Get-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name AppsUseLightTheme
+      if ($apps.AppsUseLightTheme -eq 0) { $theme = "dark" }
+    } catch {
+    }
+  }
+  $tone   = $tones[$theme]
+  $bg     = [System.Drawing.ColorTranslator]::FromHtml($tone.ground)
+  $ink    = [System.Drawing.ColorTranslator]::FromHtml($tone.ink)
+  $muted  = [System.Drawing.ColorTranslator]::FromHtml($tone.muted)
+  $accent = [System.Drawing.ColorTranslator]::FromHtml($tone.bar)
+  $good   = [System.Drawing.ColorTranslator]::FromHtml($tone.good)
+  $warn   = [System.Drawing.ColorTranslator]::FromHtml($tone.warn)
+  $bad    = [System.Drawing.ColorTranslator]::FromHtml($tone.bad)
+  $panel  = [System.Drawing.ColorTranslator]::FromHtml($tone.panel)
+  $track  = [System.Drawing.ColorTranslator]::FromHtml($tone.track)
 
   # One size from the first frame to the last (INBOX 1301 D2, the owner: the
   # splash "is still pushing down to the bottom of the screen every step
@@ -255,7 +291,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
   # The name alone, centred under the mark and over the tagline (the owner,
   # 2026-10-27: the small word beside it made the lockup lopsided).
-  $titleFont = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]17), ([System.Drawing.FontStyle]::Bold)
+  $titleFont = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]18), ([System.Drawing.FontStyle]::Bold)
   $title           = New-Object System.Windows.Forms.Panel
   $title.Location  = New-Object System.Drawing.Point(0, 94)
   $title.Size      = New-Object System.Drawing.Size($WIDTH, 34)
@@ -331,21 +367,23 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   }
 
   $tip             = New-Object System.Windows.Forms.Label
-  $tip.ForeColor   = $dim
-  $tip.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]8)
-  $tip.TextAlign   = $centre
-  $tip.Location    = New-Object System.Drawing.Point(40, 384)
-  $tip.Size        = New-Object System.Drawing.Size(440, 18)
+  $tip.ForeColor   = $muted
+  # Two lines at the size of the rest: the tip that names the data folder is
+  # longer than one, and was cut at 8pt.
+  $tip.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
+  $tip.TextAlign   = [System.Drawing.ContentAlignment]::TopCenter
+  $tip.Location    = New-Object System.Drawing.Point(40, 378)
+  $tip.Size        = New-Object System.Drawing.Size(440, 28)
   $tip.Text        = $tips[0]
 
   # Quiet links, hidden at rest.
   function New-FooterLink([string]$text, [int]$x, [int]$width) {
     $b               = New-Object System.Windows.Forms.Label
     $b.Text          = $text
-    $b.Location      = New-Object System.Drawing.Point($x, 410)
+    $b.Location      = New-Object System.Drawing.Point($x, 408)
     $b.Size          = New-Object System.Drawing.Size($width, 20)
     $b.ForeColor     = $muted
-    $b.Font          = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]8.5), ([System.Drawing.FontStyle]::Underline)
+    $b.Font          = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9), ([System.Drawing.FontStyle]::Underline)
     $b.TextAlign     = $centre
     $b.Cursor        = [System.Windows.Forms.Cursors]::Hand
     $b.Visible       = $false
@@ -376,9 +414,9 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   $hint             = New-Object System.Windows.Forms.Label
   $hint.Text        = ""
   $hint.ForeColor   = $warn
-  $hint.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]8)
+  $hint.Font        = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
   $hint.TextAlign   = $centre
-  $hint.Location    = New-Object System.Drawing.Point(40, 362)
+  $hint.Location    = New-Object System.Drawing.Point(40, 360)
   $hint.Size        = New-Object System.Drawing.Size(440, 18)
 
   # The steps' panel: a fixed box under the bar, MAX_ROWS rows tall, so a
@@ -397,7 +435,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   for ($i = 0; $i -lt $MAX_ROWS; $i++) {
     $mark            = New-Object System.Windows.Forms.Label
     $mark.Font       = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]10)
-    $mark.ForeColor  = $dim
+    $mark.ForeColor  = $muted
     $mark.BackColor  = $panel
     $mark.Location   = New-Object System.Drawing.Point(12, ($ROW_TOP + $i * $ROW_STEP))
     $mark.Size       = New-Object System.Drawing.Size(18, 20)
@@ -405,7 +443,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
     $name            = New-Object System.Windows.Forms.Label
     $name.Font       = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]10)
-    $name.ForeColor  = $dim
+    $name.ForeColor  = $muted
     $name.BackColor  = $panel
     $name.Location   = New-Object System.Drawing.Point(32, ($ROW_TOP + $i * $ROW_STEP))
     $name.Size       = New-Object System.Drawing.Size(130, 20)
@@ -413,7 +451,7 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
     $detail           = New-Object System.Windows.Forms.Label
     $detail.Font      = New-Object System.Drawing.Font -ArgumentList "Segoe UI", ([float]9)
-    $detail.ForeColor = $dim
+    $detail.ForeColor = $muted
     $detail.BackColor = $panel
     $detail.AutoEllipsis = $true
     $detail.Location  = New-Object System.Drawing.Point(166, ($ROW_TOP + 2 + $i * $ROW_STEP))
@@ -570,16 +608,17 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
       if ($s.State -eq "done") {
         Set-Label $rowMark[$i] ([string][char]0x2713) $good
         Set-Label $rowName[$i] $s.Title $muted
-        Set-Label $rowDetail[$i] $s.Detail $dim
+        Set-Label $rowDetail[$i] $s.Detail $muted
       } elseif ($s.State -eq "failed") {
         Set-Label $rowMark[$i] ([string][char]0x00D7) $bad
         Set-Label $rowName[$i] $s.Title $bad
-        Set-Label $rowDetail[$i] $s.Detail $bad
+        Set-Label $rowDetail[$i] "Stopped" $bad
       } else {
         $secs = [int]((Get-Date) - $st.activeSince).TotalSeconds
         Set-Label $rowMark[$i] ([string][char]0x25CF) $accent
         Set-Label $rowName[$i] $s.Title $ink
-        Set-Label $rowDetail[$i] "$($s.Detail)  $($secs)s" $muted
+        # Only the time: the line over the bar already says what it is doing.
+        Set-Label $rowDetail[$i] "$($secs)s" $muted
       }
     }
     $form.ResumeLayout($true)
@@ -721,7 +760,12 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   function Show-ErrorCard($step) {
     $st.failed = $true
     $barTrack.Visible = $false
-    $count.Text = "Stopped at step $($step.Step) of $($step.Total)"
+    # Short enough for its label ("Stopped at step 4 of 6" was cut), and the
+    # reason takes the bar's room: it can be longer than one line.
+    $count.Text = "Step $($step.Step) of $($step.Total)"
+    $count.TextAlign = [System.Drawing.ContentAlignment]::TopRight
+    $status.TextAlign = [System.Drawing.ContentAlignment]::TopLeft
+    $status.Size = New-Object System.Drawing.Size(330, 38)
     $status.ForeColor = $bad
     $status.Text = "$($step.Title) failed: $($step.Detail)"
     if ($LogPath) {

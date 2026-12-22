@@ -98,8 +98,8 @@ GAPS_TOPICS.extend([
         "keywords": ("two computers", "another computer", "second computer", "sync", "syncing", "laptop and desktop",
                      "move to a new computer", "new computer", "other computer", "use it on two"),
         "body": (
-            "One notebook lives on one computer, in its data folder (Settings, Import "
-            "& export shows where). To move to a new computer, save a full backup and "
+            "One notebook lives on one computer, in its data folder (Settings, "
+            "About shows where). To move to a new computer, save a full backup and "
             "restore it there, or copy the data folder while the app is closed. To use "
             "one notebook from a second computer, open it over your network: Settings, "
             "Account & security, Other devices. To keep two notebooks level, Sync "
@@ -143,7 +143,7 @@ GAPS_TOPICS.extend([
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
             "set in Settings, General, Bin and chat history (or Empty the bin at once). Everything "
-            "else is in the data folder (Settings, Import & export shows where). To "
+            "else is in the data folder (Settings, About shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
             "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
             "and settings. There is no account to delete: it all lives on this computer. Uninstalling "

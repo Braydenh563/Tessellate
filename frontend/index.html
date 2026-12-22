@@ -76,13 +76,11 @@
        <link> order above and this has to be correct before first paint,
        same reasoning as that file's own :root block. -->
   <div id="boot-splash" class="boot-splash" aria-hidden="true">
-    <div class="boot-splash-mark">
-      <img src="/favicon.svg" alt="" width="40" height="40">
-      <span>Tessellate</span>
-    </div>
-    <span class="typing-dots boot-splash-dots" role="status" aria-label="Opening Tessellate">
-      <span></span><span></span><span></span>
-    </span>
+    <!-- The picture the launcher's splash and the desktop loading window
+         leave, in the same places (tests/test_opening.py). -->
+    <img class="boot-splash-mark" src="/favicon.svg" alt="" width="64" height="64">
+    <span class="boot-splash-name">Tessellate</span>
+    <span>Your notes, pieced together</span>
     <!-- Fills toward ~90% on its own (CSS, boot-splash-progress-fill's
          animation) so it always reads as moving rather than stalled, then
          JS (hideBootSplash) snaps it to 100% the instant /auth/status
@@ -338,7 +336,7 @@
            would be furniture. Two lines since L-ui-modernisation-4 (it was 58
            words, five lines at 1440): the rule and what the password locks;
            what a reset costs is on the Forgot your password card. -->
-      <p id="lock-setup-note" class="muted lock-setup-note hidden">Use at least 8 characters. Forget it without a recovery key and Private notes are lost.</p>
+      <p id="lock-setup-note" class="muted lock-setup-note hidden">Use at least 8 characters. Forgotten without a recovery key (offered next), it locks any Private notes for good.</p>
       <p id="lock-weak" class="notice notice-warn hidden" role="status"></p>
       <!-- Between the field and the button (2026-12-22): under the button it was read last, below the thing it stops. -->
       <p id="lock-error" class="status error" role="alert"></p>
@@ -398,7 +396,7 @@
          /auth/reset`, core/password_reset.py). Both answer only this
          computer; another device is told so before anything is typed
          (`reset_here` from /auth/status). Wired in account-recovery.js. -->
-    <div id="lock-forgot-card" class="card lock-forgot-card hidden" role="region" aria-labelledby="lock-forgot-title">
+    <div id="lock-forgot-card" class="card lock-forgot-card hidden" role="dialog" aria-modal="true" aria-labelledby="lock-forgot-title">
       <!-- Built when the card first opens (`surfaceBuild("lockForgot")` in openForgotPassword, account-recovery.js). -->
       <script type="text/x-surface" data-surface="lockForgot">
       <div class="dialog-head">
@@ -437,11 +435,11 @@
         <span>Reset your password on the computer this notebook lives on. Another device can't do it.</span>
       </p>
       <div id="lock-forgot-paths">
-        <div class="seg seg-fill lock-forgot-seg" role="group" aria-label="How to reset">
-          <button type="button" id="lock-forgot-have" class="active" aria-pressed="true">I have my recovery key</button>
-          <button type="button" id="lock-forgot-lost" aria-pressed="false">I don't have it</button>
+        <div class="tabs-line popup-kinds lock-forgot-kinds" id="lock-forgot-kinds" role="tablist" aria-label="How to reset">
+          <button type="button" id="lock-forgot-have" role="tab" aria-selected="true" aria-controls="lock-forgot-key-pane">I have my recovery key</button>
+          <button type="button" id="lock-forgot-lost" role="tab" aria-selected="false" aria-controls="lock-forgot-reset-pane" tabindex="-1">I don't have it</button>
         </div>
-        <div id="lock-forgot-key-pane" class="lock-forgot-pane">
+        <div id="lock-forgot-key-pane" class="lock-forgot-pane" role="tabpanel" aria-labelledby="lock-forgot-have">
           <p class="muted">Set a new password with the key you saved. Private notes are kept.</p>
           <label class="stacked-label" for="lock-recovery-key">Recovery key</label>
           <input id="lock-recovery-key" type="text" autocomplete="off" spellcheck="false"
@@ -454,7 +452,7 @@
             placeholder="Type it again">
           <button id="lock-recovery-submit" type="button" class="lock-forgot-action">Set new password</button>
         </div>
-        <div id="lock-forgot-reset-pane" class="lock-forgot-pane hidden">
+        <div id="lock-forgot-reset-pane" class="lock-forgot-pane hidden" role="tabpanel" aria-labelledby="lock-forgot-lost">
           <p class="muted">
             A reset keeps notes, documents, boards and settings. Private notes are
             lost for good, because only your password or recovery key opens them;
@@ -490,7 +488,7 @@
        put in `#recovery-key-value` while this is open and taken out when it
        closes: it is never stored, so this is the only place it ever is.
        Wired in account-recovery.js. -->
-  <dialog id="recovery-key-dialog" data-keep-open class="card space-dialog recovery-key-dialog" aria-labelledby="recovery-key-title">
+  <dialog id="recovery-key-dialog" data-keep-open data-panel-fixed class="card space-dialog recovery-key-dialog" aria-labelledby="recovery-key-title">
     <!-- Built when the key is first shown or offered (`surfaceBuild("recoveryKey")` in wireRecoveryDialog, account-recovery.js). -->
     <script type="text/x-surface" data-surface="recoveryKey">
     <div class="dialog-head">

@@ -3236,19 +3236,63 @@ summary.small.icon-button {
    The highest layer in the app on purpose (lock + 1): it only exists for
    the few hundred ms before initAuth() resolves, before any dialog, menu or
    toast could plausibly be open. */
+/* The opening's ground and words (src/tessellate/core/opening.py): one hue at
+   a fixed lightness, so the launcher's splash, the desktop loading window,
+   this splash and the lock screen are one colour whatever the accent. The
+   numbers are `RECIPE` there and tests/test_opening.py holds the two equal.
+   `--opening-hue` is the accent; the default look, which is grey, wears the
+   mark's own indigo (05-sidebars-themes.css). The page's own tokens are set
+   again here rather than new ones added, so what stands on the ground reads
+   it without knowing; a browser without relative colours keeps the page's. */
+@layer tokens {
+  :root {
+    --opening-hue: var(--accent);
+  }
+}
+.boot-splash,
+#lock-overlay:not([data-mode="prompt"]) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: var(--page);
+  color: var(--ink);
+}
+@supports (color: light-dark(oklch(from red 0.5 min(c, 0.1) h), red)) {
+  .boot-splash,
+  #lock-overlay:not([data-mode="prompt"]) {
+    --page: light-dark(oklch(from var(--opening-hue) 0.935 min(c, 0.032) h), oklch(from var(--opening-hue) 0.285 min(c, 0.08) h));
+    --ink: light-dark(oklch(from var(--opening-hue) 0.25 min(c, 0.03) h), oklch(from var(--opening-hue) 0.965 min(c, 0.01) h));
+    --muted: light-dark(oklch(from var(--opening-hue) 0.44 min(c, 0.045) h), oklch(from var(--opening-hue) 0.82 min(c, 0.035) h));
+    --card: light-dark(oklch(from var(--opening-hue) 0.965 min(c, 0.018) h), oklch(from var(--opening-hue) 0.325 min(c, 0.075) h));
+    --input-bg: color-mix(in oklab, var(--page), light-dark(white, black) 40%);
+  }
+  .boot-splash {
+    --surface-3: light-dark(oklch(from var(--opening-hue) 0.84 min(c, 0.045) h), oklch(from var(--opening-hue) 0.4 min(c, 0.07) h));
+    --accent: light-dark(oklch(from var(--opening-hue) 0.5 min(c, 0.17) h), oklch(from var(--opening-hue) 0.76 min(c, 0.13) h));
+  }
+  :root[data-contrast="on"] .boot-splash,
+  :root[data-contrast="on"] #lock-overlay:not([data-mode="prompt"]) {
+    --muted: var(--ink);
+  }
+}
+/* The mark's top edge stands 196px over the middle of the window, where the
+   splash and the loading window draw it; the space above gives way first when
+   what follows is tall. The lock screen keeps the same line. */
+.boot-splash::before,
+#lock-overlay:not([data-mode="prompt"])::before {
+  content: "";
+  flex: 0 1 calc(50% - 196px);
+  min-height: var(--space-4);
+}
 .boot-splash {
   position: fixed;
   inset: 0;
   z-index: calc(var(--layer-lock) + 1);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  background:
-    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
-    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
-    var(--page);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  text-align: center;
   /* Opacity, not display:none, so the fade in hideBootSplash() (app.js) has
      something to transition: the element is removed from the DOM entirely
      once that transition ends, so nothing sits behind it accepting clicks
@@ -3262,28 +3306,32 @@ summary.small.icon-button {
   opacity: 0;
   pointer-events: none;
 }
-/* Desktop hand-off (theme-boot.js): no second splash. boot-guard.js drops the flag on a failure. */
-[data-boot] .boot-splash > * {
+.boot-splash-mark {
+  flex: none;
+  width: 64px;
+  height: 70px; /* 64 and the 6 under it, in one: a gap here would follow the density */
+  object-fit: contain;
+  object-position: top;
+}
+.boot-splash-name {
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: 34px;
+}
+/* The tagline's line, and the line over the bar the page has nothing to say on. */
+.boot-splash-name + span {
+  height: 62px;
+}
+/* Desktop hand-off (theme-boot.js): the loading window has just filled this
+   same bar in this same place, so it stays full and says nothing new.
+   boot-guard.js drops the flag on a failure. */
+[data-boot] .boot-splash-tip {
   visibility: hidden;
 }
-.boot-splash-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-h3);
-  font-weight: 600;
-  color: var(--ink);
-}
-.boot-splash-mark img {
-  width: 40px;
-  height: 40px;
-}
-/* Reuses .typing-dots (01-forms-settings.css) rather than a second spinner
-   component: same visual language the chat/dashboard "thinking" states
-   already use, so the very first thing a user sees matches the last. */
-.boot-splash-dots span {
-  background: var(--muted);
+[data-boot] .boot-splash-progress-fill {
+  animation: none;
+  transform: none;
 }
 /* Reported: the splash "doesn't actually progress", it never had a real
    progress bar, only the dots above. `/auth/status` is one round trip, so
@@ -3293,28 +3341,15 @@ summary.small.icon-button {
    the real request actually resolves, so it never finishes before the
    work it represents does, on a fast connection or a slow one. */
 .boot-splash-progress {
-  width: 11rem;
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
+  flex: none;
+  width: min(440px, 100vw - 48px);
+  height: 4px;
   background: var(--surface-3);
   overflow: hidden;
 }
-/* Full width, scaled down, rather than a growing width (INBOX 308, the
-   owner: animations should be "done the cheapest they can be"). A width
-   animation lays out on every frame of the 2.4s crawl; measured on this
-   bar with scratchpad/ui-sweeps/animcost.js, 121 layouts against a control
-   floor of 3. `transform` is composited, so the same crawl costs none.
-   Two things the conversion has to get right, both of them here:
-   - The rounded ends belong to the track above, not to this element: a
-     scaled box scales its own border-radius into an ellipse. The track is
-     `overflow: hidden` with the pill radius, so it clips this fill's left
-     end round for free. What that costs is the 2.4px rounding the leading
-     edge used to carry (999px clamped to half of a 0.3rem bar); a squared
-     leading edge inside a rounded track is what a progress bar normally
-     looks like, and it is the right side of the trade against a radius
-     that visibly distorts as the bar moves.
-   - The track keeps the geometry: 11rem wide and 0.3rem tall, painted, so
-     scaling this fill cannot change the size of the thing on screen. */
+/* Full width, scaled down, rather than a growing width (INBOX 308): a width
+   animation lays out on every frame of the crawl (121 layouts against a floor
+   of 3, scratchpad/ui-sweeps/animcost.js); `transform` is composited. */
 .boot-splash-progress-fill {
   height: 100%;
   background: var(--accent);
@@ -3332,9 +3367,6 @@ summary.small.icon-button {
   animation: none;
   transform: scaleX(1);
 }
-:where(:root[data-motion="reduced"]) .boot-splash-dots span {
-  animation: none;
-}
 :where(:root[data-motion="reduced"]) .boot-splash {
   transition: none;
 }
@@ -3349,20 +3381,20 @@ summary.small.icon-button {
 .boot-splash-tip {
   max-width: 24rem;
   margin: var(--space-5) var(--space-6) 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  text-align: center;
 }
 /* The splash's own failure line. Only ever created by the watchdog in
    index.html: a boot that works removes the splash before this can exist. */
+.boot-splash[data-failed] .boot-splash-progress,
+.boot-splash[data-failed] .boot-splash-tip {
+  display: none;
+}
+
 .boot-splash-error {
   max-width: 28rem;
   margin: var(--space-6) var(--space-6) 0;
-  color: var(--warn);
+  color: var(--ink);
   font-size: var(--text-md);
   line-height: 1.5;
-  text-align: center;
 }
 /* The way out. Styled by hand rather than with the app's own button classes:
    this may be on screen because a stylesheet or a script never arrived, so it
@@ -3370,17 +3402,17 @@ summary.small.icon-button {
 .boot-splash-reload {
   margin-top: var(--space-4);
   padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--border);
+  border: 1px solid var(--muted);
   border-radius: var(--radius-md);
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: none;
+  color: var(--ink);
   font: inherit;
   font-size: var(--text-md);
   cursor: pointer;
 }
 .boot-splash-reload:hover,
 .boot-splash-reload:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--ink);
 }
 /* --- one ⋯ button, everywhere (INBOX 722) ---------------------------------------
    This block used to give the Library's tiles, cards and lines an opaque chip

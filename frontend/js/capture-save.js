@@ -237,7 +237,7 @@ function filingOutcomeText(status) {
   }
   if (status.filed_by === "none") {
     return aiIsOff()
-      ? `Saved in “${status.category}”: no AI model is running to file it.`
+      ? `Saved in “${status.category}”: no filed notes read like it yet.`
       : `Saved in “${status.category}”: ${aiNameNow()} couldn't decide where it goes.`;
   }
   if (status.filed_by === "user") return `Filed by you under “${status.category}”.`;

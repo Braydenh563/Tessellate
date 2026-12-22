@@ -28,7 +28,7 @@ from tessellate.api.settings_apply import (  # the write path lives there
     _wake_autonomous,
     register_validator,
 )
-from tessellate.core import deps, desktop_entry
+from tessellate.core import deps, desktop_entry, opening
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -1191,6 +1191,7 @@ def update_preferences(
     session.commit()
     _wake_autonomous(config, changed_keys)
     _apply_hotkey(config, changed_keys)
+    opening.remember(config.data_dir, config.get_preference("ui_state", {}))  # written only when it differs
     return get_preferences()
 
 

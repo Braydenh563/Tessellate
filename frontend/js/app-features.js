@@ -248,7 +248,7 @@ function featureCatalog() {
       { name: "Keyboard shortcuts", desc: "The full list, over any screen; change any of them in Settings.", reveal: "shortcuts", chord: "help" },
       { name: "Help", desc: "How the parts of the app fit together, in the app itself.", reveal: "settings:help" },
       { name: "Updates", desc: "Which version you are on, and whether a newer one is out.", reveal: "set-updates" },
-      { name: "Welcome tour", desc: "Replay the introduction to Tessellate.", reveal: "onboarding" },
+      { name: "Welcome card", desc: "Show the first start's card again.", reveal: "onboarding" },
     ]},
     //: Each row declares where it goes (`tab`, `reveal` or `act`) and
     //: `catalogueRun` (below) makes the `run` the dialog calls, so every row

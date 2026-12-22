@@ -1146,9 +1146,8 @@
   //: **A wait shows as a wait** (L-general-14). A walk that has to load a tab
   //: (Next: Graph at 1440, measured 2.8 s) left the last step's card, title
   //: and ring up over a page whose control had already gone: the toursteps
-  //: sweep read "Your conversations" over a 0x0 list. Past a beat, so a
-  //: same-tab step never flickers, the ring clears and Next carries the
-  //: spinner recipe (DESIGN.md, "Something is working on it").
+  //: sweep read "Your conversations" over a 0x0 list. Past a beat, so a same-tab step never flickers, the ring
+  //: clears and Next carries the spinner recipe (DESIGN.md, "Something is working on it").
   const TOUR_BUSY_BEAT_MS = 200;
   function tourBusy(run, on) {
     const card = document.getElementById("tour-card");
@@ -1164,6 +1163,7 @@
       if (tourRun !== run || card?.getAttribute("aria-busy") !== "true") return;
       run.el = null;
       tourClearSpotlight();
+      if (document.activeElement === next) card.focus({ preventScroll: true }); // a disabled button cannot hold it
       setBusy(next, true, "Opening…");
     }, TOUR_BUSY_BEAT_MS);
   }
