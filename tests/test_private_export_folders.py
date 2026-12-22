@@ -140,3 +140,24 @@ def test_the_board_and_the_settings_button_go_through_the_dialog():
     run = board[board.index("async function wbExportBoardFolder(") :][:2500]
     assert "askPrivateExport(" in run and 'form.append("leave_private"' in run
     assert 'downloadExport("folder")' in frontend_text("settings-controls.js")
+
+
+# --- a locked vault (item 5) --------------------------------------------------
+
+
+@needs_node
+def test_including_private_notes_unlocks_first():
+    said = run_dialog('downloadExport("json")', answer={"ok": True, "checked": False})
+    assert said["unlocks"] == 1 and said["downloads"]
+
+
+@needs_node
+def test_a_dismissed_unlock_writes_nothing():
+    said = run_dialog('downloadExport("json")', answer={"ok": True, "checked": False}, unlock=False)
+    assert said["unlocks"] == 1 and not said["downloads"]
+
+
+@needs_node
+def test_leaving_them_out_needs_no_unlock():
+    said = run_dialog('downloadExport("json")', answer={"ok": True, "checked": True}, unlock=False)
+    assert said["unlocks"] == 0 and said["downloads"]

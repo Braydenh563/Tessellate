@@ -514,7 +514,10 @@ async function askPrivateExport(ids = []) {
     danger: false,
     checkbox: { label: "Leave private notes out" },
   });
-  return answer?.ok ? { leave: Boolean(answer.checked) } : null;
+  if (!answer?.ok) return null;
+  //: Locked, the file would hold the placeholder instead of the text.
+  if (!answer.checked && !(await ensureVaultOpen())) return null;
+  return { leave: Boolean(answer.checked) };
 }
 
 //: Downloads need the auth header, so not a plain `<a href>`.
