@@ -26,6 +26,7 @@ import logging
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from tessellate.entry import provenance
 from tessellate.ai import adapt_capture
 from tessellate.core import crypto, jobs, vault
 from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
@@ -71,6 +72,25 @@ def forget_unshared(session: Session, tags: list[str]) -> None:
         adapt_capture.forget_tags(deps.get_config().data_dir, wanted - ordinary(session, wanted))
     except Exception:  # noqa: BLE001 - a learned default never stops a note being sealed
         _log.warning("The learned tags could not be cleared", exc_info=True)
+
+
+def hide_sealed_paths(session: Session) -> int:
+    """Private notes sealed by an earlier version still name their file; no key
+    is needed to drop the name. Returns how many changed."""
+    rows = session.scalars(
+        select(Entry).where(
+            Entry.is_private.is_(True), Entry.source_path != "", Entry.source_path.not_like("%#sealed-%")
+        )
+    ).all()
+    changed = 0
+    for entry in rows:
+        hidden = provenance.hidden_path(entry.source_path)
+        if hidden != entry.source_path:
+            entry.source_path = hidden
+            changed += 1
+    if changed:
+        session.commit()
+    return changed
 
 
 def seal(session: Session, entry: Entry, key: bytes) -> None:

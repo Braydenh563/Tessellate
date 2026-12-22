@@ -12,6 +12,7 @@ A note typed by hand has none of them and gets no kind.
 
 from __future__ import annotations
 
+import hashlib
 from urllib.parse import urlparse
 
 from sqlalchemy import select
@@ -67,6 +68,23 @@ def origin_label(session: Session, document_id: int | None) -> str:
     return f"Extracted from {title}" if title else "Extracted from a document"
 
 
+#: Marks a `source_path` that no longer says what the file was called.
+SEALED_PATH = "#sealed-"
+
+
+def hidden_path(path: str | None) -> str:
+    """What a private note remembers instead of its file's name, which is often
+    its first words: the app (kept for "Imported from") and a digest of the whole
+    name, so importing the same file again still finds it. An MCP marker names a
+    client, not the note, and stays."""
+    path = path or ""
+    app, sep, _ = path.partition(":")
+    if not path or app == "mcp" or SEALED_PATH in path:
+        return path
+    digest = hashlib.sha256(path.encode("utf-8")).hexdigest()[:32]
+    return f"{app + ':' if sep and app in APP_LABELS else ''}{SEALED_PATH}{digest}"
+
+
 def source_kind(
     source_url: str | None, source_path: str | None, transcribed: bool = False, origin: str = ""
 ) -> tuple[str, str]:
@@ -83,6 +101,8 @@ def source_kind(
         app, _, key = path.partition(":")
         if key and app in APP_LABELS:
             return "file", f"Imported from {APP_LABELS[app]}"
+        if path.startswith(SEALED_PATH):
+            return "file", "Imported from a file"
         name = path.rsplit("/", 1)[-1]
         suffix = name.rsplit(".", 1)[-1].lower() if "." in name else ""
         if name == "document":

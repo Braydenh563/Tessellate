@@ -15,6 +15,7 @@ import re
 from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
 
+from tessellate.entry import provenance
 from tessellate.core.database import (
     Attachment,
     ChunkVector,
@@ -501,6 +502,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         _encrypt_history(session, entry, key)
         _seal_link_reasons(session, entry, key)
         private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
+        entry.source_path = provenance.hidden_path(entry.source_path)  # a file name is often its words
         if entry.is_board:  # L-whiteboard-163: and a board's objects, sketches and log
             private_board.seal_board_items(session, entry, key)
         private_board.seal_card_threads(session, entry, key, seal=True)  # L-whiteboard-204

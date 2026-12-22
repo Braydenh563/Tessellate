@@ -28,7 +28,7 @@ from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
-from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
+from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, provenance
 from tessellate.repo import relation_types
 from tessellate.api.export_rows import export_rows
 from tessellate.api.routes_settings_audit import _csv_safe
@@ -220,7 +220,8 @@ def write_markdown_notes(
             readable = readable[end:].lstrip("\n")
         front.append("---")
         body = "\n".join(front) + f"\n\n{readable}\n"
-        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
+        name = "private" if entry.is_private else paths.slug(readable, 30)  # a name shows with the vault locked
+        archive.writestr(f"{prefix}{folder}/{entry.id}-{name}.md", body)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()
@@ -530,7 +531,7 @@ def _note_from_vault_file(session: Session, meta: dict, body: str, relative: str
     entry = frontmatter_keys.create_from_file(session, meta, body.strip())
     #: Relative to the vault root, never absolute, see `Entry.source_path`. `as_posix` so a vault imported on
     #: Windows and one imported on Linux group identically.
-    entry.source_path = relative
+    entry.source_path = provenance.hidden_path(relative) if entry.is_private else relative
     if meta.get("category"):
         entry.user_filed = True
     _keep_exported_state(session, entry, meta)
@@ -575,6 +576,7 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
         made = []
         known = _already_imported(session)
         for f in _until_stopped(p.rglob("*.md")):
+            named = f.name
             if not _inside(p, f):
                 n["skipped"] += 1
                 continue
@@ -585,17 +587,18 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                     n["oversize"] += got == "oversize"
                     continue
                 meta, body, relative = got
+                named = "a private note" if meta.get("private") else f.name  # its name is its words
                 #: **Running it again is safe** (SEC-10, audit 2026-10-05): a file whose path in the vault and
                 #: whose text are already a note is passed over, so "import again" finishes an import that was
                 #: cut off instead of doubling what got in. A note made private since is matched on its path
                 #: alone: its text is encrypted, and a second, readable copy is the one thing an import must
                 #: never make of it.
-                seen = known.get(relative)
+                seen = known.get(relative) or known.get(provenance.hidden_path(relative))
                 if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
                     n["already"] += 1
                     continue
                 if frontmatter_keys.locked_out(meta):
-                    logging.getLogger("tessellate.import").warning("skipped %s: %s", f.name, frontmatter_keys.LOCKED_PRIVATE)
+                    logging.getLogger("tessellate.import").warning("skipped %s", frontmatter_keys.LOCKED_PRIVATE)
                     n["skipped"] += 1
                     continue
                 made.append(_note_from_vault_file(session, meta, body, relative))
@@ -607,7 +610,7 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                 # Counted on the activity line below, and now said: which
                 # file, and why. A skip used to be a number with no reason.
                 logging.getLogger("tessellate.import").warning(
-                    "skipped %s while importing a folder", f.name, exc_info=True
+                    "skipped %s while importing a folder", named, exc_info=True
                 )
                 n["skipped"] += 1
                 #: A failed flush leaves the session refusing every later
@@ -699,7 +702,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         #: picker, and the bare name otherwise; both are relative, which is
         #: the only kind stored.
         relative = import_path(name, "imported.md")
-        seen = known.get(relative)
+        seen = known.get(relative) or known.get(provenance.hidden_path(relative))
         if (seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen)) or frontmatter_keys.is_own_note(session, meta.get("created"), body.strip()):  # or your own export again (L-general-660)
             already += 1
             continue
@@ -707,7 +710,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
             skipped.append(f"{name}: {frontmatter_keys.LOCKED_PRIVATE}")
             continue
         entry = frontmatter_keys.create_from_file(session, meta, body.strip())
-        entry.source_path = relative
+        entry.source_path = provenance.hidden_path(relative) if entry.is_private else relative
         if meta.get("category"):
             entry.user_filed = True  # the file said where it belongs
             session.commit()
