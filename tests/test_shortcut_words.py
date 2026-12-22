@@ -264,3 +264,15 @@ def test_the_painter_leaves_other_data_keys_alone():
     paint = (JS / "settings-wiring.js").read_text(encoding="utf-8").split("function paintKeys(")[1].split("\n}\n")[0]
     assert 'querySelectorAll("[data-keys]")' not in paint
     assert 'querySelectorAll("kbd[data-keys], .setting-keys")' in paint
+
+
+def test_every_key_slot_is_one_the_page_fills():
+    """Source text: a `<span data-keys>` renders empty with no error (the Dashboard's search box lost its shortcut so, 2026-12-22)."""
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    unfilled = [
+        f"{page.name}: {tag[:120]}"
+        for page in pages
+        for tag, action in re.findall(r'(<\w+[^>]*\sdata-keys="([^"]*)"[^>]*>)', page.read_text(encoding="utf-8"))
+        if action in _table() and not tag.startswith("<kbd") and "setting-keys" not in tag
+    ]
+    assert not unfilled, "paintKeys fills only `kbd[data-keys]` and `.setting-keys`:\n" + "\n".join(unfilled)
