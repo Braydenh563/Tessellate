@@ -38,13 +38,48 @@ def test_a_kept_guess_is_not_counted_again(client, app_state):
     assert _guess(client) == NONE
 
 
-def test_a_chip_left_at_save_is_taken_and_a_chosen_category_wins(client):
+def test_a_category_left_at_save_is_taken_a_tag_offer_never_is(client):
+    """The owner's "Dentist appointment Tuesday" was saved with #portugal #harbor #books: an offer is not a default."""
     #: A chip names what the notebook has: a name nothing has is dropped now, not made (test_adapt_learns_right).
     _save(client, content="The one they were guessed from", category="Work", tags=["standup"])
-    taken = _save(client, guessed=["category:Work", "tag:standup"]).json()
-    assert taken["category"] == "Work" and "standup" in taken["tags"]
+    taken = _save(client, content="Dentist appointment Tuesday", guessed=["category:Work", "tag:standup"]).json()
+    assert taken["category"] == "Work" and taken["tags"] == []
     own = _save(client, content="Another one", category="Home", guessed=["category:Work"]).json()
     assert own["category"] == "Home"
+
+
+def test_a_tag_is_offered_only_when_most_recent_notes_carry_it(client):
+    for _ in range(3):
+        _save(client, category="Work", tags=["portugal"])
+    assert _guess(client)["tags"] == ["portugal"]
+    for _ in range(3):
+        _save(client, category="Work", tags=["harbor"])
+    for _ in range(2):
+        _save(client, category="Work")
+    assert _guess(client)["tags"] == [], "3 of 8 notes is no habit, however often it was used"
+
+
+def test_untagged_notes_the_app_filed_count_against_a_tag(client):
+    """They recorded nothing, so a tag on the only two tagged notes stayed "most recent notes" for good."""
+    for _ in range(2):
+        _save(client, category="Work", tags=["work"])
+    for i in range(4):
+        _save(client, content=f"Plain note {i}")
+    assert _guess(client)["tags"] == []
+
+
+def test_a_note_moved_by_hand_is_not_a_new_note_to_the_tag_habit(client):
+    ids = [_save(client, tags=["work"]).json()["id"] for _ in range(2)]
+    for i in ids * 2:
+        for category in ("Home", "Work"):
+            assert client.put(f"/entries/{i}", json={"category": category}).status_code == 200
+    assert _guess(client)["tags"] == ["work"]
+
+
+def test_two_tags_that_both_go_on_most_notes_are_both_offered(client):
+    for _ in range(3):
+        _save(client, tags=["work", "standup"])
+    assert sorted(_guess(client)["tags"]) == ["standup", "work"]
 
 
 def test_private_notes_and_the_switch_teach_nothing(client):

@@ -160,6 +160,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Local model engine: the llama-server health check connects straight to 127.0.0.1, never through a proxy set on the computer and never after a redirect.
 - Goals and lists: the add line's hover and focus words use the readable accent colour.
 - Chat folders: a folder being renamed drops its own focus ring only while the name field has one.
+- Capture: a guessed tag is now an offer (a plus chip under Save) added only when pressed, and offered only when most recent notes carry it; Save no longer writes your most used tags on every new note.
 - Capture: a press on Save is no longer lost when the Guessed chips arrive: they sit under Save, come as soon as the form is empty, and the press holds its button.
 - Capture: a private note shows and takes no Guessed chips, and the server refuses them on one; they are back when the lock is off.
 - Capture: a guessed category or tag you deleted is not made again by Save.
