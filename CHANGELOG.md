@@ -37,6 +37,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: two reminders in one sentence, each with its own time, make two; one was dropped.
 - Chat: an existing reminder answers to its name ("when is my dentist reminder", "push the rent reminder back a day", "change the rent reminder to 10am" keeps its day), and its time is said on your own clock, not UTC.
 - Search and Chat: "last october", "next march" and "since last december" are month windows; they were read as no dates at all.
+- Notifications: "Show them", "Mark as read" and "Remove" are full-size targets on touch (44px both ways, side by side), with the words where they were.
+- Promises: Undo on "Marked it done" (or "Set it aside") puts the focus back on the restored row's box; it fell to the page.
+- Tasks: the add line no longer offers "Add a priority" or "Add a repeat" chips (the picker sets the priority and a task keeps no repeat), and on a narrow card its field takes the whole line, with the priority below.
+- Tasks: a project whose note opens on a checkbox is named by the words ("Buy milk"), not "- [ ] Buy milk"; every other place that names such a note drops the box too.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
@@ -147,6 +151,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
++- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Boards: a picture of a board (PNG, SVG, PDF) writes sticky and text box words in the board's typeface, broken into the lines the screen shows.
 - Boards: a presented board draws no outline round an empty or selected text box.
@@ -367,6 +372,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Companions: the split settle pick is named apart from the views' settle, and four stale companion source tests pass again (L-general-2783).
 - Lists: a row just added (a property, a contact detail, a goal or task line, a grid row) is brought into view with a row of room, by one helper (L-ui-modernisation-2861).
 - Tasks: the quick-add row has a priority picker (a typed !high still sets it), and Atlas and MCP clients can rename, delete and set the priority of a task with `edit_tasks` (L-general-2781).
+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Documents: the Suggestions panel's resize grip keeps its own 8px hit area; its positioning was dropped, so it covered the whole editor, took every press and stayed stuck to the pointer. Suggestions rows stack (words, then their buttons) in a narrow panel, where the wide layout won before (owner, 2026-12-22).
 - Documents, read mode: the block bar stops above Back to top instead of sitting under it (owner, 2026-12-22).
 - Boards: a rotated card turns with the pointer; the turn was eased, so passing 0 degrees spun it a full circle (owner, 2026-12-22).

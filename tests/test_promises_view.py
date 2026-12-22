@@ -35,7 +35,7 @@ def test_a_sentence_is_text_and_opens_its_note_there():
 
 def test_every_word_on_a_promise_has_an_undo_that_puts_it_back():
     view = frontend_text("promises-view.js")
-    assert "offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()), () => send(next).then(() => load()))" in view
+    assert "offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()).then(back_to), () => send(next).then(() => load()))" in view
     #: A promise a note had settled needs only the word taken back; one a tick had settled is ticked again.
     assert 'return item.settled?.by === "note" ? "clear" : "done";' in view
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10595, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16919, test files 5061, tests 33556, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10595, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16918, test files 5062, tests 33562, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10595)
 
@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1426 |
+| `ensureModule` | frontend/js/app.js:1425 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1595 |
-| `lazyAssetStamp` | frontend/js/app.js:1383 |
-| `lazyScript` | frontend/js/app.js:1401 |
+| `installStandIns` | frontend/js/app.js:1594 |
+| `lazyAssetStamp` | frontend/js/app.js:1382 |
+| `lazyScript` | frontend/js/app.js:1400 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1458 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1457 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1364 |
+| `whenScriptsLoaded` | frontend/js/app.js:1363 |
 
 ### frontend/js/prefs.js (9)
 
@@ -115,15 +115,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:437 |
 | `emblemHead` | frontend/js/lazy-entries.js:445 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:474 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:633 |
-| `lazyFiles` | frontend/js/lazy-entries.js:652 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:635 |
+| `lazyFiles` | frontend/js/lazy-entries.js:654 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:507 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:468 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:495 |
 | `onDomReady` | frontend/js/lazy-entries.js:519 |
 | `plainHead` | frontend/js/lazy-entries.js:451 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:459 |
-| `screensaverArm` | frontend/js/lazy-entries.js:614 |
+| `screensaverArm` | frontend/js/lazy-entries.js:616 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:534 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:561 |
 
@@ -9177,28 +9177,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `backFrom` | frontend/js/promises-view.js:52 |
-| `chip` | frontend/js/promises-view.js:123 |
-| `chips` | frontend/js/promises-view.js:131 |
+| `chip` | frontend/js/promises-view.js:128 |
+| `chips` | frontend/js/promises-view.js:136 |
 | `dayWords` | frontend/js/promises-view.js:43 |
-| `draw` | frontend/js/promises-view.js:219 |
-| `drawPeople` | frontend/js/promises-view.js:213 |
+| `draw` | frontend/js/promises-view.js:224 |
+| `drawPeople` | frontend/js/promises-view.js:218 |
 | `glyph` | frontend/js/promises-view.js:37 |
-| `init` | frontend/js/promises-view.js:275 |
-| `load` | frontend/js/promises-view.js:251 |
-| `menuFor` | frontend/js/promises-view.js:102 |
-| `nothingAtAll` | frontend/js/promises-view.js:198 |
-| `page` | frontend/js/promises-view.js:247 |
+| `init` | frontend/js/promises-view.js:280 |
+| `load` | frontend/js/promises-view.js:256 |
+| `menuFor` | frontend/js/promises-view.js:107 |
+| `nothingAtAll` | frontend/js/promises-view.js:203 |
+| `page` | frontend/js/promises-view.js:252 |
 | `part` | frontend/js/promises-view.js:31 |
-| `quote` | frontend/js/promises-view.js:114 |
-| `remind` | frontend/js/promises-view.js:83 |
-| `reminderWords` | frontend/js/promises-view.js:78 |
-| `row` | frontend/js/promises-view.js:153 |
-| `rows` | frontend/js/promises-view.js:75 |
+| `quote` | frontend/js/promises-view.js:119 |
+| `remind` | frontend/js/promises-view.js:88 |
+| `reminderWords` | frontend/js/promises-view.js:83 |
+| `row` | frontend/js/promises-view.js:158 |
+| `rows` | frontend/js/promises-view.js:80 |
 | `say` | frontend/js/promises-view.js:58 |
-| `showMore` | frontend/js/promises-view.js:235 |
-| `showPerson` | frontend/js/promises-view.js:206 |
-| `side` | frontend/js/promises-view.js:178 |
-| `who` | frontend/js/promises-view.js:143 |
+| `showMore` | frontend/js/promises-view.js:240 |
+| `showPerson` | frontend/js/promises-view.js:211 |
+| `side` | frontend/js/promises-view.js:183 |
+| `who` | frontend/js/promises-view.js:148 |
 
 ### frontend/js/questions-view.js (10)
 
@@ -9282,7 +9282,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `qaEditOpen` | frontend/js/quickadd-edit.js:94 |
 | `qaEditRead` | frontend/js/quickadd-edit.js:23 |
 | `qaEditWords` | frontend/js/quickadd-edit.js:61 |
-| `qaFormAsks` | frontend/js/quickadd-edit.js:218 |
+| `qaFormAsks` | frontend/js/quickadd-edit.js:219 |
 
 ### frontend/js/quickadd.js (46)
 
@@ -10826,33 +10826,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `addLine` | frontend/js/tasks-view.js:419 |
 | `addUnder` | frontend/js/tasks-view.js:106 |
-| `arrange` | frontend/js/tasks-view.js:507 |
+| `arrange` | frontend/js/tasks-view.js:508 |
 | `change` | frontend/js/tasks-view.js:36 |
 | `createDue` | frontend/js/tasks-view.js:83 |
 | `dueChip` | frontend/js/tasks-view.js:271 |
 | `dueField` | frontend/js/tasks-view.js:156 |
-| `emptyState` | frontend/js/tasks-view.js:488 |
+| `emptyState` | frontend/js/tasks-view.js:489 |
 | `ensureNote` | frontend/js/tasks-view.js:64 |
 | `findTask` | frontend/js/tasks-view.js:288 |
-| `focusSpot` | frontend/js/tasks-view.js:500 |
+| `focusSpot` | frontend/js/tasks-view.js:501 |
 | `inView` | frontend/js/tasks-view.js:45 |
-| `initTasksView` | frontend/js/tasks-view.js:619 |
+| `initTasksView` | frontend/js/tasks-view.js:620 |
 | `isInbox` | frontend/js/tasks-view.js:61 |
-| `loadTasks` | frontend/js/tasks-view.js:540 |
-| `moveByKey` | frontend/js/tasks-view.js:586 |
+| `loadTasks` | frontend/js/tasks-view.js:541 |
+| `moveByKey` | frontend/js/tasks-view.js:587 |
 | `moveDue` | frontend/js/tasks-view.js:97 |
 | `moveTask` | frontend/js/tasks-view.js:283 |
 | `named` | frontend/js/tasks-view.js:125 |
-| `newProject` | frontend/js/tasks-view.js:566 |
+| `newProject` | frontend/js/tasks-view.js:567 |
 | `openDetails` | frontend/js/tasks-view.js:207 |
 | `part` | frontend/js/tasks-view.js:57 |
 | `prioritySelect` | frontend/js/tasks-view.js:119 |
-| `projectCard` | frontend/js/tasks-view.js:442 |
+| `projectCard` | frontend/js/tasks-view.js:443 |
 | `readTask` | frontend/js/tasks-view.js:386 |
-| `refocus` | frontend/js/tasks-view.js:515 |
+| `refocus` | frontend/js/tasks-view.js:516 |
 | `remind` | frontend/js/tasks-view.js:75 |
 | `removeTask` | frontend/js/tasks-view.js:127 |
-| `rowTask` | frontend/js/tasks-view.js:579 |
+| `rowTask` | frontend/js/tasks-view.js:580 |
 | `send` | frontend/js/tasks-view.js:22 |
 | `setDue` | frontend/js/tasks-view.js:89 |
 | `shown` | frontend/js/tasks-view.js:53 |
@@ -10861,7 +10861,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `subTaskFields` | frontend/js/tasks-view.js:170 |
 | `submitTask` | frontend/js/tasks-view.js:400 |
 | `taskGrip` | frontend/js/tasks-view.js:292 |
-| `taskKeys` | frontend/js/tasks-view.js:595 |
+| `taskKeys` | frontend/js/tasks-view.js:596 |
 | `taskMenu` | frontend/js/tasks-view.js:137 |
 | `taskRow` | frontend/js/tasks-view.js:344 |
 
@@ -17110,7 +17110,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1136 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15267 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:7988 |
-| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3408 |
+| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3416 |
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:15704 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:15518 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2845 |
@@ -17251,8 +17251,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Timeline: the table view (TIMELINE_PLAN.md Phase 2) | frontend/css/06-timeline-dialogs.css:546 |
 | Trace mode on the graph (§41) | frontend/css/07-whiteboard-misc.css:1411 |
 | Two floating buttons that sit over content: opaque, readable hover | frontend/css/04-chat-dock-appearance.css:2523 |
-| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3183 |
-| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2483 |
+| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3191 |
+| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2491 |
 | Wave B: threads, inline actions, templates | frontend/css/02-chat-graph.css:506 |
 | Wave E: graph view | frontend/css/02-chat-graph.css:1044 |
 | Wave F: command palette | frontend/css/02-chat-graph.css:1341 |
@@ -17439,7 +17439,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6548 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14297 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5039 |
-| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2246 |
+| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2254 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3390 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1794 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2033 |
@@ -17611,7 +17611,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:6810 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:288 |
 | the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:1069 |
-| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2844 |
+| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2852 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4471 |
 | the two radio-backed segmented bars | frontend/css/03-dashboard-widgets.css:3584 |
 | the two whiteboard controls that never joined the strip | frontend/css/07-whiteboard-misc.css:2766 |
@@ -17650,7 +17650,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/03-dashboard-widgets.css | 4993 |
 | frontend/css/04-chat-dock-appearance.css | 6359 |
 | frontend/css/05-sidebars-themes.css | 6081 |
-| frontend/css/06-timeline-dialogs.css | 3778 |
+| frontend/css/06-timeline-dialogs.css | 3786 |
 | frontend/css/07-whiteboard-misc.css | 16421 |
 | frontend/css/09-editor.css | 1655 |
 | frontend/css/10-responsive.css | 645 |
@@ -17690,7 +17690,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/first-run-lazy.css | 279 |
 | frontend/css/forced-colors-lazy.css | 54 |
 | frontend/css/glass-controls-lazy.css | 23 |
-| frontend/css/goals-lazy.css | 470 |
+| frontend/css/goals-lazy.css | 473 |
 | frontend/css/graph-lazy.css | 964 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
@@ -17775,7 +17775,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_runs` | src/tessellate/api/routes_activity_runs.py:51 |
 |  | GET | `list_servers` | src/tessellate/api/routes_mcp_servers.py:36 |
 |  | GET | `list_tags` | src/tessellate/api/routes_tags.py:41 |
-|  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:75 |
+|  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:69 |
 |  | GET | `list_types` | src/tessellate/api/routes_relations.py:43 |
 |  | GET | `overview` | src/tessellate/api/routes_adapt.py:61 |
 |  | GET | `read` | src/tessellate/api/routes_kept_words.py:65 |
@@ -18563,7 +18563,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}` | DELETE | `delete_entry` | src/tessellate/api/routes_entries.py:781 |
 | `/{entry_id}` | GET | `get_entry` | src/tessellate/api/routes_entries.py:584 |
 | `/{entry_id}` | PUT | `update_entry` | src/tessellate/api/routes_entries.py:744 |
-| `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:171 |
+| `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:165 |
 | `/{entry_id}/archive` | POST | `archive_entry` | src/tessellate/api/routes_entries.py:809 |
 | `/{entry_id}/backlinks` | GET | `entry_backlinks` | src/tessellate/api/routes_mentions.py:169 |
 | `/{entry_id}/bookmarks` | GET | `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:684 |
@@ -18572,7 +18572,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/claims` | GET | `claims_as_of` | src/tessellate/api/routes_entries_history.py:84 |
 | `/{entry_id}/connections` | GET | `entry_connections` | src/tessellate/api/routes_entries_links.py:43 |
 | `/{entry_id}/context` | POST | `add_context` | src/tessellate/api/routes_entries.py:345 |
-| `/{entry_id}/delete` | POST | `delete` | src/tessellate/api/routes_note_tasks.py:202 |
+| `/{entry_id}/delete` | POST | `delete` | src/tessellate/api/routes_note_tasks.py:196 |
 | `/{entry_id}/export.md` | GET | `export_entry` | src/tessellate/api/routes_entries.py:674 |
 | `/{entry_id}/filing` | GET | `filing_status` | src/tessellate/api/routes_entries.py:285 |
 | `/{entry_id}/filing` | POST | `decide_filing` | src/tessellate/api/routes_entries.py:275 |
@@ -18587,23 +18587,23 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/links/{link_id}/generate-reason` | POST | `generate_link_reason_endpoint` | src/tessellate/api/routes_entries_links.py:163 |
 | `/{entry_id}/links/{link_id}/reason` | PUT | `update_link_reason` | src/tessellate/api/routes_entries_links.py:144 |
 | `/{entry_id}/mentions/link` | POST | `link_mention` | src/tessellate/api/routes_mentions.py:200 |
-| `/{entry_id}/move` | POST | `move` | src/tessellate/api/routes_note_tasks.py:196 |
-| `/{entry_id}/notes` | POST | `notes` | src/tessellate/api/routes_note_tasks.py:190 |
-| `/{entry_id}/priority` | POST | `priority` | src/tessellate/api/routes_note_tasks.py:184 |
+| `/{entry_id}/move` | POST | `move` | src/tessellate/api/routes_note_tasks.py:190 |
+| `/{entry_id}/notes` | POST | `notes` | src/tessellate/api/routes_note_tasks.py:184 |
+| `/{entry_id}/priority` | POST | `priority` | src/tessellate/api/routes_note_tasks.py:178 |
 | `/{entry_id}/privacy` | POST | `set_entry_privacy` | src/tessellate/api/routes_entries.py:938 |
 | `/{entry_id}/purge` | DELETE | `purge_entry` | src/tessellate/api/routes_entries.py:828 |
 | `/{entry_id}/reevaluate` | POST | `reevaluate_entry` | src/tessellate/api/routes_entries_reevaluate.py:48 |
 | `/{entry_id}/references` | GET | `entry_references` | src/tessellate/api/routes_entries_history.py:48 |
 | `/{entry_id}/related` | GET | `related_entries` | src/tessellate/api/routes_entries_relations.py:636 |
 | `/{entry_id}/remove-title` | POST | `remove_entry_title` | src/tessellate/api/routes_entries.py:1016 |
-| `/{entry_id}/rename` | POST | `rename` | src/tessellate/api/routes_note_tasks.py:178 |
+| `/{entry_id}/rename` | POST | `rename` | src/tessellate/api/routes_note_tasks.py:172 |
 | `/{entry_id}/restore` | POST | `restore_entry` | src/tessellate/api/routes_entries.py:802 |
 | `/{entry_id}/restore/{event_id}` | POST | `restore_event` | src/tessellate/api/routes_entries_history.py:213 |
-| `/{entry_id}/someday` | POST | `someday` | src/tessellate/api/routes_note_tasks.py:165 |
+| `/{entry_id}/someday` | POST | `someday` | src/tessellate/api/routes_note_tasks.py:159 |
 | `/{entry_id}/suggested-tags` | POST | `answer_suggested_tags` | src/tessellate/api/routes_entries.py:335 |
 | `/{entry_id}/then-and-now` | GET | `then_and_now` | src/tessellate/api/routes_entries_history.py:64 |
 | `/{entry_id}/then-and-now` | POST | `then_and_now_of_text` | src/tessellate/api/routes_entries_history.py:117 |
-| `/{entry_id}/tick` | POST | `tick` | src/tessellate/api/routes_note_tasks.py:152 |
+| `/{entry_id}/tick` | POST | `tick` | src/tessellate/api/routes_note_tasks.py:146 |
 | `/{entry_id}/unarchive` | POST | `unarchive_entry` | src/tessellate/api/routes_entries.py:820 |
 | `/{entry_id}/wiki-rename` | POST | `wiki_rename` | src/tessellate/api/routes_entries.py:767 |
 | `/{fact_id}` | DELETE | `delete_fact` | src/tessellate/api/routes_learned.py:466 |
@@ -18655,7 +18655,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16919)
+## Backend modules (16918)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33699,33 +33699,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `run_facts` | src/tessellate/api/routes_night.py:93 |
 | `run_now` | src/tessellate/api/routes_night.py:51 |
 
-### src/tessellate/api/routes_note_tasks.py (23)
+### src/tessellate/api/routes_note_tasks.py (22)
 
 | Name | File:line |
 |---|---|
-| `AddIn` | src/tessellate/api/routes_note_tasks.py:146 |
-| `MoveIn` | src/tessellate/api/routes_note_tasks.py:140 |
-| `NotesIn` | src/tessellate/api/routes_note_tasks.py:136 |
-| `PriorityIn` | src/tessellate/api/routes_note_tasks.py:132 |
-| `RenameIn` | src/tessellate/api/routes_note_tasks.py:128 |
-| `SomedayIn` | src/tessellate/api/routes_note_tasks.py:124 |
-| `TickIn` | src/tessellate/api/routes_note_tasks.py:120 |
-| `_Line` | src/tessellate/api/routes_note_tasks.py:115 |
-| `_due_by_words` | src/tessellate/api/routes_note_tasks.py:57 |
-| `_one` | src/tessellate/api/routes_note_tasks.py:65 |
-| `_project` | src/tessellate/api/routes_note_tasks.py:38 |
-| `_rewrite` | src/tessellate/api/routes_note_tasks.py:92 |
-| `_title` | src/tessellate/api/routes_note_tasks.py:32 |
-| `add` | src/tessellate/api/routes_note_tasks.py:172 |
-| `delete` | src/tessellate/api/routes_note_tasks.py:203 |
-| `list_tasks` | src/tessellate/api/routes_note_tasks.py:76 |
-| `move` | src/tessellate/api/routes_note_tasks.py:197 |
-| `notes` | src/tessellate/api/routes_note_tasks.py:191 |
-| `priority` | src/tessellate/api/routes_note_tasks.py:185 |
-| `rename` | src/tessellate/api/routes_note_tasks.py:179 |
-| `someday` | src/tessellate/api/routes_note_tasks.py:166 |
-| `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:209 |
-| `tick` | src/tessellate/api/routes_note_tasks.py:153 |
+| `AddIn` | src/tessellate/api/routes_note_tasks.py:140 |
+| `MoveIn` | src/tessellate/api/routes_note_tasks.py:134 |
+| `NotesIn` | src/tessellate/api/routes_note_tasks.py:130 |
+| `PriorityIn` | src/tessellate/api/routes_note_tasks.py:126 |
+| `RenameIn` | src/tessellate/api/routes_note_tasks.py:122 |
+| `SomedayIn` | src/tessellate/api/routes_note_tasks.py:118 |
+| `TickIn` | src/tessellate/api/routes_note_tasks.py:114 |
+| `_Line` | src/tessellate/api/routes_note_tasks.py:109 |
+| `_due_by_words` | src/tessellate/api/routes_note_tasks.py:51 |
+| `_one` | src/tessellate/api/routes_note_tasks.py:59 |
+| `_project` | src/tessellate/api/routes_note_tasks.py:32 |
+| `_rewrite` | src/tessellate/api/routes_note_tasks.py:86 |
+| `add` | src/tessellate/api/routes_note_tasks.py:166 |
+| `delete` | src/tessellate/api/routes_note_tasks.py:197 |
+| `list_tasks` | src/tessellate/api/routes_note_tasks.py:70 |
+| `move` | src/tessellate/api/routes_note_tasks.py:191 |
+| `notes` | src/tessellate/api/routes_note_tasks.py:185 |
+| `priority` | src/tessellate/api/routes_note_tasks.py:179 |
+| `rename` | src/tessellate/api/routes_note_tasks.py:173 |
+| `someday` | src/tessellate/api/routes_note_tasks.py:160 |
+| `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:203 |
+| `tick` | src/tessellate/api/routes_note_tasks.py:147 |
 
 ### src/tessellate/api/routes_origin_handoff.py (6)
 
@@ -41498,7 +41497,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33556)
+## Tests (33562)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45922,6 +45921,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_task_lines.py | 27 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
+| tests/test_tasks_promises_2903.py | 6 |
 | tests/test_tasks_tools_l1007.py | 8 |
 | tests/test_tasks_view.py | 10 |
 | tests/test_taxonomy_context.py | 4 |
@@ -46972,12 +46972,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:119 |
+| Needs hardware | docs/roadmap/LEDGER.md:120 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:109 |
+| Owner calls | docs/roadmap/LEDGER.md:110 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47160,7 +47160,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:339 |
+| Plan session briefs | docs/roadmap/LEDGER.md:340 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47218,27 +47218,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:355 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:439 |
+| chat | docs/roadmap/LEDGER.md:356 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:440 |
 | documents | docs/roadmap/LEDGER.md:69 |
 | documents | docs/roadmap/LEDGER.md:81 |
-| documents | docs/roadmap/LEDGER.md:379 |
+| documents | docs/roadmap/LEDGER.md:380 |
 | general | docs/roadmap/LEDGER.md:95 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:343 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:451 |
+| graph | docs/roadmap/LEDGER.md:344 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:452 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:72 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
-| mindmap | docs/roadmap/LEDGER.md:391 |
+| mindmap | docs/roadmap/LEDGER.md:392 |
 | timeline | docs/roadmap/LEDGER.md:89 |
-| timeline | docs/roadmap/LEDGER.md:415 |
+| timeline | docs/roadmap/LEDGER.md:416 |
 | ui-modernisation | docs/roadmap/LEDGER.md:85 |
-| ui-modernisation | docs/roadmap/LEDGER.md:403 |
+| ui-modernisation | docs/roadmap/LEDGER.md:404 |
 | whiteboard | docs/roadmap/LEDGER.md:66 |
-| whiteboard | docs/roadmap/LEDGER.md:367 |
+| whiteboard | docs/roadmap/LEDGER.md:368 |
 | world-class | docs/roadmap/LEDGER.md:91 |
-| world-class | docs/roadmap/LEDGER.md:427 |
+| world-class | docs/roadmap/LEDGER.md:428 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

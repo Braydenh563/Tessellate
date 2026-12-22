@@ -9871,7 +9871,7 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
         assert needed in kit, needed
     app = app_js_text()
     for lazy, file in (("goalsView", "goals-view"), ("tasksView", "tasks-view")):
-        assert re.search(rf'{lazy}: \[[^\]]*"/js/list-kit\.js", "/js/{file}\.js"', app), lazy
+        assert re.search(rf'{lazy}(?:: | = )\[[^\]]*"/js/list-kit\.js", "/js/{file}\.js"', app), lazy
     for name in ("goals-view.js", "tasks-view.js"):
         view = frontend_text(name)
         for used in ("listCheck(", "listAddLine(", "listEmpty(", "listHead(", "listAddOpen("):
