@@ -238,7 +238,7 @@
     const save = smallButton("Save", "Keep this change", async () => {
       const text = field.value.trim();
       if (!text) {
-        toast("Write something, or use Forget to remove it.", true);
+        toast("Write something, or use Forget to remove it.", "info");
         return field.focus();
       }
       await adaptChange(path.startsWith("/adapt/memory") ? "Edited a memory" : "Edit what it learned", "PATCH", path, { text }, redraw, back);

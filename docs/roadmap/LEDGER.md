@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 26 | 13 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| all | 0 | 65 | 7 | 7 | 232 | 72 |
 
 ## Dispatch
 
@@ -95,10 +95,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-2868** `ui-modernisation` open, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540 Owner, 2026-12-22: go with the recommendation (yes, one page with three groups).
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 - [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 - [ ] **L-timeline-1724** `timeline` open, S: A timeline row counts links to notes in the bin, which its card does not show. From hub 13 speed worker, 2026-12-22. Evidence: src/tessellate/entry/manager.py:1110; one link to a binned note counts 1, links_for_entries_bulk returns none
+- [ ] **L-ui-modernisation-2930** `ui-modernisation` open, M: Stopping all learning takes two switches, Learn from what I do and Learn from your notes: give Stop learning one switch over both, and move Model bench out of that group. From L-ui-modernisation-2868, both testers. Evidence: frontend/surfaces/settings.html learned-switches-group; settings-controls-learned.js LEARNED_SWITCH_COPY
+- [ ] **L-ui-modernisation-2931** `ui-modernisation` open, S: Phone, offline: an act chosen from a row's menu is not done and no notice shows. From blind test 2026-12-22 (L-ui-modernisation-2868). Evidence: 390 wide, offline, a row menu's Forget: server-down-toast stayed at opacity 0 for several seconds; a plain read offline at 390 shows it (measured 370x110, opacity 1), so look at a menu closing over it. frontend/js/status-banners.js:83
+- [ ] **L-ui-modernisation-2932** `ui-modernisation` open, S: Learned from your notes: a row has no This is wrong or This is right, though its filter lists both. From blind test 2026-12-22 (L-ui-modernisation-2868). Evidence: settings-controls-learned.js row menu offers Edit and Forget; the kind filter lists Marked wrong and Confirmed by you
+- [ ] **L-ui-modernisation-2933** `ui-modernisation` open, S: Menus with one choice of several say which is chosen: menuitemradio in the shared kebab recipe. From ux audit 2026-12-22 (L-ui-modernisation-2868). Evidence: settings-controls-lan.js memory row menu: Always in the prompt, Recalled when it applies, Keep never send are plain menuitems with a tick
+- [ ] **L-ui-modernisation-2934** `ui-modernisation` open, M: Fourteen tests fail on the hub branch before any change: help picks for rename a note and import notes, and three source checks. From base run 2026-12-22, same 14 on aa33d0ed. Evidence: tests/test_composer_help_howto.py (8, rename a note), tests/test_composer_help_1653.py (3, import notes), tests/test_a11y_wcag22.py task checkbox, tests/test_settings_jump_row_load.py bundle order, tests/test_settings_switch_drawn_505.py settings-wiring.js:161
 
 ## timeline
 
