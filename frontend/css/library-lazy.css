@@ -2341,6 +2341,14 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 }
 
+/* The stuck head's ground is the panel's own, edge to edge: the shared one (07-whiteboard-misc.css) was darker and
+   stopped at the padding, a box inside the panel with rows showing either side (the owner, 2026-12-22). */
+@container scroll-state(stuck: top) {
+  .doc-prose-panel > .doc-prose-head::before {
+    inset-inline: calc(-1 * var(--space-3));
+    background: linear-gradient(var(--inner), var(--inner)), var(--modal-bg-opaque);
+  }
+}
 .doc-prose-panel.doc-prose-right {
   max-height: none;
 }
@@ -16140,6 +16148,10 @@ input[type="color"].wb-mixed {
     transform-origin: left;
     animation: doc-read-progress linear both;
     animation-timeline: --doc-read;
+  }
+  /* It measures the page, so it stops at the suggestions column beside it (it ran along that panel's border). */
+  #doc-panes.reading.doc-prose-right:has(> #doc-prose-panel:not(.hidden))::before {
+    inset-inline-end: calc(var(--doc-prose-w) + var(--space-3));
   }
   @keyframes doc-read-progress {
     to {
