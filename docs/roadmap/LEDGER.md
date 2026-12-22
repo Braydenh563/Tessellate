@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 115 | 1 | 8 | 61 | 116 |
-| all | 0 | 174 | 8 | 10 | 233 | 182 |
+| general | 0 | 114 | 1 | 8 | 61 | 115 |
+| all | 0 | 173 | 8 | 10 | 233 | 181 |
 
 ## Dispatch
 
@@ -229,7 +229,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3304** `general` open, M: Slow presses: style and layout after the handlers (w-lag-1222). From owner 2026-12-22.
 - [ ] **L-general-3305** `general` open, S: Leaving full screen from maximized keeps the wrong state (w-window-1222). From owner 2026-12-22.
 - [ ] **L-general-3306** `general` open, L: Features joined up: one place offers the next (w-together-1222). From owner 2026-12-22.
-- [ ] **L-general-3307** `general` open, L: Reliability soak: a working week, failures on purpose, backups proven (w-soak-1222). From owner 2026-12-22.
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3309** `general` open, L: Code health: one source per fact, repeated rules, dead code (w-codehealth-1222). From owner 2026-12-22.
 - [ ] **L-general-3310** `general` open, M: Critical review of how the app is built, ten changes ranked (w-process-1222). From owner 2026-12-22.

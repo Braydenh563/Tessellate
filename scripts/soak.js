@@ -63,6 +63,8 @@ class Week {
   }
 
   stop() {
+    // Already gone (the backup's check stops it first): waiting on it again never ended, and the run left with 0.
+    if (this.child.exitCode !== null || this.child.signalCode) return Promise.resolve();
     return new Promise((resolve) => { this.child.once("exit", resolve); this.child.kill("SIGTERM"); setTimeout(() => this.child.kill("SIGKILL"), 15000).unref(); });
   }
 
@@ -217,7 +219,8 @@ class Week {
       this.wrote("note", made.id, "tasks", [w, `${w}a`, `${w}b`, `${w}c`]);
     });
     await this.act("tick a task", async () => {
-      const item = this.pick("note", "live", "tasks");
+      // The oldest list with a box still open: each has three.
+      const item = this.ledger.find((i) => i.kind === "note" && i.where === "live" && i.from === "tasks" && i.words.filter((w) => w === "- [x]").length < 3);
       const ticked = async () => (await this.api(`/entries/${item.id}`)).content.split("- [x]").length;
       const before = await ticked();
       await this.tab("notes");
