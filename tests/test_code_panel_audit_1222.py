@@ -212,3 +212,8 @@ def test_a_stopped_job_reads_as_one_word():
     """Source text: a job the person stopped read "Stalled cancelled", two states for one ending."""
     assert 'if (state === "stalled") return "ph:pause-circle Stopped";' in frontend_text("agent-activity.js")
     assert 'endAgentRun(row, { state: "stalled" });' in frontend_text("status-tasks.js")
+
+
+def test_a_phone_drops_the_counts_for_the_runner_notice():
+    """At 360 the notice was cut to "Python run..." (73 of 92px) beside "12,000 lines"."""
+    assert re.search(r"\.doc-statusbar:has\(> #doc-py-chip:not\(\.hidden\)\) > #doc-counts \{\s*display: none;", CSS)

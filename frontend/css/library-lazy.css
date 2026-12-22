@@ -7354,6 +7354,11 @@ input.doc-title-input::placeholder {
     min-width: var(--target-min);
     justify-content: center;
   }
+  /* The runner notice is the thing to act on: the line count gave way to it
+     (at 360 it was cut to 73 of its 92px). */
+  .doc-statusbar:has(> #doc-py-chip:not(.hidden)) > #doc-counts {
+    display: none;
+  }
 }
 
 .doc-statusbar-button > span {
