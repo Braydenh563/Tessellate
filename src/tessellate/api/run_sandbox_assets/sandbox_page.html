@@ -8,6 +8,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
   var SQL_WORKER = @@SQL_WORKER@@;
   var CSS_SAMPLE = @@CSS_SAMPLE@@;
   var JS_DEBUG = @@JS_DEBUG@@;
+  var LIMIT = @@LOG_LIMIT@@;
   var worker = null, frame = null, current = 0, evalId = 0, workerKind = "";
   function up(id, msg) {
     msg.mmRun = id;
@@ -64,7 +65,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     return "(function(){['RTCPeerConnection','webkitRTCPeerConnection'].forEach(function(k){try{Object.defineProperty(self,k,{value:undefined,writable:false,configurable:false})}catch(e){}});" +
       "if(typeof document!=='undefined'&&self.MutationObserver){var Q='iframe,frame,object,embed';function Z(n){if(n.nodeType!==1)return;if(n.matches(Q))n.remove();else n.querySelectorAll(Q).forEach(function(e){e.remove()})}" +
       "new MutationObserver(function(rs){rs.forEach(function(r){r.addedNodes.forEach(Z)})}).observe(document,{childList:true,subtree:true})}" +
-      "var P=" + post + ";" + consoleShim() +
+      "var P=(" + LIMIT + ")(" + post + ");self.__mmFlush=P.flush;self.addEventListener('error',P.flush);self.addEventListener('load',P.flush);" + consoleShim() +
       "function L(){var s=(new Error().stack||'').split('\\n');if(/\\beval at /.test(s[3]||''))return null;for(var i=3;i<s.length;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);" +
       "if(m)return Number(m[1])}return null}" +
       "M('log','log',C.fmt);M('info','info',C.fmt);M('warn','warn',C.fmt);M('error','error',C.fmt);M('debug','debug',C.fmt);" +
@@ -101,12 +102,12 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     // The timers the script leaves behind are counted, so the app can tell
     // "the top level ended" from "nothing is left to run" (INBOX 736).
     var timers = "(function(){var n=0,done=false,live=new Set(),sT=setTimeout,cT=clearTimeout,sI=setInterval,cI=clearInterval;" +
-      "function end(h){if(live.delete(h)&&--n===0&&done)postMessage({t:'idle'})}" +
+      "function end(h){if(live.delete(h)&&--n===0&&done){self.__mmFlush();postMessage({t:'idle'})}}" +
       "self.setTimeout=function(f,ms){var a=[].slice.call(arguments,2),h=sT(function(){end(h);typeof f==='function'?f.apply(null,a):0},ms);live.add(h);n++;return h};" +
       "self.clearTimeout=function(h){cT(h);end(h)};" +
       "self.setInterval=function(){var h=sI.apply(null,arguments);live.add(h);n++;return h};" +
       "self.clearInterval=function(h){cI(h);end(h)};" +
-      "self.__mmDone=function(){done=true;postMessage({t:'done',pending:n})}})();";
+      "self.__mmDone=function(){done=true;self.__mmFlush();postMessage({t:'done',pending:n})}})();";
     //: A script that says `export` or `require` after the TypeScript pass
     //: (sucrase's `imports` transform) finds the names it expects; a run has
     //: no modules to import, and says so by name.
@@ -130,14 +131,15 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     //: top-level names. A line's own `let` and `const` become `var`, which an
     //: indirect eval keeps in that scope, so the next line still sees it (L-documents-282).
     var repl = "self.addEventListener('message',function(e){var m=e.data;if(!m||typeof m.mmEval!=='number')return;" +
+      "function O(x){self.__mmFlush();postMessage(x)}" +
       "function S(v){if(typeof v==='string')return JSON.stringify(v);if(typeof v==='function')return 'function '+(v.name||'(anonymous)');" +
       "if(v instanceof Error)return v.name+': '+v.message;try{var s=JSON.stringify(v);return s===undefined?String(v):s}catch(x){return String(v)}}" +
       "function E(x){return x instanceof Error?x.name+': '+x.message:'Uncaught '+S(x)}" +
       "var q=String(m.source).replace(/(^|[;\\n])(\\s*)(?:const|let)\\s+/g,'$1$2var ');" +
-      "var r;try{r=(0,eval)(q)}catch(x){postMessage({t:'eval-done',ok:false,text:E(x)});return}" +
-      "if(r&&typeof r.then==='function'){r.then(function(v){postMessage({t:'eval-done',ok:true,text:'Promise resolved: '+S(v)})}," +
-      "function(x){postMessage({t:'eval-done',ok:false,text:'Promise rejected: '+E(x)})});return}" +
-      "postMessage({t:'eval-done',ok:true,text:S(r)})});";
+      "var r;try{r=(0,eval)(q)}catch(x){O({t:'eval-done',ok:false,text:E(x)});return}" +
+      "if(r&&typeof r.then==='function'){r.then(function(v){O({t:'eval-done',ok:true,text:'Promise resolved: '+S(v)})}," +
+      "function(x){O({t:'eval-done',ok:false,text:'Promise rejected: '+E(x)})});return}" +
+      "O({t:'eval-done',ok:true,text:S(r)})});";
     //: `prompt()` reads the next line of the Input box and answers null once there are none left, as a
     //: dismissed browser prompt does (L-documents-283). On the first line, so the document's numbering holds.
     var asked = String(d && d.stdin || "").replace(/\n$/, "");

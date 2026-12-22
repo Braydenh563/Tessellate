@@ -262,5 +262,23 @@
       message,
     };
   }
-  Object.assign(window, { runVendorScript, runPrepare });
+  //: **A long run keeps its first and last lines** (audit b3: the 500th line ended the program, so the result after it
+  //: was never shown). Output holds `cap` rows, the first half and the newest half, and says how many are hidden between
+  //: them. A row leaves as one arrives, so a flood costs one removal a line.
+  function runTrimOutput(run, cap, lost = 0) {
+    let gap = run.log.querySelector(":scope > .cm-run-gap");
+    if (!lost && run.log.childElementCount <= cap + (gap ? 1 : 0)) return;
+    if (!gap) {
+      gap = document.createElement("li");
+      gap.className = "cm-run-row is-info cm-run-gap";
+      run.log.insertBefore(gap, run.log.children[cap / 2] || null);
+    }
+    let hidden = (Number(gap.dataset.hidden) || 0) + lost;
+    //: `lost` are lines the sandbox never sent: the gap stands for them, and the run counts them.
+    run.rows = (run.rows || 0) + lost;
+    for (; run.log.childElementCount > cap + 1; hidden += 1) gap.nextElementSibling.remove();
+    gap.dataset.hidden = String(hidden);
+    gap.textContent = `${nounCount(hidden, "line")} hidden`;
+  }
+  Object.assign(window, { runVendorScript, runPrepare, runTrimOutput });
 })();

@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: a program is no longer stopped at its 500th printed line: the first and last 250 stay, with the number hidden between, and only 500,000 lines stop a run.
+- Ctrl+S in a document saves once, with one toast.
 - Code editor: the run panel no longer paints over dialogs, the command palette, Settings or Activity, and the find bar opens above the pinned function line instead of under it.
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.

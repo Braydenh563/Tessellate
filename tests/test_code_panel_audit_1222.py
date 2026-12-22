@@ -8,9 +8,12 @@ cause, so it cannot come back unnoticed.
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
+from tessellate.api import run_sandbox
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,3 +37,57 @@ def test_the_find_bar_is_above_the_pinned_function_line():
     rule = _rule(":is(.doc-editor, .note-surface) .cm-panels.cm-panels-top")
     assert "z-index: calc(var(--layer-raised) + 2)" in rule
     assert 'zIndex: "3"' in frontend_text("documents-cm-theme-rules.js")
+
+
+def test_ctrl_s_saves_once():
+    """The editor's Mod-s and the document's key listener both answered one press:
+    two PUTs and "Document saved." twice."""
+    assert 'if (!event.defaultPrevented) saveDocument();' in frontend_text("documents.js")
+
+
+TRIM = """
+const rows = [];
+const node = () => {
+  const n = { dataset: {}, className: "", textContent: "" };
+  n.remove = () => rows.splice(rows.indexOf(n), 1);
+  Object.defineProperty(n, "nextElementSibling", { get: () => rows[rows.indexOf(n) + 1] });
+  return n;
+};
+globalThis.document = { createElement: node };
+globalThis.nounCount = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const log = {
+  querySelector: () => rows.find((r) => r.className.includes("cm-run-gap")) || null,
+  get childElementCount() { return rows.length; },
+  get children() { return rows; },
+  insertBefore: (a, b) => rows.splice(rows.indexOf(b), 0, a),
+};
+for (let i = 0; i < 2000; i++) { const r = node(); r.textContent = String(i); rows.push(r); runTrimOutput({ log }, 500); }
+console.log(JSON.stringify([rows.length, rows[0].textContent, rows[249].textContent, rows[250].textContent, rows[251].textContent, rows[500].textContent]));
+"""
+
+
+def test_a_long_run_keeps_its_first_and_last_lines():
+    """The 500th line ended the program, so what it printed after was never shown."""
+    core = frontend_text("run-core.js")
+    start = core.index("function runTrimOutput")
+    body = core[start : core.index("\n}", start) + 2]
+    out = subprocess.run(["node", "-e", body + TRIM], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [501, "0", "249", "1500 lines hidden", "1750", "1999"]
+
+
+FLOOD = """
+globalThis.self = globalThis;
+const sent = [];
+const post = mmLimit((m) => sent.push(m));
+for (let i = 0; i < 200000; i++) post({ t: "log", i });
+post({ t: "done" });
+const logs = sent.filter((m) => m.t === "log");
+const lost = sent.filter((m) => m.t === "skip").reduce((n, m) => n + m.n, 0);
+console.log(JSON.stringify([logs.length + lost, logs.length < 20000, logs[0].i, logs.at(-1).i, sent.at(-1).t,
+  logs.every((m, k) => !k || m.i > logs[k - 1].i)]));
+"""
+
+
+def test_a_flood_is_thinned_at_the_source_and_every_line_is_counted():
+    out = subprocess.run(["node", "-e", run_sandbox.LOG_LIMIT + FLOOD], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [200000, True, 0, 199999, "done", True]

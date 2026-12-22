@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10469, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33160, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10471, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33163, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10469)
+## Frontend functions (10471)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4623,79 +4623,80 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:786 |
-| `docCodeCompletionData` | frontend/js/documents-code-run.js:741 |
-| `docCodeCompletionSource` | frontend/js/documents-code-run.js:708 |
-| `docCodeTools` | frontend/js/documents-code-run.js:752 |
+| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:790 |
+| `docCodeCompletionData` | frontend/js/documents-code-run.js:745 |
+| `docCodeCompletionSource` | frontend/js/documents-code-run.js:712 |
+| `docCodeTools` | frontend/js/documents-code-run.js:756 |
 | `docConsoleEval` | frontend/js/documents-code-run.js:95 |
-| `docConsoleKey` | frontend/js/documents-code-run.js:185 |
+| `docConsoleKey` | frontend/js/documents-code-run.js:186 |
 | `docConsoleLang` | frontend/js/documents-code-run.js:87 |
 | `docConsoleMessage` | frontend/js/documents-code-run.js:155 |
 | `docConsoleOvertime` | frontend/js/documents-code-run.js:140 |
-| `docCsvTableHtml` | frontend/js/documents-code-run.js:645 |
-| `docNamesIn` | frontend/js/documents-code-run.js:695 |
+| `docCsvTableHtml` | frontend/js/documents-code-run.js:649 |
+| `docNamesIn` | frontend/js/documents-code-run.js:699 |
 | `docPanelChord` | frontend/js/documents-code-run.js:42 |
 | `docPanelToggle` | frontend/js/documents-code-run.js:26 |
 | `docProblemsRender` | frontend/js/documents-code-run.js:63 |
-| `docRunAfterSave` | frontend/js/documents-code-run.js:241 |
-| `docRunArmTimeout` | frontend/js/documents-code-run.js:589 |
-| `docRunAsk` | frontend/js/documents-code-run.js:511 |
-| `docRunClear` | frontend/js/documents-code-run.js:328 |
+| `docRunAfterSave` | frontend/js/documents-code-run.js:242 |
+| `docRunArmTimeout` | frontend/js/documents-code-run.js:593 |
+| `docRunAsk` | frontend/js/documents-code-run.js:515 |
+| `docRunClear` | frontend/js/documents-code-run.js:329 |
 | `docRunClearTab` | frontend/js/documents-code-run.js:52 |
-| `docRunClose` | frontend/js/documents-code-run.js:572 |
-| `docRunExtension` | frontend/js/documents-code-run.js:248 |
-| `docRunJobArm` | frontend/js/documents-code-run.js:290 |
-| `docRunJobCall` | frontend/js/documents-code-run.js:283 |
-| `docRunJobEnd` | frontend/js/documents-code-run.js:318 |
-| `docRunLiveOn` | frontend/js/documents-code-run.js:219 |
-| `docRunLiveSchedule` | frontend/js/documents-code-run.js:232 |
-| `docRunPythonMissing` | frontend/js/documents-code-run.js:582 |
-| `docRunRow` | frontend/js/documents-code-run.js:337 |
-| `docRunSend` | frontend/js/documents-code-run.js:552 |
-| `docRunSetLive` | frontend/js/documents-code-run.js:223 |
-| `docRunSetStatus` | frontend/js/documents-code-run.js:268 |
-| `docRunShowStdin` | frontend/js/documents-code-run.js:209 |
+| `docRunClose` | frontend/js/documents-code-run.js:576 |
+| `docRunExtension` | frontend/js/documents-code-run.js:249 |
+| `docRunJobArm` | frontend/js/documents-code-run.js:291 |
+| `docRunJobCall` | frontend/js/documents-code-run.js:284 |
+| `docRunJobEnd` | frontend/js/documents-code-run.js:319 |
+| `docRunLiveOn` | frontend/js/documents-code-run.js:220 |
+| `docRunLiveSchedule` | frontend/js/documents-code-run.js:233 |
+| `docRunPythonMissing` | frontend/js/documents-code-run.js:586 |
+| `docRunRow` | frontend/js/documents-code-run.js:338 |
+| `docRunSend` | frontend/js/documents-code-run.js:556 |
+| `docRunSetLive` | frontend/js/documents-code-run.js:224 |
+| `docRunSetStatus` | frontend/js/documents-code-run.js:269 |
+| `docRunShowStdin` | frontend/js/documents-code-run.js:210 |
 | `docRunShowTab` | frontend/js/documents-code-run.js:6 |
-| `docRunShowTestMarks` | frontend/js/documents-code-run.js:497 |
-| `docRunStop` | frontend/js/documents-code-run.js:561 |
-| `docRunTable` | frontend/js/documents-code-run.js:394 |
-| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:463 |
-| `docRunTestRow` | frontend/js/documents-code-run.js:432 |
-| `docRunTestsDone` | frontend/js/documents-code-run.js:476 |
-| `docSqlCsvRows` | frontend/js/documents-code-run.js:617 |
-| `docSqlCsvTable` | frontend/js/documents-code-run.js:658 |
-| `docSqlCsvTables` | frontend/js/documents-code-run.js:679 |
-| `docSqlTableName` | frontend/js/documents-code-run.js:609 |
+| `docRunShowTestMarks` | frontend/js/documents-code-run.js:501 |
+| `docRunStop` | frontend/js/documents-code-run.js:565 |
+| `docRunTable` | frontend/js/documents-code-run.js:398 |
+| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:467 |
+| `docRunTestRow` | frontend/js/documents-code-run.js:436 |
+| `docRunTestsDone` | frontend/js/documents-code-run.js:480 |
+| `docSqlCsvRows` | frontend/js/documents-code-run.js:621 |
+| `docSqlCsvTable` | frontend/js/documents-code-run.js:662 |
+| `docSqlCsvTables` | frontend/js/documents-code-run.js:683 |
+| `docSqlTableName` | frontend/js/documents-code-run.js:613 |
 
-### frontend/js/documents-code-tools.js (30)
+### frontend/js/documents-code-tools.js (31)
 
 | Name | File:line |
 |---|---|
 | `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
-| `docDebugAct` | frontend/js/documents-code-tools.js:643 |
-| `docDebugBegin` | frontend/js/documents-code-tools.js:613 |
-| `docDebugBreaks` | frontend/js/documents-code-tools.js:681 |
-| `docDebugEnded` | frontend/js/documents-code-tools.js:631 |
-| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:716 |
-| `docDebugKey` | frontend/js/documents-code-tools.js:671 |
-| `docDebugOn` | frontend/js/documents-code-tools.js:580 |
-| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:705 |
-| `docDebugStopped` | frontend/js/documents-code-tools.js:600 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:651 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:621 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:689 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:639 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:724 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:679 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:588 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:713 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:608 |
 | `docDefinitionsOf` | frontend/js/documents-code-tools.js:289 |
 | `docFindInDocuments` | frontend/js/documents-code-tools.js:386 |
 | `docGoToDefinition` | frontend/js/documents-code-tools.js:333 |
 | `docMeasureNextFrame` | frontend/js/documents-code-tools.js:104 |
 | `docPickDefinition` | frontend/js/documents-code-tools.js:322 |
-| `docPyHost` | frontend/js/documents-code-tools.js:499 |
-| `docPyWarm` | frontend/js/documents-code-tools.js:519 |
+| `docPyHost` | frontend/js/documents-code-tools.js:507 |
+| `docPyWarm` | frontend/js/documents-code-tools.js:527 |
 | `docPythonDefines` | frontend/js/documents-code-tools.js:278 |
 | `docReferencesOf` | frontend/js/documents-code-tools.js:253 |
-| `docRenameSymbol` | frontend/js/documents-code-tools.js:737 |
-| `docRunKeys` | frontend/js/documents-code-tools.js:467 |
-| `docRunPythonReady` | frontend/js/documents-code-tools.js:483 |
-| `docRunSelectFrame` | frontend/js/documents-code-tools.js:528 |
-| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:548 |
-| `docRunnable` | frontend/js/documents-code-tools.js:476 |
+| `docRenameSymbol` | frontend/js/documents-code-tools.js:745 |
+| `docRunFloodCheck` | frontend/js/documents-code-tools.js:465 |
+| `docRunKeys` | frontend/js/documents-code-tools.js:475 |
+| `docRunPythonReady` | frontend/js/documents-code-tools.js:491 |
+| `docRunSelectFrame` | frontend/js/documents-code-tools.js:536 |
+| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:556 |
+| `docRunnable` | frontend/js/documents-code-tools.js:484 |
 | `docSetRunTimeout` | frontend/js/documents-code-tools.js:440 |
 | `docShowReferences` | frontend/js/documents-code-tools.js:354 |
 | `docStickyHeaders` | frontend/js/documents-code-tools.js:88 |
@@ -6196,7 +6197,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calloutMenuItems` | frontend/js/documents.js:476 |
+| `calloutMenuItems` | frontend/js/documents.js:478 |
 | `docDefaultView` | frontend/js/documents.js:37 |
 | `docOpenReplace` | frontend/js/documents.js:128 |
 | `docRunControl` | frontend/js/documents.js:202 |
@@ -9407,7 +9408,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `routerCloseTopOverlay` | frontend/js/router-overlays.js:23 |
 | `routerSettle` | frontend/js/router-overlays.js:137 |
 
-### frontend/js/run-core.js (11)
+### frontend/js/run-core.js (12)
 
 | Name | File:line |
 |---|---|
@@ -9419,6 +9420,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `runLanguage` | frontend/js/run-core.js:237 |
 | `runPrepare` | frontend/js/run-core.js:244 |
 | `runStripTypes` | frontend/js/run-core.js:94 |
+| `runTrimOutput` | frontend/js/run-core.js:268 |
 | `runVendorFetch` | frontend/js/run-core.js:36 |
 | `runVendorLoadLine` | frontend/js/run-core.js:53 |
 | `runVendorScript` | frontend/js/run-core.js:60 |
@@ -17766,11 +17768,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/dismissed/item/restore` | POST | `restore_one_dismissed` | src/tessellate/api/routes_inbox.py:406 |
 | `/dismissed/items` | GET | `dismissed_items` | src/tessellate/api/routes_inbox.py:358 |
 | `/dismissed/restore` | POST | `restore_dismissed_suggestions` | src/tessellate/api/routes_inbox.py:245 |
-| `/documents/run-jobs` | POST | `start_run_job` | src/tessellate/api/run_sandbox.py:358 |
-| `/documents/run-jobs/{job_id}` | DELETE | `end_run_job` | src/tessellate/api/run_sandbox.py:378 |
-| `/documents/run-jobs/{job_id}/beat` | POST | `beat_run_job` | src/tessellate/api/run_sandbox.py:370 |
-| `/documents/run-sandbox` | GET | `run_sandbox` | src/tessellate/api/run_sandbox.py:147 |
-| `/documents/run-sandbox/python` | GET | `run_sandbox_python` | src/tessellate/api/run_sandbox.py:237 |
+| `/documents/run-jobs` | POST | `start_run_job` | src/tessellate/api/run_sandbox.py:359 |
+| `/documents/run-jobs/{job_id}` | DELETE | `end_run_job` | src/tessellate/api/run_sandbox.py:379 |
+| `/documents/run-jobs/{job_id}/beat` | POST | `beat_run_job` | src/tessellate/api/run_sandbox.py:371 |
+| `/documents/run-sandbox` | GET | `run_sandbox` | src/tessellate/api/run_sandbox.py:148 |
+| `/documents/run-sandbox/python` | GET | `run_sandbox_python` | src/tessellate/api/run_sandbox.py:238 |
 | `/documents/{document_id}/code-assist` | POST | `code_assist_route` | src/tessellate/api/routes_code_assist.py:37 |
 | `/done` | POST | `done_insight` | src/tessellate/api/routes_insights.py:574 |
 | `/download` | POST | `download` | src/tessellate/api/routes_llama_server.py:31 |
@@ -18469,8 +18471,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{turn_id}` | DELETE | `delete_ask_turn` | src/tessellate/api/routes_ask_history.py:166 |
 | `/{turn_id}` | GET | `get_ask_turn` | src/tessellate/api/routes_ask_history.py:81 |
 | `/{turn_id}/pin` | PUT | `pin_ask_turn` | src/tessellate/api/routes_ask_history.py:158 |
-| `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
-| `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
+| `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:299 |
+| `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:314 |
 
 ## Backend modules (16538)
 
@@ -33940,19 +33942,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `RunJobBody` | src/tessellate/api/run_sandbox.py:345 |
+| `RunJobBody` | src/tessellate/api/run_sandbox.py:346 |
 | `_asset` | src/tessellate/api/run_sandbox.py:53 |
-| `_extra_file` | src/tessellate/api/run_sandbox.py:268 |
+| `_extra_file` | src/tessellate/api/run_sandbox.py:269 |
 | `_fill` | src/tessellate/api/run_sandbox.py:57 |
-| `_run_job` | src/tessellate/api/run_sandbox.py:349 |
-| `beat_run_job` | src/tessellate/api/run_sandbox.py:371 |
-| `end_run_job` | src/tessellate/api/run_sandbox.py:379 |
-| `pyodide_file` | src/tessellate/api/run_sandbox.py:299 |
-| `python_csp` | src/tessellate/api/run_sandbox.py:194 |
-| `ruff_file` | src/tessellate/api/run_sandbox.py:314 |
-| `run_sandbox` | src/tessellate/api/run_sandbox.py:148 |
-| `run_sandbox_python` | src/tessellate/api/run_sandbox.py:238 |
-| `start_run_job` | src/tessellate/api/run_sandbox.py:359 |
+| `_run_job` | src/tessellate/api/run_sandbox.py:350 |
+| `beat_run_job` | src/tessellate/api/run_sandbox.py:372 |
+| `end_run_job` | src/tessellate/api/run_sandbox.py:380 |
+| `pyodide_file` | src/tessellate/api/run_sandbox.py:300 |
+| `python_csp` | src/tessellate/api/run_sandbox.py:195 |
+| `ruff_file` | src/tessellate/api/run_sandbox.py:315 |
+| `run_sandbox` | src/tessellate/api/run_sandbox.py:149 |
+| `run_sandbox_python` | src/tessellate/api/run_sandbox.py:239 |
+| `start_run_job` | src/tessellate/api/run_sandbox.py:360 |
 
 ### src/tessellate/api/sample_seed.py (2)
 
@@ -40819,7 +40821,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33160)
+## Tests (33163)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41603,7 +41605,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 2 |
+| tests/test_code_panel_audit_1222.py | 5 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |

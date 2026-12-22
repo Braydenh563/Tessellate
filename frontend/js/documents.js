@@ -323,7 +323,9 @@ docBoxEl().addEventListener("keydown", (event) => {
   // whichever branch runs first wins and the shifted chord has to come
   // first, or it would save the document instead of striking the selection.
   if (key === "s" && event.shiftKey) { event.preventDefault(); wrapDocSelection("~~", "struck through"); }
-  else if (key === "s") { event.preventDefault(); saveDocument(); }
+  //: The editor's own `Mod-s` has answered already when the key came from its text: one press was two PUTs and two
+  //: "Document saved." toasts (audit b3).
+  else if (key === "s") { if (!event.defaultPrevented) saveDocument(); event.preventDefault(); }
   else if (key === "b") { event.preventDefault(); wrapDocSelection("**", "bold text"); }
   else if (key === "i") { event.preventDefault(); wrapDocSelection("*", "italic text"); }
   // Ctrl+1/2/3 headings and Ctrl+E inline code, the Notion / Typora /
