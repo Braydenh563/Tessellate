@@ -10,7 +10,7 @@ sentence, followed by how the question was read ("Read as 5 miles in
 kilometres."), so a misreading is visible rather than silent.
 
 Nothing here reads a note and nothing leaves the computer: a currency answer
-reads `currency_rates` and says where each rate is from (decision 43); the weather is
+reads `currency_rates` and says where each rate is from; the weather is
 said to be something the app does not know.
 
 `answer(question, now, salt)` returns the parts, `[(kind, text), ...]`, with
@@ -27,7 +27,7 @@ import logging
 import math
 import re
 
-from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
+from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported: a dated table, never fetched by an answer)
     current_rates,
     source_said,
 )

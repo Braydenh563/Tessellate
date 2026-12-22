@@ -41,6 +41,7 @@ _ON_REQUEST = (
     ("Install SearXNG", "github.com and pypi.org, to fetch and install it."),
     ("Check for updates or Install now (the buttons)", "GitHub's releases page."),
     ("Check for a newer version (Settings, Packages)", "This project's list of bundled models on GitHub, then the model's own pinned address if you take it."),
+    ("Update rates (Settings, Search and index, or asked in Chat)", "ecb.europa.eu, the European Central Bank's daily list of rates, with nothing about your notebook."),
     ("Pair another computer", "The address you typed, on your own network."),
     ("Pull a model", "Your model server, which may fetch it from the internet."),
 )

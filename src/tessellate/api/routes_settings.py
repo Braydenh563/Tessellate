@@ -577,9 +577,9 @@ class PreferencesBody(BaseModel):
     #: undeclared setting is a control that looks saved and is not.
     model_context_windows: dict[str, int | None] | None = None
 
-    #: The currency table and the day it is from (CHAT_PLAN decision 43):
-    #: `{"date": "2026-10-01", "rates": {"EUR": 0.9}}`, units of each currency to
-    #: one US dollar, laid over the built-in table. Empty is the built-in table.
+    #: The person's own rates and the European Central Bank's, laid over the built-in table:
+    #: units of each currency to one US dollar (the shape is by `RATES_PREFERENCE`,
+    #: ai/currency_rates.py). Empty is the built-in table.
     currency_rates: dict | None = None
 
     # Optional self-hosted SearXNG instance; empty string = use DuckDuckGo.

@@ -588,16 +588,16 @@ MORE_TOPICS: list[dict] = [
         "id": "currency-rates",
         "keywords": (
             "currency rates", "exchange rates", "edit the rates", "rates table",
-            "currency table", "update the currency", "exchange rate",
+            "currency table", "update the currency", "exchange rate", "update rates", "european central bank",
         ),
         "body": (
             "Currency conversions ('50 usd in eur', Units, /calc) read one table and "
-            "say where the rate is from, for example 'at the built-in rates from 1 "
-            "June 2025' or 'at your rate from 1 October 2026'. Nothing is fetched: "
-            "the built-in rates are approximate market rates typed in by hand. To "
-            "use your own, open Settings, Search and index, Currency rates: change a line "
-            "(EUR 0.92 is how many make one US dollar), give the date and press Save "
-            "rates. Only the lines you changed carry that date. Use the built-in table resets."
+            "say whose rate it is and its date: built-in (approximate, typed in by hand), the "
+            "European Central Bank's, or yours. Update rates, in Settings, Search and index, "
+            "Currency rates, in the command palette, or asked in Chat ('update the exchange rates'), gets the bank's daily "
+            "rates. Nothing is fetched until you press it, and never under the Offline lock. To set your own, change a line there "
+            "(EUR 0.92 is how many make one US dollar), give the date and press Save rates. Yours are kept when "
+            "you update; Use the bank's swaps them. Back to built-in rates resets, and each has Undo."
         ),
         "badge": {"label": "Search and index", "section": "searchindex", "target": "currency-rates-group"},
     },
