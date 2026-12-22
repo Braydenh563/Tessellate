@@ -283,6 +283,8 @@ def _help_shared(line: str, ask: dict) -> float:
 
 #: What a topic's first sentence earns over a later one that shares a word more: a topic opens on its point (L-chat-41).
 FIRST_LINE = 1.0
+#: A line this far down is as late as any: a topic is twenty short lines, and one said well at the end still leads.
+_LATE = 14
 _HOW_TOP = lazy_compile(r"^\s*(?:how (?:do|can|should|would) (?:i|you|we)|how to|where (?:do|can|is|are)|can i|is there)\b", re.I)
 
 
@@ -317,7 +319,7 @@ def _help_best(lines: list[str], ask: dict, doing: float = 0.0, first: bool = Fa
         verb = says(line)
         #: A listing of what cannot be done leads for the ask that wants it.
         listed = 3.0 if ask.get("listed") and _NO_UNDO.search(line) else 0.0
-        return _help_shared(line, ask) + (doing if verb else 0.0) + listed - 0.05 * lines.index(line) + (FIRST_LINE if _opens_the_how_to(line, lines, first and not opens) else 0.0)
+        return _help_shared(line, ask) + (doing if verb else 0.0) + listed - 0.05 * min(lines.index(line), _LATE) + (FIRST_LINE if _opens_the_how_to(line, lines, first and not opens) else 0.0)
 
     return max(lines, key=lambda line: (score(line), -lines.index(line)))
 

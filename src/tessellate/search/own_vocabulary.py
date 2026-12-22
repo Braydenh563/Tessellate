@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 import threading
+from collections.abc import Iterable
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -105,6 +106,23 @@ def protected(session: Session) -> frozenset[str]:
 def written(session: Session) -> tuple[frozenset[str], frozenset]:
     """`protected`, and the words that stand side by side in a title."""
     return _current(session)[1:]
+
+
+_HOLDS = text(
+    "SELECT title, tags, body FROM search_rows WHERE rowid IN (SELECT rowid FROM search_index WHERE search_index MATCH :word)"
+    f" AND {_KEPT} LIMIT 40"
+)
+
+
+def spelt_so(session: Session, words: Iterable[str]) -> set[str]:
+    """Those of `words` that something in the notebook spells just so: a board's "IaaS" and a note's "jr" are the
+    person's words as much as a title's, and `written` holds the titles alone. The index finds them by their stem."""
+    found = set()
+    for word in words:
+        just_so = re.compile(rf"\b{re.escape(word)}\b", re.I)
+        if any(just_so.search(held or "") for row in session.execute(_HOLDS, {"word": f'"{word}"'}) for held in row):
+            found.add(word)
+    return found
 
 
 _ENDINGS = ("ing", "ed", "es", "s", "ly", "er", "ate", "ion")

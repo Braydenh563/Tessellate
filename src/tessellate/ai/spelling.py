@@ -768,6 +768,14 @@ def _joined_or_cut(a: str, b: str, known) -> tuple[list[str], tuple[str, str]] |
     return ([cut[0], cut[1]], (f"{a} {b}", f"{cut[0]} {cut[1]}")) if cut else None
 
 
+#: A letter on each side of a small word is a pair of names, not a split word: "100 f to c" was read "100 f toc".
+_ONE_LETTER = lazy_compile(r"\d*[a-z]", re.I)
+
+
+def _letter_pair(before: str, a: str, b: str) -> bool:
+    return len(b) == 1 and a in ("to", "in", "into", "or", "and", "vs") and bool(_ONE_LETTER.fullmatch(before))
+
+
 def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None = None) -> list[str]:  # noqa: ANN001
     """Split words put back together and run-on pairs re-cut: "a nd" is "and",
     "whena ny" is "when any". Only where at least one piece is no word, and
@@ -780,7 +788,7 @@ def rejoin(tokens: list[str], known=(), skip=frozenset(), changes: list | None =
         core_b = b.rstrip("?!.,:;")
         tail = b[len(core_b):]
         done = None
-        if b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip:
+        if b and a.islower() and core_b.islower() and a.isalpha() and core_b.isalpha() and a not in skip and core_b not in skip and not _letter_pair(tokens[i - 1] if i else "", a, core_b):
             done = _joined_or_cut(a, core_b, known)
         if done is None:
             out.append(a)
