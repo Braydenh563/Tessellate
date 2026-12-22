@@ -1,0 +1,34 @@
+"""The contact sheet's add buttons, the birthday field and the .vcf menu (L-general-4684 to 4687)."""
+
+from tests._app_js import frontend_text
+from tests.test_hunt_daily_contacts_1222 import JS
+
+
+def test_details_and_fields_can_be_added_from_the_sheet():
+    assert 'smallButton("ph:plus Add a phone or email"' in JS
+    assert "if (!page.fields.length) {" not in JS
+    assert 'field.id = "contact-field-add"' in JS
+
+
+def test_the_editor_keeps_a_birthday_as_a_date():
+    assert 'born.type = "date"' in JS
+    assert "payload.birthday" in JS or "birthday: born" in JS
+    assert "birthday: page.birthday" in JS  # Undo of a delete makes it again with the day
+
+
+def test_a_save_can_be_undone():
+    assert 'offerUndo(editing ? "Changed contact" : "Kept contact"' in JS
+
+
+def test_the_contacts_menu_imports_with_a_preview_and_exports():
+    html = frontend_text("surfaces/library.html")
+    assert 'id="contacts-import-vcf"' in html and 'id="contacts-export-vcf"' in html
+    vcf = frontend_text("contacts-vcf.js")
+    for said in ('"/contacts/vcf/preview"', '"/contacts/vcf/import"', '"/contacts/export.vcf"', "offerUndo("):
+        assert said in vcf or said in JS, said
+
+
+def test_a_pressed_toast_stays_where_it_is():
+    """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`."""
+    js = frontend_text("status.js")
+    assert 'if (box?.contains(target)) return box.classList.remove("is-yielding");' in js

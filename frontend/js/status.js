@@ -990,7 +990,9 @@ function toastYield(target = document.activeElement) {
   if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden)") || target;
-  if (!box?.children.length || bare(target) || box.contains(target)) return box?.classList.remove("is-yielding", "is-above");
+  //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
+  if (box?.contains(target)) return box.classList.remove("is-yielding");
+  if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
   //: A target that fills the window (the sketch's drawing area) hides nothing a toast could cover, and it ghosted every toast there (audit 1029 N16).

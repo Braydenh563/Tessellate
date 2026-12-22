@@ -2701,6 +2701,18 @@
               <li><b>Keep it private</b> Make private seals a contact with your password.</li>
             </ul>
           </div>
+          <details class="doc-dock-menu dock-menu dock-more" id="contacts-more-menu">
+            <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list dock-menu-list">
+              <button type="button" class="doc-dock-menu-item" id="contacts-import-vcf"
+                title="Import a contacts file" aria-description="Contacts from a .vcf file, showing who is new and who is already here before anything is kept">
+                <i class="ph ph-tray-arrow-down ph-lead" aria-hidden="true"></i> Import contacts (.vcf)</button>
+              <button type="button" class="doc-dock-menu-item" id="contacts-export-vcf"
+                title="Export a contacts file" aria-description="Every contact that is not private, as a .vcf file your phone or mail app can import">
+                <i class="ph ph-tray-arrow-up ph-lead" aria-hidden="true"></i> Export contacts (.vcf)</button>
+              <input id="contacts-import-vcf-file" type="file" accept=".vcf,text/vcard" class="hidden" aria-label="Contacts file to import">
+            </div>
+          </details>
           <button id="contacts-new" class="small" type="button" data-empty-action="new-contact" title="Keep a new contact">
             <i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
         </div>

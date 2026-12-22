@@ -163,8 +163,14 @@
     return section;
   }
 
+  /** "28 December", with the year when one is kept; `--MM-DD` has none. */
+  function birthdayWords(iso) {
+    const [y, m, d] = iso.startsWith("--") ? [0, +iso.slice(2, 4), +iso.slice(5)] : iso.split("-").map(Number);
+    return new Date(y || 2000, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}) });
+  }
+
   function contactDetailRow(d) {
-    const kind = CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
+    const kind = d.kind === "birthday" ? { icon: "ph-cake", word: "Every year" } : CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
     const row = document.createElement("div");
     row.className = "inbox-row contact-detail";
     const value = kind.href ? document.createElement("a") : document.createElement("span");
@@ -341,7 +347,7 @@
     const remake = async () => {
       const made = await apiJson("/contacts", {
         method: "POST",
-        body: JSON.stringify({ name: page.name, description: page.description, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
+        body: JSON.stringify({ name: page.name, description: page.description, birthday: page.birthday, details: page.details, fields: page.fields, also_called: page.also_called, entity_id: page.entity_id, is_private: page.is_private }),
       });
       for (const item of [...page.log].reverse()) {
         await apiJson(`/contacts/${made.id}/interactions`, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: item.notes.map((n) => n.id) }) });
@@ -416,13 +422,13 @@
         body.append(contactSection("About", about, "No description yet."));
         //: The names they also go by, matched wherever their name is (other-names.js).
         body.append(contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""));
-        body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet."));
-        let field = null;
-        if (!page.fields.length) {
-          field = smallButton("ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, true));
-          field.id = "contact-field-add";
-        }
-        body.append(contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a birthday, or where you met.", field));
+        if (page.birthday) body.append(contactSection("Birthday", [contactDetailRow({ kind: "birthday", value: birthdayWords(page.birthday) })], ""));
+        const reach = smallButton("ph:plus Add a phone or email", "A phone, an email, an address or a link", () => openContactEditor(page, "detail"));
+        reach.id = "contact-detail-add";
+        body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet.", reach));
+        const field = smallButton("ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, "field"));
+        field.id = "contact-field-add";
+        body.append(contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a company, or where you met.", field));
         const log = smallButton("ph:plus Log", "Log what happened, with the day and its notes", () => openInteractionEditor(page, null));
         log.id = "contact-log-add";
         body.append(contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log));
@@ -570,14 +576,14 @@
   }
 
   /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`);
-      `newField` opens it with an empty field already added and focused. */
-  function openContactEditor(page = null, newField = false) {
+      `adding` ("field" or "detail") opens it with an empty one already added and focused. */
+  function openContactEditor(page = null, adding = "") {
     const editing = Boolean(page && page.id);
     const seed = page || {};
     let dirty = false;
     openSheet({
       label: editing ? `Edit ${seed.name}` : "New contact",
-      sub: "Kept on this computer. Fields are yours to name: a birthday, a company, how you met.",
+      sub: "Kept on this computer. Fields are yours to name: a company, how you met.",
       name: "contact-edit",
       hasWork: () => dirty,
       build: (card, close) => {
@@ -607,6 +613,27 @@
         desc.placeholder = "Who they are, in a line or two";
         desc.setAttribute("aria-label", "Description");
         descRow.append(descLabel, desc);
+
+        //: A date field; a day with no year shows this year's, with "Year not known" ticked.
+        const bornRow = document.createElement("div");
+        bornRow.className = "prop-row";
+        const bornLabel = document.createElement("span");
+        bornLabel.className = "prop-key muted";
+        bornLabel.textContent = "Birthday";
+        const born = document.createElement("input");
+        born.type = "date";
+        born.className = "prop-value";
+        born.id = "contact-edit-birthday";
+        born.setAttribute("aria-label", "Birthday");
+        const yearless = (seed.birthday || "").startsWith("--");
+        born.value = yearless ? `${new Date().getFullYear()}-${seed.birthday.slice(2)}` : seed.birthday || "";
+        const noYearLabel = document.createElement("label");
+        noYearLabel.className = "setting-check";
+        const noYear = document.createElement("input");
+        noYear.type = "checkbox";
+        noYear.checked = yearless;
+        noYearLabel.append(noYear, " Year not known");
+        bornRow.append(bornLabel, born);
 
         const details = contactDetailList(seed.details);
         const fields = contactFieldList(seed.fields);
@@ -638,6 +665,7 @@
             description: desc.value.trim(),
             details: details.read().filter((d) => d.value),
             fields: fields.read().filter((f) => f.label || f.value),
+            birthday: born.value && noYear.checked ? `--${born.value.slice(5)}` : born.value,
           };
           if (!payload.name) {
             toast("A contact needs a name.", "info");
@@ -649,25 +677,45 @@
             if (seed.entity_id) payload.entity_id = seed.entity_id;
             if (payload.is_private && !(await ensureVaultOpen())) return;
           }
-          const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, editing ? "Contact saved." : "Contact kept.");
+          const done = await contactCall(editing ? `/contacts/${seed.id}` : "/contacts", editing ? "PATCH" : "POST", payload, null);
           if (!done) return;
           dirty = false;
           close();
           openContact(done.id);
+          offerContactUndo(editing, seed, payload, done.id);
           offerWikiRename(null, done, `/contacts/${done.id}`);
         };
         body.append(
           nameRow,
           descRow,
+          bornRow,
+          noYearLabel,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
         );
         //: The buttons stand under the scroller, never in it (the owner, 2026-12-22: Keep contact opened cut in half).
         card.append(body, contactFormActions(leave, save, editing ? "Save" : "Keep contact"));
-        const first = newField ? fields.add() : name;
+        const first = adding === "field" ? fields.add() : adding === "detail" ? details.add() : name;
         setTimeout(() => first.focus(), 0);
       },
+    });
+  }
+
+  /** Undo and redo for the editor's save: a change puts the old words back, a new one is unmade. */
+  function offerContactUndo(editing, seed, payload, id) {
+    const send = async (path, method, body) => {
+      const made = await apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
+      renderContacts();
+      return made;
+    };
+    const before = { name: seed.name, description: seed.description, details: seed.details, fields: seed.fields, birthday: seed.birthday };
+    offerUndo(editing ? "Changed contact" : "Kept contact", editing ? "Contact saved." : "Contact kept.", async () => {
+      await send(`/contacts/${id}${editing ? "" : "?unmade=true"}`, editing ? "PATCH" : "DELETE", editing ? before : null);
+      if (!editing) contactClose?.();
+    }, async () => {
+      const made = await send(editing ? `/contacts/${id}` : "/contacts", editing ? "PATCH" : "POST", payload);
+      id = made.id;
     });
   }
 
@@ -755,6 +803,20 @@
   SURFACES.wire("contacts-sort", "change", (event) => {
     prefs.set("contacts-sort", event.target.value);
     renderContacts();
+  });
+
+  SURFACES.wire("contacts-import-vcf", "click", () => {
+    $("contacts-more-menu").removeAttribute("open");
+    $("contacts-import-vcf-file").click();
+  });
+  SURFACES.wire("contacts-import-vcf-file", "change", (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) importContactsFile(file);
+  });
+  SURFACES.wire("contacts-export-vcf", "click", () => {
+    $("contacts-more-menu").removeAttribute("open");
+    downloadFromApi("/contacts/export.vcf", "tessellate-contacts.vcf");
   });
 
   Object.assign(window, { openContact, openContactEditor, renderContacts });
