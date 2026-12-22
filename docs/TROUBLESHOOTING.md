@@ -59,13 +59,15 @@ again. If nothing answers, check that this computer's firewall allows port 8443.
 
 ## The first launch is slow or downloads something
 
-Search and filing by meaning use a built-in model that needs the
-`fastembed` package. The first time it is needed, and it is not
-installed, the app asks once (Download or No thanks). After a yes it installs it by
-itself, and Settings, Search and index, Download search by meaning turns it on
-later: a one-time download of about 130 MB that needs the internet. Settings, Search and index, Search engine says when it is
-running, and Settings, Background tasks lists the job. Search falls back to
-keywords until it finishes, and nothing else waits for it.
+The installed app and the Docker image carry the search model and download
+nothing. On the first launch after an install they read your notes for search by
+meaning in the background; Settings, Background tasks lists the job, and search
+uses keywords until it finishes.
+
+A copy run from source needs the `fastembed` package and the model. The first time
+search by meaning is needed the app asks once (Download or No thanks): about 130 MB
+that needs the internet. Settings, Search and index, Download search by meaning
+turns it on later, and Search engine on the same page says when it is running.
 
 To avoid the download, pick an Ollama embedding model (`nomic-embed-text`) in the
 same place, or set `TESSELLATE_NO_AUTO_INSTALL` to stop the download whatever the answer.
@@ -74,10 +76,11 @@ same place, or set `TESSELLATE_NO_AUTO_INSTALL` to stop the download whatever th
 
 Search by meaning ran on `sentence-transformers` and PyTorch until October
 2026; it runs on `fastembed` (ONNX Runtime) now. The old model files do not
-work with it, so after an upgrade search by meaning needs one download (about
-130 MB, replacing the old engine) and Tessellate asks first: the notice and
-the welcome card say the engine moved, and search uses keywords until you
-answer yes. Nothing is downloaded without that yes. Notes embedded with
+work with it. The installed app carries the new model and uses it at once. From
+source, search by meaning needs one download (about 130 MB, replacing the old
+engine) and Tessellate asks first: the notice and the welcome card say the
+engine moved, and search uses keywords until you answer yes. Nothing is
+downloaded without that yes. Notes embedded with
 BGE Small or Multilingual E5 Small keep their search data and none is
 embedded again; notes embedded with any other model are read again in the
 background once the download lands.

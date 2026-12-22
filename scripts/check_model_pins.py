@@ -117,6 +117,8 @@ class Found:
             parts += ["## Still waiting", "", *(f"- {line}" for line in self.waiting), ""]
         if self.problems:
             parts += ["## Needs a person", "", *(f"- {line}" for line in self.problems), ""]
+        if self.moved:
+            parts += ["Before merging, give `docs/THIRD_PARTY.md` the new versions and run `python scripts/build_credits.py`.", ""]
         parts += ["GitHub does not start the other checks on a pull request a workflow opened. Close and reopen it to run them."]
         return "\n".join(parts) + "\n"
 

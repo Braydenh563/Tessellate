@@ -63,6 +63,30 @@ made. Not in the table above because no page script calls them.
 - **Hunspell dictionaries**: `en_AU.aff` and `.dic` (LibreOffice's en_AU) and `en_GB.aff` and `.dic` (SCOWL's own en_GB-ise 2020.12.07). Both SCOWL-derived and permissive (`spelling/SCOWL-README.txt`, section COPYRIGHT, SOURCES, and CREDITS). LibreOffice's own en_GB is LGPL and is not used.
 - **Word frequency buckets**: `frequency.txt`, from the English Speller Database at sizes 35, 40 and 50, same licence; ranks suggestions by how common each word is.
 
+## Comes with the installers (`packaging/`)
+
+Not in the repository: the build fetches the models from the pinned commit
+(`src/tessellate/data/bundled_pins.json`), checks each file's sha256 and installs
+the packages from `requirements/extras/semantic.txt`, which pins their hashes. The
+licence texts ship in the app's `bundled-models/licences/` folder and in each
+package's own metadata, which ships too. A copy run from source fetches the same
+models on an Install press or a yes.
+
+| Library | Files | Version | Licence | Source | Used by |
+| --- | --- | --- | --- | --- | --- |
+| BGE Small (English), ONNX build | `bundled-models/meaning/` (`model_optimized.onnx` and its tokenizer files) | v1.5, commit aa8f8b0 of Qdrant/bge-small-en-v1.5-onnx-Q, made from BAAI/bge-small-en-v1.5 | MIT (`BGE-LICENSE.txt`) | https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q | Search by meaning (`ai/embeddings.py`) |
+| Silero VAD | `bundled-models/speech/silero_vad.onnx` (`extras/vad-model/` when downloaded) | v6.3, commit 63d4a2a | MIT (`SILERO-LICENSE.txt`) | https://github.com/snakers4/silero-vad | Speech detection, read through onnxruntime (`ai/vad.py`), Brief 87 |
+| ONNX Runtime | the `onnxruntime` package | 1.32.0 | MIT | https://github.com/microsoft/onnxruntime | Runs both models |
+| fastembed | the `fastembed` package | 0.10.0 | Apache-2.0 (`Apache-2.0.txt`) | https://github.com/qdrant/fastembed | Reads the search model |
+| tokenizers | the `tokenizers` package | 0.23.3 | Apache-2.0 | https://github.com/huggingface/tokenizers | Splits text for it |
+| huggingface_hub and hf-xet | the `huggingface_hub` and `hf_xet` packages | 1.33.0, 1.8.0 | Apache-2.0 | https://github.com/huggingface/huggingface_hub | Fetches another model when you choose one |
+| Loguru | the `loguru` package | 0.7.3 | MIT (`LOGURU-LICENSE.txt`) | https://github.com/Delgan/loguru | fastembed's log |
+| mmh3 | the `mmh3` package | 5.3.1 | MIT | https://github.com/hajimes/mmh3 | fastembed |
+| py-rust-stemmers | the `py_rust_stemmers` package | 0.1.8 | MIT | https://github.com/qdrant/py-rust-stemmers | fastembed |
+| FlatBuffers | the `flatbuffers` package | 25.12.19 | Apache-2.0 | https://github.com/google/flatbuffers | ONNX Runtime |
+| Protocol Buffers | the `protobuf` package | 7.36.2 | BSD-3-Clause | https://github.com/protocolbuffers/protobuf | ONNX Runtime |
+| tqdm | the `tqdm` package | 4.70.1 | MPL-2.0 and MIT | https://github.com/tqdm/tqdm | fastembed's progress |
+
 ## Optional downloads (Settings, Packages)
 
 Never in the repository: each is fetched on an Install press from the pinned
@@ -84,7 +108,6 @@ labels engine `sherpa-onnx` (Apache-2.0, on ONNX Runtime, MIT), read by
 | Firefox Translations models, English to and from Spanish, French, German, Italian and Portuguese | `extras/translate/model.enes.intgemm.alphas.bin`, `lex.50.50.enes.s2t.bin`, `vocab.enes.spm` and the same three for `esen`; `extras/translate-<lang>/` the same for `en<lang>` and `<lang>en` | the registry's "Release" export of each direction (`core/extras._TRANSLATE_PAIRS`), read 2026-11-22 | MPL-2.0 (the `mozilla/translations` README) | https://github.com/mozilla/translations | the same |
 | pyannote segmentation 3.0 (sherpa-onnx export) | `extras/speakermodels/segmentation.onnx`, `LICENSE-segmentation` | `sherpa-onnx-pyannote-segmentation-3-0` release asset | MIT (`LICENSE-segmentation`, downloaded with it) | https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models | Speaker labels by voice (`ai/diarize.py`) |
 | WeSpeaker ResNet34 (English, VoxCeleb), sherpa-onnx export | `extras/speakermodels/embedding.onnx` | `wespeaker_en_voxceleb_resnet34.onnx` release asset | Apache-2.0 (the Hugging Face card of `Wespeaker/wespeaker-voxceleb-resnet34`) | https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models | Speaker labels by voice (`ai/diarize.py`) |
-| Silero VAD v5.1.2 | `extras/vad-model/silero_vad.onnx` | commit 6478567 of snakers4/silero-vad (`src/silero_vad/data/silero_vad.onnx`) | MIT (the repository's LICENSE) | https://github.com/snakers4/silero-vad | Speech detection, read through onnxruntime (`ai/vad.py`), Brief 87 |
 | Live captions model, whisper.cpp tiny.en (q5_1) | `extras/captionmodel/ggml-tiny.en-q5_1.bin` | commit 5359861 of the model repo | MIT (the whisper.cpp model card) | https://huggingface.co/ggerganov/whisper.cpp | Live captions, read by the captions helper (`ai/captions_helper.py`) |
 | LanguageTool | `extras/languagetool/` (`languagetool.jar`, `languagetool-server.jar`, the jars under `libs/`, `COPYING.txt`) | 6.6 | LGPL-2.1 (`COPYING.txt`, downloaded with it) | https://languagetool.org | A second grammar checker, run as its own Java program on 127.0.0.1, never linked (`core/languagetool.py`) |
 | French Hunspell dictionary | `extras/spell-fr/fr.aff`, `fr.dic`, `LICENSE.txt` | npm `dictionary-fr` 3.0.0 | MPL-2.0 (`LICENSE.txt`, downloaded with it) | https://github.com/wooorm/dictionaries | French spelling in documents, read in the grammar worker (`documents-spell.js`) |

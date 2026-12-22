@@ -2,7 +2,7 @@
 
 For a server or a NAS. Tessellate is designed to pair with a local AI model (Ollama, LM Studio or llama.cpp recommended) but works without one: capture, search by keyword, documents and boards need no model.
 
-The files are `docker/Dockerfile` and `compose.yaml` at the repository root, so one command starts it. The image was built and run on 2026-11-14 (L924): the default image is 560 MB, runs as `mm`, answers `/` and `/health` on port 8000 and writes the notebook to `/data`.
+The files are `docker/Dockerfile` and `compose.yaml` at the repository root, so one command starts it. The image was built and run on 2026-12-22 with no network: the default image is 928 MB on disk (252 MB to pull), runs as `mm`, answers `/` and `/health` on port 8000, writes the notebook to `/data` and finds a note by meaning. Without search by meaning (`WITH_EMBEDDER=0`) it is 597 MB.
 
 ## Quick start
 

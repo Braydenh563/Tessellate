@@ -190,7 +190,7 @@ def test_the_models_list_says_it_comes_with_the_app(shipped):
 
 def test_the_bundled_model_cannot_be_uninstalled(shipped):
     done, message = embedmodels.remove("bge-small")
-    assert not done and "comes with the app" in message
+    assert done is False and "comes with the app" in message
     assert (shipped / "meaning" / "model_optimized.onnx").is_file()
 
 

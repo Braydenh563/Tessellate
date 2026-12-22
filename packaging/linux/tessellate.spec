@@ -75,7 +75,7 @@ APP_MODULES = _app_modules()
 # standard module they import that the app never did is simply not there.
 # Measured on a build of this spec against what the extras import:
 # `transformers` imports `filecmp` at the top of a module its auto classes
-# load, so search by meaning (the recommended, ticked-by-default extra) could
+# load, so search by meaning (an extra then, part of the build now) could
 # not import; `pypdfium2` and `scipy` need `ctypes.util`, `lxml` and `numpy`
 # `optparse`, `huggingface_hub` `venv`. A list of those five would be the next
 # missing one waiting to happen, so every module of the standard library is

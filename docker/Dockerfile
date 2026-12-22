@@ -1,10 +1,10 @@
-# Built and run 2026-11-14 (L924): the default image is 560 MB, runs as mm,
+# Built and run 2026-12-22, no network: the default image is 928 MB, runs as mm,
 # answers / and /health on 8000 and writes the notebook to /data.
 # tests/test_docker_files.py reads these files as text. Build from the repo root:
 #   docker build -f docker/Dockerfile -t memorymap .
 #
 # Two variants from one file: the default carries search by meaning (ONNX
-# Runtime, fastembed and the pinned models, about 200 MB), so it works with no
+# Runtime, fastembed and the pinned models, about 330 MB), so it works with no
 # network; --build-arg WITH_EMBEDDER=0 leaves it out (the deterministic
 # engine, FTS5 search, an Ollama embedder on the host).
 FROM python:3.13-slim AS build

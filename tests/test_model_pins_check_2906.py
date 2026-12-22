@@ -248,8 +248,9 @@ def test_the_pull_request_names_what_moved_and_what_merging_does(pins, up):
     found = _look(pins, up)
     assert pins["models"][0]["revision"][:7] in found.body and NEW[:7] in found.body
     assert "v6.3" in found.body and "v6.4" in found.body
+    assert "docs/THIRD_PARTY.md" in found.body
     assert found.title == "Bundled models: BGE Small (English), Silero VAD v6.4"
-    assert "—" not in found.body
+    assert "\u2014" not in found.body
 
 
 def test_the_same_find_is_one_branch_whatever_the_week(pins, up):

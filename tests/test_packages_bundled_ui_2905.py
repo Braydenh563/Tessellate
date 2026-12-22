@@ -1,6 +1,6 @@
 """Source text: the order of a row's states and what its menu holds are markup built in
-the browser, which pytest has none of; `scratchpad/ui-sweeps/bundled-packages.js` drives
-the real rows. The server's half (the lock, the status) is asserted by calling it.
+the browser, which pytest has none of; the real page was driven by a one-off sweep on
+2026-12-22 (CHANGELOG). The server's half (the lock, the status) is asserted by calling it.
 
 Settings, Packages on what came with the app (LEDGER 2900): its own state, its own
 menu, and no install or removal that would not mean anything."""
