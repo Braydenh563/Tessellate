@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: a connector between two shapes follows them while a selection or a frame is moved or turned.
 - Boards: History replays a delete or restore of several things item by item, and a deleted map branch leaves every later moment; both used to bring things back.
 - Documents: New document takes the address and tab name off the old one, so a reload finds the new document; six templates put each label line in a list.
 - Digest with no model: a line of bill, title and to-do fragments is no longer "what happened", and a tie for second place is not named as "then".

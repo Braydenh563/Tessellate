@@ -49,3 +49,17 @@ def test_no_template_runs_two_labels_together() -> None:
     source = (JS_DIR / "documents-templates.js").read_text(encoding="utf-8")
     together = re.compile(r"(?<!- )\*\*[^*:\\\n]+:\*\*[^\\\n]*\\n\*\*")
     assert not together.findall(source)
+
+
+def test_a_connector_between_shapes_follows_a_group_move():
+    """Audit a2: only cards and stickies were captured with their connectors, so one joining two
+    shapes stayed where it was while they moved."""
+    stacking = (JS_DIR / "whiteboard-stacking.js").read_text()
+    capture = stacking[stacking.index("function wbCaptureBulkMoveOrigin(") : stacking.index("function wbTranslateSelectionChrome(")]
+    assert "d: parsed.d, ...linksOf(kind, id)" in capture
+    apply = stacking[stacking.index("**Every line after every move") :]
+    assert 'if (entry.kind === "sketch") continue;' not in apply[: apply.index("origin.rigidLinks")]
+    #: The outline a connector meets is the shape's live one, in a group move too (`_liveD`).
+    assert "item._dragLiveD ?? item._liveD" in (JS_DIR / "whiteboard-connectors.js").read_text()
+    frames = (JS_DIR / "whiteboard-frames.js").read_text()
+    assert "for (const entry of origin.values()) if (entry.linked?.length) wbUpdateLinkedSketches(entry.id, entry.linked);" in frames

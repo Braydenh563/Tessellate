@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16594, test files 5044, tests 33360, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16594, test files 5044, tests 33361, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10566)
 
@@ -11612,59 +11612,59 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:193 |
-| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:178 |
-| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:983 |
-| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:444 |
-| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:460 |
+| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:194 |
+| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:179 |
+| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:984 |
+| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:445 |
+| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:461 |
 | `wbBoxCenter` | frontend/js/whiteboard-connectors.js:45 |
-| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:309 |
-| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1176 |
-| `wbCubicAt` | frontend/js/whiteboard-connectors.js:832 |
-| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:842 |
-| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:814 |
-| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:232 |
+| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:310 |
+| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1177 |
+| `wbCubicAt` | frontend/js/whiteboard-connectors.js:833 |
+| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:843 |
+| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:815 |
+| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:233 |
 | `wbEdgePoint` | frontend/js/whiteboard-connectors.js:52 |
-| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:687 |
-| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:778 |
-| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1043 |
-| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1027 |
-| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:698 |
-| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:793 |
-| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:718 |
-| `wbElbowSide` | frontend/js/whiteboard-connectors.js:681 |
-| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:264 |
-| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:386 |
-| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1110 |
-| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1117 |
-| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:94 |
+| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:688 |
+| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:779 |
+| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1044 |
+| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1028 |
+| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:699 |
+| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:794 |
+| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:719 |
+| `wbElbowSide` | frontend/js/whiteboard-connectors.js:682 |
+| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:265 |
+| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:387 |
+| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1111 |
+| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1118 |
+| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:95 |
 | `wbItemRotation` | frontend/js/whiteboard-connectors.js:31 |
-| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1093 |
-| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:896 |
-| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:484 |
-| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:407 |
-| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:569 |
-| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:256 |
-| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:496 |
-| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1101 |
-| `wbLinkItem` | frontend/js/whiteboard-connectors.js:390 |
-| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:592 |
-| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1072 |
-| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1080 |
-| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:204 |
-| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:274 |
-| `wbPointInItem` | frontend/js/whiteboard-connectors.js:432 |
-| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1053 |
-| `wbPortFractions` | frontend/js/whiteboard-connectors.js:114 |
-| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:146 |
-| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:523 |
+| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1094 |
+| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:897 |
+| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:485 |
+| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:408 |
+| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:570 |
+| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:257 |
+| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:497 |
+| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1102 |
+| `wbLinkItem` | frontend/js/whiteboard-connectors.js:391 |
+| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:593 |
+| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1073 |
+| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1081 |
+| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:205 |
+| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:275 |
+| `wbPointInItem` | frontend/js/whiteboard-connectors.js:433 |
+| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1054 |
+| `wbPortFractions` | frontend/js/whiteboard-connectors.js:115 |
+| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:147 |
+| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:524 |
 | `wbRotatePoint` | frontend/js/whiteboard-connectors.js:37 |
-| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:880 |
-| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:944 |
-| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1140 |
-| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:345 |
-| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:861 |
-| `wbWithDir` | frontend/js/whiteboard-connectors.js:248 |
+| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:881 |
+| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:945 |
+| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1141 |
+| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:346 |
+| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:862 |
+| `wbWithDir` | frontend/js/whiteboard-connectors.js:249 |
 
 ### frontend/js/whiteboard-convert.js (9)
 
@@ -13562,11 +13562,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:589 |
+| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:587 |
 | `wbBoxesOverlap` | frontend/js/whiteboard-stacking.js:178 |
-| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:570 |
+| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:568 |
 | `wbCaptureBulkMoveOrigin` | frontend/js/whiteboard-stacking.js:365 |
-| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:577 |
+| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:575 |
 | `wbDragIsBulkMove` | frontend/js/whiteboard-stacking.js:343 |
 | `wbDragStartsBulk` | frontend/js/whiteboard-stacking.js:350 |
 | `wbItemHidden` | frontend/js/whiteboard-stacking.js:237 |
@@ -13581,7 +13581,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbStackOrder` | frontend/js/whiteboard-stacking.js:38 |
 | `wbStackRanks` | frontend/js/whiteboard-stacking.js:59 |
 | `wbStepSelectionZOrder` | frontend/js/whiteboard-stacking.js:268 |
-| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:532 |
+| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:530 |
 | `wbWriteZ` | frontend/js/whiteboard-stacking.js:296 |
 | `wbZOrderBlockPlan` | frontend/js/whiteboard-stacking.js:257 |
 | `wbZOrderPeers` | frontend/js/whiteboard-stacking.js:148 |
@@ -41040,7 +41040,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33360)
+## Tests (33361)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45193,7 +45193,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_survives_surface_build.py | 1 |
 | tests/test_shell2_copy_434.py | 17 |
 | tests/test_shell_audit_1206.py | 11 |
-| tests/test_shell_audit_1222.py | 5 |
+| tests/test_shell_audit_1222.py | 6 |
 | tests/test_shell_band_gaps_icons.py | 3 |
 | tests/test_shell_fixes.py | 14 |
 | tests/test_shell_halfwindow.py | 9 |
