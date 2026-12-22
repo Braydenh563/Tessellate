@@ -3,6 +3,9 @@ the swap of older backups for a fresh one. Beside `core/backup.py`, at its size 
 
 from __future__ import annotations
 
+import logging
+import shutil
+import time
 from pathlib import Path
 
 from tessellate.core import backup
@@ -10,6 +13,7 @@ from tessellate.core import backup
 #: `PRAGMA application_id` once the live file has been rewritten; it travels with the file, so a
 #: notebook restored from before is rewritten too.
 REWRITTEN = 0x54455331
+RETRY_AFTER = 7 * 24 * 3600
 
 
 def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
@@ -17,15 +21,35 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     free pages can still hold the text of notes made private since. True when it did the work.
 
     `VACUUM` holds the write lock while it runs (0.5 s or less at 5,000 notes), so it is a startup
-    maintenance step, not a request. Busy or out of disk raises, and the next start tries again.
+    maintenance step, not a request. Its working copy goes to disk (`temp_store=FILE`; in memory a
+    401 MB notebook took 400 MB of RAM). With less free space than twice the database it is left for
+    a later start, and after a failure it waits a week, so a full disk is not met at every launch.
     """
+    database = Path(engine.url.database)
+    failed = database.with_name("rewrite-failed")
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
         if connection.exec_driver_sql("PRAGMA application_id").scalar() == REWRITTEN:
             return False
-        backup.optimize_fts(connection)
-        connection.exec_driver_sql("VACUUM")
+        if failed.exists() and time.time() - failed.stat().st_mtime < RETRY_AFTER:
+            return False
+        needed = 2 * database.stat().st_size
+        if shutil.disk_usage(database.parent).free < needed:
+            logging.getLogger(__name__).warning(
+                "old copies of text are still in the database file: clearing them needs %d MB free", needed // 2**20 + 1
+            )
+            return False
+        connection.exec_driver_sql("PRAGMA temp_store=FILE")
+        try:
+            backup.optimize_fts(connection)
+            connection.exec_driver_sql("VACUUM")
+        except Exception:
+            failed.touch()
+            raise
+        finally:
+            connection.exec_driver_sql("PRAGMA temp_store=MEMORY")  # the pooled connection's own setting
         connection.exec_driver_sql(f"PRAGMA application_id = {REWRITTEN}")
         connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+    failed.unlink(missing_ok=True)
     return True
 
 

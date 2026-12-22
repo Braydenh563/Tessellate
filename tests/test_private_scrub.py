@@ -157,3 +157,52 @@ def test_an_older_notebook_is_rewritten_once(app_state):
     assert b"quokkatown" not in _database_bytes()
     #: Once: the file is marked, and the next start leaves it alone.
     assert backup_tidy.rewrite_old_pages(deps.get_db().engine) is False
+
+
+# --- the one rewrite, on a big notebook or a full disk (review 2026-12-22) ----
+
+
+def _watch(engine, at_vacuum):
+    from sqlalchemy import event
+
+    def before(conn, cursor, statement, parameters, context, executemany):
+        if statement == "VACUUM":
+            at_vacuum(cursor)
+
+    event.listen(engine, "before_cursor_execute", before)
+
+
+def test_the_rewrite_spills_to_disk_and_puts_the_setting_back(app_state):
+    engine = deps.get_db().engine
+    seen = []
+    _watch(engine, lambda cursor: seen.append(cursor.connection.execute("PRAGMA temp_store").fetchone()[0]))
+    assert backup_tidy.rewrite_old_pages(engine) is True
+    assert seen == [1], "VACUUM held the whole database in memory"
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA temp_store").scalar() == 2
+
+
+def test_a_full_disk_skips_the_rewrite_and_says_so(app_state, monkeypatch, caplog):
+    import shutil
+
+    engine = deps.get_db().engine
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: shutil._ntuple_diskusage(10, 10, 0))
+    assert backup_tidy.rewrite_old_pages(engine) is False
+    assert "free" in caplog.text
+    monkeypatch.undo()
+    assert backup_tidy.rewrite_old_pages(engine) is True
+
+
+def test_a_rewrite_that_failed_is_not_tried_again_at_the_next_start(app_state):
+    engine = deps.get_db().engine
+    tries = []
+
+    def fail(cursor):
+        tries.append(1)
+        raise sqlite3.OperationalError("database or disk is full")
+
+    _watch(engine, fail)
+    with pytest.raises(Exception, match="disk is full"):
+        backup_tidy.rewrite_old_pages(engine)
+    assert backup_tidy.rewrite_old_pages(engine) is False
+    assert len(tries) == 1
