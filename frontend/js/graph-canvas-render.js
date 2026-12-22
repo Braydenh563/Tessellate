@@ -333,7 +333,7 @@ function gcKeepStraight(s, nodes) {
     graphMinimapShown(data.nodes.length > 0);
 
     const colour = categoryDotColour;
-    const clusterColour = d3.scaleOrdinal(graphCalmScheme());
+    const clusterColour = d3.scaleOrdinal(graphFarApartScheme());
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
       ? await apiJson(`/graph/structure${colourMode === "topic" ? "?topics=1" : ""}`).catch(() => null)

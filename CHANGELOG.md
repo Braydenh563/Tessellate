@@ -114,6 +114,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Saving a long note is quick: an edit to a 1,000-word note in a 2,000-note notebook answers in 0.07 s, not 8 s, and a note twice as long costs twice as much, not four times. The suggestions under the editor are as fast, and a long run of figures no longer holds them up.
 - Graph: Map of meaning groups are no longer named by words most of the notebook says.
 - Graph: the Map of meaning's "Placed by shared words" line stands above the legend and zoom strip instead of behind them.
+- Graph: a topic is outlined only where its notes sit together, neighbouring topics and clusters take hues far apart, the legend says names ("Default space", "Note"), and the Cluster colour says tags join too.
 - Graph: a suggested link names each note by its title, "Link N above 70%" counts and hides, "Link to one" leaves out the picked notes, and the node menu puts the hover card away.
 - Graph: highlighting a plain word also lights the notes tagged with it.
 - Graph: zooming out stops at half the fitted map, not at 5%.

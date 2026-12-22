@@ -154,6 +154,12 @@
     return categoryRing(Math.min(Math.max(n, 6), 24));
   }
 
+  //: Clusters and topics take every fifth hue: in ring order, four topics in a row were four near-identical teals (audit c3).
+  function graphFarApartScheme() {
+    const ring = graphCalmScheme();
+    return ring.map((_, i) => ring[(i * 5) % ring.length]);
+  }
+
   async function renderGraph() {
     const visit = renderGraph.visit === true; // taken before any early return
     renderGraph.visit = false;
