@@ -481,7 +481,7 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     """UX review 1031 item 1: at 390 the label did not shrink and the row was
     524.7px wide in a 263.6px one; the "?" fell to its own line."""
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#settings-modal .help-head > .check-row {") :][:120]
+    rule = css[css.index("#settings-modal .help-head > .setting-check {") :][:120]
     #: The owner, 2026-12-13: a '?' sits right after its words, so the label is
     #: as wide as its words (`flex: 0 1 auto`), not the row (`1 1 0`); what this
     #: guards, that it shrinks and wraps rather than push the "?" off, is kept.

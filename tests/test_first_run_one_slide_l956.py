@@ -19,7 +19,8 @@ def test_the_welcome_is_one_card_with_no_model_text():
 
 def test_the_name_is_asked_once_and_saved_on_the_primary_press():
     js = frontend_text("onboarding.js")
-    assert 'input.placeholder = "Your name"' in js and 'display_name: name' in js
+    # A visible label since 2026-12-22 (it was the placeholder, gone once typing starts).
+    assert 'label.textContent = "Your name (optional)"' in js and 'label.htmlFor = "onboarding-name"' in js and 'display_name: name' in js
     assert js.index("await saveOnboardingName();") < js.index("closeOnboarding();", js.index("async function onboardingNext"))
     assert 'placeholder = "Type it"' in frontend_text("first-run.js")  # the checklist field, once clipped as "Your firs"
 

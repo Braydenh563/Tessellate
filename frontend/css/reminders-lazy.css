@@ -132,13 +132,18 @@
   margin-bottom: var(--space-1);
   font-size: var(--text-sm);
 }
-:is(.reminder-form, .reminder-edit) :is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener) {
+:is(.reminder-form, .reminder-edit) :where(input:not([type="checkbox"])):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(select):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(textarea):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(.select-shell):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener),
+:is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), select, textarea, .select-shell, .select-opener) {
   width: 100%;
   min-width: 0;
   margin: 0;
   font-size: var(--text-md);
 }
-:is(.reminder-form, .reminder-edit) :is(input:not([type="checkbox"]), .select-opener) {
+:is(.reminder-form, .reminder-edit) :where(input:not([type="checkbox"])):is(input:not([type="checkbox"]), .select-opener),
+:is(.reminder-form, .reminder-edit) :where(.select-opener):is(input:not([type="checkbox"]), .select-opener) {
   height: max(var(--control-h-body), var(--target-min));
   padding-block: 0;
 }
@@ -180,7 +185,8 @@
 .reminder-when .stepper-btn {
   border-radius: var(--radius-in-md);
 }
-.reminder-when > :is(.stepper-reset, #reminder-due-readout) {
+.reminder-when > :where(.stepper-reset):is(.stepper-reset, #reminder-due-readout),
+.reminder-when > :where(#reminder-due-readout):is(.stepper-reset, #reminder-due-readout) {
   grid-column: 1 / -1;
   justify-self: start;
 }

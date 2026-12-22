@@ -40,10 +40,12 @@
 }
 
 /* --- typeface: the greeting and the clock together -------------------------- */
-#dash-hero[data-face="atkinson"] :is(.dash-greeting, .dash-clock) {
+#dash-hero[data-face="atkinson"] .dash-greeting,
+#dash-hero[data-face="atkinson"] .dash-clock {
   font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-#dash-hero[data-face="mono"] :is(.dash-greeting, .dash-clock) {
+#dash-hero[data-face="mono"] .dash-greeting,
+#dash-hero[data-face="mono"] .dash-clock {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
 }
 
@@ -167,7 +169,8 @@
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-hero-emblem {
   grid-column: 1;
 }
-#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] :is(.dash-hero-text, .dash-clock) {
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-hero-text,
+#tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock {
   grid-column: 2;
 }
 #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock {
@@ -247,7 +250,8 @@
 .dash-look-row.hidden {
   display: none;
 }
-.dash-look-row > :is(.select-shell, select) {
+.dash-look-row > :where(.select-shell):is(.select-shell, select),
+.dash-look-row > :where(select):is(.select-shell, select) {
   width: 100%;
   min-width: 0;
 }
@@ -272,7 +276,8 @@
   #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] {
     grid-template-columns: minmax(0, 1fr);
   }
-  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] :is(.dash-hero-text, .dash-clock) {
+  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-hero-text,
+  #tab-dashboard:not([data-density="focused"]) #dash-hero[data-place="below"] .dash-clock {
     grid-column: 1;
   }
   .dash-look {

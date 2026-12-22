@@ -50,10 +50,10 @@ def test_the_bin_restores_a_recording():
 
 
 def test_a_recording_is_a_card_with_a_playhead_and_the_time():
-    """Brief 96 (INBOX 859): the head line, the player with a playhead and
-    "1:12 / 4:30", a press or a drag seeks."""
+    """Brief 96 (INBOX 859): the name, the wave with a playhead and "1:12 / 4:30", a press or a drag seeks. One grid
+    row since 2026-12-22, not a card holding a head and a player."""
     row = JS.split("function recordingRow(rec) {")[1].split("\n}\n")[0]
-    for part in ('"recording-head"', '"recording-player"', '"muted recording-time"', "recordingMarksFill(li)"):
+    for part in ("li.append(play, name, facts, wave, act, more, folds, marks)", '"recording-act"', '"muted recording-time"', "recordingMarksFill(li)"):
         assert part in row
     wave = JS.split("function recordingWave(rec, audio, time) {")[1].split("\n}\n")[0]
     assert "setPointerCapture" in wave and '"pointermove"' in wave

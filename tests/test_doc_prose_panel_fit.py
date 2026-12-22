@@ -114,3 +114,12 @@ def test_a_narrow_panels_head_buttons_are_one_icon_group() -> None:
     docs = documents_text()
     head = docs.split("function docProseHeader(", 1)[1].split("\n}\n", 1)[0]
     assert "kebabMenu(" in head and "openDocDictionary()" in head and "toggleDocProseDock()" in head
+
+
+def test_a_phone_gives_the_suggestions_more_than_one_row() -> None:
+    """Source text: 16vh of a 720px phone was 115px, the head and one row."""
+    css = (FRONTEND / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert re.search(
+        r"@media \(max-width: 599\.98px\) \{\s*\.doc-prose-panel:not\(\.doc-prose-right\),[^{}]*\{\s*max-height: min\(30vh, 15rem\);",
+        css,
+    )

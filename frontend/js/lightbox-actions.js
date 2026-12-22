@@ -119,6 +119,7 @@
     document.addEventListener("keydown", onKey, true);
 
     const isPdf = (url) => /\.pdf$/i.test(url);
+    const isVideo = (url) => /\.(?:mp4|webm)$/i.test(url);
     for (const image of images) {
       const fig = document.createElement("figure");
       fig.className = "library-image-tile";
@@ -126,9 +127,9 @@
       button.type = "button";
       button.className = "library-attach-pick";
       button.title = `Attach “${image.original_name}”`;
-      if (isPdf(image.url)) {
+      if (isPdf(image.url) || isVideo(image.url)) {
         const icon = document.createElement("i");
-        icon.className = "ph ph-file-pdf";
+        icon.className = isVideo(image.url) ? "ph ph-video-camera" : "ph ph-file-pdf";
         icon.setAttribute("aria-hidden", "true");
         button.appendChild(icon);
       } else {

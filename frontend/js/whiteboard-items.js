@@ -3,7 +3,7 @@
   // Wrapped: only what other files call goes on `window`; nothing here runs at load.
 
   function wbScheduleRender() {
-    if (wbRenderQueued) return;
+    if (wbRenderQueued || renderWhiteboard.parts.phases.coming) return; // a board on its way draws itself, in steps
     wbRenderQueued = true;
     wbRenderFrame = requestAnimationFrame(() => {
       wbRenderFrame = 0;
@@ -1412,7 +1412,7 @@
     // stretching the board's bounds while being invisible on screen.
     const objectData = mapHidden?.size
       ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []);
+      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 

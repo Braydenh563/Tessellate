@@ -128,7 +128,7 @@ HELP_TOPICS: list[dict] = [
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
             "Research a question searches the web at most three times and reads at most five pages per run; it is hidden while Web search is off in Settings. Four of the others look back over your notebook: Prepare for a meeting, Monthly look back, Archive stale notes (it archives only the notes you pick) and Everything about a person. "
-            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed with the reason on the card: they are unavailable while no model is connected. "
+            "The others are greyed and marked (needs a model) in the Skills menu, and their Run button on the Library's Skills tab is greyed, with Needs a model beside it: press it to connect one. "
             'Asking how to do something in the app ("run a skill", "how do I back up my notes", "help me with the app") answers with the Guide\'s steps and a button that opens or runs the tool, in Chat and the Agent, with no model; a how-to your notes hold is still answered from them.'
         ),
         "badge": {"label": "Skills", "section": "skills"},
@@ -163,7 +163,8 @@ HELP_TOPICS: list[dict] = [
             "match and pans to it, Shift and Enter to the one before, and Esc clears the search. "
             "Click a note for its panel: Open, Focus, "
             "Pin and Link are at its foot and the ⋯ holds the rest. Focus narrows the map to the notes near "
-            "that one: its dot keeps a ring and its name, the chip by the count says which note, and Show all, or Esc on the map, returns. The panel stands "
+            "that one: its dot keeps a ring and its name, the chip by the count says which note, and Show all, or Esc on the map, returns. "
+            "Trace, in the ⋯ menu, shows how two notes connect: click both, or search for each and press Enter. The panel stands "
             "beside its note and follows it as you pan and zoom; drag its title to "
             "put it somewhere else and it stays there until you close it. A hub's lines "
             "run straight and faint until you point at it. The corner strip zooms out, "
@@ -195,9 +196,8 @@ HELP_TOPICS: list[dict] = [
             'let the AI schedule it. The chat reads "remind me two hours before '
             'midnight" on your own clock. Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. If the "
-            "browser blocks them, the list and the "
-            "Notifications group in Settings say so, and their ? says how to allow them. "
+            "on them; the desktop app notifies with its window closed. If off, "
+            "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
             "menu too (and in a document, the / menu's Remind me about this), and its row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
@@ -330,7 +330,7 @@ HELP_TOPICS: list[dict] = [
             "copy the board as a picture",
         ),
         "body": (
-            "The whiteboard (Library, Boards & maps) is a canvas for "
+            "The whiteboard (Library, Boards & maps) is a pannable canvas for "
             "sketches and note cards together. Hover (or focus) a Library tile for a larger preview beside the sidebar; Escape or a drag hides it. Freehand sketches also "
             "appear in the Library's Images sub-tab. A board's background colour "
             "and image are kept with the board. Board, Share and save, Export saves a PNG (1x, 2x "
@@ -364,7 +364,7 @@ HELP_TOPICS: list[dict] = [
             "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
             "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
-            "(no Tesseract needed); you can pick the model or leave it automatic. A "
+            "(no Tesseract needed); you can pick the model or leave it automatic. In Files, Text opens the words read from a file and Read this reads it. A "
             "picture placed on a board or map is the exception: it stays on the board, "
             "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save "
             "beside Library in Format (then it is filed and read like any other). Captions, under "
@@ -641,13 +641,13 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Everything lives in a data folder you control: the notebook "
-            "database, uploads, and daily local backups. Settings, Import & export shows "
-            "exactly where it is on disk, and lets you export as JSON, CSV or "
-            "Markdown, export the whole notebook as a folder (Export notebook "
-            "folder: each note as markdown with its attachments and a .json file of "
-            "every field, plus documents and boards, which From a Tessellate folder "
-            "reads back), save a full backup (sealed with a password if you like) and "
-            "restore one from a file, and manage or restore backups."
+            "database, uploads, and daily local backups. "
+            "In Settings, Import & export, Export your data saves your notes as Markdown, JSON or CSV, "
+            "and Export full backup saves everything in one file (sealed with a password if you like). "
+            "Under Backups, Back up now makes a copy at once, Restore puts one back, and Restore from a file reads a full backup. "
+            "Export notebook folder saves each note as markdown with its attachments and a .json file of "
+            "every field, plus documents and boards, and From a Tessellate folder reads it back. "
+            "Settings, About, Health names the folder and says how big it is."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

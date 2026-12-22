@@ -15,8 +15,9 @@
   //: so a new notebook learns the fastest way to capture on its first screen
   //: (audit 1028 S72).
   function writeNoteHint() {
-    const keys = typeof shortcuts === "object" && shortcuts?.quickNote?.keys;
-    return `A half sentence is fine; add a #tag if you like.${keys ? ` ${keys} saves one from any tab.` : ""}`;
+    //: No chord on a phone, where there is no Alt to press (2026-12-22).
+    const keys = matchMedia("(hover: hover)").matches && typeof shortcuts === "object" && shortcuts?.quickNote?.keys;
+    return `Half a sentence is fine.${keys ? ` ${keys} saves one from any tab.` : ""}`;
   }
 
   //: One in-flight read shared by the card, the Get started menu and the bell
@@ -211,7 +212,6 @@
     items.push(
       { label: "ph:backpack Bring notes in", title: "Import from a file or another app", group: "notes", run: () => openSettingsModal("data") },
       { label: "ph:plugs-connected Connect a model", title: "Pick or download a chat model", group: "help", run: () => openSettingsModal("models") },
-      { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "help", run: () => openTour("basics") },
       { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "help", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) },
       { label: "ph:checks Mark all as done", title: "Tick every step and put this card away", group: "away", run: getStartedMarkDone },
       { label: "ph:eye-slash Hide first steps", title: "Hide the first steps card", description: "Hide this card; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
@@ -252,8 +252,10 @@
     fold.classList.add("ghost", "first-steps-fold");
     fold.setAttribute("aria-expanded", String(open));
     fold.setAttribute("aria-controls", "first-steps-body");
+    const tour = smallButton("ph:compass Take the tour", "Two minutes through what is here", () => openTour("basics"));
+    tour.classList.add("ghost", "first-steps-tour");
     const menu = kebabMenu(firstStepsMenuItems(host, state), "More about the first steps");
-    head.append(title, count, bar, fold, menu);
+    head.append(title, count, bar, tour, fold, menu);
     const steps = document.createElement("div");
     steps.className = "start-steps";
     steps.id = "first-steps-body";

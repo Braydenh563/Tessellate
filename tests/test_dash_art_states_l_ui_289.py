@@ -48,7 +48,8 @@ def test_no_step_can_leave_the_card_waiting():
     is the error state with Retry; there is no library to wait for and no empty holder to shimmer."""
     art = frontend_text("dash-art.js")
     _, head = _render()
-    assert re.search(r'apiJson\("/insights/sky", \{ timeoutMs: ART_NAMES_MS \}\)\.catch\(\(\) => \[\]\)', head), "slow names cost the names only"
+    assert re.search(r'apiJson\("/insights/sky", \{ timeoutMs: ART_NAMES_MS \}\)\.catch\(\(\) => null\)', head), "slow names cost the names only"
+    assert "notes ||= [];" in head and "The notes behind the stars didn't load" in art, "and the caption owns up to it"
     assert int(re.search(r"const ART_NAMES_MS = (\d+);", art).group(1)) <= 8000
     stats = frontend_text("dashboard-widgets.js") + frontend_text("dashboard.js") + frontend_text("dashboard-cards.js")
     assert re.search(r"/insights/stats[^;]*timeoutMs", stats, re.S)

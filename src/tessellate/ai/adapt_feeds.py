@@ -120,7 +120,8 @@ def _number(text: str) -> float:
 
 def _hours(text: str) -> list[int]:
     """"Quiet hours: 22:00, 23" -> [22, 23]; "none" or nothing -> []."""
-    said = re.sub(r"^\s*quiet hours\s*:", "", text, flags=re.IGNORECASE).strip()
+    label, colon, hours = text.partition(":")
+    said = hours if colon and label.strip().lower() == "quiet hours" else text
     words = [w for w in re.split(r"[,\s]+", said) if w and w.lower() != "none"]
     found = [re.fullmatch(r"([01]?\d|2[0-3])(?::00)?", w) for w in words]
     if not all(found):

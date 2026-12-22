@@ -119,6 +119,7 @@ function graphPopupFollowSpot(box, room, size, floor = 0) {
 //: their own clicks. Once moved it stays put, inside the map, until closed.
 function graphPopupDragStart(ev) {
   const popup = $("graph-popup");
+  graphLate.popupTravelled = false;
   if (ev.button > 0 || ev.target.closest("button, input, textarea, a")) return;
   if (popup.classList.contains("graph-popup-sheet")) return;
   const at = popup.getBoundingClientRect();
@@ -136,6 +137,7 @@ function graphPopupDragMove(ev) {
   const size = popup.getBoundingClientRect();
   const left = Math.min(Math.max(ev.clientX - d.dx - box.left, 0), Math.max(0, box.width - size.width));
   const top = Math.min(Math.max(ev.clientY - d.dy - box.top, floor), Math.max(floor, room - size.height));
+  graphLate.popupTravelled = true;
   graphLate.popupDragged = true;
   popup.classList.remove("graph-popup-away");
   popup.style.left = `${Math.round(left)}px`;
@@ -161,18 +163,13 @@ function graphPopupDragEnd(ev) {
 
 //: The facts about a note, as **one muted line**.
 //:
-//: This was five chips (category, date, links, views, confidence) plus up to
-//: six tag chips, every one of them the same weight, so the panel opened with
-//: eleven equal marks above the note it was about, and the provenance ones
-//: (confidence, views) shouted as loudly as the category. Reported with a
-//: screenshot, INBOX 59.
+//: This was five chips plus up to six tag chips, every one the same weight,
+//: so the panel opened with eleven equal marks above the note it was about.
+//: Reported with a screenshot, INBOX 59.
 //:
 //: Category and confidence moved into the header where identity belongs; the
-//: tags were already in the tags field two rows down, spelled a second way.
-//: What is left is the three facts that are genuinely the same rank: when it
-//: was made, how connected it is, how often it has been read. A `·`-joined
-//: muted line says "the same kind of small fact" in a way five bordered chips
-//: cannot.
+//: tags were already in the tags field, spelled a second way. What is left is
+//: facts of one rank, joined by `·` on that same line of the head.
 //: A note (or a document's node) found and framed on the map: the half of
 //: `showNoteInGraph` (note-cards.js) that runs once the bundle is here.
 async function graphShowNote(id, { document: isDocument = false, maps = false } = {}) {
@@ -306,15 +303,17 @@ function renderGraphPopupProps(entry) {
   head.className = "graph-popup-props-head";
   const label = document.createElement("span");
   label.className = "graph-popup-props-label";
-  label.textContent = count ? `Properties · ${count}` : "Properties";
+  label.textContent = `Properties · ${count}`;
   const edit = smallButton(
-    count ? "ph:pencil-simple Edit" : "ph:plus Add",
+    count ? "ph:pencil-simple Edit" : "ph:plus Add property",
     "Add or change this note's properties (status, due, a type's fields), kept in its text",
     () => openNotePropertiesSheet(entry)
   );
   edit.setAttribute("aria-label", count ? "Edit this note's properties" : "Add properties to this note");
   head.append(label, edit);
-  box.replaceChildren(head, ...(count ? [table] : []));
+  //: None yet: only the action, at the end of the tags' line. A heading over nothing took a row of its own.
+  box.classList.toggle("is-empty", !count);
+  box.replaceChildren(...(count ? [head, table] : [edit]));
 }
 
 function renderGraphPopupInfo(entry) {
@@ -340,7 +339,7 @@ function renderGraphPopupInfo(entry) {
   //: toolbar's star now carries the state, so this line only says it for the
   //: reader who is scanning the text rather than the icons.
   if (entry.pinned) parts.push("Favourite");
-  box.textContent = parts.join(" · ");
+  box.textContent = parts.map((part) => part.replace(/ /g, "\u00a0")).join(" · "); // a fact never breaks in two
 }
 
 // Everything you can do to this note from the map, as one toolbar row.
@@ -391,7 +390,7 @@ function graphLinkEnd(entry) {
 }
 
 //: **Suggested links by meaning** (the editor's "Similar notes" chips): the nearest notes not
-//: yet linked on this map, a chip each, under the action row until it is drawn again.
+//: yet linked on this map, a chip each, at the end of the card's body until it is drawn again.
 async function graphSuggestLinks(entry) {
   const related = await apiJson(`/entries/${entry.id}/related`).catch(() => null); // a failed read is not "none similar"
   if (!related) return void toast(voiceLine("failed", "load the similar notes"), true, { action: ["Try again", () => graphSuggestLinks(entry)] });
@@ -402,14 +401,15 @@ async function graphSuggestLinks(entry) {
     return;
   }
   await ensureModule("notePanels");
-  const actions = $("graph-popup-actions");
-  actions.parentElement.querySelector(".graph-popup-suggest")?.remove();
+  const body = document.querySelector("#graph-popup .graph-popup-body");
+  body.querySelector(".graph-popup-suggest")?.remove();
   const strip = document.createElement("div");
   strip.className = "entry-links graph-popup-suggest";
   strip.setAttribute("aria-label", "Suggested links");
   const again = () => loadEntries().catch(() => {}).then(() => renderGraph());
   for (const other of fresh.slice(0, 5)) strip.appendChild(similarNoteRow(entry, other, again));
-  actions.after(strip);
+  body.append(strip);
+  strip.scrollIntoView({ block: "nearest" });
 }
 
 function graphPopupActionList(entry) {
@@ -630,8 +630,7 @@ function renderGraphPopupActions(entry) {
   box.appendChild(row);
 }
 
-//: A rotation or a window resize can cross the compact line with a panel
-//: open; redraw the row so it is never the wrong shape for the width.
+//: A rotation or a resize can cross the compact line with a panel open: redraw the row for the width.
 try {
   window.matchMedia(GRAPH_POPUP_COMPACT).addEventListener("change", () => {
     const open = graphPopupId !== null && !$("graph-popup").classList.contains("hidden");
@@ -646,7 +645,8 @@ async function closeGraphPopup(returnFocus = false) {
   if (!(await graphPopupMayLeave())) return false;
   const held = returnFocus || $("graph-popup").contains(document.activeElement);
   graphPopupId = null;
-  graphLate.popupDragged = graphLate.sheetFull = false;
+  graphLate.popupDragged = false;
+  graphLate.sheetFull = false;
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
   $("graph-popup").classList.add("hidden");
   $("graph-popup").classList.remove("graph-popup-away");
@@ -787,9 +787,7 @@ async function openGraphNewNote(event, linkFrom = null) {
   $("graph-new-status").textContent = "";
   $("graph-new-status").classList.remove("error");
   setLabel($("graph-new-title"), linkFrom ? "ph:plus Connected note" : "ph:plus New note");
-  $("graph-new-hint").textContent = linkFrom
-    ? "This note will be linked to the one you grew it from."
-    : "It joins the map as soon as you add it.";
+  $("graph-new-hint").classList.toggle("hidden", !linkFrom);
   popup.classList.remove("hidden");
   //: The lock is Capture's (quick-note.js): each opening starts as Settings' "New notes start private" says.
   ensureModule("quickNote").then(() => createNoteSafely.lock.sync($("graph-new-private")));

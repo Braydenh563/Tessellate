@@ -56,7 +56,7 @@ async function renderSkillToolPicker(selected = []) {
   }
   for (const tool of catalog) {
     const label = document.createElement("label");
-    label.className = "check-row";
+    label.className = "setting-check";
     const input = document.createElement("input");
     input.type = "checkbox";
     input.value = tool.name;

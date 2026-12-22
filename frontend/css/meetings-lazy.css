@@ -14,58 +14,83 @@
   display: none;
 }
 
-/* A recording is a card (Brief 96, INBOX 859): a group on --surface-2 with
-   no edge of its own (DESIGN.md, "Surface tiers"). The head is the name and
-   its facts on one line with the actions at its end; under it the player
-   (play, the waveform, the time, the pin that marks the playhead); then the
-   marks and the transcript fold. */
+/* A recording is one row (DESIGN.md "A row in a Library list"): play, its name over its facts, the waveform, the time
+   with the speed and the pin, the ⋯. What belongs to a moment in it (the marks, a found line, the words) hangs under
+   the waveform's own column. Nothing is drawn round it: a hairline parts it from the next. */
 .recordings-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--row-gap);
-  margin: var(--space-4) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .recording-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-height: var(--row-h);
-  padding: var(--space-3);
-  border: 1px solid transparent;
+  display: grid;
+  grid-template-columns: auto minmax(0, 5fr) minmax(0, 9fr) auto auto;
+  align-items: center;
+  gap: 0 var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+
+.recording-row > button.recording-play {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  inline-size: max(var(--control-h-touch), var(--target-min));
+  block-size: max(var(--control-h-touch), var(--target-min));
+  padding: 0;
   border-radius: var(--radius-md);
-  background: var(--surface-2);
+  --button-ground: var(--accent-soft);
+  box-shadow: none;
+  color: var(--accent-text);
 }
 
-.recording-row:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--border);
-}
-
-.recording-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
+.recording-row > button.recording-play:is(:hover, :focus-visible) {
+  --button-ground: var(--accent-surface);
+  color: var(--on-accent);
 }
 
 .recording-title {
-  flex: 0 1 auto;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
   min-width: 0;
   overflow: hidden;
+  font-size: var(--text-lg);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .recording-facts {
-  flex: 1 1 auto;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
   min-width: 0;
   overflow: hidden;
   font-size: var(--text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.recording-act {
+  grid-column: 4;
+  grid-row: 1 / 3;
+}
+
+.recording-more {
+  grid-column: 5;
+  grid-row: 1 / 3;
+}
+
+.recording-row > .recording-marks,
+.recording-row > .recording-match,
+.recording-row > .recording-run,
+.recording-row > .recording-transcript,
+.recording-row > .recording-transcript-tools,
+.recording-row > .recording-folds {
+  grid-column: 3 / -1;
+  min-width: 0;
+  margin-block-start: var(--space-2);
 }
 
 /* The line a library search found, under the head: its time, then its words. */
@@ -79,13 +104,6 @@
   white-space: nowrap;
 }
 
-.recording-player {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 /* The track (the owner, 2026-10-11: "can this audio track have curved
    corners??"). Measured before: `--radius-sm` drew 2.4px on a 40px track,
    and its `--inner` fill (247,246,244) sat on the card's own tint
@@ -94,22 +112,16 @@
    (`.meeting-wave`, `--radius-md`) and the track tint (`--chip-bg`, DESIGN.md
    "A field and a track"); `recordingPaint` keeps the bars inside the corners. */
 .recording-wave {
+  grid-column: 3;
+  grid-row: 1 / 3;
   display: block;
   width: 100%;
-  /* A seek control that is also the picture of the take: 1.6 touch targets
-     (64px) so the peaks read, where one target (40px) squeezed them into a
-     strip. The phone keeps to 1.2 (48px) below, so a card stays short. */
-  height: calc(var(--control-h-touch) * 1.6);
+  /* A seek control that is also the picture of the take: 1.2 touch targets, the height of the name and its facts. */
+  height: calc(var(--control-h-touch) * 1.2);
   border-radius: var(--radius-md);
   background: var(--chip-bg);
   cursor: pointer;
   touch-action: none;
-}
-
-@media (max-width: 599.98px) {
-  .recording-wave {
-    height: calc(var(--control-h-touch) * 1.2);
-  }
 }
 
 .recording-time {
@@ -126,7 +138,13 @@
   list-style: none;
 }
 
-.recording-marks:empty {
+.recording-folds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.recording-folds:not(:has(> :not(.hidden))) {
   display: none;
 }
 
@@ -181,15 +199,11 @@
 
 /* The transcript (28.5 row 7): a line per segment, each a button that
    plays from its moment; the line being spoken is marked. */
-.recording-transcript-toggle {
-  align-self: flex-start;
-}
-
-.recording-transcript-toggle .ph-caret-down {
+.recording-fold .ph-caret-down {
   transition: transform var(--ui-base) var(--ease-out);
 }
 
-.recording-transcript-toggle[aria-expanded="true"] .ph-caret-down {
+.recording-fold[aria-expanded="true"] .ph-caret-down {
   transform: rotate(180deg);
 }
 
@@ -282,21 +296,19 @@
 
 .recording-act {
   display: flex;
-  flex: none;
   align-items: center;
   gap: var(--space-2);
-  margin-left: auto;
 }
 
-/* The speed select is dressed as `.select-opener`, whose own padding made it
-   36.9px beside the 28px kebab in the same head (the owner, 2026-10-11: "the
-   audio speed dropdown doesnt fit the height of the button next to it"). It
-   takes the kebab's height, as the chat sidebar's openers take their row's
-   (04-chat-dock-appearance.css, INBOX 437 (4)). */
+/* The speed is a word that opens a list, not a second box in the row; its opener takes the kebab's height
+   (the owner, 2026-10-11: "the audio speed dropdown doesnt fit the height of the button next to it"). */
 .recording-act .select-shell > .select-opener {
   height: var(--target-min);
   min-height: var(--target-min);
   padding-block: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .recording-row audio {
@@ -307,10 +319,6 @@
    own item: the list owns the whole sub-tab, so the full block, not a line. */
 .recordings-empty {
   list-style: none;
-  min-height: 40vh;
-  display: grid;
-  place-content: center;
-  justify-items: center;
 }
 
 .recording-trim .prop-row {
@@ -328,28 +336,36 @@
   text-align: right;
 }
 
-/* A phone: the facts go under the name, and the pin under the time. */
-@media (max-width: 599.98px) {
-  .recording-head {
-    flex-wrap: wrap;
-  }
-
-  .recording-facts {
-    order: 3;
-    flex-basis: 100%;
-  }
-
-  .recording-player {
+/* Below a table's width the waveform takes its own line under the name, the time and its two controls under that. */
+@media (max-width: 819.98px) {
+  .recording-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    padding-inline: var(--space-1);
+  }
+
+  .recording-more {
+    grid-column: 3;
+  }
+
+  .recording-wave,
+  .recording-act,
+  .recording-row > .recording-marks,
+  .recording-row > .recording-match,
+  .recording-row > .recording-run,
+  .recording-row > .recording-transcript,
+  .recording-row > .recording-transcript-tools,
+  .recording-row > .recording-folds {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .recording-wave {
+    margin-block-start: var(--space-3);
   }
 
   .recording-time {
-    grid-column: 2;
-  }
-
-  .recording-mark-add {
-    grid-column: 3;
-    grid-row: 1;
+    margin-inline-end: auto;
   }
 }
 
@@ -459,7 +475,7 @@
 /* Settings' switch rows bleed 9px past their box (a negative margin-inline for the hover pad, 07-whiteboard-misc.css); in
    this grid the bleed made the host's scrollWidth 329 over a clientWidth of 320 at 390 (audit H-3). Flush here, text kept
    where the Microphone label is. The selector matches that rule's specificity so it wins. */
-#settings-modal .settings-group .mic-controls label.check-row:has(> input[type="checkbox"]) {
+#settings-modal .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"]) {
   margin-inline: 0;
   padding-inline: 0;
 }

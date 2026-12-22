@@ -229,7 +229,8 @@
     let stats;
     let notes;
     try {
-      [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS }).catch(() => [])]);
+      [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS }).catch(() => null)]);
+      notes ||= []; //: the stars come from the counts then, unnamed; the caption says so
     } catch {
       if (run === artRun) artFailed(body, "The note counts this picture is drawn from didn't arrive.");
       return;
@@ -323,7 +324,8 @@
     const group = artGroups.find((g) => g.name === name);
     if (!caption) return;
     if (!group) {
-      caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : "Press a star to open its note, or a category to look closer.";
+      if (artGroups.every((g) => !g.notes.length)) caption.textContent = "The notes behind the stars didn't load. Reload the page to name them.";
+      else caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : "Press a star to open its note, or a category to look closer.";
       return;
     }
     const newest = group.notes.length < group.count ? `, the newest ${group.notes.length} here` : "";

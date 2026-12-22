@@ -71,10 +71,7 @@ TAIL_LATE_TOPICS.extend(
                 "tools & features",
                 "tools and features",
                 "dashboard menu",
-                "write the greeting again",
-                "change the greeting",
-                "clock style",
-                "clock and text look",
+                "clock look",
                 "continue where i left off",
             ),
             "body": (
@@ -148,6 +145,26 @@ TAIL_LATE_TOPICS.extend(
                 "app can do, and each section's ? explains itself."
             ),
             "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
+        },
+        {
+            "id": "board-files",
+            "keywords": (
+                "open a file from a board",
+                "open a picture on a board",
+                "link a shape to a file",
+                "link to a document from a map",
+                "files on a note card",
+                "put a library file on a board",
+            ),
+            "body": (
+                "Files on boards and maps. A note card on a board shows its note's files; press one to open it in the "
+                "viewer over the board. Double-click a picture to see it whole, or right-click anything that stands for "
+                "a note, picture, file or link and choose Open. To place something already in your library, use Insert, "
+                "A document or file: a PDF arrives as its first page, anything else as a card with its name. Link in an "
+                "item's menu ties a shape, or a map topic, to a note, document, file, picture, web page or app link; "
+                "its mark opens it, and Remove the link takes it off."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
         },
     ]
 )

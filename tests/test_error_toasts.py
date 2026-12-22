@@ -227,7 +227,6 @@ EXPECTED = {
         '"That topic\'s link is not a web address."',
     ],
     'whiteboard-map-strip.js': [
-        '"A topic\'s link has to be an http, https or mailto address."',
         '"That file is not a picture."',
     ],
     #: Moved with their commands out of whiteboard-map.js (L-whiteboard-49).
@@ -316,6 +315,9 @@ FAULTS = {
     },
     'chat-attach.js': {
         'voiceLine("failed", "delete this chat")': 'delete request failed',
+    },
+    'whiteboard-pdf.js': {
+        'voiceLine("failed", "open that file")': 'reading the Library\'s list to open a linked file failed; it offers Try again',
     },
     'documents-code-emmet.js': {
         '"Emmet could not be loaded, so nothing was wrapped."': 'the Emmet module failed to load: a broken asset',

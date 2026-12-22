@@ -173,6 +173,6 @@ def test_every_strip_glides_on_the_compositor_in_every_engine():
         "the glide asks reduced motion; Interface animations decides it"
     )
     strips = re.search(r'const GLIDE_STRIPS = "([^"]+)"', js).group(1)
-    for strip in ("#tab-bar", "#settings-nav", ".settings-nav-groups", ".tabs-line", ".seg"):
+    for strip in ("#tab-bar", "#settings-nav", ".tabs-line", ".seg"):
         assert strip in strips, f"{strip} has no sliding indicator"
     assert 'glideStrip($("tab-bar"));' in js

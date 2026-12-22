@@ -334,6 +334,25 @@
   //: Ids for switches that had none, so their label can name them (below).
   let settingSwitchSeq = 0;
 
+  //: A long list shows its first rows; the rest wait behind one press, as an answer's sources do (palette.js).
+  function keepRowsShort(list, keep) {
+    const rest = [...list.children].slice(keep);
+    if (rest.length < 2) return;
+    for (const row of rest) row.hidden = true;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost small";
+    more.textContent = `Show ${rest.length} more`;
+    const last = document.createElement("li");
+    more.addEventListener("click", () => {
+      for (const row of rest) row.hidden = false;
+      last.remove();
+      rest[0].querySelector("button")?.focus();
+    });
+    last.append(more);
+    list.append(last);
+  }
+
   function collapseLongSettingHints(root) {
     const scope = root || document.getElementById("settings-modal");
     if (!scope) return;
@@ -487,7 +506,7 @@
   //: tabs wrapped to four lines, too tall to stick, so the longest pages had no row at all once scrolled. It is the scroll row
   //: recipe (the fades and `scrollRowArrows`) in a box of its own: the box is what sticks, so the arrows stay with the row.
   //: Returns `centre(tab)`, which brings a tab to the middle.
-  window.SettingsControlsKit.paneTabsStrip = (nav) => {
+  function paneTabsStrip(nav) {
     const bar = document.createElement("div");
     bar.className = "pane-tabs-bar scroll-row-host";
     nav.before(bar);
@@ -507,7 +526,7 @@
       const left = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
       nav.scrollTo({ left, behavior: reducedMotionWanted() ? "auto" : "smooth" });
     };
-  };
+  }
 
-  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
+  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, keepRowsShort, loadChangelog, loadSamplingSettings, paintIntegrity, paneTabsStrip, settingsSectionText });
 })();

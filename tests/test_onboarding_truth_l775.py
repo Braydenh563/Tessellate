@@ -13,10 +13,11 @@ def test_no_slide_says_filing_catches_up_once_a_model_is_on():
     assert "filing catches up" not in app_js_text()  # L-general-71 measured it false
 
 
-def test_the_data_path_sits_behind_where_is_it_kept():
+def test_the_data_path_sits_behind_a_press():
     js = app_js_text()
     # The label carries the disclosure's caret since 2026-12-21 (`ph:caret-right Where is it kept?`).
-    assert 'caret-right Where is it kept?"' in js and "disclosure-row" in js.split("Where is it kept?")[0][-400:]
+    # It sits under the name field since 2026-12-22, so it names the notes: "it" read as the name.
+    assert 'caret-right Where are my notes kept?"' in js and "disclosure-row" in js.split("Where are my notes kept?")[0][-400:]
 
 
 def test_the_name_placeholder_fits_its_field():

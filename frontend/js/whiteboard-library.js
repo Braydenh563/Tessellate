@@ -88,6 +88,7 @@
       wbOutlineSync(true);
       if (focus) wbOutlineFocusSelected();
     }
+    wbCloseSidebar.hold(focus, want);
     wbOutlineSwitchShows();
   }
 

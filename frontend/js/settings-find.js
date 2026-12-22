@@ -242,11 +242,11 @@
       //: A row whose own name holds a thing ranks above one that holds it only
       //: in its helper copy, and the thing's own name above another word for it.
       score += 4 * meaningCloseness(alts, lower);
-      //: Among help topics, one whose keywords hold the words as typed outranks
+      //: Among help topics, one whose title or keywords hold the words as typed outranks
       //: one whose text merely contains them ("suggested downloads" is the model
       //: topic's phrase). Settings rows have no keywords, and are listed first anyway.
       const phrase = words.join(" ");
-      if (row.keys.includes(phrase)) score += 3;
+      if (row.keys && `${lower} ${row.keys}`.includes(phrase)) score += 3;
       else if (row.haystack.includes(phrase)) score += 1;
       //: `data-synonyms` on a setting is the word people use for it ("phone" for
       //: Other devices): a whole-word hit there outranks one inside another word
@@ -378,305 +378,14 @@
     return false;
   }
 
-  // --- the index of one section: its groups, nested in the sidebar (INBOX 622) -------
+  // --- a section opens ----------------------------------------------------------------
   //
-  // The owner, of the strip this replaced: "in settings idk if this navigation
-  // is the right way to go about it". It scrolled sideways, with a scrollbar and
-  // the last label clipped. The groups are the sidebar's second level now, under
-  // their pane, as VS Code and Linear draw settings: a press scrolls the pane to
-  // the group, and the group you are reading is marked as you scroll. On a phone
-  // the sidebar is the jump list, which gains the same groups under its pane.
+  // A pane's groups are listed once, in its own tab row (`paneTabsStrip`, settings-controls-panes.js).
+  // The sidebar and the phone's section picker list pages only: they used to repeat the groups,
+  // so one page named its sections three times.
 
-  const settingsIndexScrollers = new WeakSet();
-  let settingsIndexWatch = null;
-
-  //: Whether `el` is drawn, read from the tree and not from layout (INBOX laglist
-  //: 1108, item 1): `getClientRects` settled the whole pane's pending style, 70 to
-  //: 103 ms at 4x CPU on Help. A node is out when it or an ancestor under the pane
-  //: is `hidden` or has the `hidden` class, or sits in a closed `details` other
-  //: than its summary.
-  settingsIndexHeads.shown = (el, pane) => {
-    for (let n = el; n; n = n.parentElement) {
-      if (n.hidden || n.classList.contains("hidden")) return false;
-      const up = n.parentElement;
-      if (up && up.tagName === "DETAILS" && !up.open && n.tagName !== "SUMMARY") return false;
-      if (n === pane) break;
-    }
-    return true;
-  };
-
-  //: The heads an index would list: the pane's group heads in order, not the
-  //: pane's own title, not the ones in a popover or a hidden group.
-  function settingsIndexHeads(pane) {
-    const heads = [];
-    const title = settingsPaneTitleHead(pane);
-    for (const h of pane.querySelectorAll("h3")) {
-      if (h.closest(".help-body, .settings-pane-title")) continue;
-      if (!settingsIndexHeads.shown(h, pane)) continue;
-      const label = (h.dataset.indexLabel || h.textContent).replace(/\s+/g, " ").trim();
-      if (!label || (title && h === title.querySelector("h3"))) continue;
-      heads.push({ el: h, label });
-    }
-    return heads;
-  }
-
-  //: The pane's own title: a `.settings-pane-title`, or a `.help-head` only when it
-  //: opens the pane. One further down is a group's head (Tasks ends with "Quit
-  //: Tessellate" as one); anchoring the strip after it put it at the bottom (INBOX 541).
-  function settingsPaneTitleHead(pane) {
-    const title = pane.querySelector(":scope > .settings-pane-title");
-    if (title) return title;
-    const first = [...pane.children].find((c) => settingsIndexHeads.shown(c, pane));
-    return first?.matches(".help-head, .dock") ? first : null;
-  }
-
-  //: A head stops just under the pane's sticky dock (INBOX 599).
-  function settingsIndexOffset(pane) {
-    const bar = pane && settingsPaneTitleHead(pane);
-    return (bar?.matches(".dock") ? bar.getBoundingClientRect().height : 0) + 8;
-  }
-
-  //: The sidebar's group list, when it belongs to this pane.
-  function settingsIndexList(name) {
-    const list = document.querySelector("#settings-nav .settings-nav-groups");
-    return list && list.dataset.section === name ? list : null;
-  }
-
-  //: Where the scroller should stop for a head: its top just under the sticky
-  //: dock. The box's own `scrollTop`, never `scrollIntoView`, which walks every
-  //: scrollable ancestor (DESIGN.md, the outline recipe).
-  function settingsIndexGo(name, head) {
-    const scroller = settingsScroller(name);
-    if (!scroller) return;
-    const delta = head.getBoundingClientRect().top - scroller.getBoundingClientRect().top - settingsIndexOffset($(`settings-${name}`));
-    //: **The head clicked is the head marked** (INBOX 459, the owner: on Personas
-    //: the strip "only goes on the first or last one"). Heads near a short pane's end
-    //: never reach the line, so the choice holds until the reader scrolls by hand
-    //: (wheel, touch, keys), which `_indexUnpin` listens for.
-    scroller._indexPinned = head;
-    if (!scroller._indexUnpin) {
-      scroller._indexUnpin = () => { scroller._indexPinned = null; };
-      for (const type of ["wheel", "touchstart", "keydown"]) scroller.addEventListener(type, scroller._indexUnpin, { passive: true });
-    }
-    scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: reducedMotionWanted() ? "auto" : "smooth" });
-    settingsIndexMark(name);
-    head.tabIndex = -1;
-    head.focus({ preventScroll: true });
-  }
-
-  //: **The sidebar follows the page** (INBOX 680, the owner: should it "scroll a
-  //: little to show the quick access in page sections"). The marked link is scrolled
-  //: into the sidebar's view, to the nearest edge, with the sidebar's own `scrollTop`
-  //: (never `scrollIntoView`, which walks every ancestor, and never `focus`). It
-  //: leaves the sidebar alone while the pointer is over it or the person scrolled it
-  //: in the last 600ms. Smooth only under the motion switches.
-  function settingsNavFollow(link) {
-    //: Found once: the marker changes many times in one scroll of Help, and
-    //: each walk asked a computed style of every ancestor (12-15ms of a
-    //: 40-step scroll).
-    const box = settingsNavFollow.box?.contains(link) ? settingsNavFollow.box : (settingsNavFollow.box = nearestScrollParent(link));
-    if (box === document.documentElement) return;
-    if (!box._followWired) {
-      box._followWired = true;
-      box.addEventListener("scroll", () => {
-        if (performance.now() - (box._followAt || 0) > 700) box._userScrollAt = performance.now();
-      }, { passive: true });
-    }
-    if (box.matches(":hover") || performance.now() - (box._userScrollAt || 0) < 600) return;
-    //: A row of room past the marked link, as a picked row has (INBOX 1696 e; it was 8px).
-    const still = reducedMotionWanted() || document.documentElement.dataset.uiMotion === "off";
-    box._followAt = performance.now();
-    nearestScrollParent.reveal(link, box, !still);
-  }
-
-  //: Mark the head the pane is scrolled to. `aria-current="location"` is the
-  //: whole state; the paint is the stylesheet's.
-  function settingsIndexMark(name) {
-    const nav = settingsIndexList(name);
-    const scroller = settingsScroller(name);
-    if (!nav || !scroller) return;
-    const line = scroller.getBoundingClientRect().top + settingsIndexOffset($(`settings-${name}`)) + 24;
-    let current = 0;
-    const links = [...nav.querySelectorAll(".settings-nav-group")];
-    //: Heads are in page order: the first one below the line ends the look.
-    for (const [i, link] of links.entries()) {
-      const head = link._head;
-      if (!head?.isConnected) continue;
-      if (head.getBoundingClientRect().top > line) break;
-      current = i;
-    }
-    const pinned = links.findIndex((link) => scroller._indexPinned && link._head === scroller._indexPinned);
-    if (pinned >= 0) current = pinned;
-    //: At the very bottom the last head may never reach the line.
-    else if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) current = links.length - 1;
-    //: The sidebar is followed before any attribute moves: the follow measures,
-    //: and a measure after the write was a second style and layout pass in the
-    //: frame (`settingsNavFollow` 17-26ms of a 40-step scroll of Help).
-    const link = links[current];
-    if (link && link.getAttribute("aria-current") !== "location") {
-      settingsNavFollow(link);
-      for (const other of links) if (other !== link) other.removeAttribute("aria-current");
-      link.setAttribute("aria-current", "location");
-    }
-    //: The phone's jump list follows the group you are reading.
-    const jump = document.getElementById("settings-jump");
-    const value = `${name}#${current}`;
-    if (jump && jump.value !== value && jump.querySelector(`option[value="${CSS.escape(value)}"]`)) {
-      jump.value = value;
-      window.echoSettingsPaneTitle?.(jump);
-    }
-  }
-
-  //: Take the groups out of the sidebar and the jump list.
-  function settingsIndexClear() {
-    document.querySelector("#settings-nav .settings-nav-groups")?.remove();
-    document.querySelectorAll(".settings-jump option[data-group]").forEach((o) => o.remove());
-  }
-
-  //: The jump list's group options (a native `<select>` on a phone, built by
-  //: phone-shell.js): indented under their pane's option, `pane#index`. Its own
-  //: handler clicks `button[data-section="pane#index"]`, which matches nothing.
-  function settingsIndexJump(name, heads) {
-    const jump = document.querySelector(".settings-jump");
-    const option = jump?.querySelector(`option[value="${CSS.escape(name)}"]`);
-    if (!option) return;
-    let at = option;
-    heads.forEach(({ label }, i) => {
-      const row = document.createElement("option");
-      row.value = `${name}#${i}`;
-      row.textContent = ` ${label}`;
-      row.dataset.group = "";
-      at.after(row);
-      at = row;
-    });
-    if (jump._groupsWired) return;
-    jump._groupsWired = true;
-    jump.addEventListener("change", () => {
-      const [pane, at] = jump.value.split("#");
-      const link = settingsIndexList(pane)?.querySelectorAll(".settings-nav-group")[Number(at)];
-      if (link) settingsIndexGo(pane, link._head);
-    });
-  }
-
-  //: Build, refresh or remove the index for the section on screen. Cheap when
-  //: nothing changed (a signature of the heads), so it can run on every change
-  //: to the pane without looping on its own insertion.
-  function settingsIndexBuild(name) {
-    const pane = $(`settings-${name}`);
-    if (!pane || pane.classList.contains("hidden")) return;
-    const scroller = settingsScroller(name);
-    const existing = settingsIndexList(name);
-    const heads = settingsIndexHeads(pane);
-    //: **Every section with three or more groups has one** (INBOX 541, the owner:
-    //: "some dont have any at all"). It used to need four heads and a tall pane, so
-    //: whether a section had a strip changed with the window's height.
-    if (heads.length < 3 || !scroller) {
-      settingsIndexClear();
-      return;
-    }
-    const signature = heads.map((h) => h.label).join("|");
-    if (existing && existing.dataset.signature === signature) {
-      existing.querySelectorAll(".settings-nav-group").forEach((link, i) => {
-        link._head = heads[i].el;
-      });
-      settingsIndexMark(name);
-      return;
-    }
-    settingsIndexClear();
-    const list = document.createElement("div");
-    list.className = "settings-nav-groups";
-    list.setAttribute("role", "group");
-    list.setAttribute("aria-label", "In this section");
-    list.dataset.section = name;
-    list.dataset.signature = signature;
-    //: **"On this page", short unless asked** (INBOX 698): the head names the block
-    //: and carries the toggle for the rest of the sections, which is remembered
-    //: per device. Collapsed, only the link being read shows (the stylesheet).
-    let showAll = false;
-    showAll = prefs.get("settings-nav-sections") === "all";
-    const head = document.createElement("div");
-    head.className = "settings-nav-groups-head";
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "linklike";
-    const paint = () => {
-      list.classList.toggle("is-open", showAll);
-      toggle.setAttribute("aria-expanded", String(showAll));
-      toggle.textContent = showAll ? "Show fewer" : `Show all ${nounCount(heads.length, "section")}`;
-    };
-    toggle.addEventListener("click", () => {
-      showAll = !showAll;
-      prefs.set("settings-nav-sections", showAll ? "all" : "current");
-      paint();
-      settingsIndexMark(name);
-      const current = list.querySelector('[aria-current="location"]');
-      if (current) settingsNavFollow(current);
-    });
-    //: **The head folds the whole list away** (the owner: "I cant collapse the sections
-    //: below each settings page"): a disclosure, remembered per page on this device.
-    const folded = String(prefs.get("settings-nav-folded", "") || "").split(",").filter(Boolean);
-    list.id = `settings-nav-groups-${name}`;
-    const fold = document.createElement("button");
-    fold.type = "button";
-    fold.className = "ghost disclosure-row settings-nav-fold";
-    fold.setAttribute("aria-controls", list.id);
-    const caret = document.createElement("i");
-    caret.className = "ph ph-caret-down contents-caret";
-    caret.setAttribute("aria-hidden", "true");
-    fold.append(caret, Object.assign(document.createElement("span"), { textContent: "On this page" }));
-    const paintFold = (shut) => {
-      list.classList.toggle("is-folded", shut);
-      fold.setAttribute("aria-expanded", String(!shut));
-    };
-    fold.addEventListener("click", () => {
-      const shut = !list.classList.contains("is-folded");
-      const rest = String(prefs.get("settings-nav-folded", "") || "").split(",").filter((n) => n && n !== name);
-      prefs.set("settings-nav-folded", (shut ? [...rest, name] : rest).join(","));
-      paintFold(shut);
-    });
-    head.append(fold, toggle);
-    list.appendChild(head);
-    paint();
-    paintFold(folded.includes(name));
-    for (const { el, label } of heads) {
-      const link = document.createElement("button");
-      link.type = "button";
-      link.className = "settings-nav-group";
-      link.textContent = label;
-      link.title = label; // one line; a long name ends in an ellipsis
-      link._head = el;
-      link.addEventListener("click", () => settingsIndexGo(name, link._head));
-      list.appendChild(link);
-    }
-    //: Under the pane's own link: the sidebar's second level.
-    $("settings-nav")?.querySelector(`button[data-section="${CSS.escape(name)}"]`)?.after(list);
-    glideStrip(list); // its rail slides as you scroll the pane (shell-reminders.js)
-    settingsIndexJump(name, heads);
-    if (scroller && !settingsIndexScrollers.has(scroller)) {
-      settingsIndexScrollers.add(scroller);
-      let queued = false;
-      scroller.addEventListener(
-        "scroll",
-        () => {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(() => {
-            queued = false;
-            settingsIndexMark(currentSettingsSection);
-          });
-        },
-        { passive: true }
-      );
-    }
-    //: Marked in the next frame, where its reads are that frame's own layout: here,
-    //: after the list and the jump options went in, the read settled them a second
-    //: time (INBOX 1587: 33ms at 4x CPU, with the strip's own read 43 to 180ms).
-    afterFrames(() => settingsIndexMark(name), 1);
-  }
-
-  //: Called when a section opens: build now, again once its async content has
-  //: arrived, and keep it current while the pane changes.
-  function settingsIndexWatchSection(name) {
+  //: Called when a section opens: what the last one held is dropped, and this one's rows are watched.
+  function settingsSectionOpened(name) {
     //: Leaving Help drops its 1,770 topic nodes; the next Help view or search draws them again (L676). Not while
     //: a search is typed: its results point at those rows.
     //: `getElementById`, not `$`: an unbuilt Help has no topics to drop, and `$` built the pane at every first open (L675).
@@ -690,24 +399,6 @@
     }
     //: Each row's changed marker and reset (WORLD_CLASS_PLAN 25f), a file of its own.
     lazyScript("/js/settings-rows.js").then((ok) => ok && settingRowsWatch(name));
-    settingsIndexWatch?.disconnect();
-    settingsIndexWatch = null;
-    const pane = $(`settings-${name}`);
-    if (!pane) return;
-    //: Not behind a closed window: each zoom key writes Appearance's slider and paid Settings' layout (128ms over four at 4x).
-    const build = () => currentSettingsSection === name && !document.getElementById("settings-modal")?.classList.contains("hidden") && settingsIndexBuild(name);
-    //: A timer past the frame, not the frame callback: the section has only
-    //: just been shown, and its first read of the heads settled the whole
-    //: pane's layout inside the press (the lag log: 47 to 66ms a section).
-    requestAnimationFrame(() => setTimeout(build));
-    setTimeout(build, 700);
-    if (pane.querySelectorAll("h3").length < 3) return;
-    let timer = null;
-    settingsIndexWatch = new MutationObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(build, 250);
-    });
-    settingsIndexWatch.observe(pane, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open"] });
   }
 
   // --- the help topics (INBOX 448 (1)) ----------------------------------------------
@@ -1050,7 +741,6 @@
           if (topic._topic && topic.open && !topic._painted) helpTopicPaint(topic, null);
         }, true);
         if ($("help-search")?.value) helpApplySearch($("help-search").value);
-        if (typeof currentSettingsSection !== "undefined" && currentSettingsSection === "help") settingsIndexBuild("help");
       })
       .catch(() => {
         if (ask !== helpTopicsAsk) return;
@@ -1067,5 +757,5 @@
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: One property of the scan object, not a global of its own (the global-name cap).
   settingRowsScan.warmSoon = settingRowsWarmSoon;
-  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsIndexWatchSection });
+  Object.assign(window, { settingRowsDrop: (el) => settingRowsScan.panes.delete(el), findSettings, openSettingRow, renderCredits, renderHelpTopics, renderSettingResults, settingQueryAlts, settingResultsKey, settingRowIsTopic, settingRowText, settingRowsScan, settingsSectionOpened });
 })();

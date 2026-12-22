@@ -210,7 +210,7 @@ def test_the_switch_is_a_preference_off_by_default(client) -> None:
 
 def test_the_switch_is_in_settings_writing_and_the_dictionary_dialog() -> None:
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert re.search(r'<input type="checkbox" id="pref-check-link-text">\s*<span>Check link text in documents</span>', html)
+    assert re.search(r'<input type="checkbox" id="pref-check-link-text">\s*<span>Check link text in documents\s*<small', html)
     assert 'id="doc-check-link-text"' in html
     rows = (JS / "settings-rows.js").read_text(encoding="utf-8")
     assert '{ key: "check_link_text", id: "pref-check-link-text" }' in rows

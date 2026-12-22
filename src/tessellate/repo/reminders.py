@@ -31,6 +31,11 @@ def find(session: Session, reminder_id: int) -> Reminder | None:
     return session.get(Reminder, reminder_id)
 
 
+def by_ids(session: Session, ids: list[int]) -> dict[int, Reminder]:
+    """The reminders with these ids, by id; one that is gone is left out."""
+    return {r.id: r for r in session.query(Reminder).filter(Reminder.id.in_(ids))}
+
+
 def its_note(session: Session, reminder: Reminder) -> Entry | None:
     """The note a reminder is about, or None (no note, or a missing id).
     Deleted and private notes come back as they are: callers decide."""

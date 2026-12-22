@@ -412,6 +412,8 @@ class EntryOut(BaseModel):
     kind_source: str | None = None
     #: A space's, saved search's or template's own text id (`search/extras.py`), where `id` can only be a number.
     kind_ref: str | None = None
+    #: A reminder's "open" or "done", so its record card can offer what the list offers.
+    state: str | None = None
     #: A topic a map gesture made (`Entry.map_topic`, audit UX-06).
     map_topic: bool = False
     # Where a web-reader clipping came from, when it was one (BACKLOG §65).
@@ -476,7 +478,7 @@ class EntryOut(BaseModel):
             del out["links_total"]
         if "filing_offer" in out and not out["filing_offer"]:
             del out["filing_offer"]
-        for key in ("kind", "kind_source", "kind_ref"):
+        for key in ("kind", "kind_source", "kind_ref", "state"):
             if key in out and out[key] is None:
                 del out[key]
         #: "" on every note written here (the page reads each as `|| ""`): about 50 bytes a row against the byte budget.

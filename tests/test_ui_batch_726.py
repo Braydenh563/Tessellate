@@ -148,11 +148,8 @@ def test_a_link_row_underlines_its_words_not_its_icon():
     assert ".question-group-link:hover .ph-text" in questions
     hover = questions[questions.index(".question-group-link:hover,"):].split("}", 1)[0]
     assert "text-decoration" not in hover
-    consistency = "\n".join(_css(n) for n in ("02-chat-graph.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css", "characters-lazy.css", "library-lazy.css"))
-    assert ".library-read-open:hover .ph-text" in consistency
-    #: The hover rule shares its block with the focus twin (the uisweep pass), so it ends in a comma.
-    plain = consistency[consistency.index(".library-read-open:hover,"):].split("}", 1)[0]
-    assert "text-decoration" not in plain
+    #: The Files row's reading control is a button since 2026-12-22, not an underlined link: nothing to underline.
+    assert ".library-read-open:hover" not in _css("library-lazy.css")
     # An always-underlined link that holds an icon is not a flex row.
     chat = _css("04-chat-dock-appearance.css")
     assert ".linklike:has(> .ph),\n.link-button:has(> .ph) {\n  display: inline-block;" in chat

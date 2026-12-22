@@ -862,6 +862,26 @@
   //: document being rewritten around it.
   let docOutlineFocusKey = "";
   let docOutlineDragIndex = -1;
+  //: The source line at the top of the rendered page, from the line each block
+  //: carries. Halved rather than walked: this runs on scroll, and a long
+  //: document has thousands of blocks in reading order.
+  function docPreviewTopLine() {
+    const preview = $("doc-preview");
+    const blocks = preview?.children || [];
+    const edge = (preview?.getBoundingClientRect().top || 0) + 8;
+    let low = 0;
+    let high = blocks.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (blocks[mid].getBoundingClientRect().bottom <= edge) low = mid + 1;
+      else high = mid;
+    }
+    for (let at = Math.min(low, blocks.length - 1); at >= 0; at -= 1) {
+      const line = Number(blocks[at].dataset.srcLine) - docPreviewLineShift;
+      if (Number.isFinite(line)) return Math.max(0, line);
+    }
+    return 0;
+  }
   //: The first line of the document that is on screen, zero-based.
   //:
   //: CodeMirror is asked where the top-left of its own scroller lands, which is
@@ -879,6 +899,9 @@
     if (box.kind === "codemirror") {
       const view = box.view;
       const rect = view.scrollDOM.getBoundingClientRect();
+      //: Read view: the editor is hidden and measures nothing, and the page
+      //: being read is the preview, so the place is asked of that instead.
+      if (rect.height < 1) return docPreviewTopLine();
       const pos = view.posAtCoords({ x: rect.left + 4, y: rect.top + 4 }, false);
       const at = Math.max(0, Math.min(Number(pos) || 0, view.state.doc.length));
       return view.state.doc.lineAt(at).number - 1;

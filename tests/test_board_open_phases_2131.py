@@ -21,7 +21,7 @@ def _phases() -> str:
     return WB[start : WB.index("\n};\n", start) + 4]
 
 
-def _run(objects: int, body: str) -> dict:
+def _run(objects: int, body: str, kind: str = "map") -> dict:
     if not shutil.which("node"):
         pytest.skip("node is not installed")
     script = (
@@ -30,6 +30,7 @@ const log = [];
 const box = { style: { visibility: "" } };
 const wbInstances = { container: () => box };
 const wbState = { objects: new Array(%d) };
+const wbIsMap = () => %s;
 const renderWhiteboard = { parts: {} };
 const wait = globalThis.setTimeout;
 globalThis.setTimeout = (fn, ms) => wait(() => { if (ms === 0) log.push("wait:" + (box.style.visibility || "shown")); fn(); }, ms);
@@ -39,7 +40,7 @@ const renderWhiteboardNow = () => {
   for (const name of ["measure", "edges", "chrome"]) phases.step(() => log.push(name));
 };
 """
-        % objects
+        % (objects, "true" if kind == "map" else "false")
         + _phases()
         + "const phases = renderWhiteboard.parts.phases;\n"
         + body
@@ -53,6 +54,31 @@ def test_a_large_map_draws_one_step_per_task_and_is_hidden_until_done():
     hidden = "wait:hidden"
     assert out["log"] == ["objects", hidden, "measure", hidden, "edges", hidden, "chrome", hidden], out
     assert out["after"] == ""
+
+
+def test_a_large_board_builds_a_slice_of_its_items_per_task_then_all_of_them():
+    """1,501 items were one 1,359ms task at 4x CPU; a plain board was not stepped at all."""
+    body = """
+const seen = [];
+const inner = phases.rest;
+phases.rest = function () { seen.push(this.upTo === Infinity ? "all" : this.upTo); return inner.call(this); };
+phases.open().then(() => process.stdout.write(JSON.stringify({ seen, upTo: phases.upTo === Infinity, after: box.style.visibility })));
+"""
+    out = _run(700, body, kind="board")
+    assert out == {"seen": [200, 400, 600, "all"], "upTo": True, "after": ""}
+    assert "(wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo)" in frontend_text("whiteboard-items.js")
+
+
+def test_a_second_open_takes_the_slices_over():
+    body = """
+const first = phases.open();
+wbState.objects = new Array(10);
+phases.opening = {};
+phases.upTo = Infinity;
+first.then(() => process.stdout.write(JSON.stringify({ upTo: phases.upTo === Infinity, draws: log.filter((l) => l === "objects").length })));
+"""
+    out = _run(5000, body, kind="board")
+    assert out["upTo"] and out["draws"] <= 3, out
 
 
 def test_a_small_map_draws_at_once():
