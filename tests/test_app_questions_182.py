@@ -20,9 +20,9 @@ def ask(client, session, monkeypatch):
 @pytest.mark.parametrize(
     ("question", "says"),
     [
-        ("what is the graph tab", "Graph tab shows notes"),
-        ("what does the graph tab do", "Graph tab shows notes"),
-        ("what can the graph tab do", "Graph tab shows notes"),
+        ("what is the graph tab", "Graph tab shows your notes as a map"),
+        ("what does the graph tab do", "Graph tab shows your notes as a map"),
+        ("what can the graph tab do", "Graph tab shows your notes as a map"),
         ("what does the whiteboard do", "pannable canvas"),
         ("what's the bin for", "goes to the bin"),
         ("what is the bin", "goes to the bin"),
