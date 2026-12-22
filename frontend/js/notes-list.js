@@ -490,7 +490,7 @@ function matchesSearch(entry) {
   if (query.tags.length && !query.tags.every((t) => tags.some((tag) => tag === t || tag.startsWith(`${t}/`)))) {
     return false;
   }
-  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => n.toLowerCase() === g))) return false;
+  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => n.replace(/"/g, "").toLowerCase() === g))) return false;
   if (query.titles.length) {
     const title = noteSortName(entry).toLowerCase();
     if (!query.titles.every((t) => title.includes(t))) return false;

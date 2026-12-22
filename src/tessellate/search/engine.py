@@ -1231,7 +1231,7 @@ def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
     held = memberships.groups_bulk(session, ids)
     return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS
-            and wanted <= {n.casefold() for n in held.get(row["ref_id"], [])}]
+            and wanted <= {n.replace('"', "").casefold() for n in held.get(row["ref_id"], [])}]
 
 
 _COUNTED = {
