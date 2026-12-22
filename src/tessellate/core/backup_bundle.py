@@ -74,7 +74,20 @@ PREFERENCES_MEMBER = "preferences.json"
 #: unsealed zip; the other two describe the machine or the sign-in, and a
 #: restore must not be the thing that turns sign-in off or points the export
 #: folder at a path that exists only on the old computer.
-_NOT_BACKED_UP = frozenset({"llm_api_key", "hf_token", "ask_password_on_open", "export_save_dir"})
+#: The tool keys and tool servers are this computer's doors: a zip that carried
+#: them let a tool taken back in again (w-security-1222).
+_NOT_BACKED_UP = frozenset(
+    {
+        "llm_api_key",
+        "hf_token",
+        "ask_password_on_open",
+        "export_save_dir",
+        "mcp_token",
+        "mcp_clients",
+        "mcp_oauth_clients",
+        "mcp_servers",
+    }
+)
 #: Settings a restore leaves as they are on this computer (audit 1028 K9):
 #: each one decides where notes may be sent or what code may run, and a zip
 #: from someone else must not point the model at their server, turn off
@@ -106,8 +119,71 @@ KEPT_ON_RESTORE = frozenset(
         "searxng_autostart",
         "session_idle_ttl_minutes",
         "private_space_idle_minutes",
+        # w-security-1222: sharing on the network, where else notes may be sent, and this computer's own answers.
+        "allow_lan",
+        "allowed_hosts",
+        "local_name",
+        "fallback_endpoints",
+        "llm_provider",
+        "web_browser_reads",
+        "embedding_st_model",
+        "hardware_override",
+        "backup_retention_count",
+        "event_log_days",
+        "index_stale_notes",
+        "power_last_on_battery",
+        "semantic_choice_made",
+        "update_choice_made",
     }
 )
+#: Settings outside the Settings form that a restore does bring back. The list
+#: above is what a zip may not set; anything on neither list is left out, so a
+#: setting added later cannot arrive unasked (`tests/test_restore_settings_1222.py`).
+_RESTORED = frozenset(
+    {
+        "adapt_to_me",
+        "auto_capture_fingerprints",
+        "auto_entities_enabled",
+        "auto_link_reason_audit",
+        "blind_votes",
+        "briefing_last_slot",
+        "category_tidy_dismissed",
+        "chat_folders",
+        "chat_list_view",
+        "chat_model",
+        "chat_model_chosen_why",
+        "dates_read_cursor",
+        "dates_read_version",
+        "embedding_backend",
+        "embedding_model",
+        "graph_topic_edits",
+        "graph_topic_names",
+        "kept_numbers_hidden",
+        "max_context_tokens",
+        "night_shift_budget_tokens",
+        "note_types_high_id",
+        "note_types_seeded",
+        "ocr_language",
+        "ocr_model",
+        "sample_notebook_added",
+        "sample_notebook_categories",
+        "sampling_overrides",
+        "tags_offered_again",
+        "tensions_dismissed",
+        "theme",
+        "tidy_auto",
+        "tidy_dismissed",
+        "utility_model",
+        "vision_model",
+        "word_said",
+    }
+)
+_RESTORED_PREFIXES = ("learn.", "feature_model_")
+
+
+def may_restore(key: str) -> bool:
+    """Whether a setting that is not in the Settings form may come back from a zip."""
+    return key in _RESTORED or key.startswith(_RESTORED_PREFIXES)
 
 
 class BundleError(ValueError):
