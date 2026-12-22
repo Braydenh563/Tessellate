@@ -1103,13 +1103,15 @@ class ActOutcomeBody(BaseModel):
 
 def _may_become(card: dict, outcome: str) -> bool:
     """The only moves a card makes: done once (a card the server saw pressed; an offer from the page),
-    cancelled once while it waits, undone only from done; an offer may be pressed again after its Undo."""
+    cancelled once while it waits, undone only from done, and done again from undone (Redo)."""
     state = _act_state(card)
     key = card.get("consent_id") or ""
     if outcome == "undone":
         return state == "done"
+    if outcome == "done" and state == "undone":
+        return True
     if card.get("type") == "offer":
-        return outcome == "done" and state in ("pending", "undone")
+        return outcome == "done" and state == "pending"
     if outcome == "cancelled":
         return state == "cancelled" or (state in ("pending", "expired") and not consent_store.was_spent(key))
     return state == "done" and not card.get("outcome") and not card.get("done")
@@ -1121,6 +1123,10 @@ def _apply_outcome(card: dict, body: ActOutcomeBody, session: Session) -> None:
     if body.outcome == "done" and card.get("type") == "offer":
         consent_store.take(key)
         card["summary"] = body.summary
+    elif card.get("outcome") == "undone":
+        #: Redo ran the act afresh, so the steps kept from the first run would take back the wrong thing:
+        #: the page's own Undo has the new ones, and a reopened chat offers none.
+        card["undo"] = []
     elif body.outcome == "done":
         result = consent_store.result_of(key) or {}
         card["summary"] = str(result.get("summary") or result.get("label") or card.get("label") or "")[:600]

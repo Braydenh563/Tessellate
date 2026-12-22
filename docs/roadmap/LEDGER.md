@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 47 | 1 | 6 | 60 | 48 |
-| all | 0 | 82 | 7 | 9 | 232 | 89 |
+| general | 0 | 48 | 1 | 6 | 60 | 49 |
+| all | 0 | 83 | 7 | 9 | 232 | 90 |
 
 ## Dispatch
 
@@ -145,6 +145,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3133** `general` open, S: Opening an editor on an off-screen card right after the first Notes visit can leave it scrolled above the window. From audit 1222 b3 probe. Evidence: 390x844: after #/docs/999999 then Notes, openNoteEditor on a card 48th in the list leaves it at top -471, bottom 179; base code is the same or worse (-1243 without the missing link)
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3070** `general` open, S: A figure said for a goal starts a counter beside it, because goals have no figures. From acts worker 2026-12-22, audit b1. Evidence: "log 12 km on my running goal" starts a counter "running km" (src/tessellate/ai/act_synonyms.py); goals keep steps, not figures (ai/goal_acts.py)
 - [ ] **L-general-3280** `general` open, M: A repeat with an end, a count or an exception ("until march", "for 4 weeks", "except bank holidays") is asked about, not kept: the stored repeat has no UNTIL, COUNT or exception, and the next one is made in reminder_rules and the store. From the reminder dates review (2026-12-22). Evidence: recognise_repeats.py limit_said; the asks in tests/test_reminder_readers_agree_1222.py
 - [ ] **L-general-3281** `general` open, S: A reminder's words are split by the speller when it does not know a joined word: "standup", "signup", "catchup" and "washup" become two words. From the reminder dates review (2026-12-22). Evidence: "standup tomorrow at 9" through POST /reminders/parse is titled "Stand up"
 - [ ] **L-general-3200** `general` open, S: Leaving a changed note: offer Save and open beside Discard. From audit b1 notes, w-filing-1222. Evidence: frontend/js/notes-list.js noteFormMayClose: two buttons, Cancel and Discard; confirmDialog has no third button, so it needs a recipe first

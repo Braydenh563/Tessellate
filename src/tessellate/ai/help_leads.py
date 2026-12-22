@@ -106,6 +106,7 @@ TOPIC_LEADS: dict[str, str] = {
     "chat-acts": "Set reminders, tag notes or move them by saying so in one sentence.",
     "chat-acts-boards": "Draw, connect and move things on a board, or add map nodes, by saying so.",
     "tasks": "Add, tick off or cancel tasks by telling Chat in plain words.",
+    "chat-asking": "Save, plan, tag or undo in Chat the way you would ask a person.",
     "nicknames": "Call Atlas whatever you like and it still answers.",
     "follow-up-trail": "See the chain of questions behind a follow-up and jump back to any of them.",
     "why-this-answer": "Check an answer's sources and the lines of your notes that back it.",

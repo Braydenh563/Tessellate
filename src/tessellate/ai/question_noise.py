@@ -967,6 +967,10 @@ def router_words() -> frozenset[str]:
 _ROUTER_WORDS: list[frozenset[str]] = []
 
 
+#: How many: "all notes" was read as "call notes" and a tag came off the wrong one (a1 1222).
+_HOW_MANY = frozenset("all any both each every everything none some".split())
+
+
 def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=frozenset()) -> str | None:  # noqa: ANN001
     """`text` with one word read as the `vocabulary` word it is one slip from
     (`router_words` by default), when `accepts` takes that reading; None when
@@ -977,7 +981,7 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
     for i, token in enumerate(tokens):
         core = token.rstrip("?!.,:;")
         low = core.lower()
-        if len(low) < 3 or not low.isalpha() or low in vocabulary or low in known or (core[:1].isupper() and i):
+        if len(low) < 3 or not low.isalpha() or low in vocabulary or low in known or low in _HOW_MANY or (core[:1].isupper() and i):
             continue
         pool = vocabulary if real_to is None or not spelling.is_word(low) else vocabulary & real_to
         for word in _one_slip_from(low, pool):

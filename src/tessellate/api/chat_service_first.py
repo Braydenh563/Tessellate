@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, setting_asks
+from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
 from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
@@ -32,7 +32,7 @@ from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answ
 
 from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
 from tessellate.api.chat_service_offline import _persona, _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
-from tessellate.api.chat_service_composed import _composed_events, _composed_grounding_event, _web_events_or_down
+from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_events_or_down
 
 
 def _cs():  # noqa: ANN202
@@ -74,7 +74,7 @@ def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     if (early := _early_events(req, prepared, ollama_running)) is not None:
         return early
     if not prepared["notes"] and not req.images_raw:
-        return _no_notes_events(req, ollama_running, prepared)
+        return (None if ollama_running else _to_do_events(req)) or _no_notes_events(req, ollama_running, prepared)
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
     return None
@@ -479,6 +479,8 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
         )}])
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running)) is not None:
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
+    if (place := said_where.events(req.session, req.question or "")) is not None:
+        return iter(place)
     own = prepared.get("early_events")
     if own is not None:
         #: The app's own reader wrote it (a plan, a countdown, a quiz): its

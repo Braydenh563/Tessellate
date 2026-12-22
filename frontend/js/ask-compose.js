@@ -205,6 +205,7 @@
   function renderActCard(holder, event) {
     if (settledBySentence(event)) return;
     const restored = typeof event.state === "string";
+    if (restored && event.state !== "expired" && event.state !== "open") chatHistoryToSend.asked(holder.closest(".msg.assistant"));
     if (event.state === "cancelled" || event.state === "undone") return void holder.appendChild(toolChip(`ph:${event.state === "undone" ? "check" : "x"} ${event.notice}`));
     if (event.form) return void lazyScript("/js/ask-form.js").then(() => renderActCard.form(holder, event, (values) => apiJson("/chat/form/submit", { method: "POST", silent: true, body: JSON.stringify({ consent_id: event.consent_id, values }) }))).catch((e) => toast(e.message, true)); // a form to fill in (L-chat-2239)
     const card = document.createElement("div");
@@ -240,23 +241,22 @@
       row.className = "row";
       if (undo?.length) {
         let inverse = undo;
+        let taken = null; // the "Undone." chip in the card's place, so Redo puts the card back
+        const gone = (saved = chatHistoryToSend.settle(card, event, "undone")) => (card.replaceWith((taken = toolChip("ph:arrow-counter-clockwise Undone."))), saved);
         const action = again
           ? null
           : pushUndo(
-              summary.replace(/^Done:\s*/, "").replace(/\.$/, ""),
-              () => post(inverse),
+              (event.label || summary.replace(/^Done:\s*/, "")).replace(/\.$/, ""), // the act, never its reply ("Undone: All set, I will remind you")
+              () => post(inverse).then(() => gone()),
               async () => {
-                const redone = await post(steps);
-                inverse = redone.undo || [];
+                inverse = (await post(steps)).undo || [];
+                taken?.replaceWith(card);
+                await chatHistoryToSend.settle(card, event, "done");
               }
             );
         row.appendChild(
           smallButton("Undo", "Take this back", () =>
-            run(inverse, () => {
-              if (action) settleUndoFromToast(action);
-              chatHistoryToSend.settle(card, event, "undone");
-              card.replaceWith(toolChip("ph:arrow-counter-clockwise Undone."));
-            }, row)
+            run(inverse, () => { if (action) settleUndoFromToast(action); gone(); }, row)
           )
         );
       }

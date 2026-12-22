@@ -120,6 +120,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: when the model finds no time in the words you are asked for one, instead of tomorrow at 09:00.
 - Reminders: a date like 3/4 in a selection or an answer is read in your browser's order.
 - Spelling: a form with a number ("submit form B12") is no longer changed to "from B12".
+- Chat: "remove the tag work from all notes" takes the tag off every note that has it, listed on the card; it took it off one note whose words were near "all".
+- Chat: reminders can be cancelled or ticked as a set ("clear my reminders for this week", "cancel all reminders about the boiler"), and the two notes on a subject linked in one sentence. The whole list is still not cleared in one go.
+- Chat: "jot this down", "note to self", "log that", "save this as a note: ..." and the other everyday ways to save make a note of the words themselves, without the words of the asking, and with their line breaks.
+- Chat: "remember that I am allergic to nuts" is offered for What it remembers with no model; it became a search.
+- Chat: "go to the bin", "open the guide", "open backup settings" and the other places open by name, not whichever note holds the word.
+- Chat: a polite or loose wording ("could you tag Harbor project as work") does what the plain one does, and when several notes fit, the reply to "which note" ("the second", part of a title) carries the act on.
+- Chat: a skill listed as working with no model runs when you type its name.
+- Chat: deleted notes are counted and looked for in the bin; emptying the bin, making a note private and closing the app are answered with where to do them, and the bin itself is no longer taken for a note.
+- Chat: "schedule lunch with Priya on Thursday at 1pm", "add an event: ...", "rename the Ideas category to Sparks", "merge Reading into Ideas", "add Sam as a contact with email ..." and "read me the allergy note" do what they say.
+- Chat: a remark that is plainly something to do ("I need to call the plumber tomorrow") is answered with how to be reminded, not "I couldn't find anything".
+- Chat: the card for cancelling a reminder says "Remove the reminder", with its name.
+- Chat: once a card is confirmed, cancelled or undone, the answer above it no longer asks you to press Confirm, and Redo brings the card back as done.
+- Chat: a typed "undo that" stays in the chat, with a line that says what was taken back.
+- Ask: Cancel and Confirm on an act card work; Cancel did nothing and Confirm showed a raw error.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

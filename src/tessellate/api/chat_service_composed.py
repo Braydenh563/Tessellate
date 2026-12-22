@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
     validate,
 )
@@ -469,12 +469,17 @@ def _missed_events(req: _StreamRequest, follow, ollama_running: bool, result: di
     message nothing placed), or turn to the web when it is on and was asked
     for or the question is about the world; None leaves the composer's own words."""
     if not follow and not ollama_running and not req.images_raw:
-        asked = _asked_back_events(req, result)
+        asked = _to_do_events(req) or _asked_back_events(req, result)
         if asked is not None:
             return asked
     if ollama_running or not _web_allowed(req):
         return None
     return _web_events_or_down(req, follow.question if follow else req.question) if follow or composer_unplaced.worthy(req.question or "") else None
+
+
+def _to_do_events(req: _StreamRequest) -> list | None:
+    """"I need to call the plumber tomorrow": how to be reminded; the page draws its chip in Chat only."""
+    return said_where.to_do(req.question or "", user_now(deps.get_config()), not req.body.notes_only)
 
 
 def _asked_back_events(req: _StreamRequest, result: dict) -> list | None:

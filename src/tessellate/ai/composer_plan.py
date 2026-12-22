@@ -19,7 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
-from tessellate.ai import open_work, recognise_questions, recognise_windows
+from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
@@ -1035,7 +1035,8 @@ def answer(ctx: Ctx) -> Reply | None:
 
 def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     #: "schedule a reminder" or "a study session for Saturday at 2pm" starts one; it is not a plan to lay out (INBOX 1668 a, L-chat-464).
-    if reminder_parser.canonical_ask(text) != text or reminder_parser.session_ask(text):
+    #: "schedule lunch with Priya on Thursday at 1pm" puts one thing in the calendar (b1, 2026-12-22).
+    if reminder_parser.canonical_ask(text) != text or reminder_parser.session_ask(text) or act_registry.schedules(text):
         return None
     today = ctx.now.date()
     if _BARE_ON.match(text):

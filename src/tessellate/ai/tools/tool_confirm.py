@@ -100,7 +100,7 @@ _LABELS = {
     "export_notes": lambda a, n: "Export notes " + " ".join(p for p in (
         ", ".join(f"#{i}" for i in a["note_ids"][:8]) if isinstance(a.get("note_ids"), list) else "",
         f"tagged {_q(a['tag'])}" if a.get("tag") else "", f"in {_q(a['category'])}" if a.get("category") else "", f"about {_q(a['topic'])}" if a.get("topic") else "") if p) + " as a zip",
-    "delete_reminder": lambda a, n: f"Cancel reminder #{a.get('reminder_id', _NONE)}",
+    "delete_reminder": lambda a, n: f"Remove reminder #{a.get('reminder_id', _NONE)}",
     "link_notes": lambda a, n: f"Link {_notes({'note_id': a.get('note_id')}, n)} to note #{', #'.join(str(i) for i in _ids(a, 'other_note_id', 'other_note_ids')) or _NONE}",
     "unlink_notes": lambda a, n: f"Unlink {_notes(a, n)} from note #{a.get('other_note_id', _NONE)}",
     "map_from_note": lambda a, n: f"Make a map from {_notes(a, n)}",

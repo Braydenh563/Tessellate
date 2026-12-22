@@ -168,7 +168,7 @@ def _tag_note(session: Session, args: dict) -> dict:
     #: note while the label said it was gone (caught by the B5 postcondition).
     remove_tags = {str(r).casefold() for r in args.get("remove") or []}
 
-    results = []
+    changed: list[int] = []
     undos = []
     tagged: list[int] = []
 
@@ -186,18 +186,20 @@ def _tag_note(session: Session, args: dict) -> dict:
             continue
 
         undos.append(_undo_edit(session, entry))
-        tags = tagnames.retagged(manager.entry_tags(entry), add_tags, remove_tags)
+        held = manager.entry_tags(entry)
+        tags = tagnames.retagged(held, add_tags, remove_tags)
         manager.update_entry(session, entry, tags=tags)
 
         tagged.append(entry.id)
-        results.append(entry.id)
+        if tags != held:
+            changed.append(entry.id)
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")
 
     result: dict = {
         "tagged": tagged,
-        "label": f"ph:tag {_tagged_said(len(results), add_tags, remove_tags)}",
+        "label": f"ph:tag {_tagged_said(len(changed or tagged), add_tags, remove_tags)}",
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.

@@ -12,7 +12,7 @@ import re
 
 from dataclasses import dataclass
 
-from tessellate.ai import composer_calendar
+from tessellate.ai import act_synonyms, composer_calendar
 from tessellate.core.lazyre import lazy_compile
 
 #: The act runner's `propose` (acts.py), set when acts.py is imported: the
@@ -402,6 +402,11 @@ def app_verb(text: str) -> str | None:
         return "lock"
     #: Emptying a whole calendar or list is not an act here (composer_calendar).
     return "clear" if composer_calendar.bulk(text) else None
+
+
+def schedules(text: str) -> bool:
+    """Whether the sentence puts one thing in the calendar ("schedule lunch with Priya on Thursday at 1pm")."""
+    return act_synonyms.restate(text).startswith("add an event ")
 
 
 def app_verb_line(verb: str) -> str:
