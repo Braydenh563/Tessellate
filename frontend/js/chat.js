@@ -246,7 +246,7 @@ const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").th
 //: How many times the last question has been asked again (`retries`, kept on
 //: the function, not a top-level let): sent as `attempt`, so an answer
 //: composed from the notes is worded anew (CHAT_PLAN decision 34).
-const regenerateLastAnswer = () => lazyScript("/js/chat-edit.js").then(() => regenerateLast());
+const regenerateLastAnswer = (bubble) => lazyScript("/js/chat-edit.js").then(() => regenerateLast(bubble));
 
 //: One line offering Atlas a question, for the empty states that are a person
 //: looking at a surface they have not used yet. Built here rather than written

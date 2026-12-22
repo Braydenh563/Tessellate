@@ -261,10 +261,18 @@ function chatTooLong(text, fromBox) {
   );
 }
 
-// Try again on the last answer: lazy, reached only from its button.
-async function regenerateLast() {
-  if (!lastChatQuestion || chatController) return;
+// Try again on the last answer: lazy, reached only from its button. `from` is the bubble the button is in.
+async function regenerateLast(from = null) {
+  if (chatController) return toast("Wait for the current answer to finish.");
   const lastAssistant = [...$("chat-messages").querySelectorAll(".msg.assistant")].at(-1);
+  //: Further up the thread it asks its own question again, at the end: the last question is another one.
+  if (from && from !== lastAssistant) {
+    const asked = questionForBubble(from);
+    if (!asked) return;
+    if (from.dataset.unsaved) for (const node of [asked.bubble, from]) dropChatBubble(node);
+    return sendChatMessage(asked.text);
+  }
+  if (!lastChatQuestion) return;
   if (lastAssistant?.dataset.wrote && !(await confirmRerun(lastAssistant))) return;
   regenerateLastAnswer.retries = (regenerateLastAnswer.retries || 0) + 1;
   //: Put back by `sendChatMessage` if no new answer comes (audit 1029 H7).
@@ -273,7 +281,9 @@ async function regenerateLast() {
   sendChatMessage(lastChatQuestion, {
     priorVersions: versions,
     skipUserBubble: true,
-    replaceLast: true,
+    //: A failed exchange was never saved, so there is no turn of its own to write over.
+    replaceLast: !lastAssistant?.dataset.unsaved,
+    again: true, // the composer's own draft files stay for the next message
     restore: lastAssistant,
     noteIds: lastChatAttachments,
     imageMediaIds: lastChatImageAttachments.map((img) => img.id),

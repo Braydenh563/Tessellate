@@ -11,7 +11,7 @@
     const edit = () => { input.value = question; restoreFocusTo(input); };
     (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
       chatMessageActions([
-        { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+        { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer(bubble) },
         { label: "ph:pencil-simple", title: "Edit the question", onClick: edit },
         { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
       ])
@@ -341,13 +341,20 @@
         // Retry and delete at minimum, so there's always a way forward.
         (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
           chatMessageActions([
-            { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+            { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer(bubble) },
             ...(t.failure ? [{ label: "ph:gear", title: "Open Settings, Models", onClick: () => openSettingsModal("models") }] : []),
             { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
           ])
         );
         chatScrollToEnd();
       }
+    },
+    //: An exchange that ended with no answer. One whose checkpoint made a row keeps that row as its own turn; one the
+    //: server never got is marked, so Try again adds a turn and never writes over the answer before it (`regenerateLast`).
+    async unanswered(t) {
+      if (t.checkpointRun) await t.checkpointRun;
+      if (t.checkpointed) return Kit.chatSendTurn.stage.persist(t);
+      t.bubble.dataset.unsaved = "1";
     },
     // The finished turn kept in memory and saved to the conversation, replacing or appending.
     async persist(t) {
@@ -363,7 +370,7 @@
 
       // Regenerate replaces the last turn; a normal send appends a new one.
       chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
-      const turnRecord = { question, answer: answerRaw, objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) };
+      const turnRecord = { question, answer: answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) };
       if (opts.replaceLast && convRef.turns.length) convRef.turns[convRef.turns.length - 1] = turnRecord;
       else convRef.turns.push(turnRecord);
       // Persist the finished turn so the chat survives restarts. A checkpoint

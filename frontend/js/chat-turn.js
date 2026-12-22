@@ -45,6 +45,7 @@
       chatSendTurn.stage.empty(t);
       //: A turn stopped before its first word is still saved, so the question survives a reload (L-chat-535).
       if (t.stopped && !opts.replaceLast) await chatSendTurn.stage.persist(t);
+      else if (!opts.replaceLast) await chatSendTurn.stage.unanswered(t);
       return;
     }
     await chatSendTurn.stage.persist(t);
@@ -414,7 +415,7 @@
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
       if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
-      if (!opts.replaceLast) regenerateLastAnswer.retries = 0; // a new question is a first ask
+      if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
       // Consumed once: this send, button click or free-typed reply alike, is
       // the answer to whatever question was pending, and the next one after it
@@ -492,7 +493,7 @@
           name: noteLabel(entry, 60),
         })),
       ];
-      if (!opts.replaceLast) {
+      if (!opts.replaceLast && !opts.again) {
         // Remembered so a regenerate re-runs with the same references, by then
         // the picker has been cleared.
         lastChatAttachments = sentAttachments;
