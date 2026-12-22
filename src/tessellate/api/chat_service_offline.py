@@ -48,7 +48,7 @@ def _cs():  # noqa: ANN202
 
 
 def _capability_response(body: ChatRequest, session: Session, prepared: dict, ollama_running: bool, seen: tuple) -> ChatResponse | None:
-    if kept := private_asks.reply(session, body.question or "", body):
+    if kept := private_asks.reply(session, body.question or "", body, composer_digest_sentences.about_this(body.question or "")):
         return ChatResponse(ai_response=kept, raw_results=[], search_mode="none", ollama_running=ollama_running)
     if prepared["intent"] != intent.ABOUT_APP:  # the only intent `_asks_capability` accepts: no request to build for the rest
         return None

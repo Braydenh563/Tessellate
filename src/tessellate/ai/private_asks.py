@@ -13,7 +13,6 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_digest_sentences
 from tessellate.core import ai_reads
 from tessellate.core.database import Attachment, Document, Entry, MediaUpload
 from tessellate.core.lazyre import lazy_compile
@@ -84,15 +83,15 @@ def said(kinds: list[str]) -> str:
     return f"Those {noun}s are private. {_STAYS.format(things=noun + 's', it='them')}"
 
 
-def reply(session: Session, question: str, body) -> str:  # noqa: ANN001 - api.chat_request.ChatRequest
+def reply(session: Session, question: str, body, about_open: bool) -> str:  # noqa: ANN001 - api.chat_request.ChatRequest
     """The whole answer where private notes are what was asked about or all that was handed over, else "".
 
-    What was handed over is what is attached, or for "Summarise this" what is open."""
+    What was handed over is what is attached, or for "Summarise this" (`about_open`) what is open."""
     handed = {
         "note": [*body.note_ids, *body.board_ids], "document": list(body.document_ids),
         "file": list(body.file_ids), "upload": [*body.media_file_ids, *body.image_media_ids],
     }
-    if not any(handed.values()) and composer_digest_sentences.about_this(question):
+    if not any(handed.values()) and about_open:
         handed["note"] = [i for i in (body.open_note_id, body.open_board_id) if i]
         handed["document"] = [body.open_document_id] if body.open_document_id else []
     kinds = left_out(session, handed)
@@ -101,8 +100,8 @@ def reply(session: Session, question: str, body) -> str:  # noqa: ANN001 - api.c
     return answer(session, question)
 
 
-def events(session: Session, question: str, body) -> list[dict]:  # noqa: ANN001
+def events(session: Session, question: str, body, about_open: bool) -> list[dict]:  # noqa: ANN001
     """The reply as a turn's events, or []. Said word for word with a model up too: one asked about a note it
     was never handed makes one up. `read_by` is the trail's step, in place of "searched your notes"."""
-    text = reply(session, question, body)
+    text = reply(session, question, body, about_open)
     return [{"type": "answer", "delta": text, "records": True, "read_by": STEP}] if text else []

@@ -430,7 +430,8 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
 
 def _kept_or_walked(req: _StreamRequest) -> list[dict] | None:
     """What is said of private notes, else the next step of a walk."""
-    return private_asks.events(req.session, req.question or "", req.body) or chat_service_walk.events(req)
+    question = req.question or ""
+    return private_asks.events(req.session, question, req.body, composer_digest_sentences.about_this(question)) or chat_service_walk.events(req)
 
 
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001

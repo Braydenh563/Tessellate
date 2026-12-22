@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlsplit
 
 from tessellate.ai import common_words, common_words_more, tools, toolwords
 from tessellate.ai.agent_policy import _ADDRESS, _OUTBOUND_TOOLS, _bare_host, _page_key
-from tessellate.ai.composer_stem import _stem
+from tessellate.ai.toolrank import stem as _stem
 from tessellate.search.query import STOPWORDS
 
 if TYPE_CHECKING:

@@ -1434,7 +1434,8 @@ def call_example(name: str) -> str:
     for key in properties:
         if len(wanted) >= EXAMPLE_ARG_LIMIT:
             break
-        if key in wanted or _is_plural_variant(key, wanted):
+        #: Not `start`: a model that copies the example would skip the head of the text.
+        if key in wanted or key == "start" or _is_plural_variant(key, wanted):
             continue
         wanted.append(key)
     arguments = {key: _example_value(properties.get(key) or {}) for key in wanted}

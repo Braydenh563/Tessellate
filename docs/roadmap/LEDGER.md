@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 15 | 1 | 5 | 59 | 16 |
-| all | 0 | 38 | 2 | 6 | 231 | 40 |
+| general | 0 | 13 | 1 | 5 | 59 | 14 |
+| all | 0 | 36 | 2 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -111,8 +111,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
 - [ ] **L-general-3090** `general` open, S: An answer from an attached map or board quotes the line meant for a model. From w-chatsafe-1222. Evidence: ai_client and client, 2026-12-22: a map attached, "how much is the apartment?" answers "(4 nodes, laid out as a map)."; chat_attach._attached_boards writes that head for a model and only _board_rows takes it off
-- [ ] **L-general-3091** `general` open, S: The Guide answers "how do I tie a tie?" from the capture topic, where its test wants the outside line. From w-chatsafe-1222. Evidence: tests/test_guide_offline_l38.py, 3 tests, fail alone on hub-1219-ledger: the Guide answers how to save a note
-- [ ] **L-general-3092** `general` open, S: The navigate event of a slash make has no link or title its test expects. From w-chatsafe-1222. Evidence: tests/test_slash_make_1112.py::test_the_navigate_event_carries_the_link_and_the_title fails alone on hub-1219-ledger
 - [ ] **L-general-3093** `general` open, S: A skill step or an approved run can still send note words to a web search with no card. From w-chatsafe-1222. Evidence: agent_guards: a skill step or approved run has no typed question, so the words guard has nothing to compare and asks nothing (kept from L-chat-527)
 
 ## Owner calls

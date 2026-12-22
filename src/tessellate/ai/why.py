@@ -206,7 +206,7 @@ SENT_NAMED = 3
 
 
 def sent_say(notes: list[dict]) -> str:
-    """How much of each note the model was sent, from the record `librarian.note_for_prompt` leaves on it, or "".
+    """How much of each note the model was sent, from the record `librarian.sent_note` leaves on it, or "".
 
     A note cut to its first 900 characters was named as read, and nothing on screen said so (audit 1222 C1)."""
     cut, whole = [], []
