@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Typing: a mistyped line is read as a whole, so the words around a slip settle it ("ho may notes", "last weak", "thewifi", "btu why"); names, your notes' own words, code and real words that fit are left alone.
+- Chat: when a word it looked up was mistyped, the answer says how it read the line and "As typed" under it asks again with your own spelling.
+- Names: a first name Tessellate has never met is no longer respelt ("ring theo" was read as "ring them", "Connor" as "conn or").
+- Reminders and dates: "tomorow 3pm", "next tuseday" and "in 2 dyas" are the day that was meant; the first was set for today.
+- Search, @ and [[: a name mistyped or run together ("ykoto", "carservice", "@Preya") finds the note or person when nothing has it as typed.
+- Guide: a mistyped question says how it was read, with "As typed" to ask it again as written.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

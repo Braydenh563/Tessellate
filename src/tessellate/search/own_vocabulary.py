@@ -37,49 +37,54 @@ _FINGERPRINT = text(
     " (SELECT coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0) FROM search_docs),"
     " (SELECT coalesce(sum(length(extra)), 0) FROM search_docs WHERE kind IN ('file', 'image')),"
     " (SELECT count(*) FROM search_docs WHERE instr(' ' || flags || ' ', ' deleted ') > 0),"
-    " (SELECT count(*) FROM categories), (SELECT count(*) FROM entities)"
+    " (SELECT count(*) FROM entities),"
+    #: The categories themselves, so a rename is a change and `_read` need not ask for them again.
+    " (SELECT group_concat(coalesce(workspace_id, '') || char(31) || name, char(30)) FROM categories)"
 )
 _lock = threading.Lock()
-_cache: dict[str, tuple[tuple, frozenset[str], frozenset[str], frozenset[str]]] = {}
+_cache: dict[str, tuple] = {}
 
 
 def _words(*texts: str | None) -> set[str]:
     return {word.lower() for value in texts for word in _WORD.findall(value or "")}
 
 
-def _read(session: Session) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+def _read(session: Session, categories: str) -> tuple[frozenset[str], frozenset[str], frozenset[str], frozenset]:
     from tessellate.core.database import _private_space_ids
 
     indexed: set[str] = set()
+    pairs: set[tuple[str, str]] = set()
     for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, extra FROM search_docs WHERE instr(' ' || flags || ' ', ' deleted ') = 0")):
         indexed |= _words(title, tags, body if kind in _READ_KINDS else None)
+        said = re.findall(r"[^\W\d_]+", (title or "").lower())
+        pairs.update(zip(said, said[1:]))
     protected = set(indexed)
     private = set(_private_space_ids(session))
-    for name, space in session.execute(text("SELECT name, workspace_id FROM categories")):
+    for space, _, name in (row.partition(chr(31)) for row in categories.split(chr(30))):
         if space not in private:
             protected |= _words(name)
     for (name,) in session.execute(text("SELECT name FROM entities WHERE merged_into IS NULL")):
         protected |= _words(name)
     #: A word of the language is already safe from the folds; only the rest is handed on.
     handed = frozenset(word for word in protected if not variants.is_english(word))
-    return frozenset(indexed), frozenset(protected), handed
+    return frozenset(indexed), frozenset(protected), handed, frozenset(pairs)
 
 
-def _current(session: Session) -> tuple[frozenset[str], frozenset[str]]:
+def _current(session: Session) -> tuple[frozenset[str], frozenset[str], frozenset]:
     key = str(session.get_bind().url)
     try:
         print_ = tuple(session.execute(_FINGERPRINT).one())
     except Exception:  # noqa: BLE001 - a database older than the search index
-        return frozenset(), frozenset()
+        return frozenset(), frozenset(), frozenset()
     with _lock:
         held = _cache.get(key)
     if not held or held[0] != print_:
-        held = (print_, *_read(session))
+        held = (print_, *_read(session, print_[-1] or ""))
         with _lock:
             _cache[key] = held
     if own_words.current() is not held[3]:
         own_words.remember(held[3])
-    return held[1], held[2]
+    return held[1], held[2], held[4]
 
 
 def indexed(session: Session) -> frozenset[str]:
@@ -90,6 +95,21 @@ def indexed(session: Session) -> frozenset[str]:
 def protected(session: Session) -> frozenset[str]:
     """Words no fold may rewrite."""
     return _current(session)[1]
+
+
+def written(session: Session) -> tuple[frozenset[str], frozenset]:
+    """`protected`, and the words that stand side by side in a title."""
+    return _current(session)[1:]
+
+
+_ENDINGS = ("ing", "ed", "es", "s", "ly", "er", "ate", "ion")
+
+
+def stemmed_forms(term: str, least: int) -> list[str]:
+    """The typed word as the index would hold it: with an ending off ("gardning" is "gardn" and "ing", one edit
+    from the stem "garden"), and the Porter stem's last "y" as "i" or dropped "e" ("holidai", "receiv")."""
+    bare = [term[: -len(end)] for end in _ENDINGS if term.endswith(end) and len(term) - len(end) >= least]
+    return bare + [w[:-1] + "i" for w in (term, *bare) if w.endswith("y")] + [w[:-1] for w in (term, *bare) if w.endswith("e")]
 
 
 def nearer(session: Session, term: str, real: str | None) -> str | None:

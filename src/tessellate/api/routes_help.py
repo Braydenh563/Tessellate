@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import chat_held, sample_seed
+from tessellate.api import chat_held, sample_seed, typed_line
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, deps
 from tessellate.core.deps import get_session
@@ -126,7 +126,8 @@ def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
             return help_chat.offline_answer(question, body.tab, body.context)
 
     #: Held directives, the stream's own hook in one piece (`api/chat_held.py`).
-    return chat_held.guide_once(body.question, history, session, answered)
+    with typed_line.minding(session, body.question):
+        return chat_held.guide_once(body.question, history, session, answered)
 
 
 @router.post("/ask/stream")
@@ -161,7 +162,7 @@ def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> Stream
 
     def lines():
         #: Held directives, one hook (`api/chat_held.py`).
-        for event in chat_held.guide(body.question, history, session, answered):
+        for event in typed_line.stream_minding(session, body.question, chat_held.guide(body.question, history, session, answered)):
             yield json.dumps(event) + "\n"
 
     stop = activity.StopEvent()

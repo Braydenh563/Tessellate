@@ -77,3 +77,25 @@ def test_a_close_second_reading_is_offered():
 def test_code_capitals_and_figures_stand():
     line = "run parse_line on NASA iPhone 3pm v2.1 camelCase"
     assert line_reading.read(line.split(" ")) == []
+
+
+def test_a_listed_misspelling_of_a_word_nobody_writes_gives_way_to_a_swap():
+    """The table of common misspellings has "dyas" for "dryas" (a flower): "in 2 dyas" was "in 2 dryas"."""
+    assert question_noise.repair("in 2 dyas") == "in 2 days"
+    assert question_noise.repair("remind me in 3 dyas to pay rent") == "remind me in 3 days to pay rent"
+    #: A word that is only misspelt that way is still read from the table.
+    assert question_noise.repair("withold the rent") == "withhold the rent"
+
+
+@pytest.mark.parametrize("name", "Theo Liam Connor Grayson Valentina Megan Jameson Ian Priya".split())
+def test_a_first_name_nobody_told_it_is_never_respelt(name):
+    """"ring theo tomorrow" was read as "ring them tomorrow", and "Connor" as "conn or"."""
+    for line in ("ring {} tomorrow", "what did {} say about the trip", "remind me to email {} on friday"):
+        for typed in (name, name.lower()):
+            assert question_noise.repair(line.format(typed)) == line.format(typed)
+    assert question_noise.repair("ring Jace tomorrow") == "ring Jace tomorrow"
+
+
+@pytest.mark.parametrize("line", ["qzxv wplk", "fghj wrtp", "wplk qzxv brmft"])
+def test_letters_beside_letters_are_read_as_nothing(line):
+    assert question_noise.repair(line) == line

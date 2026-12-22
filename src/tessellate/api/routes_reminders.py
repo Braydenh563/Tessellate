@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import paging, reminder_events
+from tessellate.api import paging, reminder_events, typed_line
 from tessellate.api.downloads import attachment_headers
 from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
@@ -578,10 +578,11 @@ def read_when(body: WhenBody) -> dict:
     decision 5): `ai/when` reads it with no model, on the person's clock, and
     nothing is made. 422 when the words are not a time.
     """
-    from tessellate.ai import when
+    from tessellate.ai import reminder_parser, when
 
     zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
-    at = when.resolve(body.text, utcnow().astimezone(zone))
+    #: The slips first: "tomorow 3pm" as typed is 3pm today.
+    at = when.resolve(reminder_parser.heard(body.text), utcnow().astimezone(zone))
     if at is None:
         raise HTTPException(status_code=422, detail="I couldn't read a date or time from that.")
     if at.tzinfo is not None:
@@ -668,7 +669,8 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     #: A clock that carries its real zone, never local time labelled UTC: a model that answers with an offset of its own is
     #: then answering the same question ("in half an hour" was once put out by the person's whole offset).
     now = _their_clock(body.tz_offset_minutes)
-    parsed = _said_reminder(body, now)
+    with typed_line.minding(session, body.text):
+        parsed = _said_reminder(body, now)
     made = []
     for one in filter(None, (parsed, parsed.get("also"))):
         #: A time with no zone is the person's own wall clock, as asked.

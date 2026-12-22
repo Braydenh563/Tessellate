@@ -30,6 +30,7 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from tessellate.ai import own_words, variants
+from tessellate.ai.key_distance import _within, distance  # `distance` is what the other readers measure a slip with
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -352,11 +353,13 @@ def _candidates(stem: str, distance):  # noqa: ANN001
     weights = _dictionary()
     mask = _mask(stem)
     out: list[tuple[float, float, str]] = []
+    most = max(1.0, _limit(len(stem)))  # what `_accept` can take
+    near = (lambda typed, base: _within(typed, base, most)) if distance is _default_distance else distance
     for n in range(len(stem) - 2, len(stem) + 3):
         for base, bmask in index.get(n, ()):
             if (mask ^ bmask).bit_count() > 5:
                 continue
-            d = distance(stem, base)
+            d = near(stem, base)
             if _accept(stem, base, d):
                 out.append((d, -weights[base], base))
     return tuple(out)
@@ -821,63 +824,10 @@ def split_run_on(word: str, known=()) -> tuple[str, str] | None:  # noqa: ANN001
     m, n = max(map(len, small)), len(word)
     for cut in sorted({*range(2, min(m, n - 2) + 1), *range(max(2, n - m), n - 1)}):
         head, tail = word[:cut], word[cut:]
-        if (head in small or tail in small) and is_word(head, known) and is_word(tail, known) and min(len(head), len(tail)) >= 2:
+        #: "Grayson" and "Connor" are not "grays on" and "conn or": only an everyday word runs into those two.
+        if (head in small or tail in small) and is_word(head, known) and is_word(tail, known) and min(len(head), len(tail)) >= 2 and (tail not in ("on", "or") or head in _common()):
             return head, tail
     return None
-
-
-#: QWERTY neighbours: a slip to the next key is a cheaper edit than any other.
-_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
-_NEAR: dict[str, set[str]] = {}
-for _r, _row in enumerate(_ROWS):
-    for _c, _key in enumerate(_row):
-        near = _NEAR.setdefault(_key, set())
-        for dr in (-1, 0, 1):
-            rr = _r + dr
-            if 0 <= rr < len(_ROWS):
-                for dc in (-1, 0, 1):
-                    cc = _c + dc
-                    if (dr or dc) and 0 <= cc < len(_ROWS[rr]):
-                        near.add(_ROWS[rr][cc])
-
-
-_SOUNDS = frozenset(frozenset(pair) for pair in ("dt", "bp", "gk", "sz", "ck", "cs", "fv"))
-
-
-def _sub_cost(a: str, b: str) -> float:
-    if a == b:
-        return 0.0
-    if b in _NEAR.get(a, ()):
-        return 0.5
-    #: Letters that sound alike are mixed up by ear ("instand", "bolier" no, "seperate").
-    return 0.6 if frozenset((a, b)) in _SOUNDS else 1.0
-
-
-def _gap_cost(word: str, i: int) -> float:
-    """The cost of adding or dropping the i-th letter (1-based)."""
-    return 0.4 if i > 1 and word[i - 1] == word[i - 2] else 0.5 if word[i - 1] in "aeiou" else 1.0
-
-
-@lru_cache(maxsize=65536)  # L-chat-364: a pasted word repeated 3,000 times was 3,000 identical searches
-def distance(a: str, b: str) -> float:
-    """Weighted edit distance: a neighbouring key 0.5, a swap of two letters
-    0.6, a doubled letter added or dropped 0.4, a vowel 0.5, anything else 1."""
-    a, b = a.lower(), b.lower()
-    rows = [[0.0] * (len(b) + 1) for _ in range(len(a) + 1)]
-    for i in range(1, len(a) + 1):
-        rows[i][0] = i * 1.0
-    for j in range(1, len(b) + 1):
-        rows[0][j] = j * 1.0
-    for i in range(1, len(a) + 1):
-        for j in range(1, len(b) + 1):
-            #: A doubled letter, or a vowel dropped as people do when they
-            #: type fast ("lng", "whn", "mny"), is cheaper than other edits.
-            drop, add = _gap_cost(a, i), _gap_cost(b, j)
-            best = min(rows[i - 1][j] + drop, rows[i][j - 1] + add, rows[i - 1][j - 1] + _sub_cost(a[i - 1], b[j - 1]))
-            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
-                best = min(best, rows[i - 2][j - 2] + 0.6)
-            rows[i][j] = best
-    return rows[-1][-1]
 
 
 _default_distance = distance

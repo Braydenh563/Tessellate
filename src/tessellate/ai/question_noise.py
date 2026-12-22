@@ -40,7 +40,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
-from tessellate.ai import act_registry, composer_aboutme, line_reading, noise_asides, question_need, repair_turn, spelling, typo_context, variants
+from tessellate.ai import act_registry, composer_aboutme, line_reading, noise_asides, question_need, real_word_slips, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -658,6 +658,12 @@ def slips_only(text: str, known=frozenset()) -> str:  # noqa: ANN001
     return " ".join(b if a == b or difflib.SequenceMatcher(None, a.lower().strip("?.,!"), b.lower().strip("?.,!")).ratio() >= 0.6 else a for a, b in zip(old, new, strict=True))
 
 
+def put_right(text: str, known=frozenset(), fixed: list | None = None) -> str:  # noqa: ANN001
+    """`repair` of the slips alone, run-together words split: a word spelled out ("uni", "tmrw") stays as typed."""
+    spoken = {w for w in (t.lower().strip("?.,!") for t in text.split()) if w in SLANG and (" " in SLANG[w] or distance(w, SLANG[w]) > 1.0)}
+    return repair(tidy(text), known=frozenset(known) | spoken, fixed=fixed)
+
+
 def repair(text: str, report: list | None = None, known=frozenset(), fixed: list | None = None) -> str:  # noqa: ANN001
     """Slang spelled out, asking words put right, run-together words split
     and split words joined, then every other misspelt word read as the word it
@@ -667,6 +673,9 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     {"typed", "chosen", "alternative"}; every misspelling put right (not slang
     spelled out) is added to `fixed` as (typed, chosen), which is what lets an
     answer say how it read the question."""
+    minded = typo_context.CTX.get()
+    known = frozenset(known) | minded.kept if minded else known
+    known = frozenset(known) | (line_reading.names_in(text) - SLANG.keys() - spelling.CONTRACTION_STEMS.keys())
     #: A small-talk word is a word: "hi test" was glued into "hitest" (INBOX 1485).
     tokens = spelling.rejoin(_COMMA_RUN.sub(", ", strip_symbols(text)).split(" "), known, _small_talk_words(), fixed)
     tokens = _whole_line([spelling.drop_stray(t, known, fixed) for t in tokens], report, known, fixed)
@@ -674,89 +683,22 @@ def repair(text: str, report: list | None = None, known=frozenset(), fixed: list
     i = 0
     while i < len(tokens):
         i += _repair_token(tokens, i, out, text, report, known, fixed)
-    return " ".join(w for w in _real_word_slips(out, fixed, report) if w)
+    return " ".join(w for w in real_word_slips.read(out, fixed, report) if w)
 
 
 def _whole_line(tokens: list[str], report: list | None, known, fixed: list | None) -> list[str]:  # noqa: ANN001
     """`tokens` with what the line as a whole says was a slip put right (`line_reading`, L-chat-3247); the rest is
     left to the word-by-word reading after it."""
     out = list(tokens)
-    for at, typed, read, other in line_reading.read(tokens, known, SLANG):
+    #: "umm" is a sound, not "mum".
+    sounds = frozenset(w for w in (t.lower().strip("?.,!") for t in tokens) if is_filler(w))
+    for at, typed, read, other in line_reading.read(tokens, frozenset(known) | sounds, SLANG):
         out[at] = read + tokens[at][len(typed):]
         if fixed is not None:
             fixed.append((typed, read))
         if report is not None and other:
             report.append({"typed": typed, "chosen": read, "alternative": other})
     return [piece for token in out for piece in token.split(" ")] if tokens != out else tokens
-
-
-#: Real-word slips (Brief 104): a word that is a word, read as another only
-#: where its neighbour says so. After an intensifier comes an adjective
-#: ("insanely god" is "insanely good"); "it's" before a noun is "its" ("it's
-#: use of language").
-_INTENSIFIERS = frozenset("very really so insanely super pretty too extremely incredibly quite crazy seriously".split())
-_AFTER_INTENSIFIER = {"god": "good", "grate": "great"}
-_ITS_NOUNS = frozenset(
-    """use own name place way job size shape colour color purpose answer answers title content contents settings
-    layout design tone voice speed memory language style owner data value text icon label wording choices""".split()
-)
-
-
-_AUX_BEFORE_KNOW = frozenset({"do", "did", "does", "can", "could", "would", "should", "to"})
-#: Chat spellings that are real words, read as the verb only straight after a subject (L-chat-497).
-_CHAT_VERBS = {"rite": "write", "rote": "wrote", "red": "read", "herd": "heard", "sed": "said", "sez": "says"}
-
-
-def _context_slip(out: list[str], i: int, fixed: list | None, report: list | None, words) -> None:  # noqa: ANN001
-    """A real word that the sentence and the notebook say is another ("notes form last week", "run my skull"):
-    read as it (`typo_context`), the other offered when the two stay close. The notebook's own words weigh in there."""
-    word = out[i].rstrip("?!.,:;")
-    if not word.islower() or (i and out[i - 1].rstrip("?!.,:;") != out[i - 1]):
-        return
-    read = typo_context.real_slip(out, i, words)
-    if read is None:
-        return
-    chosen, other = read
-    if report is not None and other:
-        report.append({"typed": word, "chosen": chosen, "alternative": other})
-    if chosen != word.lower():
-        typo_context.swap(words, word, chosen)
-        out[i] = chosen + out[i][len(word):]
-        if fixed is not None:
-            fixed.append((word, chosen))
-
-
-def _real_word_slips(tokens: list[str], fixed: list | None, report: list | None = None) -> list[str]:
-    out = list(tokens)
-    #: Counted once and kept up to date, so a long question is read in one pass.
-    words = typo_context.seen(out)
-    for i in range(len(out)):
-        _context_slip(out, i, fixed, report, words)
-    for i in range(1, len(out)):
-        if _pair_slip(out, i) and fixed is not None:
-            fixed.append((f"{tokens[i - 1]} {tokens[i]}", f"{out[i - 1]} {out[i]}"))
-    return out
-
-
-def _pair_slip(out: list[str], i: int) -> bool:
-    """Puts right a real word that its neighbour shows is the wrong one; True when it did."""
-    prev = out[i - 1].lower().rstrip("?!.,:;")
-    word = out[i].rstrip("?!.,:;")
-    tail = out[i][len(word):]
-    low = word.lower()
-    if prev in _INTENSIFIERS and low in _AFTER_INTENSIFIER and _AFTER_INTENSIFIER[low] != low:
-        out[i] = _AFTER_INTENSIFIER[low] + tail
-    elif low in _ITS_NOUNS and prev in ("it's", "it’s") and out[i - 1].rstrip("?!.,:;") == out[i - 1]:
-        out[i - 1] = "its"
-    elif low == "no" and prev in ("i", "we", "you") and i >= 2 and out[i - 2].lower() in _AUX_BEFORE_KNOW and i + 1 < len(out):
-        #: "what do i no about hanna": "no" after "do I" is "know" (R9-14).
-        out[i] = "know" + tail
-    elif low in _CHAT_VERBS and prev in ("i", "we", "you") and i + 1 < len(out):
-        #: Chat spellings of a verb after its subject: "wot did i rite yesterday" (L-chat-497).
-        out[i] = _CHAT_VERBS[low] + tail
-    else:
-        return False
-    return True
 
 
 def _join_asking(low: str, nxt: str, out: list[str]) -> bool:
@@ -852,25 +794,32 @@ def _is_spelt(low: str, word: str, text: str, known) -> bool:  # noqa: ANN001
     return (len(low) >= 4 and spelling.is_word(low, known, strict=True)) or (len(low) == 3 and line_reading.written(low)) or (len(word) > 1 and word.isupper() and not text.isupper())
 
 
+def _named_inside(word: str, text: str, out: list[str]) -> bool:
+    """A capital inside the line is a name: "ring Jace" is not "ring have"."""
+    return bool(out) and word[:1].isupper() and not text.isupper()
+
+
 def _repair_misspelt(token: str, word: str, tail: str, nxt: str, text: str, out: list[str], report, known, fixed) -> None:  # noqa: ANN001
     low = word.lower()
     after = _word_core(nxt)
-    spelt = _is_spelt(low, word, text, known)
+    spelt = _is_spelt(low, word, text, known) or _named_inside(word, text, out)
     chosen = nearest(low, ASKING, after) if _at_asking_place(out) and not spelt else None
     pool = ASKING
-    if not chosen and _speller_may_read(word, out):
-        if _repair_by_speller(word, tail, after, out, report, known, fixed, text):
-            return
+    if not chosen and _speller_may_read(word, out) and _repair_by_speller(word, tail, after, out, report, known, fixed, text):
+        return
     #: Past the opening words only the long words that name a kind
     #: of question are repaired ("lastest"): a subject word near a
     #: small word ("slow", "show") is the subject.
     if not chosen and len(low) >= 6 and not spelt:
         chosen, pool = nearest(low, KIND_WORDS, after), KIND_WORDS
-    if chosen and report is not None:
+    if not chosen:
+        out.append(token)
+        return
+    if report is not None:
         _report_alternative(low, word, chosen, pool, after, report)
-    if chosen and fixed is not None and chosen.lower() != low:
+    if fixed is not None and chosen.lower() != low:
         fixed.append((word, chosen))
-    out.append((chosen + tail) if chosen else token)
+    out.append(chosen + tail)
 
 
 _SMALL_LEADS = frozenset("or an of to in on at by if so do is it as".split())
@@ -995,7 +944,7 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
     for i, token in enumerate(tokens):
         core = token.rstrip("?!.,:;")
         low = core.lower()
-        if len(low) < 3 or not low.isalpha() or low in vocabulary or low in known or low in _HOW_MANY or (core[:1].isupper() and i):
+        if low in vocabulary or low in known or not _may_be_a_command(core, i):
             continue
         pool = vocabulary if real_to is None or not spelling.is_word(low) else vocabulary & real_to
         for word in _one_slip_from(low, pool):
@@ -1006,6 +955,12 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
             if accepts(reading):
                 return reading
     return None
+
+
+def _may_be_a_command(core: str, at: int) -> bool:
+    """Whether a slip of a command's word is looked for in the word at `at`. Two letters are near many words, so only
+    the first of a line is read ("ad bread to my list")."""
+    return core.isalpha() and len(core) >= (3 if at else 2) and core.lower() not in _HOW_MANY and not (at and core[0].isupper())
 
 
 def _one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001

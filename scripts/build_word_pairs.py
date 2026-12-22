@@ -107,6 +107,19 @@ def _short_forms(words: Counter, pairs: Counter) -> set[str]:
     return (short | own) - slips
 
 
+def _rare_names(words: Counter, low: Counter) -> set[str]:
+    """Words no list has and nobody wrote small, met three times or more ("Theo", "Liam"; ten for three letters), but the likely slips of a common one."""
+    from tessellate.ai import line_reading, question_noise, spelling
+
+    said = set(spelling.CONTRACTION_STEMS) | set(question_noise.SLANG)
+
+    def slip(word: str) -> bool:
+        return any(cost < 9.0 and words[made] > 5000 for made, cost in line_reading._one_slip(word))
+
+    met = {w for w, n in words.items() if n >= (3 if len(w) > 3 else 10) and len(w) > 2 and w.isalpha() and w.isascii() and 20 * low[w, False] <= low[w, True]}
+    return {w for w in met - CALENDAR - said if not spelling.is_word(w) and not slip(w)}
+
+
 def build(path: Path) -> dict:
     from tessellate.ai import spelling
 
@@ -138,6 +151,7 @@ def build(path: Path) -> dict:
         rows[""][round(2 * math.log2(words[word]))].append(word)
     after = {a: ";".join(f"{LEVELS[level]} {' '.join(sorted(row[level]))}" for level in sorted(row, reverse=True)) for a, row in sorted(rows.items())}
     stands = {w for w in named - spelling.KNOWN_SHORT if words[w] >= 2 * MIN_WORD and w.isalpha()} | _short_forms(words, pairs)
+    stands |= _rare_names(words, low)
     #: Two letters ("ow", "um", "id") are oftener a common word with one missed.
     names = sorted(w for w in stands if len(w) > 2 or not any(words[w[:i] + c + w[i:]] > 5_000 for i in range(3) for c in "abcdefghijklmnopqrstuvwxyz"))
     return {"source": "Tatoeba English sentences (CC BY 2.0, tatoeba.org) and this app's help; built by scripts/build_word_pairs.py", "names": " ".join(names), "after": after}
