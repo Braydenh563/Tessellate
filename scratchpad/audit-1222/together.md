@@ -117,7 +117,7 @@ What the H and M cells are:
 - `[[board:12|Title]]` is known to the browser only (notes-list.js:1322); the server had no such form, so a board named that way had no backlink and no graph edge. Fixed (entry/manager_wiki.py).
 - A renamed recording, image or file breaks `![[name]]` (documents-embeds.js:46). L-general-3329.
 - Merging or deleting a category moves notes only (src/tessellate/core/manager_categories.py:171); documents and uploads kept the old id, and deleting a category that held one failed. Fixed.
-- Renaming, merging or deleting a tag touches notes only (src/tessellate/core/repo/tags.py:177); documents, bookmarks and uploads kept the old word. Fixed; Atlas's delete is L-general-3333.
+- Renaming, merging or deleting a tag touches notes only (src/tessellate/core/repo/tags.py:177); documents, bookmarks and uploads kept the old word. Fixed, by hand, by Atlas and by Tidy, each with its Undo.
 - Bookmarks, goals and contacts delete for good (repo/bookmarks.py:248, goals.py:198, repo/contacts.py). L-general-3330.
 - Purging a note leaves a map's reference node pointing at nothing (manager_purge.py:190). L-general-3331.
 - Saved searches and ```query blocks keep an old category or tag name. L-general-3329.

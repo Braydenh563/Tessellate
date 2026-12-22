@@ -220,7 +220,7 @@
       { label: "ph:eye Show notes", title: `Show every note tagged ${name}`, run: () => showTagNotes(name) },
       { label: "ph:pencil-simple Rename…", title: `Rename ${name} everywhere it is used`, run: () => renameTagEverywhere(name) },
       { label: "ph:arrows-merge Merge into…", title: `Fold ${name} into another tag`, run: () => mergeTagsInto([name]) },
-      { label: "ph:trash Remove everywhere…", title: `Take ${name} off everything that has it; only the tag goes`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
+      { label: "ph:trash Remove everywhere…", title: `Take ${name} off everything`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
     ];
   }
 
@@ -704,7 +704,7 @@
       state.selected.clear();
       redraw();
     });
-    const remove = smallButton("ph:trash Remove…", "Take the selected tags off everything that has them; only the tags go", async () => {
+    const remove = smallButton("ph:trash Remove…", "Take the selected tags off everything", async () => {
       await removeTagsEverywhere(names);
       state.selected.clear();
       redraw();

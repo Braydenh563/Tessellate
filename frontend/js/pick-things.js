@@ -62,7 +62,11 @@
   //: address for it (router.js), which a rename does not break.
   function thingMarkdown(kind, row) {
     const name = linkName(thingName(kind, row));
-    if (kind === "meeting") return `[[${name}]]`;
+    if (kind === "meeting") {
+      //: `[[ ]]` finds a note by its opening line as it is written, so one with a mark in it is linked by its address.
+      const opening = stripFrontmatter(row.content).trim().split("\n")[0].replace(/^#{1,6}\s+/, "").trim();
+      return /[[\]|*#^]/.test(opening) ? `[${name}](${routeHashFor("note", row.id)})` : `[[${opening}]]`;
+    }
     const url = kind === "link" ? String(row.url || "").replace(/ /g, "%20").replace(/\)/g, "%29") : routeHashFor(kind, row.id);
     return url ? `[${name}](${url})` : "";
   }
@@ -99,13 +103,20 @@
   //: as the board index is, and only when words are typed, so a bare `[[` is still the notes.
   const LINK_KINDS = ["goal", "reminder", "recording", "link"];
   const FRESH_MS = 8000;
-  let read = { at: 0, rows: null, walk: null };
+  //: The rows belong to the space they were read in, and to private spaces being open: either one changing drops them,
+  //: with any reply still on its way, and so does their age, so nothing made private since is offered.
+  const unread = () => ({ at: 0, rows: null, walk: null, space: activeSpaceId() });
+  let read = unread();
+  document.addEventListener("private-spaces-closed", () => (read = unread()));
   function loadThings(then) {
-    if (read.walk || Date.now() - read.at < FRESH_MS) return;
+    if (read.space !== activeSpaceId() || (read.rows && Date.now() - read.at >= FRESH_MS)) read = unread();
+    if (read.walk || read.rows) return;
+    const mine = read;
     read.walk = Promise.all(
       LINK_KINDS.map((kind) => (sourceOf(kind).read ? sourceOf(kind).read() : apiPagedList(sourceOf(kind).path, 200, quiet)).catch(() => []))
     ).then((lists) => {
-      read = { at: Date.now(), rows: Object.fromEntries(LINK_KINDS.map((kind, i) => [kind, lists[i] || []])), walk: null };
+      if (read !== mine) return;
+      Object.assign(mine, { at: Date.now(), rows: Object.fromEntries(LINK_KINDS.map((kind, i) => [kind, lists[i] || []])), walk: null });
       then();
     });
   }

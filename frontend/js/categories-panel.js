@@ -533,8 +533,9 @@
   async function refileCategory(result, name) {
     const post = (path, body) => apiJson(path, { method: "POST", body: JSON.stringify(body) });
     if (result.moved_ids.length) await post("/categories/move", { entry_ids: result.moved_ids, category: name });
-    else if (!categoryMeta.has(name)) await post("/categories", { name });
-    for (const [kind, ids] of Object.entries(result.moved_library || {})) await post("/library/meta/bulk", { kind, ids, category: name });
+    const library = Object.entries(result.moved_library || {});
+    if (!result.moved_ids.length && !library.length && !categoryMeta.has(name)) await post("/categories", { name });
+    for (const [kind, ids] of library) await post("/library/meta/bulk", { kind, ids, category: name });
   }
 
   //: Several categories folded into one, one undo for the lot. `target` given

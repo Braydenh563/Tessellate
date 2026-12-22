@@ -63,12 +63,16 @@ def test_a_recording_in_a_private_note_says_so_without_its_title(client):
     take = _recording(client, "Take", note)
     client.post(f"/entries/{note}/privacy", json={"private": True})
     assert _listed(client)[take]["note"] == {"id": note, "title": "", "private": True}
+    client.delete(f"/entries/{note}")
+    assert _listed(client)[take]["note"] == {"id": None, "title": "", "private": True}, "binned, it is still private"
 
 
 #: pick-things.js with the app around it stubbed: two of each list, one of each about something private.
 _WORLD = r"""
 const LIBRARY_PICK_SOURCES = [{ kind: "link", label: "Bookmarks", icon: () => "ph:globe", path: "/bookmarks" }];
-const pickLibraryItemDialog = () => {};
+let picked = null, editorSplice;
+const written = [];
+const pickLibraryItemDialog = async () => picked;
 const prefsCache = {};
 const note = (id, content, extra) => ({ id, content, ...extra });
 const allEntries = [note(1, "# Launch sync", { properties: { type: ["meeting"] } }), note(2, "# Launch secret", { is_private: true, properties: { type: ["meeting"] } })];
@@ -79,7 +83,12 @@ const LISTS = {
 const apiPagedList = async (path) => LISTS[path];
 const apiJson = async (path) => path === "/goals" ? { goals: [{ id: 3, title: "Launch goal" }] } : { recordings: [{ id: 8, title: "Launch take" }, { id: 9, title: "Launch whisper", note: { private: true } }] };
 const clipText = (text) => text;
-const noteNamePlain = (text) => text.replace(/^# /, "");
+let space = "default";
+const activeSpaceId = () => space;
+const heard = {};
+const document = { addEventListener: (name, fn) => { heard[name] = fn; } };
+const stripFrontmatter = (text) => text.replace(/^---[\s\S]*?\n---\n/, "");
+const noteNamePlain = (text) => stripFrontmatter(text).trim().split("\n")[0].replace(/^# |\*/g, "");
 const routeHashFor = (kind, id) => `#/${kind}/${id}`;
 let surface = "note";
 const editorSurfaceKind = () => surface;
@@ -122,6 +131,36 @@ def test_a_name_nothing_has_can_be_created_from_the_link_list():
     assert got[0] == [["Create note “Zebra”", "Zebra"], ["Create document “Zebra”", "Zebra"]]
     assert got[1] == [["note", "Zebra"]]
     assert got[2:] == [[], [], []], "not for a name that exists, a block's address, or in a prompt"
+
+
+@needs_node
+def test_another_spaces_rows_are_never_shown_while_the_new_ones_load():
+    got = _things(
+        'const hits = () => rows("launch", []).filter((r) => r.group !== "New").length; hits(); await wait(); const before = hits();'
+        'space = "uni"; const moved = hits(); await wait(); const there = hits(); heard["private-spaces-closed"](); const locked = hits();'
+        "console.log(JSON.stringify([before, moved, there, locked]));"
+    )
+    assert got == [4, 0, 4, 0], "a space left, or a private one locked, takes its rows with it at once"
+
+
+@needs_node
+def test_a_meeting_is_linked_by_a_name_that_finds_it(client):
+    titles = ["Launch sync", "[Q3] planning", "**Big** launch", "Sync | Q3", "Issue #4 review"]
+    made = [client.post("/meetings", json={"title": title}).json()["id"] for title in titles]
+    contents = [client.get(f"/entries/{one}").json()["content"] for one in made]
+    rows = json.dumps([{"id": one, "content": text} for one, text in zip(made, contents, strict=True)])
+    links = _things(
+        'editorSplice = (_t, _a, _b, text) => written.push(text); const box = { selectionStart: 0, focus() {} };'
+        f"for (const row of {rows}) {{ picked = {{ row }}; await pickLibraryItemDialog.insert(box, 'meeting'); }}"
+        "console.log(JSON.stringify(written));"
+    )
+    assert links[0] == "[[Launch sync]]" and links[1] == f"[Q3 planning](#/note/{made[1]})"
+    for meeting, link in zip(made, links, strict=True):
+        note = client.post("/entries", json={"content": f"see {link}"}).json()["id"]
+        with deps.get_db().session() as session:
+            linked = {row.target_entry_id for row in session.query(EntryLink).filter_by(source_entry_id=note)}
+        assert linked == ({meeting} if link.startswith("[[") else set()), link
+        assert link.startswith("[[") or link.endswith(f"/{meeting})"), "one a `[[name]]` cannot hold goes by its address"
 
 
 def test_the_slash_menu_offers_the_things_the_app_keeps():
@@ -184,12 +223,109 @@ def test_a_tag_renamed_merged_or_removed_changes_documents_and_links_too(client)
     assert _meta(client, doc)["tags"] == ["week"] and links() == []
 
 
+def test_a_tag_of_another_case_is_another_tag_everywhere(client):
+    client.post("/entries", json={"content": "a", "tags": ["food"]})
+    doc = _filed_document(client, "Menu", "Home", ["Food"])
+    client.post("/tags/delete", json={"name": "food"})
+    assert _meta(client, doc)["tags"] == ["Food"], "the notes keep it, so the documents do"
+
+
+def _tool(run, args: dict) -> dict:
+    with deps.get_db().session() as session:
+        return run(session, args)
+
+
+def _undo(answer: dict) -> None:
+    from tessellate.ai.tools import TOOLS
+
+    step = answer["undo"]
+    steps = step["steps"] if step["tool"] == "batch" else [step]
+    for one in steps:
+        _tool(TOOLS[one["tool"]].handler, one["arguments"])
+
+
+def _note_tags(client, note: int) -> list[str]:
+    return sorted(client.get(f"/entries/{note}").json()["tags"])
+
+
+def test_undoing_atlass_tag_rename_leaves_what_had_the_new_name(client):
+    from tessellate.ai.tools.tag_write import _rename_tag
+
+    notes = [client.post("/entries", json={"content": f"n{i}", "tags": tags}).json()["id"] for i, tags in enumerate((["gym"], ["fitness"], ["gym", "fitness"]))]
+    docs = [_filed_document(client, f"D{i}", "Home", tags) for i, tags in enumerate((["gym"], ["fitness"], ["gym", "fitness"]))]
+    before = [_note_tags(client, n) for n in notes] + [sorted(_meta(client, d)["tags"]) for d in docs]
+    done = _tool(_rename_tag, {"old": "gym", "new": "fitness"})
+    after = [_note_tags(client, n) for n in notes] + [sorted(_meta(client, d)["tags"]) for d in docs]
+    assert after == [["fitness"]] * 6
+    _undo(done)
+    assert [_note_tags(client, n) for n in notes] + [sorted(_meta(client, d)["tags"]) for d in docs] == before
+
+
+def test_atlass_tag_delete_reaches_documents_and_undo_puts_it_back(client):
+    from tessellate.ai.tools.tag_write import _delete_tag
+
+    note = client.post("/entries", json={"content": "n", "tags": ["gym"]}).json()["id"]
+    doc = _filed_document(client, "D", "Home", ["gym", "week"])
+    done = _tool(_delete_tag, {"name": "gym"})
+    assert _note_tags(client, note) == [] and _meta(client, doc)["tags"] == ["week"]
+    _undo(done)
+    assert _note_tags(client, note) == ["gym"] and sorted(_meta(client, doc)["tags"]) == ["gym", "week"]
+
+
+@pytest.mark.parametrize("with_note", [True, False])
+@pytest.mark.parametrize("merge", [True, False])
+def test_undoing_atlass_category_delete_or_merge_files_documents_back(client, with_note, merge):
+    from tessellate.ai.tools.categories import _delete_category, _merge_categories
+
+    doc = _filed_document(client, "Plan", "Trips", [])
+    client.post("/categories", json={"name": "Travel"})
+    note = client.post("/entries", json={"content": "x", "category": "Trips"}).json()["id"] if with_note else None
+    done = _tool(_merge_categories, {"from": "Trips", "into": "Travel"}) if merge else _tool(_delete_category, {"name": "Trips"})
+    assert _meta(client, doc)["category"] == ("Travel" if merge else None)
+    _undo(done)
+    assert _meta(client, doc)["category"] == "Trips"
+    if note:
+        assert client.get(f"/entries/{note}").json()["category"] == "Trips"
+
+
+def test_tidys_tag_merge_reaches_documents_and_its_undo_too(client):
+    from tessellate.entry import tidy
+
+    for _ in range(3):
+        client.post("/entries", json={"content": "n", "tags": ["recipe"]})
+    client.post("/entries", json={"content": "m", "tags": ["recipes"]})
+    doc = _filed_document(client, "D", "Home", ["recipes"])
+    with deps.get_db().session() as session:
+        counts, _ = tidy._tag_counts(session)
+        group = tidy.lookalike_groups(counts)[0]
+        _n, undo = tidy._apply_merge_tags(session, [{"id": f"tags:{tidy.lookalike_key(group[0])}"}])
+    assert _meta(client, doc)["tags"] == ["recipe"]
+    with deps.get_db().session() as session:
+        tidy._undo_payload(session, json.loads(json.dumps(undo)))
+    assert _meta(client, doc)["tags"] == ["recipes"]
+
+
+def test_filing_a_document_uses_the_category_of_its_own_space(client):
+    """The panel's Undo of a delete, from All spaces: the document went to the default space's category of that name."""
+    space = client.post("/spaces", json={"name": "uni"}).json()["id"]
+    uni, everywhere = {"X-Workspace-ID": str(space)}, {"X-Workspace-ID": "all"}
+    doc = client.post("/documents", json={"title": "P", "content": "w"}, headers=uni).json()["id"]
+    filing = {"kind": "document", "ids": [doc], "category": "Trips"}
+    client.post("/library/meta/bulk", json=filing, headers=uni)
+    trips = next(c["id"] for c in client.get("/categories", headers=uni).json() if c["name"] == "Trips")
+    done = client.delete(f"/categories/{trips}", headers=everywhere).json()
+    assert done["moved_library"] == {"document": [doc]}
+    client.post("/library/meta/bulk", json=filing, headers=everywhere)
+    assert "Trips" in [c["name"] for c in client.get("/categories", headers=uni).json()]
+
+
 # --- a board named by its id, the way the board picker writes it --------------------------------------
 
 
-def test_a_board_link_by_id_is_a_backlink(client):
+@pytest.mark.parametrize("word", ["board", "map"])
+def test_a_board_link_by_id_is_a_backlink(client, word):
     board = client.post("/whiteboard/boards", json={"name": "House jobs"}).json()["id"]
-    note = client.post("/entries", json={"content": f"see [[board:{board}|House jobs]]"}).json()["id"]
+    note = client.post("/entries", json={"content": f"see [[{word}:{board}|House jobs]]"}).json()["id"]
     with deps.get_db().session() as session:
         assert (note, board) in {(row.source_entry_id, row.target_entry_id) for row in session.query(EntryLink)}
         session.get(Entry, board).is_private = True

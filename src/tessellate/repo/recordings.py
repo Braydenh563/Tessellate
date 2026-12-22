@@ -48,11 +48,11 @@ def page(session: Session, needle: str, offset: int, limit: int) -> tuple[list[R
 
 
 def notes_of(session: Session, rows: list[Recording]) -> dict[int, Entry]:
-    """The live notes these recordings are in, by the note's id."""
+    """The notes these recordings are in, by the note's id: the binned ones too, for one that is private."""
     wanted = {row.entry_id for row in rows if row.entry_id}
     if not wanted:
         return {}
-    found = session.scalars(select(Entry).where(Entry.id.in_(wanted), Entry.is_deleted.is_(False)))
+    found = session.scalars(select(Entry).where(Entry.id.in_(wanted)))
     return {entry.id: entry for entry in found}
 
 

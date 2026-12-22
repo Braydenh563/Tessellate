@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 49 | 1 | 5 | 60 | 50 |
-| all | 0 | 76 | 7 | 7 | 232 | 83 |
+| general | 0 | 48 | 1 | 5 | 60 | 49 |
+| all | 0 | 75 | 7 | 7 | 232 | 82 |
 
 ## Dispatch
 
@@ -152,8 +152,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3329** `general` open, L: A renamed recording, picture or file breaks ![[name]], and a saved search or query block keeps a renamed category or tag's old word. From w-together-1222 2026-12-22. Evidence: documents-embeds.js:46; repo/library_meta.py retag_everywhere covers tags on things, not words inside text
 - [ ] **L-general-3330** `general` open, L: Bookmarks, goals and contacts are deleted for good: only the toast's Undo brings one back, the bin never holds it. From w-together-1222 2026-12-22. Evidence: repo/bookmarks.py:248; repo/goals.py:198; repo/contacts.py
 - [ ] **L-general-3331** `general` open, S: Purging a note leaves a map's reference node pointing at nothing. From w-together-1222 2026-12-22. Evidence: manager_purge.py:190
-- [ ] **L-general-3332** `general` open, L: Goals, reminders, bookmarks and recordings have no Referenced by list, and are not on the Graph, though notes can now link to them. From w-together-1222 2026-12-22. Evidence: the map, scratchpad/audit-1222/together.md section 6
-- [ ] **L-general-3333** `general` open, S: Atlas's delete tag and merge categories cover notes only for undo: a tag deleted by Atlas stays on documents and files. From w-together-1222 2026-12-22. Evidence: src/tessellate/ai/tools/tag_write.py delete_tag; test in tests/test_together_1222.py covers rename
+- [ ] **L-general-3332** `general` open, L: Goals, reminders, bookmarks and recordings have no Referenced by list, and are not on the Graph, though notes can now link to them; a link by address ([name](#/notes/12)) makes no backlink either. From w-together-1222 2026-12-22. Evidence: the map, scratchpad/audit-1222/together.md section 6
 - [ ] **L-general-3334** `general` open, S: The same thing has different icons: a note is ph:note or ph:note-pencil, a reminder ph:alarm, ph:bell or ph:bell-simple, a sketch ph:palette or ph:scribble-loop; pictures are Images or Photos. From w-together-1222 2026-12-22. Evidence: search.js:40; palette-objects.js:21; reply-kit.js:78; quickadd.js:604, 720; dashboard.js:1012; library.js:199; timeline.js:299
 
 ## Owner calls

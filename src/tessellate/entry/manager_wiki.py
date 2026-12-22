@@ -66,9 +66,10 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
     ]
 
 
-#: `[[board:12|Plan]]`, what the board picker writes: one board by its id, so a renamed board keeps the link.
+#: `[[board:12|Plan]]` or `[[map:12|Plan]]`, what the board picker writes (`BOARD_REF_PATTERN`, notes-list.js): one
+#: by its id, so a renamed board keeps the link.
 #: Only the browser read it, so a board named that way had no backlink and no line in the graph.
-_BOARD_REF = re.compile(r"board:(\d{1,18})")
+_BOARD_REF = re.compile(r"(?:board|whiteboard|map|mindmap)\s*:\s*(\d{1,18})")
 
 
 def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Entry | None:

@@ -193,7 +193,7 @@
     if (rec.recovered) facts.push("recovered");
     if (rec.note?.private) facts.push("in a private note");
     into.textContent = facts.join(" · ");
-    if (!rec.note || rec.note.private) return;
+    if (!rec.note?.id || rec.note.private) return;
     const open = document.createElement("button");
     open.type = "button";
     open.className = "linklike recording-note";

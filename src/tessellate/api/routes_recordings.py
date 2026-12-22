@@ -108,11 +108,12 @@ RECORDINGS_PAGE_SIZE_MAX = 500
 
 
 def _note_named(entry) -> dict | None:  # noqa: ANN001
-    """The note a recording is in, for its row to open; a private one gives no title."""
-    if entry is None:
+    """The note a recording is in, for its row to open; a private one gives no title. One in the
+    bin is nowhere to go, but a private one still says so: its recording stays out of the pickers."""
+    if entry is None or (entry.is_deleted and not entry.is_private):
         return None
     title = "" if entry.is_private else manager_text.display_title(entry.content or "")
-    return {"id": entry.id, "title": title, "private": bool(entry.is_private)}
+    return {"id": None if entry.is_deleted else entry.id, "title": title, "private": bool(entry.is_private)}
 
 
 @router.get("/recordings")
