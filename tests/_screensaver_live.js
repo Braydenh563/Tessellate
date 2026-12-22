@@ -211,7 +211,7 @@ async function doors(out) {
     await page.waitForSelector('#palette-input');
     await page.fill('#palette-input', typed);
     await wait(page, 500);
-    const palette = await page.$$eval('#palette-list [role="option"]', (rows) => rows.slice(0, 2).map((row) => row.innerText.split('\n')[0].trim()));
+    const palette = await page.$$eval('#palette-list [role="option"] .rich-picker-label', (rows) => rows.slice(0, 2).map((row) => row.textContent.trim()));
     await page.keyboard.press('Escape'); await wait(page, 200);
     await page.evaluate(() => openFinder());
     await page.waitForSelector('#finder-input');
