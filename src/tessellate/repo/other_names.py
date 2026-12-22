@@ -25,9 +25,11 @@ from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.ai.entities import MERGE_ACTION, merge_entities
+from tessellate.core import database
 from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention, Entry, like_escape
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import people_names as said
+from tessellate.entry import said_names
 from tessellate.entry.name_matching import match_notes, mention
 from tessellate.repo import Conflict, Invalid, NotFound
 
@@ -83,10 +85,8 @@ def _vault_open() -> bool:
 
 def is_sealed(session: Session, contact: Contact) -> bool:
     """Private in its own right, or by its space: its names never reach the entity table."""
-    from tessellate.entry import private_space
-
     space = contact.workspace_id or session.info.get("workspace_id") or "default"
-    return bool(contact.is_private) or private_space.is_private_space(session, space)
+    return bool(contact.is_private) or space in database._private_space_ids(session)  # noqa: SLF001  # `entry/private_space` calls this file
 
 
 # ---- the sealed row ----------------------------------------------------------------------------------------
@@ -154,6 +154,18 @@ def of_entity(session: Session, entity: Entity) -> list[str]:
     contact = contact_of(session, entity)
     names = [*said.names_of(entity)[1:], *(sealed_names(contact) if contact is not None and _vault_open() else [])]
     return _once(names)
+
+
+def offered(session: Session, entity: Entity | None, known: list[str]) -> list[dict]:
+    """The names the person's notes give them that they do not have yet. One the notes also list as somebody of their
+    own is offered (taking it folds the two together); one that is another person's is not."""
+
+    def taken(name: str) -> bool:
+        other = _other_holder(session, name, entity)
+        return other is not None and not _bare(session, other, name) or _other_contact(session, name, contact, entity) is not None
+
+    contact = contact_of(session, entity) if entity is not None else None
+    return said_names.offered(session, entity, known, taken)
 
 
 # ---- is it somebody's --------------------------------------------------------------------------------------
@@ -296,6 +308,18 @@ def _known(name: str, main: str, names: list[str]) -> bool:
     if len(names) >= MAX_NAMES:
         raise Invalid(f"A person keeps at most {MAX_NAMES} other names.")
     return any(said.folded(name) == said.folded(n) for n in names)
+
+
+def asks(session: Session, name: str, *, entity: Entity | None = None, contact: Contact | None = None) -> str:
+    """What `add` would ask before giving somebody this name; empty when it is free."""
+    whose = contact.name if contact is not None else entity.name
+    if entity is None and contact.entity_id is not None:
+        entity = said.survivor(session, session.get(Entity, contact.entity_id))
+    try:
+        _refuse_taken(session, _clean(name), whose, entity, contact)
+    except Taken as exc:
+        return exc.detail["message"]
+    return ""
 
 
 def add(session: Session, name: str, *, entity: Entity | None = None, contact: Contact | None = None, anyway: bool = False) -> dict:

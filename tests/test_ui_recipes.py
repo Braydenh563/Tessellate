@@ -9828,6 +9828,19 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
     assert "backdrop-filter" not in block and not re.search(r"\d+px", re.sub(r"@media[^{]*", "", block).replace("1px solid", ""))
 
 
+def test_other_names_are_chips_with_one_field_1222():
+    """DESIGN.md, "The other names a record goes by": one builder on both pages, chips with a remove, one field."""
+    js = frontend_text("other-names.js")
+    for needed in ('"tag", remove)', "kept-add other-name-add", "confirmDialog(asked.message", "toastAction(", 'event.key !== "Escape"'):
+        assert needed in js, needed
+    assert ".style." not in js and "innerHTML" not in js
+    assert "alsoCalled(page, `/contacts/${page.id}`)" in frontend_text("contacts.js")
+    entity = frontend_text("entity-page.js")
+    assert "alsoCalled(page, `/entities/${page.id}`)" in entity and "separated by commas" not in entity
+    #: A sheet opens on its head, never on this field: a phone's keyboard would cover it.
+    assert "addForm(open)" in js and "other-name-add hidden" in js
+
+
 def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     """DESIGN.md, "A page that adds one kind of thing to a list it shows" (2026-12-22): the form is a rail beside
     the list from 1100 and a sheet below; a field per part under its own word; a row's facts are one line under

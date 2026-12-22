@@ -1201,7 +1201,7 @@ const LAZY_MODULES = {
   quickAccess: ["/css/quick-access-lazy.css", "/js/app-features.js", "/js/quick-access.js"],
   notesRail: ["/js/notes-rail-spy.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
   onboarding: ["/js/onboarding.js"],
@@ -1225,8 +1225,6 @@ const LAZY_MODULES = {
   libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-live.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/editor.js", "/js/note-templates.js"],
-  //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows.
-  contacts: ["/css/inbox-lazy.css", "/js/contacts.js"],
   meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).

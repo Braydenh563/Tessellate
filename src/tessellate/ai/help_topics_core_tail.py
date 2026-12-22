@@ -1705,6 +1705,8 @@ TAIL_TOPICS.extend(
                 "organisation",
                 "who is",
                 "other names",
+                "also called",
+                "nickname",
                 "alias",
                 "aliases",
                 "merge names",
@@ -1722,7 +1724,7 @@ TAIL_TOPICS.extend(
                 "draws them; two named together in two notes or more are joined. "
                 "Click one, open People and things from the command palette, or "
                 "a name under a note's Connections, People and projects it names, "
-                "for its page: Open items (a project's unticked tasks and "
+                "for its page: Also called (the other names it goes by: Add a name, or its × to remove one), Open items (a project's unticked tasks and "
                 "reminders, or the tasks that name a person), Claims (each sentence "
                 "in its notes that names it, with its note and who found it; click "
                 "one to open the note at that sentence), What changed (the claims "
@@ -1730,7 +1732,7 @@ TAIL_TOPICS.extend(
                 "notes by month, every note that names it with the sentence, "
                 "Linked notes (joined to its notes without naming it), what it is "
                 "named with, and the dates its notes mention. The line under its name says which model found it, and when. Its ⋯ sets the Kind, "
-                "Renames it, edits Other names (the names it also goes by) and "
+                "Renames it and "
                 "Merges it into another, moving every mention; Undo in the toast, "
                 "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
                 'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name in a note, a document or the chat box to pick a person Atlas has found, by name or other name.'

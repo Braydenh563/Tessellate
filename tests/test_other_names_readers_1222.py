@@ -223,3 +223,14 @@ def test_a_private_contacts_other_name_widens_nothing(client, session, unlocked_
     assert not session.query(Entity).filter(Entity.aliases.is_not(None)).all()
     _note(client, "Gen came over with a lemon cake")
     assert search_manager.keyword_search(session, "genevieve") == []
+
+
+def test_a_birthday_written_under_another_name_is_the_same_persons(client):
+    """ "Gen's birthday" and "Genevieve birthday" were two people with two birthdays on one day."""
+    contact = client.post("/contacts", json={"name": "Genevieve"}).json()
+    client.post(f"/contacts/{contact['id']}/names", json={"name": "Gen"})
+    for text in ("Gen's birthday is 3 March", "Genevieve birthday: 3 March, bring the tent", "Omar's birthday is 9 May"):
+        client.post("/entries", json={"content": text})
+    said = client.post("/chat", json={"question": "whose birthday is next?"}).json()["ai_response"]
+    assert "Genevieve's is" in said and "Omar's" in said, said
+    assert "Gen's" not in said and "birthday's" not in said, said

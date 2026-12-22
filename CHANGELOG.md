@@ -4,6 +4,12 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- People and contacts: Also called holds the other names somebody goes by (Gen for Genevieve), added and removed by hand with Undo; notes already written are matched too, and a private contact's stay sealed.
+- Search, Ask, Tasks, dates, link offers, the graph and the timeline know a person by any of their names.
+- A person's page offers a nickname your notes give ("everyone calls her Gen"), taken with one press.
+- Ask and Chat: "call Genevieve Gen", "Gen is Genevieve's nickname" and "what is Genevieve's nickname" work with no model.
+- Contacts: one whose private space is turned ordinary with Keep it private, or deleted into another space, stays private of its own; its next edit was stored unsealed.
+- Chat: an answer read from tasks or dates no longer fails when it is asked for in one piece.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Library, Files: a row's Text button shows the text again; it opened an empty strip.
 - Settings on a phone: Expand all and Pop out sit on their own line above the jump row, which was painting over them, and Privacy's two links are a full finger high.

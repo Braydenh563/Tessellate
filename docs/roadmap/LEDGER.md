@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 61 | 7 | 7 | 232 | 68 |
+| general | 0 | 35 | 1 | 5 | 60 | 36 |
+| all | 0 | 62 | 7 | 7 | 232 | 69 |
 
 ## Dispatch
 
@@ -140,6 +140,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
+- [ ] **L-general-3460** `general` open, S: A contact whose private space was turned ordinary (Keep it private) or deleted into another space before 2026-12-22 is still sealed on disk but marked ordinary: its next edit is stored unsealed. New ones are marked private; the ones already so need one repair pass while the private spaces are open. From w-nicknames-1222. Evidence: src/tessellate/entry/private_space.py:376; reproduced before the fix: 1 edit and 1 other name written in the clear
 
 ## Owner calls
 

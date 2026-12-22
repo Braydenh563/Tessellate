@@ -525,8 +525,8 @@ Tessellate/
 │   ├── library.js           # Library: files, images, the OCR workspace
 │   ├── undo-store.js · margin-reader.js # lazy with the Library: the stored undo
 │   │                        #   histories both editors read; the margin reader
-│   ├── suggestions-inbox.js · entity-page.js · link-types.js · note-properties.js
-│   │                        #   lazy: the suggestions inbox, an entity's page,
+│   ├── suggestions-inbox.js · entity-page.js · other-names.js · link-types.js · note-properties.js
+│   │                        #   lazy: the suggestions inbox, an entity's page, "Also called" (contacts too),
 │   │                        #   kinds of link, a note's properties
 │   ├── model-bench.js · web-clip.js · app-import.js · usage-ledger.js
 │   │                        #   lazy Settings groups: the model bench, the web

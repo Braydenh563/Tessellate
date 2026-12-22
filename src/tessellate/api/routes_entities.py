@@ -147,7 +147,8 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
     seen = [e.created_at for e in notes.values() if e.created_at]
     return {
         **_row(entity, len(notes)),
-        "also_called": other_names.of_entity(session, entity),
+        "also_called": (called := other_names.of_entity(session, entity)),
+        "offered_names": other_names.offered(session, entity, called),
         "mentions": mentions,
         "related": related_rows,
         "dates": dates,

@@ -11,10 +11,11 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec
-from tessellate.repo import Conflict, Invalid, NotFound, contacts
+from tessellate.entry import people_names
+from tessellate.repo import Conflict, Invalid, NotFound, contacts, other_names
 
-ACTIONS = ("add", "log")
-_UNDO_ONLY = ("delete", "unlog")
+ACTIONS = ("add", "log", "nickname", "unnickname")
+_UNDO_ONLY = ("delete", "unlog", "undo_name")
 DETAIL_KINDS = ("phone", "email", "address", "link")
 
 
@@ -33,6 +34,55 @@ def find(session: Session, ref) -> dict:  # noqa: ANN001
     if rows[0]["is_private"]:
         raise ToolError(f"“{rows[0]['name']}” is private, so Chat leaves it alone")
     return rows[0]
+
+
+def _who(session: Session, ref) -> dict:  # noqa: ANN001
+    """The person `ref` names, `{"contact": row}` or `{"entity": row}`: a contact first, else somebody the notes name."""
+    try:
+        return {"contact": contacts.get(session, find(session, ref)["id"])}
+    except ToolError as exc:
+        if not str(exc).startswith("I found no"):
+            raise
+    held = [e for e in people_names.holders(session, str(ref or "")) if e.kind in (None, "person")]
+    if len(held) != 1:
+        raise ToolError(f"I found no contact or person called “{ref}”")
+    if (contact := other_names.contact_of(session, held[0])) is not None and other_names.is_sealed(session, contact):
+        raise ToolError(f"I found no contact or person called “{ref}”")
+    return {"entity": held[0]}
+
+
+def nickname_of(session: Session, ref, name: str, setting: bool) -> tuple[str, str]:  # noqa: ANN001
+    """(whose name it is to be, what to ask first): what the card says before `nickname` or `unnickname` runs."""
+    who = _who(session, ref)
+    row = next(iter(who.values()))
+    have = other_names.of_contact(session, row) if "contact" in who else other_names.of_entity(session, row)
+    has = people_names.folded(name) in {people_names.folded(n) for n in have}
+    if setting and has:
+        raise ToolError(f"{row.name} is already called {name}")
+    if not setting and not has:
+        raise ToolError(f"{name} isn't one of {row.name}'s other names")
+    return row.name, other_names.asks(session, name, **who) if setting else ""
+
+
+def _nickname(session: Session, args: dict) -> dict:
+    """Give or take off an other name; the Undo is the name's own (`other_names.undo`)."""
+    name, setting = str(args.get("name") or ""), args.get("action") == "nickname"
+    who = _who(session, args.get("contact"))
+    if setting:
+        done = other_names.add(session, name, **who, anyway=bool(args.get("anyway")))
+    else:
+        done = other_names.remove(session, name, **who)
+    row = next(iter(who.values()))
+    out = {"id": row.id if "contact" in who else None, "also_called": done["also_called"],
+           "label": f"ph:address-book {row.name[:50]} is {'also' if setting else 'no longer'} called {people_names.clean(name)}"}
+    session.commit()
+    return out if done["undo_id"] is None else {**out, "undo": {"tool": "edit_contacts", "arguments": {"action": "undo_name", "id": done["undo_id"]}}}
+
+
+def _undo_name(session: Session, args: dict) -> dict:
+    done = other_names.undo(session, int(args.get("id") or 0))
+    session.commit()
+    return {"id": None, "also_called": done["also_called"], "label": "ph:arrow-counter-clockwise Put the other names back"}
 
 
 def _when(raw) -> datetime | None:  # noqa: ANN001
@@ -72,6 +122,10 @@ def _edit_contacts(session: Session, args: dict) -> dict:
             return _add(session, args)
         if action == "log":
             return _log(session, args)
+        if action in ("nickname", "unnickname"):
+            return _nickname(session, args)
+        if action == "undo_name":
+            return _undo_name(session, args)
         contact = contacts.get(session, int(args.get("id") or 0))
         #: Read before the delete: a deleted row's attributes are gone once it is committed.
         gone, name = contact.id, contact.name[:50]
@@ -82,12 +136,13 @@ def _edit_contacts(session: Session, args: dict) -> dict:
         session.commit()
         return {"id": gone, "label": f"ph:trash Took back the {'log line' if action == 'unlog' else 'contact'} for “{name}”"}
     except (Invalid, Conflict, NotFound) as exc:
-        raise ToolError(str(getattr(exc, "detail", exc))) from exc
+        detail = getattr(exc, "detail", exc)
+        raise ToolError(str(detail.get("message") if isinstance(detail, dict) else detail)) from exc
 
 
 EDIT_CONTACTS = ToolSpec(
     "edit_contacts",
-    "Add a contact, or log a call or meeting against one. delete and unlog (with id) only take back what add and log made.",
+    "Add a contact, log a call or meeting against one, or give a person another name they go by (nickname; unnickname takes it off). delete, unlog and undo_name (with id) only take back what the others did.",
     {
         "type": "object",
         "properties": {
@@ -97,6 +152,7 @@ EDIT_CONTACTS = ToolSpec(
             "name": {"type": "string"},
             "contact": {"type": "string"},
             "text": {"type": "string"},
+            "anyway": {"type": "boolean"},
             "when": {"type": "string"},
             "phone": {"type": "string"},
             "email": {"type": "string"},

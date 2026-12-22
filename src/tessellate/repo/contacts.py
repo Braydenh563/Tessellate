@@ -335,12 +335,14 @@ def page(session: Session, contact: Contact) -> dict:
             "named_in": _named_in(session, contact),
             "events": _events(session, contact),
             "entity_name": None,
+            "offered_names": [],
             "created_at": contact.created_at.isoformat() if contact.created_at else None,
         }
     )
     if contact.entity_id is not None:
         entity = session.get(Entity, contact.entity_id)
         out["entity_name"] = entity.name if entity is not None else None
+        out["offered_names"] = [] if locked else other_names.offered(session, said.survivor(session, entity), out["also_called"])
     return out
 
 

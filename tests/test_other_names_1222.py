@@ -291,3 +291,67 @@ def test_a_locked_contact_does_not_answer_whether_a_name_is_taken(client, sessio
     assert _call(client, other, NICK).status_code == 409, "open, it says whose it is"
     vault.close()
     assert _ok(_call(client, other, NICK))["also_called"] == [NICK]
+
+
+# ---- a private space holding an ordinary contact -------------------------------------------------------------------
+
+
+@pytest.fixture()
+def signed_in(client):
+    """A password, a token and the private spaces open: a space is sealed or opened by nobody else."""
+    from tessellate.core import spacelock
+
+    spacelock.close_all()
+    client.headers.update({"X-Auth-Token": _ok(client.post("/auth/setup", json={"password": "first-pass"}))["token"]})
+    yield lambda: _ok(client.post("/private-spaces/unlock", json={"secret": "first-pass"}))
+    spacelock.close_all()
+    vault.close()
+
+
+def _named_in_a_space(client):
+    space = _ok(client.post("/spaces", json={"name": "Allotment"}))["id"]
+    here = {"headers": {"X-Workspace-ID": space}}
+    contact = client.post("/contacts", json={"name": "Genevieve"}, **here).json()
+    done = _ok(client.post(f"/contacts/{contact['id']}/names", json={"name": NICK}, **here))
+    assert done["entity_id"], done
+    return space, here, contact["id"]
+
+
+def test_a_space_made_private_seals_its_contacts_other_names_and_gives_them_back(client, session, signed_in):
+    space, here, contact = _named_in_a_space(client)
+    _ok(client.put(f"/spaces/{space}/private", json={"private": True}))
+    assert _ok(client.get(f"/contacts/{contact}", **here))["also_called"] == [NICK]
+    _nowhere(client, session, contact)
+    locked = client.get(f"/contacts/{contact}", **here)
+    assert NICK.casefold() not in locked.text.casefold()
+    signed_in()
+    _ok(client.put(f"/spaces/{space}/private", json={"private": False, "keep_private": False}))
+    session.expire_all()
+    page = _ok(client.get(f"/contacts/{contact}", **here))
+    assert page["also_called"] == [NICK] and page["details"] == []
+    assert session.get(Entity, page["entity_id"]).aliases == [NICK], "back where the notes are matched"
+
+
+@pytest.mark.parametrize("how", ["keep it private", "delete the space"])
+def test_a_contact_whose_private_space_goes_stays_private_of_its_own(client, session, signed_in, how):
+    """Sealed on disk but marked ordinary, its next edit and its next name were written in the clear."""
+    space, here, contact = _named_in_a_space(client)
+    _ok(client.put(f"/spaces/{space}/private", json={"private": True}))
+    if how == "keep it private":
+        _ok(client.put(f"/spaces/{space}/private", json={"private": False}))
+    else:
+        restore = _ok(client.delete(f"/spaces/{space}?move_to=default"))["restore"]
+        here = {}
+    page = _ok(client.get(f"/contacts/{contact}", **here))
+    assert page["is_private"] and page["also_called"] == [NICK] and page["details"] == []
+    _ok(client.patch(f"/contacts/{contact}", json={"description": "quayside"}, **here))
+    _ok(client.post(f"/contacts/{contact}/names", json={"name": "Gigi"}, **here))
+    session.expire_all()
+    text = _database_text()
+    assert not [word for word in ("Genevieve", NICK, "Gigi", "quayside") if word in text]
+    if how == "delete the space":
+        _ok(client.post("/spaces/restore", json=restore))
+        session.expire_all()
+        back = _ok(client.get(f"/contacts/{contact}", headers={"X-Workspace-ID": space}))
+        assert not back["is_private"] and back["also_called"] == [NICK, "Gigi"], "its space seals it again"
+        assert "Gigi" not in _database_text()

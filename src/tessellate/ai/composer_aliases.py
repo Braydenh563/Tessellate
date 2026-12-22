@@ -13,11 +13,12 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from typing import TYPE_CHECKING
 
-from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
+if TYPE_CHECKING:  # the composer imports without the database layer (tests/test_question_noise.py)
+    from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+    from tessellate.core.database import Entry
 
 #: "my sourdough starter is called Doug", "the starter was named Doug".
 _CALLED = re.compile(r"(?P<np>[\w'’ -]{1,60}?)\b(?:is|are|was|were) (?:called|named|nicknamed) (?P<name>[A-Z][\w'’-]{2,24})")
@@ -74,6 +75,10 @@ def widen(session: Session, subject: str, entries: list[Entry], *, skip: bool = 
     if not aliases:
         return entries, []
     have = {e.id for e in entries}
+    from sqlalchemy import or_, select
+
+    from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
+
     clauses = [Entry.content.ilike(f"%{like_escape(a)}%", escape=LIKE_ESCAPE) for a in aliases]
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False, or_(*clauses))  # noqa: E712
