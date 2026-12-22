@@ -309,6 +309,8 @@ def seal_space_members(session: Session, space_id: str) -> int:
         count += int(seal_document(session, document))
     owned = _owned_rows(session, space_id)
     for row in owned:
+        if isinstance(row, database.Contact):
+            importlib.import_module("tessellate.repo.contacts").drop_own_entity(session, row)
         seal_row(row, every_column=True)
     _seal_files(owned, True)
     return count

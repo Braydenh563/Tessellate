@@ -175,6 +175,21 @@ def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> N
         contact.entity_id = made.id
 
 
+def drop_own_entity(session: Session, contact: Contact) -> None:
+    """A contact being sealed takes back the person it made: the entity table is plain. One the notes name (a mention,
+    or another name merged into it) stays, since its name came from them."""
+    if contact.entity_id is None:
+        return
+    ids = list(_merged_into(session, [contact.entity_id]))
+    if len(ids) > 1 or session.scalar(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(ids)).limit(1)) is not None:
+        return
+    entity = session.get(Entity, contact.entity_id)
+    contact.entity_id = None
+    session.flush()
+    if entity is not None:
+        session.delete(entity)
+
+
 def _merged_into(session: Session, entity_ids: list[int]) -> dict[int, int]:
     """Every entity merged (in one or more hops) into one of `entity_ids`, mapped to it."""
     found = {i: i for i in entity_ids}
@@ -370,7 +385,7 @@ def page(session: Session, contact: Contact) -> dict:
             "created_at": contact.created_at.isoformat() if contact.created_at else None,
         }
     )
-    if contact.entity_id is not None:
+    if contact.entity_id is not None and not locked:
         entity = session.get(Entity, contact.entity_id)
         out["entity_name"] = entity.name if entity is not None else None
     return out
@@ -452,6 +467,8 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
     if bool(contact.is_private) == bool(private):
         return contact
     contact.is_private = bool(private)
+    if private:
+        drop_own_entity(session, contact)
     log = list(session.scalars(select(ContactInteraction).where(ContactInteraction.contact_id == contact.id)))
     for item in (contact, *log):
         if private:
