@@ -754,7 +754,9 @@ async function clickSwitch(env, sw) {
     n.scrollIntoView({ block: 'center' });
     const r = n.getBoundingClientRect();
     const hit = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2);
-    return Boolean(hit && n.contains(hit));
+    //: A label's own '?' is not the switch: the words before it can end at the label's middle (the
+    //: "No model connected" row at 1440), where a plain click opened the help and nothing changed.
+    return Boolean(hit && n.contains(hit) && !hit.closest('button, a'));
   });
   let reached = false;
   for (let tries = 0; tries < 30 && !reached; tries++) {
@@ -765,7 +767,9 @@ async function clickSwitch(env, sw) {
     const at = await el.evaluate((n) => { const r = n.getBoundingClientRect(); const h = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2); return h ? `${h.tagName}#${h.id}.${String(h.className).slice(0, 40)}` : 'nothing'; });
     throw new Error(`"${sw.label.slice(0, 40)}" is covered by ${at} for 3 s`);
   }
-  await el.click({ timeout: 4000 });
+  //: Press the very point that was checked, not the box's middle.
+  const box = await el.boundingBox();
+  await el.click({ timeout: 4000, position: { x: Math.min(box.width / 2, 120), y: box.height / 2 } });
 }
 
 //: Press back every switch the run pressed (`toggled`: { section, i, id, label, was }).
