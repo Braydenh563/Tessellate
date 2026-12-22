@@ -92,8 +92,7 @@ MORE_TOPICS: list[dict] = [
         "id": "import-export",
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
-            "import as a document", "slide deck", "merge duplicates",
-            "tidy up duplicates", "full backup", "mmenc", "seal a backup",
+            "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
             "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
@@ -104,9 +103,9 @@ MORE_TOPICS: list[dict] = [
             "Open exports folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
             "needed; merging keeps every tag, bins the rest. Import "
-            "markdown files, a .zip of them (this app's Markdown export is one) or a folder under Import notes (Obsidian "
-            "frontmatter is understood; a preview lists the notes first, so you can untick any), "
-            "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
+            "markdown files, a .zip of them or a folder under Import notes, or a PDF, Word file or "
+            "slide deck, one note per chapter or slide (once installed). The .zip Export writes reads back; "
+            "Obsidian frontmatter is understood, and a preview lists the notes first, so you can untick any. "
             "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "
@@ -449,8 +448,7 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault",
-            "import from another app", "move my notes from", "switch from notion", "switch from evernote",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault", "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
