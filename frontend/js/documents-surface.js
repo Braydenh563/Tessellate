@@ -736,8 +736,8 @@
       type.className = "doc-item-type";
       type.textContent = `.${doc.file_type || "md"}`;
       //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
-      const [when, ago] = relativeTime(doc.updated_at).split(/( ago)$/);
-      meta.append(type, ` · ${docSizeText(doc)} · ${when}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago || "" }));
+      const said = relativeTime(doc.updated_at), ago = said.endsWith(" ago") ? " ago" : "";
+      meta.append(type, ` · ${docSizeText(doc)} · ${said.slice(0, said.length - ago.length)}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago }));
       button.append(title, meta);
       button.addEventListener("click", () => openDocument(doc.id));
       button.addEventListener("keydown", (event) => {
