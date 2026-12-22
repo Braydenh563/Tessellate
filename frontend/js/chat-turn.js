@@ -166,6 +166,8 @@
       const userBubble = opts.skipUserBubble
         ? null
         : addBubble("user", opts.displayText || question, sentAttachmentCards);
+      //: What asking it again carries (`questionForBubble.carried`); a reopened question has only its cards.
+      if (userBubble) userBubble.sent = { noteIds: sentAttachments, imageMediaIds: sentImages, documentIds: sentDocuments, fileIds: sentFiles, mediaFileIds: sentMediaFiles, boardIds: sentBoards, attachmentCards: sentAttachmentCards };
       //: A chip's question names the one it was offered under (INBOX 490); a
       //: regenerate keeps what the question it re-asks already had.
       const followupOf = opts.followupOf || (opts.skipUserBubble ? [...$("chat-messages").querySelectorAll(".msg.user")].at(-1)?.dataset.followupOf : "") || null;
@@ -502,13 +504,6 @@
         })),
       ];
       if (!opts.replaceLast && !opts.again) {
-        // Remembered so a regenerate re-runs with the same references, by then
-        // the picker has been cleared.
-        lastChatAttachments = sentAttachments;
-        lastChatImageAttachments = attachedImages.slice();
-        lastChatDocumentAttachments = attachedDocuments.slice();
-        lastChatFileAttachments = attachedFiles.slice();
-        lastChatBoardAttachments = attachedBoards.slice();
         // The staged bytes are on the server now, so the local Blob references
         // are dead weight: an object URL lives as long as the document unless it
         // is revoked, and a chat session sending several images would hold every
@@ -1125,6 +1120,7 @@
     //: question for editing without reading them back out of the rendered DOM.
     if (role === "user" && typeof text === "string") bubble.dataset.sent = text;
     //: The saved turn this question will be (E49): chat-edit.js cuts from it.
+    bubble.attachments = attachments; // read by `questionForBubble.carried`
     if (role === "user") bubble.dataset.turn = String(chatConv.turns.length);
 
     const label = document.createElement("div");

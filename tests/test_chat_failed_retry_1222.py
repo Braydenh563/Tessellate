@@ -43,10 +43,11 @@ function mk(role, text) {{
 }});
 const $ = () => host, toast = () => {{}}, dropChatBubble = (n) => n.remove();
 let chatController = null, lastChatQuestion = "q{len(unsaved) - 1}";
-let lastChatAttachments = [], lastChatImageAttachments = [], lastChatDocumentAttachments = [], lastChatFileAttachments = [], lastChatBoardAttachments = [];
+
 const regenerateLastAnswer = {{}}, assistantMessageActions = {{ versionsOf: () => [] }};
 const sendChatMessage = (q, o = {{}}) => sent.push([q, Boolean(o.replaceLast), Boolean(o.skipUserBubble)]);
 {_fn(edit, "questionForBubble")}
+questionForBubble.carried = () => ({{}});
 {_fn(edit, "confirmRerun")}
 {_fn(edit, "regenerateLast")}
 regenerateLast(host.querySelectorAll()[{pressed}]).then(() => console.log(JSON.stringify({{ sent, left: host.children.map((n) => n.text) }})));

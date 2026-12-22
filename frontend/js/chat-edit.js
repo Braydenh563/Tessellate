@@ -123,7 +123,7 @@ function editAndResend(bubble, text) {
     chatConv.turns = chatConv.turns.slice(0, turnIndex);
     close();
     loadConversationList();
-    await sendChatMessage(edited, { priorVersions });
+    await sendChatMessage(edited, { priorVersions, again: true, ...questionForBubble.carried(bubble) });
     //: Once the new answer is in, so the step knows the chat it landed in.
     if (cut) chatWriteRecord("chatEditUndo", wasId, turnIndex, cut, chatConv.id);
   });
@@ -222,7 +222,7 @@ async function regenerateFrom(bubble, opts = {}) {
   //: notes (audit 1028 E62; `attempt`, as `regenerateLast` sends it).
   const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;
   asked.bubble.dataset.attempt = String(attempt);
-  sendChatMessage(asked.text, { skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
+  sendChatMessage(asked.text, { ...asked.sent, skipUserBubble: true, replaceLast: !unsaved, again: true, attempt, priorVersions: versions, ...(opts.persona ? { persona: opts.persona } : {}), ...(opts.oneModel ? { oneModel: opts.oneModel } : {}) });
 }
 
 //: **An answer that changed the notebook is not re-run silently.** A composer
@@ -272,13 +272,14 @@ async function regenerateLast(from = null) {
     const asked = questionForBubble(from);
     if (!asked) return;
     if (from.dataset.unsaved) for (const node of [asked.bubble, from]) dropChatBubble(node);
-    return sendChatMessage(asked.text);
+    return sendChatMessage(asked.text, { ...asked.sent, again: true });
   }
   if (!lastChatQuestion) return;
   if (lastAssistant?.dataset.wrote && !(await confirmRerun(lastAssistant))) return;
   regenerateLastAnswer.retries = (regenerateLastAnswer.retries || 0) + 1;
   //: Put back by `sendChatMessage` if no new answer comes (audit 1029 H7).
   const versions = assistantMessageActions.versionsOf(lastAssistant);
+  const sent = questionForBubble(lastAssistant)?.sent;
   if (lastAssistant) lastAssistant.remove();
   sendChatMessage(lastChatQuestion, {
     priorVersions: versions,
@@ -287,13 +288,7 @@ async function regenerateLast(from = null) {
     replaceLast: !lastAssistant?.dataset.unsaved,
     again: true, // the composer's own draft files stay for the next message
     restore: lastAssistant,
-    noteIds: lastChatAttachments,
-    imageMediaIds: lastChatImageAttachments.map((img) => img.id),
-    documentIds: lastChatDocumentAttachments.map((d) => d.id),
-    //: Files and maps ride along on a retry too, or the new answer loses what the first one read (INBOX 1687).
-    fileIds: lastChatFileAttachments.filter((f) => typeof f.id === "number").map((f) => f.id),
-    mediaFileIds: lastChatFileAttachments.filter((f) => typeof f.id === "string").map((f) => Number(f.id.slice(1))),
-    boardIds: lastChatBoardAttachments.map((b) => b.id),
+    ...sent, // files and maps ride along on a retry too (INBOX 1687)
     attempt: regenerateLastAnswer.retries,
   });
 }
@@ -307,11 +302,29 @@ function questionForBubble(bubble) {
   while (node) {
     node = node.previousElementSibling;
     if (node && node.classList.contains("msg") && node.classList.contains("user")) {
-      return { bubble: node, text: (node.dataset.sent ?? node.querySelector(".msg-body")?.textContent ?? "").trim() };
+      return { bubble: node, sent: questionForBubble.carried(node), text: (node.dataset.sent ?? node.querySelector(".msg-body")?.textContent ?? "").trim() };
     }
   }
   return null;
 }
+
+//: What a question carried, read off the cards on its bubble, as the send takes it: asked again or edited, it went out
+//: without its notes, pictures and files, and the saved question lost them too. An upload is told from an attachment
+//: by its store (routes_conversations.py `_upload_cards`).
+questionForBubble.carried = (bubble) => {
+  if (bubble?.sent) return bubble.sent;
+  const cards = bubble?.attachments || [];
+  const ids = (test) => cards.filter(test).map((c) => c.id);
+  return {
+    noteIds: ids((c) => c.kind === "note"),
+    imageMediaIds: ids((c) => c.kind === "image"),
+    documentIds: ids((c) => !["note", "image", "file", "map"].includes(c.kind)),
+    fileIds: ids((c) => c.kind === "file" && c.store !== "media"),
+    mediaFileIds: ids((c) => c.kind === "file" && c.store === "media"),
+    boardIds: ids((c) => c.kind === "map"),
+    attachmentCards: cards,
+  };
+};
 
 //: Rename this conversation (wiring.js `renameCurrentConversation` fetches this file first). A pending title is kept for
 //: a chat not yet saved and wins over the AI's own retitle.

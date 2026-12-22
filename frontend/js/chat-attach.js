@@ -65,8 +65,6 @@ function closeExtractPreview() {
 // per keystroke, and it works the moment it's opened.
 
 let attachedNoteIds = [];
-// The set sent with the most recent message, so regenerate can reuse it.
-let lastChatAttachments = [];
 
 // --- attaching images to a chat message (vision-capable models) ----------------
 // Same shape as note attachments just above, uploaded through the existing
@@ -75,7 +73,6 @@ let lastChatAttachments = [];
 // {id, url}: the id is what the server needs, the url is what renders the
 // thumbnail without a second round trip.
 let attachedImages = [];
-let lastChatImageAttachments = [];
 
 
 function renderImageAttachments() {
@@ -181,7 +178,6 @@ async function attachChatFiles(files) {
 //: sent (`commitStagedDocuments`, chat-docs.js); one attached from the
 //: Documents tab already exists, and removing its chip never deletes it.
 let attachedDocuments = [];
-let lastChatDocumentAttachments = [];
 
 //: Four, matching the ceiling the import path already enforced inline. A
 //: local model's context is the scarce thing here, and four whole documents
@@ -199,7 +195,6 @@ const MAX_CHAT_DOCUMENTS = 4;
 //: deletes the file -- it was in the Library before this message and stays
 //: there after it, the same promise `attachedDocuments` makes.
 let attachedFiles = [];
-let lastChatFileAttachments = [];
 
 //: Four, matching `MAX_CHAT_DOCUMENTS` and the server's own `max_length=4`.
 //: A file's text is capped at 12k characters server-side, so four of them is
@@ -245,7 +240,6 @@ function renderFileAttachments() {
 //: request carries `board_ids` separately (routes_chat.py) so the server can
 //: send the map's *outline* instead.
 let attachedBoards = [];
-let lastChatBoardAttachments = [];
 
 //: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
 //: `max_length=4`. An outline is capped at 3,000 characters server-side, so
