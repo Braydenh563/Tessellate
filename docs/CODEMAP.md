@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32619, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32620, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -11811,39 +11811,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbClearSketchHandles` | frontend/js/whiteboard-handles.js:240 |
-| `wbDetectArrowStyle` | frontend/js/whiteboard-handles.js:167 |
-| `wbDrawSketchHandles` | frontend/js/whiteboard-handles.js:1166 |
-| `wbEntryBox` | frontend/js/whiteboard-handles.js:657 |
-| `wbEntryOutlineBox` | frontend/js/whiteboard-handles.js:690 |
-| `wbFollowLiveShape` | frontend/js/whiteboard-handles.js:1132 |
-| `wbFollowMultiOutline` | frontend/js/whiteboard-handles.js:762 |
-| `wbForwardGripContextMenu` | frontend/js/whiteboard-handles.js:254 |
+| `wbClearSketchHandles` | frontend/js/whiteboard-handles.js:251 |
+| `wbDetectArrowStyle` | frontend/js/whiteboard-handles.js:178 |
+| `wbDrawSketchHandles` | frontend/js/whiteboard-handles.js:1177 |
+| `wbEntryBox` | frontend/js/whiteboard-handles.js:668 |
+| `wbEntryOutlineBox` | frontend/js/whiteboard-handles.js:701 |
+| `wbFollowLiveShape` | frontend/js/whiteboard-handles.js:1143 |
+| `wbFollowMultiOutline` | frontend/js/whiteboard-handles.js:773 |
+| `wbForwardGripContextMenu` | frontend/js/whiteboard-handles.js:265 |
 | `wbKeepAspect` | frontend/js/whiteboard-handles.js:10 |
-| `wbLinkDrawnLine` | frontend/js/whiteboard-handles.js:536 |
-| `wbLinkLabelT` | frontend/js/whiteboard-handles.js:579 |
-| `wbLinkNearestT` | frontend/js/whiteboard-handles.js:586 |
-| `wbLinkWaypoints` | frontend/js/whiteboard-handles.js:524 |
-| `wbMultiLiveLinks` | frontend/js/whiteboard-handles.js:747 |
-| `wbMultiMemberOutline` | frontend/js/whiteboard-handles.js:752 |
-| `wbMultiSelectionEntries` | frontend/js/whiteboard-handles.js:630 |
-| `wbMultiSnapshot` | frontend/js/whiteboard-handles.js:713 |
-| `wbRegenerateShapeCaps` | frontend/js/whiteboard-handles.js:147 |
-| `wbRenderLinkEndpointHandles` | frontend/js/whiteboard-handles.js:272 |
-| `wbRenderMultiSelectionHandles` | frontend/js/whiteboard-handles.js:797 |
-| `wbRenderSketchHandles` | frontend/js/whiteboard-handles.js:1144 |
-| `wbRenderWaypointHandles` | frontend/js/whiteboard-handles.js:424 |
-| `wbResizeBox` | frontend/js/whiteboard-handles.js:20 |
-| `wbRestoreMultiSnapshot` | frontend/js/whiteboard-handles.js:726 |
-| `wbSaveMultiSnapshot` | frontend/js/whiteboard-handles.js:778 |
-| `wbSketchCaps` | frontend/js/whiteboard-handles.js:203 |
-| `wbSketchIsArrow` | frontend/js/whiteboard-handles.js:116 |
-| `wbSketchIsClosedShape` | frontend/js/whiteboard-handles.js:84 |
-| `wbSketchResizeTransform` | frontend/js/whiteboard-handles.js:37 |
-| `wbSketchTakesCaps` | frontend/js/whiteboard-handles.js:123 |
-| `wbToolCaps` | frontend/js/whiteboard-handles.js:131 |
-| `wbTurnMultiOutline` | frontend/js/whiteboard-handles.js:758 |
-| `wbWaypointAddSpots` | frontend/js/whiteboard-handles.js:549 |
+| `wbLinkDrawnLine` | frontend/js/whiteboard-handles.js:547 |
+| `wbLinkLabelT` | frontend/js/whiteboard-handles.js:590 |
+| `wbLinkNearestT` | frontend/js/whiteboard-handles.js:597 |
+| `wbLinkWaypoints` | frontend/js/whiteboard-handles.js:535 |
+| `wbMultiLiveLinks` | frontend/js/whiteboard-handles.js:758 |
+| `wbMultiMemberOutline` | frontend/js/whiteboard-handles.js:763 |
+| `wbMultiSelectionEntries` | frontend/js/whiteboard-handles.js:641 |
+| `wbMultiSnapshot` | frontend/js/whiteboard-handles.js:724 |
+| `wbRegenerateShapeCaps` | frontend/js/whiteboard-handles.js:158 |
+| `wbRenderLinkEndpointHandles` | frontend/js/whiteboard-handles.js:283 |
+| `wbRenderMultiSelectionHandles` | frontend/js/whiteboard-handles.js:808 |
+| `wbRenderSketchHandles` | frontend/js/whiteboard-handles.js:1155 |
+| `wbRenderWaypointHandles` | frontend/js/whiteboard-handles.js:435 |
+| `wbResizeBox` | frontend/js/whiteboard-handles.js:24 |
+| `wbRestoreMultiSnapshot` | frontend/js/whiteboard-handles.js:737 |
+| `wbSaveMultiSnapshot` | frontend/js/whiteboard-handles.js:789 |
+| `wbSketchCaps` | frontend/js/whiteboard-handles.js:214 |
+| `wbSketchIsArrow` | frontend/js/whiteboard-handles.js:127 |
+| `wbSketchIsClosedShape` | frontend/js/whiteboard-handles.js:95 |
+| `wbSketchResizeTransform` | frontend/js/whiteboard-handles.js:48 |
+| `wbSketchTakesCaps` | frontend/js/whiteboard-handles.js:134 |
+| `wbToolCaps` | frontend/js/whiteboard-handles.js:142 |
+| `wbTurnMultiOutline` | frontend/js/whiteboard-handles.js:769 |
+| `wbWaypointAddSpots` | frontend/js/whiteboard-handles.js:560 |
 
 ### frontend/js/whiteboard-hints.js (5)
 
@@ -40088,7 +40088,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32619)
+## Tests (32620)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40548,7 +40548,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_calc_widget_436.py | 12 |
 | tests/test_calculator_equations.py | 10 |
 | tests/test_callout_chip_note_box_1206.py | 2 |
-| tests/test_canvas_hunt_1222.py | 12 |
+| tests/test_canvas_hunt_1222.py | 13 |
 | tests/test_cap_cut_sentence_l953.py | 5 |
 | tests/test_capability_chips_l468.py | 1 |
 | tests/test_capability_model_facts_l790.py | 1 |

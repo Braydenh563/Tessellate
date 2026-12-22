@@ -211,3 +211,25 @@ def test_a_rename_asks_for_room_only_when_the_topics_height_changed() -> None:
     console.log(JSON.stringify(out));
     """)
     assert got == [0, 1, 0, 1, 2, "Short"]
+
+
+def test_a_turned_item_resizes_along_its_own_sides_and_keeps_the_far_side_still() -> None:
+    """A turned sticky grew away from the pointer, and the corner opposite the grip slid with it."""
+    got = _node(f"""
+    {_function("whiteboard-handles.js", "wbKeepAspect")}
+    {_function("whiteboard-handles.js", "wbResizeBox")}
+    const corner = (b, turn, sx, sy) => {{
+      const a = (turn * Math.PI) / 180, x = (sx * b.w) / 2, y = (sy * b.h) / 2;
+      return [b.x + b.w / 2 + x * Math.cos(a) - y * Math.sin(a), b.y + b.h / 2 + x * Math.sin(a) + y * Math.cos(a)];
+    }};
+    const out = [];
+    for (const turn of [30, 90, 200]) {{
+      const start = {{ x: 100, y: 50, w: 200, h: 80, turn }};
+      const box = wbResizeBox(start, "se", 12, 9, false, false, 1);
+      const [gx, gy] = corner(start, turn, 1, 1), [nx, ny] = corner(box, turn, 1, 1);
+      const [fx, fy] = corner(start, turn, -1, -1), [mx, my] = corner(box, turn, -1, -1);
+      out.push([nx - gx, ny - gy, mx - fx, my - fy].map((v) => Math.round(v * 100) / 100 + 0));
+    }}
+    console.log(JSON.stringify(out));
+    """)
+    assert got == [[12, 9, 0, 0]] * 3
