@@ -11,6 +11,9 @@ the documents assistant. The suite's clock is fixed (conftest)."""
 from __future__ import annotations
 
 import json
+import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -18,7 +21,7 @@ import pytest
 from tessellate.ai import chat_directives as cd
 from tessellate.ai import memory
 from tessellate.core.database import UserPreference
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 
 def _ask(client, question: str, history=None, **body) -> dict:
@@ -504,3 +507,14 @@ def test_short_answers_never_cut_a_models_warning_or_its_failure_line(ai_client,
     )]
     sent = [json.loads(x) for x in chat_held.shaped(lines, turn)]
     assert not [e for e in sent if e["type"] == "answer_final"] and "couldn't finish" in "".join(e.get("delta", "") for e in sent)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node runs the page's own function")
+def test_the_tap_leads_the_next_questions():
+    """The app's four next questions filled the strip, so "Show the whole answer" came fifth and was never drawn."""
+    line = re.search(r"Kit\.nextPicks = .*", frontend_text("answer-kit.js")).group(0)
+    script = f"const Kit = {{}}; {line}\nconsole.log(JSON.stringify(Kit.nextPicks([{json.dumps(cd.WHOLE_ASK)}], ['a', 'b', 'c', 'd'])))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [cd.WHOLE_ASK, "a", "b", "c"]
+    for name in ("chat-turn.js", "ask-compose.js"):
+        assert "AnswerKit.nextPicks(" in frontend_text(name)

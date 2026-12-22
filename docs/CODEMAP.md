@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10608, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16949, test files 5074, tests 33627, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10608, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16949, test files 5074, tests 33629, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10608)
 
@@ -30339,10 +30339,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_claims` | src/tessellate/ai/turn_claims.py:46 |
-| `_without` | src/tessellate/ai/turn_claims.py:55 |
-| `waiting_answer` | src/tessellate/ai/turn_claims.py:61 |
-| `waiting_line` | src/tessellate/ai/turn_claims.py:41 |
+| `_claims` | src/tessellate/ai/turn_claims.py:52 |
+| `_without` | src/tessellate/ai/turn_claims.py:61 |
+| `waiting_answer` | src/tessellate/ai/turn_claims.py:67 |
+| `waiting_line` | src/tessellate/ai/turn_claims.py:47 |
 
 ### src/tessellate/ai/turn_once.py (6)
 
@@ -41561,7 +41561,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33627)
+## Tests (33629)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42177,7 +42177,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_controls_l115.py | 5 |
 | tests/test_chat_degrades.py | 1 |
 | tests/test_chat_delete_tokens_1010.py | 3 |
-| tests/test_chat_directives.py | 33 |
+| tests/test_chat_directives.py | 34 |
 | tests/test_chat_doc_edit_l296.py | 6 |
 | tests/test_chat_dock.py | 12 |
 | tests/test_chat_dock_live.py | 2 |
@@ -45106,7 +45106,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_panel_scrim_lift_1029.py | 3 |
 | tests/test_parity_1110.py | 36 |
 | tests/test_parity_acts_1110.py | 22 |
-| tests/test_parked_not_done.py | 5 |
+| tests/test_parked_not_done.py | 6 |
 | tests/test_parse_guard.py | 13 |
 | tests/test_passes.py | 7 |
 | tests/test_passes_stop.py | 3 |

@@ -1683,6 +1683,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
+  //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
+  Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

@@ -4,9 +4,11 @@ Allow card and saved; the note still existed."""
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
-from tessellate.ai import act_registry, agent
+from tessellate.ai import act_registry, agent, turn_claims
 from tessellate.ai.agent_policy import unsupported_claims, waiting_claims
 from tests.test_agent_recovery import _FakeModels, _Session
 
@@ -67,3 +69,14 @@ def test_a_parked_tool_is_not_listed_as_written(monkeypatch, app_state):
     assert not [e for e in events if e.get("type") == "answer_final"]
     for event in events:
         assert "delete_note" not in (event.get("wrote") or [])
+
+
+@pytest.mark.parametrize("said, kept", [
+    ("Those are done.", ""), ("All done.", ""), ("Both have been made.", ""),
+    ("I linked it to the soup note.", "I linked it to the soup note."), ("They are both in Recipes.", "They are both in Recipes."),
+])
+def test_all_of_it_is_not_done_when_part_of_it_waits(said, kept):
+    """A link ran and the delete waited: "Those are done." stood under the card (fake transport, 2026-12-22)."""
+    state = SimpleNamespace(prose=[], parked={"delete_note": 1}, ran_writes={"link_notes"}, waiting_labels=["Move “Pancakes” to the recycle bin"])
+    line = "Waiting for you to allow: Move “Pancakes” to the recycle bin."
+    assert turn_claims.waiting_answer(state, said) == ("" if kept else line)

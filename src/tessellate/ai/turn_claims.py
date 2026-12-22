@@ -29,10 +29,16 @@ _CHANGE = (
 _SAYS_DONE = re.compile(
     rf"^\W*(?:all |that's |it's |it is |that is )?(?:done|set|sorted|finished|complete)\b|\b{_CLAIMANT}{_CHANGE}\b"
     #: The passive only of the thing changed: "the pump has been replaced" is a line from a note.
-    rf"|\b(?:it|they|that|notes?|tags?|title|reminder|document|change|edit) (?:has|have|is|are) (?:now |just |also )?(?:been )?(?:successfully )?{_CHANGE}\b"
+    rf"|\b(?:it|they|that|those|these|both|everything|notes?|tags?|title|reminder|document|change|edit) (?:has|have|is|are) (?:now |just |also )?(?:been )?(?:successfully )?{_CHANGE}\b"
     r"|\bnow (?:says|reads|has|shows)\b"
     #: "Saved the plan." with nobody named; "set" and "put" there are as often an instruction ("Set the oven to 200").
     rf"|^\W*(?:successfully |just )?(?!put|set){_CHANGE} (?:the|your|a|an|it|that|this|them)\b",
+    re.I,
+)
+#: Everything said to be made, when part of it ran and part waits: "Those are done." under a card.
+_SAYS_ALL_DONE = re.compile(
+    r"^\W*(?:all |that's |it's |it is |that is )?(?:done|set|sorted|finished|complete)\W*$"
+    rf"|\b(?:they|those|these|both|all|everything)(?: of (?:it|them|those|these))? (?:has|have|is|are) (?:now |just |also |all )?(?:been )?(?:successfully )?{_CHANGE}\b",
     re.I,
 )
 _SENTENCE = re.compile(r"((?<=[.!?])\s+)")
@@ -45,10 +51,10 @@ def waiting_line(state) -> str:  # noqa: ANN001  # agent_turn._TurnState
 
 def _claims(state) -> Callable[[str], bool]:  # noqa: ANN001
     """The test for a sentence that claims the waiting change is made. Once something did run, "I pinned it" may be
-    true, so only a claim about a waiting tool counts."""
+    true, so only a claim about a waiting tool, or about all of it, counts."""
     parked = set(state.parked)
     if state.ran_writes:
-        return lambda sentence: bool(waiting_claims(sentence, parked))
+        return lambda sentence: bool(waiting_claims(sentence, parked) or _SAYS_ALL_DONE.search(sentence))
     return lambda sentence: not _SAYS_IT_WAITS.search(sentence) and bool(_SAYS_DONE.search(sentence) or waiting_claims(sentence, parked))
 
 
