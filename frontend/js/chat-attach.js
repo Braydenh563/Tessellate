@@ -958,9 +958,10 @@ async function sendChatMessage(preset, opts = {}) {
     if (resume) return;
     //: The turn itself is lazy (chat-turn.js, warmed when the box takes focus).
     if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
+    opts.finishing = {};
     return await chatSendTurn(preset, opts);
   } finally {
-    chatQueue.finishing.delete(opts.finishing);
+    chatQueue.finishing.delete(opts.finishing?.conv);
     chatQueue.next();
   }
 }

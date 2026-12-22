@@ -68,7 +68,8 @@
       clearTimeout(t.slowLoad);
       //: Until `sendChatMessage` returns, a message sent here is queued, not a second turn racing this save.
       chatQueue.finishing.add(convRef);
-      opts.finishing = convRef;
+      //: On the object, not on `opts`: a turn that copied its options (Plan mode, a cited page) never freed its chat.
+      if (opts.finishing) opts.finishing.conv = convRef;
       chatQueue.live.delete(convRef);
       // Whatever happened, answered, stopped, errored, the turn is no longer
       // generating, so the signal that says it is has to come down here rather
