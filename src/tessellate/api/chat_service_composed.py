@@ -9,7 +9,7 @@ import sys
 import logging
 
 
-from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
+from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
 from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise
 from tessellate.ai import (
     validate,
@@ -425,11 +425,16 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     return f"{out}\n\n{extra}" if extra else out
 
 
+def _about_the_world(question: str) -> bool:
+    """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
+    return personal.general(question) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
+
+
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
     #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
     framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
-    world = missed and not follow and not framed and result.get("shape") != "help" and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
+    world = missed and not follow and not framed and result.get("shape") != "help" and _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
     return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
 
 

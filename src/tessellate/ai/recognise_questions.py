@@ -23,6 +23,7 @@ from tessellate.ai.recognise_windows import (
     _NUMBERS,
     _WEEKDAYS,
     _amount,
+    same_day_months_on,
 )
 from tessellate.core.lazyre import lazy_compile
 
@@ -575,23 +576,35 @@ def months_named(text: str) -> list[int]:
 
 _APART = lazy_compile(
     r"\b(?:(?P<n>\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple of|a few)|the)\s+"
-    r"(?P<u>days?|weeks?|fortnights?)\s+(?P<d>before|earlier|prior to|after|later)\b",
+    r"(?P<u>days?|weeks?|fortnights?|months?|years?)\s+(?P<d>before(?:hand)?|ahead|earlier|prior(?: to)?|after(?:wards?)?|later)\b",
     re.IGNORECASE,
 )
+
+
+def span_apart(text: str) -> tuple[int, str, str] | None:
+    """(how many, "d", "w", "f", "m" or "y", the words) of "a month before": negative for before."""
+    found = _APART.search(text or "")
+    amount = found and (1 if found["n"] is None else _amount(found["n"]))
+    if not amount:
+        return None
+    return amount * (1 if found["d"].lower().startswith(("after", "later")) else -1), found["u"][0].lower(), found.group(0)
 
 
 def days_apart(text: str) -> int | None:
     """How many days "the day before", "a week before that", "two days later" sit
     from the day they are counted from: negative for before, positive for after;
-    None when the text says no such span. "The week before" is seven days."""
-    found = _APART.search(text or "")
-    if not found:
-        return None
-    amount = 1 if found["n"] is None else _amount(found["n"])
-    if not amount:
-        return None
-    unit = {"d": 1, "w": 7, "f": 14}[found["u"][0].lower()]
-    return amount * unit * (-1 if found["d"].lower() in ("before", "earlier", "prior to") else 1)
+    None when the text says no such span, or one of months. "The week before" is seven days."""
+    amount, unit, _said = span_apart(text) or (0, "", "")
+    return amount * {"d": 1, "w": 7, "f": 14}[unit] if unit in ("d", "w", "f") else None
+
+
+def day_apart(text: str, at: datetime) -> datetime | None:
+    """`at` moved by the span `text` says: "a month before" 14 March is 14 February (audit 1222 c1)."""
+    amount, unit, _said = span_apart(text) or (0, "", "")
+    if unit in ("m", "y"):
+        return datetime.combine(same_day_months_on(at.date(), amount * (12 if unit == "y" else 1)), at.time())
+    days = days_apart(text)
+    return None if days is None else at + timedelta(days=days)
 
 
 #: Time words true of the day a note was written, read against the note's date by
@@ -664,6 +677,16 @@ def day_part(text: str) -> str:
     """The part of the day a question names ("morning", "evening", "night"), "" for none."""
     found = _DAY_PART.search(text)
     return found.group(1).lower() if found else ""
+
+
+#: "tomorrow morning", "on Friday evening", "tonight", "this afternoon": the part after its day, never "morning run".
+_PART_AFTER_DAY = lazy_compile(r"\b(?:tonight|(?:today|tomorrow|this|(?:mon|tues|wednes|thurs|fri|satur|sun)day) (morning|afternoon|evening|night))\b", re.I)
+
+
+def part_of_a_day(text: str) -> str:
+    """The part of a named day a question asks about ("tomorrow morning"), "" for none."""
+    found = _PART_AFTER_DAY.search(text or "")
+    return "" if not found else (found.group(1) or "night").lower()
 
 
 def in_day_part(text: str, part: str) -> bool:

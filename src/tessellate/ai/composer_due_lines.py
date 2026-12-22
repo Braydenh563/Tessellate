@@ -70,7 +70,7 @@ def merge(reminders: list, notes: list) -> list:
             continue
         seen.add(key)
         kept.append(e)
-    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
+    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.minute, e.text.lower()))
 
 
 def usually_lines(habits: list) -> list[str]:

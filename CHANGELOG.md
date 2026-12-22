@@ -4,6 +4,15 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "what's on tomorrow morning?" (and any day's morning, afternoon, evening or night) lists that part of the day by the clock, and names what the day does hold when the part is empty; "am I free tomorrow evening?" reads a reminder's own time.
+- Chat: a question of fact is answered by the note before a reminder that only shares its words ("do I need a car?" gave "Renew car insurance").
+- Chat: "when do I fly to Lisbon?" gives the reminder's day and time, not the day the plan was written.
+- Chat: a countdown is to the event itself, never to a chore that names it, and two events of one name are both said.
+- Chat: "what reports are due Friday?" finds a note that says "by Friday", read from the day it was written.
+- Reminders: "remind me a month before" (days, weeks, months or years, "beforehand", "about the passport") counts back from the day the last answer gave, over month ends.
+- Chat: "what happens on 14 March 2027?" (or "2027-03-14") lists what the notes and reminders hold for that day, and a coming day is never called general knowledge.
+- Chat: "what did I write today" counts every note when a document was made that day too, not the 40 it read.
+- Chat: "do my notes contradict each other?" lists only real changes of mind, not plans left open; a rule in a note ("every paragraph has to earn its place") is no longer read as your plan.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

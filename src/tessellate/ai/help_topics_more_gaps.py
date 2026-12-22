@@ -242,7 +242,9 @@ GAPS_TOPICS.append({
     "body": (
         "Ask Chat about your reminders in any wording and it answers from the reminders list, with or without a model: "
         "the ones you finished, in a period (this month, in November), how many, the next one or the next few, the first or last you made, "
-        "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status)."
+        "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status). "
+        "\"What's on tomorrow morning?\" lists that part of the day. After an answer that gives a day, \"remind me a month before\" "
+        "(or two weeks, or the day before) counts back from it."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })
