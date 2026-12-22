@@ -150,3 +150,43 @@ def test_a_reminder_on_a_tagged_note_does_not_name_the_tag_as_a_topic(client, se
     reminder = _remind(client, "Call the supplier", entry_id=target)
     brief = client.get(f"/reminders/{reminder}/brief").json()
     assert brief == {"names": [], "notes": []}
+
+
+def test_what_is_open_with_the_person_comes_with_it(client, session):
+    said = _note(client, session, "I told Sam I'd send him the glaze recipe. Sam owes me a quote.", 1)
+    _note(client, session, "I told Ann I'd ring her.", 1)
+    brief = client.get(f"/reminders/{_remind(client, 'Coffee with Sam')}/brief/promises").json()
+    assert brief["names"] == ["Sam"]
+    assert [(p["side"], p["what"], p["said"][0]["entry_id"]) for p in brief["promises"]] == [
+        ("mine", "Send the glaze recipe", said),
+        ("theirs", "A quote", said),
+    ]
+
+
+def test_the_notes_never_wait_for_the_promises_and_nobody_named_works_nothing_out(client, session, monkeypatch):
+    """A slow ledger dropped the notes that used to show: the toast gives each lookup a moment and no more."""
+    note = _note(client, session, "# Kiln\nI told Sam Lee I'd send the quote.", 1)
+    _entity(session, "Sam Lee", [note])
+    named, nobody = _remind(client, "Meet sam lee"), _remind(client, "Water the plants")
+
+    def never(*_a, **_k):
+        raise AssertionError("the whole ledger was worked out")
+
+    with monkeypatch.context() as slow:
+        slow.setattr("tessellate.ai.promises.Ledger.__init__", never)
+        assert [n["id"] for n in client.get(f"/reminders/{named}/brief").json()["notes"]] == [note]
+        assert client.get(f"/reminders/{nobody}/brief/promises").json() == {"names": [], "promises": []}
+    assert [p["what"] for p in client.get(f"/reminders/{named}/brief/promises").json()["promises"]] == ["Send the quote"]
+
+
+def test_a_private_spaces_reminder_says_nothing_of_its_promises(client, session, monkeypatch):
+    _note(client, session, "I told Sam I'd send him the recipe.", 1)
+    reminder = _remind(client, "Coffee with Sam")
+    monkeypatch.setattr("tessellate.api.routes_reminder_brief._notice", lambda *_a: {"text": "A reminder"})
+    assert client.get(f"/reminders/{reminder}/brief/promises").json() == {"names": [], "promises": []}
+
+
+def test_the_toast_asks_for_both_and_keeps_whichever_came():
+    notify = frontend_text("reminder-notify.js")
+    ask = notify[notify.index("async function reminderBrief(") : notify.index("async function reminderBriefSheet(")]
+    assert "/brief`" in ask and "/brief/promises`" in ask and "Promise.all(" in ask

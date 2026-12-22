@@ -463,5 +463,13 @@
     };
   };
 
+  //: **The first draw is one screenful** (L-general-780): twelve 53-element Notes cards were laid out
+  //: on a tab just shown where 7 fit (3 on a phone). The card heights and the 230px above the list are
+  //: estimates; a short count costs nothing, as the window builds the next cards two a frame.
+  windowRows.firstScreenful = (mode, width, height, max) => {
+    const card = mode === "rows" ? 50 : width < 600 ? 170 : 88;
+    return Math.min(max, Math.max(2, Math.ceil((height - 230) / card)));
+  };
+
   Object.assign(window, { windowRows });
 })();

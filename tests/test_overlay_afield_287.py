@@ -56,8 +56,13 @@ def test_out_after_three_quiet_minutes_unseen_a_while_and_back_by_the_same_side(
     assert all(row[0] >= unseen[-1][0] - 1.5 for row in unseen if row[3] is not None and row[3] < 1000)
     after = seen[i1 + 1:]
     assert after and after[0][2] > 0.0
-    stood = next(row for row in after if row[0] > after[0][0] + 10)
-    assert abs(stood[1] - stood[5]) <= 45, "back home on foot"
+    # Read as it gets there, not 20 s later: once home it may set off again on its own (seed 1 does since the rare acts'
+    # odds moved in 49c062c1ca). Every tick on the way is drawn and a step long, so it walks and is not whisked home.
+    back = next(i for i, row in enumerate(after) if abs(row[1] - row[5]) <= 1)
+    assert after[back][0] <= after[0][0] + 20, "back home within twenty seconds"
+    walked = [gone[-1], *after[: back + 1]]
+    assert all(row[2] == 1.0 for row in walked[1:]), "seen all the way home"
+    assert max(abs(b[1] - a[1]) for a, b in zip(walked, walked[1:])) <= 30, "back home on foot"
     assert home is not None
 
 

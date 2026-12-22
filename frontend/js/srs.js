@@ -5,11 +5,9 @@
 // (core/spaced.py). Notes join by category here; a card's words are read from the note each time.
 (() => {
   async function reviewCategories(select) {
-    await loadSurface(select.parentElement, "your categories", async () => {
-      const rows = await apiJson("/categories");
-      select.replaceChildren(new Option("Add a category's notes", ""));
-      for (const row of Array.isArray(rows) ? rows : rows.categories || []) select.append(new Option(row.name, String(row.id)));
-    });
+    const rows = await apiJson("/categories");
+    select.replaceChildren(new Option("Add a category's notes", ""));
+    for (const row of Array.isArray(rows) ? rows : rows.categories || []) select.append(new Option(row.name, String(row.id)));
   }
 
   function reviewButton(label, run, extra = "ghost small") {
@@ -58,8 +56,10 @@
           load();
         });
         add.append(pick, addGo);
-        card.append(status, question, source, answer, actions, add);
-        reviewCategories(pick);
+        //: A read that failed says so with Try again (`loadSurface`): "Nothing is due" over a server that did not answer was not true.
+        const failed = document.createElement("div");
+        failed.className = "empty-state hidden";
+        card.append(failed, status, question, source, answer, actions, add);
         let current = null;
         const pile = [];
 
@@ -96,11 +96,18 @@
           if (!current) load();
         }
 
-        async function load() {
-          const { cards = [], due = 0 } = await apiJson("/review/queue?limit=20").catch(() => ({}));
+        async function fill() {
+          if (!pick.options.length) await reviewCategories(pick);
+          const { cards = [], due = 0 } = await apiJson("/review/queue?limit=20");
+          failed.classList.add("hidden");
           pile.splice(0, pile.length, ...cards);
           status.textContent = cards.length ? `${due} due.` : "Nothing is due. Add a category's notes below, or come back later.";
           show();
+          return true;
+        }
+
+        async function load() {
+          if (!(await loadSurface(failed, "your review cards", fill))) status.textContent = "";
         }
         load();
       },

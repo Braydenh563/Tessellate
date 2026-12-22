@@ -113,7 +113,7 @@
       }
       if (name && typed) palettePick(typed, name);
     }
-    //: The caught box is live for the row's own synchronous start only (`paletteCaughtNow`, settings-panes.js): a row run from the shortcuts dialog or the Guide, long after, finds none (INBOX 1530 g).
+    //: The caught box is live for the row's own synchronous start only (`paletteCaughtNow`, app-features.js): a row run from the shortcuts dialog or the Guide, long after, finds none (INBOX 1530 g).
     paletteCaught.live = true;
     try {
       match.run();

@@ -44,6 +44,79 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
 - Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
 - Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
+- Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
+- Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.
+- Local model engine: the llama-server health check connects straight to 127.0.0.1, never through a proxy set on the computer and never after a redirect.
+- Goals and lists: the add line's hover and focus words use the readable accent colour.
+- Chat folders: a folder being renamed drops its own focus ring only while the name field has one.
+- Capture: a press on Save is no longer lost when the Guessed chips arrive: they sit under Save, come as soon as the form is empty, and the press holds its button.
+- Capture: a private note shows and takes no Guessed chips, and the server refuses them on one; they are back when the lock is off.
+- Capture: a guessed category or tag you deleted is not made again by Save.
+- Capture: a save that beats the guesses no longer doubles the chips on the next note.
+- Spaces: the week's counts, tidy proposals, spending sums and the other remembered figures belong to the space they were read in.
+- Adapt to me: it learns from your own moves and edits only, not from Tidy running by itself or the assistant's edits.
+- Private notes: making a note private, or locking the vault, empties every cache that held note text.
+- Adapt to me: each Undo takes back its own change and leaves what was learned since, and an old Undo can no longer revert another change.
+- Adapt to me: an item with a slash in its name ("Work/Home") can be edited, removed and adjusted.
+- Adapt to me: a learning step that fails no longer fails the action (marking a reminder done), and reminders on private notes teach nothing.
+- Adapt to me: a change the server refuses from a menu says why, and Home reads again after an Undo or a Redo.
+- Suggestions: Undo of More of this or Less of this takes the press itself back, so it no longer counts towards quiet hours.
+- Documents: switching Adapt to me off and on while a word was being saved no longer wipes the learned words.
+- Home: a widget you moved keeps its place when a hidden widget has a habit.
+- Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
+- Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
+- Composer: "key points of X" no longer adds that no note mentions "key".
+- Composer: asked about three things, a line naming one of them is listed under its own heading, so the lead's note counts match the lists.
+- Composer: an entry past the second line of a list is answered ("how much is the gym" said Netflix): "Gym 30" was read as a date heading.
+- Reminders: Quick set offers your usual times, learned from done and snooze (L-chat-2238).
+- Adapt to me: asking for shorter, longer or plainer answers three times alike moves the default, said once with "Undo that default"; reminder done and snooze hours are learned; both show and undo in Settings, Adapt to me (L-chat-2238).
+- Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows are learned, listed and resettable in Settings, Adapt to me, and its switch stops it (L-general-2321, partly).
+- Chat: a sum or conversion, a list of several jobs and "ask me which" now offer a small model that one tool and require it on the first round (L-chat-1904; not yet rerun on a real 7B).
+- Tidy proposals: category names are embedded and compared once per set of names, not on every read (L-general-2441).
+- Desktop companion: its frames are read on a worker at app start, so the first minimise is not a cold read (L-general-2324).
+- Documents: what the word suggestions learn while you type no longer raises a "Word tune" settings toast, history row and undo step (L-documents-2122).
+- Documents: re-measured the layout shift on opening a .py without the Python package: none (editor top 137 px before and after; L-documents-2580).
+- Editor: a note's slash menu finds every popup tool by the command its hint names (`/calc` lists Convert units beside the calculator).
+- Library: showing it restyles the page's own parts, not the whole pane (L-general-780; first show at 4x on 500 notes, medians of five: elements restyled 4,086 to 2,619, style work 259 to 226 ms).
+- Boot: no script forces a layout while it loads (L-world-class-2442). Reading `document.fonts.ready` settles the page's style and layout, so the tab strip, its indicator and the icon alignment wait for a frame or the `loadingdone` event (forced at script load at 4x: median 7 ms, worst 68 ms, now 0).
+- Notes: the first draw builds one screenful of cards, not twelve (L-general-780; first layout at 4x on 300 notes: 26 to 20 ms at 1440, 25 to 18 ms at 390, rendered elements restyled 1,236 to 871 and 1,228 to 519).
+- Slash menu: the Convert units row shows /convert, which finds it (it showed /calc, which lists the calculator row only). The menu already leads with up to four recently used rows.
+- Code editor: a key in a long code file no longer copies the whole text to look for a p5 sketch; the answer is kept per unchanged block (L-documents-2581, partly).
+- Graph: drag, lasso, legend filter, groups, saved views, export and hover driven at 2,000 notes with no fault found (L-graph-2602 closed).
+- Graph: the slim `/graph` payload says an unchanged note's time once (`updated_at` only when it differs; `graphFill` puts it back): 2,000 new notes, 905 to 832 KB raw, 117 to 112 KB gzipped.
+- Graph: a waiting fit moves before the finished names are drawn, so one frame paints both (full redraws after a 2,000-note layout ends: 6 to 7 down to 3 to 4, L-graph-2601).
+- Graph: on a map of 1,000 notes or more whose full draw passes 20 ms, a fade lands on its first frame (2,000 notes at 4x CPU, L-graph-2601).
+- Settings, Adapt to me: "What it learned about your writing" lists the learned word suggestions and answer styles together, each with Edit and Remove, more or less (suggest more or less often; shorter or longer, friendlier or more formal), Add, Reset all and Undo, with Writing guides and What it remembers linked; with Adapt to me off, word suggestions no longer rank by, or add to, what was learned (L-documents-2680).
+- Capture: the New note form shows Guessed category and tag chips learned from what you chose and moved (time of day weighted, private notes never, model off); press one to take it off, and Settings, Adapt to me lists, edits and resets them (L-general-2322).
+- A row added to any list (contact details, note and document properties, CSV rows, goal and task items) is scrolled into view (L-ui-modernisation-2861).
+- Tasks: the add row has a priority picker, and Atlas and MCP clients can rename, delete and prioritise a task (L-general-2781).
+- Composer: "what time is the meeting with Sam" answers with the time from the meeting note, not its agenda line; the rent case did not reproduce in 8 more notebooks (L-chat-2400).
+- Ask: a short record card with a picture no longer shows "Show more"; the picture sits under the words and its copy inside the clamped text is hidden (4 of 5 short cards showed it, now 0, at 390 and 1440px) (L-chat-2422).
+- Composer: a comparison says when one note is counted for two subjects, so the counts add up (L-chat-2421, C-02).
+- Composer: a list line such as "Gym 30" or "apple 3" is no longer read as a date heading and dropped, so a later entry can be the answer (L-chat-2420).
+- Notes: a 450k-character note creates in 1.6 s (was 3.0) and saves in 0.86 s (was 1.11): the nearest-notes query counts its words in one pass, and dates are looked for in lower-cased text (L-general-2320).
+- Desktop companion: its frames are read and measured at app start when it is on, so the first minimise no longer loads them (Linux, 1x: the frame work at first show 0.575 s to 0.002 s; Windows, where the owner saw a 10.7 s cold start, not timed).
+- Chat: the last 15 of the 200-question set answered (185 to 200, model off): `ai/ask_sentence.py` leads with the doing, the name, the airline, the place, the to-do, the quicker run or "not in your notes"; "how much will it cost" and "for how long" read the framed note; possessive questions no longer crash the digest (`composer_empty_gap.held`) (L-chat-1906).
+- Boards: the open-in-steps code adds no global names and no frame loop (it hangs off `renderWhiteboard.parts` and `wbExportPaint`), so both ratchets hold.
+- Boards: the thumbnail reads culled items' styles in idle slices before drawing; the first draw of a 250-topic map was a 307 to 539 ms task at 4x, now at most 155 ms (L-whiteboard-2131).
+- Boards: a map of 80 or more items opens in steps, a task each (items, measure, lines, framing), so a 250-topic map's one 620 ms task at 4x CPU is now at most 240 ms (L-whiteboard-2131).
+- Boards: a board opens without the library sidebar, layers panel and shape picker (519 to 488 KB of script served); the first use of any of them fetches them, and a board holding a library copy fetches them to keep it up to date (L-whiteboard-2500).
+- Graph: a lasso on a large map no longer repaints it on every pointer move (2,000 notes, 4x CPU: 32 long tasks, max 272 ms, to 7, max 115 ms). Drag, legend filter, group, saved view and PNG export driven in dark with no errors (L-graph-2602).
+- Graph: first 10 s at 2,000 notes traced by frame class; no change kept, row marked partly (L-graph-2601).
+- Graph: the 690 ms Tree-after-Radial frame no longer reproduces at 2,000 notes (1x, six switches each at 0.6 s, 2 s and 7 s spacing: max 229 ms), no code change (L-graph-2600).
+- Tests: two graph tests red at baseline follow the shortened Shape title and the chained popup-drag reset.
+- Chat: with a reminder card waiting, "make it Saturday", "actually 6pm" or "change it to 7pm instead" draws the reminder again at the new time; it answered that no reminder had the card's name (L-chat-1907).
+- Chat: "how do I make a mind map", "use the whiteboard", "back up" and "search" now give the app's steps, mid-conversation too, not a count of your own or a note that shares a word (L-chat-1907).
+- Docs: the desk Mind stretch row is marked partly, with what was tried, and two findings are recorded.
+- LEDGER: L-chat-2239 partly (composer forms built; model-emitted forms and artifacts left).
+- Chat forms: "Plan my week" offers a day and time per open task, a due answer offers done or snooze, drawn as a card (`ask-form.js`), saved with the chat and undoable.
+- Chat forms (L-chat-2239): `ai/forms.py`, a declarative field spec and the steps its values run, never HTML.
+- Chat forms: `POST /chat/form/submit` checks a card's values against the parked spec and runs its act once.
+- Notes: "Sort into categories" proposes named groups for notes with no category, with no AI model: rename or untick any, one Undo reverses it, and new notes like them then file themselves. Offered on the Notes tab (8 or more unfiled), in Tidy and in the command palette. On a six-week test notebook of 42 unfiled notes, where every Tidy row had read "No clear match", 24 fall into 5 groups in 0.1 s.
+- Notes, Promises (new): what you owe people and what they owe you, read out of the plain sentences of the notes with no model ("I told Lena I'd send her two case studies", "still waiting on Tom", "borrowed Dan's drill"). A later note settles one ("Sent Priya the scope") and is shown as the evidence; one raised again, overdue or gone quiet says so; done, set aside, remind me and undo on each. Ask and Chat answer from the same list ("what do I owe people", "did I ever send Lena the case studies"), and a reminder's Brief opens with what is open between you and the person it names. What you said of one travels in a folder or space export and its import, in the JSON file and in a backup.
+- Notes: a sub-tab opened by a link or the palette scrolls into the strip's view on a phone.
+- Recycle bin: emptying a note takes its study cards and promise marks with it.
 - Documents: the Suggestions panel's resize grip keeps its own 8px hit area; its positioning was dropped, so it covered the whole editor, took every press and stayed stuck to the pointer. Suggestions rows stack (words, then their buttons) in a narrow panel, where the wide layout won before (owner, 2026-12-22).
 - Documents, read mode: the block bar stops above Back to top instead of sitting under it (owner, 2026-12-22).
 - Boards: a rotated card turns with the pointer; the turn was eased, so passing 0 degrees spun it a full circle (owner, 2026-12-22).
@@ -138,6 +211,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts: a detail or field row just added keeps one row of room inside the dialog's scroll area (0.4px before, 37px after at 1280x600).
 - Chat: a due answer links each reminder to its note, cites it and offers Open the note (0 links, 0 cites before, 1 and 1 after).
 - Agent popup: the agent glyph is drawn once, in the title (3 before: chip, title, input row).
+- Home adapts: widgets you open often move up and the tab you press most opens first; a moved widget stays put; Settings, Adapt to me lists, removes and resets it, and the switch stops it (L-general-2323).
 - Adapt to me: four learned stores (suggestion pacing, capture defaults, home order, answer defaults and reminder times) with list, edit, remove and reset, a global off switch, and no private-note input (`ai/adapt_*.py`); not yet wired to routes or UI (L-general-2321..2323, L-chat-2238).
 - Documents: the phone findings chip keeps a 44px touch width; Edit and Read are named; the slash menu no longer lists two rows called Quote or Columns; a focused suggestion shows its whole reason (L-documents-2124).
 - Documents: the image-bundle export is offered for markdown only and the slide deck is not offered for plain text or CSV, instead of a row that always failed (L-documents-2128).
@@ -187,6 +261,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph projection and the duplicates scan are rebuilt in the background after a write; a duplicate group sends at most 20 notes and its real count (L-general-2210).
 - Composer: a bare note title or language word finds its note, the tool answer drops its stray label, 'what about his birthday' keeps the person from the turn before, 'reminders next week' is the week's reminders, a named list entry is answered alone, and 'write about X' keeps its phrase (L-chat-2233 to L-chat-2237).
 - Chat: a note that holds only part of a one-fact question ("when is tom's birthday", "where is my umbrella") is said not to hold it, in one line with no quoted word; the 200-question set is 185 (L-chat-1906, partly).
+- Chat and Statistics: a note's money amounts, dated-sentence check and search phrase text are read once until it changes, and the week review is counted once until a write; at 1,200 notes a warm turn 0.26 to 0.21 s, a budget question 0.38 to 0.30 s, "what's due" 0.14 to 0.05 s (L-general-2440).
 - Chat: /sheet (or "make a sheet called X") makes a document holding one blank three-column table, on Confirm (L-chat-1898).
 - Composer: "when does the trip start" reads the date, not a weekday habit; a note's bare amounts ("Paid electricity 84.20", a subscriptions list) count as money (L-chat-2228, L-chat-2229).
 - Composer: a compare of two prices says which is cheaper; a note with no title is named by its words; a bare command is quoted, not stranded; "Spanish" against "Spanish verbs" share their subject (L-chat-2230, L-chat-2231).

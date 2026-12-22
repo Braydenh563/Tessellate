@@ -45,6 +45,9 @@ def test_ui_settle_staggers_by_script_not_by_nth_child():
     # restyled all the rows after it (Timeline, 15 ticks at 4x CPU: recalc 821 ms, 324 ms without the rules).
     css = (ROOT / "frontend/css/07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert ".ui-settle > :nth-child" not in css
+    # Nor inside another rule's `:not()`: library-lazy.css kept 42 of them after the rules had gone (L-general-780).
+    for path in sorted((ROOT / "frontend/css").glob("*.css")):
+        assert ".ui-settle > :nth-child" not in path.read_text(encoding="utf-8"), path.name
     assert ".ui-settle > * {" in css
     js = (ROOT / "frontend/js/notes-list-load.js").read_text(encoding="utf-8")
     assert "\"transition-delay\"" in js

@@ -40,7 +40,7 @@ SITES: dict[str, str] = {
     "__main__.py::_wait_for_server": "loopback: waits for this app's own port",
     "__main__.py::_wait_for_server_with_progress": "loopback: waits for this app's own port",
     "ai/captions.py::_http": "loopback: the captions helper, refused unless it is this computer",
-    "ai/llama_server.py::_healthy": "loopback: asks the engine this app started on 127.0.0.1 whether it is up",
+    "ai/llama_server.py::_healthy": "loopback: http.client to 127.0.0.1 only (no proxy, no redirect), the engine the app started",
     "api/routes_bench.py::loopback": "loopback: this server's own port, timing its own routes",
     "api/routes_update.py::_open": "caller: _download and _fetch_signature are labelled",
     "api/routes_update.py::_fetch_release_answer": "caller: the labelled release check and version list",

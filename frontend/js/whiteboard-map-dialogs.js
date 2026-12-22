@@ -386,7 +386,6 @@ function wbInfoDialog(title, body) {
 function wbSyncMapViews(index = null) {
   wbSyncMapFocusChrome(index);
   wbRenderMapLegend(index);
-  wbRenderMapTemplates();
   wbSyncMapTemplates(index);
   wbSyncMapEmpty(index);
 }
@@ -430,6 +429,8 @@ function wbSyncMapTemplates(passed = null) {
   // being read one branch at a time is not a map anyone wants a starting shape
   // for.
   panel.hidden = !index || dismissed || Boolean(wbMapFocusState) || index.nodes.length !== 1;
+  //: Drawn only while offered: its tiles come from the library, which this fetches (L-whiteboard-2500).
+  if (!panel.hidden) wbRenderMapTemplates();
   wbSyncMapFirstHint(index);
 }
 

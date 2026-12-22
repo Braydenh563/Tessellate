@@ -206,9 +206,12 @@ def test_the_perch_list_leads_with_the_tabs_own_only_for_a_visit() -> None:
 def test_a_resting_choice_never_settles_on_a_tab_own_perch() -> None:
     choose = _fn("nameMarkBuddyChoose")
     assert 'const settling = !!best && !visit && !nmb.fitting && ["dock", "card", "under"].includes(best.kind);' in choose
-    assert choose.index("if (best && !settling) return best;") < choose.index("if (settling) return nameMarkBuddyRestSettle(")
-    window = _fn("nameMarkBuddyRestSettle")
-    assert 'spot.legs === "peek"' in window and "nmb.windowFit(tab, obstacles)" in window and "|| best" in window
+    hand = "if (settling) return nameMarkBuddyRestSpot(tab, obstacles, near, fallbacks, best);"
+    assert choose.index("if (best && !settling) return best;") < choose.index(hand) < choose.index("const corner")
+    # The pick is its own function since 8ae9ef55a3; the tuck, then the window's small perch, then the tab's own.
+    window = _fn("nameMarkBuddyRestSpot")
+    assert 'spot.legs === "peek"' in window and "const clean = tuck || nmb.windowFit(tab, obstacles) || (nameMarkBuddyWordsAt(tab, best) <= NMB_WORDS_PX ? best : null);" in window
+    assert "|| best;" in window
     # The fitted search stays on the window's own kinds and puts the scale back.
     fit = AV[AV.index("windowFit: (tab, obstacles) =>") :]
     fit = fit[: fit.index("\n  },\n")]

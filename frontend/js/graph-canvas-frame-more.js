@@ -173,6 +173,7 @@
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
+    if (!s.paintMode) GC.gcDrawLasso(ctx, k, s);
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
@@ -620,6 +621,8 @@
       }
       s.seatJob = null;
       s.seatKept = { sig, nodes: job.nodes, k: job.f.k, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      //: A fit waiting on these names moves first, so one frame draws both (L-graph-2601).
+      GC.gcFitWhenSeated(s, job.placed);
       gcRequestDraw(s);
     };
     setTimeout(run, 0);

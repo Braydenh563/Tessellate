@@ -35,7 +35,7 @@ def test_every_tab_of_a_written_tablist_names_its_panel():
 
 def test_the_library_strip_has_ids_one_tab_stop_and_arrow_keys():
     tabs = dict(_static_tablists())["library-subtabs"]
-    assert len(tabs) == 9 and all('id="' in t for t in tabs)
+    assert len(tabs) == 10 and all('id="' in t for t in tabs)
     assert sum('tabindex="-1"' not in t for t in tabs) == 1
     js = (ROOT / "frontend" / "js" / "navigation-scroll.js").read_text(encoding="utf-8")
     assert "ArrowRight" in js and "Home" in js and "b.tabIndex" in js

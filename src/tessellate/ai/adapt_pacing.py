@@ -18,6 +18,7 @@ WEIGHTS = {"accept": 1.0, "dismiss": -1.0, "more": 2.0, "less": -2.0}
 #: Least ignored suggestions in an hour before it counts as quiet.
 QUIET_MIN = 3
 RATE_RANGE = (0.2, 1.5)
+EMPTY: dict = {"events": []}
 
 
 def record(data_dir: Path, kind: str, action: str, now: datetime, private: bool = False) -> bool:
