@@ -370,9 +370,9 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  //: The outcome prompt and the triage sheet ride on `snoozeReminderTo`, which is
+  //: The event fold and the usual times ride on `snoozeReminderTo`, which is
   //: already global: two more names would break the shared-scope cap.
-  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage, event: eventFold, usualTimes });
+  Object.assign(snoozeReminderTo, { event: eventFold, usualTimes });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
 
   //: Here, loaded with the Reminders tab (lazy-entries.js), for the boot gzip budget. A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.

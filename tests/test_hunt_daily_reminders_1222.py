@@ -1,6 +1,11 @@
-"""The reminder edit form keeps what was typed (bug hunt, 2026-12-22)."""
+"""Source text: the reminder scripts run in no browser under pytest. The edit form keeps what was typed (bug hunt, 2026-12-22)."""
+
+import re
+from pathlib import Path
 
 from tests._app_js import frontend_text
+
+ROOT = Path(__file__).resolve().parents[1]
 
 SHELL = frontend_text("shell-reminders.js")
 EDIT = frontend_text("reminder-edit.js")
@@ -35,3 +40,12 @@ def test_a_window_narrowed_mid_sentence_keeps_the_form():
     body = js[at : js.index("\n});", at)]
     assert 'contains(document.activeElement)' in body and "reminderComposeSheetClose()" in body
     assert body.index("reminderComposeSheetClose()") < body.index("openReminderCompose()")
+
+
+def test_every_name_the_reminder_form_file_hands_out_is_in_it():
+    """The outcome prompt and the triage moved to reminder-triage.js and their names stayed in the export,
+    so reminder-edit.js threw as it loaded: no edit form, no snooze. Source text: no browser under pytest."""
+    source = (ROOT / "frontend/js/reminder-edit.js").read_text(encoding="utf-8")
+    exports = re.findall(r"Object\.assign\((?:window|snoozeReminderTo), \{([^}]*)\}\);", source)
+    names = [part.split(":")[-1].strip() for block in exports for part in block.split(",") if part.strip()]
+    assert names and [n for n in names if not re.search(rf"(?:function|const|let) {n}\b", source)] == []

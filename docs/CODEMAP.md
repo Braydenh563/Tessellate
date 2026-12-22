@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10572, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16603, test files 5054, tests 33406, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10572, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16603, test files 5054, tests 33407, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10572)
 
@@ -41056,7 +41056,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33406)
+## Tests (33407)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43583,7 +43583,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_hunt_daily_1222.py | 7 |
 | tests/test_hunt_daily_contacts_1222.py | 4 |
 | tests/test_hunt_daily_dashboard_1222.py | 4 |
-| tests/test_hunt_daily_reminders_1222.py | 5 |
+| tests/test_hunt_daily_reminders_1222.py | 6 |
 | tests/test_hunt_daily_timeline_1222.py | 4 |
 | tests/test_icon_buttons_are_named_s40.py | 1 |
 | tests/test_icon_conventions.py | 18 |
