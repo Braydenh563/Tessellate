@@ -20,11 +20,10 @@
 //: CPU (`scratchpad/ui-sweeps/loading598.js`). Now each lazy surface draws its
 //: own outline from `TAB_SKELETONS` (a dock, then the graph's canvas and its
 //: dots, the library's chips and tiles, the documents list and the open
-//: page), all `.skeleton` pieces, and past `TAB_SKELETON_NAME_MS` a ring and
+//: page), all `.skeleton` pieces, and with them a ring and
 //: the surface's name ("Opening the graph…") say it is on its way.
 //: Inline styles through the CSSOM (the CSP allows those) because the boot
 //: stylesheets are at their cap; every length is a token.
-const TAB_SKELETON_NAME_MS = 400;
 const TAB_SKELETONS = {
   graph: { name: "the graph", rows: "auto 1fr", build: (add) => {
     const canvas = add({ position: "relative" }, false);
@@ -67,8 +66,11 @@ const TAB_SKELETONS = {
   } },
   notes: { name: "your notes", rows: "auto 1fr", build: (add) => tabSkeletonColumns(add, "(min-width: 820px)", "17rem", "4.6rem") },
   chat: { name: "the chat", rows: "1fr auto", dock: false, build: (add) => {
-    //: The conversations beside the thread, and the composer at its foot.
-    tabSkeletonColumns(add, "(min-width: 820px)", "17rem", "0");
+    //: The conversations beside the thread, its greeting and starters, and the composer at its foot.
+    const thread = document.createElement("div");
+    Object.assign(thread.style, { display: "grid", justifyItems: "center", alignContent: "center", gap: "var(--space-4)" });
+    for (const [width, height] of [["3rem", "3rem"], ["min(16rem, 70%)", "1.4rem"], ["min(22rem, 85%)", "0.8rem"], ["min(26rem, 90%)", "2.4rem"], ["min(26rem, 90%)", "2.4rem"], ["min(26rem, 90%)", "2.4rem"]]) thread.appendChild(tabSkeletonBar({ width, height }));
+    tabSkeletonColumns(add, "(min-width: 820px)", "17rem", "0").lastChild.replaceWith(thread);
     add({ height: "6rem" });
   } },
   "wb-canvas-view": { name: "the board", rows: "auto 1fr auto", build: (add) => {
@@ -90,6 +92,7 @@ function tabSkeletonColumns(add, wide, side, row) {
   const list = document.createElement("div");
   if (row !== "0") for (let i = 0; i < 9; i++) list.appendChild(tabSkeletonPiece({ height: row, marginBottom: "var(--space-2)" }));
   area.appendChild(list);
+  return area;
 }
 
 //: A section inside a page (a Library sub-tab, Tasks, the Settings window) has a bar and rows; no name, its page is up.
@@ -143,12 +146,12 @@ function tabPlaceholder(page, on) {
     spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
     if (spec.name) {
       //: The loading family's line (`loadingLine`, DESIGN.md "Loading, one family"), on a pill so the words
-      //: read over the outline, and its fade held to TAB_SKELETON_NAME_MS: the outline first, then the name.
+      //: read over the outline, and there with it: 400 ms later it was one more arrival (2026-12-22).
       const status = loadingLine(`Opening ${spec.name}…`);
       status.classList.add("tab-ph-status");
       //: Centred in the last row, the list's own area (L-ui-modernisation-1368): it sat in the dock row, a
       //: bar under the top bar (`inset-inline` on a grid child shrank it to 545px at the left, 1440).
-      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: `${TAB_SKELETON_NAME_MS}ms` });
+      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: "-80ms" });
       ph.appendChild(status);
     }
     //: The wait before it was the hold (`PAGE_HOLD_MS`), so it is there at once: `.skeleton`'s own delay left 267 blank ms.

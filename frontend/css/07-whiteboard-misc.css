@@ -14238,8 +14238,8 @@ input[type="file"]:active::file-selector-button {
 /* Over `--ui-base`, and it settles up from `--space-1` (INBOX 1462: "slightly
    smoother ... not confronting"): `translate` is the compositor's, and the page
    is at rest, `none`, after it, so nothing inside it is ever left with a
-   containing block (no `position: fixed` lives in a page: measured on all
-   seven tabs). A sub-tab's panel does
+   containing block. On a phone it does not rise: its action floats
+   (`.dock-fab`, fixed), and the button jumped 116px and back with it. A sub-tab's panel does
    not fade with it: `@starting-style` cannot tell a section switch from its
    page arriving, so the section faded inside the page's own fade (0.4 of
    0.4, two layers), measured as the frames the switch missed; the sub-tab's
@@ -14262,8 +14262,8 @@ input[type="file"]:active::file-selector-button {
 }
 
 @starting-style {
-  /* Not while its outline is up: the outline and its words were drawn at the page's 0.4 (L-ui-modernisation-1371). */
-  .tab-page:not(.hidden, .tab-loading) {
+  /* Not while its outline is up (drawn at the page's 0.4, L-ui-modernisation-1371), nor the page held while it is left (it faded in again). */
+  .tab-page:not(.hidden, .tab-loading, .page-staying) {
     opacity: 0.4;
     translate: 0 var(--space-1);
   }
@@ -14302,6 +14302,17 @@ input[type="file"]:active::file-selector-button {
   from {
     opacity: 0.4;
     translate: 0 var(--space-1);
+  }
+}
+
+@media (max-width: 599.98px) {
+  @starting-style {
+    .tab-page:not(.hidden) {
+      translate: none;
+    }
+  }
+  .page-in {
+    animation-name: section-in;
   }
 }
 

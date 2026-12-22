@@ -137,6 +137,20 @@ def test_the_settings_window_waits_for_its_switches_and_the_timeline_for_its_day
     assert "[renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work));" in frontend_text("js/timeline.js")
 
 
+def test_a_page_being_left_does_not_fade_in_again_and_a_phones_page_does_not_rise():
+    """Measured at 390: the page left washed out for a frame, and the floating action, fixed inside the page, jumped 116px."""
+    css = frontend_text("css/07-whiteboard-misc.css")
+    assert ".tab-page:not(.hidden, .tab-loading, .page-staying) {" in css
+    phone = css[css.index(".page-in {\n    animation-name: section-in;") - 200 :][:260]
+    assert "@media (max-width: 599.98px)" in phone and "translate: none;" in phone
+
+
+def test_an_empty_list_that_says_so_gets_no_skeletons_over_its_words():
+    """Bookmarks, come back to with none saved: four skeletons pushed the empty state 119px down and back (shift 0.031)."""
+    body = frontend_text("js/notes-list-view.js").split("function showSkeletons(", 1)[1]
+    assert body.index(':scope > .empty-state:not(.hidden)') < body.index("pageArrives.over(container)")
+
+
 def test_a_page_waits_for_the_list_still_showing_its_skeletons():
     out = _run(PAGES + """
         const list = new El("list", notes, false); list.skeletons = 3;
@@ -213,3 +227,16 @@ def test_the_recipe_is_written_once_and_names_the_rule():
     for needle in ("pageArrives(to, from)", "PAGE_HOLD_MS` (300)", "PAGE_LATE_MS` (1500)", "tests/test_page_arrival_1222.py", "pagearrive.js"):
         assert needle in rows[0], needle
     assert "const PAGE_HOLD_MS = 300;" in TABS and "const PAGE_LATE_MS = 1500;" in TABS
+
+
+def test_a_picture_in_view_comes_with_its_page_and_never_past_the_hold():
+    """Measured: a board's stored picture landed in its card 150ms after the boards had arrived."""
+    assert "!(a.held && pageArrives.pictures?.(a))" in frontend_text("js/navigation-tabs.js")
+    asked = frontend_text("js/pick-row.js").split("pageArrives.pictures = ", 1)[1].split(";", 1)[0]
+    assert "performance.now() < until" in asked and "!img.complete" in asked
+
+
+def test_contents_come_back_to_unchanged_is_not_built_again():
+    source = frontend_text("js/library-contents-more.js")
+    body = source.split("async function renderContents() {", 1)[1]
+    assert body.index("renderContents.same(") < body.index("outline.replaceChildren()")

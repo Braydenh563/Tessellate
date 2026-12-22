@@ -129,6 +129,11 @@
       src: `/media/board-thumb/${board.id ?? 0}?v=${board.thumb_v}`,
     });
 
+  //: Asked by `pageArrives` (navigation-tabs.js): a picture in view that is still on its way comes with
+  //: its page while the hold lasts, never past it.
+  pageArrives.pictures = ({ to, until }) => performance.now() < until && [...to.querySelectorAll("img")].some((img) =>
+    !img.complete && img.checkVisibility() && img.getBoundingClientRect().top < innerHeight);
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { notePickerRow, updateNotePickerCount });
 })();

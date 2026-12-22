@@ -173,7 +173,7 @@
  "library-cards.js::libraryCard#0": 28,
  "library-cards.js::openLibraryItem#0": 28,
  "library-contents-more.js::contentsTreeKeys#0": 29,
- "library-contents-more.js::renderContents#0": 46,
+ "library-contents-more.js::renderContents#0": 41,
  "library-create-skills.js::skillCard#0": 26,
  "library-docs-images.js::renderLibraryDocuments#0": 37,
  "library-ocr-pages.js::ocrLoadPage#0": 27,

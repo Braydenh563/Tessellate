@@ -5,6 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
 - Dashboard: the notebook constellation no longer blanks and fades in again when its card is refreshed. Settings opens with its switches as you saved them, and no row pushes the others down a moment later.
+- Phone: the round action button stays where it is when you change page (it jumped 116px and back), and the page you leave no longer washes out for a moment.
+- Loading: a page that is slow to open says its name together with its outline, and the chat's outline has the chat's shape. An empty Bookmarks list no longer jumps down and back when you return to it.
+- Library: a board's picture comes with its card instead of just after it, and Contents is no longer rebuilt when you return to it and nothing has changed.
 - Dashboard: signing in fades to a finished page, with every widget in its final place from the first frame.
 - Graph, Library and Documents ask for their data with the press, beside their code, so the first visit is sooner.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".

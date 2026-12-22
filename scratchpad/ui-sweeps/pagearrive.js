@@ -4,7 +4,7 @@
 //   pieces  bursts of change over 1% of the page, 110 ms of stillness apart; a burst over 350 ms counts again
 //   blank   ms with under 8% of the final page's detail on screen (from the lock screen or the splash: once that leaves)
 //   first   ms to the page's own content (KEY below, drawn at half opacity or more)
-//   shift   layout shift, input or not;  long: the longest task;  done: the last burst's end
+//   shift   layout shift, input or not (under: behind the splash or the lock, which nobody sees);  long: the longest task;  done: the last burst's end
 //   BASE=http://127.0.0.1:8812 node scratchpad/ui-sweeps/pagearrive.js
 // WIDTH=390, THEME=dark, CPU=4, API=400 (ms added to every read), PAGES=dashboard,notes, SHEET=<dir> (a contact
 // sheet of 50 ms frames per arrival), VISITS=cold,warm,back, JSON=<file>, WHY=1 (what each burst was). GATE=1 exits 1 over the limits.
@@ -15,9 +15,9 @@ const fs = require('fs');
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = +(process.env.WIDTH || 1440), PHONE = WIDTH < 600, HEIGHT = PHONE ? 844 : 900;
 const CPU = +(process.env.CPU || 1), API = +(process.env.API || 0), WINDOW = +(process.env.WINDOW || (CPU > 1 || API ? 4000 : 2600)), RAW = !!process.env.RAW;
-//: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and the two pages
-//: whose first ever visit loads their own engine and lays out a map (their code is not warmed ahead: hub decision, L-general-154).
-const LIMIT = { pieces: (r) => (API || CPU > 1 || (r.visit === 'cold' && /^(graph|board)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
+//: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and three pages on
+//: their first ever visit: two load their own engine and lay out a map (not warmed ahead: hub decision, L-general-154), one reads every note.
+const LIMIT = { pieces: (r) => (API || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
 const KEY = {
   dashboard: '#dash-grid .dash-widget .dash-body > :not(.skeleton)', notes: '#entry-list > li:not(.skeleton), #empty-message:not(.hidden)', ask: '#ask',
   chat: '#chat-input', timeline: '#timeline-feed .timeline-rows > *, #tab-timeline .empty-state:not(.hidden)',
@@ -36,8 +36,9 @@ const wanted = (name) => !want.length || want.includes(name);
 
 function record() {
   const log = (window.__arrive = { shifts: [], long: [], first: null });
+  // A toast is not the page: it comes, leaves and changes corner by its own rule.
   // The placeholders' sweep of light is not an arrival: the last `@keyframes` of a name wins, so these empty ones still it.
-  const still = new CSSStyleSheet(); still.replaceSync('@keyframes shimmer {} @keyframes skeleton-breathe {}'); document.adoptedStyleSheets = [still];
+  const still = new CSSStyleSheet(); still.replaceSync('@keyframes shimmer {} @keyframes skeleton-breathe {} #toast-box { display: none !important }'); document.adoptedStyleSheets = [still];
   const name = (n) => (!n ? '?' : n.id ? '#' + n.id : typeof n.className === 'string' && n.className ? '.' + n.className.split(' ')[0] : n.nodeName);
   new PerformanceObserver((l) => { for (const e of l.getEntries()) log.shifts.push({ t: performance.timeOrigin + e.startTime, v: e.value, on: (e.sources || []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)}`) }); }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver((l) => { for (const e of l.getEntries()) log.long.push({ t: performance.timeOrigin + e.startTime, d: e.duration }); }).observe({ type: 'longtask', buffered: true });
@@ -158,14 +159,17 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
       const tab = document.getElementById(`tab-${document.body.dataset.tab}`);
       const b = box(modal || tab); b.y = Math.max(0, b.y); b.h = Math.min(innerHeight - b.y, b.h); b.x = Math.max(0, b.x); b.w = Math.min(innerWidth - b.x, b.w);
       const log = window.__arrive;
-      return { box: b, masks: [...document.querySelectorAll('#nm-buddy, #dash-hero-emblem, .toast, #dash-clock')].filter((e) => e.offsetWidth).map(box), first: log.first, lift: log.lift, clear: log.clear, maps: [...document.querySelectorAll('#graph-box canvas')].filter((e) => e.offsetWidth).map(box), skies: [...document.querySelectorAll('.art-holder')].filter((e) => e.offsetWidth).map(box), shifts: log.shifts.filter((s) => s.t >= t), long: Math.round(Math.max(0, ...log.long.filter((l) => l.t >= t - 20).map((l) => l.d))) };
+      return { box: b, masks: [...document.querySelectorAll('#nm-buddy, #dash-hero-emblem, #dash-clock')].filter((e) => e.offsetWidth).map(box), first: log.first, lift: log.lift, clear: log.clear, maps: [...document.querySelectorAll('#graph-box canvas')].filter((e) => e.offsetWidth).map(box), skies: [...document.querySelectorAll('.art-holder')].filter((e) => e.offsetWidth).map(box), shifts: log.shifts.filter((s) => s.t >= t), long: Math.round(Math.max(0, ...log.long.filter((l) => l.t >= t - 20).map((l) => l.d))) };
     }, t0);
     const got = await lab.evaluate(analyse, { frames: mine, t0, from: seen.lift && /unlock|reload/.test(visit) ? seen.lift - t0 - 20 : 0, clear: seen.lift ? (seen.clear || seen.lift) - t0 : 0, skies: RAW ? [] : seen.skies, maps: seen.maps, first: !RAW && seen.first && seen.first - t0, end: ms, box: seen.box, masks: seen.masks, vw: WIDTH, sheet: !!process.env.SHEET });
     if (got.png) { fs.mkdirSync(process.env.SHEET, { recursive: true }); fs.writeFileSync(`${process.env.SHEET}/${name}-${visit}.png`, Buffer.from(got.png, 'base64')); }
+    // What moved while the splash or the lock still covered the window whole was seen by nobody: kept apart (`under`).
+    const under = /unlock|reload/.test(visit) && seen.lift ? seen.shifts.filter((s) => s.t < seen.lift).reduce((n, s) => n + s.v, 0) : 0;
+    if (under) seen.shifts = seen.shifts.filter((s) => s.t >= seen.lift);
     const pieces = got.bursts.reduce((n, b) => n + Math.max(1, Math.ceil((b.to - b.from) / 350)), 0);
-    const row = { name, visit, pieces, shift: +seen.shifts.reduce((n, s) => n + s.v, 0).toFixed(3), blank: got.blank, first: seen.first ? Math.round(seen.first - t0) : null, done: got.bursts.at(-1)?.to ?? 0, long: seen.long, bursts: got.bursts, shifts: seen.shifts.filter((s) => s.v > 0.002).map((s) => `${Math.round(s.t - t0)}ms ${s.v.toFixed(3)} ${s.on.join(', ')}`) };
+    const row = { name, visit, pieces, shift: +seen.shifts.reduce((n, s) => n + s.v, 0).toFixed(3), under: +under.toFixed(3), blank: got.blank, first: seen.first ? Math.round(seen.first - t0) : null, done: got.bursts.at(-1)?.to ?? 0, long: seen.long, bursts: got.bursts, shifts: seen.shifts.filter((s) => s.v > 0.002).map((s) => `${Math.round(s.t - t0)}ms ${s.v.toFixed(3)} ${s.on.join(', ')}`) };
     rows.push(row);
-    console.log(`${(name + ' ' + visit).padEnd(24)} pieces ${pieces}  shift ${row.shift.toFixed(3)}  blank ${String(row.blank).padStart(4)}  first ${String(row.first).padStart(5)}  done ${String(row.done).padStart(5)}  long ${String(row.long).padStart(4)}`);
+    console.log(`${(name + ' ' + visit).padEnd(24)} pieces ${pieces}  shift ${row.shift.toFixed(3)}  blank ${String(row.blank).padStart(4)}  first ${String(row.first).padStart(5)}  done ${String(row.done).padStart(5)}  long ${String(row.long).padStart(4)}${under ? `  under ${under.toFixed(3)}` : ''}`);
     if (process.env.WHY) { for (const b of got.bursts) console.log(`    ${b.from}-${b.to} ms  ${b.area}%  ${b.box}`); for (const s of row.shifts) console.log(`    shift ${s}`); }
   }
   const go = (hash) => (key) => page.evaluate(({ hash, key }) => {
@@ -206,7 +210,7 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
       if (!to || (name === 'dashboard' && visit !== 'back')) continue;
       //: Left from a quiet page: Reminders has the least of its own to move.
       await page.evaluate((away) => { location.hash = away; }, name === 'reminders' ? '#/timeline' : '#/reminders');
-      await page.waitForTimeout(CPU > 1 ? 900 : 600);
+      await page.waitForTimeout(CPU > 1 || API ? 1700 : 700); // the page left is still: its own late rows are not the next one's
       await arrival(name, visit, KEY[name] || (name.startsWith('lib-') ? '.library-view-section:not(.hidden) :is(li, .library-card, .card, .empty-state, tr, [data-id])' : '#tab-' + name), go(to));
       if (name === 'settings') { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     }

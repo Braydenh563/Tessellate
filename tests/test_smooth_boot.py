@@ -123,7 +123,7 @@ def test_a_page_never_arrives_from_nothing():
     # INBOX 1462: opacity plus a one-step rise, both compositor-only, on one token.
     assert "transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);" in block
     start = re.search(
-        r"@starting-style\s*\{\s*(?:/\*.*?\*/\s*)?\.tab-page:not\(\.hidden(?:,\s*\.tab-loading)?\)\s*\{\s*opacity:\s*([\d.]+);\s*translate:\s*0 var\(--space-([12])\);", block
+        r"@starting-style\s*\{\s*(?:/\*.*?\*/\s*)?\.tab-page:not\(\.hidden(?:,\s*\.tab-loading)?(?:,\s*\.page-staying)?\)\s*\{\s*opacity:\s*([\d.]+);\s*translate:\s*0 var\(--space-([12])\);", block
     )
     assert start and float(start.group(1)) >= 0.3, "a page fading in from 0 shows the bare window for its first frames"
     assert start.group(2) == "1", "the rise is one step (4px): a page that travels further is confronting"

@@ -110,6 +110,8 @@ async function renderContents() {
   ]);
   contentsTopics = topics;
   clearSkeletons(outline);
+  //: Come back to with nothing changed, the index stands as it is: the row under the pointer kept its look (0.2s of drawing saved at 2,200 notes).
+  if (renderContents.same(outline, [allEntries, docs, topics, contentsMode, $("contents-filter")?.value, new Date().toDateString()])) return;
 
   const active = allEntries.filter((e) => !e.deleted_at && !e.archived_at);
   outline.replaceChildren();
@@ -157,28 +159,7 @@ async function renderContents() {
 
   const groups = contentsGroups(shown);
 
-  //: **A mode that groups everything under one heading has to say why.**
-  //: Reported: *"idk what (written here) is. are there even folders?? how do I
-  //: make them??"* Folders here are not something you create, they are the
-  //: directories of an imported Obsidian vault, and a note typed into this app
-  //: has no path at all. Until something is imported, By folder therefore has
-  //: exactly one group, which reads as a broken mode rather than an empty one.
-  //: Shown only in that case: once a vault is imported there are real folders
-  //: and the note would be clutter. It sits above the tree, not in it: a tree
-  //: holds tree items and nothing else.
-  if (hint && contentsMode === "folder" && groups.size === 1 && groups.has(CONTENTS_NO_FOLDER)) {
-    hint.textContent =
-      "Folders come from an imported Obsidian vault, they are not created in "
-      + "Tessellate. Nothing has been imported yet, so every note is grouped "
-      + "here. Import a vault from Settings, Import & export to see its folder tree.";
-    hint.classList.remove("hidden");
-  }
-  if (hint && contentsMode === "topic") {
-    hint.textContent = contentsTopics
-      ? "Topics are found from how your notes link, and named by what they share. Rename one from its card in the graph (Colour: Topic)."
-      : "The topics could not be found just now.";
-    hint.classList.remove("hidden");
-  }
+  renderContents.hint(hint, groups);
 
   //: **By month, documents sit in their month with the notes** (they used to
   //: trail as one "Documents" section, so a month never showed everything
@@ -240,6 +221,39 @@ async function renderContents() {
   //: One door into the tab order: the first item. Roving from there.
   outline.querySelector('[role="treeitem"]')?.setAttribute("tabindex", "0");
 }
+
+renderContents.hint = (hint, groups) => {
+  if (!hint) return;
+  //: **A mode that groups everything under one heading has to say why.**
+  //: Reported: *"idk what (written here) is. are there even folders?? how do I
+  //: make them??"* Folders here are not something you create, they are the
+  //: directories of an imported Obsidian vault, and a note typed into this app
+  //: has no path at all. Until something is imported, By folder therefore has
+  //: exactly one group, which reads as a broken mode rather than an empty one.
+  //: Shown only in that case: once a vault is imported there are real folders
+  //: and the note would be clutter. It sits above the tree, not in it: a tree
+  //: holds tree items and nothing else.
+  if (contentsMode === "folder" && groups.size === 1 && groups.has(CONTENTS_NO_FOLDER)) {
+    hint.textContent =
+      "Folders come from an imported Obsidian vault, they are not created in "
+      + "Tessellate. Nothing has been imported yet, so every note is grouped "
+      + "here. Import a vault from Settings, Import & export to see its folder tree.";
+    hint.classList.remove("hidden");
+  }
+  if (contentsMode === "topic") {
+    hint.textContent = contentsTopics
+      ? "Topics are found from how your notes link, and named by what they share. Rename one from its card in the graph (Colour: Topic)."
+      : "The topics could not be found just now.";
+    hint.classList.remove("hidden");
+  }
+};
+
+renderContents.same = (outline, from) => {
+  //: A row shows a note's first line, so long texts are cut here: 2,200 whole notes would be megabytes kept to compare.
+  const text = JSON.stringify(from, (_, v) => (typeof v === "string" ? v.slice(0, 400) : v)), same = outline.childElementCount > 0 && renderContents.drawn === text;
+  renderContents.drawn = text;
+  return same;
+};
 
 //: Expand or collapse everything the index has: every section heading and
 //: every document with headings. Reads the items themselves (`contentsSet`)
