@@ -414,9 +414,7 @@ function renderMarkdown(container, text, depth = 0) {
   //: was written, not with `\alpha` already turned into a letter.
   const rawLines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
   let i = 0;
-  let list = null; // the <ul>/<ol> currently being filled, or null
-  let listKey = ""; // its marker style (mdList.item's key) and first indent
-  let listIndent = "";
+  const lists = renderMarkdown.lists();
   const headingIds = new Set(); // so two "Notes" headings get distinct anchors
 
   //: **Which source line each rendered block came from**, written as `data-src-line` so the split document
@@ -437,12 +435,12 @@ function renderMarkdown(container, text, depth = 0) {
   };
 
   const closeList = () => {
-    if (list) {
-      list.dataset.srcLine = String(listLine);
-      container.appendChild(list);
-      stamped = container.childElementCount;
-    }
-    list = null;
+    const list = lists.open[0]?.el;
+    if (!list) return;
+    list.dataset.srcLine = String(listLine);
+    container.appendChild(list);
+    stamped = container.childElementCount;
+    lists.open.length = 0;
   };
 
   while (i < lines.length) {
@@ -704,22 +702,11 @@ function renderMarkdown(container, text, depth = 0) {
       continue;
     }
 
-    //: Whether an item continues the open list. A change of marker is a new list (CommonMark, and the
-    //: editor's rule), except an item indented under the list, which stays in it (nesting is drawn flat).
-    const joins = (e) => list && e && e.key[0] === listKey[0] && !e.fresh && (e.key === listKey || e.indent.length > listIndent.length);
-    const at = (l) => mdList.item(l, list ? { key: listKey, count: list.childElementCount, indent: listIndent } : null);
-    const entry = at(line);
+    const entry = lists.item(line);
     if (entry) {
-      if (!joins(entry)) {
+      if (!lists.joins(entry)) {
         closeList();
-        list = document.createElement(entry.key[0] === "u" ? "ul" : "ol");
-        list.className = `md-${entry.key}`;
         listLine = i;
-        listKey = entry.key;
-        listIndent = entry.indent;
-        // Start where the author started: "3. 4. 5." is not 1, 2, 3, and a list that resumes after a
-        // paragraph does not restart from 1.
-        if (entry.number > 1) list.start = entry.number;
       }
       const li = document.createElement("li");
       let itemText = entry.text;
@@ -735,7 +722,7 @@ function renderMarkdown(container, text, depth = 0) {
         itemText = task[2];
       }
       appendInline(li, itemText);
-      list.appendChild(li);
+      lists.listFor(entry).appendChild(li);
       i++;
       continue;
     }
@@ -747,7 +734,12 @@ function renderMarkdown(container, text, depth = 0) {
       // numbering at 1 every single time (user-reported).
       let next = i + 1;
       while (next < lines.length && lines[next].trim() === "") next++;
-      if (!(next < lines.length && joins(at(lines[next])))) closeList();
+      if (!(next < lines.length && lists.joins(lists.item(lines[next])))) closeList();
+      i++;
+      continue;
+    }
+
+    if (lists.more(line)) {
       i++;
       continue;
     }
@@ -784,6 +776,54 @@ function renderMarkdown(container, text, depth = 0) {
   if (footnotes) mdFootnotesFinish(container, footnotes.notes);
   if (depth === 0) mdFillTocs(container);
 }
+
+//: The lists open at a line, outermost first. An item two columns past the innermost goes in a list of its own under
+//: the item above, one further left closes back to its own; a change of marker is a new list (CommonMark, and the
+//: editor's rule). They were drawn flat, so a point under "1." read as the next step and took its number.
+renderMarkdown.lists = () => {
+  const open = [];
+  const wide = (s) => /^\s*/.exec(s)[0].replace(/\t/g, "    ").length;
+  const under = (n) => open.findLast((l) => l.wide < n + 2) || open[0];
+  const same = (l, e) => l.key === e.key && !e.fresh;
+  return {
+    open,
+    item(line) {
+      const at = under(wide(line));
+      return mdList.item(line, at ? { key: at.key, count: at.el.childElementCount, indent: at.indent } : null);
+    },
+    joins: (e) => e && open[0] && (wide(e.indent) > open[0].wide + 1 || same(open[0], e)),
+    listFor(entry) {
+      const n = wide(entry.indent);
+      const last = under(n);
+      const [deeper] = open.splice(open.indexOf(last) + 1);
+      // Less indented than the list under this item, and still under it: that list goes on.
+      if (deeper && n > last.wide + 1 && same(deeper, entry)) {
+        deeper.wide = n;
+        open.push(deeper);
+        return deeper.el;
+      }
+      if (last && n < last.wide + 2) {
+        if (same(last, entry)) return last.el;
+        open.pop();
+      }
+      const list = document.createElement(entry.key[0] === "u" ? "ul" : "ol");
+      list.className = `md-${entry.key}`;
+      // Start where the author started: "3. 4. 5." is not 1, 2, 3, and a list that resumes after a paragraph goes on.
+      if (entry.number > 1) list.start = entry.number;
+      open.at(-1)?.el.lastElementChild.append(list);
+      open.push({ el: list, key: entry.key, indent: entry.indent, wide: n });
+      return list;
+    },
+    //: An indented line right under an item is more of that item.
+    more(line) {
+      const li = open.findLast((l) => l.wide + 1 < wide(line))?.el.lastElementChild;
+      if (!li) return false;
+      if (!/^[UO]L$/.test(li.lastElementChild?.tagName)) li.append(document.createElement("br"));
+      appendInline(li, line.trim());
+      return true;
+    },
+  };
+};
 
 // --- tabs (Wave A) ----------------------------------------------------------------
 
@@ -952,33 +992,7 @@ async function openNavHistoryMenu(anchorEl) {
   const menu = $("status-nav-history-menu");
   if (!menu || !(await ensureModule("navHistory"))) return;
   renderNavHistoryMenu();
-  menu.classList.remove("hidden");
-  $("status-nav-history")?.setAttribute("aria-expanded", "true");
-  // `bottom` is fixed in CSS (nav-history-menu's own rule, anchored off the
-  // status bar): only `left` needs computing, and only after the menu is
-  // visible and populated, so its real width is known.
-  const margin = 8;
-  //: **On a phone the opener can be a row in a sheet** (L410): Recent places
-  //: in the bar's sheet clicks a button with no box at 390, which put the menu
-  //: flush on the left edge. It anchors to Back, as the header's long press
-  //: does, so nav-history-lazy.css's phone shift lands it under the header.
-  if (!anchorEl?.getClientRects().length) anchorEl = $("status-back") || anchorEl;
-  const anchor = anchorEl.getBoundingClientRect();
-  menu.style.left = "0px";
-  const box = menu.getBoundingClientRect();
-  let left = Math.max(margin, anchor.left);
-  if (left + box.width > window.innerWidth - margin) {
-    left = Math.max(margin, window.innerWidth - margin - box.width);
-  }
-  menu.style.left = `${Math.round(left)}px`;
-  //: **4px above the button that opened it, like every other menu.** The
-  //: stylesheet's `bottom` is measured from the bar's top edge, and the button
-  //: sits inside the bar, so the menu floated 13px clear of it (menus.js, the
-  //: only menu in the app past 8px from its opener). The bar is at the bottom
-  //: of the window, so this is still "always upward"; it is just from the
-  //: button rather than from the bar.
-  menu.style.bottom = `${Math.round(window.innerHeight - anchor.top + 4)}px`;
-  openNavHistoryMenu.focusFirst(anchorEl, menu);
+  renderNavHistoryMenu.place(menu, anchorEl);
 }
 
 function paintTabHistory() {

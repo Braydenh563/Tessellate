@@ -17250,13 +17250,19 @@ input[type="color"].wb-mixed {
 
 /* A list starts where the editor draws it (--space-8 in from the text's edge, a box on the edge
    itself), so Edit and Read do not move the words sideways: they were 40px in. */
-#doc-preview > ul,
-#doc-preview > ol {
+#doc-preview > :is(ul, ol),
+#doc-preview li > :is(ul, ol) {
   padding-inline-start: var(--space-8);
 }
 
-#doc-preview > ul > .md-task {
+#doc-preview :is(ul, ol) > .md-task {
   margin-inline-start: calc(-1 * var(--space-8));
+}
+#doc-preview .md-task > :is(ul, ol) > li {
+  margin-inline-start: var(--space-8);
+}
+#doc-preview .md-task > :is(ul, ol) > .md-task {
+  margin-inline-start: 0;
 }
 /* The same fold for a narrow dock in a wide window (INBOX 1717, 200 % zoom): the
    dock's own width decides, not the window's. A code document's tools were 476px of

@@ -1055,37 +1055,6 @@ function newChatConversation() {
   syncChatPrivate();
 }
 
-// Delete the conversation open in the main pane, saved or not.
-//
-// Saved chats already had a delete (sidebar kebab menu) and deleting a
-// conversation's last turn deletes the conversation with it (deleteChatTurn
-// above). What was missing was the chat you're actually looking at: a
-// brand-new, never-sent pane had no affordance but "+ New", which resets it
-// without saying so. So: nothing saved yet (no id, no turns) just resets
-// silently, there is nothing to lose and nothing to confirm, and anything
-// that made it to the server asks first, the same confirm the sidebar uses.
-async function deleteCurrentChat() {
-  if (chatConv.private || (chatConv.id === null && !chatConv.turns.length)) {
-    newChatConversation();
-    return;
-  }
-  if (!(await confirmDialog("Delete this chat?"))) return;
-  let gone = null;
-  if (chatConv.id !== null) {
-    try {
-      gone = await apiJson(`/conversations/${chatConv.id}`, { method: "DELETE" });
-    } catch {
-      toast(voiceLine("failed", "delete this chat"), true, { action: ["Try again", deleteCurrentChat] });
-      return;
-    }
-  }
-  // Document delete already confirms this way; chat delete silently reset
-  // the pane instead, the same success-feedback gap in miniature.
-  if (gone) chatDeleteUndo(gone);
-  newChatConversation();
-  loadConversationList();
-}
-
 //: A deleted chat comes back with Undo (undo-1005), from all three of its
 //: Deletes: the DELETE answers with the whole row (a chat is one row), and
 //: `POST /conversations/restore` makes it again under its own id, pinned,

@@ -232,7 +232,7 @@
       const picture = await docWordBlob.diagram(code.textContent);
       if (picture) diagrams.set(code.closest("pre"), picture);
     }
-    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, lines: marked.split("\n"), langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text) };
+    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text) };
     const children = docWordBlocks(D, holder, 0, ctx);
     const levels = Array.from({ length: 9 }, (_, level) => ({
       level,
@@ -446,25 +446,6 @@
     return runs;
   }
 
-  //: Each item's level and kind, from the list's source lines: an item is a
-  //: line with a marker, its level the depth of its indent among the indents
-  //: above it. Null when the lines do not account for every item (a list
-  //: inside a callout, whose lines are numbered from the callout).
-  function docWordListShape(lines, start, count) {
-    if (!Array.isArray(lines) || !Number.isInteger(start) || start < 0) return null;
-    const shape = [];
-    const indents = [];
-    for (let i = start; i < lines.length && shape.length < count; i += 1) {
-      const match = /^(\s*)([-*+]|\d+[.)])\s/.exec(lines[i]);
-      if (!match) continue;
-      const indent = match[1].replace(/\t/g, "    ").length;
-      while (indents.length && indent < indents[indents.length - 1]) indents.pop();
-      if (!indents.length || indent > indents[indents.length - 1]) indents.push(indent);
-      shape.push({ level: indents.length - 1, ordered: /\d/.test(match[2]) });
-    }
-    return shape.length === count ? shape : null;
-  }
-
   //: A callout's tint and edge in Word, by the colour family the page gives its
   //: kind (fill, then the left edge). Hex without "#", as Word writes it.
   const DOC_WORD_TONES = { blue: ["E3EDFB", "3B6FD4"], green: ["E1F3E6", "2E8B57"], amber: ["FFF2D9", "C98A0B"], red: ["FBE3E3", "C0392B"], grey: ["EEEEEE", "777777"] };
@@ -563,14 +544,11 @@
       } else if (tag === "blockquote") {
         for (const p of docWordBlocks(D, el, depth, ctx, instance)) out.push(p);
       } else if (tag === "ul" || tag === "ol") {
-        //: Word's own lists (bullets, and numbering that restarts per list),
-        //: so a nested item is a level in Word and comes back nested. The
-        //: renderer draws a nested list flat, so each item's level and kind
-        //: are read from its own source line (`docWordListShape`).
-        const items = [...el.children].filter((li) => li.tagName.toLowerCase() === "li");
-        const shape = docWordListShape(ctx.lines, Number(el.getAttribute("data-src-line")), items.length);
-        const own = tag === "ol" || (shape && shape.some((item) => item.ordered)) ? instance || (ctx.lists += 1) : instance;
-        items.forEach((li, index) => {
+        //: Word's own lists (bullets, and numbering that restarts per list), so a nested item is a level in Word and
+        //: comes back nested: its level is how deep its list stands in the page's own.
+        const own = tag === "ol" ? instance || (ctx.lists += 1) : instance;
+        const lvl = Math.min(depth, 8);
+        for (const li of [...el.children].filter((node) => node.tagName === "LI")) {
           const holder = document.createElement("div");
           const nested = [];
           for (const part of li.childNodes) {
@@ -578,9 +556,7 @@
             else holder.append(part.cloneNode(true));
           }
           const runs = docWordRuns(D, holder, {}, ctx);
-          const item = shape ? shape[index] : { level: 0, ordered: tag === "ol" };
-          const lvl = Math.min(depth + item.level, 8);
-          out.push(item.ordered
+          out.push(tag === "ol"
             ? new D.Paragraph({ numbering: { reference: "mm-numbered", level: lvl, instance: own }, children: runs })
             : new D.Paragraph({ bullet: { level: lvl }, children: runs }));
           for (const list of nested) {
@@ -588,7 +564,7 @@
             wrap.append(list.cloneNode(true));
             out.push(...docWordBlocks(D, wrap, lvl + 1, ctx, own));
           }
-        });
+        }
       } else if (el.classList.contains("md-toc")) {
         ctx.toc = true;
         out.push(docWordToc(D));

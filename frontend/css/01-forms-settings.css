@@ -1321,6 +1321,12 @@ progress:indeterminate::-moz-progress-bar {
 .answer li {
   margin-bottom: var(--space-1);
 }
+/* A list inside an item sits right under it, not a paragraph's gap away. */
+.answer li > :is(ul, ol),
+.bubble-answer li > :is(ul, ol),
+.dash-body li > :is(ul, ol) {
+  margin-block-end: 0;
+}
 .answer code {
   background: var(--chip-bg);
   padding: 0.05rem var(--space-1);
@@ -1408,6 +1414,13 @@ progress:indeterminate::-moz-progress-bar {
 .md-task {
   list-style: none;
   margin-left: -1.1rem;
+}
+/* What is under a task starts at the task's words, not at its box: the task was pulled back to put the box there. */
+.md-task > :is(ul, ol) > li {
+  margin-left: 1.1rem;
+}
+.md-task > :is(ul, ol) > .md-task {
+  margin-left: 0;
 }
 /* The marker a list is written with (mdList in markdown.js names it in the list's class; the HTML export
    carries the same rules in DOC_EXPORT_CSS). Dots and numbers are the browser's own. */
@@ -4414,18 +4427,18 @@ html.modal-open body {
    for the container, one level down. Answers end in a list constantly (every
    "here are the steps" answer does), which is why this read as the caret
    simply being in the wrong place.
-   Two levels is the whole ladder: markdown from this app never nests deeper
-   than list > item before running out of block containers to end on. */
+   A list inside a list ends on its own last item, so the caret goes to the
+   deepest one that every item above it also ends on. */
 /* **And one level further again for the Atlas help panel**, whose bubble holds
    a thinking disclosure and a prose wrapper rather than the prose itself, so
    `> :last-child` is that wrapper and the caret fell onto a line under the
    answer. Reported: "the writing caret in the atlas help panel is on the line
    below not after the text being streamed". */
 .is-streaming > .help-chat-prose > :last-child:not(:is(ul, ol, blockquote))::after,
-.is-streaming > .help-chat-prose > :last-child:is(ul, ol) > li:last-child::after,
+.is-streaming > .help-chat-prose > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
 .is-streaming:not(:has(*))::after,
 .is-streaming > :last-child:not(:is(ul, ol, blockquote, .help-chat-prose))::after,
-.is-streaming > :last-child:is(ul, ol) > li:last-child::after,
+.is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
 .is-streaming > :last-child:is(blockquote) > :last-child::after {
   content: "\200b";
   display: inline-block;
@@ -4464,7 +4477,7 @@ html.modal-open body {
    heard is a rule whose neighbours are wrong. */
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming:not(:has(*))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
-:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(ul, ol) > li:last-child::after,
+:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(blockquote) > :last-child::after {
   animation: none;
 }
@@ -4475,7 +4488,7 @@ html.modal-open body {
    the one indicator that runs for the whole answer still blinking. */
 :root[data-progress-motion="still"] .is-streaming:not(:has(*))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
-:root[data-progress-motion="still"] .is-streaming > :last-child:is(ul, ol) > li:last-child::after,
+:root[data-progress-motion="still"] .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:is(blockquote) > :last-child::after {
   animation: none;
 }

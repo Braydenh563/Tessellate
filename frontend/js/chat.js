@@ -516,7 +516,7 @@ function mountChatActionsMenu() {
           },
         },
         { ...appLinkMenuItem("chat", () => chatConv.id), group: "keep" },
-        { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => deleteCurrentChat() },
+        { label: "ph:trash Delete this chat", group: "end", danger: true, run: () => chatWriteRecord("deleteCurrentChat") },
       ],
       "More actions for this conversation"
     )

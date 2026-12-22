@@ -43,5 +43,5 @@ stage.writeCheckpoint({{ question: "q", opts: {{}}, toolEvents: none, sentImages
 
 def test_the_answer_is_ended_before_the_new_chat_opens():
     """Read from source: the wiring between files, which only a browser would run end to end."""
-    gone = _js("chat-attach.js").split("async function deleteCurrentChat(")[1].split("\n}\n")[0]
+    gone = _js("chat-undo.js").split("async function deleteCurrentChat(")[1].split("\n}\n")[0]
     assert gone.index("chatDeleteUndo(gone)") < gone.rindex("newChatConversation();")

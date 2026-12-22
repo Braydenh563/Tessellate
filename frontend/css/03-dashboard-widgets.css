@@ -3347,6 +3347,9 @@ button.answer-figure-open {
   margin: 0 0 var(--space-4);
   padding-left: var(--space-7);
 }
+.msg.assistant .bubble-answer li > :is(ul, ol) {
+  margin-block-end: 0;
+}
 
 /* Inline code only. Written as `.bubble-answer code` it also matched the code
    inside a code block and out-ranked that block's own reset (`.code-block pre
