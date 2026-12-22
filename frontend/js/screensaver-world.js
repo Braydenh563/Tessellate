@@ -46,7 +46,7 @@
   const TURN_S = 75; // from one weather to the next
 
   //: `rec.hour` and `rec.colours` are the person's choices, `seed` what makes this start its own.
-  function screensaverWorld(rec, seed, { sky: choose = Object.keys(SKIES) } = {}) {
+  function screensaverWorld(rec, seed, { sky: choose = Object.keys(SKIES), hour: held } = {}) {
     const roll = dice(seed);
     const now = new Date();
     const yearAt = (now.getMonth() + now.getDate() / 31) / 12;
@@ -63,7 +63,7 @@
       return choose[Math.max(0, odds.findIndex((one) => (left -= one) <= 0))];
     };
     function hourAt(t) {
-      const part = rec.colours === "night" ? "night" : rec.hour;
+      const part = held || (rec.colours === "night" ? "night" : rec.hour);
       if (PARTS[part]) {
         const [a, b] = PARTS[part];
         return (a + (b - a) * (0.5 - 0.5 * Math.cos((t / PART_S + world.phase) * Math.PI * 2))) % 24;

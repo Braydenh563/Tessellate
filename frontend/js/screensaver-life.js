@@ -27,6 +27,18 @@
     };
   }
 
+  //: Tongues of flame: noise that rises quicker the higher it gets, inside a shape that narrows.
+  const FLAME_FS = `in vec2 uv; out vec4 o; uniform sampler2D noise; uniform float time, seed;
+void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
+  float n = texture(noise, vec2(q.x * 0.13 + seed, q.y * 0.17 - time * 0.33)).r * 0.6 + texture(noise, vec2(q.x * 0.3 - seed, q.y * 0.36 - time * 0.62)).g * 0.4;
+  n = smoothstep(0.3, 0.7, n) - 0.5;
+  float wide = mix(0.66, 0.1, pow(q.y, 0.75)) * smoothstep(-0.05, 0.16, q.y);
+  float f = 1.0 - abs(q.x + n * q.y * 0.9) / wide + n * 1.5 * q.y - q.y * 0.35;
+  f = smoothstep(0.0, 0.8, f) * smoothstep(1.0, 0.7, q.y);
+  vec3 c = mix(vec3(0.62, 0.1, 0.02), vec3(1.0, 0.46, 0.1), smoothstep(0.0, 0.5, f));
+  c = mix(c, vec3(1.0, 0.86, 0.52), smoothstep(0.55, 1.0, f) * (1.0 - q.y * 0.6));
+  o = vec4(c * f, f * 0.45); }`;
+
   const life = {
     list,
     sometimes,
@@ -213,11 +225,14 @@
     flame(kit, stage, x, y, s = 1, sheet = kit.sheet) {
       const beat = 0.85 + 0.15 * Math.sin(kit.t * 9.1) * Math.sin(kit.t * 5.3 + 1);
       stage.sprite(sheet, kit.cells.glow, x, y - 10 * s, 250 * s, 190 * s, 0, [1, 0.5, 0.16], 0.3 * beat, 1);
-      for (let i = 0; i < 9; i += 1) {
-        const k = (kit.t * (0.9 + i * 0.07) + i * 0.37) % 1;
-        const w = 1 - k;
-        stage.sprite(sheet, kit.cells.glow, x + Math.sin(kit.t * 4 + i * 2) * 7 * s * k + (i % 3 - 1) * 7 * s * w, y - k * 46 * s, 26 * s * w + 5, 40 * s * w + 8, 0, mix([1, 0.8, 0.36], [1, 0.32, 0.08], k), 0.75 * w * beat, 0.9);
-      }
+      const wide = 96 * s;
+      stage.draw("flame", FLAME_FS, { seed: (x * 0.0013) % 1 }, [x - wide / 2, y - 118 * s, wide, 124 * s], {}, () => {
+        for (let i = 0; i < 9; i += 1) {
+          const k = (kit.t * (0.9 + i * 0.07) + i * 0.37) % 1;
+          const w = 1 - k;
+          stage.sprite(sheet, kit.cells.glow, x + Math.sin(kit.t * 4 + i * 2) * 7 * s * k + (i % 3 - 1) * 9 * s * w, y - k * 64 * s, 30 * s * w + 5, 50 * s * w + 8, 0, mix([1, 0.8, 0.36], [1, 0.32, 0.08], k), 0.75 * w * beat, 0.9);
+        }
+      });
       return beat;
     },
   };

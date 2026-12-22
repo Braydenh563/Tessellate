@@ -502,6 +502,8 @@
       const [x, y] = [FIRE[0] - kit.cam.x, FIRE[1] - 8];
       S.stir = Math.max(0, S.stir - dt * 0.12);
       const size = 1.15 + S.stir * 0.35;
+      L.flame(kit, stage, x - 34, y + 2, size * 0.62);
+      L.flame(kit, stage, x + 36, y + 2, size * 0.7);
       const b = L.flame(kit, stage, x, y, size);
       stage.sprite(kit.sheet, cells.glow, x, y - 40, 1100, 700, 0, [1, 0.46, 0.16], 0.07 * b * (1 + kit.world.dark), 1);
       for (let i = 0; i < 9; i += 1) stage.sprite(kit.sheet, cells.disc, x - 60 + i * 15, y + 6 - (i % 3) * 3, 12, 7, i, [1, 0.36 + 0.18 * Math.sin(t * 2 + i * 1.7), 0.1], 0.5 + 0.3 * Math.sin(t * 1.4 + i * 2.1), 0.8);

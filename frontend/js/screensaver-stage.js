@@ -305,6 +305,18 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       }
       this.copy(small, [0, 0, ...this.view], { flip: 1 });
     }
+    //: Something soft, drawn small and laid over the view: a glow, an aurora, light through water.
+    low(name, [width, height], draw, look = {}) {
+      const { gl } = this;
+      const back = this.at;
+      const small = this.target(name, width, height);
+      this.into(small);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      draw();
+      this.into(back);
+      this.copy(small, [0, 0, ...this.view], { ...look, flip: 1 });
+    }
     copy(picture, box, { tone = [1, 1, 1, 1], cut, flip = 0, skew = 0, add = 0 } = {}) {
       this.flush();
       const made = this.program("copy", QUAD_VS, COPY_FS);

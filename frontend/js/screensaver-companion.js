@@ -263,7 +263,7 @@
       }
       const ground = place.ground(guest.x, guest);
       const spot = !guest.walking && guest.spot;
-      const seat = spot && spot.y !== undefined ? spot.y : ground.y;
+      const seat = spot && spot.y !== undefined ? (typeof spot.y === "function" ? spot.y() : spot.y) : ground.y;
       guest.y += (seat - guest.y) * (guest.y ? Math.min(1, dt * 7) : 1);
       guest.size = ground.size;
       guest.tilt = ground.tilt || 0;

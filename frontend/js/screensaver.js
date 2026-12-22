@@ -125,6 +125,15 @@
     const kit = { layer, view, rec, run, seed, roll: dice(seed ^ 0x5bd1), pictures: {}, cam: { x: 0, y: 0 }, t: 0, speed: SPEEDS[rec.moves] || 1, cells, unit: 1, wide: 1600 };
     kit.back = screensaverStage(canvases[0], { flat });
     kit.front = screensaverStage(canvases[1], { flat, clear: true });
+    //: "From my look": a scene's own strong colour becomes the accent's, at the same depth.
+    if (rec.colours === "theme") {
+      const { ctx } = cloth(1, 1);
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#888";
+      ctx.fillRect(0, 0, 1, 1);
+      const accent = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      const weight = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+      kit.tint = (colour) => { const by = (weight(colour) + 12) / (weight(accent) + 12); return accent.map((v) => Math.min(255, v * by * 0.8 + weight(colour) * 0.2)); };
+    } else kit.tint = (colour) => colour;
     kit.measure = () => {
       const [w, h] = [view.clientWidth || 1, view.clientHeight || 1];
       kit.unit = h / 1000;

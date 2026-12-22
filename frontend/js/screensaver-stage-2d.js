@@ -49,6 +49,7 @@
         ctx.globalAlpha = 1;
       }
     }
+    low(name, size, draw) { draw(); }
     copy(picture, box, { tone = [1, 1, 1, 1], flip = 0, skew = 0, add = 0 } = {}) {
       const { ctx } = this;
       ctx.save();

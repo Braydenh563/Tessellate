@@ -123,7 +123,7 @@
     const own = scenes().find((scene) => scene.id === id).files;
     for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
     await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw")]);
-    await Promise.all(own.map((name) => ensureModule(`screensaver-${name}`)));
+    for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
   }
   //: The ones ticked for the shuffle; all but the battery savers until some are.
   const ticked = (rec) => {
