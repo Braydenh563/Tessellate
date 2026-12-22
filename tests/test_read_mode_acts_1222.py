@@ -144,6 +144,17 @@ def test_a_tick_from_a_note_or_a_save_never_writes_over_newer_words():
     assert "renderMarkdown.tasks.box(pane)" in _js("wiring.js").split("function setNoteSource(")[1]
 
 
+def test_a_notes_card_drawn_whole_ticks_by_its_pieces_lines():
+    """Source text: every piece with a box says its lines, a clamped card stays a preview, and one handler does the tick."""
+    late, tasks = _js("notes-list-late.js"), _js("read-tasks.js")
+    draw = late[late.index("function renderNoteText(") : late.index("\n}\n", late.index("function renderNoteText("))]
+    assert draw.count("notePiece(element, ") == 5, "a task, a quote, a callout, a table or fence, and columns"
+    assert "renderMarkdown.tasks.card(content, entry)" in late
+    card = tasks[tasks.index("  function card(") :][:700]
+    assert 'classList.contains("entry-clamped")' in card and "endsWith(content.noteText)" in card
+    assert "note(content, entry, null," in card
+
+
 def test_a_document_put_away_is_read_only_and_says_so():
     """Source text: archived or binned draws no live box, freezes the editor, and the line above it has the way back."""
     acts = _js("read-acts.js")
@@ -153,6 +164,8 @@ def test_a_document_put_away_is_read_only_and_says_so():
         "is archived, so it is read-only." in acts and "is in the bin, so it is read-only." in acts
     )
     assert "EditorState.readOnly.of(true)" in acts
+    #: `readOnly` stops the keyboard alone; a Live box and a spelling fix write by dispatch (the blind test, 2026-12-22).
+    assert "EditorState.changeFilter.of(saved)" in acts
     assert "acts.recheck()" in _js("documents-save.js")
     assert "An earlier version, read-only." in _js("documents-history.js")
     assert "Read-only until restored." in _js("library-cards.js")

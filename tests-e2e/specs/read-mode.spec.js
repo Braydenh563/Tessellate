@@ -126,7 +126,34 @@ test("Read: an archived document is read-only, says so, and has the way back", a
   await expect(page.locator("#doc-title")).toBeDisabled();
   await page.evaluate(() => setDocView("rendered"));
   await expect(page.locator("#doc-preview input").first()).toBeDisabled();
+  // A press on a Live box and a menu's change write by dispatch, which a read-only editor lets through.
+  await page.evaluate(() => setDocView("live"));
+  await page.locator("#doc-panes .cm-md-task").first().click();
+  await page.evaluate(() => docSurface().replaceRange(6, 9, "changed"));
+  expect(await page.evaluate(() => docSurface().text)).toBe("- [ ] one\n- [ ] two");
+  await page.evaluate(() => setDocView("rendered"));
   await said.getByRole("button", { name: "Unarchive" }).click();
   await expect(said).toHaveCount(0);
   await expect(page.locator("#doc-preview input").first()).toBeEnabled();
+});
+
+test("Notes: a card drawn whole ticks its own line, and Undo takes it back", async ({ page }) => {
+  await openApp(page, "/#/notes");
+  const content = "Card ticks\n\n- [ ] same\n- [ ] same\n\n> [!note] Call\n> - [ ] inside\n\n| a | b |\n| - | - |\n| x | [ ] |";
+  const { id } = await api(page, "/entries", { method: "POST", body: JSON.stringify({ content }) });
+  const lines = async () => (await api(page, `/entries/${id}`)).content.split("\n");
+  await page.evaluate(async () => (switchTab("notes"), showNotesSection("browse"), await loadEntries()));
+  const card = page.locator(`#entry-list > li[data-id="${id}"]`);
+  await card.locator(".entry-more").click();
+  const boxes = card.locator(".entry-content input");
+  await expect(boxes).toHaveCount(4);
+  for (const [n, line, done] of [[1, 3, "- [x] same"], [2, 6, "> - [x] inside"], [3, 10, "| x | [x] |"]]) {
+    await expect(boxes.nth(n)).toBeEnabled();
+    await boxes.nth(n).press("Space");
+    await expect.poll(async () => (await lines())[line]).toBe(done);
+    await expect(boxes.nth(n)).toBeFocused();
+    await expect.poll(() => page.evaluate(() => undoStack.at(-1)?.label)).toBe("Ticked a task");
+    await page.evaluate(() => performUndoNow());
+    await expect.poll(async () => (await lines()).join("\n")).toBe(content);
+  }
 });

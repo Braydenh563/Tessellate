@@ -27,7 +27,10 @@ def test_suggestions_can_be_hidden_and_dismissed_ones_restored():
 def test_read_view_tasks_are_wired_to_their_source_lines():
     render = DOCS_JS[DOCS_JS.index("function renderDocPreview("):]
     render = render[: render.index("\n}\n")]
-    assert "docWireReadTasks(preview, text)" in render
+    # Drawn, then wired with the other things Read can do (2026-12-22).
+    assert "docWireReadActs(preview, text)" in render
+    acts = DOCS_JS[DOCS_JS.index("function docWireReadActs("):]
+    assert "docWireReadTasks(preview, text)" in acts[: acts.index("\n}\n")]
     wire = DOCS_JS[DOCS_JS.index("function docWireReadTasks("):]
     wire = wire[: wire.index("\n}\n")]
     # Intent moved (the owner, 2026-12-22): the whole text's counts had to agree, so one ordered or quoted item left every

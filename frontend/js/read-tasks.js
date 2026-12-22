@@ -1,6 +1,7 @@
 // read-tasks.js: a checkbox ticked where a text is read (the owner, 2026-12-22: "I want to be able to tick checkboxes
 // and do similar actions in the documents read mode"). One handler for every reading view: the document's Read and
-// Split panes (documents-preview.js), an open timeline note (timeline-detail.js) and the note form's Read (wiring.js).
+// Split panes (documents-preview.js), an open timeline note (timeline-detail.js), the note form's Read (wiring.js) and a
+// note's card or page drawn whole (notes-list-late.js).
 //
 // **By position, never by words.** The renderer stamps every block and list item with its source line (`data-src-line`,
 // navigation.js), so a box is paired with the marks of its own lines: a list item's, a table row's, a paragraph's. The pair is
@@ -57,18 +58,22 @@
     return [line, line + 1];
   }
 
+  //: A note card's piece (`renderNoteText`) says which lines it was drawn from; the stamps inside one count from its own top.
+  const pieceOf = (host, box) => [...host.children].find((el) => el.dataset.noteLines && el.contains(box));
+
   //: The boxes of a rendered text joined to their marks. `shift` is what a stamp is ahead of the source line by.
   function pair(host, text, shift) {
     const lines = text.split("\n");
-    const boxes = [...host.querySelectorAll("li.md-task > input[type=checkbox], li.md-task > .cm-md-task-hit > input, input.md-task-inline")].filter((box) => !box.closest(FOREIGN));
+    const boxes = [...host.querySelectorAll("li.md-task > input[type=checkbox], li.md-task > .cm-md-task-hit > input, input.md-task-inline, .entry-task > input, .entry-task > .cm-md-task-hit > input")].filter((box) => !box.closest(FOREIGN));
     const spots = new Map();
     if (!boxes.length) return spots;
     const stamps = [...new Set([...host.querySelectorAll("[data-src-line]")].map((el) => Number(el.dataset.srcLine)).filter(Number.isFinite))].sort((a, b) => a - b);
     const units = new Map();
     for (const box of boxes) {
-      const unit = box.closest("[data-src-line]");
+      const piece = pieceOf(host, box);
+      const unit = piece || box.closest("[data-src-line]");
       if (!unit || !host.contains(unit)) continue;
-      const [from, to] = linesOf(box, unit, stamps, lines, shift);
+      const [from, to] = piece ? piece.dataset.noteLines.split(" ").map(Number) : linesOf(box, unit, stamps, lines, shift);
       const held = units.get(from) || units.set(from, { unit, to, boxes: [] }).get(from);
       held.boxes.push(box);
     }
@@ -78,7 +83,7 @@
         if (!FOOTNOTE.test(lines[line])) marksIn(lines[line]).forEach((mark, nth) => marks.push({ ...mark, line, nth }));
       }
       if (marks.length !== own.length || marks.some((mark, n) => mark.done !== own[n].checked)) continue;
-      own.forEach((box, n) => spots.set(box, { line: marks[n].line, nth: marks[n].nth, words: words(lines[marks[n].line]), name: nameOf(box, unit) }));
+      own.forEach((box, n) => spots.set(box, { line: marks[n].line, nth: marks[n].nth, words: words(lines[marks[n].line]), name: nameOf(box, (unit.dataset.noteLines && box.closest("li.md-task, .entry-task")) || unit) }));
     }
     for (const box of boxes) if (!spots.has(box)) box.title = "Tick this one in Edit";
     return spots;
@@ -88,6 +93,7 @@
   function live(box, name) {
     box.disabled = false;
     box.removeAttribute("title");
+    box.closest(".entry-task")?.removeAttribute("title");
     box.setAttribute("aria-label", name);
     if (box.parentElement.classList.contains("cm-md-task-hit")) return;
     const hit = document.createElement("span");
@@ -129,7 +135,9 @@
     host.addEventListener("click", (event) => {
       const hit = event.target instanceof Element && event.target.matches(".cm-md-task-hit") ? event.target : null;
       const box = hit?.firstElementChild;
-      if (box && !box.disabled) box.click();
+      if (!box || box.disabled) return;
+      event.stopPropagation(); // a card opens on a press on its words
+      box.click();
     });
     host.addEventListener("change", (event) => {
       const view = views.get(host);
@@ -179,8 +187,9 @@
 
   //: **A note open for reading** (`entry` as the server gave it). Every write, its Undo included, goes onto the note's text
   //: as it is now, with that text's hash: a word written elsewhere meanwhile stays. One at a time, so a second tick
-  //: does not meet the first one's save. `redraw(content)` draws the view again.
-  function note(host, entry, redraw) {
+  //: does not meet the first one's save. `redraw(content)` draws the view again; a card has none, the list draws it.
+  let pressed = "";
+  function note(host, entry, redraw = null, shift = 0) {
     let text = entry.content || "";
     let last = Promise.resolve();
     //: `label` is a person's own tick, which goes on the undo stack; its Undo and Redo come back through here without one.
@@ -189,10 +198,10 @@
       const content = rebase(from, to, now.content || "");
       if (content === null) throw new Error("That line has changed. Open the note to tick it.");
       await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: now.content_hash }) });
-      refreshEntries([entry.id]).catch(() => {});
+      refreshEntries([entry.id]).then(() => redraw || label || window.refreshNotePage?.([entry.id])).catch(() => {});
       const swing = (was, next) => async () => {
         const drawn = await put(was, next);
-        if (host.isConnected) redraw(drawn);
+        if (redraw && host.isConnected) redraw(drawn);
       };
       if (label) pushUndo(label, swing(to, from), swing(from, to));
       return content;
@@ -201,18 +210,41 @@
       const before = text;
       text = next;
       const label = box.checked ? "Ticked a task" : "Unticked a task";
+      const spot = views.get(host).spots.get(box);
+      pressed = `${entry.id} ${spot.line} ${spot.nth}`;
       last = last.then(async () => {
         try {
           const saved = await put(before, next, label);
-          if (saved !== next && host.isConnected && text === next) redraw(saved);
+          if (redraw && saved !== next && host.isConnected && text === next) redraw(saved);
         } catch (error) {
           toast(error.message || voiceLine("failed", "save that"), true);
           const now = await apiJson(`/entries/${entry.id}`).catch(() => null);
-          if (host.isConnected) redraw(now?.content ?? before);
+          if (redraw && host.isConnected) redraw(now?.content ?? before);
+          if (redraw) return;
+          text = before;
+          box.checked = !box.checked;
+          refreshEntries([entry.id]).catch(() => {});
         }
       });
     };
-    wire(host, { text, read: () => text, write });
+    wire(host, { text, shift, read: () => text, write });
+  }
+
+  //: **A note's card, drawn whole** (in the list, opened out, or on its own page; a clamped one is a preview). Its text is
+  //: the note's without the title line, so the pieces' lines are that many behind the source's. The list draws the card
+  //: again after a tick: the box that was pressed keeps the focus.
+  function card(content, entry) {
+    const text = entry.content || "";
+    if (content.classList.contains("entry-clamped") || !text.endsWith(content.noteText)) return;
+    note(content, entry, null, 1 - text.slice(0, text.length - content.noteText.length).split("\n").length);
+    //: The list gives the keyboard back to the control with the same classes (`restoreNoteControl`), so each box has one of
+    //: its own; this file coming after, the row got it instead, and it goes on to the box pressed last, until focus is moved.
+    for (const [box, { line, nth }] of views.get(content).spots) {
+      box.classList.add(`task-${line}-${nth}`);
+      box.addEventListener("blur", (event) => event.relatedTarget && (pressed = ""));
+      const lost = [document.body, box.closest("li[data-id]")].includes(document.activeElement);
+      if (lost && pressed === `${entry.id} ${line} ${nth}`) box.focus({ preventScroll: true });
+    }
   }
 
   //: The finished view of the note being written; a box ticked here changes the words in the box behind it.
@@ -228,5 +260,5 @@
     });
   }
 
-  renderMarkdown.tasks = { wire, note, box, keep, rebase, marksIn };
+  renderMarkdown.tasks = { wire, note, card, box, keep, rebase, marksIn };
 })();

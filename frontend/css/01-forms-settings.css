@@ -1482,6 +1482,31 @@ input.md-task-inline:disabled,
   text-decoration: line-through;
   text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
+/* A list inside a note's text (a callout's, a column's) is text: the row's fill, padding and corner are the card's own,
+   and its boxes are the card's marks, not the list's 28px tick. */
+.entry-list .entry-content.entry-content li,
+#entry-list .entry-content.entry-content li {
+  padding: 0;
+  margin-bottom: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.entry-list .entry-content.entry-content .md-task.md-task,
+#entry-list .entry-content.entry-content .md-task.md-task {
+  padding-inline-start: 1.6em;
+}
+.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+  width: 1.125rem;
+  height: 1.125rem;
+  min-width: 0;
+  min-height: 0;
+  margin-inline-end: var(--space-2);
+  vertical-align: middle;
+  box-shadow: none;
+  cursor: default;
+}
 /* The chat bubble reuses the same block treatments. */
 .bubble-answer h3,
 .bubble-answer h4,

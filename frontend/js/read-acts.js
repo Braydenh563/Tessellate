@@ -219,7 +219,7 @@
         say();
         run.start();
       });
-      button.classList.add("code-copy");
+      button.classList.add("code-copy", "read-run-go");
       say();
       //: The card head's order: the icon-only ones first, then words (DESIGN.md, code card).
       const bar = block.querySelector(".code-actions");
@@ -324,7 +324,10 @@
     $("doc-content").readOnly = on;
     if (!docCmView || !CM) return;
     lock ||= new CM.state.Compartment();
-    const rule = on ? [CM.state.EditorState.readOnly.of(true), CM.view.EditorView.editable.of(false)] : [];
+    //: `readOnly` stops the keyboard alone: a Live box, the spelling menu and a table's tools write by dispatch, and their
+    //: change was kept and saved on Unarchive. Only the saved text itself, or another document's, may be put in.
+    const saved = (tr) => !isShelved() || tr.newDoc.eq(CM.state.Text.of((currentDoc.content || "").split(/\r\n?|\n/)));
+    const rule = on ? [CM.state.EditorState.readOnly.of(true), CM.view.EditorView.editable.of(false), CM.state.EditorState.changeFilter.of(saved)] : [];
     const here = lock.get(docCmView.state) !== undefined;
     if (on || here) docCmView.dispatch({ effects: here ? lock.reconfigure(rule) : CM.state.StateEffect.appendConfig.of(lock.of(rule)) });
   }

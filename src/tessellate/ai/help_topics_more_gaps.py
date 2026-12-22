@@ -613,7 +613,7 @@ GAPS_TOPICS.append(
         "body": (
             "In Read, a document's boxes can be ticked: press one, or focus it and press Space. That line changes in the document, is saved, "
             "and Ctrl+Z or Undo takes it back. Boxes in nested items, quotes, callouts and table cells work too, and so do a note's, in its "
-            "Read view and opened in the Timeline. "
+            "Read view, on its card once it is opened out, and in the Timeline. "
             "The arrow beside a heading folds its section; a print still has all of it. Double-click a word to edit exactly there. "
             "Run on a JavaScript, TypeScript, SQL or Python code block runs it in a sandbox and prints under the block, for ten seconds at most "
             "(Python needs the Python runner from Settings, Packages). Press a date written like 2026-12-30 to open that day's page or set a "

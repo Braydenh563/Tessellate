@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 7 | 2 | 0 | 9 | 9 |
 | chat | 0 | 11 | 5 | 0 | 51 | 16 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
-| documents | 0 | 18 | 0 | 0 | 2 | 18 |
+| documents | 0 | 27 | 0 | 0 | 2 | 27 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 111 | 1 | 8 | 61 | 112 |
-| all | 0 | 170 | 8 | 10 | 233 | 178 |
+| all | 0 | 179 | 8 | 10 | 233 | 187 |
 
 ## Dispatch
 
@@ -100,9 +100,18 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2688** `documents` open, S: [low] Code Assistant with no model: disable the actions, one notice. From audit a3 code 2026-12-22. Evidence: Explain, Write tests, Refactor do nothing with no model; the notice shows twice
 - [ ] **L-documents-2689** `documents` open, S: [low] Code run: the Line N link on an error row is under 4.5:1 in light. From audit a3 code 2026-12-22. Evidence: Line N link 4.46:1 on the light error tint, library-lazy.css
 - [ ] **L-documents-2690** `documents` open, M: [idea] Code Console sees the file's definitions before a run; Python member completion. From audit a3 code 2026-12-22. Evidence: add(2, 3) before a run: 'add is not defined'; no list for os.pa after import os
-- [ ] **L-documents-3256** `documents` open, M: Read mode: tick boxes, small acts, back to top, continue where you left off (w-readmode-1222). From owner 2026-12-22.
 - [ ] **L-documents-3257** `documents` open, M: Run, test and debug more languages, and say which work without a package (w-runmore-1222). From owner 2026-12-22.
 - [ ] **L-documents-3258** `documents` open, L: OCR workspace redesign; RapidOCR first so nothing is installed by hand; trackpad zoom (w-ocr-1222). From owner 2026-12-22.
+- [ ] **L-documents-3280** `documents` open, M: Read mode: a `<details>` written as HTML is drawn as its own text; only a callout or toggle folds. From w-readmode-1222. Evidence: read-tasks/read-acts work; the renderer never passes raw HTML
+- [ ] **L-documents-3281** `documents` open, S: Read mode: a folded section is open again after a reload (kept in memory only). From w-readmode-1222. Evidence: blind test 2026-12-22, `folded` in read-acts.js
+- [ ] **L-documents-3282** `documents` open, M: Read mode: a code block that draws a page or asks for input has no Run. From w-readmode-1222. Evidence: read-acts.js offers Run for print-only js, ts, sql and python
+- [ ] **L-documents-3283** `documents` open, M: Documents, Edit (Live): a checkbox in a table cell is shown as text, not as a box. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
+- [ ] **L-documents-3284** `documents` open, S: Documents, Edit (Live): a checklist in a quote draws its box over the quote's bar. From w-readmode-1222. Evidence: blind test 2026-12-22, not reproduced by the worker
+- [ ] **L-documents-3285** `documents` open, S: Documents: Archive is in the list's row menu but not in the open document's own menu. From w-readmode-1222. Evidence: documents-surface.js:776 is the only caller; blind test 2026-12-22
+- [ ] **L-documents-3286** `documents` open, S: Read mode: Run on Python without its runner says so but has no button to Settings, Packages. From w-readmode-1222. Evidence: blind test 2026-12-22
+- [ ] **L-documents-3287** `documents` open, M: Read mode: only a date written like 2026-12-30 opens its menu, not "30 December". From w-readmode-1222. Evidence: blind test 2026-12-22, read-acts.js
+- [ ] **L-documents-3288** `documents` open, S: Phone, Read mode: the back to top arrow stands over the end of the lines under it, as in Edit. From w-readmode-1222. Evidence: ux audit and blind test 2026-12-22
+- [ ] **L-documents-3289** `documents` open, S: Notes: a nested checklist item on a note's card is drawn level with its parent. From w-readmode-1222. Evidence: `renderNoteText`, seen at 1440 and 390, 2026-12-22
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.

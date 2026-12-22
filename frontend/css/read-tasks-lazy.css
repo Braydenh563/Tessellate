@@ -23,10 +23,21 @@
   margin-inline: 0.25em;
 }
 
+/* A note card's task line with its box to tick (01-forms-settings.css draws the preview's). */
+.entry-task:has(> .cm-md-task-hit > input:checked) {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
 /* A box that cannot be ticked here (the document is read-only, or its line could not be found) does not look live. */
 #doc-preview .md-task > input:disabled,
 #doc-preview input.md-task-inline:disabled {
   opacity: 0.55;
+}
+
+#doc-panes .cm-content[contenteditable="false"] .cm-md-task {
+  opacity: 0.55;
+  cursor: default;
 }
 
 /* Under a finger the checklist's lines stand further apart, and each strip fills its line. */
@@ -201,6 +212,13 @@ body:not(.printing-doc) #doc-panes.reading > #doc-preview > .read-away {
   color: var(--accent-text);
 }
 
+/* With Run in it a phone's code bar has no room for the language's name as well: the words stay, their icons go. */
+@media (max-width: 599.98px) {
+  .code-actions:has(> .read-run-go) > .code-copy:not(.icon-only) > i {
+    display: none;
+  }
+}
+
 .read-run {
   max-height: min(16rem, 50vh);
   overflow: auto;
@@ -272,7 +290,7 @@ body:not(.printing-doc) #doc-panes.reading > #doc-preview > .read-away {
 }
 
 /* A phone's width has no room for a heading on one line: it takes two. */
-@media (max-width: 600px) {
+@media (max-width: 599.98px) {
   .read-place > button:not(.icon-only) {
     height: auto;
     white-space: normal;
