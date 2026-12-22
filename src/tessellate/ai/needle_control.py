@@ -79,6 +79,8 @@ def _reminder(args: dict, text: str, now: datetime, mood: compose.Mood) -> Verdi
     #: A sentence that was only a time keeps itself as its text: no subject.
     if read and read["text"].lower().strip(" .") == request.lower().strip(" ."):
         read = {**read, "text": ""}
+    if read and read.get("ask"):
+        return Verdict(say=read["ask"])
     call: dict = {}
     if said:
         if when_words.resolve(said, now) is None:

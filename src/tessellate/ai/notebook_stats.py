@@ -1494,7 +1494,7 @@ _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
     (lambda t: _asks(t, r"\bmost linked|linked (?:to )?the most|best connected|most connect"), _most_linked),
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
-    (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
+    (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day") and not re.search(r"\breminders?\b", t), _busiest),  # "what time is my rent reminder" is that reminder's
     (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
     #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
     #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).

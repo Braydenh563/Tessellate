@@ -23,6 +23,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "do I have any notes on tax" says when no note holds the word and the ones listed are only near in meaning.
 - Composer: "did I book the dentist follow-up" over an unticked task says Not yet, and "notes without links" no longer says no note mentions links.
 - Composer: £12 a month is not called cheaper than a price with no span or a different one.
+- Reminders: New reminder, Edit and Snooze work again; a merge had left their script naming a function that had moved, so it stopped as it loaded. A test now checks that every name a script hands out exists.
+- Chat: "do I have a reminder about the rent" says when it is due, or that there is none; "any reminders about the rent" still lists them.
+- Reminders: a repeat on several days ("every monday and thursday", "every weekday", "mon wed fri", "every day except friday") is kept whole in Quick add, Chat and the reminder tool; it was saved on one day or as once.
+- Reminders: "the 15th of every month", "every 1st of the month" and "the last day of every month" repeat on that day; they were due today with a stray "of" in the title.
+- Reminders: "at 7 tonight", "a week on friday", "three days before christmas", "wake me at 6" and the other everyday wordings of the 22 December audits are read on the day and hour they say (`ai/recognise_days.py`, `ai/recognise_repeats.py`).
+- Reminders: words that name two days or two times, a repeat no reminder can keep ("every 2 hours") and "every second tuesday" are asked about before anything is saved, in Quick add, the form, the calendar's Add, a project's task line and Chat.
+- Reminders: "tomorrow at 05:30" is half past five in the morning, in a note's date chip too; an early hour written with its zero was read as the afternoon ("at 5:30" still is).
+- Reminders: a day no calendar has ("31 February", "31/04", "29 February" in 2027) is asked about; with a clock beside it, it was saved for today.
+- Quick add: a question belongs to the words in the box; it kept the date of the phrase before.
+- Quick add: a repeat with no time asks its time and takes "5pm" as the answer; the reminders form asks too, where "dentist tomorrow" was saved for its prefilled time today.
+- Tasks: a repeat said in a project's task line ("every monday and thursday at 6pm") is kept on its reminder; it was dropped.
+- Chat: two reminders in one sentence, each with its own time, make two; one was dropped.
+- Chat: an existing reminder answers to its name ("when is my dentist reminder", "push the rent reminder back a day", "change the rent reminder to 10am" keeps its day), and its time is said on your own clock, not UTC.
+- Search and Chat: "last october", "next march" and "since last december" are month windows; they were read as no dates at all.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
