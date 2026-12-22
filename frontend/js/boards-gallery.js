@@ -376,7 +376,7 @@ function drawLibraryBoardsGallery(listed) {
                 method: "POST",
               });
               renderLibraryBoardsGallery();
-              pushUndo(`Copied "${board.title}"`, () => wbBinBoard(copy.id, false), () => wbBinBoard(copy.id, true));
+              pushUndo(`Copied "${board.title}"`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
               toast(`Copied to “${copy.title}”`);
             } catch (e) {
               toast(e.message, true);

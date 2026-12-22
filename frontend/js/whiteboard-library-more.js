@@ -39,6 +39,8 @@
     };
     delete next.label_area;
     delete next.shapeKind;
+    delete next.shapeName; // the old shape's name; the new one's comes with its data, when it has one
+    if (data.shapeName) next.shapeName = data.shapeName;
     if (data.shapeKind) next.shapeKind = data.shapeKind;
     if (data.label_area) next.label_area = data.label_area;
     return next;

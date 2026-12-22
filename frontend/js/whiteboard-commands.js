@@ -61,6 +61,9 @@
   }
 
   const wbCommandNeeds = {
+    //: The board's own two buttons (`wbUpdateUndoRedoButtons`), so the Edit menu and the dock never disagree.
+    undoable: () => !document.getElementById("wb-undo")?.disabled,
+    redoable: () => !document.getElementById("wb-redo")?.disabled,
     link: () => wbCommandTextTarget()?.kind === "link",
     //: One more or one less level changes something (INBOX 1774).
     moreLevel: () => wbIsMap() && wbMapBuild.ring(wbMapIndex(), wbMapHidden(wbMapIndex()), 1).ids.length > 0,
@@ -156,8 +159,8 @@
   //: "board", "map" or "both"; `needs` names a `wbCommandNeeds` test.
   const WB_COMMANDS = [
     // Edit
-    { id: "undo", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", get keys() { return shortcuts.undo.keys; }, surface: "both", run: () => wbUndo() },
-    { id: "redo", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", get keys() { return shortcuts.redo.keys; }, surface: "both", run: () => wbRedo() },
+    { id: "undo", needs: "undoable", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", get keys() { return shortcuts.undo.keys; }, surface: "both", run: () => wbUndo() },
+    { id: "redo", needs: "redoable", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", get keys() { return shortcuts.redo.keys; }, surface: "both", run: () => wbRedo() },
     { id: "select-all", group: "Edit", icon: "ph:selection-all", label: "Select all", keys: "Ctrl+A", surface: "both", run: () => wbSelectAllItems() },
     { id: "select-shapes", group: "Edit", icon: "ph:selection-all", label: "Select all shapes", keys: "Ctrl+Shift+I", surface: "board", run: () => wbSelectAllOfKind("shapes") },
     { id: "select-connectors", group: "Edit", icon: "ph:selection-all", label: "Select all connectors", keys: "", surface: "board", run: () => wbSelectAllOfKind("connectors") },
@@ -230,8 +233,8 @@
     //: draw.io's Alt+Shift+T: the Data tab opens on the Tooltip field (shapes, lines and connectors have one).
     { id: "edit-tooltip", group: "Item", icon: "ph:chat-centered-text", label: "Edit the tooltip", keys: "Alt+Shift+T", surface: "board", needs: "one", run: () => wbFmtState.dataKeys.tooltip() },
     { id: "filter-tag", group: "View", icon: "ph:funnel", label: "Show only one tag", keys: "", surface: "board", run: () => wbFmtState.structure.openFilter() },
-    { id: "find-in-frame", group: "Edit", icon: "ph:frame-corners", label: "Find in this frame", keys: "", surface: "board", needs: "inFrame", run: () => { wbOpenBoardSearch(); wbFmtState.structure.setScope(true); } },
-    { id: "export-frame", group: "Item", icon: "ph:frame-corners", label: "Export this frame", bar: "ph:export Export", keys: "", surface: "board", needs: "frame",
+    { id: "find-in-frame", group: "Edit", icon: "ph:hash", label: "Find in this frame", keys: "", surface: "board", needs: "inFrame", run: () => { wbOpenBoardSearch(); wbFmtState.structure.setScope(true); } },
+    { id: "export-frame", group: "Item", icon: "ph:hash", label: "Export this frame", bar: "ph:export Export", keys: "", surface: "board", needs: "frame",
       run: () => wbExportFrame(wbFindItem("object", wbSelectedItem.id)) },
     // The library (decision 25, whiteboard-library.js)
     { id: "open-library", group: "Library", icon: "ph:shapes", label: "Open the library", menu: "Shapes, icons and frames…", keys: "", surface: "both", run: () => wbOpenSidebar("library") },
@@ -245,7 +248,7 @@
     { id: "fold-level-3", group: "View", icon: "ph:list-dashes", label: "Show three levels", keys: "Alt+3", surface: "map", run: () => wbMapFoldToLevel(3) },
     { id: "fold-level-more", group: "View", icon: "ph:plus-circle", label: "Show one more level", keys: "Alt+=", surface: "map", needs: "moreLevel", run: () => wbMapFoldToLevel({ by: 1 }) },
     { id: "fold-level-less", group: "View", icon: "ph:minus-circle", label: "Show one less level", keys: "Alt+-", surface: "map", needs: "lessLevel", run: () => wbMapFoldToLevel({ by: -1 }) },
-    { id: "present-build", group: "View", icon: "ph:steps", label: "Build up branch by branch", keys: "", surface: "map", run: () => wbMapBuild.start() },
+    { id: "present-build", group: "View", icon: "ph:steps", label: "Build up branch by branch", keys: "", surface: "map", run: wbClickId("wb-map-build") },
     { id: "insert-parent", group: "Item", icon: "ph:arrow-elbow-left-up", label: "Insert a parent topic", keys: "Ctrl+Enter", surface: "map", needs: "topic", run: () => wbMapInsertParent(wbSelectedMapNode()?.id) },
     { id: "move-under", group: "Item", icon: "ph:arrow-bend-right-down", label: "Move under…", keys: "M", surface: "map", needs: "topic", run: () => wbMapMoveUnder(wbSelectedMapNode()?.id) },
     { id: "sort-az", group: "Item", icon: "ph:sort-ascending", label: "Sort branches A to Z", keys: "", surface: "map", needs: "topic", run: () => wbMapSortChildren(wbSelectedMapNode()?.id, 1) },
@@ -273,8 +276,8 @@
     { id: "distribute-v", group: "Arrange", icon: "ph:rows", label: "Distribute evenly, top to bottom", menu: "Evenly, top to bottom", keys: "", surface: "board", needs: "three", run: () => wbDistributeSelection("vertical") },
     { id: "same-width", group: "Arrange", icon: "ph:arrows-out-line-horizontal", label: "Same width as the widest", menu: "Same width", keys: "", surface: "board", needs: "two", run: () => wbSameSizeSelection("width") },
     { id: "same-height", group: "Arrange", icon: "ph:arrows-out-line-vertical", label: "Same height as the tallest", menu: "Same height", keys: "", surface: "board", needs: "two", run: () => wbSameSizeSelection("height") },
-    { id: "tidy-down", group: "Arrange", icon: "ph:tree-structure", label: "Tidy as a tree, top to bottom", menu: "Top to bottom", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("down") },
-    { id: "tidy-right", group: "Arrange", icon: "ph:tree-view", label: "Tidy as a tree, left to right", menu: "Left to right", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("right") },
+    { id: "tidy-down", group: "Arrange", icon: "ph:tree-structure", label: "Tidy as a tree, top to bottom", menu: "Tidy tree, top to bottom", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("down") },
+    { id: "tidy-right", group: "Arrange", icon: "ph:tree-view", label: "Tidy as a tree, left to right", menu: "Tidy tree, left to right", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("right") },
     { id: "layout-flow-h", group: "Arrange", icon: "ph:arrow-right", label: "Lay out as a flow, left to right", menu: "Flow, left to right", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("flow-h") },
     { id: "layout-flow-v", group: "Arrange", icon: "ph:arrow-down", label: "Lay out as a flow, top to bottom", menu: "Flow, top to bottom", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("flow-v") },
     { id: "layout-radial", group: "Arrange", icon: "ph:target", label: "Lay out as a radial tree", menu: "Radial tree", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("radial") },
@@ -282,11 +285,11 @@
     { id: "layout-organic", group: "Arrange", icon: "ph:share-network", label: "Lay out as an organic network", menu: "Organic", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("organic") },
     { id: "layout-circle", group: "Arrange", icon: "ph:circle-dashed", label: "Lay out in a circle", menu: "Circle", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("circle") },
     { id: "layout-rack", group: "Arrange", icon: "ph:rows", label: "Stack the selection as a rack", menu: "Rack", keys: "", surface: "board", needs: "rack", run: () => wbFmtState.layoutMore.apply("rack") },
-    { id: "flip-layout-h", group: "Arrange", icon: "ph:arrows-left-right", label: "Flip the layout left to right", menu: "Layout, left to right", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("h") },
-    { id: "flip-layout-v", group: "Arrange", icon: "ph:arrows-down-up", label: "Flip the layout top to bottom", menu: "Layout, top to bottom", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("v") },
+    { id: "flip-layout-h", group: "Arrange", icon: "ph:arrows-left-right", label: "Flip the layout left to right", menu: "Flip the layout, left to right", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("h") },
+    { id: "flip-layout-v", group: "Arrange", icon: "ph:arrows-down-up", label: "Flip the layout top to bottom", menu: "Flip the layout, top to bottom", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("v") },
     { id: "parallel-edges", group: "Arrange", icon: "ph:equals", label: "Space parallel connectors", menu: "Space parallel connectors", keys: "", surface: "board", needs: "parallel", run: () => wbFmtState.arrangeMore.spread() },
-    { id: "join-chain", group: "Arrange", icon: "ph:arrow-elbow-down-right", label: "Connect the selected in a line, one to the next", menu: "In a line", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("chain") },
-    { id: "join-fan", group: "Arrange", icon: "ph:share-network", label: "Connect the selected to the first one picked", menu: "All to the first picked", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("fan") },
+    { id: "join-chain", group: "Arrange", icon: "ph:arrow-elbow-down-right", label: "Connect the selected in a line, one to the next", menu: "Join in a line", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("chain") },
+    { id: "join-fan", group: "Arrange", icon: "ph:share-network", label: "Connect the selected to the first one picked", menu: "Join all to the first picked", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("fan") },
     { id: "measure", group: "Arrange", icon: "ph:ruler", label: "Measure: a dimension line with its length", menu: "Measure with a dimension line", keys: "", surface: "board", needs: "measurable", run: () => wbMeasureSelection() },
     { id: "loop", group: "Arrange", icon: "ph:arrow-u-up-left", label: "Add a loop: a connector from the shape back to itself", menu: "Loop on the shape", keys: "", surface: "board", needs: "clone", run: () => wbFmtState.drawMore.addLoop() },
     { id: "edit-ports", group: "Arrange", icon: "ph:crosshair-simple", label: "Edit connection points: press the outline to add one, a point to take it out", menu: "Edit connection points", keys: "Alt+Shift+Q", surface: "board", needs: "swappable", run: () => wbFmtState.drawMore.editPorts() },
@@ -297,8 +300,8 @@
     { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", menu: "Shrink text to fit", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
     { id: "vote", group: "Edit", icon: "ph:circle", label: "Add a vote dot to the selected items", menu: "Add a vote dot", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(1) },
     { id: "unvote", group: "Edit", icon: "ph:circle-dashed", label: "Take a vote dot off the selected items", menu: "Take a vote dot off", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(-1) },
-    { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match all copies", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
-    { id: "sticker-swap", group: "Edit", icon: "ph:swap", label: "Swap this icon or emoji for another everywhere it is placed", menu: "Swap everywhere", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerSwap() },
+    { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match every copy of this icon", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
+    { id: "sticker-swap", group: "Edit", icon: "ph:swap", label: "Swap this icon or emoji for another everywhere it is placed", menu: "Swap this icon everywhere", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerSwap() },
     { id: "affinity-sort", group: "Edit", icon: "ph:squares-four", label: "Group the selected stickies into frames by theme", menu: "Group by theme…", keys: "", surface: "board", needs: "stickies", run: () => wbMapLazy.affinitySort() },
     { id: "ai-summarise-frame", group: "Edit", icon: "ph:sparkle", label: "Summarise the frame: the words inside it, drafted as a question in the chat", menu: "Summarise this frame", keys: "", surface: "board", needs: "aiFrame", run: () => wbMapLazy.aiSummariseFrame() },
     { id: "ai-stickies-to-map", group: "Edit", icon: "ph:tree-structure", label: "Make a mind map from the selected stickies, grouped by theme", menu: "Stickies to a mind map", keys: "", surface: "board", needs: "stickies", run: () => wbMapLazy.aiStickiesToMap() },
@@ -307,6 +310,7 @@
     { id: "clear-stamps", group: "Edit", icon: "ph:eraser", label: "Clear every reaction stamp on this board", menu: "Clear all stamps", keys: "", surface: "board", run: () => wbMapLazy.clearStamps() },
     { id: "clear-votes", group: "Edit", icon: "ph:eraser", label: "Clear every vote dot on this board", menu: "Clear all vote dots", keys: "", surface: "board", run: () => wbClearVotes() },
     { id: "timer", group: "Edit", icon: "ph:timer", label: "Start a workshop timer…", menu: "Workshop timer…", keys: "", surface: "board", run: () => wbOpenTimerMenu() },
+    { id: "select-more", group: "Edit", icon: "ph:selection-plus", label: "Select more: each item you press joins the selection", menu: "Select more", keys: "", surface: "both", needs: "selection", run: () => wbAddGate.pickMore() },
     { id: "item-link", group: "Edit", icon: "ph:link-simple", label: "Link to a note or a web page…", menu: "Link…", keys: "Alt+Shift+L", surface: "board", needs: "linkable", run: () => wbEditItemLink() },
     { id: "sticky-remind", group: "Edit", icon: "ph:alarm", label: "Remind me about the selected stickies", menu: "Remind me…", keys: "", surface: "board", needs: "sticky", run: () => wbRemindStickies() },
     { id: "sticky-note", group: "Edit", icon: "ph:note", label: "Make a note from the selected stickies", menu: "Make a note", keys: "", surface: "board", needs: "sticky", run: () => wbNoteFromStickies() },
@@ -327,7 +331,7 @@
     // Insert
     { id: "insert-sticky", group: "Insert", icon: "ph:note", label: "Sticky note", keys: "N", surface: "board", run: wbTool("sticky") },
     { id: "insert-text", group: "Insert", icon: "ph:text-t", label: "Text box", keys: "T", surface: "board", run: wbTool("text") },
-    { id: "insert-frame", group: "Insert", icon: "ph:frame-corners", label: "Frame", keys: "F", surface: "board", run: wbTool("frame") },
+    { id: "insert-frame", group: "Insert", icon: "ph:hash", label: "Frame", keys: "F", surface: "board", run: wbTool("frame") },
     //: canvasdepth2: draw.io's table, rows and columns of text cells.
     { id: "insert-table", group: "Insert", icon: "ph:table", label: "Table", keys: "", surface: "board", run: () => wbInsertTable() },
     //: draw.io's Insert, Polygon: click the corners, double-click or Enter closes, Escape cancels (whiteboard-shapes-js.js).
@@ -359,36 +363,45 @@
     //: The more shapes (2026-10-11), from their own table, so a shape added
     //: there is in the palette and the phone's sheet with no second list.
     ...Object.entries(WB_MORE_SHAPES).map(([tool, shape]) => ({ id: `tool-${tool}`, group: "Tools", icon: shape.icon, label: shape.label, keys: "", surface: "board", run: wbTool(tool) })),
-    { id: "tool-connector", group: "Tools", icon: "ph:line-segment", label: "Connector", keys: "C", surface: "both", run: wbTool("link-straight") },
+    { id: "tool-connector", group: "Tools", icon: "ph:line-segment", label: "Straight connector", keys: "C", surface: "both", run: wbTool("link-straight") },
     { id: "tool-connector-curved", group: "Tools", icon: "ph:bezier-curve", label: "Curved connector", keys: "Shift+C", surface: "both", run: wbTool("link-curved") },
     { id: "tool-delete", group: "Tools", icon: "ph:trash", label: "Delete tool", keys: "X", surface: "board", run: wbTool("delete") },
     // View
     { id: "import-diagram", group: "Insert", icon: "ph:flow-arrow", label: "Import a Mermaid diagram, a draw.io file or a board SVG", menu: "Mermaid, draw.io or board SVG…", keys: "", surface: "board", run: () => wbOpenImportDialog() },
-    { id: "format-panel", group: "View", icon: "ph:sliders-horizontal", label: "Format panel (top bar button)", menu: "Format panel", keys: "Ctrl+Shift+P", surface: "board", run: () => wbFormatToggle() },
+    { id: "format-panel", group: "View", icon: "ph:sliders-horizontal", label: "Format panel (top bar button)", menu: "Format panel", keys: "Ctrl+Shift+P", surface: "both", run: () => wbFormatToggle() },
     { id: "zoom-in", group: "View", icon: "ph:magnifying-glass-plus", label: "Zoom in", keys: "Ctrl+=", surface: "both", run: wbClickId("wb-zoom-in") },
     { id: "zoom-out", group: "View", icon: "ph:magnifying-glass-minus", label: "Zoom out", keys: "Ctrl+-", surface: "both", run: wbClickId("wb-zoom-out") },
-    { id: "zoom-100", group: "View", icon: "ph:magnifying-glass", label: "Zoom to 100%", keys: "Ctrl+1", surface: "both", run: wbClickId("wb-zoom-actual") },
+    { id: "zoom-100", group: "View", icon: "ph:magnifying-glass", label: "Zoom to 100%", keys: "Ctrl+1", surface: "both", run: () => wbZoomTo100() },
     { id: "zoom-fit", group: "View", icon: "ph:frame-corners", label: "Fit everything", keys: "Ctrl+0", surface: "both", run: () => wbZoomToFit() },
     { id: "view-home", group: "View", icon: "ph:house", label: "Back to the top left of the board", keys: "Home", surface: "board", run: () => wbFmtState.keys.home() },
     { id: "view-reset", group: "View", icon: "ph:arrows-in", label: "Reset the view to 100%", keys: "Shift+Home", surface: "board", run: () => wbFmtState.keys.reset() },
     { id: "zoom-selection", group: "View", icon: "ph:selection", label: "Zoom to the selection", keys: "Shift+2", surface: "both", needs: "selection", run: () => wbZoomToSelection() },
     { id: "overview", group: "View", icon: "ph:map-trifold", label: "Board overview", keys: "Shift+N", surface: "both", run: () => wbToggleNavigator() },
-    //: The View menu's background, grid and colour rows (row 9), each pressing
-    //: or setting the menu's own control, so the two cannot disagree.
+    //: The board settings' background and grid rows (row 9), each pressing
+    //: or setting the panel's own control, so the two cannot disagree.
     { id: "bg-reset", group: "View", icon: "ph:arrow-counter-clockwise", label: "Reset the background colour to the theme default", menu: "Reset the background colour", keys: "", surface: "both", run: wbClickId("wb-bg-color-reset") },
     { id: "bg-image", group: "View", icon: "ph:image", label: "Set a background image", keys: "", surface: "both", run: wbClickId("wb-bg-image") },
     ...[["none", "None"], ["lines", "Lines"], ["dots", "Dots"], ["iso", "Isometric"]].map(([value, name]) => (
       { id: `grid-${value}`, group: "View", icon: "ph:grid-four", label: `Grid: ${name.toLowerCase()}`, keys: "", surface: "both", run: () => wbSetSelectValue("wb-grid-select", value) })),
     ...[["branch", "branch"], ["category", "category"], ["age", "age"], ["notes", "behind a note"]].map(([value, name]) => (
       { id: `colour-by-${value}`, group: "View", icon: "ph:palette", label: `Colour by ${name}`, keys: "", surface: "map", run: () => wbSetSelectValue("wb-map-perspective", value) })),
-    { id: "dock-side", group: "View", icon: "ph:sidebar-simple", label: "Dock the tools as a sidebar or at the bottom", keys: "", surface: "both", run: wbClickId("wb-dock-toggle") },
+    //: What the View menu's switches do, by name, each pressing the switch itself.
+    { id: "view-grid", group: "View", icon: "ph:grid-four", label: "Show or hide the grid", menu: "Grid", keys: "Ctrl+'", surface: "both", run: () => wbFmtState.look.grid() },
+    { id: "view-rulers", group: "View", icon: "ph:ruler", label: "Show or hide the rulers", menu: "Rulers", keys: "", surface: "both", run: wbClickId("wb-view-rulers") },
+    { id: "view-status", group: "View", icon: "ph:info", label: "Show or hide the status line (status bar)", menu: "Status line", keys: "", surface: "both", run: wbClickId("wb-view-status") },
+    { id: "view-selection-bar", group: "View", icon: "ph:selection-plus", label: "Show or hide the toolbar on the selection (context bar)", menu: "Toolbar on the selection", keys: "", surface: "both", run: wbClickId("wb-panel-props") },
+    { id: "only-board", group: "View", icon: "ph:frame-corners", label: "Only the board: hide every bar and panel, or bring them back", menu: "Only the board", keys: "Ctrl+\\", surface: "both", run: () => wbFmtState.look.only() },
+    { id: "board-settings", group: "View", icon: "ph:sliders-horizontal", label: "This board's settings: background, grid, style and page", menu: "Background, grid and page…", keys: "", surface: "both", run: () => wbFmtState.look.settings() },
+    { id: "outline", group: "View", icon: "ph:list-dashes", label: "Show or hide the map as an outline", menu: "Outline", keys: "", surface: "map", run: () => wbOutlineToggle() },
+    { id: "dock-side", group: "View", icon: "ph:sidebar-simple", label: "Stand the tools at the side, or along the bottom (dock)", menu: "Tools at the side", keys: "", surface: "both", run: wbClickId("wb-dock-toggle") },
     //: draw.io's Alt+Shift+A and O: the View menu's two switches, so the key and the menu row are one setting.
-    { id: "view-grips", group: "View", icon: "ph:arrows-out-cardinal", label: "Show or hide the connection arrows", keys: "Alt+Shift+A", surface: "board", run: wbClickId("wb-view-grips") },
-    { id: "view-ports", group: "View", icon: "ph:crosshair-simple", label: "Show or hide the connection points", keys: "Alt+Shift+O", surface: "board", run: wbClickId("wb-view-ports") },
+    { id: "view-grips", group: "View", icon: "ph:arrows-out-cardinal", label: "Show or hide the copy arrows round a shape (connection arrows)", menu: "Copy arrows", keys: "Alt+Shift+A", surface: "board", run: wbClickId("wb-view-grips") },
+    { id: "view-ports", group: "View", icon: "ph:crosshair-simple", label: "Show or hide the joining dots on shapes (connection points)", menu: "Joining dots", keys: "Alt+Shift+O", surface: "board", run: wbClickId("wb-view-ports") },
     { id: "sidebar", group: "View", icon: "ph:sidebar-simple", label: "Show or hide the sidebar", keys: "", surface: "both", run: wbClickId("wb-add-note") },
+    { id: "study-map", group: "View", icon: "ph:student", label: "Study the map", keys: "", surface: "map", run: wbClickId("wb-map-study") },
     { id: "fullscreen", group: "View", icon: "ph:arrows-out", label: "Full screen", keys: "", surface: "both", run: () => toggleWhiteboardFullscreen() },
     { id: "present", group: "View", icon: "ph:presentation", label: "Present frames", keys: "", surface: "board", run: () => wbStartPresenting() },
-    { id: "present-start", group: "View", icon: "ph:presentation", label: "Present from the start", keys: "", surface: "board", run: () => wbStartPresenting({ from: "start" }) },
+    { id: "present-start", group: "View", icon: "ph:skip-back", label: "Present from the start", keys: "", surface: "board", run: () => wbStartPresenting({ from: "start" }) },
     { id: "present-map", group: "View", icon: "ph:presentation", label: "Present branches", keys: "", surface: "map", run: () => wbStartPresenting() },
     // The board
     //: The top bar's first two controls, by name (MINDMAP_PLAN 15 row 9: every
@@ -407,7 +420,8 @@
     { id: "export", group: "Board", icon: "ph:download-simple", label: "Export this board", menu: "Export…", keys: "", surface: "both", run: wbClickId("wb-export") },
     { id: "copy-image", group: "Board", icon: "ph:copy", label: "Copy as an image", keys: "Ctrl+Alt+X", surface: "both", run: () => wbCopyAsImage() },
     { id: "copy-svg", group: "Board", icon: "ph:code", label: "Copy as SVG", keys: "Ctrl+Alt+Shift+X", surface: "both", run: () => wbCopyAsSvg() },
-    { id: "rename", group: "Board", icon: "ph:pencil-simple", label: "Rename this board", keys: "", surface: "both", run: wbClickId("wb-rename-board") },
+    { id: "rename", group: "Board", icon: "ph:pencil-simple", label: "Rename this board", menu: "Rename", keys: "", surface: "both", run: wbClickId("wb-rename-board") },
+    { id: "duplicate-board", group: "Board", icon: "ph:copy", label: "Duplicate this board", menu: "Duplicate", keys: "", surface: "both", run: () => wbFmtState.look.duplicate() },
     { id: "suggest-name", group: "Board", icon: "ph:sparkle", label: "Suggest a name for this board from what is on it", menu: "Suggest a name", keys: "", surface: "both", run: wbClickId("wb-suggest-board-name") },
     { id: "board-to-doc", group: "Board", icon: "ph:file-text", label: "Write this board as a document: a heading for each frame", menu: "Write as a document", keys: "", surface: "board", run: wbClickId("wb-board-to-doc") },
     { id: "new-board", group: "Board", icon: "ph:plus", label: "New board", keys: "", surface: "both", run: wbClickId("wb-new-board") },
@@ -466,6 +480,8 @@
     if (!command) return false;
     if (!wbCommandApplies(command)) {
       const why = {
+        undoable: "Nothing to undo.",
+        redoable: "Nothing to redo.",
         selection: "Select something first.",
         groupToEnter: "Select a grouped item first.",
         inGroupMode: "No group is open.",
@@ -729,19 +745,23 @@
   //: what the bar carries, greyed while they do not apply (pressed anyway, a
   //: row says why, `wbRunCommand`). A hairline between two groups shows only
   //: when both sides keep a row.
-  function wbSyncMoreMenu(menu) {
+  function wbSyncMoreMenu(menu, searching = false) {
     const map = wbIsMap();
-    wbSyncMoreMapRows(menu, map);
+    wbSyncMoreMapRows(menu, map, searching);
     for (const row of menu.querySelectorAll("[data-wb-cmd]")) {
       const command = WB_COMMAND_BY_ID.get(row.dataset.wbCmd);
       const surface = command.surface === "both" || command.surface === (map ? "map" : "board");
-      row.hidden = !surface || wbPhoneCarries(command);
       const applies = wbCommandApplies(command);
+      //: What cannot be done now is left out until it is typed for: 67 of the sheet's 110 rows on a plain board were
+      //: greyed ones, and it opened on four of them. Searched for, it shows greyed and a press says what it needs.
+      row.hidden = !surface || wbPhoneCarries(command) || (!applies && !searching);
       row.classList.toggle("menu-item-unavailable", !applies);
       row.setAttribute("aria-disabled", applies ? "false" : "true");
     }
     //: A group shows while one of its rows does (and the filter keeps it); a hidden member leaves the group's arrow keys.
     for (const group of menu.querySelectorAll(":scope > .menu-group")) {
+      //: The open map's own groups (`wbSyncMoreMapRows`) hold only what applies now.
+      if (group.classList.contains("wb-more-map")) continue;
       const rows = [...group.querySelectorAll("[data-wb-cmd]")];
       group.hidden = !rows.some((row) => !row.hidden) || group.classList.contains("list-filter-miss");
       for (const row of rows) row.setAttribute("role", row.hidden ? "none" : "menuitem");
@@ -768,7 +788,8 @@
   //: commands had a way in). The palette's rows (`mapPaletteCommands`), read
   //: as the sheet opens so the topic's rows follow the selection, minus any
   //: the table's own rows already name; not a second menu.
-  function wbSyncMoreMapRows(menu, map) {
+  const WB_MORE_MAP_ICONS = { "This topic": "ph:circle", "Export the map": "ph:download-simple" };
+  function wbSyncMoreMapRows(menu, map, searching) {
     for (const old of menu.querySelectorAll(".wb-more-map")) old.remove();
     if (!map || typeof mapPaletteCommands !== "function") return;
     const words = (label) => label.replace(/^ph:[\w-]+\s+/, "").replace(/…$/, "").trim().toLowerCase();
@@ -777,16 +798,19 @@
       const command = WB_COMMAND_BY_ID.get(row.dataset.wbCmd);
       if (command && command.surface !== "board") named.add(words(command.label));
     }
-    let group = null;
+    //: One folder a group, by name: the palette returns to "This map" after its layouts, which made two of it.
+    const folders = new Map();
+    const folder = (group) => {
+      if (!folders.has(group)) {
+        const made = buildMenuGroupButton(`${WB_MORE_MAP_ICONS[group] || "ph:tree-structure"} ${group}`, []);
+        made.classList.add("wb-more-map");
+        menu.append(made);
+        folders.set(group, made.querySelector(".submenu"));
+      }
+      return folders.get(group);
+    };
     for (const command of mapPaletteCommands()) {
       if (named.has(words(command.label))) continue;
-      if (command.group !== group) {
-        const rule = document.createElement("div");
-        rule.className = "menu-sep wb-more-map";
-        rule.setAttribute("role", "separator");
-        menu.append(rule);
-        group = command.group;
-      }
       const row = document.createElement("button");
       row.type = "button";
       row.className = "menu-item wb-more-map";
@@ -798,38 +822,78 @@
         closeActionMenus();
         command.run();
       });
-      menu.append(row);
+      (searching ? menu : folder(command.group)).append(row);
     }
   }
 
-  function wbInitMoreMenu() {
-    //: **The Arrange rows in the sheet are the desktop's submenus** (L-whiteboard-30): 24 flat rows
-    //: were a long scroll under a thumb. Same labels as the Arrange menu's `data-wb-submenu`
-    //: sections (`tests/test_wb_more_arrange_groups.py` holds the two together); a command in
-    //: none of them (the shape edits) stays a plain row.
-    const WB_MORE_ARRANGE_GROUPS = [
-      { label: "ph:stack Order", ids: ["order-forward", "order-backward", "order-front", "order-back"] },
-      { label: "ph:align-left Align", ids: ["align-left", "align-hcenter", "align-right", "align-top", "align-vcenter", "align-bottom", "key-object"] },
-      { label: "ph:columns Distribute, size and flip", ids: ["distribute-h", "distribute-v", "same-width", "same-height", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "turn-90"] },
-      { label: "ph:graph Layout", ids: ["layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
-      { label: "ph:tree-structure Tidy and connect", ids: ["tidy-down", "tidy-right", "join-chain", "join-fan", "measure", "parallel-edges", "loop"] },
-      { label: "ph:link Group and lock", ids: ["group", "ungroup", "remove-from-group", "lock", "unlock-all"] },
-    ];
+  //: **The Arrange rows in the sheet are the desktop's submenus** (L-whiteboard-30): 24 flat rows
+  //: were a long scroll under a thumb. Same labels as the Arrange menu's `data-wb-submenu`
+  //: sections (`tests/test_wb_more_arrange_groups.py` holds the two together); a command in
+  //: none of them (the shape edits) stays a plain row.
+  const WB_MORE_ARRANGE_GROUPS = [
+    { label: "ph:stack Order", ids: ["order-forward", "order-backward", "order-front", "order-back"] },
+    { label: "ph:align-left Align", ids: ["align-left", "align-hcenter", "align-right", "align-top", "align-vcenter", "align-bottom", "key-object"] },
+    { label: "ph:columns Space and match size", ids: ["distribute-h", "distribute-v", "same-width", "same-height"] },
+    { label: "ph:flip-horizontal Turn and flip", ids: ["turn-90", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v"] },
+    { label: "ph:graph Lay out", ids: ["tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
+    { label: "ph:share-network Connect and measure", ids: ["join-chain", "join-fan", "loop", "parallel-edges", "measure"] },
+  ];
 
-    //: Moves each group's rows (they keep their `data-wb-cmd`, so the sync above still reaches
-    //: them) into one `buildMenuGroupButton` row at the first member's place: a flyout on a wide
-    //: screen, a nested level with a back row in the phone's sheet.
-    function foldArrange(menu) {
-      if (typeof buildMenuGroupButton !== "function") return;
-      for (const { label, ids } of WB_MORE_ARRANGE_GROUPS) {
-        const rows = ids.map((id) => menu.querySelector(`:scope > [data-wb-cmd="${id}"]`)).filter(Boolean);
-        if (!rows.length) continue;
-        const marker = document.createComment("");
-        menu.insertBefore(marker, rows[0]);
-        const group = buildMenuGroupButton(label, rows);
-        group.dataset.wbMoreGroup = label;
-        marker.replaceWith(group);
-      }
+  //: **The sheet opens on what a phone is reached for, then one row per kind of thing** (the design pass of
+  //: 2026-12-22: 110 flat rows, 6,270px at 390, opening on four that could not be pressed). A command goes to the
+  //: first section that names it, else to the one that takes its `group`; `null` is a hairline.
+  const WB_MORE_LEAD = ["present", "present-start", "present-map", "present-build", "study-map", "format-panel"];
+  const WB_MORE_SECTIONS = [
+    null,
+    { label: "ph:paint-brush Style and text", ids: ["clear-labels", "edit-style", "set-default-style", "clear-default-style", "reset-style", "clear-format", "font-bigger", "font-smaller", "text-fit", "auto-size", "copy-size", "paste-size", "swap-size"] },
+    { label: "ph:cursor-click This item", groups: ["Item", "Edit"] },
+    { label: "ph:polygon Shape and points", ids: ["change-shape", "replace-library", "edit-points", "edit-ports", "reset-ports"] },
+    ...WB_MORE_ARRANGE_GROUPS,
+    { label: "ph:selection-all Group and lock", groups: ["Arrange"] },
+    null,
+    { label: "ph:plus Insert", groups: ["Insert"] },
+    { label: "ph:toolbox Tools", groups: ["Tools"] },
+    { label: "ph:books Library", groups: ["Library"] },
+    { label: "ph:thumbs-up Votes, stamps and timer", ids: ["vote", "unvote", "clear-votes", "react", "clear-stamps", "timer"] },
+    null,
+    { label: "ph:magnifying-glass Zoom", ids: WB_COMMANDS.filter((c) => /^(zoom|view-home|view-reset)/.test(c.id)).map((c) => c.id) },
+    { label: "ph:eye View", groups: ["View"] },
+    { label: "ph:file Board", groups: ["Board", "This board"] },
+  ];
+
+  function wbInitMoreMenu() {
+    //: Folds the rows into their sections (they keep their `data-wb-cmd`, so the sync above still reaches them), each a
+    //: `buildMenuGroupButton`: a flyout on a wide screen, a nested level with a back row in the phone's sheet. While
+    //: something is typed the sections come off, so a match is one press away.
+    function wbMoreFolder(menu) {
+      const rowOf = new Map([...menu.querySelectorAll("[data-wb-cmd]")].map((row) => [row.dataset.wbCmd, row]));
+      const taken = new Set(WB_MORE_LEAD);
+      const named = new Set(WB_MORE_SECTIONS.flatMap((s) => s?.ids || []));
+      const parts = WB_MORE_SECTIONS.map((section) => {
+        if (!section) {
+          const rule = document.createElement("div");
+          rule.className = "menu-sep";
+          rule.setAttribute("role", "separator");
+          return { el: rule, rows: [] };
+        }
+        const ids = section.ids || WB_COMMANDS.filter((c) => section.groups.includes(c.group) && !named.has(c.id)).map((c) => c.id);
+        const rows = ids.filter((id) => rowOf.has(id) && !taken.has(id)).map((id) => (taken.add(id), rowOf.get(id)));
+        const el = buildMenuGroupButton(section.label, []);
+        el.dataset.wbMoreGroup = section.label;
+        return { el, rows };
+      });
+      const lead = WB_MORE_LEAD.map((id) => rowOf.get(id)).filter(Boolean);
+      return (searching) => {
+        for (const { el } of parts) el.remove();
+        menu.append(...lead);
+        for (const { el, rows } of parts) {
+          if (searching) menu.append(...rows);
+          else {
+            el.querySelector(":scope > .submenu")?.append(...rows);
+            menu.append(el);
+          }
+        }
+      };
     }
 
     const bar = document.querySelector("#wb-topbar .wb-topbar-right");
@@ -840,7 +904,6 @@
         //: A sentence in the row clips at 390 (L-general-84).
         label: `${command.icon} ${command.menu || command.label}`,
         title: command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label,
-        group: command.group,
         run: () => wbRunCommand(command.id),
       })),
       "More board commands"
@@ -851,7 +914,7 @@
     menu.querySelectorAll(".menu-item").forEach((row, i) => {
       row.dataset.wbCmd = WB_COMMANDS[i].id;
     });
-    foldArrange(menu);
+    const fold = wbMoreFolder(menu);
     const opener = wrap.querySelector(".kebab-opener");
     opener.id = "wb-more-toggle";
     //: Capture, so the rows are right before `kebabMenu`'s own listener opens
@@ -864,19 +927,21 @@
     //: puts them back when it clears.
     const filter = listFilter(menu, { label: "Filter commands", inside: true, rows: ":scope > .menu-item, :scope > .menu-group" });
     const sync = () => {
+      const searching = Boolean(filter.input.value.trim());
+      fold(searching);
+      for (const row of menu.querySelectorAll(".list-filter-miss")) {
+        row.classList.remove("list-filter-miss");
+        delete row.dataset.listFilterWasHidden;
+      }
+      wbSyncMoreMenu(menu, searching);
       filter.refresh();
-      if (filter.input.value) for (const rule of menu.querySelectorAll(":scope > .menu-sep")) rule.hidden = true;
+      if (searching) for (const rule of menu.querySelectorAll(":scope > .menu-sep")) rule.hidden = true;
     };
     opener.addEventListener("click", () => {
       filter.input.value = "";
-      filter.refresh();
-      wbSyncMoreMenu(menu);
       sync();
     }, true);
-    filter.input.addEventListener("input", () => {
-      sync();
-      if (!filter.input.value) wbSyncMoreMenu(menu);
-    });
+    filter.input.addEventListener("input", sync);
     filter.input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
@@ -1532,5 +1597,5 @@
     }));
     openMenuAtPoint(items, "Paste special", (view.left + view.right) / 2 - 110, view.top + 80);
   }
-  Object.assign(window, { wbCommandOneSketch, WB_COMMAND_BY_ID, wbCommandApplies, wbRunCommand, wbCommandMenuRow, wbCommandsLive, wbPaletteCommands, wbPaletteActRow, renderWbShortcutSheet, wbSyncCommandRows, WB_PASTE_STICKY, wbPasteTextBoxItem, wbPasteImageSize, wbSelectMade, wbPasteText, wbPasteSpecialMenu, wbMapPasteWithChip });
+  Object.assign(window, { wbSetSelectValue, wbCommandOneSketch, WB_COMMAND_BY_ID, wbCommandApplies, wbRunCommand, wbCommandMenuRow, wbCommandsLive, wbPaletteCommands, wbPaletteActRow, renderWbShortcutSheet, wbSyncCommandRows, WB_PASTE_STICKY, wbPasteTextBoxItem, wbPasteImageSize, wbSelectMade, wbPasteText, wbPasteSpecialMenu, wbMapPasteWithChip });
 })();

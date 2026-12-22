@@ -656,7 +656,7 @@ PAGE_TOPICS: list[dict] = [
             "- More, Topic, Comment… starts a thread. Present, in the top bar, shows one branch at a time, and Esc ends.\n"
             "## The canvas\n- Double-click the canvas for a new trunk, and right-click it for the map's menu.\n"
             "- Escape takes back a drag you have not let go of. Ctrl+0 or Shift+1 fits the map; Ctrl+1 is 100%.\n"
-            "- The canvas's background colour is in View, in the top bar, and PNG or SVG export keeps it.\n"
+            "- The canvas's background colour is in View, Background, grid and page, and PNG or SVG export keeps it.\n"
             "- The rail adds a new trunk, focuses one branch, sets the layout and tidies."
         ),
     },

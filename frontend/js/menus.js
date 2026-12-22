@@ -1127,11 +1127,9 @@
     //: which leaves a menu wired here alone.
     menu.dataset.menuKeys = "1";
     menu.addEventListener("keydown", (event) => {
-      //: The board's two-column View menu holds its groups in columns and its rows are switches,
-      //: selects and a ⋯ as well as menuitems: the list below found none, so ArrowDown stuck on
-      //: the first row and Escape returned before closing it (menus.js at 1440). It walks every
-      //: control it shows, as the delegated walker does for markup menus.
-      const menuItems = menu.querySelector(":scope > .wb-menu-col") ? menuRowsOf(menu) : [
+      //: A board menu with switch rows (View) holds a select and a ⋯ as well as menuitems: it walks
+      //: every control it shows, as the delegated walker does for markup menus.
+      const menuItems = menu.querySelector(":scope > [role=group] > .wb-menu-row") ? menuRowsOf(menu) : [
         ...menu.querySelectorAll(
           //: `role="option"` too: an enhanced select's listbox is wired here, and
           //: with menuitems alone its arrow keys found nothing and returned,
@@ -1151,9 +1149,7 @@
           ':scope > [role="group"] > [role="menuitem"], ' +
           //: and a group inside a layout column (the board's View menu).
           ':scope > [role="none"] > [role="group"] > [role="menuitem"], ' +
-          //: The board's two-column View menu holds its groups in columns, and
-          //: its switch rows' boxes are `menuitemcheckbox` (`wbStampMenuRoles`).
-          ':scope > .wb-menu-col > [role="group"] > [role="menuitem"], ' +
+          //: A board menu's switch rows' boxes are `menuitemcheckbox` (`wbStampMenuRoles`).
           ':scope [role="group"] > .wb-menu-row > [role="menuitemcheckbox"]'
         ),
       ]

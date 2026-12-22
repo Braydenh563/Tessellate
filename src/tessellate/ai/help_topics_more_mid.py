@@ -1016,7 +1016,7 @@ MID_TOPICS.extend(
                 "- A text box (T) is words on the board, with no fill and no edge; a dashed one shows while it is empty, pointed at or selected.\n"
                 "## Colour and shape\n- Select a sticky; its bar starts with Paper, seven colours (yellow, orange, pink, purple, blue, green, grey).\n"
                 "- Other colours, and a text box's fill or edge, are under the bar's ... menu, Box.\n"
-                "- The folded corner can be switched off for one note (Format panel, Folded corner) or as the board's default (View, Folded sticky corners).\n"
+                "- The folded corner can be switched off for one note (Format panel, Folded corner) or as the board's default (View, Background, grid and page, Stickies).\n"
                 "- Opacity under Fill in the Format panel (0 to 100) makes a sticky's or text box's fill solid or see-through.\n"
                 "- Each change is one Undo step.\n"
                 "## Writing and formatting\n- Typing in either, / offers lists, a to-do, headings, links and an emoji, and [[ links a note.\n"

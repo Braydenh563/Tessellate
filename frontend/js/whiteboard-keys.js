@@ -143,11 +143,11 @@
   //: (Ctrl+R reloads, Ctrl+Shift+Plus zooms) goes on to that meaning unless the command applies.
   const BOUND = ["edit-data", "select-shapes", "turn-90",
     "copy-image", "copy-svg", "copy-size", "paste-size", "copy-data", "paste-data", "clear-waypoints", "enter-group", "font-bigger", "font-smaller",
-    "item-link", "edit-tooltip", "comment", "edit-tags", "collapse-frame", "expand-frame", "view-grips", "view-ports", "edit-ports"];
+    "item-link", "edit-tooltip", "comment", "edit-tags", "collapse-frame", "expand-frame", "view-grips", "view-ports", "view-grid", "only-board", "edit-ports"];
   const ALSO = { ungroup: "Ctrl+Shift+U", "leave-group": "Ctrl+Shift+Home" };
   const PASS_WHEN_IDLE = new Set(["turn-90", "font-bigger", "font-smaller", "enter-group", "leave-group", "ungroup", "collapse-frame", "expand-frame", "edit-ports"]);
   //: Words in a chord that name a key's code: the rest is a letter.
-  const CODES = { Plus: ["Equal", "NumpadAdd"], Minus: ["Minus", "NumpadSubtract"], Home: ["Home"], End: ["End"] };
+  const CODES = { Plus: ["Equal", "NumpadAdd"], Minus: ["Minus", "NumpadSubtract"], Home: ["Home"], End: ["End"], "'": ["Quote"], "\\": ["Backslash", "IntlBackslash"] };
 
   function chordMatches(e, chord) {
     const parts = chord.split("+");
@@ -297,7 +297,7 @@
       { icon: "ph:text-aa", label: "Label a shape", keys: ["select it, type"] },
     ] },
     { title: "View", surface: "both", rows: [
-      { icon: "ph:presentation", label: "Present frames (View menu): next, end, page list in the bar", keys: ["arrows", "Space", "Esc"] },
+      { icon: "ph:presentation", label: "Present (top bar): next frame, end; the page list is in the bar", keys: ["arrows", "Space", "Esc"] },
       { icon: "ph:caret-down", label: "Presenting: hide or show the bar", keys: ["H"] },
       { icon: "ph:keyboard", label: "This sheet", keys: ["?"] },
       { icon: "ph:command", label: "Find any action by name", get keys() { return [shortcutHint("palette")].filter(Boolean); } },

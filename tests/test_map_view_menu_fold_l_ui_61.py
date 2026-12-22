@@ -18,4 +18,5 @@ def test_the_branch_rows_sit_behind_one_submenu_row():
         assert f'id="{row}"' in block, row
     section = HTML[HTML.index('id="wb-view-map-section"'):start]
     assert 'id="wb-map-theme-item"' in section
-    assert 'data-wb-fn="present" data-wb-surface="map"' in section
+    present = HTML[HTML.index('id="wb-present-menu"') :][:3000]
+    assert 'data-wb-cmd="present-map"' in present and 'id="wb-map-study"' in present, "Present's own button leads them"

@@ -17,8 +17,9 @@ def test_export_ground_is_the_boards_resolved_colour():
     assert "transparent ? \"\" : `<rect x=\"${minX}\" y=\"${minY}\" width=\"${width}\" height=\"${height}\" fill=\"${bgColor}\" />`" in EXPORT
 
 
-def test_accent_fill_only_targets_svg_rects_never_the_thumbnail_image():
-    assert "rect.board-minimap-card,\n.board-minimap-object {\n  fill: var(--accent);" in CSS
+def test_a_cards_fill_only_targets_svg_rects_never_the_thumbnail_image():
+    #: The fill was the accent until 2026-12-22: every plain item drew blue whatever it looked like on its board.
+    assert "rect.board-minimap-card,\n.board-minimap-object {\n  fill: var(--modal-bg-opaque);" in CSS
     for line in (CSS + LAZY).splitlines():
         if "board-minimap-card" in line and "{" in line and not line.lstrip().startswith(("/*", "*")):
             assert "rect." in line or "svg" in line or "img" in line, line

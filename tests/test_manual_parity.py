@@ -312,8 +312,11 @@ def test_the_board_zoom_keys_are_in_the_keys_sheet_and_the_guide() -> None:
     assert 'label: "Fit everything", keys: "Ctrl+0"' in commands
     assert '{ cmd: "zoom-fit", also: ["Shift+1"] }' in commands
     html = index_html_text()
-    assert "<span>Zoom to 100%</span><kbd>Ctrl+1</kbd>" in html
-    assert "<span>Fit everything</span><kbd>Ctrl+0</kbd>" in html
+    #: Zoom left the View menu for the zoom strip, where it always also was (2026-12-22): the button, its preset list and the canvas menu.
+    assert 'id="wb-zoom-fit" class="ghost small icon-only" title="Fit everything (Ctrl+0)"' in html
+    canvas = with_pieces("whiteboard-pointer.js")
+    assert '"ph:magnifying-glass Zoom to 100%", "", wbZoomTo100, "Ctrl+1"' in canvas
+    assert '"ph:frame-corners Fit everything", "", () => wbZoomToFit(), "Ctrl+0"' in canvas
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "whiteboard-controls"))
     assert "Ctrl+0 fits all" in body and "Ctrl+1 is 100%" in body
     assert "zoom the board about the selection's centre" in body

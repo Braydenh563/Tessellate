@@ -51,13 +51,12 @@ const CEILING = 450;
       // one with another group above it in the same column does (the groups are
       // placed on a grid, so the DOM order no longer says which column).
       const ruled = sections.filter((s) => sections.some((o) => o !== s && Math.abs(o.getBoundingClientRect().left - s.getBoundingClientRect().left) < 4 && o.getBoundingClientRect().top < s.getBoundingClientRect().top));
-      // In one column (below 820) the line over a column's first group is the column's.
       const lined = (el) => el && parseFloat(getComputedStyle(el).borderTopWidth) > 0;
-      const hairlines = ruled.filter((s) => lined(s) || (sections.find((o) => o.parentElement === s.parentElement) === s && lined(s.closest(".wb-menu-col")))).length;
+      const hairlines = ruled.filter((s) => lined(s)).length;
       const expected = ruled.length;
       const named = sections.filter((s) => [...s.querySelectorAll(":scope > .wb-panel-group-label")].filter(shown).length === 1).length;
       // The top of each column's first name: one value when the columns line up.
-      const cols = [...menu.querySelectorAll(".wb-menu-col")].filter(shown);
+      const cols = [menu];
       const colTops = cols.map((c) => Math.round([...c.querySelectorAll(".wb-panel-group-label")].filter(shown)[0]?.getBoundingClientRect().top ?? -1));
       return {
         inView: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight,

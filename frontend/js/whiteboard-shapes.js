@@ -617,7 +617,7 @@ const WB_CONTEXT_GROUPS = ["acts", "tool", "ink", "route", "caps", "stroke", "fi
 //: still a tool key. The focus is left where it was, not moved to the
 //: canvas as a map's is (decision 27): a focused board canvas reads Tab as
 //: "walk the items" (`wbWalkItems`), which would take the branch key away.
-const wbAddGate = { cardRetypeId: null, renderHold: null, barDeferred: false, barDeferredQueued: false, panBarHold: null, panBarTimer: 0 };
+const wbAddGate = { cardRetypeId: null, picking: false, renderHold: null, barDeferred: false, barDeferredQueued: false, panBarHold: null, panBarTimer: 0 };
 
 //: **A finger carries nothing until it has travelled, and a second finger
 //: carries nothing at all** (INBOX 888, the owner: "I tried pinching to zoom

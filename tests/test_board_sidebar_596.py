@@ -95,7 +95,7 @@ def test_the_side_column_is_one_width_and_one_grid_and_a_phone_has_no_side():
     # One phone block until UI plan 13b moved each rule beside its own; now any phone block counts.
     band = "\n".join(re.findall(r"@media \(max-width: 599\.98px\) \{\n(.*?)\n\}\n", phone, flags=re.S))
     assert '.whiteboard-floating-panel.bottom-center[data-dock="side"] {\n    inset: auto 0 0;' in band
-    assert "#wb-dock-toggle {\n    display: none;" in band
+    assert ".wb-menu-row:has(> #wb-dock-toggle) {\n    display: none;" in band
 
 
 def test_the_library_and_notes_tabs_wait_on_skeletons():

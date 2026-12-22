@@ -54,6 +54,26 @@ below). Versioning is `0.x` while the app stabilises.
 - Events: the edit form has Ends and All day; moving or snoozing an event keeps its length; the Reminders list says when an event ends and where it is.
 - Chat: "what is on my calendar next week?" counts every day a repeat falls on, and tells an event with its end.
 - Timeline: on a phone, Calendar is on the bar and its list opens at today; the strip of days goes on while something is ahead.
+- Boards: the View menu is one short column of switches. The background, grid, hand-drawn style and page of a board are together under "Background, grid and page…", zoom is on the zoom strip, and Present has its own button with the other ways to present beside it.
+- Boards: "Only the board" (Ctrl+\) hides every bar and panel, and the same key brings them back; Ctrl+' shows or hides the grid; Duplicate board is in the Board menu.
+- Boards: Arrange has Group and Lock as rows, and its flyouts are one job each: Order, Align, Space and match size, Turn and flip, Lay out, Connect and measure.
+- Boards: a card that points at a note or a file is a plain card, with no blue outline or stripe; the Format panel is as tall as what it holds.
+- Library: a board's picture shows every item whole, in its own colours, with words you can read in dark mode. Undoing a copied board takes the copy away.
+- Boards: right-click on empty canvas is grouped, shows its keys and opens the board's settings; a frame has one icon everywhere; a board style keeps its colours under the pointer.
+- Maps: the Outline's keys are behind its "?", as every other sidebar tab's are.
+- Boards: Select all on a full board shows a third sooner. (L-general-3290)
+- Board History: moments after a Tidy or a map-wide style reset show the topics where they went and as they looked. (L-general-3180)
+- Boards on a phone: More opens on a dozen rows (present, format, and groups by job) in place of a list of 110; what cannot be done now shows only when you search for it. A shape's Fill and Border both stay on its bar.
+- Boards: right-click can be worked from the keyboard. Its first row takes the focus, the arrows walk it without moving the shape, Escape returns to the canvas, and Lock is in the same place for every item.
+- Boards: each connector tool has one name everywhere, Straight connector and Curved connector; its two lists say Arrowhead at and Style.
+- Boards: Undo and Redo in the Edit menu are grey when there is nothing to undo; a sticky's colour button says Note colour.
+- Boards: a shape placed from the library keeps its name in Layers and for a screen reader.
+- Boards on a phone: "Select more", on a held item's menu, lets you tap several items to pick them.
+- Boards: locking what a drag picked locks the connectors between them too; Group and Ungroup are beside Lock on right-click.
+- Boards: a connector stays on its shape when you go to another board and back; a map's outline no longer stays open beside a board; a reference card on a board has no add-a-topic buttons.
+- Library: "Show" after saving a shape goes to that shape, and one shape is offered its own name in place of "1 item".
+- Presenting: Tab stays in the presentation, and the page behind takes no key.
+- Maps: the arrow that folds a branch is solid, so the branch's line does not run through it.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

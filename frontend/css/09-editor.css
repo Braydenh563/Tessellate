@@ -1427,7 +1427,8 @@ sheet-host[hidden] {
 }
 
 @media (max-width: 599.98px) {
-  #wb-dock-toggle {
+  /* The whole row: the switch alone went and left its name behind. */
+  .wb-menu-row:has(> #wb-dock-toggle) {
     display: none;
   }
   #wb-tools-opener {

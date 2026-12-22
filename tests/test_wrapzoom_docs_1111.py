@@ -187,7 +187,8 @@ def test_the_format_panel_leaves_the_selection_bar_and_the_zoom_cluster_clear():
     wide = "".join(_at_blocks(css, "@media (min-width: 600px)"))
     assert "calc(100% - 18.5rem - 5rem)" in _rule(wide, "#wb-format:not(.hidden)) > #wb-context")
     mid = "".join(_at_blocks(css, "@media (min-width: 600px) and (max-width: 819.98px)"))
-    assert "var(--target-min) + 2 * var(--space-1)" in _rule(mid, ".wb-format")
+    # A cap taken off the board's height since 2026-12-22 (the panel is as tall as what it holds): the same clearance.
+    assert "- var(--target-min) - 2 * var(--space-1)" in _rule(mid, ".wb-format")
     js = frontend_text("whiteboard.js")
     sig = next(line for line in js.splitlines() if "const foldSig =" in line)
     assert "fmtOpen" in sig

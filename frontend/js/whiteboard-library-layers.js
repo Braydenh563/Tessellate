@@ -25,7 +25,7 @@
 
   //: What a row shows: its icon already says the kind, so the words are the thing's own name and
   //: a narrow panel cuts less of it. The row is still read out in full.
-  const WB_LAYER_KIND_WORDS = /^(?:Connector from |(?:Note card|Sticky note|Text box|Picture|Frame|Topic|Linked note|Document|File|Link): )(?=\S)/;
+  const WB_LAYER_KIND_WORDS = /^(?:Connector from (?=.+ to )|(?:Note card|Sticky note|Text box|Picture|Frame|Topic|Linked note|Document|File|Link): )(?=\S)/;
   const wbLayerShown = (name) => name.replace(WB_LAYER_KIND_WORDS, "");
 
   //: The frames whose rows are folded shut in the Layers tab (kept for the
@@ -473,7 +473,7 @@
       return WB_FILLABLE_SHAPES.has(parsed.shape) ? "ph-shapes" : "ph-scribble";
     }
     if (WB_MAP_REFERENCE_KINDS.has(item.kind)) return WB_MAP_ICONS[item.kind];
-    return { image: "ph-image", frame: "ph-frame-corners", text: item.data?.bg ? "ph-note-blank" : "ph-text-t" }[item.kind] || "ph-square";
+    return { image: "ph-image", frame: "ph-hash", text: item.data?.bg ? "ph-note-blank" : "ph-text-t" }[item.kind] || "ph-square";
   }
 
   function wbLayerEntry(li) {

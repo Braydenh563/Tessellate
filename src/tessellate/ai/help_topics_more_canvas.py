@@ -150,7 +150,7 @@ CANVAS_TOPICS: list[dict] = [
             "## Inside a group\n- The rest of the board dims and cannot be clicked, swept or reached with Select all or Tab.\n"
             "- The group's own items select one at a time.\n"
             "- Escape leaves it.\n"
-            "## Workspaces\n- Workspaces, in the View menu's Panels, save which panels are open under a name, and switch between up to eight.\n"
+            "## Panel layouts\n- Panel layouts, in the View menu, save which panels are open under a name, and switch between up to eight.\n"
             "- That covers the context bar, overview, search, Format and the sidebar with its tab. They are kept on this device."
         ),
         "badge": {"label": "Library", "tab": "library"},
@@ -226,7 +226,7 @@ CANVAS_TOPICS: list[dict] = [
             "Make and write things on a board without a pointer.\n"
             "## Make\n- Press N, T or F to hold the Sticky note, Text or Frame tool, then Enter to drop one in the middle.\n"
             "- Insert, Sticky note does too.\n"
-            "- Ctrl+Alt+Y (Edit, Repeat last move, turn or resize) does the last move, turn or resize again to what is selected now.\n"
+            "- Ctrl+Alt+Y (or {keys:palette}, Repeat last move, turn or resize) does the last move, turn or resize again to what is selected now.\n"
             "- The first time you hold each tool a one-line hint says what it does; it shows once per tool on this device.\n"
             "## Write\n- Tab walks the items. Enter on a selected text box or sticky puts the caret at the end of its words.\n"
             "- Enter or typing a letter or digit writes in a selected shape. Press Escape first to use a tool key.\n"
@@ -246,10 +246,10 @@ CANVAS_TOPICS: list[dict] = [
             "- With a mouse or a finger the width follows how fast you draw.\n"
             "- A dashed pen keeps the plain stroke.\n"
             "- A free line or arrow with a hollow end (diamond, circle, square) stops at the end's edge instead of running through it.\n"
-            "## Clean up\n- Select a pen stroke and choose Edit, Clean up the drawn shape, or find it in the command palette.\n"
+            "## Clean up\n- Select a pen stroke and choose Clean up the drawn shape in {keys:palette}.\n"
             "- A line, arrow, rectangle, ellipse, triangle or diamond stroke becomes that shape, as one Undo step.\n"
             "- A scribble that is none of them stays as it is.\n"
-            "## Replay\n- Edit, Replay the pen drawing brings the strokes back one by one in the order you drew them.\n"
+            "## Replay\n- Replay the pen drawing, in {keys:palette}, brings the strokes back one by one in the order you drew them.\n"
             "- With reduced motion on, it skips to the finished board.\n"
             "- Export, GIF saves the same thing as an animated picture.\n"
             "- The Format panel's width control and turning a pen stroke work on smoothed ink too, each as one Undo step."
@@ -263,7 +263,7 @@ CANVAS_TOPICS: list[dict] = [
             "sketch style", "drawn by hand", "wobbly lines",
         ),
         "body": (
-            "The hand-drawn look, as in Excalidraw: a board's View menu, Hand-drawn look, draws every shape and connector with rough strokes, the same each time it is drawn.\n"
+            "The hand-drawn look, as in Excalidraw: in the board's settings (View, Background, grid and page), Drawn as by hand draws every shape and connector with rough strokes, the same each time it is drawn.\n"
             "## One shape\n- One shape can differ: its Format panel's Style tab has Hand-drawn.\n"
             "- The pen and the highlighter are drawn as you drew them, and a mind map keeps its own lines.\n"
             "- Exports keep the look."
@@ -286,7 +286,7 @@ CANVAS_TOPICS: list[dict] = [
             "- A frame has an Opacity slider.\n"
             "- Opacity under Effects sets how see-through any whole item is.\n"
             "- Shadow has Offset X and Y and a blur, in pixels, for how far the soft shadow sits.\n"
-            "## Status bar\n- The View menu's Status bar shows the zoom, the tool and how many items are selected; it is off until you switch it on."
+            "## Status line\n- The View menu's Status line shows the zoom, the tool and how many items are selected; it is off until you switch it on."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -653,14 +653,14 @@ CANVAS_META: dict[str, dict] = {
     "chart-maker": {"title": "Make a chart", "path": "A note, the / menu, Chart"},
     "diagram-elsewhere": {"title": "Editing a diagram in a document, on a board or from a reply, and saving its picture", "path": "A diagram in Live view, Edit as blocks"},
     "diagram-ai": {"title": "Asking the diagram builder for a change, its suggestions and versions", "path": "A diagram's blocks list, Ask; the ... menu, Versions..."},
-    "board-effects": {"title": "Text shadow, glass, picture fill, flip, frame opacity and the status bar", "path": "A board's Format panel, Style tab; the View menu, Status bar"},
-    "board-hand-drawn": {"title": "The hand-drawn look", "path": "A board's View menu, Hand-drawn look"},
+    "board-effects": {"title": "Text shadow, glass, picture fill, flip, frame opacity and the status bar", "path": "A board's Format panel, Style tab; the View menu, Status line"},
+    "board-hand-drawn": {"title": "The hand-drawn look", "path": "A board's View menu, Background, grid and page"},
     "board-current-layer": {"title": "The current layer", "path": "A board's sidebar, Layers"},
-    "board-group-edit": {"title": "Edit inside a group, and workspaces", "path": "A board's View menu, Panels, Workspaces"},
+    "board-group-edit": {"title": "Edit inside a group, and panel layouts", "path": "A board's View menu, Panel layouts"},
     "board-drawn-shapes": {"title": "Drawn shapes: cylinder, cube, step, actor", "path": "A board's Insert menu, Shape picker, or the Library tab, Drawn shapes"},
     "board-text-more": {"title": "Subscript, superscript and maths on a board", "path": "A text box or a shape's text, type H~2~O or x^2^"},
     "board-structure": {"title": "Tags, collapsing a frame and finding in one frame", "path": "A board's Format panel, Data tab"},
-    "board-ink": {"title": "Smoothed pen, Clean up, replay and GIF", "path": "A board's pen or marker; the Edit menu, Clean up the drawn shape or Replay the pen drawing"},
+    "board-ink": {"title": "Smoothed pen, Clean up, replay and GIF", "path": "A board's pen or marker; Ctrl+K, Clean up the drawn shape or Replay the pen drawing"},
     "board-keyboard-create": {"title": "Making and writing without a mouse", "path": "A board, Keys and controls"},
     "mind-map-structure": {"title": "A structure per branch", "path": "A map topic's menu, Structure"},
     "mind-map-lines": {"title": "Map line style, line ends and topic shapes", "path": "A map, Layout, the line style picker"},

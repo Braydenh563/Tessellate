@@ -1023,7 +1023,7 @@ function renderWhiteboard() {
 
   renderWhiteboard.parts.wbClassSketches(sketchUpdate);
 
-  const { strokePaintKey, linkEnds } = renderWhiteboard.parts.wbSketchPaintKeys();
+  const { strokePaintKey, linkEnds, late } = renderWhiteboard.parts.wbSketchPaintKeys();
   sketchUpdate.each(function (d) { renderWhiteboard.parts.wbPaintSketch.call(this, d, strokePaintKey, linkEnds); });
 
   sketchSelection.exit().remove();
@@ -1098,6 +1098,7 @@ function renderWhiteboard() {
 
   renderWbObjects(canvas, stackRank);
   renderWhiteboard.parts.phases.step(() => {
+    renderWhiteboard.parts.wbSettleLinks(late, sketchGroups, painted);
     if (typeof wbFmtState !== "undefined") wbFmtState.paintCaptions?.();
 
     // After the nodes, never before: an edge is drawn between two *measured*

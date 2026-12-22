@@ -1,4 +1,6 @@
-"""The Library's document and board cards carry a preview of the real thing.
+"""Source text: the drawing half reads the script's own constants, which no request returns; the rest asks the app.
+
+The Library's document and board cards carry a preview of the real thing.
 
 Both sub-tabs were reported as "boring and should probably have previews".
 Each showed the same three facts for every row, an icon, a name, and a count
@@ -8,10 +10,13 @@ boards you drew last week, which is the job a list of them has.
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from tessellate.api.routes_documents import PREVIEW_CHARS, _preview
-from tessellate.api.routes_whiteboard import PREVIEW_POINTS, _preview_points
+from tessellate.api.routes_whiteboard import PREVIEW_POINTS, _preview_items
 from tessellate.core import vault
 
 
@@ -79,30 +84,49 @@ def test_preview_of_an_empty_document_is_empty():
     assert _preview("\n\n   \n") == ""
 
 
-def test_points_are_normalised_into_the_unit_square():
-    points = _preview_points([(100.0, 200.0), (300.0, 600.0), (200.0, 400.0)])
-    assert points == [[0.0, 0.0], [1.0, 1.0], [0.5, 0.5]]
+def _cards(places, w=100.0, h=60.0):
+    return [(float(x), float(y), "card", "", None, w, h, None) for x, y in places]
 
 
-def test_a_board_with_no_extent_centres_rather_than_dividing_by_zero():
-    """One card, or a perfectly straight row of them, has zero extent on at
-    least one axis."""
-    assert _preview_points([(5.0, 5.0)]) == [[0.5, 0.5]]
-    assert _preview_points([(0.0, 7.0), (10.0, 7.0)]) == [[0.0, 0.5], [1.0, 0.5]]
+def test_every_item_stands_whole_inside_the_picture():
+    """The frame runs edge to edge, sizes included (2026-12-22). It was the span between top-left corners, so the
+    furthest card began on the picture's edge: three equal cards in a row drew as two cards and a sliver."""
+    items = _preview_items(_cards([(0, 0), (300, 0), (600, 400)], w=250.0, h=150.0))
+    assert len({(i["w"], i["h"]) for i in items}) == 1
+    assert items[0]["x"] == 0 and items[0]["y"] == 0
+    assert all(i["x"] + i["w"] <= 1.0002 and i["y"] + i["h"] <= 1.0002 for i in items)
+    assert items[2]["x"] + items[2]["w"] > 0.999 and items[2]["y"] + items[2]["h"] > 0.999
+
+
+def test_a_lone_card_keeps_its_size_in_the_middle_of_a_board():
+    """One card has no span. It is drawn on a board's worth of paper, not blown up to fill it."""
+    (item,) = _preview_items(_cards([(5, 5)]))
+    assert item["w"] < 0.2 and item["h"] < 0.2
+    assert abs(item["x"] + item["w"] / 2 - 0.5) < 0.001 and abs(item["y"] + item["h"] / 2 - 0.5) < 0.001
 
 
 def test_a_large_board_is_sampled_across_its_whole_width_not_truncated():
     """`rows[:40]` of a 300-card board is whichever 40 cards were inserted
     first, which is not the board's shape."""
-    rows = [(float(i), 0.0) for i in range(300)]
-    points = _preview_points(rows)
-    assert len(points) <= PREVIEW_POINTS
-    # The last sampled point must come from near the far end of the board.
-    assert points[-1][0] > 0.9
+    items = _preview_items(_cards([(i * 10, 0) for i in range(300)]))
+    assert len(items) <= PREVIEW_POINTS
+    # The last sampled item must come from near the far end of the board.
+    assert items[-1]["x"] > 0.9
 
 
-def test_empty_board_has_no_points():
-    assert _preview_points([]) == []
+def test_empty_board_has_no_items():
+    assert _preview_items([]) == []
+
+
+def test_a_stickys_paper_and_a_boxs_fill_reach_the_thumbnail(client):
+    """Every card and box drew in the app's accent, so a yellow sticky previewed blue."""
+    board = client.post("/whiteboard/boards", json={"name": "Papers"}).json()
+    for i, data in enumerate(({"content": "a", "sticky": True}, {"content": "b", "bg": "#ffc9de"}, {"content": "c"})):
+        client.post("/whiteboard/objects", json={"kind": "text", "board_id": board["id"], "x": i * 300, "y": 0, "data": data})
+    row = next(b for b in client.get("/whiteboard/boards").json() if b["id"] == board["id"])
+    assert {i["label"]: i.get("color") for i in row["preview_items"]} == {"a": "#fff4a3", "b": "#ffc9de", "c": None}
+    papers = (Path(__file__).parents[1] / "frontend/js/whiteboard-textedit.js").read_text()
+    assert re.search(r'WB_STICKY_PAPERS = \[\s*\{ value: "#fff4a3"', papers)
 
 
 # --- what the thumbnail actually says --------------------------------------
@@ -178,5 +202,5 @@ def test_labels_stay_with_their_own_positions(client):
             (10.0, 0.0, "card", "right", None, 100.0, 60.0, None),
         ]
     )
-    assert items[0]["x"] == 0.0 and items[0]["label"] == "left"
-    assert items[1]["x"] == 1.0 and items[1]["label"] == "right"
+    assert items[0]["label"] == "left"
+    assert items[1]["x"] > items[0]["x"] and items[1]["label"] == "right"

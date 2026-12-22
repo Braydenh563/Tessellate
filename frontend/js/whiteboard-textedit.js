@@ -1211,7 +1211,7 @@
       dot.className = "wb-swatch-dot";
       dot.setAttribute("aria-hidden", "true");
       const words = document.createElement("span");
-      words.textContent = "Paper";
+      words.textContent = "Note colour";
       const caret = document.createElement("i");
       caret.className = "ph ph-caret-down";
       caret.setAttribute("aria-hidden", "true");

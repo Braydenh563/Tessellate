@@ -67,8 +67,8 @@
     }
     for (const only of panel.querySelectorAll("[data-side-only]")) only.hidden = only.dataset.sideOnly !== want;
     const title = document.getElementById("wb-sidebar-title");
-    if (title) title.textContent = { library: "Library", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want] || "Library";
-    document.getElementById("wb-add-note")?.classList.add("is-on");
+    if (title) title.textContent = { library: "Shapes and templates", notes: "Notes", layers: "Layers", pages: "Pages", outline: "Outline", map: "This map" }[want];
+    wbCloseSidebar.button(true);
     wbSaveSideState({ open: true, tab: want });
     if (want === "library") {
       //: Focused once painted (in the press it laid the board out, 85ms at 4x), unless shut or left in between.
@@ -89,7 +89,6 @@
       if (focus) wbOutlineFocusSelected();
     }
     wbCloseSidebar.hold(focus, want);
-    wbOutlineSwitchShows();
   }
 
 
@@ -1102,6 +1101,21 @@
     return { box: { w: Math.max(1, box.maxX - box.minX), h: Math.max(1, box.maxY - box.minY) }, items, links };
   }
 
+  //: "Show" on the toast: the saved tile itself, in view and holding the focus. The list opens at its top, a long way
+  //: above "Yours".
+  async function wbLibReveal(made) {
+    const search = document.getElementById("wb-lib-search");
+    if (search) search.value = "";
+    wbLibFolds.set(`lib:${made.library_id}`, true);
+    wbOpenSidebar("library", { focus: false });
+    await wbLoadLibrary();
+    wbRenderLibrary();
+    const tile = document.querySelector(`#wb-lib-list .wb-lib-tile[data-ref="item:${Number(made.id)}"]`);
+    if (!tile) return;
+    wbLibSetActive(tile);
+    flashRevealed(tile);
+  }
+
   async function wbLibCreate(kind, name, payload, tags = []) {
     try {
       const made = await apiJson("/board-library", { method: "POST", body: JSON.stringify({ kind, name, payload, tags }) });
@@ -1114,7 +1128,7 @@
         wbPushCall(`Saved “${made.name}” to the library`, bin("bin"), bin("restore"));
       }
       wbLibState.lib = null;
-      toastAction(`Saved "${made.name}" to your library.`, "Show", () => wbOpenSidebar("library"));
+      toastAction(`Saved "${made.name}" to your library.`, "Show", () => wbLibReveal(made));
       if (!document.getElementById("wb-sidebar-panel")?.classList.contains("hidden")) await wbLoadLibrary({ force: true });
       wbAnnounce(`Saved ${made.name} to the library.`);
       return made;
@@ -1124,6 +1138,12 @@
     }
   }
 
+  //: One item with no words is offered its kind ("Diamond", "Sticky note"), not "1 item".
+  function wbLibOneName(one) {
+    const item = one && wbSelectedItem && wbFindItem(wbSelectedItem.kind, wbSelectedItem.id);
+    return item ? wbItemSpokenName(wbSelectedItem.kind, item) : "";
+  }
+
   //: Kind 1: the selection.
   async function wbSaveSelectionToLibrary() {
     const map = wbIsMap();
@@ -1131,7 +1151,7 @@
     const payload = wbLibSelectionPayload();
     if (!payload) return;
     const one = payload.items.length === 1 ? payload.items[0] : null;
-    const guess = one?.data?.label || noteNamePlain(one?.data?.content, 40) || nounCount(payload.items.length, "item");
+    const guess = one?.data?.label || noteNamePlain(one?.data?.content, 40) || wbLibOneName(one) || nounCount(payload.items.length, "item");
     const name = await promptDialog("Save to the library as", guess, { confirmLabel: "Save" });
     if (!name || !name.trim()) return;
     return wbLibCreate("element", name.trim(), payload);

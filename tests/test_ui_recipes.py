@@ -4530,19 +4530,19 @@ def test_sidebar_drags_reach_the_delete_target() -> None:
 
 
 def test_presenting_is_one_mode_with_one_bar() -> None:
-    """WHITEBOARD_PLAN decision 16 (DESIGN.md's presentation row): the View
-    menu's row starts it, board only; one host class hides the chrome and
+    """WHITEBOARD_PLAN decision 16 (DESIGN.md's presentation row): the
+    Present button starts it and its arrow holds the other ways; one host class hides the chrome and
     makes the board a view; the keys are taken on the window in the capture
     phase so no board key acts; the bar's text is a polite live region."""
     wb = frontend_text("whiteboard.js")
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
-    assert 'data-wb-fn="present" data-wb-surface="board"' in index
-    assert 'data-wb-fn="present" data-wb-surface="map"' in index, "a map presents by branch (MINDMAP_PLAN 21)"
+    present = index[index.index('id="wb-present-menu"') :][:3000]
+    assert 'data-wb-cmd="present"' in present and 'data-wb-cmd="present-start"' in present
+    assert 'data-wb-cmd="present-map"' in present, "a map presents by branch (MINDMAP_PLAN 21)"
     #: Studying a map (MINDMAP_PLAN decision 36) is the same mode and bar.
     assert "return wbStudy.on ? wbMapStudySteps() : wbMapPresentSteps();" in wb
     assert 'id="wb-study-show"' in index and "wbMapEndStudy();" in wb
-    assert 'if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }' in wb
     #: INBOX 1425: the caption cell holds the page picker (a kebabMenu), no longer bare text.
     #: L-whiteboard-2132: the slot is not a live region (it also holds the page list); the page is said through `wbAnnounce`.
     assert 'id="wb-present-count" class="wb-present-count wb-present-pick-slot"></span>' in index
@@ -4553,7 +4553,7 @@ def test_presenting_is_one_mode_with_one_bar() -> None:
     assert "event.stopImmediatePropagation();" in keys and "}, true);" in keys
     assert ".wb-board-menu [data-wb-surface]" in frontend_text("whiteboard-map.js")
     guide = help_chat_text()
-    assert "Present frames: one frame" in guide
+    assert "Present, in the top bar: one frame" in guide
 
 
 def test_the_text_box_grip_stands_on_an_opaque_ground() -> None:

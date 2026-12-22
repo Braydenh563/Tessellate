@@ -63,7 +63,7 @@ function wbIsBareCanvas(target) {
   );
 }
 
-//: Whether the view is where the last "Fit to screen" put it (INBOX 792):
+//: Whether the view is where the last "Fit everything" put it (INBOX 792):
 //: the destination, and until when the fit's own animation is running.
 const wbFit = { on: false, target: null, until: 0, padding: 64 };
 
@@ -451,7 +451,7 @@ function wbShowZoomLevel(k) {
     max: 400,
     label: "Zoom percent",
     format: (v) => `${Math.round(v)}%`,
-    presets: [25, 50, 75, 100, 150, 200, 400, { label: "Fit", run: () => wbZoomToFit() }],
+    presets: [25, 50, 75, 100, 150, 200, 400, { label: "Fit everything", title: "Ctrl+0", run: () => wbZoomToFit() }, { label: "Zoom to the selection", title: "Shift+2", run: () => wbRunCommand("zoom-selection") }],
     onCommit: (v) => {
       const container = wbInstances.container();
       if (container) d3.select(container).transition().duration(160).call(wbZoom.scaleTo, v / 100, wbZoomAnchor({ usePointer: false }));

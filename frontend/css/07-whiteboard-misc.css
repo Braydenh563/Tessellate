@@ -4180,10 +4180,13 @@ img.board-minimap {
 /* `rect.`: a stored thumbnail is an <img> carrying the size class
    `board-minimap-card` (pick-row.js `mapRaster`), and this rule faded the
    whole picture to 0.55, grey on the light theme (the owner, 2026-10-27). */
+/* White paper with an edge, as the board draws them. In the accent they were blue boxes nobody had made. */
 rect.board-minimap-card,
 .board-minimap-object {
-  fill: var(--accent);
-  opacity: 0.55;
+  fill: var(--modal-bg-opaque);
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 /* A map node in its branch colour (`_map_branch_colors`, server-side). The
    fill arrives as a `fill` *attribute* per node, so this rule deliberately
@@ -4193,11 +4196,6 @@ rect.board-minimap-card,
    while a coloured node is carrying which branch it belongs to. */
 .board-minimap-branch {
   opacity: 0.9;
-}
-/* An object (an image, a shape, a text box) is on the board but is not a
-   note, so it reads as a quieter block rather than as a card. */
-.board-minimap-object {
-  opacity: 0.3;
 }
 /* A map's parent→child edges, drawn under the blocks so the card reads as a
    tree rather than a scatter (MINDMAP_PLAN.md §5 item 10). Thinner and fainter
@@ -5539,13 +5537,6 @@ rect.board-minimap-card,
   padding-top: var(--space-2);
   border-top: 1px solid var(--divider);
 }
-/* The View menu's columns moved to board-lazy.css. Full screen is a row only where the
-   top bar's own button is hidden (below 820); beside that button it was a second copy. */
-@media (min-width: 820px) {
-  .wb-board-menu .wb-menu-item[data-wb-click="wb-fullscreen"] {
-    display: none;
-  }
-}
 .wb-board-menu .wb-panel-group-label {
   font-size: var(--text-sm);
   font-weight: 600;
@@ -5869,6 +5860,7 @@ rect.board-minimap-card,
   background: transparent;
 }
 .wb-menu-item kbd,
+.wb-menu-row > kbd,
 .wb-ctx-menu .menu-item > kbd,
 .wb-help-row-keys kbd {
   font-family: var(--mono, ui-monospace, monospace);
@@ -9710,7 +9702,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar .icon-button {
+  #wb-topbar :is(.icon-button, .wb-panel-primary) {
     min-width: var(--target-min);
   }
 }

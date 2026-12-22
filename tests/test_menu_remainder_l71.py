@@ -76,9 +76,8 @@ def test_the_sweep_does_not_call_a_dialog_opener_or_a_lifted_list_a_finding() ->
 
 
 def test_the_board_view_menus_switch_rows_are_walked_by_the_arrows():
-    """The View menu is two columns of switch rows: the arrows found one command and stopped."""
+    """The View menu is mostly switch rows: the arrows found one command and stopped."""
     board = (JS / "whiteboard-clipboard.js").read_text(encoding="utf-8")
     menus = (JS / "menus.js").read_text(encoding="utf-8")
     assert '.wb-menu-row > input[type="checkbox"]' in board and '"menuitemcheckbox"' in board
-    assert "':scope > .wb-menu-col > [role=\"group\"] > [role=\"menuitem\"], '" in menus
     assert "':scope [role=\"group\"] > .wb-menu-row > [role=\"menuitemcheckbox\"]'" in menus

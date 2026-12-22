@@ -36,7 +36,8 @@ show a board that never existed; the moment is still listed (`kept: false`).
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
@@ -96,15 +97,41 @@ def _state_of(kind: str, row) -> dict:
     return events.object_state(row)
 
 
-def _share_branch_deletes(logs: dict[str, list[AuditLog]]) -> None:
-    """A branch delete is one row naming every topic that went (`delete_object`): each one's log gets it."""
+def _share_group_events(logs: dict[str, list[AuditLog]]) -> None:
+    """A branch delete, a Tidy and a map-wide style reset are each one row naming every topic they changed (`ids`):
+    each one's log gets it."""
     rows = [r for key, log in logs.items() if key.startswith("object:") for r in log]
     for row in rows:
         for child in (row.payload or {}).get("ids") or []:
-            log = logs.get(f"object:{child}")
-            if log and row not in log:
+            #: A topic of an imported map has no log of its own; a change to it starts one.
+            log = logs.get(f"object:{child}") if _is_delete(row) else logs.setdefault(f"object:{child}", [])
+            if log is not None and row not in log:
                 log.append(row)
                 log.sort(key=lambda r: r.id)
+
+
+@dataclass(frozen=True)
+class _ItemEvent:
+    """One item's part of an event that changed many at once: the same event, that item's before and after."""
+
+    id: int
+    created_at: datetime
+    actor: str | None
+    action: str
+    payload: dict
+
+
+def _own_part(row: AuditLog, item_id: int) -> AuditLog | _ItemEvent:
+    """A Tidy or a map's "Reset every topic" is one event listing every topic's state in the order of its `ids`
+    (L-general-3180): this item's own, or the row as it is when it holds one item's state."""
+    payload = row.payload or {}
+    after, before, ids = payload.get("after"), payload.get("before"), payload.get("ids") or []
+    if not isinstance(after, list) or not isinstance(before, list) or item_id not in ids:
+        return row
+    at = ids.index(item_id)
+    if at >= len(after) or at >= len(before):
+        return row
+    return _ItemEvent(row.id, row.created_at, row.actor, row.action, {"after": after[at], "before": before[at]})
 
 
 def _board_events(db: Session, board_id: int | None, current: dict[str, object]) -> dict[str, list[AuditLog]]:
@@ -126,7 +153,8 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
             rows = whiteboard_repo.events_of(db, etype, chunk)
             for row in rows:
                 out.setdefault(f"{kind}:{row.entity_id}", []).append(row)
-    _share_branch_deletes(out)
+    _share_group_events(out)
+    out = {key: [_own_part(row, int(key.split(":")[1])) for row in rows] for key, rows in out.items()}
     #: **Only this board's part of each log.** A database from before ids were permanent (L-general-126) gave a deleted row's id
     #: to the next row made, so one id's log can hold an
     #: item from another board before this one: each event is placed by the

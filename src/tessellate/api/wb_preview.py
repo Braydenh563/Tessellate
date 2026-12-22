@@ -82,33 +82,38 @@ def _preview_sample(points: list[tuple[float, float]]) -> list[int]:
     return best
 
 
-def _preview_points(rows: list[tuple[float, float]]) -> list[list[float]]:
-    """Normalise raw board coordinates into 0..1 for a thumbnail.
+#: `WB_STICKY_PAPERS[0]` (whiteboard-textedit.js): the paper a sticky has when none was picked.
+PREVIEW_STICKY_PAPER = "#fff4a3"
 
-    Sampled rather than truncated: `rows[:40]` of a 300-card board is
-    whatever 40 cards were inserted first, which is not the board's shape.
-    `_preview_sample` keeps the sample spread across the whole board.
+#: The least board a thumbnail shows, in board units: a few cards' room, so one sticky is a sticky on a board and
+#: not a rectangle filling the picture.
+PREVIEW_MIN_EXTENT = (640.0, 360.0)
 
-    A board whose content is a single point, or a perfectly straight row of
-    cards, has zero extent on at least one axis, hence the guard, which
-    centres that axis instead of dividing by zero.
+#: How far a thumbnail's shape is allowed to depart from a square, as
+#: width/height. A board 30 times wider than it is tall is a real board, and
+#: letterboxed honestly into a Library card it is a two-pixel band of grey:
+#: past this the ratio stops being information and starts being an empty card.
+PREVIEW_ASPECT_RANGE = (0.5, 3.0)
+
+
+def _preview_frame(boxes: list[tuple[float, float, float, float]]) -> tuple[float, float, float, float]:
+    """The part of the board a thumbnail draws, `(left, top, width, height)`, from the items' own boxes.
+
+    **Edge to edge, each item's size included** (2026-12-22). The frame was the span between the items' top-left
+    corners, so whatever stood furthest right or lowest began on the picture's edge and was cut there: three equal
+    cards in a row drew as two cards and a sliver, and a map's last column of topics as a stack of stubs. It is at
+    least `PREVIEW_MIN_EXTENT`, and one past `PREVIEW_ASPECT_RANGE` gets room added on its short side, so nothing
+    is stretched; what is added is split between the two sides.
     """
-    if not rows:
-        return []
-    sampled = [rows[i] for i in _preview_sample(rows)]
-    xs = [x for x, _ in sampled]
-    ys = [y for _, y in sampled]
-    min_x, max_x = min(xs), max(xs)
-    min_y, max_y = min(ys), max(ys)
-    span_x = max_x - min_x
-    span_y = max_y - min_y
-    return [
-        [
-            round((x - min_x) / span_x, 3) if span_x else 0.5,
-            round((y - min_y) / span_y, 3) if span_y else 0.5,
-        ]
-        for x, y in sampled
-    ]
+    left = min(x for x, _, _, _ in boxes)
+    top = min(y for _, y, _, _ in boxes)
+    width = max(x + w for x, _, w, _ in boxes) - left
+    height = max(y + h for _, y, _, h in boxes) - top
+    low, high = PREVIEW_ASPECT_RANGE
+    wide = max(width, PREVIEW_MIN_EXTENT[0])
+    tall = max(height, PREVIEW_MIN_EXTENT[1], wide / high)
+    wide = max(wide, tall * low)
+    return left - (wide - width) / 2, top - (tall - height) / 2, wide, tall
 
 
 #: How much of a card's own text the thumbnail carries. Enough to tell two
@@ -128,6 +133,10 @@ PREVIEW_DEFAULT_SIZES = {
     MAP_TOPIC_KIND: (200.0, 56.0),
 }
 PREVIEW_FALLBACK_SIZE = (200.0, 120.0)
+
+#: `WhiteboardObjectPlace.height`'s default. On a map topic it was never measured: a topic is as tall as its words,
+#: and one is stored only once somebody resizes it or the canvas measures it.
+PREVIEW_UNMEASURED_HEIGHT = 120.0
 
 
 #: The branch colours a map's thumbnail draws, in the order a first-level
@@ -303,8 +312,12 @@ def _preview_size(
 
     A card's `width`/`height` are nullable columns and a sketch has neither,
     so "no size stored" is the common case rather than the odd one, and it
-    means "the default", not "zero".
+    means "the default", not "zero". A map topic carrying the schema's own
+    default is one of those too: drawn at it, siblings 56px tall and 90 apart
+    lay over each other in the thumbnail.
     """
+    if kind == MAP_TOPIC_KIND and height == PREVIEW_UNMEASURED_HEIGHT:
+        height = None
     default = PREVIEW_DEFAULT_SIZES.get(kind, PREVIEW_FALLBACK_SIZE)
     w = float(width) if width else default[0]
     h = float(height) if height else default[1]
@@ -450,57 +463,43 @@ def _sketch_preview(
 def _preview_items(
     rows: list[tuple[float, float, str, str, str | None, float, float, str | None]],
 ) -> list[dict]:
-    """The same normalisation as `_preview_points`, carrying what each item
-    *is*, what it says, what colour it is and **how big it is**.
+    """Each item in 0..1 of the frame the thumbnail draws (`_preview_frame`):
+    where it is, what it *is*, what it says, what colour it is and **how big
+    it is**.
 
-    Sampling happens before normalising and both use one sample, so the
-    labels can never end up attached to the wrong positions, which is the
-    obvious way to break this while every number still looks plausible.
-
-    `color` is omitted rather than sent as null for the items that have none
-    (every card, every sketch, every object on an ordinary board): a
-    twenty-board list ships eight hundred of these.
+    `color` is omitted rather than sent as null for the items that have none:
+    a twenty-board list ships eight hundred of these.
 
     **`w` and `h` are why a board stopped previewing as identical grey
     blobs** (INBOX 68, the owner twice: "Boards & maps preview looks so bad,
     especially in the dashboard"). Positions alone cannot say that the banner
     across the top of a board is six times the width of the sticky under it,
     so every item was drawn as the same rectangle and the picture was of the
-    renderer rather than of the board. They are fractions of the same span
-    the positions were normalised into, so the client multiplies them by
-    exactly what it multiplies `x` and `y` by, and a span of zero (one item,
-    or a straight line of them) leaves them out rather than shipping an
-    infinity.
+    renderer rather than of the board. They are fractions of the same frame
+    as `x` and `y`.
     """
     if not rows:
         return []
     sampled = [rows[i] for i in _preview_sample([(row[0], row[1]) for row in rows])]
-    points = _preview_points([(x, y) for x, y, _, _, _, _, _, _ in sampled])
-    xs = [x for x, _, _, _, _, _, _, _ in sampled]
-    ys = [y for _, y, _, _, _, _, _, _ in sampled]
-    span_x = max(xs) - min(xs)
-    span_y = max(ys) - min(ys)
+    left, top, wide, tall = _preview_frame([(x, y, w, h) for x, y, _, _, _, w, h, _ in sampled])
     items = []
-    for (nx, ny), (_, _, kind, label, colour, w, h, shape) in zip(points, sampled, strict=True):
-        item = {"x": nx, "y": ny, "kind": kind, "label": label}
+    for x, y, kind, label, colour, w, h, shape in sampled:
+        item = {
+            "x": round((x - left) / wide, 4),
+            "y": round((y - top) / tall, 4),
+            "w": round(w / wide, 4),
+            "h": round(h / tall, 4),
+            "kind": kind,
+            "label": label,
+        }
         if colour:
             item["color"] = colour
         #: Only where there is one, for the reason `color` is omitted: a
         #: twenty-board list would otherwise ship eight hundred nulls.
         if shape:
             item["shape"] = shape
-        if span_x > 0 and span_y > 0:
-            item["w"] = round(w / span_x, 4)
-            item["h"] = round(h / span_y, 4)
         items.append(item)
     return items
-
-
-#: How far a thumbnail's shape is allowed to depart from a square, as
-#: width/height. A board 30 times wider than it is tall is a real board, and
-#: letterboxed honestly into a Library card it is a two-pixel band of grey:
-#: past this the ratio stops being information and starts being an empty card.
-PREVIEW_ASPECT_RANGE = (0.5, 3.0)
 
 
 def _card_label(entry: Entry | None) -> str:
@@ -627,6 +626,19 @@ def _object_data(obj) -> dict:  # noqa: ANN001
     return parsed if isinstance(parsed, dict) else {}
 
 
+def _object_words_and_paper(kind: str | None, data: dict) -> tuple[str, str | None]:
+    """What a placed object says in a thumbnail, and the colour it stands on (None: the kind's own)."""
+    label = ""
+    if kind == MAP_TOPIC_KIND or kind == "text":
+        # A topic *is* its text, as a text box or a sticky is: unlabelled boxes tell two maps apart no better than
+        # a scatter of dots did (INBOX 68). An image has no label: what it says is a picture.
+        label = str(data.get("content") or "")[:PREVIEW_LABEL_CHARS]
+    #: The paper it has on the board: a sticky's yellow unless it was given another, any box's own fill.
+    paper = data.get("bg") if kind == "text" else None
+    paper = paper if isinstance(paper, str) and paper else (PREVIEW_STICKY_PAPER if data.get("sticky") else None)
+    return label, paper
+
+
 def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple], list[int | None], dict, dict, dict]:
     """The board's objects as preview rows, with the tree the branch colours need:
     `(rows, owners, parent_of, tree_parents, own_colors)`.
@@ -646,22 +658,14 @@ def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple]
     objects = whiteboard_repo.objects_by_id(db, board_id)
     for obj in objects:
         data = _object_data(obj)
-        label = ""
-        if obj.kind == MAP_TOPIC_KIND or obj.kind == "text":
-            # A map's thumbnail is mostly topics, and a topic *is* its text,
-            # a tree of unlabelled boxes tells two maps apart no better than
-            # a scatter of dots did. A whiteboard's text boxes and sticky notes
-            # are the same case (INBOX 68: "Boards & maps preview looks so
-            # bad"). An image object still has no label: what it says is a
-            # picture, and a thumbnail of a thumbnail is a different feature.
-            label = str(data.get("content") or "")[:PREVIEW_LABEL_CHARS]
+        label, paper = _object_words_and_paper(obj.kind, data)
         rows.append(
             (
                 float(obj.x),
                 float(obj.y),
                 obj.kind or "object",
                 label,
-                None,
+                paper,
                 *_preview_size(obj.kind or "object", obj.width, obj.height),
                 None,
             )
@@ -677,24 +681,17 @@ def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple]
 
 
 def _preview_aspect(rows: list[tuple], kept: list[int]) -> float:
-    """The sampled corner span, which is the box the items were normalised
-    into and therefore the box the client draws. A single item, or a straight
-    line of them, has no extent on an axis and keeps the square: the
-    alternative is a divide by zero or a thumbnail whose shape is an artefact
-    of a rounding error."""
+    """The drawn frame's width over its height, which is the box the items were
+    normalised into and therefore the box the client draws; 1 for an empty
+    board."""
     if not kept:
         return 1.0
-    xs = [rows[i][0] for i in kept]
-    ys = [rows[i][1] for i in kept]
-    span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
-    if span_x > 0 and span_y > 0:
-        low, high = PREVIEW_ASPECT_RANGE
-        return round(min(max(span_x / span_y, low), high), 3)
-    return 1.0
+    _, _, wide, tall = _preview_frame([(rows[i][0], rows[i][1], rows[i][5], rows[i][6]) for i in kept])
+    return round(wide / tall, 3)
 
 
 def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[dict]) -> list[dict]:
-    """A line from each kept child to its kept parent. An edge takes the
+    """A line from each kept child to its kept parent, centre to centre. An edge takes the
     *child's* colour, which is what the canvas does: a branch is one colour
     from where it leaves the trunk all the way out."""
     edges: list[dict] = []
@@ -704,7 +701,12 @@ def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[d
     for child_id, parent_id in parent_of.items():
         if child_id in at and parent_id in at:
             child, parent = items[at[child_id]], items[at[parent_id]]
-            edge = {"x1": parent["x"], "y1": parent["y"], "x2": child["x"], "y2": child["y"]}
+            edge = {
+                "x1": round(parent["x"] + parent["w"] / 2, 4),
+                "y1": round(parent["y"] + parent["h"] / 2, 4),
+                "x2": round(child["x"] + child["w"] / 2, 4),
+                "y2": round(child["y"] + child["h"] / 2, 4),
+            }
             if child.get("color"):
                 edge["color"] = child["color"]
             edges.append(edge)
@@ -729,11 +731,8 @@ def _board_preview(
 
     **`aspect` is the shape the normalisation threw away.** Positions come
     back in 0..1 on both axes, so the client cannot tell a tall map from a
-    wide board and drew both stretched into the card's box. It is measured
-    over exactly the sampled corner span the items were normalised against,
-    not over the board's true extent including each item's own width and
-    height: the picture the client letterboxes *is* that span, so a ratio
-    measured any other way would be a number that does not match the drawing.
+    wide board and drew both stretched into the card's box. It is the shape of
+    the same frame the items were normalised into (`_preview_frame`).
     """
     #: The eighth slot is a drawn stroke's own tool (`line`, `rect`,
     #: `ellipse`, `pen`, ...), `None` for everything that is not a sketch: a
@@ -761,7 +760,7 @@ def _board_preview(
                 y,
                 kind,
                 label,
-                branch_colors.get(owner) if owner is not None else colour,
+                branch_colors.get(owner, colour),
                 w,
                 h,
                 shape,

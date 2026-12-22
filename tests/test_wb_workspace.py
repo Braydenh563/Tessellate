@@ -186,4 +186,5 @@ def test_a_connector_between_two_members_stays_undimmed_and_in_reach_inside_a_gr
 def test_find_and_overview_are_only_view_switches_now_l265():
     html = INDEX.read_text(encoding="utf-8")
     assert "wb-search-toggle" not in html and "wb-navigator-toggle" not in html
-    assert 'id="wb-panel-search"' in html and 'id="wb-panel-overview"' in html
+    #: Find is Edit's row and Ctrl+F; a second switch for it in View went on 2026-12-22 (one control per job).
+    assert "wb-panel-search" not in html and 'data-wb-cmd="find"' in html and 'id="wb-panel-overview"' in html

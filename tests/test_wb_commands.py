@@ -33,7 +33,7 @@ def _table() -> dict:
         menu = re.search(r'menu: "([^"]+)"', line)
         #: Undo and Redo are the app's own two, which can be rebound: their rows read the binding.
         bound = re.search(r"get keys\(\) \{ return shortcuts\.(\w+)\.keys; \}", line)
-        keys = f"data-keys={bound.group(1)}" if bound else re.search(r'keys: "([^"]*)"', line).group(1)
+        keys = f"data-keys={bound.group(1)}" if bound else re.search(r'keys: "([^"]*)"', line).group(1).replace("\\\\", "\\")
         rows[found.group(1)] = {"label": label, "menu": menu.group(1) if menu else label, "keys": keys}
     return rows
 
@@ -120,7 +120,7 @@ def test_the_more_sheet_takes_the_one_filter_field_and_keeps_rules_honest():
     body = COMMANDS[COMMANDS.index("function wbInitMoreMenu(") :]
     body = body[: body.index("\n}\n")]
     assert 'listFilter(menu, { label: "Filter commands", inside: true' in body
-    assert 'filter.input.value = "";' in body and "wbSyncMoreMenu(menu);" in body
+    assert 'filter.input.value = "";' in body and "wbSyncMoreMenu(menu, searching);" in body  # searching shows every row (2026-12-22)
     sync = COMMANDS[COMMANDS.index("function wbSyncMoreMenu(") :]
     sync = sync[: sync.index("\n}\n")]
     assert '"list-filter"' in sync and '"list-filter-empty"' in sync
