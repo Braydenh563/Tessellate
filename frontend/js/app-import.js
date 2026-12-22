@@ -19,7 +19,22 @@
 //: already}`; answers the keys the person left unticked, or null when they
 //: closed it. A note already here starts unticked: the run would skip it.
 (() => {
-  function importPreview({ label, rows, more = 0, skipped = "" }) {
+  //: The words of an import, and what each says of the rows ticked. A backup looked inside brings its own (`asks`).
+  const importWords = (label, rows, more) => ({
+    title: "Import preview",
+    sub: `${nounCount(rows.length + more, "note")} from ${label}. Untick any you do not want.`,
+    verb: "Import", what: "note", stop: "Import nothing", off: false,
+    count(ticked) {
+      const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
+      const n = ticked.filter(Boolean).length + more;
+      const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
+      return `${nounCount(n - mend, "note")} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
+    },
+    state: (row) => (!row.already ? "" : row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. "),
+  });
+
+  //: Resolves to the keys left unticked, or null when it was closed.
+  function importPreview({ label, rows, more = 0, skipped = "", asks = importWords(label, rows, more) }) {
     return new Promise((resolve) => {
       let answered = false;
       const answer = (value) => {
@@ -29,10 +44,11 @@
       };
       //: Each row's tick, read by Import and set by Select all; the boxes write it.
       const ticked = rows.map((row) => !row.already || row.missing > 0);
+      if (asks.off) ticked.fill(false);
       const boxes = [];
       openSheet({
-        label: "Import preview",
-        sub: `${nounCount(rows.length + more, "note")} from ${label}. Untick any you do not want.`,
+        label: asks.title,
+        sub: asks.sub,
         name: "import-preview",
         onClose: () => answer(null),
         build: (card, close) => {
@@ -40,17 +56,15 @@
           const summary = document.createElement("p");
           summary.className = "import-report-counts";
           summary.setAttribute("aria-live", "polite");
-          const run = smallButton("ph:check Import", "Bring the ticked notes in", () => {
+          const run = smallButton(`ph:check ${asks.verb}`, `Bring the ticked ${asks.what}s in`, () => {
             answer(rows.filter((row, at) => !ticked[at]).map((row) => row.key));
             close();
           }, false);
           run.classList.add("accent");
           const refresh = () => {
-            const mend = rows.filter((row, at) => ticked[at] && row.already && row.missing).length;
             const n = ticked.filter(Boolean).length + more;
-            const back = mend ? ` ${nounCount(mend, "note")} already here ${mend === 1 ? "gets its" : "get their"} missing files.` : "";
-            summary.textContent = `${nounCount(n - mend, "note")} will be imported.${back}` + (more ? ` The ${more} past the first ${rows.length} come too.` : "");
-            setLabel(run, `ph:check Import ${n}`);
+            summary.textContent = asks.count(ticked);
+            setLabel(run, `ph:check ${asks.verb} ${n}`);
             run.disabled = n === 0;
           };
           const all = (on) => () => {
@@ -61,15 +75,16 @@
           const tools = document.createElement("div");
           tools.className = "row";
           tools.append(
-            smallButton("Select all", "Tick every note", all(true)),
-            smallButton("Select none", "Untick every note", all(false)),
+            smallButton("Select all", `Tick every ${asks.what}`, all(true)),
+            smallButton("Select none", `Untick every ${asks.what}`, all(false)),
           );
           const list = document.createElement("ul");
           list.className = "entry-list import-report-list";
           const item = (row, at) => {
             const li = document.createElement("li");
             const tick = document.createElement("label");
-            tick.className = "row align-center checkbox-label small";
+            //: Not `.checkbox-label`: that is the switch, and its knob was drawn inside the list's own tick box.
+            tick.className = "row align-center small";
             const box = document.createElement("input");
             box.type = "checkbox";
             box.checked = ticked[at];
@@ -83,8 +98,7 @@
             tick.append(box, name);
             const detail = document.createElement("p");
             detail.className = "muted task-detail";
-            const here = row.missing ? `Already here, ${nounCount(row.missing, "file")} missing. ` : "Already here. ";
-            detail.textContent = (row.already ? here : "") + (row.snippet || "");
+            detail.textContent = asks.state(row) + (row.snippet || "");
             li.append(tick, detail);
             return li;
           };
@@ -103,7 +117,7 @@
           append(0, IMPORT_PREVIEW_FIRST);
           const actions = document.createElement("div");
           actions.className = "row right space-dialog-actions";
-          actions.append(smallButton("Cancel", "Import nothing", close), run);
+          actions.append(smallButton("Cancel", asks.stop, close), run);
           const left = document.createElement("p");
           left.className = "muted small";
           left.textContent = skipped;

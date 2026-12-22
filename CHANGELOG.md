@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Backups: Look inside, in a backup's menu, lists what it has that is gone, in the bin or different now, and brings back only what you tick; Undo takes it out again.
+- Sync between computers counts the Library's pictures among what stayed on this computer.
+- The tick boxes in an import's preview are plain ticks again, without a switch's knob inside them.
 - Export notebook folder carries the Library's pictures, recordings and bookmarks, points the notes' pictures at them, and says in its index.json what it left out; a zip kept with a note comes back as the file it was, and a large notebook is no longer refused at 200 MB.
 - An Obsidian vault or Apple Notes folder brings the pictures and files its notes point at, of any size up to 2 GB, says how many came and how many no note names, and a second import puts missing files on the notes already here.
 - A deleted picture or file goes to the bin like a note, with its preview, and comes back to the note it was in; it is kept as long as the bin keeps a note, not two weeks.

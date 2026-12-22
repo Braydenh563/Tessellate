@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 234 | 1 | 7 | 15 | 235 |
-| all | 0 | 415 | 8 | 10 | 63 | 423 |
+| general | 0 | 236 | 1 | 7 | 15 | 237 |
+| all | 0 | 417 | 8 | 10 | 63 | 425 |
 
 ## Dispatch
 
@@ -338,7 +338,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4641** `general` open, S: Ctrl+K does not know everyday words for things it has. From audit2-a-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:100 (steps, numbers, cause, fix)
 - [ ] **L-general-4642** `general` open, S: Pasting a list into a to-do makes one to-do. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:101 (steps, numbers, cause, fix)
 - [ ] **L-general-4643** `general` open, S: "New code file" opens with an empty language list the first time. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:108 (steps, numbers, cause, fix)
-- [ ] **L-general-4644** `general` open, M: A backup can only replace everything; one note, document or picture cannot be taken out of it. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:115 (steps, numbers, cause, fix)
 - [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4649** `general` open, S: Ctrl+Shift+V does one thing outside a document and another inside it. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:220 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
@@ -357,6 +356,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4665** `general` open, S: The full-screen picture viewer cannot rename or delete the picture. From audit2-b-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:294 (steps, numbers, cause, fix).
 - [ ] **L-general-4666** `general` open, S: "When does Jo's passport expire" with no such note offers Jo's swimming lessons as "the nearest": the nearest note must share the thing asked about, not only the name. From hub 13, seen while checking chat answers.
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
+- [ ] **L-general-4700** `general` open, M: Sync between computers does not carry the Library's pictures, so a note arrives on the other computer with a dead picture. From w-keep-1222. Evidence: entry/sync_left.py counts them as staying since 2026-12-22 and the help says so; sync_extras sends attachments only
+- [ ] **L-general-4701** `general` open, S: A Markdown export (Settings, and Export on selected notes) leaves out the pictures and files its notes point at. From w-keep-1222. Evidence: api/routes_settings_transfer.py build_markdown_export writes .md files only; the help says so since 2026-12-22, and the notebook folder carries them
+- [ ] **L-general-4702** `general` open, M: Look inside a backup does not list a board that is only different now, nor chats, bookmarks, contacts, goals or reminders with no note. From w-keep-1222. Evidence: entry/backup_inside.py: notes, boards gone or binned, documents, pictures, recordings; the help says so
 
 ## Owner calls
 

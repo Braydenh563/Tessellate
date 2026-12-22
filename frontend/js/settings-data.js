@@ -375,8 +375,13 @@
           title: "Roll the notebook back to this backup",
           run: () => BackupsKit.restore(item, renderBackups),
         },
+        onOtherDevice() ? null : {
+          label: "ph:magnifying-glass Look inside",
+          title: "See what is in it, and bring one back",
+          run: () => BackupsKit.lookInside(item),
+        },
         {
-          label: "ph:trash",
+          label: "ph:trash Delete",
           title: "Delete this backup",
           danger: true,
           run: () => BackupsKit.remove(item, renderBackups),

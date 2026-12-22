@@ -71,6 +71,80 @@
     if (await confirmDialog("Delete this backup file?")) await change(item, "delete", redraw);
   }
 
+  // --- One thing out of a backup (L-general-4644) ---------------------------
+
+  const KIND = { note: "Note", board: "Board", document: "Document", picture: "Picture", recording: "Recording" };
+  const WHY = { gone: "Gone now", bin: "In the bin", changed: "Different now" };
+
+  function state(row) {
+    const lost = row.missing ? `, ${nounCount(row.missing, "file")} missing here` : "";
+    return `${KIND[row.kind]}. ${WHY[row.why]}${lost}. `;
+  }
+
+  //: What the list leaves out, so nothing is missing from it without a word.
+  function leftOut({ private: locked, more, lost }) {
+    const parts = [];
+    if (locked) parts.push(`${nounCount(locked, "private note")} not looked at. Unlock private notes to see ${locked === 1 ? "it" : "them"}.`);
+    if (more) parts.push(`${more} more ${more === 1 ? "is" : "are"} not listed. Restore brings back everything.`);
+    if (lost) parts.push(`${files(lost)} it names cannot be found any more.`);
+    return parts.join(" ");
+  }
+
+  const asks = (when) => ({
+    title: "Inside this backup",
+    sub: `What the backup of ${when} has that is gone, in the bin or different now. Nothing else is changed.`,
+    verb: "Bring back", what: "thing", stop: "Bring nothing back", off: true, state,
+    count: (ticked) => `${ticked.filter(Boolean).length} of ${ticked.length} ticked.`,
+  });
+
+  //: Every space, not the one on screen: each thing went back to its own.
+  const everywhere = (path, method) => apiJson(path, { method, headers: { "X-Workspace-ID": SPACE_ALL } });
+
+  //: Takes one thing back out, the way it came in: to the bin, or to the words and files it had.
+  async function takeOut({ kind, id, why, version, files: came }) {
+    const at = { note: "entries", board: "entries", document: "documents", picture: "media", recording: "recordings" }[kind];
+    if (why !== "changed") return everywhere(`/${at}/${id}`, "DELETE");
+    for (const file of came) await everywhere(`/files/${file}`, "DELETE");
+    if (version) await everywhere(`/${at}/${id}/${kind === "note" ? "history" : "revisions"}/${version}/restore`, "POST");
+  }
+
+  async function lookInside(item) {
+    const busy = toastProgress("Looking inside that backup…");
+    let inside;
+    try {
+      [inside] = await Promise.all([apiJson(`/backups/inside?name=${encodeURIComponent(item.name)}`), ensureModule("appImport")]);
+    } catch (error) {
+      busy.done(error.message || voiceLine("failed", "look inside that backup"), { isError: true });
+      return;
+    }
+    const rows = inside.items;
+    const skipped = leftOut(inside);
+    busy.done(rows.length ? `${nounCount(rows.length, "thing")} to bring back.` : `Every note, document, picture and recording in it is still here. ${skipped}`.trim(), { record: false });
+    if (!rows.length) return;
+    const left = await importPreview({ rows, skipped, asks: asks(whenText(item.created_at)) });
+    if (!left) return;
+    const keys = rows.map((row) => row.key).filter((key) => !left.includes(key));
+    let back = [];
+    const bring = async () => {
+      back = (await apiJson("/backups/bring-back", { method: "POST", body: JSON.stringify({ name: item.name, keys }) })).items;
+      loadEntries().catch(() => {});
+    };
+    try {
+      await bring();
+      offerUndo(
+        "bring back from a backup",
+        `${nounCount(back.length, "thing")} back from the backup.`,
+        async () => {
+          for (const one of back) await takeOut(one);
+          loadEntries().catch(() => {});
+        },
+        bring
+      );
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "bring that back"), true);
+    }
+  }
+
   //: When a backup was last made: the job's own record, or a newer copy in the list. The record goes
   //: back in time with a restore, and the panel said the daily backup had never run (L-general-4647).
   function lastRun(run, backups) {
@@ -79,5 +153,5 @@
     return { ran: true, status: "ok", finished_at: made.created_at };
   }
 
-  window.BackupsKit = { humanBytes, holds, question, restored, restore, remove, lastRun };
+  window.BackupsKit = { humanBytes, holds, question, restored, restore, remove, lookInside, lastRun };
 })();

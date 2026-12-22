@@ -912,13 +912,14 @@ def _write_extra(landing: folder_files.Landing, extra: dict, idmap: dict) -> tup
     return documents
 
 
-def write(session, result, uploads_dir: Path, progress: Progress | None = None) -> dict:  # noqa: ANN001
+def write(session, result, uploads_dir: Path, progress: Progress | None = None, known: dict | None = None) -> dict:  # noqa: ANN001
     """Make the notes, boards and documents not already here. Returns the
-    counts, the ids made, the old-to-new id map, and lines worth saying."""
+    counts, the ids made, the old-to-new id map, and lines worth saying.
+    `known`: old ids whose notes are here and not in `result` (one thing out of a backup)."""
     progress = progress or Progress()
     _categories_in(session, result.extra.get("categories") or [])
     existing = _existing_notes(session, result.notes)
-    idmap: dict = {}
+    idmap: dict = dict(known or {})
     made: list = []
     said: list[str] = []
     merged = 0

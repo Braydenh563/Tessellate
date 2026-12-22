@@ -93,7 +93,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates", "tidy up duplicates", "full backup", "mmenc", "seal a backup",
-            "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
+            "export csv", "export json", "exports folder", "one note from a backup", "zip", "import a zip", "import my export",
         ),
         "body": (
             "Settings, Import & export. Export notes only as JSON, CSV or Markdown. Export full backup saves the "
@@ -110,15 +110,15 @@ MORE_TOPICS: list[dict] = [
             "To keep a file whole as a document, open "
             "Library, Documents, the more menu, Import a file as a document. "
             "Backups: Back up now, and how many to keep; one is also taken "
-            "each day the app starts. Each holds the notes and documents with their pictures, "
+            "each day the app starts. Each holds notes and documents with their pictures, "
             "files and recordings (each stored once). "
-            "Restore first says what comes back, and backs up first, so even a "
-            "restore can be undone. A line above the list gives the schedule, when "
+            "Restore first says what comes back, and backs up, so it "
+            "can be undone; Look inside, in its menu, brings back one thing. A line above the list gives the schedule, when "
             "it last ran and whether that worked, and when the next is due (the "
             "Dashboard's Backups card, added from Edit layout, shows both, with a Backup settings button); in the "
             "desktop app, Also copy each backup to sends a second copy to a folder "
             "you choose, such as an external drive (the desktop app asks once on first run). Each row says when, marks "
-            "the newest Latest, and says what made it (the daily backup, Back "
+            "the newest Latest, and what made it (the daily backup, Back "
             "up now, before an update or a restore), its size, how many files it holds and whether it "
             "was checked. Clear app cache, under Clear and forget, "
             "reloads the app with fresh files and never touches your notes."

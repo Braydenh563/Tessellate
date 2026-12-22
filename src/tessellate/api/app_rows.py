@@ -93,6 +93,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_websearch", "router", LOCKED, "/websearch"),
     Row("routes_webclip", "router", LOCKED, "/links"),
     Row("routes_backups", "router", LOCKED, "/backups /storage"),
+    Row("routes_backup_inside", "router", LOCKED, "/backups"),  # one thing out of a backup (L-general-4644)
     Row("routes_erase", "router", LOCKED, "/notebook"),
     Row("routes_spaces", "router", LOCKED, "/spaces"),
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),

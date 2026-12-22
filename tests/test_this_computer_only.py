@@ -21,6 +21,7 @@ HOST_ONLY = {
     "routes_auth_recovery": {"/recovery-key/save"},
     "routes_backups": {"/backups/restore", "/backups/bundle/restore", "/backups/retention", "/backups/replace",
                        "/backups/{name:path}"},  # the copies are the way back from what a phone did (w-security-1222)
+    "routes_backup_inside": {"/backups/inside", "/backups/bring-back"},  # as a restore (L-general-4644)
     "routes_lag": {"/logs/lag"},
     "routes_settings_audit": {"/audit"},
     "routes_folder_sync": {"/folder"},  # a path on this computer's disk (CodeQL path injection review)
