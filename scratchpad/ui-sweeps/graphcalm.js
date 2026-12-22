@@ -63,7 +63,8 @@ function measure() {
     const row = await page.evaluate(measure);
     console.log(`${width}x${height} ${theme} ${JSON.stringify(row)}`);
     if (row.leaders) fails.push(`${width} ${theme}: ${row.leaders} leaders at rest`);
-    if (row.onDot) fails.push(`${width} ${theme}: ${row.onDot} names on a dot`);
+    //: A crowded phone may stand a few names on plates over dots (the owner's call, L-graph-68).
+    if (row.onDot > (width < 600 ? 5 : 0)) fails.push(`${width} ${theme}: ${row.onDot} names on a dot`);
     if (row.notes > 20 && row.names > row.notes * 0.4) fails.push(`${width} ${theme}: ${row.names} of ${row.notes} named at rest`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${process.env.TAG || 'calm'}-${row.notes}-${width}-${theme}.png` });
     await browser.close();

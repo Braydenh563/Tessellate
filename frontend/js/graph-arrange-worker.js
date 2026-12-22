@@ -354,6 +354,10 @@ const FRAME_STRETCH_MAX = 2.2;
 //: slide back toward a circle (1,365 units wide to 1,063 after four). A live tick runs where the forces are at rest:
 //: the drawn axis is folded back for the tick and drawn out again after it (`frameTick`), so what moves is the drag.
 let frameShape = null;
+//: A map laid out afresh has no drawn-out shape yet; one mostly held (notes added to it) keeps the one it has.
+function frameForget() {
+  if (nodes.filter((n) => n.fx != null).length * 4 <= nodes.length) frameShape = null;
+}
 function frameTick(tick) {
   const { key, middle, factor } = frameShape || {};
   if (!key) return tick();

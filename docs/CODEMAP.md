@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10669, frontend ids 3134, CSS sections 550, backend routes 908, backend modules 17164, test files 5201, tests 34222, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10670, frontend ids 3134, CSS sections 550, backend routes 908, backend modules 17164, test files 5201, tests 34222, plan headings 684, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10669)
+## Frontend functions (10670)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6583,14 +6583,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleHistory` | frontend/js/goals-view.js:57 |
 | `useAgain` | frontend/js/goals-view.js:122 |
 
-### frontend/js/graph-arrange-worker.js (14)
+### frontend/js/graph-arrange-worker.js (15)
 
 | Name | File:line |
 |---|---|
 | `applyForces` | frontend/js/graph-arrange-worker.js:267 |
 | `applyGrouping` | frontend/js/graph-arrange-worker.js:206 |
-| `frameStretch` | frontend/js/graph-arrange-worker.js:375 |
-| `frameTick` | frontend/js/graph-arrange-worker.js:357 |
+| `frameForget` | frontend/js/graph-arrange-worker.js:358 |
+| `frameStretch` | frontend/js/graph-arrange-worker.js:379 |
+| `frameTick` | frontend/js/graph-arrange-worker.js:361 |
 | `groupingOn` | frontend/js/graph-arrange-worker.js:200 |
 | `hubForce` | frontend/js/graph-arrange-worker.js:19 |
 | `leafForce` | frontend/js/graph-arrange-worker.js:162 |
@@ -47161,7 +47162,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 20 |
 
-## Plan headings (683)
+## Plan headings (684)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -47507,6 +47508,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decision made, 2026-10-11: a drag moves, a double-click pins | docs/roadmap/GRAPH_PLAN.md:267 |
 | Decision made, 2026-10-11: the drawn map is for reading | docs/roadmap/GRAPH_PLAN.md:322 |
 | Decision made, 2026-10-26: a landscape map is laid out landscape, a hub's lines are rays | docs/roadmap/GRAPH_PLAN.md:624 |
+| Decision made, 2026-12-22: the map at rest is quiet, and a bare dot is not a fault | docs/roadmap/GRAPH_PLAN.md:628 |
 | Decisions made | docs/roadmap/MINDMAP_PLAN.md:838 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:70 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:825 |
@@ -47524,7 +47526,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Deepened 2026-10-10: statistics (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1071 |
 | Deepened 2026-10-10: the command palette and Find anything (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1128 |
 | Deepened 2026-10-10: utilities (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1102 |
-| Design brief: the Subway layout (L-graph-116, 2026-12-20) | docs/roadmap/GRAPH_PLAN.md:643 |
+| Design brief: the Subway layout (L-graph-116, 2026-12-20) | docs/roadmap/GRAPH_PLAN.md:653 |
 | Design requests | docs/roadmap/CHAT_PLAN.md:820 |
 | Design requests | docs/roadmap/DOCUMENTS_PLAN.md:1221 |
 | Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:902 |
@@ -47710,7 +47712,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1184 |
 | Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1188 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
-| Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:628 |
+| Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:638 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1194 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
@@ -47722,7 +47724,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1794 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
 | Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1198 |
-| Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:632 |
+| Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:642 |
 | Placed from INBOX, 2026-11-05 (the Ask columns and folds) | docs/roadmap/CHAT_PLAN.md:1859 |
 | Placed from INBOX, 2026-11-07 (room for 1694) | docs/roadmap/CHAT_PLAN.md:1870 |
 | Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1206 |
@@ -47740,7 +47742,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from W34, 2026-11-11 (gap5: model-facts rows, sized) | docs/roadmap/CHAT_PLAN.md:1881 |
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
 | Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1214 |
-| Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:637 |
+| Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:647 |
 | Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:469 |
 | Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:475 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/BACKLOG.md:421 |

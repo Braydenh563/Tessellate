@@ -1498,8 +1498,7 @@ self.onmessage = (event) => {
         node.fy = node.y;
         node.frozenByDrag = true;
       });
-      //: A map laid out afresh has no drawn-out shape yet; notes added to a held one keep it (`frameTick`).
-      if (nodes.filter((n) => n.fx != null).length * 4 <= nodes.length) frameShape = null;
+      frameForget();
       indexById = new Map(nodes.map((n, i) => [n.id, i]));
       world = message.world || null;
       orbit.reach = null;
