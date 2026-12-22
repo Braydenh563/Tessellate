@@ -245,9 +245,7 @@
   //: `pushUndo` puts it on the app-wide stack (Ctrl+Z, the status bar's Undo)
   //: and `toastAction` offers it at once, which is when people notice.
   //: `documents-undone`: the Library lists documents and diagrams too and redraws only on its own actions, so an undo or redo of one (toast, Ctrl+Z, status bar) left a row gone or old until the tab was re-entered (dgmlive2 1108); library.js listens.
-  async function deleteDocumentWithUndo(doc, ask = false) {
-    //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
-    if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
+  async function deleteDocumentWithUndo(doc) {
     //: Words typed inside the autosave pause are saved first, or Undo restores the text from before them (L-documents-273).
     if (currentDoc?.id === doc.id && docDirty) {
       clearTimeout(docSaveTimer);

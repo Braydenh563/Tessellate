@@ -768,8 +768,8 @@
           makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not deleted", async () => {
             await archiveDocumentWithUndo(doc).catch((e) => toast(e.message, true));
           }),
-          makeMenuItem("ph:trash Delete", "Delete this document", async () => {
-            if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
+          makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
+            await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
             // Cleared, not just left stale: loadDocuments() only opens a
             // replacement when `currentDoc` is falsy - leaving it pointing at
             // the doc that was just deleted would keep the editor showing it.

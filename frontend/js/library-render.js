@@ -342,12 +342,7 @@ function libraryActions(item) {
         await archiveDocumentWithUndo(item).catch((e) => toast(e.message, true));
         reload();
       }),
-      makeMenuItem("ph:trash Delete", "Delete this document", async () => {
-        if (
-          !(await confirmDialog(`Delete “${item.title}”? You can undo this straight after.`))
-        ) {
-          return;
-        }
+      makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
         //: The same helper the Documents tab's own two delete buttons use
         //: (`documents.js`), so all three doors offer the same Undo rather
         //: than one of them being permanent because it was written later.
