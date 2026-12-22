@@ -1,7 +1,383 @@
-/* lightbox-lazy.css: the file viewer's editing textarea and HTML preview
-   frame, loaded with lightbox-view.js (app.js `LAZY_MODULES.lightbox`) rather
-   than at boot, for the gzip budget (tests/test_boot_budget.py). */
+/* lightbox-lazy.css: the full-screen file viewer, loaded with lightbox-view.js
+   (app.js `LAZY_MODULES.lightbox`) rather than at boot, for the gzip budget
+   (tests/test_boot_budget.py). Only its place in the stack is boot CSS
+   (02-chat-graph.css, `.lightbox`).
 
+   One framed surface (DESIGN.md, "A full-screen viewer of a file"):
+
+     bar    bar      what this is, and acting on the file
+     stage  info     the file, which never moves; its details beside it
+     foot   foot     the filmstrip and the view's controls
+
+   On the app's own opaque ground and in its own ink, in both themes. It was a
+   scrim with floating boxes: the page behind stayed readable through it, and
+   the details were a dark card between two light bars. */
+.lightbox {
+  /* The stage sits a step below the bars and the panel, which are the app's
+     modal ground. */
+  --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 94%, black);
+  /* What an arrow takes from its side: its inset, itself, a gap. */
+  --lightbox-nav-room: calc(var(--space-4) + 2.5rem + var(--space-4));
+  display: grid;
+  grid-template:
+    "bar bar" auto
+    "stage info" minmax(0, 1fr)
+    "foot foot" auto / minmax(0, 1fr) auto;
+  background: var(--lightbox-ground);
+  color: var(--ink);
+  cursor: default;
+}
+:root[data-theme="dark"] .lightbox {
+  --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lightbox {
+    --lightbox-ground: color-mix(in srgb, var(--modal-bg-opaque) 72%, black);
+  }
+}
+.lightbox:focus {
+  outline: none;
+}
+
+/* --- the bar --------------------------------------------------------------- */
+.lightbox .lightbox-topbar,
+.lightbox .lightbox-dock {
+  --control-h: max(2rem, var(--control-h-dense));
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  /* A strip of the viewer's frame, not a card floating on it. */
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.lightbox .lightbox-topbar {
+  grid-area: bar;
+  border-bottom: 1px solid var(--border);
+}
+.lightbox .lightbox-topbar,
+.lightbox .lightbox-bottom {
+  padding: var(--space-3) var(--space-4);
+  background: var(--modal-bg-opaque);
+  transition: opacity var(--ui-slow) var(--ease-out);
+}
+/* The name takes what the actions leave and ends in an ellipsis; the count
+   beside it never shrinks. */
+.lightbox .lightbox-topbar > .dock-identity {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.lightbox .lightbox-topbar .dock-identity h2.lightbox-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+/* Kept at a phone's width, where a dock drops its chips
+   (07-whiteboard-misc.css): here the count is where you are. */
+.lightbox .lightbox-topbar .dock-identity > .lightbox-position {
+  display: inline;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.lightbox .lightbox-topbar .dock-identity > .lightbox-position:empty {
+  display: none;
+}
+.lightbox .lightbox-top-actions,
+.lightbox .lightbox-dock .dock-group {
+  flex: 0 0 auto;
+  gap: var(--space-1);
+}
+/* A toggle that is on (Details shown, the view at Fit) says so in the
+   accent ink on the ghost's tint, the way every pressed ghost in a bar does;
+   at rest its icon is quiet, so on and off differ without the hue. */
+.lightbox .lightbox-topbar button[aria-pressed="false"],
+.lightbox .lightbox-dock button[aria-pressed="false"],
+.lightbox .lightbox-topbar button[aria-pressed="false"] > .ph,
+.lightbox .lightbox-dock button[aria-pressed="false"] > .ph {
+  color: var(--muted);
+}
+.lightbox .lightbox-topbar button[aria-pressed="true"],
+.lightbox .lightbox-dock button[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: var(--ghost-btn-bg);
+}
+
+/* --- the stage ------------------------------------------------------------- */
+/* Holds the arrows and what scrolls. It never scrolls itself, so the arrows
+   stay level with the middle of the stage at every size, for every file. */
+.lightbox-stage-wrap {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+}
+/* **The file never goes under an arrow** (the owner, 2026-09-24: "the image
+   clashes with the side left and right arrow buttons on the lightbox"). */
+.lightbox-stage-wrap.lightbox-paged {
+  padding-inline: var(--lightbox-nav-room);
+}
+.lightbox-stage-wrap:not(.lightbox-paged) > .lightbox-nav {
+  display: none;
+}
+.lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  /* A magnified picture is cut at the stage's edge; a page column pans by the
+     document's own scroll. */
+  overflow: auto;
+}
+/* A zoomed picture pans by translate (lightbox-zoom.js `setZoom`), so the
+   stage must not also scroll it: two pan mechanisms would fight. */
+.lightbox-stage.zoomed-img {
+  overflow: hidden;
+}
+/* Fitted to the stage, whatever is open round it: the details opening or a
+   shorter window refits the picture, nothing covers it. */
+.lightbox-stage > img,
+.lightbox-stage > .lightbox-doc,
+.lightbox-stage > .lightbox-player {
+  max-width: 100%;
+  max-height: 100%;
+}
+.lightbox-stage > img {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  /* **Top left, and it has to be**: a scroll container's scrollable area only
+     extends past its end edges, so whatever a centred scale pushes past the
+     top or the left can never be reached. */
+  transform-origin: top left;
+  /* A finger here pinches and swipes (lightbox-zoom.js, `fingers`). */
+  touch-action: none;
+}
+.lightbox-stage > img.zoomed,
+.lightbox-pdf-pages.zoomed {
+  cursor: grab;
+}
+.lightbox-broken {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+.lightbox-player {
+  border-radius: var(--radius-sm);
+}
+audio.lightbox-player {
+  width: min(32rem, 100%);
+}
+/* A zoom asked for by a press eases; a wheel, a pinch and a drag do not. */
+.lightbox .lightbox-glide {
+  transition: transform var(--ui-slow) var(--ease-out);
+}
+:where(:root[data-motion="reduced"]) .lightbox .lightbox-glide {
+  transition: none;
+}
+
+/* The arrows, in the lanes the stage leaves them. */
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: var(--control-h-touch);
+  /* The global button padding left the glyph a box narrower than itself, and
+     it sat right of centre. */
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-h3);
+  cursor: pointer;
+  transition: scale var(--ui-fast) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
+    opacity var(--ui-slow) var(--ease-out);
+}
+.lightbox-nav:hover,
+.lightbox-nav:focus-visible {
+  background: var(--accent-soft);
+}
+.lightbox-prev {
+  left: var(--space-4);
+}
+.lightbox-next {
+  right: var(--space-4);
+}
+
+/* --- a document ------------------------------------------------------------- */
+/* Its tools, on top of its sheet and as wide: find at the start, what changes
+   it at the end. A picture and a page column have none, so no strip. */
+.lightbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: min(52rem, 100%);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--modal-bg-opaque);
+}
+.lightbox .lightbox-actions:not(:has(> :not(.hidden))) {
+  display: none;
+}
+/* Overrides the generic `input[type="search"]` (01-forms-settings.css), sized
+   for a form field with a margin under it; scoped to `.lightbox` because a
+   bare class loses to that rule. One height with the buttons beside it (the
+   owner, 2026-10-10: "These elements in the lightbox aren't the same height"). */
+.lightbox .lightbox-find {
+  flex: 0 1 16rem;
+  min-width: 6rem;
+  height: max(2rem, var(--target-min));
+}
+.lightbox .lightbox-find-count {
+  font-size: var(--text-sm);
+}
+/* The search is at the start; what follows its last visible part is at the end. */
+.lightbox .lightbox-find:has(+ .lightbox-find-count.hidden),
+.lightbox .lightbox-find-count {
+  margin-inline-end: auto;
+}
+mark.lightbox-hit {
+  background: var(--accent-soft);
+  color: inherit;
+}
+/* The sheet: as wide as paper (a 1300px line of text is not readable), as tall
+   as the stage for every document, so its top never moves, and scrolling
+   inside itself. */
+.lightbox-doc {
+  box-sizing: border-box;
+  width: min(52rem, 100%);
+  height: 100%;
+  overflow: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+  text-align: left;
+}
+.lightbox-actions:has(> :not(.hidden)) + .lightbox-stage > .lightbox-doc {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.lightbox-doc:has(> .lightbox-doc-edit:not(.hidden)),
+.lightbox-doc:has(> .lightbox-doc-frame:not(.hidden)) {
+  padding: 0;
+  overflow: hidden;
+}
+.lightbox-doc-note {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+/* A file with nothing to read says so in the middle of the stage, not in the
+   corner of an empty sheet. */
+.lightbox-doc:not(:has(> .lightbox-pdf-pages:not(.hidden))):has(> .lightbox-doc-body:empty) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  border-color: transparent;
+  background: transparent;
+  text-align: center;
+}
+.lightbox-doc:not(:has(> .lightbox-pdf-pages:not(.hidden))):has(> .lightbox-doc-body:empty) > .lightbox-doc-note {
+  max-width: 28rem;
+  margin: 0;
+  font-size: var(--text-md);
+}
+.lightbox-doc-note-actions:not(.hidden) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.lightbox-doc-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--text-sm);
+}
+/* A PDF's pages are their own sheets, straight on the stage. */
+.lightbox-doc:has(> .lightbox-pdf-pages:not(.hidden)) {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lightbox-pdf-pages {
+  display: flex;
+  flex-direction: column;
+  /* **`safe center`, not `center`**: a centred item wider than its scroller
+     overflows past the start edge too, which no browser can scroll back to
+     (a slide read "at-bots and agents"). */
+  align-items: safe center;
+  gap: var(--space-4);
+  width: min(52rem, 100%);
+  margin-inline: auto;
+  /* Top left for the same reason as the picture's. */
+  transform-origin: top left;
+}
+.lightbox-pdf-page {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+/* Reading a scan against its own pages (reported: "I want the pdf view to be on
+   one side, and the live extracted document text and visuals on the right"):
+   two columns, each scrolling on its own. The note is about the file, so it
+   spans both. */
+.lightbox-stage > .lightbox-doc.lightbox-doc-split {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  overflow: hidden;
+}
+.lightbox-doc-split > .lightbox-doc-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.lightbox-doc-split > .lightbox-pdf-pages,
+.lightbox-doc-split > .lightbox-doc-body {
+  grid-row: 2;
+  max-height: 100%;
+  overflow: auto;
+}
+.lightbox-doc-split > .lightbox-doc-body {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+}
+/* Two panes that each need a page's width do not fit a narrow window. */
+@media (max-width: 60rem) {
+  .lightbox-stage > .lightbox-doc.lightbox-doc-split {
+    grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .lightbox-doc-split > .lightbox-doc-body {
+    grid-row: 3;
+  }
+}
 /* Editing a text file in the lightbox (REDESIGN.md §R7.1 item 2). It stands
    in for `.lightbox-doc-body`, so it takes the same box: same padding, same
    scrolling, same width. Monospaced because everything editable here is
@@ -9,18 +385,16 @@
    that is most of what makes those readable. */
 .lightbox-doc-edit {
   width: 100%;
-  /* A definite height, not `flex: 1 1 auto`: `.lightbox-doc` is a plain
-     scrolling block (max-height 74vh, overflow auto), so a flexible textarea
-     has nothing to flex against and sizes to its own rows, measured at 52px
-     for a three-line file, with its own scrollbar inside that. 60vh sits
-     inside the panel's own 74vh less its padding. Editing and the PDF split
-     never coexist (a PDF is never editable), so this needs no grid case. */
-  height: 60vh;
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--page);
-  color: var(--text);
+  /* The sheet's own height: it is as tall as the stage, whatever is in it. */
+  height: 100%;
+  /* The sheet is its box: no second frame inside the first. */
+  padding: var(--space-6);
+  border: 0;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: none;
+  /* Inside the box, which clips at the sheet's edge. */
+  outline-offset: -2px;
+  color: var(--ink);
   font-family: var(--mono, ui-monospace, monospace);
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -28,14 +402,11 @@
   overflow: auto;
 }
 /* The HTML preview pane (REDESIGN.md §R7.1 item 4). Same box as
-   `.lightbox-doc-edit` beside it, and for the same reason: `.lightbox-doc` is
-   a scrolling block rather than a flex column, so a definite height is what
-   makes this fill the panel instead of collapsing to a default iframe's
-   150px. White ground on purpose, a page written to be read on white must
+   `.lightbox-doc-edit` beside it. White ground on purpose, a page written to be read on white must
    not be given this app's dark surface and left with black text on it. */
 .lightbox-doc-frame {
   width: 100%;
-  height: 60vh;
+  height: 100%;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: white;
@@ -61,250 +432,180 @@
   font-weight: 600;
 }
 
-/* The picture and its two arrows, in one positioned box, this is what makes
-   the arrows centre on the *image* rather than on the viewport. */
-.lightbox-stage {
-  position: relative;
+/* --- the details ------------------------------------------------------------ */
+/* Beside the stage, full height, scrolling on its own; a sheet under the stage
+   on a phone. Never over the file: the stage refits. */
+.lightbox-info {
+  grid-area: info;
+  box-sizing: border-box;
+  width: clamp(16rem, 24vw, 21rem);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+  border-inline-start: 1px solid var(--border);
+  background: var(--modal-bg-opaque);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.lightbox .lightbox-info.lightbox-info-off {
+  display: none;
+}
+.lightbox .lightbox-facts {
+  margin: 0;
+  /* One label column, so the values keep their edge from file to file. */
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+}
+/* One rule between two things, never one over nothing. */
+.lightbox-info > :not(.hidden) ~ .lightbox-part {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.lightbox-part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.lightbox-part-head > h3 {
+  margin: 0;
+}
+.lightbox-caption,
+.lightbox-text,
+.lightbox-byline {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* A transcription is text as it appeared on the page: line breaks are
+   content, not layout. */
+.lightbox-text {
+  white-space: pre-wrap;
+}
+.lightbox-text:focus {
+  outline: none;
+}
+.lightbox-byline {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.lightbox-caption ~ .lightbox-byline,
+.lightbox-byline-row {
+  margin-top: var(--space-2);
+}
+/* A reading's credit and its delete, on one line (INBOX 421 e); none, no line. */
+.lightbox-byline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.lightbox-byline-row:not(:has(> :not(.hidden))) {
+  display: none;
+}
+.lightbox button.lightbox-reading-delete {
+  flex: 0 0 auto;
+}
+.lightbox-alt-text {
+  margin-top: var(--space-4);
+}
+.lightbox-info .lightbox-part > .lightbox-action {
+  margin-top: var(--space-3);
+}
+.lightbox-info .lightbox-part-head + .lightbox-action,
+.lightbox-info .lightbox-part-head + .hidden + .hidden + .lightbox-action {
+  margin-top: 0;
+}
+/* The one install line, in the block of the text it would read. */
+.lightbox-offer .extra-notice {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Narrow, its button goes under the words rather than squeezing them to four lines. */
+.lightbox-offer .extra-notice > .ai-offline-text {
+  flex: 1 1 11rem;
+}
+/* Where the file is used: each place a press away. */
+.lightbox-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.lightbox-uses > .chip {
+  max-width: 100%;
+  min-height: var(--target-min);
+}
+.lightbox-uses > .chip > .ph-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* **A document's pages, as chips**: which have been read (a fill) and which is
+   on screen (an edge), two claims a page can make at once. */
+.lightbox-pages {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lightbox-pages-lead {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.lightbox-page-chip {
+  /* So "1" and "12" are one size and the row does not re-flow. */
+  min-width: max(2rem, var(--target-min));
+  min-height: var(--target-min);
+  justify-content: center;
+  border: 1px solid transparent;
+}
+.lightbox-page-chip.is-read {
+  background: var(--accent-soft);
+}
+.lightbox-page-chip.is-current {
+  border-color: var(--accent);
+}
+
+/* --- the foot --------------------------------------------------------------- */
+/* One surface: the files at the start, the view's controls at the end; alone,
+   the controls are in the middle, under the picture. */
+.lightbox-bottom {
+  grid-area: foot;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Zoom scales the image past the stage's box; without this it would
-     spill over the meta line and the actions bar below it. `auto` rather
-     than `hidden` so a zoomed-in picture can actually be panned to its
-     edges: the scrollbars are the pan control. */
-  overflow: auto;
+  gap: var(--space-6);
+  min-width: 0;
+  border-top: 1px solid var(--border);
 }
-/* The document half of the showcase: a page, not a picture. Sized like a
-   sheet of paper rather than stretched to the viewport, because the thing
-   being previewed is a document and a 1300px-wide line of body text is not
-   readable. Scrolls inside itself so the arrows and the actions bar stay
-   put while you read. */
-/* --- reading a scan against its own pages ---------------------------------
-   Reported directly: "when I select to read the text from the document in a
-   pdf, the pdf view disappears entirely. I want the pdf view to be on one
-   side, and the live extracted document text and visuals on the right."
-   The text is a *reading* of the pages, by markitdown, Tesseract or a
-   vision model: and hiding the pages to show it removes the only way to
-   check that reading against what is actually printed. Two columns, each
-   scrolling on its own, so a page and the paragraph it produced can be held
-   side by side. Only when there are pages to show: a .docx or a .txt has
-   nothing to put in the left column and keeps the full width. */
-.lightbox-doc.lightbox-doc-split {
-  width: min(76rem, 96vw);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-.lightbox-doc {
-  width: min(52rem, 92vw);
-  max-height: 74vh;
-  overflow: auto;
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  /* Not `var(--card)`, that token is deliberately translucent glass (a
-     card sitting on the page background), which is wrong for a reading
-     surface sitting over the lightbox's own darkened backdrop and
-     whatever image/UI is behind it. Reported directly as "somewhat
-     transparent". `--modal-bg` is the same near-opaque (96-97%) token
-     every other floating overlay in this app already reads text against. */
-  background: var(--modal-bg);
-  color: var(--ink);
-  text-align: left;
-}
-.lightbox-doc.hidden {
-  display: none;
-}
-.lightbox-doc-note {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-xs);
-}
-.lightbox-doc-pre {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: var(--text-sm);
-}
-/* A PDF's own rasterised pages, see `showDocument`/`pdfPages` in app.js.
-   One column, one page after another, the way a PDF actually reads. Lives
-   inside `.lightbox-doc`, so it inherits that element's own scroll and
-   near-opaque background; only the stacking is this rule's job. */
-.lightbox-pdf-pages {
-  display: flex;
-  flex-direction: column;
-  /* **`safe center`, not `center`.** Reported with a screenshot of a lecture
-     slide reading "at-bots and agents", the left of "chat-bots" scrolled off
-     and unreachable, with a horizontal scrollbar that could not get back to
-     it. A centred flex item wider than its scroll container overflows both
-     ways, and the overflow past the *start* edge is not scrollable in any
-     browser: a scroll container's origin is its left edge and there is no
-     negative scroll.
-     The `transform-origin: top left` further down this file fixed the same
-     class of bug for the zoom control and did not reach this, because the
-     page is already wider than the pane at 100% on any window narrower than
-     the slide. Same keyword, same reason, the other axis of the same box. */
-  align-items: safe center;
-  gap: var(--space-4);
-}
-.lightbox-pdf-pages.hidden {
-  display: none;
-}
-.lightbox-pdf-page {
-  max-width: 100%;
-  height: auto;
-  border-radius: var(--radius-md);
-  box-shadow: var(--glass-shadow);
-}
-/* A zoomed picture pans by translate (lightbox-view.js `setZoom`), so the
-   stage must not also scroll it: two pan mechanisms would fight. */
-.lightbox-stage.zoomed-img {
-  overflow: hidden;
-}
-/* A PDF's own page column, zoomed the same way a single image is, 
-   `transform: scale()`, which Chromium/Firefox both already factor into a
-   `overflow: auto` ancestor's scrollable bounds, so the parent
-   `.lightbox-doc`'s existing scrollbars become the pan control with no
-   drag handler of its own needed. */
-.lightbox-pdf-pages {
-  /* Left, not centre, for the same reason as `.lightbox img` above: a
-     centred origin grows the page column equally to both sides, and the
-     half that goes past the container's start edge is not scrollable
-     overflow in any browser, so it can never be panned to. */
-  transform-origin: top left;
-}
-.lightbox-pdf-pages.zoomed {
-  cursor: grab;
-}
-
-/* --- The viewer's chrome (INBOX 1300 C30) ---------------------------------
-   The owner: "Can the lightbox controls and elements have a new redesign and
-   upgrade in ui and ux usability??". Two `.dock`s on the panel ground
-   (`--modal-bg`, the same near-opaque surface the document page uses),
-   floating over the scrim: the top bar names the file and acts on it, the
-   foot holds the view, with the filmstrip above it. Theme ink on a theme
-   surface, so the contrast is the app's own in both themes rather than white
-   on a scrim. lightbox-view.js builds them; scratchpad/ui-sweeps/lightbox1300.js
-   measures them. */
-.lightbox.lightbox-framed {
-  /* Room for the bars, so nothing scrolls out from under them unreachable:
-     a bar's height (the dock's control, 32, plus its padding and edge) and
-     the gap either side. */
-  padding-top: calc(max(2rem, var(--control-h-dense)) + var(--space-4) * 2 + var(--space-5));
-  padding-bottom: calc(max(2rem, var(--control-h-dense)) + var(--space-4) * 2 + var(--space-5) + var(--status-bar-h));
-}
-.lightbox.lightbox-framed.lightbox-has-film {
-  padding-bottom: calc(max(2rem, var(--control-h-dense)) + var(--space-9) * 2 + var(--space-4) * 3 + var(--space-7) + var(--status-bar-h));
-}
-/* WORLD_CLASS 423 (e): the picture also leaves the padding above and below
-   (the same sums as above) and 8.5rem for the facts and caption lead, so on
-   a short window (960x600 at 150%) the fixed filmstrip no longer draws over
-   the caption line at rest. */
-.lightbox.lightbox-framed .lightbox-stage > img {
-  max-height: min(68vh, calc(100dvh - 2 * (max(2rem, var(--control-h-dense)) + var(--space-4) * 2 + var(--space-5)) - var(--status-bar-h) - 8.5rem));
-}
-.lightbox.lightbox-framed.lightbox-has-film .lightbox-stage > img {
-  max-height: min(68vh, calc(100dvh - (max(2rem, var(--control-h-dense)) + var(--space-4) * 2 + var(--space-5)) - (max(2rem, var(--control-h-dense)) + var(--space-9) * 2 + var(--space-4) * 3 + var(--space-7) + var(--status-bar-h)) - 8.5rem));
-}
-.lightbox .lightbox-topbar,
-.lightbox .lightbox-dock,
-.lightbox .lightbox-filmstrip {
-  --control-h: max(2rem, var(--control-h-dense));
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--modal-bg);
-  box-shadow: var(--shadow-md);
-  color: var(--ink);
-  cursor: default;
-}
-.lightbox .lightbox-topbar,
 .lightbox .lightbox-dock {
-  flex-wrap: nowrap;
-  padding: var(--space-2) var(--space-3);
-}
-.lightbox .lightbox-topbar {
-  position: fixed;
-  top: var(--space-4);
-  left: var(--space-4);
-  right: var(--space-4);
-  z-index: 2;
-  transition: opacity var(--ui-slow) var(--ease-out);
-}
-/* The name takes what the actions leave and ends in an ellipsis; the count
-   beside it never shrinks. */
-.lightbox .lightbox-topbar > .dock-identity {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-}
-.lightbox .lightbox-topbar .dock-identity h2.lightbox-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-.lightbox .lightbox-position {
   flex: 0 0 auto;
-  overflow: visible;
 }
-.lightbox .lightbox-top-actions,
-.lightbox .lightbox-dock .dock-group {
-  gap: var(--space-1);
-}
-/* A toggle that is on (Details shown, the view at Fit) says so in the
-   accent ink, the way every pressed ghost in a bar does. */
-.lightbox .lightbox-topbar button[aria-pressed="true"],
-.lightbox .lightbox-dock button[aria-pressed="true"] {
-  color: var(--accent-text);
-}
-.lightbox-bottom {
-  position: fixed;
-  left: var(--space-4);
-  right: var(--space-4);
-  /* Above the status bar, not over it (INBOX 1775: the zoom bar sat on the
-     bar's words). The bar's height is 0 where a phone hides it. */
-  bottom: calc(var(--space-4) + var(--status-bar-h));
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  /* The gaps either side of the dock are still the backdrop: a press there
-     closes the viewer, as anywhere else outside the picture. */
-  pointer-events: none;
-  transition: opacity var(--ui-slow) var(--ease-out);
-}
-.lightbox-bottom > * {
-  pointer-events: auto;
-}
-.lightbox .lightbox-dock {
-  max-width: 100%;
-  gap: var(--space-4);
-}
-.lightbox .lightbox-dock.hidden,
-.lightbox .lightbox-dock .dock-group:not(:has(> :not(.hidden))) {
+.lightbox .lightbox-dock .dock-group:not(:has(> :not(.hidden, .help-body))) {
   display: none;
 }
-.lightbox .lightbox-dock .lightbox-zoom-label,
-.lightbox .lightbox-dock .lightbox-page-label {
+.lightbox .lightbox-zoom-label,
+.lightbox .lightbox-page-label {
   color: var(--ink);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+  text-align: center;
   white-space: nowrap;
 }
-.lightbox .lightbox-dock .lightbox-page-label {
+.lightbox .lightbox-zoom-label {
+  min-width: 3.5rem;
+}
+.lightbox .lightbox-page-label {
   min-width: 6.5rem;
-  text-align: center;
 }
 /* The filmstrip: every file in the view, the current one ringed. */
 .lightbox .lightbox-filmstrip {
   display: flex;
+  flex: 1 1 0;
   gap: var(--space-2);
-  max-width: min(48rem, 100%);
-  padding: var(--space-2);
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -342,51 +643,21 @@
 .lightbox .lightbox-thumb > img {
   width: 100%;
   height: 100%;
-  max-width: none;
-  max-height: none;
   object-fit: cover;
-  border-radius: 0;
-  box-shadow: none;
-  cursor: inherit;
 }
-/* On the side arrows only the fade is new; the rest is every button's. */
-.lightbox .lightbox-prev,
-.lightbox .lightbox-next {
-  transition: scale var(--ui-fast) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
-    opacity var(--ui-slow) var(--ease-out);
-}
+
 /* Quiet chrome: a mouse resting on the picture fades the bars (the JS never
    sets this for keys, a focus ring, an open menu or reduced motion). */
 .lightbox.lightbox-idle .lightbox-topbar,
 .lightbox.lightbox-idle .lightbox-bottom,
-.lightbox.lightbox-idle .lightbox-stage-wrap > button {
+.lightbox.lightbox-idle .lightbox-stage-wrap > .lightbox-nav {
   opacity: 0;
   pointer-events: none;
 }
 .lightbox.lightbox-idle .lightbox-stage-wrap {
   cursor: none;
 }
-/* The details panel, put away by the top bar's Details. */
-.lightbox .lightbox-info.lightbox-info-off {
-  display: none;
-}
-/* The document's own row under the page (Find, Edit, Read with AI) goes
-   when nothing in it applies, so a picture has no empty band under it. */
-.lightbox .lightbox-actions:not(:has(> :not(.hidden))) {
-  display: none;
-}
-/* A finger on the picture pinches and swipes rather than scrolling the
-   dialog (lightbox-view.js, `fingers`). */
-.lightbox-stage > img {
-  touch-action: none;
-}
-/* A zoom asked for by a press eases; a wheel, a pinch and a drag do not. */
-.lightbox .lightbox-glide {
-  transition: transform var(--ui-slow) var(--ease-out);
-}
-:where(:root[data-motion="reduced"]) .lightbox .lightbox-glide {
-  transition: none;
-}
+
 /* The dock's own arrows are a phone's; a wide window has them at the
    picture's sides. */
 @media (min-width: 600px) {
@@ -395,55 +666,64 @@
     display: none;
   }
 }
-@media (max-width: 599.98px) {
-  /* The side arrows narrowed a 390px screen's picture to 233px (7% of the
-     screen); here they move into the dock and the picture takes the width. */
-  .lightbox .lightbox-stage-wrap {
-    --lightbox-nav-room: 0px;
-  }
-  .lightbox .lightbox-stage-wrap > button {
+/* The bar's words go before its name does. */
+@media (max-width: 819.98px) {
+  .lightbox .lightbox-top-actions > button > .ph-text {
     display: none;
   }
-  .lightbox.lightbox-framed {
-    padding-inline: var(--space-2);
+}
+@media (max-width: 599.98px) {
+  .lightbox {
+    grid-template:
+      "bar" auto
+      "stage" minmax(0, 1fr)
+      "info" auto
+      "foot" auto / minmax(0, 1fr);
   }
   .lightbox .lightbox-topbar,
-  .lightbox-bottom {
-    left: var(--space-2);
-    right: var(--space-2);
+  .lightbox .lightbox-bottom {
+    padding: var(--space-2);
   }
   .lightbox .lightbox-topbar {
-    top: var(--space-2);
-  }
-  .lightbox-bottom {
-    bottom: calc(var(--space-2) + var(--status-bar-h));
-  }
-  /* Five controls and a name fit a phone's bar; the browser tab and the
-     keys-and-pointer help are a desktop's. */
-  .lightbox .lightbox-top-actions > .lightbox-help-btn,
-  .lightbox .lightbox-top-actions > .lightbox-open-tab {
-    display: none;
-  }
-  .lightbox .lightbox-dock {
     gap: var(--space-2);
   }
-  /* A phone's dock drops its count (07-whiteboard-misc.css); here the count
-     is where you are, so it stays and the name gives way instead. */
-  .lightbox .lightbox-topbar .dock-identity > .lightbox-position {
-    display: inline;
-    flex: 0 0 auto;
-    overflow: visible;
+  /* The side arrows took a 390px picture down to 233px, so they are in the
+     dock here and the picture has the width. */
+  .lightbox-stage-wrap,
+  .lightbox-stage-wrap.lightbox-paged {
+    padding: var(--space-2);
   }
-}
-/* The optional-package notice on this fixed dark panel (extra-notice.js): white
-   ink like the panel's own words, in both themes, since the notice's theme
-   tokens flip and measured as dark text on this dark card. */
-.lightbox-info .extra-notice {
-  margin: 0 0 var(--space-3);
-  border-color: color-mix(in srgb, currentColor 16%, transparent);
-  background: transparent;
-  color: inherit;
-}
-.lightbox-info .extra-notice > .ph {
-  color: color-mix(in srgb, currentColor 70%, transparent);
+  .lightbox-stage-wrap > .lightbox-nav {
+    display: none;
+  }
+  .lightbox-info {
+    width: auto;
+    max-height: 42dvh;
+    padding: var(--space-4);
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+  .lightbox-bottom {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .lightbox .lightbox-filmstrip {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+  .lightbox .lightbox-dock {
+    gap: var(--space-1);
+    max-width: 100%;
+  }
+  .lightbox .lightbox-find {
+    flex: 1 1 6rem;
+  }
+  /* The readout is the one control that is only a number; the pointer's and
+     the keys' help is a desktop's; pages are stepped by scrolling them, and the
+     page field still jumps. With them a PDF among other files needed 470px. */
+  .lightbox .lightbox-zoom-label,
+  .lightbox .lightbox-page-step,
+  .lightbox .lightbox-help-btn {
+    display: none;
+  }
 }

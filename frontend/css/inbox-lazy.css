@@ -381,18 +381,22 @@
   min-width: 0;
   max-width: 100%;
 }
+
+@media (hover: hover) {
+  .contacts-row-open:hover {
+    background: var(--surface-3);
+  }
+}
+
 .contacts-row-name {
+  font-size: var(--text-lg);
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .contacts-row-sub,
 .contacts-row-detail,
 .contacts-row-meta {
-  max-width: 100%;
-  overflow: hidden;
   font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: end;
 }
 .contacts-row-detail {
   grid-column: 3;
@@ -412,6 +416,7 @@
     align-self: start;
   }
 }
+
 .contact-section-head {
   display: flex;
   align-items: center;

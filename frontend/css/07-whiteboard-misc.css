@@ -1047,55 +1047,6 @@ textarea.drag-over {
   cursor: pointer;
 }
 /* A flexible gap that pushes what follows it to the far end of a row. */
-/* The graph's "slide back in time" control.
-   It was a group in a wrapping strip, and the rules that used to be here
-   arbitrated one long argument between a label, a slider and a read-out over
-   a single row: a width cap, flex sizing on three items, and a `nowrap` on
-   the leading label after "Time Filter" was reported wrapping onto two lines.
-   The control is a section of the options popover now (index.html), one row
-   for the slider and the read-out under it, so there is nothing left for
-   those rules to settle: the row recipe in 03-dashboard-widgets.css sizes the
-   slider and `.dock-menu-section` sizes the section. What stays is below,
-   because it is still true: the read-out changes width while you drag. */
-.graph-time-slider {
-  flex: 1 1 auto;
-  /* `min-width: 4rem` alone was not the whole story: a flex item's automatic
-     minimum size is its content, so this could refuse to shrink even below
-     that and push the row past `.graph-temporal`'s max-width. Measured: the
-     group sat at exactly its 300px cap while the "All time" read-out's right
-     edge was at 705px against a group edge of 698 - the label had spilled 7px
-     outside its own box and landed 2px from the next group's divider, which
-     is the "gap between the separator and the time filter" report. The
-     slider is the elastic part of this control, so it is the one that gives
-     way; `min-width` keeps it usable while doing so. */
-  min-width: 4rem;
-}
-.graph-time-label {
-  min-width: 8rem;
-  /* Reported: text clashing with the slider, "Up to DD/MM/YYYY" is longer
-     than "All time", which `min-width: 6rem` was sized for, and this label
-     had no `flex-shrink: 0` (unlike `.graph-temporal > label` right beside
-     it), so the row let it shrink under the slider thumb instead of pushing
-     the row wider. */
-  flex-shrink: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-/* **Four rules of the options strip used to sit here and are gone with it.**
-   The label-size rule (an id rule settling four sizes in one row: physics
-   labels at 0.8rem, the time filter's label at the ambient default, the
-   read-out at --text-sm, the toggles at 0.85rem), `.graph-toggle-group`'s
-   inline-flex wrapping row, the `+`-selector dividers that marked where one
-   group ended and the next began (Physics | Time | Toggles | Minimap), and
-   `.graph-minimap-option`'s matching inline row.
-   The options panel is a column of `.dock-menu-section`s now, in the order
-   Physics, Show, Time, Minimap, Links, each with its own heading and the
-   section recipe's own divider, and `.graph-option-row` in
-   03-dashboard-widgets.css gives every row one size and one height. So each
-   of those selectors either matched nothing or fought the section it sat on,
-   and the reports behind them are answered by the shape instead: the read-out
-   is under the slider it belongs to, inside the Time section, and the
-   switches are named rows inside Show. */
 /* The Library page and its three sub-views. The page is a column so that a
    sub-view can be the part that scrolls, rather than the window. Also the
    positioning root for .scroll-top when this tab is active, see
@@ -1465,13 +1416,6 @@ html.is-farewell {
 #graph-card.is-tracing {
   outline: 2px solid var(--accent-soft);
   outline-offset: -2px;
-}
-.graph-trace-ends {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
 }
 /* A skill's description wraps onto its own line under the chips. It used to
    share `.persona-preview`, which is a single nowrap line with an ellipsis, 
@@ -3418,42 +3362,6 @@ input[type="url"]:hover:not(:focus) {
    round was solving, and taking the affordance away to make it quieter would
    just trade one report for the other. */
 
-/* Library image cards: the model name and the "Read by ..." row are facts
-   about the picture. Same recipe, same reason. The usage chip stays
-   `cursor: pointer` because it really does navigate to the note it names.
-   **`.library-image-model-chip` was a selector that matched nothing.** It was
-   written here from the shape of the feature rather than from the markup, and
-   `document.querySelectorAll('.library-image-model-chip').length` is 0 on a
-   Library with images in it (`scratchpad/ui-sweeps/imagebadges.js`), so the
-   half of item 7 this rule was meant to settle never ran once.
-   Measured on one card, with the badges given text and unhidden, before this:
-     usage chip           h=24    no border   1.6/9.6  12px    weight 500
-     caption badge        h=28    1px border  4/8      12px    weight 400
-     vision OCR badge     h=26.8  1px border  4/8      11.2px  weight 400
-   Three heights, two borders, two paddings, two sizes and two weights for
-   three pieces of the same kind of information in the same card. The meta
-   recipe is no border, no hover, muted, and the usage chip is already on it,
-   so the badges came to it.
-   **The three badges are gone entirely now** (INBOX 56): who described the
-   picture and who read it are one muted line at the foot of the card, in
-   plain text, because a pill next to the usage chips read as another button.
-   `.library-image-caption-badge`, `.library-image-vision-ocr-badge` and
-   `.library-image-ocr-badge` are struck from this rule with them, rather
-   than left behind: a selector kept "in case it gains a call site" is the
-   `.library-image-model-chip` mistake this comment already records, one
-   paragraph up. */
-.library-image-usage-chip,
-.library-image-tile .chip:not(.chip.tag) {
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-4);
-  background: var(--chip-bg);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  box-shadow: none;
-}
-
 /* The category is the one fact that names where the note lives, so it is
    the one chip on the line: a soft neutral pill with the category's own
    colour as a dot (app.js `categoryDotColour`, stable per name). Revised
@@ -4120,14 +4028,17 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 @media (pointer: coarse) {
   .library-card-tick,
   .doc-list-tick,
+  .library-tile-tick,
   .library-card-tick:checked,
-  .doc-list-tick:checked {
+  .doc-list-tick:checked,
+  .library-tile-tick:checked {
     border-color: transparent;
     background: transparent;
     box-shadow: none;
   }
   .library-card-tick::before,
-  .doc-list-tick::before {
+  .doc-list-tick::before,
+  .library-tile-tick::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -4145,7 +4056,8 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
       border-color var(--ui-fast) var(--ease-out);
   }
   .library-card-tick:checked::before,
-  .doc-list-tick:checked::before {
+  .doc-list-tick:checked::before,
+  .library-tile-tick:checked::before {
     background: var(--accent);
     border-color: var(--accent);
   }
@@ -4774,16 +4686,6 @@ rect.board-minimap-card,
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
-}
-.library-image-tile {
-  position: relative;
-}
-.library-image-tile:has(> .library-image-frame):hover > .library-tile-tick,
-.library-image-tile:has(> .library-image-frame):focus-within > .library-tile-tick,
-.library-image-tile:has(> .library-image-frame) > .library-tile-tick:checked,
-body.library-media-selecting
-  .library-image-tile:has(> .library-image-frame) > .library-tile-tick {
-  opacity: 1;
 }
 
 .menu-item .ph-text {
@@ -6714,42 +6616,6 @@ body.library-media-selecting
 
 .entry-meta.note-meta > .chip.is-icon > .ph-lead {
   margin-inline-end: 0;
-}
-
-/* 17. The Boards & maps dock at a phone's width was four rows (198px): the
-       title, then New board and New mind map, then refresh, help and the
-       menu, then search. It is now one New split button (INBOX 1520: a press
-       makes a board, the arrow holds the kinds) and refresh folds into
-       the ⋯ (`foldDockActions`, phone-shell.js). New keeps its icon and
-       hides its word, the `.toolbar-word` recipe (DESIGN.md: hidden, not
-       dropped; its aria-label and title still name it), so the title, New,
-       help and the ⋯ share the title's row: 114px, the other Library docks'
-       height. */
-@media (max-width: 599.98px) {
-  #wb-boards-new-menu .toolbar-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-  /* Its words are hidden here, so its icon is alone: centred in its
-     control rather than moved onto words (INBOX 592). */
-  #wb-boards-new-menu .ph-lead:has(~ .toolbar-word) {
-    translate: none;
-  }
-  #wb-boards-new-menu > .split-button-main {
-    min-width: var(--target-min);
-    padding-inline: var(--space-3);
-  }
-  #wb-boards-new-menu > .split-button-main > .ph-lead {
-    margin-inline-end: 0;
-  }
 }
 
 #raw-results .result-reason-why > .ph {
@@ -9165,17 +9031,6 @@ header#top-bar {
       column either way, so nothing moves when the tick arrives. A touch
       screen has no hover, so there every tick stays, as it did. */
 @media (hover: hover) {
-  .doc-list-top {
-    position: relative;
-    justify-content: center;
-    min-width: var(--target-min);
-  }
-  .doc-list-top > .doc-list-tick {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-  }
   .bookmark-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
@@ -10612,28 +10467,12 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   box-shadow: none;
   color: var(--ink);
 }
-/* --- the Library tab's floating action is not the whiteboard's -------------
-   Found while measuring the rail's ink swatch at 390x844: the swatch read
-   `3a53ca` from y=692 down instead of the ink colour, and `elementFromPoint`
-   at its centre returned `BUTTON#library-new-doc.dock-fab`. "New document" is
-   the Library *tab's* one filled action, and `floatPrimaryActions` (phone-shell.js)
-   moves it out to `.tab-page` on a phone precisely so it is hidden with its
-   tab. But this tab has four sub-tabs, and on the Whiteboards one the button
-   makes nothing: it floats bottom-right, which is where this board keeps its
-   tool rail and its zoom cluster, and it covered the last group of both.
-   Hidden rather than moved, so the Notes/Images/Files sub-tabs keep the
-   action exactly where Phase 9 put it. `:has()` rather than a JS toggle
-   because which sub-tab is showing is already written in the DOM and a second
-   mechanism would be a second thing to keep in step. */
 @media (max-width: 599.98px) {
   /* The Notes + opens Capture, so while Capture is the section showing it
      would float over the box it opens and offer what is already there. In the
      Writing room it lay on Draft and Refine; in an empty notebook the page
      has its own, and while picking notes nothing is being written. */
   .tab-page:where(#tab-notes):has(:is(#capture, #writing-room, #empty-message):not(.hidden), #browse.selecting) > #notes-new-note.dock-fab {
-    display: none;
-  }
-  .tab-page:has(> #library-view-whiteboard:not(.hidden)) > .dock-fab {
     display: none;
   }
 }
@@ -10913,14 +10752,6 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 .wb-topbar summary:focus-visible,
 .wb-topbar button:is(:focus-visible, :has(:focus-visible)):not(:disabled) {
   background: var(--ghost-btn-bg);
-}
-
-@media (max-width: 819.98px), (pointer: coarse) {
-  /* The graph dock's concept-maps toggle, 42.6px wide at 768 (touch.js). */
-  #graph-concept-maps {
-    min-width: var(--target-min);
-  }
-
 }
 
 .doc-dock .seg button {
@@ -11513,43 +11344,6 @@ body .chip.item-label,
 }
 .dash-glance .dash-glance-hold > * {
   visibility: hidden;
-}
-
-.graph-controls-body .dock-menu-list,
-.graph-controls-body .graph-options {
-  position: static;
-  visibility: visible;
-  width: auto;
-  min-width: 0;
-  max-width: none;
-  max-height: none;
-  overflow: visible;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-/* --- Phase 11 item 4: the graph's controls are one sheet on a phone --------
-   Measured at 390x844 before this: the gear's floating panel opened at
-   (20,224) 350x288 over a map of 362x653, 42% of the map covered, with 795px
-   of content scrolling inside 286px of panel; the View menu's list drew
-   280x257 and the ⋯ menu's 256x311, both of them over the same map. Three
-   surfaces, each answering a question about the thing it hides.
-   `openGraphControlsSheet` (wiring.js) moves all three into one sheet and puts
-   them back on close, so what is inside here is the app's own markup rather
-   than a phone copy of it: the panel arrives as `.graph-options` with its
-   class, and each menu's rows arrive inside a holder wearing the menu list's
-   classes, so every rule written for those two containers still reaches them.
-   What this band has to undo is only the part of each that is about floating:
-   a menu list is absolutely positioned under its opener and carries a card's
-   own edge, ground and shadow, and inside a sheet that is a card drawn on a
-   card. The panel's cap goes the same way, because the sheet is the scroller
-   now. */
-.graph-controls-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 
 /* **The x is drawn, not typed** (INBOX 482: "the x buttons on these
@@ -13770,32 +13564,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   animation: none;
 }
 
-/* --- the Graph dock's second row, and the nine pixels that cause it -------
-   `finalqa.js` at 1024 in both themes: "[graph] row wraps: .dock tops=93,137".
-   Measured: the dock's content box is 965px (981 minus its own 8px padding
-   each side) and its three zones want 448 + 224 + 298 with two 9.6px gaps,
-   which is 974. Nine pixels. The actions group, the one holding "Add note"
-   and the four icon buttons, is what goes over the edge and down a line, so
-   the tab's own primary action is on a row of its own with 667px of empty
-   space beside it.
-   `.dock`'s `flex-wrap: wrap` is deliberate and stays; what is wrong is that
-   this dock's identity zone carries three things (a heading, a live stats
-   readout and a labelled link) where every other dock carries one or two.
-   The link's *label* is the part that can go: at 147px it is the widest
-   single item in that zone, the icon is the same tree mark the Boards and
-   maps sub-tab uses, and the full sentence is in the button's own title.
-   111px back, and the row then measures 878 against 965 with room to spare
-   rather than nine pixels of debt.
-   Below 1200 rather than at 1024: the debt is nine pixels at 1024 and the
-   zones do not shrink with the window, so it is only luck that 1100 is not
-   the same picture, and a control that appears and disappears twice across
-   one drag of a window edge reads as a glitch. */
-@media (max-width: 1199.98px) {
-  #graph-concept-maps .dock-link-label {
-    display: none;
-  }
-}
-
 /* **The one shrinking zone.** `display: inline-block` overrides `.chip`'s
    `inline-flex`: `text-overflow` applies to a block container's own text, not
    to the anonymous flex item that text becomes inside a flex box, so an
@@ -14000,7 +13768,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 #lock-title {
   font-size: var(--text-h3);
 }
-
 
 
 .dash-reminder-text,
@@ -15078,7 +14845,6 @@ input[type="file"]:active::file-selector-button {
 }
 
 
-
 /* --- motion: the opening curtain lifts (INBOX 577) --------------------------
    After the password, the lock screen stays up while the first tab draws
    (`curtainShell`, app.js) and then fades once over the finished page;
@@ -15649,7 +15415,6 @@ input[type="file"]:active::file-selector-button {
 #reminder-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
 }
-
 
 
 /* The chat's suggestions fill the page's width (`max-width: 100%`), so the

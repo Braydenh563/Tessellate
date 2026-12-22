@@ -1484,14 +1484,6 @@ sheet-host[hidden] {
   .graph-controls-body :is(button, summary, .select-opener, .doc-dock-menu-item) {
     min-height: var(--target-min);
   }
-  /* One way in, and it is the gear. The ⋯ menu keeps its markup (what is in
-     it moves into the sheet and comes back), so it is hidden rather than
-     emptied: an opener whose menu is somewhere else opens nothing. The View
-     menu that used to be hidden here is gone: its rows are the first section
-     of the gear's panel at every width (WORLD_CLASS_PLAN 507). */
-  #graph-more-menu {
-    display: none;
-  }
 }
 
 /* --- Phase 11 item 7: the whiteboard and the mind map on a phone -----------

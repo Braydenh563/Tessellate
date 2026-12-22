@@ -310,7 +310,10 @@
     const rect = input.getBoundingClientRect();
     const left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) + searchSuggestCache.measure.measureText(typed).width - input.scrollLeft;
     const right = rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
-    if (left >= right - 4) {
+    //: Only a completion that fits whole, clear of the box's own X (a phone's graph box drew "harbor l" and half
+    //: an "a" under it); one that is not seen is not taken either, so Tab leaves the box as usual.
+    if (left + searchSuggestCache.measure.measureText(rest).width > right - parseFloat(style.fontSize) * 1.25) {
+      searchSuggest.ghostItem = null;
       ghost.classList.add("hidden");
       return;
     }

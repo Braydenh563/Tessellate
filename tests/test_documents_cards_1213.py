@@ -52,12 +52,12 @@ def test_one_list_of_switches_and_one_stored_choice() -> None:
     assert 'document.querySelectorAll("button[data-library-view]")' in cards
     assert index_html_text().count("data-library-view=") == 6
     assert 'prefs.get("libraryView"' not in frontend_text("boards-gallery.js")
-    assert 'libraryView(true) === "list"' in frontend_text("boards-gallery.js")
+    assert 'libraryView() === "list"' in frontend_text("boards-gallery.js")
 
 
 def test_the_documents_list_follows_the_choice_with_one_class() -> None:
     types = frontend_text("library-doc-types.js")
-    assert 'getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView(true) === "grid")' in types
+    assert 'getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView() === "grid")' in types
     # Drawn before the rows arrive, so the list never flashes the other mode.
     docs = frontend_text("library-docs-images.js")
     assert re.search(r'showSkeletons\(list, 4, "li"\);\s+renderLibraryView\(\);', docs)
@@ -75,13 +75,15 @@ def test_a_card_is_the_row_element_so_every_action_is_the_same_code() -> None:
 def test_the_cards_use_the_boards_grid_track_and_tokens_only() -> None:
     css = CSS.read_text(encoding="utf-8")
     block = css[css.index("#library-docs-list.library-docs-cards {") :]
-    block = block[: block.index("#library-docs-list.library-docs-cards .doc-list-body")]
+    block = block[: block.index("}")]
     assert "repeat(auto-fill, minmax(17rem, 1fr))" in block
     boards = css[css.index("#library-boards-grid:not(.library-list) {") :][:200]
     assert "repeat(auto-fill, minmax(17rem, 1fr))" in boards
     assert "var(--space-6)" in block
     assert not re.search(r"\d+px", block)
-    assert "doc-list-preview" in css and "-webkit-line-clamp: 3" in css
+    # The page's words are the preview: the same sentence is not printed again under it.
+    assert re.search(r"library-docs-cards \.doc-list-preview \{\s*display: none;", css)
+    assert "-webkit-line-clamp: 6" in css[css.index(".doc-list-page-lines {") :][:200]
 
 
 def test_the_help_names_the_switch() -> None:

@@ -640,7 +640,6 @@ header#top-bar select,
 :root[data-glass="off"] .graph-toolbar,
 :root[data-glass="off"] .library-toolbar,
 :root[data-glass="off"] .graph-options,
-:root[data-glass="off"] .graph-trace,
 :root[data-glass="off"] .whiteboard-floating-panel,
 :root[data-glass="off"] .wb-shape-menu,
 :root[data-glass="off"] .wb-stroke-width-badge,
@@ -666,15 +665,12 @@ header#top-bar select,
    off. Every one is here now; the lint fails on the next. */
 :root[data-glass="off"] .graph-fullscreen,
 :root[data-glass="off"] .library-image-menu-list,
-:root[data-glass="off"] .library-image-tile,
-:root[data-glass="off"] .library-image-tile .library-image-actions > .menu-wrap > button.ghost,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
 :root[data-glass="off"] .modal-overlay,
 :root[data-glass="off"] #palette-overlay,
 :root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] .lightbox-info,
 :root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
@@ -3953,7 +3949,7 @@ button.answer-figure-open {
   overflow: visible;
 }
 
-/* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Unpin all, Suggest links and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode

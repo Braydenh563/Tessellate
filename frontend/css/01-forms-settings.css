@@ -2528,38 +2528,23 @@ button:not(.ghost) > .spinner {
 .bookmark-list {
   display: flex;
   flex-direction: column;
-  gap: var(--row-gap);
 }
-/* **A row, not a bordered box.** Reported as "the links cards/rows ... look
-   nicer and more modern"; measured at 1440 before this, eight seeded links:
-   every row drew a permanent 1px edge around itself, so a list of eight put
-   eight outlined boxes on screen (DESIGN.md's button ramp records the same
-   finding about buttons: "52 outlined boxes a note list put on screen went to
-   0"), rows came in two heights, 67.2px and 89.2px depending on whether the
-   link had a group, and each carried six controls and five type sizes.
-   The recipe is the one the Timeline's rows already use (06-timeline-dialogs.css,
-   `.timeline-row`): a grid of mark, content and actions on `--row-h`, a
-   transparent border so a row that gains one on hover moves nothing below it,
-   and the ground arriving with the pointer. An earlier pass here fixed the same
-   row being centred by `space-between` with nothing able to grow; the content
-   column is still the one that takes the slack, as `minmax(0, 1fr)`.
-   `align-items: center`, not `flex-start`: the row is two lines now rather than
-   up to four, so the tick and the actions belong on its axis rather than at the
-   top of a stack. */
+/* A bookmark is a row of the Library's list (DESIGN.md "A row in a Library list"): the mark, the title over its facts,
+   the ⋯; a hairline between rows, a ground under the pointer. */
 .bookmark-row {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--row-h);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-bottom-color: var(--divider);
 }
-.bookmark-row:hover,
-.bookmark-row:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-2);
-  border-color: var(--divider);
+@media (hover: hover) {
+  .bookmark-row:hover {
+    border-radius: var(--radius-md);
+    background: var(--surface-3);
+  }
 }
 /* The title is the row, and a row is not a paragraph with a hyperlink in it:
    at rest it is body ink at the one control label size, and the underline and
@@ -2571,7 +2556,7 @@ button:not(.ghost) > .spinner {
   display: block;
   overflow: hidden;
   color: var(--ink);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
@@ -2594,20 +2579,13 @@ button:not(.ghost) > .spinner {
 .bookmark-row:not(.is-read) .bookmark-title {
   font-weight: 600;
 }
-.bookmark-count {
-  margin: 0 0 var(--space-2);
-}
-.bookmark-count:empty {
-  display: none;
-}
 .bookmark-row.is-open {
   background: var(--surface-2);
   border-color: var(--divider);
 }
 .bookmark-group-chips {
-  flex-wrap: wrap;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 /* --- Library -> Contents: an outline (INBOX 496) ----------------------------

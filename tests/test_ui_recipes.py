@@ -1188,10 +1188,11 @@ def test_a_panel_head_is_identity_one_fact_and_actions_that_do_not_wrap() -> Non
 #: Every list row built on the list-row step, with the container whose rows
 #: they are. DESIGN.md's recipe index names the shape; this is what has been
 #: brought onto it. A new list joins the map rather than picking its own
-#: height, and a row that drops the token fails here.
+#: height, and a row that drops the token fails here. The Library's own rows (bookmarks, recordings, contacts among them)
+#: left it on 2026-12-22 for "A row in a Library list": a hairline between rows and no gap, pinned by
+#: `test_every_library_list_draws_one_row`.
 LIST_ROWS = {
     ".timeline-row": ".timeline-rows",
-    ".bookmark-row": ".bookmark-list",
     #: The popup agent's starters (INBOX 231). The grid is both the list and
     #: the rows' only selector, so the container it is spaced by is itself.
     ".command-palette-examples": ".command-palette-examples",
@@ -1207,10 +1208,6 @@ LIST_ROWS = {
     ".wb-named-layer": ".wb-named-layer-list",
     #: A meeting's action items, in its sheet (INBOX 644).
     ".meeting-action": ".meeting-actions-list",
-    #: Library, Recordings (WORLD_CLASS_PLAN 28.5 row 6).
-    ".recording-row": ".recordings-list",
-    #: Library, Contacts (L-general-747): the Recordings rows' shape.
-    ".contacts-row-open": ".contacts-list",
     #: A code file's snippets, in the code panel (INBOX 788).
     ".doc-snippet-row": ".doc-snippet-list",
     #: A diagram's blocks, in the block pane (1546 P2; the tree is the one list, groups nest inside it).
@@ -1218,6 +1215,17 @@ LIST_ROWS = {
     #: The ghosts a suggestion leaves in that pane, one row each (1546 P3, design D8).
     ".dgm-ghost": ".dgm-ghosts",
 }
+
+
+def test_every_library_list_draws_one_row() -> None:
+    """DESIGN.md, "A row in a Library list" (2026-12-22): seven Library lists drew six rows (boxed cards, gapped rows, a
+    transparent box that filled on hover). One now: a `--divider` hairline under each row, no box of its own."""
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    hairline = re.compile(r"border-bottom(?:-color)?:\s*(?:1px solid )?var\(--divider\)")
+    for row in (".bookmark-row", ".recording-row", ".contacts-row", ".library-file-rows > .library-image-tile"):
+        bodies = [body for selector, body in _rules(css) if selector.strip() == row]
+        assert any(hairline.search(body) for body in bodies), f"{row} has no hairline under it"
+        assert not any("var(--row-h)" in body for body in bodies), row
 
 
 def test_a_list_row_sits_on_the_list_row_tokens() -> None:
@@ -2533,10 +2541,9 @@ def test_a_folded_group_of_settings_is_the_shared_disclosure_recipe() -> None:
         "group of settings is `details.settings-fold` (DESIGN.md, the recipe "
         "index), and this count may only fall"
     )
-    assert graph_folds == 8, (
-        "the graph options panel's seven sections that are set once and left "
-        "(Physics, Show, Display, Filter, Time, Groups, Minimap) are folds, "
-        "all inside the one More fold (L-graph-50), so "
+    assert graph_folds == 5, (
+        "the graph options panel's five sections under View (Show, Filter, "
+        "Groups, Display, Physics) are folds of one rank, so "
         "the panel fits its cap with every fold closed (INBOX 1400); see "
         "GRAPH_PLAN.md, 'Decision made, 2026-09-20', "
         "'Decision made, 2026-10-04: a Filter fold' "
@@ -5547,12 +5554,14 @@ def test_a_library_row_reserves_no_leading_slot_for_a_thumbnail() -> None:
             raise AssertionError(f"a Rows line reserves space before its icon: {selector}")
     thumb = [
         body for selector, body in _rules("".join((ROOT / "frontend/css" / name).read_text(encoding="utf-8") for name in ("00-tokens-shell.css", "library-lazy.css")))
-        if _unwrap(selector) == ".library-list .library-card-thumb"
+        if ".library-list .library-card-thumb" in [part.strip() for part in _unwrap(selector).split(",")]
     ]
     assert thumb, "the Rows thumbnail rule is missing"
-    #: The rule moved to library-lazy.css (L-ui-modernisation-51), in pieces: the order is in one of them.
-    order = re.search(r"order\s*:\s*(-?\d+)", "\n".join(thumb))
-    assert order and int(order.group(1)) > 0, "a Rows thumbnail follows the title; it never leads the row"
+    #: The row is a grid now (the 2026-12-22 pass), so "after the title" is a column number, not an `order`.
+    column = re.search(r"grid-column\s*:\s*(\d+)", "\n".join(thumb))
+    titles = [body for selector, body in _rules((ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")) if selector.startswith(".library-list .library-card-title")]
+    title = re.search(r"grid-column\s*:\s*(\d+)", "\n".join(titles))
+    assert column and title and int(column.group(1)) > int(title.group(1)), "a Rows thumbnail follows the title; it never leads the row"
     assert "has-thumbs" not in frontend_text("library.js")
 
 
@@ -6556,11 +6565,12 @@ def test_the_library_peek_is_the_help_popover_shell_and_closes_on_drag() -> None
     assert re.search(r"\.help-popover\.wb-lib-peek \{[^}]*pointer-events: none", css), "the peek takes no pointer"
 
 
-def test_the_file_viewer_is_two_docks_and_a_filmstrip() -> None:
-    """DESIGN.md, "A full-screen viewer of a file" (INBOX 1300 C30): the name
-    and the file's actions in a top `.dock`, the view in a foot `.dock`, a
-    filmstrip for more than one file, the '?' on the `data-help-for` recipe,
-    the overflow a `kebabMenu`; the bars rest only for an idle mouse, and the
+def test_the_file_viewer_is_one_frame_with_its_details_beside_the_file() -> None:
+    """DESIGN.md, "A full-screen viewer of a file" (INBOX 1300 C30): one
+    opaque frame of a bar, the stage, the details beside it and a foot; the
+    name and four controls in a top `.dock`, the view in a foot `.dock` with
+    the filmstrip, the '?' on the `data-help-for` recipe, the details a
+    `dl.note-props`, the overflow a `kebabMenu`; the bars rest only for an idle mouse, and the
     chrome's CSS is the lazy sheet's, never the boot CSS."""
     view = frontend_text("lightbox-view.js")
     for needle in (
@@ -6569,14 +6579,20 @@ def test_the_file_viewer_is_two_docks_and_a_filmstrip() -> None:
         'film.className = "lightbox-filmstrip"',
         'helpBtn.setAttribute("data-help-for", "lightbox-help")',
         "const menu = kebabMenu(",
+        "lb.overlay.append(topbar, lb.stageWrap, lb.info, lb.bottom);",
+        "lb.bottom.append(lb.film, lb.dock);",
+        "note-props lightbox-facts",
         'document.addEventListener("keydown", onKey, true)',
     ):
         assert needle in view, needle
+    #: The bar's own buttons stay few; the rest are named rows of the ⋯.
+    assert view.count("lb.topActions)") == 3, "the run itself, Download and Details; Close and the ⋯ are placed"
     rest = view[view.index("const canRest = () =>") :][:400]
     for guard in ("!keysSeen", "!lb.reducedMotion()", ":focus-visible"):
         assert guard in rest, f"the bars must not rest: {guard}"
     assert 'e.pointerType === "mouse"' in view[view.index("const wake = (e) =>") :][:400]
     lazy = (ROOT / "frontend" / "css" / "lightbox-lazy.css").read_text(encoding="utf-8")
+    assert '"stage info" minmax(0, 1fr)' in lazy
     for rule in (".lightbox .lightbox-topbar {", ".lightbox-bottom {", ".lightbox .lightbox-filmstrip {", ".lightbox.lightbox-idle .lightbox-topbar,"):
         assert rule in lazy, rule
     assert re.search(r'\[data-motion="reduced"\]\) \.lightbox \.lightbox-glide \{\s*transition: none', lazy)
@@ -7442,6 +7458,8 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "library-view"): "the Library dock",
     ("index.html", "library-boards-view"): "the Library dock",
     ("index.html", "library-docs-view"): "the Library dock",
+    # A dropdown until the design pass of 2026-12-22; it sits beside the sort like the two above.
+    ("index.html", "bookmark-view"): "the Library dock",
     ("index.html", "seg library-media-view"): "the Library files dock",
     ("index.html", "ocr-view"): "the OCR workspace's toolbar",
     ("index.html", "theme-seg"): "a Settings row: the label and its help, then the control",
@@ -8636,15 +8654,17 @@ def test_a_show_all_button_repeated_down_a_picker_is_the_quiet_text_action() -> 
 
 
 def test_a_document_in_a_list_is_a_page_not_a_line_of_grey() -> None:
-    """INBOX 1325 / L-documents-54: the Library Documents row draws `.doc-list-page` (DESIGN.md "A document in a
-    list"): 3:4, tokens only, decoration (aria-hidden), text through `textContent`, between the tick and the words."""
+    """INBOX 1325 / L-documents-54: a Library document card draws `.doc-list-page` (DESIGN.md "A document in a
+    list"): tokens only, decoration (aria-hidden), text through `textContent`, between the tick and the words. The 3:4
+    miniature is gone (2026-12-22): at 3.5rem its scaled words could not be read, so the page is a band at reading size."""
     css = (_SHEETS / "library-lazy.css").read_text(encoding="utf-8")
     rules = {sel: body for sel, body in _rules(css) if sel.startswith(".doc-list-page")}
-    page, leaf = rules[".doc-list-page"], rules[".doc-list-page-leaf"]
-    assert "aspect-ratio: 3 / 4" in page and "overflow: hidden" in page
-    for token in ("var(--page)", "var(--border)", "var(--radius-sm)", "var(--shadow-sm)"):
+    page, lines = rules[".doc-list-page"], rules[".doc-list-page-lines"]
+    assert "block-size: 9rem" in page and "overflow: hidden" in page
+    for token in ("var(--page)", "var(--border)", "var(--radius-sm)"):
         assert token in page, token
-    assert "aspect-ratio: 3 / 4" in leaf and "scale(" in leaf
+    assert "font-size: var(--text-base)" in lines and "line-clamp: " in lines
+    assert "scale(" not in "".join(rules.values())
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", "".join(rules.values()))
     js = frontend_text("library.js")
     assert 'page.setAttribute("aria-hidden", "true")' in js and "open.append(top, page, body, menu)" in js
@@ -9759,11 +9779,8 @@ def test_every_search_input_sits_in_a_search_field_well() -> None:
 
 # JS-built dialog fields not yet on the recipe (LEDGER row L-ui-modernisation-1368, filed with
 # L-ui-modernisation-486): each is a hand-made box in a lazy dialog. The set only shrinks.
-JS_SEARCH_FIELD_EXCEPTIONS = {
-    # The lightbox is a media viewer on its own dark ground (DESIGN.md: "a picture is not a card"), and its find
-    # input is shown and hidden by class from eight places, so it keeps its own light-on-dark box.
-    "lightbox-doc.js:87",
-}
+#: Empty since the viewer's find took the well (2026-12-22): it had its own light-on-dark box while its ground was always dark.
+JS_SEARCH_FIELD_EXCEPTIONS: set[str] = set()
 
 
 def test_every_js_built_search_input_takes_the_recipe_class() -> None:

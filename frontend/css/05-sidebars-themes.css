@@ -4744,8 +4744,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
        which is the app's rule for a disclosure, at the width of its words
        rather than as a 1,200px bar. */
 .doc-list-title,
-.bookmark-title,
-.library-file-rows .library-image-tile > figcaption {
+.bookmark-title {
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -4910,20 +4909,17 @@ html[data-chrome="native"] #top-bar #brand-logo {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-
 /* 14. "Removing the badges background has made some areas look pretty plain
        and hard to read" (the owner). Quiet's `--chip-bg` is ink at 5%, so a
        chip with no border of its own is a 5% smudge: measured on a white
-       card, the skill cards' "2 steps" and "2 tools", a file's "Used in"
-       note and the Contents jump chips were grounds nobody could see around
+       card, the skill cards' "2 steps" and "2 tools" were grounds nobody could see around
        text set at the size of the facts beside them. The better look is the
        one the note meta row's category pill already settled on after the
        owner's "improve the look of the category chips": the soft ground plus
        a hairline edge, so a chip has a shape again without a fill that
        shouts. Only chips that are still chips; a fact that became text in
        the first pass stays text. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.skill-card-facts > .skill-fact):is(.skill-card-facts > .skill-fact, .library-image-tile .chip-interactive.library-image-usage-chip),
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :is(.library-image-tile .chip-interactive.library-image-usage-chip) {
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .skill-card-facts > .skill-fact {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 /* A narrow panel: Fix N gives up its words too (the `.toolbar-word` way,
@@ -5800,10 +5796,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   }
 }
 
-/* The image lightbox is dark chrome over a dark scrim in every theme: white
-   ink at a ladder of strengths (L-ui-modernisation-256; its rules are in
-   02-chat-graph.css). With it, a danger menu row's red wash and the graph
-   popup thumbnail's white ground. */
+/* A danger menu row's red wash and the graph popup thumbnail's white ground. */
 .menu-item.menu-danger:hover,
 .menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
   background: rgba(185, 28, 28, 0.10);
@@ -5811,74 +5804,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 .graph-popup-thumb {
   background: #fff;
 }
-.lightbox {
-  background: rgba(8, 10, 18, 0.82);
-}
-.lightbox .lightbox-actions button.ghost:not(.menu-item) {
-  border-color: rgba(255, 255, 255, 0.42);
-  color: #fff;
-}
-.lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
-.lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.6);
-}
-.lightbox-broken {
-  color: rgba(255, 255, 255, 0.85);
-}
-.lightbox-info {
-  background: rgba(10, 12, 20, 0.86);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
-}
-.lightbox-facts {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.62);
-}
-.lightbox-pages {
-  border-bottom-color: rgba(255, 255, 255, 0.12);
-}
-.lightbox-pages-lead {
-  color: rgba(255, 255, 255, 0.62);
-}
-.lightbox-page-chip {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.72);
-}
-.lightbox-page-chip:hover,
-.lightbox-page-chip:focus-visible {
-  background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.96);
-}
-.lightbox-page-chip.is-read {
-  background: rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.96);
-}
-.lightbox-page-chip.is-current {
-  color: rgba(255, 255, 255, 0.96);
-}
-.lightbox-text {
-  color: rgba(255, 255, 255, 0.78);
-}
-.lightbox-caption + .lightbox-text {
-  border-top-color: rgba(255, 255, 255, 0.12);
-}
-.lightbox-byline {
-  color: rgba(255, 255, 255, 0.55);
-}
-.lightbox-nav {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-.lightbox-nav:hover,
-.lightbox-nav:focus-visible {
-  background: rgba(255, 255, 255, 0.22);
-}
 /* The graph's floating trace and topic cards at 80% of the opaque modal
    ground; an absolute alpha (`rgb(from ...)`), which a color-mix is not where
    a palette's ground is itself translucent (midnight: 0.775 against 0.8). */
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
-:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   background: rgb(from var(--modal-bg-opaque) r g b / 0.8);
 }
@@ -5991,9 +5920,12 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     0 0 0 1px rgba(255, 255, 255, 0.5),
     0 1px 3px rgba(0, 0, 0, 0.45);
 }
-.library-image-tile:has(> .library-image-frame) .library-tile-tick:not(:checked) {
-  background: rgba(252, 253, 255, 0.96);
-  border-color: rgba(0, 0, 0, 0.45);
+@media not (pointer: coarse) {
+  .library-image-tile:has(> .library-image-frame) > .library-tile-tick:not(:checked) {
+    border-color: rgba(0, 0, 0, 0.45);
+    background: rgba(252, 253, 255, 0.96);
+    box-shadow: var(--shadow-photo-tick);
+  }
 }
 
 :is(.wb-object-frame, .wb-thumb-frame)[data-tint="red"] {

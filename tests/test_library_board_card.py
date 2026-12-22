@@ -53,6 +53,6 @@ def test_a_phone_row_has_no_picture_so_the_title_has_the_line():
     Source text, because pytest has no layout engine; the probe measured 69px to 154px.
     """
     lib = (CSS / "library-lazy.css").read_text(encoding="utf-8")
-    block = lib[lib.index("**On a phone the title track gives way**"):]
-    block = block[block.index("@media (max-width: 599.98px)"):block.index(".library-image-usage-lead")]
-    assert re.search(r"\.library-list \.library-board-card > \.board-minimap \{\s*display: none;", block)
+    block = lib[lib.index("/* A phone, and a window zoomed to twice its size: the title over one line of facts"):]
+    block = block[block.index("@media (max-width: 819.98px)"):]
+    assert re.search(r"\.library-list :is\(\.library-card-thumb, \.board-minimap\) \{\s*display: none;", block)

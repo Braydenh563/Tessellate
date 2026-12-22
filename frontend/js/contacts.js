@@ -34,7 +34,6 @@
   function contactsEmpty(kind) {
     const copy = {
       none: ["ph-address-book", "No contacts yet", "Keep a person's details and a log of what happened."],
-      match: ["ph-magnifying-glass", "No contacts match", "No contact has that in its name, details or fields."],
       failed: ["ph-warning", "Contacts did not load", "Try again in a moment."],
     }[kind];
     const li = document.createElement("li");
@@ -54,7 +53,7 @@
       actions.className = "row empty-actions";
       const make = document.createElement("button");
       make.type = "button";
-      make.className = "small";
+      make.className = "ghost small";
       make.append(contactIcon("ph-plus"), " New contact");
       make.dataset.emptyAction = "new-contact";
       actions.appendChild(make);
@@ -66,6 +65,12 @@
   function initials(name) {
     const words = name.trim().split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
     return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => [...(word || "")][0] || "").join("").toUpperCase() || "?";
+  }
+
+  function contactsNoMatch(q) {
+    const li = document.createElement("li");
+    li.className = "contacts-empty";
+    return nounCount.noMatch(li, `No contacts match “${q}”`, "contacts-search");
   }
 
   function contactListRow(c) {
@@ -124,7 +129,10 @@
       return;
     }
     const rows = body.contacts || [];
-    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [contactsEmpty(q && body.total ? "match" : "none")]));
+    nounCount.dock?.("library-contacts", rows.length, "contact", undefined, body.total || rows.length);
+    //: With none, the empty state's New contact is the one button (as on Documents and Images).
+    if (!q) $("contacts-new")?.classList.toggle("hidden", !(body.total || rows.length));
+    list.replaceChildren(...(rows.length ? rows.map(contactListRow) : [q && body.total ? contactsNoMatch(q) : contactsEmpty("none")]));
   }
 
   // ---- a contact's sheet --------------------------------------------------------------------------------
