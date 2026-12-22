@@ -440,12 +440,6 @@ def _plain(token: str) -> str:
     return "<num>" if token[:1].isdigit() else token.lower().replace("’", "'")
 
 
-def _swapped(word: str, listed: str) -> bool:
-    """Whether two letters of `word` changed places make a word people write, where the one it is `listed` for is a word
-    nobody does: "dyas" is "days", not the "dryas" of a table of misspellings."""
-    return listed.islower() and " " not in listed and not written(listed) and any(cost == _SWAP and written(made) for made, cost in _one_slip(word))
-
-
 def _as_it_is(core: str) -> bool:
     """A figure, code and capitals are what they are."""
     return not core.isalpha() or (len(core) > 1 and core.isupper())
@@ -462,7 +456,7 @@ def _beside(tokens: list[str], cores: list[str], plain: list[str]) -> list[tuple
 def _ways(tokens: list[str], cores: list[str], book: _Notebook, slang) -> list[list[tuple[tuple[str, ...], float]]]:
     """For each token, its readings: one only for what must stand."""
     plain = [_plain(c) for c in cores]
-    said = [w in slang and not book.holds(w) and not _swapped(w, slang[w]) for w in plain]
+    said = [w in slang and not book.holds(w) for w in plain]
     #: A word the caller spells out itself ("pls", "wehn") is left to it, and read here as what it stands for.
     plain = [slang[w] if s and " " not in slang[w] else w for w, s in zip(plain, said, strict=True)]
     out = []

@@ -80,8 +80,8 @@ def test_code_capitals_and_figures_stand():
     assert line_reading.read(line.split(" ")) == []
 
 
-def test_a_listed_misspelling_of_a_word_nobody_writes_gives_way_to_a_swap():
-    """The table of common misspellings has "dyas" for "dryas" (a flower): "in 2 dyas" was "in 2 dryas"."""
+def test_the_table_of_misspellings_holds_no_row_for_a_word_nobody_writes():
+    """The table of common misspellings had "dyas" for "dryas" (a flower): "in 2 dyas" was "in 2 dryas"."""
     assert question_noise.repair("in 2 dyas") == "in 2 days"
     assert question_noise.repair("remind me in 3 dyas to pay rent") == "remind me in 3 days to pay rent"
     #: A word that is only misspelt that way is still read from the table.
