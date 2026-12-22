@@ -19,6 +19,7 @@ from datetime import date
 from tessellate.ai import composer, composer_lists, factgraph, realise, recognise
 from tessellate.ai import recognise_questions
 from tessellate.ai import composer_named_days
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, MONTH_ALT_LOWER
 
 _SELF = r"(?:do|did|have|has|does) i"
 _ASKS = (
@@ -30,8 +31,7 @@ _ASKS = (
 )
 #: The rest of the question is about writing, not doing: `composer_slots._often` counts notes.
 _ABOUT = re.compile(r"^(?:write|wrote|written|note|post|journal|mention|talk|think)\b")
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
-_IN_MONTH = re.compile(r"\b(?:in|during|for|this)\s+(" + "|".join(_MONTHS) + r")\b")
+_IN_MONTH = re.compile(r"\b(?:in|during|for|this)\s+(" + MONTH_ALT_LOWER + r")\b")
 _WEEKDAY = re.compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b", re.I)
 _FILLER = frozenset({"to", "the", "a", "an", "my", "go", "at", "in", "on", "for", "of", "this", "last", "do", "i"})
 
@@ -63,7 +63,7 @@ def _object(rest: str) -> list[str]:
     """The thing done, from what follows the verb ("to the gym" is gym), its
     time words left out."""
     rest = _IN_MONTH.sub(" ", rest)
-    return [w for w in re.findall(r"[a-z]+", rest) if w not in _FILLER and w not in _MONTHS and w not in ("month", "week", "year")]
+    return [w for w in re.findall(r"[a-z]+", rest) if w not in _FILLER and w not in MONTHS_LOWER and w not in ("month", "week", "year")]
 
 
 def _month(rest: str, today: date) -> tuple[int, int] | None:
@@ -71,7 +71,7 @@ def _month(rest: str, today: date) -> tuple[int, int] | None:
     m = _IN_MONTH.search(rest)
     if not m:
         return None
-    month = _MONTHS.index(m.group(1)) + 1
+    month = MONTHS_LOWER.index(m.group(1)) + 1
     return (today.year if month <= today.month else today.year - 1, month)
 
 
@@ -116,7 +116,7 @@ def _times_in(text: str, forms: frozenset[str]) -> int:
 
 #: "This week I ran twice": a total over a stretch, not a doing on a day.
 _PERIOD = re.compile(r"\b(?:this|last|past|each|every|per|a) (?:day|week|month|year|fortnight)\b|\bso far\b|\b(?:weekly|monthly)\b", re.I)
-_CALENDAR_DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\b|\b(?:" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\s+\d{1,2}\b", re.I)
+_CALENDAR_DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:" + "|".join(MONTHS_SHORT_LOWER) + r")[a-z]*\b|\b(?:" + "|".join(MONTHS_SHORT_LOWER) + r")[a-z]*\s+\d{1,2}\b", re.I)
 
 
 def _kept_under(view, forms: frozenset[str]) -> bool:  # noqa: ANN001
@@ -182,7 +182,7 @@ def _times(n: int) -> str:
 
 def _days_said(done: list[Done]) -> str:
     said = [realise.localised_days(f"{d.day.day} {d.day:%B}") + (f" ({d.km:g} km)" if d.km else "") + (f" ({_times(d.times)})" if d.times > 1 else "") for d in done]
-    return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 def _lead(shape: str, did: str, done: list[Done], span: str) -> str:
@@ -267,7 +267,7 @@ def _say_habit(out, views: list, obj: list[str], shape: str) -> bool:  # noqa: A
         return False
     view, s = got
     days = [d.capitalize() for d in _WEEKDAY.findall(s.text)]
-    line = f"{realise.count_word(len(days))} times a week: {', '.join(days[:-1])} and {days[-1]}, going by {_source(view)}."
+    line = f"{realise.count_word(len(days))} times a week: {realise.listed(days)}, going by {_source(view)}."
     line = line[:1].upper() + line[1:] if shape == "often" else f"Your notes do not log each time; the plan is {line}"
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001

@@ -12,12 +12,15 @@ import mimetypes
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.repo import bookmarks as bookmarks_repo
 from tessellate.repo import library as library_repo
 from tessellate.search import engine
-from tessellate.search import index_kinds
 from tessellate.search.hit_facts import type_word
 
+#: Per kind, not overall. A notebook with 300 documents and 4 chats should not
+#: hand back 300 documents and no chats, every kind gets its own allowance, so
+#: the filter chips are never empty for a reason nobody can see.
 PER_KIND_LIMIT = 200
 _ASKED = ["board", "map", "file", "image", "recording", "bookmark"]
 
@@ -61,7 +64,7 @@ def pictures(session: Session, q: str, found: dict[str, dict[int, object]], rows
     ids = found.get("media_images", {})
     items.extend(
         _picture(media.id, "media", media.original_name or media.filename, _text(media.caption, media.ocr_text), media.created_at, 0, "image/" + media.filename.rsplit(".", 1)[-1].lower(), None, ids.get(media.id), thumb_url=f"/media/{media.filename}")
-        for media in library_repo.found_media(session, list(ids) if q else None, PER_KIND_LIMIT, index_kinds._IMAGE_SUFFIXES, having=True)
+        for media in library_repo.found_media(session, list(ids) if q else None, PER_KIND_LIMIT, PICTURES, having=True)
     )
     return items
 
@@ -85,7 +88,7 @@ def uploads(session: Session, q: str, found: dict[str, dict[int, object]]) -> li
             "pinned": False,
             "url": f"/media/{media.filename}",
         }
-        for media in library_repo.found_media(session, list(hits) if q else None, PER_KIND_LIMIT, index_kinds._IMAGE_SUFFIXES, having=False)
+        for media in library_repo.found_media(session, list(hits) if q else None, PER_KIND_LIMIT, PICTURES, having=False)
     ]
 
 

@@ -56,7 +56,7 @@ globalThis.document = { documentElement: root };
         + _fn(MOTION, "atlasMotionOK")
         + r"""
 const buddy = (away) => ({ classList: { contains: (c) => c === "nmb-away" && away } });
-const box = (b) => ({ closest: () => b });
+const box = (b) => ({ dataset: {}, closest: () => b });
 process.stdout.write(JSON.stringify({ here: atlasMotionOK(box(buddy(false))), away: atlasMotionOK(box(buddy(true))), figure: atlasMotionOK(box(null)) }));
 """
     )

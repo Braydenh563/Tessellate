@@ -596,26 +596,16 @@ function askLinkDetails(from, to) {
     const row = document.createElement("div");
     row.className = "row confirm-actions";
 
-    let settled = false;
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve(answer);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(null);
-      } else if (event.key === "Enter" && event.target.tagName === "INPUT") {
+    const { close, open } = dialogLife(overlay, resolve, {
+      leave: null,
+      keys: (event) => {
+        if (event.key !== "Enter" || event.target.tagName !== "INPUT") return false;
         event.stopPropagation();
         close({ link_type: chosen, reason: reasonBox.value.trim() || null });
-      }
-    };
+        return true;
+      },
+    });
 
-    const returnFocus = document.activeElement;
     const cancel = document.createElement("button");
     cancel.type = "button";
     cancel.className = "ghost small";
@@ -631,9 +621,7 @@ function askLinkDetails(from, to) {
     row.append(cancel, create);
     card.appendChild(row);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close(null));
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     // Cancel takes focus, not Create: a stray Enter arriving with the dialog
     // must not be the thing that writes a link into the notebook.
     cancel.focus();

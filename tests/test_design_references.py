@@ -5,8 +5,10 @@ the pattern taken and the number it sets, and every 13.2 row citing one."""
 import re
 from pathlib import Path
 
+from tests._design import design_text
+
 ROOT = Path(__file__).resolve().parents[1]
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 PLAN = (ROOT / "docs" / "roadmap" / "UI_MODERNISATION_PLAN.md").read_text(encoding="utf-8")
 REFS = ("A notes app", "A task app", "A browser", "A code editor", "A whiteboard", "HIG and Material 3")
 

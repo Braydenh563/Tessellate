@@ -524,7 +524,7 @@
         if (node.parentElement && node.parentElement.closest("code, pre")) {
           return NodeFilter.FILTER_REJECT;
         }
-        return /\[\[[^[\]]{1,120}\]\]/.test(node.nodeValue)
+        return node.nodeValue.search(wikiLinks.pattern) >= 0
           ? NodeFilter.FILTER_ACCEPT
           : NodeFilter.FILTER_SKIP;
       },
@@ -534,11 +534,9 @@
 
     for (const textNode of targets) {
       const text = textNode.nodeValue;
-      const pattern = /\[\[([^[\]]{1,120})\]\]/g;
       const frag = document.createDocumentFragment();
       let cursor = 0;
-      let match;
-      while ((match = pattern.exec(text)) !== null) {
+      for (const match of text.matchAll(wikiLinks.pattern)) {
         if (match.index > cursor) {
           frag.appendChild(document.createTextNode(text.slice(cursor, match.index)));
         }
@@ -564,7 +562,7 @@
           docOpenResolvedWikiTarget(target, name);
         });
         frag.appendChild(link);
-        cursor = pattern.lastIndex;
+        cursor = match.index + match[0].length;
       }
       if (cursor < text.length) {
         frag.appendChild(document.createTextNode(text.slice(cursor)));

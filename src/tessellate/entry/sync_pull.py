@@ -64,12 +64,6 @@ class Transport(Protocol):
 _transport: Callable[[], Transport | None] = lambda: None  # noqa: E731  # only the LAN link so far
 
 
-def use_transport(factory: Callable[[], Transport | None]) -> None:
-    """Register how this notebook reaches the paired computer."""
-    global _transport
-    _transport = factory
-
-
 def transport(data_dir: Path) -> Transport | None:
     registered = _transport()
     return registered if registered is not None else sync_link.load(data_dir)

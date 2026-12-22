@@ -18,17 +18,17 @@ from datetime import date, datetime
 
 from tessellate.ai import clock_words, composer_done, composer_plan, due_summary, realise, study
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core import request_words
 
-_LEAD = r"(?:(?:so|ok|okay|hey|and|please)[, ]+)*"
 #: Every part opens with its own word, so the match is linear. Any date words after "reminders"
 #: are read by `composer_plan.window` (the one reader), not here.
 _HAVE = re.compile(
-    rf"^{_LEAD}(?:do i have|have i got|are there|is there|what|which|show me|list)?"
+    rf"^{request_words.LIST_LEAD}(?:do i have|have i got|are there|is there|what|which|show me|list)?"
     r"(?: (?:any|some|my|the|all|open|overdue|due|pending|outstanding))* reminders?"
     r"(?: (?:do i have|have i got|are there|are (?:open|overdue|due|pending|outstanding)|do i have set|left|set))?"
     r"(?P<rest>(?: \w+){0,3})\W*$", re.I)
-_DID = re.compile(rf"^{_LEAD}(?:did|have|has) i (?:already |ever |yet )?(?P<rest>\w+\s+.+?)(?:\s+yet)?\W*$", re.I)
-_KIND = re.compile(rf"^{_LEAD}(?:what|which) (?P<kind>\w+(?:\s\w+)?) (?:are|is|do i have|have i got) (?:due|overdue|open|outstanding|coming up|left|pending)\W*$", re.I)
+_DID = re.compile(rf"^{request_words.LIST_LEAD}(?:did|have|has) i (?:already |ever |yet )?(?P<rest>\w+\s+.+?)(?:\s+yet)?\W*$", re.I)
+_KIND = re.compile(rf"^{request_words.LIST_LEAD}(?:what|which) (?P<kind>\w+(?:\s\w+)?) (?:are|is|do i have|have i got) (?:due|overdue|open|outstanding|coming up|left|pending)\W*$", re.I)
 #: Words that name no kind of reminder: those asks belong to the agenda and the lists.
 _GENERIC = frozenset({"things", "thing", "tasks", "task", "items", "item", "reminders", "reminder", "stuff", "bits", "jobs", "deadlines", "notes", "todos"})
 
@@ -166,10 +166,10 @@ def _kind(ctx: Ctx, found: re.Match) -> Reply | None:
 
 #: "when is the dentist reminder", "what time is my reminder to call mum": one reminder asked for by name.
 _WHEN_NAMED = re.compile(
-    rf"^{_LEAD}(?:when|what (?:time|day|date))(?:'s| is| was) (?:(?:the|my|that) )?(?:(?P<a>\w[\w' -]*?) reminder(?: (?:set|due))?(?: (?:for|on|at))?|reminder (?:to|about|for|on) (?:the |my )?(?P<b>\w.*?))\W*$", re.I)
+    rf"^{request_words.LIST_LEAD}(?:when|what (?:time|day|date))(?:'s| is| was) (?:(?:the|my|that) )?(?:(?P<a>\w[\w' -]*?) reminder(?: (?:set|due))?(?: (?:for|on|at))?|reminder (?:to|about|for|on) (?:the |my )?(?P<b>\w.*?))\W*$", re.I)
 #: "did I set a reminder for the dentist", "do I have a reminder about rent", "is there a reminder to call mum".
 _SET_NAMED = re.compile(
-    rf"^{_LEAD}(?:did i (?:already )?(?:set|make|add|create|put in)|have i (?:already )?(?:set|made|added|created|got)|do i (?:already )?have|is there) (?:a|an|my|the) reminder (?:set )?(?:to|about|for|on) (?:the |my )?(?P<b>\w.*?)\W*$", re.I)
+    rf"^{request_words.LIST_LEAD}(?:did i (?:already )?(?:set|make|add|create|put in)|have i (?:already )?(?:set|made|added|created|got)|do i (?:already )?have|is there) (?:a|an|my|the) reminder (?:set )?(?:to|about|for|on) (?:the |my )?(?P<b>\w.*?)\W*$", re.I)
 #: "the next reminder", "my first reminder" name none: the records reader's.
 _ANY_ONE = frozenset({"next", "first", "last", "latest", "newest", "oldest", "earliest", "soonest", "other", "new", "recent"})
 

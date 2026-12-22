@@ -238,18 +238,7 @@ function dashDragOverCard(e, card, dragged, grid) {
     title.textContent = "Quick access";
     const actions = document.createElement("span");
     actions.className = "dialog-head-actions";
-    const returnFocus = document.activeElement;
-    const close = () => {
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.isConnected && returnFocus.focus?.();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close();
-      }
-    };
+    const { close, open } = dialogLife(overlay);
     const x = smallButton("ph:x", "Close", close);
     x.classList.add("icon-only", "dialog-head-btn");
     actions.appendChild(x);
@@ -482,9 +471,7 @@ function dashDragOverCard(e, card, dragged, grid) {
     draw();
     card.append(head, about, searchWell, live, scroll, caution, foot);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     search.focus();
   }
 

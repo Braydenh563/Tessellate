@@ -17,32 +17,31 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import object_acts, skill_names
-
-INTENTS = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
+from tessellate.ai.act_registry import SENTENCE_INTENTS
+from tessellate.core.request_words import ACT_LEAD
 
 _VERB = r"(?:delete|remove|drop|get rid of)"
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _CATEGORY = r"categor(?:y|ies)|folders?"
 _DELETE_CATEGORY = (
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:{_CATEGORY})\s+(?:called |named )?(?P<name>.+)$", re.I),
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:{_CATEGORY})$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?:{_CATEGORY})\s+(?:called |named )?(?P<name>.+)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:{_CATEGORY})$", re.I),
 )
 _MERGE = re.compile(
-    rf"{_LEAD}merge\s+(?:the |my )?(?:(?:{_CATEGORY})\s+)?(?P<a>.+?)\s+(?:into|with|and|to)\s+(?:the |my )?(?:(?:{_CATEGORY})\s+)?(?P<b>.+?)(?:\s+(?:{_CATEGORY}))?$", re.I)
+    rf"{ACT_LEAD}merge\s+(?:the |my )?(?:(?:{_CATEGORY})\s+)?(?P<a>.+?)\s+(?:into|with|and|to)\s+(?:the |my )?(?:(?:{_CATEGORY})\s+)?(?P<b>.+?)(?:\s+(?:{_CATEGORY}))?$", re.I)
 _OTHER_MERGE = re.compile(r"\b(?:notes?|entr(?:y|ies)|topics?|tags?|labels?|documents?|docs?|boards?|maps?|lists?|goals?|contacts?|people|person|them|these|those|this|that|it|one|two|both|duplicates?|pdfs?|files?|chats?)\b", re.I)
-_DELETE_TAG = re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:tag|label)\s+(?:called |named )?(?P<name>.+)$", re.I)
+_DELETE_TAG = re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?:tag|label)\s+(?:called |named )?(?P<name>.+)$", re.I)
 _EDIT = re.compile(
-    rf"{_LEAD}(?:edit|change|update|rewrite|replace)\s+(?:the )?(?P<target>[^:]+?)\s*(?::|\bto say\b|\bto read\b|\bso (?:that )?it (?:says|reads)\b)\s*(?P<text>.+)$", re.I | re.S)
+    rf"{ACT_LEAD}(?:edit|change|update|rewrite|replace)\s+(?:the )?(?P<target>[^:]+?)\s*(?::|\bto say\b|\bto read\b|\bso (?:that )?it (?:says|reads)\b)\s*(?P<text>.+)$", re.I | re.S)
 _SWAP = r"(?:change|replace|swap|update|switch)\s+(?P<old>.+?)\s+(?:to|with|for|by)\s+(?P<new>.+?)"
 _NOTE_NAMED = r"(?:the |my )?(?P<target>.+?\b(?:note|entry))"
 _FIND = (
-    re.compile(rf"{_LEAD}{_SWAP}\s+in\s+{_NOTE_NAMED}$", re.I | re.S),
-    re.compile(rf"{_LEAD}in\s+{_NOTE_NAMED}\s*,?\s+{_SWAP}$", re.I | re.S),
+    re.compile(rf"{ACT_LEAD}{_SWAP}\s+in\s+{_NOTE_NAMED}$", re.I | re.S),
+    re.compile(rf"{ACT_LEAD}in\s+{_NOTE_NAMED}\s*,?\s+{_SWAP}$", re.I | re.S),
 )
 _REMINDERS = re.compile(
-    rf"{_LEAD}(?:turn|make|convert|change|set)\s+(?:the |my )?(?P<src>.+?)\s+(?:in)?to\s+reminders?(?:\s+(?P<when>(?:for|on|at|by|tomorrow|today|tonight|next|this|in)\b.*))?$", re.I)
+    rf"{ACT_LEAD}(?:turn|make|convert|change|set)\s+(?:the |my )?(?P<src>.+?)\s+(?:in)?to\s+reminders?(?:\s+(?P<when>(?:for|on|at|by|tomorrow|today|tonight|next|this|in)\b.*))?$", re.I)
 _REMINDERS_FROM = re.compile(
-    rf"{_LEAD}(?:make|set|create|add)\s+reminders?\s+(?:from|for|out of)\s+(?:the |my )?(?P<src>.+?)(?:\s+(?P<when>(?:for|on|at|by|tomorrow|today|tonight|next|this|in)\b.*))?$", re.I)
+    rf"{ACT_LEAD}(?:make|set|create|add)\s+reminders?\s+(?:from|for|out of)\s+(?:the |my )?(?P<src>.+?)(?:\s+(?P<when>(?:for|on|at|by|tomorrow|today|tonight|next|this|in)\b.*))?$", re.I)
 #: "the action items in the Harbor note" names the note after the list word.
 _IN_PREPS = frozenset({"in", "from", "on", "of"})
 
@@ -62,7 +61,7 @@ def _in_note(src: str) -> tuple[str, str] | None:
             return " ".join(words[:i]), " ".join(rest)
     return None
 _LISTISH = frozenset({"items", "tasks", "todos", "to-dos", "checklist", "list", "lines", "bullets", "steps", "action items", "open items", "open tasks"})
-_SKILL = re.compile(rf"{_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
+_SKILL = re.compile(rf"{ACT_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
 _NO_SKILL = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved"})
 _OPEN_ITEM = re.compile(r"^\s*[-*+]\s+\[ \]\s+(.+?)\s*$", re.M)
 #: A section named for work to do: its plain bullets are open lines too ("Actions:", "## Next steps"), until a blank line (L-chat-500).
@@ -90,7 +89,7 @@ def words() -> frozenset[str]:
     """The words of these acts' own phrases ("reminders", "skill"): a real word one slip from one is read as it."""
     from tessellate.ai import act_registry
 
-    return frozenset(w for a in act_registry.ACTS.values() if a.intent in INTENTS for w in re.findall(r"[a-z]{4,}", f"{a.verb} {a.label} {a.example}".lower()))
+    return frozenset(w for a in act_registry.ACTS.values() if a.intent in SENTENCE_INTENTS for w in re.findall(r"[a-z]{4,}", f"{a.verb} {a.label} {a.example}".lower()))
 
 
 def _clean(text: str) -> str:
@@ -346,7 +345,7 @@ def _run_skill(parsed: dict) -> dict:
 
 
 def plan(session: Session, parsed: dict, note_ids: list[int] | None, helpers: dict, now: datetime) -> dict:
-    """The line and card for one of `INTENTS`. `helpers` is `commands`' lending (`commands._parity_helpers`)."""
+    """The line and card for one of `SENTENCE_INTENTS`. `helpers` is `commands`' lending (`commands._parity_helpers`)."""
     helper = object_acts.Helpers(helpers["card"], helpers["confirm"], helpers["item"], helpers["note_title"], helpers["summarise_done"])
     intent = parsed["intent"]
     if intent == "delete_category":

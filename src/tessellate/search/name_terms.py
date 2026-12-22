@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import variants
 from tessellate.core.database import EntityMention
 from tessellate.entry import people_names
+from tessellate.search.index_store import ENTRY_KINDS
 
 
 @dataclass
@@ -31,7 +32,6 @@ class _Asked:
 
 _NONE = _Asked()
 _ASKED: ContextVar[_Asked] = ContextVar("asked_names", default=_NONE)
-_NOTES = ("note", "board", "map")
 
 
 def _joins(name: str) -> bool:
@@ -106,5 +106,5 @@ def widened(match: Callable[..., dict]) -> Callable[..., dict]:
 def more_rows(rows: list[dict], match: Callable[[], list[dict]]) -> list[dict]:
     """The same for the engine's rows of every kind, best first as they came."""
     ids, have = _ASKED.get().note_ids, {(row["kind"], row["ref_id"]) for row in rows}
-    more = [r for r in _again(match) or [] if r["kind"] in _NOTES and r["ref_id"] in ids and (r["kind"], r["ref_id"]) not in have]
+    more = [r for r in _again(match) or [] if r["kind"] in ENTRY_KINDS and r["ref_id"] in ids and (r["kind"], r["ref_id"]) not in have]
     return sorted([*rows, *more], key=lambda row: row["score"]) if more else rows

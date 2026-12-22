@@ -35,7 +35,10 @@ def test_a_chip_names_a_note_once_and_keeps_an_image_only_note_by_its_alt():
     text = frontend_text("chat-attach.js")
     start = text.index("function flattenNoteMarkdown")
     body = text[start : text.index("\n}\n", start) + 3]
-    script = ("const previewBlocks = (s) => s, stripFrontmatter = (s) => s;\n" + body +
+    shell = frontend_text("shell-reminders.js")
+    links = shell[shell.index("const wikiLinks = {") :]
+    links = links[: links.index("\n};\n") + 4]
+    script = ("const previewBlocks = (s) => s, stripFrontmatter = (s) => s;\n" + links + body +
               "\nconsole.log(JSON.stringify([flattenNoteMarkdown('Gary :D\\n\\n![Gary :D](/media/a.png)'),"
               "flattenNoteMarkdown('![A heron](/media/a.png)'), flattenNoteMarkdown('Girl\\n\\n![x.jpg](/media/a.png) and more')]));")
     assert _node(script) == ["Gary :D", "A heron", "Girl and more"]

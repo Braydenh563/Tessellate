@@ -746,6 +746,7 @@ function atlasScalePathX(d, k, cx) {
   });
 }
 
+//: The avatar lab (tools/avatar-lab.js) is its one caller.
 function atlasRetune(next) {
   if (typeof window !== "undefined") window.ATLAS_TUNE = { ...(window.ATLAS_TUNE || {}), ...(next || {}), colours: { ...(window.ATLAS_TUNE?.colours || {}), ...(next?.colours || {}) } };
   const tune = atlasBuild();

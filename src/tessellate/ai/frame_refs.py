@@ -26,15 +26,15 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import IT
 from tessellate.core.database import Goal, Reminder
 from tessellate.core.database_models_more import Document
 
-_IT = r"(?:it|that|this|that one|this one)"
 _LEAD = r"^(?:please\s+)?"
-_MOVE = re.compile(rf"{_LEAD}(?:move|snooze|push|reschedule|postpone|shift)\s+{_IT}\s+(?:(?:to|until|till|for|back to)\s+)?(?P<when>.+?)\s*[.!]?$", re.I)
-_DELETE = re.compile(rf"{_LEAD}(?:delete|remove|cancel|bin|trash|get rid of)\s+{_IT}\s*[.!]?$", re.I)
-_RENAME = re.compile(rf"{_LEAD}rename\s+{_IT}\s+(?:to|as|into)\s+[“\"]?(?P<new>.+?)[”\"]?\s*[.!]?$", re.I)
-_OPEN = re.compile(rf"{_LEAD}(?:open|show)\s+{_IT}\s*[.!]?$", re.I)
+_MOVE = re.compile(rf"{_LEAD}(?:move|snooze|push|reschedule|postpone|shift)\s+{IT}\s+(?:(?:to|until|till|for|back to)\s+)?(?P<when>.+?)\s*[.!]?$", re.I)
+_DELETE = re.compile(rf"{_LEAD}(?:delete|remove|cancel|bin|trash|get rid of)\s+{IT}\s*[.!]?$", re.I)
+_RENAME = re.compile(rf"{_LEAD}rename\s+{IT}\s+(?:to|as|into)\s+[“\"]?(?P<new>.+?)[”\"]?\s*[.!]?$", re.I)
+_OPEN = re.compile(rf"{_LEAD}(?:open|show)\s+{IT}\s*[.!]?$", re.I)
 _MODELS = {"reminder": Reminder, "goal": Goal, "document": Document}
 #: What a locked row reads as (`SealedTitle`): never a name to act on.
 _LOCKED = {"A private reminder", "Private document"}

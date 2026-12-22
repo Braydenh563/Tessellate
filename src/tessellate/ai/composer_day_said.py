@@ -9,10 +9,11 @@ import sys
 from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai import composer_ask, factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
+from tessellate.ai import factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
 from tessellate.ai.composer_digest_words import weekday_alone
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 
 
 #: **How a day a note named is said back** (the owner, 2026-10-31, INBOX
@@ -125,7 +126,7 @@ def _when_gone(on: str, start: date, today: date, week: bool = False) -> str:
     #: Last week is close, said as "last week", except to "when did I":
     #: only today and yesterday go without their date there.
     distance = _gone_distance(gap, week, last_week and not exact)
-    name = _DAY_NAMES[start.weekday()]
+    name = WEEKDAYS[start.weekday()]
     weekday = f"on {name}" if start >= this_monday else f"last {name}"
     about = _about_ago(gap) if rel.endswith(" ago") else rel
     return _SAY_WHEN[_REGISTER.get()][distance].format(
@@ -133,10 +134,7 @@ def _when_gone(on: str, start: date, today: date, week: bool = False) -> str:
 
 
 def _day(d: date | None, today: date) -> str:
-    if d is None:
-        return "an undated day"
-    month = composer_ask._MONTHS[d.month - 1]
-    return f"{d.day} {month}" if d.year == today.year else f"{d.day} {month} {d.year}"
+    return "an undated day" if d is None else day_said(d, today)
 
 
 #: The day the note being read was written and the day it is now, so a
@@ -163,7 +161,7 @@ def _pin(text: str, written: date) -> str:
         if unit == "month":
             index = written.month - 1 + step
             year, month = written.year + index // 12, index % 12 + 1
-            name = composer_ask._MONTHS[month - 1] + (f" {year}" if year != today.year else "")
+            name = MONTHS[month - 1] + (f" {year}" if year != today.year else "")
             if m.group("nth"):
                 return f"{pre}{int(m.group('nth'))} {name}"
             return f"{pre if pre.strip().lower() != 'in' else ''}in {name}"
@@ -330,4 +328,3 @@ def _spans(text: str, written: date | None, tense: str | None = None) -> tuple:
 #: The anchor for text with no day of its own: units and figures do not
 #: depend on it, and a day read against it is never said.
 _UNDATED = date(2000, 1, 1)
-_DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

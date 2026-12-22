@@ -20,8 +20,11 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
+from tessellate.core.calendar_words import PLACES_IN_LIST
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The item ends on a non-space so the trailing `[ \t]*` has one place to start (CodeQL: `\S.*?[ \t]*$` was polynomial on tabs).
@@ -198,7 +201,7 @@ def note_called(session: Session, name: str):  # noqa: ANN201
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500)
     ).all()
-    return next((e for e in rows if (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip().lower() == name.strip().lower()), None)
+    return next((e for e in rows if first_line.unmarked(e.content).lower() == name.strip().lower()), None)
 
 
 def plan_into_list(session: Session, parsed: dict, card) -> dict | None:  # noqa: ANN001
@@ -495,9 +498,8 @@ def _name(item: dict) -> str:
 def _ask(items: list[dict], about: str, partial: bool) -> str:
     named = [_name(i) for i in items[:_NAMED]]
     more = f", and {len(items) - _NAMED} more" if len(items) > _NAMED else ""
-    listed = (", ".join(named[:-1]) + " or " + named[-1]) if len(named) > 1 else named[0]
     lead = f"I found nothing named exactly “{about}”. Did you mean" if partial else "Which one do you mean"
-    return f"{lead}: {listed}{more}? Say it again with more of its name."
+    return f"{lead}: {listed(named, 'or')}{more}? Say it again with more of its name."
 
 
 #: "<item> on|in|from the <note> (note|list)": the item and the note it is on.
@@ -631,7 +633,7 @@ def pick_each(session: Session, parsed: dict, title) -> tuple[list[dict], list[d
 
 def _the_names(items: list[dict]) -> str:
     named = [f"“{i['text']}”" for i in items]
-    return named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
+    return listed(named)
 
 
 def _each_label(head: str, tail: str, items: list[dict]) -> str:
@@ -789,7 +791,7 @@ def todo_note(session: Session):  # noqa: ANN201
     rows = session.scalars(
         select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500)
     ).all()
-    return next((e for e in rows if _TODO_TITLE.match(_ARTICLE.sub("", (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip()).strip())), None)
+    return next((e for e in rows if _TODO_TITLE.match(_ARTICLE.sub("", first_line.unmarked(e.content)).strip())), None)
 
 
 def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict:  # noqa: ANN001
@@ -815,9 +817,8 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
     return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 
 
-_ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "last": -1}
 _ORDINAL_NAME = lazy_compile(
-    rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(_ORDINAL_WORDS)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
+    rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(PLACES_IN_LIST)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
 )
 _LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
 
@@ -832,7 +833,7 @@ def ordinal_of(about: str) -> int | None:
     if not found:
         return None
     word = found.group("nth").lower()
-    return _ORDINAL_WORDS.get(word) or int(re.sub(r"\D", "", word))
+    return PLACES_IN_LIST.get(word) or int(re.sub(r"\D", "", word))
 
 
 def counted_from(parsed: dict, history: list[dict] | None) -> dict:

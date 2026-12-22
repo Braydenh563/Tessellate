@@ -49,12 +49,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.fence import fence
-from tessellate.core.database import Category, Entry
+from tessellate.ai.grounding import CITED
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 from tessellate.core.logbuffer import safe_value
 
 logger = logging.getLogger("tessellate.ai.bench")
-
-UNCATEGORISED = "Uncategorised"
 
 #: The plan's forty notes is the default for a real run; the route lets a
 #: person pick fewer for a quick look.
@@ -80,7 +79,6 @@ _STOP = frozenset(
     "there these they this those through under until very were what when where which "
     "while will with would your yours every never always first".split()
 )
-_CITE = re.compile(r"\[(\d{1,2})\]")
 
 FIND_NOTE_TOOL = {
     "type": "function",
@@ -246,7 +244,7 @@ def filing_right(reply: str, expected: str) -> tuple[bool, str]:
 
 
 def cited_numbers(reply: str) -> set[int]:
-    return {int(n) for n in _CITE.findall(reply or "")}
+    return {int(n) for n in CITED.findall(reply or "")}
 
 
 # --- the held-out set ---------------------------------------------------------

@@ -17,7 +17,9 @@ def _rows_source() -> str:
     text = (JS / "library-pick.js").read_text(encoding="utf-8")
     match = re.search(r"^ *pickLibraryItemDialog\.fileRows = .*?^ *\};\n", text, re.S | re.M)
     assert match
-    return "var pickLibraryItemDialog = {};\n" + match.group(0)
+    picture = re.search(r"^ *const isPictureName = .*\n", (JS / "att-chip.js").read_text(encoding="utf-8"), re.M)
+    assert picture
+    return "var pickLibraryItemDialog = {};\n" + picture.group(0) + match.group(0)
 
 
 def _function(file: str, name: str) -> str:

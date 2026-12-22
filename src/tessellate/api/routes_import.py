@@ -32,7 +32,7 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, filing_background, import_report, importer, manager
+from tessellate.entry import app_import, export_folder, filing_background, import_report, importer, manager, provenance
 from tessellate.entry.cleantext import import_path
 
 #: Files in one request: a vault picked as a folder is many files.
@@ -270,7 +270,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
             session: Session, count: int, label: str | None = None) -> dict:
     from tessellate.api.routes_settings_transfer import _parse_frontmatter
 
-    label = label or app_import.LABELS[source]
+    label = label or provenance.APP_LABELS[source]
     t0 = time.perf_counter()
     try:
         read = app_import.read(source, raw, parse_frontmatter=_parse_frontmatter)

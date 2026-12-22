@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from tessellate.ai import activity, composer_stale, note_order, realise, recognise, records, timetravel, tool_say, verdicts
+from tessellate.ai import activity, composer_stale, note_order, realise, recognise, records, timetravel, tool_say
 
 DAY = date(2025, 9, 11)
 TODAY = date(2026, 6, 1)
@@ -16,7 +16,7 @@ CASES = {
     "activity._say_day": lambda: activity._say_day(DAY, TODAY),
     "records._day_words": lambda: records._day_words(DAY, TODAY),
     "tool_say._when": lambda: tool_say._when("2025-09-11T09:00:00"),
-    "verdicts.day_words": lambda: verdicts.day_words(DAY),
+    "realise.day_and_month": lambda: realise.day_and_month(DAY),
     "timetravel.day_words": lambda: timetravel.day_words(DAY),
     "note_order.date_in_words": lambda: note_order.date_in_words(datetime(2025, 9, 11, tzinfo=timezone.utc), timezone.utc),
     "composer_stale._day_said": lambda: composer_stale._day_said(DAY, TODAY),

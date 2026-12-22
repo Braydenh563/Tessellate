@@ -8,9 +8,9 @@ from tessellate.ai import realise
 
 import re
 from datetime import date
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
-_NAMES = "|".join(_MONTHS)
+_NAMES = MONTH_ALT_LOWER
 _DAY_FIRST = re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m>{_NAMES})\b(?:,? (?P<y>\d{{4}}))?", re.IGNORECASE)
 _MONTH_FIRST = re.compile(rf"\b(?P<m>{_NAMES}) (?P<d>\d{{1,2}})(?:st|nd|rd|th)?\b(?:,? (?P<y>\d{{4}}))?", re.IGNORECASE)
 
@@ -20,7 +20,7 @@ def date_in(fact: str, today: date) -> date | None:
     if not found:
         return _abbreviated(fact, today)
     try:
-        return date(int(found.group("y") or today.year), _MONTHS.index(found.group("m").lower()) + 1, int(found.group("d")))
+        return date(int(found.group("y") or today.year), MONTHS_LOWER.index(found.group("m").lower()) + 1, int(found.group("d")))
     except ValueError:
         return None
 

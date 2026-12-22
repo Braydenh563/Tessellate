@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import composer_brief, natural_voice
+from tessellate.core.note_marks import FRONT_MATTER
 
 #: Planning rate for the length asked for. Measured with the shipped voice: 17 words, pauses
 #: included, take 5.5 s (about 185 per minute), so 150 leaves the clip under its asked length.
@@ -32,12 +33,11 @@ NAME_WORDS = 14
 
 _OPENERS = ("First,", "Next,", "Then,", "After that,", "Also,", "Another one,")
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s*")
-_FRONT = re.compile(r"\A---\n.*?\n---\n", re.S)
 
 
 def split_note(text: str) -> tuple[str, str]:
     """A note's name (its first line, markdown off, at most `NAME_WORDS` words) and the rest."""
-    body = _FRONT.sub("", text or "", count=1).strip()
+    body = FRONT_MATTER.sub("", text or "", count=1).strip()
     first, _, rest = body.partition("\n")
     name = natural_voice.plain(_HEADING.sub("", first)).rstrip(".:;, ")
     words = name.split()
@@ -104,8 +104,3 @@ def script(notes: list[dict], *, topic: str = "", minutes: int = DEFAULT_MINUTES
     body = [line for index, (name, gist) in enumerate(told) for line in _lines(index, len(told), name, gist)]
     close = [f"That was {len(told)} notes."] if len(told) > 1 and not brief else []
     return [_opening(topic, brief), *body, *close]
-
-
-def as_text(lines: list[str]) -> str:
-    """The script as it is read on the page: one paragraph."""
-    return " ".join(lines)

@@ -368,11 +368,14 @@
           let moved = false;
           let own = false;
           for (const { target, contentRect } of entries) {
-            if (widths.get(target) === contentRect.width) continue;
-            widths.set(target, contentRect.width);
+            //: A phone's identity zone can be a strut with no width, which still starts a row once it is tall
+            //: (Timeline at 390: its views stayed out on a third row, 174px for 114).
+            const size = contentRect.width || -contentRect.height;
+            if (widths.get(target) === size) continue;
+            widths.set(target, size);
             //: A dock that is not shown reports width 0: nothing to measure, and `fitDock`
             //: would read a layout to find that out (L-general-165). It reports again on show.
-            if (contentRect.width || owner.clientWidth) moved = true;
+            if (size || owner.clientWidth) moved = true;
             if (target === owner) own = true;
           }
           const due = moved && !!owner.offsetParent && (!!owner.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") || dockTight(owner));

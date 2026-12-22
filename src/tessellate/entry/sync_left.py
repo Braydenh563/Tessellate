@@ -6,6 +6,7 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.core.database import Attachment, Contact, Conversation, Document, Entry, Goal, Recording, impersonate_workspace
 from tessellate.entry import sync_kinds, sync_rows
 
@@ -37,7 +38,7 @@ def said(session: Session, via: str) -> str:
         parts += [_several(count, word) for model, word in _NEVER if (count := _count(session, model))]
     if not parts:
         return ""
-    words = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+    words = listed(parts)
     return f"Stayed on this computer: {words}."
 
 

@@ -7,9 +7,8 @@ from __future__ import annotations
 # Pip's parting "[notice] To update, run: ...python.exe -m pip install
 # --upgrade pip" is printed on almost every run and is always the last line, 
 # taking the last line unconditionally would report that instead of the
-# actual failure. Same list, same reasoning, as
-# `search/searxng_manager._NOT_A_REASON`.
-_NOT_A_REASON = (
+# actual failure. SearXNG's install (`search/searxng_manager`) reads it too.
+NOT_A_REASON = (
     "[notice]",
     "to update, run",
     "you should consider upgrading",
@@ -50,7 +49,7 @@ def _pip_reason(log: list[str], prefix: str) -> str:
     if any(marker in line.lower() for line in log for marker in _OFFLINE_MARKERS):
         return PIP_OFFLINE_MESSAGE
     useful = [
-        line for line in log if not any(marker in line.lower() for marker in _NOT_A_REASON)
+        line for line in log if not any(marker in line.lower() for marker in NOT_A_REASON)
     ]
     if not useful:
         return prefix

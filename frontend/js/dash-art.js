@@ -842,6 +842,7 @@
   }
 
   //: The file's whole surface: what the stand-in and dashboard-widgets.js call (ranked row 37a).
+  artStill.hue = categoryHue; // the screensaver's sky keeps its hues, not the names (screensaver-control.js)
   Object.assign(window, { renderArtWidget, dashArtRefresh: refreshArtForTheme });
   //: Read by scratchpad/ui-sweeps/constellation686.js; a property, not a name in the shared scope.
   renderArtWidget.sweep = { get artInstance() { return artInstance; } };

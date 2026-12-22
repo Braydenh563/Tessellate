@@ -26,7 +26,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.ai import activity, realise
 
 KINDS = ("table", "image", "file", "figure", "checklist")
 LABEL = {"table": "Table", "image": "Image", "file": "File", "figure": "Figure", "checklist": "Checklist"}
@@ -370,7 +370,7 @@ def _listing(session: Session, kind: str, topic: str, by_note: bool = False, len
 def _by_item(kind: str, found: list, about: str) -> str:
     notes = len({e.id for e, _ in found})
     in_notes = "one note" if notes == 1 else f"{activity._n(notes)} notes"
-    return f"You have {_plural(kind, len(found))}{about} in {in_notes}: {_say([_cite(i, e) for e, i in found[:CARDS_SHOWN]])}."
+    return f"You have {_plural(kind, len(found))}{about} in {in_notes}: {realise.listed([_cite(i, e) for e, i in found[:CARDS_SHOWN]])}."
 
 
 def _by_note(kind: str, found: list) -> str:
@@ -381,11 +381,7 @@ def _by_note(kind: str, found: list) -> str:
         lead = f"One note has {thing}: "
     else:
         lead = f"{activity._n(len(entries)).capitalize()} notes have {_plural(kind, 2).split(' ', 1)[1]}: "
-    return lead + _say(names[:CARDS_SHOWN]) + "."
-
-
-def _say(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return lead + realise.listed(names[:CARDS_SHOWN]) + "."
 
 
 def _named(session: Session, said: str) -> object | None:

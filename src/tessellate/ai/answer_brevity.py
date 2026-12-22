@@ -16,6 +16,7 @@ import json
 import re
 from collections.abc import Iterable, Iterator
 
+from tessellate.core.listing import listed
 from tessellate.core.sentence_end import SENTENCE_END
 
 COUNT, LINE, SHORT = "count", "line", "short"
@@ -71,10 +72,6 @@ _ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(\[[^\]]+\]\([^)]*\)|\*\*[^*]+\*\
 _NUMBER = re.compile(r"\b(?:\d[\d,.]*|no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty(?:-\w+)?)\b", re.I)
 
 
-def _say_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
 def _one_line(paragraphs: list[str]) -> str:
     """The lead sentence and the list under it, said as one line."""
     lead = _SENTENCE.split(paragraphs[0].replace("\n", " "))[0].rstrip()
@@ -83,7 +80,7 @@ def _one_line(paragraphs: list[str]) -> str:
         return lead
     #: "Here are your 4 matching notes, one short paragraph each:" says paragraphs that one line does not keep.
     lead = re.sub(r",? one (?:short )?(?:paragraph|line|sentence) each", "", lead)
-    return f"{lead.rstrip('.:')}: {_say_list(items)}."
+    return f"{lead.rstrip('.:')}: {listed(items)}."
 
 
 def bare(shapes: frozenset[str]) -> str:

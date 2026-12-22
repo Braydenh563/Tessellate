@@ -60,7 +60,7 @@
       ".cm-run-row.is-warn": { color: "var(--warn)", backgroundColor: "var(--warn-soft)" },
       ".cm-run-row.is-info, .cm-run-row.is-debug": { color: "var(--muted)" },
       ".cm-run-text": { flex: "1", whiteSpace: "pre-wrap", overflowWrap: "anywhere" },
-      ".cm-run-line": { color: "var(--muted)", fontSize: "var(--text-xs)", whiteSpace: "nowrap" },
+      ".cm-run-line": { color: "var(--muted)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" },
       //: A SQL statement's result (Brief 69, D5): the count on the row's
       //: first line, the table under it at the row's full width, scrolling
       //: sideways inside the row rather than widening the panel.
@@ -69,7 +69,7 @@
       ".cm-run-row.is-offer > button": { fontFamily: "var(--ui-font)" },
       ".cm-run-row.is-offer > .cm-run-text": { minWidth: "20ch" },
       ".cm-run-table-wrap": { flexBasis: "100%", minWidth: "0", overflowX: "auto" },
-      ".cm-run-table": { borderCollapse: "collapse", fontSize: "var(--text-xs)" },
+      ".cm-run-table": { borderCollapse: "collapse", fontSize: "var(--text-sm)" },
       ".cm-run-table th, .cm-run-table td": {
         border: "1px solid var(--border)",
         padding: "var(--space-1) var(--space-2)",
@@ -84,7 +84,7 @@
       ".cm-run-test": { flexWrap: "wrap" },
       ".cm-run-test.is-pass > .ph": { color: "var(--ok)" },
       ".cm-run-test .cm-run-text": { flex: "1" },
-      ".cm-run-ms": { color: "var(--muted)", fontSize: "var(--text-xs)", whiteSpace: "nowrap" },
+      ".cm-run-ms": { color: "var(--muted)", fontSize: "var(--text-sm)", whiteSpace: "nowrap" },
       ".cm-run-why": { flexBasis: "100%", margin: "var(--space-1) 0 0", whiteSpace: "pre-wrap", font: "inherit", overflowWrap: "anywhere" },
       ".cm-run-summary": { fontWeight: "600" },
       //: Input (D9): the lines Python's input() reads, a field under the head.
@@ -125,7 +125,7 @@
         whiteSpace: "pre-wrap",
         overflowWrap: "anywhere",
         fontFamily: "var(--mono, ui-monospace, monospace)",
-        fontSize: "var(--text-xs)",
+        fontSize: "var(--text-sm)",
         color: "var(--error)",
         backgroundColor: "var(--error-soft)",
         borderBottom: "1px solid var(--border)",
@@ -156,7 +156,7 @@
       ".cm-debug-tree > summary::before": { content: '"\\25B8"', flex: "none", color: "var(--muted)" },
       ".cm-debug-tree[open] > summary::before": { content: '"\\25BE"' },
       ".cm-debug-children": { paddingInlineStart: "var(--space-3)", borderInlineStart: "1px solid var(--border)", marginInlineStart: "var(--space-1)" },
-      ".cm-debug-sub": { marginTop: "var(--space-1)", color: "var(--muted)", fontSize: "var(--text-xs)" },
+      ".cm-debug-sub": { marginTop: "var(--space-1)", color: "var(--muted)", fontSize: "var(--text-sm)" },
       ".cm-debug-empty": { color: "var(--muted)" },
       ".cm-debug-go": { minWidth: "0", textAlign: "start", fontFamily: "var(--mono, ui-monospace, monospace)" },
       ".cm-debug-remove": { marginInlineStart: "auto", flex: "none" },

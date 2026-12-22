@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import index_html_text, with_pieces
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = with_pieces("settings-controls.js")
@@ -102,5 +103,5 @@ def test_the_disclosure_body_is_inset_from_its_summary():
 
 
 def test_the_live_label_is_in_the_design_recipe_index():
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`is-live`" in design

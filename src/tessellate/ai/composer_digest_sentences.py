@@ -16,7 +16,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_day_said import (  # noqa: F401  (re-exported: the digest's other modules read them here)
     _ECHO, _OF_SOMETHING, _PIN, _REGISTER, _SAY_WHEN, _TODAY, _about_ago, _ago, _day, _echoed, _gone_distance, _pin, _pin_spans, _said_from_its_day, _week_first, _when_gone,
-    _AIM_BEFORE, _COPULA_PAST, _DAY_NAMES, _DEICTIC, _PLAIN_DOING, _RELATIVE_TIME, _UNDATED, _WEEK_SAID, _in_a_title, _leads, _pin_weekdays, _said_gone, _spans, _spans_at, _was_going,
+    _AIM_BEFORE, _COPULA_PAST, _DEICTIC, _PLAIN_DOING, _RELATIVE_TIME, _UNDATED, _WEEK_SAID, _in_a_title, _leads, _pin_weekdays, _said_gone, _spans, _spans_at, _was_going,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here

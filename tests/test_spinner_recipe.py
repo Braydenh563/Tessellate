@@ -36,12 +36,13 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text, index_html_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 CSS_FILES = sorted((FRONTEND / "css").glob("*.css"))
 JS_FILES = sorted([*FRONTEND.glob("*.js"), *(FRONTEND / "js").glob("*.js")])
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _strip_css_comments(css: str) -> str:

@@ -22,6 +22,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
 from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_frame import note_title
@@ -408,7 +409,7 @@ def _own_journal(session: Session, slots: dict, words: str) -> tuple[str, dict |
     (today's note takes it): a journal the person keeps is theirs, not the daily note."""
     own = str(slots["own"])
     rows = session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False)).order_by(Entry.id.desc()).limit(500))
-    entry = next((e for e in rows if (e.content or "").strip().split("\n", 1)[0].lstrip("# ").strip().lower() == own), None)
+    entry = next((e for e in rows if first_line.unmarked(e.content).lower() == own), None)
     if entry is None:
         return None
     name = note_title(entry.content, size=48)

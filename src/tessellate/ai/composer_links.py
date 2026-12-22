@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.ai import composer_frame, meaning, realise
 from tessellate.core.lazyre import lazy_compile
 
@@ -27,7 +28,7 @@ def asks_about_links(question: str) -> bool:
 
 
 def _name_stems(note: dict) -> set[str]:
-    first = next((ln for ln in str(note.get("content") or "").splitlines() if ln.strip()), "").lstrip("# ").strip()
+    first = first_line.unmarked(note.get("content"))
     words = [*meaning.words_of(first), *meaning.words_of(str(note.get("category") or "")),
              *(w for t in (note.get("tags") or []) for w in meaning.words_of(str(t)))]
     return {meaning.stem(w) for w in words}

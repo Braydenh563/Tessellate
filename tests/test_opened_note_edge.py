@@ -1,4 +1,4 @@
-"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-graph-1813: a note opened from the graph (or any jump) keeps an accent edge once the flash is gone."""
+"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-graph-1813: a note opened from the graph (or any jump) keeps a mark once the flash is gone."""
 
 from pathlib import Path
 
@@ -15,6 +15,7 @@ def test_flash_entry_marks_the_opened_row_and_clears_the_last_one() -> None:
     assert 'card.closest?.(".entry-list")?.querySelectorAll("li.is-opened")' in body
 
 
-def test_the_opened_edge_is_an_accent_inset_that_does_not_move_the_row() -> None:
+def test_the_opened_mark_is_the_selected_fill_and_does_not_move_the_row() -> None:
     rule = CSS[CSS.index(".entry-list li.is-opened {") :].split("}")[0]
-    assert "box-shadow: inset 3px 0 0 var(--accent);" in rule
+    # The mark moved from a side stripe to the selected fill every other list uses (docs/DESIGN.md).
+    assert "background: var(--accent-soft);" in rule and "border" not in rule and "box-shadow" not in rule

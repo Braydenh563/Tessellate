@@ -10,9 +10,9 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entry
-from tessellate.search import index as search_index
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 from tessellate.search import query as query_understanding
+from tessellate.search.index_store import ENTRY_KINDS
 
 #: A note whose filing nobody has decided on (the Notes filter's `is:review`, `entryNeedsReview` in notes-list.js).
 REVIEW_THRESHOLD = 50
@@ -41,7 +41,7 @@ def apply(session: Session, rows: list, asked, has_ids) -> list:  # noqa: ANN001
 
 
 def _note_ids(rows: list) -> list[int]:
-    return [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    return [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
 
 
 def _keep(rows: list, ids: set[int]) -> list:
@@ -61,5 +61,5 @@ def review_ids(session: Session, entry_ids: list[int]) -> set[int]:
         entry_id
         for entry_id, confidence, category, user_filed, is_draft, state in found
         if not (user_filed or is_draft or state == "pending")
-        and (0 < (confidence or 0) < REVIEW_THRESHOLD or category in (None, "Uncategorised"))
+        and (0 < (confidence or 0) < REVIEW_THRESHOLD or category in (None, UNCATEGORISED))
     }

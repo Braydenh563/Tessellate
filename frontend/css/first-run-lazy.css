@@ -159,7 +159,6 @@
     grid-area: menu;
   }
 }
-:where(:root[data-motion="reduced"]) .first-steps-fill,
 :where(:root[data-motion="reduced"]) .first-steps-fold .ph {
   transition: none;
 }

@@ -28,7 +28,7 @@
   // own export label is deliberately short; a text box gets more room). A [[link]] is its words, as on screen.
   function wbSvgWrapLines(text, maxWidth, maxLines = 6, charWidth = 7) {
     const charsPerLine = Math.max(10, Math.floor(maxWidth / charWidth));
-    const words = String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1").split(/\s+/).filter(Boolean);
+    const words = wikiLinks.words(String(text)).split(/\s+/).filter(Boolean);
     const lines = [];
     let line = "";
     for (const word of words) {
@@ -67,7 +67,7 @@
   function wbSvgRunLines(text, { x, y, maxWidth, maxLines, fontSize, fill, lineHeight, charWidth }) {
     let words = [], word = null;
     const mark = wbFmtState.textMore?.markScripts ?? ((chars) => chars);
-    for (const c of mark(wbRunChars(String(text).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")))) {
+    for (const c of mark(wbRunChars(wikiLinks.words(String(text))))) {
       if (/\s/.test(c.ch)) {
         word = null;
       } else {

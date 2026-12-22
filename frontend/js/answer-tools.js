@@ -376,6 +376,7 @@
   const PLACES = {
     "todays-note": () => openTodaysPage(),
     dictate: () => $("mic-chat")?.click(),
+    screensaver: () => screensaverDo("start"),
     "board-create": () => revealFeature("board-create"),
     "doc-new": (detail) =>
       detail.title

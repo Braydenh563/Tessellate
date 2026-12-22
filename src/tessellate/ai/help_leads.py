@@ -298,6 +298,7 @@ TOPIC_LEADS: dict[str, str] = {
     "statusbar": "The strip along the bottom showing what the AI is doing, your counts and where you were.",
     "companion": "A small character who keeps you company and lives on your pages.",
     "companion-travel": "Where the companion goes and how it keeps out of your way.",
+    "screensaver": "The quiet scene over a window nobody is at: how to start it, choose it and turn it off.",
     "companion-remarks": "The short lines the companion says from your notes, and how to stop them.",
     "companion-habits": "Small moods and reactions that make the companion feel alive, and how to stop them.",
     "companion-activities": "The small routines Atlas does on its own, from tea to push-ups, and how to quieten them.",

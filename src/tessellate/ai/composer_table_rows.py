@@ -12,10 +12,10 @@ import re
 from datetime import date
 
 from tessellate.ai import composer_doings, composer_lists
+from tessellate.core.calendar_words import MONTHS_SHORT_LOWER
 
 _ASK = re.compile(r"^how (?:much|many|heavy|far|long|fast)(?: [a-z]+)? (?:can|could|do|did) i (?P<s>[a-z ]+?)(?: now| these days| at the moment)?$")
 _FILLER = frozenset({"the", "my", "a", "an", "now", "for", "in", "on", "at"})
-_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 _DAY = re.compile(r"^(\d{1,2})\s+([a-z]{3})[a-z]*$|^([a-z]{3})[a-z]*\s+(\d{1,2})$", re.I)
 
 
@@ -25,7 +25,7 @@ def _day(header: str) -> date | None:
     if not m:
         return None
     day, month = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
-    return date(2000, _MONTHS.index(month.lower()[:3]) + 1, int(day)) if month.lower()[:3] in _MONTHS and 0 < int(day) < 32 else None
+    return date(2000, MONTHS_SHORT_LOWER.index(month.lower()[:3]) + 1, int(day)) if month.lower()[:3] in MONTHS_SHORT_LOWER and 0 < int(day) < 32 else None
 
 
 def _ordered(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:

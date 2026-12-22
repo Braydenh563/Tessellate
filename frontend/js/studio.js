@@ -141,5 +141,6 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  speakNatural.playing = () => Boolean(reading.audio); // the screensaver asks (screensaver-control.js)
   Object.assign(window, { openStudio, speakNatural });
 })();

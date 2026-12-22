@@ -74,9 +74,6 @@
 #chat-main:has(#chat-private-mark:not([hidden])) .chat-dock:is(:not(:focus-within), .ring-held) {
   border-color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
-#chat-main:has(#chat-private-mark:not([hidden])) .chat-thread-mark {
-  color: var(--muted);
-}
 #chat-private-mark {
   display: inline-flex;
   align-items: center;

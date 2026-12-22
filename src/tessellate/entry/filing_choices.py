@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.entry import manager, service
 
 
@@ -35,5 +36,4 @@ def by_hand_offer(session: Session, entry) -> tuple[str, str]:  # noqa: ANN001
     names = [name for name in names if reasons.get(name) and reasons[name] != service.RECENT_WHY]
     if not names:
         return "No clear match in your other notes", "File it by hand"
-    offered = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
-    return why or reasons[names[0]], f"File it by hand: {offered}"
+    return why or reasons[names[0]], f"File it by hand: {listed(names, 'or')}"

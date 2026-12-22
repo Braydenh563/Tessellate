@@ -58,7 +58,7 @@ def test_a_checked_radio_row_is_drawn_as_the_chosen_row():
 def test_the_choice_dialog_has_one_primary_a_wrapping_row_and_cancel():
     start = SELECTION_BAR.index("function editorChoiceDialog(")
     body = SELECTION_BAR[start:SELECTION_BAR.index("\n}\n", start)]
-    assert 'smallButton("Cancel"' in body and 'event.key === "Escape"' in body
+    assert 'smallButton("Cancel"' in body and "dialogLife(overlay" in body
     assert "choices.forEach((choice, at)" in body and "at > 0)" in body, "only the first choice is filled"
     css = (ROOT / "frontend" / "css" / "06-timeline-dialogs.css").read_text(encoding="utf-8")
     rule = css[css.index("\n.confirm-actions {"):]
@@ -82,12 +82,14 @@ def _page_html() -> str:
 
 def _source() -> str:
     text = app_js_text()
+    life = text[text.index("function dialogLife("):]
+    life = life[: life.index("\n}\n") + 3]
     small = text[text.index("function smallButton("):]
     small = small[: small.index("\n}\n") + 3]
     start = SELECTION_BAR.index("function editorChoiceDialog(")
     dialog = SELECTION_BAR[start:SELECTION_BAR.index("\n}\n", start) + 3]
     stubs = "function setLabel(el, label) { el.textContent = label; }\nfunction wireBackdropClose() {}\n"
-    return stubs + small + dialog + "\nwindow.editorChoiceDialog = editorChoiceDialog;"
+    return stubs + small + life + dialog + "\nwindow.editorChoiceDialog = editorChoiceDialog;"
 
 
 DRIVER = r"""

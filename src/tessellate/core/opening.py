@@ -7,6 +7,10 @@ frontend/css/00-tokens-shell.css). They stand on one ground, made from one
 colour: the hue of the accent last in use, which the app mirrors to `ui_state`
 as `opening-hue`. With nothing stored it is the Tessellate mark's indigo.
 
+The ground is the notebook's own charcoal or near white with a trace of that
+hue; the mark and the bar are the only colour (owner, 2026-12-22, of a navy
+ground: "should the launcher splash be this blue??").
+
 Only the hue is taken. Lightness is fixed per mode and chroma is capped, so a
 yellow accent and a navy one give the same contrast (tests/test_opening.py
 measures every accent). The CSS states the same recipe with
@@ -33,20 +37,20 @@ MARK_HUE = "#4f6df5"
 #: name -> (lightness, most chroma), in oklch.
 RECIPE = {
     "dark": {
-        "ground": (0.285, 0.08),
-        "panel": (0.325, 0.075),
-        "track": (0.40, 0.07),
+        "ground": (0.22, 0.002),
+        "panel": (0.262, 0.002),
+        "track": (0.4, 0.01),
         "bar": (0.76, 0.13),
-        "muted": (0.82, 0.035),
-        "ink": (0.965, 0.01),
+        "muted": (0.8, 0.01),
+        "ink": (0.965, 0.005),
     },
     "light": {
-        "ground": (0.935, 0.032),
-        "panel": (0.965, 0.018),
-        "track": (0.84, 0.045),
-        "bar": (0.50, 0.17),
-        "muted": (0.44, 0.045),
-        "ink": (0.25, 0.03),
+        "ground": (0.965, 0.002),
+        "panel": (0.99, 0.001),
+        "track": (0.86, 0.008),
+        "bar": (0.5, 0.17),
+        "muted": (0.44, 0.015),
+        "ink": (0.25, 0.01),
     },
 }
 

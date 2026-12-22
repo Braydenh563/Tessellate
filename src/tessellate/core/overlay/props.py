@@ -50,10 +50,6 @@ def _act(frame: Any, seconds: tuple[float, float], keys: tuple, feeds: tuple, li
     return bh.Activity(frame, seconds, keys, feeds, likes=likes, **kw)
 
 
-def _breath(depth: float) -> tuple:
-    return ((0, 1, 1, 0), (0.5, 1, 1 + depth, 0), (1, 1, 1, 0))
-
-
 #: The prop acts: name -> (spec, activity, base weight).
 #: The L178 acts' hour weight (see the note in PROP_ACTS).
 L178_WEIGHT = 0.15
@@ -296,7 +292,6 @@ LILAC = (186, 176, 238)
 CREAM = (244, 240, 252)
 TEAL = (110, 168, 196)
 WARM = (240, 196, 120)
-INK = (*sp.LID_INK,)
 
 
 def _spec_of(name: str) -> Any:
@@ -468,9 +463,6 @@ def _beanbag(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:
     g.ellipse((x - 40 * u, y - 20 * u + sag * u, x + 40 * u, y + 12 * u), fill=(*TEAL, 255), outline=(*INDIGO, 255), width=max(1, int(u * 0.8)))
     g.arc((x - 30 * u, y - 15 * u, x + 30 * u, y + 6 * u), 200, 340, fill=(*CREAM, 200), width=max(1, int(u * 0.8)))
     g.line((x, y - 20 * u, x, y - 6 * u), fill=(*INDIGO, 160), width=max(1, int(u * 0.7)))
-
-
-WOOD = (176, 128, 92)
 
 
 def _notecard(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:

@@ -580,7 +580,7 @@ GAPS_TOPICS.append(
             "lock all my notes", "list my private notes",
         ),
         "body": (
-            "To have every new note sealed from its first save, turn on New notes start private in Settings, Account & "
+            "Turn on New notes start private to have every new note sealed from its first save, in Settings, Account & "
             "security (off by default). Such a note is not filed and not indexed. Make all notes private, beside it, "
             "locks every ordinary note after a confirm. The Private row in the Notes sidebar lists them."
         ),
@@ -669,3 +669,36 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["document-print"] = {"title": "Printing a document, or saving it as a PDF", "path": "A document, ⋯, Print or export"}
+GAPS_TOPICS.append(
+    {
+        "id": "screensaver",
+        "keywords": (
+            "screensaver", "screen saver", "lock screen picture", "lock screen scene", "companion home on the lock screen",
+            "start the screensaver", "turn off the screensaver", "idle scene", "screensaver settings", "screensaver minutes",
+        ),
+        "body": (
+            "A quiet scene over the whole window after the lock screen has stood for a while (three minutes unless you "
+            "change it). Any key, press, touch or move of the mouse ends it; the first one does nothing else, and you "
+            "are back where you were. Start it now with {keys:screensaver}, Start screensaver in the command palette or Find "
+            "anything, a right-click on Lock in the top bar, the App menu on a phone, the lock screen's own button, or "
+            "by asking in Chat (start the screensaver, turn the screensaver off, make the screensaver wait ten "
+            "minutes, reset the screensaver). Settings, Account & security, Screensaver has the scene (Companion home, Companion at rest, "
+            "Notebook constellation, Clock) with a live preview, how long it waits (1 to 60 minutes), whether it may "
+            "also start while the app is open and idle, whether it locks the app as it starts, when it dims, the time, "
+            "and for each scene the room's hour, who is in it, its colours and how much moves; Reset to default can be "
+            "undone. In the open app it never starts by itself over words you have not saved, a recording, sound, a "
+            "running timer, a presentation or an open dialog. It shows no note, name or reminder. With reduced motion "
+            "every scene is still, and once it dims nothing moves."
+        ),
+        "badge": {"label": "Screensaver", "section": "account", "target": "screensaver-preview"},
+    }
+)
+GAPS_META["screensaver"] = {
+    "title": "The screensaver",
+    "path": "Settings, Account & security, Screensaver",
+    "steps": (
+        "Open Settings, Account & security, Screensaver.",
+        "Pick a scene and how long it waits; the preview shows it.",
+        "Press Start now, or {keys:screensaver} from anywhere, the lock screen too.",
+    ),
+}
