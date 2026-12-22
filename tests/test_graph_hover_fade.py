@@ -47,6 +47,7 @@ def _run(body: str) -> dict:
             _fn("gcSmooth"),
             _fn("gcFadeToward"),
             _fn("gcFadeStep"),
+            _fn("gcPlateAlpha"),
             _fn("gcDrawLabels"),
             "const gcLabelPlates = () => true;",
             "let gcTokens = { font: 'x', card: '#fff', ink: '#000' };",

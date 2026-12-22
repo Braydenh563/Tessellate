@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import canvas_text, worker_text
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -220,7 +220,10 @@ def test_a_computed_layout_glides_from_where_the_notes_were_and_new_ones_fade_in
 
 def test_topic_hulls_belong_to_the_force_layout_and_a_tree_fits_at_0_4():
     assert '|| s.tree || graphColourMode() !== "topic"' in CANVAS
-    assert "const fit = radial || whole || both >= 0.4 ? both : (width - 20 - over) / spanX;" in GRAPH  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
+    # The 0.4 rule moved to graph-tree-wrap.js (2026-12-22): past it a tree pans at the zoom its columns were chosen for.
+    assert "const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);" in GRAPH
+    wrap = frontend_text("graph-tree-wrap.js")
+    assert "const WHOLE = 0.4;" in wrap and "both >= WHOLE ? both : own &&" in wrap  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
     assert "gcTweenFromPrior(s, nodes, prior);" in CANVAS
 
 

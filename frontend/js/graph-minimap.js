@@ -240,20 +240,28 @@ graphMinimapPaint.at = (n) => (n._toX === undefined || n === gcTab.dragNode ? n 
 //: small: a tree's brackets, a radial's curves, an arc's arcs, force's bows, and none where the map draws
 //: none. A plain tree is one path in the map's units under a transform, whole; the others are an element
 //: each in the picture's, at most 600, evenly strided.
+//: A tree's or an arc's line in map units, kept on the link until an end or its rise moves: a paint at rest
+//: at 2,000 notes spent two thirds of its time writing the same strings.
+graphMinimapPaint.whole = (edge, e, tree) => {
+  const key = [e.source.x, e.source.y, e.target.x, e.target.y, e.riseBy].join();
+  if (edge._miniKey !== key) [edge._miniKey, edge._miniD] = [key, tree.arc ? arcPath(e) : hierarchyPath(e, tree.radial)];
+  return edge._miniD;
+};
+
 graphMinimapPaint.links = (group, toMini, scale) => {
   const { tree, edges } = gcTab;
   const at = graphMinimapPaint.at;
   const ends = (e) => Object.assign(Object.create(e), { source: at(e.source), target: at(e.target) });
   const seen = (edges || []).filter((e) => Number.isFinite(e.source?.x) && Number.isFinite(e.target?.x));
   const whole = tree && !tree.map && !tree.miniPath;
-  const stride = whole ? 1 : Math.max(1, Math.ceil(seen.length / 600));
+  const stride = Math.max(1, Math.ceil(seen.length / 600));
   const { gcBowPoint, gcCurvedLinks } = GraphCanvasKit;
   const curved = gcCurvedLinks();
   const mini = (p) => toMini(p.x, p.y).map((v) => v.toFixed(1)).join();
   const ds = [];
   for (let i = 0; i < seen.length; i += stride) {
     const e = ends(seen[i]);
-    if (whole) ds.push(tree.arc ? arcPath(e) : hierarchyPath(e, tree.radial));
+    if (whole) ds.push(graphMinimapPaint.whole(seen[i], e, tree));
     else if (tree?.miniPath) ds.push(tree.miniPath(e, toMini));
     else ds.push(`M${mini(e.source)}${curved ? `Q${mini(gcBowPoint(e.source, e.target, null, e._side))} ` : "L"}${mini(e.target)}`);
   }

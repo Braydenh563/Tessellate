@@ -447,7 +447,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       }
     });
   } else {
-    gcLayouts.treeWrap.layout(laid, width, height, TREE_ROW * spreadBy, TREE_COL * nearBy); //: graph-tree-wrap.js: d3.tree, long lists wrapped to the canvas.
+    gcLayouts.treeWrap.layout(laid, width, height, TREE_ROW * spreadBy, TREE_COL * nearBy); //: graph-tree-wrap.js: a bracket per category, long lists in columns.
   }
 
   const placed = [];
@@ -485,16 +485,16 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
         // By what it hangs from, not by `parent_id`: a reply whose thread
         // loops, or whose parent is filtered off the map, is filed.
         kind: point.parent.data.isGroup ? "filing" : "thread",
+        route: point.route, // a tree's bracket (graph-tree-wrap.js)
       });
     }
   });
   return { nodes: placed, links, radial, arc, vertical };
 }
 
-// A tree drawn with straight diagonals reads as a fan of loose string. Elbows
-// (horizontal out, vertical across, horizontal in) are what makes it look
-// like a tree diagram, and on the radial one, arcs that follow the rings.
+// Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.
 function hierarchyPath(link, radial) {
+  if (link.route) return gcLayouts.treeWrap.path(link);
   const { source: a, target: b } = link;
   if (radial) {
     return d3
@@ -651,7 +651,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: "Nearly" was 0.8; at 0.55 a 34-note tree ran a column off the top and
   //: bottom of the map (the owner, round 2, and INBOX 792: fit "should be
   //: based on ... the screen resolution/size"), so it is 0.4 now.
-  const fit = radial || whole || both >= 0.4 ? both : (width - 20 - over) / spanX;
+  const fit = radial || whole ? both : gcLayouts.treeWrap.fit(both, (width - 20 - over) / spanX, own);
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
   const floor = radial || whole ? 0 : 0.35;

@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: the Tree draws each category as a bracket with its notes in named columns, so no line runs through another note's dot (71 did on a 51-note notebook); a reply's line is dashed, and every dot with room has its name (63 of 63 at 1440x900, 22 before).
+- Graph: past a whole fit the Tree pans at the zoom its names are read at (0.5), and a short shared-start name no longer shows two ellipses.
 - Graph: the Options and Help panels float over the map in every layout; no fit counts them, so a layout picked with Options open is framed the same as with it shut (tree sat 174 px left and kept it).
 - Graph: the minimap draws each layout where its notes land, with the map's own lines (it showed the layout before, 15 to 352 px off, and straight chords for a tree).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.

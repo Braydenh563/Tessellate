@@ -393,8 +393,8 @@
   }
 
   //: The edge recipes, transcribed from `.graph-edge*` in
-  //: css/02-chat-graph.css and `.graph-edge-filing` in
-  //: css/06-timeline-dialogs.css. Transcribed rather than read back out of the
+  //: css/02-chat-graph.css. **Filing is solid** (2026-12-22): a reply's line
+  //: is the dashed one, so an answer never reads as one more filed note. Transcribed rather than read back out of the
   //: cascade because a canvas has no elements to ask: there is no
   //: `.graph-edge-similar` in the DOM to run `getComputedStyle` against. The
   //: colours still come from tokens (above), so a theme change moves both.
@@ -403,7 +403,7 @@
     thread: { width: 1.4, alpha: 1, dash: [7, 4], colour: "ink" },
     similar: { width: 1.2, alpha: 1, dash: [2, 5], colour: "accent" },
     map: { width: 1.3, alpha: 0.9, dash: [1, 4], colour: "accent" },
-    filing: { width: 1.6, alpha: 0.25, dash: [3, 3], colour: "ink" },
+    filing: { width: 1.3, alpha: 0.35, dash: null, colour: "ink" },
     entity: { width: 1.6, alpha: 1, dash: null, colour: "ink" },
     //: KG5: two entities named together in two notes or more.
     comention: { width: 1.2, alpha: 0.9, dash: [1, 3], colour: "accent" },
