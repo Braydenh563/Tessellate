@@ -154,7 +154,7 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
     # menu must not move a node or the camera, so those two never refit
     # (graphmenustill.js measures it); the other panels still do.
     assert "if (entries.some((entry) => entry.target.id !== s.boxId && !entry.target.matches(GC_FIT_MENUS))) gcRefitForPanels(s);" in CANVAS
-    assert 'const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock";' in CANVAS
+    assert 'const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock";' in CANVAS
     refit = CANVAS[CANVAS.index("\nfunction gcRefitForPanels(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcRefitForPanels("))]
     assert "s.userZoomed || s.intro || s.refitPending || !s.zoom" in refit  # the read-again guard joined the list (L-graph-20) and "else if (s.fittedOnce) fitGraphToView(" in refit
 

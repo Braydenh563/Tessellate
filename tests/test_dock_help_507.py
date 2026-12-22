@@ -91,7 +91,7 @@ def test_documents_refresh_folds_on_a_phone_so_the_help_does_not_cost_a_row():
 def test_graph_view_menu_is_folded_into_the_gears_panel():
     assert 'id="graph-view-menu"' not in HTML, "one way in: the gear"
     dock_start = HTML.index('data-dock-name="graph"')
-    dock = HTML[dock_start : HTML.index('id="graph-selection-dock"', dock_start)]
+    dock = HTML[dock_start : HTML.index('id="graph-help-panel"', dock_start)]
     # Intent moved 2026-12-22: Layout is a main job, so it alone stands in the bar's arrange zone, at every width.
     zone = dock[dock.index("dock-arrange") : dock.index("dock-actions")]
     assert "data-keep-narrow" in zone and re.findall(r'<select id="([^"]+)"', zone) == ["graph-layout"]

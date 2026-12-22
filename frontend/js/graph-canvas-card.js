@@ -511,6 +511,13 @@
     return graphNodeUnder(node, point);
   }
 
+  //: Shift picks a note. A finger has none: once notes are picked, its tap picks the next one or lets one go.
+  function gcClickPicks(event, s) {
+    if (!event || event.shiftKey) return Boolean(event);
+    if (!s.selected.size || s.size !== "full" || traceModeActive || linkSource !== null) return false;
+    return matchMedia("(pointer: coarse)").matches;
+  }
+
   function gcClickNode(event, node, s = gcTab) {
     //: A surface can say what a click means on it. The pane opens the note in
     //: the tab it is sitting beside rather than in the Graph tab's popup, which
@@ -519,10 +526,10 @@
       s.onNodeClick(node, event);
       return;
     }
-    if (event && event.shiftKey && !node.isGroup) {
+    if (gcClickPicks(event, s) && !node.isGroup) {
       if (s.selected.has(node.id)) s.selected.delete(node.id);
       else s.selected.add(node.id);
-      gcSelectionChanged(s, true);
+      gcSelectionChanged(s);
       gcRequestDraw(s);
       return;
     }

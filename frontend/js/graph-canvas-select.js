@@ -19,18 +19,19 @@
 
   //: **The lasso on a phone** (Phase 11 item 4). Its desktop gesture is Shift
   //: and drag, and a finger has no Shift, so the hold `gcWireNodeMenu` wires
-  //: arms it instead: hold on empty map, then drag the shape you want. Called
+  //: arms it instead: hold on empty map, then drag a box. Called
   //: from there rather than wiring a second hold here, so there is one hold on
   //: this canvas and one place that decides what is under it.
   //:
   //: The hint is said once a session, because the first hold on empty map is
-  //: the only one that needs telling: after that the shape drawing under the
+  //: the only one that needs telling: after that the box drawing under the
   //: finger says it.
   let gcLassoHintSaid = false;
 
   function gcArmTouchLasso(event, x, y, s = gcTab) {
     if (s.lasso || s.size !== "full") return;
-    s.lasso = { points: [[x, y]] };
+    //: A box from the hold to the finger, as Shift and drag draws: a straight drag as a free shape holds nothing.
+    s.lasso = { points: [[x, y]], box: true, from: [x, y] };
     try {
       s.canvas.setPointerCapture(event.pointerId);
     } catch {
@@ -78,7 +79,7 @@
         // A second Shift-lasso adds to the first, so two sweeps build one selection.
         for (const id of caught) s.selected.add(id);
       }
-      gcSelectionChanged(s, event.shiftKey);
+      gcSelectionChanged(s);
       gcRequestDraw(s);
     };
     s.canvas.addEventListener("pointerup", finish);
@@ -164,32 +165,15 @@
   }
 
   // --- Phase 4: the selection dock ---------------------------------------------------
-  //: **The bar is a panel the fit clears** (L-graph-113): it is a `.dock`, so the size job read it
-  //: as a menu (`GC_FIT_MENUS`) and a fitted map kept 4 of 60 notes under it. With Shift still down
-  //: the refit waits for the key to come up: it moved the map between two Shift-clicks, and the
-  //: second one missed its note.
-  function gcRefitForSelection(s, held) {
-    if (!held) return GC.gcRefitForPanels(s);
-    if (s.shiftWait) return;
-    s.shiftWait = (event) => {
-      if (event.key !== "Shift") return;
-      window.removeEventListener("keyup", s.shiftWait);
-      s.shiftWait = null;
-      GC.gcRefitForPanels(s);
-    };
-    window.addEventListener("keyup", s.shiftWait);
-  }
-
-  function gcSelectionChanged(s = gcTab, held = false) {
+  function gcSelectionChanged(s = gcTab) {
     const dock = document.getElementById("graph-selection-dock");
     const count = document.getElementById("graph-selection-count");
     if (!dock || !count) return;
     const live = [...s.selected].filter((id) => s.byId.has(id));
     s.selected = new Set(live);
-    const was = dock.classList.contains("hidden");
     dock.classList.toggle("hidden", !live.length);
+    dock.parentElement.classList.toggle("graph-selecting", live.length > 0);
     count.textContent = `${live.length} selected`;
-    if (was !== !live.length && s === gcTab) gcRefitForSelection(s, held);
     //: Pins hold in the force layout only: the others compute every position.
     const force = s.layoutKind === "force";
     for (const id of ["graph-selection-pin", "graph-selection-unpin"]) {

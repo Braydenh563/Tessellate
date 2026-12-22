@@ -135,30 +135,6 @@
             <button id="graph-add-node" class="small" title="Add a new note straight onto the map"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
           </div>
         </div>
-        <!-- GRAPH_PLAN Phase 4: the selection dock. Hidden until a lasso
- (Shift and drag on empty map) or a Shift-click selects notes; acts
- on all of them at once. Not on the dock grammar's list: it is a
- transient bar, not a tab's dock.
- 
- After the dock in the markup as well as under it on screen, so
- the reading order and the tab order match what is drawn. It is
- positioned out of the column's flow (see `.graph-selection-dock`
- in 02-chat-graph.css): a bar that comes and goes several times a
- minute may not move the controls around it, and above the dock
- in this column it pushed the whole top bar down onto the
- minimap. -->
-        <div class="dock graph-selection-dock hidden" id="graph-selection-dock" role="toolbar" aria-label="Selected notes">
-          <span class="dock-chip" id="graph-selection-count" role="status">0 selected</span>
-          <button id="graph-selection-pin" class="ghost small" type="button" title="Pin the selected notes" aria-description="Hold the selected notes where they are (undoable)"><i class="ph ph-push-pin ph-lead" aria-hidden="true"></i> <span class="dock-word">Pin</span></button>
-          <button id="graph-selection-unpin" class="ghost small" type="button" title="Unpin the selected notes" aria-description="Let the selected notes move freely again (undoable)"><i class="ph ph-push-pin-slash ph-lead" aria-hidden="true"></i> <span class="dock-word">Unpin</span></button>
-          <button id="graph-selection-tag" class="ghost small" type="button" title="Add one tag to every selected note"><i class="ph ph-tag ph-lead" aria-hidden="true"></i> <span class="dock-word">Tag</span></button>
-          <button id="graph-selection-link" class="ghost small" type="button" title="Link the selected notes to each other"><i class="ph ph-link ph-lead" aria-hidden="true"></i> <span class="dock-word">Link together</span></button>
-          <button id="graph-selection-link-one" class="ghost small" type="button" title="Link all to one note" aria-description="Link every selected note to one note you choose, and say how they connect"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i> <span class="dock-word">Link to one</span></button>
-          <button id="graph-selection-unlink" class="ghost small" type="button" title="Unlink the selected notes" aria-description="Remove every link between the selected notes (undoable)"><i class="ph ph-link-break ph-lead" aria-hidden="true"></i> <span class="dock-word">Unlink</span></button>
-          <button id="graph-selection-map" class="ghost small" type="button" title="Make a mind map" aria-description="Make a mind map of these notes, shaped by their links"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-word">Mind map</span></button>
-          <span id="graph-selection-more"></span>
-          <button id="graph-selection-clear" class="ghost small icon-only" type="button" title="Clear the selection" aria-label="Clear the selection"><i class="ph ph-x" aria-hidden="true"></i></button>
-        </div>
         <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map" data-guide="graph-lines#Lines and dots">
           <p>Your notes as dots, joined by their links; a bigger dot has more.</p>
           <ul>
@@ -825,6 +801,21 @@
             <button id="graph-empty-show-all" class="ghost small" type="button"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Show every note</button>
           </div>
         </div>
+      </div>
+      <!-- The selected notes' bar (a Shift-click, a box drawn round notes, Shift+Space), on the key's own line at
+ the map's foot: the fit already clears it, so it hides no note and the map holds still between two clicks.
+ After the map, so Tab goes from the last note picked to what is done with them. -->
+      <div class="dock graph-selection-dock hidden" id="graph-selection-dock" role="toolbar" aria-label="Selected notes">
+        <span class="dock-chip" id="graph-selection-count" role="status">0 selected</span>
+        <button id="graph-selection-pin" class="ghost small" type="button" title="Pin the selected notes" aria-description="Hold the selected notes where they are (undoable)"><i class="ph ph-push-pin ph-lead" aria-hidden="true"></i> <span class="dock-word">Pin</span></button>
+        <button id="graph-selection-unpin" class="ghost small" type="button" title="Unpin the selected notes" aria-description="Let the selected notes move freely again (undoable)"><i class="ph ph-push-pin-slash ph-lead" aria-hidden="true"></i> <span class="dock-word">Unpin</span></button>
+        <button id="graph-selection-tag" class="ghost small" type="button" title="Add one tag to every selected note"><i class="ph ph-tag ph-lead" aria-hidden="true"></i> <span class="dock-word">Tag</span></button>
+        <button id="graph-selection-link" class="ghost small" type="button" title="Link the selected notes to each other"><i class="ph ph-link ph-lead" aria-hidden="true"></i> <span class="dock-word">Link together</span></button>
+        <button id="graph-selection-link-one" class="ghost small" type="button" title="Link all to one note" aria-description="Link every selected note to one note you choose, and say how they connect"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i> <span class="dock-word">Link to one</span></button>
+        <button id="graph-selection-unlink" class="ghost small" type="button" title="Unlink the selected notes" aria-description="Remove every link between the selected notes (undoable)"><i class="ph ph-link-break ph-lead" aria-hidden="true"></i> <span class="dock-word">Unlink</span></button>
+        <button id="graph-selection-map" class="ghost small" type="button" title="Make a mind map" aria-description="Make a mind map of these notes, shaped by their links"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-word">Mind map</span></button>
+        <span id="graph-selection-more"></span>
+        <button id="graph-selection-clear" class="ghost small icon-only" type="button" title="Clear the selection" aria-label="Clear the selection"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
     </section>
   

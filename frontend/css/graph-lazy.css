@@ -788,6 +788,12 @@
   .dock[data-dock-name="graph"] .dock-search {
     flex: 1 1 0;
     min-width: 0;
+    max-width: none;
+  }
+  /* While it is typed in, the search has the whole row ("sourdough" showed its last four letters). */
+  .dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-arrange,
+  .dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-actions {
+    display: none;
   }
   /* The number alone beside the words typed; "matches" is still read aloud. */
   .graph-search-word {

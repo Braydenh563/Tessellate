@@ -3546,6 +3546,7 @@ button.answer-figure-open {
 /* The zoom strip is a row now (L-world-class-351) and takes most of a
      phone's width, so the legend stands on a line of its own above it, the
      strip's height (a target, two `--space-1` and its edge) and a step up. */
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
     max-width: calc(100% - var(--space-3) * 2);
   }
@@ -3560,6 +3561,7 @@ button.answer-figure-open {
     left: var(--space-3);
     bottom: clamp(var(--space-1), calc((343px - 100vw) * 1000), calc(var(--target-min) + var(--space-5)));
   }
+  #tab-graph:has(.dock-fab) .graph-selection-dock,
   #tab-graph:has(.dock-fab) .graph-legend-row {
     bottom: clamp(
       calc(var(--target-min) + var(--space-1) * 3 + 2px + var(--space-2)),
@@ -3777,7 +3779,7 @@ button.answer-figure-open {
    this it would fall back to the page (same reasoning as #graph-card's own
    comment, and #writing-room's in 04-chat-dock-appearance.css). */
 #tab-timeline > .card,
-#library-skills-section,
+#library-skills-section:not(.page-staying),
 #wb-boards-landing .card,
 #library-view-media .card,
 #capture {

@@ -654,6 +654,9 @@ New, by the main jobs in the order they are done:
 9. Tried by an auditor who did not build it: Fit asked for is the whole map at every width (a phone still opens on its densest
    part); the map zooms out to 0.6 of the fit, under the 0.72 its bubbles start at; the Menu key and Shift+Space do what the
    right button and a Shift-click do; a phone's selection bar keeps Tag, Link together and Mind map, the rest worded in its menu.
+10. Then by someone who had never seen it: the selected notes' bar stands on the key's line at the map's foot (a box each fit
+   clears), so showing it moves nothing; on a phone a tap picks the next note once one is picked; Link on the map only waits
+   for the map. A double-click still pins (the owner's choice), said on the hover card.
 
 ## Placed from INBOX, 2026-10-31
 

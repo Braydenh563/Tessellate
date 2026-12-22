@@ -1029,7 +1029,7 @@ textarea.drag-over {
    positioning root for .scroll-top when this tab is active, see
    04-chat-dock-appearance.css: so the button sits in the corner of this
    content panel instead of the viewport corner. */
-#tab-library:not(.hidden) {
+#tab-library:not(.hidden, .page-staying) {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -14380,7 +14380,7 @@ input[type="file"]:active::file-selector-button {
 /* The page that scrolls holds the grid's loading outline (`dashFillingSkeleton`):
    placed against `body`, it stayed put while the page scrolled under it
    (L-ui-modernisation-402). */
-#tab-dashboard {
+#tab-dashboard:not(.page-staying) {
   position: relative;
 }
 

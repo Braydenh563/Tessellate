@@ -509,8 +509,10 @@ function graphPopupActionList(entry) {
       title: "Link: start linking this note to another",
       run: async () => {
         if (!(await closeGraphPopup())) return;
+        //: Waiting for a press on the map, as the Guide's "Start a link" does: with no source set it opened the
+        //: note picker over the map it had just asked to be pressed.
+        linkSource = "pick";
         beginOrCompleteLink(entry);
-        toast("Now click another note on the map to link them.");
       },
     },
     //: The editor's two link ways a map lacked: pick the other note by name, and suggestions

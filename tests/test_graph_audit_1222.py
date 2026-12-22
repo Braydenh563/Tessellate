@@ -92,3 +92,43 @@ def test_the_phone_selection_bar_is_one_row() -> None:
 def test_a_menu_at_a_point_slides_until_it_fits() -> None:
     menus = open("frontend/js/menus.js", encoding="utf-8").read()
     assert 'opener.classList.contains("pointer-menu-anchor") && menuFoot() - 2 * margin' in menus
+
+
+# --- what a tester who had never seen the page found -------------------------
+
+
+def test_link_on_the_map_waits_for_the_map_and_opens_no_picker_over_it():
+    more = frontend_text("js/graph-popup-more.js")
+    run = more[more.index('word: "Link on the map"') :][:900]
+    assert run.index('linkSource = "pick";') < run.index("beginOrCompleteLink(entry);")
+    assert "Now click another note" not in more
+
+
+def test_a_tap_picks_the_next_note_once_one_is_picked():
+    card = frontend_text("js/graph-canvas-card.js")
+    out = _run(
+        _function(card, "gcClickPicks")
+        + "let traceModeActive = false, linkSource = null, touch = true; const matchMedia = () => ({ matches: touch });"
+        "const s = { selected: new Set([1]), size: 'full' }, none = { selected: new Set(), size: 'full' };"
+        "const got = [gcClickPicks({}, s), gcClickPicks({}, none), gcClickPicks({ shiftKey: true }, none)];"
+        "linkSource = 4; got.push(gcClickPicks({}, s)); linkSource = null; touch = false; got.push(gcClickPicks({}, s));"
+        "console.log(JSON.stringify(got));"
+    )
+    assert out == [True, False, True, False, False]
+    assert "gcClickPicks(event, s) && !node.isGroup" in _function(card, "gcClickNode")
+
+
+def test_a_held_drag_draws_a_box():
+    arm = _function(frontend_text("js/graph-canvas-select.js"), "gcArmTouchLasso")
+    assert "box: true, from: [x, y]" in arm
+
+
+def test_a_fitted_map_is_fitted_again_when_its_new_layout_rests():
+    start = _function(frontend_text("js/graph-canvas-worker.js"), "gcStartWorker")
+    line = next(row for row in start.splitlines() if "s.fitAgainAtEnd =" in row)
+    assert "!s.userZoomed" in line and "graphAutoFitOn()" in line
+
+
+def test_a_phones_search_has_the_row_while_it_is_typed_in():
+    css = frontend_text("css/graph-lazy.css")
+    assert '.dock[data-dock-name="graph"]:has(#graph-search:focus) > .dock-actions {' in css

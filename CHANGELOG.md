@@ -17,6 +17,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: Fit to screen brings in every note on a phone too, and any map zooms out as far as its bubbles.
 - Graph: Shift+F10 or the Menu key opens a note's menu, Shift+Space selects notes, and Escape clears a selection wherever the focus is.
 - Graph on a phone: the bar for selected notes is one row, with the rarer actions in its ⋯ menu.
+- The map no longer slides off its middle when you tag, link, hide or reload: the first page opened from the dashboard was laid out in a strip a quarter of its height, and the next redraw put up to 20 of 48 notes off screen.
+- Selecting notes on the map: the bar for them stands at the map's foot, so the map holds still between two clicks. On a phone a tap adds the next note, and hold and drag draws a box.
+- Link on a note's card waits for the note you press; it no longer opens a list over the map as well.
+- On a phone the map's search takes the whole row while you type.
 - On a touch screen the tick boxes in a note stand further apart, 32 px a line instead of 24.
 - Menus opened by right-click or a hold show whole wherever there is room on the screen, instead of scrolling on one side of the finger.
 - Graph: a saved view keeps its shape when you drag a note, and a note's card on a small window shows more of the note.
