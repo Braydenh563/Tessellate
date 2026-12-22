@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 2 | 0 | 9 | 8 |
-| chat | 0 | 11 | 5 | 0 | 51 | 16 |
+| chat | 0 | 12 | 5 | 0 | 51 | 17 |
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 17 | 0 | 0 | 2 | 17 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 16 | 0 | 0 | 26 | 16 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 103 | 1 | 8 | 61 | 104 |
-| all | 0 | 156 | 8 | 10 | 233 | 164 |
+| general | 0 | 107 | 1 | 8 | 61 | 108 |
+| all | 0 | 161 | 8 | 10 | 233 | 169 |
 
 ## Dispatch
 
@@ -77,6 +77,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3246** `chat` open, S: "who is Priya?" is led by a project note's line, not by the note titled with their name. From hub 13, 2026-12-22 (follow-up tests). Evidence: ask_sentence._who; tests/_seed_follow_1222.py: 'who is Priya?' says 'Priya is the PM' from Harbor project
 - [ ] **L-chat-3247** `chat` open, M: The composer reads what was meant through any misspelling (w-typos-1222). From owner 2026-12-22.
 - [ ] **L-chat-3248** `chat` open, M: Chat answers sit in a box of their own. From owner 2026-12-22, brief w-dsgn-chat-1222 in .claude/briefs-1222.json.
+- [ ] **L-chat-3249** `chat` open, S: "How much is left in the Harbor budget" adds the wrong lines and answers a large negative figure. From hub 13, 2026-12-22, follow-up tests.
+- [ ] **L-chat-3250** `chat` open, S: "Who is on it?" after a project answers that the project comes up once, not who is on it. From hub 13, 2026-12-22, follow-up tests.
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
@@ -234,6 +236,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
+- [ ] **L-general-3711** `general` open, S: Verify first: the capture draft file keeps a note's words after the note is made private. From hub 13, 2026-12-22, found while merging.
+- [ ] **L-general-3712** `general` open, S: Verify first: Create on a [[link]] whose target is a locked private note makes a second note, or says the locked one exists. From hub 13, 2026-12-22, found while merging.
+- [ ] **L-general-3713** `general` open, S: Verify first: GET /adapt can name a locked note's tag, depending on what ran before it. From hub 13, 2026-12-22, order-dependent test.
+- [ ] **L-general-3714** `general` open, S: Private links from a computer paired without a key wait with nothing said about it on either side. From hub 13, 2026-12-22, sync review.
 
 ## Owner calls
 
@@ -601,7 +607,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-graph-2601** `graph` partly, M: Graph first 10 s at 2,000 notes, 4x CPU: 21 to 39 long tasks (1.9 to 3.8 s, max 218 to 402 ms) run to run; no single function owns them: the long animation frames are style, layout and raster after 10 to 70 ms of script (the light settle frames, the reveal's whole frame at about 4 s, the surface's first paint at 0.1 to 0.9 s). Lines and dots in the light frame are not the cost (a line budget of 1 changed nothing). Needs a trace-based fix per frame class, with a quieter rig than this one (the spread is the same size as any change). From w-graph3-1221 (L-graph-2138 split). Evidence: scratchpad/ui-sweeps/graphfirst10.js, graphfirst10loaf.js, graphfirst10style.js Partly (w-graphboard-1222, 1440x900, 4x CPU): baseline 31 to 44 long tasks, 2.6 to 4.8 s, max 263 to 513 ms. Trace: the classes are the scene warm's 16 bands (about 110 to 135 ms each, half `drawImage` raster flush), lag-watch-wrapped draw frames followed by a 90 to 215 ms Commit, and one 420 ms first task. Culling lines outside a band was tried and reverted: a warm alone was 153 to 585 ms of long tasks without it, 259 to 610 with it. Next: cut raster per band (not script), on a rig whose spread is under 20%.
 - [ ] **L-general-2783** `general` open, S: Take .ui-settle off without restyling the whole list. From L-general-780, w-l2442-1222. Evidence: notes-list-load.js clearSkeletons takes .ui-settle off the list 600 ms after its rows land; '.ui-settle > *' (07-whiteboard-misc.css) has no class to narrow by, so the whole list restyles once: 455 elements, 14 ms at 4x on Library (1440, 500 notes). Naming the rows needs their arrival (Library and the chat list draw them after the call's microtask), which is a MutationObserver over the wake-source seed, or a call from each drawer
 - [ ] **L-chat-2881** `chat` open, S: A bare item name is not offered as the item. From agent report 2026-12-22 (L-chat-2880). Evidence: model off, seeded items: a bare item name or contact name answers 'Not sure what you mean'; no real-model run
-- [ ] **L-chat-3245** `chat` open, S: The how-to answer for adding a reminder no longer names Magic add: test or help topic to agree. From agent run 1222 (chat missing part). Evidence: tests/test_composer_owner_1017.py::test_a_how_to_in_chat_leads_with_the_sentence_that_answers_it expects 'Magic add'; fails at 0854925459
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 - [ ] **L-general-3090** `general` open, S: An answer from an attached map or board quotes the line meant for a model. From w-chatsafe-1222. Evidence: ai_client and client, 2026-12-22: a map attached, "how much is the apartment?" answers "(4 nodes, laid out as a map)."; chat_attach._attached_boards writes that head for a model and only _board_rows takes it off
