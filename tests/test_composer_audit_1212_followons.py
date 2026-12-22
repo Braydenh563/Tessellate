@@ -54,8 +54,9 @@ def test_which_came_first_after_a_week_is_the_older_note(chain):
 
 
 def test_merge_them_after_a_comparison_is_the_apps_verb(chain):
+    #: The line names Tidy since 5893c70bce: no button merges any two notes you pick, so "use Merge" was untrue.
     said = chain("what did I do this week", "which came first", "merge them")
-    assert "use Merge" in said and "came" not in said, said
+    assert "I do not merge notes from here" in said and "Near-duplicate notes" in said and "came" not in said, said
 
 
 def test_a_run_with_no_day_is_dated_by_its_note(chain):

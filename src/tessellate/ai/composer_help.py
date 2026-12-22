@@ -70,10 +70,14 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
 
 
 def _named_for(topic_id: str, words: list[str]) -> bool:
-    """A tool is one the topic is named for: "plant watering" only shared a
-    word with what the companion does (audit 1222 c1)."""
+    """A tool is one the topic is named for, by its title or by the word it is
+    listed under first ("backup" is "Where your data lives"): "plant watering"
+    only shared a word with what the companion does (audit 1222 c1)."""
+    from tessellate.ai import help_chat
+
     title = {_stem(w) for w in re.findall(r"[a-z]+", _topic_named(topic_id).lower())}
-    return bool(_undo_lead(words)) or {_stem(w) for w in words} <= title
+    listed = any(t["id"] == topic_id and words == [t["keywords"][0]] for t in help_chat.HELP_TOPICS)
+    return bool(_undo_lead(words)) or listed or {_stem(w) for w in words} <= title
 
 
 def _undo_lead(words: list[str]) -> str:
