@@ -26698,22 +26698,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_count` | src/tessellate/ai/promises_ask.py:101 |
-| `_day` | src/tessellate/ai/promises_ask.py:64 |
-| `_did` | src/tessellate/ai/promises_ask.py:157 |
-| `_everyone` | src/tessellate/ai/promises_ask.py:121 |
-| `_handed` | src/tessellate/ai/promises_ask.py:112 |
-| `_happened` | src/tessellate/ai/promises_ask.py:196 |
-| `_link` | src/tessellate/ai/promises_ask.py:69 |
-| `_meant` | src/tessellate/ai/promises_ask.py:170 |
-| `_one` | src/tessellate/ai/promises_ask.py:140 |
-| `_people` | src/tessellate/ai/promises_ask.py:136 |
-| `_row` | src/tessellate/ai/promises_ask.py:88 |
-| `_rows` | src/tessellate/ai/promises_ask.py:94 |
-| `_same_deed` | src/tessellate/ai/promises_ask.py:186 |
-| `_thing` | src/tessellate/ai/promises_ask.py:73 |
-| `_when` | src/tessellate/ai/promises_ask.py:79 |
-| `answer` | src/tessellate/ai/promises_ask.py:206 |
+| `_count` | src/tessellate/ai/promises_ask.py:102 |
+| `_day` | src/tessellate/ai/promises_ask.py:65 |
+| `_did` | src/tessellate/ai/promises_ask.py:158 |
+| `_everyone` | src/tessellate/ai/promises_ask.py:122 |
+| `_handed` | src/tessellate/ai/promises_ask.py:113 |
+| `_happened` | src/tessellate/ai/promises_ask.py:197 |
+| `_link` | src/tessellate/ai/promises_ask.py:70 |
+| `_meant` | src/tessellate/ai/promises_ask.py:171 |
+| `_one` | src/tessellate/ai/promises_ask.py:141 |
+| `_people` | src/tessellate/ai/promises_ask.py:137 |
+| `_row` | src/tessellate/ai/promises_ask.py:89 |
+| `_rows` | src/tessellate/ai/promises_ask.py:95 |
+| `_same_deed` | src/tessellate/ai/promises_ask.py:187 |
+| `_thing` | src/tessellate/ai/promises_ask.py:74 |
+| `_when` | src/tessellate/ai/promises_ask.py:80 |
+| `answer` | src/tessellate/ai/promises_ask.py:207 |
 
 ### src/tessellate/ai/promises_deeds.py (6)
 

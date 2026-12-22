@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises, promises_deeds, realise
 from tessellate.ai.promises import Ledger, Promise, Said
 from tessellate.ai.promises_read import MINE, THEIRS, who_key, words_of
+from tessellate.ai.recognise_units import NEAR_WINDOWS
 
 #: How many an answer lists before it says how many more there are.
 SHOWN = 8
@@ -24,7 +25,7 @@ SHOWN = 8
 _LEAD = r"^(?:(?:please|hey|ok|okay|so|and|then|also|can you tell me|tell me|remind me)[, ]+)*"
 _ANYONE = r"(?:people|anyone|anybody|someone|somebody|everyone|everybody|others|other people)"
 _WHO = r"(?P<who>(?:(?:my|the) )?[^\W\d_][\w'’-]*(?: [^\W\d_][\w'’-]*)??)"
-_END = r"(?: (?:right )?now| still| (?:at|for) the moment| currently| today| this week)?\W*$"
+_END = rf"(?: (?:right )?now| still| (?:at|for) the moment| currently| {NEAR_WINDOWS['today']}| {NEAR_WINDOWS['thisweek']})?\W*$"
 
 #: The two lists that are only about things to hand back.
 _BORROWED, _LENT = "borrowed", "lent"
