@@ -908,7 +908,7 @@ def test_every_preferences_write_reaches_the_history_wrapper():
     #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
     opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
     #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
-    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+    assert opted == {"dash-hero.js", "dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
 
 
 def test_the_feature_model_reset_reads_its_count_and_can_be_undone():

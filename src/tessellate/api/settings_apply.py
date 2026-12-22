@@ -82,6 +82,27 @@ def _validated_quick_tints(value: object) -> dict[str, str]:
     return cleaned
 
 
+#: The dashboard hero's look (dash-hero.js `LOOK`): each choice and the values
+#: that are not its default. Anything else is dropped: the values become data
+#: attributes on the hero.
+_HERO_LOOK = {
+    "style": ("tiles", "dial"),
+    "face": ("atkinson", "mono"),
+    "size": ("s", "m", "l", "xl"),
+    "weight": ("regular",),
+    "colour": ("accent", "muted"),
+    "place": ("left", "below"),
+    "date": ("long", "short", "numeric", "none"),
+    "seconds": ("on",),
+}
+
+
+def _validated_hero_look(value: object) -> dict[str, str]:
+    if not isinstance(value, dict):
+        return {}
+    return {key: value[key] for key, allowed in _HERO_LOOK.items() if value.get(key) in allowed}
+
+
 #: Preferences the autonomous loop reads at the top of each pass. Changing
 #: any of these should take effect on the loop's next tick, not its next
 #: *scheduled* tick, which could be hours away, so writing one of these
@@ -231,6 +252,7 @@ def _validated_preference(key: str, value):  # noqa: ANN001, ANN202
         "backup_copy_dir": _validated_backup_copy_dir,
         "dashboard_quick_access": _validated_quick_access,
         "dashboard_quick_tints": _validated_quick_tints,
+        "dashboard_hero": _validated_hero_look,
         "model_context_windows": _validated_context_windows,
         "currency_rates": _validated_currency_rates,
         "birthday": _validated_birthday,

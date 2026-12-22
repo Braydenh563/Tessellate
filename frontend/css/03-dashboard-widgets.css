@@ -4882,11 +4882,6 @@ button.answer-figure-open {
    weight, not size: the clock is ink rather than accent, and the secondary
    pills are quiet and their own width. Full keeps its labels over their rows,
    its two-line hints and its spacing; Compact is the view that folds. */
-#tab-dashboard[data-density="full"] .dash-clock-time {
-  font-size: var(--text-h1);
-  font-weight: 600;
-  color: var(--ink);
-}
 
 /* **The tool list as a grid, not a page** (INBOX 424 m): fifty-odd tools, one
    full-width row each with its whole description, made Tools 6,901px tall at

@@ -1,0 +1,111 @@
+"""Source text: the panel, the ticker and the CSS run only in a browser, and
+the sweep that measured them is not in CI.
+
+The dashboard hero's own control and its clock's look (owner, 2026-12-22:
+"a quicker way or shortcut to adjust/regenerate the persona and generated
+message" and "customise the look of the time and font")."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from tessellate.ai import greeting_fact
+from tessellate.api import routes_insights
+from tessellate.api.settings_apply import _HERO_LOOK, _validated_hero_look
+
+ROOT = Path(__file__).resolve().parents[1]
+HERO = (ROOT / "frontend" / "js" / "dash-hero.js").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "css" / "dash-hero-lazy.css").read_text(encoding="utf-8")
+
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="node runs the painter")
+
+
+def test_the_panel_and_the_server_offer_the_same_look():
+    rows = re.findall(r'\{ key: "(\w+)",.*?options: (\[\[.*?\]\]) \}', HERO)
+    offered = {key: tuple(v for v, _ in json.loads(options) if v) for key, options in rows}
+    assert offered == _HERO_LOOK
+
+
+def test_only_known_choices_are_stored():
+    assert _validated_hero_look({"face": "mono", "size": "huge", "x": "y", "seconds": "on"}) == {
+        "face": "mono",
+        "seconds": "on",
+    }
+    assert _validated_hero_look("serif") == {}
+
+
+def test_every_choice_that_is_css_has_a_rule():
+    for key, values in _HERO_LOOK.items():
+        if key in ("seconds",):
+            continue  # the ticker, not a rule
+        for value in values:
+            if key == "date" and value != "none":
+                assert "[data-date]" in CSS
+                continue
+            if key == "style" and value == "dial":
+                assert ".dash-dial" in CSS
+                continue
+            assert f'[data-{key}="{value}"]' in CSS, (key, value)
+
+
+def test_the_look_travels_in_the_preferences(client):
+    look = {"style": "tiles", "colour": "accent"}
+    client.put("/preferences", json={"dashboard_hero": look}).raise_for_status()
+    assert client.get("/preferences").json()["dashboard_hero"] == look
+    assert client.get("/preferences/export").json()["preferences"]["dashboard_hero"] == look
+
+
+def test_the_facts_time_is_sent_apart_so_the_page_writes_it_its_way():
+    now = datetime(2026, 12, 22, 9, 0)
+    fact = greeting_fact.Fact("due_today", "x is due at 6pm.", said="6pm", at=now.isoformat())
+    assert fact.said in fact.text
+    source = (ROOT / "frontend" / "js" / "dashboard-cards.js").read_text(encoding="utf-8")
+    assert "clockOptions()" in source and "replace(cached.said, time)" in source
+
+
+def test_a_late_greeting_in_another_voice_is_not_shown(monkeypatch):
+    from concurrent.futures import Future
+
+    stale: Future = Future()
+    stale.set_result({"phrase": "Arr", "source": "model"})
+    stale.speaks = ("Pirate", "Atlas")
+    monkeypatch.setattr(routes_insights, "_GREETING_FLIGHT", {"morning": stale})
+    fresh: Future = Future()
+    fresh.set_result({"phrase": "New", "source": "model"})
+    monkeypatch.setattr(routes_insights.jobs, "future", lambda *args: fresh)
+
+    class Config:
+        def get_preference(self, key, default=None):
+            return "Coach" if key == "dashboard_persona" else default
+
+    body = routes_insights._greeting_within(Config(), None, "morning", {"phrase": "Old", "source": "composed"})
+    assert body["phrase"] == "New"
+
+
+@needs_node
+def test_seconds_tick_only_while_the_dashboard_shows_and_the_default_stays_a_minute():
+    body = HERO[HERO.index("  function secondTicker") : HERO.index("  //: The look as data attributes")]
+    script = f"""
+const timers = []; let hidden = false; let ticks = 0;
+global.setTimeout = (fn, ms) => {{ timers.push({{ fn, ms }}); return timers.length; }};
+global.clearTimeout = () => {{}};
+Date.now = () => 1000250;
+const $ = () => ({{ classList: {{ contains: () => hidden }} }});
+{body}
+secondTicker(() => ticks++);
+const first = timers.shift(); first.fn();
+hidden = true; timers.shift().fn();
+console.log(JSON.stringify([first.ms, ticks, timers.length]));
+"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(out.stdout) == [755, 2, 0]
+    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    assert "paintDashClock.look?.seconds?.(paintDashClock) || startMinuteTicker(paintDashClock)" in dashboard
+    assert 'look.seconds === "on" ? secondTicker : null' in HERO

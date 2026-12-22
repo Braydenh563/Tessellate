@@ -3979,7 +3979,7 @@ html.modal-open body {
 .dash-clock-date:empty::before {
   content: "\a0";
 }
-/* The clock: the time large and in the accent, the date under it, both
+/* The clock: the time large, in ink at every view, the date under it, both
    right-aligned so the block reads as one object at the banner's far end. */
 .dash-clock {
   display: flex;
@@ -3990,11 +3990,11 @@ html.modal-open body {
   text-align: right;
 }
 .dash-clock-time {
-  font-size: var(--text-display);
-  font-weight: 700;
+  font-size: var(--text-h1);
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: var(--accent-text);
+  color: var(--ink);
 }
 .dash-clock-date {
   margin-top: var(--space-1);

@@ -4,6 +4,10 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: a ... beside the greeting writes it again, changes the greeting's voice (the same setting as Settings, Personas) and opens Clock and text look; the command palette has all three.
+- Dashboard: Clock and text look sets the clock's style (digits, tiles or a dial), typeface, size, weight, colour, position, date and seconds, with the app's 12 or 24 hour setting and a Reset; the default is today's look, and it is kept with the other preferences.
+- Dashboard: the clock is in ink in every view (it was in the accent outside Full), and the greeting's due time follows the 12 or 24 hour setting like the rest of the app.
+- Dashboard: a greeting from a model that arrived late for another voice is dropped instead of shown.
 - Dashboard: the Notebook constellation is a night sky of your notes. Every star is a note, sized by its length, with each category named under its own figure. Point at a star for its note, press it to open it, press a category to look closer; the arrow keys and Enter do the same.
 - Dashboard: the constellation drifts whenever motion is on, not only with an animated background, and no longer downloads a megabyte of drawing library first. If it can't be drawn it says so, with Retry.
 - Dashboard: a list in a note keeps its items apart in Recently added and the other note rows.

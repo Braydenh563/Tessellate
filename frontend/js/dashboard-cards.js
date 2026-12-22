@@ -15,7 +15,11 @@ refreshAiGreeting.paintFact = function () {
     sub.before(el);
   }
   if (!el) return;
-  el.textContent = prefs.json("greetingCache", null)?.fact || "";
+  const cached = prefs.json("greetingCache", null);
+  //: A time in the fact ("2:11am", the server's words) is written the one way
+  //: every time in the app is (`clockOptions`), as the Reminders widget does.
+  const time = cached?.at && new Date(cached.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+  el.textContent = (time ? cached.fact?.replace(cached.said, time) : cached?.fact) || "";
   el.hidden = !el.textContent;
   //: The counts under it then leave out "one due today" (01-forms-settings.css).
   el.dataset.about = /\b(?:over)?due\b/i.test(el.textContent) ? "due" : "";
