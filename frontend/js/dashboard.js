@@ -316,7 +316,9 @@ function greetingCacheSlot(now = new Date()) {
 function cachedGreetingPhrase(now = new Date()) {
   try {
     const cached = prefs.json("greetingCache", null);
-    if (cached && cached.slot === greetingCacheSlot(now) && cached.phrase) {
+    const slot = greetingCacheSlot(now);
+    //: Before the notes are in, their count (the slot's last part) is not known: the words last shown this hour stand.
+    if (cached && (entriesEverLoaded ? cached.slot === slot : cached.slot?.startsWith(slot.slice(0, slot.lastIndexOf("|") + 1))) && cached.phrase) {
       return {
         phrase: cached.phrase,
         punctuation: cached.punctuation || ".",
@@ -353,7 +355,7 @@ async function refreshAiGreeting(forced = false) {
     JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "", said: body.fact?.said, at: body.fact?.at })
   );
   const el = $("dash-greeting");
-  if (el) el.textContent = withDisplayName(phrase, punctuation, appendName);
+  if (el) pageArrives.with(el, () => (el.textContent = withDisplayName(phrase, punctuation, appendName)));
   return refreshAiGreeting.paintFact(), true;
 }
 
@@ -570,23 +572,22 @@ async function renderDashSubmessage() {
   refreshAiGreeting.mountMenu?.(); // its rows for the last pattern go with it
 }
 
+//: The hero from what is here already, with nothing asked for: the cached greeting (or the handwritten one, until a new
+//: phrase replaces it), the clock, and the mark, which reads the current accent and cannot be sized while the tab is
+//: hidden. The page's outline shows it as well (page-outline.js), so the first frame has the real one.
+renderDashboardGreeting.known = () => {
+  const cached = cachedGreetingPhrase();
+  $("dash-greeting").textContent = cached ? withDisplayName(cached.phrase, cached.punctuation, cached.appendName) : dashboardGreetingText();
+  paintDashEmblem();
+  paintDashClock();
+  refreshAiGreeting.dressHero?.();
+};
 function renderDashboardGreeting() {
   const el = $("dash-greeting");
   if (!el) return;
-  // Paint instantly from the cache (or the handwritten fallback), then let an
-  // AI-written phrase replace it in the background if one arrives.
-  const cached = cachedGreetingPhrase();
-  el.textContent = cached
-    ? withDisplayName(cached.phrase, cached.punctuation, cached.appendName)
-    : dashboardGreetingText();
-  refreshAiGreeting().catch(() => {});
+  renderDashboardGreeting.known();
+  const greeted = refreshAiGreeting().catch(() => {});
   renderNameNudge(el);
-  // Drawn here rather than at startup: renderEmblem reads the current accent,
-  // so it has to be redrawn when the dashboard repaints after a theme change.
-  // It also can't be sized while the tab is display:none, p5 measures zero , 
-  // which is why this sits in the dashboard's own render and not in init.
-  paintDashEmblem();
-  paintDashClock();
   // One ticking clock, however many times the dashboard re-renders, none at
   // all while the tab is hidden, and one wake a minute while it is not. It
   // paints HH:MM, so a hidden tab was waking the process once a second to
@@ -596,7 +597,7 @@ function renderDashboardGreeting() {
   startDashClock();
   //: The opening curtain waits for these as well (`dashShown`): the line
   //: grows one row to four as its reads land, above the grid.
-  window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance()]);
+  window.dashHeroDrawn = Promise.allSettled([greeted, renderDashSubmessage(), renderDashGlance()]);
   window.dashHeroDrawn = Promise.allSettled([window.dashHeroDrawn, ensureModule("dashHero").then(() => refreshAiGreeting.dressHero?.())]);
 }
 

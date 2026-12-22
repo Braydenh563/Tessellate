@@ -29,6 +29,8 @@ pageArrives.live = new Set();
 //: Work for later (a warm of the next page's code) starts when no page is on its way: beside one, it is what makes it late.
 pageArrives.waiting = [];
 pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(run) : (window.requestIdleCallback || setTimeout)(run));
+//: A line that lands while its page's outline is up is written as the page comes, not under the eyes of someone reading it.
+pageArrives.with = (el, run) => { const a = pageArrives.over(el); if (a) a.last.push(run); else run(); };
 pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains(el)) return a; };
 //: A page that is one thing (the graph: `wait`'s `sole`) has nothing else to show: its outline stays, four times as long at most.
 pageArrives.late = (a, timers, whole) => (a.sole && a.owed && performance.now() < a.until + 4 * PAGE_LATE_MS ? timers.push(setTimeout(pageArrives.late, PAGE_HOLD_MS, a, timers, whole)) : whole());
@@ -50,7 +52,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
   }
   if (again) return null;
   const parts = new Set([to]);
-  const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [] };
+  const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [], last: [] };
   pageArrives.live.add(a);
   if (a.from && !a.from.classList.contains("page-staying")) {
     //: A section is held where it stands, and cut to what its page was showing of it.
@@ -75,6 +77,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
   a.end = (outlined = false) => {
     for (const timer of timers) clearTimeout(timer);
     pageArrives.live.delete(a);
+    for (const run of a.last) run();
     leave();
     if (!pageArrives.live.size) pageArrives.waiting.splice(0).forEach(pageArrives.after);
     if (!outlined) window.tabPlaceholder?.(to, false);

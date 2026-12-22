@@ -14270,6 +14270,11 @@ input[type="file"]:active::file-selector-button {
   opacity: 0;
 }
 
+/* The dashboard's real head stands over its outline (page-outline.js, `live`); what is still coming inside it comes with the page. */
+.tab-loading > .tab-live :is(.dash-submessage, .dash-glance, .dash-hero-new, .dash-hero-menu, .dock-actions) {
+  opacity: 0;
+}
+
 /* --- motion: a page arrives as one piece (`pageArrives`, navigation-tabs.js) ---
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
@@ -14289,6 +14294,11 @@ input[type="file"]:active::file-selector-button {
 
 .page-arriving {
   clip-path: inset(100%);
+}
+
+/* Not laid out in view either: a hero that grows its lines here was counted as moving when the page came (0.013). */
+.page-arriving > .dash-head {
+  visibility: hidden;
 }
 
 .page-in {

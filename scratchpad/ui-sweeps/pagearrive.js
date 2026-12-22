@@ -17,7 +17,8 @@ const WIDTH = +(process.env.WIDTH || 1440), PHONE = WIDTH < 600, HEIGHT = PHONE 
 const CPU = +(process.env.CPU || 1), [API, API_MOST = API] = (process.env.API || '0').split('-').map(Number), WINDOW = +(process.env.WINDOW || (API_MOST > 1000 ? 7000 : CPU > 1 || API ? 4000 : 2600)), RAW = !!process.env.RAW;
 //: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and three pages on
 //: their first ever visit: two load their own engine and lay out a map (not warmed ahead: hub decision, L-general-154), one reads every note.
-const LIMIT = { pieces: (r) => (API || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
+//: And a profile's first two openings on a slow server, before anything is remembered.
+const LIMIT = { pieces: (r) => (API && /^(unlock|reload)$/.test(r.visit) ? 4 : API || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
 const KEY = {
   dashboard: '#dash-grid .dash-widget .dash-body > :not(.skeleton)', notes: '#entry-list > li:not(.skeleton), #empty-message:not(.hidden)', ask: '#ask',
   chat: '#chat-input', timeline: '#timeline-feed .timeline-rows > *, #tab-timeline .empty-state:not(.hidden)',
@@ -179,15 +180,21 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
     return t;
   }, { hash, key });
 
-  // The lock screen to the dashboard, the first thing anyone sees.
+  // The lock screen to the dashboard, the first thing anyone sees; then a reload with the session live (the splash, then the
+  // dashboard). Twice: the second is a profile that has been opened before (`page-ahead.js` and the outline remember the last ones).
+  const locked = async () => {
+    await page.waitForFunction(() => { const f = document.getElementById('lock-password'); return f && f.offsetParent && !document.getElementById('boot-splash'); }, null, { timeout: 30000 });
+    await page.waitForTimeout(700);
+    await page.fill('#lock-password', process.env.PW || 'testpassword123');
+  };
   await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => { const f = document.getElementById('lock-password'); return f && f.offsetParent && !document.getElementById('boot-splash'); }, null, { timeout: 30000 });
-  await page.waitForTimeout(700);
-  await page.fill('#lock-password', process.env.PW || 'testpassword123');
+  await locked();
   if (wanted('dashboard')) {
-    await arrival('dashboard', 'unlock', KEY.dashboard, (key) => page.evaluate((key) => { const t = performance.timeOrigin + performance.now(); window.__arrive.watch(key); document.getElementById('lock-submit').click(); return t; }, key), WINDOW + 1200);
-    // A reload with the session live: the splash, then the dashboard.
-    await arrival('dashboard', 'reload', KEY.dashboard, async (key) => { const t = Date.now(); await page.reload({ waitUntil: 'commit' }); await page.waitForFunction(() => window.__arrive); await page.evaluate((k) => window.__arrive.watch(k), key); return t; }, WINDOW + 1800);
+    for (const time of ['', '-2']) {
+      if (time) { await page.evaluate(() => localStorage.removeItem('token')); await page.reload({ waitUntil: 'domcontentloaded' }); await locked(); }
+      await arrival('dashboard', `unlock${time}`, KEY.dashboard, (key) => page.evaluate((key) => { const t = performance.timeOrigin + performance.now(); window.__arrive.watch(key); document.getElementById('lock-submit').click(); return t; }, key), WINDOW + 1200);
+      await arrival('dashboard', `reload${time}`, KEY.dashboard, async (key) => { const t = Date.now(); await page.reload({ waitUntil: 'commit' }); await page.waitForFunction(() => window.__arrive); await page.evaluate((k) => window.__arrive.watch(k), key); return t; }, WINDOW + 1800);
+    }
   } else await fillLock(page);
   await page.waitForFunction(() => document.getElementById('lock-overlay').classList.contains('hidden'), null, { timeout: 30000 });
   await page.waitForTimeout(1200);

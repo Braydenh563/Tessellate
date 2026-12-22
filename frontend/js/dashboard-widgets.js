@@ -150,7 +150,8 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The opening curtain waits for this (`curtainShell`), 1.2s at most.
   //: Every visit, not only the first: a switch back to the dashboard redrew
   //: the widgets the same way, in view (0.26 on 300 notes, measured).
-  const settled = (window.dashSettled = Promise.race([Promise.allSettled(drawing), new Promise((resolve) => setTimeout(function dashSettleTimeout() { resolve(); }, PAGE_LATE_MS))]));
+  const late = new Promise((resolve) => setTimeout(function dashSettleTimeout() { resolve(); }, PAGE_LATE_MS));
+  const settled = (window.dashSettled = Promise.race([Promise.allSettled(drawing), late]));
   //: Placed a frame on (INBOX 1591): it reads the grid's box, and read here it laid the whole
   //: page out inside the script that delivered the notes (46ms at 4x); in the frame callback
   //: that layout is the one the frame was going to do anyway. Two frames on, the settle takes
@@ -159,9 +160,9 @@ async function renderDashboard({ refresh = false } = {}) {
   //: What the opening curtain waits for (`curtainShell`): the widgets, and
   //: the hero line and first steps above the grid, which landed after the
   //: curtain lifted in 1 of 16 boots and moved the page 0.053 in view
-  //: (L-world-class-879). Each has its own end: `settled` its 1.2 s, the
-  //: curtain its cap.
-  window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);
+  //: (L-world-class-879). The same end for all of them: what is later still
+  //: fills in its own place.
+  window.dashShown = Promise.race([Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]), late]);
   afterFrames(() => {
     if (window.dashSettled === settled && grid.classList.contains("dash-filling")) outline = dashFillingSkeleton(grid, drawing.length);
   }, 1);
@@ -358,7 +359,7 @@ function dashFillingSkeleton(grid, count) {
   //: the host the outline stayed put while the page scrolled (L-ui-modernisation-402). No outline beats one
   //: left behind, so another host draws none.
   const host = grid.offsetParent;
-  if (!count || !host || host !== grid.parentElement) return null;
+  if (!count || !host || host !== grid.parentElement || pageArrives.over(grid)) return null; //: the page's own outline is up
   const cs = getComputedStyle(grid);
   const outline = document.createElement("div");
   outline.className = "dash-grid-skeleton";

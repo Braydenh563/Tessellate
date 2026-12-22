@@ -76,7 +76,7 @@
     //: so a slow model never holds the dashboard back.
     if (!refined && !box.dataset.refined) {
       box.dataset.refined = "1";
-      renderDayDigest(box, true);
+      pageArrives.after(() => renderDayDigest(box, true));
     }
     //: **One feature you have not used, once a week** (CHAT_PLAN section 9 row 5): the
     //: server picks it (`/usage/offer`: ninety days unused, never again within seven

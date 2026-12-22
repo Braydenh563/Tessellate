@@ -587,6 +587,7 @@ function settleLockPrompt(done) {
 
 function showLockScreen(setupMode) {
   settleLockPrompt(false);
+  lazyScript("/js/page-ahead.js");
   $("lock-overlay").classList.remove("hidden");
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
   //: **The trust moment, and it used to say nothing about trust.** This is the

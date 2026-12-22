@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 - Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
+- Opening the app on a slow computer or server: the Dashboard's reads leave together instead of one after another, and until they are in it shows its own last arrangement under the real greeting, then everything at once.
 - Dashboard: the notebook constellation no longer blanks and fades in again when its card is refreshed. Settings opens with its switches as you saved them, and no row pushes the others down a moment later.
 - Phone: the round action button stays where it is when you change page (it jumped 116px and back), and the page you leave no longer washes out for a moment.
 - Loading: a page that is slow to open says its name together with its outline, and the chat's outline has the chat's shape. An empty Bookmarks list no longer jumps down and back when you return to it.

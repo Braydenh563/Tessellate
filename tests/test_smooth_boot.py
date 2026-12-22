@@ -245,5 +245,6 @@ def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
     assert "#dash-grid.dash-filling {" in "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     #: The curtain waits for the widgets through `dashShown`, which also holds
     #: the hero line and first steps above the grid (L-world-class-879).
-    assert "window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);" in render
+    #: One end for the three since 2026-12-22 (`late`): the hero's lines had none but the curtain's.
+    assert "window.dashShown = Promise.race([Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]), late]);" in render
     assert 'arrival.ready(Promise.resolve(ready).then(() => arrival.to.id === "tab-dashboard" && window.dashShown));' in _fn(JS, "curtainShell")

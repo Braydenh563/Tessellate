@@ -59,12 +59,14 @@
       for (let i = 0; i < 6; i++) list.appendChild(tabSkeletonPiece({ height: "3.4rem", marginBottom: "var(--space-2)" }));
       area.appendChild(list);
     } },
-    dashboard: { name: "the dashboard", rows: "9rem 1fr", dock: false, build: (add) => {
-      //: The hero, then the widgets in the grid's own columns.
-      add({});
-      const grid = add({ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(18rem, 100%), 1fr))", gridAutoRows: "12rem", gap: "var(--space-4)", alignContent: "start", overflow: "hidden", background: "none", border: "0", animation: "none" }, false);
-      for (let i = 0; i < 6; i++) grid.appendChild(tabSkeletonPiece({}));
-    } },
+    //: The dashboard as it was last time: its head is the real one from the first frame (`live`, drawn by `known`), and under
+    //: it each panel's own box (`panels`). A width it has not been seen at has the grid's own columns instead.
+    dashboard: { rows: "1fr", dock: false, live: [".dash-head", "#dash-submessage", "#dash-glance"], panels: ".dash-quicklinks > *, #dash-first-steps > *, #dash-grid > .dash-widget",
+      known: () => renderDashboardGreeting.known(),
+      build: (add) => {
+        const grid = add({ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(18rem, 100%), 1fr))", gridAutoRows: "12rem", gap: "var(--space-4)", alignContent: "start", overflow: "hidden", background: "none", border: "0", animation: "none" }, false);
+        for (let i = 0; i < 6; i++) grid.appendChild(tabSkeletonPiece({}));
+      } },
     notes: { name: "your notes", rows: "auto 1fr", build: (add) => tabSkeletonColumns(add, "(min-width: 820px)", "17rem", "4.6rem") },
     chat: { name: "the chat", rows: "1fr auto", dock: false, build: (add) => {
       //: The conversations beside the thread, its greeting and starters, and the composer at its foot.
@@ -94,6 +96,43 @@
     if (row !== "0") for (let i = 0; i < 9; i++) list.appendChild(tabSkeletonPiece({ height: row, marginBottom: "var(--space-2)" }));
     area.appendChild(list);
     return area;
+  }
+
+  //: **The boxes a page had, for the next time it opens**: taken once it is whole and at rest, and again as the window is
+  //: put away (a layout can change meanwhile). By the window's width, the last few, from the live part's own corner.
+  const BOXES_KEPT = 4;
+  const boxesAt = () => `${innerWidth}`;
+  function rememberBoxes(page) {
+    const spec = TAB_SKELETONS[page.id.replace(/^tab-/, "")];
+    const live = spec?.panels && !page.closest(".hidden") && !page.querySelector(":scope > .tab-placeholder") && page.querySelector(spec.live[0]);
+    if (!live) return;
+    const from = live.getBoundingClientRect();
+    const boxes = [...page.querySelectorAll(spec.panels)].map((el) => el.getBoundingClientRect())
+      .filter((box) => box.width && box.height && box.top - from.top < innerHeight)
+      .map((box) => [box.left - from.left, box.top - from.top, box.width, box.height].map(Math.round));
+    const kept = prefs.json("pageBoxes", {});
+    const mine = Object.entries(kept[page.id] || {}).filter(([at]) => at !== boxesAt()).slice(1 - BOXES_KEPT);
+    kept[page.id] = Object.fromEntries([...mine, [boxesAt(), [spec.live.map((part) => page.querySelector(part)?.offsetHeight || 0), boxes]]]);
+    prefs.setJSON("pageBoxes", kept);
+  }
+  document.addEventListener("visibilitychange", () => {
+    const page = document.hidden && document.getElementById(`tab-${document.body.dataset.tab}`);
+    if (page?.dataset.arrived) rememberBoxes(page);
+  });
+
+  //: The live part, at the height it will have with the lines still coming inside it, and the boxes under it; false when
+  //: this width has none yet.
+  function drawBoxes(ph, page, spec) {
+    const [heights = [], boxes] = prefs.json("pageBoxes", {})[page.id]?.[boxesAt()] || [];
+    spec.live.forEach((part, i) => (page.querySelector(part).style.minHeight = heights[i] ? `${heights[i]}px` : ""));
+    spec.known();
+    const live = page.querySelector(spec.live[0]);
+    live.classList.replace("tab-part", "tab-live");
+    ph.style.paddingTop = `calc(${heights[0] || live.offsetHeight}px + var(--space-4))`;
+    for (const [left, top, width, tall] of boxes || []) {
+      ph.appendChild(tabSkeletonPiece({ position: "absolute", left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${tall}px` }));
+    }
+    return !!boxes?.length;
   }
 
   //: A section inside a page (a Library sub-tab, Tasks, the Settings window) has a bar and rows; no name, its page is up.
@@ -144,7 +183,9 @@
       ph.setAttribute("aria-hidden", String(!spec.name));
       Object.assign(ph.style, { display: "grid", gridTemplateRows: spec.rows, gap: "var(--space-4)" });
       if (spec.dock !== false) ph.appendChild(tabSkeletonDock());
-      spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
+      //: Named, so the page's class changes restyle these and not the whole pane (07-whiteboard-misc.css, `.tab-part`).
+      for (const part of page.children) part.classList.add("tab-part");
+      if (!spec.live || !drawBoxes(ph, page, spec)) spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
       if (spec.name) {
         //: The loading family's line (`loadingLine`, DESIGN.md "Loading, one family"), on a pill so the words
         //: read over the outline, and there with it: 400 ms later it was one more arrival (2026-12-22).
@@ -158,13 +199,12 @@
       //: The wait before it was the hold (`PAGE_HOLD_MS`), so it is there at once: `.skeleton`'s own delay left 267 blank ms.
       //: Started a little way in, so its first frame is already seen and not empty ground.
       for (const piece of ph.querySelectorAll(".skeleton")) piece.style.setProperty("animation-delay", "-80ms", "important");
-      //: Named, so the page's class changes restyle these and not the whole pane (07-whiteboard-misc.css, `.tab-part`).
-      for (const part of page.children) part.classList.add("tab-part");
       page.prepend(ph);
       page.classList.add("tab-loading");
       page.setAttribute("aria-busy", "true");
       return;
     }
+    pageArrives.after(() => rememberBoxes(page));
     if (!ph) return;
     page.removeAttribute("aria-busy");
     page.classList.replace("tab-loading", "tab-revealing");
@@ -172,6 +212,8 @@
     setTimeout(() => {
       ph.remove();
       page.classList.remove("tab-revealing");
+      page.querySelector(":scope > .tab-live")?.classList.remove("tab-live");
+      for (const part of TAB_SKELETONS[page.id.replace(/^tab-/, "")]?.live || []) page.querySelector(part).style.minHeight = "";
     }, 260);
   }
 
