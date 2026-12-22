@@ -33,6 +33,8 @@ class Contact(Base, WorkspaceMixin, PermanentIds):
     description: Mapped[str] = mapped_column(SealedText(), default="")
     details: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     fields: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    #: "YYYY-MM-DD", or "--MM-DD" with no year (`core/birthday.py`); "" for none.
+    birthday: Mapped[str] = mapped_column(SealedText(), default="")
     is_private: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
@@ -63,7 +65,7 @@ class ContactNote(Base):
 
 
 # Sealed like a private note's words: a contact while it or its space is private, an interaction as its contact.
-_SEALED_COLUMNS.update({Contact: ("name", "description", "details", "fields"), ContactInteraction: ("text",)})
+_SEALED_COLUMNS.update({Contact: ("name", "description", "details", "fields", "birthday"), ContactInteraction: ("text",)})
 _SPACE_SEALED.append(Contact)
 _OWN_PRIVATE[Contact] = "is_private"
 _SEALED_BY_OWNER[ContactInteraction] = (Contact, "contact_id")

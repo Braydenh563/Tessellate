@@ -5,20 +5,22 @@ tab and the contact sheet (`contacts.js`) read and write these rows; the entity 
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import paging
+from tessellate.api.downloads import attachment_headers
 from tessellate.api.schemas import WikiRenameIn
+from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
 from tessellate.entry import people
 from tessellate.entry.people_names import NAME_MAX
-from tessellate.repo import contacts, other_names
+from tessellate.repo import address_book, contacts, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
 CONTACTS_PAGE_SIZE = 500
@@ -42,6 +44,7 @@ class ContactCreate(BaseModel):
     description: str = Field(default="", max_length=20_000)
     details: list[DetailIn] = Field(default_factory=list, max_length=contacts.MAX_DETAILS)
     fields: list[FieldIn] = Field(default_factory=list, max_length=contacts.MAX_FIELDS)
+    birthday: str = Field(default="", max_length=40)
     entity_id: int | None = None
     is_private: bool = False
     #: Set with the contact, as its Undo puts them back; one already somebody's is kept for both.
@@ -53,6 +56,7 @@ class ContactUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=20_000)
     details: list[DetailIn] | None = Field(default=None, max_length=contacts.MAX_DETAILS)
     fields: list[FieldIn] | None = Field(default=None, max_length=contacts.MAX_FIELDS)
+    birthday: str | None = Field(default=None, max_length=40)
     entity_id: int | None = None
 
 
@@ -105,6 +109,7 @@ def create_contact(body: ContactCreate, session: Session = Depends(get_session))
         description=body.description,
         details=[d.model_dump() for d in body.details],
         fields=[f.model_dump() for f in body.fields],
+        birthday=body.birthday,
         entity_id=body.entity_id,
         is_private=body.is_private,
     )
@@ -121,6 +126,64 @@ def list_people(limit: int = Query(2000, ge=1, le=10000), session: Session = Dep
     return people.listing(session, limit)
 
 
+@router.get("/birthdays")
+def list_birthdays(start: date, end: date, session: Session = Depends(get_session)) -> dict:
+    """The birthdays falling in a range of at most two years, for the calendar, the Dashboard and Reminders."""
+    if end < start or (end - start).days > 800:
+        raise HTTPException(status_code=422, detail="Pick a range of at most two years.")
+    return {"birthdays": address_book.birthdays(session, start, end)}
+
+
+@router.get("/export.vcf")
+def export_vcf(session: Session = Depends(get_session)) -> Response:
+    """Every contact in this space as one vCard file; private ones are left out."""
+    body = vcard.write(address_book.cards(session))
+    return Response(body, media_type="text/vcard; charset=utf-8", headers=attachment_headers("tessellate-contacts.vcf"))
+
+
+def _cards(file: UploadFile) -> tuple[list[dict], int]:
+    raw = file.file.read(vcard.MAX_BYTES + 1)
+    if len(raw) > vcard.MAX_BYTES:
+        raise HTTPException(status_code=413, detail="That contacts file is over 5 MB. Export it without photos and try again.")
+    text = textdecode.decode(raw)[0]
+    if "BEGIN:VCARD" not in text.upper():
+        raise HTTPException(status_code=422, detail="That is not a contacts (.vcf) file.")
+    return vcard.read(text)
+
+
+#: Plain `def`s, run in the threadpool, as the calendar import is.
+@router.post("/vcf/preview")
+def preview_vcf(file: UploadFile = File(...), session: Session = Depends(get_session)) -> dict:
+    """What a file would do, with nothing written: who is new, and who is already here."""
+    found, skipped = _cards(file)
+    rows = address_book.preview(session, found)
+    return {"rows": [{**row, "card": {k: row["card"][k] for k in ("name", "details", "birthday")}, "adds": sorted(row["adds"])} for row in rows], "skipped": skipped}
+
+
+@router.post("/vcf/import")
+def import_vcf(file: UploadFile = File(...), skip: str = Form(default="", max_length=20_000), session: Session = Depends(get_session)) -> dict:
+    """Add the new people and fill what a known one lacks; `skip` is the preview's row numbers left out.
+    Answers what Undo needs: the ids made, and what each changed contact held."""
+    found, skipped = _cards(file)
+    left_out = {int(n) for n in skip.split(",") if n.strip().isdigit()}
+    made: list[int] = []
+    changed: list[dict] = []
+    for number, row in enumerate(address_book.preview(session, found)):
+        if number in left_out or row["status"] in ("same", "repeat"):
+            continue
+        card = row["card"]
+        if row["status"] == "new":
+            contact = contacts.create(session, **card)
+            people.adopt(session, contact)
+            made.append(contact.id)
+        else:
+            held = address_book.before(session, row["contact_id"], row["adds"])
+            contacts.update(session, contacts.get(session, row["contact_id"]), row["adds"])
+            changed.append({"id": row["contact_id"], "before": held, "after": row["adds"]})
+    session.commit()
+    return {"added": made, "changed": changed, "skipped": skipped}
+
+
 @router.get("/{contact_id}")
 def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dict:
     """The whole record: details, fields, the log with each line's notes, the notes naming it, its events."""
@@ -130,7 +193,7 @@ def get_contact(contact_id: int, session: Session = Depends(get_session)) -> dic
 @router.patch("/{contact_id}")
 def update_contact(contact_id: int, body: ContactUpdate, session: Session = Depends(get_session)) -> dict:
     changes = body.model_dump(exclude_unset=True)
-    for key in ("details", "fields"):
+    for key in ("details", "fields", "birthday"):
         if changes.get(key) is None:
             changes.pop(key, None)
     contact = contacts.get(session, contact_id)
