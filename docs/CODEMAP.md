@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16550, test files 5027, tests 33168, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10481, frontend ids 3118, CSS sections 553, backend routes 896, backend modules 16549, test files 5028, tests 33170, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10481)
 
@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1427 |
+| `ensureModule` | frontend/js/app.js:1426 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1616 |
-| `lazyAssetStamp` | frontend/js/app.js:1384 |
-| `lazyScript` | frontend/js/app.js:1402 |
+| `installStandIns` | frontend/js/app.js:1615 |
+| `lazyAssetStamp` | frontend/js/app.js:1383 |
+| `lazyScript` | frontend/js/app.js:1401 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1459 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1458 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1365 |
+| `whenScriptsLoaded` | frontend/js/app.js:1364 |
 
 ### frontend/js/prefs.js (9)
 
@@ -115,15 +115,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:435 |
 | `emblemHead` | frontend/js/lazy-entries.js:443 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:472 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:630 |
-| `lazyFiles` | frontend/js/lazy-entries.js:649 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:632 |
+| `lazyFiles` | frontend/js/lazy-entries.js:651 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:505 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:466 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:493 |
 | `onDomReady` | frontend/js/lazy-entries.js:517 |
 | `plainHead` | frontend/js/lazy-entries.js:449 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:457 |
-| `screensaverArm` | frontend/js/lazy-entries.js:611 |
+| `screensaverArm` | frontend/js/lazy-entries.js:613 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:532 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:559 |
 
@@ -17400,7 +17400,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7183 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1290 |
 | the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3129 |
-| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:203 |
+| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:204 |
 | the live action line | frontend/css/02-chat-graph.css:4240 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:14114 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:860 |
@@ -17556,7 +17556,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 65 |
 | frontend/css/recovery-lazy.css | 112 |
-| frontend/css/reminders-lazy.css | 382 |
+| frontend/css/reminders-lazy.css | 383 |
 | frontend/css/reply-items-lazy.css | 141 |
 | frontend/css/reply-kit-lazy.css | 1114 |
 | frontend/css/reveal-lazy.css | 19 |
@@ -17611,7 +17611,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_runs` | src/tessellate/api/routes_activity_runs.py:51 |
 |  | GET | `list_servers` | src/tessellate/api/routes_mcp_servers.py:36 |
 |  | GET | `list_tags` | src/tessellate/api/routes_tags.py:41 |
-|  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:75 |
+|  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:69 |
 |  | GET | `list_types` | src/tessellate/api/routes_relations.py:43 |
 |  | GET | `overview` | src/tessellate/api/routes_adapt.py:61 |
 |  | GET | `read` | src/tessellate/api/routes_kept_words.py:65 |
@@ -18393,7 +18393,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}` | DELETE | `delete_entry` | src/tessellate/api/routes_entries.py:781 |
 | `/{entry_id}` | GET | `get_entry` | src/tessellate/api/routes_entries.py:584 |
 | `/{entry_id}` | PUT | `update_entry` | src/tessellate/api/routes_entries.py:744 |
-| `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:171 |
+| `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:165 |
 | `/{entry_id}/archive` | POST | `archive_entry` | src/tessellate/api/routes_entries.py:809 |
 | `/{entry_id}/backlinks` | GET | `entry_backlinks` | src/tessellate/api/routes_mentions.py:169 |
 | `/{entry_id}/bookmarks` | GET | `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:679 |
@@ -18402,7 +18402,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/claims` | GET | `claims_as_of` | src/tessellate/api/routes_entries_history.py:84 |
 | `/{entry_id}/connections` | GET | `entry_connections` | src/tessellate/api/routes_entries_links.py:42 |
 | `/{entry_id}/context` | POST | `add_context` | src/tessellate/api/routes_entries.py:345 |
-| `/{entry_id}/delete` | POST | `delete` | src/tessellate/api/routes_note_tasks.py:202 |
+| `/{entry_id}/delete` | POST | `delete` | src/tessellate/api/routes_note_tasks.py:196 |
 | `/{entry_id}/export.md` | GET | `export_entry` | src/tessellate/api/routes_entries.py:674 |
 | `/{entry_id}/filing` | GET | `filing_status` | src/tessellate/api/routes_entries.py:285 |
 | `/{entry_id}/filing` | POST | `decide_filing` | src/tessellate/api/routes_entries.py:275 |
@@ -18417,23 +18417,23 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/links/{link_id}/generate-reason` | POST | `generate_link_reason_endpoint` | src/tessellate/api/routes_entries_links.py:160 |
 | `/{entry_id}/links/{link_id}/reason` | PUT | `update_link_reason` | src/tessellate/api/routes_entries_links.py:141 |
 | `/{entry_id}/mentions/link` | POST | `link_mention` | src/tessellate/api/routes_mentions.py:200 |
-| `/{entry_id}/move` | POST | `move` | src/tessellate/api/routes_note_tasks.py:196 |
-| `/{entry_id}/notes` | POST | `notes` | src/tessellate/api/routes_note_tasks.py:190 |
-| `/{entry_id}/priority` | POST | `priority` | src/tessellate/api/routes_note_tasks.py:184 |
+| `/{entry_id}/move` | POST | `move` | src/tessellate/api/routes_note_tasks.py:190 |
+| `/{entry_id}/notes` | POST | `notes` | src/tessellate/api/routes_note_tasks.py:184 |
+| `/{entry_id}/priority` | POST | `priority` | src/tessellate/api/routes_note_tasks.py:178 |
 | `/{entry_id}/privacy` | POST | `set_entry_privacy` | src/tessellate/api/routes_entries.py:938 |
 | `/{entry_id}/purge` | DELETE | `purge_entry` | src/tessellate/api/routes_entries.py:828 |
 | `/{entry_id}/reevaluate` | POST | `reevaluate_entry` | src/tessellate/api/routes_entries_reevaluate.py:48 |
 | `/{entry_id}/references` | GET | `entry_references` | src/tessellate/api/routes_entries_history.py:48 |
 | `/{entry_id}/related` | GET | `related_entries` | src/tessellate/api/routes_entries_relations.py:631 |
 | `/{entry_id}/remove-title` | POST | `remove_entry_title` | src/tessellate/api/routes_entries.py:1016 |
-| `/{entry_id}/rename` | POST | `rename` | src/tessellate/api/routes_note_tasks.py:178 |
+| `/{entry_id}/rename` | POST | `rename` | src/tessellate/api/routes_note_tasks.py:172 |
 | `/{entry_id}/restore` | POST | `restore_entry` | src/tessellate/api/routes_entries.py:802 |
 | `/{entry_id}/restore/{event_id}` | POST | `restore_event` | src/tessellate/api/routes_entries_history.py:213 |
-| `/{entry_id}/someday` | POST | `someday` | src/tessellate/api/routes_note_tasks.py:165 |
+| `/{entry_id}/someday` | POST | `someday` | src/tessellate/api/routes_note_tasks.py:159 |
 | `/{entry_id}/suggested-tags` | POST | `answer_suggested_tags` | src/tessellate/api/routes_entries.py:335 |
 | `/{entry_id}/then-and-now` | GET | `then_and_now` | src/tessellate/api/routes_entries_history.py:64 |
 | `/{entry_id}/then-and-now` | POST | `then_and_now_of_text` | src/tessellate/api/routes_entries_history.py:117 |
-| `/{entry_id}/tick` | POST | `tick` | src/tessellate/api/routes_note_tasks.py:152 |
+| `/{entry_id}/tick` | POST | `tick` | src/tessellate/api/routes_note_tasks.py:146 |
 | `/{entry_id}/unarchive` | POST | `unarchive_entry` | src/tessellate/api/routes_entries.py:820 |
 | `/{entry_id}/wiki-rename` | POST | `wiki_rename` | src/tessellate/api/routes_entries.py:767 |
 | `/{fact_id}` | DELETE | `delete_fact` | src/tessellate/api/routes_learned.py:466 |
@@ -18485,7 +18485,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16550)
+## Backend modules (16549)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33090,33 +33090,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `run_facts` | src/tessellate/api/routes_night.py:93 |
 | `run_now` | src/tessellate/api/routes_night.py:51 |
 
-### src/tessellate/api/routes_note_tasks.py (23)
+### src/tessellate/api/routes_note_tasks.py (22)
 
 | Name | File:line |
 |---|---|
-| `AddIn` | src/tessellate/api/routes_note_tasks.py:146 |
-| `MoveIn` | src/tessellate/api/routes_note_tasks.py:140 |
-| `NotesIn` | src/tessellate/api/routes_note_tasks.py:136 |
-| `PriorityIn` | src/tessellate/api/routes_note_tasks.py:132 |
-| `RenameIn` | src/tessellate/api/routes_note_tasks.py:128 |
-| `SomedayIn` | src/tessellate/api/routes_note_tasks.py:124 |
-| `TickIn` | src/tessellate/api/routes_note_tasks.py:120 |
-| `_Line` | src/tessellate/api/routes_note_tasks.py:115 |
-| `_due_by_words` | src/tessellate/api/routes_note_tasks.py:57 |
-| `_one` | src/tessellate/api/routes_note_tasks.py:65 |
-| `_project` | src/tessellate/api/routes_note_tasks.py:38 |
-| `_rewrite` | src/tessellate/api/routes_note_tasks.py:92 |
-| `_title` | src/tessellate/api/routes_note_tasks.py:32 |
-| `add` | src/tessellate/api/routes_note_tasks.py:172 |
-| `delete` | src/tessellate/api/routes_note_tasks.py:203 |
-| `list_tasks` | src/tessellate/api/routes_note_tasks.py:76 |
-| `move` | src/tessellate/api/routes_note_tasks.py:197 |
-| `notes` | src/tessellate/api/routes_note_tasks.py:191 |
-| `priority` | src/tessellate/api/routes_note_tasks.py:185 |
-| `rename` | src/tessellate/api/routes_note_tasks.py:179 |
-| `someday` | src/tessellate/api/routes_note_tasks.py:166 |
-| `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:209 |
-| `tick` | src/tessellate/api/routes_note_tasks.py:153 |
+| `AddIn` | src/tessellate/api/routes_note_tasks.py:140 |
+| `MoveIn` | src/tessellate/api/routes_note_tasks.py:134 |
+| `NotesIn` | src/tessellate/api/routes_note_tasks.py:130 |
+| `PriorityIn` | src/tessellate/api/routes_note_tasks.py:126 |
+| `RenameIn` | src/tessellate/api/routes_note_tasks.py:122 |
+| `SomedayIn` | src/tessellate/api/routes_note_tasks.py:118 |
+| `TickIn` | src/tessellate/api/routes_note_tasks.py:114 |
+| `_Line` | src/tessellate/api/routes_note_tasks.py:109 |
+| `_due_by_words` | src/tessellate/api/routes_note_tasks.py:51 |
+| `_one` | src/tessellate/api/routes_note_tasks.py:59 |
+| `_project` | src/tessellate/api/routes_note_tasks.py:32 |
+| `_rewrite` | src/tessellate/api/routes_note_tasks.py:86 |
+| `add` | src/tessellate/api/routes_note_tasks.py:166 |
+| `delete` | src/tessellate/api/routes_note_tasks.py:197 |
+| `list_tasks` | src/tessellate/api/routes_note_tasks.py:70 |
+| `move` | src/tessellate/api/routes_note_tasks.py:191 |
+| `notes` | src/tessellate/api/routes_note_tasks.py:185 |
+| `priority` | src/tessellate/api/routes_note_tasks.py:179 |
+| `rename` | src/tessellate/api/routes_note_tasks.py:173 |
+| `someday` | src/tessellate/api/routes_note_tasks.py:160 |
+| `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:203 |
+| `tick` | src/tessellate/api/routes_note_tasks.py:147 |
 
 ### src/tessellate/api/routes_origin_handoff.py (6)
 
@@ -40844,7 +40843,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33168)
+## Tests (33170)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45236,6 +45235,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_task_lines.py | 27 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
+| tests/test_tasks_promises_2903.py | 2 |
 | tests/test_tasks_tools_l1007.py | 8 |
 | tests/test_tasks_view.py | 10 |
 | tests/test_taxonomy_context.py | 4 |

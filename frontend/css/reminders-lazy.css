@@ -99,7 +99,8 @@
 }
 /* One entry at a time: open, the fold's own Reminder field holds the words
    (quickadd.js carries them over), so the sentence box and its Add step out. */
-#reminder-compose:has(> #reminder-more[open]) :is(#reminder-magic-row, #reminder-magic-status) {
+#reminder-compose:has(> #reminder-more[open]) #reminder-magic-row,
+#reminder-compose:has(> #reminder-more[open]) #reminder-magic-status {
   display: none;
 }
 
