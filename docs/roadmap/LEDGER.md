@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 39 | 1 | 5 | 60 | 40 |
-| all | 0 | 74 | 7 | 8 | 232 | 81 |
+| general | 0 | 41 | 1 | 5 | 60 | 42 |
+| all | 0 | 76 | 7 | 8 | 232 | 83 |
 
 ## Dispatch
 
@@ -527,3 +527,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3050** `general` open, S: With only a reminder on a subject (no note), "tell me about the boiler" and "what do I know about the boiler" say nothing was found; name the reminder and its day. From worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_reminder_rank.py:1
 - [ ] **L-general-3051** `general` open, S: The week digest's opening line does not name the note each clause came from (tests/test_composer_audit_1212_summarise.py pins the exact sentence). From audit 1222 a2, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_happened.py:120
 - [ ] **L-general-3052** `general` open, S: A day named in a note edited after it was made ("Decided with Priya on 9 December", made 21 November) is read as last year's: read it from the day the note was last edited. From audit 1222 a1, worker w-composer-dates-1222. Evidence: src/tessellate/ai/composer_slots.py:709
+- [ ] **L-general-3060** `general` open, S: "Remind me a month before" after a dated answer does not read the date the answer named. From w-composer-follow-1222 (audit c1, Follow-ons). Evidence: "when is mum's birthday" then "remind me a month before": "When's good for a reminder about a month?"; the frame holds dates [2027-01-03]; seed tests/_seed_follow_1222.py
+- [ ] **L-general-3061** `general` open, S: A list item asked about by its name is answered with the other items of its list. From w-composer-follow-1222 (audit b1, second one). Evidence: "what is on my reading list" then "the second one" is read as "The Second Sleep" (right) and answered "Piranesi ... Also: Middlemarch"; "tell me about The Second Sleep" alone does the same
