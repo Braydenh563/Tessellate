@@ -643,13 +643,13 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Everything lives in a data folder you control: the notebook "
-            "database, uploads, and daily local backups. Settings, Import & export shows "
-            "exactly where it is on disk, and lets you export as JSON, CSV or "
-            "Markdown, export the whole notebook as a folder (Export notebook "
-            "folder: each note as markdown with its attachments and a .json file of "
-            "every field, plus documents and boards, which From a Tessellate folder "
-            "reads back), save a full backup (sealed with a password if you like) and "
-            "restore one from a file, and manage or restore backups."
+            "database, uploads, and daily local backups. "
+            "In Settings, Import & export, Export your data saves your notes as Markdown, JSON or CSV, "
+            "and Export full backup saves everything in one file (sealed with a password if you like). "
+            "Under Backups, Back up now makes a copy at once, Restore puts one back, and Restore from a file reads a full backup. "
+            "Export notebook folder saves each note as markdown with its attachments and a .json file of "
+            "every field, plus documents and boards, and From a Tessellate folder reads it back. "
+            "Settings, About, Health names the folder and says how big it is."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

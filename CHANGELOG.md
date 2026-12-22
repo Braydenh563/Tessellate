@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Guide: how to back up or export the notebook is answered in one short line, not a 70-word one.
 - Settings on a phone: Expand all and Pop out no longer float over the page as it scrolls, and Account's title and button share a line.
 - Guide: the answer about review cards opens Notes, where the cards come from, not Settings, Tools it can use.
 - Settings on a phone: a hint beside a long button runs the row's full width, and a '?' no longer opens up the lines of a name that wraps.
