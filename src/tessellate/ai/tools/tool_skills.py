@@ -1,12 +1,10 @@
 """Past chats and the parts of the skill tools that do not need the registry.
 
-Moved whole from `__init__.py` (audit AR3, gods-2): the code is unchanged, and
 `__init__` re-exports every name here that anything reads. Imports run one way,
-down the layer list in `__init__.py`'s docstring, never back to `__init__`.
+down the layer list in its docstring, never back to it.
 """
 
 from __future__ import annotations
-
 
 from tessellate.ai.tools._common import ToolError, _clip, _limit_arg, mark_outside
 from sqlalchemy.orm import Session
