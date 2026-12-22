@@ -51,7 +51,7 @@ def test_a_reminder_row_in_the_bell_can_be_completed():
     assert "reminderId: reminder.early ? null : reminder.id," in status
     body = bell.split("function reminderDoneButton(item) {", 1)[1].split("\n}\n", 1)[0]
     assert "/reminders/${item.reminderId}/complete?tz_offset_minutes=" in body
-    assert "row.reminderDone = true" in body
+    assert "Object.assign(row, { reminderDone: true, waiting: item.detail, detail })" in body
     assert 'item.kind === "reminder" && item.reminderId && !item.reminderDone' in bell
     # Review on #222: Done names the occurrence it was raised for, so a repeat ticked elsewhere
     # since is refused (409) rather than rolled twice, and the row says where it is now.

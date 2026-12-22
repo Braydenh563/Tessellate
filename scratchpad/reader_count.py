@@ -36,6 +36,7 @@ VERDICT = {
     "src/tessellate/entry/people_names.py": 'not a reader: `_ENDS_THING` is a mask that tells where a name ends ("ring Gen tomorrow"); no word becomes a value',
     "src/tessellate/ai/act_synonyms.py": 'not a reader: `_AT_A_TIME` and `_WITH_SOMEONE` are masks that tell an event ("schedule lunch with Priya on Thursday") from a filing word; no word becomes a value, recognise reads the day and the time',
     "src/tessellate/ai/composer_carry.py": 'not a reader: `_MONEY`, `_ANY_DATE` and `_CALENDAR` are masks that tell a line naming a date or an amount and keep "her tomorrow" a person; no word becomes a value, recognise reads the window',
+    "src/tessellate/ai/composer_concise.py": 'not a reader: `_AFTER_DECISION` is a mask that tells which words may follow "make a decision" before it is shortened to "decide"; no word becomes a value',
     "src/tessellate/ai/composer_tidy.py": 'not a reader: `_CALENDAR` and `_DAY_MONTH` are a mask that finds a day or month name to write with its capital; no word becomes a value',
     "src/tessellate/ai/guide_lead.py": 'not a reader: its "what is on Friday" pattern is a mask that hands a question about the notebook to the notes; no word becomes a value, recognise reads the window',
     "src/tessellate/ai/set_acts.py": 'not a reader: `_WINDOW_LEAD` and `_REMINDER_SET` are masks that cut the window off "cancel all reminders for tomorrow"; the cut words are read by recognise',
@@ -193,7 +194,8 @@ def _strip_js(src: str) -> str:
     return "\n".join(out)
 
 
-JS_REGEX = re.compile(r"(?<![\w)\]\"'`/<])/((?:\\.|\[(?:\\.|[^\]\n\\])*\]|[^/\n\\\[])+)/[dgimsuyv]*")
+#: A slash after a value and a space is a division (`w / 2 + 1 / k`), not a pattern; after `return ` it is one.
+JS_REGEX = re.compile(r"(?:(?<=return )|(?<![\w)\]] ))(?<![\w)\]\"'`/<])/((?:\\.|\[(?:\\.|[^\]\n\\])*\]|[^/\n\\\[])+)/[dgimsuyv]*")
 JS_NEW = re.compile(r"new RegExp\(\s*([\"'`])((?:\\.|(?!\1)[^\\\n])*)\1")
 JS_STRING = re.compile(r"\"([^\"\n]*)\"|'([^'\n]*)'|`([^`\n]*)`")
 JS_INCLUDES = re.compile(r"""\.(?:includes|indexOf)\(\s*["']([a-z ]+)["']""", re.I)

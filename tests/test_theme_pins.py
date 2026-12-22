@@ -51,6 +51,8 @@ def _first(css: str, selector: str) -> dict[str, str]:
 
 
 QUIET_LIGHT = {
+    #: The lock and start screens' one brand hue; the page itself stays warm grey.
+    '--opening-hue': '#4f6df5',
     '--page': '#f4f3f1',
     '--blob-a': 'transparent',
     '--blob-b': 'transparent',
