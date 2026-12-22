@@ -13,23 +13,17 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from tessellate.ai import recognise_windows
 from tessellate.core.lazyre import lazy_compile
 from tessellate.search import query as query_understanding
 
-_DAY_OR_MONTH = lazy_compile(
-    r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?"
-    r"|nov(?:ember)?|dec(?:ember)?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b",
-    re.I,
-)
-#: A stretch or a distance from today: said of the writing, never of what a note says.
-_STRETCH = lazy_compile(r"\b(?:last|this|next|past|previous|ago|since|before|after|until|till|between|from|to|through|recent(?:ly)?)\b", re.I)
 _WRITING = lazy_compile(r"\b(?:wrote|written|write|saved?|added|made|created|captured|noted?|did|have)\b", re.I)
 
 
 def names_a_date(q: str, asked) -> bool:  # noqa: ANN001
     """Whether the window came from a day or month a note could just as well say."""
     phrase = asked.when_phrase
-    if not phrase or not _DAY_OR_MONTH.search(phrase) or _STRETCH.search(phrase):
+    if not phrase or not recognise_windows.names_a_calendar_day(phrase):
         return False
     return not _WRITING.search(q)
 
