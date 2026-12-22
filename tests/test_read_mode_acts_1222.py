@@ -1,6 +1,8 @@
-"""Read mode is a place to act (the owner, 2026-12-22: "I want to be able to tick checkboxes and do similar actions in
+"""Source text: the drive is a browser's (named below); here node runs what stands alone, and the wiring is read.
+
+Read mode is a place to act (the owner, 2026-12-22: "I want to be able to tick checkboxes and do similar actions in
 the documents read mode"). A box ticks its own line, found by position; the whole drive is
-`scratchpad/ui-sweeps/readmode.js`.
+`tests-e2e/specs/read-mode.spec.js`.
 """
 
 from __future__ import annotations
@@ -95,7 +97,7 @@ def test_every_item_carries_its_line_at_every_depth():
     assert "function renderMarkdown(container, text, depth = 0, base = 0) {" in nav
     assert "li.dataset.srcLine = blockLine;" in nav
     assert "mdCalloutElement(quoted, depth, blockLine)" in nav and "depth + 1, line + 1);" in md
-    assert "renderMarkdown.quote(host, body, depth + 1, blockLine)" in nav
+    assert "renderMarkdown(host, body.join(\"\\n\"), depth + 1, blockLine)" in nav
     assert "renderMarkdown(spare, text, 0, lineBase)" in _js("documents-preview.js")
 
 
@@ -107,4 +109,59 @@ def test_a_wrapped_item_hangs_under_its_words():
     assert (
         "margin-inline-start: -1.6em;"
         in css.split(".md-task > :is(input, .cm-md-task-hit, ul, ol) {")[1].split("}")[0]
+    )
+
+
+@node
+def test_a_double_clicked_word_is_found_by_its_count_not_its_first_spelling():
+    """The third "word" of a line opens the editor at the third, and a word the source spells otherwise at the line's start."""
+    source = _js("read-acts.js")
+    start = source.index("  function wordAt(")
+    body = source[start : source.index("\n  }\n", start) + 5]
+    line = "word one word two word **three**"
+    calls = [
+        [line, "word", 2],
+        [line, "three", 0],
+        [line, "word", 9],
+        [line, "absent", 0],
+        [line, "", 0],
+    ]
+    got = _node(
+        f"{body}\nconsole.log(JSON.stringify({json.dumps(calls)}.map((c) => wordAt(...c))));"
+    )
+    assert got == [18, 25, 18, 0, 0]
+
+
+def test_a_tick_from_a_note_or_a_save_never_writes_over_newer_words():
+    """Source text: a note's tick is rebased on the note as it is now, and a refused document save tries the ticks before it asks."""
+    tasks, save = _js("read-tasks.js"), _js("documents-save.js")
+    note = tasks[tasks.index("  function note(") :]
+    assert "rebase(" in note and "base_hash" in note and "pushUndo(" in note
+    resolve = save[save.index("function docResolveConflict(") :]
+    assert "docMergeTicks(current)" in resolve[:900]
+    assert "renderMarkdown.tasks.rebase(" in save
+    assert "renderMarkdown.tasks.box(pane)" in _js("wiring.js").split("function setNoteSource(")[1]
+
+
+def test_a_document_put_away_is_read_only_and_says_so():
+    """Source text: archived or binned draws no live box, freezes the editor, and the line above it has the way back."""
+    acts = _js("read-acts.js")
+    assert "currentDoc?.archived_at && !currentDoc?.binned" in _js("documents-preview.js")
+    assert (
+        "is archived, so it is read-only." in acts and "is in the bin, so it is read-only." in acts
+    )
+    assert "EditorState.readOnly.of(true)" in acts
+    assert "acts.recheck()" in _js("documents-save.js")
+    assert "An earlier version, read-only." in _js("documents-history.js")
+    assert "Read-only until restored." in _js("library-cards.js")
+
+
+def test_the_kept_reading_place_holds_no_words():
+    """Source text: beside the editor's offsets, a line number; the words are looked up on the page when it is offered."""
+    acts = _js("read-acts.js")
+    kept = acts[acts.index("  function remember()") : acts.index("  function hush(")]
+    assert "kept.read = renderDocCrumbs.read.line();" in kept and "textContent" not in kept
+    surface = _js("documents-surface.js")
+    assert "{ head, top, read, hushed, at: Date.now() }" in surface, (
+        "a keystroke in the editor drops Read's place"
     )

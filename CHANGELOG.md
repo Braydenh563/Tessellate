@@ -3,6 +3,14 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Documents, Read: a checkbox ticks its own line, by mouse, touch or Space, in lists, quotes, callouts and table cells; it is saved, and Ctrl+Z or Undo takes it back. A note's Read view and a note opened in the Timeline tick the same way.
+- Documents: two windows on one document: a tick made in one lands on the words typed in the other instead of asking which to keep.
+- Documents, Read: headings fold, a double-click edits exactly there, a JavaScript, TypeScript, SQL or Python block has Run, and a date like 2026-12-30 opens its day or sets a reminder.
+- Documents: a long checklist item's second line starts under its words, not under its box, and the box stands level with the words.
+- Documents: Back to top comes after half a screen; in Read a list of under two screens could never reach the old mark. It works in full screen too.
+- Documents: opening one read past its first screen offers "Continue at" its heading; in Edit it says you are back where you were, with Go to top.
+- Documents, Read: another document opens at its own top, not as far down as the last one was scrolled.
+- Documents: an archived document, or one binned in another window, is read-only and says so above the page, with Unarchive or Restore; words typed there were refused. An earlier version and a binned note say they are read-only.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

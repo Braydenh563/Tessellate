@@ -64,7 +64,8 @@
   /* The list's whole hanging indent, so a wrapped line sits under the words. */
   width: 1.6em;
   line-height: 1;
-  vertical-align: -0.15em;
+  /* The box's middle on the capitals' middle (measured: it stood 3px under it). */
+  vertical-align: 0.05em;
   /* An inline-block is a block container, so it inherits the list line's
      hanging `text-indent` (minus one indent) and drew the box a whole indent
      left of its own span, out of the strip's reach. */
@@ -91,4 +92,145 @@
   border: solid var(--on-accent);
   border-width: 0 2px 2px 0;
   transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* **Read's own acts** (read-acts.js). A heading's fold stands in the page's left margin, so no word moves for it; it is
+   quiet until the heading is pointed at, and stays while the section is shut. A device that cannot hover keeps it in view. */
+#doc-panes:not(.reading) .read-fold {
+  display: none;
+}
+
+#doc-preview .read-fold {
+  float: inline-start;
+  width: var(--target-min);
+  min-width: 0;
+  height: var(--control-h-hit);
+  min-height: 0;
+  margin-inline-start: calc(-1 * var(--target-min));
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+
+#doc-preview :is(:hover, :focus-within, .read-shut) > .read-fold {
+  opacity: 1;
+}
+
+.read-fold > i {
+  transition: transform var(--ui-fast) var(--ease-out);
+}
+
+.read-fold[aria-expanded="false"] > i {
+  transform: rotate(-90deg);
+}
+
+/* Shut only on the page being read: Split pairs its panes by line, and a print is the whole document. */
+body:not(.printing-doc) #doc-panes.reading > #doc-preview > .read-away {
+  display: none;
+}
+
+/* No hover, and no margin to stand in: the fold is always in view at the line's end. */
+@media (hover: none) {
+  #doc-preview .read-fold {
+    float: inline-end;
+    margin-inline-start: 0;
+    opacity: 1;
+  }
+}
+
+#doc-preview .read-date {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+#doc-preview .read-date:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+}
+
+.read-run {
+  max-height: min(16rem, 50vh);
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--divider);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+}
+
+.read-run-row {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.read-run-row.is-error {
+  color: var(--error);
+}
+
+.read-run-row.is-info {
+  color: var(--muted);
+}
+
+.read-run-frame {
+  display: none;
+}
+
+/* Where you were: one line at the pane's foot, over the page, taking no room from it, and clear of the back-to-top arrow. */
+#doc-panes:has(> .read-place) {
+  position: relative;
+}
+
+.read-place {
+  position: absolute;
+  bottom: var(--space-4);
+  inset-inline: 0 calc(var(--target-min) + 2 * var(--space-6));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100% - var(--target-min) - 2 * var(--space-6));
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+}
+
+/* Read's line is not Edit's: a change of view while it stands puts it away. */
+#doc-panes:not(.reading) > .read-place.in-read,
+#doc-panes.reading > .read-place:not(.in-read) {
+  display: none;
+}
+
+.read-place > button {
+  flex: none;
+}
+
+.read-place > button:not(.icon-only) {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.read-place > .muted {
+  min-width: 0;
+}
+
+.read-place > .muted + button:not(.icon-only) {
+  flex: none;
 }

@@ -327,8 +327,15 @@
     docMathRender.sectionsIn(preview);
     docEmbedFill.editButtons(preview);
     docEmbedFill.tagChips(preview);
-    docWireReadTasks(preview, text);
+    docWireReadActs(preview, text);
     back();
+  }
+  function docWireReadActs(preview, text) {
+    //: An archived document is read, not ticked (read-acts.js says so above it).
+    if (!currentDoc?.archived_at && !currentDoc?.binned) docWireReadTasks(preview, text);
+    const acts = renderMarkdown.acts;
+    if (acts) acts.wire(preview);
+    else lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.wire(preview));
   }
   //: **Tick a task in the Read view**: one character of the document's source, on the editor's own undo stack and save
   //: (read-tasks.js finds which). The page already shows the tick, so it is not drawn again for it.

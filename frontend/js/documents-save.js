@@ -186,6 +186,7 @@
   //: (4xx) is not retried: the same request would be refused again.
   const docSaveRetry = { timer: null, wait: 0 };
   function docRetrySave(error) {
+    if (error?.status === 409) lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.recheck()); //: archived or binned elsewhere: said above the page
     if (error?.status && error.status < 500) return;
     clearTimeout(docSaveRetry.timer);
     //: The first failure of a run (none said yet) starts again from two seconds.
@@ -276,6 +277,7 @@
     if (!open || docDirty || docSaveQueue.inFlight || docConflictOpen || docConflictPending || docSaveQueue.purged || document.hidden) return;
     const fresh = await apiJson(`/documents/${open.id}`).catch(() => null);
     if (!fresh || currentDoc?.id !== open.id || docDirty || docSaveQueue.inFlight) return;
+    if (Boolean(fresh.archived_at) !== Boolean(currentDoc.archived_at)) lazyScript("/js/read-acts.js").then((ok) => ok && renderMarkdown.acts.recheck());
     if (!fresh.content_hash || fresh.content_hash === currentDoc.content_hash) return;
     docTakeTheirs(fresh);
     if (quiet !== true) toast(voiceLine("done", "Updated from another window")); // the events pass an event
