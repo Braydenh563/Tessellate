@@ -23,6 +23,7 @@ from tessellate.ai import librarian, presets, skill_composer, skills, writing_gu
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
 from tessellate.api.settings_apply import (  # the write path lives there
     _apply_preference,
+    _heard,
     _validated_preference,
     _wake_autonomous,
     register_validator,
@@ -861,7 +862,8 @@ def _prefs_notebook(config) -> dict:
         "personas_off": config.get_preference("personas_off", False),
         "personal_wording": config.get_preference("personal_wording", True),
         "link_offer_ignored": config.get_preference("link_offer_ignored", []),
-        "word_tune": config.get_preference("word_tune", {}),
+        #: null while Adapt to me is off: nothing ranks by it and nothing more is learned.
+        "word_tune": config.get_preference("word_tune", {}) if config.get_preference("adapt_to_me", True) else None,
         "autocorrect": config.get_preference("autocorrect", True),
         "display_name": config.get_preference("display_name", ""),
         #: Echoed so Settings can draw the boxes with what is in them rather
@@ -1147,7 +1149,7 @@ def update_preferences(
     answered = values.pop("answered", None)
     if answered:
         config.set_preference(f"{answered}_choice_made", True)
-    for key, value in values.items():
+    for key, value in _heard(config, values).items():
         _apply_preference(config, session, key, value)
         changed_keys.add(key)
     session.commit()

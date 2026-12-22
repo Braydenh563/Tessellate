@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -19,6 +20,10 @@ router = APIRouter(prefix="/adapt", tags=["adapt"])
 
 class TextBody(BaseModel):
     text: str = Field(max_length=500)
+
+
+class StepBody(BaseModel):
+    step: Literal[-1, 1]
 
 
 class SwitchBody(BaseModel):
@@ -60,6 +65,22 @@ def remove_item(source: str, item: str, session: Session = Depends(get_session))
 def undo_change(token: str, session: Session = Depends(get_session)) -> dict:
     _run(session, lambda: adapt.undo(session, token))
     return {"status": "ok"}
+
+
+@router.post("/{source}")
+def add_item(source: str, body: TextBody, session: Session = Depends(get_session)) -> dict:
+    return {"undo": _run(session, lambda: adapt.add(session, source, body.text))}
+
+
+@router.post("/{source}/{item}/adjust")
+def adjust_item(source: str, item: str, body: StepBody, session: Session = Depends(get_session)) -> dict:
+    return {"undo": _run(session, lambda: adapt.adjust(session, source, item, body.step))}
+
+
+@router.post("/group/{group}/reset")
+def reset_group(group: str, session: Session = Depends(get_session)) -> dict:
+    changed, token = _run(session, lambda: adapt.reset_group(session, group))
+    return {"changed": changed, "undo": token}
 
 
 @router.post("/{source}/reset")
