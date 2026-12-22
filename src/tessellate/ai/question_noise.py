@@ -50,7 +50,7 @@ from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the spe
 #: anything else in a question: "4" and "2" (numbers in "4 weeks"), "ill",
 #: "sat", "sun", "mar" and "may" are left out on purpose.
 def _with_common_misspellings(own: object) -> dict:
-    """Wikipedia's 3892 common misspellings first, then this app's own table, so an own entry wins."""
+    """Wikipedia's 3889 common misspellings first, then this app's own table, so an own entry wins."""
     pairs = json.loads((Path(__file__).parent / "data" / "common_misspellings.json").read_text(encoding="utf-8"))["pairs"]
     return {**pairs, **dict(own)}
 
