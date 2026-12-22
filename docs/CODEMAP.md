@@ -19110,21 +19110,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_before` | src/tessellate/ai/ask_sentence.py:94 |
-| `_code` | src/tessellate/ai/ask_sentence.py:127 |
-| `_course` | src/tessellate/ai/ask_sentence.py:141 |
-| `_did` | src/tessellate/ai/ask_sentence.py:48 |
-| `_has` | src/tessellate/ai/ask_sentence.py:40 |
-| `_led` | src/tessellate/ai/ask_sentence.py:35 |
-| `_pay` | src/tessellate/ai/ask_sentence.py:134 |
-| `_provider` | src/tessellate/ai/ask_sentence.py:70 |
-| `_quicker` | src/tessellate/ai/ask_sentence.py:109 |
-| `_rows` | src/tessellate/ai/ask_sentence.py:44 |
-| `_unsaid` | src/tessellate/ai/ask_sentence.py:123 |
-| `_where` | src/tessellate/ai/ask_sentence.py:83 |
-| `_which_in` | src/tessellate/ai/ask_sentence.py:103 |
-| `_who` | src/tessellate/ai/ask_sentence.py:60 |
-| `said` | src/tessellate/ai/ask_sentence.py:151 |
+| `_before` | src/tessellate/ai/ask_sentence.py:97 |
+| `_code` | src/tessellate/ai/ask_sentence.py:132 |
+| `_course` | src/tessellate/ai/ask_sentence.py:146 |
+| `_did` | src/tessellate/ai/ask_sentence.py:51 |
+| `_has` | src/tessellate/ai/ask_sentence.py:43 |
+| `_led` | src/tessellate/ai/ask_sentence.py:38 |
+| `_pay` | src/tessellate/ai/ask_sentence.py:139 |
+| `_provider` | src/tessellate/ai/ask_sentence.py:73 |
+| `_quicker` | src/tessellate/ai/ask_sentence.py:112 |
+| `_rows` | src/tessellate/ai/ask_sentence.py:47 |
+| `_unsaid` | src/tessellate/ai/ask_sentence.py:128 |
+| `_where` | src/tessellate/ai/ask_sentence.py:86 |
+| `_which_in` | src/tessellate/ai/ask_sentence.py:106 |
+| `_who` | src/tessellate/ai/ask_sentence.py:63 |
+| `said` | src/tessellate/ai/ask_sentence.py:156 |
 
 ### src/tessellate/ai/ask_slot.py (10)
 
