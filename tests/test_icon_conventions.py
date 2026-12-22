@@ -177,7 +177,7 @@ AGENT_ICON_PLACES = {
     "app-features.js": 1,  # the command palette's Ask the agent anything (paletteCommands moved here, boot diet 3)
     "settings-wiring.js": 1,  # the tools popup's Popup agent
     "chat-nudge.js": 1,  # the nudge to switch to Agent mode
-    "status.js": 1,  # a run's notification
+    "notifications.js": 1,  # a run's notification
     "status-bar.js": 1,  # the status bar's agent button
 }
 

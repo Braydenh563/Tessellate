@@ -47,7 +47,7 @@ def _node(script: str):
     helpers = source[fields : source.index("\n", fields)] if fields else ""
     take = source.index("    const takeText = (current) => {")
     helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
-    for name in ("once",):
+    for name in ("once", "pickCategory"):
         head = source.find(f"  renderEditForm.{name} = ")
         if head >= 0:
             helpers += "\n" + source[head : source.index("\n  };\n", head) + 6]

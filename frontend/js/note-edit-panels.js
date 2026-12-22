@@ -227,8 +227,7 @@
   function renderEditForm(li, entry) {
     const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry, closeNoteForm);
     noteFormDirty = Boolean(draft);
-    //: Words kept from before a reload go over the text they were typed on: a note changed since then is asked about, not replaced.
-    if (draft?.base) entry = { ...entry, content_hash: draft.base };
+    if (draft?.base) entry = { ...entry, content_hash: draft.base }; // the text the kept words were typed on: one changed since is asked about, not replaced
     if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
     //: **A title field, as Capture has** (INBOX 432: renaming a note meant
     //: finding and editing its "# " line by hand). Not a stored field: the
@@ -398,14 +397,10 @@
     const takeText = (current) => {
       Object.assign(entry, current);
       Object.assign(parts, noteFormParts(current.content));
-      titleInput.value = parts.title;
-      textarea.value = parts.body;
+      [titleInput.value, textarea.value] = [parts.title, parts.body];
       tagsInput.value = (current.tags || []).join(", ");
-      drawTagChips();
-      fillCategoryOptions(categorySelect, current.category);
-      //: One made elsewhere that this list has not met: without its option the select would name, and save, another.
-      if (current.category && categorySelect.value !== current.category) categorySelect.add(new Option(current.category, current.category, true, true), 0);
-      drawCategoryChip();
+      renderEditForm.pickCategory(categorySelect, current.category);
+      for (const draw of [drawTagChips, drawCategoryChip]) draw();
       [noteFormDirty, noteFormDraft] = [false, null];
       forgetNoteEditLocally();
     };
@@ -417,7 +412,6 @@
     categorySelect.addEventListener("change", keepDraft);
 
     if (!draft) renderEditForm.current(entry, () => !noteFormDirty && li.isConnected, takeText);
-
     const row = document.createElement("div");
     row.className = "row";
     const saveButton = (
@@ -642,6 +636,11 @@ ${textarea.value}`));
   renderEditForm.current = async (entry, free, take) => {
     const now = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
     if (now?.content_hash && now.content_hash !== entry.content_hash && free() && appState.get("note") === entry.id) take(now);
+  };
+  renderEditForm.pickCategory = (select, name) => {
+    fillCategoryOptions(select, name);
+    //: One made elsewhere that this list has not met: without its option the select would name, and save, another.
+    if (name && select.value !== name) select.add(new Option(name, name, true, true), 0);
   };
   renderEditForm.categorySelect = (entry, draft) => {
     const categorySelect = document.createElement("select");

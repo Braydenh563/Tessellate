@@ -1,4 +1,6 @@
-"""Ctrl+Z pressed straight after an act takes back that act, not the one before it.
+"""Source text: the functions are lifted out of the page's scripts and run in node, as no browser runs in this suite.
+
+Ctrl+Z pressed straight after an act takes back that act, not the one before it.
 
 A write that redraws the list registered its Undo only after the redraw. On a
 notebook of 5,000 notes that is long enough to press Ctrl+Z in, and the press
