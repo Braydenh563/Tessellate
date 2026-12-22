@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 20 | 0 | 0 | 26 | 20 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 107 | 1 | 8 | 61 | 108 |
-| all | 0 | 164 | 8 | 10 | 233 | 172 |
+| general | 0 | 108 | 1 | 8 | 61 | 109 |
+| all | 0 | 165 | 8 | 10 | 233 | 173 |
 
 ## Dispatch
 
@@ -242,6 +242,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
 - [ ] **L-general-3711** `general` open, M: Find marks nothing in Split view's preview pane. From w-smallthree-1222. Evidence: Ctrl+F in Split view: 7 matches marked in the editor, 0 in the preview pane (text and tables); the CSV grid was not checked
+- [ ] **L-general-3712** `general` open, M: Back to top still rests on a small control in a few places, and the companion for under a second after a tab switch. From w-smallthree-1222. Evidence: scroll of each tab, arrow at rest: a note's More actions in 1 of 16 places at 1440, 1024 and 390 (12 to 29% of the arrow), a Library card's Actions in 3 of 14 at 1440; it stays down when nothing is clear within 120 px (navigation-late.js restScrollTop). The companion stands on the new page's buttons 0.5 to 0.8 s after a tab switch, up to 1.8 s on a busy machine
 
 ## Owner calls
 
