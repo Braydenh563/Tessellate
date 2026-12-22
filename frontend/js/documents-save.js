@@ -205,7 +205,22 @@
   //: as every content change does). "Take theirs" puts the other text in the
   //: editor as saved. No answer leaves the text here, unsaved, and the next
   //: edit asks again.
+  //: Two windows on one list: this one only ticked, so its ticks go onto the other's words and nothing is asked
+  //: (read-tasks.js `rebase`). A changed name, a remark's thread or any other word is the person's to settle.
+  function docMergeTicks(current) {
+    const mine = docEolApply(docText());
+    const threads = (list) => JSON.stringify(list || []);
+    if (mine === currentDoc.content || $("doc-title").value.trim() !== currentDoc.title || threads(renderDocComments.threads()) !== threads(currentDoc.threads)) return false;
+    const merged = renderMarkdown.tasks.rebase(currentDoc.content, mine, current.content);
+    if (merged === null) return false;
+    docTakeTheirs(current);
+    docUndoBreak();
+    if (merged !== current.content) docSurface().text = merged;
+    toast(voiceLine("done", "Updated from another window"));
+    return true;
+  }
   async function docResolveConflict(current, mine, silent, fromSave = true) {
+    if (fromSave && currentDoc?.id === current.id && docMergeTicks(current)) return;
     $("doc-saved").textContent = "Not saved";
     if (silent) {
       docConflictPending = { id: current.id, current };

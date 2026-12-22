@@ -170,5 +170,42 @@
     return out.join("\n");
   }
 
-  renderMarkdown.tasks = { wire, keep, rebase, marksIn };
+  //: **A note open for reading** (`entry` as the server gave it). Every write, its Undo included, goes onto the note's text
+  //: as it is now, with that text's hash: a word written elsewhere meanwhile stays. One at a time, so a second tick
+  //: does not meet the first one's save. `redraw(content)` draws the view again.
+  function note(host, entry, redraw) {
+    let text = entry.content || "";
+    let last = Promise.resolve();
+    const put = async (from, to) => {
+      const now = await apiJson(`/entries/${entry.id}`);
+      const content = rebase(from, to, now.content || "");
+      if (content === null) throw new Error("That line has changed. Open the note to tick it.");
+      await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: now.content_hash }) });
+      refreshEntries([entry.id]).catch(() => {});
+      return content;
+    };
+    const write = ({ text: next, box }) => {
+      const before = text;
+      text = next;
+      const label = box.checked ? "Ticked a task" : "Unticked a task";
+      last = last.then(async () => {
+        try {
+          const saved = await put(before, next);
+          if (saved !== next && host.isConnected && text === next) redraw(saved);
+          const swing = (from, to) => async () => {
+            const content = await put(from, to);
+            if (host.isConnected) redraw(content);
+          };
+          pushUndo(label, swing(next, before), swing(before, next));
+        } catch (error) {
+          toast(error.message || voiceLine("failed", "save that"), true);
+          const now = await apiJson(`/entries/${entry.id}`).catch(() => null);
+          if (host.isConnected) redraw(now?.content ?? before);
+        }
+      });
+    };
+    wire(host, { text, read: () => text, write });
+  }
+
+  renderMarkdown.tasks = { wire, note, keep, rebase, marksIn };
 })();
