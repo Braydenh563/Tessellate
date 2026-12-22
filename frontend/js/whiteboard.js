@@ -963,6 +963,23 @@ renderWhiteboard.parts.wbDropStaleCards = function wbDropStaleCards(notes) {
   }
 };
 
+//: A note sealed or unsealed while a board is loaded: its title leaves what is held, and the
+//: board is drawn again, since a return to the tab draws nothing.
+renderWhiteboard.parts.wbForgetPrivate = function wbForgetPrivate(notes) {
+  const sealed = new Set((notes || []).filter((e) => e.is_private).map((e) => e.id));
+  const key = [...sealed].sort().join();
+  if (key === renderWhiteboard.parts.sealedKey) return;
+  const first = renderWhiteboard.parts.sealedKey === undefined;
+  renderWhiteboard.parts.sealedKey = key;
+  for (const obj of wbState.objects) {
+    if (obj.kind !== "note" || !sealed.has(obj.data?.ref_id)) continue;
+    obj.data.content = "";
+    window.wbMapState?.labels?.delete(obj.id);
+  }
+  if (!first && (wbState.nodes.length || wbState.objects.length)) renderWhiteboard();
+};
+appState.subscribe("notes", renderWhiteboard.parts.wbForgetPrivate);
+
 //: A render places every topic from its data; a dragged branch's layer would carry them a
 //: second time, so it is undone first (the first line below).
 function renderWhiteboard() {

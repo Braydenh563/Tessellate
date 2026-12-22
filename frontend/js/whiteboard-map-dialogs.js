@@ -681,10 +681,10 @@ function wbMapLabel(obj) {
   //: A caption the person gave a reference node wins over the item's name
   //: (B38); without one the node still follows the item's name.
   if (obj.data?.caption) return obj.data.caption;
+  //: Before the cached label: it may hold the title from before the note turned private.
+  if (obj.kind === "note" && typeof allEntries !== "undefined" && allEntries.some((e) => e.id === obj.data?.ref_id && e.is_private)) return "Private note";
   const resolved = window.wbMapState?.labels?.get(obj.id);
   if (resolved) return resolved;
-  //: Before the labels arrive the words saved on the node answer, never a private note's.
-  if (obj.kind === "note" && typeof allEntries !== "undefined" && allEntries.some((e) => e.id === obj.data?.ref_id && e.is_private)) return "Private note";
   return obj.data?.content || `${obj.kind} ${obj.data?.ref_id ?? ""}`.trim();
 }
 

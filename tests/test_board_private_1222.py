@@ -12,8 +12,11 @@ import subprocess
 import zipfile
 
 import pytest
+from sqlalchemy import select
 
+from tessellate.api import wb_preview
 from tessellate.core import vault
+from tessellate.core.database_models_more import AuditLog, WhiteboardObject
 from tests._app_js import frontend_text
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
@@ -116,3 +119,32 @@ def test_a_binned_private_note_on_a_map_is_still_private_note(client, open_vault
     for fmt in ("markdown", "opml", "freemind", "text", "mermaid"):
         out = client.get(f"/whiteboard/boards/{board}/export", params={"format": fmt}).text
         assert "Zebrasecret" not in out, fmt
+
+
+def test_a_map_nodes_saved_title_never_outlives_the_notes_privacy(client, session, open_vault):
+    """A note node saves the note's title as `data.content`; clipboard, find, history
+    and the thumbnail all read that copy (review of 5dd37f9b)."""
+    note = client.post("/entries", json={"content": "Zebrasecret plan\n\nwords"}).json()
+    board = client.post("/whiteboard/boards", json={"name": "m", "type": "map"}).json()["id"]
+    body = {"kind": "note", "ref_id": note["id"], "text": "Zebrasecret plan"}
+    early = client.post(f"/whiteboard/boards/{board}/nodes", json=body)
+    assert early.status_code == 201, early.text
+    fp = wb_preview._thumb_fp(session, (*wb_preview._preview_fingerprint(session, board), "calm", False))
+    sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
+    assert sealed.status_code == 200
+    late = client.post(f"/whiteboard/boards/{board}/nodes", json=body)
+    assert late.status_code == 201, late.text
+    session.expire_all()
+    for obj in session.scalars(select(WhiteboardObject)):
+        assert "Zebrasecret" not in obj.data
+    for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "whiteboard_object")):
+        assert "Zebrasecret" not in json.dumps(row.payload)
+    assert wb_preview._thumb_fp(session, (*wb_preview._preview_fingerprint(session, board), "calm", False)) != fp
+
+
+def test_an_open_map_forgets_a_title_when_its_note_turns_private():
+    """The browser holds the saved title and a cached label until it is told."""
+    board = frontend_text("whiteboard.js")
+    assert 'appState.subscribe("notes", renderWhiteboard.parts.wbForgetPrivate)' in board
+    label = _fn(frontend_text("whiteboard-map-dialogs.js"), "function wbMapLabel(")
+    assert label.index("is_private") < label.index("labels?.get")
