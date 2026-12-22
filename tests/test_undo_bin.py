@@ -284,6 +284,22 @@ def test_the_bin_forgets_old_stashes(app_state, monkeypatch):
     assert (folder / picture).is_dir()
 
 
+def test_a_clock_years_ahead_empties_no_undo_bin(ai_client, app_state, session, monkeypatch):
+    """L-general-4759: one wrong day took every way back at the next delete."""
+    from datetime import timedelta
+
+    from tests._clock import SUITE_NOW, pin_clock
+
+    data_dir = deps.get_config().data_dir
+    pin_clock(monkeypatch, SUITE_NOW)
+    ai_client.post("/entries", json={"content": "written on a day the clock was right"})
+    question = undo_bin.stash(data_dir, "ask-turns", {"turns": []}, {})
+    folder = data_dir / undo_bin.FOLDER
+    pin_clock(monkeypatch, SUITE_NOW + timedelta(days=3000))
+    undo_bin.stash(data_dir, "ask-turns", {"turns": []}, {})
+    assert (folder / question).is_dir()
+
+
 # What the notebook learned can be put back (INBOX 898).
 
 

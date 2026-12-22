@@ -424,6 +424,7 @@ PAGE_TOPICS: list[dict] = [
             "- A picture is stored once however many backups hold it.\n"
             "- An older backup holds notes and documents only, and its row says so.\n"
             "- Look inside lists what is gone, in the bin or different now. Chats, bookmarks, contacts and goals come back with the whole backup.\n"
+            "- Notes an older version saved after an update are kept as a backup of their own; Look inside brings them in.\n"
             "## Safety\n- A backup made before a note was made private still has its text; Make private offers a fresh one.\n"
             "- After an update, unlock once: until then the words of older reminders on private notes stay readable in the notebook file, and in backups until you replace them.\n"
             "- Each start the app quick-checks the notebook file; on failure, restore the newest backup.\n"

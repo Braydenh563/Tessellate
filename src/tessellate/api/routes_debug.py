@@ -257,7 +257,7 @@ def self_check(session: Session = Depends(get_session)) -> dict:
     """Settings, About, Health's "Check and repair": the start's data folder
     check run again now (`core/selfcheck.py`). It makes missing folders and
     lists missing files; it restores nothing, and deletes only recording
-    audio that no recording names (L-world-class-938)."""
+    audio and attached files that no row names (L-world-class-938)."""
     return selfcheck.run(deps.get_config(), session, sweep=True)
 
 

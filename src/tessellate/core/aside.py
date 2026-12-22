@@ -39,10 +39,10 @@ def set_aside(path: Path, label: str) -> Path:
     return target
 
 
-def set_aside_database(db_path: Path) -> Path:
+def set_aside_database(db_path: Path, label: str = "damaged") -> Path:
     """`set_aside` for a damaged notebook and its two sidecars, which left
     beside a good copy would replay the damaged pages onto it."""
-    kept = set_aside(db_path, "damaged")
+    kept = set_aside(db_path, label)
     for suffix in ("-wal", "-shm"):
         side = db_path.with_name(db_path.name + suffix)
         if side.exists():

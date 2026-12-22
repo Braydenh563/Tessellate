@@ -18,9 +18,11 @@ Each kind of path has one answer, and only the last deletes anything:
 - offer: a notebook with no account while a backup holds notes is offered
   that backup on the lock screen (`restore_offer`), the person's choice;
 - report: a note whose attached file is gone is listed (`missing_files`);
-- remove: on Check and repair only, a recording's audio that no recording
-  names (`stray_recordings`), left by a space purge before L-world-class-938, is deleted: nobody can
-  open or remove it in the app, and it may be private audio.
+- remove: on Check and repair only, a recording's audio or a note's attached
+  file that no row names (`stray_files`: a kill between the file and its row,
+  a space purge before L-world-class-938) is deleted: nobody can open or
+  remove it in the app, and it may be private. A picture is left: a note can
+  still show one by its address alone.
 
 Everything derived (the search index and the vectors live in the database;
 board thumbnails, the compressed page cache and the window's profile are
@@ -36,6 +38,7 @@ from tessellate.core import clock, first_line
 from tessellate.core.aside import set_aside_database
 import logging
 import os
+import re
 import threading
 import time
 from datetime import datetime
@@ -196,19 +199,28 @@ def missing_files(session, data_dir: Path) -> dict:  # noqa: ANN001  # an SQLAlc
     return {"count": len(found), "items": found[:MISSING_LISTED]}
 
 
-#: A file this young may be a recording whose row is still being written
-#: (live captions write the audio before the row), so it is left alone.
+#: A file this young may be one whose row is still being written (the bytes
+#: go down before the row), so it is left alone.
 STRAY_AGE_S = 3600
 
 
-def stray_recordings(session, data_dir: Path) -> int:  # noqa: ANN001  # an SQLAlchemy session
-    """Delete the audio files under `recordings/` that no recording row names
-    (binned rows included), older than `STRAY_AGE_S`; answers how many."""
+def stray_files(session, data_dir: Path) -> dict[str, int]:  # noqa: ANN001  # an SQLAlchemy session
+    """Delete the files under `recordings/` and `uploads/` that no row names
+    (binned rows included), older than `STRAY_AGE_S`; answers how many of each."""
+    from tessellate.core.database import Attachment, Recording
+
+    return {
+        "recording": _strays(session, Path(data_dir) / "recordings", Recording.filename),
+        "attached": _strays(session, Path(data_dir) / "uploads", Attachment.stored_name),
+    }
+
+
+def _strays(session, folder: Path, column) -> int:  # noqa: ANN001
     from sqlalchemy import select
 
-    from tessellate.core.database import INCLUDE_BINNED, Recording, impersonate_workspace
+    from tessellate.core.database import INCLUDE_BINNED, impersonate_workspace
 
-    found = _names(Path(data_dir) / "recordings")
+    found = _names(folder)
     if not found:
         return 0
     # Every space and the bin: a binned recording's audio is still its own.
@@ -217,19 +229,23 @@ def stray_recordings(session, data_dir: Path) -> int:  # noqa: ANN001  # an SQLA
     session.info[INCLUDE_BINNED] = True
     try:
         with impersonate_workspace(session, "all"):
-            rows = session.execute(select(Recording.filename)).all()
+            rows = session.execute(select(column)).all()
     finally:
         if was is None:
             session.info.pop(INCLUDE_BINNED, None)
         else:
             session.info[INCLUDE_BINNED] = was
     named = {Path(name).name for (name,) in rows if name}
+    return _remove_old([folder / name for name in found - named])
+
+
+def _remove_old(paths) -> int:  # noqa: ANN001
+    """The files among `paths` older than `STRAY_AGE_S`, deleted; how many went."""
     cutoff = _now().timestamp() - STRAY_AGE_S
     removed = 0
-    for name in found - named:
-        path = Path(data_dir) / "recordings" / name
+    for path in paths:
         try:
-            if path.is_file() and path.stat().st_mtime < cutoff:
+            if path.is_file() and not path.is_symlink() and path.stat().st_mtime < cutoff:
                 path.unlink()
                 removed += 1
         except OSError:
@@ -237,9 +253,28 @@ def stray_recordings(session, data_dir: Path) -> int:  # noqa: ANN001  # an SQLA
     return removed
 
 
+#: What a kill leaves of a file being saved: `atomic_io`'s `.<name>.<random>.tmp`, and the writers with a fixed name.
+_SCRATCH = re.compile(r"\.[^/]+\.\w{8}\.tmp|(reminder_token\.key|kept-words|chat_undo\.json)\.tmp")
+#: Folders only the app writes in, where any `.tmp` is one.
+_SCRATCH_FOLDERS = ("adapt", "secrets")
+
+
+def sweep_scratch(data_dir: Path) -> int:
+    """At the start: half-saved files a kill left (a setting, a key, the sync's
+    record), and the clean copy a cut-short rewrite made of the notebook
+    (`backup_tidy`), which is a second notebook in the open."""
+    data_dir = Path(data_dir)
+    for copy in data_dir.glob("tessellate.db.partial*"):
+        copy.unlink(missing_ok=True)  # this step runs before the rewrite, on the same thread
+    left = [data_dir / name for name in _names(data_dir) or () if _SCRATCH.fullmatch(name)]
+    for folder in _SCRATCH_FOLDERS:
+        left += (data_dir / folder).glob("*.tmp")
+    return _remove_old(left)
+
+
 def run(config, session, sweep: bool = False) -> dict:  # noqa: ANN001  # ConfigManager, SQLAlchemy session
     """The check, once at start and again from Settings, About, Health. Only
-    the person's own press (`sweep`) removes stray recordings: the start
+    the person's own press (`sweep`) removes stray files: the start
     stays one listing per file folder and deletes nothing."""
     started = time.perf_counter()
     data_dir = Path(config.data_dir)
@@ -258,12 +293,14 @@ def run(config, session, sweep: bool = False) -> dict:  # noqa: ANN001  # Config
     if missing["count"]:
         logger.warning("%d attached file(s) are missing from the data folder", missing["count"])
     try:
-        stray = stray_recordings(session, data_dir) if sweep else 0
+        strays = stray_files(session, data_dir) if sweep else {}
     except Exception:  # noqa: BLE001  # the check reports; it never stops the start
-        logger.warning("the recordings folder could not be checked", exc_info=True)
-        stray = 0
-    if stray:
-        repaired.append(f"Removed {stray} recording {'file' if stray == 1 else 'files'} that no recording named.")
+        logger.warning("the files no row names could not be checked", exc_info=True)
+        strays = {}
+    for kind, count in strays.items():
+        if count:
+            owner = "recording" if kind == "recording" else "note"
+            repaired.append(f"Removed {count} {kind} {'file' if count == 1 else 'files'} that no {owner} named.")
     with _lock:
         report = {
             "at": _now().isoformat(),

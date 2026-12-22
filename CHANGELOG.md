@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Backups: notes an older version saved after an update are kept as a backup of their own, and a notice says where; Look inside brings them in.
+- Undo of a deleted chat turn or fact survives a day the computer's clock is wrong.
+- The start clears half-saved files a stopped app left; Check and repair also removes attached files no note names.
 - Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
 - Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
 - Guide: says that older reminders on private notes are sealed at the first unlock after an update.

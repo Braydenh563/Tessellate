@@ -699,6 +699,7 @@ def _startup_maintenance() -> None:
             ("_check_data_folder", "Check the data folder"),
             ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
             ("_mend_category_names", "Mend category names saved with a broken bar"),
+            ("_keep_older_notebook", "Look for notes an older version wrote"),
             #: Before the bin is purged: a clock that jumped ahead makes the whole
             #: bin look expired, and this copy is then the way back to it.
             ("_backup_if_due", "Back up if today's is due"),
@@ -798,10 +799,11 @@ def _check_notebook_file() -> None:
 def _sweep_sealed_leftovers() -> None:
     """Plain temp copies of a private space's files and half-written
     rewrites a crash left behind (L-world-class-52, `core/sealed_files.py`)."""
-    from tessellate.core import sealed_files
+    from tessellate.core import sealed_files, selfcheck
 
     cfg = deps.get_config()
     sealed_files.sweep_leftovers(cfg.data_dir, (cfg.uploads_dir,))
+    selfcheck.sweep_scratch(cfg.data_dir)
 
 
 def _check_data_folder() -> None:
@@ -816,6 +818,13 @@ def _check_data_folder() -> None:
         selfcheck.run(deps.get_config(), session)
     finally:
         session.close()
+
+
+def _keep_older_notebook() -> None:
+    """`memorymap.db` written again after the rename (`core/older_notebook.py`)."""
+    from tessellate.core import older_notebook
+
+    older_notebook.keep(deps.get_config().data_dir)
 
 
 def _backup_if_due() -> None:

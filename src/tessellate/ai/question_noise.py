@@ -34,9 +34,9 @@ import json
 import difflib
 import re
 import sys
-from functools import lru_cache
 from pathlib import Path
 
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
@@ -701,7 +701,7 @@ class _Same:
         return isinstance(other, _Same) and all(a is b or (isinstance(a, frozenset) and a == b) for a, b in zip(self.parts, other.parts, strict=True))
 
 
-@lru_cache(maxsize=64)
+@text_memo.lru(64)
 def _repaired(text: str, against: _Same) -> tuple[str, list, list]:
     """`repair`, worked out once: a turn's readers ask it of one line some thirty times over."""
     known = against.parts[0] | (line_reading.names_in(text) - SLANG.keys() - spelling.CONTRACTION_STEMS.keys())

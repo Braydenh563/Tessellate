@@ -647,7 +647,7 @@ FRONT_TOPICS: list[dict] = [
             "- The lock screen offers the newest backup that holds notes, Restore backup or Start a new notebook.\n"
             "- A damaged file is kept aside.\n"
             "- Attached files that are gone are listed with their notes; the backups hold them, and Restore puts them back.\n"
-            "- Only recording audio no recording names is deleted, by Check and repair."
+            "- Only recording audio no recording names, and attached files no note names, are deleted, by Check and repair."
         ),
         "badge": {"label": "About", "section": "about"},
     },

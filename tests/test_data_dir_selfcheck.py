@@ -8,6 +8,7 @@ starts the app again on it. Nothing here touches the repo's `data/`.
 
 from __future__ import annotations
 
+import os
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -290,3 +291,63 @@ def test_the_offer_and_the_report_have_their_places_and_their_help():
     assert 'apiJson("/debug/health/self-check", { method: "POST" })' in health and "paintSelfCheck(trust.self_check)" in health
     topic = next(t for t in MORE_TOPICS if t["id"] == "data-folder-check")
     assert "Check and repair" in topic["body"] and "Restore backup or Start a new notebook" in topic["body"]
+
+
+# What a kill leaves behind (L-general-4756).
+
+
+def _aged(path: Path, hours: float, body: bytes = b"half") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(body)
+    then = FIXED.timestamp() - hours * 3600
+    os.utime(path, (then, then))
+    return path
+
+
+def test_the_start_clears_files_a_kill_left_half_saved(client, app_state):
+    book = _notebook(client, app_state)
+    data = book["data"]
+    left = [
+        _aged(data / name, 5)
+        for name in (
+            ".preferences.json.ab12cd_9.tmp", ".sync-state.json.ab12cd_9.tmp", "reminder_token.key.tmp",
+            "kept-words.tmp", "chat_undo.json.tmp", "adapt/capture.tmp", "secrets/web.tmp",
+        )
+    ]
+    #: A second notebook in the open: gone however young it is.
+    left.append(_aged(data / "tessellate.db.partial", 0))
+    kept = [
+        _aged(data / name, hours)
+        for name, hours in (
+            (".preferences.json.zz12cd_9.tmp", 0.1),  # being written now
+            ("my list.tmp", 500), ("uploads/mine.tmp", 500), ("notes.json.tmp", 500),  # not the app's names
+        )
+    ]
+    selfcheck.sweep_scratch(data)
+    assert [p.name for p in left if p.exists()] == []
+    assert [p.name for p in kept if not p.exists()] == []
+
+
+def test_check_and_repair_removes_an_attached_file_no_note_names(client, app_state):
+    book = _notebook(client, app_state)
+    client = _start(book["data"])
+    headers = _unlock(client)
+    uploads = book["data"] / "uploads"
+    (attached,) = list(uploads.iterdir())
+    os.utime(attached, (FIXED.timestamp() - 9000, FIXED.timestamp() - 9000))
+    stray, fresh = _aged(uploads / "a.pdf", 5), _aged(uploads / "b.pdf", 0.1)
+    picture = _aged(book["data"] / "media" / "c.png", 5)
+    #: A binned note's file is still its own.
+    assert client.delete(f"/entries/{book['note']}", headers=headers).status_code in (200, 204)
+    session = deps.get_db().session()
+    try:
+        selfcheck.run(deps.get_config(), session)
+        assert stray.exists(), "the start deletes no attached file"
+    finally:
+        session.close()
+    reply = client.post("/debug/health/self-check", headers=headers)
+    assert reply.status_code == 200, reply.text
+    report = reply.json()
+    assert "Removed 1 attached file that no note named." in report["repaired"]
+    assert not stray.exists()
+    assert attached.exists() and fresh.exists() and picture.exists()
