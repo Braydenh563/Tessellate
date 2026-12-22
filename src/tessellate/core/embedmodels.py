@@ -44,14 +44,12 @@ from pathlib import Path
 from tessellate.core import bundled, egress
 from tessellate.core.embedmodels_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     CONFIG_FILES,
-    DEFAULT_REPO,
     EMBED_MODELS,
     EMBED_MODELS_BY_ID,
     EMBED_MODELS_BY_REPO,
     OLLAMA_EMBED_MODELS,
     OLLAMA_EMBED_MODELS_BY_NAME,
     EmbedModel,
-    OllamaEmbedModel,
     OnnxBuild,
 )
 

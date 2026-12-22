@@ -24,6 +24,7 @@ from tessellate.ai.composer_money_scan import Scanned, left_out_line
 
 __all__ = ["left_out_line"]
 from tessellate.ai import composer, composer_frame, composer_lists, recognise
+from tessellate.ai.recognise_units import bare_prices
 from tessellate.core.lazyre import lazy_compile
 
 #: "How much money have I recorded I've spent" and "what have I spent so far"
@@ -169,7 +170,7 @@ def _read(text: str, dimension: str = "money") -> list:
 def _bare_amounts(text: str) -> list:
     """Money written with no sign (audit 1221 C-07): a figure with two decimals ("84.20") is a price.
     Read only when the clause holds no signed amount; a bare whole number is left alone (it may be a count)."""
-    return [recognise.Measure("money", value, "", start, end) for value, start, end in recognise.bare_prices(text)]
+    return [recognise.Measure("money", value, "", start, end) for value, start, end in bare_prices(text)]
 
 
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001

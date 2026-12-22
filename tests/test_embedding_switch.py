@@ -16,7 +16,7 @@ import time
 import pytest
 from sqlalchemy import select
 
-from tessellate.core import deps, embedmodels, embedswitch, jobstore
+from tessellate.core import deps, embedmodels, embedmodels_table, embedswitch, jobstore
 from tessellate.core.database import EmbeddingRecord, StagedEmbedding
 from tests.fakes import FakeEmbeddingService
 
@@ -122,9 +122,9 @@ def test_the_e5_family_gets_its_prefix():
 def test_a_stored_repo_outside_the_allowlist_reads_as_the_default(app_state):
     manager = deps.get_model_manager()
     deps.get_config().set_preference("embedding_st_model", "../../etc/passwd")
-    assert manager.embedding_st_model() == embedmodels.DEFAULT_REPO
+    assert manager.embedding_st_model() == embedmodels_table.DEFAULT_REPO
     deps.get_config().set_preference("embedding_st_model", "google/embeddinggemma-300m")
-    assert manager.embedding_st_model() == embedmodels.DEFAULT_REPO
+    assert manager.embedding_st_model() == embedmodels_table.DEFAULT_REPO
     deps.get_config().set_preference("embedding_st_model", "BAAI/bge-m3")
     assert manager.embedding_st_model() == "BAAI/bge-m3"
 
@@ -151,7 +151,7 @@ def test_search_keeps_the_old_vectors_until_the_new_set_is_complete(ai_client, f
 
     # Mid-switch: the live vectors and the saved setting are the old ones.
     assert _versions() == before
-    assert deps.get_model_manager().embedding_st_model() == embedmodels.DEFAULT_REPO
+    assert deps.get_model_manager().embedding_st_model() == embedmodels_table.DEFAULT_REPO
     row = next(t for t in ai_client.get("/tasks").json()["tasks"] if t["kind"] == "embed-switch")
     assert row["label"] == "Switching search to BGE M3 (multilingual)"
     assert row["cancellable"] is True
@@ -185,7 +185,7 @@ def test_stop_leaves_the_old_model_in_use(ai_client, fake_embeddings, monkeypatc
 
     assert embedswitch.status()["outcome"] == "cancelled"
     assert _versions() == before
-    assert deps.get_model_manager().embedding_st_model() == embedmodels.DEFAULT_REPO
+    assert deps.get_model_manager().embedding_st_model() == embedmodels_table.DEFAULT_REPO
     assert _staged_count() == 0
 
 
@@ -201,7 +201,7 @@ def test_a_model_that_will_not_load_fails_the_switch_and_keeps_search(ai_client,
     _wait(lambda: not embedswitch.status()["running"])
     assert embedswitch.status()["outcome"] == "failed"
     assert _versions() == before
-    assert deps.get_model_manager().embedding_st_model() == embedmodels.DEFAULT_REPO
+    assert deps.get_model_manager().embedding_st_model() == embedmodels_table.DEFAULT_REPO
 
 
 def test_a_licence_gated_choice_is_refused_by_the_server(ai_client):

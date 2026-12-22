@@ -13,6 +13,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -62,7 +63,7 @@ class Upstream:
         if "/api/models?" in url:
             owner = re.search(r"author=(\w+)", url)[1]
             return json.dumps([m for m in self.family if m["id"].startswith(owner + "/")]).encode()
-        if "pypi.org" in url:
+        if urlsplit(url).hostname == "pypi.org":
             name = url.split("/")[4]
             releases = {v: [{"upload_time_iso_8601": at, "yanked": False}] for v, at in self.packages[name].items()}
             return json.dumps({"releases": releases}).encode()
