@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- **Boards:** what you type straight after placing a sticky or text box lands in it; the first letters were lost, and switched tools.
 - **Boards:** a turned sticky, text box or card resizes along its own sides, with the grip under the pointer and the opposite side still; it slid and grew the wrong way.
 - **Mind maps:** a topic whose name wraps to more lines makes room at once and its line meets its middle; it covered the topics below it until the map was opened again.
 - **Mind maps:** a deleted branch that Undo brings back keeps its place among its siblings; it moved to the end the next time the map was arranged or opened.
