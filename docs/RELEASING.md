@@ -53,8 +53,8 @@ Nothing else is built or uploaded by hand.
 
 ## Before you tag: the checklist
 
-Three things must be true before the tag, because the pipeline reads them and
-does not set them for you.
+Four things must be true before the tag. The pipeline reads the first three and
+does not set them for you; the fourth only you can run.
 
 ### 1. Bump the version everywhere it lives
 
@@ -115,6 +115,21 @@ already passed CI. For a change to the packaging itself (`tessellate.spec`,
 (`.github/workflows/package-check.yml`) is green too. It builds the frozen Windows
 app and the installer, installs them silently and starts the app, so a packaging
 break shows up before release day. It publishes nothing.
+
+### 4. The week and the bad days still pass
+
+CI does not run these: they start real servers and a browser, and take about
+half an hour together. Each prints a line for every day or scenario and exits 1
+when a word was lost or the app did not come back by itself. Linux, with the
+project's `.venv`.
+
+```
+node scripts/soak.js 50            # a working week, then its backup restored and compared
+node scripts/soak.js 5000          # the same week in a large notebook
+PYTHONPATH=src:. .venv/bin/python scripts/bad_days.py      # full disk, read-only folder, held file, wrong clock (as root)
+node scripts/bad_days_browser.js   # server gone while typing, two windows and a phone, asleep
+PYTHONPATH=src:. .venv/bin/python scripts/kill_points.py   # killed at every write of a save, import, backup, restore
+```
 
 ## Tagging and pushing
 
