@@ -129,3 +129,11 @@ def test_an_unknown_filter_word_says_so_and_the_day_words_are_read():
     assert understand("colour:today", day).notices
     assert "created|date|on" in script_file_text("notes-list.js")
     assert "No filter reads" in script_file_text("notes-lazy.js")
+
+
+def test_ctrl_k_knows_the_everyday_words():
+    """L-general-4641."""
+    source = script_file_text("app-features.js")
+    rows = [" ".join(re.findall(r'(?:label|keywords): "([^"]*)"', line)).lower() for line in source.splitlines() if "label:" in line]
+    for word in ("bold", "move to another space", "share", "copy link", "groups"):
+        assert any(all(part in row for part in word.split()) for row in rows), word

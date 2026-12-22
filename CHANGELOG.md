@@ -36,6 +36,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A picture or file embedded by name (`![[cell.png]]`) shows in the note instead of offering to create a note called that.
 - "Import a document" takes several files at once, and says how to bring notes from OneNote, Google Keep and Bear.
 - Search and the Notes filter read `on:`, `created:` and `date:`, and an unknown filter word says so.
+- Ctrl+K finds bold, move to another space, share, copy link and groups.
 - Notes: a note added while a category, `tag:` search or Favourites is open goes there, shown as a chip you can press off.
 - Library: any file is kept (zip, video, spreadsheet and the rest, as a download); sound goes to Recordings.
 - Notes: a file no note takes is said when it is chosen, with "Keep in Library".
