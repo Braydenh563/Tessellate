@@ -16,7 +16,7 @@ def test_the_timer_flush_is_the_settled_one():
 
 def test_settled_flush_reads_the_state_before_building():
     body = _flush()
-    settled = body[body.index("if (settled) {"):body.index("built = wbBuildExportSvg")]
+    settled = body[body.index("if (settled) {"):body.index('wbBuildExportSvg("board")')]
     assert "/thumbnail/state" in settled
     assert "state.stored === state.fp" in settled
 
@@ -25,5 +25,5 @@ def test_a_click_away_still_builds_before_any_await():
     body = _flush()
     # the unsettled path (pointerdown, hidden page) reaches the build with no await before it
     assert "if (settled) {" in body
-    assert body.index("built = wbBuildExportSvg") > body.index("if (settled) {")
+    assert body.index('wbBuildExportSvg("board")') > body.index("if (settled) {")
     assert "pointerdown" in JS and "wbThumbFlush();" in JS

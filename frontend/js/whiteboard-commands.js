@@ -88,6 +88,7 @@
     aiFrame: () => Boolean(wbMapLazy.aiFrame()),
     aiLink: () => Boolean(wbMapLazy.aiLinkTarget()),
     measurable: () => wbJoinableEntries().length >= 2 || wbCommandTextTarget()?.kind === "link",
+    sticky: () => wbSelectedStickies().length > 0,
     linkable: () => wbMultiSelection.size <= 1 && Boolean(wbSelectedItem) && wbTakesLink(wbSelectedItem.kind, wbFindItem(wbSelectedItem.kind, wbSelectedItem.id)),
     two: () => wbCommandSelectionCount() >= 2,
     three: () => wbCommandSelectionCount() >= 3,
@@ -307,6 +308,8 @@
     { id: "clear-votes", group: "Edit", icon: "ph:eraser", label: "Clear every vote dot on this board", menu: "Clear all vote dots", keys: "", surface: "board", run: () => wbClearVotes() },
     { id: "timer", group: "Edit", icon: "ph:timer", label: "Start a workshop timer…", menu: "Workshop timer…", keys: "", surface: "board", run: () => wbOpenTimerMenu() },
     { id: "item-link", group: "Edit", icon: "ph:link-simple", label: "Link to a note or a web page…", menu: "Link…", keys: "Alt+Shift+L", surface: "board", needs: "linkable", run: () => wbEditItemLink() },
+    { id: "sticky-remind", group: "Edit", icon: "ph:alarm", label: "Remind me about the selected stickies", menu: "Remind me…", keys: "", surface: "board", needs: "sticky", run: () => wbRemindStickies() },
+    { id: "sticky-note", group: "Edit", icon: "ph:note", label: "Make a note from the selected stickies", menu: "Make a note", keys: "", surface: "board", needs: "sticky", run: () => wbNoteFromStickies() },
     { id: "group", group: "Arrange", icon: "ph:link", label: "Group", keys: "Ctrl+G", surface: "board", needs: "groupable", run: () => wbGroupSelection() },
     { id: "ungroup", group: "Arrange", icon: "ph:link-break", label: "Ungroup", keys: "Ctrl+Shift+G", surface: "board", needs: "ungroupable", run: () => wbUngroupSelection() },
     { id: "remove-from-group", group: "Arrange", icon: "ph:link-break", label: "Remove from the group", keys: "", surface: "board", needs: "grouped", run: () => wbRemoveFromGroup() },
@@ -416,6 +419,37 @@
 
   const WB_COMMAND_BY_ID = new Map(WB_COMMANDS.map((c) => [c.id, c]));
 
+  //: **What a board worked out can leave it** (L-general-4752): the written stickies of the selection, for
+  //: "Remind me" and "Make a note". Nothing is typed again; several are one reminder or one listed note.
+  function wbSelectedStickies() {
+    const picked = wbMultiSelection.size ? wbSelectionEntries()
+      : wbSelectedItem ? [{ kind: wbSelectedItem.kind, item: wbFindItem(wbSelectedItem.kind, wbSelectedItem.id) }] : [];
+    return picked.filter((p) => p.kind === "object" && p.item?.kind === "text" && wbIsSticky(p.item) && String(p.item.data?.content || "").trim())
+      .map((p) => p.item)
+      .sort((a, b) => a.y - b.y || a.x - b.x);
+  }
+
+  async function wbRemindStickies() {
+    const words = wbSelectedStickies().map((s) => s.data.content.replace(/\s+/g, " ").trim());
+    if (!words.length) return;
+    //: A reminder's text is one line of at most 500 (`ReminderCreate`).
+    await remindAbout({ text: words.join("; ").slice(0, 500), entryId: window.currentBoardId || null });
+  }
+
+  async function wbNoteFromStickies() {
+    const texts = wbSelectedStickies().map((s) => s.data.content.trim());
+    if (!texts.length) return;
+    const content = texts.length === 1 ? texts[0] : texts.map((t) => `- ${t.replace(/\n+/g, " ")}`).join("\n");
+    try {
+      const note = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content, tags: [] }) });
+      wbPushUndo({ action: "noteMade", entryId: note.id });
+      await refreshEntries([note.id]).catch(() => {});
+      toast("Note made.", "info", { action: ["Open it", () => flashEntry(note.id)] });
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "make that note"), true);
+    }
+  }
+
   //: Whether a command applies on the board as it is now.
   function wbCommandApplies(command) {
     if (!command) return false;
@@ -451,6 +485,7 @@
         stickered: "Select a placed icon or emoji that has copies first.",
         measurable: "Select two or more shapes, or one connector, first.",
         linkable: "Select one shape, text box or picture first.",
+        sticky: "Select a sticky with words on it first.",
         stickies: "Select two or more stickies first.",
         aiFrame: "Select one frame first.",
         aiLink: "Select one item with a link first.",

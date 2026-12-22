@@ -645,10 +645,10 @@ PAGE_TOPICS: list[dict] = [
         "keywords": ("topic colour", "core idea", "line label", "straighten line", "map canvas",),
         "badge": {"label": "Library", "tab": "library"},
         "body": (
-            "Every action on a map has one place, starting at the topic's ring.\n"
-            "## The ring and the bar\n- Click a topic: its ring adds a topic under it or beside it, folds, deletes, connects, or opens More.\n"
+            "Every action on a map has one place, on the topic's menu.\n"
+            "## The menu, ring and bar\n- Right-click a topic for its menu. On touch, hold it: the ring adds a topic under it or beside it, folds, deletes, connects, or opens More.\n"
             "- A topic's bar sets bold, core idea, size, colour, icon, shape and the line's own weight.\n"
-            "- Right-click a topic, More, Topic colour (Branch colour past the first trunk).\n"
+            "- Right-click a topic, Topic colour (Branch colour past the first trunk).\n"
             "- Its corner square resizes it, and Shift scales the words. The chevron collapses or expands the branch.\n"
             "## Lines and branches\n- Right-click a line to reverse, label or cut it. Double-click it to label it, and its grip straightens it.\n"
             "- More, Branch draws a boundary or summarises a topic; select several side by side to summarise them together.\n"

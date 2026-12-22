@@ -88,7 +88,7 @@ def test_the_new_arrow_is_mounted_with_the_cards_and_its_rows_wait_for_the_board
     assert "wbNewMenuMount" not in _text("whiteboard.js"), "the board bundle no longer builds it"
     mount = source[source.index("function wbNewMenuMount()") :][:1800]
     assert 'const afterBoards = (act) => () => ensureModule("boards").then(act);' in mount
-    assert mount.count("run: afterBoards(") == 3
+    assert mount.count("run: afterBoards(") == 4
 
 
 def test_the_hover_fetches_the_small_files_not_the_board_code() -> None:

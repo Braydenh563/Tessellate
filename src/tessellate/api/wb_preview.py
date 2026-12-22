@@ -879,7 +879,7 @@ def _thumb_fp(db: Session, key: tuple) -> str:
     notes = whiteboard_repo.card_notes(db, scope)
     #: A picture stored while cards still showed a private note's words is retired.
     labels = [_card_label(entry) for entry in notes] + ["masked" for entry in notes if entry.is_private][:1]
-    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels)))
+    return board_thumbs.fingerprint_hash((key[1], scope, stamps, key[4], tuple(labels), "paper"))  # "paper": an older, maybe dark, picture is retired (L-general-4755)
 
 
 #: The default board is the one board with no note, so no id to name it by in

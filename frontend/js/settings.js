@@ -527,6 +527,28 @@ function scheduleThemeArt() {
   });
 }
 
+//: **A board's thumbnail is drawn on paper in both looks** (L-general-4755): the picture is kept and shown in
+//: whichever theme comes later, so a board last seen in dark left a black card in a light Library.
+//: The light look is put on, read and taken off in one task, so no frame shows it.
+repaintThemeAtOnce.onPaper = (build) => {
+  const root = document.documentElement;
+  //: `data-mode` is the resolved look the palettes match on; `data-theme` the choice, absent under System.
+  const { theme, mode } = root.dataset;
+  if (mode !== "dark") return build();
+  //: A transition would hand the export the colour it is leaving.
+  const settle = () => document.getAnimations().forEach((a) => a instanceof CSSTransition && a.finish());
+  try {
+    Object.assign(root.dataset, { theme: "light", mode: "light" });
+    settle();
+    return build();
+  } finally {
+    root.dataset.mode = mode;
+    if (theme === undefined) delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    settle();
+  }
+};
+
 function toggleTheme() {
   const root = document.documentElement;
   // Current effective theme: explicit choice, else the OS preference.

@@ -63,6 +63,13 @@
     menu.appendChild(sep);
   }
 
+  function wbStickyRows(item) {
+    const remind = wbCommandMenuRow("sticky-remind");
+    if (!remind) return;
+    item("ph:alarm Remind me…", "A reminder with these words, on this board", remind[2]);
+    item("ph:note Make a note", "A note with these words, in Notes", wbCommandMenuRow("sticky-note")[2]);
+  }
+
   function wbBuildContextMenu(kind) {
     if (!wbCtxMenuEl) {
       const menu = document.createElement("div");
@@ -440,6 +447,8 @@
     //: A shape's own link (draw.io Edit link): set, open or take off.
     const linkRow = wbCommandMenuRow("item-link");
     if (linkRow && commentOn) item(wbItemLink(commentOn.kind, commentItem) ? "ph:link-simple Link: open, change or remove…" : "ph:link-simple Link…", "Link this to a note or a web page", () => wbEditItemLink());
+    //: L-general-4752: a board's stickies become something to do, or a note.
+    wbStickyRows(item);
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
     if (frameOn) wbExportFrame.rows(frameOn, item);
@@ -746,7 +755,7 @@
   //: for the whole group, same rule a plain click already uses) and opens the
   //: menu at the pointer, clamped to the viewport the same way the docked
   //: toolbar menu already clamps itself.
-  function wbOpenContextMenuFor(kind, id, clientX, clientY) {
+  function wbOpenContextMenuFor(kind, id, clientX, clientY, held = false) {
     const key = wbMultiKey(kind, id);
     //: **A cross-link on a map gets the map's ring** (§13c), before the
     //: selection is touched: selecting it would put the board's own context bar
@@ -759,16 +768,18 @@
     //: own sweep caught.
     if (kind === "sketch" && wbMultiSelection.size <= 1 && wbOpenMapCrossLinkRadial(id, clientX, clientY)) return;
     if (!wbMultiSelection.has(key)) wbHandleItemClick(kind, id, { shiftKey: false });
-    //: **A map node gets the ring, not the list** (MINDMAP_PLAN.md §12.1 item
-    //: 3). Routed here rather than at the two gestures because right-click and
-    //: touch-and-hold both already arrive at this one function: splitting the
-    //: decision across both is how one of them ends up opening the other thing.
+    //: **A held topic gets the ring, a right-click the list** (L-general-4753):
+    //: every other right-click in the app opens a list, and the ring's big
+    //: targets are a finger's. Both gestures arrive here; `held` says which.
     //: A multi-selection keeps the flat menu, which is the only one of the two
     //: whose actions mean anything for more than one item.
-    const ringNode = wbMultiSelection.size === 0 ? wbSelectedMapNode() : null;
-    if (ringNode && ringNode.id === id) {
+    const mapNode = wbMultiSelection.size === 0 ? wbSelectedMapNode() : null;
+    if (mapNode && mapNode.id === id) {
       wbCloseContextMenu();
-      if (wbOpenMapRadial(ringNode)) return;
+      if (held && wbOpenMapRadial(mapNode)) return;
+      wbCloseMapRadial();
+      wbOpenMapNodeMenu(mapNode, clientX, clientY);
+      return;
     }
     wbCloseMapRadial();
     // A multi-selection offers Copy and Cut when there is something in it a

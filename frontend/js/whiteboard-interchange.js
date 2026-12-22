@@ -1091,7 +1091,7 @@
         await wbExportPaint.warm(container);
         if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id)) return;
       }
-      built = wbBuildExportSvg("board");
+      built = repaintThemeAtOnce.onPaper(() => wbBuildExportSvg("board"));
       state ||= await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
       if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
       const w = Math.max(1, Math.min(WB_THUMB.width, Math.round(built.width)));

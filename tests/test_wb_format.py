@@ -61,8 +61,8 @@ def test_one_change_is_one_undo_step() -> None:
 
 
 def test_ctrl_shift_p_is_the_boards_on_a_board() -> None:
-    owns = BOARD[BOARD.index("function wbOwnsChord") :]
-    owns = owns[: owns.index("\n}\n")]
+    owns = BOARD[BOARD.index("function wbOwnsShifted") :]
+    owns = owns[: owns.index("\n  }\n")]
     assert '["g", "p"]' in owns
     assert 'wbRunCommand("format-panel")' in BOARD
     assert re.search(r'id: "format-panel"[^}]*keys: "Ctrl\+Shift\+P"', COMMANDS)
