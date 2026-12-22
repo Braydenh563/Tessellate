@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16178, test files 4969, tests 32663, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16179, test files 4969, tests 32664, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16178)
+## Backend modules (16179)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28631,17 +28631,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `kind_of` | src/tessellate/ai/tools/everything.py:52 |
 | `on` | src/tessellate/ai/tools/everything.py:70 |
 
-### src/tessellate/ai/tools/files.py (10)
+### src/tessellate/ai/tools/files.py (11)
 
 | Name | File:line |
 |---|---|
 | `_attachment_row` | src/tessellate/ai/tools/files.py:139 |
+| `_file_part` | src/tessellate/ai/tools/files.py:231 |
 | `_file_text` | src/tessellate/ai/tools/files.py:70 |
 | `_made` | src/tessellate/ai/tools/files.py:103 |
 | `_matches` | src/tessellate/ai/tools/files.py:81 |
 | `_media_row` | src/tessellate/ai/tools/files.py:117 |
 | `_note_title` | src/tessellate/ai/tools/files.py:110 |
-| `_read_file` | src/tessellate/ai/tools/files.py:231 |
+| `_read_file` | src/tessellate/ai/tools/files.py:242 |
 | `_search_files` | src/tessellate/ai/tools/files.py:174 |
 | `_stored_files` | src/tessellate/ai/tools/files.py:156 |
 | `_words` | src/tessellate/ai/tools/files.py:40 |
@@ -29041,13 +29042,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_describe_tool` | src/tessellate/ai/tools/tool_table.py:75 |
-| `_example_value` | src/tessellate/ai/tools/tool_table.py:1466 |
-| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1446 |
+| `_example_value` | src/tessellate/ai/tools/tool_table.py:1467 |
+| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1447 |
 | `_list_skills` | src/tessellate/ai/tools/tool_table.py:88 |
 | `_list_tools` | src/tessellate/ai/tools/tool_table.py:58 |
 | `_save_skill` | src/tessellate/ai/tools/tool_table.py:137 |
 | `_tool_group` | src/tessellate/ai/tools/tool_table.py:49 |
-| `call_example` | src/tessellate/ai/tools/tool_table.py:1414 |
+| `call_example` | src/tessellate/ai/tools/tool_table.py:1415 |
 
 ### src/tessellate/ai/tools/tool_tasks.py (5)
 
@@ -40142,7 +40143,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32663)
+## Tests (32664)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42955,7 +42956,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_long_question_1528.py | 5 |
 | tests/test_long_question_bubble_warm12.py | 3 |
 | tests/test_long_runs.py | 12 |
-| tests/test_long_text_read_in_parts_1222.py | 4 |
+| tests/test_long_text_read_in_parts_1222.py | 5 |
 | tests/test_long_title_sites_2028.py | 3 |
 | tests/test_look_mix_1108.py | 7 |
 | tests/test_look_share_1108.py | 11 |

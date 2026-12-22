@@ -47,3 +47,18 @@ def test_a_short_one_is_still_read_in_full(client, session):
     note = client.post("/entries", json={"content": "Short one"}).json()["id"]
     got = execute_tool(session, "get_note", {"note_id": note})
     assert got["content"] == "Short one" and got["label"].endswith("in full") and "part" not in got
+
+
+def test_a_long_file_is_read_on_from_where_it_stopped(session):
+    from tessellate.core.database import MediaUpload
+
+    row = MediaUpload(filename="scan.png", original_name="scan.png", vision_ocr_text=LONG)
+    session.add(row)
+    session.commit()
+    first = execute_tool(session, "read_file", {"kind": "upload", "file_id": row.id})
+    total = len(first["text"])
+    assert "the first 2,000 of " in first["label"] and f"read_file(kind=upload, file_id={row.id}, start=2000)" in first["part"]
+    second = execute_tool(session, "read_file", {"kind": "upload", "file_id": row.id, "start": total})
+    assert second["text"] and LONG[: 2 * total].endswith(second["text"][-100:])
+    found = execute_tool(session, "read_file", {"kind": "upload", "file_id": row.id, "query": "Section 0700"})
+    assert "Section 0700" in found["text"] and found["label"].endswith("(text around your search term)")

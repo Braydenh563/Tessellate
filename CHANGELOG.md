@@ -13,7 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a mind map or document made from a chat no longer becomes the source of the next answer: the note it quoted is. Attach it or ask for it by its kind and it is still read.
 - Chat: a note, document or file you attach goes to the model as whole as its window allows, up to about 12,000 characters, not cut to 900; a longer one is read on from where it stopped.
 - Chat: the Evidence trail says what was sent to the model, note by note: in full, or the first part of how many characters.
-- Chat: 'Read in full' is said only of a note or document read whole. A long one is read in parts, each named with its place ('the first 4,000 of 17,013 characters'), and the model can ask for the next.
+- Chat: 'Read in full' is said only of a note or document read whole. A long one, or a long file, is read in parts, each named with its place ('the first 4,000 of 17,013 characters'), and the model can ask for the next.
 - Outside apps: reading a note as a resource gives all of it, not the first 4,000 characters.
 - Outside apps: a search that matches nothing returns an empty list, not your newest notes.
 - Security: a file or picture that a private note holds is left out of a chat too, attached or read by the file and Library tools, locked or not.

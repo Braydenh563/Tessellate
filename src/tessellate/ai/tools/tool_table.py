@@ -447,7 +447,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "read_file",
-            "One file's caption and the text read from it. Takes `kind` and `id` as search_files gave them. Long text is capped: pass query.",
+            "One file's caption and the text read from it. Takes `kind` and `id` as search_files gave them. Long text comes in parts: pass query or start.",
             {
                 "type": "object",
                 "properties": {
@@ -461,6 +461,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Optional: a word or phrase to find; returns "
                         "the text around it, not only the start.",
                     },
+                    "start": _START,
                 },
                 "required": ["kind", "file_id"],
             },
