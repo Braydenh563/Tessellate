@@ -1176,18 +1176,8 @@ _UNDO_STEPS = (
 )
 
 
-def _undo_made(session, undo: dict) -> int:  # noqa: ANN001
-    """The categories `entry/shelves` made, after `_undo_moved` emptied them."""
-    from tessellate.entry import shelves
-
-    shelves.undo_made(session, undo)
-    return 0
-
-
 def _undo_payload(session, undo: dict) -> int:  # noqa: ANN001
-    restored = sum(step(session, undo) for step in _UNDO_STEPS)
-    _undo_made(session, undo)
-    return restored
+    return sum(step(session, undo) for step in _UNDO_STEPS)
 
 
 def undo(session, undo_id: int) -> dict:  # noqa: ANN001

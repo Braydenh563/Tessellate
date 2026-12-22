@@ -130,36 +130,41 @@ def _group(groups: dict[str, _Group], name: str) -> _Group:
 _EXISTING_EVIDENCE = 2
 
 
+def _existing(session, entry, text: str, held: dict[str, str]):  # noqa: ANN001, ANN202
+    """(category, why, sensitive) from the notes already filed, or None."""
+    if not held:
+        return None
+    decision = lexical_filing.decide(session, text, exclude_entry_id=entry.id)
+    best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
+    #: Two reasons, not one: a single shared word ("instead", "test") is how a
+    #: freshly made category collects strangers in bulk.
+    if best is None or best.evidence < _EXISTING_EVIDENCE or best.name.casefold() not in held:
+        return None
+    return held[best.name.casefold()], best.why, decision.held
+
+
+def _subject(text: str):  # noqa: ANN202
+    """(name, why, sensitive) from the pack's subjects or a family word, or None."""
+    topics = [t for t in taxonomy.strong_topics(text) if t not in taxonomy.functional_categories()]
+    if topics:
+        topic = topics[0]
+        said = taxonomy.topic_hits(text).get(topic) or []
+        why = f"Mentions {_quoted(said)}" if said else f"Reads as {topic.lower()}"
+        return _label(topic), why, _sensitive(topic)
+    family = _FAMILY.search(text)
+    if family:
+        return "Family & friends", f"Mentions “{family.group(0).lower()}”", False
+    return None
+
+
 def _by_subject(session, pile, groups: dict[str, _Group], held: dict[str, str]) -> dict[int, str]:  # noqa: ANN001
     """Passes 1 and 2: note id -> group key."""
     placed: dict[int, str] = {}
     for entry, text in pile:
-        if held:
-            decision = lexical_filing.decide(session, text, exclude_entry_id=entry.id)
-            best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
-            #: Two reasons, not one: a single shared word ("instead", "test")
-            #: is how a freshly made category collects strangers in bulk.
-            if best is not None and best.evidence >= _EXISTING_EVIDENCE and best.name.casefold() in held:
-                group = _group(groups, held[best.name.casefold()])
-                group.existing = True
-                if decision.held:
-                    group.sensitive.add(entry.id)
-                group.notes[entry.id] = best.why
-                placed[entry.id] = group.name.casefold()
-                continue
-        topics = taxonomy.strong_topics(text)
-        topics = [t for t in topics if t not in taxonomy.functional_categories()]
-        family = _FAMILY.search(text)
-        if topics:
-            topic = topics[0]
-            name = _label(topic)
-            said = taxonomy.topic_hits(text).get(topic) or []
-            why = f"Mentions {_quoted(said)}" if said else f"Reads as {topic.lower()}"
-            sensitive = _sensitive(topic)
-        elif family:
-            name, why, sensitive = "Family & friends", f"Mentions “{family.group(0).lower()}”", False
-        else:
+        found = _existing(session, entry, text, held) or _subject(text)
+        if found is None:
             continue
+        name, why, sensitive = found
         #: A category the person already has under that name takes the notes.
         name = held.get(name.casefold(), name)
         group = _group(groups, name)
@@ -188,19 +193,26 @@ def _by_phrase(pile, groups: dict[str, _Group], placed: dict[int, str]) -> None:
     for phrase, ids in sorted(where.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         if len(ids) < MIN_PHRASE_NOTES:
             continue
-        homes = Counter(placed[i] for i in ids if i in placed and i not in alone)
         free = [i for i in ids if i not in placed or i in alone]
-        if homes and homes.most_common(1)[0][1] * 2 >= len(ids):
-            key = homes.most_common(1)[0][0]
-        elif len(free) >= MIN_PHRASE_NOTES:
-            key = phrase.casefold()
-            _group(groups, phrase.capitalize())
-        else:
+        key = _phrase_home(groups, placed, alone, phrase, ids, free)
+        if key is None:
             continue
         for note_id in free:
             why = f"Says “{phrase}”, like {len(ids) - 1} other{'s' if len(ids) > 2 else ''}"
             _move(groups, placed, note_id, key, why)
             alone.discard(note_id)
+
+
+def _phrase_home(groups, placed, alone, phrase: str, ids: list[int], free: list[int]) -> str | None:  # noqa: ANN001, PLR0913
+    """The group a phrase's free notes join: the one most of its notes are in,
+    else a new one when enough of them are free."""
+    homes = Counter(placed[i] for i in ids if i in placed and i not in alone)
+    if homes and homes.most_common(1)[0][1] * 2 >= len(ids):
+        return homes.most_common(1)[0][0]
+    if len(free) < MIN_PHRASE_NOTES:
+        return None
+    _group(groups, phrase.capitalize())
+    return phrase.casefold()
 
 
 def _alone(groups: dict[str, _Group]) -> set[int]:
@@ -240,37 +252,45 @@ def _by_word(pile, groups: dict[str, _Group], placed: dict[int, str]) -> None:
     series: "Ran 3k", "Ran 5k"). A word two groups share joins nothing, and a
     word always capitalised is a name: a person mentioned at work and at supper
     belongs to neither."""
-    words = {entry.id: _words(text) for entry, text in pile}
     openers = {entry.id: _opener(text) for entry, text in pile}
-    lower: set[str] = set()
-    for _entry, text in pile:
-        lower.update(t for w in _WORD.findall(text) if w.islower() for t in lexical_filing.tokens(w))
-    where: dict[str, list[int]] = defaultdict(list)
-    for note_id, said in words.items():
-        for word in said:
-            where[word].append(note_id)
     titles = {entry.id: tidy._title(entry) for entry, _text in pile}
+    lower: set[str] = set()
+    where: dict[str, list[int]] = defaultdict(list)
+    for entry, text in pile:
+        lower.update(t for w in _WORD.findall(text) if w.islower() for t in lexical_filing.tokens(w))
+        for word in _words(text):
+            where[word].append(entry.id)
     for word, ids in sorted(where.items(), key=lambda kv: (len(kv[1]), kv[0])):
-        if not MIN_WORD_NOTES <= len(ids) <= MAX_WORD_NOTES:
-            continue
-        alone = _alone(groups)
-        #: A group of one is a home only when no real group claims the word.
-        solid = [i for i in ids if i in placed and i not in alone]
-        anchors = solid or [i for i in ids if i in placed]
-        homes = {placed[i] for i in anchors}
-        if len(homes) != 1:
-            continue
-        key = homes.pop()
-        opening = [i for i in anchors if openers[i] == word]
-        for note_id in ids:
-            if note_id in placed and not (solid and note_id in alone):
-                continue
-            if opening and openers[note_id] == word:
-                anchor = opening[0]
-            elif len(anchors) >= 2 and word in lower:
-                anchor = anchors[0]
-            else:
-                continue
+        if MIN_WORD_NOTES <= len(ids) <= MAX_WORD_NOTES:
+            _join_word(word, ids, groups, placed, openers, titles, word in lower)
+
+
+def _word_home(ids: list[int], groups, placed):  # noqa: ANN001, ANN202
+    """(group, the notes already in it that say the word, those free to join),
+    or None when no single group claims it."""
+    alone = _alone(groups)
+    #: A group of one is a home only when no real group claims the word.
+    solid = [i for i in ids if i in placed and i not in alone]
+    anchors = solid or [i for i in ids if i in placed]
+    homes = {placed[i] for i in anchors}
+    if len(homes) != 1:
+        return None
+    free = [i for i in ids if i not in placed or (solid and i in alone)]
+    return homes.pop(), anchors, free
+
+
+def _join_word(word, ids, groups, placed, openers, titles, common: bool) -> None:  # noqa: ANN001, PLR0913
+    """Bring `word`'s ungrouped notes into the one group that already says it."""
+    home = _word_home(ids, groups, placed)
+    if home is None:
+        return
+    key, anchors, free = home
+    opening = [i for i in anchors if openers[i] == word]
+    for note_id in free:
+        #: A series, or a word two of the group's notes already say.
+        series = opening and openers[note_id] == word
+        if series or (common and len(anchors) >= 2):
+            anchor = opening[0] if series else anchors[0]
             _move(groups, placed, note_id, key, f"Says “{word}”, like “{titles[anchor]}”")
 
 
@@ -306,38 +326,43 @@ def suggest(session) -> dict:  # noqa: ANN001
     return {"groups": out, "unfiled": len(pile), "grouped": grouped, "left": len(pile) - grouped}
 
 
+def _file_group(session, group: dict, names: dict[str, str], moved: list, made: list) -> None:  # noqa: ANN001
+    """One group's still-unfiled notes, filed under its name."""
+    name = " ".join(str(group.get("name") or "").split())[:80]
+    if not name or name.casefold() == manager.UNCATEGORISED.casefold():
+        return
+    name = names.get(name.casefold(), name)
+    for note_id in group.get("ids") or []:
+        entry = session.get(Entry, note_id)
+        if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
+            continue
+        before = manager.category_name_for(session, entry)
+        if before != manager.UNCATEGORISED:
+            continue
+        moved.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed)})
+        manager.update_entry(session, entry, category_name=name)
+        if name.casefold() not in names:
+            names[name.casefold()] = name
+            made.append(name)
+
+
 def apply(session, groups: list[dict]) -> dict:  # noqa: ANN001
     """File each group's notes under its name, making the category when it is
     new. Only notes still unfiled move. One Tidy run, so one Undo, which also
     removes the categories this run made if nothing else is in them."""
     names = {name.casefold(): name for name in session.scalars(select(Category.name))}
-    moved, made = [], []
+    moved: list[dict] = []
+    made: list[str] = []
     with events.acting_as(tidy.ACTOR):
         for group in groups:
-            name = " ".join(str(group.get("name") or "").split())[:80]
-            if not name or name.casefold() == manager.UNCATEGORISED.casefold():
-                continue
-            name = names.get(name.casefold(), name)
-            for note_id in group.get("ids") or []:
-                entry = session.get(Entry, note_id)
-                if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
-                    continue
-                before = manager.category_name_for(session, entry)
-                if before != manager.UNCATEGORISED:
-                    continue
-                moved.append({"id": entry.id, "category": before, "user_filed": bool(entry.user_filed)})
-                manager.update_entry(session, entry, category_name=name)
-                if name.casefold() not in names:
-                    names[name.casefold()] = name
-                    made.append(name)
+            _file_group(session, group, names, moved, made)
     if not moved:
         session.rollback()
         return {"applied": 0, "made": 0, "undo_id": None, "message": "Nothing to change."}
     notes = f"{len(moved)} note{'' if len(moved) == 1 else 's'}"
+    message = f"Filed {notes}"
     if made:
         message = f"Made {len(made)} categor{'y' if len(made) == 1 else 'ies'} and filed {notes}"
-    else:
-        message = f"Filed {notes}"
     row = manager.log_action(
         session, tidy.LOG_ACTION, tidy.LOG_ENTITY, None, message,
         payload={"review": "shelves", "count": len(moved), "undo": {"moved": moved, "made": made}, "undone": False},
@@ -354,8 +379,8 @@ def apply(session, groups: list[dict]) -> dict:  # noqa: ANN001
 
 
 def undo_made(session, undo: dict) -> int:  # noqa: ANN001
-    """The categories a run made, removed once its notes are back out of them."""
-    removed = 0
+    """An undo step for `tidy.undo`, run after the notes are moved back: the
+    categories a run made go once empty. Returns 0, as it restores no note."""
     for name in undo.get("made", []):
         category = session.scalar(select(Category).where(Category.name == name))
         if category is None:
@@ -363,5 +388,8 @@ def undo_made(session, undo: dict) -> int:  # noqa: ANN001
         in_use = session.scalar(select(Entry.id).where(Entry.category_id == category.id).limit(1))
         if in_use is None:
             manager_categories.delete_category(session, category.id)
-            removed += 1
-    return removed
+    return 0
+
+
+#: Registered here, not listed in tidy.py, which this module imports.
+tidy._UNDO_STEPS += (undo_made,)

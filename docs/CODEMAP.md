@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10345, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16170, test files 4964, tests 32615, plan headings 683, app scripts 44, boot scripts 59, script files 669.
+Counts: frontend functions 10347, frontend ids 3107, CSS sections 559, backend routes 878, backend modules 16175, test files 4964, tests 32615, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10345)
+## Frontend functions (10347)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8768,8 +8768,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `chatPaletteRows` | frontend/js/palette-notes.js:12 |
 | `notesPaletteCommands` | frontend/js/palette-notes.js:23 |
-| `paletteGoToCategory` | frontend/js/palette-notes.js:137 |
-| `paletteNotesInHand` | frontend/js/palette-notes.js:127 |
+| `paletteGoToCategory` | frontend/js/palette-notes.js:136 |
+| `paletteNotesInHand` | frontend/js/palette-notes.js:126 |
 
 ### frontend/js/palette-objects.js (2)
 
@@ -10609,20 +10609,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `taskMenu` | frontend/js/tasks-view.js:125 |
 | `taskRow` | frontend/js/tasks-view.js:230 |
 
-### frontend/js/tidy-shelves.js (11)
+### frontend/js/tidy-shelves.js (13)
 
 | Name | File:line |
 |---|---|
-| `applyWords` | frontend/js/tidy-shelves.js:194 |
-| `dismissed` | frontend/js/tidy-shelves.js:259 |
+| `applyWords` | frontend/js/tidy-shelves.js:204 |
+| `dismissed` | frontend/js/tidy-shelves.js:269 |
 | `notesWord` | frontend/js/tidy-shelves.js:17 |
 | `openShelvesSheet` | frontend/js/tidy-shelves.js:26 |
 | `picked` | frontend/js/tidy-shelves.js:21 |
-| `shelfRow` | frontend/js/tidy-shelves.js:89 |
-| `shelvesAfter` | frontend/js/tidy-shelves.js:219 |
-| `shelvesApply` | frontend/js/tidy-shelves.js:225 |
-| `shelvesFoot` | frontend/js/tidy-shelves.js:202 |
-| `shelvesOffer` | frontend/js/tidy-shelves.js:269 |
+| `shelfHead` | frontend/js/tidy-shelves.js:90 |
+| `shelfList` | frontend/js/tidy-shelves.js:123 |
+| `shelfRow` | frontend/js/tidy-shelves.js:147 |
+| `shelvesAfter` | frontend/js/tidy-shelves.js:229 |
+| `shelvesApply` | frontend/js/tidy-shelves.js:235 |
+| `shelvesFoot` | frontend/js/tidy-shelves.js:212 |
+| `shelvesOffer` | frontend/js/tidy-shelves.js:279 |
 | `tickBox` | frontend/js/tidy-shelves.js:75 |
 
 ### frontend/js/tidy.js (23)
@@ -18283,7 +18285,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16170)
+## Backend modules (16175)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -38174,27 +38176,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_filing` | src/tessellate/entry/service.py:413 |
 | `stop_filing_one` | src/tessellate/entry/service.py:604 |
 
-### src/tessellate/entry/shelves.py (17)
+### src/tessellate/entry/shelves.py (23)
 
 | Name | File:line |
 |---|---|
 | `_Group` | src/tessellate/entry/shelves.py:106 |
-| `_alone` | src/tessellate/entry/shelves.py:206 |
-| `_by_phrase` | src/tessellate/entry/shelves.py:178 |
-| `_by_subject` | src/tessellate/entry/shelves.py:133 |
-| `_by_word` | src/tessellate/entry/shelves.py:237 |
+| `_alone` | src/tessellate/entry/shelves.py:218 |
+| `_by_phrase` | src/tessellate/entry/shelves.py:183 |
+| `_by_subject` | src/tessellate/entry/shelves.py:160 |
+| `_by_word` | src/tessellate/entry/shelves.py:249 |
+| `_existing` | src/tessellate/entry/shelves.py:133 |
+| `_file_group` | src/tessellate/entry/shelves.py:329 |
 | `_group` | src/tessellate/entry/shelves.py:122 |
+| `_join_word` | src/tessellate/entry/shelves.py:282 |
 | `_label` | src/tessellate/entry/shelves.py:83 |
-| `_move` | src/tessellate/entry/shelves.py:217 |
-| `_opener` | src/tessellate/entry/shelves.py:228 |
+| `_move` | src/tessellate/entry/shelves.py:229 |
+| `_opener` | src/tessellate/entry/shelves.py:240 |
+| `_phrase_home` | src/tessellate/entry/shelves.py:206 |
 | `_phrases` | src/tessellate/entry/shelves.py:95 |
-| `_quoted` | src/tessellate/entry/shelves.py:174 |
+| `_quoted` | src/tessellate/entry/shelves.py:179 |
 | `_sensitive` | src/tessellate/entry/shelves.py:87 |
+| `_subject` | src/tessellate/entry/shelves.py:146 |
 | `_unfiled` | src/tessellate/entry/shelves.py:114 |
+| `_word_home` | src/tessellate/entry/shelves.py:268 |
 | `_words` | src/tessellate/entry/shelves.py:91 |
-| `apply` | src/tessellate/entry/shelves.py:309 |
-| `suggest` | src/tessellate/entry/shelves.py:277 |
-| `undo_made` | src/tessellate/entry/shelves.py:356 |
+| `apply` | src/tessellate/entry/shelves.py:349 |
+| `suggest` | src/tessellate/entry/shelves.py:297 |
+| `undo_made` | src/tessellate/entry/shelves.py:381 |
 
 ### src/tessellate/entry/staleness.py (1)
 
@@ -38377,7 +38385,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `shown` | src/tessellate/entry/task_lines.py:34 |
 | `tick` | src/tessellate/entry/task_lines.py:114 |
 
-### src/tessellate/entry/tidy.py (82)
+### src/tessellate/entry/tidy.py (81)
 
 | Name | File:line |
 |---|---|
@@ -38436,33 +38444,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_undo_binned` | src/tessellate/entry/tidy.py:1137 |
 | `_undo_done` | src/tessellate/entry/tidy.py:1162 |
 | `_undo_links` | src/tessellate/entry/tidy.py:1072 |
-| `_undo_made` | src/tessellate/entry/tidy.py:1179 |
 | `_undo_merged` | src/tessellate/entry/tidy.py:1125 |
 | `_undo_moved` | src/tessellate/entry/tidy.py:1104 |
-| `_undo_payload` | src/tessellate/entry/tidy.py:1187 |
+| `_undo_payload` | src/tessellate/entry/tidy.py:1179 |
 | `_undo_renamed` | src/tessellate/entry/tidy.py:1141 |
 | `_undo_tags` | src/tessellate/entry/tidy.py:1096 |
 | `_undo_unlinked` | src/tessellate/entry/tidy.py:1082 |
 | `apply` | src/tessellate/entry/tidy.py:1045 |
-| `auto_settings` | src/tessellate/entry/tidy.py:1237 |
-| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1366 |
+| `auto_settings` | src/tessellate/entry/tidy.py:1227 |
+| `cancel_link_reasons` | src/tessellate/entry/tidy.py:1356 |
 | `dismiss` | src/tessellate/entry/tidy.py:776 |
 | `dismissed_ids` | src/tessellate/entry/tidy.py:770 |
-| `history` | src/tessellate/entry/tidy.py:1212 |
-| `is_running` | src/tessellate/entry/tidy.py:1320 |
+| `history` | src/tessellate/entry/tidy.py:1202 |
+| `is_running` | src/tessellate/entry/tidy.py:1310 |
 | `is_short` | src/tessellate/entry/tidy.py:189 |
 | `lookalike_groups` | src/tessellate/entry/tidy.py:175 |
 | `lookalike_key` | src/tessellate/entry/tidy.py:163 |
 | `merge_pair` | src/tessellate/entry/tidy.py:906 |
-| `request_stop` | src/tessellate/entry/tidy.py:1313 |
-| `respecify_all` | src/tessellate/entry/tidy.py:1324 |
+| `request_stop` | src/tessellate/entry/tidy.py:1303 |
+| `respecify_all` | src/tessellate/entry/tidy.py:1314 |
 | `rows` | src/tessellate/entry/tidy.py:757 |
-| `run_automatic` | src/tessellate/entry/tidy.py:1280 |
-| `set_auto` | src/tessellate/entry/tidy.py:1242 |
-| `summary` | src/tessellate/entry/tidy.py:1254 |
+| `run_automatic` | src/tessellate/entry/tidy.py:1270 |
+| `set_auto` | src/tessellate/entry/tidy.py:1232 |
+| `summary` | src/tessellate/entry/tidy.py:1244 |
 | `tag_fit` | src/tessellate/entry/tidy.py:198 |
 | `undismiss` | src/tessellate/entry/tidy.py:790 |
-| `undo` | src/tessellate/entry/tidy.py:1193 |
+| `undo` | src/tessellate/entry/tidy.py:1183 |
 
 ### src/tessellate/entry/timewords.py (18)
 

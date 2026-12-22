@@ -14,7 +14,7 @@
   const OFFER_AT = 8;
   const DISMISSED = "shelvesOfferDismissed";
 
-  const notesWord = (n) => `${n} ${n === 1 ? "note" : "notes"}`;
+  const notesWord = (n) => nounCount(n, "note");
 
   //: The groups that would be filed, as the server takes them: named, with a
   //: ticked note.
@@ -86,9 +86,8 @@
     return { box, check, icon };
   }
 
-  function shelfRow(state, group, index) {
-    const li = document.createElement("li");
-    li.className = "shelf";
+  //: A group's head: its name, how many are ticked and the group's own check.
+  function shelfHead(state, group) {
     const head = document.createElement("div");
     head.className = "shelf-head";
     const { box: all, check, icon } = tickBox(`File the ${group.name} group`);
@@ -117,7 +116,11 @@
       });
     }
     head.append(name, count, tick);
+    return { head, all, icon, count };
+  }
 
+  //: The titles on one line, pressed to show each note and why it is there.
+  function shelfList(group, index) {
     const notes = document.createElement("ul");
     notes.className = "note-picker-list shelf-notes";
     notes.id = `shelf-notes-${index}`;
@@ -138,14 +141,21 @@
       notes.hidden = !notes.hidden;
       peek.setAttribute("aria-expanded", String(!notes.hidden));
     });
+    return { peek, notes };
+  }
 
+  function shelfRow(state, group, index) {
+    const li = document.createElement("li");
+    li.className = "shelf";
+    const { head, all, icon, count } = shelfHead(state, group);
+    const { peek, notes } = shelfList(group, index);
     const boxes = [];
     const sync = () => {
       const on = group.notes.filter((n) => state.ticked.has(n.id)).length;
       all.checked = on > 0;
       all.indeterminate = on > 0 && on < group.notes.length;
       icon.className = all.indeterminate ? "ph ph-minus" : "ph ph-check";
-      const size = on && on < group.notes.length ? `${on} of ${group.notes.length} notes` : notesWord(group.notes.length);
+      const size = on && on < group.notes.length ? `${on} of ${notesWord(group.notes.length)}` : notesWord(group.notes.length);
       count.textContent = group.existing ? `${size}, already yours` : size;
       li.classList.toggle("is-off", !on);
       for (const [note, box] of boxes) box.checked = state.ticked.has(note.id);

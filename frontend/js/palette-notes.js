@@ -69,8 +69,7 @@
     rows.push({
       group: "Notes",
       label: "ph:folders Sort unfiled notes into categories",
-      about: "Groups notes without a category, names each group and files what you tick. No AI needed.",
-      keywords: "organise organize group file uncategorised",
+      about: "Groups notes without a category, names each group and files what you tick. No AI needed.", keywords: "organise organize group file uncategorised",
       run: paletteLater(() => openTidySheet("shelves")),
     });
     rows.push({
