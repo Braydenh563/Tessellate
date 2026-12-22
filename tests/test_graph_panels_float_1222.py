@@ -1,4 +1,6 @@
-"""Options and Help float over the map: no layout's fit depends on them (the owner, 2026-12-22: "the ark
+"""Source text: node lays out no panel, so its height is read from the sheet; the fit itself runs here.
+
+Options and Help float over the map: no layout's fit depends on them (the owner, 2026-12-22: "the ark
 view and other views dont re adjust to fit the screen properly if I close th eoptions panel like the
 force layout does. idk if the layout should even adjust based on if the options panel is open or not").
 
