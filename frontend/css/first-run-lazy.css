@@ -85,6 +85,8 @@
 }
 /* Step one is a name field in the tile: the tile, not a button. */
 .start-step-form {
+  /* The glyph and the name on the field's own middle: a field is taller than a title. */
+  align-items: center;
   cursor: default;
   /* A hover ground is a shape: the tile's own corner (INBOX 856). */
   border-radius: var(--radius-md);
@@ -178,22 +180,83 @@
   }
 }
 
-/* The welcome card (onboarding.js, which fetches this file when it opens).
-   Its last slide's footer is three named buttons, "Skip the tour", "Back"
-   and "Start the tour", 302px with their gaps; the overlay's 24px sides left
-   284 at 360, so Skip took a row of its own (L-ui-modernisation-5). */
+/* --- the welcome card (onboarding.js, which waits for this file before it opens) ---
+   Atlas says hello, one title and one sentence centred under it, then a short form on one left edge: the name,
+   where the notes are kept, and the recovery key while a fresh setup can still make one (2026-12-22: the key was a
+   filled button beside the name field, as loud as Get started, and the name was a placeholder).
+   One height for every state (L-ui-modernisation-483), and the footer pinned to the bottom. */
 @media (max-width: 599.98px) {
   #onboarding-overlay {
     padding-inline: var(--space-2);
   }
 }
-
-/* One height for every step (L-ui-modernisation-483): a floor above the tallest measured step (474 px at 1440, 541 at 390), and the
-   footer pinned to the bottom so Next stays where the pointer left it. This file loads with the tour (`openOnboarding`). */
 #onboarding-card {
   min-block-size: 30rem;
   display: flex;
   flex-direction: column;
+  gap: var(--space-6);
+  max-width: 30rem;
+  padding: var(--space-6);
+}
+.onboarding-slide {
+  text-align: center;
+}
+.onboarding-atlas {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.onboarding-atlas-say {
+  margin: 0;
+  max-width: 22rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+#onboarding-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-h3);
+}
+#onboarding-text {
+  margin: 0;
+  text-wrap: pretty;
+}
+.onboarding-actions {
+  margin-top: var(--space-4);
+  text-align: start;
+}
+/* 32 as the card's own buttons, 44 under touch (the first-steps field's height). */
+.onboarding-name {
+  width: 100%;
+  margin: 0;
+  block-size: max(var(--target-min), var(--control-h-lg));
+  padding-block: 0;
+}
+/* A named fact or act and what it does, side by side: Settings' own row, on this card. */
+.onboarding-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+}
+.onboarding-row small {
+  display: block;
+}
+.onboarding-row > button {
+  flex: none;
+}
+/* Its caret starts on the form's edge, not its padding's. */
+.onboarding-actions > .disclosure-row {
+  margin-top: var(--space-1);
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+.onboarding-actions > .onboarding-path {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 #onboarding-card > .onboarding-footer {
   margin-top: auto;
@@ -201,5 +264,10 @@
 @media (max-width: 599.98px) {
   #onboarding-card {
     min-block-size: 35rem;
+    padding: var(--space-5);
   }
+}
+/* An open card is not a chosen button: the fold's caret says which way it is. */
+button.first-steps-fold.ghost[aria-expanded] {
+  --ghost-btn-bg: transparent;
 }

@@ -15,8 +15,9 @@
   //: so a new notebook learns the fastest way to capture on its first screen
   //: (audit 1028 S72).
   function writeNoteHint() {
-    const keys = typeof shortcuts === "object" && shortcuts?.quickNote?.keys;
-    return `A half sentence is fine; add a #tag if you like.${keys ? ` ${keys} saves one from any tab.` : ""}`;
+    //: No chord on a phone, where there is no Alt to press (2026-12-22).
+    const keys = matchMedia("(hover: hover)").matches && typeof shortcuts === "object" && shortcuts?.quickNote?.keys;
+    return `Half a sentence is fine.${keys ? ` ${keys} saves one from any tab.` : ""}`;
   }
 
   //: One in-flight read shared by the card, the Get started menu and the bell

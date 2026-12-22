@@ -2292,8 +2292,20 @@ button:not(.ghost) > .spinner {
   display: none;
 }
 /* The first-run confirmation (L-general-137): the setup card only. */
-.lock-overlay:not([data-mode="setup"]) .lock-confirm {
+.lock-overlay:not([data-mode="setup"]) .lock-confirm,
+.lock-overlay:not([data-mode="setup"]) .lock-label {
   display: none;
+}
+/* Setup is a form: labels, fields and their note share one left edge (2026-12-22). */
+.lock-overlay[data-mode="setup"] :is(.stacked-label, .lock-setup-note, #lock-error) {
+  text-align: start;
+}
+.lock-label {
+  margin-top: var(--space-6);
+}
+.lock-overlay[data-mode="setup"] .lock-card input {
+  padding-inline-start: var(--space-4);
+  text-align: start;
 }
 .lock-password-show {
   position: absolute;

@@ -310,6 +310,7 @@
       <div id="lock-emblem" class="emblem emblem-lock" aria-hidden="true"></div>
       <h2 id="lock-title">Unlock Tessellate</h2>
       <p id="lock-message" class="muted"></p>
+      <label class="stacked-label lock-label" for="lock-password">Choose a password</label>
       <div class="lock-password-wrap">
         <input id="lock-password" type="password" placeholder="Password"
           aria-label="Password" aria-describedby="lock-error" autocomplete="current-password">
@@ -319,8 +320,8 @@
       <!-- L-general-137: first run asks twice, as Change password and the forgot card do. Shown by `data-mode="setup"`
            alone (01-forms-settings.css), so unlock and the one-action prompt never see it. -->
       <div class="lock-password-wrap lock-confirm">
-        <input id="lock-password-confirm" type="password" placeholder="Type it again"
-          aria-label="Confirm password" autocomplete="new-password">
+        <label class="stacked-label" for="lock-password-confirm">Type it again</label>
+        <input id="lock-password-confirm" type="password" autocomplete="new-password">
       </div>
       <!-- **What this password is for, said before it is chosen, not after.**
            Measured on five fresh data directories, 2026-09-21: the first screen
@@ -338,6 +339,8 @@
            what a reset costs is on the Forgot your password card. -->
       <p id="lock-setup-note" class="muted lock-setup-note hidden">Use at least 8 characters; a few unrelated words are best. Private notes are locked with it.</p>
       <p id="lock-weak" class="notice notice-warn hidden" role="status"></p>
+      <!-- Between the field and the button (2026-12-22): under the button it was read last, below the thing it stops. -->
+      <p id="lock-error" class="status error" role="alert"></p>
       <button id="lock-submit">Unlock</button>
       <!-- Shown only when the card is asking for the password for one action
            (unlocking private notes, turning sign-in off), never on the lock
@@ -351,7 +354,6 @@
            prompt for one action has "Not now". Opens #lock-forgot-card
            (account-recovery.js, lazy). -->
       <button id="lock-forgot" type="button" class="link-button lock-forgot">Forgot your password?</button>
-      <p id="lock-error" class="status error" role="alert"></p>
       <!-- INBOX 867, "I use an Apple phone": over the network the lock card
            offers the certificate, so the phone trusts this address once and
            never warns again. A plain link (iOS installs a profile only from
@@ -2785,19 +2787,15 @@
     aria-modal="true" aria-labelledby="onboarding-title">
     <div class="card modal-card" id="onboarding-card">
       <div class="onboarding-slide" id="onboarding-slide">
-        <div id="onboarding-emblem" class="emblem emblem-centred" aria-hidden="true"></div>
-        <div id="onboarding-atlas" class="onboarding-atlas hidden"></div>
-        <div class="onboarding-icon" id="onboarding-icon" aria-hidden="true"></div>
+        <div id="onboarding-atlas" class="onboarding-atlas"></div>
         <h2 id="onboarding-title"></h2>
         <p id="onboarding-text" class="muted"></p>
-        <!-- The name field and, on a fresh setup, the recovery key button (onboarding.js). -->
-        <div id="onboarding-actions" class="row onboarding-actions hidden"></div>
+        <!-- The name field, where the notes are kept and, on a fresh setup, the recovery key (onboarding.js). -->
+        <div id="onboarding-actions" class="onboarding-actions"></div>
       </div>
       <div class="row space-between onboarding-footer">
         <button id="onboarding-skip" class="ghost small">Skip</button>
-        <div class="row">
-          <button id="onboarding-next" class="small">Next</button>
-        </div>
+        <button id="onboarding-next" class="small">Get started</button>
       </div>
     </div>
   </div>

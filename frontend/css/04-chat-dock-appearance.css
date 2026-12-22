@@ -2403,54 +2403,6 @@ label.setting-check,
   }
 }
 
-/* --- first-run onboarding tour ------------------------------------------------- */
-#onboarding-card {
-  max-width: 30rem;
-  text-align: center;
-}
-
-.onboarding-slide {
-  padding: var(--space-6) var(--space-3) var(--space-1);
-  min-height: 8.5rem;
-}
-
-.onboarding-icon {
-  font-size: 2.6rem;
-  line-height: 1;
-  margin-bottom: var(--space-4);
-}
-
-#onboarding-title {
-  margin: 0 0 var(--space-3);
-}
-
-#onboarding-text {
-  margin: 0 auto;
-  max-width: 24rem;
-}
-
-/* The name field and the recovery key button on the welcome, centred and wrapping to match the text above them. */
-.onboarding-actions {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: var(--space-5) auto 0;
-  max-width: 24rem;
-}
-
-.onboarding-actions.hidden {
-  display: none;
-}
-
-/* The welcome's name field and the first-steps one (first-run-lazy.css) are
-   as tall as the card's own buttons, 32 (`.small`): the base field's 42 stood
-   over Skip and Get started (UI pass 2026-12-21); 44 under touch. */
-.onboarding-name {
-  flex: 1 1 10rem;
-  min-width: 0;
-  block-size: max(var(--target-min), var(--control-h-lg));
-  padding-block: 0;
-}
-
 /* --- help guide accordion ------------------------------------------------------ */
 .help-accordion details {
   border: 1px solid var(--border);
@@ -5861,6 +5813,11 @@ input.doc-title-input:focus-visible {
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-5);
+}
+
+/* Words, not a box: they start on the text's own edge. */
+.tour-actions > .ghost {
+  margin-inline-start: calc(-1 * var(--space-5));
 }
 
 .tour-actions-end {

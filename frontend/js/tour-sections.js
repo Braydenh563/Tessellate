@@ -68,7 +68,7 @@
           target: "#ai-status",
           side: "top",
           title: "Atlas, on this machine",
-          text: "This dot says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
+          text: "This mark says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
         },
         {
           target: "#settings-btn",

@@ -618,7 +618,7 @@ function showLockScreen(setupMode) {
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
   // saved password into a first-run "choose a new one" field.
-  if (setupMode) $("lock-password").setAttribute("aria-label", "Choose a password");
+  if (setupMode) ($("lock-password").removeAttribute("aria-label"), ($("lock-password").placeholder = "")); // its label shows
   $("lock-password").autocomplete = setupMode ? "new-password" : "current-password";
   if (!setupMode && autoSessionOffered && !lockedByHand) resumeWithoutPassword();
   //: A PIN set or forgotten since the last look (Settings, or five wrong

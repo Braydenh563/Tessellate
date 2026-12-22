@@ -13,20 +13,22 @@
   //: filed by their words, and a model only adds to that. "Out of the box", not "ever" (2026-09-21): web search and
   //: the update check can reach the internet, and both are off by default (`core/config.py`).
   const WELCOME = {
-    title: "Welcome to Tessellate",
-    text: "A local notebook that files your notes by their words and finds them again when you ask. Your notes stay on this computer. Web search and the update check can reach the internet, and both stay off until you turn them on.",
+    //: The setup screen before this one already said Welcome to Tessellate (2026-12-22).
+    title: "Your notebook is ready",
+    text: "It files your notes by their words and finds them again when you ask. Your notes stay on this computer. Web search and the update check can reach the internet, and both stay off until you turn them on.",
   };
   const onboardingRun = { token: 0 };
 
   //: The recovery offer, present only while a fresh setup's password waits for it (account-recovery.js
-  //: `offerRecoveryKey.pending`): a button on the card, not a slide of its own.
+  //: `offerRecoveryKey.pending`): a row on the card, not a slide of its own, and quiet, since Get started is the
+  //: card's one filled button.
   function recoveryButton() {
     const pending = window.offerRecoveryKey?.pending;
     if (!pending?.password) return null;
     pending.visited = true;
     const make = document.createElement("button");
     make.type = "button";
-    make.className = "small";
+    make.className = "ghost small";
     make.textContent = "Make a recovery key";
     make.addEventListener("click", async () => {
       setBusy(make, true, "Making…");
@@ -46,23 +48,34 @@
         if (!make.disabled) setBusy(make, false);
       }
     });
-    return make;
+    const row = document.createElement("div");
+    row.className = "onboarding-row";
+    const words = document.createElement("span");
+    const hint = document.createElement("small");
+    hint.className = "muted";
+    hint.textContent = "Opens your notebook if you forget the password.";
+    words.append("Recovery key", hint);
+    row.append(words, make);
+    return row;
   }
 
   //: The name, asked once here (the greeting and Atlas use it); the dashboard's first steps ask only if this is skipped.
   function nameField() {
+    const label = document.createElement("label");
+    label.className = "stacked-label";
+    label.htmlFor = "onboarding-name";
+    label.textContent = "Your name (optional)";
     const input = document.createElement("input");
     input.type = "text";
+    input.id = "onboarding-name";
     input.className = "onboarding-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    input.placeholder = "Your name";
-    input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
     onboardingRun.name = input;
     input.addEventListener("keydown", (event) => {
       if (event.key === "Enter") onboardingNext();
     });
-    return input;
+    return [label, input];
   }
 
   async function saveOnboardingName() {
@@ -81,9 +94,6 @@
     //: **Atlas says hello on the card** (the owner: "atlas should also be in the welcome tour as well to greet new
     //: users"): its own face, pleased and always moving, with one line in its own voice.
     const atlas = $("onboarding-atlas");
-    atlas.classList.remove("hidden");
-    $("onboarding-emblem").classList.add("hidden");
-    $("onboarding-icon").classList.add("hidden");
     const face = document.createElement("span");
     face.className = "nm-live";
     //: The swirl and orbit paint up to 4px past the svg's own box (measured at 390); the holder's padding keeps them off the bubble.
@@ -91,17 +101,13 @@
     face.appendChild(atlasMark(104, "happy"));
     const say = document.createElement("p");
     say.className = "onboarding-atlas-say";
-    say.textContent = `Hi, I'm ${aiNameNow()}. I'll file what you write and find it again when you ask.`;
+    say.textContent = `Hi, I'm ${aiNameNow()}. Ask me about your notes.`;
     atlas.replaceChildren(face, say);
     $("onboarding-title").textContent = WELCOME.title;
     $("onboarding-text").textContent = WELCOME.text;
     const box = $("onboarding-actions");
-    const actions = [nameField(), recoveryButton()].filter(Boolean);
-    box.replaceChildren(...actions);
-    box.classList.remove("hidden");
+    box.replaceChildren(...[...nameField(), recoveryButton()].filter(Boolean));
     showWhere(++onboardingRun.token);
-    $("onboarding-next").textContent = "Get started";
-    $("onboarding-skip").textContent = "Skip";
   }
 
   //: Where the notes live, said once the folder is known (`/storage`); a failed read leaves the card as it is.
@@ -113,14 +119,14 @@
     where.type = "button";
     where.className = "ghost disclosure-row";
     where.setAttribute("aria-expanded", "false");
-    setLabel(where, "ph:caret-right Where is it kept?");
-    const path = document.createElement("span");
-    path.className = "hidden";
+    setLabel(where, "ph:caret-right Where are my notes kept?");
+    const path = document.createElement("p");
+    path.className = "muted onboarding-path hidden";
     path.textContent = `Your notes live at ${storage.data_dir}.`;
     where.addEventListener("click", () => {
       where.setAttribute("aria-expanded", String(path.classList.toggle("hidden") === false));
     });
-    $("onboarding-text").append(where, path);
+    $("onboarding-actions").querySelector(".onboarding-name").after(where, path);
   }
 
   //: **First run: one thing at a time** (the owner, 2026-10-10: "popups and
@@ -262,8 +268,8 @@
     showOnboarding();
   }
 
-  function showOnboarding() {
-    lazyScript("/css/first-run-lazy.css");
+  async function showOnboarding() {
+    await lazyScript("/css/first-run-lazy.css");
     overlayReturnFocus = document.activeElement;
     renderOnboardingSlide();
     $("onboarding-overlay").classList.remove("hidden");
