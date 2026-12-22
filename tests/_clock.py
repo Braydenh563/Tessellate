@@ -103,6 +103,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.entry.manager_wiki", "utcnow"),
     ("tessellate.entry.opens", "utcnow"),
     ("tessellate.entry.tidy", "utcnow"),
+    ("tessellate.entry.wiki_names", "utcnow"),
     ("tessellate.repo.bookmarks", "utcnow"),
     ("tessellate.repo.documents", "utcnow"),
     ("tessellate.repo.goal_reminders", "utcnow"),
