@@ -273,7 +273,7 @@ here is new" is a fact rather than a guess.
   `grep -n "^function name" frontend/js/*.js` finds a function's file.
   `docs/CODEMAP.md` lists every function, id, route, CSS section, module,
   test file and plan heading as `name | file:line`; `python scripts/codemap.py`
-  regenerates it, and `tests/test_codemap_fresh.py` fails when it is stale.
+  builds it (1.5 s). It is not in git: the session hook and the gate build it.
 - These lints exist because the suite cannot see the DOM:
   `test_style_scale.py`, `test_ui_signatures.py`, `test_css_braces.py`,
   `test_frontend_ids.py`, `test_frontend_handlers.py`, `test_dock_grammar.py`,

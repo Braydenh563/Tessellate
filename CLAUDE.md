@@ -130,8 +130,8 @@ Run targeted tests against the base branch first.
 - The app's code is 44 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
-  at the root. `python scripts/codemap.py` regenerates CODEMAP
-  (`tests/test_codemap_fresh.py`).
+  at the root. `python scripts/codemap.py` builds CODEMAP
+  (not in git; the session hook and the gate build it).
 - DOM lints (`test_style_scale`, `test_css_braces`, `test_frontend_ids`, ...)
   have found something real when they fail: fix the cause, never widen a rule.
 - Strict-xfail spec tests: remove a marker only when its test passes alone.
