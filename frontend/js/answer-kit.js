@@ -355,7 +355,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     const waiting = [...$("chat-messages").querySelectorAll(".tool-confirm[data-pending-act]")];
     const open = waiting.at(-1);
     for (const card of waiting) delete card.dataset.pendingAct;
-    let turns = open && chatConv.turns.length ? [...chatConv.turns.slice(0, -1), { ...chatConv.turns.at(-1), pending_act: open.dataset.askedAct, ...(open.consentId ? { pending_id: open.consentId } : {}) }] : chatConv.turns;
+    let turns = open && chatConv.turns.length ? [...chatConv.turns.slice(0, -1), { ...chatConv.turns.at(-1), pending_act: open.dataset.askedAct, ...(open.consentId ? { pending_id: open.consentId } : {}), ...(open.picks?.() ? { pending_only: open.picks() } : {}) }] : chatConv.turns;
     //: The answer's note offer (Gather them, Track your lifts) is held by the server under an id; the last turn
     //: carries it until the button is pressed, so a typed yes makes that note (`composer_talk.held_offer`).
     //: A card confirmed on the last turn tells the next one what ran, so a goodbye can name it (`done_act`).

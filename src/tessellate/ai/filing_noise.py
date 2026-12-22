@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections import Counter
 
 from tessellate.ai import plain_words
 
@@ -113,8 +114,22 @@ def fold(word: str) -> str:
 #: Two notes are worth linking when they share at least this many telling words: one uncommon word in two
 #: short notes ("fridge" in a wifi password and a bin day) says nothing about both (audit 2026-12-22, b1).
 PAIR_WORDS = 2
+#: How much of something, never what: "square metre beds" and "two squares of chocolate" share no subject.
+_MEASURE = frozenset("square metre meter gram kilo litre liter cup spoon inch foot feet mile pound dozen".split())
 
 
 def telling_shared(one, other) -> list[str]:  # noqa: ANN001
     """The words two notes share that say what a note is about, in `one`'s order: no everyday word and no number."""
-    return [word for word in dict.fromkeys(one) if word in other and len(word) > 2 and word.isalpha() and word not in plain_words.EVERYDAY]
+    return [word for word in dict.fromkeys(one) if word in other and len(word) > 2 and word.isalpha() and word not in plain_words.EVERYDAY and word not in _MEASURE]
+
+
+def said_as(word: str, text: str) -> str:
+    """`word` (folded, lower case) in the spelling `text` uses most: "tomatoe" is no word, and "Harbor" is a name.
+    A capital that only opens a line or a sentence is not kept."""
+    forms = Counter()
+    for found in re.finditer(r"[^\W\d_]+", text):
+        form = found.group()
+        if word in (form.lower(), fold(form.lower())):
+            opens = re.search(r"(?:^|[.!?:\n])[\W_]*$", text[max(0, found.start() - 8) : found.start()])
+            forms[form.lower() if opens and form[1:].islower() else form] += 1
+    return max(forms, key=lambda form: (forms[form], form != form.lower()), default=word)

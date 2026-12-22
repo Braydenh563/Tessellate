@@ -49,9 +49,12 @@ def run_command(body: CommandRunBody, session: Session = Depends(get_session)) -
         raise HTTPException(status_code=404, detail="That names a step this app does not run from Chat.")
     if consent_store.was_spent(body.consent_id):
         raise HTTPException(status_code=409, detail="That card was already answered.")
-    if body.consent_id and not consent_store.peek(body.consent_id):  # expired: the page's steps are not trusted once the parked card is gone
+    held = consent_store.peek(body.consent_id)
+    if body.consent_id and not held:  # expired: the page's steps are not trusted once the parked card is gone
         raise HTTPException(status_code=409, detail="This offer has expired. Ask again to redo it.")
-    done = acts.run_confirmed(session, body.steps, body.skipped, body.consent_id)
+    if body.only is not None and not acts.picked((held or {}).get("steps") or [], body.only):
+        raise HTTPException(status_code=400, detail="Tick at least one to run.")
+    done = acts.run_confirmed(session, body.steps, body.skipped, body.consent_id, body.only)
     return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "open": done.get("open"), "made": frame_refs.made(body.steps, done["undo"]) if done["ok"] else {}}
 
 

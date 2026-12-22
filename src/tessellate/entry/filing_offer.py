@@ -136,6 +136,7 @@ def _shared_words(query: dict[str, float], bag: dict[str, float], idf) -> list[s
 def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN001
     """Up to `LINK_MAX` notes `content` reads most like, not linked yet,
     each `{id, name, type, why}`."""
+    from tessellate.ai import filing_noise
     from tessellate.entry import manager_links
 
     linked = {other.id for _link, other in manager_links.links_for_entry(session, entry)} if entry.id else set()
@@ -145,7 +146,7 @@ def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN00
         other = session.get(Entry, other_id)
         if other is None or other.is_deleted or getattr(other, "is_private", False) or getattr(other, "is_draft", False):
             continue
-        why = f"Both mention {_and(shared[:3])}"
+        why = f"Both mention {_and([filing_noise.said_as(word, content) for word in shared[:3]])}"
         out.append({"id": other_id, "name": _name(other), "type": kind, "why": why, "score": round(score, 2)})
         if len(out) >= LINK_MAX:
             break

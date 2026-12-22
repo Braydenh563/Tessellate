@@ -320,6 +320,9 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     held = consent_store.peek(found["id"]) if found["verdict"] == "yes" else None
     if held and held.get("form"):  # a yes fills nothing in: the form stays open, unspent
         return [{"type": "answer", "delta": f"The form is still open: fill it in, then press {held['form']['submit']}."}]
+    only = found.get("only")
+    if held and only is not None and not acts.picked(held.get("steps") or [], only):  # nothing left ticked: the card stays open, unspent
+        return [{"type": "answer", "delta": "Nothing is ticked on that card, so nothing was changed."}]
     proposal = (consent_store.decline if found["verdict"] == "no" else consent_store.take)(found["id"])
     label = str((proposal or {}).get("label") or found["label"])
     what = label[:1].lower() + label[1:]
@@ -333,7 +336,8 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
             {**proposal["handoff"], "consented": True},
         ]
     if _runnable_steps(proposal):
-        return run_card_events(session, label, proposal["steps"], proposal["skipped"], proposal.get("say"), found["id"])
+        steps = acts.picked(proposal["steps"], only)
+        return run_card_events(session, acts.picked_label(label, len(steps), len(proposal["steps"])), steps, proposal["skipped"], proposal.get("say"), found["id"])
     if (ran := _typed_tool_events(session, (proposal or {}).get("tool"), found["id"], label)) is not None:
         return ran
     return [{"type": "answer", "delta": composer_compose.said_plain("card_gone", what)}]

@@ -273,7 +273,7 @@ def _tag_untagged(session: Session, **_: object) -> tuple[str, dict | None]:
     if not steps:
         return f"{realise.count_noun(len(bare), 'note').capitalize()} without a tag, and none has a word that matches a tag you use.", None
     label = f"Tag {realise.count_noun(len(steps), 'untagged note')} with tags you already use"
-    return commands._confirm(label) + left, commands._card(label, steps, items=items)
+    return commands._confirm(label) + left, commands._card(label, steps, items=items, pick=True)
 
 
 def _tag_open(session: Session, *, note_ids: list[int], **_: object) -> tuple[str, dict | None]:
@@ -335,7 +335,7 @@ def _best_pairs(entries: list[Entry], vectors: dict[int, dict[str, float]], link
     for score, first, second, shared in pairs:
         if first.id in used or second.id in used:
             continue
-        chosen.append((score, first, second, shared[:3]))
+        chosen.append((score, first, second, [filing_noise.said_as(word, first.content or "") for word in shared[:3]]))
         used.update((first.id, second.id))
         if len(chosen) >= LINK_PAIRS:
             break
@@ -355,7 +355,7 @@ def _link_related(session: Session, **_: object) -> tuple[str, dict | None]:
     steps = [{"name": "link_notes", "arguments": {"note_id": a.id, "other_note_id": b.id}} for _, a, b, _shared in chosen]
     items = [pair_line(*pair) for pair in chosen]
     label = f"Link {realise.count_noun(len(chosen), 'pair')} of notes that share the most words"
-    return commands._confirm(label), commands._card(label, steps, items=items)
+    return commands._confirm(label), commands._card(label, steps, items=items, pick=True)
 
 
 def _today_note(session: Session, now: datetime) -> Entry | None:

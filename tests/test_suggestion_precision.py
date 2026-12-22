@@ -104,8 +104,8 @@ def test_a_new_tag_is_a_word_as_the_note_writes_it(app_state, session):
     assert tagging.own_words(session, "The potatoes went in on Sunday. More potatoes, then a long list, a long day.", []) == ["potatoes"]
 
 
-#: "Link related notes" on 65 notes: 2 of 8 pairs were on one subject before 2026-12-22, 6 of 8 after.
-PAIRS_RIGHT, PAIRS_WRONG = 6, 2
+#: "Link related notes" on 65 notes: 2 of 8 pairs were on one subject before 2026-12-22, 6 of 7 after.
+PAIRS_RIGHT, PAIRS_WRONG = 6, 1
 #: Links offered on each note's card: 6 of 8 before, 6 of 6 after.
 LINKS_RIGHT, LINKS_WRONG = 6, 0
 
@@ -140,3 +140,18 @@ def test_link_related_never_pairs_notes_by_one_word_and_says_the_words(app_state
     _line, card = starter_acts._link_related(session)
     assert len(card["items"]) == len(card["steps"]) == 1, card["items"]
     assert "Harbor" in card["items"][0] and "both mention" in card["items"][0]
+
+
+def test_a_shared_word_is_shown_as_the_note_writes_it():
+    from tessellate.ai import filing_noise
+
+    text = "Ten days in May: tomatoes, tomatoes and tiles. A tile. You may go."
+    assert [filing_noise.said_as(word, text) for word in ("tomatoe", "tile", "lisbon")] == ["tomatoes", "tiles", "lisbon"]
+    assert filing_noise.said_as("harbor", "Harbor launch, the Harbor plan") == "Harbor"
+    assert filing_noise.said_as("sourdough", "Sourdough log") == "sourdough", "a capital that only opens the line is not a name"
+
+
+def test_a_measure_is_not_a_shared_subject():
+    from tessellate.ai import filing_noise
+
+    assert filing_noise.telling_shared(["tomatoe", "square", "metre", "gram"], {"tomatoe", "square", "metre", "gram"}) == ["tomatoe"]

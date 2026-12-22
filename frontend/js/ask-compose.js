@@ -164,6 +164,32 @@
     }
     return list;
   }
+  //: A card of separate suggestions (`event.pick`, one item for each step): every row is ticked and can be left out, the
+  //: Attach picker's row. Confirm posts the places ticked, never steps. `list.picks()` is null while all are.
+  function actPickList(items, onChange) {
+    const list = document.createElement("ul");
+    list.className = "act-picks";
+    const boxes = items.map((title) => {
+      const row = document.createElement("li");
+      const label = document.createElement("label");
+      label.className = "note-picker-row";
+      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, className: "visually-hidden note-picker-box" });
+      box.addEventListener("change", () => onChange(boxes.filter((one) => one.checked).length, boxes.length));
+      const text = document.createElement("span");
+      text.className = "note-picker-text";
+      text.textContent = title;
+      const check = document.createElement("span");
+      check.className = "note-picker-check";
+      check.setAttribute("aria-hidden", "true");
+      setLabel(check, "ph:check");
+      label.append(box, text, check);
+      row.appendChild(label);
+      list.appendChild(row);
+      return box;
+    });
+    list.picks = () => (boxes.every((box) => box.checked) ? null : boxes.flatMap((box, at) => (box.checked ? [at] : [])));
+    return list;
+  }
   //: The theme is a preference of this page (`applyThemeChoice`), so the server's `set_theme` step only
   //: acknowledges it: the page applies it here, and the step that undoes it names the theme that was showing.
   //: The settings this page keeps itself (the corner companion, the text size) go the same way (`set_setting`, L-chat-390).
@@ -210,7 +236,7 @@
     const card = document.createElement("div");
     card.className = "tool-confirm";
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
-    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
+    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null, only: (steps === event.steps && card.picks?.()) || null }) })
         .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), (card.querySelector("button") || document.getElementById("chat-input"))?.focus())) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
@@ -280,12 +306,16 @@
       notice.textContent = event.notice;
       const row = document.createElement("div");
       row.className = "row";
-      const itemList = actItemList(event.items);
+      //: A press in part says how many it will do; none ticked is nothing to confirm.
+      const itemList = event.pick && event.state !== "expired"
+        ? actPickList(event.items, (on, all) => (setLabel(row.firstChild, on < all ? `Confirm ${on} of ${all}` : "Confirm"), (row.firstChild.disabled = !on)))
+        : actItemList(event.items);
+      card.picks = itemList?.picks;
       row.append(
         smallButton("Confirm", "Do this", () =>
           run(event.steps, (result) => {
             chatHistoryToSend.settle(card, event, "done", { made: result.made });
-            done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);
+            done(result.summary, result.undo, card.picks?.()?.map((at) => event.steps[at]) || event.steps, false, false, result.open ? null : result.made);
             chatOpenActTarget(result.open);
           }, row),
         false),

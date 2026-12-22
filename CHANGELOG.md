@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Filing without a model: one stray word no longer files a note ("port" on a laptop is not Travel, "run out of memory" is not Health), a garden job is not filed with the food its plants are, and a note that orders an AI about waits for you.
+- Chat: "Link related notes" and "Auto-tag my notes" list every suggestion with a tick, so a wrong one can be left out; Confirm, or a typed yes, does only the ticked ones.
 - Suggested tags: a tag is offered only when the note is about it (a business plan is not #plants, "quote from Ali" is not #quotes), a new one is spelled as you wrote it, and each says the words it came from.
 - Links: "Link related notes" and the link offers on a card need two telling words in common, and show them; two notes that both said "home" or "change" were paired.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.

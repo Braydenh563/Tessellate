@@ -32,7 +32,6 @@ import itertools
 import json
 import logging
 import re
-from collections import Counter
 from dataclasses import dataclass
 
 from sqlalchemy import or_, select, text
@@ -600,15 +599,8 @@ def own_words(session: Session, content: str, taken: list[str]) -> list[str]:
         if word not in barred and word not in plain_words.EVERYDAY and _key(word) not in skip and not (stems([word]) & skip)
         and any(form.startswith(word[:4]) for form in lowered)
     ]
-    written = Counter(re.findall(r"[^\W\d_]+", lexical_filing.clean(content).lower()))
-    return [_as_written(word, written) for word in sorted(words, key=lambda word: -said[word])]
-
-
-def _as_written(word: str, written: Counter) -> str:
-    """The spelling the note uses most of a folded word: "tomatoes" folds to "tomatoe", which is no word."""
-    if word in written:
-        return word
-    return max((form for form in written if filing_noise.fold(form) == word), key=written.get, default=word)
+    text = lexical_filing.clean(content).lower()
+    return [filing_noise.said_as(word, text) for word in sorted(words, key=lambda word: -said[word])]
 
 
 def _said_twice(content: str) -> dict[str, int]:
