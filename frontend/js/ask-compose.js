@@ -1028,8 +1028,7 @@
     //: a "You asked:" line above the answer said it twice (INBOX 1301).
     if (preset != null) questionBox.value = question;
 
-    // A new answer is coming, hide the suggestion/recent chips and the
-    // per-answer action buttons until it lands.
+    // A new answer is coming: hide the chips and the per-answer buttons until it lands.
     $("suggested-questions").classList.add("hidden");
     hide("copy-btn", "speak-btn", "ask-answer-more");
     //: Regenerate stays and shows the ring while it runs (INBOX 1423).
@@ -1230,6 +1229,7 @@
         //: The chart a no-model answer made (a window's counts, a graph ask):
         //: the box above the answer, the same recipe Chat draws (L-chat-60).
         onChart: (event) => ensureModule("askHistory").then(() => {
+          const chartHost = $("ask-chart");
           if (!chartHost || !event.chart) return;
           chartHost.dataset.streamed = "1";
           chartHost.classList.remove("hidden");
