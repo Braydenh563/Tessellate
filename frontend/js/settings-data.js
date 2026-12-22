@@ -590,9 +590,8 @@
     offerUndo(`Imported ${nounCount(n, "note")}`, importSummary(result), binThem, restoreThem);
   }
 
-  //: What to send, `{files, exclude}`, or null when the person closed the preview. The rows are read here (the first 400
-  //: characters of each), since a loose file has nothing the server knows that the browser does not; a zip's come from the
-  //: server (`inside`), and the notes unticked in it go along as `exclude`.
+  //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its
+  //: first 400 characters; a zip's come from the server (`inside`), and those unticked go along as `exclude`.
   async function markdownPreview(files, status, zips, inside) {
     if (!(await ensureModule("appImport"))) return { files, exclude: [] };
     files = files.filter((file) => !zips.includes(file));
@@ -614,6 +613,14 @@
     if (left === null) return null;
     const skip = new Set(left);
     return { files: [...files.filter((file, at) => !skip.has(String(at))), ...zips], exclude: left.filter((key) => key.includes("//")) };
+  }
+
+  async function zippedNotes(zips, status, read) {
+    if (!zips.length) return { notes: [], more: 0, skipped: [] };
+    setLabel(status, `ph:spin Reading ${nounCount(zips.length, "zip")}…`);
+    const form = new FormData();
+    for (const zip of zips) form.append("files", zip, zip.webkitRelativePath || zip.name);
+    return (await read(form)).json();
   }
 
   async function importMarkdown(inputId = "import-md-files") {
@@ -639,13 +646,7 @@
     const zips = chosen.filter((file) => /\.zip$/i.test(file.name));
     const total = { imported: 0, already: 0, binned: 0, skipped: [], ids: [] };
     try {
-      let inside = { notes: [], more: 0, skipped: [] };
-      if (zips.length) {
-        setLabel(status, `ph:spin Reading ${nounCount(zips.length, "zip")}…`);
-        const asked = new FormData();
-        for (const zip of zips) asked.append("files", zip, zip.webkitRelativePath || zip.name);
-        inside = await (await api.upload("/import/markdown/preview", asked)).json();
-      }
+      const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
       const ticked = await markdownPreview(chosen, status, zips, inside);
       if (!ticked) return;
       const { files: keep, exclude } = ticked;

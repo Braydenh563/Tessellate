@@ -94,7 +94,7 @@ SOURCES: tuple[Source, ...] = (
     Source("entry/sync_pull.py", consts=("BUSY",)),
     Source("entry/sync_segments.py", consts=("SAME_ID",)),
     Source("ai/captions.py", raises=("CaptionsError",), consts=("NO_HELPER_HINT", "NOT_LOCAL_HINT")),
-    Source("entry/importer.py", raises=("RuntimeError",), consts=("INSTALL_HINT",)),
+    Source("entry/importer.py", raises=("RuntimeError",), consts=("INSTALL_HINT",), returns=("too_many",)),
     #: The category functions moved out of manager.py whole (K24/BK11): same messages, new file.
     Source("entry/manager_categories.py", raises=("ValueError",), functions=("rename_category", "delete_category")),
     #: The attachment functions moved out of manager.py whole (K24): same messages, new file.
@@ -332,6 +332,8 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_hello.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_origin_handoff.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_board_library.py", "detail"): "_fail's callers pass literals and f-strings of counts and names, which collect() checks",
+    ("routes_import.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
+    ("routes_settings_transfer.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_import.py", "str(exc)"): "TooBig from entry/app_import.py, one fixed sentence",
     ("routes_webclip.py", "NOT_A_PAGE"): "a constant in routes_webclip.py, checked below",
     ("wb_config.py", "_refusal(exc)"): "api/wb_config.py: its validators' own ValueError sentences or WRONG_KIND, checked in SOURCES",

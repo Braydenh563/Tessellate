@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16640, test files 5047, tests 33395, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10565, frontend ids 3133, CSS sections 550, backend routes 900, backend modules 16640, test files 5047, tests 33395, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10564)
+## Frontend functions (10565)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9928,25 +9928,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `waitForRestart` | frontend/js/settings-controls.js:1820 |
 | `wire` | frontend/js/settings-controls.js:31 |
 
-### frontend/js/settings-data.js (56)
+### frontend/js/settings-data.js (57)
 
 | Name | File:line |
 |---|---|
 | `backupNow` | frontend/js/settings-data.js:515 |
 | `backupScheduleWords` | frontend/js/settings-data.js:286 |
-| `clearPreviews` | frontend/js/settings-data.js:760 |
-| `dismissedWords` | frontend/js/settings-data.js:894 |
-| `guideTurns` | frontend/js/settings-data.js:766 |
+| `clearPreviews` | frontend/js/settings-data.js:761 |
+| `dismissedWords` | frontend/js/settings-data.js:895 |
+| `guideTurns` | frontend/js/settings-data.js:767 |
 | `humanBytes` | frontend/js/settings-data.js:452 |
 | `importDirectory` | frontend/js/settings-data.js:526 |
-| `importDocument` | frontend/js/settings-data.js:691 |
-| `importMarkdown` | frontend/js/settings-data.js:619 |
+| `importDocument` | frontend/js/settings-data.js:692 |
+| `importMarkdown` | frontend/js/settings-data.js:626 |
 | `importSummary` | frontend/js/settings-data.js:551 |
-| `markdownPreview` | frontend/js/settings-data.js:596 |
-| `noteSettingChange` | frontend/js/settings-data.js:1077 |
-| `paintClearRow` | frontend/js/settings-data.js:771 |
-| `previewCaches` | frontend/js/settings-data.js:746 |
-| `previewCount` | frontend/js/settings-data.js:755 |
+| `markdownPreview` | frontend/js/settings-data.js:595 |
+| `noteSettingChange` | frontend/js/settings-data.js:1078 |
+| `paintClearRow` | frontend/js/settings-data.js:772 |
+| `previewCaches` | frontend/js/settings-data.js:747 |
+| `previewCount` | frontend/js/settings-data.js:756 |
 | `privacyAddressLine` | frontend/js/settings-data.js:36 |
 | `privacyDestinationRow` | frontend/js/settings-data.js:44 |
 | `privacyGroups` | frontend/js/settings-data.js:20 |
@@ -9955,39 +9955,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupRetention` | frontend/js/settings-data.js:501 |
 | `renderBackupSchedule` | frontend/js/settings-data.js:305 |
 | `renderBackups` | frontend/js/settings-data.js:349 |
-| `renderExportsList` | frontend/js/settings-data.js:1395 |
+| `renderExportsList` | frontend/js/settings-data.js:1396 |
 | `renderIntegrityNotice` | frontend/js/settings-data.js:489 |
 | `renderPrivacyRange` | frontend/js/settings-data.js:90 |
 | `renderPrivacyReceipt` | frontend/js/settings-data.js:139 |
-| `renderSettingsClear` | frontend/js/settings-data.js:778 |
-| `renderSettingsHistory` | frontend/js/settings-data.js:1377 |
+| `renderSettingsClear` | frontend/js/settings-data.js:779 |
+| `renderSettingsHistory` | frontend/js/settings-data.js:1378 |
 | `renderStorageBreakdown` | frontend/js/settings-data.js:209 |
 | `renderStorageSpaceNotice` | frontend/js/settings-data.js:468 |
-| `restoreGuideTurns` | frontend/js/settings-data.js:956 |
+| `restoreGuideTurns` | frontend/js/settings-data.js:957 |
 | `saveBackupCopyDir` | frontend/js/settings-data.js:327 |
-| `searchRecentAll` | frontend/js/settings-data.js:1130 |
-| `searchRecentClearAll` | frontend/js/settings-data.js:1142 |
-| `searchRecentRestore` | frontend/js/settings-data.js:1148 |
-| `settingChangeWords` | frontend/js/settings-data.js:1038 |
-| `settingLabelFor` | frontend/js/settings-data.js:1031 |
-| `settingListWords` | frontend/js/settings-data.js:1012 |
-| `settingName` | frontend/js/settings-data.js:1005 |
-| `settingShown` | frontend/js/settings-data.js:994 |
-| `settingsClearCount` | frontend/js/settings-data.js:740 |
-| `settingsClearDone` | frontend/js/settings-data.js:908 |
-| `settingsHistoryAdd` | frontend/js/settings-data.js:1189 |
-| `settingsHistoryApply` | frontend/js/settings-data.js:1217 |
-| `settingsHistoryDropLast` | frontend/js/settings-data.js:1201 |
-| `settingsHistoryEntry` | frontend/js/settings-data.js:1170 |
-| `settingsHistoryFind` | frontend/js/settings-data.js:1209 |
-| `settingsHistoryLoad` | frontend/js/settings-data.js:1159 |
-| `settingsHistoryRedo` | frontend/js/settings-data.js:1329 |
-| `settingsHistoryRow` | frontend/js/settings-data.js:1343 |
-| `settingsHistorySave` | frontend/js/settings-data.js:1163 |
-| `settingsHistoryUndo` | frontend/js/settings-data.js:1312 |
-| `settingsPrefsSeen` | frontend/js/settings-data.js:1055 |
-| `settingsSent` | frontend/js/settings-data.js:1051 |
+| `searchRecentAll` | frontend/js/settings-data.js:1131 |
+| `searchRecentClearAll` | frontend/js/settings-data.js:1143 |
+| `searchRecentRestore` | frontend/js/settings-data.js:1149 |
+| `settingChangeWords` | frontend/js/settings-data.js:1039 |
+| `settingLabelFor` | frontend/js/settings-data.js:1032 |
+| `settingListWords` | frontend/js/settings-data.js:1013 |
+| `settingName` | frontend/js/settings-data.js:1006 |
+| `settingShown` | frontend/js/settings-data.js:995 |
+| `settingsClearCount` | frontend/js/settings-data.js:741 |
+| `settingsClearDone` | frontend/js/settings-data.js:909 |
+| `settingsHistoryAdd` | frontend/js/settings-data.js:1190 |
+| `settingsHistoryApply` | frontend/js/settings-data.js:1218 |
+| `settingsHistoryDropLast` | frontend/js/settings-data.js:1202 |
+| `settingsHistoryEntry` | frontend/js/settings-data.js:1171 |
+| `settingsHistoryFind` | frontend/js/settings-data.js:1210 |
+| `settingsHistoryLoad` | frontend/js/settings-data.js:1160 |
+| `settingsHistoryRedo` | frontend/js/settings-data.js:1330 |
+| `settingsHistoryRow` | frontend/js/settings-data.js:1344 |
+| `settingsHistorySave` | frontend/js/settings-data.js:1164 |
+| `settingsHistoryUndo` | frontend/js/settings-data.js:1313 |
+| `settingsPrefsSeen` | frontend/js/settings-data.js:1056 |
+| `settingsSent` | frontend/js/settings-data.js:1052 |
 | `undoImport` | frontend/js/settings-data.js:561 |
+| `zippedNotes` | frontend/js/settings-data.js:618 |
 
 ### frontend/js/settings-find.js (29)
 
@@ -46560,12 +46561,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:116 |
+| Needs hardware | docs/roadmap/LEDGER.md:120 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:108 |
+| Owner calls | docs/roadmap/LEDGER.md:112 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46748,7 +46749,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:336 |
+| Plan session briefs | docs/roadmap/LEDGER.md:340 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46806,27 +46807,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:352 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:436 |
+| chat | docs/roadmap/LEDGER.md:356 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:440 |
 | documents | docs/roadmap/LEDGER.md:68 |
 | documents | docs/roadmap/LEDGER.md:80 |
-| documents | docs/roadmap/LEDGER.md:376 |
+| documents | docs/roadmap/LEDGER.md:380 |
 | general | docs/roadmap/LEDGER.md:94 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:340 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:448 |
+| graph | docs/roadmap/LEDGER.md:344 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:452 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:71 |
 | mindmap | docs/roadmap/LEDGER.md:82 |
-| mindmap | docs/roadmap/LEDGER.md:388 |
+| mindmap | docs/roadmap/LEDGER.md:392 |
 | timeline | docs/roadmap/LEDGER.md:88 |
-| timeline | docs/roadmap/LEDGER.md:412 |
+| timeline | docs/roadmap/LEDGER.md:416 |
 | ui-modernisation | docs/roadmap/LEDGER.md:84 |
-| ui-modernisation | docs/roadmap/LEDGER.md:400 |
+| ui-modernisation | docs/roadmap/LEDGER.md:404 |
 | whiteboard | docs/roadmap/LEDGER.md:65 |
-| whiteboard | docs/roadmap/LEDGER.md:364 |
+| whiteboard | docs/roadmap/LEDGER.md:368 |
 | world-class | docs/roadmap/LEDGER.md:90 |
-| world-class | docs/roadmap/LEDGER.md:424 |
+| world-class | docs/roadmap/LEDGER.md:428 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

@@ -1,18 +1,19 @@
 """What a sync leaves behind is said (audit c3, 2026-12-22): three reminders on one computer were none on the other,
 and nothing on the sheet, the last-synced line or the help mentioned it. Counts only: no title, so a locked private
-space gives nothing away. No clock is read here."""
+space gives nothing away. Times are the suite's fixed one."""
 
 from __future__ import annotations
 
 from tessellate.core import deps, sync_state
-from tessellate.core.database import Bookmark, Entry, Reminder, utcnow
+from tessellate.core.database import Bookmark, Entry, Reminder
 from tessellate.entry import sync_left
+from tests._clock import SUITE_NOW
 
 PHRASE = "correct horse battery"
 
 
 def _fill(session) -> None:
-    session.add_all([Reminder(text="Ring the dentist", due_at=utcnow()) for _ in range(3)])
+    session.add_all([Reminder(text="Ring the dentist", due_at=SUITE_NOW) for _ in range(3)])
     session.add(Bookmark(url="https://example.org/a", title="A"))
     session.add(Entry(content="gAAAAAsealed", is_private=True))
     session.commit()
@@ -32,7 +33,7 @@ def test_nothing_left_is_no_words_and_the_bin_is_not_counted(session):
         if hasattr(row, "is_deleted"):
             row.is_deleted = True
         if hasattr(row, "deleted_at"):
-            row.deleted_at = utcnow()
+            row.deleted_at = SUITE_NOW
     session.commit()
     said = sync_left.said(session, "folder")
     assert "private item" not in said and "reminder" not in said
