@@ -409,6 +409,7 @@ def _export_markdown(destination: str, leave_private: bool = False) -> int:
     directory gets the default filename inside it, which is what someone
     typing `--export .` means.
     """
+    from tessellate.ai import wiring
     from tessellate.api.export_rows import export_rows
     from tessellate.api.routes_settings_transfer import build_markdown_export
     from tessellate.core import deps
@@ -424,6 +425,7 @@ def _export_markdown(destination: str, leave_private: bool = False) -> int:
         print(f"Could not create {target.parent}: {exc}")
         return 1
 
+    wiring.register()
     db = deps.get_db()
     with db.session() as session:
         #: No password is asked for here, so a private note has no text to write: said, not silent.

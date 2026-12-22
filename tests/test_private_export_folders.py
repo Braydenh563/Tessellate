@@ -3,10 +3,13 @@ say, what becomes of private notes (review 2026-12-22, L-general-3010)."""
 
 import io
 import json
+import sys
+import os
 import re
 import shutil
 import subprocess
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -239,3 +242,15 @@ def test_a_binned_private_card_keeps_no_copied_name(client, session):
     session.add(entry)
     session.commit()
     assert wb_tree._note_reference_label(session, entry.id, "Secret plan") == "Private note"
+
+
+def test_the_command_line_export_runs_in_its_own_process(tmp_path):
+    """In a test process the AI services are already wired; the launcher's own are not."""
+    target = tmp_path / "out.zip"
+    env = {**os.environ, "TESSELLATE_DATA_DIR": str(tmp_path / "data"), "MEMORYMAP_DATA_DIR": str(tmp_path / "data")}
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+    done = subprocess.run(
+        [sys.executable, "-m", "tessellate", "--export", str(target), "--leave-private"],
+        capture_output=True, text=True, env=env, timeout=90,
+    )
+    assert done.returncode == 0 and target.exists(), done.stdout + done.stderr
