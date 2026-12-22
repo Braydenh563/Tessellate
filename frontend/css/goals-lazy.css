@@ -288,7 +288,7 @@
 
 .list-add-open:hover,
 .list-add-open:focus-visible {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .list-add-form {
@@ -311,13 +311,17 @@
   box-shadow: none;
 }
 
+.list-add-form .select-shell {
+  flex: 0 0 auto;
+}
+
 .list-add-form input:focus {
   border-bottom-color: var(--accent);
   outline: none;
 }
 
 .list-add-form:focus-within {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .task-details {

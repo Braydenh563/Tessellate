@@ -961,7 +961,7 @@ const POPUP_TOOLS = [
     id: "convert", name: "Convert units", icon: "ph:ruler", group: "Ask & chat", widget: "convert",
     keywords: "convert conversion unit units miles km kg pounds celsius fahrenheit litres currency",
     about: "Length, weight, temperature, volume and currency, with no model; the second tab of Calculator and equations.",
-    keys: "/calc", where: "Convert units, in Calculator and equations",
+    keys: "/convert", where: "Convert units, in Calculator and equations",
     guide: "calculator", open: () => ensureModule("replyKit").then(() => openCalculator("", "convert")),
   },
   {
@@ -995,12 +995,4 @@ const POPUP_TOOLS = [
     guide: "diagram-builder", open: (t) => (t ? ensureModule("library") : lazyScript("/js/documents-mermaid.js")).then(() => diagramModel.door({ target: t || null })),
   },
 ];
-
-//: What the palette caught from the field it was opened over (`paletteCaught`,
-//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
-//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
-//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
-function paletteCaughtNow() {
-  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
-}
 

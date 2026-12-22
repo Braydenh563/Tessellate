@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from tessellate.core import companion_events, jobs
-from tessellate.core.overlay import engine as eng
+from tessellate.core.overlay import engine as eng, preload
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import pacing
 from tessellate.core.overlay import faces
@@ -777,7 +777,7 @@ class OverlayRunner:
         """On the overlay thread, once its window exists: monitors in its own
         awareness, the frames, the engine, and the first frame drawn (hidden)."""
         self.monitors = self._read_monitors()
-        spr = sprites.SpriteSet(self.look, self.frames)
+        spr = preload.take(self.look, self.frames)
         if spr.missing():
             raise OSError(f"overlay frames missing: {spr.missing()[:3]}")
         self.sprites = spr

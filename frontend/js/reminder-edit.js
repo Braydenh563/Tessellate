@@ -264,8 +264,9 @@
   async function snoozeReminderTo(reminder, when) {
     const before = { due_at: reminder.due_at, done: Boolean(reminder.done) };
     const put = (body) =>
-      apiJson(`/reminders/${reminder.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
-    await put({ due_at: when.toISOString(), done: false });
+      apiJson(`/reminders/${reminder.id}?tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
+    //: `snoozed`: only the snooze itself teaches the suggested times, not its undo or redo (L-chat-2238).
+    await put({ due_at: when.toISOString(), done: false, snoozed: true });
     loadReminders();
     //: Undo puts the old time and state back (WORLD_CLASS_PLAN row 32, from
     //: the world-class branch's 2d867a1); `restore` lets a time already past
@@ -391,9 +392,31 @@
     },
   };
 
+  //: The hours reminders are usually acted on, offered under the fixed Quick set times (Adapt to me, L-chat-2238).
+  async function usualTimes() {
+    if (!$("reminder-presets-menu").open) return;
+    const { hours } = await apiJson("/adapt/reminder-hours", { silent: true }).catch(() => ({ hours: [] }));
+    for (const old of document.querySelectorAll("#reminder-presets [data-usual]")) old.remove();
+    for (const hour of hours) {
+      const when = new Date();
+      if (when.getHours() >= hour) when.setDate(when.getDate() + 1);
+      when.setHours(hour, 0, 0, 0);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "doc-dock-menu-item";
+      button.textContent = `Usual time ${String(hour).padStart(2, "0")}:00`;
+      button.dataset.usual = hour;
+      button.addEventListener("click", () => {
+        setDue(toLocalInputValue(when.toISOString()));
+        if (!$("reminder-text").value.trim()) $("reminder-text").focus();
+      });
+      $("reminder-presets").append(button);
+    }
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The outcome prompt and the triage sheet ride on `snoozeReminderTo`, which is
   //: already global: two more names would break the shared-scope cap.
-  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage, event: eventFold });
+  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage, event: eventFold, usualTimes });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
 })();

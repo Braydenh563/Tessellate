@@ -15,7 +15,7 @@
 
 (() => {
   const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", Manual: "Manual", Statistics: "Statistics" };
-  const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks"];
+  const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks", "promises"];
   //: The Library's sub-tabs by the word the address uses. Images and Files are
   //: one view (`library-view-media`) in two kinds, so their sections carry the
   //: kind; "All" is the view whose id kept the old name, documents.
@@ -179,6 +179,7 @@
   //: it: the boot's own first visit (the Dashboard) replaces the address, and
   //: the view that was asked for is opened after the unlock.
   const routerBootHash = location.hash;
+  tabHistory.fresh = !routerBootHash; //: opened with no address: Home adapts (dash-home.js) may pick the tab
   //: True while this file is opening an entry: the visits that opening makes
   //: are the same view, so they replace rather than push.
   let routerReplacing = false;

@@ -9,7 +9,9 @@ from __future__ import annotations
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt, chat_directives, learning
+from tessellate.ai import adapt, adapt_capture, adapt_writing, chat_directives, learning
+from tessellate.core import deps
+from tessellate.core.config import user_now
 from tessellate.core.database import UserPreference
 from tessellate.core.database_models_more import AuditLog
 
@@ -170,6 +172,7 @@ def _pref_list(styled: bool):  # noqa: ANN202
     def listed(session: Session) -> list[dict]:
         return [
             {"id": r.id, "text": r.content + ("" if r.active else " (off)"), "why": "You wrote this." if r.source == "you" else "It saved this from a chat and you accepted it."}
+            | (adapt_writing.ways(r.content) if styled else {})
             for r in _prefs(session, styled)
         ]
 
@@ -225,6 +228,70 @@ def _pref_reset(styled: bool):  # noqa: ANN202
     return reset
 
 
+# --- capture defaults -----------------------------------------------------------------
+
+
+def _where():  # noqa: ANN202
+    config = deps.get_config()
+    return config.data_dir, user_now(config)
+
+
+def capture_guess() -> list[dict]:
+    """A new note's chips: its likely category and tags, each with why (L-general-2322). The route drops the ones
+    that no longer hold (`entry/capture.known_guesses`, the rule the save applies too)."""
+    if adapt.ignoring():
+        return []
+    out = []
+    for row in adapt_capture.list_items(*_where()):
+        kind, _, value = row["id"].partition(":")
+        out.append({"id": row["id"], "label": f"{kind.title()}: {value}", "why": f"{row['why']} Press to take it off."})
+    return out
+
+
+def capture_removed(item_id: str):  # noqa: ANN201
+    """Count a chip taken off; hands back the undo (None while off)."""
+    if adapt.ignoring():
+        return None
+    kind, _, value = item_id.partition(":")
+    return _capture_change(lambda d, now: adapt_capture.record_removed(d, kind, value, now))
+
+
+def _capture_list(session: Session) -> list[dict]:
+    data_dir, now = _where()
+    return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in adapt_capture.list_items(data_dir, now)]
+
+
+def _capture_change(change) -> object:  # noqa: ANN001
+    """Run `change(data_dir, now)` and hand back the undo."""
+    data_dir, now = _where()
+    return adapt_capture.undoable(data_dir, lambda: change(data_dir, now))
+
+
+def _capture_has(session: Session, item_id: str) -> None:
+    if item_id not in {r["id"] for r in _capture_list(session)}:
+        raise adapt.Unknown("That isn't something it learned.")
+
+
+def _capture_edit(session: Session, item_id: str, text: str):  # noqa: ANN202
+    text = " ".join((text or "").split())[:80]
+    if not text:
+        raise adapt.Unsupported("A default needs a name.")
+    _capture_has(session, item_id)
+    return _capture_change(lambda d, now: adapt_capture.edit(d, item_id, text, now))
+
+
+def _capture_remove(session: Session, item_id: str):  # noqa: ANN202
+    _capture_has(session, item_id)
+    return _capture_change(lambda d, now: adapt_capture.remove(d, item_id, now))
+
+
+def _capture_reset(session: Session):  # noqa: ANN202
+    count = len(_capture_list(session))
+    return count, _capture_change(lambda d, now: adapt_capture.reset(d))
+
+
+adapt.register("capture", "New note defaults", why="Learned from the notes you filed.", list=_capture_list, edit=_capture_edit,
+               remove=_capture_remove, reset=_capture_reset, order=15)
 adapt.register("filing", "Filing corrections", why="Moves you made.", list=_filing_list, edit=_filing_edit,
                remove=lambda s, i: _drop(s, i, ("refile",), moved=True), reset=lambda s: _reset_rows(s, ("refile",), moved=True), order=10)
 adapt.register("dismissals", "Dismissed suggestions", why="Suggestions you said no to.", list=_dismissals_list,
@@ -233,5 +300,45 @@ adapt.register("boosts", "Search lessons", why="Notes you opened after a questio
                remove=lambda s, i: _drop(s, i, _SEARCH_KINDS), reset=lambda s: _reset_rows(s, _SEARCH_KINDS), order=30)
 adapt.register("memory", "What it remembers", why="Facts and preferences you told it.", list=_pref_list(False), edit=_pref_edit(False),
                remove=_pref_remove(False), reset=_pref_reset(False), order=40)
+def _style_rows(session: Session, keys: set[str]) -> list[UserPreference]:
+    return [r for r in _prefs(session, True) if keys & set(chat_directives.targets(str(r.content or "")))]
+
+
+def _style_add(session: Session, key: str):  # noqa: ANN202
+    spec = adapt_writing.spec(key)
+    old = _style_rows(session, {spec.key, *spec.opposite.split()})
+    snaps = [_snap(r) for r in old]
+    for row in old:
+        session.delete(row)
+    new = UserPreference(content=spec.keep, source="you")
+    session.add(new)
+    session.flush()
+    new_id = new.id
+
+    def undo(session: Session) -> None:
+        back = session.get(UserPreference, new_id)
+        if back is not None:
+            session.delete(back)
+            session.flush()
+        _put_back(UserPreference, snaps)(session)
+
+    return undo
+
+
+def _style_adjust(session: Session, row_id: str, step: int):  # noqa: ANN202
+    row = _pref_row(session, row_id, True)
+    key = adapt_writing.next_key(row.content, step)
+    old = row.content
+    row.content = adapt_writing.spec(key).keep
+
+    def undo(session: Session) -> None:
+        back = session.get(UserPreference, int(row_id))
+        if back is not None:
+            back.content = old
+
+    return undo
+
+
 adapt.register("style", "Answer style", why="How you asked it to answer.", list=_pref_list(True), edit=_pref_edit(True),
-               remove=_pref_remove(True), reset=_pref_reset(True), order=50)
+               remove=_pref_remove(True), reset=_pref_reset(True), order=2, group="writing",
+               add=_style_add, adjust=_style_adjust, choices=adapt_writing.CHOICES)
