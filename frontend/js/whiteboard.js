@@ -551,6 +551,7 @@ renderWhiteboard.parts.phases = {
     if (!this.collect) while (this.pending.length) this.pending.shift()();
   },
   async open() {
+    this.pending.length = 0; // another board's steps, if one was still opening: this draw replaces what they were for
     if ((wbState.objects || []).length < this.from) return renderWhiteboardNow();
     const box = wbInstances.container();
     box.style.visibility = "hidden";

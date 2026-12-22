@@ -13565,21 +13565,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1719 |
-| `dragging` | frontend/js/whiteboard.js:1112 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1720 |
+| `dragging` | frontend/js/whiteboard.js:1113 |
 | `handleWbZoom` | frontend/js/whiteboard.js:276 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1739 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1384 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1631 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1499 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:924 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1555 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1363 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1292 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1740 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1385 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1632 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1500 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:925 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1556 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1364 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1293 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1348 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1310 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1296 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1349 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1311 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1297 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)
