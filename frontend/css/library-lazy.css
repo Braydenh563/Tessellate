@@ -16050,9 +16050,6 @@ input[type="color"].wb-mixed {
 }
 /* One height for every control in the panel, a finger's under a finger, and one start: a button's own side
    padding is the only thing between the control line and its words. */
-.wb-format {
-  accent-color: var(--accent);
-}
 .wb-fmt-row :where(select):is(select, .select-shell, input:is([type="number"], [type="text"])),
 .wb-fmt-row :where(.select-shell):is(select, .select-shell, input:is([type="number"], [type="text"])),
 .wb-fmt-row :where(input:is([type="number"], [type="text"])):is(select, .select-shell, input:is([type="number"], [type="text"])) {

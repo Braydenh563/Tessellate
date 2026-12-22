@@ -1301,9 +1301,6 @@
 #settings-modal .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
   font-size: var(--text-md);
 }
-#settings-modal .settings-section input[type="range"] {
-  accent-color: var(--accent);
-}
 /* Help's topics are one group like every other: its head, the box that filters it, and the topic folds as hairline rows. */
 #settings-modal .help-topics-group .help-search {
   margin-block: var(--space-3);

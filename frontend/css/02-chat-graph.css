@@ -609,9 +609,6 @@ input.backup-retention-input {
   cursor: pointer;
   white-space: nowrap;
 }
-.tools-toggle input {
-  accent-color: var(--accent);
-}
 .tool-chip {
   display: block;
   font-size: var(--text-md);
@@ -2962,9 +2959,6 @@ html {
 #settings-modal .status:is(.ok, .off, .is-checking) {
   padding-inline-start: calc(0.5em + var(--space-2));
   text-indent: calc(-0.5em - var(--space-2));
-}
-.select-check {
-  accent-color: var(--accent);
 }
 /* An .action-menu that has to open somewhere other than down-and-right.
    The default (`right: 0; top: calc(100% + 4px)`) suits a kebab sitting in a

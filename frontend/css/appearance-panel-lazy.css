@@ -502,9 +502,6 @@
 #appearance-panel .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
   font-size: var(--text-md);
 }
-#appearance-panel .settings-section input[type="range"] {
-  accent-color: var(--accent);
-}
 #appearance-panel #help-topics > .help-group-fold > summary > h3 {
   margin: 0;
 }
