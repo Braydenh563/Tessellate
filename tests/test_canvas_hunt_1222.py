@@ -60,3 +60,16 @@ def test_an_alt_drag_with_nothing_to_copy_asks_the_server_for_nothing() -> None:
     wbCreateCopies([], 0, 0).then((made) => console.log(JSON.stringify({{ made, calls }})));
     """)
     assert got == {"made": [], "calls": []}
+
+
+def test_a_document_opened_from_the_graph_a_card_or_a_new_link_brings_its_page_up() -> None:
+    """`openDocument` alone loads the page behind the tab in view, so a click on a document node did nothing to see."""
+    got = _node(f"""
+    const calls = [], openDocumentFromNote = (id) => calls.push(id), openDocument = () => calls.push("hidden");
+    {_function("graph-canvas-card.js", "gcOpenNodeTarget")}
+    gcOpenNodeTarget({{ id: "document:7", type: "document" }});
+    console.log(JSON.stringify(calls));
+    """)
+    assert got == [7]
+    for file in ("markdown.js", "editor-inline-ai.js"):
+        assert "openDocumentFromNote(doc.id)" in (JS / file).read_text(encoding="utf-8")
