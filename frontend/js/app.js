@@ -1187,6 +1187,8 @@ const LAZY_MODULES = {
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
   tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"],
+  //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
+  promisesView: ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
@@ -1279,7 +1281,7 @@ const LAZY_MODULES = {
   //: The bell's panel and what a row's action does (notifications.js's header).
   notifications: ["/js/status-late.js", "/js/notifications.js"],
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
-  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js"],
+  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
   selectionPopup: ["/js/selection-popup.js"],
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.

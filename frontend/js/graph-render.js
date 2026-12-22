@@ -221,7 +221,7 @@ function graphEndpoint() {
 function graphFill(data) {
   //: The whole answer, before the legend and the other filters take notes off the map: the search counts what they hid (L-graph-70).
   graphLate.fullNodes = data?.nodes || [];
-  for (const n of data?.nodes || []) {
+  for (const n of graphLate.fullNodes) {
     if (n.kind && n.kind !== "note") continue;
     n.kind ??= "note";
     n.note_type ??= null;
@@ -234,6 +234,7 @@ function graphFill(data) {
     n.tags ??= [];
     n.access_count ??= 0;
     n.edited_at ??= null;
+    n.updated_at ??= n.created_at;
     n.space_id ??= "default";
   }
   for (const e of data?.edges || []) {

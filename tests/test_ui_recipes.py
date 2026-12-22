@@ -2661,7 +2661,7 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
 
     And 2026-12-16 (L-general-569): "the settings quick nav bars dont always match or cover all the titles of
     sections in their page". The row names **every** section title on the pane, in order, in the same words:
-    no cap (the row wraps), no shortened label, no section left out."""
+    no cap (the row scrolls), no shortened label, no section left out."""
     for name, body in _settings_panes().items():
         groups = _top_level_groups(body)
         navs = re.findall(r'<nav class="tabs-line popup-kinds pane-tabs[^"]*" id="([a-z-]+)"[^>]*>(.*?)</nav>', body, flags=re.S)
@@ -2684,7 +2684,8 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
             assert target in sels, f"{name}: the tab for {title!r} aims at {target}, not {sels}"
     #: The rules moved to the Settings lazy sheet (boot CSS budget); what they hold is unchanged.
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
+    #: The row's own box sticks since 2026-12-22 (the arrows stay with the row), not the row.
+    rule = css[css.index("#settings-modal .settings-section > .pane-tabs-bar {") :].split("}", 1)[0]
     assert "position: sticky" in rule and "top: var(--pane-dock-h" in rule and "var(--modal-bg-opaque)" in rule
     assert "scroll-margin-top: calc(var(--pane-stick-h" in css
     panes_js = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
@@ -7092,9 +7093,11 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     The markup names up to eight groups in short words; `syncPaneTabs` runs as the
     row is wired, sets each tab's word to its group's heading, adds a tab for a
     group the markup left out (Your data 13, Account 11) and keeps the row in the
-    page's order, and the row is never four sticky lines: it wraps (a sideways
-    scroll with no bar hid Appearance's tabs 6 to 8 at 1440, UI pass
-    2026-12-21) and a row past two lines takes `data-tall` and stops sticking.
+    page's order. The row is one line that scrolls and always sticks (the owner,
+    2026-12-22: "some settings pages quick nav sections are quite tall and also
+    they arent all sticky", then "a horizontal scroll bar ... sticky at the top
+    and it has arrows on wither side"): this replaces wrapping and the two-line
+    `data-tall` rule of 2026-12-21.
     The sweep that opens every pane and compares the words is the measurement;
     this holds the wiring."""
     panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
@@ -7103,13 +7106,16 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "function syncPaneTabs()" in wire
     assert wire.index("    syncPaneTabs();") < wire.index("const tabs = () =>")
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
-    # The row wraps instead of scrolling: INBOX 622 (nothing in Settings scrolls sideways, held by
-    # test_settings_no_sideways) is the owner's older decision and L-general-569 offered "or a two-line row".
-    assert "flex-wrap: wrap" in rule and "overflow-x" not in rule
-    assert 'nav.toggleAttribute("data-tall", tall)' in wire and "const tall = lines > 2;" in wire
-    tall = css[css.index("#settings-modal .settings-section > .pane-tabs[data-tall] {") :].split("}", 1)[0]
-    assert "position: static" in tall
+    anatomy = (ROOT / "frontend" / "css" / "popup-anatomy-lazy.css").read_text(encoding="utf-8")
+    rule = anatomy[anatomy.index("\n.pane-tabs {") :].split("}", 1)[0]
+    assert "overflow-x: auto" in rule and "flex-wrap" not in rule
+    assert "data-tall" not in css and "data-tall" not in panes
+    # the strip is in the pane tools, reached through the kit (its file was over the size bound)
+    tools = (ROOT / "frontend" / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")
+    strip = tools[tools.index("SettingsControlsKit.paneTabsStrip = (nav) => {") :].split("\n  };\n", 1)[0]
+    # the scroll row recipe: the fades, the arrows, and a box that sticks with both
+    assert 'nav.classList.add("edge-fade", "scroll-row")' in strip and "edgeFadeWire(nav)" in strip
+    assert "const centre = SC.paneTabsStrip(nav);" in wire
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
@@ -7148,8 +7154,8 @@ def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
     the minimise sat mid-head (268px from Close at 1440; People and things
     250px). The class: a head whose end group is not wrapped in
     `.dialog-head-actions` must put the title's slack on the title, not
-    between the buttons, and the buttons panel-movable.js adds (reset, push,
-    minimise) go beside Close, never after it."""
+    between the buttons, and what panel-movable.js adds (the position menu,
+    minimise) goes beside Close, never after it."""
     css = sheets(*FORMER_10)
     head = re.search(r"\.sheet-head \{([^}]*)\}", css)
     assert head and "space-between" not in head.group(1), "a sheet head spreads its buttons; the title takes the slack"
@@ -7163,8 +7169,9 @@ def test_a_popup_head_keeps_its_tools_with_close_at_the_end() -> None:
                 assert "space-between" not in body, f"{path.name}: {sel.strip()[:60]} spreads a shared popup head"
     js = (ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8")
     adopt = js[js.index("function panelAdopt") : js.index("function panelGripRoom")]
-    assert "const closeBtn = panelCloseBtn(panel)" in adopt and "insertBefore(btn, slot)" in adopt and "insertBefore(push, btn)" in adopt, (
-        "reset and push go before Close when the head has no actions wrapper (they were appended after it)"
+    # The menu joins Close's own group and `panelHeadSettle`, run by every adopt, puts it in front (2026-12-22).
+    assert "(closeBtn?.parentElement || actions || head).append(st.place)" in adopt and "panelHeadSettle(panel, st);" in adopt, (
+        "the position menu goes before Close when the head has no actions wrapper (it was appended after it)"
     )
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "| A popup head's end group" in design and "`tests/test_ui_recipes.py` (`test_a_popup_head_keeps_its_tools_with_close_at_the_end`" in design
@@ -7222,13 +7229,14 @@ def test_close_is_the_last_control_of_every_popup_head() -> None:
     settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
     assert "tail.insertBefore(st.min, closeBtn)" in settle, "minimise goes directly before Close"
     # The owner, 2026-12-16 (L-chat-725), moved this order: reset and push no longer go before the head's help, which
-    # put them left of the title on Find anything. They open the right-hand group that holds Close.
-    assert "tail.insertBefore(st.reset, ref);\n  tail.insertBefore(st.push, ref);" in settle, "reset and push open the group that holds Close"
+    # put them left of the title on Find anything. They open the right-hand group that holds Close. 2026-12-22: the two
+    # are one position menu (`.panel-place`), in the same place.
+    assert "tail.insertBefore(st.place, ref);" in settle, "the position menu opens the group that holds Close"
     assert "own[own.indexOf(lead) + 1] || st.min || closeBtn" in settle, "a group that holds the title starts after it"
     assert js.count("panelHeadSettle(panel, st);") == 1 and "panelHeadSettle(panel, st);\n  if (st.min) {" in js, "every adopt settles the head"
 
     # No head button has a fill of its own at rest (hover, focus and pressed may).
-    head_buttons = re.compile(r"\.(?:dialog-head-btn|panel-reset|panel-push|panel-min|sheet-close)\b")
+    head_buttons = re.compile(r"\.(?:dialog-head-btn|panel-place|panel-min|sheet-close)\b")
     states = re.compile(r":(?:hover|focus|focus-visible|active)|\[aria-(?:expanded|pressed)|:disabled|\[disabled")
     for path in sorted((ROOT / "frontend" / "css").glob("*.css")):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
@@ -8782,7 +8790,7 @@ def test_the_capture_strip_recipe_holds() -> None:
     assert extras.index('"ph:plus Insert"') < extras.index("doc-toolbar-pair"), (
         "the row folds from its end, so Insert must come before the Undo and Indent pairs"
     )
-    assert "document.fonts?.ready?.then(fitDocToolbars)" in docs, "a late font must refit the strip"
+    assert 'document.fonts?.addEventListener?.("loadingdone", fitDocToolbars)' in docs, "a late font must refit the strip"
     #: The note's Live, Source and Read switch (L-documents-53) sat in the strip as a `.seg` well: 40px
     #: tall beside 32px tools, every segment filled and the chosen one rimmed (the owner: a grey pill that
     #: pushed Insert to a hidden line). In the strip it is the strip's own buttons, the chosen one in the
@@ -9440,8 +9448,8 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
 
 def test_a_pane_tab_label_is_never_zero_sized() -> None:
     """L-ui-modernisation-602: below 600 the jump row's words were set to
-    `font-size: 0`, so eight bare icons were all a phone showed. The row wraps
-    with its words instead (nothing in Settings scrolls sideways)."""
+    `font-size: 0`, so eight bare icons were all a phone showed. The row keeps
+    its words and scrolls instead."""
     for path in (ROOT / "frontend" / "css").glob("*.css"):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
@@ -9839,3 +9847,10 @@ def test_a_clock_card_is_worded_equal_buttons_with_stop_apart():
     assert "min-height: max(2.75rem, 44px)" in button
     assert 'clockEl("table", "clock-laps")' in js and '"Fastest" ? "ph-lightning" : "ph-hourglass"' in js
 
+
+def test_a_form_in_an_answer_is_the_form_card():
+    """L-chat-2239: a chat form is drawn from a spec with `.field`, as text, and only ever by ask-form.js."""
+    js = (ROOT / "frontend" / "js" / "ask-form.js").read_text(encoding="utf-8")
+    assert 'className = "field"' in js and "tool-confirm chat-form" in js
+    assert "innerHTML" not in js and "insertAdjacentHTML" not in js
+    assert 'lazyScript("/js/ask-form.js")' in (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")

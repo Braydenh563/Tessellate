@@ -180,25 +180,23 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add one, at the top of Reminders, type it in plain words on the "
+            "Done. To add one, type it in plain words on the "
             "Magic add line and press the sparkle (hedges like “probably "
             "around 7pm” are read as the time, and a place like “when I get "
             "home” is left out of the title; a chip's pencil edits it, a dashed one adds a field), or fill in Remind me to, the "
-            "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each or all "
+            "date and the time, then Add. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
-            "on its toast when it fires: the last notes about them. Set a priority, snooze, edit inline, or make one recurring: "
+            "on its toast when it fires: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every 2 weeks", "the last Friday of the month", '
             'with an early alert like "1 day before". '
-            "The date and time fields open pickers and read "
-            '"next friday". '
+            'Date and time read "next friday". '
             'Or say "call mum tomorrow evening" in a note and '
             'let the AI schedule it. The chat reads "remind me two hours before '
             'midnight" on your own clock. Notifications fire on the minute '
             "while a tab is open, with Done and Snooze "
-            "on them; the desktop app notifies with its window closed. If the "
-            "browser blocks them, the list and the "
-            "Notifications group in Settings say so, and their ? says how to allow them. "
+            "on them; the desktop app notifies with its window closed. If off, "
+            "the list and Settings, General have Allow or the steps. "
             "Remind me is on a note's, document's, board's and file's ⋯ "
             "menu too (and in a document, the / menu's Remind me about this), and the reminder's row opens what it is about; "
             "right-click a row, or hold it on a phone, for its ⋯ menu. "
@@ -554,9 +552,9 @@ HELP_TOPICS: list[dict] = [
             "palette), Alt+Left and Alt+Right back and forward, F2 rename the item you are on, a double-click "
             "on Notes or Library in the top bar back to its first sub-tab, Ctrl+, "
             "settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y show or hide the "
-            "companion, Ctrl+Alt+R reload clearing "
-            "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note saved "
-            "without leaving the page, Ctrl+Shift+D a new "
+            "companion, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
+            "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note "
+            "in place, Ctrl+Shift+D a new "
             "document, Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
             "new note, Ctrl+Shift+R record a meeting, Alt+L the other devices panel, "
             "Ctrl+Shift+K the quick sketch pad, Ctrl+Shift+B the whiteboard. "

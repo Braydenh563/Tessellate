@@ -353,6 +353,7 @@ MID_TOPICS.extend(
                 "tags used once", "look alike tags", "near duplicate", "duplicate notes",
                 "find duplicates", "uncategorised", "short notes", "empty notes",
                 "old reminders", "stale reminders", "without the ai", "without ai",
+                "sort into categories", "sort my notes", "organise my notes", "organize my notes", "no category",
                 "bulk", "housekeeping", "apply automatically",
                 "categories that overlap", "category names", "similar categories",
                 "patterns", "confirm a pattern", "not right", "wrong pattern", "insight",
@@ -369,7 +370,8 @@ MID_TOPICS.extend(
                     "links (Remove links), Tags Atlas added (tags written by Atlas or a background pass, "
                     "never changed by you, that fit their note poorly; Remove tags), Tags used once (Remove "
                     "tags), Tags that look alike (Merge tags), Notes without a category (Move notes, to the "
-                    "category their words point to), Near-duplicate notes (Merge notes), Categories that "
+                    "category their words point to; Sort into categories, also in the command palette, "
+                    "groups them into named categories you can rename or untick), Near-duplicate notes (Merge notes), Categories that "
                     "overlap (Merge categories), Category names (Rename), Empty or very short notes (Move to "
                     "bin) and Reminders long past (Mark done). Each review's description says what its button"
                     " will change. A row's cross dismisses it for good (Undo restores it). Tick the rows "
@@ -377,9 +379,7 @@ MID_TOPICS.extend(
                     "Undo puts the batch back, from the toast, Ctrl+Z or Recent runs. Apply automatically "
                     "runs a review after each note is filed; merging, renaming, binning and removing tags "
                     "used once never run on their own. Links to explain also has Add reasons to all in the "
-                    "background, a job you can stop in Settings, Background tasks. The command palette and "
-                    "Tools and features open Tidy too, and new links already say what their notes share when "
-                    "they can. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
+                    "background, a job you can stop in Settings, Background tasks. Under the overview, Patterns says what the notes measure (golf 4 times since 5"
                     " September), each with Confirm, which keeps it as your own word from then on, and Not "
                     "right, which never shows it or anything like it again;"
                 )
@@ -948,7 +948,7 @@ MID_TOPICS.extend(
                 "(chat and filing, bigger machines, search, images, reading "
                 "text), each with its size on disk, the memory it asks for, what "
                 "it is good at and whether it fits this computer, and one "
-                "starting pick per group. A line above the cards shows the "
+                "starting pick per group. Tiles above the cards show the "
                 "memory, free memory and graphics card it detected, and Edit "
                 "corrects them when they are wrong; the badges use the "
                 "corrected numbers and the memory free now. One button downloads it (it waits until Ollama is "
@@ -1049,27 +1049,27 @@ MID_TOPICS.extend(
                 "forget panel position",
             ),
             "body": (
-                "On a computer with a mouse, any panel "
+                "With a mouse, any panel "
                 "with a title row (the agent, Find anything, Statistics, Settings "
                 "and the rest) can sit where you want it: drag its head to move it "
                 "and drag any edge or corner to resize it from that side. "
-                "The head always stays on screen, and the content scrolls inside "
-                "when the panel is small. A moved or docked panel drops the backdrop, "
+                "The head always stays on screen, and the content scrolls inside. "
+                "A moved or docked panel drops the backdrop, "
                 "so the app beside it works. A click outside shuts a centred "
                 "panel not typed in. Each panel remembers its place and size "
                 "on this computer; Settings, Appearance, Panels open where you left "
                 "them, is the switch (off, every panel opens in the middle), and "
-                "the arrow button in a head names it. That button (Put back in "
-                "the middle), a double-click on the head or Home puts a panel back. A "
-                "double-click on the corner mark puts only the size back. A saved "
-                "place that no longer fits opens in the middle. "
+                "the window button in a head (Panel position) opens a menu: dock "
+                "left, right or bottom, fill the window, or put back in the "
+                "middle, as a double-click on the head does. A "
+                "double-click on the corner mark puts only the size back. "
                 "Drag the head to a screen edge to dock it: a faint outline shows "
                 "the zone, and letting go fills it (the left or right half, the "
                 "bottom half, a quarter at a bottom corner or the top left and "
                 "right, or the whole window at the top middle). A panel docked to "
                 "the left or right half also moves the app aside, so the page "
-                "fills the space beside it; the columns button in the panel's "
-                "head, or Settings, Appearance, Move the app aside for a docked "
+                "fills the space beside it, and dragging the dock's inner edge sets "
+                "how deep it is; Move the app aside in that menu, or Settings, Appearance, Move the app aside for a docked "
                 "panel, turns that off (a corner dock and a panel with room "
                 "short of 640 pixels beside it never move the app). A head reads: "
                 "its buttons, help, more, minimise, Close. The minus "

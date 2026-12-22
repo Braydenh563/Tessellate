@@ -37,7 +37,8 @@ def test_z17_palette_rows_never_name_the_lazy_caught_const_directly() -> None:
     panes = panes[: panes.index("\n}\n")]
     assert "paletteCaught)" not in panes and "...paletteCaught }" not in panes
     assert "paletteCaughtNow()" in panes
-    assert 'typeof paletteCaught === "undefined"' in js
+    # its helper is with the rows' own file (every caller loads it first)
+    assert 'typeof paletteCaught === "undefined"' in frontend_text("app-features.js")
 
 
 def test_z19_a_carried_note_is_filed_by_a_drop_on_a_category_or_a_space() -> None:

@@ -10,6 +10,8 @@ someone's writing on account of its label.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tessellate.core import filetypes
@@ -89,8 +91,9 @@ def test_the_served_table_is_json_safe():
 
 def test_patches_dockerfiles_and_visual_basic_are_types_with_a_mode():
     """VC7 and section 21 (docs42b): the modes were bundled with the editor
-    already (entry.js), so each type is a row here and a case in
-    `docCmLanguageFor`, 0 bytes more. A Dockerfile has no extension, so its
+    already (entry.js), so each type is a row here and a row in
+    `docCmLanguageFor`'s own table of stream modes (one switch case each
+    until 56b514269a), 0 bytes more. A Dockerfile has no extension, so its
     whole lowercased name is the key."""
     from pathlib import Path
 
@@ -104,8 +107,11 @@ def test_patches_dockerfiles_and_visual_basic_are_types_with_a_mode():
     body = docs[docs.index("function docCmLanguageFor(") :]
     body = body[: body.index("\n}\n")]
     entry = (root / "frontend" / "vendor" / "codemirror" / "entry.js").read_text(encoding="utf-8")
+    table = body[body.index("const DOC_CM_STREAM = {") :].split("};")[0]
+    assert "default: return stream(CM[DOC_CM_STREAM[ext]]);" in body
     for ext, mode in (("diff", "diff"), ("dockerfile", "dockerFile"), ("vb", "vb"), ("vbs", "vbScript")):
-        assert f'case "{ext}": return stream(CM.{mode});' in body
+        assert re.search(rf'^\s*{ext}: "{mode}",$', table, re.M), ext
+        assert f'case "{ext}":' not in body  # a case would answer before the table
         assert f"export {{ {mode} }}" in entry
 
 

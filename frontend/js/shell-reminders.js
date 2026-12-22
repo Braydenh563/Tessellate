@@ -313,7 +313,9 @@ function revealActiveTab() {
 onViewportResize(tabBarJob);
 //: Once more when the webfont lands: the boot measurement sees fallback
 //: glyphs, and a strip that fit in those can wrap or collide in the real face.
-document.fonts?.ready?.then(() => syncTabOverflowFade());
+//: By the event, in the next frame's phase: reading `document.fonts.ready` makes the engine settle the page's style
+//: and layout to answer (L-world-class-2442: the boot's first forced layout; tests/test_boot_forced_layout_2442.py).
+document.fonts?.addEventListener?.("loadingdone", () => resizeNextFrame(tabBarJob));
 //: And whenever a neighbour changes size: the space switcher gets its name
 //: and the notification button appears after boot, each taking room the boot
 //: measurement had counted as the strip's. Measured at 1240: the boot sync
@@ -382,8 +384,7 @@ function glideStrip(strip) {
     if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
     at = seen;
   };
-  const place = (move) => draw(measure(move));
-  strip.glide = place;
+  strip.glide = true;
   //: `childList` too (the owner, 2026-10-10: "There's overlap on these
   //: settings tabs in the sidebar"): a page's "On this page" list opening or
   //: closing above the chosen row moves the row and not its size, so neither
@@ -413,23 +414,15 @@ function glideStrip(strip) {
     subtree: true,
   });
   for (const box of [strip, ...strip.querySelectorAll("button")]) observeSize(box, sized);
-  //: **Wired by the pointer or the focus, it is placed by the observer's first report, not here**
-  //: (INBOX 1575, the owner's `pointerup on button.active in #notes-subtabs` 360ms and `frame
-  //: 274ms ... no source file`): the first `place` read a box in the `pointerover` that reached the
-  //: strip, and that read was the page's first after the last press, so it paid the whole style and
-  //: layout pass of what the press had shown (notes: `shell-reminders.js #document.onpointerover`
-  //: 255ms, 163ms of it forced layout, at 4x). Observing reports once after layout, before paint.
-  if (!strip.glideLater) {
-    document.fonts?.ready?.then(() => place(false));
-    place(false);
-  }
+  //: **Placed by the observer's first report, never here** (INBOX 1575; L-world-class-2442): it comes after
+  //: layout and before paint, and again when a late webfont resizes a button. A read here paid the page's pending
+  //: style and layout: 163ms of a `pointerover` on Notes, and the boot's at load, at 4x.
 }
 for (const type of ["pointerover", "focusin"]) {
   document.addEventListener(
     type,
     (event) => {
       const strip = event.target.closest?.(GLIDE_STRIPS);
-      if (strip && !strip.glide) strip.glideLater = true;
       glideStrip(strip);
     },
     { passive: true, capture: true }
@@ -784,7 +777,8 @@ if (typeof MutationObserver !== "undefined") {
 // resized what it watches and the desktop console printed "ResizeObserver loop completed with undelivered
 // notifications", a wasted layout every resize and an error that looks like a fault.
 for (const box of [$("tab-bar"), $("tab-bar")?.parentElement]) observeSize(box, tabBarJob, true);
-syncTabOverflowFade();
+//: The first sync is the next frame's too, not a read at load (L-world-class-2442).
+resizeNextFrame(tabBarJob);
 
 // safeMdSlice/notePreviewText are shared (note previews, the writing room,
 // the board's labels, the Library), not dashboard-only (roadmap 88.3).
@@ -1157,6 +1151,7 @@ function updateReminderBadge(reminders) {
   // the bar and the tab badge cannot disagree and no second timer exists to
   // drift from the first.
   reminderCounts = { open: open.length, due };
+  syncNotifBlocked(); // a first reminder brings its Allow line now
   renderStatusBar();
   syncPhoneMoreRuns();
 

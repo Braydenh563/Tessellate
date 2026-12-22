@@ -1,20 +1,6 @@
 // notes-list-view.js: notes list view modes and expand rows, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-// Which page (1-based) a note lands on in the Notes list's *current*
-// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
-// pagination) always answers page 1, since there is only one. Returns null
-// for a note the current filters would hide entirely (a category filter
-// excluding it, say): a page number for a note that isn't in the list
-// would be a lie, not an answer.
-function resolveNotePage(id) {
-  if (notesPageSize === "all") return 1;
-  const order = orderedNotesForCurrentView();
-  const index = order.findIndex(([entry]) => entry.id === id);
-  if (index === -1) return null;
-  return Math.floor(index / Number(notesPageSize)) + 1;
-}
-
 //: Rows or cards.
 //:
 //: **Cards is the default, by direct instruction**, "maybe make the cards
