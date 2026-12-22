@@ -841,6 +841,7 @@ filterLibraryImagesGallery.steps = {
     const { captionBtn, captionText, image, setCaptionState, startEditingCaption, syncProvenance } = t;
     captionText.addEventListener("click", startEditingCaption);
     captionText.addEventListener("keydown", (event) => {
+      if (event.target !== captionText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingCaption();

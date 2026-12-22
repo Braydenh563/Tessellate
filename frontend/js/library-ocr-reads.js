@@ -336,6 +336,7 @@ const ocrTileSteps = {
     };
     ocrText.addEventListener("click", startEditingOcr);
     ocrText.addEventListener("keydown", (event) => {
+      if (event.target !== ocrText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingOcr();
@@ -544,6 +545,7 @@ const ocrTileSteps = {
     };
     visionOcrText.addEventListener("click", startEditingVisionOcr);
     visionOcrText.addEventListener("keydown", (event) => {
+      if (event.target !== visionOcrText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingVisionOcr();
