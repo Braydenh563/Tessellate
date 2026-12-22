@@ -123,6 +123,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
   }
   const ul = document.createElement("ul");
   ul.className = "dash-list";
+  ul.setAttribute("role", "group"); // rows are buttons (dashActionRow says why)
   for (const entry of entries) {
     const li = document.createElement("li");
     li.dataset.obj = `note:${entry.id}`;
@@ -200,6 +201,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     //: nothing in the list could take focus, so a keyboard could neither
     //: open a note from the widget nor scroll it.
     li.tabIndex = 0;
+    li.setAttribute("role", "button");
     li.addEventListener("keydown", (e) => {
       if ((e.key === "Enter" || e.key === " ") && e.target === li) {
         e.preventDefault();
