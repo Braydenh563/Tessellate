@@ -740,6 +740,7 @@ kebabMenu.rows = (menu, items) => {
     //: `current`: the chosen row of a choice menu.
     if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true");
     if (item.title) button.title = item.title;
+    if (item.data) Object.assign(button.dataset, item.data); // a model gate: `needsModel`, `modelOffer`
     if (item.description) button.setAttribute("aria-description", item.description);
     menuRowFits(button, item.title || "");
     // Muted, not `disabled`, a native disabled button also blocks its own

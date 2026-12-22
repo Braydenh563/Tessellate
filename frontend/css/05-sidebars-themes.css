@@ -403,7 +403,8 @@ button.ai-unavailable,
 input.ai-unavailable,
 textarea.ai-unavailable,
 select.ai-unavailable,
-.editor-menu-item.ai-unavailable {
+.editor-menu-item.ai-unavailable,
+.action-menu .menu-item.ai-unavailable {
   /* The muted ink at full strength, not half opacity: a faded blue read 2.32:1 light and 3.05:1 dark
      (L-ui-modernisation-348). The dashed edge says "unavailable" without costing the contrast. */
   color: var(--muted);

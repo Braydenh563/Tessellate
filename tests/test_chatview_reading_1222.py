@@ -155,3 +155,16 @@ console.log(JSON.stringify([
 """
     )
     assert out == ["go back to 75%.", "it costs 3,500", "bake at 230°C,", "on floor 3.", "the word"]
+
+
+def test_compress_is_gated_like_the_other_model_controls():
+    """With no model the row greys and offers one, instead of a 503 toast (audit a1)."""
+    chat = (ROOT / "frontend/js/chat.js").read_text()
+    row = chat[chat.index("Compress the earlier messages") :]
+    row = row[: row.index("run:")]
+    assert 'needsModel: "Compressing a chat needs a model"' in row
+    assert "modelOffer:" in row
+    rows = (ROOT / "frontend/js/sheets-selects.js").read_text()
+    assert "Object.assign(button.dataset, item.data)" in rows
+    css = (ROOT / "frontend/css/05-sidebars-themes.css").read_text()
+    assert ".action-menu .menu-item.ai-unavailable {" in css
