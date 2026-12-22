@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 7 | 1 | 1 | 9 | 8 |
+| graph | 0 | 8 | 1 | 1 | 9 | 9 |
 | chat | 0 | 6 | 5 | 0 | 51 | 11 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 68 | 7 | 8 | 232 | 75 |
+| all | 0 | 69 | 7 | 8 | 232 | 76 |
 
 ## Dispatch
 
@@ -61,6 +61,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-2752** `graph` open, M: On a phone a crowded map's hub names cover dots, and most dots are too small to tap. From w-graphcalm-1222. Evidence: 390 px, 120 notes: 5 names, 4 of them on plates over another note's dot (the hubs, L-graph-68), and 94 of 120 dots under 8 px (smallest 4.3); at 1280, 75 of 120 under 8 px
 - [ ] **L-graph-2753** `graph` open, S: The phone's graph key hides what the lines mean four swipes away. From w-graphcalm-1222. Evidence: 390 px: the key scrolls sideways, about 1,900 px of it in a 336 px window; the line, Favourite and size keys start at x 1,258; the desktop key folds behind N more
 - [ ] **L-graph-2754** `graph` open, S: The hover card covers the neighbours it lights. From w-graphcalm-1222. Evidence: ux-auditor, 42 notes at 1280: the 285x185 card hides or clips three or more of the neighbour names the hover has just drawn; keyboard focus the same
+- [ ] **L-graph-2755** `graph` open, M: At 500 notes a few hubs thrown clear of the cloud keep the map narrow. From w-graphcalm-1222. Evidence: 500 notes, 620 links, 1262x641 canvas: 52 to 54% of the width used (43% before this branch), 90% of the height: three or four hubs stand far above the cloud and set the height, so the fit zooms out to 0.28x; 42 and 120 notes use 87 and 90%
 
 ## chat
 - [ ] **L-chat-805** `chat` blocked-hardware, M: [low] The native desktop figure is busy when nothing is happening: simulated on the engine's own fake clock for 20 idle minutes it asks to wake 7.3 times a second, spends 28% of the time in an act and 11% warping, moves 321 px a minute and never sleeps. Reduced motion: still, 2 wakes a second. From deep audit ai 2026-12-19, A41, low perf. Evidence: `audit/ai/engine_sim.py` over `src/tessellate/core/overlay/engine.py` (`Engine.update`, pointer parked at 100,100): shares sit 0.50, act 0.28, warp 0.11, stand 0.09, walk 0.02; 1.4 state changes a minute. Simulation only: no window, no real timer. Verified: code (simulation). Fix (the class): A calm setting as the default after the first minutes (acts per 10 minutes, not per minute), and sleep after N idle minutes with a 1 Hz wake; measure real CPU on Windows. Comp worker 2020-12-20: not built. The engine's rest timings (`IDLE_SIT` 10 min, `IDLE_SLEEP` 20 min) are the owner's taken call and its comment says small acts keep going while the person is away, so a calmer default is an owner decision; the real CPU cost needs a Windows desktop with a real timer (the fake-clock simulation cannot show it). Checked 2026-12-21 (w-hw-chat): Re-read: the engine simulation (fake clock) is all that runs off a desktop, and it is already the measurement above; the fix's acceptance is real CPU of the Windows desk window, and the calm default is a design call for the owner.
