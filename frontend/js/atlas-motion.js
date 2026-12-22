@@ -33,8 +33,8 @@
     const eye = box.querySelector(".atl-layer-head .atl-eye");
     const lids = box.querySelector(".atl-layer-lids");
     if (!eye || !lids || typeof CSSTransition !== "function") return 0;
-    //: A resting companion's face is held, so nothing is asked (L-general-3388).
-    if (nmb.parked?.() && box.closest("#nm-buddy")) return 0;
+    //: A resting companion's face is held, so nothing is asked (L-general-3388); this file loads without the companion too.
+    if (typeof nmb !== "undefined" && nmb.parked?.() && box.closest("#nm-buddy")) return 0;
     let left = 0;
     for (const a of box.getAnimations({ subtree: true })) {
       const t = a.effect?.target;
