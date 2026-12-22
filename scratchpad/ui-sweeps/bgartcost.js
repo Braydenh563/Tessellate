@@ -94,6 +94,16 @@ async function boot(browser, prefs) {
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 20000 });
   await page.fill('#lock-password', PW);
   await page.click('#lock-submit');
+  // The server's saved theme and style win over localStorage once unlocked (lib.js has the story): every "dark" run
+  // here measured light until they were set through the app's own way (2026-12-22).
+  await page.waitForFunction(() => document.getElementById('lock-overlay')?.classList.contains('hidden'), null, { timeout: 20000 });
+  await page.evaluate((p) => {
+    for (const [k, v] of Object.entries(p)) if (/^(bg-|bgArt)/.test(k)) prefs.set(k, v);
+    if (document.documentElement.dataset.theme !== p.theme) applyThemeChoice(p.theme);
+    startBgArt();
+  }, prefs);
+  const got = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (got !== prefs.theme) throw new Error(`theme is ${got}, not ${prefs.theme}`);
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
     const o = document.getElementById('onboarding-overlay');

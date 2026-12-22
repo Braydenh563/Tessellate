@@ -191,7 +191,7 @@ def _device_setting(wanted: str, raw) -> dict:  # noqa: ANN001
     text = " ".join(str(raw if raw is not None else "").lower().split())
     if "saver" in wanted:
         if (patch := screensaver_asks.asked(raw)) is None:
-            raise ToolError("Screensaver is start, on, off, a scene (companion at home, companion at rest, constellation, clock) or a wait of 1 to 60 minutes.")
+            raise ToolError(screensaver_asks.takes())
         key, value, said = "screensaver", patch, screensaver_asks.label(patch, past=True)
     elif "zoom" in wanted:
         percent = re.sub(r"\s*%$", "", text)

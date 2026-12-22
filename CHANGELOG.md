@@ -65,6 +65,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a sticky, or several, has Remind me and Make a note.
 - Mind maps: right-clicking a topic opens a menu like everywhere else; holding it on a touch screen opens the ring.
 - Boards & maps: New has From a file, and a board's picture is drawn on paper colour in light and dark.
+- Animated background: six redrawn. Dusk is hill country with mist and birds, Ripples a real water surface whose rings cross, Fireflies a meadow whose lights answer each other, Rain a window with drops that run, Wander a broad pen, Drift folded silk.
+- Companion: a figure that is gone no longer stays in memory. Every redraw of Atlas kept the old one, about a thousand nodes and thirty listeners each time.
+- Keyboard shortcuts: a letter or a browser's key such as F5 is taken with a line saying what that costs; Enter, Space, the arrows, M, T and Shift with a letter alone, which broke the page or did nothing, are refused with the reason.
+- Chat: a card waiting for Confirm says once that nothing has changed yet.
+- Screensaver: the redrawn backgrounds are scenes now, with more in them: dusk hills, a firefly meadow and rain on the window (the companion in each), a koi pond and pen strokes for a bright room.
+- Screensaver: fourteen scenes in three groups in place of four flat ones. Full scenes: the companion's home, a lake, a night hill, the notebook constellation, deep water and folding tiles, each a place with its own light, weather, creatures and rare events, where the companion spends its day. Light scenes: paper hills, watercolour and pale tiles. Battery savers: a clock, one line, the logo, a still picture and a dark room.
+- Screensaver settings: the scenes are a grid of pictures under one live preview, chosen by a press or the arrow keys; shuffle through the ones ticked, and a battery saver takes over on battery.
+- Screensaver: the companion is no longer cut to a rectangle just after an unlock, and Back ends the scene and leaves the page where it was.
+- Screensaver settings: with the shuffle on, or on battery, the setting says that a start shows another scene than the one chosen.
+- Screensaver settings: the preview stays in sight while the pictures under it are gone through, and stands beside them on a wide window.
+- Screensaver: the app's logo is with the time in every scene, with a switch, and is a battery saver of its own.
+- Animated background: seven of the screensaver's places are backgrounds too (Lake, Night hill, Deep water, Folding tiles, Paper hills, Watercolour, Pale tiles), shown only as strongly as leaves the words readable.
+- Screensaver: any scene can be started for once, from the palette, a right-click on Lock, or by asking ("start the lake screensaver"); "shuffle the screensavers" and "hide the logo on the screensaver" are understood.
+- Screensaver: dimmed, the time is at least 6 to 1 against every scene, at a third of the screen's light.
 - Writing desk: a private draft on a computer whose private notes are locked says so, and Save asks for the password and then saves it private. It used to say "Save it to keep it", and that save was refused.
 - Sign-in: wrong passwords tried from another device no longer lock out the computer Tessellate runs on.
 - An edit card says when the note or document was changed after Atlas prepared the edit, shows the changes against the newer text, and offers both: Use Atlas's version, or Keep the newer text. It used to write over the newer words.

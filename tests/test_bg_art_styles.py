@@ -48,8 +48,11 @@ def _styles_const() -> list[str]:
 
 def _builders_body() -> str:
     text = BG_ART.read_text(encoding="utf-8")
-    #: The styles carved into bg-art-microbes.js and bg-art-webs.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
-    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + text[text.index("Object.assign(BG_ART_BUILDERS, {") :]
+    #: The styles carved into bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js are `Object.assign(BG_ART_BUILDERS, {...})` after the object.
+    #: Each sibling's block ends at its own close (`joined_file` takes the wrapper and its indent off): the next file's sprite makers belong to no style.
+    siblings = re.findall(r"Object\.assign\(BG_ART_BUILDERS, \{.*?\n\}\);", text, flags=re.S)
+    assert len(siblings) == 3, "bg-art-microbes.js, bg-art-webs.js and bg-art-nature.js each add their styles once"
+    return text[text.index("const BG_ART_BUILDERS = {") : text.index("// --- the runtime")] + "\n".join(siblings)
 
 
 def _builders() -> list[str]:
@@ -78,8 +81,17 @@ def _costs() -> dict[str, float]:
     return {k: float(v) for k, v in re.findall(r"([a-z]+): ([\d.]+)", body)}
 
 
+def _scenes() -> list[str]:
+    """The screensaver's places that are backgrounds too (INBOX 1926): one list, bg-art-scenes.js reads it."""
+    text = (FRONTEND / "js" / "screensaver-list.js").read_text(encoding="utf-8")
+    return [scene["id"] for scene in json.loads(text[text.index("= [") + 2 : text.rindex("]") + 1]) if scene.get("behind")]
+
+
 def test_the_three_lists_agree():
-    styles = _styles_const()
+    scenes = _scenes()
+    assert scenes and not set(scenes) & set(_builders()), "a scene is built by bg-art-scenes.js alone"
+    assert _styles_const()[-len(scenes) :] == scenes, "a saved choice of a scene is taken, and the scenes come last"
+    styles = _styles_const()[: -len(scenes)]
     # the moved builders are appended after the object, so the key order differs; the names are the same
     assert sorted(styles) == sorted(_builders()), "BG_ART_STYLES and BG_ART_BUILDERS name different styles"
     assert sorted(styles) == sorted(_picker()), "the background cards (BG_ART_INFO) offer a different list"
@@ -93,7 +105,8 @@ def test_every_style_has_a_measured_cost_under_two_milliseconds():
     from it (Light under 0.5ms, Medium under 1.2ms, Heavy above), and no
     style may cost more than 2ms a frame (bgartcpu.js at 1440x900)."""
     costs = _costs()
-    assert sorted(costs) == sorted(_styles_const())
+    #: The scenes' own costs are in their list and over this rule, which the setting says beside them.
+    assert sorted([*costs, *_scenes()]) == sorted(_styles_const())
     assert all(0 < ms <= 2 for ms in costs.values()), costs
     tiers = {"Light", "Medium", "Heavy"}
     text = BG_ART.read_text(encoding="utf-8")
@@ -200,7 +213,7 @@ def test_bg_art_is_a_lazy_bundle_settings_fetches():
     html = INDEX.read_text(encoding="utf-8")
     assert 'src="/js/bg-art.js' not in html
     entries = (FRONTEND / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js"]' in entries
+    assert 'bgArt: ["/js/bg-art.js", "/js/bg-art-microbes.js", "/js/bg-art-webs.js", "/js/bg-art-nature.js", "/js/screensaver-list.js", "/js/bg-art-scenes.js"]' in entries
     settings = SETTINGS.read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'typeof bgArtRun !== "function"' in settings and 'ensureModule("bgArt")' in settings
     assert 'typeof BG_ART_COST === "undefined"' in settings

@@ -1640,7 +1640,7 @@ async function openFeatures() {
   await lazyScript("/css/features-lazy.css");
   $("features-overlay").classList.remove("hidden");
   $("features-search").value = "";
-  await Promise.all(["/js/app-features.js", "/js/features-sheet.js"].map(lazyScript));
+  await Promise.all(["/js/screensaver-list.js", "/js/app-features.js", "/js/features-sheet.js"].map(lazyScript));
   renderFeatures("");
   $("features-search").focus();
   if (featureAiTools === null) {

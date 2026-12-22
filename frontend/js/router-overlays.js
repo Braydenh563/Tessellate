@@ -21,6 +21,11 @@ const routerBack = { swallow: 0, timer: 0, browse: null };
 //: open. Topmost first: a sheet or a dialog sits over the palettes. Settings is
 //: not here: it has a history entry of its own, and Back already closes it.
 function routerCloseTopOverlay() {
+  //: The screensaver lies over everything: Back ends it, as any key does, and what is under it stays.
+  if (document.querySelector("body > .screensaver")) {
+    screensaverDo("end");
+    return true;
+  }
   const shown = (id) => {
     const el = document.getElementById(id);
     return Boolean(el) && !el.classList.contains("hidden");
@@ -112,7 +117,7 @@ function routerBackHook(event) {
   }
   //: Settings has an entry of its own and is not in the closer table, so an overlay over it (a sheet, a dialog) takes this Back first and Settings stays (L-world-class-75: it used to close under the sheet).
   //: The manual and Statistics have entries of their own, as Settings does.
-  if (OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]) return false;
+  if (!document.querySelector("body > .screensaver") && OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]) return false;
   //: Ask's trail (ask-browser.js, L-chat-58): a step back off a thread or a note opened around.
   if (routerBack.browse?.(event.state)) return true;
   const navId = event.state && event.state.navId;

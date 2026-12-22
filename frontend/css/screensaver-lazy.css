@@ -1,7 +1,7 @@
-/* The screensaver (screensaver.js, L-documents-264 and 265): the page's own wash with a floor line, the
-   companion standing on it. `.screensaver` is the layer, a popover so that it lies over an open dialog too; the scene is
-   its `.screensaver-view`, and Settings draws the same view small (`.screensaver-preview`). The figure is the large view's (`.nm-viewer-figure`, characters-lazy.css), placed by
-   the floor and moved by script; the still kind has no loops at all (screensaver.js takes `.nm-live` off its figure). */
+/* The screensaver (screensaver.js, L-general-4650). `.screensaver` is the layer, a popover so that it lies over an open
+   dialog too; the scene is its `.screensaver-view`: a canvas behind the companion, the companion, a canvas before it, the
+   time. The figure is the large view's (`.nm-viewer-figure`, characters-lazy.css), moved and lit by script. Settings draws
+   the same view in a smaller box. The scenes paint themselves; no colour of theirs is here. */
 .screensaver {
   position: fixed;
   inset: 0;
@@ -13,70 +13,130 @@
   margin: 0;
   padding: 0;
   border: 0;
-  color: var(--ink);
+  color: white;
   cursor: none;
-  background:
-    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
-    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
-    var(--page);
+  background: black;
 }
 
-/* Its own colours, whatever the look in use: a quiet night, mixed from the accent. Dimmed, every look is this one. */
-.screensaver:is([data-colours="night"], .is-dim) {
-  --page: linear-gradient(160deg, color-mix(in srgb, black 90%, var(--accent)), color-mix(in srgb, black 80%, var(--accent)));
-  --blob-a: color-mix(in srgb, var(--accent) 18%, transparent);
-  --blob-b: color-mix(in srgb, var(--accent) 9%, transparent);
-  --ink: color-mix(in srgb, white 92%, var(--accent));
-  --muted: color-mix(in srgb, white 66%, var(--accent));
-  --border: color-mix(in srgb, white 16%, transparent);
-  --surface-2: color-mix(in srgb, black 74%, var(--accent));
-}
+.screensaver:focus { outline: none; }
 
 .screensaver-view,
-.screensaver-sky {
+.screensaver-back,
+.screensaver-front {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-/* Settings, Account, Screensaver: the scene as a 1280 by 720 screen draws it, at a quarter of its size. */
-.screensaver-panel {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  margin-block: var(--space-3);
-}
+/* Painted a picture at a time, so it comes up when the last one is there. */
+.screensaver-view { opacity: 0; transition: opacity var(--ui-slow) var(--ease-out); }
 
-.screensaver-preview {
-  position: relative;
-  overflow: hidden;
-  width: 320px;
-  max-width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
+.screensaver[data-ready] .screensaver-view,
+.bg-art-layer[data-ready] .screensaver-view { opacity: 1; }
 
-.screensaver-preview > .screensaver {
+/* As a background (bg-art-scenes.js) it comes up, and grows fainter or stronger, by the strength read for the words. */
+.bg-art-layer { transition: opacity var(--ui-slow) var(--ease-out); }
+
+.screensaver-front { pointer-events: none; }
+
+.screensaver-light { position: absolute; width: 0; height: 0; }
+
+.screensaver-view > .screensaver-figure {
   position: absolute;
   inset: 0 auto auto 0;
-  z-index: 0;
-  width: 1280px;
-  aspect-ratio: 16 / 9;
-  scale: 0.25;
-  transform-origin: 0 0;
-  cursor: auto;
+  transform-origin: 50% 224px;
+  will-change: transform;
 }
 
-/* A quarter of its size, the date is four pixels high. */
-.screensaver-preview .screensaver-date { display: none; }
+.screensaver-view > .screensaver-figure .nm-viewer-ledge { display: none; }
 
-/* Dimmed after a while: the whole scene and its time under a dark cover, nothing on it moving. */
-.screensaver::after {
+/* The time, over any scene: screensaver.js reads the picture under it, picks dark or light words (`data-ink`) and how
+   deep a shade 4.5 to 1 still asks for behind them. The shade is the corner of the picture itself, deeper or paler toward
+   its edge, so it has no outline of its own; the words' own soft edge is for the one bright leaf or star between them. */
+.screensaver-time {
+  position: absolute;
+  z-index: 1;
+  inset: 7% 6% auto auto;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.screensaver-time { text-shadow: 0 0 0.12em color-mix(in srgb, black 55%, transparent), 0 0 0.5em color-mix(in srgb, black 50%, transparent); }
+
+.screensaver-time[data-ink="dark"] { text-shadow: 0 0 0.12em color-mix(in srgb, white 55%, transparent), 0 0 0.5em color-mix(in srgb, white 50%, transparent); }
+
+.screensaver-time[data-ink="light"] { color: white; }
+
+.screensaver-shade,
+.screensaver-time::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12cqh -8cqw -90% -70%;
+  mask-image: radial-gradient(100% 100% at 100% 0, black 58%, color-mix(in srgb, black 72%, transparent) 70%, color-mix(in srgb, black 25%, transparent) 86%, transparent);
+  opacity: 0;
+}
+
+/* Read from across a room on a big screen and at arm's length on a phone, and in Settings' small picture of it. */
+.screensaver-time .screensaver-hours { font-size: max(var(--text-h2), 3cqw + 3.6cqh); line-height: 1; }
+
+.screensaver-time .screensaver-date { font-size: max(var(--text-sm), 0.7cqw + 1cqh); }
+
+/* A postcard is a scene in a scene: its own canvases, no more than this much of the screen lit. */
+.screensaver-frame,
+.screensaver-ember { position: absolute; inset: 0 auto auto 0; }
+
+.screensaver-frame { overflow: hidden; container-type: size; border-radius: var(--radius-sm); }
+
+.screensaver-frame[data-ready] .screensaver-view { opacity: 1; }
+
+/* The battery savers' own (screensaver-savers.js): black, one thing on it, moved each minute. */
+.screensaver-saver {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: var(--space-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.screensaver-saver .screensaver-hours { font-size: clamp(var(--text-display), 14cqw, calc(var(--text-display) * 5)); font-weight: 300; line-height: 1; }
+
+.screensaver-saver.is-small .screensaver-hours { font-size: clamp(var(--text-h2), 3cqw, var(--text-display)); }
+
+/* The app's mark over a scene or beside a saver's clock; on black it is kept low. */
+.screensaver-mark { justify-self: end; margin-bottom: var(--space-1); }
+
+.screensaver-saver .screensaver-mark { justify-self: center; opacity: 0.7; }
+
+.screensaver-hint {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 var(--space-6) 0;
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: white;
+  transition: opacity var(--ui-slow) linear;
+}
+
+.screensaver-hint:empty,
+.screensaver.is-quiet .screensaver-hint { opacity: 0; }
+
+/* Dimmed after a while: the scene under a dark cover, nothing on it moving. The time is over the cover, low and still
+   read: 4.5 to 1 at no more than a third of the screen's light. */
+.screensaver::after,
+.screensaver-frame::after {
   content: "";
   position: absolute;
-  z-index: 2;
+  z-index: 0;
   inset: 0;
   background: black;
   opacity: 0;
@@ -84,141 +144,149 @@
   pointer-events: none;
 }
 
-.screensaver.is-dim::after { opacity: 0.45; }
+.screensaver.is-dim::after,
+.screensaver.is-dim .screensaver-frame::after { opacity: 0.55; }
 
-.screensaver.is-dim { --muted: var(--ink); }
+/* A postcard has its own cover, under its own time. */
+.screensaver.is-dim .screensaver-frame { z-index: 1; }
 
-.screensaver.is-dim .screensaver-sky { opacity: 0.14; }
+.screensaver.is-dim .screensaver-shade { display: none; }
 
-.screensaver:focus { outline: none; }
+.screensaver.is-dim .screensaver-time::before { content: ""; opacity: 0.8; }
 
-.screensaver-floor {
-  position: absolute;
-  inset: auto 0 22% 0;
-  border-top: 1px solid var(--border);
-  height: 22%;
-  background: linear-gradient(to bottom, var(--surface-2), transparent);
+/* Pale words on a dark cover now, whatever the scene: the pale edge for dark ones made them brighter than the third. */
+.screensaver.is-dim .screensaver-time { text-shadow: none; }
+
+.screensaver.is-dim .screensaver-saver { filter: brightness(0.85); }
+
+.screensaver.is-dim .screensaver-time .screensaver-mark { opacity: 0.45; }
+
+/* Where a scene is drawn for its picture in the grid: the picture's own size, off the page. */
+.screensaver.screensaver-aside { inset: 0 auto auto -640px; width: 320px; height: auto; aspect-ratio: 16 / 9; }
+
+/* Settings, Account, Screensaver: the scene chosen, running, over the grid of them all. */
+.screensaver-room {
+  container-type: inline-size;
+  margin-block: var(--space-3);
 }
 
-.screensaver-view > .screensaver-figure {
-  position: absolute;
-  left: calc(50% - 70px);
-  bottom: calc(22% + 22% - 22px);
+.screensaver-choose { display: grid; gap: var(--space-3); isolation: isolate; }
+
+/* The cards go by under the preview. */
+.screensaver-choose > .screensaver-kinds { z-index: -1; }
+
+.screensaver-stand { display: contents; }
+
+/* The preview stays in sight while the grid under it is gone through, where the window has the height for both. */
+.screensaver-preview {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: black;
 }
 
-/* The time: in the room at the top right, clear of the window; alone in the clock scene, large and in the middle. */
-.screensaver-time,
-.screensaver-clock {
+.screensaver-preview > .screensaver {
   position: absolute;
-  z-index: 1;
+  z-index: 0;
+  cursor: auto;
+}
+
+@media (min-height: 40rem) {
+  .screensaver-preview { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+
+  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-4) + min(56cqi, 330px)); }
+}
+
+/* Room for two columns: what is chosen beside what there is. */
+@container (min-width: 600px) {
+  .screensaver-choose { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
+
+  .screensaver-stand { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); display: grid; gap: var(--space-3); }
+
+  .screensaver-preview { position: relative; top: auto; max-width: none; }
+
+  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+
+}
+
+@container (min-width: 820px) {
+  .screensaver-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .screensaver-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+
+/* A date of four pixels is noise. */
+.screensaver-preview .screensaver-date { display: none; }
+
+.screensaver-says { margin: 0; }
+
+.screensaver-kinds { display: grid; gap: var(--space-4); }
+
+.screensaver-kind { display: grid; gap: var(--space-2); }
+
+.screensaver-kind > p { margin: 0; }
+
+.screensaver-kind > p strong { color: var(--ink); }
+
+.screensaver-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: var(--space-3);
+}
+
+.screensaver-pick-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  font-weight: inherit;
+  white-space: normal;
   gap: var(--space-1);
-  font-variant-numeric: tabular-nums;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--inner);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
 }
 
-.screensaver-time { inset: 8% 8% auto auto; text-align: right; }
+/* Under the pointer a quiet edge; the one chosen has the accent's, twice as thick, and a tint. */
+.screensaver-pick-card:is(:hover, :focus-visible) { border-color: var(--muted); }
 
-.screensaver-clock { inset: 0; place-content: center; text-align: center; }
+.screensaver-pick-card[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 
-.screensaver-time .screensaver-hours { font-size: clamp(var(--text-h1), 5cqw, calc(var(--text-display) * 1.8)); line-height: 1; }
-
-.screensaver-clock .screensaver-hours { font-size: clamp(var(--text-display), 16cqw, calc(var(--text-display) * 6)); line-height: 1; }
-
-.screensaver-date { color: var(--muted); }
-
-.screensaver-glint {
-  position: absolute;
-  inset: -6px auto auto -6px;
-  width: 12px;
-  aspect-ratio: 1;
-  border-radius: var(--radius-pill);
-  background: radial-gradient(var(--ink), transparent 70%);
-  opacity: 0;
-}
-
-.screensaver.is-quiet .screensaver-hint { opacity: 0; }
-
-.screensaver-hint {
-  transition: opacity var(--ui-slow) linear;
-  position: absolute;
-  inset: auto 0 var(--space-6) 0;
-  width: fit-content;
-  margin: 0 auto;
-}
-
-/* The room (L-documents-312): props on the page's own tokens. The window's sky and the lamp follow `data-time` (dawn, day,
-   dusk, night, set from the hour in screensaver.js); the rug lies on the floor under the stride. */
-.screensaver-window {
-  position: absolute;
-  left: 12%;
-  top: 14%;
-  width: 18%;
-  max-width: 220px;
-  aspect-ratio: 4 / 5;
-  border: 3px solid var(--border);
+.screensaver-pick-card canvas {
+  display: block;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  background: black;
 }
 
-.screensaver-view[data-time="dawn"] .screensaver-window { background: color-mix(in srgb, var(--accent) 38%, var(--surface-2)); }
-
-.screensaver-view[data-time="dusk"] .screensaver-window { background: linear-gradient(to top, color-mix(in srgb, sandybrown 60%, var(--accent)), color-mix(in srgb, var(--accent) 70%, black)); }
-
-.screensaver-view[data-time="night"] .screensaver-window { background: linear-gradient(to top, color-mix(in srgb, var(--accent) 45%, black), black); }
-
-/* The light in the room goes with the window: warm at dawn, low at dusk, lowest at night. */
-.screensaver-view[data-time="dawn"] .screensaver-floor { background: linear-gradient(to bottom, color-mix(in srgb, sandybrown 20%, var(--surface-2)), transparent); }
-
-.screensaver-view[data-time="dusk"]:has(.screensaver-floor) { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-
-.screensaver-view[data-time="night"]:has(.screensaver-floor) { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-
-.screensaver-window::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc(50% - 1px);
-  background: var(--border);
+.screensaver-mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
 }
 
-.screensaver-rug {
-  position: absolute;
-  left: 25%;
-  right: 25%;
-  bottom: calc(22% + 3%);
-  height: 13%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 18%, transparent) 0 62%, color-mix(in srgb, var(--accent) 34%, transparent) 63% 72%, color-mix(in srgb, var(--accent) 18%, transparent) 73% 99%, transparent);
+.screensaver-mix.hidden { display: none; }
+
+.screensaver-mix label { display: flex; align-items: center; gap: var(--space-2); }
+
+.screensaver-pick-card span { padding: 0 var(--space-1) var(--space-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .screensaver-view,
+  .screensaver-hint { transition: none; }
 }
-
-/* A standing lamp: the shade, its pole and foot, and at dusk and night the light it gives. */
-.screensaver-lamp {
-  position: absolute;
-  right: 12%;
-  bottom: 38%;
-  width: clamp(44px, 6%, 84px);
-  aspect-ratio: 1 / 3.4;
-  background:
-    linear-gradient(var(--border), var(--border)) 50% 100% / 46% 4px no-repeat,
-    linear-gradient(var(--border), var(--border)) 50% 100% / 4px 80% no-repeat;
-}
-
-.screensaver-lamp::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 76% 0;
-  clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
-  background: color-mix(in srgb, var(--accent) 34%, var(--surface-2));
-}
-
-.screensaver-lamp::after {
-  content: "";
-  position: absolute;
-  inset: -40% -110% 20%;
-  background: radial-gradient(closest-side, color-mix(in srgb, color-mix(in srgb, gold 45%, wheat) 45%, transparent), transparent);
-  opacity: 0;
-}
-
-.screensaver-view[data-time="dusk"] .screensaver-lamp::before,
-.screensaver-view[data-time="night"] .screensaver-lamp::before { background: color-mix(in srgb, gold 45%, wheat); }
-
-.screensaver-view[data-time="dusk"] .screensaver-lamp::after,
-.screensaver-view[data-time="night"] .screensaver-lamp::after { opacity: 1; }

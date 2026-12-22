@@ -299,6 +299,8 @@
   //: One obstacle sweep, at the moment it would lie down.
   const NMB_LIE_SPAN = { left: [-42, 70], right: [-6, 106] };
   function nameMarkBuddyLieRoom() {
+    //: A screensaver's place has ground of its own to lie on, and says so.
+    if (nmb.visit?.room) return nmb.pose === "stand" ? (nmb.lieSide === "left" ? "right" : "left") : "";
     if (nmb.pose !== "stand" || nmb.legs || nmb.visit || !Number.isFinite(nmb.x)) return "";
     const s = Math.max(0.7, nmb.scale || 1);
     const edge = nmb.spot?.edge;

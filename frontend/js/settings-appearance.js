@@ -335,7 +335,7 @@
   function renderBgStyleHint() {
     const hint = $("bg-style-hint");
     if (!hint) return;
-    if (typeof bgArtStrains !== "function") {
+    if (typeof bgArtSeedText !== "function") {
       ensureModule("bgArt").then((ok) => ok && renderBgStyleHint());
       return;
     }
@@ -343,6 +343,7 @@
     let text = "";
     if ((style === "microbes" || style === "mycelium")) {
       const seed = bgArtSeedText();
+      const { bgArtSpeciesName, bgArtStrainCount, bgArtStrains } = window.BgArtKit;
       const names = bgArtStrains(seed, bgArtStrainCount(seed)).map(bgArtSpeciesName);
       const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
       text = `Grown from "${seed}": ${list}. A new display name grows a new one.`;
@@ -361,12 +362,12 @@
     mesh: ["Mesh gradient", "Slow colour fields"],
     microbes: ["Microbes", "An ecosystem grown from your name"],
     mycelium: ["Mycelium", "A network grown from your name"],
-    dusk: ["Dusk", "A sky and a slow glow"],
-    ripples: ["Ripples", "Rings on still water"],
-    fireflies: ["Fireflies", "Soft lights wandering"],
-    rain: ["Rain", "Fine streaks falling"],
-    wander: ["Wander", "Pen strokes that walk"],
-    drift: ["Drift", "Slow colour noise"],
+    dusk: ["Dusk", "Hills, mist and the last light"],
+    ripples: ["Ripples", "Rain and a strider on still water"],
+    fireflies: ["Fireflies", "A meadow after dark"],
+    rain: ["Rain", "Drops running down a window"],
+    wander: ["Wander", "A broad pen, writing nothing"],
+    drift: ["Drift", "Silk in slow air"],
   };
 
   //: Built once, then only marked; the previews are drawn when the cards are
@@ -381,8 +382,9 @@
     }
     if (!grid.childElementCount) {
       const order = [...BG_ART_STYLES].sort((a, b) => BG_ART_COST[a] - BG_ART_COST[b]);
+      const places = Object.fromEntries(screensaverScenes.map((scene) => [scene.id, [scene.name, scene.about.replace(/\.$/, "")]]));
       for (const name of order) {
-        const [label, note] = BG_ART_INFO[name];
+        const [label, note] = BG_ART_INFO[name] || places[name];
         const tier = bgArtTier(name);
         const card = document.createElement("button");
         card.type = "button";
@@ -436,12 +438,10 @@
     const next = () => {
       const card = cards.shift();
       if (!card || grid.dataset.drawn !== key) return;
-      try {
-        bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas"));
-      } catch (err) {
-        console.warn("Background preview failed:", err);
-      }
-      requestAnimationFrame(next);
+      //: A place's picture is painted over some frames, so the next one waits for it.
+      Promise.resolve().then(() => bgArtPreview(card.dataset.bgStyle, o, card.querySelector("canvas")))
+        .catch((err) => console.warn("Background preview failed:", err))
+        .then(() => requestAnimationFrame(next));
     };
     requestAnimationFrame(next);
   }
@@ -480,6 +480,8 @@
       text = MOTION.cause === "os"
         ? "Held still because your system asks for reduced motion. Choose Moving here, or set Motion to Always on."
         : "Held still because Motion is off above. Choose Moving to override it just for the background.";
+    } else if (choice === "auto" && document.querySelector('.bg-art-layer[data-drawn="software"]')) {
+      text = "Held still because this device draws without a graphics card. Choose Moving to have the scene move slowly anyway.";
     }
     hint.textContent = text;
     hint.classList.toggle("hidden", !text);

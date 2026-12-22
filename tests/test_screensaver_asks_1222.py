@@ -7,12 +7,12 @@ page setting `screensaver`, a patch `screensaverDo` checks again); a change is a
 from __future__ import annotations
 
 import json
+from urllib.parse import quote
 from datetime import datetime
 
 import pytest
 
 from tessellate.ai import app_acts, commands, reading, screensaver_asks
-from tessellate.ai.help_topics_more import TOPIC_META
 from tests._app_js import app_js_text
 from tests.test_setting_asks_l797 import _ask, _step
 
@@ -50,6 +50,15 @@ CHANGES = [
     ("only show the screensaver on the lock screen", {"where": "lock"}),
     ("lock the app when the screensaver starts", {"lock": True}),
     ("don't lock when the screensaver starts", {"lock": False}),
+    ("hide the logo on the screensaver", {"logo": False}),
+    ("show the logo on the screensaver", {"logo": True}),
+    ("shuffle the screensavers", {"shuffle": True}),
+    ("use a different screensaver every time", {"shuffle": True}),
+    ("stop shuffling the screensaver", {"shuffle": False}),
+    ("use a battery saver as the screensaver on battery", {"saver": True}),
+    ("don't use the battery saver as the screensaver", {"saver": False}),
+    ("use the northern lights as the screensaver", {"scene": "night"}),
+    ("set the screensaver to the paper hills", {"scene": "paper"}),
 ]
 NOTES = ["what did i write about the screensaver", "find my screensaver note", "start a note about the screensaver", "remind me to turn the screensaver off tomorrow",
          "wait ten minutes", "add a task to choose a screensaver"]
@@ -59,6 +68,17 @@ NOTES = ["what did i write about the screensaver", "find my screensaver note", "
 def test_start_it_is_done_at_once(said):
     act = commands.read(said, NOW)
     assert act["intent"] == "navigate" and act["surface"] == "screensaver"
+
+
+@pytest.mark.parametrize("scene", screensaver_asks.SCENES)
+def test_every_scene_answers_to_its_own_name(scene):
+    """Set as the one, and started for this once, which leaves the one that is set alone (L-general-4650)."""
+    name = screensaver_asks.SCENES[scene]["name"].lower()
+    act = commands.read(f"set the screensaver to {name}", NOW)
+    assert act and act["value"] == {"scene": scene}
+    act = commands.read(f"start the {name} screensaver", NOW)
+    assert act["intent"] == "navigate" and act["surface"] == "screensaver" and act["scene"] == scene
+    assert screensaver_asks.SCENES[scene]["name"] in act["line"]
 
 
 @pytest.mark.parametrize("said", OPENS)
@@ -146,7 +166,12 @@ def test_the_ai_tool_says_what_it_takes(session):
 def test_the_record_here_is_the_pages_own():
     """The words and limits are checked again by the page (screensaver-control.js), so the two lists must agree."""
     js = app_js_text()
+    #: The scenes are not typed twice: both sides read screensaver-list.js.
+    listed = list(screensaver_asks.SCENES)
+    assert list(screensaver_asks.CHOICES["scene"]) == listed and set(screensaver_asks.CHOICES["saverScene"]) < set(listed)
     for key, values in screensaver_asks.CHOICES.items():
+        if key in ("scene", "saverScene"):
+            continue
         assert f"{key}: [" + ", ".join(f'"{v}"' for v in values) + "]" in js
     assert 'if (key === "screensaver") return screensaverDo("asked", value);' in js
     #: Not a feature to land on: `revealFeature` opens what has left the page again, so a scene ended at once came back.
@@ -171,7 +196,8 @@ def test_a_plain_way_to_ask_is_not_answered_with_a_description(client, said, sur
 
 
 def test_help_does_not_promise_keys_that_were_changed(client):
-    body = client.post("/help/ask", json={"question": "how do i start the screensaver?"}).json()["content"]
-    #: The help reads the binding now, so it can name the key: the one the registry holds, never one typed in the step.
-    assert "{keys:screensaver}" in "".join(dict.__getitem__(TOPIC_META["screensaver"], "steps"))
+    """The Guide says each person's own keys (core/shortcut_keys.py), so it no longer hedges with "unless you chose others"."""
+    sent = {"X-Shortcuts": quote(json.dumps({"screensaver": "Ctrl+Shift+9"}))}
+    body = client.post("/help/ask", json={"question": "how do i start the screensaver?"}, headers=sent).json()["content"]
+    assert "Ctrl+Shift+9" in body and "Alt+Shift+S" not in body
     assert "{keys:" not in body and "from anywhere" in body

@@ -196,12 +196,12 @@ MORE_TOPICS: list[dict] = [
             "animated background", "background animation", "moving background",
             "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
             "rain background", "lightest background", "background cost",
-            "wander", "drift", "pen strokes", "paused background",
+            "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style is a card per art, lightest first.\n"
             "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
             "- Movement sets how much it moves and Intensity how strong it is.\n"
             "- Page background in Theme & colour sets the colour under it.\n"
             "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"

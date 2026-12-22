@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 256 | 1 | 7 | 17 | 257 |
-| all | 0 | 443 | 8 | 10 | 66 | 451 |
+| general | 0 | 255 | 1 | 7 | 17 | 256 |
+| all | 0 | 442 | 8 | 10 | 66 | 450 |
 
 ## Dispatch
 
@@ -305,8 +305,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4642** `general` open, S: Pasting a list into a to-do makes one to-do. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:101 (steps, numbers, cause, fix)
 - [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
-- [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
-- [ ] **L-general-4652** `general` open, S: The shortcut recorder takes a bare letter ("a") or F5 as a shortcut without a warning. From w-screensaver-1222.
 - [ ] **L-general-4653** `general` open, S: A note added while a category, tag or Favourites is open does not go there, and is not in the list in view. From audit2-b-gap1-1222. Evidence: high, unexpected; scratchpad/audit2-1222/a-gap1.md:302 (steps, numbers, cause, fix).
 - [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
 - [ ] **L-general-4655** `general` open, S: Enter does not continue a list in a note, as it does in a document. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:268 (steps, numbers, cause, fix).
@@ -377,6 +375,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4747** `general` open, M: Two contacts with the same name are kept side by side with no word, and nothing joins them into one (medium). Fix: "Ann Lee is already here: open, or keep both" in the form, and "Join with another contact" in the row's menu. Evidence: no name check in src/tessellate/api/routes_contacts.py; no merge anywhere in frontend/js/contacts.js; GET /contacts returns three named Ann Lee, no notice in the form or after. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4748** `general` open, S: After an update nobody is told what changed: the Guide says "I don't have help on that" to "What is new in this version?", and Ctrl+K and Settings have no such page; About has the version number and a link to GitHub (medium). Fix: a "What is new" fold in About, Updates, read from the changelog that ships with the app, and a Guide topic pointing to it. Evidence: version 0.8.0, no list of changes in the app. From audit2 a-gap2 2026-12-22.
 - [ ] **L-general-4749** `general` open, M: Ctrl+P opens Find anything, not printing, and the calendar, Tasks and Reminders have no Print anywhere (low). Fix: Print in the calendar's Options and the Tasks menu, on the documents' print page. Evidence: the finder opens, the browser's print is not called; no print call in the timeline or reminders files. From audit2 a-gap2 2026-12-22.
+- [ ] **L-general-5400** `general` open, S: The Ctrl+P hint in the dashboard's search box reads 4.35 to 1 in the light theme, under 4.5. From w-screensavertwo-1222, bgartcontrast.js. Evidence: kbd.dash-find-keys, 1440x900, light, the art off and on
 - [ ] **L-general-4797** `general` open, M: Sync between computers does not carry the Library's pictures, so a note arrives on the other computer with a dead picture. From w-keep-1222. Evidence: entry/sync_left.py counts them as staying since 2026-12-22 and the help says so; sync_extras sends attachments only
 - [ ] **L-general-4798** `general` open, S: A Markdown export (Settings, and Export on selected notes) leaves out the pictures and files its notes point at. From w-keep-1222. Evidence: api/routes_settings_transfer.py build_markdown_export writes .md files only; the help says so since 2026-12-22, and the notebook folder carries them
 - [ ] **L-general-4799** `general` open, M: Look inside a backup shows a note's first words only and has no search; it does not list a board that is only different now, nor chats, bookmarks, contacts, goals or reminders with no note. From w-keep-1222. Evidence: entry/backup_inside.py: notes, boards gone or binned, documents, pictures, recordings; the help says so

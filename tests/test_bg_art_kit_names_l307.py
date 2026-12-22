@@ -20,7 +20,7 @@ def _kit_names():
 def test_each_sibling_reads_what_it_calls_from_the_kit():
     art, exported = _kit_names()
     private = set(re.findall(r"function (bg\w+)", art)) | set(re.findall(r"(?:const|let) (BG_\w+)", art))
-    for name in ("bg-art-microbes.js", "bg-art-webs.js"):
+    for name in ("bg-art-microbes.js", "bg-art-webs.js", "bg-art-nature.js"):
         sib = _js(name)
         own = set(re.findall(r"function (\w+)", sib)) | set(re.findall(r"(?:const|let|var) (\w+)", sib))
         taken = set(re.findall(r"\w+", re.search(r"const \{([^}]*)\} = kit;", sib).group(1)))

@@ -213,7 +213,7 @@ function featureCatalog() {
       { name: "Accent colour", desc: "Presets or any custom colour you like.", reveal: "set-accent" },
       { name: "Typography & density", desc: "Font, text size, and how roomy the layout feels.", reveal: "set-typography" },
       { name: "Corner rounding & glass", desc: "Tune the shape and blur of every surface.", reveal: "set-radius" },
-      { name: "Animated background", desc: "Aurora, constellations, blobs or particles behind the app.", reveal: "set-background" },
+      { name: "Animated background", desc: "Aurora, waves, rain or a place from the screensaver behind the app.", reveal: "set-background" },
       { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
@@ -265,8 +265,9 @@ function featureCatalog() {
 //: Lock and the screensaver, apart so the list above stays within its line seed.
 featureCatalog.restItems = () => [
   { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
-  { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start") },
+  { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start"), chord: "screensaver" },
   { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
+  ...(window.screensaverScenes || []).map((scene) => ({ name: `Screensaver: ${scene.name}`, desc: scene.about, act: () => screensaverDo("start", scene.id) })),
 ];
 
 //: A row's declaration, turned into the `run` the three lists call.
@@ -703,6 +704,7 @@ paletteCommands.restRows = function () {
     { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
     { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
     { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
+    ...(window.screensaverScenes || []).map((scene) => ({ label: `ph:image Screensaver: ${scene.name}`, keywords: `scene lock picture ${scene.group === "saver" ? "battery saver" : scene.group}`, about: scene.about, act: () => screensaverDo("start", scene.id) })),
   ];
 };
 

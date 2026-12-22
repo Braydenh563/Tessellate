@@ -1175,7 +1175,7 @@ const LAZY_MODULES = {
   //: The app emblem as an assistant head (INBOX 463 (2)): assistant-avatar.js.
   assistantAvatar: ["/js/assistant-avatar.js"],
   //: Arranging the dashboard's Quick access row (INBOX 461): quick-access.js.
-  quickAccess: ["/css/quick-access-lazy.css", "/js/app-features.js", "/js/quick-access.js"],
+  quickAccess: ["/css/quick-access-lazy.css", "/js/screensaver-list.js", "/js/app-features.js", "/js/quick-access.js"],
   notesRail: ["/js/notes-rail-spy.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
   inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
@@ -1185,7 +1185,7 @@ const LAZY_MODULES = {
   tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
-  appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
+  appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/screensaver-list.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
   notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
   attachTo: ["/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],

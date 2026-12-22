@@ -9,13 +9,15 @@
   const KEY = "screensaver";
   const SKY = "screensaver-sky";
   const NOW = "screensaver-now";
-  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual" };
+  const USUAL = { on: true, scene: "home", wait: 3, where: "lock", lock: false, time: true, logo: true, dim: 10, hour: "auto", who: "current", colours: "look", moves: "usual", saver: true, saverScene: "clock", shuffle: false, mix: "" };
+  const scenes = () => window.screensaverScenes;
   const CHOICES = {
-    scene: ["home", "still", "sky", "clock"],
+    scene: scenes().map((scene) => scene.id),
+    saverScene: scenes().filter((scene) => scene.group === "saver").map((scene) => scene.id),
     where: ["lock", "open"],
-    hour: ["auto", "dawn", "day", "dusk", "night"],
-    who: ["current", "atlas", "me"],
-    colours: ["look", "night"],
+    hour: ["auto", "passing", "dawn", "day", "dusk", "night"],
+    who: ["current", "atlas", "me", "none"],
+    colours: ["look", "theme", "night"],
     moves: ["calm", "usual", "lively"],
   };
   //: Minutes: the wait before it starts (never 0), and until it dims (0 is never).
@@ -46,7 +48,7 @@
     const own = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== USUAL[key]));
     if (Object.keys(own).length) prefs.set(KEY, JSON.stringify(own));
     else prefs.remove(KEY);
-    if (next.scene !== "sky") prefs.remove(SKY);
+    if (!hasSky(next)) prefs.remove(SKY);
     arm();
     document.dispatchEvent(new CustomEvent("screensaver-changed"));
   }
@@ -115,25 +117,56 @@
     return (await typedWords("typed")).some(typed) ? "writing" : "";
   }
 
+  // --- which scene -----------------------------------------------------------------
+  //: The files a scene is drawn by: the shared ones, the companion's, and its own.
+  async function fetchScene(id) {
+    const { files: own, from } = scenes().find((scene) => scene.id === id);
+    for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
+    await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
+    for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
+  }
+  //: The ones ticked for the shuffle; all but the battery savers until some are.
+  const ticked = (rec) => {
+    const own = rec.mix.split(" ").filter((id) => CHOICES.scene.includes(id));
+    return own.length ? own : scenes().filter((scene) => scene.group !== "saver").map((scene) => scene.id);
+  };
+  //: "" where the browser does not say (Firefox, Safari), or how the device is powered.
+  const battery = async () => {
+    const at = await navigator.getBattery?.().catch(() => null);
+    return at ? (at.charging ? "plugged" : "battery") : "";
+  };
+  //: The scene to show now: a battery saver on battery, else the next of the shuffle (never the one shown last), else the one chosen.
+  let shuffled = "";
+  async function sceneNow(rec) {
+    const kind = (id) => scenes().find((scene) => scene.id === id).group;
+    if (rec.saver && (await battery()) === "battery") return kind(rec.scene) === "saver" ? rec.scene : rec.saverScene;
+    if (!rec.shuffle) return rec.scene;
+    const open = ticked(rec).filter((id) => id !== shuffled);
+    return (shuffled = open[Math.floor(Math.random() * open.length)] || rec.scene);
+  }
+
   // --- starting and ending -----------------------------------------------------
   let opening = false;
   const refusal = () => (recording() ? "Not while something is being recorded." : presenting() ? "Not while you are presenting." : "");
   //: Locks first, when that is chosen: the lock starts the page afresh, and the lock screen then starts the scene at once.
-  async function lockFirst() {
-    sessionStorage.setItem(NOW, "1");
+  async function lockFirst(scene) {
+    sessionStorage.setItem(NOW, scene || "1");
     await lockNow();
     return true;
   }
-  async function start(byHand = true) {
+  //: `scene`: a start that names one shows that one, and changes no choice.
+  async function start(byHand = true, scene = "") {
     if (shown || opening || (lockMode() && !locked())) return Boolean(shown);
     const no = byHand && !locked() ? refusal() : "";
     if (no) return void toast(`The screensaver didn't start. ${no}`);
     const rec = record();
-    if (rec.lock && canLock() && !lockMode()) return lockFirst();
+    if (rec.lock && canLock() && !lockMode()) return lockFirst(scene);
     opening = true;
     const from = last;
     try {
-      await screensaverScene.ready(rec);
+      rec.scene = CHOICES.scene.includes(scene) ? scene : await sceneNow(rec);
+      await Promise.race([skyKeep(rec), new Promise((go) => setTimeout(go, 1500))]);
+      await fetchScene(rec.scene);
     } finally {
       opening = false;
     }
@@ -143,6 +176,7 @@
     return true;
   }
 
+  const tell = (on) => document.dispatchEvent(new CustomEvent("screensaver-shown", { detail: on }));
   function show(rec) {
     clearTimeout(timer);
     listen(false);
@@ -157,6 +191,7 @@
     const lock = locked() ? byId("lock-overlay") : null;
     const focus = document.activeElement;
     document.body.appendChild(layer);
+    tell(true);
     //: Above an open dialog too: the browser's own top layer, where the page's stacking order does not reach.
     if (layer.showPopover) {
       layer.popover = "manual";
@@ -164,9 +199,9 @@
     }
     lock?.setAttribute("inert", "");
     layer.focus({ preventScroll: true });
-    shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec, { byLock: Boolean(lock) }) };
+    shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec) };
     //: Written once the line is on the page, so a screen reader hears it.
-    afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to ${lock ? "unlock" : "go back"}`; });
+    afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to go back`; });
     shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);
     if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
     letGo(); //: what was left of the press that ended the last one, or its timer would take these away
@@ -186,6 +221,7 @@
     clearTimeout(dim);
     scene.stop();
     layer.remove();
+    if (!hasSky(record())) prefs.remove(SKY); // started by name, not chosen: its shape is not kept
     lock?.removeAttribute("inert");
     //: A lock that came down under the scene (idle too long) has its own field.
     const before = focus?.isConnected && focus !== document.body && (!locked() || byId("lock-overlay").contains(focus)) ? focus : null;
@@ -193,6 +229,7 @@
     if (back && document.activeElement !== back) back.focus({ preventScroll: true });
     noted();
     arm();
+    tell(false);
   }
 
   // --- any key, press or touch ends it, and does nothing else ------------------
@@ -250,11 +287,12 @@
   // --- the notebook constellation ----------------------------------------------
   //: The lock screen cannot ask for the notes, so the sky's shape is kept while that scene is chosen: numbers only (how
   //: long, linked to which, each category's colour), never a word, a name or a date. Taken again twice a day.
+  const hasSky = (rec) => rec.scene === "sky" || (rec.shuffle && ticked(rec).includes("sky"));
   async function skyKeep(rec) {
-    if (rec.scene !== "sky" || lockMode() || Date.now() - (prefs.json(SKY, {}).at || 0) < 12 * 3600000) return;
+    if (!hasSky(rec) || lockMode() || Date.now() - (prefs.json(SKY, {}).at || 0) < 12 * 3600000) return;
     await ensureModule("dashArt");
     const notes = await apiJson("/insights/sky", { silent: true }).catch(() => null);
-    if (!notes || record().scene !== "sky") return;
+    if (!notes || !(hasSky(record()) || hasSky(rec))) return;
     const spot = new Map(notes.map((note, i) => [note.id, i]));
     const names = [...new Set(notes.map((note) => note.category))];
     prefs.set(SKY, JSON.stringify({
@@ -273,14 +311,14 @@
   const ACTS = {
     read: record,
     set: change,
-    start: () => start(true),
-    end,
+    start: (scene) => start(true, scene),
+    end: () => shown && finish({}), // as a press would: what is listening goes with it
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,
     settings: () => revealFeature("set-screensaver"),
     //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
     asked: (patch) => {
-      if (patch?.start) return start(true).then(() => [patch, patch]);
+      if (patch?.start) return start(true, patch.start).then(() => [patch, patch]);
       const { was, now } = change(patch?.reset ? USUAL : patch);
       if (patch?.reset) return [was, now];
       const only = (rec) => Object.fromEntries(Object.keys(patch || {}).filter((key) => key in USUAL).map((key) => [key, rec[key]]));
@@ -290,15 +328,19 @@
     arm: (since) => {
       const now = locked() && sessionStorage.getItem(NOW);
       if (now) sessionStorage.removeItem(NOW);
-      return now ? start(true) : arm(since);
+      return now ? start(true, now) : arm(since);
     },
     canLock,
+    battery,
+    ticked,
+    fetch: fetchScene,
     //: Lock's own menu, at its button.
     menu: (at) => {
       const box = at.getBoundingClientRect();
       const rows = [
         { label: "ph:lock Lock now", run: lockNow },
         { label: "ph:moon-stars Start screensaver", run: () => start(true) },
+        { label: "ph:images Start a scene", items: scenes().map((scene) => ({ label: scene.name, title: scene.about, run: () => start(true, scene.id) })) },
         { label: "ph:sliders-horizontal Screensaver settings", run: ACTS.settings },
       ];
       openMenuAtPoint(rows, "Lock and screensaver", box.right, box.bottom, at);

@@ -104,7 +104,7 @@ def plan(parsed: dict) -> dict | None:
     """The line and the navigate event for one of these places, or None for any other surface."""
     surface = parsed["surface"]
     if parsed.get("line"):
-        return {"line": parsed["line"], "navigate": surface}
+        return {"line": parsed["line"], "navigate": surface, **({"scene": parsed["scene"]} if parsed.get("scene") else {})}
     if surface not in LINES:
         return None
     line = LINES[surface]
@@ -116,5 +116,5 @@ def plan(parsed: dict) -> dict | None:
 
 def event(planned: dict) -> dict:
     """The event that opens the place a planned act names, for the page (`actNavigate`): the same with a model and without."""
-    detail = {key: planned[key] for key in ("url", "title") if planned.get(key)}  # a link to clip, a document's title (L-chat-1112)
+    detail = {key: planned[key] for key in ("url", "title", "scene") if planned.get(key)}  # a link to clip, a document's title (L-chat-1112)
     return {"type": "navigate", "surface": planned["navigate"], **detail, **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}

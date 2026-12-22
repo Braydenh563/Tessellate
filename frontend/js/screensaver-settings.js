@@ -1,54 +1,173 @@
-// screensaver-settings.js: Settings, Account, Screensaver (L-general-3386). Every control is named after its key in the
-// record (`#screensaver-wait` is `wait`) and goes through `screensaverDo`, as every other way in does; a change made
-// elsewhere (Chat, the palette) comes back here by `screensaver-changed`. The preview is the scene itself, drawn small
-// and still, only while the group is open. Fetched when the Account pane is built.
+// screensaver-settings.js: Settings, Account, Screensaver (L-general-3386, L-general-4650). Every control is named after
+// its key in the record (`#screensaver-wait` is `wait`) and goes through `screensaverDo`, as every other way in does; a
+// change made elsewhere (Chat, the palette) comes back here by `screensaver-changed`. The scenes are the one list
+// (screensaver-list.js): a grid of pictures, each drawn once and small, under a preview that is the scene itself. The
+// preview is the only one that runs, and only while it is on the screen. Fetched when the Account pane is built.
 (() => {
   const group = $("screensaver-group");
   const box = $("screensaver-preview");
+  const grid = $("screensaver-scene");
   const control = (key) => $(`screensaver-${key}`);
-  const SAYS = {
-    home: "A room where the companion walks about, reads, rests and looks out.",
-    still: "The same room with the companion standing. Nothing moves.",
-    sky: "Your notes as stars, their links as lines. No titles or names.",
-    clock: "The time, large. It shifts a little each minute.",
+  const GROUPS = {
+    full: ["Full scenes", "Places with their own weather, hour and season."],
+    light: ["Light scenes", "Bright, for a room in daylight."],
+    saver: ["Battery savers", "Mostly black, and drawn once a second or less."],
   };
+  const sceneOf = (id) => screensaverScenes.find((scene) => scene.id === id);
+  const picks = () => [...grid.querySelectorAll("[role=radio]")];
   let drawn = null;
   let inView = true;
+  let powered = ""; // "", "plugged" or "battery" (screensaverDo("battery"))
 
-  function paint(rec, canLock) {
-    for (const [key, value] of Object.entries(rec)) {
-      const el = control(key);
-      if (el.type === "checkbox") el.checked = value;
-      else {
-        //: A number of minutes said in Chat that the list does not have.
-        if (el.tagName === "SELECT" && ![...el.options].some((one) => one.value === String(value))) el.add(new Option(`${value} minutes`, value));
-        el.value = String(value);
+  // --- the grid -----------------------------------------------------------------
+  function build() {
+    for (const [kind, [name, about]] of Object.entries(GROUPS)) {
+      const part = Object.assign(document.createElement("div"), { className: "screensaver-kind" });
+      part.setAttribute("role", "group");
+      part.setAttribute("aria-label", name);
+      const says = Object.assign(document.createElement("p"), { className: "muted", textContent: about });
+      says.prepend(Object.assign(document.createElement("strong"), { textContent: name }), " ");
+      const row = Object.assign(document.createElement("div"), { className: "screensaver-grid" });
+      for (const scene of screensaverScenes.filter((one) => one.group === kind)) {
+        const pick = Object.assign(document.createElement("button"), { type: "button", className: "screensaver-pick-card", title: scene.about });
+        pick.dataset.scene = scene.id;
+        pick.setAttribute("role", "radio");
+        pick.append(Object.assign(document.createElement("canvas"), { width: 320, height: 180 }), Object.assign(document.createElement("span"), { textContent: scene.name }));
+        pick.addEventListener("click", () => screensaverDo("set", { scene: scene.id }));
+        row.append(pick);
+        const tick = document.createElement("label");
+        tick.append(Object.assign(document.createElement("input"), { type: "checkbox", value: scene.id }), scene.name);
+        control("mix").append(tick);
       }
+      part.append(says, row);
+      grid.append(part);
     }
-    $("screensaver-scene-says").textContent = SAYS[rec.scene];
-    group.querySelectorAll("[data-scenes]").forEach((row) => row.classList.toggle("hidden", !row.dataset.scenes.split(" ").includes(rec.scene)));
-    for (const key of ["wait", "where"]) control(key).disabled = !rec.on;
-    $("screensaver-lock-row").classList.toggle("hidden", !canLock);
-    //: Reset switches itself off; the focus goes to its neighbour, not to the page.
-    if (!prefs.has("screensaver") && document.activeElement === $("screensaver-reset")) $("screensaver-start").focus({ preventScroll: true });
-    $("screensaver-reset").disabled = !prefs.has("screensaver");
+    for (const saver of screensaverScenes.filter((one) => one.group === "saver")) control("saverScene").add(new Option(saver.name, saver.id));
+  }
+  //: Left and right go along the scenes; up and down to the one above or below, whichever group it is in.
+  function arrows(event) {
+    const all = picks();
+    const at = all.indexOf(document.activeElement);
+    if (at < 0) return;
+    const spot = (el) => { const { left, top, width } = el.getBoundingClientRect(); return [left + width / 2, top]; };
+    const [x, y] = spot(all[at]);
+    const beyond = (way) => all.map((el) => [el, ...spot(el)]).filter(([, , top]) => (top - y) * way > 4)
+      .sort((a, b) => (a[2] - b[2]) * way || Math.abs(a[1] - x) - Math.abs(b[1] - x))[0]?.[0];
+    const to = {
+      ArrowRight: () => all[(at + 1) % all.length], ArrowLeft: () => all.at(at - 1),
+      ArrowDown: () => beyond(1), ArrowUp: () => beyond(-1), Home: () => all[0], End: () => all.at(-1),
+    }[event.key];
+    if (!to) return;
+    event.preventDefault();
+    const next = to();
+    next?.focus();
+    next?.click();
   }
 
-  async function draw() {
-    const [rec, canLock] = [await screensaverDo("read"), await screensaverDo("canLock")];
-    paint(rec, canLock);
+  // --- the pictures ---------------------------------------------------------------
+  //: One after another, once the preview is up, each at a good hour, from one start so they are the same each time.
+  const LOOKS = { home: { hour: "dusk" }, lake: { hour: "dawn" }, night: { sky: "clear" }, tiles: { hour: "day" }, relief: { hour: "day" } };
+  let drawing = false;
+  async function pictures() {
+    if (drawing) return;
+    drawing = true;
+    try {
+      let card = null;
+      for (const pick of picks()) {
+        if (!group.open || !inView || document.hidden) return;
+        const canvas = pick.firstChild;
+        if (canvas.dataset.done) continue;
+        const { id, group: kind } = sceneOf(pick.dataset.scene);
+        await screensaverDo("fetch", id);
+        if (kind === "saver") screensaverPaint.savers.small[id](canvas.getContext("2d"), canvas.width, canvas.height, card);
+        else await screensaverScene.picture(canvas, id, LOOKS[id]);
+        card ??= canvas;
+        canvas.dataset.done = "1";
+        await new Promise((go) => setTimeout(go, 60));
+      }
+    } finally {
+      drawing = false;
+    }
+  }
+
+  // --- the preview ----------------------------------------------------------------
+  let turn = 0;
+  async function preview(rec) {
+    const mine = (turn += 1);
+    clear();
+    if (!group.open) return;
+    await screensaverDo("fetch", rec.scene);
+    //: The arrow keys held down: only the one they stop at is started.
+    await new Promise((go) => setTimeout(go, 160));
+    if (mine !== turn || !group.open || !box.isConnected) return;
+    const layer = Object.assign(document.createElement("div"), { className: "screensaver" });
+    box.append(layer);
+    drawn = screensaverScene(layer, rec, { preview: true });
+    if (!inView) drawn.wake(false);
+    box.setAttribute("aria-label", `Preview: ${sceneOf(rec.scene).name}`);
+    await drawn.ready;
+    if (mine === turn) await pictures();
+  }
+  function clear() {
     drawn?.stop();
     drawn = null;
     box.replaceChildren();
-    if (!group.open) return;
-    await screensaverScene.ready(rec);
-    const layer = document.createElement("div");
-    layer.className = "screensaver";
-    box.replaceChildren(layer);
-    drawn?.stop();
-    drawn = screensaverScene(layer, rec, { preview: true });
-    if (!inView) drawn.wake(false);
-    box.setAttribute("aria-label", `Preview: ${control("scene").selectedOptions[0].textContent}`);
+  }
+
+  // --- the controls ---------------------------------------------------------------
+  const PLAIN = ["on", "wait", "where", "lock", "time", "logo", "dim", "hour", "who", "colours", "moves", "saver", "saverScene", "shuffle"];
+  function fill(rec) {
+    for (const key of PLAIN) {
+      const el = control(key);
+      if (el.type === "checkbox") el.checked = rec[key];
+      else {
+        //: A number of minutes said in Chat that the list does not have.
+        if (el.tagName === "SELECT" && ![...el.options].some((one) => one.value === String(rec[key]))) el.add(new Option(`${rec[key]} minutes`, rec[key]));
+        el.value = String(rec[key]);
+      }
+    }
+    for (const pick of picks()) {
+      const is = pick.dataset.scene === rec.scene;
+      pick.setAttribute("aria-checked", String(is));
+      pick.tabIndex = is ? 0 : -1;
+    }
+  }
+  function paint(rec, canLock, ticked) {
+    fill(rec);
+    const scene = sceneOf(rec.scene);
+    //: What a start shows when it is not the one chosen here: the battery comes first, then the shuffle (`sceneNow`).
+    const saves = powered === "battery" && rec.saver && scene.group !== "saver";
+    const instead = saves ? ` On battery now, so a start shows ${sceneOf(rec.saverScene).name}.` : rec.shuffle ? ` Shuffle is on, so a start picks one of the ${ticked.length} ticked below.` : "";
+    control("says").textContent = `${scene.name}. ${scene.about}${instead}`;
+    //: A choice is shown while something that may come up has it.
+    const live = rec.shuffle ? ticked.map(sceneOf) : [scene];
+    for (const row of group.querySelectorAll("[data-own]")) row.classList.toggle("hidden", !live.some((one) => one.own.includes(row.dataset.own)));
+    control("logo-row").classList.toggle("hidden", live.every((one) => one.id === "logo"));
+    control("time-row").classList.toggle("hidden", live.every((one) => one.id === "clock"));
+    control("colours").querySelector("[value=night]").hidden = live.every((one) => !one.own.includes("hour"));
+    control("mix").classList.toggle("hidden", !rec.shuffle);
+    for (const tick of control("mix").querySelectorAll("input")) tick.checked = ticked.includes(tick.value);
+    for (const key of ["wait", "where"]) control(key).disabled = !rec.on;
+    control("lock-row").classList.toggle("hidden", !canLock);
+    control("saver").disabled = !powered;
+    control("saverScene").disabled = !powered || !rec.saver;
+    if (!powered) control("saver-says").textContent = "This browser does not say when it is on battery, so nothing changes by itself. You can pick a battery saver above.";
+    //: Reset switches itself off; the focus goes to its neighbour, not to the page.
+    if (!prefs.has("screensaver") && document.activeElement === control("reset")) control("start").focus({ preventScroll: true });
+    control("reset").disabled = !prefs.has("screensaver");
+  }
+
+  let last = "";
+  async function draw() {
+    const [rec, canLock] = [await screensaverDo("read"), await screensaverDo("canLock")];
+    if (!grid.firstChild) build();
+    powered = await screensaverDo("battery");
+    paint(rec, canLock, await screensaverDo("ticked", rec));
+    //: What is not in the picture (the wait, the lock) leaves the preview as it is.
+    const looks = JSON.stringify([group.open, rec.scene, rec.hour, rec.who, rec.colours, rec.moves, rec.time, rec.logo]);
+    if (looks === last && drawn) return;
+    last = looks; //: before the wait: a change back while the pictures are still being drawn is a change too
+    await preview(rec);
   }
 
   function set(key, el) {
@@ -64,24 +183,41 @@
     el.value = String(is);
     set(key, el);
   }
-  for (const key of ["on", "scene", "wait", "where", "lock", "time", "dim", "hour", "who", "colours", "moves"]) {
+  for (const key of PLAIN) {
     const el = control(key);
     el.addEventListener("change", () => {
       if (el.type === "number") return minutes(key, el);
       set(key, el);
     });
   }
-  $("screensaver-start").addEventListener("click", () => screensaverDo("start"));
-  $("screensaver-reset").addEventListener("click", async () => {
+  //: At least one stays ticked: none would be a shuffle of nothing.
+  control("mix").addEventListener("change", (event) => {
+    const on = [...control("mix").querySelectorAll("input:checked")].map((one) => one.value);
+    if (on.length) return void screensaverDo("set", { mix: on.join(" ") });
+    event.target.checked = true;
+    toast("The shuffle needs at least one scene.");
+  });
+  grid.addEventListener("keydown", arrows);
+  control("start").addEventListener("click", () => screensaverDo("start"));
+  control("reset").addEventListener("click", async () => {
     const was = await screensaverDo("reset");
     toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });
   });
   group.addEventListener("toggle", draw);
-  //: Settings closed, or the group scrolled away: its minute timer rests too.
+  //: Settings closed, or the group scrolled away: it rests, and the pictures wait.
   new IntersectionObserver(([seen]) => {
     inView = seen.isIntersecting;
     drawn?.wake(inView && !document.hidden);
+    if (inView && drawn) pictures();
   }).observe(box);
+  document.addEventListener("visibilitychange", () => drawn?.wake(inView && !document.hidden));
   document.addEventListener("screensaver-changed", draw);
+  //: The scene itself over the page: the companion is one, and only one place may run.
+  document.addEventListener("screensaver-shown", ({ detail }) => {
+    last = "";
+    if (!detail) return void draw();
+    turn += 1;
+    clear();
+  });
   draw();
 })();

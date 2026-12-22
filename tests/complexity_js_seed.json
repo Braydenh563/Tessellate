@@ -58,7 +58,7 @@
  "bg-art-microbes.js::step#0": 43,
  "bg-art-webs.js::frame#0": 30,
  "bg-art-webs.js::grow#0": 26,
- "bg-art.js::bgArtRun#0": 29,
+ "bg-art.js::bgArtRun#0": 26,
  "boards-gallery.js::drawLibraryBoardsGallery#0": 28,
  "captions.js::startLiveCaptions#0": 26,
  "chat-agent.js::syncChatJumpLatest#0": 29,
