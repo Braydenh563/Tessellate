@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 232 | 1 | 7 | 15 | 233 |
-| all | 0 | 413 | 8 | 10 | 63 | 421 |
+| general | 0 | 245 | 1 | 7 | 15 | 246 |
+| all | 0 | 426 | 8 | 10 | 63 | 434 |
 
 ## Dispatch
 
@@ -355,6 +355,19 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4651** `general` open, S: Confirm cards say "Nothing changes until you confirm" twice. From w-screensaver-1222.
 - [ ] **L-general-4652** `general` open, S: The shortcut recorder takes a bare letter ("a") or F5 as a shortcut without a warning. From w-screensaver-1222.
+- [ ] **L-general-4653** `general` open, S: A note added while a category, tag or Favourites is open does not go there, and is not in the list in view. From audit2-b-gap1-1222. Evidence: high, unexpected; scratchpad/audit2-1222/a-gap1.md:302 (steps, numbers, cause, fix).
+- [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
+- [ ] **L-general-4655** `general` open, S: Enter does not continue a list in a note, as it does in a document. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:268 (steps, numbers, cause, fix).
+- [ ] **L-general-4656** `general` open, S: With no model, each saved note raises two notices, the first a promise to file that is not kept. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:269 (steps, numbers, cause, fix).
+- [ ] **L-general-4657** `general` open, S: An empty category says no notes match your filter. From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:270 (steps, numbers, cause, fix).
+- [ ] **L-general-4658** `general` open, S: Ctrl or Shift and a press on a note selects text, not notes, until Select is on. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:271 (steps, numbers, cause, fix).
+- [ ] **L-general-4659** `general` open, S: "Open the bin" shows Pictures or Documents when that was the last Library tab. From audit2-b-gap1-1222. Evidence: high, bug; scratchpad/audit2-1222/a-gap1.md:278 (steps, numbers, cause, fix).
+- [ ] **L-general-4660** `general` open, S: A deleted document offers Undo only, a note Undo and Go to bin. From audit2-b-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:283 (steps, numbers, cause, fix).
+- [ ] **L-general-4661** `general` open, S: Tags, category and properties are not in one document's own menus, only behind ticking its card. From audit2-b-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:281 (steps, numbers, cause, fix).
+- [ ] **L-general-4662** `general` open, S: Any dropped .md file is labelled "Imported from Obsidian". From audit2-b-gap1-1222. Evidence: low, copy; scratchpad/audit2-1222/a-gap1.md:285 (steps, numbers, cause, fix).
+- [ ] **L-general-4663** `general` open, S: A code file named app.js stays Python and downloads as app.js.py. From audit2-b-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:292 (steps, numbers, cause, fix).
+- [ ] **L-general-4664** `general` open, S: A new empty document shows the last file's line and column. From audit2-b-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:293 (steps, numbers, cause, fix).
+- [ ] **L-general-4665** `general` open, S: The full-screen picture viewer cannot rename or delete the picture. From audit2-b-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:294 (steps, numbers, cause, fix).
 
 ## Owner calls
 
