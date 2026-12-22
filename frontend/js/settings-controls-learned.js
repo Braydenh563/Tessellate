@@ -21,7 +21,7 @@
 
   //: One page. 50 rather than the route's 100 default: this is a settings
   //: panel inside a modal, and a hundred rows is a scroll nobody finishes.
-  const LEARNED_PAGE = 50;
+  const LEARNED_PAGE = 20; //: a page is read, not scrolled past: 50 rows were 8,000px on a phone
 
   //: What each switch is, in the words a person would use. The keys are
   //: `ai/facts.py`'s `SWITCHES`, and a key that appears there and not here
@@ -299,8 +299,6 @@
     li.dataset.factId = String(fact.id);
     rowEdit.row(li, fact.id);
 
-    const head = document.createElement("div");
-    head.className = "row align-center learned-row-head";
     const pick = document.createElement("input");
     pick.type = "checkbox";
     pick.className = "learned-select select-check";
@@ -311,19 +309,7 @@
       else learnedSelected.delete(fact.id);
       syncLearnedSelectbar();
     });
-    head.appendChild(pick);
-    const kind = document.createElement("span");
-    kind.className = "chip";
-    chipWords(kind, learnedKindLabel(fact.kind));
-    head.appendChild(kind);
-    if (fact.edited_by_user) {
-      const edited = document.createElement("span");
-      edited.className = "chip";
-      chipWords(edited, "Edited by you");
-      edited.title = "No later run overwrites this";
-      head.appendChild(edited);
-    }
-    li.appendChild(head);
+    li.appendChild(pick);
 
     const text = document.createElement("p");
     text.className = "learned-text";
@@ -334,7 +320,9 @@
     //: can check and a sentence an app asserted at you.
     const meta = document.createElement("p");
     meta.className = "muted learned-meta";
-    const parts = [];
+    //: What it is leads the line in words: a "Claim" pill stood on every row of a list that is nearly all claims.
+    const parts = [learnedKindLabel(fact.kind)];
+    if (fact.edited_by_user) parts.push("Edited by you");
     if (fact.model) parts.push(fact.model);
     if (typeof fact.confidence === "number") parts.push(`${Math.round(fact.confidence * 100)}% sure`);
     if (fact.computed_at) parts.push(relativeTime(fact.computed_at));
@@ -376,7 +364,9 @@
       run: () => learnedDelete(fact),
       danger: true,
     });
-    const actions = rowActions(acts, `More for: ${fact.text.slice(0, 40)}`);
+    //: On a phone all of them are in the ⋯, so a row is its words and one button beside them, not three storeys.
+    const more = `More for: ${fact.text.slice(0, 40)}`;
+    const actions = window.matchMedia(PHONE_ACTION_SHEET).matches ? kebabMenu(acts, more) : rowActions(acts, more);
     actions.classList.add("learned-acts");
     li.appendChild(actions);
     return li;
@@ -695,7 +685,7 @@
 
   function learnedCheckLine(item) {
     const li = document.createElement("li");
-    li.className = "entry-item learned-row";
+    li.className = "entry-item learned-row learned-row-solo";
     const text = document.createElement("p");
     text.className = "learned-text";
     text.textContent = item.text;

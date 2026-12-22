@@ -160,7 +160,7 @@ def test_an_error_on_a_phone_is_moved_never_hidden():
 
 def test_a_phone_has_the_row_menus_sheet_before_the_server_can_go():
     """2931: a row's ⋯ on a phone is drawn by a bundle fetched on first use; offline the press did nothing."""
-    assert 'matchMedia(PHONE_ACTION_SHEET).matches && ensureModule("gestureKit")' in _js("lazy-entries.js")
+    assert 'innerWidth < 600 && ensureModule("gestureKit")' in _js("lazy-entries.js")
 
 
 def test_settings_search_reads_a_lists_choices_and_its_small_line():

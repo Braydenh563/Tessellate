@@ -1,4 +1,4 @@
-// private-check.js: Settings, Privacy and security, "Check my private notes" (`POST /privacy/private-check`): one press
+// private-check.js: Settings, Privacy and security, "Check my private notes" (`GET /privacy/private-check`): one press
 // says every private note is sealed where it is stored, or names what is not and seals it. Loaded with the pane.
 (() => {
   async function busily(button, run) {
@@ -57,10 +57,15 @@
     return made;
   }
 
+  //: Undo is the note menu's own: it makes the notes readable again, and Redo seals them.
   async function sealNow(notes) {
     if (!(await ensureVaultOpen())) return;
-    for (const note of notes) await apiJson(`/entries/${note.id}/privacy`, { method: "POST", body: JSON.stringify({ private: true }) });
-    await check();
+    const setAll = async (on) => {
+      for (const note of notes) await apiJson(`/entries/${note.id}/privacy`, { method: "POST", body: JSON.stringify({ private: on }) });
+      await check();
+    };
+    await setAll(true);
+    offerUndo("Seal private notes", `${nounCount(notes.length, "note")} sealed.`, () => setAll(false), () => setAll(true));
   }
 
   async function replaceBackups(names) {
@@ -86,7 +91,7 @@
 
   async function check() {
     try {
-      paint(await apiJson("/privacy/private-check", { method: "POST" }));
+      paint(await apiJson("/privacy/private-check"));
     } catch (error) {
       list();
       said(error.message || voiceLine("failed", "check your private notes"), true);
@@ -94,5 +99,4 @@
   }
 
   SURFACES.wire("private-check", "click", () => busily($("private-check"), check));
-  window.renderPrivateCheck = check;
 })();

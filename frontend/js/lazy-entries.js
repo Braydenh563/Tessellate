@@ -259,7 +259,7 @@ Object.assign(LAZY_MODULES, {
   //: (task-steps.js); named here, not in app.js, whose gzip cap is tight.
   packages: ["/js/task-steps.js", "/js/settings-packages.js"],
   //: Settings, Data, "What this browser keeps" (browser-kept.js), and Settings, Privacy, "Check my private notes".
-  browserKept: ["/js/browser-kept.js"],
+  browserKept: ["/js/undo-store.js", "/js/browser-kept.js"],
   privateCheck: ["/js/private-check.js"],
   //: The failed-load state (load-failed.js's header).
   loadFailed: ["/js/load-failed.js"],
@@ -642,7 +642,7 @@ for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGall
 //: Fetched when it is likely wanted, so the first chord, drop, paste or Save finds it in.
 //: The phone's ⋯ sheet too, before the server can go away (L-ui-modernisation-2931).
 setTimeout(() => ensureModule("shortcutRun"), 3000);
-setTimeout(() => matchMedia(PHONE_ACTION_SHEET).matches && ensureModule("gestureKit"), 3000);
+setTimeout(() => innerWidth < 600 && ensureModule("gestureKit"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).

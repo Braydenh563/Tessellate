@@ -545,3 +545,14 @@
 #appearance-panel .settings-section .row.address-name-field > input[type="text"] {
   min-width: 0;
 }
+@media (max-width: 599.98px) {
+  #appearance-panel .setting-hint-row:has(> .setting-scope) {
+    flex-wrap: wrap;
+  }
+  #appearance-panel .setting-hint-row > .setting-scope {
+    flex: 1 0 100%;
+    margin: 0;
+    justify-content: flex-start;
+    text-align: start;
+  }
+}

@@ -38,7 +38,7 @@ def _store(sql: str, *values) -> None:
 
 
 def _check(client) -> dict:
-    got = client.post("/privacy/private-check")
+    got = client.get("/privacy/private-check")
     assert got.status_code == 200, got.text
     return got.json()
 

@@ -480,18 +480,16 @@
    token. */
 .learned-row {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr) auto;
-  grid-template-areas: "head text acts" "head meta acts";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "pick text acts" "pick meta acts";
   column-gap: var(--space-3);
   align-items: center;
 }
+.learned-row > .learned-select {
+  grid-area: pick;
+}
 .learned-row > .learned-acts {
   grid-area: acts;
-}
-.learned-row-head {
-  grid-area: head;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 .learned-text {
   grid-area: text;
@@ -511,26 +509,40 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+/* A row with nothing to pick (the confirmed patterns): text and meta at the left, the actions at the right
+   (L-ui-modernisation-306: an empty column pushed the text right). */
+.learned-row-solo {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text acts" "meta acts";
+}
 @media (max-width: 599.98px) {
-  .learned-row {
+  .learned-row-solo {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "text" "meta" "acts";
-    row-gap: var(--space-2);
-  }
-}
-/* A row with no kind chip (the confirmed patterns) has no head column: text and
-   meta at the left, the actions at the right (L-ui-modernisation-306: a ~160px
-   empty column pushed the text right and left Edit at the card's top left). */
-@media (min-width: 600px) {
-  .learned-row-solo {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "text acts" "meta acts";
-  }
-}
-@media (max-width: 599.98px) {
-  .learned-row-solo {
     grid-template-areas: "text" "meta" "acts";
   }
+}
+/* The tick keeps its whole target and is drawn as the box a tick is, for a mouse as for a finger: at the size of the
+   target it was the heaviest thing on every row. The phone's Library ticks are drawn this way (07-whiteboard-misc.css). */
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:checked, :not(:checked)) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--space-4) + 1px);
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius) * 0.4);
+  background: var(--modal-bg-opaque);
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:hover, :focus-visible)::before {
+  border-color: var(--accent);
+}
+#settings-modal :is(#settings-memory, #settings-extras) .select-check:checked::before {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 /* The pager sits under the list, not beside it: the count belongs between
    its two buttons, which is where a reader looks for "where am I". */
@@ -1429,4 +1441,17 @@
   grid-column: 1 / -1;
   max-width: 24rem;
   margin-block-end: var(--space-2);
+}
+
+@media (max-width: 599.98px) {
+  /* "On this device" under the setting's name, not beside it: it took a third of the row, and a name went to four lines. */
+  #settings-modal .setting-hint-row:has(> .setting-scope) {
+    flex-wrap: wrap;
+  }
+  #settings-modal .setting-hint-row > .setting-scope {
+    flex: 1 0 100%;
+    margin: 0;
+    justify-content: flex-start;
+    text-align: start;
+  }
 }

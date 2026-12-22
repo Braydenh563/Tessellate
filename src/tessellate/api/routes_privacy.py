@@ -161,7 +161,7 @@ def lan_qr(
     return Response(qrsvg.svg(address), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
 
 
-@router.post("/private-check")
+@router.get("/private-check")
 def private_check_route(session: Session = Depends(get_session)) -> dict:
     """Is every private note sealed where it is stored? Read from the stored values, never decrypted ones, so a
     fault in the sealing cannot hide behind the reader that undoes it. Changes nothing."""

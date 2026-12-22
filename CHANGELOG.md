@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Settings, Learned from your notes: a row is one line at every width (190px a row on a phone before, about 60 to 130 now), its box is the size of a box, what it is leads the small line, and 20 are shown at a time.
+- Settings: skills, writing guides, templates and personas mark the ones that are yours, instead of "Built-in" on every other row; on a phone "On this device" stands under a setting's name and Profile's parts are two to a row.
 - Phones: with the server gone, a row's ⋯ still opens its menu, and the notice that an act was not done moves to the top of the window instead of being hidden (L-ui-modernisation-2931).
 - Settings search finds a setting by the choices in its list and by its small line: "24 hour", "monday", "date format" and "startup" now lead to their rows (L-general-4739).
 - Changing Clock to 12 or 24 hour redraws the open page's times at once; the Reminders list kept the old form (L-general-4738).

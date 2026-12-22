@@ -220,7 +220,7 @@
 
   .screensaver-stand > .row { grid-area: acts; }
 
-  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + 12rem); }
+  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + 24vh); }
 }
 
 /* A date of four pixels is noise. */

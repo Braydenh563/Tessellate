@@ -13708,7 +13708,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    on a phone. */
 .profile-look-parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, calc(50% - var(--space-2))), 1fr));
   gap: var(--space-2) var(--space-4);
   padding-top: var(--space-2);
 }
