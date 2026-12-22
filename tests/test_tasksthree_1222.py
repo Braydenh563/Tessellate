@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 import json
 import re
 import shutil
@@ -95,3 +96,43 @@ def test_the_chats_undo_of_a_deleted_goal_does_the_same(client, session):
     undo = tools.execute_tool(session, "edit_goals", {"action": "delete", "goal": "Run"})["undo"]
     tools.execute_tool(session, undo["tool"], undo["arguments"])
     assert _whole(client, goal_id) == before
+
+
+# --- L-general-2950: figures under a line that names them ------------------
+
+
+def _kept(content: str) -> list[tuple]:
+    from tessellate.ai import kept_numbers
+
+    return [(" ".join(f.tokens), f.values[0], f.back, f.words)
+            for f in kept_numbers.readings_in(content, date(2026, 8, 1))]
+
+
+@pytest.mark.parametrize("content", [
+    "Weight\nMon 82.4\nTue 82.1",
+    "## Weight:\n\n- Mon: 82.4\n- Tue - 82.1 kg",
+])
+def test_dated_figures_under_a_name_are_read_as_that_name(content):
+    got = _kept(content)
+    assert [g[:3] for g in got] == [("weight", 82.4, 5), ("weight", 82.1, 4)]
+    # The words stay the line as written: a click finds them in the note.
+    assert all(words in content and "Weight" not in words for *_, words in got)
+
+
+@pytest.mark.parametrize("content", [
+    "Weight\n82.4",                       # no day: a number on its own line
+    "Shopping\nMon 3 from the shop",      # words after the figure
+    "Weight\nAsked about it today.\nMon 82.4",  # the list under the name ended
+    "Weight\n- [ ] weigh in\nMon 82.4",
+    "I did not sleep well again\nMon 3",  # a sentence names nothing
+    "What now?\nMon 3",
+    "Monday\nTue 3",                      # a day is not a name
+    "```\nWeight\n```\nMon 82.4",
+])
+def test_a_figure_the_line_above_does_not_name_is_left(content):
+    assert _kept(content) == []
+
+
+@pytest.mark.parametrize("content, back", [("Weight 12 July - 82.4", 20), ("Weight Yesterday - 82.4", 1)])
+def test_a_dash_between_the_day_and_the_figure_keeps_the_day(content, back):
+    assert [g[2] for g in _kept(content)] == [back]

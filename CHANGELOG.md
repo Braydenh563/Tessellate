@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Numbers you keep: dated figures under a name on its own line ("Weight", then "Mon 82.4") are read, and "Weight 12 July - 82.4" keeps its day.
 - Goals: Undo of a deleted goal (the notice, Ctrl+Z or Chat) puts it back in its place with its ticks and note links; it came back on top with no links.
 - Tasks and Goals: Undo (the notice or Ctrl+Z) puts the focus back on the row or card it brought back; it fell to the page.
 - Tasks: a repeat said without a time ("every friday") in the add line is kept, due at nine on its first day; it was dropped with its words.

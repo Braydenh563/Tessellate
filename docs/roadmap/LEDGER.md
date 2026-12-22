@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 32 | 1 | 5 | 60 | 33 |
-| all | 0 | 59 | 7 | 7 | 232 | 66 |
+| general | 0 | 31 | 1 | 5 | 60 | 32 |
+| all | 0 | 58 | 7 | 7 | 232 | 65 |
 
 ## Dispatch
 
@@ -137,7 +137,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
 - [ ] **L-general-3133** `general` open, S: Opening an editor on an off-screen card right after the first Notes visit can leave it scrolled above the window. From audit 1222 b3 probe. Evidence: 390x844: after #/docs/999999 then Notes, openNoteEditor on a card 48th in the list leaves it at top -471, bottom 179; base code is the same or worse (-1243 without the missing link)
-- [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
 
 ## Owner calls
 
