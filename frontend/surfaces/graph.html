@@ -167,7 +167,7 @@
             <li><strong>Trace</strong>, under More, shows how two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
             <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
-            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it; N more shows all.</li>
+            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it; N more opens the whole key.</li>
             <li>Other layouts stay still; Layout's ? says each.</li>
             <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
             <li>The zoom buttons are one Tab stop; arrows move.</li>
@@ -715,21 +715,13 @@
  what its notes share, and a summary on demand. -->
         <div id="graph-topic" class="graph-topic hidden" role="region" aria-label="Topic"></div>
       </div>
-      <!-- The legend is a fixed-cost row (a single non-wrapping scroller,
- already fixed once from a three-row growth problem, see
- 04-chat-dock-appearance.css's own comment on #graph-legend) taken
- out of the canvas every time the graph is open, whether or not
- anyone is reading it. Asked for twice: "the categories toggle
- line needs to be collapsible or redesigned." Its own toggle
- button lives up in the toolbar now, beside Options, direct
- instruction: "move the collapse legend button to the row above
- so it doesnt take the whole row by itself", so nothing sits
- here but the legend itself; `.graph-legend-row` (app.js,
- 04-chat-dock-appearance.css) is what collapses this whole div
- via the toolbar button. -->
+      <!-- The key, on the map's foot: one row, the rest behind "N more", which opens it as one surface with
+ the same button inside (`gcLegendFold`, graph-canvas-key.js). Its own toggle is the Legend row of the bar's ⋯. -->
       <div class="graph-legend-row">
-        <div id="graph-legend" class="recent edge-fade scroll-row" role="group" aria-label="Key: show or hide categories"></div>
-        <button id="graph-legend-more" class="legend-item hidden" type="button" aria-expanded="false" aria-controls="graph-legend">More</button>
+        <div class="graph-legend-key">
+          <div id="graph-legend" class="recent edge-fade scroll-row" role="group" aria-label="Key: show or hide categories"></div>
+          <button id="graph-legend-more" class="legend-item hidden" type="button" aria-expanded="false" aria-controls="graph-legend">More</button>
+        </div>
       </div>
       <div id="graph-box">
           <!-- Floats over the canvas, bottom-right. Inside #graph-box rather
@@ -785,17 +777,19 @@
           <!-- The note's files: a sketch is a note plus a PNG, so without this
  the drawing could not be reached from the map. -->
           <div id="graph-popup-media" class="graph-popup-media hidden"></div>
-          <!-- Then what is known about it: the topic (a chip that opens it on
- the map and a pencil that renames it), the tags, and the note's `---`
- properties. With no properties the last is only an Add at the end of
- the tags' line (`renderGraphPopupProps`), so nothing takes a row empty. -->
+          <!-- Then what is known about it, as rows of one table, the note's own
+ (`renderGraphPopupProps`): its tags, its topic when no tag says the same
+ word, its `---` properties, and Add property last. The hidden box holds
+ the tags as the save reads them. -->
           <div class="graph-popup-about">
-          <div id="graph-popup-topic" class="graph-popup-topic hidden"></div>
-          <div class="graph-popup-tags-row">
-            <label for="graph-popup-tags" class="graph-popup-props-label">Tags</label>
-            <input id="graph-popup-tags" type="text" placeholder="Comma separated">
-          </div>
-          <div id="graph-popup-props" class="graph-popup-props"></div>
+            <input id="graph-popup-tags" type="hidden">
+            <dl id="graph-popup-props" class="note-props">
+              <dt>Tags</dt>
+              <dd id="graph-popup-tagrow"></dd>
+              <dt class="hidden">Topic</dt>
+              <dd id="graph-popup-topic" class="graph-popup-topic hidden"></dd>
+            </dl>
+            <button id="graph-popup-addprop" class="ghost small graph-popup-addprop" type="button" title="Add or change this note's properties" aria-description="Status, due, a type's fields: kept in the note's own text"><i class="ph ph-plus ph-lead" aria-hidden="true"></i>Add property</button>
           </div>
           </div>
           <!-- The status line only: "couldn't load this note" has to be able to

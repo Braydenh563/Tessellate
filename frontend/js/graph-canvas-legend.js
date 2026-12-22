@@ -181,61 +181,18 @@
   function graphLegendWire(legend) {
     graphLegendRove(legend);
     edgeFadeWire(legend);
-    gcLegendFoldWire(legend);
+    GC.gcLegendFoldWire(legend);
   }
 
-  //: **One quiet row, the rest behind "N more"** (owner, 2026-12-22: a map of 12 categories stood under two full rows
-  //: of key). What wraps past the first row is folded: out of sight, off the Tab order, counted on the button. The
-  //: open key grows upward over the map and the row's own box keeps its size, so the map is not framed again for it.
-  //: A phone's row does not wrap (it scrolls sideways), so nothing folds there.
-  const gcLegendFold = {
-    read() {
-      const items = [...document.querySelectorAll("#graph-legend > *")];
-      const tops = items.map((item) => item.offsetTop);
-      return items.map((item, i) => [item, tops[i] > tops[0] + 4]);
-    },
-    write(seen) {
-      const more = document.getElementById("graph-legend-more");
-      const row = more?.closest(".graph-legend-row");
-      if (!row) return;
-      const was = more.classList.contains("hidden");
-      const folded = seen.filter(([, past]) => past).length;
-      const open = row.classList.toggle("legend-open", folded > 0 && row.classList.contains("legend-open"));
-      for (const [item, past] of seen) item.classList.toggle("legend-folded", past && !open);
-      row.classList.toggle("legend-folds", folded > 0);
-      more.classList.toggle("hidden", !folded);
-      more.setAttribute("aria-expanded", String(open));
-      setLabel(more, open ? "ph:caret-down Fewer" : `ph:caret-up ${folded} more`);
-      //: The button's own width moves where the chips wrap: read once more after it comes or goes.
-      if (was !== !folded) resizeNextFrame(gcLegendFold);
-      more.title = open ? "Show one row of the key" : "Show the whole key";
-    },
-  };
-
-  function gcLegendFoldWire(legend) {
-    if (!legend) return;
-    resizeNextFrame(gcLegendFold);
-    const more = document.getElementById("graph-legend-more");
-    if (!more || more.dataset.wired) return;
-    more.dataset.wired = "1";
-    const row = more.closest(".graph-legend-row");
-    const flip = (open) => {
-      row.classList.toggle("legend-open", open);
-      gcLegendFold.write(gcLegendFold.read());
-    };
-    more.addEventListener("click", () => flip(!row.classList.contains("legend-open")));
-    row.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || !row.classList.contains("legend-open")) return;
-      event.stopPropagation();
-      flip(false);
-      more.focus();
-    });
-    observeSize(document.getElementById("graph-box"), gcLegendFold, true);
-  }
+  const gcLegendWord = (item) => item.querySelector(".legend-name")?.textContent;
 
   function graphLegendRove(legend) {
     const items = [...(legend?.querySelectorAll(".legend-toggle") || [])];
-    items.forEach((item, index) => (item.tabIndex = index ? -1 : 0));
+    //: A press on an entry draws the key again: the keyboard stays on the entry it pressed, not back at the page's start.
+    const held = items.find((item) => gcLegendWord(item) === legend.dataset.held) || null;
+    items.forEach((item) => (item.tabIndex = item === (held || items[0]) ? 0 : -1));
+    if (held && document.activeElement === document.body) held.focus({ preventScroll: true });
+    if (legend) delete legend.dataset.held;
     if (!legend || legend.dataset.roved) return;
     legend.dataset.roved = "1";
     legend.addEventListener("keydown", (event) => {
@@ -250,9 +207,22 @@
     });
   }
 
+  //: One entry's dot, name and how many notes it stands for. The one-row key keeps the counts it always said
+  //: (a topic's, a group's); the open key has room for a category's too (graph-lazy.css).
+  function gcLegendFill(item, dotColour, name, count, said = true) {
+    const told = count === undefined && /^(.+) \((\d+)\)$/.exec(name); // a cluster's "Name (17)": the number stands in the counts' column
+    if (told) [, name, count] = told;
+    const span = (className, text = "") => Object.assign(document.createElement("span"), { className, textContent: text });
+    const dot = span("legend-dot");
+    dot.style.background = dotColour;
+    item.append(dot, span("legend-name", name));
+    if (count !== undefined) item.append(" ", span(`legend-count${said ? " is-said" : ""}`, String(count)));
+  }
+
   function graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour = null, groups = [], s = gcTab) {
     const legend = document.getElementById("graph-legend");
     if (!legend) return;
+    if (legend.contains(document.activeElement)) legend.dataset.held = gcLegendWord(document.activeElement) || "";
     legend.replaceChildren();
     if (s.hiddenIds.size) {
       const hidden = document.createElement("button");
@@ -273,11 +243,7 @@
       item.title = off ? `Show the notes matching “${group.query}” again` : `Hide the notes matching “${group.query}”`;
       item.classList.toggle("legend-off", off);
       item.setAttribute("aria-pressed", String(!off));
-      const dot = document.createElement("span");
-      dot.className = "legend-dot";
-      dot.style.background = graphGroupColour(index);
-      const count = [...graphGroupOf.values()].filter((i) => i === index).length;
-      item.append(dot, document.createTextNode(`${group.query} (${count})`));
+      gcLegendFill(item, graphGroupColour(index), group.query, [...graphGroupOf.values()].filter((i) => i === index).length);
       item.addEventListener("click", () => {
         const next = graphGroups();
         if (next[index]) next[index].hiddenOnMap = !next[index].hiddenOnMap;
@@ -285,6 +251,8 @@
       });
       legend.appendChild(item);
     });
+    const counts = new Map();
+    for (const n of data.nodes) if (!n.isGroup) counts.set(gcRuleKey(colourMode, n), (counts.get(gcRuleKey(colourMode, n)) || 0) + 1);
     if (ruleColour && !["category", "cluster", "topic"].includes(colourMode)) {
       for (const key of gcRuleDomain(colourMode, data)) {
         const token = `${colourMode}:${key}`, word = gcKeyName(colourMode, key);
@@ -294,10 +262,7 @@
         item.title = off ? `Show ${word} again` : `Hide ${word} from the map`;
         item.classList.toggle("legend-off", off);
         item.setAttribute("aria-pressed", String(!off));
-        const dot = document.createElement("span");
-        dot.className = "legend-dot";
-        dot.style.background = ruleColour(key);
-        item.append(dot, document.createTextNode(word));
+        gcLegendFill(item, ruleColour(key), word, counts.get(key) || 0, false);
         item.addEventListener("click", () => {
           if (graphHiddenKeys.has(token)) graphHiddenKeys.delete(token);
           else graphHiddenKeys.add(token);
@@ -307,7 +272,7 @@
       }
       return;
     }
-    const entry = (title, dotColour, text, onClick, off) => {
+    const entry = (title, dotColour, text, onClick, off, count, said) => {
       const item = document.createElement("button");
       item.className = "legend-item legend-toggle";
       item.title = title;
@@ -315,10 +280,7 @@
         item.classList.toggle("legend-off", off);
         item.setAttribute("aria-pressed", String(!off));
       }
-      const dot = document.createElement("span");
-      dot.className = "legend-dot";
-      dot.style.background = dotColour;
-      item.append(dot, document.createTextNode(text));
+      gcLegendFill(item, dotColour, text, count, said);
       item.addEventListener("click", onClick);
       legend.appendChild(item);
       return item;
@@ -394,7 +356,9 @@
           else graphHiddenCategories.add(category);
           renderGraph();
         },
-        off
+        off,
+        counts.get(category) || 0,
+        false
       );
     }
     //: **The one kind of node the legend never named.** INBOX 183, the owner:
@@ -420,107 +384,6 @@
         off
       );
     }
-  }
-
-  //: **What the two kinds of line mean, said on the map** (INBOX 412). Only
-  //: while similarity lines are on it: with links alone there is one kind of
-  //: line and nothing to tell apart. A fact, not a toggle, so a `span` like the
-  //: cluster mode's filter note rather than a `.legend-toggle` button; the
-  //: longer sentence is the Show section's '?', and this entry's `title`.
-  function gcLegendEdgeKey(data, s = gcTab) {
-    const legend = document.getElementById("graph-legend");
-    //: Three channels and no more (INBOX 693, the owner: "should links
-    //: visualise differently or have a different style based on distance,
-    //: similarity, type of link etc??"): solid for a link, dashed for a
-    //: suggestion by meaning; thickness and strength for how sure (a closer
-    //: match, a reason deduced with more confidence, `gcDraw`); faint for a
-    //: line between two category clusters. The key shows the ones this map has.
-    const similar = (data?.edges || []).some((e) => e.kind === "similar");
-    const category = new Map((data?.nodes || []).map((n) => [n.id, n.category || ""]));
-    const id = (end) => (end && typeof end === "object" ? end.id : end);
-    const cross =
-      !graphLayoutIsComputed() &&
-      (data?.edges || []).some((e) => e.kind !== "similar" && category.get(id(e.source)) !== category.get(id(e.target)));
-    if (!legend || !data || !(similar || cross)) return;
-    const key = document.createElement("span");
-    key.className = "legend-item legend-edge-key";
-    key.title = "What the lines mean";
-    key.setAttribute("aria-description",
-      "Solid lines are links, thicker where the app is surer of a reason it found. Dashed lines join each note to its closest matches in meaning: darker is closer. " +
-      "Faint lines run between two categories. Point at a note to see the scores.");
-    const swatch = (kind, word) => {
-      const line = document.createElement("span");
-      line.className = `legend-line legend-line-${kind}`;
-      line.setAttribute("aria-hidden", "true");
-      key.append(line, document.createTextNode(`${word} `)); // the space parts them for a screen reader
-      return line;
-    };
-    //: A link with a reason is drawn in the accent (`GC_EDGE_REASONED`), a plain one in --muted: each is
-    //: keyed when the map has it, so a map of both never leaves one colour unexplained.
-    const links = (data.edges || []).filter((e) => e.kind === "link");
-    const reasoned = links.filter((e) => e.reason).length;
-    if (reasoned < links.length || !links.length) {
-      //: A link inside a category wears its colour (`edge._tint`), so the key's line runs through three of the map's
-      //: own: a grey one read as the line between categories, which is the grey one on the map.
-      const inks = [...legend.querySelectorAll(".legend-toggle .legend-dot")].slice(0, 3).map((dot) => dot.style.background).filter(Boolean);
-      const line = swatch("link", "Link");
-      if (inks.length > 1) line.style.borderImage = `linear-gradient(90deg, ${inks.map((ink, i) => `${ink} ${(100 * i) / inks.length}% ${(100 * (i + 1)) / inks.length}%`).join(", ")}) 1`;
-    }
-    if (reasoned) swatch("reasoned", "Link with a reason");
-    if (similar) swatch("similar", "Similar");
-    if (cross) swatch("cross", "Between categories");
-    legend.appendChild(key);
-  }
-
-  //: **What a dot's size means, said on the map** (INBOX 1300 C37, the owner:
-  //: "the nodes are all the same size, should they be different??"; a question
-  //: is a report that the map did not say). A fact, not a toggle, like the line
-  //: key above: two dots and the Size rule's meaning. None says nothing.
-  const GC_SIZE_KEY = {
-    connections: "Bigger dot, more links",
-    length: "Bigger dot, longer note",
-    recency: "Bigger dot, edited more recently",
-    views: "Bigger dot, opened more often",
-  };
-
-  function gcLegendSizeKey() {
-    const legend = document.getElementById("graph-legend");
-    //: In the Tessellation view the cell is the note (L-graph-131): its area (Cells) and its depth of colour follow links, whatever Size says.
-    //: Asked of the picker, not the laid-out tree: the legend is built before the layout runs.
-    const tess = graphLayout() === "tessellation";
-    const words = tess ? (prefs.get("graph-tess-look", null) === "hexes" ? "Deeper cell, more links" : "Bigger, deeper cell, more links") : GC_SIZE_KEY[graphSizeMode()];
-    if (!legend || !words) return;
-    const key = document.createElement("span");
-    key.className = "legend-item legend-edge-key legend-size-key";
-    if (!tess) { key.title = "Change what size means"; key.setAttribute("aria-description", "Change what size means under Size, in the graph's options"); }
-    //: Styled here, not in boot CSS (at its byte cap): the muted ink, the
-    //: first dot at six tenths of the second.
-    for (const scale of [0.6, 1]) {
-      const dot = document.createElement("span");
-      dot.className = "legend-dot";
-      dot.style.background = GC.s.gcTokens.muted;
-      dot.style.transform = `scale(${scale})`;
-      if (tess) dot.style.borderRadius = "2px";
-      dot.setAttribute("aria-hidden", "true");
-      key.appendChild(dot);
-    }
-    key.append(document.createTextNode(words));
-    legend.appendChild(key);
-  }
-
-  //: The ring a favourite wears (`gcDrawRings`, --warn), keyed while the map has one: it was a colour the legend never named.
-  function gcLegendRingKey(data) {
-    const legend = document.getElementById("graph-legend");
-    if (!legend || !data?.nodes?.some((n) => n.pinned && !n.isGroup)) return;
-    const key = document.createElement("span");
-    key.className = "legend-item legend-edge-key";
-    const ring = document.createElement("span");
-    ring.className = "legend-dot";
-    ring.style.background = "none";
-    ring.style.boxShadow = `inset 0 0 0 2px ${GC.s.gcTokens.warn}`;
-    ring.setAttribute("aria-hidden", "true");
-    key.append(ring, document.createTextNode("Favourite"));
-    legend.appendChild(key);
   }
 
   //: A plain-language readout of what is on screen. The counts are facts about
@@ -720,5 +583,5 @@
     });
   })();
 
-  Object.assign(GC, { graphSyncLayoutChip, gcSitsTogether, gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { graphSyncLayoutChip, gcSitsTogether, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

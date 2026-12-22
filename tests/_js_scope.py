@@ -349,6 +349,7 @@ GRAPH_CANVAS_FILES = (
     "graph-canvas.js",
     "graph-canvas-regions.js",
     "graph-canvas-legend.js",
+    "graph-canvas-key.js",
     "graph-canvas-motion.js",
     "graph-canvas-scene.js",
     "graph-canvas-frame.js",

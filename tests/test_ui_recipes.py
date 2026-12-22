@@ -5084,7 +5084,7 @@ def test_the_note_edit_form_is_one_composition() -> None:
     disclosure line, closed."""
     form = _function_body(app_js_text(), "renderEditForm")
     assert 'surface.className = "note-composer note-edit-surface"' in form
-    assert 'tagField.className = "tag-field note-edit-tags"' in form
+    assert "field: tagField" in form and "tagChipsField(tagsInput, {" in form
     assert "ph-hash" not in form and "search-field" not in form
     assert 'chip("", "category note-edit-category"' in form
     assert "meta.append(categoryChip, tagField)" in form

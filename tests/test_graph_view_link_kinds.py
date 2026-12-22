@@ -40,4 +40,5 @@ def test_the_chip_render_reads_the_pref_back():
 
 def test_the_popup_topic_chip_gets_the_touch_floor():
     css = (JS.parent / "css" / "graph-lazy.css").read_text(encoding="utf-8")
-    assert re.search(r"(?s)@media \(pointer: coarse\) \{\s*\.graph-popup-topic > \.chip-interactive \{\s*min-height: var\(--target-min\)", css)
+    # Intent kept, place moved (2026-12-22): one rule floors every row of the card's table, the topic's chip with it.
+    assert re.search(r"(?s)@media \(pointer: coarse\) \{\s*\.graph-popup-about :is\([^{]*\.graph-popup-topic > \.chip-interactive[^{]*\{\s*min-height: var\(--target-min\)", css)

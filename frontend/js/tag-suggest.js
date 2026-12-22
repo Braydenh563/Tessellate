@@ -65,7 +65,8 @@
       input.setAttribute("aria-expanded", "false");
       return;
     }
-    const have = new Set(input.value.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean));
+    //: A chip field's tags (`tagChipsField`) are not in its input: they are not offered again.
+    const have = new Set([...input.value.split(","), ...(input.heldTags?.() || [])].map((t) => t.trim().toLowerCase()).filter(Boolean));
     const wanted = token.toLowerCase().replace(/^#/, "");
     const names = Object.keys(counts).filter((tag) => {
       const lower = tag.toLowerCase();
@@ -118,9 +119,9 @@
   }
 
   //: The tags among `names` whose every word is in the note this field
-  //: belongs to: Capture's box, or the edit form's.
+  //: belongs to: Capture's box, the edit form's, or the graph card's.
   function tagSuggestSaid(input, names) {
-    const box = input.id === "entry-tags" ? document.getElementById("entry-content") : input.closest("form, .card, li")?.querySelector("textarea");
+    const box = input.id === "entry-tags" ? document.getElementById("entry-content") : input.closest(".graph-popup, form, .card, li")?.querySelector("textarea");
     const words = new Set((box?.value || "").toLowerCase().match(/[a-z0-9]+/g) || []);
     if (!words.size) return new Set();
     const has = (word) => words.has(word) || words.has(`${word}s`) || (word.endsWith("s") && words.has(word.slice(0, -1)));

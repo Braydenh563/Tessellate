@@ -470,25 +470,9 @@
     const glance = meetingGlance(entry);
     const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees)$/.test(key)));
     if (props.length) {
-      const table = document.createElement("dl");
-      table.className = "note-props";
-      for (const [key, values] of props.slice(0, 8)) {
-        const dt = document.createElement("dt");
-        dt.textContent = key;
-        const dd = document.createElement("dd");
-        //: Each value finds its notes (`prop:key=value` in the filter box).
-        for (const value of (values || []).filter(Boolean)) {
-          const shown = wikiLinks.name(value);
-          const find = chip(shown, "refs", (event) => {
-            event.stopPropagation();
-            filterNotesBy(propQuery(key, shown));
-          });
-          find.title = `Find the notes whose ${key} is ${shown}`;
-          dd.append(find, " ");
-        }
-        if (!dd.firstChild) dd.textContent = "–";
-        table.append(dt, dd);
-      }
+      const table = Object.assign(document.createElement("dl"), { className: "note-props" });
+      //: Each value finds its notes (`prop:key=value` in the filter box).
+      notePropRows(table, props, (key, shown) => filterNotesBy(propQuery(key, shown)), "Find");
       li.appendChild(table);
     }
 

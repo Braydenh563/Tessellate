@@ -8,7 +8,7 @@ from tests.test_graph_options_more import HTML
 
 CSS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "css"
 CSS = (CSS_DIR / "05-sidebars-themes.css").read_text()  # a colour file: colour literals live there
-JS = "\n".join((CSS_DIR.parent / "js" / f).read_text() for f in ("graph.js", "graph-canvas.js", "graph-trace.js", "graph-canvas-legend.js"))
+JS = "\n".join((CSS_DIR.parent / "js" / f).read_text() for f in ("graph.js", "graph-canvas.js", "graph-trace.js", "graph-canvas-legend.js", "graph-canvas-key.js"))
 
 
 def test_skin_is_a_display_choice_with_three_looks():

@@ -273,72 +273,18 @@
     textarea.addEventListener("focus", () => autoGrow(textarea));
     requestAnimationFrame(() => autoGrow(textarea));
 
-    //: **Tags are chips with one input** (INBOX 606, the owner: the edit form
-    //: "still feels off", with a long comma field in the screenshot). The comma
-    //: string the save reads stays in a hidden input; each tag is a `.chip.tag`
-    //: that removes itself on a press, and Enter, a comma or leaving the field
-    //: makes a chip of what was typed; Backspace in an empty field takes the last.
-    //: **No well, no leading '#'** (INBOX 616: a boxed field with a '#' icon
-    //: beside chips that each say '#', and no room inside it): the chips and the
-    //: input sit on the properties line under the title, one chip height.
+    //: The tags, as chips with one input (`tagChipsField`, note-cards-late.js, which the graph's card shares).
     const tagsInput = document.createElement("input");
     tagsInput.type = "hidden";
     tagsInput.value = draft ? draft.tags : entry.tags.join(", ");
-    const tagField = document.createElement("div");
-    tagField.className = "tag-field note-edit-tags";
-    const tagEntry = document.createElement("input");
-    tagEntry.type = "text";
-    tagEntry.className = "note-edit-tag-input";
-    tagEntry.placeholder = "Add tag";
-    tagEntry.setAttribute("aria-label", "Add a tag");
-    tagEntry.autocomplete = "off";
-    tagField.append(tagsInput, tagEntry);
-    const tagList = () => tagsInput.value.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean);
-    const setTags = (tags) => {
-      tagsInput.value = [...new Set(tags)].join(", ");
-      noteFormDirty = true;
-      keepDraft();
-      drawTagChips();
-    };
-    const commitTag = () => {
-      const typed = tagEntry.value.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean);
-      tagEntry.value = "";
-      if (!typed.length) return;
-      setTags([...tagList(), ...typed]);
-      //: A tag just entered: the tag list (tag-suggest.js) stays shut until the
-      //: next key or press in the field, rather than opening every tag over Save.
-      tagEntry.dataset.tagged = "1";
-    };
-    //: The app giving focus back after a redraw is no press (1682).
-    for (const type of ["focus", "pointerdown"]) tagEntry.addEventListener(type, (e) => (e.type === "focus" && restoreFocusTo.giving) || delete tagEntry.dataset.tagged);
-    function drawTagChips() {
-      for (const old of tagField.querySelectorAll(".chip")) old.remove();
-      for (const tag of tagList()) {
-        const tagChip = chip(`#${tag}`, "tag", () => {
-          setTags(tagList().filter((t) => t !== tag));
-          tagEntry.focus();
-        });
-        tagChip.append(Object.assign(document.createElement("i"), { className: "ph ph-x" }));
-        tagChip.title = `Remove #${tag}`;
-        tagChip.setAttribute("aria-label", `Remove tag ${tag}`);
-        tagField.insertBefore(tagChip, tagEntry);
-      }
-    }
-    drawTagChips();
-    tagEntry.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === ",") {
-        event.preventDefault();
-        commitTag();
-      } else if (event.key === "Backspace" && !tagEntry.value && tagList().length) {
-        setTags(tagList().slice(0, -1));
-      }
+    const { field: tagField, input: tagEntry, commit: commitTag, draw: drawTagChips } = tagChipsField(tagsInput, {
+      typed: () => { noteFormDirty = true; },
+      changed: () => {
+        noteFormDirty = true;
+        keepDraft();
+      },
     });
-    //: A suggestion taken from the tag list (tag-suggest.js) arrives as "tag, ".
-    tagEntry.addEventListener("input", () => {
-      noteFormDirty = true;
-      if (tagEntry.value.includes(",")) commitTag();
-    });
-    tagEntry.addEventListener("blur", commitTag);
+    tagField.prepend(tagsInput);
     if (focusTagsAfterRender === entry.id) {
       focusTagsAfterRender = null;
       // The form is not in the document yet; focus once it is.

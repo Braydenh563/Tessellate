@@ -95,22 +95,37 @@
   margin-inline-end: var(--space-1);
 }
 
-/* GRAPH_PLAN KG4: a note's properties under its title, two quiet columns. */
+/* GRAPH_PLAN KG4: a note's properties under its title, two quiet columns: one
+   row height whether a value is words or a chip, one edge for the values. */
 .note-props {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
   gap: var(--space-1) var(--space-3);
   margin: var(--space-1) 0 var(--space-2);
   font-size: var(--text-sm);
+  line-height: var(--control-h-hit);
 }
 
 .note-props dt {
+  min-width: 4.5rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .note-props dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: var(--control-h-hit);
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* A value's words start on the column's edge: its chip has no ground to inset them from. */
+.note-props dd > .chip.refs {
+  padding: 0;
+  line-height: inherit;
 }
 
 /* The properties sheet: a name and a value per row, at one height. */

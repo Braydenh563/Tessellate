@@ -127,7 +127,7 @@ def test_the_settled_cloud_takes_the_free_canvas_shape(aspect: float, frame: flo
 def test_names_stand_on_no_box_and_the_key_is_one_row() -> None:
     page = (ROOT / "frontend/surfaces/graph.html").read_text(encoding="utf-8")
     assert re.search(r'id="graph-label-plates"(?! checked)', page)
-    legend = (ROOT / "frontend/js/graph-canvas-legend.js").read_text(encoding="utf-8")
+    legend = "".join((ROOT / f"frontend/js/graph-canvas-{part}.js").read_text(encoding="utf-8") for part in ("legend", "key"))
     assert "legend-folded" in legend and ":not(.legend-folded)" in legend, "a folded chip is off the arrow keys' walk"
 
 

@@ -1686,19 +1686,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: var(--space-3);
 }
 
-/* The label and its field on one line, so naming the field costs no height
-   (L-graph-108). */
-.graph-popup-tags-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.graph-popup-tags-row > input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .graph-popup .row {
   margin: 0;
   align-items: center;

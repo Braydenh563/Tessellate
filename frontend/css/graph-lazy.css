@@ -125,24 +125,13 @@
   flex-wrap: wrap;
 }
 
-/* A note's topic in its panel: the chip and its pencil on one line; while
-   renaming, the field takes the row and Save and Cancel sit at its end. */
-.graph-popup-topic {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
+/* A note's topic in its panel: its name and the pencil; while renaming, the
+   field takes the row and Save and Cancel sit at its end. */
 .graph-popup-topic > .graph-topic-rename {
   flex: 1 1 auto;
 }
 .graph-popup-topic > .graph-topic-tools {
   flex: none;
-}
-/* The topic chip is a button: a finger gets the touch floor (audit 1029 G20: 24px). */
-@media (pointer: coarse) {
-  .graph-popup-topic > .chip-interactive {
-    min-height: var(--target-min);
-  }
 }
 
 /* **The words are the card's page, not a field on it**: no border, ground or padding of their own, so the text starts on
@@ -177,58 +166,91 @@
   margin: var(--space-3) 0 0;
 }
 
-/* What is known about the note, after its words: the topic, then the tags with Add property at the line's end, then the
-   properties once there are any. */
+/* What is known about the note, after its words: rows of the note's own table (`.note-props`), one height each, with
+   Add property as the last, its words on the label column. */
 .graph-popup-about {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--divider);
 }
-.graph-popup-about > .graph-popup-topic {
-  flex: 1 0 100%;
-}
-.graph-popup-about > .graph-popup-tags-row {
-  flex: 1 1 12rem;
-}
-.graph-popup-about input {
+.graph-popup-about > .note-props {
   margin: 0;
 }
-
-/* A note's properties (INBOX 1300 C27): the small-caps head with its count
-   and its one action at the row's end, then the card's table. */
-.graph-popup-props {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-  flex: 1 0 100%;
+.graph-popup-about .hidden {
+  display: none;
 }
-.graph-popup-props.is-empty {
-  flex: none;
-}
-
-.graph-popup-props-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.graph-popup-props-label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-transform: var(--label-case);
-  letter-spacing: var(--label-track);
+.graph-popup-about :is(.tag-pair > button, .tag-field-plus, .graph-popup-topic button, .graph-popup-addprop) {
+  min-height: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 0;
+  background: none;
+  box-shadow: none;
   color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
-
-.graph-popup-props .note-props {
+.graph-popup-about :is(.tag-pair > button, .tag-field-plus, .graph-popup-topic button, .graph-popup-addprop):is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.graph-popup-about .graph-popup-addprop {
+  margin-top: var(--space-1);
+  padding: 0;
+}
+.graph-popup-about > .note-props > dd {
+  gap: var(--space-1) var(--space-2);
+}
+.graph-popup-about .graph-popup-addprop > .ph {
+  color: inherit;
+}
+/* A tag is its word, which opens it, and an x that takes it off: two buttons in one chip. */
+.graph-popup-about .tag-pair {
+  padding: 0;
+  height: var(--control-h-hit);
+}
+.graph-popup-about .tag-pair::after {
+  content: none;
+}
+.graph-popup-about .tag-pair-open {
+  padding: 0 var(--space-1) 0 var(--space-3);
+}
+.graph-popup-about .tag-pair-drop {
+  width: var(--control-h-hit);
+  padding: 0;
+}
+.graph-popup-about .tag-field-plus {
+  padding: 0 var(--space-2);
+}
+.graph-popup-about :is(.note-edit-tag-input, .graph-topic-rename) {
+  flex: 1 1 7rem;
+  min-width: 0;
+  height: var(--control-h-hit);
+  min-height: 0;
   margin: 0;
-  align-items: center;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+/* A finger gets the touch floor in every row (audit 1029 G20: 24px). A tag's chip keeps its size and its two halves
+   reach past it, as a suggested tag's do. */
+@media (pointer: coarse) {
+  .graph-popup-about :is(.tag-pair > button, .tag-field-plus, .graph-popup-topic button, .graph-popup-topic > .chip-interactive, .graph-popup-addprop, .note-edit-tag-input, .graph-topic-rename) {
+    min-height: var(--target-min);
+    height: var(--target-min);
+  }
+  .graph-popup-about .tag-pair {
+    overflow: visible;
+  }
+  .graph-popup-about .tag-pair > button {
+    margin-block: calc((var(--control-h-hit) - var(--target-min)) / 2);
+  }
+  .graph-popup-about .tag-pair-drop {
+    width: var(--target-min);
+  }
+  .graph-popup-about > .note-props > dt {
+    line-height: var(--target-min);
+  }
+  .graph-popup-about > .note-props > dd {
+    min-height: var(--target-min);
+  }
 }
 
 /* **The first map's wait** (Brief 100, `gcArriving` in graph-canvas.js): a
@@ -455,8 +477,10 @@
   border-top-style: dashed;
   border-top-color: var(--accent);
 }
-.legend-edge-key .legend-line:not(:first-child) {
-  margin-left: var(--space-2);
+.legend-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 /* INBOX 693: a line between two category clusters, thinner than a link and
    as dark as the map draws it: no fainter than 3:1 (`gcLineInk`). */
@@ -776,11 +800,10 @@
   }
 }
 
-/* **The legend is one row; what wraps past it folds behind "N more"** (`gcLegendFold`, graph-canvas-legend.js;
+/* **The key is one row; what wraps past it folds behind "N more"** (`gcLegendFold`, graph-canvas-key.js;
    the owner, 2026-12-22: two full rows of key under a busy map). The chips still wrap, so the fold is read off
-   where each one landed; the row's height is the bound. Open, the key grows upward over the map on its own ground
-   while the row keeps its size, so the map is not framed again for it. */
-.graph-legend-row {
+   where each one landed; the row's height is the bound. */
+.graph-legend-key {
   display: flex;
   align-items: flex-end;
   gap: var(--space-1);
@@ -796,12 +819,22 @@
   min-width: 0;
   max-height: max(var(--control-h-lg), var(--target-min));
 }
-.graph-legend-row #graph-legend > *,
+.graph-legend-row .legend-facts {
+  display: contents;
+}
+.graph-legend-row .legend-item,
 #graph-legend-more {
   flex: 0 0 auto;
 }
 .graph-legend-row .legend-folded {
   visibility: hidden;
+}
+.legend-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.graph-legend-row:not(.legend-open) .legend-count:not(.is-said) {
+  display: none;
 }
 #graph-legend-more {
   /* One width for "N more" and "Fewer", so opening does not move where the chips wrap. */
@@ -809,25 +842,80 @@
   justify-content: center;
   color: var(--muted);
 }
+/* **Open, one compact surface** (owner, 2026-12-22: three loose rows, an empty right side and "Fewer" in a box of its
+   own): the categories in a tight grid with how many notes each has, the lines and the dot size as one quiet last
+   row, the button at that row's end. The row keeps its box, bare, so the fit's room does not change; the key stands on
+   it and the map slides clear (`gcKeySlide`). */
 .graph-legend-row.legend-open {
   height: calc(max(var(--control-h-lg), var(--target-min)) + 2 * var(--space-1) + 2px);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
 }
-.graph-legend-row.legend-open #graph-legend {
-  max-height: 50vh;
-  overflow-y: auto;
-  /* Its own ground, drawn out to the row's edge. */
-  margin: calc(-1 * var(--space-1) - 1px);
-  padding: var(--space-1);
+.legend-open > .graph-legend-key {
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  display: block;
+  width: min(100% + 2px, 42rem);
+  padding: var(--space-2);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+  pointer-events: auto;
 }
-/* **Up to a small laptop, one row that scrolls sideways** (at 1024 the key took a second row for one entry; L-graph-2137: at 390x844 with 12 entries the key was
+.legend-open #graph-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0 var(--space-2);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.legend-open .legend-item {
+  min-height: max(var(--control-h-dense), var(--target-min));
+  min-width: 0;
+}
+.legend-open .legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend-open .legend-count {
+  margin-left: auto;
+}
+.legend-open .legend-facts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0 var(--space-3);
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--space-1);
+  padding: var(--space-1) calc(3 * var(--space-9)) 0 var(--space-1);
+  border-top: 1px solid var(--divider);
+  background: var(--modal-bg-opaque);
+}
+.legend-open .legend-edge-key {
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.legend-open .legend-size-key {
+  gap: var(--space-2);
+}
+.legend-open #graph-legend-more {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+}
+/* **A phone's key is one row that scrolls sideways** (L-graph-2137: at 390x844 with 12 entries the key was
    two 44 px rows of four, 246 px of content in 94, Research, Travel and Work out of reach behind a fade
    that covered the lower half of one row; the box and the zoom strip under it took 165 px of a 698 px
    map). The recipe row (`scroll-row` on `edge-fade`, DESIGN.md): one chip row, the edge fade where more
-   lies behind, the swipe the control. Nothing wraps here, so nothing folds. */
-@media (max-width: 1099.98px), (pointer: coarse) {
+   lies behind, the swipe the control. Nothing wraps here, so nothing folds. With a pointer from 600 up it folds. */
+@media (max-width: 599.98px), (pointer: coarse) {
   .graph-legend-row #graph-legend {
     flex-wrap: nowrap;
     overflow-x: auto;
