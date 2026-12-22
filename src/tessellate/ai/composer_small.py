@@ -68,10 +68,6 @@ def _holding(view: NoteView, stems: set[str]) -> int:
     return sum(1 for st in stems if _holds(st, view.words))
 
 
-def _spoken(words: list[str]) -> str:
-    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
-
-
 def _quotes_for(view: NoteView, stems: set[str]) -> list:
     """The sentences of `view` that say the subject, best first, in the note's order."""
     quotes = sorted((s for s in view.sentences if any(_holds(st, set(_words(s.text))) for st in stems)),
@@ -97,14 +93,14 @@ def what_if(question: str, notes: list[dict], *, today: date | None = None) -> d
     if not held and _COMMANDISH.match(found.group("premise")):
         return None
     if not held:
-        subject = f"about {_spoken(words)}" if words else "on that"
+        subject = f"about {realise.listed(words)}" if words else "on that"
         out.parts.append(("template", f"Your notes hold nothing {subject}, and they do not say what would happen."))
         return _result(out.parts, "what")
     view = held[0]
     quotes = _quotes_for(view, stems)
     if not quotes:
         return None
-    out.parts.append(("template", f"Your notes say this about {_spoken(words)}: "))
+    out.parts.append(("template", f"Your notes say this about {realise.listed(words)}: "))
     for i, sentence in enumerate(quotes):
         if i:
             out.parts.append(("template", " "))

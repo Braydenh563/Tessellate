@@ -30,6 +30,7 @@ import re
 from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
     current_rates,
 )
+from tessellate.core.listing import listed
 from tessellate.core import cjk, clock, text_memo
 from tessellate.core.lazyre import lazy_compile
 import sys
@@ -282,7 +283,7 @@ def _span_words(start: date, end: date) -> str:
     days = (end - back.replace(day=min(start.day, 28))).days - (start.day - min(start.day, 28))
     parts = [(months // 12, "year"), (months % 12, "month"), (days, "day")]
     said = [_plural(n, w) for n, w in parts if n]
-    return " and ".join([", ".join(said[:-1]), said[-1]] if len(said) > 1 else said) or "0 days"
+    return listed(said) or "0 days"
 
 
 def _age_of(phrase: str, today: date) -> list[tuple] | None:

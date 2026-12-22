@@ -182,7 +182,7 @@ def _times(n: int) -> str:
 
 def _days_said(done: list[Done]) -> str:
     said = [realise.localised_days(f"{d.day.day} {d.day:%B}") + (f" ({d.km:g} km)" if d.km else "") + (f" ({_times(d.times)})" if d.times > 1 else "") for d in done]
-    return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 def _lead(shape: str, did: str, done: list[Done], span: str) -> str:
@@ -256,7 +256,7 @@ def _say_habit(out, views: list, obj: list[str], shape: str) -> bool:  # noqa: A
         return False
     view, s = got
     days = [d.capitalize() for d in _WEEKDAY.findall(s.text)]
-    line = f"{realise.count_word(len(days))} times a week: {', '.join(days[:-1])} and {days[-1]}, going by {_source(view)}."
+    line = f"{realise.count_word(len(days))} times a week: {realise.listed(days)}, going by {_source(view)}."
     line = line[:1].upper() + line[1:] if shape == "often" else f"Your notes do not log each time; the plan is {line}"
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001

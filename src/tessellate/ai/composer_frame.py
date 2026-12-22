@@ -569,9 +569,7 @@ def _names(ids: list[int], by_id: dict[int, dict], lower) -> str:  # noqa: ANN00
     if len(said) > NAMED_MAX:
         rest = len(said) - 2
         said = [*said[:2], f"{realise.count_word(rest)} more"]
-    if len(said) <= 2:
-        return " and ".join(said)
-    return ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 def reason_said(reason: str) -> str:

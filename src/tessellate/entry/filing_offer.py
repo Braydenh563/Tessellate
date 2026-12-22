@@ -28,6 +28,7 @@ from collections import Counter
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -144,7 +145,7 @@ def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN00
         other = session.get(Entry, other_id)
         if other is None or other.is_deleted or getattr(other, "is_private", False) or getattr(other, "is_draft", False):
             continue
-        why = f"Both mention {_and(shared)}" if shared else "Written alike"
+        why = f"Both mention {listed(shared)}" if shared else "Written alike"
         out.append({"id": other_id, "name": _name(other), "type": kind, "why": why, "score": round(score, 2)})
         if len(out) >= LINK_MAX:
             break
@@ -169,10 +170,6 @@ def _nearest(session: Session, entry, content: str, linked: set[int]) -> list[tu
             for score, doc in (corpus.nearest(query, "tagged", docs)[: LINK_MAX * 2] if docs else [])
             if score >= LINK_MIN
         ]
-
-
-def _and(words: list[str]) -> str:
-    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
 
 
 def _name(entry) -> str:  # noqa: ANN001

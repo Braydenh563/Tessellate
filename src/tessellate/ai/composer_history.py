@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.ai import activity, realise
 from tessellate.ai.toolwords import asks
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -143,7 +143,7 @@ def _days(days: list[date], today: date) -> str:
     said = [activity._say_day(d, today) for d in days[-_DAYS_SHOWN:]]
     if len(days) > _DAYS_SHOWN:
         said.insert(0, f"{activity._n(len(days) - _DAYS_SHOWN)} earlier days")
-    return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+    return realise.listed(said)
 
 
 _SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")

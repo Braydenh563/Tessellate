@@ -36,6 +36,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.core import activity, deps, events
 from tessellate.core.database import Entry, WhiteboardObject
 from tessellate.core.deps import get_session
@@ -406,7 +407,7 @@ def _said_plainly(outline: list[tuple[int, str]]) -> str:
     kids = [words for depth, words in outline if depth == 1]
     if not kids:
         return f"{head} has nothing under it yet."
-    names = kids[0] if len(kids) == 1 else ", ".join(kids[:-1]) + " and " + kids[-1]
+    names = listed(kids)
     return f"{head}: {names} ({len(outline)} topics in all)."
 
 

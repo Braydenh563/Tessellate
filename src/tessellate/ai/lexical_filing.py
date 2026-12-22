@@ -51,6 +51,7 @@ from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
 from tessellate.ai.sensitive_rules import holds_sensitive  # noqa: F401  # re-exported: callers and tests read it here
+from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
@@ -777,12 +778,8 @@ def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -
     if held:
         return sensitive_rules.waits_line(held)
     if len(choices) > 1:
-        return f"A close call between {_and_list([name for name, _ in choices])}, so it waits for you to choose."
+        return f"A close call between {listed([name for name, _ in choices])}, so it waits for you to choose."
     return NOT_SURE_WHY if choices else NO_WORDS_WHY
-
-
-def _and_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def candidates_line(call: FilingCall) -> str:

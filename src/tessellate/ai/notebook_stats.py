@@ -46,6 +46,7 @@ from sqlalchemy.orm import Session, aliased
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
+from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.core.read_scope import scope
 from tessellate.entry import manager
@@ -458,7 +459,7 @@ def _bottom_categories(session: Session) -> StatAnswer:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
     low = min(n for _, n in rows)
     names = sorted(name for name, n in rows if n == low)
-    where = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    where = listed(names)
     return StatAnswer(
         "categories",
         f"The fewest notes, {low}, {'sits' if len(names) == 1 else 'sit'} in {where}.",

@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
+from tessellate.core.listing import listed
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
@@ -295,7 +296,7 @@ def _by_arg(args: dict) -> str:
 def _summary(counts: dict[str, int]) -> str:
     """"3 notes, 1 board and 2 maps": what a person is told the window held."""
     parts = [f"{n} {kind.replace('_', ' ')}{'' if n == 1 else 's'}" for kind in KINDS if (n := counts.get(kind))]
-    return "nothing" if not parts else parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return "nothing" if not parts else listed(parts)
 
 
 def _page(items: list[_Item], args: dict, default_limit: int = DEFAULT_LIST_LIMIT) -> tuple[list[dict], dict]:

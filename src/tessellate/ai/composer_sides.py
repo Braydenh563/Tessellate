@@ -13,6 +13,7 @@ from __future__ import annotations
 import functools
 import re
 
+from tessellate.ai import realise
 from tessellate.ai.composer_stem import _stem
 from tessellate.core.lazyre import lazy_compile
 from tessellate.search import query as query_understanding
@@ -199,7 +200,7 @@ def amounts(out, own: list[list]) -> bool:  # noqa: ANN001  (the composer's answ
     if len(shared) < 2:
         return False
     said = [f"{k} {first[k]} in both" if first[k] == second[k] else f"{k} {first[k]} against {second[k]}" for k in shared]
-    out.name(a, cap=True).m(" against ").name(b).m(": " + (", ".join(said[:-1]) + f" and {said[-1]}"))
+    out.name(a, cap=True).m(" against ").name(b).m(": " + realise.listed(said))
     return True
 
 

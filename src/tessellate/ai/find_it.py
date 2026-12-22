@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from tessellate.core.listing import listed
+
 #: A question that asks where a place is, or says it cannot be found. The
 #: rest of the sentence after the frame is the place.
 _ASKED = re.compile(
@@ -425,7 +427,7 @@ def answer(question: str) -> dict | None:
     if len(close) == 1:
         return _one_place(close[0])
     names = [p.name for p in close]
-    said = ", ".join(names[:-1]) + f" or {names[-1]}"
+    said = listed(names, "or")
     labels = [link_label(p) for p in close]
     text = "\n\n".join([f"That could be {said}. Which one?", *labels])
     offers = [{"kind": "open", "label": link_label(p), "surface": p.key} for p in close]

@@ -1135,7 +1135,7 @@ def _which_list(out: _Out, asked: str, notes: list) -> bool:
     if len(names) < 2:
         return False
     names = names[:4]
-    out.lines.append(f"Which list: {', '.join(names[:-1])} or {names[-1]}?")
+    out.lines.append(f"Which list: {realise.listed(names, 'or')}?")
     out.next = [f"What is in {n}?" for n in names[:3]]
     return True
 

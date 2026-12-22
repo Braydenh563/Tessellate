@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import day_said
-from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base
+from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
 
 log = logging.getLogger(__name__)
 
@@ -79,10 +79,6 @@ def _wanted(said: str | None, found: str) -> bool:
         return True
     #: "the pdf contract" is a file; a document asked for may be a diagram, and a picture is a file too.
     return (said, found) in {("document", "diagram"), ("document", "code"), ("file", "image")}
-
-
-def _say_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def _name(kind: str, ident: int, title: str) -> str:
@@ -186,7 +182,7 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     if len(found) == 1:
         return f"I found one {_WORD[one]}: {names[0]}."
     noun = f"{_WORD[one]}s" if one else "things"
-    lead = f"I found {activity._n(len(found))} {noun} that match: {_say_list(names)}."
+    lead = f"I found {activity._n(len(found))} {noun} that match: {realise.listed(names)}."
     if len(found) > _FIND_SHOWN:
         lead += f" Find anything (Ctrl+P) lists the other {activity._n(len(found) - _FIND_SHOWN)}."
     return lead
@@ -261,7 +257,7 @@ def _views(query: str) -> list[dict]:
     if not names:
         return [{"type": "answer", "delta": f"No graph view is saved{f' as “{query}”' if query else ''}. Graph, Save this view, keeps one."}]
     noun = "graph view" if len(names) == 1 else "graph views"
-    said = f"I found {activity._n(len(names))} {noun}: " + _say_list([f"**{name}**" for _, name in names[:_FIND_SHOWN]]) + "."
+    said = f"I found {activity._n(len(names))} {noun}: " + realise.listed([f"**{name}**" for _, name in names[:_FIND_SHOWN]]) + "."
     return [{"type": "answer", "delta": said}, _panel([_card("graph_view", n, name) for n, name in names[:_FIND_SHOWN]])]
 
 
@@ -422,7 +418,7 @@ def _library_besides(session: Session, kind: str) -> str:
         n = _notes_count(session) if other == "note" else len(rows_of(session, other))
         if n:
             parts.append(f"{activity._n(n)} {_WORD[other]}{'s' if n != 1 else ''}")
-    return f" Your library also holds {_say_list(parts)}." if parts else ""
+    return f" Your library also holds {realise.listed(parts)}." if parts else ""
 
 
 def inventory(session: Session, typed: str, today: date) -> str | None:
@@ -507,7 +503,7 @@ def _listing(session: Session, kind: str, today: date, window: tuple | None = No
     count = f"one {word}" if len(rows) == 1 else f"{activity._n(len(rows))} {word}s"
     verb = {"file": "uploaded", "image": "added", "recording": "recorded"}.get(kind, "made")
     lead = f"You {verb} {count}{when}" if window else f"You have {count}"
-    line = f"{lead}: {_say_list(names)}."
+    line = f"{lead}: {realise.listed(names)}."
     if len(rows) > _INVENTORY_SHOWN:
         line += f" The Library lists the other {activity._n(len(rows) - _INVENTORY_SHOWN)}."
     if kind == "file" and not window and also_images and (pictures := len(rows_of(session, "image"))):
@@ -546,7 +542,7 @@ def counts(session: Session, text: str) -> str | None:
     for kind in kinds:
         n = _notes_count(session) if kind == "note" else len(rows_of(session, kind))
         said.append(f"{activity._n(n) if n else 'no'} {_WORD[kind]}{'' if n == 1 else 's'}")
-    return f"You have {_say_list(said)}."
+    return f"You have {realise.listed(said)}."
 
 
 def _notes_count(session: Session) -> int:
@@ -572,7 +568,7 @@ def besides_notes(session: Session) -> str:
         n = len(rows_of(session, kind))
         if n:
             parts.append(f"{activity._n(n)} {_WORD[kind]}{'s' if n != 1 else ''}")
-    return f"Besides notes, you have {_say_list(parts)}." if parts else ""
+    return f"Besides notes, you have {realise.listed(parts)}." if parts else ""
 
 
 # A pick and a subject over every kind (lane P) --------------------------------
@@ -666,8 +662,8 @@ def about(session: Session, typed: str) -> str | None:
     for kind in kinds:
         names = [_name(composer_items.hit_address(kind, h), h.ref_id, h.title) for h in groups[kind][:_ABOUT_SHOWN]]
         noun = (_WORD[kind] if len(groups[kind]) == 1 else f"{_WORD[kind]}s").capitalize()
-        lines.append(f"- {noun}: {_say_list(names)}")
-    return f"About “{query}” you have {_say_list(counted)}:\n\n" + "\n".join(lines)
+        lines.append(f"- {noun}: {realise.listed(names)}")
+    return f"About “{query}” you have {realise.listed(counted)}:\n\n" + "\n".join(lines)
 
 
 def _about_hits(session: Session, query: str) -> list:

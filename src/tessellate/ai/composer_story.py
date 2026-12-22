@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_tidy
+from tessellate.ai import composer_frame, composer_tidy, realise
 from tessellate.core.calendar_words import MONTHS
 
 #: Two notes are a pair, said in the question's own shape; from three a stretch
@@ -361,7 +361,7 @@ def _joined(units: list[Unit]) -> str:
     parts = [units[0].clause]
     for u in units[1:]:
         parts.append(_later(u.clause, units[len(parts) - 1].clause))
-    return parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+    return realise.listed(parts)
 
 
 def _beat(out, group: list[Unit], opener: str) -> str:  # noqa: ANN001

@@ -11,6 +11,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.ai import janitor, job_line, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.routes_entries import (
@@ -97,7 +98,7 @@ def _words_found_line(session: Session, entry) -> str:  # noqa: ANN001
     names = [name for name, _why in call.candidates if name not in (here, manager.UNCATEGORISED)][:3]
     if not names:
         return f"Not sure enough to {verb} it. No words in this note point anywhere else yet."
-    return f"Not sure enough to {verb} it. Closest: {lexical_filing._and_list(names)}."
+    return f"Not sure enough to {verb} it. Closest: {listed(names)}."
 
 
 def _keeps_its_place(session: Session, entry, category: str, confidence: int, filed_by: str) -> bool:  # noqa: ANN001

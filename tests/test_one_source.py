@@ -112,3 +112,11 @@ def test_the_page_lists_the_picture_kinds_the_server_does():
         if "webp" in m[1]
     }
     assert found == JS_PICTURE_LISTS
+
+
+def test_a_list_is_said_one_way():
+    """"A, B and C" is `core/listing.listed`; `realise.join_items` adds the comma an item with its own "and" needs."""
+    own = re.compile(r"""['"], ['"]\.join\((\w+)\[:-1\]\).*\b\1\[-1\]""")
+    found = [f"{name}:{n}" for name in _trees() for n, line in enumerate((SRC / name).read_text(encoding="utf-8").splitlines(), 1) if own.search(line)]
+    allowed = {"core/listing.py", "ai/realise.py", "ai/composer_compose.py"}  # the last joins in the voice's own way ("plus")
+    assert not [f for f in found if f.split(":")[0] not in allowed], f"use listed() of core/listing.py: {found}"

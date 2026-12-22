@@ -148,16 +148,12 @@ def _chart_chip(kind: str) -> str:
 
 def _chart_reply(session: Session, kind: str, today: date, lead: str, others: list[str]) -> list[dict]:
     drawn = drawing(session, kind, today)
-    tail = f" I can also draw notes {_join([_CHART_WORDS[k] for k in others])}." if others else ""
+    tail = f" I can also draw notes {realise.listed([_CHART_WORDS[k] for k in others], 'or')}." if others else ""
     events: list[dict] = [{"type": "answer", "delta": f"{lead}{tail}"}]
     if drawn:
         events.append(drawn)
     asks = [*map(_chart_chip, others[:3]), "Notebook statistics"] if others else ["Notebook statistics", "What did I write this week?"]
     return [*events, {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks[:4]}}]
-
-
-def _join(parts: list[str]) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " or " + parts[-1]
 
 
 def _other_chart(session: Session, question: str, prev: Prev, today: date) -> list[dict] | None:

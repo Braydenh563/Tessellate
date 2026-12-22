@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 #: The item ends on a non-space so the trailing `[ \t]*` has one place to start (CodeQL: `\S.*?[ \t]*$` was polynomial on tabs).
@@ -495,9 +496,9 @@ def _name(item: dict) -> str:
 def _ask(items: list[dict], about: str, partial: bool) -> str:
     named = [_name(i) for i in items[:_NAMED]]
     more = f", and {len(items) - _NAMED} more" if len(items) > _NAMED else ""
-    listed = (", ".join(named[:-1]) + " or " + named[-1]) if len(named) > 1 else named[0]
+    names = listed(named, "or")
     lead = f"I found nothing named exactly “{about}”. Did you mean" if partial else "Which one do you mean"
-    return f"{lead}: {listed}{more}? Say it again with more of its name."
+    return f"{lead}: {names}{more}? Say it again with more of its name."
 
 
 #: "<item> on|in|from the <note> (note|list)": the item and the note it is on.
@@ -631,7 +632,7 @@ def pick_each(session: Session, parsed: dict, title) -> tuple[list[dict], list[d
 
 def _the_names(items: list[dict]) -> str:
     named = [f"“{i['text']}”" for i in items]
-    return named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
+    return listed(named)
 
 
 def _each_label(head: str, tail: str, items: list[dict]) -> str:

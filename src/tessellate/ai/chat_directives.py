@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 
 from tessellate.ai import directive_scope, meaning, style_asks, variants
 from tessellate.ai.chat_directives_render import clock_pairs, local, whole
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
 log = logging.getLogger(__name__)
@@ -390,7 +391,7 @@ def _last(history) -> tuple[str, str]:  # noqa: ANN001
 
 def _labels(keys: list[str]) -> str:
     names = [spec(k).label for k in keys]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return listed(names)
 
 
 def _saved_line(words: str) -> str:

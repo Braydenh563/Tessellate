@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
@@ -355,12 +356,9 @@ def join_items(items: list[str]) -> str:
     an item itself holds "and", so "bread, salt, and fish and chips" cannot be
     read as four things."""
     items = [i for i in items if i]
-    if len(items) <= 1:
-        return "".join(items)
-    if len(items) == 2:
-        return f"{items[0]} and {items[1]}"
-    oxford = "," if any(" and " in i for i in items) else ""
-    return f"{', '.join(items[:-1])}{oxford} and {items[-1]}"
+    if len(items) > 2 and any(" and " in i for i in items):
+        return f"{', '.join(items[:-1])}, and {items[-1]}"
+    return listed(items)
 
 
 #: First words that are never a name, so lowered after a joining comma.

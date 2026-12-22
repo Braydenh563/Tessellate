@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from tessellate.ai import composer_numbers, question_noise, recognise as rec, utilities, when as when_words
+from tessellate.ai import composer_numbers, question_noise, realise, recognise as rec, utilities, when as when_words
 from tessellate.ai import composer_most_named, recognise_questions
 from tessellate.ai.composer_ask import _ASKING_WORDS, _holds, _stem, _words, classify, rephrase, subject_terms, user_today
 from tessellate.ai.composer_body import length_wish
@@ -348,7 +348,7 @@ _TAG_FILLER = frozenset("my the a an that this one note notes entry".split())
 
 def _spoken(tags: list[str]) -> str:
     named = [f"#{t}" for t in tags]
-    return named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
+    return realise.listed(named)
 
 
 def _named_note(question: str, notes: list[dict]) -> tuple[dict | None, list[str]]:

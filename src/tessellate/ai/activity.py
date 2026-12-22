@@ -26,6 +26,7 @@ from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
+from tessellate.core.listing import listed
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 from tessellate.core.calendar_words import MONTHS_LOWER, day_said
@@ -492,7 +493,7 @@ def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
             said = "added" if doing == "made" and kinds[doing] <= set(_ADDED) else word
             parts.append(f"{said} {_n(distinct)} {noun}{times}")
     if len(parts) > 1:
-        return ", ".join(parts[:-1]) + " and " + parts[-1]
+        return listed(parts)
     return parts[0] if parts else ""
 
 
@@ -701,7 +702,7 @@ def _theme_names(links: list[str], cap: int) -> str:
     more = len(links) - len(shown)
     if more:
         return ", ".join(shown) + f" and {_n(more)} more"
-    return ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else shown[0]
+    return listed(shown)
 
 
 def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:

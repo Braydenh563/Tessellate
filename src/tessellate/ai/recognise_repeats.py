@@ -15,6 +15,7 @@ from datetime import time
 from typing import Callable
 
 from tessellate.ai.recognise_windows import _ORDINAL_N, _PARTS, _WEEKDAY_CODES, _amount
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import WEEKDAYS, WEEKDAY_ALT_LOWER
 
@@ -97,16 +98,12 @@ def _ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def _joined(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
-
-
 def _days_words(codes: list[str], every: str) -> str:
     """The days of a weekly rule: "every weekday", "every day except Friday", "every Monday and Thursday"."""
     if len(codes) == 6 and every == "every":
         return f"every day except {next(name for code, name in DAY_NAMES.items() if code not in codes)}"
     whole = {_WEEKDAY_SET: "weekday", _WEEKEND_SET: "weekend"}.get(tuple(codes))
-    return f"{every} {whole or _joined([DAY_NAMES[c] for c in codes])}"
+    return f"{every} {whole or listed([DAY_NAMES[c] for c in codes])}"
 
 
 def rule_words(rule: str) -> str:
@@ -135,7 +132,7 @@ def says_repeat(words: str) -> bool:
 def weekly_question(rule: str) -> str:
     """What to ask of days named with no "every": "Repeat this every week, on Monday, Wednesday and Friday?"."""
     codes = rule.split("BYDAY=")[1].split(";")[0].split(",")
-    return f"Repeat this every week, on {_joined([DAY_NAMES[c] for c in codes])}?"
+    return f"Repeat this every week, on {listed([DAY_NAMES[c] for c in codes])}?"
 
 
 def second_question(text: str) -> str:

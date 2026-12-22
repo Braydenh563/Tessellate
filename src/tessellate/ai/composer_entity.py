@@ -9,17 +9,13 @@ import re
 from collections import Counter
 from datetime import date
 
-from tessellate.ai import common_words, common_words_more
+from tessellate.ai import common_words, common_words_more, realise
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 
 #: A capitalised word that follows a lower-case word or a comma is a name; one that opens a sentence may only be a word.
 _NAME = re.compile(r"(?<=[a-z,] )[A-Z][a-z]{2,}\b")
 _NOT_NAMES = frozenset((*MONTHS, *WEEKDAYS, "Christmas", "Easter"))
 BESIDE = 2
-
-
-def _list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
 def _beside(notes: dict, own: set[str]) -> list[str]:
@@ -44,7 +40,7 @@ def card(name: str, found: list, today: date) -> str:
     days = sorted(v.written for v in notes.values() if v.written)
     top = _beside(notes, {w.lower() for w in name.split()})
     dated = f"First mentioned {day_said(days[0], today)}, last {day_said(days[-1], today)}" if len(notes) > 1 and len(days) > 1 and days[0] != days[-1] else ""
-    near = f"named beside {_list(top)}" if top else ""
+    near = f"named beside {realise.listed(top)}" if top else ""
     if dated and near:
         return f"{dated}; {near}."
     return f"{dated}." if dated else (f"{near[:1].upper()}{near[1:]}." if near else "")

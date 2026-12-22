@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.ai import activity, realise
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
 _STALE = re.compile(
@@ -98,14 +98,10 @@ def stale(session: Session, now: datetime, text: str = "") -> str:
     named = [f"{activity._link('note', e.id, activity._title_of(e.content))} (last touched {activity._say_day(_touched(e).date(), today)})" for e in rows[:shown]]
     if wanted and shown < len(rows):
         lead = "This note has" if shown == 1 else f"These {activity._n(shown)} notes have"
-        return f"{lead} gone untouched the longest: {_say_list(named)}."
+        return f"{lead} gone untouched the longest: {realise.listed(named)}."
     more = f" And {activity._n(len(rows) - shown)} more." if len(rows) > shown else ""
     lead = "This note has" if len(rows) == 1 else f"These {activity._n(len(rows))} notes have"
-    return f"{lead} gone untouched {span}, the longest first: {_say_list(named)}.{more}"
-
-
-def _say_list(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return f"{lead} gone untouched {span}, the longest first: {realise.listed(named)}.{more}"
 
 
 def _exam(session: Session, today: date):  # noqa: ANN202
@@ -144,7 +140,7 @@ def study(session: Session, now: datetime, verb: str = "study") -> str | None:
     tag = sorted(_tags(exam) & set().union(*(_tags(e) for e in related)))
     tag_said = f"the {tag[0]} tag" if len(tag) == 1 else "its tags"
     noun = "this note, which shares" if len(related) == 1 else "these notes, which share"
-    return f"{lead} {verb.capitalize()} {noun} {tag_said}: {_say_list(names)}."
+    return f"{lead} {verb.capitalize()} {noun} {tag_said}: {realise.listed(names)}."
 
 
 _MONEY = re.compile(r"[$£€]\s?\d|\d\s?(?:dollars|pounds|euros|usd|gbp|eur)\b", re.I)

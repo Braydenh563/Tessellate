@@ -31,6 +31,8 @@ from __future__ import annotations
 import hashlib
 import re
 
+from tessellate.core.listing import listed
+
 IDEAS = "ideas"
 HELP = "help"
 ATLAS = "atlas"
@@ -190,7 +192,7 @@ def _acts_said() -> str:
     from tessellate.ai import act_registry
 
     labels = [a.label for a in act_registry.ACTS.values() if a.writes and a.intent not in _UNDOING]
-    return ", ".join(labels[:-1]) + " or " + labels[-1]
+    return listed(labels, "or")
 
 
 _COUNTS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")

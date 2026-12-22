@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning
+from tessellate.ai import act_registry, composer_replies, meaning, realise
 from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
 
 log = logging.getLogger(__name__)
@@ -412,5 +412,5 @@ def unknown_action(question: str, titles: list[str], *, embed=None, seed: str = 
         found = reply("do smth cool", titles, seed=seed)
         return {"text": "I am not sure how to do that one. " + found["text"], "asks": found["asks"]}
     labels = [o.label for o in options]
-    names = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " or " + labels[-1]
+    names = realise.listed(labels, "or")
     return {"text": f"I am not sure I can do that exactly. The closest I can do is to {names}. Want one of those?", "asks": [o.ask for o in options]}

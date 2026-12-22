@@ -15,6 +15,7 @@ from datetime import datetime
 from rapidfuzz.distance import DamerauLevenshtein
 from sqlalchemy.orm import Session
 
+from tessellate.core.listing import listed
 from tessellate.ai import slash_extra
 from tessellate.ai.slash_more import _newest, note_title, tag_counts
 
@@ -58,7 +59,7 @@ def sure(typed: str, names: list[str]) -> str | None:
 def asked(names: list[str]) -> str:
     """"/todo", "/todo or /tools", "/today, /todo or /tools"."""
     said = [f"/{name}" for name in names]
-    return said[0] if len(said) == 1 else f"{', '.join(said[:-1])} or {said[-1]}"
+    return listed(said, "or")
 
 
 def _filled(session: Session, name: str) -> list[str]:

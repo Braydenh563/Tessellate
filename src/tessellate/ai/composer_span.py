@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import recognise
+from tessellate.ai import realise, recognise
 from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
@@ -115,7 +115,7 @@ def _count(q: str, views: list):  # noqa: ANN202
             return f"You have {n} {unit} in {name}.", view, s
         if len(pairs) > 1 and place in s.text.lower():
             listed = [f"{p} {n}" for p, n in pairs]
-            said = ", ".join(listed[:-1]) + f" and {listed[-1]}"
+            said = realise.listed(listed)
             return f"You have {sum(int(n) for _p, n in pairs)} {unit} in total: {said}.", view, s
     return None
 
