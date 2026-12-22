@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10467, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5026, tests 33156, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10469, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5027, tests 33157, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10467)
+## Frontend functions (10469)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1673,56 +1673,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderEvidenceView` | frontend/js/answer-ground.js:183 |
 | `setAnsweredBy` | frontend/js/answer-ground.js:474 |
 
-### frontend/js/answer-kit.js (47)
+### frontend/js/answer-kit.js (48)
 
 | Name | File:line |
 |---|---|
 | `addAssistantBubble` | frontend/js/answer-kit.js:874 |
-| `agentRunStep` | frontend/js/answer-kit.js:1582 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1560 |
-| `agentRunTool` | frontend/js/answer-kit.js:1614 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1534 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1552 |
-| `askKey` | frontend/js/answer-kit.js:1436 |
-| `askableQuotes` | frontend/js/answer-kit.js:1437 |
+| `agentRunStep` | frontend/js/answer-kit.js:1587 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1565 |
+| `agentRunTool` | frontend/js/answer-kit.js:1619 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1539 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1557 |
+| `askKey` | frontend/js/answer-kit.js:1441 |
+| `askableQuotes` | frontend/js/answer-kit.js:1442 |
 | `assistantLabel` | frontend/js/answer-kit.js:401 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1424 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1429 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:349 |
 | `chatKeptPagesRow` | frontend/js/answer-kit.js:1107 |
 | `chatMessageActions` | frontend/js/answer-kit.js:406 |
 | `chatScrollToEnd` | frontend/js/answer-kit.js:813 |
+| `chatSourceFiles` | frontend/js/answer-kit.js:1169 |
 | `chatSourceMeta` | frontend/js/answer-kit.js:1163 |
 | `chatSourcesFrom` | frontend/js/answer-kit.js:936 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1168 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1190 |
 | `chatToolSources` | frontend/js/answer-kit.js:1047 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1366 |
-| `followupChain` | frontend/js/answer-kit.js:1469 |
-| `followupParent` | frontend/js/answer-kit.js:1463 |
-| `followupStrip` | frontend/js/answer-kit.js:1412 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1486 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1371 |
+| `followupChain` | frontend/js/answer-kit.js:1474 |
+| `followupParent` | frontend/js/answer-kit.js:1468 |
+| `followupStrip` | frontend/js/answer-kit.js:1417 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1491 |
 | `livingInterval` | frontend/js/answer-kit.js:679 |
 | `messageMetaLine` | frontend/js/answer-kit.js:501 |
 | `metaItem` | frontend/js/answer-kit.js:466 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1516 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1521 |
 | `paintNamedHead` | frontend/js/answer-kit.js:854 |
 | `paintPersonaAvatar` | frontend/js/answer-kit.js:842 |
 | `progressFadeIn` | frontend/js/answer-kit.js:703 |
 | `progressLine` | frontend/js/answer-kit.js:711 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1497 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1390 |
-| `renderFollowups` | frontend/js/answer-kit.js:1375 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1502 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1395 |
+| `renderFollowups` | frontend/js/answer-kit.js:1380 |
 | `restoreChatPosition` | frontend/js/answer-kit.js:798 |
 | `rewriteAnswerWith` | frontend/js/answer-kit.js:660 |
 | `savedPersona` | frontend/js/answer-kit.js:838 |
 | `sourceLines` | frontend/js/answer-kit.js:923 |
 | `sourcesByFirstMention` | frontend/js/answer-kit.js:1080 |
 | `sourcesFoundBy` | frontend/js/answer-kit.js:1155 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1511 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1516 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
 | `toolPhaseVerb` | frontend/js/answer-kit.js:693 |
 | `userMarkEl` | frontend/js/answer-kit.js:825 |
-| `verificationRow` | frontend/js/answer-kit.js:1572 |
+| `verificationRow` | frontend/js/answer-kit.js:1577 |
 | `webPageContextBlock` | frontend/js/answer-kit.js:668 |
 
 ### frontend/js/answer-tools.js (14)
@@ -10089,7 +10090,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `voiceModelsPaint` | frontend/js/settings-packages.js:103 |
 | `voiceModelsWire` | frontend/js/settings-packages.js:127 |
 
-### frontend/js/settings-pane-tools.js (12)
+### frontend/js/settings-pane-tools.js (13)
 
 | Name | File:line |
 |---|---|
@@ -10104,6 +10105,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadChangelog` | frontend/js/settings-pane-tools.js:28 |
 | `loadSamplingSettings` | frontend/js/settings-pane-tools.js:306 |
 | `paintIntegrity` | frontend/js/settings-pane-tools.js:80 |
+| `paneTabsStrip` | frontend/js/settings-pane-tools.js:490 |
 | `settingsSectionText` | frontend/js/settings-pane-tools.js:131 |
 
 ### frontend/js/settings-panes-late.js (1)
@@ -40817,7 +40819,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33156)
+## Tests (33157)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44907,6 +44909,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_import_privacy_h3.py | 2 |
 | tests/test_settings_index_layout_free.py | 2 |
 | tests/test_settings_jump_lazy_l516.py | 2 |
+| tests/test_settings_jump_row_load.py | 1 |
 | tests/test_settings_kept_rendered_1108.py | 3 |
 | tests/test_settings_lag_1696.py | 5 |
 | tests/test_settings_nav_fold.py | 5 |

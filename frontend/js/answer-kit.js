@@ -1165,6 +1165,28 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
   }
 
+  //: A source note's own files, three named and the rest counted; null with none.
+  function chatSourceFiles(entry) {
+    const files = (entry?.attachments || []).filter((file) => !file.is_image);
+    if (!files.length) return null;
+    const strip = document.createElement("span");
+    strip.className = "chat-source-files";
+    for (const file of files.slice(0, 3)) {
+      const chip = document.createElement("span");
+      chip.className = "chip chat-source-file";
+      setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
+      chip.title = file.filename || "";
+      strip.appendChild(chip);
+    }
+    if (files.length > 3) {
+      const more = document.createElement("span");
+      more.className = "chip chat-source-file muted";
+      chipWords(more, `+${files.length - 3}`);
+      strip.appendChild(more);
+    }
+    return strip;
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the same numbers the inline citations used.
@@ -1308,25 +1330,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         Kit.deactivateControls(snippet);
         if (text) card.appendChild(snippet);
       }
-      const files = (source.entry?.attachments || []).filter((file) => !file.is_image);
-      if (files.length) {
-        const strip = document.createElement("span");
-        strip.className = "chat-source-files";
-        for (const file of files.slice(0, 3)) {
-          const chip = document.createElement("span");
-          chip.className = "chip chat-source-file";
-          setLabel(chip, `ph:paperclip ${file.filename || "file"}`);
-          chip.title = file.filename || "";
-          strip.appendChild(chip);
-        }
-        if (files.length > 3) {
-          const more = document.createElement("span");
-          more.className = "chip chat-source-file muted";
-          chipWords(more, `+${files.length - 3}`);
-          strip.appendChild(more);
-        }
-        card.appendChild(strip);
-      }
+      const files = chatSourceFiles(source.entry);
+      if (files) card.appendChild(files);
       //: A web card says where it is from; a note's kind is its icon already, and
       //: the bare word "note" under it was a line of its own (INBOX 1496).
       if (source.url) {

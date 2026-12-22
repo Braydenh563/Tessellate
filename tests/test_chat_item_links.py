@@ -1,4 +1,6 @@
-"""Every stored item an answer names is a link to it and a Matching record (the owner,
+"""Source text: the browser half is the wiring of the records list; the server half is asserted by running it.
+
+Every stored item an answer names is a link to it and a Matching record (the owner,
 2026-12-22: "reminders and other app items dont show in the ask tab and also there was no
 card or hyperlink to go to the reminder or do anything")."""
 

@@ -7115,10 +7115,10 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert "data-tall" not in css and "data-tall" not in panes
     # the strip is in the pane tools, reached through the kit (its file was over the size bound)
     tools = (ROOT / "frontend" / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")
-    strip = tools[tools.index("SettingsControlsKit.paneTabsStrip = (nav) => {") :].split("\n  };\n", 1)[0]
+    strip = tools[tools.index("function paneTabsStrip(nav) {") :].split("\n  }\n", 1)[0]
     # the scroll row recipe: the fades, the arrows, and a box that sticks with both
     assert 'nav.classList.add("edge-fade", "scroll-row")' in strip and "edgeFadeWire(nav)" in strip
-    assert "const centre = SC.paneTabsStrip(nav);" in wire
+    assert "const centre = paneTabsStrip(nav);" in wire
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
