@@ -1,6 +1,6 @@
 """**The server alone says whose words these are.** A source note is looked up across every space and the bin; an id
 that cannot be found, or one below zero (a note that cannot be named), counts as private. Words are matched against
-private notes, private documents and their earlier versions. A shut private space's words are never consulted, so no
+private notes, private documents and their earlier versions, those the key in hand can read. A shut private space's words are never consulted, so no
 answer says whether something is in one (its ids read like ids that do not exist)."""
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def _holds(mine: tuple, draft: tuple) -> bool:
 
 
 def _sources(session: Session, spaces_only: bool):  # noqa: ANN202
-    """What to look for, a row at a time; None for one that cannot be read."""
+    """What to look for, a row at a time; None for one the key cannot open."""
     hidden = _private_spaces(session)
     shut = _shut(session)
     key = vault.key()
@@ -101,8 +101,9 @@ def _sources(session: Session, spaces_only: bool):  # noqa: ANN202
             if held is None or held[0] != stored:
                 plain = PackedText().process_result_value(stored, None) or ""
                 if crypto.is_encrypted(plain):
+                    #: With no key, words cannot be compared, and calling every text private would refuse every save
+                    #: made while locked: the source ids are still checked (`private_source`).
                     if key is None:
-                        yield None
                         continue
                     try:
                         plain = crypto.decrypt(key, plain)
@@ -119,7 +120,7 @@ def _sources(session: Session, spaces_only: bool):  # noqa: ANN202
 
 
 def holds_private(session: Session, words: str, *, spaces_only: bool = False) -> bool:
-    """Whether `words` hold private words (`spaces_only`: a private space's). One that cannot be read may."""
+    """Whether `words` hold private words (`spaces_only`: a private space's). One the key cannot open may."""
     lines = _lines(words)
     whole = " ".join(lines)
     draft = (_runs(whole.split()), set(lines), f" {whole} ")
@@ -140,14 +141,25 @@ def made_from_private(session: Session, ids, words: str | None = None) -> bool: 
     return private_source(session, ids) or (words is not None and holds_private(session, words))
 
 
-def desk_in_private_space(session: Session, desk: dict) -> bool:
-    """Whether a desk's draft came from a private space. Asked only while the spaces are open."""
+def _desk_parts(desk: dict) -> tuple[set[int], str]:
+    """The note ids a desk's draft names, and all its words."""
     rows = [one for key in ("versions", "sources") for one in desk.get(key) or [] if isinstance(one, dict)]
     ids = {i for i in (desk.get("noteId"), desk.get("fromNote"), *(one.get("id") for one in rows)) if isinstance(i, int)}
+    words = [desk.get("thoughts"), desk.get("draft"), *(one.get("text") for one in rows)]
+    return ids, "\n".join(w for w in words if isinstance(w, str))
+
+
+def desk_is_private(session: Session, desk: dict) -> bool:
+    """Whether a desk's draft has to stay sealed."""
+    return made_from_private(session, *_desk_parts(desk))
+
+
+def desk_in_private_space(session: Session, desk: dict) -> bool:
+    """Whether a desk's draft came from a private space. Asked only while the spaces are open."""
+    ids, words = _desk_parts(desk)
     hidden = _private_spaces(session)
     if not hidden:
         return False
     if ids and any(space in hidden for _private, space in _note_rows(session, ids).values()):
         return True
-    words = [desk.get("thoughts"), desk.get("draft"), *(one.get("text") for one in rows)]
-    return holds_private(session, "\n".join(w for w in words if isinstance(w, str)), spaces_only=True)
+    return holds_private(session, words, spaces_only=True)

@@ -106,8 +106,8 @@ def keep(
     with (sign-in off: nothing is private then, and the page keeps the words where they are)."""
     dek = vault.key()
     if dek is None:
-        #: With nothing private in the notebook there is nothing to seal: the page may keep the desk itself.
-        if "desk:draft" in body.held and not private_words.any_private(session):
+        #: A desk that names and quotes nothing private needs no seal: the page may keep it itself.
+        if "desk:draft" in body.held and _plain_desk(session, body.held["desk:draft"]):
             return {"kept": 0, "desk": {"held": False, "plain": True}}
         raise HTTPException(status_code=409, detail="Unlock first.")
     with _LOCK:
@@ -128,6 +128,16 @@ def keep(
             _refuse_over([one["text"] for key, one in held.items() if key.startswith("desk:") is desks])
         _store(config, dek, fields, held)
     return {"kept": len(fields), **({"desk": desk} if desk else {})}
+
+
+def _plain_desk(session: Session, text: str) -> bool:
+    if not private_words.any_private(session):
+        return True
+    try:
+        desk = json.loads(text)
+        return "clear" in desk or not private_words.desk_is_private(session, desk)
+    except (ValueError, TypeError, AttributeError):
+        return False
 
 
 def _hold_desk(session: Session, held: dict, text: str, token: str | None) -> dict:

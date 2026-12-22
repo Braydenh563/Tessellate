@@ -216,3 +216,23 @@ def test_text_read_from_a_private_notes_file_is_not_filed_as_a_readable_document
     url = f"/files/{upload.json()['attachments'][0]['id']}"
     refused = signed_in.post("/documents", json={"title": "x", "content": "words in a file", "from_file": url})
     assert refused.status_code in (400, 409, 422), refused.text
+
+
+def test_a_shut_vault_still_saves_words_that_name_no_private_note(signed_in):
+    _make(signed_in)
+    public = _make(signed_in, "A readable shopping list", private=False)
+    vault.revoke_all()
+    assert _save(signed_in, "Buy apples and pears") is False
+    assert _keep(signed_in, thoughts="Buy apples", draft="", noteId=public, fromNote=None, sources=[], versions=[])["plain"]
+    on = signed_in.post("/entries", json={"content": "And plums", "from_desk": True, "from_note_id": public})
+    assert on.status_code == 201, on.text
+
+
+@pytest.mark.parametrize("named", ["noteId", "fromNote", "sources", "versions"])
+def test_a_shut_vault_keeps_no_plain_draft_that_names_a_private_note(signed_in, named):
+    secret = _make(signed_in)
+    vault.revoke_all()
+    desk = {"thoughts": "Words", "draft": "", "noteId": None, "fromNote": None, "sources": [], "versions": []}
+    desk[named] = [{"id": secret, "text": "w"}] if named in ("sources", "versions") else secret
+    kept = signed_in.put("/kept-words", json={"held": {"desk:draft": json.dumps(desk)}})
+    assert kept.status_code == 409, kept.text
