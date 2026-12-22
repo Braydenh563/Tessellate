@@ -167,3 +167,13 @@ def test_a_phone_gives_the_board_its_width():
     # What the two buttons did stays reachable without a pinch: the level's own list.
     assert "presets: [25, 50, 75, 100, 150, 200, 400" in _js("whiteboard-view.js")
     assert "padding ??= wbMapFrameScales(container).pad;" in _js("whiteboard-groups.js")
+
+
+def test_every_refused_command_says_what_it_needs():
+    """Crop with nothing selected said "That is not on a mind map." on a board: 18 needs had no sentence."""
+    js = _js("whiteboard-commands.js")
+    why = js[js.index("const why = {") :]
+    why = why[: why.index("}[command.needs]")]
+    said = set(re.findall(r'^\s+(\w+): "', why, re.MULTILINE))
+    needed = set(re.findall(r'needs: "(\w+)"', js))
+    assert needed <= said, sorted(needed - said)
