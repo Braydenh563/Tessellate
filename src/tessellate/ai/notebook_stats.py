@@ -33,6 +33,7 @@ before.
 from __future__ import annotations
 
 import contextvars
+import copy
 import difflib
 import re
 import sys
@@ -46,6 +47,7 @@ from tessellate.ai import composer_frame, note_recency, plain_words, spelling, s
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
 from tessellate.repo import study as study_repo
@@ -291,7 +293,7 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     #: the day's, so the window is taken out before looking (L-world-class-937).
     bare = re.sub(re.escape(window[2].lower()) + r"\W*$", "", text) if window else text
     if window is not None and not _SUBJECT_AFTER.search(bare):
-        return _recent_count(session, window)
+        return _recent_words(session, window) if _WORDS_ASKED.search(text) else _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
         return _note_count(session)
     return None
@@ -519,7 +521,7 @@ def _notes_per_category(session: Session) -> StatAnswer:
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
     total = stats_ranked.total_notes(session)
-    return StatAnswer("categories", f"Notes per category: {_plural(len(rows), 'category')} hold {total} notes, {rows[0][0]} the most with {rows[0][1]}.",
+    return StatAnswer("categories", f"Notes per category: {stats_ranked.each(list(rows))}.",
                       stats_ranked.ranked(session, "category", list(rows), total))
 
 
@@ -790,6 +792,25 @@ def _recent_count(session: Session, window: tuple[datetime, datetime, str]) -> S
         "recent-count",
         f"You {'wrote' if over else 'have written'} {_plural(total, 'note')} {words}.",
         [{"label": words, "count": total, "source": f"created{_at(window)}"}],
+    )
+
+
+#: "how many words did I write this week" asks for words; "notes with the word" does not.
+_WORDS_ASKED = re.compile(r"\bhow many words\b|\bword ?count\b|\bwords (?:did|have) (?:i|we)\b")
+
+
+def _recent_words(session: Session, window: tuple[datetime, datetime, str]) -> StatAnswer:
+    """Words in the notes made in the window: the figure the Statistics table's row shows."""
+    start, end, words = window
+    texts = session.scalars(
+        _visible(select(Entry.content).where(Entry.created_at >= start, Entry.created_at <= end))
+    ).all()
+    total = sum(_words(text) for text in texts)
+    over = end.date() < _now().date()
+    return StatAnswer(
+        "recent-words",
+        f"You {'wrote' if over else 'have written'} {total:,} word{'' if total == 1 else 's'} in {_plural(len(texts), 'note')} {words}.",
+        [{"label": words, "count": total}, {"label": "notes", "count": len(texts), "source": f"created{_at(window)}"}],
     )
 
 
@@ -1243,7 +1264,7 @@ def _notes_fingerprint(session: Session) -> tuple:
 
 def _note_pass(session: Session, zone) -> tuple[int, int, Counter]:  # noqa: ANN001
     """(words, distinct tags, notes made per "YYYY-MM") over the live notes."""
-    key = (str(session.get_bind().url), session.info.get("workspace_id"), str(zone))
+    key = (scope(session), str(zone))
     seen = _notes_fingerprint(session)
     held = _PASS_CACHE.get(key)
     if held and held[0] == seen:
@@ -1408,7 +1429,21 @@ def week_review(session: Session, now: datetime, first_day: int = 0) -> dict:
     """This week so far against the whole of last week (Screen Time's shape):
     notes made, words written in them, reminders ticked off. "Done" is when
     the tick was made (`Reminder.done_at`); one ticked before that column
-    existed has no week, so it is in neither."""
+    existed has no week, so it is in neither. Kept until a note, an edit or a reminder is written, or the day
+    turns (L-general-2440: under load each Statistics call counted three weeks' texts again)."""
+    written = (writes(Entry), writes(EntryRevision), writes(Reminder))
+    key = (scope(session), written, now.date(), str(now.utcoffset()), first_day)
+    found = _WEEK_MEMO.get("found")
+    if _WEEK_MEMO.get("key") != key or found is None:
+        found = _week_review(session, now, first_day)
+        _WEEK_MEMO.update(key=key, found=found)
+    return copy.deepcopy(found)
+
+
+_WEEK_MEMO: dict = {}
+
+
+def _week_review(session: Session, now: datetime, first_day: int) -> dict:
     this = week_start(now, first_day)
     last = this - timedelta(days=7)
     return {
@@ -1478,7 +1513,7 @@ _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
     (lambda t: _asks(t, r"\bmost linked|linked (?:to )?the most|best connected|most connect"), _most_linked),
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
-    (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
+    (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day") and not re.search(r"\breminders?\b", t), _busiest),  # "what time is my rent reminder" is that reminder's
     (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
     #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
     #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).

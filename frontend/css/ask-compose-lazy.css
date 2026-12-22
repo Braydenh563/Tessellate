@@ -304,10 +304,11 @@
   list-style: none;
   font-size: var(--text-sm);
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 .why-lines > li {
   display: grid;
-  grid-template-columns: 4.5em 1fr;
+  grid-template-columns: 4.5em minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-1) 0;
 }
@@ -408,4 +409,44 @@
   align-items: center;
   gap: var(--space-1);
   margin-bottom: var(--space-2);
+}
+
+/* A form in an answer (L-chat-2239): the act card's box, without the warning colour. */
+.tool-confirm.chat-form {
+  border-color: var(--border);
+  background: var(--card);
+}
+
+.chat-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.chat-form legend {
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-form fieldset > .field {
+  flex: 1 1 9rem;
+  margin: var(--space-1) 0;
+}
+
+.chat-form :where(input:not([type="checkbox"])):is(input:not([type="checkbox"]), select, textarea),
+.chat-form :where(select):is(input:not([type="checkbox"]), select, textarea),
+.chat-form :where(textarea):is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+}
+
+.chat-form-problem:empty {
+  display: none;
+}
+
+.chat-form-problem {
+  color: var(--error);
 }

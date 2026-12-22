@@ -196,8 +196,9 @@ Python environment, installs dependencies and opens <http://localhost:8000>.
 Add `--doctor` to check the machine and print a fix for each problem.
 
 **A first install needs the internet once.** Setup downloads the packages you
-chose; after that Tessellate works offline. Search by meaning is a separate,
-optional download of about 130 MB that waits for your yes.
+chose; after that Tessellate works offline. The Windows and Linux installers carry
+search by meaning, so it works from the first launch with no network; a copy run
+from source asks before it downloads the model.
 
 **First run.** Choose a password (a PIN or Windows Hello can unlock this
 computer afterwards), write a note in Notes and ask about it in Notes, Ask.
@@ -212,7 +213,7 @@ the renamed installer does not replace the old one in place.
 | Area | Highlights |
 | --- | --- |
 | **Capture** | Type, paste, draw, dictate or record meetings (transcribed locally with Whisper). `Alt`+`N` opens a quick note anywhere. Import Markdown folders, PDF, Word, slide decks, Notion, Obsidian, Evernote and Apple Notes; re-importing adds only what is new. Images are read with local OCR. |
-| **Organise** | Filing by meaning, tag suggestions, categories and tags you can rename, merge and split with undo. Spaces keep areas of life apart; a private space locks as one. Goals carry a term, a target day and first steps. An optional background librarian links and flags duplicates, and never deletes. |
+| **Organise** | Filing by meaning, tag suggestions, categories and tags you can rename, merge and split with undo. Spaces keep areas of life apart; a private space locks as one. Goals carry a term, a target day and first steps. Promises lists what you owe people and what they owe you, read from your own sentences and settled by later ones. An optional background librarian links and flags duplicates, and never deletes. |
 | **Ask and chat** | Answers with a citation per sentence, drawn from every kind of item: notes, documents, boards, diagrams, recordings, files, images, bookmarks, reminders and goals. One sentence can pin, tag, remind, set a goal or draw on a board, with Undo. Answers can be a table, a timeline or a chart, and Chat runs a quiz or flashcards from your notes. Saved and resumable chats, skills, optional web search, and Agent mode with tools that act on your notebook, asking before anything destructive. A popup agent (`Ctrl`+`Shift`+`A`) works from any tab. |
 | **Write** | A long-form editor with Live, Source, Split and Read views, local spelling and grammar, version history, focus mode, Mermaid diagrams, equations, tables with formulas, and export to Markdown, HTML, PDF and Word. |
 | **Visualise** | A graph of your notes with the reason for each link, a timeline, whiteboards with shapes, connectors and 1,530 icons, and mind maps with tasks, numbered branches and a style per level. |
@@ -263,7 +264,7 @@ None is needed for the core app.
 
 | Extra | What it adds |
 | --- | --- |
-| Search by meaning (fastembed) | Matching ideas rather than words; about 60 MB, plus a 67 MB model |
+| Search by meaning (fastembed) | Matching ideas rather than words; comes with the installed app, about 130 MB from source |
 | Voice notes (faster-whisper) | Local dictation for the microphone buttons |
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
@@ -283,8 +284,8 @@ None is needed for the core app.
 | Live captions, engine (whisper.cpp) | Words appear as you speak into the microphone, on this computer; the Live captions bundle installs it with its model in one click |
 | Live captions, model (tiny.en) | The small English speech model the engine reads; a pinned 32 MB download kept in the data folder; works offline |
 | Natural voice, engine (Piper) | Reads notes and a spoken overview aloud in a natural voice, on this computer; the Natural voice bundle installs it with its voice in one click |
-| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; the Speech detection bundle installs it with its model in one click |
-| Speech detection, model (Silero VAD) | The small model that tells speech from silence; a pinned 2.3 MB download kept in the data folder; works offline |
+| Speech detection, engine (onnxruntime) | Finds where speech is in a recording, on this computer; comes with the installed app, and from source the Speech detection bundle installs it with its model in one click |
+| Speech detection, model (Silero VAD) | The small model that tells speech from silence; comes with the installed app, a pinned 2.2 MB download from source; works offline |
 | Natural voice, voice (LJ Speech) | The public-domain US English voice the engine speaks with; a pinned 64 MB download kept in the data folder; works offline |
 
 </details>
@@ -355,7 +356,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 32,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 34,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

@@ -68,7 +68,7 @@
       let token = 0;
       const notes = () =>
         (typeof allEntries !== "undefined" ? allEntries : []).filter(
-          (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private
+          (entry) => !entry.is_draft && !entry.is_deleted && !entry.is_board && !entry.is_private && !exclude?.has(entry.id)
         );
       const rowsFor = async (kind) => {
         if (kind === "note") return notes();

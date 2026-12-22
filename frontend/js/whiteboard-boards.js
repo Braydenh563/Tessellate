@@ -99,21 +99,7 @@
         li.append(more);
       }
       //: **The library's note card** (L-whiteboard-126): its kind and date under the gist, and a thumbnail when the note has a picture.
-      if (!entry.is_private) {
-        const meta = document.createElement("span");
-        meta.className = "wb-library-item-meta";
-        meta.textContent = [(entry.category && entry.category !== "Uncategorised" ? entry.category : "Note"), shortDate(entry.edited_at || entry.created_at)].filter(Boolean).join(" \u00b7 ");
-        li.append(meta);
-        const inline = /!\[[^[\]\n]*\]\((\/media\/[^()\s]+)\)/.exec(entry.content || "")?.[1];
-        const file = (entry.attachments || []).find((a) => a.is_image);
-        if (inline || file) {
-          const thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "wb-library-item-thumb" });
-          if (inline) thumb.src = mediaSrc(inline);
-          else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
-          li.classList.add("has-thumb");
-          li.prepend(thumb);
-        }
-      }
+      if (!entry.is_private) renderWbLibrary.about(li, entry);
       li.title = text || String(entry.id);
       li.draggable = true;
       li.addEventListener("dragstart", (e) => {
@@ -187,6 +173,42 @@
     }
   }
 
+  //: **A board on its way says which one it is** (1,501 items at 4x CPU: "Default board" over an empty canvas for 4 s).
+  //: The picker takes its name before the fetch, and the canvas waits under the loading line, so the last board's items
+  //: are not shown under this one's name until `run` ends, however it ends; a second open's line is not the first one's to take.
+  //: `board`: the row a list opened it from; from anywhere else the board index knows it, or is asked.
+  fetchWhiteboardState.opening = async (boardId, board, run) => {
+    const view = $("wb-canvas-view");
+    const select = $("wb-board-select");
+    if (!view || !select || boardId === (window.currentBoardId ?? null)) return run();
+    const known = boardId == null ? { title: "Default board" } : board || mapBoardById(boardId);
+    if (![...select.options].some((o) => o.value === String(boardId ?? ""))) {
+      const opt = new Option(known?.title || "Opening…", boardId ?? "");
+      opt.dataset.icon = known?.type === "map" ? "tree-structure" : "squares-four";
+      select.append(opt);
+      if (!known) loadMapBoardIndex().then((index) => (opt.textContent = index.get(boardId)?.title || opt.textContent));
+    }
+    select.value = boardId ?? "";
+    view.querySelector(":scope > .wb-opening-line")?.remove();
+    const line = loadingLine(known?.type === "map" ? "Opening the map…" : "Opening the board…");
+    line.classList.add("wb-opening-line");
+    view.append(line);
+    view.classList.add("wb-opening");
+    const phases = renderWhiteboard.parts.phases;
+    phases.coming = line;
+    try {
+      await run();
+    } finally {
+      //: The open ended before its draw (the fetch failed, or another board took over): what was held is drawn now.
+      if (phases.coming === line) {
+        phases.coming = null;
+        wbScheduleRender();
+      }
+      if (line.isConnected) view.classList.remove("wb-opening");
+      line.remove();
+    }
+  };
+
   //: A save found an item already deleted or undone (a 404 from save-many): the board is read again and the person is told (L-whiteboard-136).
   const WB_STALE_SAVE_NOTE = "Something on this board changed before your last move was saved, so the board was read again. Check it and move it again if needed.";
   //: On the exported name, so the shared scope does not grow.
@@ -248,41 +270,31 @@
     //: `<optgroup>` for exactly that in three other selects, so this is the
     //: recipe rather than a fourth idea.
     //:
-    //: Grouped only when both kinds are actually present: with nothing to tell
-    //: it apart from, a lone "Whiteboards" heading above every row is a label
-    //: that answers a question nobody asked.
-    const mapsPresent = boards.some((b) => b.type === "map");
-    const boardsPresent = boards.some((b) => b.type !== "map");
+    //: Always grouped, one kind or two: the group is where the kind is said in
+    //: words, since a row is its name and the kind's own icon (below).
     const groups = new Map();
-    if (mapsPresent && boardsPresent) {
-      for (const [key, label] of [["map", "Mind maps"], ["board", "Whiteboards"]]) {
-        const group = document.createElement("optgroup");
-        group.label = label;
-        groups.set(key, group);
-        select.appendChild(group);
-      }
+    for (const [key, label] of [["map", "Mind maps"], ["board", "Whiteboards"]]) {
+      if (!boards.some((b) => (b.type === "map") === (key === "map"))) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      groups.set(key, group);
+      select.appendChild(group);
     }
     for (const board of boards) {
       const opt = document.createElement("option");
       opt.value = board.id ?? "";
-      // Images and text boxes count too, a board holding only those (no
-      // cards or sketches) read as "(0 items)" here, which is exactly what
-      // exposed this: a board with three text boxes on it, live-verified.
       //: **Each row says what it is** (INBOX 179: "I cant tell with this boards
-      //: dropdown menu which is a whitebaord and which is a mindmap"). The
-      //: optgroups above only appear when both kinds exist, so a list of two
-      //: maps, or of one map and one board on a browser that draws optgroups
-      //: quietly, said nothing. A word costs less than a guess, and a native
-      //: <option> can carry nothing but text.
-      const kind = board.type === "map" ? "Mind map" : "Board";
+      //: dropdown menu which is a whitebaord and which is a mindmap"): the
+      //: kind's icon, which `enhanceSelect` draws from `data-icon`, under a
+      //: group of its name. It was words in front of the title and a count in
+      //: brackets after it, one run-on line that lost the end of the name at
+      //: 1024; the count is the chip beside the picker (`wbSyncBoardCount`).
+      const isMap = board.type === "map";
       opt.dataset.title = board.title;
-      opt.dataset.kind = kind;
-      opt.dataset.faceNarrow = board.title;
-      opt.textContent = board.id === null
-        ? `${kind} · ${board.title}`
-        : `${kind} · ${board.title} (${wbBoardCountWords(board.type === "map",
-        board.node_count, board.sketch_count - (board.link_count || 0), board.object_count || 0)})`;
-      (groups.get(board.type === "map" ? "map" : "board") || select).appendChild(opt);
+      opt.dataset.kind = isMap ? "Mind map" : "Board";
+      opt.dataset.icon = isMap ? "tree-structure" : "squares-four";
+      opt.textContent = board.title;
+      groups.get(isMap ? "map" : "board").appendChild(opt);
     }
     select.value = window.currentBoardId || "";
     // The default scratch board (`board_id=null`) has no underlying note to
@@ -293,10 +305,10 @@
     if (suggestBtn) suggestBtn.disabled = !window.currentBoardId;
   }
 
-  //: **What the picker says a board holds** (audit 2026-10-05, UX-06). A map
+  //: **What the bar says a board holds** (audit 2026-10-05, UX-06). A map
   //: counts topics; a board counts what was put on it, and not the lines
-  //: between cards, which are links rather than items. The open board's row is
-  //: kept current from what is on screen (`wbSyncBoardCount`): it read
+  //: between cards, which are links rather than items. The open board's count
+  //: is kept current from what is on screen (`wbSyncBoardCount`): it read
   //: "Pets (1 item)" with three cards on the board, because the list is
   //: fetched when the board opens and was never told about a Tab.
   function wbBoardCountWords(isMap, nodes, drawings, objects) {
@@ -307,17 +319,17 @@
 
   //: Also names #wb-canvas-heading, the view's h2 (L-whiteboard-140): the sidebar and Format panel heads are h3 under it.
   function wbSyncBoardCount() {
-    const opt = document.getElementById("wb-board-select")?.selectedOptions?.[0];
-    if (!opt || !window.currentBoardId || !opt.dataset.title) return;
-    //: The picker is rebuilt after an open's first render, so until then its
-    //: selected row is the last board's.
-    if (opt.value !== String(window.currentBoardId)) return;
+    if (!window.currentBoardId) return;
     const sketches = wbState.sketches || [];
     let links = 0;
     for (const sk of sketches) if (wbIsLinkSketch(sk)) links++;
-    const text = `${opt.dataset.kind} · ${opt.dataset.title} (${wbBoardCountWords(wbIsMap(),
-    (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length)})`;
-    if (opt.textContent !== text) opt.textContent = text;
+    const text = wbBoardCountWords(wbIsMap(), (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length);
+    const count = document.getElementById("wb-board-count");
+    if (count && count.textContent !== text) count.textContent = text;
+    //: The picker is rebuilt after an open's first render, so until then its
+    //: selected row is the last board's.
+    const opt = document.getElementById("wb-board-select")?.selectedOptions?.[0];
+    if (!opt?.dataset.title || opt.value !== String(window.currentBoardId)) return;
     //: The view's own heading says which board it is (L-whiteboard-140).
     const head = document.getElementById("wb-canvas-heading");
     const name = `${opt.dataset.kind}: ${opt.dataset.title}`;
@@ -366,6 +378,7 @@
           });
           await refreshBoardList(board);
           wbBoardPutStep(`Renamed the board to “${board.title}”`, boardId, { title: current }, { title: board.title });
+          offerWikiRename(boardId, { renamed_from: current });
           resolve(board.title);
         } catch (err) {
           toast(err.message || voiceLine("failed", "rename that board"), true);
@@ -434,6 +447,7 @@
           const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });
           await refreshBoardList(board);
           wbBoardPutStep(`Named the map “${board.title}”`, boardId, { title: name }, { title: board.title });
+          offerWikiRename(boardId, { renamed_from: name });
         } catch (err) { /* the map keeps its number; the topic kept its words */ }
       }), { once: true });
     });
@@ -603,5 +617,61 @@
   //: The file's surface: what other files call (L634).
   //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   createNewBoard.sweep = { wbCreateBlankBoard };
+  //: A sidebar row's quiet line and tile.
+  renderWbLibrary.about = (li, entry) => {
+    const meta = document.createElement("span");
+    meta.className = "wb-library-item-meta";
+    meta.textContent = [(entry.category && entry.category !== "Uncategorised" ? entry.category : "Note"), shortDate(entry.edited_at || entry.created_at)].filter(Boolean).join(" \u00b7 ");
+    li.append(meta);
+    const inline = /!\[[^[\]\n]*\]\((\/media\/[^()\s]+)\)/.exec(entry.content || "")?.[1];
+    const file = (entry.attachments || []).find((a) => a.is_image);
+    if (inline || file) {
+      const thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "wb-library-item-thumb" });
+      if (inline) thumb.src = mediaSrc(inline);
+      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
+      li.classList.add("has-thumb");
+      li.prepend(thumb);
+    }
+    //: **A note's files show too** (the owner, 2026-12-22: "notes with files arent rendered"): the first one's kind
+    //: as the tile where there is no picture, and its name in the quiet line.
+    const files = renderWbLibrary.files(entry);
+    if (files.length) {
+      if (!inline && !file) {
+        li.classList.add("has-thumb");
+        li.prepend(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(files[0].url, files[0].name) || "ph-file"} wb-library-item-thumb`, ariaHidden: "true" }));
+      }
+      meta.textContent += ` \u00b7 ${files[0].name}${files.length > 1 ? ` and ${files.length - 1} more` : ""}`;
+    }
+  };
+
+  //: A note's files that are not pictures: those attached, then those linked in its words. `[{ name, url, size }]`.
+  renderWbLibrary.files = (entry) => {
+    const found = (entry.attachments || []).filter((a) => !a.is_image).map((a) => ({ name: a.filename, url: `/files/${a.id}`, size: a.size, attached: true }));
+    for (const [, bang, name, url] of ownFileLinks(entry.content)) {
+      if (!bang && !isImageFile({ name: url }) && !isImageFile({ name }) && !found.some((f) => f.url === url)) found.push({ name: name || url.split("/").pop(), url });
+    }
+    return found;
+  };
+
+  //: A note card's attached files, each a chip that opens it in the viewer over the board. A file linked in the
+  //: words is already a card there (`renderMarkdown`).
+  renderWbLibrary.cardFiles = (card, entry) => {
+    const files = renderWbLibrary.files(entry).filter((f) => f.attached);
+    if (!files.length) return 0;
+    const row = document.createElement("div");
+    row.className = "wb-card-files";
+    for (const { name, url, size } of files) {
+      row.append(attachmentChip({
+        name, size, title: `Open ${name}`,
+        onOpen: (event) => {
+          event.stopPropagation();
+          openLightbox([{ filename: name, getUrl: () => mediaSrc(url) }], 0);
+        },
+      }));
+    }
+    card.append(row);
+    return files.length;
+  };
+
   Object.assign(window, { wbPlaceNote, renderWbLibrary, fetchWhiteboardState, refreshBoardList, wbSyncBoardCount, renameCurrentBoard, wbNewUntitledBoard, createNewBoard });
 })();

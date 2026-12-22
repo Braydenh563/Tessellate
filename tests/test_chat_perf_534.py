@@ -70,7 +70,8 @@ def test_a_phone_answer_row_is_one_action_and_the_menu() -> None:
     assert "narrow ? 1 : MSG_ACTIONS_VISIBLE" in _body(kit, "function chatMessageActions(")
     css = (ROOT / "frontend" / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("@media (max-width: 599.98px)") :]
-    assert "flex-wrap: nowrap" in phone and ".msg-meta > :not(.msg-meta-time)" in phone
+    # "Stopped" stays beside the time since the 2026-12-22 review: hidden, a cut answer read as a whole one.
+    assert "flex-wrap: nowrap" in phone and "> :not(.msg-meta-time, .msg-meta-stopped)" in phone
 
 
 def test_a_phone_question_and_next_strip_fit_the_pane() -> None:

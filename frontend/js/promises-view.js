@@ -1,0 +1,298 @@
+// promises-view.js: Notes, Promises, what you owe people and what they owe you,
+// over `/promises`. The server reads them out of the notes' plain sentences
+// (`ai/promises.py`), so a row here is a sentence there: nothing is stored but
+// the person's own word on one (done, set aside, open again).
+//
+// Lazy (app.js `LAZY_MODULES.promisesView`), like Goals and Tasks: nothing here
+// runs until the Promises sub-tab is shown, which fires `promises:show`.
+
+(() => {
+  const view = { state: "open", person: "", ready: false, seq: 0, reply: null, shown: 0 };
+  const PAGE = 50; // of each column; "Show more" adds another
+  const MOST = 500; // what one request may ask for
+
+  //: The two columns: the heading, and the line one with nothing in it says.
+  const SIDES = [
+    ["mine", "ph-hand-heart", "You owe", { open: "You are square with everyone.", quiet: "Nothing of yours has gone quiet.", settled: "Nothing of yours has been settled yet.", dropped: "Nothing of yours is set aside." }],
+    ["theirs", "ph-hourglass", "Owed to you", { open: "Nobody owes you anything.", quiet: "Nothing you are owed has gone quiet.", settled: "Nothing you were owed has been settled yet.", dropped: "Nothing you were owed is set aside." }],
+  ];
+
+  //: Glyph, heading, sentence per state, for a list with nothing in it at all.
+  const EMPTY = {
+    open: ["ph-handshake", "No open promises", "Write one the way you would say it: “I told Lena I'd send her the photos”, or “Waiting on Tom for the budget”."],
+    quiet: ["ph-moon", "Nothing has gone quiet", "A promise nobody has mentioned for two months waits here."],
+    settled: ["ph-check-circle", "Nothing settled yet", "When a later note says it happened, the promise moves here with that sentence."],
+    dropped: ["ph-minus-circle", "Nothing set aside", "A row that is not a promise, or no longer one, is kept here."],
+  };
+
+  const SAID = { done: "Marked it done.", dropped: "Set it aside.", open: "Opened it again." };
+  const LABEL = { done: "Marked a promise done", dropped: "Set a promise aside", open: "Opened a promise again" };
+
+  const part = (tag, className, text = "") => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const glyph = (name) => {
+    const icon = part("i", `ph ${name} ph-lead`);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  };
+
+  function dayWords(iso) {
+    const when = iso ? new Date(iso.length === 10 ? `${iso}T00:00:00` : iso) : null;
+    if (!when || Number.isNaN(when.getTime())) return "";
+    const year = when.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
+    return when.toLocaleDateString(undefined, { day: "numeric", month: "short", ...year });
+  }
+
+  //: What puts a promise back the way it was before `next` was said about it. One that a tick had settled is ticked
+  //: again; one that a note had settled only needs the word taken back.
+  function backFrom(item, next) {
+    if (next !== "open") return "open";
+    if (item.state === "dropped") return "dropped";
+    return item.settled?.by === "note" ? "clear" : "done";
+  }
+
+  async function say(item, next) {
+    const send = (state) => apiJson(`/promises/${item.id}`, { method: "POST", body: JSON.stringify({ state }) });
+    const at = rows().findIndex((row) => row.dataset.id === item.id);
+    const back = backFrom(item, next);
+    try {
+      await send(next);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "change that promise"), true);
+      return load();
+    }
+    //: Its Undo brings the row back, and the focus with it (the toast that was pressed is gone); not out of a field or a dialog.
+    const back_to = () => {
+      const held = document.activeElement;
+      if (!held || held === document.body || held.closest(".toast")) rows().find((row) => row.dataset.id === item.id)?.querySelector("input, button")?.focus();
+    };
+    offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()).then(back_to), () => send(next).then(() => load()));
+    await load();
+    //: The row left the list: the one that took its place has the focus, else the filter that says what is shown.
+    const left = rows();
+    (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector("input, button") || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
+  }
+
+  const rows = () => [...$("promises-sides").querySelectorAll(".promise-row")];
+
+  //: What a reminder about it says: the thing itself when it is mine, who to ask when it is theirs.
+  function reminderWords(item) {
+    const what = item.what.charAt(0).toLowerCase() + item.what.slice(1);
+    return item.side === "mine" ? `${item.what} (${item.person.name})` : `Ask ${item.person.name}: ${what}`;
+  }
+
+  async function remind(item) {
+    //: Nine on its own day when it has one still ahead, else tomorrow at nine.
+    const start = new Date();
+    start.setDate(start.getDate() + 1);
+    const day = item.due && !item.overdue ? new Date(`${item.due}T00:00:00`) : start;
+    day.setHours(9, 0, 0, 0);
+    const said = await promptDialog("When should this come back?", toLocalInputValue(day.getTime() > Date.now() ? day : start), { confirmLabel: "Set", type: "datetime-local", required: true });
+    const due = said ? new Date(said) : null;
+    if (!due || Number.isNaN(due.getTime())) return;
+    try {
+      const body = { text: reminderWords(item), due_at: due.toISOString(), entry_id: item.said[0].entry_id, priority: "normal", recurring: "none" };
+      const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });
+      pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, false, () => {});
+      toast(`The reminder is set for ${reminderDueText(due)}.`);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "set that reminder"), true);
+    }
+  }
+
+  function menuFor(item) {
+    const items = [];
+    if (item.state === "open" || item.state === "quiet") {
+      items.push({ label: "ph:bell Remind me", title: "Set a reminder about this", run: () => remind(item) });
+    }
+    if (item.state === "open" || item.state === "quiet") {
+      items.push({ label: "ph:minus-circle Set aside", title: "Not a promise, or no longer one", run: () => say(item, "dropped") });
+    }
+    return items;
+  }
+
+  //: One sentence and the note it is in: a press opens the note.
+  function quote(said, lead = "") {
+    const button = part("button", "promise-quote");
+    button.type = "button";
+    button.title = `Open “${said.note_title}”`;
+    button.append(part("span", "promise-said", `${lead}“${said.quote}”`), part("span", "promise-day", dayWords(said.at)));
+    button.addEventListener("click", () => openNoteAtPassage(said.entry_id, said.quote));
+    return button;
+  }
+
+  function chip(className, name, words, title = "") {
+    const node = part("span", `task-chip ${className}`.trim());
+    if (name) node.append(glyph(name));
+    node.append(words);
+    if (title) node.title = title;
+    return node;
+  }
+
+  function chips(item) {
+    const meta = part("span", "promise-chips");
+    if (item.state === "settled" || item.state === "dropped") return meta;
+    if (item.due) {
+      const words = item.overdue ? `Was due ${dayWords(item.due)}` : `By ${dayWords(item.due)}`;
+      meta.append(chip(item.overdue ? "is-late" : "", "ph-calendar-blank", words));
+    }
+    if (item.times > 1) meta.append(chip("", "ph-arrows-clockwise", "Came up again", `In ${item.times} of your notes`));
+    return meta;
+  }
+
+  //: The person's name shows everything between you and them; pressed again, everyone's.
+  function who(person) {
+    const only = view.person === person.key;
+    const button = part("button", "promise-who", person.name);
+    button.type = "button";
+    button.title = only ? "Show everyone" : `Everything between you and ${person.name}`;
+    button.setAttribute("aria-pressed", String(only));
+    button.addEventListener("click", () => showPerson(only ? "" : person.key));
+    return button;
+  }
+
+  function row(item) {
+    const li = part("li", `promise-row${item.state === "settled" ? " is-settled" : ""}`);
+    li.dataset.id = item.id;
+    const closed = item.state === "settled" || item.state === "dropped";
+    const lead = item.state === "dropped"
+      ? smallButton("ph:arrow-counter-clockwise", "Open it again", () => say(item, "open"))
+      : listCheck(closed, `Done: ${item.what}, ${item.person.name}`, (box) => say(item, box.checked ? "done" : "open"));
+    const body = part("div", "promise-body");
+    const head = part("p", "promise-head");
+    head.append(who(item.person), part("span", "promise-what", item.what));
+    body.append(head);
+    const marks = chips(item);
+    if (marks.children.length) body.append(marks);
+    //: The newest sentence is the one that says where it stands; the first is how it began.
+    const said = item.said;
+    if (said.length > 1) body.append(quote(said[0]), quote(said[said.length - 1]));
+    else body.append(quote(said[0]));
+    if (item.settled?.quote && item.settled.by === "note") body.append(quote(item.settled, "Then: "));
+    else if (item.settled && item.settled.by === "you") body.append(part("p", "promise-word", `Marked done by you on ${dayWords(item.settled.at)}`));
+    li.append(lead, body);
+    const items = menuFor(item);
+    if (items.length) li.append(kebabMenu(items, `Actions for ${item.what}, ${item.person.name}`));
+    return li;
+  }
+
+  function side([name, icon, heading, nothing], items, total) {
+    const section = part("section", "promises-side");
+    const head = part("h3", "promises-side-head");
+    head.id = `promises-${name}-head`;
+    head.append(glyph(icon), heading);
+    if (total) head.append(part("span", "promises-count muted", String(total)));
+    section.setAttribute("aria-labelledby", head.id);
+    section.append(head);
+    if (items.length) {
+      const list = part("ul", "promises-list");
+      list.append(...items.map(row));
+      section.append(list);
+    } else {
+      //: With one person picked, the empty side is about them, not about everyone.
+      const them = view.person && view.reply.people.find((one) => one.key === view.person)?.name;
+      section.append(part("p", "muted promises-nothing", them ? `Nothing here with ${them}.` : nothing[view.state]));
+    }
+    return section;
+  }
+
+  function nothingAtAll() {
+    const list = part("ul", "promises-none");
+    const empty = listEmpty(...EMPTY[view.state]);
+    if (view.state === "open") empty.append(smallButton("ph:pencil-simple Write a note", "Go to Capture", () => showNotesSection("capture", { focus: true })));
+    list.append(empty);
+    return list;
+  }
+
+  async function showPerson(key) {
+    view.person = key;
+    await load({ fresh: true });
+    ($("promises-person").closest(".select-shell")?.querySelector(".select-opener") || $("promises-person")).focus();
+  }
+
+  //: The people in the list, each with how many are between you, so one press shows a person's whole side of it.
+  function drawPeople(people) {
+    const select = $("promises-person");
+    select.replaceChildren(new Option("Everyone", ""), ...people.map(({ key, name, count }) => new Option(`${name} (${count})`, key)));
+    select.value = view.person;
+  }
+
+  function draw() {
+    const { totals, counts, people } = view.reply;
+    drawPeople(people);
+    for (const option of $("promises-state").options) {
+      const count = counts[option.value] || 0;
+      const text = count ? `${option.dataset.label} (${count})` : option.dataset.label;
+      if (option.textContent !== text) option.textContent = text;
+    }
+    const root = $("promises-sides");
+    const none = !totals.mine && !totals.theirs;
+    root.classList.toggle("is-empty", none);
+    root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, view.reply[one[0]], totals[one[0]]))));
+    if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
+  }
+
+  //: One press shows the next page of both columns; the first row it brought has the focus.
+  function showMore() {
+    const button = part("button", "ghost small promises-more", "Show more");
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const had = new Set(rows().map((row) => row.dataset.id));
+      await load({ more: true });
+      rows().find((row) => !had.has(row.dataset.id))?.querySelector("input, button")?.focus();
+    });
+    return button;
+  }
+
+  const page = (offset, limit) => apiJson(`/promises?state=${view.state}&person=${encodeURIComponent(view.person)}&limit=${limit}&offset=${offset}`, { silent: true });
+
+  //: `more` puts the next page after what is shown; `fresh` starts at the first page again; neither reads again as
+  //: many as are shown, so a row marked done far down leaves the list where it was.
+  async function load({ more = false, fresh = false } = {}) {
+    const seq = (view.seq += 1);
+    if (fresh) view.shown = 0;
+    const had = more ? view.shown : 0;
+    const wanted = more ? PAGE : Math.min(Math.max(view.shown, PAGE), MOST);
+    let reply;
+    try {
+      reply = await page(had, wanted);
+      //: The last thing between you and one person went: everybody's list, not an empty one.
+      if (view.person && !reply.people.some((one) => one.key === view.person)) {
+        view.person = "";
+        reply = await page(0, PAGE);
+      }
+    } catch {
+      if (seq === view.seq) surfaceFailed($("promises-sides"), "your promises", () => load());
+      return;
+    }
+    if (seq !== view.seq) return;
+    if (more) reply = { ...reply, mine: [...view.reply.mine, ...reply.mine], theirs: [...view.reply.theirs, ...reply.theirs] };
+    view.reply = reply;
+    view.shown = had + wanted;
+    draw();
+  }
+
+  function init() {
+    if (view.ready || !$("promises")) return;
+    view.ready = true;
+    $("promises-state").addEventListener("change", (event) => {
+      view.state = event.target.value;
+      load({ fresh: true });
+    });
+    $("promises-person").addEventListener("change", (event) => {
+      view.person = event.target.value;
+      load({ fresh: true });
+    });
+  }
+
+  //: No global at all: `showNotesSection` loads this module and then fires `promises:show`, each time it is shown.
+  document.addEventListener("promises:show", () => {
+    init();
+    load();
+  });
+})();

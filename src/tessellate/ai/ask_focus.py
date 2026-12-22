@@ -17,11 +17,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, recognise, study
+from tessellate.ai import realise, recognise, recognise_units, study
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: The word a slot question asks with: what is asked for, never the thing asked about. "What room?" after
 #: the mid sem is the mid sem's room, not a search for a note holding "room".
@@ -35,6 +37,9 @@ _WHERE = re.compile(
     rf"|(?:what|which) (?P<slot>room|place|venue|location|building|hall)(?: (?:is|was|will) {_IT}(?: be)?(?: in| at| held in| held at)?)?){_END}", re.I)
 _PER = re.compile(rf"{_LEAD}(?:how much|what)(?:'s| is| was| does| would| will)? {_IT}(?: be| cost| come to| work out (?:to|at|as))?\s+(?P<per>[a-z ]+?){_END}", re.I)
 _VERB = re.compile(rf"{_LEAD}what (?:does|did|do|will|has|have) (?P<who>it|that|this|she|he|they) (?P<verb>[a-z]+?)(?:s|ed)?(?: (?P<obj>me|us)(?: (?:to do|for))?)?{_END}", re.I)
+#: "How much will it cost", "for how long": the framed note's own price or length (L-chat-1906).
+_COST = re.compile(rf"{_LEAD}how much (?:will|does|would|did) {_IT} cost(?: me)?{_END}", re.I)
+_LONG = re.compile(rf"{_LEAD}(?:for )?how long(?: for| is {_IT}| will {_IT} be)?{_END}", re.I)
 _WHICH = re.compile(
     rf"{_LEAD}which(?: one| of them| of the two)?(?: (?:has|is|was|had|costs?|cost|is the|has the))?(?: (?:the|a))?"
     rf"\s+(?P<dir>fewer|fewest|less|least|lower|lowest|cheaper|cheapest|smaller|smallest|more|most|higher|highest|dearer|dearest|bigger|biggest|pricier)(?: (?P<of>[a-z][a-z ]*?))?{_END}", re.I)
@@ -46,7 +51,7 @@ _AT = re.compile(r"\b(?:in|at|inside|outside|near)\s+(?P<place>(?:the |my |our |
 _NOT_A_PLACE = frozenset({"all", "full", "case", "total", "time", "advance", "general", "fact", "mind", "order", "touch", "least", "most", "first", "particular", "which", "that", "this", "it"})
 _COST_BEFORE = re.compile(r"(?:costs?|priced at|is|was|for|at|asking)\s+[£$€]?$", re.I)
 _SUBJECT_END = re.compile(r"\s+(?:has|have|had|is|was|are|costs?|comes?|at|with)\b|[:,(]")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 #: Periods to a year, by the days the recogniser reads for "a week", "a month", "a year".
 _PER_YEAR = ((1, 365, "day"), (7, 52, "week"), (14, 26, "fortnight"), (30, 12, "month"), (91, 4, "quarter"), (365, 1, "year"))
 
@@ -66,6 +71,10 @@ def read(question: str, now: datetime) -> Ask | None:
     said = " ".join((question or "").split())
     if _WHERE.match(said):
         return Ask("where")
+    if _COST.match(said):
+        return Ask("cost")
+    if _LONG.match(said):
+        return Ask("long")
     if (per := _PER.match(said)) and (period := _period(per["per"], now)):
         return Ask("per", period)
     if which := _WHICH.match(said):
@@ -94,7 +103,7 @@ def said(session: Session, question: str, history: list[dict] | None, now: datet
 
 def answer(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:
     """The ask answered from `notes`: the typed span first, then the note it is from."""
-    reader = {"where": _where, "per": _per, "verb": _verb, "which": _which}[ask.kind]
+    reader = {"where": _where, "cost": _cost, "long": _long, "per": _per, "verb": _verb, "which": _which}[ask.kind]
     return reader(ask, notes, subject, now)
 
 
@@ -194,6 +203,28 @@ def _per(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) ->
         exact = same_scale and abs(over * 100 - round(over * 100)) < 1e-6
         return f"That is {'' if exact else 'about '}{_figure(over, sign)} a {ask.focus}: {written}, {_cited(note_id, content)}."
     return None
+
+
+# --- a price and a length ----------------------------------------------------------------------------
+
+
+def _first_sentence(notes: list[tuple[int, str]], subject: str, holds: Callable[[str], str]) -> str | None:
+    for note_id, content, sentence in _ordered(notes, subject):
+        if span := holds(sentence):
+            return f"{span[:1].upper()}{span[1:]}: {realise.shift_person(sentence).rstrip('.')}, {_cited(note_id, content)}."
+    return None
+
+
+def _cost(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:
+    def priced(sentence: str) -> str:
+        found = re.search(r"\bcosts?\s+(?P<sum>[£$€]?\d[\d,.]*)", sentence, re.I)
+        return found["sum"].rstrip(".,") if found else ""
+
+    return _first_sentence(notes, subject, priced)
+
+
+def _long(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:
+    return _first_sentence(notes, subject, recognise_units.stay_length)
 
 
 # --- what a verb says -------------------------------------------------------------------------------

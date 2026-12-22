@@ -12,14 +12,15 @@ from __future__ import annotations
 import functools
 import hashlib
 import re
-from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _words
+from tessellate.core import text_memo
 from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 
 #: A quote longer than this is cut at a word with an ellipsis, which says it
@@ -150,7 +151,7 @@ _ITEM = lazy_compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+|\s*(?=\[[ xX]\]\s))(\[[ xX]
 #: ("...at work lol. need to lock-in"), so a stop after one splits too
 #: (INBOX 1665 f: two sentences run into "at work need to lock-in").
 _SPLIT = lazy_compile(
-    r"(?:([.!?][\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])|([。！？][」』”’)]?)\s*"
+    r"(?:([.!?]" + NOT_ABBREVIATED + r"[\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])|([。！？][」』”’)]?)\s*"
     r"|(\b(?:lol|lmao|lmfao|rofl|haha+|hehe+)[.!?]+)\s+(?=[a-z]))")
 
 
@@ -623,7 +624,7 @@ def _read_title(view: NoteView, content: str, front: int, body_start: int, title
 #: 100 to 150. A read is kept by what it was made from, so an edit parses that note again and no other.
 READ_CACHE_MAX = 600
 _READ_CACHE_CHARS = 20_000
-_reads: OrderedDict[tuple, NoteView] = OrderedDict()
+_reads = text_memo.Rows(READ_CACHE_MAX)
 
 
 def forget_reads() -> None:
@@ -651,13 +652,10 @@ def read_note(note: dict, rank: int) -> NoteView | None:
            str(note.get("created_at") or ""), str(note.get("written") or ""), str(note.get("kind") or ""))
     kept = _reads.get(key)
     if kept is not None:
-        _reads.move_to_end(key)
         return _copy_view(kept, note, rank)
     view = _read_note_fresh(note, rank)
     if view is not None:
-        _reads[key] = _copy_view(view, {"id": note["id"]}, rank)
-        while len(_reads) > READ_CACHE_MAX:
-            _reads.popitem(last=False)
+        _reads.put(key, _copy_view(view, {"id": note["id"]}, rank))
     return view
 
 

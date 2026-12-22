@@ -121,6 +121,30 @@
     return nodes.filter((n) => prior.has(n.id) && n.fx == null).map((n) => n.id);
   }
 
+  //: **A Force map is returned to, not rebuilt from what replaced it** (audit
+  //: b3: Tree and back threw every note a median 423 units, and a note added
+  //: while Tree showed left the columns in Force, saved, for good). Its spots
+  //: are kept under the forces they were settled with while another layout or
+  //: shape is drawn. Returns null on an ordinary render, else `{at}`: where to
+  //: put the notes (null: lay out afresh, never from the other layout's spots).
+  function gcForceReturn(s, prior) {
+    const was = s.drawn;
+    if (was?.kind === "force" && prior.size) {
+      (s.kept ||= new Map()).set(s.lastForces, Object.fromEntries([...prior].filter(([, at]) => Number.isFinite(at.x) && Number.isFinite(at.y))));
+    }
+    if (s.layoutKind !== "force" || !was || (was.kind === "force" && was.shape === gcShape(s))) return null;
+    return { at: s.kept?.get(gcForcesKey(s)) || gcCachedPositions(s) };
+  }
+
+  //: A tick that only says what a layout's glide is already heading for must not cut it short.
+  function gcAtAim(s, positions, count) {
+    for (let i = 0; i < count; i++) {
+      const node = s.nodes[i];
+      if (Math.abs((node._toX ?? node.x) - positions[i * 2]) > 1 || Math.abs((node._toY ?? node.y) - positions[i * 2 + 1]) > 1) return false;
+    }
+    return true;
+  }
+
   //: **The layout worker is asked for before the map's data** (GR1 1101). A
   //: dedicated worker's script is loaded through tasks on this thread, so one
   //: started after the data waited behind the first frames: 2,000 notes at 4x
@@ -246,6 +270,10 @@
     s.layoutRunning = message.running !== false;
     const positions = message.positions;
     const count = Math.min(s.nodes.length, positions.length / 2);
+    if (s.gliding && s.glideMs && gcAtAim(s, positions, count)) {
+      s.worker.postMessage({ type: "recycle", buffer: positions.buffer }, [positions.buffer]);
+      return;
+    }
     //: **Drawn between ticks, not at them** (INBOX 586, "the graph is a
     //: little jittery when nodes move around or adjust position"). The
     //: worker steps on its own timer (16 ms, or as long as a tick took on
@@ -566,6 +594,6 @@
     };
   }
 
-  Object.assign(GC, { GC_ADD_ALPHA, gcAdditionHolds, gcCachedPositions, gcPost, gcReshuffle, gcShape, gcSpawnWorker, gcStartWorker, gcStop, gcWorkerParams, gcWorldFor });
+  Object.assign(GC, { GC_ADD_ALPHA, gcAdditionHolds, gcCachedPositions, gcForceReturn, gcPost, gcReshuffle, gcShape, gcSpawnWorker, gcStartWorker, gcStop, gcWorkerParams, gcWorldFor });
   Object.assign(window, { gcPost, gcReshuffle, gcStop, gcWorkerParams });
 })();

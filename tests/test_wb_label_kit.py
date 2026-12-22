@@ -133,7 +133,8 @@ def test_the_panel_has_every_row_with_help_and_a_script_to_wire_them():
         "wb-fmt-lpad0", "wb-fmt-lpad1", "wb-fmt-lpad2", "wb-fmt-lpad3",
     ):
         assert f'id="{ident}"' in html, ident
-    assert 'data-help-for="wb-fmt-help-shapelabel"' in html and 'id="wb-fmt-help-shapelabel"' in html
+    #: The panel has one '?' (2026-12-22); each group's help is a part of its popover, no longer a popover of its own.
+    assert 'data-fmt-help="shapelabel" id="wb-fmt-help-shapelabel"' in html
     for word in ("Background, Outline", "Position", "Width", "Wrap words", "Spacing"):
         assert f"<b>{word}</b>" in html, word
     entries = frontend_text("lazy-entries.js")

@@ -157,26 +157,31 @@ function focusCaptureBox() {
   else box?.focus();
 }
 
-function resetCaptureForm(contentBox, titleBox) {
-  contentBox.value = "";
-  if (titleBox) titleBox.value = "";
+//: `left` is what was typed while the save was away (`heldOffline.left`, capture-save.js): it stays, as the next note.
+function resetCaptureForm(contentBox, titleBox, left = {}) {
+  contentBox.value = left.content || "";
+  if (titleBox) titleBox.value = left.title || "";
   renderEntryAttachmentChips();
   autoGrow(contentBox); // the box shrinks back with its content
   // It's saved for real now: the words, the title and the tags.
   for (const key of ["captureDraft", "captureDraftTitle", "captureDraftTags"]) prefs.remove(key);
   createNoteSafely.lock?.reset();
   $("entry-count").textContent = "0 words";
-  $("entry-tags").value = "";
+  $("entry-tags").value = left.tags || "";
   $("entry-category").value = "";
   captureDocuments.clear();
   renderCaptureDocuments();
   clearCaptureTagSuggestions();
+  $("capture").dispatchEvent(new Event("reset")); //: new guesses for the next note (capture-guess.js)
   // NOT cleared here: `captureStagedFiles`. `saveEntry` hands the list to
   // `uploadStagedFiles`, which takes ownership of it and empties it itself.
   // Clearing here as well would race that and silently drop the attachments
   // on every save: the composer resets before the uploads finish, by
   // design. `saveEntryAsDraft` clears it explicitly instead, below.
   renderCaptureFiles();
+  if (!left.content) return;
+  contentBox.setSelectionRange(left.content.length, left.content.length);
+  contentBox.dispatchEvent(new Event("input", { bubbles: true })); // counted, and kept as the draft
 }
 
 function clearCaptureTagSuggestions() {
@@ -241,29 +246,53 @@ function scheduleCaptureTagSuggestions() {
 //: pane's scroll to the top: the editing note might then be off screen.
 //: Nearest-scroller pattern per DESIGN.md: `scrollIntoView` walks every
 //: ancestor to the page, including the page itself, which is not what we want.
+//: Followed for a moment: the editor mounts after the form is drawn, so the first frame's height is short, and
+//: the stuck foot then sat on the formatting bar (audit 1222 b3: 19px at 1440x900, the whole bar at 1024x768).
 function scrollEditingEntryIntoView(id) {
   const li = noteRowFor(id);
   if (!li) return;
-  let node = li.parentElement;
-  while (node && node !== document.body) {
-    const style = getComputedStyle(node);
-    if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-      const liTop = li.getBoundingClientRect().top;
-      const nodeTop = node.getBoundingClientRect().top;
-      const liBottom = liTop + li.offsetHeight;
-      const nodeBottom = nodeTop + node.clientHeight;
-      if (liTop < nodeTop) {
-        node.scrollTop += liTop - nodeTop - 8;
-      } else if (liBottom > nodeBottom) {
-        node.scrollTop += liBottom - nodeBottom + 8;
+  const reveal = () => {
+    let node = li.parentElement;
+    while (node && node !== document.body) {
+      const style = getComputedStyle(node);
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        const liTop = li.getBoundingClientRect().top;
+        const nodeTop = node.getBoundingClientRect().top;
+        const liBottom = liTop + li.offsetHeight;
+        const nodeBottom = nodeTop + node.clientHeight;
+        //: A card taller than the list shows its foot: at its own place it covers nothing, where stuck it covers
+        //: the bar (720x450). Not when the caret was sent to a field near the top (the tags).
+        const tall = li.offsetHeight > node.clientHeight && !document.activeElement?.matches("input");
+        if (liTop < nodeTop && !tall) {
+          node.scrollTop += liTop - nodeTop - 8;
+        } else if (tall || liBottom > nodeBottom) {
+          node.scrollTop += liBottom - nodeBottom + 8;
+        }
+        return;
       }
-      return;
+      node = node.parentElement;
     }
-    node = node.parentElement;
-  }
-  // Fallback: page-level scroll, only if no scrolling ancestor found.
-  const rect = li.getBoundingClientRect();
-  if (rect.top < 0) window.scrollBy(0, rect.top - 8);
+    // Fallback: page-level scroll, only if no scrolling ancestor found.
+    const rect = li.getBoundingClientRect();
+    if (rect.top < 0) window.scrollBy(0, rect.top - 8);
+  };
+  const grown = { write: reveal };
+  observeSize(li, grown);
+  setTimeout(() => observeSize.stop(li, grown), 3000);
+}
+
+// Which page (1-based) a note lands on in the Notes list's *current*
+// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
+// pagination) always answers page 1, since there is only one. Returns null
+// for a note the current filters would hide entirely (a category filter
+// excluding it, say): a page number for a note that isn't in the list
+// would be a lie, not an answer.
+function resolveNotePage(id) {
+  if (notesPageSize === "all") return 1;
+  const order = orderedNotesForCurrentView();
+  const index = order.findIndex(([entry]) => entry.id === id);
+  if (index === -1) return null;
+  return Math.floor(index / Number(notesPageSize)) + 1;
 }
 
 async function flashEntry(id, { terms = [] } = {}) {
@@ -338,7 +367,8 @@ async function flashEntry(id, { terms = [] } = {}) {
     card.classList.add("is-opened");
     //: Focus lands on the note as a click leaves it (it was left on <body>), so
     //: the arrows, Enter and the Connections column read from it at once.
-    card.focus({ preventScroll: true });
+    //: Not with its editor open (a new meeting): the words are being typed there.
+    if (!card.classList.contains("is-editing")) card.focus({ preventScroll: true });
     // Announce it too: a colour change alone tells a screen-reader user
     // nothing about where they've just been sent.
     // Just the note's own text: card.textContent would drag in the category
@@ -399,6 +429,33 @@ async function flashReminder(id) {
   flashReminder.timer = setTimeout(() => item.classList.remove("flash"), 2700);
 }
 
+//: **One reminder, goal, saved link or contact, opened as itself** (owner,
+//: 2026-12-22): what its link, its record card and Find anything all do, by way
+//: of `routeHashFor.openOne` (router.js, whose gzip cap is why it is out here).
+//: Each goes to the item's own list first, so the address moves on and the same
+//: link works a second time.
+flashReminder.one = async (kind, key) => {
+  const id = Number(key);
+  if (kind === "reminder") return flashReminder(id);
+  if (kind === "contact") {
+    await openHistoryEntry({ tab: "library", section: "library-view-contacts" });
+    return openContact(id);
+  }
+  const goal = kind === "goal";
+  await openHistoryEntry(goal ? { tab: "notes", section: "goals" } : { tab: "library", section: "library-view-links" });
+  const selector = goal ? `#goals-list [data-goal="${id}"]` : `#bookmark-list [data-bookmark-id="${id}"]`;
+  let card = null;
+  for (let tries = 0; tries < 30 && !card; tries++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    card = document.querySelector(selector);
+  }
+  if (!card) return toast(goal ? "That goal is not in this list. It may be under Done." : "That link is not in this list. Clear its search to find it.", "info");
+  card.scrollIntoView({ block: "center" });
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash", "flash-target");
+};
+
 // Categories have no single note to scroll to, "View" means "show me what's
 // in it", the same job the sidebar's own category filter already does.
 function flashCategory(name) {
@@ -437,7 +494,8 @@ function clearAskAnswerFoot() {
   //: (the owner, INBOX 593: "the warning message appeared before the ai had
   //: even finished thinking").
   $("ai-answer")?.parentElement?.querySelector(":scope > .answer-support")?.remove();
-  $("ask-answer-related")?.replaceChildren();
+  for (const id of ["ask-pre", "ask-notes", "ask-chart", "ask-answer-related"]) $(id)?.replaceChildren();
+  $("ask-chart")?.classList.add("hidden");
   $("ask-answer-sources")?.replaceChildren();
   $("ask-why")?.replaceChildren();
   $("ask-why")?.classList.add("hidden");
@@ -453,6 +511,8 @@ function stopAnswer() {
 }
 
 function newChat() {
+  stopAnswer();
+  try { sessionStorage.removeItem("ask-open-question"); } catch {} // a reload keeps it new (`askReloadAnswer`)
   conversation = [];
   askTrail = [];
   askTrailPending = null;
@@ -461,6 +521,7 @@ function newChat() {
   clearAskAnswerFoot();
   $("chat-results").classList.add("hidden");
   $("ask-idle")?.classList.remove("hidden");
+  if (document.activeElement === $("new-chat-btn")) $("question").focus(); // it hides under the keyboard
   $("new-chat-btn").classList.add("hidden");
   $("ask-status").textContent = "";
   $("question").value = "";

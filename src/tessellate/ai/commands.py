@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, template_acts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, place_acts, recognise
 from tessellate.ai import composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
@@ -44,7 +44,7 @@ from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (_put_back, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
-from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag)
+from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
                                           _plan_navigate)
 
@@ -755,11 +755,14 @@ def _plan_task(session: Session, parsed: dict) -> dict:
     return goal_acts.or_step(session, parsed, plan(session, parsed, _card, title), _parity_helpers())  # words no task carries may be a goal's step (L-chat-732)
 
 
-#: How a stored repeat is said after the first time (R9-12).
-_REPEAT_WORDS = {"daily": "every day", "weekly": "every week", "monthly": "every month"}
-
-
 def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
+    """The card for a reminder; for two in one sentence, one card with a step for each, so neither is lost."""
+    if "also" not in parsed:
+        return _plan_one_reminder(session, parsed, note_ids)
+    return both_planned([_plan_one_reminder(session, one, note_ids) for one in (parsed, parsed["also"])], _card)
+
+
+def _plan_one_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """The card for a reminder, or a task with a day."""
     #: "Remind you on Friday at 9: call the dentist" (INBOX 734): the
     #: person's own words after the colon, the time said against today,
@@ -770,25 +773,21 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if parsed.get("anchor"):
         parsed = anchor_acts.settle(session, parsed, user_now(deps.get_config()).replace(tzinfo=None))
     due = parsed["due_at"]
-    if due is None:
+    if due is None or parsed.get("ask"):
         return {"line": parsed.get("ask", _ASK_WHAT_AND_WHEN)}
     when_said = reminder_when(due, user_now(deps.get_config()).replace(tzinfo=None), bool(parsed.get("clock_unsaid")))
     if parsed.get("no_subject"):
         #: Only a time was said: the words are asked, not stored as "5pm".
         return {"line": f"What should I remind you about {when_said}?"}
-    when_said += (
-        "" if parsed.get("time_given") else " (no time was said)"
-    )
+    when_said += "" if parsed.get("time_given") else " (no time was said)"
     said = parsed.get("said") or parsed["text"]
-    again = _REPEAT_WORDS.get(parsed.get("recurring") or "")
-    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}{reminder_detail.says_in_brackets(parsed)}"
-    arguments = {"text": parsed["text"], "due_at": due.isoformat(), **({"recurring": parsed["recurring"]} if again else {}), **reminder_detail.said(parsed)}
+    label, arguments = set_step(parsed, when_said, said)
     note = _reminder_note(session, said, note_ids)
     if note is not None:
         arguments["note_id"] = note.id
     steps = [{"name": "set_reminder", "arguments": arguments}]
     #: A goal's step said with a day is that step's reminder (L-chat-292), so ticking it ticks the step.
-    label, steps = (label, steps) if again else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
+    label, steps = (label, steps) if arguments.get("recurring") else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
     card = _card(label, steps, items=[_item(note)] if note is not None else None)
     if _open_reminder_at(session, parsed["text"], due):
         #: The same words at the same time exist: said, with nothing to confirm (audit 1028 E29).
@@ -833,7 +832,7 @@ def _open_reminder_at(session: Session, text: str, due) -> bool:  # noqa: ANN001
     wanted = " ".join(text.split()).casefold()
     rows = session.execute(select(Reminder.text, Reminder.due_at).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).limit(500)).all()
     minute = due.replace(second=0, microsecond=0, tzinfo=None)
-    return any(" ".join((t or "").split()).casefold() == wanted and d is not None and d.replace(second=0, microsecond=0, tzinfo=None) == minute for t, d in rows)
+    return any(" ".join((t or "").split()).casefold() == wanted and d is not None and task_times.own_wall(d).replace(second=0, microsecond=0) == minute for t, d in rows)
 
 
 def _duplicate_of(session: Session, parsed: dict) -> str:
@@ -1051,14 +1050,14 @@ def _confirm(label: str) -> str:
 
 
 #: Names the act it starts ("set a reminder"): an Ask turn runs it in place now (L-chat-392), so this line is all that says which act it is (INBOX 1668).
-_ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
+_ASK_WHAT_AND_WHEN = act_registry.ASK_WHAT_AND_WHEN
 
 
 def ask_when_for(parsed: dict) -> str:
     """The one question a reminder with no time asks: when, or which day
     for a day that does not exist (audit 1028 E26)."""
-    if parsed.get("impossible"):
-        return f"There is no {parsed['impossible']}. Which day should I remind you on?"
+    if parsed.get("ask"):
+        return parsed["ask"]
     if parsed.get("unreadable"):
         return f"{parsed['unreadable']}. When should I remind you?"
     if not (parsed.get("said") or parsed.get("text")):

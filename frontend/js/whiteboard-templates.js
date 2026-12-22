@@ -410,7 +410,7 @@
     if (!choice.entry) return wbThumbSvg(wbBlankThumbSpec(kind));
     const entry = choice.entry;
     const branch = entry.kind === "branch" || entry.payload?.branch;
-    return branch ? wbThumbSvg(wbMapThumbSpec(entry)) : wbLibThumb(entry);
+    return branch ? wbThumbSvg(wbMapThumbSpec(entry)) : window.wbLibThumb(entry); // an entry means the library is in
   }
 
   //: **A new board needs no name** (INBOX 739, the owner: "auto naming of the

@@ -308,3 +308,42 @@ def test_a_change_from_elsewhere_drops_only_the_steps_on_the_same_items():
     drop = js[js.index("function wbDropStaleSteps(") : js.index("async function wbTakeChangeFromElsewhere")]
     assert "if (stack[i] === keep) continue;" in drop  # the external step itself stays
     assert "![...keys].some((key) => touched.has(key))" in drop  # only a step on a touched item goes
+
+
+def _texts(state):
+    return sorted(json.loads(o["data"])["content"] if isinstance(o["data"], str) else o["data"]["content"] for o in state["objects"])
+
+
+def test_a_bulk_delete_is_replayed_item_by_item(client):
+    """Audit a2 (22 December): one row for the whole selection left two of three "deleted" stickies in every
+    later moment, and Restore brought them back."""
+    bid = _board(client)["id"]
+    made = [_text(client, bid, word) for word in ("Alpha", "Beta", "Gamma")]
+    link = _sketch(client, bid, {"type": "link-straight", "sourceId": made[0]["id"], "targetId": made[1]["id"], "sourceKind": "object", "targetKind": "object"})
+    out = client.post("/whiteboard/items/delete-many", json={"board_id": bid, "objects": [o["id"] for o in made]})
+    assert out.status_code == 200, out.text
+    _text(client, bid, "Delta")
+    after = _at(client, bid, _last_event(client))
+    assert _texts(after) == ["Delta"]
+    assert link["id"] not in [s["id"] for s in after["sketches"]]
+
+
+def test_a_bulk_restore_is_replayed_item_by_item(client):
+    bid = _board(client)["id"]
+    body = [{"kind": "text", "data": {"content": w}, "board_id": bid, "x": 0, "y": 0, "width": 120, "height": 40} for w in ("Alpha", "Beta")]
+    out = client.post("/whiteboard/items/restore-many", json={"objects": body})
+    assert out.status_code == 200, out.text
+    assert _texts(_at(client, bid, _last_event(client))) == ["Alpha", "Beta"]
+
+
+def test_a_deleted_branch_is_gone_from_later_moments(client):
+    """The single delete of a map topic records one event for the whole branch."""
+    bid = _board(client, kind="map")["id"]
+    made = client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": None, "text": "Root"})
+    assert made.status_code == 201, made.text
+    root = made.json()["id"]
+    child = client.post(f"/whiteboard/boards/{bid}/nodes", json={"kind": "topic", "parent_id": root, "text": "Child"})
+    assert child.status_code == 201, child.text
+    out = client.delete(f"/whiteboard/objects/{root}")
+    assert out.status_code < 300, out.text
+    assert _at(client, bid, _last_event(client))["objects"] == []

@@ -21,7 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import notebook_stats as ns
-from tessellate.ai import note_order, recognise
+from tessellate.ai import note_order, notebook_tasks, recognise
 from tessellate.ai.notebook_stats import StatAnswer
 from tessellate.core.database import Entry, utcnow
 
@@ -83,10 +83,8 @@ def _midnight(day: date, zone) -> datetime:
 
 
 def _month_start(now: datetime, back: int = 0) -> datetime:
-    year, month = now.year, now.month - back
-    while month < 1:
-        year, month = year - 1, month + 12
-    return _midnight(date(year, month, 1), now.tzinfo)
+    year, month = divmod(now.year * 12 + now.month - 1 - back, 12)
+    return _midnight(date(year, month + 1, 1), now.tzinfo)
 
 
 def _next_month(start: datetime) -> datetime:
@@ -120,8 +118,18 @@ def _month_count(text: str, session: Session, now: datetime) -> StatAnswer | Non
     return StatAnswer("month-count", f"You made {ns._plural(n, 'note')} {words}.", [{"label": words, "count": n}])
 
 
+def _count(n: int, noun: str) -> str:
+    """`_plural` with the thousands separator the page's own tables use."""
+    return f"{n:,} {noun}" + ("" if n == 1 else "s")
+
+
 def _feature(name: str) -> str:
     kind, _, rest = name.partition(":")
+    #: Home's own two keys ("home:tab:graph", "home:widget:focus-today").
+    if kind == "home":
+        part, _, which = rest.partition(":")
+        said = which.replace("-", " ")
+        return f"the {said.capitalize()} tab on Home" if part == "tab" else f"the {said} widget on Home"
     if kind == "tab":
         return f"the {rest.capitalize()} tab"
     return rest.replace("-", " ") or name
@@ -132,9 +140,9 @@ def _usage(usage_summary: dict) -> StatAnswer:
     if not features:
         return StatAnswer("usage", "Nothing is counted yet. Uses are counted on this computer as you move around the app.")
     first, *rest = features
-    text = f"You use {_feature(first['name'])} most, {ns._plural(int(first['count']), 'use')}."
+    text = f"You use {_feature(first['name'])} most, {_count(int(first['count']), 'use')}."
     if rest:
-        text += " Then " + ", ".join(f"{_feature(f['name'])} ({int(f['count'])})" for f in rest) + "."
+        text += " Then " + ", ".join(f"{_feature(f['name'])} ({int(f['count']):,})" for f in rest) + "."
     return StatAnswer("usage", text + " Counted on this computer only.", [{"label": _feature(f["name"]), "count": int(f["count"])} for f in features])
 
 
@@ -193,9 +201,9 @@ def _summary(text: str, session: Session, now: datetime, first_day: int) -> Stat
         previous = _month_start(now, 1)
     here = _span(session, start, now + timedelta(seconds=1))
     pieces = [
-        ns._plural(here["notes"], "note"),
-        ns._plural(here["words"], "word"),
-        f"{ns._plural(here['reminders_done'], 'reminder')} done",
+        _count(here["notes"], "note"),
+        _count(here["words"], "word"),
+        f"{_count(here['reminders_done'], 'reminder')} done",
     ]
     text_out = f"{label}: {', '.join(pieces)}."
     if here["tags"]:
@@ -227,6 +235,9 @@ _AVERAGE = re.compile(r"\b(?:average|avg|mean|typical)\b.*\b(?:words?|length|lon
 _BUSIEST = re.compile(r"\bbusiest\b|\bmost active\b|\bwhich day\b")
 _DID_I = re.compile(r"^(?:did|have) i (?:write|wrote|written|make|made|add|added|take|took)\b")
 _UNUSED = re.compile(r"\b(?:haven.?t|have not|never|not) (?:i )?(?:used|tried|opened)\b|\bunused\b|\bwhat (?:do|did) i(?: not| never)? (?:use|used)\b.*\bnever\b")
+#: "did I miss any reminders" asks for the overdue ones and carries no "how many",
+#: so the counting matchers never saw it and the open total answered (audit c3).
+_MISSED = re.compile(r"\bmiss(?:ed)?\b.*\breminders?\b|\breminders?\b.*\bmiss(?:ed)?\b|\b(?:any|have)\b.*\boverdue reminders?\b")
 _NOUN = re.compile(r"\b(?:tags?|categor(?:y|ies)|folders?|spaces?)\b")
 
 
@@ -261,6 +272,11 @@ def _did_i(session: Session, now: datetime, text: str) -> StatAnswer | None:
     return None
 
 
+def _missed(session: Session, now: datetime, _usage: dict) -> StatAnswer:
+    #: The counting reader's own overdue sentence, so both boxes say one thing.
+    return StatAnswer(*notebook_tasks.answer("overdue reminders", session, now, ns._visible, None))
+
+
 def _unused(_session: Session, _now: datetime, usage_summary: dict) -> StatAnswer:
     names = [_feature(n) for n in (usage_summary.get("unused") or [])]
     days = usage_summary.get("unused_days") or 90
@@ -272,6 +288,7 @@ def _unused(_session: Session, _now: datetime, usage_summary: dict) -> StatAnswe
 #: First match wins: what the Statistics page shows and the box used to answer
 #: with its capability line (G9).
 _FIGURES = (
+    (_MISSED, _missed),
     (_ORPHANS, lambda session, _now, _usage: ns._orphans(session)),
     (_LINKS, _links),
     (_STREAK, _streak_run),

@@ -104,7 +104,8 @@ def test_the_editors_have_names():
     assert 'id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"' in html
     for field in ("persona-prompt", "template-name", "template-description", "template-body"):
         tag = html[html.index(f'id="{field}"'):]
-        assert "aria-label=" in tag[: tag.index(">")], field
+        #: A visible label names a field as well as an aria-label does (the design pass, 2026-12-22).
+        assert "aria-label=" in tag[: tag.index(">")] or f'for="{field}"' in html, field
     assert 'textarea.setAttribute("aria-label", "Note text")' in _read("note-edit-panels.js")
 
 
@@ -248,7 +249,7 @@ def test_buttons_js_builds_hidden_are_named_when_they_show():
     for marker in (
         'box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");',
         'noteMark.setAttribute("aria-label", "Open the note behind this topic");',
-        'link.setAttribute("aria-label", `Open the page this topic links to`);',
+        'link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");',
         'chevron.setAttribute("aria-label", chevron.title);',
         'badge.setAttribute("aria-label", label);',
     ):
@@ -394,7 +395,8 @@ def test_a_toggle_says_it_is_on_to_a_screen_reader_as_well_as_to_the_eye():
     html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
     for fragment in ('id="select-btn" class="ghost small" aria-pressed="false"', 'data-filter="open"'):
         assert fragment in html, fragment
-    assert re.search(r'data-view="list" class="active icon-only"[^>]*aria-pressed="true"', html)
+    #: Reminders' List and Calendar pair is gone: Calendar leaves for the Timeline, so it is a button, never a pressed state.
+    assert re.search(r'id="reminder-view-calendar" class="ghost small"(?![^>]*aria-pressed)', html)
     assert re.search(r'aria-pressed="true" data-filter="open"', html)
 
 

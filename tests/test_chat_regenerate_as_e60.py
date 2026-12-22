@@ -44,4 +44,4 @@ def test_the_persona_is_this_turns_and_the_picker_is_not_touched():
 def test_regenerate_from_here_sends_an_attempt_that_counts_up_per_question():
     edit = _read("chat-edit.js")
     assert "const attempt = (Number(asked.bubble.dataset.attempt) || 0) + 1;" in edit
-    assert "replaceLast: true, attempt" in edit
+    assert "replaceLast: !unsaved, again: true, attempt" in edit

@@ -400,7 +400,9 @@ def test_an_installed_rows_reinstall_is_in_its_kebab_menu():
     source = unwrapped(PACKAGES_JS.read_text(encoding="utf-8"))
     menu = _function(source, "packagesRowMenu")
     assert "kebabMenu(" in menu
-    assert "ph:arrow-clockwise Reinstall" in menu and "ph:trash Remove" in menu
+    items = _function(source, "packagesInstalledItems")
+    assert "packagesInstalledItems(extra, body)" in menu
+    assert "ph:arrow-clockwise Reinstall" in items and "ph:trash Remove" in items
     row = _function(source, "packagesRow")
     assert "packagesRowMenu(extra, body)" in row
     assert 'smallButton("ph:arrow-clockwise' not in row

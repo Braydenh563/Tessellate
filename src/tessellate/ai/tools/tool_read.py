@@ -8,7 +8,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _since_said, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _visible
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
@@ -58,11 +58,9 @@ def _search_notes(session: Session, args: dict) -> dict:
     for entry in entries:
         summary = _note_summary(session, entry)
         if entry.id in found.connected_ids:
-            # **Why this note is here.** It did not match the search, it is
-            # connected to something that did. Without saying so the model
-            # reports it as a result, which is a quiet fabrication: the user
-            # asked about X and is told a note about Y "came up", when what
-            # actually happened is that they once linked the two.
+            # **Why this note is here.** It did not match the search, it is connected to something that did.
+            # Without saying so the model reports it as a result, a quiet fabrication: the user asked about X
+            # and is told a note about Y "came up", when what happened is that they once linked the two.
             summary["why"] = "not a match: connected to one of the matches above"
         notes.append(summary)
     fell_back = found.mode == "recent" and bool(entries) and note_recency.recency(str(args["query"]), bare=True) is None  # none matched (L-chat-362)
@@ -74,7 +72,9 @@ def _search_notes(session: Session, args: dict) -> dict:
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
     if fell_back:
-        result["not_matches"] = "Nothing matched. These are the newest notes, not matches: do not report them as found."
+        result.update(_none_matched(notes))
+    elif missed := note_rank.not_matches(entries, notes, str(args["query"])):
+        result["not_matches"] = missed
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
         # so the model does not answer "you have no notes about that" when the
@@ -88,14 +88,14 @@ def _search_notes(session: Session, args: dict) -> dict:
 
 
 def _get_note_tool(session: Session, args: dict) -> dict:
-    """One note, in full. The only tool that returns whole text, which is
-    exactly why it takes an id and reads one note at a time."""
+    """One note's whole text, a part at a time when it is long, which is why it takes one id."""
     entry = _require_note(session, args)
-    result = _note_summary(session, entry, chars=FULL_NOTE_CHARS)
+    part, how_much = _page(_readable(entry), args.get("start"), FULL_NOTE_CHARS, "get_note", "note_id", entry.id)
+    result = {**_note_summary(session, entry), **part}
     result["links"] = [
         other.id for _link, other in manager_links.links_for_entry(session, entry) if mcp_scope.in_scope(other.id)
     ]
-    result["label"] = f"ph:file-text Read {_named(entry)} in full"
+    result["label"] = f"ph:file-text Read {_named(entry)}, {how_much}" if part["truncated"] else f"ph:file-text Read {_named(entry)} in full"
     return result
 
 

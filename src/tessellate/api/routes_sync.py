@@ -19,7 +19,7 @@ from tessellate.core import deps, lantrust, sync_state
 from tessellate.core import lantrust_names
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import sync_extras, sync_keys, sync_link, sync_pull, sync_segments
+from tessellate.entry import sync_extras, sync_keys, sync_left, sync_link, sync_pull, sync_segments
 
 router = APIRouter(tags=["sync"])
 #: Registered open in `app.ROUTER_ROWS`: its own gate takes a session or a sync pass.
@@ -88,10 +88,15 @@ def sync_file(
     return Response(content=found[0], media_type="application/octet-stream")
 
 
+def _with_left(session: Session, state: dict) -> dict:
+    return {**state, "left": sync_left.line(session, state) if state["synced_at"] else ""}
+
+
 @router.get("/sync/status")
-def sync_status() -> dict:
-    """Settings, Import & export, Sync: the paired computer, the last sync, its counts and failure sentence."""
-    return sync_pull.status(deps.get_config().data_dir)
+def sync_status(session: Session = Depends(get_session)) -> dict:
+    """Settings, Import & export, Sync: the paired computer, the last sync, its counts, what it left here and its
+    failure sentence."""
+    return _with_left(session, sync_pull.status(deps.get_config().data_dir))
 
 
 class PassBody(BaseModel):
@@ -167,7 +172,7 @@ def sync_now(session: Session = Depends(get_session)) -> dict:
     if not sync_pull.RUNNING.acquire(blocking=False):
         return {**sync_pull.status(data_dir), "error": sync_pull.BUSY}
     try:
-        return sync_pull.pull(session, data_dir)
+        return _with_left(session, sync_pull.pull(session, data_dir))
     finally:
         sync_pull.RUNNING.release()
 

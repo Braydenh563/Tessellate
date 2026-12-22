@@ -33,20 +33,20 @@ def _rule(file: str, selector: str) -> str:
 
 
 def test_a_paired_format_field_gives_back_its_side_padding():
-    body = _rule("library-lazy.css", '.wb-format .wb-fmt-cell input[type="number"]')
-    assert "padding-inline: var(--space-1)" in body
-    assert "text-align: center" in body
+    #: The captions moved from under the field to inside its start (2026-12-22): the start keeps the letter's room, the end gives its padding back.
+    body = _rule("library-lazy.css", '.wb-format .wb-fmt-num input[type="number"]')
+    assert "padding-inline: calc(var(--space-2) + 1.1rem) var(--space-1)" in body
     text = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     # After the panel's own field rules, so the cascade (equal specificity
     # would not do: this one is longer) and the source order agree.
-    assert text.index('.wb-format .wb-fmt-cell input[type="number"] {') > text.index(
+    assert text.index('.wb-format .wb-fmt-num input[type="number"] {') > text.index(
         '.wb-format input[type="number"]:is(:hover, :focus-visible) {'
     )
 
 
 def test_the_format_range_has_no_margin():
     #: The command row's overflow at 768 is fixed the other way, by test_wrapzoom_docs_1111 (the buttons drop under the name, the row stays nowrap), which landed on the hub first.
-    assert "margin: 0" in _rule("library-lazy.css", '.wb-fmt-row input[type="range"]')
+    assert "margin: 0" in _rule("library-lazy.css", '.wb-fmt-slider > input[type="range"]')
 
 
 def test_the_tools_width_is_published_only_while_docked_at_the_side():

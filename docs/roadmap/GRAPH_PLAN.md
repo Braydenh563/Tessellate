@@ -475,7 +475,7 @@ map's notes, each caller keeping the pairs inside its own set.
 no longer builds an index at all, and reads its notes and links as column
 rows instead of 15,000 ORM objects (the space is in the fingerprint now too).
 
-**Measured at 5,000 notes** (`scratchpad/kg1005_graph_bench.sh`, in process,
+**Measured at 5,000 notes** (in process,
 10,000 links, two tags a note, the box shared with seven other agents, so the
 numbers are relative; before and after alternated twice on one notebook):
 warm `/graph` p50 3,273 to 4,127 ms before, 720 to 1,017 ms after; cold 6.9 to

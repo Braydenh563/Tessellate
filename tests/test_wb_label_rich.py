@@ -51,15 +51,6 @@ def test_a_link_keeps_only_web_mail_and_phone_addresses():
         assert _node(f"{clean}('{bad}')") == "", bad
 
 
-def test_list_depth_follows_the_indent_whatever_the_width():
-    depths = "wbFmtState.richLabel.listDepths"
-    assert _node(f"{depths}('- a\\n  - b\\n    - c\\n- d')") == [0, 1, 2, 0]
-    assert _node(f"{depths}('- a\\n    - b\\n        - c\\n    - d')") == [0, 1, 2, 1]
-    assert _node(f"{depths}('1. a\\n\\t2. b')") == [0, 1]
-    assert _node(f"{depths}('- a\\n```\\n  - not an item\\n```\\n  - b')") == [0, 1], "a fenced line is not an item"
-    assert _node(f"{depths}('no list')") == []
-
-
 def test_it_is_wired_into_the_board_bundle_and_the_panel():
     assert "/js/whiteboard-label-rich.js" in frontend_text("lazy-entries.js")
     layout = frontend_text("whiteboard.js")
@@ -95,7 +86,6 @@ const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
       if (raw) box.innerHTML = md.slice(5);
       else renderMarkdown(box, md);
       rich.inert(box);
-      if (!raw) rich.indentItems(box, md);
       for (const a of box.querySelectorAll('a')) a.click();
       results[name] = {
         html: box.innerHTML,
@@ -103,7 +93,7 @@ const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
         handlers: [...box.querySelectorAll('*')].filter((el) => [...el.attributes].some((x) => /^on/i.test(x.name))).length,
         links: [...box.querySelectorAll('a')].map((a) => ({ href: a.getAttribute('href'), rel: a.rel, target: a.target })),
         lists: box.querySelectorAll('ul, ol').length,
-        indented: box.querySelectorAll('li[data-depth]').length,
+        indented: box.querySelectorAll('li li').length,
         strong: box.querySelectorAll('strong, b').length,
         em: box.querySelectorAll('em, i').length,
         text: box.textContent,
@@ -220,8 +210,20 @@ def test_a_rich_label_exports_as_drawn_words_not_markdown(tmp_path):
     assert len(set(got["ys"])) == len(got["ys"]) and got["ys"] == sorted(got["ys"]), "one row per line, top to bottom"
     assert "<script" not in got["xml"], "the script words are text, never an element"
     assert max(got["xs"]) > min(got["xs"]), "the nested item is indented"
+    assert got["xs"].count(max(got["xs"])) == 1, "and only the nested item"
 
 
-def test_a_list_in_a_quote_does_not_shift_the_depths_around_it(tmp_path):
-    got = _browser(tmp_path, {"q": "> - quoted\n\n- a\n  - b\n    - c"})["q"]
-    assert got["indented"] == 2, got["html"]
+def test_list_depth_follows_the_indent_whatever_the_width(tmp_path):
+    got = _browser(
+        tmp_path,
+        {
+            "two": "- a\n  - b\n    - c\n- d",
+            "four": "- a\n    - b\n        - c\n    - d",
+            "tab": "1. a\n\t2. b",
+            "quote": "> - quoted\n\n- a\n  - b\n    - c",
+        },
+    )
+    assert got["two"]["indented"] == 2, got["two"]["html"]
+    assert got["four"]["indented"] == 3, got["four"]["html"]
+    assert got["tab"]["indented"] == 1, got["tab"]["html"]
+    assert got["quote"]["indented"] == 2, got["quote"]["html"]

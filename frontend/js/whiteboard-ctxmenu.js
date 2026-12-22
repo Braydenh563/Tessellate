@@ -24,6 +24,45 @@
     return rows;
   }
 
+  //: Copy, Cut and Duplicate, from the command table so the key shown is the key that works.
+  function wbCtxEditRows(item) {
+    for (const [id, icon] of [["copy", "ph:copy-simple"], ["cut", "ph:scissors"], ["duplicate", "ph:copy"]]) {
+      const row = wbCommandMenuRow(id);
+      if (row) item(`${icon} ${row[0]}`, "", row[2], row[1]);
+    }
+  }
+
+  //: One row: an icon, the words, and the key at the end where it has one
+  //: (`keys`), the shape every other menu on this bar has.
+  function wbCtxRow(menu, label, title, press, keys) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "menu-item";
+    button.setAttribute("role", "menuitem");
+    setLabel(button, label);
+    if (keys) {
+      const kbd = document.createElement("kbd");
+      kbd.textContent = keys;
+      button.append(kbd);
+    }
+    if (title) button.title = title;
+    button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      press();
+    });
+    menu.appendChild(button);
+    return button;
+  }
+
+  //: A hairline between two groups of rows, never first and never doubled.
+  function wbCtxRule(menu) {
+    if (!menu.lastElementChild || menu.lastElementChild.className === "menu-sep") return;
+    const sep = document.createElement("div");
+    sep.className = "menu-sep";
+    sep.setAttribute("role", "separator");
+    menu.appendChild(sep);
+  }
+
   function wbBuildContextMenu(kind) {
     if (!wbCtxMenuEl) {
       const menu = document.createElement("div");
@@ -35,21 +74,12 @@
     const menu = wbCtxMenuEl;
     menu.replaceChildren();
     const mapNodeForMenu = wbIsMap() && wbMultiSelection.size <= 1 ? wbSelectedMapNode() : null;
-    const item = (label, title, fn) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "menu-item";
-      button.setAttribute("role", "menuitem");
-      button.textContent = label;
-      if (title) button.title = title;
-      button.addEventListener("click", (e) => {
-        e.stopPropagation();
-        wbCloseContextMenu();
-        if (mapNodeForMenu) wbCloseMapRadial();
-        fn();
-      });
-      menu.appendChild(button);
-    };
+    const item = (label, title, fn, keys = "") => wbCtxRow(menu, label, title, () => {
+      wbCloseContextMenu();
+      if (mapNodeForMenu) wbCloseMapRadial();
+      fn();
+    }, keys);
+    const rule = () => wbCtxRule(menu);
     //: **A long menu is grouped** (DESIGN.md, the recipe index: "past five rows
     //: it is grouped"). A group of two or more rows is one flyout row, on a
     //: board as on a map (1031 BD10: seventeen flat rows, 629 px): it opens
@@ -97,21 +127,15 @@
         ));
         return;
       }
-      //: Hairlines separate groups of rows; among flyout rows a lone row is just
-      //: one more row, and a hairline above it split the list for nothing.
-      if (menu.children.length && !mapNodeForMenu) {
-        const sep = document.createElement("div");
-        sep.className = "menu-sep";
-        sep.setAttribute("role", "separator");
-        menu.appendChild(sep);
-      }
-      for (const row of rows) item(...row);
+      //: A group of one is its row, wearing the group's picture so its words
+      //: start where every other row's do.
+      const picture = (WB_MAP_GROUP_LABELS[label] || "").split(" ")[0];
+      for (const [subLabel, title, fn] of rows) item(picture ? `${picture} ${subLabel}` : subLabel, title, fn);
     };
-    if (kind === "node" && wbSelectedItem?.kind === "node") item("Open the note", "Opens it in Notes; the toast brings you back", () => wbMapOpenReference.card(wbSelectedItem.id));
-    if (kind !== "node") {
-      item("Copy", "Ctrl/Cmd+C", () => wbCopySelection());
-      item("Cut", "Ctrl/Cmd+X", () => wbCutSelection());
-    }
+    const way = wbFmtState.pdf?.opener();
+    if (way) item(`ph:arrow-square-out ${way.label}`, way.about, way.run);
+    if (kind !== "node") wbCtxEditRows(item);
+    rule();
     //: **The whole of what a topic can do, in words** (MINDMAP_PLAN §12.5, INBOX
     //: 200: "how the item radials are used is confusing and doesnt feel clean").
     //:
@@ -205,8 +229,8 @@
         sub(comments ? `Comments (${comments})…` : "Comment…", "A thread on this topic, behind the mark on its corner", () =>
           wbOpenComments("object", mapNode.id)
         );
-        sub(mapNode.data?.link ? "Change where this topic points…" : "Link this topic to a page…",
-          "An http, https or mailto address", () => wbMapEditLink(mapNode));
+        sub(mapNode.data?.link ? "Change where this topic points…" : "Link this topic…",
+          "To a note, a document, a file, a picture or a page", () => wbMapEditLink(mapNode));
         if (!WB_MAP_REFERENCE_KINDS.has(mapNode.kind)) {
           sub(mapNode.data?.image ? "Change this topic's picture…" : "Put a picture in this topic…",
             "An image from this computer", () => wbMapEditPicture(mapNode));
@@ -361,7 +385,7 @@
       const shape = (wbState.sketches || []).find((s) => s.id === wbSelectedItem.id);
       const parsed = shape ? wbSketchParsedData(shape) : null;
       if (wbShapeLabelKind(parsed)) {
-        item(parsed.label ? "Edit the text" : "Add text", "Double-click the shape, or press Enter", () =>
+        item(parsed.label ? "ph:text-t Edit the text" : "ph:text-t Add text", "Double-click the shape, or press Enter", () =>
           wbEditShapeLabel(shape)
         );
       }
@@ -372,7 +396,7 @@
         linkParsed = null;
       }
       if (wbLinkTakesLabel(shape, linkParsed)) {
-        item(linkParsed.label ? "Edit the label" : "Add a label", "Or select the connector and press Enter", () =>
+        item(linkParsed.label ? "ph:text-t Edit the label" : "ph:text-t Add a label", "Or select the connector and press Enter", () =>
           wbEditLinkLabel(shape)
         );
       }
@@ -409,19 +433,19 @@
     const commentItem = commentOn && wbFindItem(commentOn.kind, commentOn.id);
     if (wbTakesComments(commentOn?.kind, commentItem)) {
       const count = wbItemComments(commentOn.kind, commentItem).length;
-      item(count ? `Comments (${count})…` : "Comment…", "A thread on this item, behind the mark on its corner", () =>
+      item(count ? `ph:chat-teardrop-text Comments (${count})…` : "ph:chat-teardrop-text Comment…", "A thread on this item, behind the mark on its corner", () =>
         wbOpenComments(commentOn.kind, commentOn.id)
       );
     }
     //: A shape's own link (draw.io Edit link): set, open or take off.
     const linkRow = wbCommandMenuRow("item-link");
-    if (linkRow && commentOn) item(wbItemLink(commentOn.kind, commentItem) ? "Link: open, change or remove…" : "Link…", "Link this to a note or a web page", () => wbEditItemLink());
+    if (linkRow && commentOn) item(wbItemLink(commentOn.kind, commentItem) ? "ph:link-simple Link: open, change or remove…" : "ph:link-simple Link…", "Link this to a note or a web page", () => wbEditItemLink());
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
     if (frameOn) wbExportFrame.rows(frameOn, item);
     //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
     //: card dropped inside sets that property on its note to the frame's title.
-    if (frameOn) item(frameOn.data?.binds ? `Unbind from ${frameOn.data.binds.property}` : "Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
+    if (frameOn) item(frameOn.data?.binds ? `ph:tag Unbind from ${frameOn.data.binds.property}` : "ph:tag Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
       const title = String(frameOn.data?.content || "").trim();
       let binds = null;
       if (!frameOn.data?.binds) {
@@ -436,6 +460,7 @@
       await wbSaveObject(frameOn);
       toast(binds ? `Cards dropped here get ${binds.property}: ${binds.value}.` : "Unbound. Cards dropped here leave their notes alone.");
     });
+    rule();
     //: A selection leaves the board as a picture (K33): the dialog on its
     //: Selection scope, or straight to the clipboard as a PNG or as SVG text.
     if (wbMultiSelection.size > 0 || wbSelectedItem) {
@@ -474,10 +499,11 @@
         }
       });
     }
-    item("Delete", "Delete", () => {
+    rule();
+    item("ph:trash Delete", "", () => {
       wbCloseMapRadial();
       deleteWbSelection();
-    });
+    }, "Del").classList.add("menu-danger");
     return menu;
   }
 

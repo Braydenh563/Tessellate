@@ -116,10 +116,16 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (Math.abs(delta) >= 1) box.scrollTo({ top: box.scrollTop + (delta > 0 ? Math.ceil(delta) : Math.floor(delta)), behavior: smooth ? "smooth" : "auto" });
   return delta;
 };
+//: A row just added takes the focus (when a field is given) and is brought into view; every add-row list calls this one.
+nearestScrollParent.revealAdded = function revealAdded(row, field = null) {
+  field?.focus();
+  nearestScrollParent.reveal(row);
+};
 //: The notes sidebar: a pick (a press, or Enter, which presses) redraws the list inside the row's own click
 //: (`renderSidebar`), so on the way back up the redrawn current row is brought in.
 onSurface("notes", () => {
-  $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
+  //: In the next frame, as the Settings nav's is: straight after the redraw it laid the window out inside the press (96ms at 4x CPU).
+  $("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });
 });
 
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
@@ -174,10 +180,9 @@ function showSettingsSection(name, settle = false) {
       else button.removeAttribute("aria-current");
     }
   }
-  //: A long section gets its own index (settings-find.js, loaded on the first
-  //: open of Settings).
-  if (typeof settingsIndexWatchSection === "function") settingsIndexWatchSection(name);
-  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e), after its "On this page" list is drawn.
+  //: Loaded on the first open of Settings (settings-find.js).
+  if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
+  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
@@ -265,11 +270,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
-  // Runs on open rather than once at load: several sections are built
-  // lazily, and a pass that ran before they existed would leave exactly the
-  // rows a user is most likely to be reading uncollapsed. Idempotent, so
-  // reopening costs nothing.
-  collapseLongSettingHints();
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
@@ -1264,7 +1264,8 @@ afterFrames(() => setTimeout(function labelOpticsFirst() {
   labelOptics.booted = true;
   measureLabelOptics();
 }, 0), 1);
-document.fonts?.ready?.then(measureLabelOptics);
+//: The event, not `document.fonts.ready`: reading that forces the page's style and layout (L-world-class-2442).
+document.fonts?.addEventListener?.("loadingdone", measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
 function applyZoomVar() {
@@ -1372,7 +1373,8 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for more`;
+  const swap = shortcutTitle(`Switch to ${next} mode`, "toggleTheme");
+  button.title = `${swap}. Right-click for Appearance`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 
@@ -1859,9 +1861,8 @@ function jobDurationWords(ms) {
 // the "Last run" lead for the overview, where the row's own name leads.
 function jobRunLine(run, bare) {
   if (!run || !run.ran) {
-    // Beside a control the line has to say which job it is about: the import
-    // line sits under three different importers.
-    const text = bare || !run ? "Not run yet." : `${run.label}: not run yet.`;
+    // Beside a control a job that has never run has nothing to say; only the overview names it.
+    const text = bare ? "Not run yet." : "";
     return { text, title: "", failed: false, running: false };
   }
   if (run.status === "running") {

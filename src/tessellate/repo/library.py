@@ -16,14 +16,18 @@ from tessellate.core import events, question_seal
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Attachment,
+    Bookmark,
     Category,
     Conversation,
     Entry,
     MediaUpload,
+    NoteGroup,
     Recording,
+    Reminder,
     like_escape,
 )
-from tessellate.core.database_models_more import AuditLog
+from tessellate.core.database_contacts import Contact
+from tessellate.core.database_models_more import AuditLog, Document
 
 #: The rows the notes list holds, as a where-clause, so its page and its total
 #: can never disagree about what counts as a live note.
@@ -198,10 +202,44 @@ def live_note_count(session: Session) -> int:
     )
 
 
+#: The other logged kinds that live in a space, by `AuditLog.entity_type`.
+_SPACED_KINDS = {
+    "bookmark": Bookmark,
+    "category": Category,
+    "contact": Contact,
+    "conversation": Conversation,
+    "document": Document,
+    "group": NoteGroup,
+    "recording": Recording,
+    "reminder": Reminder,
+}
+
+
+def _in_another_space(session: Session) -> list:
+    """Activity rows about an item whose space this read does not show.
+
+    Asked of the tables, not the models: the space and bin hooks would narrow
+    the very rows being looked for. An item that is gone for good has no space
+    left, so its row stays."""
+    workspace = session.info.get("workspace_id")
+    sealed = session.info.get("sealed_workspaces")
+    hidden = session.info.get("hidden_workspaces") if workspace == "all" else None
+    rows = []
+    for kind, model in _SPACED_KINDS.items():
+        space = model.__table__.c.workspace_id
+        out = [space.in_(ids) for ids in (sealed, hidden) if ids]
+        if workspace and workspace != "all":
+            out.append(space != workspace)
+        if out:
+            ids = select(model.__table__.c.id).where(or_(*out))
+            rows.append(and_(AuditLog.entity_type == kind, AuditLog.entity_id.in_(ids)))
+    return rows
+
+
 def activity(session: Session, q: str, limit: int) -> list:
     """The audit log's rows, columns only, narrowed to the session's space.
 
-    A row about a note follows that note's space, the way the space hook
+    A row about an item follows that item's space, the way the space hook
     narrows every other read; a row about anything else is the notebook's and
     shows in every space."""
     query = (
@@ -220,13 +258,19 @@ def activity(session: Session, q: str, limit: int) -> list:
         .where(AuditLog.action.notin_(sorted(events.QUIET_ACTIONS)))
     )
     workspace = session.info.get("workspace_id")
-    scoped = bool((workspace and workspace != "all") or session.info.get("hidden_workspaces"))
+    scoped = bool(
+        (workspace and workspace != "all")
+        or session.info.get("hidden_workspaces")
+        or session.info.get("sealed_workspaces")
+    )
     if q or scoped:
         query = query.outerjoin(
             Entry, and_(AuditLog.entity_type == "entry", Entry.id == AuditLog.entity_id)
         )
     if scoped:
         query = query.where(or_(AuditLog.entity_type != "entry", Entry.id.is_not(None)))
+        if elsewhere := _in_another_space(session):
+            query = query.where(~or_(*elsewhere))
     if q:
         # A note's own events carry no sentence (its words are the note), so
         # a row about a note matches on the note's text as well.

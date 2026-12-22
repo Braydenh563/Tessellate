@@ -490,7 +490,7 @@ function matchesSearch(entry) {
   if (query.tags.length && !query.tags.every((t) => tags.some((tag) => tag === t || tag.startsWith(`${t}/`)))) {
     return false;
   }
-  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => n.toLowerCase() === g))) return false;
+  if (query.groups.length && !query.groups.every((g) => (entry.groups || []).some((n) => n.replace(/"/g, "").toLowerCase() === g))) return false;
   if (query.titles.length) {
     const title = noteSortName(entry).toLowerCase();
     if (!query.titles.every((t) => title.includes(t))) return false;
@@ -517,7 +517,7 @@ function matchesSearch(entry) {
     if (flag === "private" && !entry.is_private) return false;
     //: A [[wiki link]] in the text is a link too (INBOX 432).
     //: A clipped row holds 300 characters: the server says whether the whole text has one (`wiki_linked`).
-    if (flag === "linked" && !(entry.links || []).length && !(entry.wiki_linked ?? /\[\[[^\]\n]{1,120}\]\]/.test(entry.content || ""))) return false;
+    if (flag === "linked" && !noteFold.links(entry) && !(entry.wiki_linked ?? /\[\[[^\]\n]{1,120}\]\]/.test(entry.content || ""))) return false;
     if ((flag === "draft" || flag === "drafts") && !entry.is_draft) return false;
     if (flag === "untagged" && tags.length) return false;
     if (flag === "untitled" && entry.title) return false;
@@ -1288,12 +1288,13 @@ const WIKI_PREFIX_MAX = 300;
 
 function wikiForms(entry, needleLength) {
   const content = entry.content || "";
+  //: The name is after a properties block, as the server reads it (`manager_wiki.opening_name`).
   if (needleLength > WIKI_PREFIX_MAX) {
-    const full = content.toLowerCase();
+    const full = stripFrontmatter(content).trimStart().toLowerCase();
     return { opening: full, title: full.replace(/^#{1,6}[ \t]*/, "") };
   }
   if (entry._wikiSrc !== content) {
-    const head = content.slice(0, WIKI_PREFIX_MAX).toLowerCase();
+    const head = stripFrontmatter(content).trimStart().slice(0, WIKI_PREFIX_MAX).toLowerCase();
     entry._wikiSrc = content;
     entry._wikiOpening = head;
     entry._wikiTitle = head.replace(/^#{1,6}[ \t]*/, "");
@@ -1409,18 +1410,23 @@ function resolveWikiTarget(name) {
   //: two `find`s over it. The plain-opening match still wins over the
   //: marker-stripped one, which is what the two passes were for: it is
   //: remembered rather than searched for twice.
-  let note = null;
-  let titleMatch = null;
-  for (const entry of entries) {
-    if (entry.is_private || entry.is_board) continue;
-    const forms = wikiForms(entry, needle.length);
-    if (forms.opening.startsWith(needle)) {
-      note = entry;
-      break;
+  const noteNamed = () => {
+    let note = null;
+    let titleMatch = null;
+    for (const entry of entries) {
+      if (entry.is_private || entry.is_board) continue;
+      const forms = wikiForms(entry, needle.length);
+      //: The note called exactly this beats one that only starts with it, as on the server.
+      if (forms.title.startsWith(needle) && /^[ \t\r]*(\n|$)/.test(forms.title.slice(needle.length))) {
+        note = entry;
+        break;
+      }
+      if (!note && forms.opening.startsWith(needle)) note = entry;
+      if (!titleMatch && forms.title.startsWith(needle)) titleMatch = entry;
     }
-    if (!titleMatch && forms.title.startsWith(needle)) titleMatch = entry;
-  }
-  note = note || titleMatch;
+    return note || titleMatch;
+  };
+  const note = noteNamed();
   if (note) return { kind: "note", entry: note };
   //: **The document list the documents editor holds, when this one is
   //: empty.** `editorDocumentCache` is filled only once the `[[` picker has
@@ -1463,168 +1469,6 @@ function loadEmbedDocuments() {
       renderEntries();
     })
     .catch(() => {});
-}
-
-// A note card's text: block constructs first, then the inline pass.
-// Not renderMarkdown: this pass keeps search-term highlighting. Block
-// constructs are handled here; the rest is inline, appended to `element`.
-function renderNoteText(element, text, terms, prose = (s) => s) {
-  element.replaceChildren();
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
-  let buffer = [];
-  const flush = () => {
-    if (!buffer.length) return;
-    renderNoteInline(element, prose(buffer.join("\n")), terms);
-    buffer = [];
-  };
-
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i];
-
-    const embedded = line.match(/^\s*!\[\[([^[\]]{1,120})\]\]\s*$/);
-    if (embedded) {
-      flush();
-      element.appendChild(mdEmbedElement(embedded[1].trim(), 0));
-      i++;
-      continue;
-    }
-
-    //: The structural blocks the "/" menu writes (INBOX 421 b: they had to
-    //: work "in documents and notes"), through the same builders the page
-    //: renderer uses. A column is rendered by this function, so it keeps the
-    //: card's search highlighting.
-    const columns = mdColumnsFrom(lines, i);
-    if (columns) {
-      flush();
-      element.appendChild(mdColumnsElement(columns.columns, (host, body) => renderNoteText(host, body, terms, prose)));
-      i = columns.end;
-      continue;
-    }
-    //: **A table or a code fence draws as it does everywhere else** (audit
-    //: 1029 N8: the card showed `| a | b |` and the fence's backticks as
-    //: text). Search terms are not marked inside the block.
-    const blockEnd = mdBlockEnd(lines, i);
-    if (blockEnd) {
-      flush();
-      const box = document.createElement("div");
-      box.className = "entry-md-block";
-      renderMarkdown(box, lines.slice(i, blockEnd).join("\n"));
-      element.appendChild(box);
-      i = blockEnd;
-      continue;
-    }
-    const maths = mdMathBlockFrom(lines, i);
-    if (maths) {
-      flush();
-      element.appendChild(mdMathElement(maths.tex));
-      i = maths.end;
-      continue;
-    }
-    const rule = mdDividerKind(line);
-    if (rule) {
-      flush();
-      element.appendChild(mdRuleElement(rule));
-      i++;
-      continue;
-    }
-    //: The contents block: the note's headings, indented by level.
-    if (MD_TOC_LINE.test(line)) {
-      flush();
-      const toc = mdTocElement();
-      const list = toc.querySelector(".md-toc-list");
-      const entries = mdTocEntries(lines.join("\n"));
-      const top = entries.length ? Math.min(...entries.map((e) => e.level)) : 1;
-      for (const entry of entries) {
-        const item = document.createElement("li");
-        item.className = `md-toc-item md-toc-depth-${Math.min(3, entry.level - top)}`;
-        renderInlineMarkdown(item, entry.text, terms);
-        list.appendChild(item);
-      }
-      if (!entries.length) {
-        const empty = document.createElement("li");
-        empty.className = "md-toc-empty";
-        empty.textContent = "Headings you add appear here.";
-        list.appendChild(empty);
-      }
-      element.appendChild(toc);
-      i++;
-      continue;
-    }
-
-    if (/^\s*>\s?/.test(line)) {
-      const quoted = [];
-      let j = i;
-      while (j < lines.length && /^\s*>\s?/.test(lines[j])) {
-        quoted.push(lines[j].replace(/^\s*>\s?/, ""));
-        j++;
-      }
-      const box = mdCalloutElement(quoted, 0);
-      if (box) {
-        flush();
-        element.appendChild(box);
-        i = j;
-        continue;
-      }
-      //: A plain quote draws as one (audit 1031 N26); its body goes back through this
-      //: function, so nested quotes nest and search words stay marked.
-      flush();
-      element.appendChild(mdQuoteElement(quoted, (host, body) => renderNoteText(host, body.join("\n"), terms, prose)));
-      i = j;
-      continue;
-    }
-
-    //: **A task reads as a task** (qa-1005): "- [x] Beta invite list" was the
-    //: card's own text, dash and brackets included, where the note page and a
-    //: document draw the same line as a box (`.md-task`, navigation.js).
-    //: Inline, so the card stays one paragraph and its clamp and highlighting
-    //: work as before; the line breaks either side stay in the text, and the
-    //: empty buffer entry is the break after it (`flush` joins with "\n").
-    const task = line.match(/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/);
-    if (task) {
-      flush();
-      if (element.childNodes.length) element.append("\n");
-      const item = document.createElement("span");
-      item.className = "entry-task";
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.disabled = true;
-      box.checked = task[1].toLowerCase() === "x";
-      //: axe `label` (critical, 20 boxes): the box sat beside its words with
-      //: no name of its own. The state comes first so a screen reader says it
-      //: before the sentence, and the words are the task with its markdown
-      //: marks taken off, as the card draws them.
-      box.setAttribute("aria-label", `${box.checked ? "Done" : "To do"}: ${task[2].replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`);
-      //: A disabled control says why (vibecheck, "muted disabled"): the card is
-      //: a preview, and a note's tasks are ticked on its own page. The words
-      //: carry it, not the box: a disabled box swallows the tap (no click, an
-      //: 18px dead spot in a card that opens on tap), so the box lets it fall
-      //: through (`pointer-events: none`) and the tooltip cannot live on it.
-      item.title = "Open the note to tick this off";
-      item.appendChild(box);
-      renderNoteInline(item, task[2], terms);
-      element.appendChild(item);
-      buffer.push("");
-      i++;
-      continue;
-    }
-
-    //: A heading line is a span the Headings row of the ⋯ menu can scroll to
-    //: (S74); drawn as the text it always was, hashes off.
-    const heading = /^#{1,6}[ \t]+(\S.*?)(?:\s+#+)?\s*$/.exec(line);
-    if (heading) {
-      flush();
-      if (element.childNodes.length) element.append("\n");
-      renderNoteInline(element.appendChild(Object.assign(document.createElement("span"), { className: "note-heading" })), heading[1], terms);
-      buffer.push("");
-      i++;
-      continue;
-    }
-
-    buffer.push(line);
-    i++;
-  }
-  flush(); noteRowGlance(element);
 }
 
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
@@ -1679,9 +1523,7 @@ function renderNoteInline(element, text, terms) {
     });
     element.appendChild(link);
     //: A link to nothing says so and offers the note (audit 1029 N22).
-    if (!mapTarget && wikiLinkTarget(name).trim()) {
-      element.appendChild(chip("Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
-    }
+    if (!mapTarget) appendMissingLinkChip(element, name);
     cursor = pattern.lastIndex;
   }
   if (cursor < text.length) {
@@ -1923,9 +1765,9 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
-  //: A redraw builds the rows that were built before it (the same place in
-  //: the list), the note being jumped to or edited, or the first screenful.
-  win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < NOTE_WINDOW.first));
+  //: A redraw builds the rows built before it, the note jumped to or edited, or the first screenful.
+  const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
+  win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < first));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }
@@ -1971,7 +1813,7 @@ function paginateNotesForDisplay(items) {
 //
 // Reads the same module-level filter state `renderEntries` does
 // (`draftsOnly`, `activeCategory`, `noteSearch`, `noteSort`), a caller that
-// wants a *different* view's ordering (see `resolveNotePage` below) sets
+// wants a *different* view's ordering (`resolveNotePage`, capture-ask-more.js) sets
 // those first, the same way `flashEntry` already resets category/search/
 // drafts before it ever draws anything.
 function orderedNotesForCurrentView(visible = libraryVisibleRows()) {

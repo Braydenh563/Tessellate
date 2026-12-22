@@ -118,7 +118,6 @@
     "#graph-help-panel",
     "#graph-selection-dock",
     "#graph-trace",
-    "#graph-trace-result",
     "#graph-topic",
     "#graph-minimap",
   ];
@@ -499,7 +498,9 @@
     const last = s.fadeLast || 0;
     s.fadeLast = now;
     const ms = GC.s.gcTokens.fadeMs ?? GC_FADE_MS;
-    if (still || !ms || s.fadeSnap) {
+    //: **A dear map lands on its first frame** (L-graph-2601): past 20 ms of script a full frame, plus its
+    //: raster, a 180 ms fade was two long tasks that showed one step between (2,000 notes, 4x CPU).
+    if (still || !ms || s.fadeSnap || (s.drawCost > 20 && s.nodes?.length >= 1000)) {
       s.fadeSnap = false;
       s.hoverEase = 1;
       return 1;
@@ -652,20 +653,22 @@
   //: render replaced, carry no target and are left alone.
   function gcGlideStep(s) {
     if (!s.gliding) return false;
-    //: A change of layout is one long eased glide (`gcTweenFromPrior`); a
-    //: tick's is short and linear.
+    //: A layout change is one long eased glide (`gcTweenFromPrior`); a tick's is short and linear.
     const raw = Math.min(1, (performance.now() - s.glideFrom) / (s.glideMs || s.tickGap || GC_GLIDE_MIN_MS));
     const share = s.glideMs ? gcSmooth(raw) : raw;
-    // Linear, not eased: glides follow one another tick after tick, and an
-    // eased one would speed up and slow down inside every tick interval, which
-    // is a pulse of its own.
+    // Linear, not eased: glides follow one another tick after tick, and an eased
+    // one would speed up and slow down inside every interval, a pulse of its own.
     for (const node of s.nodes) {
       if (node._toX === undefined || node === s.dragNode) continue;
       node.x = node._fromX + (node._toX - node._fromX) * share;
       node.y = node._fromY + (node._toY - node._fromY) * share;
     }
     s.quadtreeDirty = true;
-    if (raw >= 1) gcGlideFinish(s);
+    if (raw >= 1) {
+      //: The corner map was painted before the notes set off (audit b3, c3).
+      if (s.glideMs && s.size === "full") graphMinimapQueuePaint();
+      gcGlideFinish(s);
+    }
     return raw < 1;
   }
 

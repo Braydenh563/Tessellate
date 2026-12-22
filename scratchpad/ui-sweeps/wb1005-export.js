@@ -19,7 +19,7 @@ const { check, summary } = checker();
     return {
       size: size && !size.hidden ? [...size.querySelectorAll("button")].map((b) => b.textContent) : null,
       pressed: size?.querySelector('[aria-pressed="true"]')?.textContent,
-      clear: !card.querySelector(".wb-export-clear").hidden,
+      clear: !card.querySelector("#wb-export-transparent").closest(".wb-export-row").hidden,
       overflow: card.scrollWidth > card.clientWidth + 1,
     };
   });
@@ -27,7 +27,7 @@ const { check, summary } = checker();
   check("and the transparent switch", dialog.clear, dialog);
   check("the dialog does not overflow", !dialog.overflow, dialog);
   await page.click('.wb-export-card [aria-label="Format"] [data-value="svg"]');
-  const hiddenForSvg = await page.evaluate(() => document.querySelector('.wb-export-card [aria-label="Picture size"]').hidden);
+  const hiddenForSvg = await page.evaluate(() => document.querySelector('.wb-export-card [aria-label="Picture size"]').closest('.wb-export-row').hidden);
   check("SVG hides the picture size", hiddenForSvg);
   await page.keyboard.press("Escape");
 

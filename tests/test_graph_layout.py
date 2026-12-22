@@ -285,12 +285,12 @@ def test_reshuffle_reseeds_the_unpinned_notes_animates_and_settles_clean():
     assert again["after"] == run["after"]
 
 
-def test_the_reshuffle_control_sits_beside_unpin_all_and_is_explained():
+def test_the_reshuffle_control_ends_physics_and_is_explained():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     physics = html[html.index('id="graph-physics"') :]
     physics = physics[: physics.index("</details>")]
     assert 'id="graph-reshuffle"' in physics
-    assert physics.index('id="graph-unpin-all"') < physics.index('id="graph-reshuffle"')
+    assert physics.index('id="graph-link-force"') < physics.index('id="graph-reshuffle"')
     wiring = with_pieces("graph.js")
     assert '$("graph-reshuffle")' in wiring
     canvas = canvas_text()
@@ -359,7 +359,7 @@ def test_link_styles_carry_meaning_on_three_channels_with_a_key():
     key = canvas[canvas.index("function gcLegendEdgeKey(") :]
     key = key[: key.index("\n}\n")]
     assert 'swatch("cross", "Between categories")' in key
-    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")  # beside `.legend-line`, the base they vary
     assert ".legend-line-cross {" in css
 
 
@@ -372,7 +372,7 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     start = graph.index("\nfunction setGraphPhysicsEnabled(")
     body = graph[start : graph.index("\n}\n", start)]
     assert "shape.disabled = !applies;" in body
-    assert "Shape applies to the Force layout only" in body
+    assert "Force layout only: pick Force first" in body
     assert '$("graph-shape-row")?.classList.toggle("is-disabled", !applies);' in body
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'class="graph-option-row graph-physics" id="graph-shape-row"' in html
@@ -542,6 +542,7 @@ FIT_SCRIPT = "\n".join(
         """
 let got = null;
 const graphGlide = (_svg, _zoom, _method, args) => { got = args[0]; return { on() {} }; };
+const graphZoomFloor = () => {};
 const gcStill = () => false;
 // graph-canvas-frame.js's corner shift, inactive here (`own` is false): 0, as its first line returns.
 const GraphCanvasKit = { gcWholeShift: (active) => (active ? NaN : 0) };

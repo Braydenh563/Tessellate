@@ -11,7 +11,7 @@ import re
 
 from tests._app_js import frontend_text, index_html_text
 
-SECTIONS = {"questions": "notesQuestions", "goals": "notesGoals", "tasks": "notesTasks"}
+SECTIONS = {"questions": "notesQuestions", "goals": "notesGoals", "tasks": "notesTasks", "promises": "notesPromises"}
 
 
 def test_each_section_is_a_nested_template_of_the_notes_surface():

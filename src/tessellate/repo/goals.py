@@ -207,10 +207,13 @@ def delete(session: Session, goal_id: int) -> dict:
     return before
 
 
-def add_item(session: Session, goal: Goal, text: str, done: bool = False) -> GoalItem:
+def add_item(session: Session, goal: Goal, text: str, done: bool = False, item_id: int | None = None) -> GoalItem:
+    """`item_id` is a deleted step's own id, given back by Undo; one in use since is not taken."""
     if (session.scalar(select(func.count(GoalItem.id)).where(GoalItem.goal_id == goal.id)) or 0) >= MAX_ITEMS:
         raise Invalid(f"A goal or list holds at most {MAX_ITEMS} items.")
-    item = GoalItem(goal_id=goal.id, text=_text(text), done_at=utcnow() if done else None)
+    if item_id is not None and session.get(GoalItem, item_id) is not None:
+        item_id = None
+    item = GoalItem(id=item_id, goal_id=goal.id, text=_text(text), done_at=utcnow() if done else None)
     session.add(item)
     session.flush()
     return item

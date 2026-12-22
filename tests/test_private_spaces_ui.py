@@ -41,7 +41,7 @@ def test_new_space_and_edit_space_carry_a_private_switch_with_help():
 def test_the_create_request_sends_the_switch_and_the_switcher_draws_a_lock():
     finder = (JS / "spaces-find.js").read_text(encoding="utf-8")
     assert 'is_private: $("space-create-private")?.checked === true' in finder
-    assert "space-option-lock" in finder and "isPrivate: Boolean(space.is_private)" in finder
+    assert 'mark("ph-lock-simple", "a private space")' in finder and "isPrivate: Boolean(space.is_private)" in finder
     assert 'privateSpaces("enter", activeSpaceId())' in finder
 
 

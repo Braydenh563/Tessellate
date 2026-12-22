@@ -47,18 +47,20 @@ async function filesBox(page, width) {
     if (b) b.click();
   });
   await page.waitForTimeout(1600);
-  // Opened the way a person does, one at a time, until one shows a reading box: a notebook that already holds
-  // files (deepflows runs first in CI) lists other tiles ahead of the seeded one. The app's own scroll on open
-  // is part of what is measured; the sweep scrolls nothing (CI on #299).
-  const count = await page.evaluate(() => document.querySelectorAll('.library-image-tile .library-image-reading').length);
+  // Opened the way a person does: the row's Text button (a file row has no `<details>` since the Library redesign,
+  // so setting `open` did nothing and the box measured 0px). One at a time until one shows a reading box: a notebook
+  // that already holds files (deepflows runs first in CI) lists other rows ahead of the seeded one. The app's own
+  // scroll on open is part of what is measured; the sweep scrolls nothing (CI on #299), so the press is in the page.
+  const count = await page.evaluate(() => document.querySelectorAll('.library-image-tile .library-read-open').length);
   for (let k = 0; k < count; k++) {
     const shown = await page.evaluate(async (n) => {
-      const d = document.querySelectorAll('.library-image-tile .library-image-reading')[n];
-      d.open = true;
-      await new Promise((r) => setTimeout(r, 300));
-      const b = d.querySelector('.library-file-reading-text');
+      const button = document.querySelectorAll('.library-image-tile .library-read-open')[n];
+      if (button.getAttribute('aria-expanded') !== 'false') return false;
+      button.click();
+      await new Promise((r) => setTimeout(r, 400));
+      const b = button.closest('.library-image-tile').querySelector('.library-file-reading-text');
       if (b && b.getBoundingClientRect().height > 0) return true;
-      d.open = false;
+      button.click();
       return false;
     }, k);
     if (shown) break;

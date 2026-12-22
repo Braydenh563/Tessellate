@@ -149,7 +149,7 @@ UTILITIES = {
     "stopwatch": ("utility-tools.js", "function startStopwatch()", "the palette's Start a stopwatch", "timer"),
     #: INBOX 1551: the rows and the chip open one Clock panel (Timer, Stopwatch, Alarm).
     "open the clock": ("utility-tools.js", '$("status-timer").addEventListener("click", () => openClockPanel(utilityShown()?.kind', "the status bar's timer chip", "timer"),
-    "clock panel": ("utility-tools.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
+    "clock panel": ("clock-panel.js", 'function openClockPanel(tab = "timer")', "the palette's Start a timer, Start a stopwatch and Set an alarm", "timer"),
     "alarm": ("settings-panes.js", 'id: "alarm", name: "Set an alarm"', "the palette's Set an alarm", "timer"),
     "no-model badge": ("reply-kit.js", "function replyByHelpPanel(kind)", "the Composer, from your notes badge", "ask-chat"),
     "calculator": ("reply-kit.js", 'function openCalculator(input = "", mode = "work", { target = null } = {})', "the palette's Calculator and equations, or /calc", "calculator"),
@@ -271,13 +271,14 @@ def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_t
 
 
 def test_every_graph_options_section_has_a_question_mark_and_the_guide_says_so() -> None:
-    """INBOX 1400: Physics, Show, Display, Filter, Time, Groups and Minimap each
+    """INBOX 1400: Show, Filter (the time slider with it), Groups, Display (the
+    minimap with it) and Physics each
     carry a '?' (`data-help-for`) in their head, and the Guide's graph topic
     tells a reader that the sections have one."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
     html = index_html_text()
-    for help_id in ("physics", "show", "display", "filter", "time", "groups", "minimap"):
+    for help_id in ("show", "filter", "groups", "display", "physics"):
         assert f'data-help-for="graph-{help_id}-help"' in html, f"Options has no '?' for {help_id}"
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "graph-options-help"))
     assert "beside its name" in body and "Minimap" in body
@@ -768,11 +769,11 @@ def test_map_build_up_and_level_stepping_are_in_the_keys_sheet_the_menus_and_the
 
 
 def test_the_format_panels_connection_point_rows_are_in_the_guide_in_the_controls_words() -> None:
-    """L-whiteboard-13: Format, Position and size lists a shape's connection points (pick, On outline, nudge, add, remove); the
+    """L-whiteboard-13: Format, Arrange, Connection points lists a shape's points (a fold of its own there since 2026-12-22; pick, On outline, nudge, add, remove); the
     Guide says so in the words the rows carry, and the rows are in the page."""
     from tessellate.ai.help_chat import HELP_TOPICS
 
-    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Position and size lists a shape's connection points" in str(t["body"]))
+    body = " ".join(str(t["body"]) for t in HELP_TOPICS if "Format, Arrange, Connection points lists them" in str(t["body"]))
     for words in ("On outline", "nudge it by pixels", "add one or remove the chosen one", "one Undo step", "draw.io file's points"):
         assert words in body, words
     html = index_html_text()
@@ -851,7 +852,7 @@ def test_the_mcp_scope_and_oauth_sign_in_are_in_the_guide_and_the_help():
     for words in ("Categories and Tags", "OAuth", "Waiting to sign in", "Approve", "on this computer"):
         assert words in topic["body"], words
         assert words in help_body, words
-    assert 'for="mcp-client-cats" class="muted">Categories<' in html and 'for="mcp-client-tags" class="muted">Tags<' in html
+    assert 'for="mcp-client-cats">Categories<' in html and 'for="mcp-client-tags">Tags<' in html
     assert 'aria-label="Waiting to sign in"' in html
 
 

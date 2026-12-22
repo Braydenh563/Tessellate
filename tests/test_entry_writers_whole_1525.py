@@ -31,7 +31,10 @@ _NEW = "a new note from text typed, heard, read or answered here, never from a r
 ALLOWED = {
     #: A map's note node (wbMapOpenNote.save): `before` and the box were filled by wbMapOpenNote.load's whole
     #: `/entries/{id}` read, and the box stays read-only until that read lands, so `after` is the whole note edited.
-    "whiteboard-map-notes.js:<top>": "wbMapOpenNote.save writes the box wbMapOpenNote.load filled from the whole note, read-only until it lands",
+    "whiteboard-map-notes.js:wbWriteNoteText": "its callers pass the box wbMapOpenNote.load filled from the whole note, or a history step's words",
+    "whiteboard-map-notes.js:wbSaveCardText": "the card editor reads a clipped note whole before it opens, and sends that text's hash",
+    #: Kept numbers' "Add today's": a new note of one line the backend worded; there is no body to read first.
+    "kept-numbers.js:addForm": "POSTs a new note made of the one line /kept-numbers/line returned",
     #: The writers' own plumbing: what they store is checked at every caller.
     "status.js:pushEntryPutUndo": "the undo store itself replays the bodies its callers gave it",
     "undo-kit.js:putEach": "pushEntriesPutUndo replays the bodies its callers gave it",
@@ -48,6 +51,7 @@ ALLOWED = {
     #: routes_note_tasks.py) and answers both whole texts, which are the Undo's two bodies.
     "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
     #: New notes: the text is the person's, not a clipped row's.
+    "tasks-view.js:ensureNote": _NEW,
     "tasks-view.js:newProject": _NEW,
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,

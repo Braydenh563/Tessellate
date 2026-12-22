@@ -208,6 +208,7 @@
         async () => {
           const text = textarea.value.trim();
           if (!text) return;
+          const touched = [entry.id];
           try {
             if (isContext) {
               const updated = await apiJson(`/entries/${entry.id}/context`, {
@@ -220,14 +221,14 @@
                   : `Context added: refiled under “${updated.category}”.`
               );
             } else {
-              await apiJson("/entries", {
+              touched.push((await apiJson("/entries", {
                 method: "POST",
                 body: JSON.stringify({ content: text, parent_id: entry.id, defer_filing: true }),
-              });
+              })).id);
               toast("Thread continued.");
             }
             inlineAction = null;
-            await loadEntries();
+            await refreshEntries(touched);
           } catch (error) {
             toast(error.message, true);
           }
@@ -308,13 +309,15 @@
     meta.insertBefore(provenance, before);
   }
 
-  //: L-general-615: a held note (nothing could file it) read only "Uncategorised"; the warn mark says it waits on you and opens the same menu.
-  function heldCategoryMark(entry, categoryChip, options) {
+  //: L-general-615: a held note (nothing could file it) read only "Uncategorised". The category chip itself says it
+  //: waits on you: "Uncategorised" and "Needs a category" side by side was one fact twice, with one menu behind both.
+  function heldCategoryMark(entry, categoryChip) {
     if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
-    const open = options.actions && entry.id && !entry.deleted_at ? () => openCategoryChipMenu(categoryChip, entry) : null;
-    const held = chip("ph:tray Needs a category", "review held-mark", open);
-    held.title = "Nothing could file it yet";
-    categoryChip.after(held);
+    categoryChip.classList.add("review", "held-mark");
+    categoryChip.querySelector(".ph-text").textContent = "Needs a category";
+    categoryChip.style.setProperty("--category-dot", "var(--warn)");
+    categoryChip.title = "Nothing could file it yet";
+    if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
 
   function entryItem(entry, options = {}) {
@@ -463,7 +466,9 @@
     }
     //: GRAPH_PLAN KG4: the note's properties, a quiet table under its title
     //: (the `---` block in its text, which the body below leaves out).
-    const props = Object.entries(entry.properties || {});
+    //: A meeting's When line says its date and people, and its chip says the type.
+    const glance = meetingGlance(entry);
+    const props = Object.entries(entry.properties || {}).filter(([key]) => !(glance && /^(type|date|attendees)$/.test(key)));
     if (props.length) {
       const table = document.createElement("dl");
       table.className = "note-props";
@@ -502,7 +507,6 @@
       .split("\n")
       .filter((line) => line.trim() && !/^\s*!?\[[^\]]*\]\([^)]*\)\s*$/.test(line))
       .join("\n");
-    const glance = meetingGlance(entry);
     //: A row holding only a preview (`content_truncated`) is long by definition: there is more behind it.
     const isLong = !glance && (
       entry.content_truncated ||
@@ -642,11 +646,8 @@
       // paragraph in a wide card is three lines that fit with room to spare,
       // and gets a "Show more" that expands nothing.
       //
-      // So: guess first so the markup is right when it cannot be measured,
-      // then measure once the text has a size (`noteClampFit`, above
-      // `entryItem`: a ResizeObserver, so a card built hidden or in a later
-      // chunk is measured when it is laid out, not never) and take the control
-      // back off when the text was never clipped.
+      // So: guess first, then measure once the text has a size (`noteClampFit`, note-cards.js: a ResizeObserver, so
+      // a card built hidden is measured when it is laid out) and take the control off when nothing was clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");
@@ -694,7 +695,7 @@
           } catch (error) {
             toast(error.message, true);
           }
-          await loadEntries();
+          await refreshEntries([entry.id]);
         };
         meta.appendChild(
           kebabMenu(
@@ -945,7 +946,7 @@
     }
     //: Beside the category, as the high score is: how sure leads the line.
     if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
-    heldCategoryMark(entry, categoryChip, options);
+    heldCategoryMark(entry, categoryChip);
 
     // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {
@@ -1136,13 +1137,12 @@
       li.appendChild(renderInlineAction(entry));
     }
 
-    if (entry.links.length > 0) {
+    const drawLinks = () => {
+      if (!entry.links.length) return;
       const linkRow = document.createElement("div");
       linkRow.className = "entry-links";
       for (const link of entry.links) {
-        // **A link is navigation, not content.** Measured: a card was 25px of its note, 23px of metadata and
-        // 21px of link chips, filled and bold, each carrying another note's whole first line. Clipped to a
-        // glanceable length, quiet by default, the full text on hover.
+        // **A link is navigation, not content**: clipped to a glanceable length, quiet, the full text on hover.
         //: An image in the other note's first line is markdown a chip cannot draw (it showed as raw `![...](...)`,
         //: the owner's screenshot), and the server's clip can cut one, or a heading's `#`, in half: all go, words stay.
         //: **Plain words** (INBOX 474: a chip showed "[something](https://..."):
@@ -1157,8 +1157,7 @@
         const short = label.length > LINK_CHIP_CHARS
           ? `${label.slice(0, LINK_CHIP_CHARS - 1).trimEnd()}…`
           : label;
-        // The label is plain text (a chip is navigation, not content; see
-        // above), so it needs no rendering and cannot show half a token.
+        // Plain text, so it needs no rendering and cannot show half a token.
         //
         // The click handler is built first and passed into chip()'s own
         // onClick param: every sibling chip() call site in this file does
@@ -1218,72 +1217,13 @@
         //: A title is a short name; the reason, kind and space are the description, and the Connections column shows the reason to a touch (L-ui-modernisation-600).
         linkChip.title = `${outgoing ? "Links to" : "Linked from"} ${label.length > 26 ? `${label.slice(0, 25).trimEnd()}…` : label}`;
         linkChip.setAttribute("aria-description", [reasonNote && `Reason: ${reasonNote}`, kindName && `Kind: ${kindName}`, link.space_name && `In the space ${link.space_name}`].filter(Boolean).join(". "));
-        //: **One chip and one menu per connection** (INBOX 319, the owner: "the
-        //: buttons in these connections in notes need a redesign and look").
-        //: Edit reason, clear reason and unlink were three round buttons of one
-        //: size inside every chip, so three connections were nine identical
-        //: circles with the labels reading as captions between them. They are
-        //: the `kebabMenu` recipe now (DESIGN.md, standing order 11), which also
-        //: gives the label the width the buttons took.
-        const putReason = async (reason) => {
-          await api(`/entries/${entry.id}/links/${link.link_id}/reason`, {
-            method: "PUT",
-            body: JSON.stringify({ reason }),
-          });
-          await refreshEntries([entry.id, link.entry_id]);
-        };
-        const editReason = async () => {
-          const next = await promptDialog("Why are these notes connected?", link.reason || "");
-          if (!next) return;
-          const was = link.reason || null;
-          await putReason(next);
-          pushUndo("Edited why two notes are connected", () => putReason(was), () => putReason(next));
-        };
-        const clearReason = async () => {
-          const was = link.reason || null;
-          await putReason(null);
-          pushUndo("Cleared why two notes are connected", () => putReason(was), () => putReason(null));
-        };
-        const unlink = async () => {
-          const otherId = link.entry_id;
-          const reason = link.reason;
-          let liveLinkId = link.link_id;
-          await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
-          await refreshEntries([entry.id, otherId]);
-          pushUndo(
-            "Removed a link between notes",
-            async () => {
-              const updated = await apiJson(`/entries/${entry.id}/links`, {
-                method: "POST",
-                body: JSON.stringify({ target_id: otherId, reason }),
-              });
-              liveLinkId = updated.links.find((l) => l.entry_id === otherId)?.link_id ?? liveLinkId;
-              await refreshEntries([entry.id, otherId]);
-            },
-            async () => {
-              await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
-              await refreshEntries([entry.id, otherId]);
-            }
-          );
-        };
+        //: **One chip and one menu per connection** (INBOX 319): three round buttons in every chip made nine identical
+        //: circles of three connections. They are the `kebabMenu` recipe now (DESIGN.md, standing order 11).
         const connection = document.createElement("span");
         connection.className = "link-connection";
         connection.appendChild(linkChip);
         if (options.actions) {
-          const items = [
-            {
-              label: link.reason ? "ph:pencil-simple Edit the reason" : "ph:pencil-simple Add a reason",
-              title: link.reason ? "Edit why these notes are connected" : "Say why these notes are connected",
-              run: editReason,
-              group: "reason",
-            },
-          ];
-          if (link.reason) {
-            items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
-          }
-          items.push({ label: "ph:tag Kind and properties…", title: "Link kind and properties", description: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
-          items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
-          connection.appendChild(linkKebab(items, `Actions for the link to ${label || "a note without a title"}`));
+          connection.appendChild(linkKebab(linkMenuItems(entry, link), `Actions for the link to ${label || "a note without a title"}`));
         }
         linkRow.appendChild(connection);
       }
@@ -1319,8 +1259,69 @@
         linkRow.appendChild(more);
       }
       li.appendChild(linkRow);
-    }
+    };
+    drawLinks();
+    if (entry.trimmed) answerFilingOffer.rest(entry, () => (drawLinks(), answerFilingOffer.late(entry, meta, rowOn, options)));
     return li;
+  }
+
+  //: What a connection's ⋯ offers: its reason, its kind, and taking the link away, each with its undo.
+  function linkMenuItems(entry, link) {
+    const putReason = async (reason) => {
+      await api(`/entries/${entry.id}/links/${link.link_id}/reason`, {
+        method: "PUT",
+        body: JSON.stringify({ reason }),
+      });
+      await refreshEntries([entry.id, link.entry_id]);
+    };
+    const editReason = async () => {
+      const next = await promptDialog("Why are these notes connected?", link.reason || "");
+      if (!next) return;
+      const was = link.reason || null;
+      await putReason(next);
+      pushUndo("Edited why two notes are connected", () => putReason(was), () => putReason(next));
+    };
+    const clearReason = async () => {
+      const was = link.reason || null;
+      await putReason(null);
+      pushUndo("Cleared why two notes are connected", () => putReason(was), () => putReason(null));
+    };
+    const unlink = async () => {
+      const otherId = link.entry_id;
+      const reason = link.reason;
+      let liveLinkId = link.link_id;
+      await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
+      await refreshEntries([entry.id, otherId]);
+      pushUndo(
+        "Removed a link between notes",
+        async () => {
+          const updated = await apiJson(`/entries/${entry.id}/links`, {
+            method: "POST",
+            body: JSON.stringify({ target_id: otherId, reason }),
+          });
+          liveLinkId = updated.links.find((l) => l.entry_id === otherId)?.link_id ?? liveLinkId;
+          await refreshEntries([entry.id, otherId]);
+        },
+        async () => {
+          await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
+          await refreshEntries([entry.id, otherId]);
+        }
+      );
+    };
+    const items = [
+      {
+        label: link.reason ? "ph:pencil-simple Edit the reason" : "ph:pencil-simple Add a reason",
+        title: link.reason ? "Edit why these notes are connected" : "Say why these notes are connected",
+        run: editReason,
+        group: "reason",
+      },
+    ];
+    if (link.reason) {
+      items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
+    }
+    items.push({ label: "ph:tag Kind and properties…", title: "Link kind and properties", description: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
+    items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
+    return items;
   }
 
   //: Take a note to the graph and put it in the middle, lit. The graph is its
@@ -1410,7 +1411,7 @@
           { pinned: was },
           { pinned: !was }
         );
-        await loadEntries();
+        await refreshEntries([entry.id]);
         announce(was ? "Unfavourited." : "Favourited, moved up.");
         noteRowFor(entry.id)?.classList.add("flash");
       }
@@ -1437,7 +1438,7 @@
         size: attachment.size,
         added: attachment.created_at,
         attachment,
-        onChange: editable ? () => loadEntries() : null,
+        onChange: editable ? () => refreshEntries([entry.id]) : null,
         thumb: attachment.is_image ? () => attachmentObjectUrl(attachment) : null,
         gallery: attachment.is_image
           ? () => ({

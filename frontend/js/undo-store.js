@@ -122,6 +122,7 @@
         try {
           const all = prefs.json(key, {});
           if (all && typeof all === "object" && String(id) in all) {
+            if (all[String(id)]?.sealed) holdDraft(`document:${id}`, ""); // its words are with the server
             delete all[String(id)];
             prefs.setJSON(key, all);
           }

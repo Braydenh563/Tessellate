@@ -1,5 +1,7 @@
 // Ask answers, part 3: grounding, the evidence strip and verification panels. Shares the AnswerKit object with answer-kit.js.
 (() => {
+  let evidenceViewCount = 0;
+
   const Kit = window.AnswerKit;
 
 

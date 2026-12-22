@@ -160,28 +160,6 @@ function mediaHasBeenRead(row) {
   return mediaReading(row).length > 0;
 }
 
-//: The badge on a file tile. Two states, and the read one carries a number:
-//: "Read" alone says a job finished, while "Read · 1,240 words" says what came
-//: out of it: which is the thing you are deciding on when you are looking for
-//: the scan that actually had the text in it.
-function mediaReadingBadge(row) {
-  const badge = document.createElement("span");
-  const reading = mediaReading(row);
-  if (!reading) {
-    badge.className = "chip item-label library-read-badge is-unread";
-    chipWords(badge, "Not read");
-    badge.title = "Nothing transcribed yet";
-    badge.setAttribute("aria-description", "Nothing has been transcribed from this yet");
-    return badge;
-  }
-  const words = wordCount(reading);
-  badge.className = "chip item-label library-read-badge is-read is-ok";
-  chipWords(badge, `Read · ${words.toLocaleString()} words`);
-  badge.title = "Open the reader";
-  badge.setAttribute("aria-description", "Open the reader to see it beside the page");
-  return badge;
-}
-
 //: **A document's reading, said in one line** (UI_MODERNISATION_PLAN Phase
 //: 7.5). Asked for directly, twice: "the card format is difficult with files as
 //: they can be quite long and large, a single image or ocr caption doesnt fit
@@ -307,7 +285,8 @@ const ocrTileSteps = {
       const cancel = () => finish(image.ocr_text);
       const save = async () => {
         const next = box.value.trim();
-        if (next === (image.ocr_text || "")) return cancel();
+        const saved = image.ocr_text || "";
+        if (next === saved) return cancel();
         finish(next); // optimistic, corrected below if the server refuses it
         try {
           if (!next) {
@@ -319,7 +298,7 @@ const ocrTileSteps = {
           const updated = await analyseMediaRow(image, "ocr", { text: next });
           setOcrState(updated.ocr_text);
         } catch (error) {
-          setOcrState(image.ocr_text);
+          setOcrState(saved);
           toast(error.message || voiceLine("failed", "save that text"), true);
         }
       };
@@ -336,6 +315,7 @@ const ocrTileSteps = {
     };
     ocrText.addEventListener("click", startEditingOcr);
     ocrText.addEventListener("keydown", (event) => {
+      if (event.target !== ocrText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingOcr();
@@ -544,6 +524,7 @@ const ocrTileSteps = {
     };
     visionOcrText.addEventListener("click", startEditingVisionOcr);
     visionOcrText.addEventListener("keydown", (event) => {
+      if (event.target !== visionOcrText) return; // a space typed in the open field is the field's
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         startEditingVisionOcr();

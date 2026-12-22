@@ -3,7 +3,7 @@
   // Wrapped: only what other files call goes on `window`; nothing here runs at load.
 
   function wbScheduleRender() {
-    if (wbRenderQueued) return;
+    if (wbRenderQueued || renderWhiteboard.parts.phases.coming) return; // a board on its way draws itself, in steps
     wbRenderQueued = true;
     wbRenderFrame = requestAnimationFrame(() => {
       wbRenderFrame = 0;
@@ -813,7 +813,7 @@
         //: the root moved the board 0px). The middle button is the pan from
         //: anywhere, which is what `wbZoomFilter` promises.
         if (event.button || wbIsSecondTouch(event)) return false;
-        if (WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso") return false;
+        if (wbToolTakesDrag()) return false;
         if (event.target.closest(
           ".wb-resize-handle, .wb-rotate-handle, .wb-object-grip"
           + ", .wb-map-resize-grip"
@@ -853,7 +853,7 @@
     return d3.drag()
       // The grip sits inside the box it moves, see `wbStableDragContainer`.
       .container(wbStableDragContainer(".wb-object"))
-      .filter((event) => !wbIsSecondTouch(event) && !event.button && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso")
+      .filter((event) => !wbIsSecondTouch(event) && !event.button && !wbToolTakesDrag())
       .on("start", function (event, d) {
         event.sourceEvent.stopPropagation();
         objDragStart.call(this, event, d);
@@ -873,7 +873,7 @@
         //: From where the gesture began rather than frame on frame, like the
         //: card's resize: a proportion held with Shift is a proportion of the
         //: box you took hold of, and a per-frame delta has no memory of it.
-        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, dx: 0, dy: 0 };
+        d._resizeStart = { x: d.x, y: d.y, w: d.width, h: d.height, turn: d.rotation || 0, dx: 0, dy: 0 };
         d._linkedSketches = wbLinkedSketchesFor(d.id, "object");
         d._gesture = wbBeginGesture(() => wbRestoreBox("object", d, d._resizeUndoBefore));
       })
@@ -886,13 +886,13 @@
         const box = wbResizeBox(start, handle, start.dx, start.dy,
           event.sourceEvent.shiftKey || wbKeepsRatio("object", d), event.sourceEvent.altKey, WB_OBJECT_MIN_SIZE);
         let newWidth = box.w, newHeight = box.h, newX = box.x, newY = box.y;
-        if (!event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
+        if (!start.turn && !event.sourceEvent.shiftKey && !event.sourceEvent.altKey) {
           ({ width: newWidth, height: newHeight } = wbGuidedResize("object", d, handle, start, newWidth, newHeight, { off: false }));
           newX = handle.includes("w") ? start.x + start.w - newWidth : start.x;
           newY = handle.includes("n") ? start.y + start.h - newHeight : start.y;
         } else {
-          //: Shift (keep the ratio) and Alt (no guides) skip the guided
-          //: resize, which is what draws the size readout; it shows anyway.
+          //: Shift (keep the ratio), Alt (no guides) and a turned box (no side along a guide)
+          //: skip the guided resize, which is what draws the size readout; it shows anyway.
           wbShowAlignmentGuides([]);
           wbShowSizeReadout({ x: newX, y: newY, w: newWidth, h: newHeight });
         }
@@ -1412,7 +1412,7 @@
     // stretching the board's bounds while being invisible on screen.
     const objectData = mapHidden?.size
       ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []);
+      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 
@@ -1475,9 +1475,8 @@
       theme: mapIndex ? JSON.stringify(wbMapTheme()) : "",
       fold: wbBoardBackground().sticky_fold !== false,
     };
-    // An image's own src can change (rare: nothing in this UI replaces one
-    // yet, but a future paste-to-replace shouldn't need this rewritten) and a
-    // text box's saved colour/size might have changed elsewhere (undo/redo);
+    // An image's src can change (rare, a future paste-to-replace) and a text
+    // box's saved colour/size might have changed elsewhere (undo/redo);
     // the text itself is deliberately left alone here so a re-render mid-edit
     // (another item moving, say) can't overwrite what's being typed.
     //: **Moves are written after the measure, and only what was repainted is
@@ -1505,13 +1504,14 @@
       if (!mapHidden?.has(id)) wbMapNodePool.delete(id);
     }
 
-    if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
-    if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
-    else for (const [el, place] of movesLater) el.style.transform = place;
+    renderWhiteboard.parts.phases.step(() => {
+      if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
+      if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
+      else for (const [el, place] of movesLater) el.style.transform = place;
+    });
   }
 
-  //: The file's surface: what other files call (L634).
-  //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
+  //: The file's surface (L634). Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   renderWbObjects.sweep = { wbResizeHandleTitle, wbScheduleStickyDates };
   Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbDeleteItems, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
 })();

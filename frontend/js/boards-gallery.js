@@ -90,9 +90,9 @@ renderLibraryBoardsGallery.show = async function showBoardsGallery() {
 //: are: a filter you have to set again on every visit is one you stop using.
 const BOARD_FILTER_KEY = "library-boards-filter";
 const BOARD_FILTERS = [
-  { key: "all", label: "All", icon: "ph:squares-four", type: null },
+  { key: "all", label: "All", icon: "ph:books", type: null },
   { key: "map", label: "Maps", icon: "ph:tree-structure", type: "map" },
-  { key: "board", label: "Boards", icon: "ph:pencil-simple-line", type: "board" },
+  { key: "board", label: "Boards", icon: "ph:squares-four", type: "board" },
 ];
 
 function boardTypeFilter() {
@@ -118,12 +118,13 @@ function renderBoardTypeFilter(counts) {
   const box = $("library-boards-filter");
   if (!box) return;
   const active = boardTypeFilter();
+  const refocus = nounCount.keepChip(box);
   box.replaceChildren();
   for (const filter of BOARD_FILTERS) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `library-chip${filter.key === active ? " active" : ""}`;
-    button.dataset.boardFilter = filter.key;
+    button.dataset.boardFilter = button.dataset.chip = filter.key;
     button.setAttribute("aria-pressed", String(filter.key === active));
     const icon = document.createElement("span");
     setLabel(icon, filter.icon);
@@ -143,6 +144,7 @@ function renderBoardTypeFilter(counts) {
     });
     box.appendChild(button);
   }
+  refocus();
 }
 
 //: **The last list drawn, and its text** (INBOX 496: "it takes a while to load
@@ -190,6 +192,15 @@ async function renderLibraryBoardsGallery() {
   drawLibraryBoardsGallery(listed);
 }
 
+function boardsNoMatch(host, needle) {
+  const filtered = boardTypeFilter() !== "all";
+  nounCount.noMatch(host, needle ? `No boards match “${needle}”` : "No boards of this kind yet", "library-boards-search", filtered ? {
+    line: needle ? "Nothing fits the search and the filter together." : "Every board and map is under All.",
+    action: "Show all",
+    reset: () => prefs.set(BOARD_FILTER_KEY, "all"),
+  } : {});
+}
+
 function drawLibraryBoardsGallery(listed) {
   const grid = $("library-boards-grid");
   const empty = $("library-boards-empty");
@@ -203,7 +214,7 @@ function drawLibraryBoardsGallery(listed) {
     return;
   }
   surfaceRecovered(empty);
-  nounCount.dock("library-boards", boards.length, "board or map", "boards and maps");
+  boardsNewShown(boards.length > 0);
   const counts = drawLibraryBoardsGallery.counts(boards);
   renderBoardTypeFilter(counts);
   //: The picker's static "Default board" row is not a board while the gallery
@@ -215,17 +226,18 @@ function drawLibraryBoardsGallery(listed) {
   const inScope = window.wbBoardsOfTypeFilter(boards);
   const needle = ($("library-boards-search")?.value || "").trim().toLowerCase();
   const shown = window.wbVisibleBoards(inScope, needle);
+  nounCount.dock("library-boards", shown.length, "board or map", "boards and maps", boards.length);
   //: `.library-list` is the Library's own rows mode (00-tokens-shell.css) and
   //: a board card is already a `.library-card`, so this is the whole change:
   //: the same class the All sub-tab toggles, driven by the same preference.
   //: Rows by default on a phone, where a card is about 318 px tall and two fit a screen (L-whiteboard-102); a saved choice wins.
-  grid.classList.toggle("library-list", libraryView(true) === "list");
+  grid.classList.toggle("library-list", libraryView() === "list");
   grid.replaceChildren();
   if (!shown.length) {
     //: First-run copy only with no boards at all (L-whiteboard-99).
     empty?.classList.toggle("hidden", boards.length > 0);
     noMatch?.classList.toggle("hidden", !boards.length);
-    if (noMatch && boards.length) noMatch.textContent = needle ? `No boards match “${needle}”.` : "No boards of this kind. Pick another filter.";
+    if (noMatch && boards.length) boardsNoMatch(noMatch, needle);
     return;
   }
   empty?.classList.add("hidden");
@@ -238,11 +250,11 @@ function drawLibraryBoardsGallery(listed) {
     // already closed for documents. Not a button by role either (INBOX
     // 433): the title opens it, stretched over the card (`cardOpener`).
     const card = document.createElement("article");
-    card.className = "library-card library-board-card";
+    card.className = "library-card library-card-bare library-board-card";
     card.wbBoard = board; // the tick's board (`syncLibraryBoardsTicks`)
     //: What a drag, a copy and the tray read the card as (obj-ref.js).
     Object.assign(card.dataset, { obj: `${board.type === "map" ? "map" : "board"}:${board.id}`, objTitle: board.title });
-    const open = () => drawLibraryBoardsGallery.open(board.id);
+    const open = () => drawLibraryBoardsGallery.open(board);
     card.addEventListener("click", open);
 
     const top = document.createElement("div");
@@ -321,6 +333,7 @@ function drawLibraryBoardsGallery(listed) {
         try {
           await named(next);
           pushUndo(`Renamed "${board.title}"`, () => named(board.title), () => named(next));
+          offerWikiRename(board.id, { renamed_from: board.title });
         } catch (e) {
           toast(e.message, true);
         }
@@ -375,7 +388,7 @@ function drawLibraryBoardsGallery(listed) {
             await addBoardToNote(board);
           }),
           appLinkMenuItem(board.type === "map" ? "map" : "board", board.id),
-          makeMenuItem("ph:trash Delete", "Delete this board", () => drawLibraryBoardsGallery.del(board)),
+          makeMenuItem("ph:trash Move to bin", "Move this board to the bin", () => drawLibraryBoardsGallery.del(board)),
         //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
         //: address, and the row that ends it.
         ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),
@@ -389,10 +402,15 @@ function drawLibraryBoardsGallery(listed) {
     grid.appendChild(card);
   }
 }
+//: With none, the empty state's two buttons are the way in (as on Documents and Images).
+function boardsNewShown(shown) {
+  $("wb-boards-new")?.closest(".split-button")?.classList.toggle("hidden", !shown);
+}
+
 //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
 //: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
-drawLibraryBoardsGallery.open = async function (id) {
-  await openWhiteboardBoard(id);
+drawLibraryBoardsGallery.open = async function (board) {
+  await openWhiteboardBoard(board.id, { board });
   const now = document.activeElement;
   if (!now || now === document.body || !now.isConnected || !now.checkVisibility?.()) $("whiteboard-container")?.focus({ preventScroll: true });
 };

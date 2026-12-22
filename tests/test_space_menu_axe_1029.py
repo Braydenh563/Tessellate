@@ -28,7 +28,8 @@ def test_a_row_is_a_wrapper_with_the_actions_beside_the_space():
     body = _option_fn()
     assert 'setAttribute("role", "none")' in body
     assert '"menuitemradio"' in body and '"menuitem"' in body
-    assert 'document.createElement("span")' in body, "only the actions wrapper is a span"
+    #: The actions are one kebab since 2026-12-22 (up to four icon buttons a row before): still a sibling of the space.
+    assert "const actions = kebabMenu(" in body and 'actions.firstElementChild.setAttribute("role", "menuitem")' in body
     assert 'setAttribute("role", "button")' not in body, "a span with a button role inside a button was the finding"
     assert 'role", "option"' not in body
     assert body.index("row.appendChild(option)") < body.index("row.appendChild(actions)")

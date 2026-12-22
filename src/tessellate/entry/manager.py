@@ -23,7 +23,6 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import (
     Category,
     Entry,
-    Space,
     DocumentLink,
     EntryDate,
     EntryLink,
@@ -32,7 +31,7 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.core import events
-from tessellate.entry import timewords
+from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
 from tessellate.entry.tagnames import normalise_tags
 
@@ -653,8 +652,11 @@ def update_entry(
     content: str | None = None,
     category_name: str | None = None,
     tags: list[str] | None = None,
+    by_person: bool = False,
 ) -> Entry:
     """Manual override: the user can change anything the AI decided.
+
+    `by_person`: their own act, so a new category teaches the capture defaults (entry/move_lessons.py).
 
     **A move out of an auto-filed category is a correction, and is recorded as
     one** (Brief 13). See `ai/librarian.corrections_note` for what reads it
@@ -671,15 +673,12 @@ def update_entry(
     """
     before_category = category_name_for(session, entry)
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
-    # L-general-609: a private note leaves no words in the audit log. The row's
-    # `entity_id` is enough to find it; the reader asks the note, not the row.
-    # Asked of the Space table: `entry.private_space` imports back to here (cycle lint).
-    sealed = bool(entry.is_private) or bool(
-        entry.workspace_id and session.scalar(select(Space.is_private).where(Space.id == entry.workspace_id))
-    )
-    excerpt = "" if sealed else readable_content(entry) or ""
+    # L-general-609: a private note leaves no words in the audit log (`entity_id` finds it; the reader asks the note).
+    excerpt = "" if move_lessons.is_sealed(session, entry) else readable_content(entry) or ""
     _update_entry_fields(session, entry, content, category_name, tags)
     after_category = category_name_for(session, entry)
+    if by_person and after_category != before_category:
+        move_lessons.taught(session, entry, after_category)
     if was_auto and after_category != before_category:
         entry.filing_state = "done"
         log_action(
@@ -1068,6 +1067,7 @@ def links_for_entries_bulk(
             )
         )
     )
+    links.sort(key=lambda link: link.id)  # else a card's links change order with the number of notes asked for
     touched_ids = set()
     for link in links:
         touched_ids.add(link.target_entry_id)

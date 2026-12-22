@@ -10,11 +10,12 @@ from starlette.background import BackgroundTask
 
 from tessellate.api import chat_service
 from tessellate.api.chat_request import ChatRequest, ChatResponse
-from tessellate.core import concurrency
+from tessellate.core import ai_reads, concurrency
 
 
 def stream_response(body: ChatRequest, session: Session) -> StreamingResponse:
     """`chat_service.stream_lines` as the NDJSON response; the slot goes back when the stream ends or is closed."""
+    ai_reads.answer_for_ai(session)
     slot = concurrency.take_turn()
     try:
         lines = concurrency.holding(slot, chat_service.stream_lines(body, session))
@@ -30,6 +31,7 @@ def stream_response(body: ChatRequest, session: Session) -> StreamingResponse:
 
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     """`chat_service.blocking_turn`, holding a slot while it runs."""
+    ai_reads.answer_for_ai(session)
     slot = concurrency.take_turn()
     try:
         return chat_service.blocking_turn(body, session)

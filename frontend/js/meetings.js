@@ -237,9 +237,11 @@
           const binned = meetingBinPair("note", made.id);
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: Straight into the note: the meeting is where the writing happens.
-          flashEntry(made.id);
+          await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
-          openNoteEditor(made.id);
+          await openNoteEditor(made.id);
+          //: After the editor's own focus frame, which was asked for first.
+          requestAnimationFrame(() => meetingCaretUnderNotes(made.id));
           toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
         };
         const recordButton = document.createElement("button");
@@ -264,6 +266,14 @@
         requestAnimationFrame(() => titleInput.focus());
       },
     });
+  }
+
+  //: A meeting is written under Notes, so the caret starts on that empty line.
+  function meetingCaretUnderNotes(entryId) {
+    const box = noteRowFor(entryId)?.querySelector("textarea");
+    const surface = noteSurfaceIfAny(box) || box;
+    const at = surface?.value.indexOf("## Notes\n\n") ?? -1;
+    if (at >= 0) surface.setSelectionRange(at + 10, at + 10);
   }
 
   //: An action item's row: the box (done or not), the task and its owner, and
@@ -536,7 +546,7 @@
     setLabel(status, "ph:spin Saving…");
     try {
       const saved = target !== null ? await meetingAppendUndoable(target, content) : await meetingCreateUndoable(content, title);
-      await loadEntries();
+      await refreshEntries([saved.id]);
       meetingShowSaved(content, "Open the meeting", () => openMeetingSheet(saved.id), target !== null ? "Added under the meeting's Notes." : "Saved as a meeting. Summarise finds its decisions and action items.");
     } catch (error) {
       status.textContent = error.message;
@@ -1606,9 +1616,9 @@
     ["micNoise", "Noise suppression", "Quietens steady background noise: fans, hum, traffic"],
     ["micEcho", "Echo cancellation", "Removes the speakers' sound coming back into the microphone"],
     ["micGain", "Automatic gain", "Evens out loud and quiet speech"],
-    ["micEnhance", "Enhance on save", "Cuts low rumble and evens the loudness of the kept audio, on this machine; the original goes to the bin"],
+    ["micEnhance", "Enhance on save", "Cuts rumble and evens the loudness; the original goes to the bin"],
     //: Off unless chosen, because it stores speech: the fourth element is the default (libr-1011 row 1226).
-    ["captionsKeepAudio", "Keep the audio of live captions", "Stop saves the captions as a note and the audio as a recording, with the lines as its transcript; off keeps only the note", false],
+    ["captionsKeepAudio", "Keep the audio of live captions", "Stop saves a recording beside the note; off keeps only the note", false],
   ];
   const MIC_TEST_MS = 3000;
 
@@ -1626,16 +1636,21 @@
       syncMicSelects(select);
     });
     const deviceRow = document.createElement("div");
-    deviceRow.className = "row space-between setting-row";
+    deviceRow.className = "setting-row";
     const label = document.createElement("label");
     label.htmlFor = id;
     label.textContent = "Microphone";
-    deviceRow.append(label, select);
+    const labelBox = document.createElement("div");
+    labelBox.className = "setting-label";
+    const name = document.createElement("span");
+    name.append(label);
+    labelBox.append(name);
+    select.classList.add("setting-control");
+    deviceRow.append(labelBox, select);
     host.appendChild(deviceRow);
     for (const [key, name, hint, fallback = true] of MIC_SWITCHES) {
       const row = document.createElement("label");
-      row.className = "check-row";
-      row.title = hint;
+      row.className = "setting-check";
       const box = document.createElement("input");
       box.type = "checkbox";
       box.dataset.micPref = key;
@@ -1647,7 +1662,11 @@
         document.querySelectorAll(`input[data-mic-pref="${key}"]`).forEach((other) => (other.checked = box.checked));
       });
       const words = document.createElement("span");
-      words.textContent = name;
+      //: Said under the name, not in a title: a tooltip is nothing on a touch screen.
+      const line = document.createElement("small");
+      line.className = "muted";
+      line.textContent = hint;
+      words.append(name, line);
       row.append(box, words);
       host.appendChild(row);
     }

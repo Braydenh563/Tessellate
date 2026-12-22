@@ -4,50 +4,155 @@
    the utilitarian palette's override in 08-consistency.css still outranks
    them (0,4,0 against 0,2,0), so arriving later in the cascade changes nothing. */
 /* --- the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) -----------
-   Two rows of segments, a line saying what the pair will do, and one primary
-   button, on the modal recipe. The dropdown this replaced painted its own
-   surface and placed itself against whichever button opened it, which is how
-   it came to run off the bottom of the window (INBOX 12). Its rules are gone;
-   the name still appears in some grouped selectors in 08-consistency.css that
-   cover every menu in the app, which cost nothing to leave. */
-/* Never taller than the window (L-whiteboard-1581): at 900 px high the card
-   was 932 and its Export button sat at y 901. Wider, so the seven formats
-   take two rows, not four; and a scroll for a short window. */
+   The formats in a list at the left, by what they are for; the chosen one's
+   options at the right, each its name then its control on one line; the head
+   and the foot hold still and what is between them scrolls, so Export is in
+   reach at any window height (L-whiteboard-1581). */
 .wb-export-card {
-  width: min(40rem, 94vw);
-  max-height: calc(100dvh - var(--space-8));
-  overflow-y: auto;
+  width: min(47rem, 94vw);
+  max-height: calc(100dvh - var(--space-8) * 2);
+  overflow: hidden;
 }
-.wb-export-card .wb-export-label {
+.wb-export-body {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(min-content, 1fr);
+  gap: var(--space-6);
+  min-height: 0;
+  /* The focus ring's reach, so the scroller does not cut it. */
+  margin: var(--space-2) calc(-1 * var(--ring-room)) 0;
+  padding: var(--ring-room);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wb-export-formats,
+.wb-export-options,
+.wb-export-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wb-export-formats {
+  gap: var(--space-4);
+}
+.wb-export-group-name {
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
-/* The segments wrap rather than shrinking their words: seven formats do not
-   fit one line of a 390px dialog, and a segment whose labels are ellipsised
-   is a row of guesses. */
-.wb-export-card .wb-export-seg {
-  flex-wrap: wrap;
-  width: 100%;
+/* The choice row, its word beside the name rather than under it: eleven of
+   them stand in one column. */
+button.ghost.doc-template-choice.wb-export-format {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-body);
+  padding-block: var(--space-1);
+  white-space: normal;
 }
-.wb-export-card .wb-export-note {
+.wb-export-format > .muted {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+/* One that is off fades its name and not its reason, which is there to be read. */
+button.wb-export-format:disabled {
+  opacity: 1;
+}
+.wb-export-format:disabled > strong {
+  opacity: 0.55;
+}
+.wb-export-options {
+  gap: var(--space-4);
+}
+.wb-export-note {
   margin: 0;
   color: var(--muted);
+  font-size: var(--text-md);
 }
-/* The "some of these notes are collapsed" line (INBOX 238). `--warn` rather
-   than `--error`, because nothing has gone wrong: the export will work, it
-   will just carry what the board is showing, which is the whole point of the
-   sentence. It sits under the format and scope note in the same column so it
-   reads as a second line of the same explanation rather than as an alert
-   bolted onto the dialog.
-   Written with `.wb-export-card` in front of it, and immediately after the
-   rule it has to beat, because the element carries both classes: a bare
-   `.wb-export-warning` is one class against that rule's two, so the muted
-   grey won and the line was measured rendering at rgb(76, 85, 99). */
-.wb-export-card .wb-export-warning {
+/* `--warn`, not `--error`: the export works, it carries what the board shows. */
+.wb-export-note.wb-export-warning {
   color: var(--warn);
+}
+/* The name's column, then the control; a control the line cannot hold (a
+   phone, 200% zoom) drops under its name instead of shrinking its words. */
+.wb-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--control-h-lg);
+}
+.wb-export-row[hidden] {
+  display: none;
+}
+.wb-export-label {
+  flex: 0 0 6rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.wb-export-control {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: min-content;
+}
+.wb-export-seg {
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+}
+.wb-export-seg > button {
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+.wb-export-control > input[type="number"] {
+  width: 4.5rem;
+  margin: 0;
+}
+.wb-export-said {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.space-dialog label.wb-export-switch {
+  display: inline-flex;
+  /* 44px on a touch screen, by the token. */
+  min-height: var(--control-h-body);
+  margin: 0 calc(-1 * var(--space-3));
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+@media (max-width: 599.98px) {
+  /* One height for every format, so the row under the finger stays there. */
+  .wb-export-card {
+    height: 100dvh;
+  }
+  .wb-export-body {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  /* A segment takes the line under its name, with room for its number. */
+  .wb-export-row:has(.seg) > .wb-export-label {
+    flex-basis: 100%;
+  }
+  /* Two to a row, the name alone: the line under them says what the chosen
+     one is for. One that is off keeps its reason. */
+  .wb-export-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wb-export-group-name {
+    grid-column: 1 / -1;
+  }
+  button.ghost.doc-template-choice.wb-export-format {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-export-format:not(:disabled) > .muted {
+    display: none;
+  }
 }
 /* --- the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") -----------
    One switch row per set on the modal recipe: the name, then its count at the
@@ -96,18 +201,49 @@
   }
 }
 
-/* The Map chip (07-whiteboard-misc.css hides it under 600px, so the gap rule is for wider screens only). */
-@media (min-width: 600px) {
-  .wb-topbar #wb-map-chip:not([hidden]) {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-inline-start: var(--space-2);
+/* The count beside the board's name: a quiet fact, never squeezed, and the
+   first thing to go where the name needs the room. */
+#wb-board-count {
+  flex: none;
+  margin-inline-start: var(--space-1);
+}
+#wb-board-count:empty {
+  display: none;
+}
+/* Under 76rem the count goes, and the menus' carets with it: a bar of menu
+   names needs no arrows to say so, and the name keeps its last word. */
+@media (max-width: 76rem) {
+  #wb-board-count,
+  .wb-topbar .wb-menu-toggle:has(.wb-menu-label) .wb-menu-caret {
+    display: none;
+  }
+  /* The map's two pickers draw as tools here (see `.wb-tool-section-row`). */
+  @media (min-width: 600px) {
+    .wb-rail .wb-tool-section-row > .select-shell {
+      min-width: 0;
+    }
+    .wb-rail .wb-tool-section-row > .select-shell .select-value {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
 }
-#wb-map-chip .ph-lead {
-  margin: 0;
+/* The name is what the bar is about: heavier than the menus beside it. */
+.wb-topbar .select-shell:has(#wb-board-select) > .select-opener {
+  font-weight: 600;
+}
+/* The panels' toggles keep the ink of the menus; Present is the one filled
+   button, so what a finished board is for is the first thing the bar says. */
+.wb-topbar :is(#wb-add-note, #wb-format-btn, #wb-back-to-boards) > .ph-lead {
+  color: inherit;
+}
+.wb-topbar button#wb-present-btn {
+  margin-inline-start: var(--space-2);
+}
+/* An empty board's Present is a plain button (`ghost`): filled too, its words were blue on blue. */
+.wb-topbar button#wb-present-btn:not(.ghost) {
+  background: var(--button-ground);
+  color: var(--on-accent);
 }
 /* A closed sidebar ends with its last tab (L-whiteboard-124); open, the panel gives the height back. */
 .wb-sidebar:has(>.hidden) {
@@ -179,6 +315,16 @@
     width: 92%;
   }
   .wb-map-first-hint {
+    display: none;
+  }
+  /* A pinch zooms here, and the level's list has every step for one finger, so the
+     cluster is the level, Fit and Full screen: 293px of a 390 screen became 197. */
+  #wb-zoom-out,
+  #wb-zoom-in {
+    display: none;
+  }
+  /* The kind's icon took 28px of the name's 123, and broke "Website relaunch" in two. */
+  #wb-board-select + .select-opener > .ph:first-child {
     display: none;
   }
 }
@@ -568,12 +714,19 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   min-width: 0;
 }
 
-.wb-menu-two-col:has(#wb-view-map-section:not([hidden])) .wb-menu-section[aria-label="Canvas"] {
-  grid-column: 2;
-  grid-row: 2;
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--divider);
+/* **The View menu is three columns of named groups**: each `.wb-menu-col` is one, its
+   groups parted by the menu's own hairline, so every head starts on one line. */
+.wb-board-menu.wb-menu-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 var(--space-3);
+  width: 54rem;
+  max-width: calc(100vw - var(--space-4) * 2);
+}
+.wb-board-menu.wb-menu-cols.wb-menu-one-col {
+  display: block;
+  width: 19rem;
 }
 .wb-search-bar {
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
@@ -585,6 +738,15 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 @media (max-width: 819.98px) {
   .whiteboard-floating-panel.bottom-center {
     max-width: calc(100% - 1rem);
+  }
+  .wb-board-menu.wb-menu-cols {
+    display: block;
+    width: 19rem;
+  }
+  .wb-menu-cols > .wb-menu-col + .wb-menu-col {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--divider);
   }
 }
 .wb-context-label {
@@ -614,6 +776,49 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 .wb-context-menu {
   min-width: 15rem;
 }
+/* Align opens from the strip's left end, so it hangs from that end: hung from
+   the right, it slid under the panels rail at the window's edge. */
+#wb-align-menu {
+  left: 0;
+  right: auto;
+  min-width: 17rem;
+}
+#wb-align-menu > .wb-context-overflow {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+#wb-align-menu .wb-fold-row {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+.wb-map-bar-size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.wb-map-size-sign {
+  color: var(--muted);
+}
+/* Words on the strips read as the header's menus do, ink and not link blue,
+   so a selection's bar and the board's bar are one kind of control. */
+.wb-context button.ghost:not(.active, .danger),
+.wb-map-strip button.ghost:not(.active, .danger) {
+  color: var(--text);
+}
+/* A finger's strip is one row: the words carry it, so their pictures go. */
+@media (max-width: 599.98px) {
+  .wb-context > .wb-context-group > button:not(.icon-only) > .ph-lead,
+  .wb-context > .wb-context-group > .wb-board-menu-wrap > button:not(.icon-only) > .ph:not(.wb-menu-caret),
+  .wb-context > [data-wb-ctx="ink"] .wb-context-label {
+    display: none;
+  }
+  .wb-context > .wb-context-group > button:not(.icon-only),
+  .wb-context > .wb-context-group > .wb-board-menu-wrap > button:not(.icon-only) {
+    padding-inline: var(--space-2);
+  }
+  .wb-context > [data-wb-ctx="acts"] {
+    gap: 0;
+  }
+}
 .wb-context input[type="color"].wb-color-picker:hover,
 .wb-context input[type="color"].wb-color-picker:focus-visible {
   border-color: var(--accent);
@@ -630,37 +835,49 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
     flex-shrink: 0;
   }
 }
-@media (max-width: 599.98px) {
-  /* The picker's closed face is the map's name alone here (data-face-narrow),
-     so it takes the chip's room: at 390 the name read "Min...". */
-  #wb-map-chip {
-    display: none;
-  }
-}
 /* The empty board's card (INBOX 566, the features audit 9.4): one line and
    the next step, no key list. Still click-through outside the card so an
    empty board can be drawn on with it up. The keys are the help sheet's. */
 .wb-empty-hint-inner {
-  text-align: left;
-  max-width: 26rem;
-  padding: var(--space-3) var(--space-5);
+  position: relative;
+  inline-size: 26rem;
+  max-inline-size: 100%;
   border-radius: var(--radius);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
-.wb-empty-hint-inner > * {
-  max-width: none;
-  text-align: left;
+.wb-empty-hint-inner > .empty-state {
+  padding: var(--space-6) var(--space-5) var(--space-5);
 }
-.wb-help-head .wb-empty-hint-title {
-  margin: 0;
+.wb-empty-hint-inner .empty-actions {
+  margin-block-start: var(--space-4);
+}
+#wb-empty-hint-close {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
 }
 .wb-empty-hint-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-block-start: 1px solid var(--border);
+}
+@media (max-width: 599.98px) {
+  .wb-empty-hint-actions {
+    justify-content: center;
+  }
+}
+@media (pointer: coarse) {
+  .wb-empty-hint-actions {
+    padding-block: 0;
+  }
+  .wb-empty-hint-actions > .linklike {
+    min-block-size: var(--target-min);
+  }
 }
 /* What an emptied board says once its card is put away (audit 1028 B34): the
    `p.muted.empty-line` recipe, centred on the canvas and click-through so the
@@ -899,6 +1116,162 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   border: none;
   border-radius: 50%;
 }
+/* The first-time line on a tool, over the dock (whiteboard-hints.js). */
+.wb-tool-hint {
+  position: absolute;
+  z-index: var(--layer-raised);
+  width: max-content;
+  max-width: min(32rem, calc(100% - 1rem));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.wb-presenting .wb-tool-hint {
+  display: none;
+}
+/* A dock list whose tools have names (Connect, More tools): the board menus'
+   own row, icon, name and key, over the round tool button's fixed box. The
+   sizes are the menu recipe's (07-whiteboard-misc.css), so a list the dock
+   opens and one the header opens are one kind of menu. */
+.wb-shape-menu:has(> .wb-tool-list) {
+  padding: var(--space-2);
+}
+.wb-tool-list {
+  flex-direction: column;
+  gap: 0;
+}
+.wb-tool-list > .wb-menu-item {
+  justify-content: stretch;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 14rem;
+  height: var(--control-h-body);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-weight: 500;
+}
+.wb-tool-list .wb-tool-word {
+  font-size: var(--text-md);
+  text-align: start;
+}
+.wb-tool-list kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* In a phone's sheet every list lies open, its tools tiles among the rest,
+   so the button that would open it goes. */
+.wb-tools-palette .wb-shape-picker > button,
+.wb-tools-palette .wb-tool-list kbd,
+.wb-tools-palette .wb-shape-menu-divider {
+  display: none;
+}
+.wb-tools-palette .wb-shape-picker,
+.wb-tools-palette .wb-shape-menu,
+.wb-tools-palette .wb-shape-menu-group {
+  display: contents;
+}
+.wb-tools-palette .wb-tool-list > .wb-menu-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: auto;
+  color: var(--muted);
+  font-weight: 600;
+}
+.wb-tools-palette .wb-tool-list .wb-tool-word {
+  font-size: var(--text-xs);
+  text-align: center;
+}
+/* One grid down the whole sheet: every section's tiles stand under the last
+   section's, from the same left edge, where each row was centred on itself
+   and no two lined up. */
+.wb-tools-palette .wb-tool-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.wb-tools-palette .wb-tool-section-label {
+  text-align: start;
+  color: var(--muted);
+}
+.wb-tools-palette .wb-tool-section-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  align-items: start;
+  gap: var(--space-2) var(--space-1);
+}
+.wb-tools-palette .wb-tool-section-row > .select-shell {
+  grid-column: 1 / -1;
+}
+.wb-tools-palette .wb-tool-section-row > #wb-rail-ink {
+  justify-self: center;
+}
+/* The map's two pickers sit in a row of tools, so they are drawn as tools:
+   no box of their own at rest, and only their picture where a dock with
+   every word would run past the board. */
+.wb-rail .wb-tool-section-row .select-opener:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* A phone's bar: the tools a board is made with, 44px each, and More. */
+@media (max-width: 599.98px) {
+  #wb-tools-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: visible;
+  }
+  #wb-tools-panel > #wb-tool-group {
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+  }
+  #wb-tools-panel > #wb-tool-group .wb-tool-section {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section:not(:has([data-wb-quick])), .wb-tool-section-row > :not([data-wb-quick])) {
+    display: none;
+  }
+  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section-row, .wb-shape-picker) > button {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+  #wb-tools-panel .wb-shape-caret {
+    display: none;
+  }
+  /* A drawing tool's options park where the zoom pill stands; a pinch zooms. */
+  #library-view-whiteboard:has(#wb-context:is([data-wb-anchor="rail"], [data-wb-anchor="bottom"]):not(.hidden)) .whiteboard-floating-panel.bottom-right {
+    display: none;
+  }
+  /* An open list stands over the zoom cluster above the bar. */
+  #wb-tools-panel:has(.wb-shape-menu:not(.hidden)) {
+    z-index: var(--layer-bar);
+  }
+  /* Centred on the bar, not on its button: the grid is wider than the room
+     either side of it. */
+  #wb-tools-panel .wb-shape-picker {
+    position: static;
+  }
+}
+/* Two rows of a like length (1440 at 200% zoom is this width): the second held only Undo, Redo and More. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  #wb-tools-panel > #wb-tool-group {
+    max-width: 34rem;
+  }
+}
 /* ==================== GRIPS AT A CONSTANT SIZE ON SCREEN ==================
    Measured on a real board: every handle on this canvas was 20px across at
    2x zoom and 5px at 0.5x. The card and text-box handles are HTML children of
@@ -1025,5 +1398,13 @@ body.wb-canvas-open #toast-box {
   body.wb-canvas-open:not([data-tab=chat]) #toast-box {
     top: auto;
     bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-9) * 3);
+  }
+}
+@media (max-width: 599.98px) {
+  #wb-template-dialog .doc-template-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #wb-template-dialog .doc-template-preview {
+    display: none;
   }
 }

@@ -4,12 +4,13 @@ Measured at 390 (probe nh.js): the bar's history button has no box there, so
 the menu went to x=0 with an inline bottom of 848px. Anchored to Back it lands
 at 81,54, under the header, where the long press puts it."""
 
-from tests._app_js import app_js_text
+from tests._app_js import JS_DIR, app_js_text
 
 
 def test_an_undrawn_opener_falls_back_to_back():
     """Source text: openNavHistoryMenu swaps a boxless anchor for #status-back."""
-    js = app_js_text()
-    body = js.split("async function openNavHistoryMenu(anchorEl) {", 1)[1].split("\n}\n", 1)[0]
+    js = (JS_DIR / "nav-history.js").read_text(encoding="utf-8")
+    body = js.split("renderNavHistoryMenu.place = (menu, anchorEl) => {", 1)[1].split("\n  };\n", 1)[0]
+    assert "renderNavHistoryMenu.place(menu, anchorEl)" in app_js_text()
     assert 'if (!anchorEl?.getClientRects().length) anchorEl = $("status-back")' in body
     assert body.index('$("status-back")') < body.index("anchorEl.getBoundingClientRect()")

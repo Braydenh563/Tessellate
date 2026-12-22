@@ -41,7 +41,7 @@ MORE_TOPICS: list[dict] = [
             "transcribing (on) stops Whisper writing words into the quiet around "
             "a clip; Dictation language skips the guess; Words to expect lists "
             "names and terms it should spell your way. Embedding models lists "
-            "the built-in models on this machine, each downloaded once and kept; "
+            "the built-in models: one comes with the app, the rest are downloaded once and kept; "
             "which one search uses is chosen in Settings, Search and index. "
             "LanguageTool, a second grammar checker (252 MB), needs Java already installed and runs only while you write."
         ),
@@ -94,23 +94,21 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "import markdown", "import a folder", "import a pdf", "import word",
             "import as a document", "slide deck", "merge duplicates",
-            "tidy up duplicates", "full backup", "restore a full backup", "mmenc", "seal a backup",
-            "export csv", "export json", "exports folder", "zip",
+            "tidy up duplicates", "full backup", "mmenc", "seal a backup",
+            "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
-            "Settings, Import & export. Export notes only as JSON, CSV, Markdown "
-            "or a full backup (the database, media and attached files as one "
-            "file, sealed with a password if you type one: a .mmenc, else a "
-            ".zip); Restore a full backup, just below, reads either back and "
-            "replaces the notebook after a safety snapshot; Open exports "
-            "folder and Save exports to set where files land. Tidy up "
+            "Settings, Import & export. Export notes only as JSON, CSV or Markdown. Export full backup saves the "
+            "database, media and attached files as one file, sealed with a password if you type one (a .mmenc, else a .zip). "
+            "Restore from a file, under Backups, reads either back and "
+            "replaces the notebook after a safety snapshot. "
+            "Open exports folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
             "needed; merging keeps every tag, bins the rest. Import "
-            "markdown files or a folder (Obsidian frontmatter is understood; a "
-            "preview lists the files first, so you can untick any), "
+            "markdown files, a .zip of them (this app's Markdown export is one) or a folder under Import notes (Obsidian "
+            "frontmatter is understood; a preview lists the notes first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
-            "The four import groups (Import markdown, Import a document, Import "
-            "from another app, Web clipper) are folded: press a heading to open it, and the ? at its right end opens it too. "
+            "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "
             "Backups: Back up now, and how many to keep; one is also taken "
@@ -123,7 +121,7 @@ MORE_TOPICS: list[dict] = [
             "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
             "up now, before an update or a restore), its size and whether it "
-            "was checked. App cache, at the bottom: Clear app cache "
+            "was checked. Clear app cache, under Clear and forget, "
             "reloads the app with fresh files and never touches your notes."
         ),
         "badge": {"label": "Import & export", "section": "data"},
@@ -144,7 +142,7 @@ MORE_TOPICS: list[dict] = [
             "kept only on the device you set them on (a phone and a computer "
             "each have their own zoom); the rest, your colours and fonts "
             "included, are kept in your notebook and follow you to every browser you sign in from. Settings, "
-            "Import & export, Your settings: Export settings saves every setting "
+            "Import & export, Export your data. On its Your settings row, Export settings saves every setting "
             "as one .json file (no notes in it); Import settings reads one back, "
             "applies each setting it can, adds its skills, personas and templates "
             "to yours by name, says which it skipped and why, and offers Undo."
@@ -224,7 +222,8 @@ MORE_TOPICS: list[dict] = [
             "how strong it is. Page background in Theme & colour sets the "
             "colour under it. Performance mode and Battery-efficient mode both "
             "stop it, and so does Motion off. The dashboard's constellation "
-            "moves only while it is on; off, it is a still picture. It appears "
+            "is separate: a star is a note, sized by its length. Point at one for its name, press it to "
+            "open the note, press a category to look closer. It appears "
             "once three notes are written and one is filed in a category."
         ),
         "badge": {"label": "Animated background", "section": "appearance", "target": "bg-style-row"},
@@ -277,7 +276,7 @@ MORE_TOPICS: list[dict] = [
             "everything else in one place. Timeline: everything by date. "
             "Reminders: what is due. Settings (the gear, or Ctrl+,) holds the "
             "rest, and Atlas the guide (this chat) answers how-to questions "
-            "from any tab. Press t then a letter to jump between tabs (o opens the OCR workspace, y the tray, w a new note, f Find anything, k the calculator), and "
+            "from any tab. Press t then a letter to jump between tabs, also from an empty Chat or Ask box (o opens the OCR workspace, y the tray, w a new note, f Find anything, k the calculator), and "
             "Settings, Help starts the guided tour."
         ),
         "badge": {"label": "Help", "section": "help"},
@@ -324,11 +323,8 @@ MORE_TOPICS: list[dict] = [
             "\"the little guy in the corner\" the companion, and a slip such as \"chnage pasword\" the password), and "
             "lists the matching settings under it, each opening where it sits; with "
             "an embedding model on (Settings, Search and index), up to three more found by "
-            "meaning follow under Close in meaning. A long section lists its "
-            "groups under its own name in that list: press one to go to it, and "
-            "the one you are reading is marked as you scroll; press On this page "
-            "above them to fold that list away, and each section remembers it. On a phone the "
-            "section picker holds the same groups under the section you are in. "
+            "meaning follow under Close in meaning. On a phone the "
+            "list is one picker beside the search box. "
             "A section with three or more groups folds each one: press a heading, or its ? "
             "at the right end, to open it. Those sections have a row of jump buttons "
             "under the title that stays in view (icons on a phone; hold one for its name). "
@@ -342,10 +338,10 @@ MORE_TOPICS: list[dict] = [
             "auto-lock", "auto lock", "lock timeout", "lock setting", "change my password", "reset password",
             "other devices", "on my phone", "another computer", "sessions",
             "lock everywhere", "re-encrypt", "new key", "rotate key",
-            "recovery key", "make a recovery key", "accounts", "signing in", "single-user",
+            "recovery key", "accounts", "signing in", "single-user",
         ),
         "body": (
-            "Settings, Account & security. Signing in: ask for a password when "
+            "Settings, Account & security. Signing in and locking: ask for a password when "
             "the app opens (private notes and other devices always ask). Other "
             "devices: let a phone or computer on your network open the app, "
             "always with your password, over https on port 8443, and only on "
@@ -354,9 +350,7 @@ MORE_TOPICS: list[dict] = [
             "Allowed devices have Remove. Loosening needs your password. The first "
             "visit warns that the certificate is not trusted: compare its "
             "SHA-256 fingerprint with the one under the switch before you "
-            "continue. Trust this certificate on your phone installs it once (its ? has the steps); Regenerate certificate makes a new one. Also allow plain http is off: on, anyone on the Wi-Fi can read your password and sign-in cookies. Change your password (private "
-            "notes move across; a new one needs at least 8 characters, and an "
-            "easy one gets a warning). Re-encrypt private notes (Settings, Account & security) makes "
+            "continue. Trust this certificate on your phone installs it once (its ? has the steps); Regenerate certificate makes a new one. Also allow plain http is off: on, anyone on the Wi-Fi can read your password and sign-in cookies. Re-encrypt private notes (Settings, Account & security) makes "
             "a new encryption key and moves every private note onto it, so an old "
             "backup stops opening them; every other session is signed out. Sessions: Auto-lock when idle, from 5 minutes "
             "to 12 hours, and Lock everywhere now; the lock in the top bar "
@@ -461,11 +455,11 @@ MORE_TOPICS: list[dict] = [
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
-            "Settings, Import & export, Import from another app has seven buttons: "
+            "Settings, Import & export, Import from another app (under Import notes): "
             "From Notion (the zip from Notion's Export, Markdown & CSV), From Obsidian (the vault folder), From Evernote (the .enex files), "
             "From Apple Notes (the folder an exporter app wrote, one HTML, Markdown or text file per note), "
             "From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight; a re-import adds only new ones and keeps edits, and "
-            "From a Tessellate folder (the zip Export notebook folder writes, every field back as it was). "
+            "From a Tessellate folder (the zip Export notebook folder writes: notes, documents, boards, chats and reminders, every field back as it was). "
             "Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), "
             "Select all or none, then Import N. Closing it imports nothing. After the import, the toast's Undo moves exactly those notes to the recycle bin. "
             "Folders and notebooks become categories (not ones named Notes or Inbox, whose notes are filed by their words), "
@@ -507,12 +501,12 @@ MORE_TOPICS: list[dict] = [
             "Settings, General, What you use counts each tab you open and each "
             "command you run from the palette, on this computer only, in a small "
             "file in your data folder: names and dates, never what you typed, "
-            "and never sent anywhere (there is no telemetry). It lists your most "
-            "used tabs and commands and the ones not used in 90 days, and the "
-            "command palette lists the commands you use most first. Once a week, "
-            "after the ledger is 90 days old, the dashboard's day lines add one "
-            "unused feature with Try it and not now. Clear the counts forgets "
-            "every one."
+            "and never sent anywhere (there is no telemetry). Your most used tabs "
+            "and commands are cards that open them, those not used in 90 days are "
+            "chips with Show all, and the command palette lists the commands you "
+            "use most first. Once a week, after the ledger is 90 days old, the "
+            "dashboard's day lines add one unused feature with Try it and not now. "
+            "Clear the counts forgets every one."
         ),
         "badge": {"label": "What you use", "section": "general", "target": "usage-box"},
     },
@@ -619,8 +613,8 @@ MORE_TOPICS: list[dict] = [
             "A private chat is a chat that is not kept. Start one from the gear "
             "under the message box (Private chat), from the chat's ⋯ menu "
             "(Private chat), or from the command palette (Ctrl+K, Private chat). "
-            "A Private mark in the chat's head says it is on, and the empty chat "
-            "says: Private chat. Nothing here is saved or remembered. While it "
+            "A Private mark in its head says it is on and dashed edges mark the box. "
+            "Empty, it says Off the record, what is kept, and End private chat. While it "
             "is on, the chat is not saved in the chat list and does not come "
             "back after a reload, the question is not offered again under Ask "
             "again, the notes it read are not counted as used, and the AI "
@@ -629,7 +623,7 @@ MORE_TOPICS: list[dict] = [
             "new about you. It still answers from your notes, and Agent mode "
             "still works on them. New chat, opening another chat, Delete this "
             "chat or closing the page asks once to discard a private chat that "
-            "has messages; the same switch ends an empty one. Save this chat as "
+            "has messages; the switch or New chat ends an empty one. Save this chat as "
             "a document, in the chat's ⋯ menu, keeps a copy if you want one."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
@@ -677,39 +671,26 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "timer",
         "keywords": (
-            "timer", "countdown", "stopwatch", "pomodoro", "set a timer", "start a timer",
+            "timer", "clock panel", "countdown", "stopwatch", "pomodoro", "set a timer", "start a timer",
             "stop the timer", "time how long", "clock", "alarm", "set an alarm", "laps", "pause a timer",
             "lock screen timers", "show reminders on the lock screen",
         ),
         "body": (
-            "The Clock is one window for timers, a stopwatch and alarms. Chat opens "
-            "it for \"set a timer for 25 minutes\". Open it from the command palette (Ctrl+K): Start a timer, Start a "
-            "stopwatch or Set an alarm, or from the \"/\" menu in Chat, or by "
-            "pressing the timer chip in the status bar, which opens the panel "
-            "and never stops the clock. Type a length in the palette, such as "
-            "timer 10 minutes, 90s timer or countdown 2h, and Enter starts it. "
-            "Drag its title bar to move it or its corner to resize it. "
-            "Timer: press 5, 10, 15, 25 or 45 minutes, or type a length (10, "
-            "90s, 1h30m or 1:30) and press Start. Several timers can run at "
-            "once, each with Pause, Resume, Reset and Stop in the Running list "
-            "(a stopped one comes back with Undo), and they survive a reload. "
-            "When one runs out it says so, notifies and chimes (Sound at the "
-            "end turns the chime off). Stopwatch: Start counts up, Lap writes "
-            "down the time so far and the lap, Pause holds it and Reset puts it "
-            "back to its start. Alarm: pick a time and a label and press Set "
-            "alarm; it makes an ordinary reminder, today or tomorrow. The "
-            "Dashboard's Clock widget (Customise, Widgets) draws the same tabs "
-            "on the page, over the same running clocks; the Stopwatch widget "
-            "is the stopwatch alone (Start, Pause, Lap, Reset, with the laps "
-            "listed) and the Alarm widget is the alarm alone (a time and a label, kept as a reminder). The "
-            "Dashboard's Focus timer is a separate ring timer: 5, 15, 25, 50 or "
-            "60 minutes, or type any length from 1 to 180 (minus and plus step "
-            "one minute below 10 and five above), a chime at the end, Breaks, "
-            "and the minutes focused today. While the app is locked nothing is "
-            "announced; a timer that ran out speaks after you unlock. Settings, "
-            "Account & security, Show timers and reminders on the lock screen "
-            "(off by default) lists timers and the next few reminders by "
-            "title and time, except private notes', never a note's text."
+            "The Clock is one window for timers, a stopwatch and alarms. Open it from the command palette (Ctrl+K): Start a timer, "
+            "Start a stopwatch or Set an alarm; or ask Chat to \"set a timer for 25 minutes\", or press the timer chip in the "
+            "status bar, which never stops the clock. The palette also takes a length, such as timer 10 minutes or 90s timer. "
+            "Timer: press 5 to 45 minutes, or type a length (10, 90s, 1h30m, 1:30) and a name, then Start. Each card has Pause or "
+            "Resume, +1 min, Reset and a cross that stops it; several run at once and survive a reload. A finished one notifies and "
+            "chimes (Sound at the end turns that off) and offers Restart, +1 min and Dismiss. Stopwatch: Start, Lap (split and "
+            "total, fastest and slowest named), Pause and Reset. Space starts and pauses, L laps, R resets. Alarm: a time, a label "
+            "and repeat days (none rings once), then Set alarm. Each row has an on/off switch, when it next rings, Edit, Delete, "
+            "and while ringing Snooze 10 min and Dismiss. An alarm is an ordinary reminder, and its changes undo. The Dashboard's "
+            "Clock widget (Customise, Widgets) draws the same tabs; the Stopwatch and Alarm widgets are one tab each. The "
+            "Dashboard's Focus timer is a separate ring: 5, 15, 25, 50 or 60 minutes, or any length from 1 to 180 (minus and plus "
+            "step one minute below 10 and five above), a chime, Breaks, and today's focused minutes. While the app is locked "
+            "nothing is announced; a timer that ran out speaks after you unlock. Settings, Account & security, Show timers and "
+            "reminders on the lock screen (off by default) lists timers and the next few reminders by title and time, except "
+            "private notes', never a note's text."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -722,7 +703,7 @@ MORE_TOPICS: list[dict] = [
             "hide get started", "mark all as done", "show get started", "hide first steps", "show first steps", "three steps to a working notebook", "fold the first steps",
         ),
         "body": (
-            "A new notebook opens on one welcome card: what Tessellate is, where your notes live, your name, and on a fresh setup Make a recovery key; "
+            "A new notebook opens on one welcome card: what Tessellate is, your name (optional), Where are my notes kept?, and on a fresh setup Make a recovery key; "
             "Get started closes it and a note offers the tour, which is never started for you. Settings holds regional choices such as week start and date order. "
             "A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
             "2. Write a note, 3. Ask your notes, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
@@ -734,9 +715,8 @@ MORE_TOPICS: list[dict] = [
             "first note. Remove the sample notes moves them all to the bin, where "
             "Restore brings one back, and takes away the categories they made. The steps leave once all three are done and "
             "the sample notes are gone. Mark all as done ticks every step and puts the card away; Hide first steps "
-            "hides the card and the dock's First steps button. Settings, Help (Show first steps), Customise, the hide notice's Show again or the palette (Ctrl+K, Show first steps) brings them back. "
-            "Until then the dashboard's First steps menu (beside Customise) lists the same three, ticked as "
-            "they are done, with Take the tour and Replay the welcome, and the same checklist "
+            "hides the card. Settings, Help (Show first steps), Customise, the hide notice's Show again or the palette (Ctrl+K, Show first steps) brings them back. "
+            "The card's menu also has Take the tour, and the same checklist "
             "is the first row of the notifications bell until all three are done."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
@@ -829,7 +809,7 @@ MORE_TOPICS: list[dict] = [
         "id": "folder-sync",
         "keywords": (
             "sync", "sync between computers", "sync folder", "two computers", "usb stick", "syncthing", "no server",
-            "merge notes", "another computer", "sync conflict", "edited on both",
+            "merge notes", "another computer", "sync conflict", "edited on both", "what syncs", "reminders did not sync",
         ),
         "body": (
             "Sync between computers (Settings, Import & export; or the command palette, Ctrl+K) has two ways in with "
@@ -837,11 +817,12 @@ MORE_TOPICS: list[dict] = [
             "a folder when they are not: a USB stick, a Syncthing folder or a cloud drive's folder on each computer. "
             "Press Sync through a folder, type the folder and a sync passphrase (at least 8 characters, the same on "
             "every computer; it is never saved) and press Sync now. Each computer writes only its own file there, "
-            "encrypted, and reads the others'; press it on each computer to bring them level. Notes, documents, boards "
-            "and attached files travel; private notes never go into the folder, and a note, document or board made "
+            "encrypted, and reads the others'; press it on each computer to bring them level. Notes with "
+            "their dates, links and replies, documents, boards and attached files travel; reminders, saved links, recordings, "
+            "chats, contacts and goals do not yet, and the last-synced line counts them. Private notes never go into the folder, and a note, document or board made "
             "private after it was shared is withdrawn from the other computer, with its History there (one changed "
             "there is kept and says so). A change made on both computers keeps "
-            "the later one and the other words stay in History, so nothing is lost; a note moved to the bin on one "
+            "the later one and the other words stay in History; a note moved to the bin on one "
             "lands in the other's bin, and a file removed on one is removed on the other. A file that cannot be opened "
             "(a different passphrase) is counted and left alone. A notebook folder copied to another computer has the "
             "same sync id and is refused, and so is a second copy writing the same file in the folder: on one copy, press "
@@ -1015,13 +996,13 @@ MORE_TOPICS: list[dict] = [
 
 MORE_TOPICS.extend(MID_TOPICS)
 
-#: How each entry is laid out as a system answer. `title` heads it, `path`
-#: says where it lives, `steps` are there when there is something to do in
-#: order. An entry with no meta is laid out from its id and body alone.
+#: How each entry is laid out as a system answer. `title` heads it, `path` says where it lives, `steps` are there
+#: when there is something to do in order. An entry with no meta is laid out from its id and body alone.
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
     "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},
     "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
+    "promises": {"title": "Promises", "path": "Notes tab, Promises"},
     "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
@@ -1030,8 +1011,8 @@ TOPIC_META: dict[str, dict] = {
     "skills": {"title": "Skills", "path": "Settings, Skills"},
     "graph": {"title": "The graph", "path": "Graph tab"},
     "reminders": {"title": "Reminders", "path": "Reminders tab", "steps": (
-        "Open the Reminders tab (t then r).", "Type into Remind me to, with a time such as \"tomorrow at 5pm\".",
-        "Press Add; pick a priority or a repeat first if you like.")},
+        "Open the Reminders tab (t then r).", "Type it under Add a reminder, with a time such as \"tomorrow at 5pm\".",
+        "Press Add; More options has a priority, a repeat and the rest.")},
     "dashboard": {"title": "The dashboard", "path": "Dashboard tab"},
     "library": {"title": "The Library", "path": "Library tab"},
     "documents": {"title": "Documents", "path": "Library tab, Documents"},
@@ -1183,6 +1164,7 @@ TOPIC_META: dict[str, dict] = {
     "board-library-saving": {"title": "Saving to the board's library", "path": "A board, Ctrl+Shift+S or right-click, Library"},
     "board-templates": {"title": "Board and map templates", "path": "Library tab, Boards & maps, New's arrow, From a template"},
     "board-format": {"title": "The board's Format panel", "path": "A board, Ctrl+Shift+P or the selection's More menu"},
+    "board-files": {"title": "Files on boards and maps", "path": "A board or map, a note card's file or an item's right-click menu, Open"},
     "board-connectors": {"title": "Connector bends, connection points and importing diagrams", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG"},
     "board-drawio": {"title": "draw.io files, CSV and libraries, and draw.io templates", "path": "A board, Insert, Diagram, Mermaid, draw.io or board SVG; the Library panel menu"},
     "board-interchange": {"title": "Rack layout, GraphML, Miro, PlantUML and EMF import, and the board configuration", "path": "A board, Arrange, Layout; Import"},
@@ -1224,7 +1206,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
     "entities": {"title": "People and things", "path": "Graph tab, an entity; or the command palette, People and things"},
-    "chat-controls": {"title": "Chat keys and controls", "path": "Chat tab"},
+    "kept-numbers": {"title": "Numbers you keep", "path": "The command palette, Numbers you keep; or a note's Connections"}, "chat-controls": {"title": "Chat keys and controls", "path": "Chat tab"},
     "context-window": {"title": "How much the chat model reads at once", "path": "Settings, Models"},
     "chat-context": {"title": "When a chat outgrows the window", "path": "Chat tab, the context pill in the header"},
     "wrap-lines": {"title": "Wrap lines in tables and code", "path": "Chat tab, a table or code block"},
@@ -1243,7 +1225,7 @@ TOPIC_META: dict[str, dict] = {
     "note-outbox": {"title": "Saving while the server is away", "path": "Notes tab, above Capture"},
     "attachments": {"title": "Pictures and files in a note", "path": "Capture, or a note being edited"},
     "chat-attach-cards": {"title": "Notes and files attached to a chat message", "path": "Chat, above the box and above a sent message"}, "pinned-chat-context": {"title": "Keeping a note in every chat", "path": "Notes tab, a note's three-dot menu, Atlas"},
-    "chat-model-picker": {"title": "Choosing the model for a box", "path": "Chat, Ask and Writing, beside the mode buttons"},
+    "chat-model-picker": {"title": "Choosing the model for a box", "path": "Chat, the gear under the box; Ask and Writing, beside the box"},
     "chat-list": {"title": "Finding and sorting your saved chats", "path": "Chat tab, the Chats list"},
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
     "filing": {"title": "How a note is filed", "path": "A note's card, beside its category"},
@@ -1298,15 +1280,14 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Asking Atlas", (
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
-        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "screen-driving",
+        "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
         "documents", "documents-controls", "document-ai-ask", "spelling-check", "word-suggestions-learn", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
-        "what-is-board", "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-connectors", "board-drawio", "board-diagram-tools", "board-interchange", "board-draw-io-keys", "board-workshop", "board-paste", "board-pdf", "board-frame-binds", "board-suggest-name", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons",
-        "board-comments", "sticky-notes",
+        "what-is-board", "whiteboard", "whiteboard-controls", "whiteboard-selection", "board-laser", "board-history", "board-library", "board-library-saving", "board-templates", "board-format", "board-files", "board-connectors", "board-drawio", "board-diagram-tools", "board-interchange", "board-draw-io-keys", "board-workshop", "board-paste", "board-pdf", "board-frame-binds", "board-suggest-name", "make-a-diagram", "mind-maps", "mind-map-controls", "mind-map-features", "mind-map-import-export", "mind-map-study", "mind-map-look", "emoji-and-icons", "board-comments", "sticky-notes",
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
@@ -1314,7 +1295,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
         "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "statistics",
     )),
     ("Small tools", (
@@ -1326,10 +1307,10 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "mcp-outside", "review-queue", "model-blind", "llama-engine", "autonomous", "websearch", "assistant-browser", "searxng",
-        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "package-models", "spelling-packs",
+        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "app-packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "private-note", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "private-note", "encryption", "lock", "change-password", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
@@ -1394,7 +1375,7 @@ MORE_TOPICS.append({
     "title": "Tasks in Chat",
     "keywords": (
         "add a task", "tick off", "complete a task", "cancel a task", "delete a task", "remove a task",
-        "snooze a task", "push back a task", "postpone a task", "undo a task", "untick", "tasks in chat",
+        "snooze a task", "push back a task", "postpone a task", "undo a task", "untick", "tasks in chat", "plan my week form", "done or snooze", "form in an answer",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
@@ -1407,10 +1388,10 @@ MORE_TOPICS.append({
         "Snooze: \"snooze the dentist task until Friday\" or \"push buy milk to tomorrow 5pm\" moves a reminder to the new time; "
         "a checklist line has no time, so only reminders can be snoozed. "
         "If more than one task fits the words, Chat asks which one before it changes anything, and a name that fits only in part "
-        "is asked about too. Each of these waits for Confirm (press it, or type yes or go ahead; Cancel or no drops it), then has Undo on the card, or Ctrl+Z: a ticked task is reopened, a cancelled "
+        "is asked about too. Each of these waits for Confirm (press it, or type yes or go ahead; Cancel or no drops it; for a reminder, say a new time such as make it 6pm), then has Undo on the card, or Ctrl+Z: a ticked task is reopened, a cancelled "
         "one comes back from the bin, a snoozed reminder returns to its old time. Small typos in the sentence are read through. "
         "A change to many notes lists the first five on the card, with Show all for the rest (up to 50 at a time); a note it cannot change is named after Done, with why. "
-        "A card, or an offer such as Gather them, stays in its chat when you leave and come back: a waiting one lasts about half an hour, then shows as expired, and an answered one shows what was done."
+        "A card, or an offer such as Gather them, stays in its chat when you leave and come back: a waiting one lasts about half an hour, then shows as expired, and an answered one shows what was done. Some answers carry a form: \"Plan my week\" offers a day and time for each open task (free days first) and a week note, and an answer listing reminders has a Tick off or snooze fold. Nothing changes until you send it, and it has Undo."
     ),
 })
 TOPIC_META["tasks"] = {"title": "Tasks in Chat", "path": "Chat tab"}
@@ -1828,18 +1809,18 @@ MORE_TOPICS.append({
         "rulers", "show rulers", "units", "millimetres", "inches", "centimetres", "points", "png resolution", "png dpi", "include a copy of the diagram", "reopen a png", "html export", "export as a web page", "paper size", "page size", "landscape", "A3", "Legal", "custom paper", "alignment guides", "turn off guides", "page view", "page frames", "default shadow", "shadow for new shapes",
     ),
     "body": (
-        "Picture border: select a picture, then in the Format panel set Border to a width in pixels and pick its colour; "
+        "Picture border: select a picture, then under Border in the Format panel set a Width in pixels and pick its Colour; "
         "an empty width takes the border off. The border is drawn inside the picture's edge, follows its rounded corners, "
         "and is kept in SVG, PNG and PDF exports and in a .drawio file (as imageBorder and strokeWidth). "
-        "Board options: with nothing selected, the Format panel's Style tab has a Board section. Grid size (4 to 200 pixels whatever the units, empty is 24) "
+        "Board options: with nothing selected, the Format panel shows the board's own: twelve named board styles, Grid and Page. Grid size (4 to 200 pixels whatever the units, empty is 24) "
         "and Grid colour belong to this board; Snap to grid, Shift with the arrow keys and the drawn grid all use that size. "
-        "The same section has three switches, each kept on the board: Guides (the alignment lines while you drag, on by default), "
+        "Three switches are kept on the board: Guides (the alignment lines while you drag, on by default), "
         "Page view (dashed frames for the printed pages, drawn under the cards) and Shadow (new shapes and text boxes start with a shadow). "
         "Paper and Direction (A4, A3, Letter, Legal or a custom size in millimetres; portrait or landscape) set the page frames and are where a PDF export starts. "
         "Export: PNG adds Border (space round the picture), Resolution (72, 96, 150 or 300 dots per inch, written into the file) and "
         "Include a copy of the diagram, which puts the board inside the PNG so Insert, Diagram can open it again; HTML saves one web page "
         "of the board that opens offline in any browser, with scroll to zoom and drag to pan. "
-        "Rulers and units: View, Rulers shows a ruler along the top and down the left that follows pan and zoom; Units in the Board section "
+        "Rulers and units: View, Rulers shows a ruler along the top and down the left that follows pan and zoom; Units under Grid "
         "(pixels, millimetres, centimetres, inches or points, 96 pixels to the inch) sets what the rulers and the Format panel's position and size fields show."
     ),
     "badge": {"label": "Whiteboard", "tab": "library"},

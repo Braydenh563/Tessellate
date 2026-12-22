@@ -25,6 +25,7 @@ reaches for `document` in there, this file stops running.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -448,3 +449,27 @@ def test_list_markers_do_not_inherit_the_hanging_indent() -> None:
     for name in ("cm-md-li-bullet", "cm-md-li-num"):
         line = next(ln for ln in source.splitlines() if f'".{name}": ' in ln)
         assert 'textIndent: "0"' in line, name
+
+
+#: (line with "^" where the "|" is typed, whether it is written "\|"). Outside a closed cell a
+#: pipe is table syntax and stays one: the line's edges, and the open end of a row being typed.
+TYPED_PIPES = [
+    ("| x^ | b |", True), ("| a | x^y |", True), ("| ^ | b |", True), ("a^b | c", True),
+    ("^| a | b |", False), ("  ^| a |", False), ("| a | b |^", False), ("| a | b^", False),
+    ("| x\\^ | b |", False), ("| --^- | --- |", False), ("| x\\\\^ | b |", True),
+]
+
+
+def test_a_pipe_typed_inside_a_cell_stays_in_the_cell(tmp_path: Path) -> None:
+    """Typing x|y in a cell saved `| x|y |  |`: three cells, and the borders no longer lined up."""
+    live = (ROOT / "frontend" / "js" / "documents-live-table.js").read_text(encoding="utf-8")
+    script = tmp_path / "pipe.js"
+    script.write_text(
+        re.search(r"^  function docTableTypedPipe.*?^  \}$", live, re.M | re.S)[0]
+        + f"\nconst cases = {json.dumps([row[0] for row in TYPED_PIPES])};\n"
+        + "console.log(JSON.stringify(cases.map((c) => docTableTypedPipe(c.replace('^', ''), c.indexOf('^')))));\n",
+        encoding="utf-8",
+    )
+    out = subprocess.run([shutil.which("node"), str(script)], capture_output=True, text=True, check=True).stdout
+    assert list(zip((row[0] for row in TYPED_PIPES), json.loads(out))) == TYPED_PIPES
+    assert "!docTableTypedPipe(" in live, "the input handler asks it"

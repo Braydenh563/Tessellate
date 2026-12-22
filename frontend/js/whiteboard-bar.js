@@ -178,6 +178,13 @@
     line: "Line", arrow: "Arrow", draw: "Pen stroke", highlighter: "Highlighter stroke",
   };
 
+  function wbCardSpokenName(item) {
+    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
+    //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
+    const title = !entry ? "" : entry.is_private ? "Private note" : noteNamePlain(entry.content, 60);
+    return title ? `Note card: ${title}` : "Note card";
+  }
+
   function wbItemSpokenName(kind, item) {
     if (kind === "sketch" && wbIsLinkSketch(item)) {
       const data = wbLinkData(item);
@@ -193,19 +200,14 @@
       const parsed = wbSketchParsedData(item);
       return WB_SHAPE_NAMES[parsed?.shape] || "Drawing";
     }
-    if (kind === "node") {
-      const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => String(e.id) === String(item.entry_id));
-      //: Plain words, not the note's markdown: a layer row read "**Current Commit..." (INBOX 820).
-      const title = entry ? noteNamePlain(entry.content, 60) : "";
-      return title ? `Note card: ${title}` : "Note card";
-    }
+    if (kind === "node") return wbCardSpokenName(item);
     if (item.kind === "image") return wbPictureWords(item.data);
     if (item.kind === "diagram") return wbDiagramWords(item.data?.mermaid || "");
     if (item.kind === "frame") return `Frame: ${wbFrameTitle(item)}`;
     const isTopic = WB_MAP_KINDS.has(item.kind);
     const raw = isTopic ? wbMapLabel(item) : item.data?.content;
     const text = noteNamePlain(raw, 60);
-    const what = isTopic ? "Topic" : item.data?.bg ? "Sticky note" : "Text box";
+    const what = wbCardWord(item, isTopic);
     return text ? `${what}: ${text}` : what;
   }
 
@@ -215,9 +217,7 @@
     // Emptied first, so the same words twice (two stickies saying "Idea") are
     // still read twice.
     el.textContent = "";
-    requestAnimationFrame(() => {
-      el.textContent = text;
-    });
+    requestAnimationFrame(() => { el.textContent = text; });
   }
 
   function wbWalkItems(dir) {
@@ -560,14 +560,14 @@
   //: **A bar that would wrap folds its least-used groups into More** (the
   //: wb ledger, 10-25: two rows at 720, where the controls are 44px for a
   //: finger). draw.io and Figma do the same: the row stays one row, and the
-  //: order pair, the dash pattern and the arrange runs (last first) move into
+  //: dash pattern, the ends and the rest move into
   //: the "..." menu's own section, the same controls with the same handlers.
   //: Every placement puts them back first, so a wider window or a smaller
   //: selection gets them on the bar again.
   //: The groups a wrapped bar folds into More, first to last. Fill and text go
   //: last: they are what a shape or a text box is selected for, but a phone's
   //: text bar was four rows tall without them (INBOX 1354, 198px at 390).
-  const WB_CTX_FOLD = { order: ["order", "stroke", "arrange", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
+  const WB_CTX_FOLD = { order: ["stroke", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
 
   function wbFoldContextBar(bar) {
     const menu = document.getElementById("wb-context-menu");

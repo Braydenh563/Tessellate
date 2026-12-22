@@ -71,7 +71,7 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
   if (line) pending.append(line);
   pending.append(prose);
   const list = $("help-chat-messages");
-  const toBottom = () => keepAtBottom(list);
+  const follow = () => helpChatFollow(list, pending);
 
   let text = "";
   let done = null;
@@ -91,7 +91,7 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
     } else if (event.type === "done") {
       done = event;
     }
-    toBottom();
+    follow();
   };
   await api.ndjson(response, take, { label: "Guide stream" });
   line?.remove();
@@ -131,8 +131,7 @@ function helpChatReveal(row, content, signal = null) {
       }
       shown = still ? words.length : Math.min(words.length, shown + 2);
       renderMarkdown(prose, words.slice(0, shown).join(""));
-      const list = $("help-chat-messages");
-      if (list) list.scrollTop = list.scrollHeight;
+      helpChatFollow($("help-chat-messages"), row);
       if (shown >= words.length) {
         setTimeout(() => resolve(content), 150);
         return;

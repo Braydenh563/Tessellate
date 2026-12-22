@@ -85,7 +85,7 @@ async function newBoard(page, name) {
     const el = document.getElementById('wb-context-menu');
     const r = el.getBoundingClientRect();
     const bar = document.getElementById('wb-context').getBoundingClientRect();
-    const t = document.querySelector('#wb-context [data-wb-menu-toggle]').getBoundingClientRect();
+    const t = document.querySelector('#wb-context [aria-controls="wb-context-menu"]').getBoundingClientRect();
     return {open: !el.classList.contains('hidden') && r.height > 0, top: +r.top.toFixed(1), bottom: +r.bottom.toFixed(1), l: +r.left.toFixed(1), r: +r.right.toFixed(1),
       barTop: +bar.top.toFixed(1), barBottom: +bar.bottom.toFixed(1), toggleL: +t.left.toFixed(1), toggleR: +t.right.toFixed(1)};
   });

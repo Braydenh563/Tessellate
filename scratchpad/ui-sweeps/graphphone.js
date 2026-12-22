@@ -302,6 +302,28 @@ async function touch(cdp, type, points) {
   }
 
   // --- 4. the controls are one sheet ----------------------------------------
+  // Saved views are an action, so the redesigned toolbar keeps them in the ⋯
+  // menu (Options is settings; the sheet carries the panel alone). The promise
+  // is unchanged, a finger can reach them on a phone, so it is checked there.
+  // The list is drawn only once a view exists, so one is made first.
+  await page.evaluate(() => {
+    prefs.set(GRAPH_VIEWS_KEY, JSON.stringify([{ name: 'phone probe', settings: {} }]));
+    renderGraphViews();
+  });
+  await page.click('#graph-more-menu > summary');
+  await page.waitForTimeout(500);
+  const views = await page.evaluate(() => {
+    const opener = document.getElementById('graph-view-picker')?.closest('.select-shell')?.querySelector('.select-opener');
+    if (!opener) return null;
+    const r = opener.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: opener.contains(hit), right: r.right <= innerWidth };
+  });
+  console.log('saved views      ', JSON.stringify(views));
+  check(Boolean(views) && views.hit && views.right && views.rect[3] >= 44, 'saved views are not reachable in the ⋯ menu: ' + JSON.stringify(views));
+  await page.click('#graph-more-menu > summary');
+  await page.waitForTimeout(300);
+
   const before = await rectOf('#graph-options');
   await page.evaluate(() => document.getElementById('graph-options-toggle').click());
   await page.waitForTimeout(600);
@@ -324,7 +346,6 @@ async function touch(cdp, type, points) {
       rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
       colour: has('graph-colour'),
       layout: has('graph-layout'),
-      views: has('graph-view-picker'),
       groups: has('graph-groups-section'),
       show: has('graph-toggle-group'),
       small: small.slice(0, 10),
@@ -335,7 +356,6 @@ async function touch(cdp, type, points) {
   if (sheet) {
     check(sheet.colour, 'the colour rule is not in the sheet');
     check(sheet.layout, 'the layout picker is not in the sheet');
-    check(sheet.views, 'saved views are not in the sheet');
     check(sheet.groups, 'groups are not in the sheet');
     check(sheet.show, "the display toggles are not in the sheet");
     check(sheet.rect[2] >= WIDTH - 2, `the sheet is ${sheet.rect[2]} wide in ${WIDTH}`);

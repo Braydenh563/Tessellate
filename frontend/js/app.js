@@ -523,11 +523,13 @@ async function apiJson(path, options = {}) {
 //:
 //: `autoSessionOffered`: `/auth/status` said this caller may have one.
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
-//: quietly start a new session; the next load does (the decision taken).
+//: quietly start a new session; the next load does (the decision taken), but
+//: not the load `lockNow` makes itself (`loadAfresh`, vault-unlock.js; read once).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
 //: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
-let lockedByHand = false;
+let lockedByHand = sessionStorage.getItem("locked-by-hand");
+sessionStorage.removeItem("locked-by-hand");
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -618,7 +620,7 @@ function showLockScreen(setupMode) {
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
   // saved password into a first-run "choose a new one" field.
-  if (setupMode) $("lock-password").setAttribute("aria-label", "Choose a password");
+  if (setupMode) Object.assign($("lock-password"), { ariaLabel: null, placeholder: "" });
   $("lock-password").autocomplete = setupMode ? "new-password" : "current-password";
   if (!setupMode && autoSessionOffered && !lockedByHand) resumeWithoutPassword();
   //: A PIN set or forgotten since the last look (Settings, or five wrong
@@ -690,24 +692,21 @@ function purgeLockedContent() {
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
-  for (const id of LOCK_PURGE_IDS) {
-    const el = $(id);
-    if (el) el.replaceChildren();
-  }
+  for (const id of LOCK_PURGE_IDS) $(id)?.replaceChildren();
   //: `data-holds-notebook` marks a panel of the notebook's words (1031 DC1).
-  for (const el of document.querySelectorAll("[data-holds-notebook]")) {
+  //: `.value` survives `replaceChildren`, so the editor's title and text are among them.
+  for (const el of document.querySelectorAll("[data-holds-notebook], #doc-content, #doc-title")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
   }
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {
     chatController?.abort();
+    chatQueue.drop?.();
     chatConv = { id: null, turns: [] };
   } catch {
     /* chat.js not loaded yet (a lock at boot): nothing in memory to drop */
   }
-  // `.value` survives `replaceChildren`, so the editor's text needs its own clear.
-  for (const id of ["doc-content", "doc-title"]) if ($(id)) $(id).value = "";
   //: The debugger's breakpoints hold lines and their conditions (code): they go with the lock (L-documents-174).
   try {
     localStorage.removeItem("doc-debug-breakpoints");
@@ -718,17 +717,17 @@ function purgeLockedContent() {
 
 async function lockNow() {
   //: The typed words are sealed and emptied before the key goes (INBOX 1747, row 22).
-  await typedWords("keep").catch(() => false);
-  try {
-    await api("/auth/lock", { method: "POST" });
-  } catch {
-    /* locking locally regardless */
-  }
+  const kept = await typedWords("keep").catch(() => false);
+  //: Locking locally regardless of the answer.
+  const told = await api("/auth/lock", { method: "POST" }).then(() => true, () => false);
   localStorage.removeItem("token");
   lockedByHand = true;
   vaultOpen = false;
   purgeLockedContent();
   showLockScreen(false);
+  //: Then the page itself goes (`loadAfresh`). Not when that would lose something: words that could
+  //: not be sealed, a recording in hand, or a server that is not there to answer the reload.
+  if (kept && told && !recordingLive()) typedWords("afresh");
 }
 
 // Fades out and removes #boot-splash (index.html): called once, from
@@ -779,7 +778,7 @@ async function initAuth() {
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;
-  if (autoSessionOffered) {
+  if (autoSessionOffered && !lockedByHand) {
     const started = await startWithoutPassword();
     if (started) {
       enterWithoutPassword(started);
@@ -1104,17 +1103,6 @@ function spinnerEl() {
   return el;
 }
 
-//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
-//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
-function loadingLine(label, tag = "p") {
-  const el = document.createElement(tag);
-  el.className = "loading-line";
-  el.setAttribute("role", "status");
-  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
-  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
-  return el;
-}
-
 //: A busy button: disabled, `aria-busy`, the ring first. `label` swaps the words meanwhile; off puts back exactly what was there. Idempotent.
 function setBusy(button, busy, label = null) {
   if (!button) return;
@@ -1164,7 +1152,7 @@ function smallButton(label, title, onClick, ghost = true) {
 //: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1). Measured on this head before the change: 13 blocking scripts and 1,699 KB of compressed JS parsed before the first tab could draw, of which whiteboard (678 KB), documents (640 KB), library (404 KB) and the two graph files (334 KB) are surfaces most sessions never open. `ensureP5` above is the same idea for the one decoration that was bigger than all of them.  Two bundles, not five, because the five files are not five independent modules: library.js renders the boards gallery from whiteboard.js and the documents list from documents.js, whiteboard.js calls back into both, and documents.js renders the library's own filters. That cycle is real (it is one surface split across three files, not three surfaces), so splitting it further would only mean loading two thirds of it and waiting for the rest. The graph pair has no edge into it at all once `formatFileSize` moved to this file, so it stands alone.  `async = false` on a dynamically inserted script is what keeps them in document order: a dynamic script defaults to async, and library.js running before documents.js would be a different program.
 const LAZY_MODULES = {
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
-  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
+  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-info.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
@@ -1186,7 +1174,6 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
-  tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
@@ -1204,7 +1191,7 @@ const LAZY_MODULES = {
   //: The "needs an optional package" notice (INBOX 1748): extra-notice.js.
   extraNotice: ["/js/extra-notice.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded below; boot code is at its cap.
-  quickNote: ["/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
+  quickNote: ["/js/notes-list-late.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   fieldClear: ["/js/field-clear.js"],
   //: A date or time field's panel (Phase 12): see date-field.js.
   dateField: ["/js/date-field.js"],
@@ -1213,10 +1200,8 @@ const LAZY_MODULES = {
   //: Arranging the dashboard's Quick access row (INBOX 461): quick-access.js.
   quickAccess: ["/css/quick-access-lazy.css", "/js/app-features.js", "/js/quick-access.js"],
   notesRail: ["/js/notes-rail-spy.js"],
-  //: The dashboard's Boards & maps widget (INBOX 553(d)): see dash-boards.js.
-  dashBoards: ["/js/pick-row.js", "/js/dash-boards.js"],
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
-  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/link-types.js", "/js/note-properties.js"],
+  inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
   reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
   onboarding: ["/js/onboarding.js"],
@@ -1224,7 +1209,7 @@ const LAZY_MODULES = {
   updates: ["/js/update-dialogs.js"],
   //: With the feature rows it lists (app-features.js).
   appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
-  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
+  notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
   attachTo: ["/js/pick-row.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
@@ -1246,7 +1231,7 @@ const LAZY_MODULES = {
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js"],
+  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js", "/js/clock-panel.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
   //: Translate this, the offline translator's sheet (translate.js's header).
@@ -1279,7 +1264,7 @@ const LAZY_MODULES = {
   //: The bell's panel and what a row's action does (notifications.js's header).
   notifications: ["/js/status-late.js", "/js/notifications.js"],
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
-  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js"],
+  tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
   selectionPopup: ["/js/selection-popup.js"],
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
@@ -1343,6 +1328,7 @@ const LAZY_MODULES = {
     "/js/documents-live-table.js",
     "/js/documents-undo.js",
     "/js/documents-surface.js",
+    "/js/documents-kept.js",
     "/js/documents-file-kind.js",
     "/js/documents-export-ops.js",
     "/js/documents-md-actions.js",
@@ -1366,7 +1352,7 @@ function whenScriptsLoaded() {
   return new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
 }
 
-const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "library" };
+const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "library", reminders: "reminders" };
 
 const lazyModuleLoads = new Map();
 
@@ -1561,7 +1547,7 @@ const LAZY_ENTRY_POINTS = {
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],
   appPalette: ["openPalette"],
-  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote"],
+  notePanels: ["beginOrCompleteLink", "linkCancel", "toggleRelated", "toggleReferences", "toggleFaded", "toggleNoteReminders", "renderEditForm", "richPickerNote", "holdDraft", "heldDraft"],
   vault: ["unlockPrivateNotes", "ensureVaultOpen", "typedWords"],
   accountRecovery: ["openForgotPassword", "offerRecoveryKey", "showRecoveryKey", "makeRecoveryKey", "recoveryAccountRow"],
   attachTo: ["renderAttachToBoard", "renderAttachToDocument", "renderNotePickerList"],
@@ -1585,30 +1571,10 @@ const LAZY_ENTRY_POINTS = {
   inbox: ["openSuggestionsInbox", "openEntityPage", "openEntitiesSheet", "openLinkTypeSheet", "openRelationTypesSheet", "openNotePropertiesSheet", "openNoteTypesSheet", "openQueryTable", "showQueryOnGraph"],
   assistantAvatar: ["assistantEmblemInto"],
   quickNote: ["openQuickNote", "clipPastedLink", "pasteClipboardAsNote", "saveChatAnswerAsNote", "chatKeep", "reminderFromChatAnswer", "createNoteSafely", "announceSavedNote", "noteOutboxAdd", "flushNoteOutbox", "noteEditOutboxAdd", "renderPendingNoteRows"],
-  graph: [
-    "clearTrace",
-    "closeGraphNewNote",
-    "openGraphControlsSheet",
-    "closeGraphPopup",
-    "exportGraphPng",
-    "openGraphNewNote",
-    "placeGraphPopup",
-    "renderGraph",
-    "saveGraphNewNote",
-    "saveGraphPopup",
-    //: The layout picker's change handler (navigation.js) calls it: on the
-    //: Graph tab before the bundle has arrived (a cold first visit, the
-    //: picker changed at once) it threw "setGraphPhysicsEnabled is not
-    //: defined" and the change was lost (the companion agent's
-    //: companionreact.js, 2026-09-26). Nobody reads its return value.
-    "setGraphPhysicsEnabled",
-    "setTracePanelOpen",
-    "syncGraphPopupSave",
-  ],
+  //: `setGraphPhysicsEnabled`: the layout picker (navigation.js) calls it, on a cold first visit before the bundle is here; nobody reads its answer.
+  graph: ["clearTrace", "closeGraphNewNote", "openGraphControlsSheet", "closeGraphPopup", "exportGraphPng", "openGraphNewNote", "placeGraphPopup", "renderGraph", "saveGraphNewNote", "saveGraphPopup", "setGraphPhysicsEnabled", "setTracePanelOpen", "syncGraphPopupSave"],
   library: ["applyDocGutter", "applyMarkdown", "closeDocAiPanel", "createDocument", "expandNoteIntoDocument", "initDocSidebarTabs", "loadDocuments", "markDocDirty", "mountDocToolbarControlsFor", "mountGutterFor", "openDocDictionary", "openDocTemplateDialog", "openDocument", "renderDocStorage", "saveDocument", "showDocSidebarSection", "toggleDocFindBar", "wireMarkdownToolbar", "wireMdFormatShortcuts", "offerCreateUndo", "offerCreatedDocsUndo", "jumpToDocLine", "renameDocumentWithUndo", "archiveDocumentWithUndo", "deleteDocumentWithUndo"],
-  //: The Library's own list (audit FE-03(c)): library.js alone. A call from
-  //: it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js),
-  //: which fetch the editors on first use.
+  //: The Library's own list (audit FE-03(c)): library.js alone. A call from it into a document is one of `library`'s stand-ins above and into a board one of `boards`' (lazy-entries.js), which fetch the editors on first use.
   libraryList: ["closeBinnedReader", "flashLibraryItem", "focusLibraryFile"],
 };
 
@@ -1621,8 +1587,7 @@ function installStandIns(table) {
       const standIn = (...args) =>
         ensureModule(module).then(() => {
           const real = window[name];
-          //: The module failed to load (offline, or the file is gone). Calling
-          //: the stand-in again here would recurse forever, so this is where it stops.
+          //: The module failed to load (offline, or the file is gone). Calling the stand-in again here would recurse forever, so this is where it stops.
           return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
@@ -1630,9 +1595,5 @@ function installStandIns(table) {
   }
 }
 installStandIns(LAZY_ENTRY_POINTS);
-//: Fetched soon after boot, not on first use: the outbox is for the moment
-//: the server is gone, when no script can be fetched (quick-note.js).
-//: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
-//: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
-whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000));
+//: Fetched soon after boot, not on first use: the outbox is for the moment the server is gone, when no script can be fetched (quick-note.js). The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here. The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409). After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

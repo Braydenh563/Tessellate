@@ -18,7 +18,7 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_doings, composer_lists, composer_subject, realise, recognise
+from tessellate.ai import composer, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days
@@ -935,6 +935,7 @@ def _read_date(text: str, unit: str | None) -> str | None:
 #: The table. A new kind is a row here.
 SLOTS = (
     Slot("temperature", _ask_temperature, _read_temperature, "temperature"),
+    Slot("time", lambda t: Ask(w) if (w := composer_notime.time_subject(t)) else None, composer_notime.read_time, "time"),
     Slot("date", _ask_date, _read_date, "date", plain=True),
     Slot("quantity", _ask_quantity, _read_quantity, "number of {unit}"),
     Slot("duration", _ask_duration, _read_duration, "duration"),
@@ -988,6 +989,8 @@ def _bound_value(slot: Slot, unit: str | None, view, text: str, stems: list[str]
     """`(bound, value)`: the value read from the clause that holds most of the
     asked words the note's title does not already give ("steam" in a note
     titled Dumplings), else the sentence's first (L-chat-319)."""
+    if slot.kind == "time" and not (getattr(view, "titled", False) and all(composer._holds(w, set(_norm(text)) | set(view.title_words)) for w in stems)):  # noqa: SLF001
+        return 0, None  # a time counts from a titled note holding every asked word, not "Lunch with Sam at 1pm"
     head = set(view.title_words) | set(view.filed_words)
     asked = [w for w in stems if not composer._holds(w, head)] or stems  # noqa: SLF001
     best: tuple[int, str | None] = (-1, None)
@@ -1045,6 +1048,8 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
 
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
     """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
+    if missing == "time":
+        return False  # the ordinary answer words the line, and `composer_notime` says when it has no time
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
     if not near:
@@ -1259,6 +1264,6 @@ def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> boo
     how often the notes are filed under a subject, or how old a thing is."""
     if composer_doings.answer(out, " ".join(tokens), views, today):
         return True
-    if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
+    if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX - {"should"} and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
         return True
     return len(tokens) > 3 and tokens[1] == "old" and tokens[2] in ("is", "are", "was") and _old(out, tokens[3:], views, today, raw)

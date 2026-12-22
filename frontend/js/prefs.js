@@ -245,7 +245,7 @@ function shortcutTitle(base, action) {
 //: **The one plural helper** (sweep 1028b W14): "1 note", "3 notes", "2 categories".
 //: A count in words goes through this, never `${n} notes` (tests/test_plural_helper.py).
 function nounCount(n, one, many = `${one}s`) {
-  return `${n} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`; // 36,003, not 36003 (audit a3)
 }
 
 //: **One second's clock for every ticking display** (L-world-class-15): the

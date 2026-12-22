@@ -203,7 +203,7 @@ def _withdrawn(item: dict, shipped: set[str] | None) -> bool:
 def extras(session: Session, data_dir: Path, device: str, shipped: set[str] | None = None) -> tuple[dict, dict]:
     """(manifest, {kind: {sid: state}}) for the folder: private ones listed with an empty hash, no state, except
     a document or board shipped in the clear before, which goes as a withheld marker."""
-    whole = sync_extras.manifest(session, data_dir, device)
+    whole = sync_extras.manifest(session, data_dir, device, folder=True)
     found: dict[str, dict[str, dict]] = {kind: {} for kind in sync_extras.KINDS}
     for kind in sync_extras.KINDS:
         sids = [x["sid"] for x in whole["items"] if x["kind"] == kind and x["hash"]]
@@ -392,7 +392,7 @@ def run(session: Session, data_dir: Path, folder: str, passphrase: str) -> dict[
     path = _checked(folder, passphrase, data_dir)
     device = sync_state.device_id(data_dir)
     counts: dict[str, Any] = {"applied": 0, "conflicts": 0, "waiting": 0, "unreadable": 0, "peers": 0, "error": "",
-                              "shared": 0}
+                              "shared": 0, "links": 0}
     if _written_by_a_copy(data_dir, path / f"{FILE_PREFIX}{device}{FILE_SUFFIX}", passphrase):
         counts["error"] = sync_segments.SAME_ID  # nothing is read, written or deleted while two copies share the name
         return counts
@@ -417,7 +417,7 @@ def _read_peer(session: Session, data_dir: Path, where: tuple[Path, Path, str], 
         return
     done = sync_pull.pull_from(session, data_dir, link, "folder")
     counts["peers"] += 1
-    for key in ("applied", "conflicts", "waiting"):
+    for key in ("applied", "conflicts", "waiting", "links"):
         counts[key] += int(done.get(key) or 0)
     counts["error"] = counts["error"] or done["error"]
 

@@ -15,6 +15,7 @@ import functools
 import re
 
 from tessellate import data
+from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
@@ -45,6 +46,21 @@ def user_today() -> date:
 
 
 _MONTHS = "January February March April May June July August September October November December".split()
+
+
+#: A real month, whole or cut short: any word there read "Gym 30" and "Phone 25" as date headings and dropped
+#: those lines from a list (L-chat-2420).
+_MONTH_WORD = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b"
+_DAY_HEADING = lazy_compile(
+    r"^(?:[A-Za-z]+:\s*)?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?"
+    rf"(?:\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH_WORD}|{_MONTH_WORD}\s+\d{{1,2}}(?:st|nd|rd|th)?)(?:,?\s+\d{{4}})?\.?$",
+    re.I,
+)
+
+
+def is_day_heading(line: str) -> bool:
+    """A line that is only a date ("Monday 14 March"): a heading over what follows, not a thing to list."""
+    return bool(_DAY_HEADING.match(line))
 
 
 def month_name(month: int) -> str:
@@ -136,7 +152,7 @@ _WRAPPERS = (
         r"ty|thanks|thank you|thx|yo|lol|haha|ok|okay|oh|ah|so)\b[,.!:]?\s+",
         re.I,
     ),
-    lazy_compile(r"^(?:any idea|no idea|not sure)\s+", re.I),
+    lazy_compile(r"^(?:(?:have|do) you (?:have )?)?(?:any idea|no idea|not sure|any chance you (?:know|remember))\s+", re.I),
     lazy_compile(
         r"^i(?:'m| am)? (?:forgot|forget|can't remember|cannot remember|don't remember|do not remember|wonder|was wondering|"
         r"need to know|want to know|'d like to know|would like to know|need|want|have to check|can't recall)\s+",
@@ -408,7 +424,7 @@ def _holds(stem: str, words: set[str]) -> bool:
 SYNONYM_WEIGHT = 0.7
 
 
-@functools.lru_cache(maxsize=1 << 14)
+@text_memo.lru(1 << 14)
 def _words_of(text: str) -> tuple[str, ...]:
     return tuple(_stem(w) for w in query_understanding.search_terms(text))
 

@@ -2,10 +2,11 @@
 // row 27). Loaded when that section opens (settings.js).
 //
 // What you use reads the local usage ledger (core/usage.py, counted by
-// `usageCount` in navigation.js): the most used tabs and commands on one
-// facts line, and the ones not used in ninety days, which is the list a
-// person can act on. The known features are this page's own: its tabs and
-// its palette commands, so a command never run at all is named too.
+// `usageCount` in navigation.js): the most used tabs and commands as count
+// tiles that open them, and the ones not used in ninety days as chips, which
+// is the list a person can act on. The known features are this page's own:
+// its tabs and its palette commands, so a command never run at all is named
+// too. The tiles and chips are the Statistics page's (statistics.js).
 //
 // Simple mode is a per-device switch (`simpleMode` in localStorage, read by
 // theme-boot.js before first paint): `data-simple="on"` on <html> hides the
@@ -25,6 +26,9 @@
       labels[`tab:${tab}`] = `${(button?.textContent || tab).trim()} tab`;
     }
     for (const command of paletteCommands()) {
+      //: "Go to Notes" is the Notes tab again: opening the tab counts `tab:notes`, so the
+      //: palette row read as never used beside a tab used daily.
+      if (command.tab && labels[`tab:${command.tab}`]) continue;
       const name = usageFeatureName(command.label);
       if (name && !labels[name]) labels[name] = String(command.label).replace(/(^|\s)ph:[\w-]+/g, " ").trim();
     }
@@ -45,15 +49,31 @@
       return;
     }
     surfaceRecovered(most);
-    const top = summary.features.slice(0, 5).map((f) => `${labels[f.name] || f.name} ${f.count}`);
-    most.textContent = top.length ? `Most used: ${top.join(" · ")}` : "Nothing counted yet.";
+    await ensureModule("statistics");
+    const line = (text) => Object.assign(document.createElement("p"), { className: "muted text-sm", textContent: text });
+    //: Only features this page still offers: a retired command's count has no name to show.
+    const top = summary.features.filter((f) => labels[f.name]).slice(0, 6);
+    //: Settings goes first, or what a tile opens is behind it. Closing steps the history back to the
+    //: tab underneath a moment later, so a tab switched to before that was switched back again.
+    const open = (name) => async () => {
+      closeSettingsModal();
+      for (let i = 0; i < 40 && location.hash.startsWith("#/settings"); i += 1) await new Promise((done) => setTimeout(done, 25));
+      return statsCard.openFeature(name);
+    };
+    most.replaceChildren(
+      ...(top.length
+        ? [line("Most used"), statsCard.tiles(top.map((f) => [f.count, labels[f.name], labels[f.name], open(f.name)]))]
+        : [line("Nothing counted yet.")])
+    );
     const names = summary.unused.map((n) => labels[n] || n);
     //: Only claimed once the ledger reaches back that far; a younger notebook says "yet" (L-ui-modernisation-347).
     const ageDays = summary.since ? (Date.now() - Date.parse(summary.since)) / 86400000 : 0;
     const window = ageDays >= summary.unused_days ? `Not used in ${nounCount(summary.unused_days, "day")}` : "Not used yet";
-    unused.textContent = names.length
-      ? `${window} (${names.length}): ${names.slice(0, 12).join(", ")}${names.length > 12 ? ", and more" : ""}.`
-      : `Everything here was used in the last ${nounCount(summary.unused_days, "day")}.`;
+    unused.replaceChildren(
+      ...(names.length
+        ? [line(`${window} (${names.length})`), statsCard.chips(names)]
+        : [line(`Everything here was used in the last ${nounCount(summary.unused_days, "day")}.`)])
+    );
   }
 
   function applySimpleMode(on) {
@@ -157,10 +177,10 @@
     $("chat-context-pop-fill").style.width = `${pct}%`;
     //: The window's reason; older turns keep the static sentence (L-chat-179).
     if (stats.context_reason) $("chat-context-pop-why").textContent = stats.context_reason;
-    $("chat-context-pop-rows").textContent = [["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
+    $("chat-context-pop-rows").replaceChildren(...[["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
       .filter(([key]) => parts[key])
-      .map(([key, label]) => `${label}: about ${compactTokens(parts[key])}`)
-      .join("\n");
+      .flatMap(([key, label]) => [["dt", label], ["dd", `about ${compactTokens(parts[key])}`]])
+      .map(([tag, text]) => Object.assign(document.createElement(tag), { textContent: text })));
   }
 
   //: The pill opens what fills the window, and the thing that fixes it is the
@@ -174,7 +194,7 @@
     wireHelpPopover($("chat-context"), $("chat-context-pop"));
     $("chat-context-compact").addEventListener("click", () => {
       closeHelpPopovers();
-      $("chat-compress").click();
+      lazyScript("/js/chat-late.js").then((ok) => (ok ? compressChatContext() : lazyLoadFailed()));
     });
     $("chat-context-window").addEventListener("click", () => {
       closeHelpPopovers();

@@ -56,7 +56,7 @@
         body.className = "inbox-body";
         const names = document.createElement("datalist");
         names.id = "prop-note-names";
-        for (const e of (typeof allEntries !== "undefined" ? allEntries : []).slice(0, 300)) {
+        for (const e of (typeof allEntries !== "undefined" ? allEntries : []).filter((e) => !e.is_private).slice(0, 300)) {
           const opt = document.createElement("option");
           opt.value = noteNamePlain(e.title || e.content).slice(0, 80);
           names.appendChild(opt);
@@ -122,7 +122,7 @@
         });
         const add = smallButton("ph:plus Add a property", "A new name and value", () => {
           addRow("", "text", null);
-          list.lastElementChild?.querySelector(".prop-key")?.focus();
+          nearestScrollParent.revealAdded(list.lastElementChild, list.lastElementChild?.querySelector(".prop-key"));
         });
         const actions = document.createElement("div");
         actions.className = "row right space-dialog-actions";
@@ -156,7 +156,7 @@
           }
           close();
           toast("Properties saved.");
-          loadEntries().catch(() => {});
+          refreshEntries([entry.id]).catch(() => {});
         });
         actions.append(cancel, save);
         body.append(names, typeRow, list, add);
@@ -205,7 +205,7 @@
               if (!made) return;
               pushEntryCreateUndo(made, `Made a ${t.name} note`);
               close();
-              await loadEntries().catch(() => {});
+              await refreshEntries([made.id]).catch(() => {});
               await switchTab("notes");
               flashEntry(made.id);
             } },

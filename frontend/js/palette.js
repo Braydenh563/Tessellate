@@ -469,38 +469,31 @@ async function cmdPaletteSaveAsChat({ open = false } = {}) {
   }
 }
 
-//: The foot's one menu. Rebuilt rather than wired once, because what it offers
-//: depends on whether there is anything to save yet, and a menu that offers a
-//: dead row is the "control that does nothing when pressed" this app keeps
-//: being told about. `kebabMenu` is the recipe (DESIGN.md's index).
+//: The foot's one menu, there only once there is a conversation to act on: before
+//: the first ask it was a lone ⋯ in a strip of its own, holding three dead rows.
+//: With nothing else to say the whole foot goes (07-whiteboard-misc.css).
+//: `kebabMenu` is the recipe (DESIGN.md's index).
 function renderCmdPaletteMenu() {
   const host = $("command-palette-menu");
   if (!host || typeof kebabMenu !== "function") return;
-  const saved = cmdPaletteTurns.length;
+  if (!cmdPaletteTurns.length) return host.replaceChildren();
   host.replaceChildren(
     kebabMenu(
       [
         {
           label: "ph:chat-circle-text Open in chat",
-          title: saved
-            ? "Carry on in the Chat tab"
-            : "Ask the agent something first",
-          disabled: !saved,
-          run: () => (saved ? cmdPaletteSaveAsChat({ open: true }) : undefined),
+          title: "Carry on in the Chat tab",
+          run: () => cmdPaletteSaveAsChat({ open: true }),
         },
         {
           label: "ph:floppy-disk Save as chat",
-          title: saved
-            ? "Keep this conversation in the Chat tab"
-            : "Ask the agent something first",
-          disabled: !saved,
-          run: () => (saved ? cmdPaletteSaveAsChat() : undefined),
+          title: "Keep this conversation in the Chat tab",
+          run: () => cmdPaletteSaveAsChat(),
         },
         {
           label: "ph:arrow-counter-clockwise Start over",
           title: "Forget this conversation and start over",
-          disabled: !saved,
-          run: () => (saved ? cmdPaletteReset() : undefined),
+          run: () => cmdPaletteReset(),
         },
       ],
       "More actions for this conversation"
@@ -928,7 +921,7 @@ function cmdPaletteStepFold() {
   const fold = document.createElement("details");
   fold.className = "agent-step agent-step-group";
   const summary = document.createElement("summary");
-  summary.className = "agent-step-group-summary";
+  summary.className = "fold-summary";
   const body = document.createElement("div");
   body.className = "agent-step-group-body";
   fold.append(summary, body);

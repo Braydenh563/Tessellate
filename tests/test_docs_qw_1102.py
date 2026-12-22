@@ -89,12 +89,13 @@ def test_dx4_the_tab_hatch_is_disarmed_before_any_keymap_can_swallow_the_key():
     # Before (p/dx4.js, 8791): Escape, ArrowLeft, Tab left the editor for the status bar and
     # indented nothing, because the arrow was handled by the keymap before the disarming
     # handler (default precedence) was asked. The handler is now Prec.highest.
-    start = DOCS.index("//: The disarming half of the Escape-then-Tab hatch.")
-    body = DOCS[start : DOCS.index("//: Ahead of the markdown language's own paste-a-URL", start)]
-    assert "CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({" in body
-    assert 'event.key !== "Tab" && event.key !== "Shift" && event.key !== "Escape"' in body
-    assert "mousedown: () => {\n        docTabEscapes = false;" in body
-    assert "docTableCellClick(event, view)" in body
+    # It moved to the hands both halves of a split code file share (`docCmHands`).
+    hands = DOCS[DOCS.index("function docCmHands(CM) {") :]
+    hands = hands[: hands.index("\n}\n")]
+    body = hands[hands.index("CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({") :]
+    assert 'if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;' in body
+    assert "mousedown: () => (docTabEscapes = false)," in body
+    assert "docTableCellClick(event, view)" in DOCS
 
 
 def test_dx4_an_escape_that_closes_a_menu_does_not_arm_the_hatch():

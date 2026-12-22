@@ -42,14 +42,15 @@ remote address.
 ## What touches the network
 
 "Local" has to be precise, because it is the whole promise.
-Five things do touch the network, each started by you or a one-off on first
+Six things do touch the network, each started by you or a one-off on first
 use, and none of them is your notes:
 
 | What | When | What goes out |
 | --- | --- | --- |
 | Model downloads | You press Download in Settings, Models | The model name, to Ollama's registry, or to Hugging Face for an `hf.co` name. Ollama does the fetching |
-| The search model | Only after a yes: the app asks once, the first time search by meaning is needed (Download or No thanks), and Settings, Search and index holds the switch | The `fastembed` package from PyPI and the ONNX build of `BAAI/bge-small-en-v1.5` from Hugging Face. Until you say yes, search uses keywords and nothing is fetched. `TESSELLATE_NO_AUTO_INSTALL` stops it for good, and an Ollama embedding model avoids it |
+| The search model | Never in the installed app or the Docker image, which carry it. In a copy run from source, only after a yes: it asks once, the first time search by meaning is needed (Download or No thanks), and Settings, Search and index holds the switch | The `fastembed` package from PyPI and the ONNX build of `BAAI/bge-small-en-v1.5` from Hugging Face. Until you say yes, search uses keywords and nothing is fetched. `TESSELLATE_NO_AUTO_INSTALL` stops it for good, and an Ollama embedding model avoids it |
 | Optional packages and SearXNG | You press Install in Settings, Packages or on a feature's install notice, or Start SearXNG in Settings, Web search | pip downloads from PyPI (among them the Live captions engine `pywhispercpp` and the speaker labels engine `sherpa-onnx`). Pinned files, each checked against a sha256: Run Python files (Pyodide) and the speaker models from GitHub; Tool calling without Ollama (needle) and the Live captions model (`ggml-tiny.en-q5_1.bin`) from Hugging Face; LanguageTool from languagetool.org; the French, German and Spanish spelling packs and the translator from the npm registry, and the translation model from Mozilla's storage. `TESSELLATE_EXTRAS_MIRROR` fetches those files from your own mirror instead. SearXNG's source from GitHub |
+| Check for a newer version, of the models that came with the app | You press it in a row's menu in Settings, Packages; refused while the Offline lock is on | A request to GitHub for this project's list of model versions, with no data about you. If you then press Download, the model comes from Hugging Face or GitHub and is checked against a sha256 |
 | Web search | Only while Settings, Web search is on, which also covers the reader view and page clipping | Your search words, or the address of the page you open. Never your notes |
 | The update check | Only if you turn on Settings, About, Updates, Check GitHub for a newer version, or press Check for updates | A request to GitHub's releases API, with no data about you. The first start asks once whether to check automatically (in the terminal for `start.sh`, in the app otherwise), and until you answer nothing about updating touches the network, a launcher copy's pull included |
 
@@ -77,7 +78,10 @@ connections, which this record cannot see. Their addresses are shown instead.
 
 Off until you turn it on in **Settings, Web search**. When it is on:
 
-- only your search words leave the computer, never your notes;
+- only your search words leave the computer, never your notes: when the model
+  wants to search with words that come from a note and not from you, or to open
+  an address you did not type and no search found, a card asks first and shows
+  everything that would be sent;
 - requests send an ordinary browser User-Agent rather than one naming this app,
   keep no cookies between searches, send no `Referer`, and set DNT and
   Sec-GPC;
@@ -126,6 +130,11 @@ password needs at least eight characters, and one that is still easy to guess
 (a common word, a run like 12345678) is accepted with a warning that says why.
 A password set before this keeps working. If you keep private notes, use a
 passphrase.
+
+No chat, tool or outside app reads a private note, a private document, or a file or picture a
+private note holds. Attach one or ask about it and the app says so itself; nothing is sent to a model. The
+one exception is a chat you open inside a private space while it is unlocked: it reads that space, and is
+sealed with it.
 
 Making a note private also:
 

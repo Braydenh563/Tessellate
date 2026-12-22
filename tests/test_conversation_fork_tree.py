@@ -95,7 +95,7 @@ def test_the_fork_ui_is_a_lazy_bundle_and_the_boot_only_names_it():
     assert 'LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"]' in entries
     assert 'chatForks: ["chatForks"]' in entries
     wiring = (JS_DIR / "wiring.js").read_text(encoding="utf-8")
-    assert '$("chat-fork").addEventListener("click", () => chatForks("fork"));' in wiring
+    assert 'run: () => chatForks("fork")' in (JS_DIR / "chat.js").read_text(encoding="utf-8"), "the head menu's row"
     assert "apiJson(`/conversations/${chatConv.id}/fork`" not in wiring
     forks = (JS_DIR / "chat-forks.js").read_text(encoding="utf-8")
     assert "/fork`" in forks and "/forks`" in forks

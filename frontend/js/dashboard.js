@@ -22,21 +22,23 @@ let dragWidget = null; // widget name being dragged
 // Widget registry: name → title + async renderer that fills a body div.
 // `description` is a one-line, plain-text (no ph: marker) summary shown only
 // in the widget picker modal, the on-dashboard header just uses `title`.
+//: `whole`: it reads the notes list, so it draws again when the rest of a big notebook lands (`renderDashboard.grown`);
+//: `colours`: it paints category colours, so it draws again when one moves (`renderDashboard.recolour`).
 const DASH_WIDGETS = {
   stats: { title: "ph:chart-bar Stats", description: "Note count, tags, categories and other totals at a glance.", render: (...args) => renderStatsWidget(...args) },
   streak: { title: "ph:flame Streak", description: "How many days in a row you've added or edited a note.", render: (...args) => renderStreakWidget(...args) },
-  art: { title: "ph:palette Notebook constellation", description: "A generative starfield: one cluster per category, sized by note count.", render: renderArtWidget },
+  art: { title: "ph:palette Notebook constellation", description: "Your notes as a night sky: a star for each, a cluster for each category.", colours: true, render: renderArtWidget },
   //: The key stays `pinned`, it is a stored widget id, and renaming it would
   //: silently drop the widget off every dashboard that has it turned on. Only
   //: what a person reads changes, which is the half that was inconsistent:
   //: the sidebar and the note cards call this Favourites.
-  pinned: { title: "ph:star Favourites", description: "Notes you've starred, so they're always one click away.", render: (...args) => renderPinnedWidget(...args) },
-  "recent-notes": { title: "ph:clock Recently added", description: "The last few notes you created, newest first.", render: (...args) => renderRecentNotesWidget(...args) },
+  pinned: { title: "ph:star Favourites", description: "Notes you've starred, so they're always one click away.", whole: true, render: (...args) => renderPinnedWidget(...args) },
+  "recent-notes": { title: "ph:clock Recently added", description: "The last few notes you created, newest first.", whole: true, render: (...args) => renderRecentNotesWidget(...args) },
   //: WORLD_CLASS_PLAN B1's strip: the event feed (`GET /events`) had no
   //: reader. Not a second "Recently added": that one lists what you wrote,
   //: this one what *happened*, including what Atlas or a skill changed on
   //: your behalf, which is the one thing no other widget can say.
-  activity: { title: "ph:pulse Recent activity", description: "What changed in your notebook lately, and whether you, Atlas or a skill changed it.", render: (...args) => renderActivityWidget(...args) },
+  activity: { title: "ph:pulse Recent activity", description: "What changed in your notebook lately, and whether you, Atlas or a skill changed it.", whole: true, render: (...args) => renderActivityWidget(...args) },
   //: WORLD_CLASS_PLAN I1's morning card over `GET /night/latest`.
   night: { title: "ph:moon-stars While you were away", description: "What Atlas worked out reading your notes on its own, with each finding to open or dismiss, and one pair of old notes you never linked.", render: renderNightWidget },
   //: L591: the backup schedule and its last success, off by default like the other status cards (dash-day.js).
@@ -48,10 +50,10 @@ const DASH_WIDGETS = {
   "most-opened": { title: "ph:eye Most opened this month", description: "The ten notes you opened most in the last thirty days.", render: (...args) => renderMostOpenedWidget(...args) },
   cards: { title: "ph:cards Cards due", description: "How many review cards are due, with the way into the review.", render: null }, // drawn by dashboard-cards.js, no new global name
   review: { title: "ph:checks Filings to check", description: "Notes Atlas was unsure where to file, and notes left Uncategorised, to accept or move.", render: (...args) => renderReviewWidget(...args) },
-  "most-linked": { title: "ph:link Most-linked notes", description: "The notes with the most connections, the hubs of your notebook.", render: (...args) => renderMostLinkedWidget(...args) },
-  "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", render: (...args) => renderTopTagsWidget(...args) },
+  "most-linked": { title: "ph:link Most-linked notes", description: "The notes with the most connections, the hubs of your notebook.", whole: true, render: (...args) => renderMostLinkedWidget(...args) },
+  "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", whole: true, render: (...args) => renderTopTagsWidget(...args) },
   questions: { title: "ph:chat-circle Recent questions", description: "The questions you've recently asked the notebook's chat.", render: (...args) => renderQuestionsWidget(...args) },
-  "on-this-day": { title: "ph:calendar-blank On this day", description: "What you wrote on this date in earlier months and years.", render: (...args) => renderOnThisDayWidget(...args) },
+  "on-this-day": { title: "ph:calendar-blank On this day", description: "What you wrote on this date in earlier months and years.", whole: true, render: (...args) => renderOnThisDayWidget(...args) },
   digest: { title: "ph:newspaper Digest", description: "Your day from the notes: what is due, open questions, what changed and quiet topics; Atlas writes the week on request.", render: (...args) => renderDigestWidget(...args) },
   capture: { title: "ph:pencil-simple Quick capture", description: "The Notes tab's take-a-note bar: a note, a to-do list or a drawing, without leaving the dashboard.", render: (...args) => renderQuickCaptureWidget(...args) },
   //: The owner, 2026-12-05: goals "could maybe do with a dashboard widget". Open goals with their progress.
@@ -60,8 +62,8 @@ const DASH_WIDGETS = {
   focus: { title: "ph:timer Focus timer", description: "A focus timer with breaks, a chime at the end and today's minutes.", render: (...args) => renderFocusTimerWidget(...args) },
   heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", render: (...args) => renderHeatmapWidget(...args) },
   "tag-cloud": { title: "ph:cloud Tag cloud", description: "All your tags sized by how often they're used.", render: (...args) => renderTagCloudWidget(...args) },
-  categories: { title: "ph:folders Categories", description: "Every category with its note count, click to filter.", render: (...args) => renderCategoriesWidget(...args) },
-  mix: { title: "ph:chart-pie Category mix", description: "What share of your notes each category holds, as a pie; a slice opens its notes.", render: (body) => renderCategoriesWidget(body, true) },
+  categories: { title: "ph:folders Categories", description: "Every category with its note count, click to filter.", colours: true, render: (...args) => renderCategoriesWidget(...args) },
+  mix: { title: "ph:chart-pie Category mix", description: "What share of your notes each category holds, as a pie; a slice opens its notes.", colours: true, render: (body) => renderCategoriesWidget(body, true) },
   //: The key stays `random`, it is a stored widget id and renaming it would
   //: drop the widget off every dashboard that has it turned on. What it does
   //: changed (WORLD_CLASS_PLAN 15, I4): over ten notes it shows the three
@@ -86,12 +88,12 @@ const DASH_WIDGETS = {
   //: dashboard could see recent notes, documents and boards already, but
   //: nothing about the one Library surface that isn't a note or a file.
   bookmarks: { title: "ph:bookmark-simple Bookmarks", description: "Your recently saved bookmarks, pinned ones first.", render: (...args) => renderBookmarksWidget(...args) },
-  unfinished: { title: "ph:check-square-offset Unfinished", description: "Notes with checklist items you haven't ticked off yet.", render: (...args) => renderUnfinishedWidget(...args) },
-  orphans: { title: "ph:link-break Loose ends", description: "How much of your notebook is connected to anything, and the oldest notes that aren't.", render: renderOrphanNotesWidget },
+  unfinished: { title: "ph:check-square-offset Unfinished", description: "Notes with checklist items you haven't ticked off yet.", whole: true, render: (...args) => renderUnfinishedWidget(...args) },
+  orphans: { title: "ph:link-break Loose ends", description: "How much of your notebook is connected to anything, and the oldest notes that aren't.", whole: true, render: renderOrphanNotesWidget },
   //: Deliberately a doorway rather than a live reading. Every other widget
   //: here answers from data already loaded; this one's answer costs a model
   //: pass over pairs of notes, so rendering the dashboard must not start one.
-  tensions: { title: "ph:scales Tensions", description: "Find where your notes contradict each other, a decision reversed, a date that moved, a view you changed.", render: (...args) => renderTensionsWidget(...args) },
+  tensions: { title: "ph:scales Tensions", description: "Find where your notes contradict each other, a decision reversed, a date that moved, a view you changed.", whole: true, render: (...args) => renderTensionsWidget(...args) },
   //: **What a notebook can tell you that a to-do list cannot:** whether you
   //: are actually writing. Answered entirely from `allEntries`, which is
   //: already loaded, no request, no model. (Its sibling idea, what you
@@ -104,7 +106,7 @@ const DASH_WIDGETS = {
   //: Brief 89 (statistics row 2): Screen Time's weekly report, drawn by
   //: statistics.js, which also holds the page it opens.
   week: { title: "ph:calendar-dots This week", description: "Notes made, words written and reminders done this week, against last week, and one feature you have not used lately.", render: (body) => renderWeekWidget(body) },
-  pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", render: (...args) => renderPaceWidget(...args) },
+  pace: { title: "ph:chart-line-up Writing pace", description: "How many words you have written each day this fortnight.", whole: true, render: (...args) => renderPaceWidget(...args) },
 };
 
 //: Widgets that are the wrong shape in one column, so they start in two.
@@ -150,8 +152,8 @@ const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards"];
   const POPUP_WIDGETS = {
     clock: { title: "ph:timer Clock", description: "Timers, a stopwatch and an alarm, drawn here. They keep running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("timer", body) },
     //: One tab each, with no strip (INBOX 1617): a Stopwatch and an Alarm of their own beside the Clock, over the same running clocks and the same reminders.
-    stopwatch: { title: "ph:timer Stopwatch", description: "A stopwatch with Start, Pause, Lap and Reset, and the laps listed. It keeps running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("stopwatch", body, { only: true }) },
-    alarm: { title: "ph:bell-ringing Alarm", description: "A time of day and a label. It is an ordinary reminder, so it rings with the reminder sound and notification and is kept.", module: "utilities", mount: (body) => openClockPanel.inline("alarm", body, { only: true }) },
+    stopwatch: { title: "ph:timer Stopwatch", description: "A stopwatch with Start, Pause, Lap and Reset, and a table of laps. It keeps running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("stopwatch", body, { only: true }) },
+    alarm: { title: "ph:bell-ringing Alarm", description: "Alarms with a time, a label, repeat days and an on/off switch. Each is an ordinary reminder, so it rings like one.", module: "utilities", mount: (body) => openClockPanel.inline("alarm", body, { only: true }) },
     convert: { title: "ph:ruler Convert", description: "Units, currency and time zones: an amount and two units, or a time and two places, worked out here with no model.", module: "replyKit", mount: (body) => openCalculator.inline(body, "convert", { only: true }) },
     calculator: { title: "ph:calculator Calculator", description: "Sums, percentages and the scientific keys, worked out here with no model; units are the Convert widget.", module: "replyKit", mount: (body) => openCalculator.inline(body, "work", { only: true }) },
   };
@@ -185,7 +187,7 @@ function dashLayout() {
   // layout still works.
   const legacyWide = Object.keys(saved.sizes || {}).filter((n) => saved.sizes[n] === "wide");
   return {
-    order: order.filter((n) => DASH_WIDGETS[n]),
+    order: dashLayout.home ? dashLayout.home.order(order.filter((n) => DASH_WIDGETS[n])) : order.filter((n) => DASH_WIDGETS[n]),
     hidden,
     //: `narrow` is what someone set back to one column. Without it, Narrow on
     //: the heatmap (the only default wide widget) saved an empty `wide`, which
@@ -195,20 +197,24 @@ function dashLayout() {
       : (legacyWide.length ? legacyWide : DASH_DEFAULT_WIDE.filter((n) => DASH_WIDGETS[n])))
       .filter((n) => !(saved.narrow || []).includes(n)),
     narrow: [...(saved.narrow || [])],
+    locked: [...(saved.locked || [])],
     columns: { ...saved.columns },
   };
 }
 
 async function saveDashLayout(layout) {
   const before = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
-  const was = prefsCache;
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    noHistory: true,
-    body: JSON.stringify({ dashboard_layout: layout }),
-  }).catch(() => prefsCache);
+  const turn = (saveDashLayout.turn = (saveDashLayout.turn || 0) + 1);
+  //: Held at once and sent in turn: two quick presses each started from the layout before both, so the first was lost.
+  dashLayout.home?.saved();
+  prefsCache = { ...prefsCache, dashboard_layout: layout };
+  const put = { method: "PUT", noHistory: true, body: JSON.stringify({ dashboard_layout: layout }) };
+  const sent = (saveDashLayout.last || Promise.resolve()).then(() => apiJson("/preferences", put));
+  saveDashLayout.last = sent.catch(() => {});
+  const saved = await sent.catch((error) => void toast(voiceLine("failed", "save the layout", error.message), true));
+  if (turn === saveDashLayout.turn) prefsCache = saved || { ...prefsCache, dashboard_layout: before };
   //: The dashboard's layout is a step on the stack (L696): Ctrl+Z puts it back.
-  if (prefsCache !== was && JSON.stringify(before) !== JSON.stringify(layout)) {
+  if (saved && JSON.stringify(before) !== JSON.stringify(layout)) {
     pushRequestUndo("Dashboard layout", "/preferences", "PUT", { dashboard_layout: before }, { dashboard_layout: layout }, async () => {
       prefsCache = await apiJson("/preferences").catch(() => prefsCache);
       renderDashboard();
@@ -284,7 +290,7 @@ function withDisplayName(phrase, punctuation = ".", appendName = true) {
     !appendName ||
     (full && new RegExp(`\\b${full.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(opener));
   if (!name || already) return `${opener}${mark}`;
-  return `${opener}, ${name}${mark}`;
+  return `${opener}, ${name}${mark}`.replace("….", "…"); // a cut name ends the line itself
 }
 
 function dashboardGreetingText(now = new Date()) {
@@ -334,7 +340,7 @@ async function refreshAiGreeting(forced = false) {
   const now = new Date();
   if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
-  const rotate = forced ? (refreshAiGreeting.rotation = (refreshAiGreeting.rotation || 0) + 1) : 0;
+  const rotate = forced ? ++refreshAiGreeting.rotation : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
     () => null
   );
@@ -344,13 +350,15 @@ async function refreshAiGreeting(forced = false) {
   const appendName = !(body && body.append_name === false);
   prefs.set(
     "greetingCache",
-    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "" })
+    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "", said: body.fact?.said, at: body.fact?.at })
   );
   const el = $("dash-greeting");
   if (el) el.textContent = withDisplayName(phrase, punctuation, appendName);
   return refreshAiGreeting.paintFact(), true;
 }
 
+refreshAiGreeting.rotation = 0;
+refreshAiGreeting.closeLook = () => {}; //: dash-hero.js's, once loaded
 //: The stopper `startMinuteTicker` (shell-reminders.js) hands back, not a timer id: a
 //: chained timeout has a new id every tick, so an id could not cancel it.
 let dashClockTimer = null;
@@ -371,7 +379,7 @@ function startDashClock() {
   //: so 59 of every 60 runs wrote the string already on screen. See
   //: `startMinuteTicker` in shell-reminders.js for why it is a wall-clock-aligned
   //: timeout chain and not a 60,000 ms interval (INBOX 266, item 7).
-  dashClockTimer = startMinuteTicker(paintDashClock);
+  dashClockTimer = paintDashClock.look?.seconds?.(paintDashClock) || startMinuteTicker(paintDashClock);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -392,16 +400,11 @@ function paintDashClock() {
   const dateEl = $("dash-clock-date");
   if (!timeEl || !dateEl) return;
   const now = new Date();
-  timeEl.textContent = now.toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-    ...clockOptions(),
-  });
-  dateEl.textContent = now.toLocaleDateString([], {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now);
+  else {
+    timeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+    dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  }
   //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
   if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});
 }
@@ -515,8 +518,8 @@ async function renderDashSubmessage() {
     openReminders().catch(() => []),
     //: The Patterns line (CHAT_PLAN decision 32), its short form here and
     //: the measured sentence on hover; Tidy shows it whole.
-    apiJson("/insights/patterns", { silent: true }).catch(() => null),
-    dashTodayLine(dashLine.bucket).catch(() => ""),
+    apiJson("/insights/patterns?unprompted=1", { silent: true }).catch(() => null),
+    dashTodayLine(dashLine.bucket + refreshAiGreeting.rotation).catch(() => ""),
     spaceLine,
     //: `cacheMs`: the glance and the Goals widget ask the same at the same draw (L-general-516).
     apiJson("/goals?kind=goal&state=open", { silent: true, cacheMs: 4000 }).then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
@@ -524,7 +527,7 @@ async function renderDashSubmessage() {
   const bits = [];
   if (space) bits.push(["space", space]);
   const n = stats && noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
-  if (n === 0 && !space) bits.push(["first", "Write your first note."]);
+  if (n === 0 && !space) bits.push(["first", "Write your first note"]);
   else if (composed) bits.push(["notes", composed]);
   else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
@@ -554,7 +557,7 @@ async function renderDashSubmessage() {
       const bit = document.createElement("span");
       bit.className = "dash-sub-bit";
       bit.dataset.bit = kind;
-      bit.textContent = (i ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
+      bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
@@ -591,6 +594,7 @@ function renderDashboardGreeting() {
   //: The opening curtain waits for these as well (`dashShown`): the line
   //: grows one row to four as its reads land, above the grid.
   window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance()]);
+  window.dashHeroDrawn = Promise.allSettled([window.dashHeroDrawn, ensureModule("dashHero").then(() => refreshAiGreeting.dressHero?.())]);
 }
 
 //: **The Focused hero's glance** (INBOX 675, the owner, with a screenshot at
@@ -881,7 +885,9 @@ function sizeDashWidgets(plan = sizeDashWidgets.read()) {
       let col = pinOf(i);
       if (col < 0) for (let c = (col = 0) + 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
       columnOf.set(card.dataset.widget, col);
-      load.fill(loadAt(col) + 1, col, col + spans[i]);
+      //: A wide card weighs two: counted as one, the constellation (455px) shared its columns out as if it were as
+      //: short as the Digest beside it, and the fourth card went under it, below the fold, with two columns empty.
+      load.fill(loadAt(col) + spans[i], col, col + spans[i]);
     });
   }
   placed.set(shape, columnOf);
@@ -1013,7 +1019,7 @@ const QUICK_START = [
     //: `focus()` landed on a page not yet shown (the caret stayed on the body).
     run: async () => {
       await switchTab("reminders");
-      $("reminder-magic").focus();
+      openReminderCompose();
     },
   },
   //: **A meeting, not a recorder** (INBOX 644: "tucked away"). This tile
@@ -1578,10 +1584,10 @@ function dashCustomiseItems() {
     run: () => $("dash-edit").click(),
   });
   //: The way back from Get started's Hide or Mark all as done (INBOX 1301 D3).
-  if (prefs.get("getStartedHidden", null) === "1" || prefs.get("getStartedDone", null) === "1") {
+  if (["getStartedHidden", "getStartedDone", "firstStepsHidden"].some((key) => prefs.get(key, null) === "1")) {
     items.push({
       label: "ph:list-checks Show first steps",
-      title: "Show the first steps card", description: "The first steps card and button, as they were",
+      title: "Show the first steps card", description: "The first steps card, as it was",
       group: "page",
       run: () => lazyScript("/js/first-run.js").then(() => getStartedShow()),
     });
@@ -1637,15 +1643,16 @@ async function renderDashMore() {
   if (serial === dashMoreSerial && host.isConnected) build(entries);
 }
 
-//: The rows of "Tools and features" are `featureCatalog()` in app-features.js (lazy).
+//: "Tools and features": its rows are `featureCatalog()` in app-features.js, its drawing features-sheet.js (both lazy).
 
 let featureAiTools = null; // fetched once per session
 
 async function openFeatures() {
   overlayReturnFocus = document.activeElement;
+  await lazyScript("/css/features-lazy.css");
   $("features-overlay").classList.remove("hidden");
   $("features-search").value = "";
-  await lazyScript("/js/app-features.js");
+  await Promise.all(["/js/app-features.js", "/js/features-sheet.js"].map(lazyScript));
   renderFeatures("");
   $("features-search").focus();
   if (featureAiTools === null) {
@@ -1662,114 +1669,6 @@ function closeFeatures() {
   overlayReturnFocus = null;
 }
 
-//: **The first rows, then the rest as the list is scrolled to its end** (audit
-//: 1031 Z11): drawing every row (212, 647 nodes) cost 76 ms of layout at 4x CPU
-//: on each open and each keystroke; forty rows cost a fifth of that. The count
-//: in the heading and the search still read the whole catalogue.
-const FEATURES_FIRST_ROWS = 40;
-
-function featureRow(item) {
-  const row = document.createElement("button");
-  row.type = "button";
-  row.className = "feature-row";
-  const name = document.createElement("span");
-  name.className = "feature-name";
-  setLabel(name, item.name);
-  const desc = document.createElement("span");
-  desc.className = "feature-desc muted";
-  setLabel(desc, item.desc);
-  row.append(name, desc);
-  row.addEventListener("click", () => {
-    closeFeatures();
-    item.run();
-  });
-  return row;
-}
-
-function featuresPaint(list, steps) {
-  list.moreObserver?.disconnect();
-  let at = 0;
-  const sentinel = document.createElement("div");
-  sentinel.setAttribute("aria-hidden", "true");
-  list.appendChild(sentinel);
-  const observer = new IntersectionObserver((seen) => seen.some((e) => e.isIntersecting) && draw(FEATURES_FIRST_ROWS), { root: list, rootMargin: "400px 0px" });
-  list.moreObserver = observer;
-  const draw = (count) => {
-    const part = document.createDocumentFragment();
-    for (let rows = 0; at < steps.length && rows < count; at++) {
-      const { heading, item } = steps[at];
-      if (item) rows += 1;
-      if (item) part.appendChild(featureRow(item));
-      else {
-        const h3 = document.createElement("h3");
-        h3.className = "features-group";
-        h3.textContent = heading;
-        part.appendChild(h3);
-      }
-    }
-    list.insertBefore(part, sentinel);
-    if (at >= steps.length) {
-      observer.disconnect();
-      sentinel.remove();
-    } else {
-      //: Observed again, so a list still short of the sentinel asks for more.
-      observer.unobserve(sentinel);
-      observer.observe(sentinel);
-    }
-  };
-  draw(FEATURES_FIRST_ROWS);
-}
-
-function renderFeatures(query) {
-  const list = $("features-list");
-  list.replaceChildren();
-  const q = (query || "").trim().toLowerCase();
-  const groups = featureCatalog();
-  groups.push(featureCommandRows(groups));
-  // The AI's own tools, straight from the backend registry.
-  if (featureAiTools && featureAiTools.length) {
-    groups.push({
-      group: "What Atlas can do for you",
-      items: featureAiTools.map((tool) => ({
-        name: tool.name.replace(/_/g, " "),
-        desc: tool.description + (tool.destructive ? " (asks you to confirm first)" : ""),
-        //: The tool's own row in Settings, ringed, not the top of the pane.
-        reveal: "ai-tool",
-        arg: tool.name,
-      })).map(catalogueRun),
-    });
-  }
-
-  let shown = 0;
-  const steps = [];
-  for (const group of groups) {
-    const matches = group.items.filter(
-      (item) =>
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q) ||
-        (item.also || "").toLowerCase().includes(q) ||
-        group.group.toLowerCase().includes(q)
-    );
-    if (!matches.length) continue;
-    shown += matches.length;
-
-    steps.push({ heading: group.group });
-    for (const item of matches) steps.push({ item });
-  }
-  featuresPaint(list, steps);
-
-  $("features-count").textContent = q
-    ? `${shown} match${shown === 1 ? "" : "es"}`
-    : `${shown} things Tessellate can do`;
-  if (!shown) {
-    const none = document.createElement("p");
-    none.className = "muted empty-line";
-    none.textContent = "Nothing matches that: try another word.";
-    list.appendChild(none);
-  }
-}
-
 //: **The first steps** (first-run.js, lazy; WORLD_CLASS_PLAN 25c): your
 //: name, a first note and a first answer, ticked as each is done, and the
 //: sample notebook. Above the grid rather than in it, so they stay past the
@@ -1777,13 +1676,9 @@ function renderFeatures(query) {
 function renderFirstStepsLazy() {
   const host = $("dash-first-steps");
   if (!host || !entriesEverLoaded) return;
-  //: Hide Get started (INBOX 1301 D3) puts the menu away too: nothing to load.
-  if (prefs.get("getStartedHidden", null) === "1") return void host.replaceChildren();
-  const skip = dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1");
-  //: The Get started menu beside Customise is drawn whether or not the card is.
-  dashLine.steps = lazyScript("/js/first-run.js")
-    .then((ok) => ok && renderFirstSteps(host, skip))
-    .then(() => dashLine.menu);
+  //: Hidden (INBOX 1301 D3), finished, or a layout being edited: nothing to load.
+  if (prefs.get("getStartedHidden", null) === "1" || dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1")) return void host.replaceChildren();
+  dashLine.steps = lazyScript("/js/first-run.js").then((ok) => ok && renderFirstSteps(host));
 }
 
 //: A widget that throws, or never draws, says so and offers Retry (INBOX
@@ -1832,7 +1727,11 @@ function mountWidgetBody(widget, body) {
   //: in that slice's continuation (56 ms at 4x on 500 notes).
   const drawn = mountWidgetBody.yield()
     .then(() => widget.render(body))
-    .then(done)
+    .then(() => {
+      //: A widget whose file never arrived draws nothing and throws nothing (its stand-in only says so in a toast).
+      if (!body.querySelector(":scope > :not(.skeleton)") && !body.textContent.trim()) throw new Error("nothing drawn");
+      done();
+    })
     .catch(() => { done(); failed("Couldn't load this widget."); });
   stall = setTimeout(() => {
     if (!settled && !body.querySelector(":scope > :not(.skeleton)")) {
@@ -1855,13 +1754,14 @@ mountWidgetBody.yield = () => (globalThis.scheduler?.yield ? scheduler.yield() :
 //: the layout is the one already drawn, each widget draws again into a body
 //: laid out beside the old one at its width, unseen, and takes its place
 //: when it is done; until then the old one is what shows.
-function refreshDashWidgets(grid) {
+function refreshDashWidgets(grid, only = () => true) {
   const drawing = [];
   for (const card of grid.querySelectorAll(".dash-widget:not(.dash-hidden)")) {
     const widget = DASH_WIDGETS[card.dataset.widget];
+    if (!widget || !only(widget)) continue;
     for (const pending of card.querySelectorAll(":scope > .dash-body-next")) pending.remove(); // a refresh in flight (L-general-441)
     const old = card.querySelector(":scope > .dash-body");
-    if (!widget || !old) continue;
+    if (!old) continue;
     const next = document.createElement("div");
     next.className = "dash-body dash-body-next";
     Object.assign(next.style, { position: "absolute", top: "0", insetInline: "var(--card-pad-x)", visibility: "hidden", pointerEvents: "none" });
@@ -1884,4 +1784,16 @@ function refreshDashWidgets(grid) {
 //: in place rather than starting again.
 function dashGridShape(layout) {
   return JSON.stringify([layout.order, layout.hidden, layout.wide, layout.columns, dashEditMode, entriesEverLoaded && !allEntries.length]);
+}
+
+//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
+//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
+//: Here, beside its one caller (boot gzip budget).
+function openDrafts() {
+  draftsOnly = true;
+  favouritesOnly = false;
+  activeCategory = null;
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
 }

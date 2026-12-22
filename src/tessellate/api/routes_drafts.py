@@ -22,6 +22,7 @@ from tessellate.ai import composer_mermaid, diagram_ask, drafter, no_model_text,
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, deps
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import promises as promise_rows
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
 
@@ -117,6 +118,7 @@ def compose_draft(
         return _with_diagram(body, drafter.composed(
             body.thoughts, body.draft, instruction=body.instruction, kind=body.kind,
             tone=body.tone, length=body.length, sources=_sources(session, body.source_ids),
+            names=promise_rows.people(session),
         ))
     text, note = drafter.compose(
         body.thoughts,
@@ -156,6 +158,8 @@ def compose_draft_stream(
         raise HTTPException(status_code=400, detail="Write a thought first.")
 
     sources = _sources(session, body.source_ids)
+    #: Read only for the pass with no model, which gives known people their capitals.
+    names = [] if deps.get_ollama().is_running() else promise_rows.people(session)
 
     def lines():
         for event in drafter.compose_stream(
@@ -168,6 +172,7 @@ def compose_draft_stream(
             tone=body.tone,
             length=body.length,
             sources=sources,
+            names=names,
             guide_text=_guide_text(body),
         ):
             yield json.dumps(event) + "\n"

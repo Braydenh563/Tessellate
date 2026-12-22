@@ -28,7 +28,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, sealed_files, sync_state, vault
-from tessellate.core.database_base import note_private
+from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -39,7 +39,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys
+from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys, sync_links
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, withdraw, withdraw_verdict
@@ -356,14 +356,20 @@ class Apply:
         uploads.mkdir(parents=True, exist_ok=True)
         #: L-general-786: a private note's file is sealed as it lands while the key is held; without
         #: it, plain until the next unlock's sweep (`entry/private_files.after_grant`) seals it.
-        if note_private(self.session, note) and vault.key() is not None:
+        private = note_private(self.session, note)
+        waits = private and vault.key() is None
+        if private and not waits:
             sealed_files.append(uploads / stored, data, sealed=True)
         else:
             (uploads / stored).write_bytes(data)
-        att = Attachment(entry_id=note, filename=name, stored_name=stored,
+        #: The name waits for that sweep too: `SealOrHide` lets the row in without the key, then the name is put beside it.
+        att = Attachment(entry_id=note, filename=SealOrHide(name) if waits else name, stored_name=stored,
                          mime=str(item.get("mime") or "application/octet-stream")[:100], size=len(data))
         self.session.add(att)
         self.session.flush()
+        if waits:
+            self.session.execute(update(Attachment.__table__).where(Attachment.__table__.c.id == att.id).values(filename=name))
+            self.session.expire(att, ["filename"])
         sync_state.save_arrived(self.data_dir, "file", item["sid"], att.id, sync_extras.mark(att))
         manager.log_action(self.session, "edited", "entry", note, f"a file from the other computer: {name}")
         return "applied"
@@ -390,7 +396,7 @@ def _wanted(session: Session, data_dir: Path, me: str, peer: str, lines: list[di
     Three-way, against the hash both had at the last sync: a removed row (a
     drawing rubbed out) changes no time, so the times alone would let the
     other side's older copy bring it back."""
-    here = {_key(x["kind"], x["sid"]): x["hash"] for x in sync_extras.manifest(session, data_dir, me)["items"]}
+    here = {_key(x["kind"], x["sid"]): x["hash"] for x in sync_extras.lines(session, data_dir, me)}
     base = sync_state.peer(data_dir, peer).get("synced")
     base = base if isinstance(base, dict) else {}
     out: dict[str, list[str]] = {kind: [] for kind in sync_extras.KINDS}
@@ -444,9 +450,10 @@ def _apply_files(session: Session, link: Any, apply: Apply, sids: list[str], rep
 
 
 def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync_keys.Keys | None) -> dict[str, int]:
-    """Documents, boards and files from the paired computer; counts by outcome."""
+    """Documents, boards, files and the links between notes from the paired computer; counts by outcome."""
     peer = link.name
-    lines = checked(link.manifest(me), peer)
+    answer = link.manifest(me)
+    lines = checked(answer, peer)
     apply = Apply(session, data_dir, me, peer, both)
     report = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
     wanted, apply.force, agreed = _wanted(session, data_dir, me, peer, lines)
@@ -461,8 +468,9 @@ def pull_extras(session: Session, data_dir: Path, link: Any, me: str, both: sync
             for sid in _gone_files(data_dir, me, peer, lines):
                 apply.remove_file(sid)
                 session.commit()
+            links = sync_links.pull(session, me, answer.get("links"), both)
     finally:
         apply.flush()
     own = sorted(x["sid"] for x in lines if x["kind"] == "file" and x["sid"].startswith(f"{me}:"))
     sync_state.save_peer(data_dir, peer, seen_files=own, synced=agreed)
-    return report
+    return {**report, "waiting": report["waiting"] + links["waiting"], "links": links["links"]}

@@ -207,6 +207,7 @@
     const preview = $("doc-preview");
     if (!preview) return;
     preview.addEventListener("scroll", () => {
+      if (docView === "rendered") scheduleDocOutlineSpy();
       if (docScrollDriver && docScrollDriver !== preview) return;
       syncDocScroll(preview);
     });
@@ -431,7 +432,12 @@
   function renderDocCodeCounts(counts) {
     const text = docText();
     //: The file type has its own button beside the counts (`#doc-type-button`), so the counts do not name it a second time (L-documents-1555).
-    counts.textContent = docCodeCountsText(text, window.docTypeState?.opener?.isConnected ? "" : docFileType().label);
+    //: Lines first; the rest is a fact a narrow bar drops whole, as prose's is ("Python run" was cut on a phone).
+    const [first, ...rest] = docCodeCountsText(text, window.docTypeState?.opener?.isConnected ? "" : docFileType().label).split(" · ");
+    const more = document.createElement("span");
+    more.className = "doc-count-more";
+    more.textContent = rest.map((part) => ` · ${part}`).join("");
+    counts.replaceChildren(first, more);
     counts.title = DOC_COUNTS_TITLE_CODE;
     if (docFocusOn()) {
       const lines = docLineCount(text);
@@ -445,7 +451,8 @@
   function renderDocCounts() {
     const counts = $("doc-counts");
     if (!counts) return;
-    if (docIsCodeFile()) return renderDocCodeCounts(counts);
+    //: A table is rows, not reading: a CSV said "4 words, under a min".
+    if (docIsCodeFile() || docFileType().ext === "csv") return renderDocCodeCounts(counts);
     counts.title = DOC_COUNTS_TITLE_PROSE;
     //: **A remark is not prose you wrote for a reader**, so it is not in the
     //: count, the character total or the reading time. Measured on a 128-word

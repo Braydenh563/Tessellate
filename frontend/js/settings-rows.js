@@ -472,7 +472,7 @@
     }, ms));
   }
 
-  //: Called by `settingsIndexWatchSection` (settings-find.js) on every section
+  //: Called by `settingsSectionOpened` (settings-find.js) on every section
   //: shown. The panes fill from their own fetches after they are shown, so the
   //: rows are painted again once those have had time to land; a change made in
   //: the window repaints at once.
@@ -607,7 +607,9 @@
     const when = relativeTime(new Date(s.synced_at * 1000).toISOString());
     const way = s.via === "folder" ? "through a folder" : "over the home network";
     const both = s.conflicts ? ` ${nounCount(s.conflicts, "change")} made on both computers; the other words are in History.` : "";
-    return `Last synced ${when} ${way}, ${nounCount(s.applied, "change")} brought in.${both}`;
+    const links = s.links ? ` and ${nounCount(s.links, "link")}` : "";
+    //: `left` is the server's sentence: what waits for an unlock, and what a sync does not carry.
+    return `Last synced ${when} ${way}, ${nounCount(s.applied, "change")}${links} brought in.${both}${s.left ? ` ${s.left}` : ""}`;
   }
 
   //: The paired computer, or the form to pair one (WORLD_CLASS_PLAN B6, decision 10).

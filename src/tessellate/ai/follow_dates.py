@@ -7,7 +7,7 @@ the 16th" after a reminder moves that reminder, never the category "the 16th".
 Each gives the sentence the acts already parse (`follow_items.read` swaps it in
 for the question) or a line that asks, and None when the turn is neither.
 
-Every date word is read by `ai/recognise.py`: `days_apart` for the span,
+Every date word is read by `ai/recognise.py`: `day_apart` for the span,
 `resolve` for a day, `date_mentions` for the dates an answer states.
 """
 
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import calendar
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from tessellate.ai import clock_words, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
@@ -86,17 +86,31 @@ def _anchor(history: list[dict], last, now: datetime) -> tuple[datetime, str, st
     return (at, "", (named.group("title") or named.group("bold")) if named else "", False) if at else None
 
 
+_PRONOUNS = frozenset({"it", "this", "that", "them", "these", "those"})
+
+
+#: "when does my passport expire" is about the passport: the asked verb is no part of its name.
+_WHEN_DOES = re.compile(r"^when (?:does|do|did|will|is|are) (?:the |my |our )(?P<x>\S+(?: \S+){0,3}?) [a-z]+$", re.I)
+
+
+def _framed_subject(history: list[dict]) -> str:
+    """What the last answer was about ("passport"), by its frame, when that is a short name."""
+    frame = (history or [{}])[-1].get("frame") or {}
+    asked = _WHEN_DOES.match(str(frame.get("ask") or "").strip(" ?.!"))
+    said = " ".join(str(asked.group("x") if asked and frame.get("subject") else frame.get("subject") or "").split())
+    return f"the {said}" if 0 < len(said.split()) <= 4 else ""
+
+
 def _about(rest: str) -> tuple[str, str]:
     """("Dentist", "the day before") for "about Dentist the day before": the
     subject the person named, then the span; ("", rest) when no span follows."""
-    words = rest.split()
-    if not words or words[0].lower() != "about":
+    words = " ".join(rest.split())
+    span = recognise_questions.span_apart(words)
+    if span is None or not words.lower().startswith("about "):
         return "", rest
-    for cut in range(2, len(words)):
-        tail = " ".join(words[cut:])
-        if recognise_questions.days_apart(tail) is not None:
-            return " ".join(words[1:cut]).strip(" ,"), tail
-    return "", rest
+    at = words.index(span[2])
+    subject = words[len("about "):at].strip(" ,")
+    return "" if subject.lower() in _PRONOUNS else subject, words[at:]
 
 
 def _relative(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001
@@ -105,19 +119,20 @@ def _relative(question: str, history: list[dict], last, now: datetime) -> Readin
     found = _REMIND.match(said) or _AND_SPAN.match(said)
     rest = found.group("rest") if found else ""
     subject, rest = _about(rest)
-    span = recognise_questions.days_apart(rest) if found else None
+    span = recognise_questions.span_apart(rest) if found else None
     if span is None or len(rest.split()) > 8:
         return None, None
     anchor = _anchor(history, last, now)
     if anchor is None:
         return None, None
     at, what, title, is_reminder = anchor
-    target = at + timedelta(days=span)
+    target = recognise_questions.day_apart(rest, at)
     if is_reminder:
         return f"remind me to {what} on {_day(target, now)} at {_clock(target)}", None
     if target.date() <= now.date():
         return None, "That day has already come, so there is nothing to remind you of before it."
-    title = title or subject
+    if named := subject or (not title and _framed_subject(history)):
+        return f"remind me about {named} on {_day(target, now)} at 9am", None
     if not title:
         return None, phrasing.choose(_DATED_UNTITLED, said, [str(t.get("answer") or "") for t in history], "span").format(day=_day(target, now))
     return f"remind me about the {title} note on {_day(target, now)} at 9am", None

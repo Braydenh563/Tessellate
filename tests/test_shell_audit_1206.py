@@ -46,7 +46,7 @@ def test_reminder_add_ignores_a_second_click_while_the_first_runs():
     body = text[start:end]
     script = (
         "const calls=[];const reminderComposeSheetClose=null;"
-        "const $=()=>({value:'tomorrow',checked:false});"
+        "const $=()=>({value:'tomorrow',checked:false,dataset:{}});const quickAddAttach={};"
         "const lazyScript=async()=>{};"
         "const snoozeReminderTo={event:{detail:()=>({}),fields:()=>null,reset:()=>{}}};"
         "const reminderFormClear=()=>{};const toLocalInputValue=()=>'';const quickAddClear=()=>{};"
@@ -75,8 +75,10 @@ def test_notification_done_and_clear_all_offer_undo_and_place_focus():
 def test_library_count_says_n_of_m_while_a_search_filters():
     assert "libraryDockCount(items.length, query);" in (JS / "library-render.js").read_text(encoding="utf-8")
     types = (JS / "library-doc-types.js").read_text(encoding="utf-8")
-    assert "`${shown} of ${nounCount(libraryEverything, \"item\")}`" in types
-    assert "libraryEverything = count;" in types
+    # Moved 2026-12-22: the chosen chip is named too, and every Library tab counts through the one writer.
+    assert "n < of ? `${n} of ${nounCount(of, one, many)}`" in types
+    assert 'nounCount.dock("library", query ? shown : whole, one, many, whole);' in types
+    assert "libraryEverything = everything;" in types
 
 
 def test_finder_names_the_chosen_row_in_aria_activedescendant():

@@ -6,10 +6,15 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, WhiteboardNode, WhiteboardObject, like_escape
+
+
+def like_part(name: str) -> str:
+    """`name` inside a LIKE pattern; "%" when it has letters SQLite cannot case-fold (ASCII only)."""
+    return like_escape(name) if name.isascii() else "%"
 
 
 def boards_holding_cards(session: Session, wanted: set[int]) -> list[tuple[int, int | None, Entry]]:
@@ -34,8 +39,11 @@ def boards_holding_note_objects(session: Session, wanted: set[int]) -> list[tupl
             .join(Entry, Entry.id == WhiteboardObject.board_id)
             .where(
                 WhiteboardObject.kind == "note",
-                func.json_extract(WhiteboardObject.data, "$.ref_id").in_(wanted),
+                #: A private map's object is sealed, not JSON: `json_extract` over it
+                #: raised for every note (audit 1222 b2). CASE fixes the order.
+                case((func.json_valid(WhiteboardObject.data) == 1, func.json_extract(WhiteboardObject.data, "$.ref_id"))).in_(wanted),
                 Entry.is_deleted.is_(False),
+                Entry.is_private.is_(False),
             )
             .order_by(WhiteboardObject.id)
         ).all()
@@ -68,3 +76,59 @@ def scan_notes(session: Session, flags: list, phrases: list[str] | None) -> list
             .order_by(Entry.id.desc())
         )
     )
+
+
+def notes_linking_to(session: Session, wanted: set[int]) -> list[tuple[int, int, str]]:
+    """(linked-to id, linking note's id, its text) for every link into these
+    notes from a live, non-private note, newest linking note first."""
+    return [
+        tuple(row)
+        for row in session.execute(
+            select(EntryLink.target_entry_id, Entry.id, Entry.content)
+            .join(Entry, Entry.id == EntryLink.source_entry_id)
+            .where(EntryLink.target_entry_id.in_(wanted), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Entry.id.desc())
+        )
+    ]
+
+
+def entries_holding(session: Session, like: str) -> list[Entry]:
+    """Live, non-private notes and boards whose text matches the LIKE pattern."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.content.ilike(like, escape=LIKE_ESCAPE))
+            .order_by(Entry.id)
+        )
+    )
+
+
+def sealed_entries(session: Session) -> list[Entry]:
+    """Live private notes and boards."""
+    return list(session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(True))))
+
+
+def privately_linked(session: Session, entry_id: int) -> bool:
+    """Whether a live private note holds a `[[link]]` connection to this one."""
+    query = (
+        select(EntryLink.id)
+        .join(Entry, Entry.id == EntryLink.source_entry_id)
+        .where(EntryLink.target_entry_id == entry_id, EntryLink.origin == "wiki")
+        .where(Entry.is_private.is_(True), Entry.is_deleted.is_(False))
+    )
+    return session.scalar(query.limit(1)) is not None
+
+
+def board_objects(session: Session) -> list[str]:
+    """Every freeform board object's JSON, on any board that is neither binned nor private."""
+    query = (
+        select(WhiteboardObject.data)
+        .outerjoin(Entry, Entry.id == WhiteboardObject.board_id)
+        .where(or_(Entry.id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(False)))
+    )
+    return list(session.scalars(query))
+
+
+def has_private(session: Session) -> bool:
+    """Whether any note is private, live or binned."""
+    return session.scalar(select(Entry.id).where(Entry.is_private.is_(True)).limit(1)) is not None

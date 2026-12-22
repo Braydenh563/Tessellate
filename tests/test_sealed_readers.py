@@ -98,7 +98,7 @@ HANDS_ON = {
     "entry/private_files.py::_path": "the path seal, unseal and seal_legacy rewrite with sealed_files",
     "entry/private_files.py::_read_again": "media_process skips a sealed file (a released picture, L-general-791, 805)",
     "entry/sync_extras.py::items": "file_state hashes for change detection; a sealed space's file is listed with no state",
-    "entry/sync_extras.py::manifest": "as items",
+    "entry/sync_extras.py::lines": "as items",
     "entry/sync_pull.py::_round": "the folder apply_segment writes arrivals to",
 }
 

@@ -59,10 +59,13 @@ libraryDocsScroll.item = function (doc) {
     //: A code file is its lines and its type ("6 lines · JavaScript"), not
     //: its words (1031 CE8; `docSizeText` is the one rule).
     const words = docSizeText(doc, true);
-    meta.textContent = [words, doc.updated_at ? relativeTime(doc.updated_at) : ""].filter(Boolean).join(" · ");
+    //: Two spans, so Rows can stand each in a column of its own; the dot between them is the stylesheet's.
+    const when = doc.updated_at ? relativeTime(doc.updated_at) : "";
+    meta.append(...[words && mk("span", "doc-list-size", words), when && mk("span", "doc-list-when", when)].filter(Boolean));
     //: Named for what the row shows (kind, size, when), as the Library cards are.
-    cardOpener(title, openDoc, `${doc.title || "Untitled"}, ${meta.textContent}`);
+    cardOpener(title, openDoc, `${doc.title || "Untitled"}${words ? `, ${words}` : ""}${when ? `, ${when}` : ""}`);
     body.append(title, meta);
+    if (!doc.preview) open.classList.add("doc-list-bare");
 
     // The document's own opening, which is the thing that actually tells four
     // similarly-named drafts apart: a title, a word count and a date do not.
@@ -129,12 +132,12 @@ libraryDocsScroll.item = function (doc) {
         makeMenuItem("ph:download-simple Download .md", "Save a copy as a markdown file", () => {
           downloadFromApi(`/documents/${doc.id}/export.md`, "document.md");
         }),
-        makeMenuItem("ph:trash Delete", "Delete this document", async () => {
+        makeMenuItem("ph:trash Move to bin", "Move this document to the bin", async () => {
           //: The fourth and last door onto the same delete. All four now go
           //: through `deleteDocumentWithUndo`, a delete that is recoverable
           //: from one menu and permanent from another is worse than one that
           //: is permanent everywhere, because it teaches a rule that is false.
-          if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
+          await deleteDocumentWithUndo(doc).catch((e) => toast(e.message, true));
           libraryDocsSelection.delete(doc.id);
           renderLibraryDocuments();
         }),
@@ -163,11 +166,10 @@ libraryDocsScroll.thumb = (doc, docPreview, code = false) => {
   page.className = "doc-list-page";
   page.setAttribute("aria-hidden", "true");
   const leaf = mk("span", "doc-list-page-leaf");
-  const leafHead = mk("span", "doc-list-page-head");
-  leafHead.textContent = doc.title || "Untitled";
   const leafLines = mk("span", code ? "doc-list-page-lines doc-list-page-lines-code" : "doc-list-page-lines");
-  leafLines.textContent = docPreview;
-  leaf.append(leafHead, leafLines);
+  //: The title is on the card already, so the page is the words alone; a page with none says so.
+  leafLines.textContent = docPreview || "Nothing written yet";
+  leaf.append(leafLines);
   page.append(leaf);
   //: The document's first picture is the page's cover (L-documents-80): the summary names it, the image loads lazily, and a broken one leaves the text page.
   if (doc.cover) {
@@ -194,8 +196,7 @@ async function renderLibraryDocuments() {
     .trim()
     .toLowerCase();
 
-  let docs = [];
-  let scrolled = false;
+  const gen = ++libraryDocsScroll.gen;
   list.nextElementSibling?.classList.contains("library-docs-more") && list.nextElementSibling.remove();
   showSkeletons(list, 4, "li");
   renderLibraryView();
@@ -204,47 +205,21 @@ async function renderLibraryDocuments() {
   await loadDocTypeTable();
   await lazyScript("/js/documents-subpages.js");
   libraryDocsNewMount();
-  try {
-    // `q` searches title *and* content server-side (routes_documents.py): 
-    // client-side filtering alone could only ever match a title, since a
-    // document's body is never sent to the browser in the list view.
-    //
-    //: Read to the end rather than one page (`apiPagedList`, documents.js).
-    //: `GET /documents` returns a page now (INBOX 117), and this list sorts
-    //: and pages *client-side* below: on one page of the server's rows,
-    //: sorting oldest-first would show the oldest of the newest two hundred
-    //: and call it the oldest, and the pager would offer pages that do not
-    //: exist. With `q` given the server counts the matches, not the table,
-    //: so the loop ends on the size of the search.
-    //: With nothing narrowing it (no search, no property, newest first, no page
-    //: size), one page and the rest on scroll; any narrowing reads it all.
-    libraryDocsScroll.gen++;
-    scrolled = !needle && !libraryDocsProperty && libraryDocSort() === "newest" && libraryDocsPageSize === "all" && !libraryDocsScroll.all;
-    if (scrolled) {
-      const first = await api(`/documents?limit=${libraryDocsScroll.page}`);
-      docs = await first.json();
-      Object.assign(libraryDocsScroll, { cursor: first.headers.get("X-Next-Cursor"), total: Number(first.headers.get("X-Total-Count")) || docs.length });
-      //: A tree needs the whole list (a closed parent hides its children), so a page with a sub-page reads the rest.
-      if (docs.some((d) => d.parent_id != null)) {
-        scrolled = false;
-        libraryDocsScroll.cursor = null;
-        docs = await apiPagedList("/documents", DOCUMENTS_PAGE_SIZE);
-      }
-    } else {
-      libraryDocsScroll.cursor = null;
-      docs = await apiPagedList(needle ? `/documents?q=${encodeURIComponent(needle)}` : "/documents", DOCUMENTS_PAGE_SIZE);
-    }
-  } catch {
+  const read = await libraryDocsScroll.read(needle).catch(() => null);
+  if (gen !== libraryDocsScroll.gen) return; // a newer render has the list
+  clearSkeletons(list);
+  if (!read) {
     list.replaceChildren();
     return surfaceFailed(empty, "your documents", renderLibraryDocuments);
-  } finally {
-    clearSkeletons(list);
   }
+  const { scrolled } = read;
+  let { docs } = read;
+  Object.assign(libraryDocsScroll, { cursor: read.cursor, total: read.total });
   surfaceRecovered(empty);
   //: Every document, before any filter or page: the first reorder stores this (obj-reorder.js).
   if (!needle) {
     libraryDocsAll = docs;
-    nounCount.dock("library-docs", scrolled ? libraryDocsScroll.total : docs.length, "document");
+    if (!scrolled) libraryDocsScroll.total = docs.length;
   } else if (!libraryDocsAll.length) seedLibraryDocsAll();
 
   //: The property filter's options come from what the *search* left, so the
@@ -255,6 +230,7 @@ async function renderLibraryDocuments() {
   renderLibraryDocsPropertyFilter(docs);
   const propertyFiltered = Boolean(libraryDocsProperty);
   if (propertyFiltered) docs = docs.filter(libraryDocsMatchesProperty);
+  nounCount.dock("library-docs", scrolled ? libraryDocsScroll.total : docs.length, "document", undefined, libraryDocsScroll.total || docs.length);
 
   // A reload can drop a document that was ticked (deleted, or filtered out
   // by a new search) - drop it from the selection too, or the bar's count
@@ -272,16 +248,7 @@ async function renderLibraryDocuments() {
   document.getElementById("library-docs-new")?.closest(".split-button")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   $("library-docs-new-diagram")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);
   noMatch?.classList.toggle("hidden", !isFilteredEmpty);
-  if (noMatch && isFilteredEmpty) {
-    //: Which of the two narrowings came up empty, said by name: "no documents
-    //: match" over a list the reader narrowed twice is an answer that does not
-    //: say which half to undo.
-    const [key, value] = libraryDocsProperty.split(LIBRARY_DOC_PROP_SEP);
-    const parts = [];
-    if (needle) parts.push(`match \u201C${needle}\u201D`);
-    if (propertyFiltered) parts.push(`have ${key} set to \u201C${value}\u201D`);
-    noMatch.textContent = `No documents ${parts.join(" and ")}.`;
-  }
+  if (isFilteredEmpty) renderLibraryDocuments.noMatch(noMatch, needle);
 
   // Sliced after the selection-cleanup above (which has to see every live
   // id, not just the current page) and before the render loop below.
@@ -312,6 +279,20 @@ async function renderLibraryDocuments() {
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();
 }
+
+renderLibraryDocuments.noMatch = function (host, needle) {
+  //: Which of the two narrowings came up empty, by name: over a list narrowed
+  //: twice, "no documents match" does not say which half to undo.
+  const [key, value] = libraryDocsProperty.split(LIBRARY_DOC_PROP_SEP);
+  const parts = [];
+  if (needle) parts.push(`match \u201C${needle}\u201D`);
+  if (libraryDocsProperty) parts.push(`have ${key} set to \u201C${value}\u201D`);
+  nounCount.noMatch(host, `No documents ${parts.join(" and ")}`, "library-docs-search", libraryDocsProperty ? {
+    line: "Nothing fits the search and the property together.",
+    action: "Clear search and property",
+    reset: () => { libraryDocsProperty = ""; },
+  } : {});
+};
 
 function syncLibraryDocsSelectbar() {
   const bar = document.getElementById("library-docs-selectbar");
@@ -405,11 +386,11 @@ function libraryImagesFingerprint(rows) {
   return JSON.stringify(
     (rows || []).map((row) => [
       row.url,
-      row.name,
+      row.original_name,
       row.caption || "",
       row.ocr_text || "",
       row.vision_ocr_text || "",
-      row.usage_count ?? null,
+      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged)],
     ]),
   );
 }
@@ -554,7 +535,6 @@ const LIBRARY_MEDIA_COPY = {
     emptyBody: "Paste, drop, or attach one to a note and it shows up here.",
     search: "Search filenames, captions and text found in images…",
     searchName: "Search the images",
-    noMatch: "No images match your search.",
   },
   files: {
     title: "Files",
@@ -564,7 +544,6 @@ const LIBRARY_MEDIA_COPY = {
       "Drop a PDF or a document into a note, or use Upload above, and it shows up here.",
     search: "Search filenames and text found in files…",
     searchName: "Search the files",
-    noMatch: "No files match your search.",
   },
 };
 
@@ -589,8 +568,6 @@ function setLibraryMediaKind(kind) {
     search.placeholder = copy.search;
     search.setAttribute("aria-label", copy.searchName);
   }
-  const noMatch = $("library-images-no-match");
-  if (noMatch) noMatch.textContent = copy.noMatch;
   // The upload button offers what this sub-tab is *for*. It still accepts
   // both: a person who picks a PDF on the Images tab gets the PDF, it just
   // appears under Files: because refusing a file the app can store would be
@@ -683,16 +660,13 @@ function metaLine(parts, extraClass = "") {
   return line;
 }
 
-function fileMetaLine(image) {
+function fileMetaLine(image, usage) {
   const parts = [];
   parts.push(mediaFileKind(image.original_name || image.url || ""));
   const size = formatFileSize(image.size_bytes);
   if (size) parts.push(size);
   if (image.page_count) parts.push(nounCount(image.page_count, "page"));
-  if (image.created_at) {
-    const when = new Date(image.created_at);
-    if (!Number.isNaN(when.getTime())) parts.push(`added ${when.toLocaleDateString()}`);
-  }
+  parts.push(usage);
   return metaLine(parts);
 }
 

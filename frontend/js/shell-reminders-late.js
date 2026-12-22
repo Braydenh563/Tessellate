@@ -39,5 +39,5 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
   //: eventually is not.
   if (entryId != null) reminderCountsCache.delete(Number(entryId));
   loadReminders();
-  return true;
+  return made; // the alarm keeps its id (utility-tools.js)
 }

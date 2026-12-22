@@ -484,7 +484,7 @@
     const tools = document.createElement("div");
     for (const tool of server.tools) {
       const label = document.createElement("label");
-      label.className = "check-row";
+      label.className = "setting-check";
       const box = document.createElement("input");
       box.type = "checkbox";
       box.checked = server.enabled.includes(tool.name);

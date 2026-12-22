@@ -21,7 +21,7 @@ MARKDOWN_CALL = re.compile(r"\b(applyMarkdown|wrapDocSelection)\(")
 def _keymap() -> str:
     #: The keymap moved to documents-view.js (D21).
     source = DOCS_JS.parent.joinpath("documents-view.js").read_text(encoding="utf-8")
-    start = source.index("function docCmKeymap(CM)")
+    start = source.index("function docCmKeymap(")
     return source[start : source.index("\n}\n", start)]
 
 
@@ -122,5 +122,6 @@ def test_the_word_goal_is_not_offered_in_a_code_file():
     body = source[source.index("function renderDocStats()") :].split("\n}\n")[0]
     # CE3 (audit 1031 row 23) keeps the answer in `code` so a code file also
     # skips the word count; the goal button still hides on it.
-    assert "const code = docIsCodeFile();" in body
+    # A CSV counts as one too (the design pass, 2026-12-22): a table is rows, not reading.
+    assert 'const code = docIsCodeFile() || docFileType().ext === "csv";' in body
     assert 'button.classList.toggle("hidden", code)' in body

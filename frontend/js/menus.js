@@ -103,11 +103,8 @@
       return;
     }
 
-    if (target instanceof Node) {
-      for (const open of openMenus) {
-        if (open.contains(target)) return;
-      }
-    }
+    //: Its own scroll, or a box that does not hold the opener, moves no menu off its row.
+    if (target instanceof Node && openMenus.some((menu) => menu.contains(target) || (menu._escapedOpener?.isConnected && !target.contains(menu._escapedOpener)))) return;
     closeActionMenus();
   }
   window.addEventListener("scroll", closeActionMenusOnScroll, true);
@@ -139,6 +136,10 @@
       menu.classList.remove("menu-nested");
       for (const open of menu.querySelectorAll(".menu-group-open")) open.classList.remove("menu-group-open");
       restoreEscapedMenuAfterExit(menu);
+      //: A flyout stacked in a dock's own list: the list is not an `.action-menu`, so its rows came back without this group.
+      const wrap = menu.closest(".menu-group-open");
+      wrap?.classList.remove("menu-group-open");
+      wrap?.parentElement.classList.remove("menu-nested");
       // `menu._escapedOpener` (set by wireEscapedActionMenu) wins when
       // present: a menu reparented to <body> has no useful `.parentElement`
       // to search: `document.body.querySelector` would find the *first*
@@ -1322,9 +1323,8 @@
     setLabel(labelSpan, label);
     labelSpan.className = "menu-item-words";
     const arrow = document.createElement("span");
-    arrow.className = "menu-submenu-arrow";
+    arrow.className = "ph ph-caret-right menu-submenu-arrow";
     arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "›";
     trigger.append(labelSpan, arrow);
 
     const submenu = document.createElement("div");

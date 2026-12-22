@@ -428,10 +428,16 @@ async function saveSkillList(skills) {
     method: "PUT",
     body: JSON.stringify({ skills }),
   });
+  await saveSkillList.shown();
+}
+//: Every list of skills, drawn from what is saved now: after a save, and after its Undo (settings-data.js), which left the
+//: Library's cards and `skillsCache` as they were, for the next save to write back.
+saveSkillList.shown = async () => {
   await loadSkills();
   loadChatSkills();
   await renderSkillSettings();
-}
+  if ($("skills-dashboard-list")?.checkVisibility?.()) window.renderSkillsDashboard?.();
+};
 
 // --- Wave M: share skills/personas as JSON ------------------------------------------
 
@@ -642,8 +648,8 @@ function enterSelectMode() {
 
 function exitSelectMode() {
   selectMode = false;
-  //: The batch bar was where the keyboard was; the Select control (or, when it is folded away, the first row) takes it (audit 1031 N11).
-  restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : document.querySelector("#entry-list > li")));
+  //: The batch bar was where the keyboard was; the Select control (or, when it is folded away, the first row) takes it (audit 1031 N11), and on the Timeline its Options.
+  restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : [...document.querySelectorAll("#timeline-options-menu > summary, #entry-list > li")].find((el) => el.offsetParent)));
   selectedIds.clear();
   hide("batch-bar");
   $("browse").classList.remove("selecting");
@@ -695,13 +701,13 @@ async function batchEach(labelFor, ids, forward, backward) {
     }
   }
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const missed = ids.length - done.length;
   if (!done.length) return toast(`No note changed: ${nounCount(missed, "note")} refused.`, "info");
   const label = labelFor(done);
   const each = async (step) => {
     for (const id of done) await step(id).catch((err) => console.warn("batch: a note refused", id, err));
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const undo = () => each(backward);
   const redo = () => each(forward);
@@ -731,14 +737,14 @@ async function batchDelete() {
   // redundant friction, not extra safety (Tier 3 §30e).
   for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
   exitSelectMode();
-  await loadEntries();
+  await refreshEntries(ids);
   const restoreAll = async () => {
     for (const id of ids) await api(`/entries/${id}/restore`, { method: "POST" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const binAll = async () => {
     for (const id of ids) await api(`/entries/${id}`, { method: "DELETE" });
-    await loadEntries();
+    await refreshEntries(ids);
   };
   const action = pushUndo(`Moved ${nounCount(ids.length, "note")} to the bin`, restoreAll, binAll);
   toastAction(`Moved ${ids.length} to the bin.`, "Undo", async () => {

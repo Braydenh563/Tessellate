@@ -20,6 +20,7 @@ function dashEmpty(body, text, action) {
     button.dataset.emptyAction = action.run;
     if (action.tab) button.dataset.emptyTab = action.tab;
     if (action.sub) button.dataset.emptySub = action.sub;
+    if (action.section) button.dataset.gotoSection = action.section; // settings.js opens it
     box.appendChild(button);
   }
   body.appendChild(box);
@@ -410,7 +411,7 @@ async function renderTensionsWidget(body) {
   //: contradicting. The review itself still runs only when asked.
   const [entries, known] = await Promise.all([
     dashEntries(),
-    apiJson("/entries/tensions/known?limit=3", { silent: true }).catch(() => null),
+    apiJson("/entries/tensions/known?limit=3&unprompted=1", { silent: true }).catch(() => null),
   ]);
   const counts = (known && known.counts) || {};
   const pending = (known && known.tensions) || [];
@@ -424,6 +425,8 @@ async function renderTensionsWidget(body) {
     : accepted
       ? `${nounCount(accepted, "place")} where your notes contradict each other.`
       : "Nothing here can tell you where you changed your mind, until you look.";
+  //: A quiet hour (L-general-2321): nothing offered; the review button below still opens them all.
+  if (known?.quiet) blurb.textContent = "No disagreement is offered at this hour.";
   body.appendChild(blurb);
 
   if (pending.length) {
@@ -441,7 +444,7 @@ async function renderTensionsWidget(body) {
     };
     for (const tension of pending) list.appendChild(dashTensionRow(tension, gone));
     body.appendChild(list);
-  } else {
+  } else if (!known?.quiet) {
     const explain = document.createElement("p");
     explain.className = "muted dash-tension-explain";
     explain.textContent =
@@ -671,4 +674,35 @@ window.startApp = async function () {
   wireHorizontalWheelScrolling();
   apiJson("/recordings/recover", { method: "POST", silent: true }).then((r) => r.length && ensureModule("meetings").then(() => noteRecoveredRecordings(r))).catch(() => {});
   window.dispatchEvent(new Event("app-started"));
+};
+
+//: The grid once the draw that is filling it has taken its veil down (its settle reads `dashSettled`, which a refresh
+//: in place moves); null when the person has left the page, which is then drawn afresh on their return.
+renderDashboard.filled = async () => {
+  const grid = $("dash-grid");
+  while (grid.classList.contains("dash-filling")) await new Promise((done) => afterFrames(done, 1));
+  return renderDashboard.away() ? (renderDashboard.drawn = null) : grid;
+};
+//: A category's colour moved: the widgets that paint one, not the page. The categories land while the first draw fills,
+//: and the whole page was drawn again for it.
+renderDashboard.recolour = async () => {
+  const grid = await renderDashboard.filled();
+  if (grid) refreshDashWidgets(grid, (widget) => widget.colours);
+};
+//: **The rest of a big notebook lands under a page drawn from its first notes** (`entriesEarly`): the whole page was
+//: drawn a second time, every read with it. The widgets that read the list draw again, each in its place; the rest
+//: asked the server and stay. A draw that has not reached its grid reads the whole list by itself. A page drawn
+//: before this load (a space switch, an unlock) is drawn whole. Not one written to since: every start saves something
+//: of its own (a preference, a count), and a small notebook's page waits for the next visit then too.
+renderDashboard.grown = async () => {
+  const grid = await renderDashboard.filled();
+  if (!grid) return;
+  const cards = grid.querySelector(".dash-widget");
+  if (cards && (renderDashboard.load !== _entriesLoadGeneration || dashEditMode)) return renderDashboard();
+  renderDashGlance();
+  renderDashMore();
+  if (!cards) return;
+  if (renderDashboard.drawn) renderDashboard.drawn.seen = renderDashboard.seen(dashGridShape(dashLayout()));
+  if (dashGraphInflight) dashGraphAt = Date.now(); // the links it read are this load's: not asked for again
+  refreshDashWidgets(grid, (widget) => widget.whole);
 };

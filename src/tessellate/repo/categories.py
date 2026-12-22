@@ -49,14 +49,14 @@ def count(session: Session) -> int:
 
 def note_counts(session: Session, *note_filters) -> list[Row]:  # noqa: ANN002
     """(name, notes) per category name for the notes `note_filters` keep,
-    biggest first; a category with none of them is left out."""
+    biggest first and equals by name; a category with none of them is left out."""
     return list(
         session.execute(
             select(Category.name, func.count(Entry.id))
             .join(Entry, Entry.category_id == Category.id)
             .where(*note_filters)
             .group_by(Category.name)
-            .order_by(func.count(Entry.id).desc())
+            .order_by(func.count(Entry.id).desc(), Category.name)
         ).all()
     )
 

@@ -15,7 +15,7 @@
 
 (() => {
   const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", Manual: "Manual", Statistics: "Statistics" };
-  const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks"];
+  const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks", "promises"];
   //: The Library's sub-tabs by the word the address uses. Images and Files are
   //: one view (`library-view-media`) in two kinds, so their sections carry the
   //: kind; "All" is the view whose id kept the old name, documents.
@@ -36,6 +36,11 @@
     image: { tab: "library", prefix: "image:", path: "library/image" },
     file: { tab: "library", prefix: "file:", path: "library/file" },
     recording: { tab: "library", prefix: "recording:", path: "library/recording" },
+    //: The items with a list of their own (owner, 2026-12-22: "there was no card or hyperlink to go to the reminder"); `openOne` opens one.
+    reminder: { tab: "reminders", prefix: "reminder:", path: "reminders" },
+    goal: { tab: "notes", prefix: "goal:", path: "notes/goals" },
+    bookmark: { tab: "library", prefix: "bookmark:", path: "library/links" },
+    contact: { tab: "library", prefix: "contact:", path: "library/contacts" },
     graph: { tab: "graph", prefix: "focus:", path: "graph/focus" },
     topic: { tab: "graph", prefix: "topic:", path: "graph/topic" },
   };
@@ -131,31 +136,14 @@
     const tab = ROUTE_TABS[match[1]];
     if (!tab) return null;
     const rest = match[2] || "";
-    const number = (text) => (/^\d+$/.test(text) ? text : null);
     if (!rest) return { tab, section: null };
-    switch (tab) {
-      case "notes":
-        if (ROUTE_NOTES_SECTIONS.includes(rest)) return { tab, section: rest };
-        return number(rest) ? { tab, section: `note:${rest}` } : null;
-      case "chat":
-        return number(rest) ? { tab, section: `conv:${rest}` } : null;
-      case "documents":
-        return number(rest) ? { tab, section: `doc:${rest}` } : null;
-      case "library": {
-        const object = /^(board|image|file|recording)\/(\d+)$/.exec(rest);
-        if (object) return { tab, section: `${object[1]}:${object[2]}` };
-        return ROUTE_LIBRARY[rest] ? { tab, section: ROUTE_LIBRARY[rest] } : null;
-      }
-      case "graph": {
-        const focus = /^(focus|topic)\/(\d+)$/.exec(rest);
-        //: `#/graph/topic/<note id>`: the graph opened on that note's topic (Chat's topic links, lane Q).
-        return focus ? { tab, section: `${focus[1]}:${focus[2]}` } : null;
-      }
-      case "settings":
-        return /^[a-z-]+$/.test(rest) ? { tab, section: rest } : null;
-      default:
-        return null;
-    }
+    //: One object's address (`reminders/7`, `notes/goals/7`, `graph/topic/3`): `routeHash` backwards, off the same table.
+    const [, path, id] = /^(.+)\/(\d+)$/.exec(hash.slice(2)) || [];
+    const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
+    if (row) return { tab: row.tab, section: row.prefix + id };
+    //: What is left names a list's section, not one object.
+    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
+    return section ? { tab, section } : null;
   }
 
   //: What the window title calls a view.
@@ -165,6 +153,7 @@
   //: it: the boot's own first visit (the Dashboard) replaces the address, and
   //: the view that was asked for is opened after the unlock.
   const routerBootHash = location.hash;
+  tabHistory.fresh = !routerBootHash; //: opened with no address: Home adapts (dash-home.js) may pick the tab
   //: True while this file is opening an entry: the visits that opening makes
   //: are the same view, so they replace rather than push.
   let routerReplacing = false;
@@ -228,8 +217,8 @@
     if (!entry) return false;
     routerReplacing = true;
     try {
-      //: An item of the Library's own (an image, a file, a recording) opens as its card does, read by the peek's lookup.
-      const item = /^(image|file|recording):(\d+)$/.exec(entry.section || "");
+      //: One item (an image, a file, a recording, a reminder, a goal, a link, a contact) opens at its own card, by the peek's door.
+      const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\d+)$/.exec(entry.section || "");
       if (item) {
         await ensureModule("replyKit");
         await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);
@@ -259,8 +248,12 @@
   //: The boot's half (app.js, once the notes are in): the view the page was
   //: opened with, if it named one other than where the app starts. True when
   //: it opened one, so the boot does not also reload the Dashboard over it.
+  //: An unlock runs the same boot: from the second call on it is the address
+  //: held while locked (the opening one would be a page left long ago).
+  let routerRestored = false;
   async function routerRestore() {
-    const entry = routeEntry(routerBootHash);
+    const entry = routeEntry(routerRestored ? location.hash : routerBootHash);
+    routerRestored = true;
     if (!entry || (entry.tab === "dashboard" && !entry.section)) return false;
     //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
     //: (L-general-663, the owner's call: Settings does not persist across a reload).

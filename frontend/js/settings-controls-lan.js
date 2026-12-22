@@ -225,6 +225,7 @@
         )
       )
     );
+    keepRowsShort(list, 6); // this one and the five used last
     const hours = state.idle_minutes % 60 === 0 ? nounCount(state.idle_minutes / 60, "hour") : nounCount(state.idle_minutes, "minute");
     $("account-sessions-note").textContent = `A session ends after ${hours} without use, and after ${nounCount(state.max_days, "day")} however busy it is. A new browser profile starts its own session.`;
   }

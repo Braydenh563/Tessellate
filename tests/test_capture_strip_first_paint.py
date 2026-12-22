@@ -83,7 +83,9 @@ def test_the_folded_strips_view_well_is_the_fingers_44px_not_52():
     Live | Source | Read well, whose buttons take the 44px floor in a well that kept
     its 0.25rem padding (44 + 8 = 52, a 60px strip with its own padding). INBOX 568
     gave `#doc-view-seg` the answer below 820: the well is the 44px and its buttons
-    that less the padding; the capture strip's own well takes the same."""
+    that less the padding. The capture strip's well lost its padding since, so its
+    buttons are the whole 44px: 36 stood 4px above the strip's other buttons
+    (design pass, 2026-12-22)."""
     css = _read("frontend", "css", "07-whiteboard-misc.css")
     # Shared with the document dock's well (one literal height, tests/test_style_scale.py's ratchet).
     # The rule moved from 10-responsive.css in the CSS restructure (#224); the media block that holds it is the one pinned.
@@ -93,9 +95,10 @@ def test_the_folded_strips_view_well_is_the_fingers_44px_not_52():
         r"#tab-documents #doc-view-seg,\s*(?:#tab-documents #doc-diagram-seg,\s*)?#note-toolbar #entry-view-seg\s*\{\s*height:\s*2\.75rem;", block
     )
     assert re.search(
-        r"(?:#tab-documents #doc-view-seg > button|#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) > button),\s*#note-toolbar #entry-view-seg > button\s*\{\s*min-height:\s*calc\(2\.75rem - 0\.5rem\);",
+        r"(?:#tab-documents #doc-view-seg > button|#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) > button)\s*\{\s*min-height:\s*calc\(2\.75rem - 0\.5rem\);",
         block,
     )
+    assert re.search(r"#note-toolbar #entry-view-seg > button\s*\{\s*min-height:\s*var\(--target-min\);", block)
 
 
 def test_showing_capture_fetches_the_bundle_that_mounts_the_strips_tools():

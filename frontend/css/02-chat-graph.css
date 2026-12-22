@@ -23,6 +23,7 @@
   /* A flex item's automatic minimum is its content, which is how a pasted
      URL or a wide table stretched the bubble past the column. */
   min-width: 0;
+  overflow-wrap: break-word; /* and its words ran out of it, cut at the pane's edge */
 }
 /* Nothing inside a bubble may be wider than the bubble. Blocks that genuinely
    need the room (code, tables) scroll inside themselves, set alongside their
@@ -231,12 +232,33 @@
 }
 /* Flush with the right edge of a bubble that is itself flush right. */
 .msg.user .msg-actions {
-  right: 0;
+  right: calc(18px + var(--space-2));
+  align-items: center;
+  min-height: var(--target-min);
+  padding-block: 0;
+  background: none;
+  box-shadow: none;
 }
 .msg:hover .msg-actions,
 .msg:focus-within .msg-actions {
   opacity: 1;
   pointer-events: auto;
+}
+/* A question's foot is one line under its bubble: the actions (on hover), its
+   time and its writer's mark. The time was a second line inside the bubble. */
+.msg.user > .msg-actions:has(> .msg-meta-solo) {
+  opacity: 1;
+}
+.msg.user > .msg-actions > .msg-action {
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out), background var(--ui-fast) var(--ease-out);
+}
+.msg.user:is(:hover, :focus-within) > .msg-actions > .msg-action {
+  opacity: 1;
+}
+.msg-actions > .msg-meta-solo {
+  margin: 0;
+  padding-inline: var(--space-1);
 }
 /* **The 2px the pointer could not cross.**
    Reported: *"the popup buttons below chat bubbles disappear when I try to use
@@ -271,9 +293,9 @@
 .msg-action {
   /* The band's floor (Brief 88): 30 by 20 was a hover target under 24. */
   min-height: var(--target-min);
-  border: 1px solid var(--glass-border);
-  background: var(--card);
-  color: var(--ink);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
   border-radius: var(--radius-md);
   padding: 0.1rem var(--space-2);
   font-size: var(--text-base);
@@ -284,9 +306,9 @@
 /* One style for both roles. The user's used to be translucent white because
    the row sat *on* an accent-filled bubble; below it, both rows sit on the
    page and a white-on-page button is invisible in a light theme. */
-.msg-action:is(:hover, :focus-visible),
-.msg-action:is(:focus-visible, :has(:focus-visible)) {
+.msg-action:is(:hover, :focus-visible) {
   background: var(--accent-soft);
+  color: var(--ink);
 }
 /* Touch and pen can't hover first (a tap on the hidden row hit the head under
    it, L-chat-367): keep the actions visible for any coarse pointer. */
@@ -294,6 +316,9 @@
   .msg-actions {
     opacity: 1;
     pointer-events: auto;
+  }
+  .msg.user > .msg-actions > .msg-action {
+    opacity: 1;
   }
   /* **And give the row the room it hangs in.** Shown for good, a row
      positioned below its bubble sits on whatever comes next: measured at 390
@@ -332,32 +357,44 @@
 .chat-empty > p {
   margin: 0;
 }
-/* The welcome's '?' went to the chat dock (INBOX 479; INBOX 236 had moved it
-   to this corner). Static stays: nothing inside the welcome is positioned. */
-.chat-empty {
-  position: static;
+/* The page's one heading while it is empty, so it is a heading's size; it was
+   the body's, bold, between two grey lines. */
+.chat-empty:not(.chat-empty-private) > .empty-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-h1);
+  line-height: 1.25;
+  text-wrap: balance;
 }
-/* Inside the welcome the chips are the *call to action*, so they get room and
-   a centre line; in the dock (where they go back the moment a message arrives)
-   they stay the quiet single row they were. */
+.chat-empty-fact {
+  min-height: var(--target-min);
+}
+/* The starters are the invitation: four cards of one size in the page's
+   middle, two by two (a list on a phone). They were chips of four widths that
+   wrapped into a ragged pyramid. */
 .chat-empty #chat-suggest {
-  margin-top: var(--space-4);
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: min(100%, 38rem);
+  margin-block: var(--space-3) 0;
 }
-/* "Try asking:" is a heading for the chips, not the first item in the row, 
-   in the row it took half a line and pushed one chip onto its own. */
-.chat-empty #chat-suggest > .muted {
-  flex: 1 0 100%;
-  text-align: center;
+.chat-empty #chat-suggest > .chip {
+  justify-content: flex-start;
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  border-color: var(--border);
+  font-size: var(--text-md);
+  text-align: start;
+  white-space: normal;
 }
-
+@media (max-width: 599.98px) {
+  .chat-empty #chat-suggest {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
 .chat-empty.is-short #chat-suggest {
   margin-top: var(--space-2);
-}
-.chat-empty .empty-title {
-  margin: var(--space-2) 0 var(--space-1);
 }
 
 /* The other search fields are an inset with no edge at rest and an edge on
@@ -439,6 +476,8 @@
   font-weight: 600;
 }
 #conversation-list .conv-title {
+  min-height: var(--target-min);
+  justify-content: center;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -485,12 +524,6 @@
 .inline-action .select-opener {
   height: var(--control-h);
   padding-block: 0;
-}
-#reminder-presets {
-  gap: var(--space-3);
-  /* Was 0.1rem top: visually zero, so the quick-set row read as touching
-     the form above it. Reported live. */
-  margin: var(--space-5) 0 var(--space-4);
 }
 .inline-action p {
   margin: var(--space-1) 0;
@@ -663,12 +696,21 @@ details.tool-chip[open] > .tool-chip-body {
   max-height: 12rem;
   overflow-y: auto;
 }
+/* A card that waits for an answer: the page's own ground, and the one coloured
+   thing on it is its button. The amber slab read as an error on every
+   ordinary "remind me". Its icon keeps the "look here". */
 .tool-confirm {
   margin: var(--space-1) 0;
-  padding: var(--space-4);
-  border: 1px solid var(--warn);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--warn-soft);
+  background: var(--card);
+}
+.tool-confirm > p:first-child {
+  font-weight: 600;
+}
+.tool-confirm > p:first-child > .ph-lead {
+  color: var(--warn);
 }
 .tool-confirm p {
   margin: 0 0 var(--space-3);
@@ -707,50 +749,44 @@ details.tool-chip[open] > .tool-chip-body {
   --rail-x: 0.4rem;
   --rail-node: 0.66rem;
 }
-/* The rail. Drawn only when there's more than one step, so an ordinary
-   single-answer reply stays as plain as it was before. */
-.agent-steps:has(> :nth-child(2))::before {
-  content: "";
-  position: absolute;
-  left: calc(var(--rail-x) - 1px);
-  top: 0.5rem;
-  bottom: 0.5rem;
-  width: 2px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(to bottom,
-      var(--accent-soft),
-      var(--accent-soft) 70%,
-      transparent);
-  pointer-events: none;
-}
-.agent-steps:has(> :nth-child(2)) {
-  /* Give the rail a gutter of its own instead of padding each step's box.
-     Padding the children put the <details> disclosure marker and the tool
-     chips' own background directly over the circles and the line
-     (user-reported); a padded container keeps that column empty. */
-  padding-left: var(--space-7);
-}
-.agent-steps:has(> :nth-child(2))>.agent-step,
-.agent-steps:has(> :nth-child(2))>.tool-chip,
-.agent-steps:has(> :nth-child(2))>.tool-confirm {
+/* The rail ties two or more pieces of work into one sequence. The answer is
+   not one of them: it starts at the column's own edge, and a lone Thinking
+   fold is a row, not a sequence. */
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .agent-step:not(.step-answer),
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-chip:not(.step-answer),
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer) {
   position: relative;
+  /* A gutter of its own, so a fold's marker never lies on the rail. */
+  margin-left: var(--space-7);
+  max-width: calc(100% - var(--space-7));
 }
-/* The node on the rail. */
-.agent-steps:has(> :nth-child(2))>.agent-step::before,
-.agent-steps:has(> :nth-child(2))>.tool-chip::before,
-.agent-steps:has(> :nth-child(2))>.tool-confirm::before {
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .agent-step:not(.step-answer)::before,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-chip:not(.step-answer)::before,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer)::before {
   content: "";
   position: absolute;
-  /* Measured from the step's own left edge, which sits the gutter's
-     1.25rem in from the rail's frame. */
-  left: calc(var(--rail-x) - 1.25rem - var(--rail-node) / 2);
-  top: 0.75rem;
+  left: calc(var(--rail-x) - var(--space-7) - var(--rail-node) / 2);
+  /* Centred on a step's first row: a fold's summary is 28px, or the touch floor on a finger. */
+  top: calc((max(1.75rem, var(--target-min)) - var(--rail-node)) / 2);
   width: var(--rail-node);
   height: var(--rail-node);
-  border-radius: var(--radius-pill);
+  border-radius: var(--rail-node);
   background: var(--card);
   border: 2px solid var(--accent);
   box-sizing: border-box;
+}
+/* The line from a node to the next one: none after the last. */
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .agent-step:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-chip:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail-x) - var(--space-7) - 1px);
+  top: calc((max(1.75rem, var(--target-min)) + var(--rail-node)) / 2);
+  bottom: calc((var(--rail-node) - max(1.75rem, var(--target-min))) / 2 - var(--space-2));
+  width: 2px;
+  background: var(--accent-soft);
+  pointer-events: none;
 }
 /* Reasoning is secondary to the answer, so it reads quieter and folds away
    once it has produced something. */
@@ -936,7 +972,11 @@ details.tool-chip[open] > .tool-chip-body {
   flex-wrap: wrap;
   margin-top: var(--space-3);
 }
+.run-continue > button {
+  border-color: var(--border);
+}
 .run-continue .muted {
+  flex: 1 1 8rem;
   font-size: var(--text-md);
 }
 /* Manual (step-through) mode's pause card. The text input needs its own
@@ -1185,40 +1225,6 @@ body.graph-fullscreen-on .sidebar-panel {
 #graph-empty.hidden {
   display: none;
 }
-/* A line's peek (`openGraphLinkPeek`, graph.js): the popover shell at the
-   pointer, parked on a one-pixel anchor where the click was. The kind, then
-   the two notes as quiet rows, then the reason and its facts line, then a
-   link's two actions. A line under the pointer takes the pointer cursor. */
-.graph-link-peek-anchor {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-.help-popover.graph-link-peek {
-  width: min(22rem, calc(100vw - var(--space-8)));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.graph-link-peek-notes {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-}
-.graph-link-peek-notes > button.ghost {
-  justify-content: flex-start;
-  max-width: 100%;
-  text-align: left;
-  font-weight: 400;
-  background: transparent;
-  border-color: transparent;
-}
-.graph-link-peek-notes > button.ghost:hover,
-.graph-link-peek-notes > button.ghost:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--hover-veil);
-}
 #graph-canvas.graph-edge-hover {
   cursor: pointer;
 }
@@ -1290,12 +1296,6 @@ body.graph-fullscreen-on .sidebar-panel {
   background: var(--warn);
 }
 
-/* The stats line is a chip in the dock's identity zone now (GRAPH_PLAN.md
-   Phase 2), not a paragraph between the controls and the map, so it carries
-   no margins of its own and takes the dock's own type scale. */
-.graph-stats {
-  margin: 0;
-}
 /* L-graph-32: the focus chip is the note's name and the one way out. The name gives way first, so Show all
    never leaves the dock's row. */
 .graph-focus-chip {
@@ -1339,23 +1339,6 @@ body.graph-fullscreen-on .sidebar-panel {
     border-color: transparent;
   }
 }
-.legend-line-reasoned {
-  border-top-color: var(--accent);
-}
-.legend-line-similar {
-  border-top-style: dashed;
-  border-top-color: var(--accent);
-}
-.legend-edge-key .legend-line-similar,
-.legend-edge-key .legend-line-cross {
-  margin-left: var(--space-2);
-}
-/* INBOX 693: a line between two category clusters, thin and faint
-   (`GC_CROSS_WIDTH`, `GC_CROSS_ALPHA` in graph-canvas.js). */
-.legend-line-cross {
-  border-top-width: 1px;
-  opacity: 0.5;
-}
 /* --- Wave F: command palette --------------------------------------------------- */
 #palette-overlay {
   position: fixed;
@@ -1387,10 +1370,11 @@ body.graph-fullscreen-on .sidebar-panel {
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
-#palette-input {
+.palette-head > .search-field {
   flex: 1;
   min-width: 0;
-  margin: 0;
+}
+#palette-input {
   font-size: var(--text-body);
 }
 /* A rich picker (rich-picker.js, DESIGN.md's recipe index): the list and,
@@ -1424,15 +1408,7 @@ body.graph-fullscreen-on .sidebar-panel {
 }
 .palette-hint {
   font-size: var(--text-sm);
-  margin: 0;
-}
-/* The key hints and, right after them, the '?' (DESIGN.md "A help '?'"); on a
-   phone the hints go and the '?' stays. */
-.palette-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin: var(--space-2) 0 0;
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {
@@ -1752,112 +1728,9 @@ kbd {
   padding: 0;
 }
 .shortcut-list li {
-  margin-bottom: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
-/* --- Wave J: generative art + note tools + undo toast --------------------------- */
-.art-holder {
-  position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  /* The sketch is 220px tall (dashboard.js `height`). The holder took its
-     height from the canvas alone, and a theme change swaps the canvas for a
-     veil that is absolutely placed: the holder, and the card around it, fell
-     to 0 for a frame and sprang back (INBOX 838, measured: 0 to 220px). */
-  min-height: 13.75rem;
-  line-height: 0;
-  /* no stray gap under the canvas */
-}
-.art-holder canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: var(--radius-lg);
-}
-/* **The sky keeps its room and arrives over a fade** (Brief 100, the owner:
-   "it kinda just appears after the page loads"). Measured on a reload
-   (scratchpad/g100 load.js): the holder sat empty at 0px for 2.8s while p5
-   and the stats came, then took 220px and full opacity in one frame,
-   pushing the dashboard down (DESIGN.md motion: "a script-drawn mark its
-   room"). It now holds the sketch's own height (`startArt`, 220) as the
-   skeleton's soft ground, and a first sky fades in over it. A theme
-   change's sky mounts under the old one's veil, which does that fade, so
-   a sky after a veil (`refreshArtForTheme` leaves the veil first and p5
-   appends after it) starts opaque. A sibling, not `:has()` before an
-   unkeyed canvas (tests/test_has_invalidation.py). */
-.art-holder {
-  min-block-size: 220px;
-}
-.art-holder:empty {
-  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
-  background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
-}
-.art-holder > canvas:not(.art-veil) {
-  transition: opacity var(--ui-slow) var(--ease-out);
-}
-@starting-style {
-  .art-holder > canvas:not(.art-veil) {
-    opacity: 0;
-  }
-  .art-holder > .art-veil ~ canvas {
-    opacity: 1;
-  }
-}
-/* The wait keeps its ground, without the sheen. */
-:where(:root[data-motion="reduced"]) .art-holder:empty {
-  animation: none;
-}
-/* Less motion asked for, by the system or the app: the sky is cut in, as
-   the sketch itself holds still (`startArt`). */
-:root[data-motion="reduced"] .art-holder > canvas:not(.art-veil) {
-  transition: none;
-}
-/* The old sky over the new one for a theme change, fading out (dashboard.js,
-   refreshArtForTheme). `--ui-slow` (one of the three motion durations), which is 0
-   with interface animations off, so that case is instant. It was three times:
-   five quick theme switches measured 735ms from the last one to a clear sky,
-   and the owner read that as the constellation loading (L-general-584). */
-.art-holder > .art-veil {
-  position: absolute;
-  inset: 0;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity var(--ui-slow) var(--ease-out);
-}
-.art-holder > .art-veil.is-leaving {
-  opacity: 0;
-}
-.art-controls {
-  margin-top: var(--space-3);
-  line-height: 1.5;
-}
-.art-caption {
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: var(--text-base);
-  line-height: 1.4;
-}
-.art-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
-  margin-top: var(--space-3);
-}
-.art-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-base);
-  color: var(--muted);
-}
-.art-legend-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: var(--radius-pill);
-  display: inline-block;
-  flex-shrink: 0;
-}
+/* --- Wave J: note tools + undo toast --------------------------- */
 #note-sort {
   margin-bottom: 0;
   max-width: 10rem;
@@ -1968,6 +1841,7 @@ kbd {
    padding, so the side padding the pull-back above assumes is set here. */
 .toast > .toast-actions > button {
   padding-inline: var(--space-2);
+  font-size: var(--text-base);
 }
 .toast.toast button {
   height: var(--target-min);
@@ -2097,36 +1971,6 @@ kbd {
   animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
 }
 
-.chat-empty-waiting #chat-suggest > .skeleton:nth-child(3) {
-  width: 11rem;
-}
-
-.chat-empty-waiting #chat-suggest > .skeleton::before,
-.chat-empty-waiting #chat-suggest > .skeleton::after {
-  display: none;
-}
-
-.chat-empty-waiting #chat-suggest > .skeleton:first-child {
-  flex: 1 0 100%;
-  height: 1.38rem;
-  border: 0;
-  background: none;
-  animation: none;
-}
-
-.chat-empty-waiting #chat-suggest > .skeleton:first-child::before {
-  display: block;
-  inset-inline-start: calc(50% - 3.5rem);
-  top: 0.35rem;
-  width: 7rem;
-  height: 0.7rem;
-}
-
-@media (max-width: 599.98px) {
-  .chat-empty-waiting #chat-suggest > .skeleton:first-child {
-    display: none;
-  }
-}
 :root[data-progress-motion="always"] button.recording {
   animation: pulse-rec 1.2s ease-in-out infinite !important;
 }
@@ -2217,10 +2061,8 @@ kbd {
   aspect-ratio: 16 / 9;
   background: var(--page);
 }
-/* One line on every card, so the cards line up (wrapzoom 2026-11-11: one
-   card's chip and cost split onto two lines, 42.6px against 20px). The chip
-   keeps its word; the cost gives way with an ellipsis, and the card's title
-   says it whole. */
+/* One line on every card, so the cards line up (wrapzoom 2026-11-11). The
+   cost in milliseconds is on the card's title. */
 .bg-style-facts {
   display: flex;
   align-items: center;
@@ -2231,12 +2073,6 @@ kbd {
 }
 .bg-style-facts > .chip {
   flex: none;
-}
-.bg-style-facts > .theme-note {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .accent-offer-dot {
   width: 0.9rem;
@@ -2718,16 +2554,11 @@ kbd {
 .menu-item.menu-item-unavailable:focus-visible {
   background: none;
 }
-/* Grouped submenus: a side flyout for related actions. */
-.menu-item.has-submenu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-}
+/* A submenu's arrow stands at the row's trailing edge, so the arrows of a
+   menu line up whatever the words' lengths are. */
 .menu-submenu-arrow {
-  opacity: 0.6;
+  margin-inline-start: auto;
+  color: var(--muted);
 }
 /* Opens upward when the menu would spill past its scrolling ancestor. */
 .action-menu.action-menu-flip {
@@ -2889,12 +2720,6 @@ html {
   text-decoration: line-through;
 }
 
-/* A highlight box, not a filter: it stays short beside the map's name. The
-   field is the dock's `.search-field` now (INBOX 621), so the cap is on it. */
-.dock[data-dock-name="graph"] .dock-search {
-  max-width: 15rem;
-}
-
 .dock .dock-search:focus-within {
   border-color: var(--accent);
   background: var(--input-bg);
@@ -2952,208 +2777,16 @@ html {
   justify-content: center;
   opacity: 0.8;
 }
-/* **Scrollable, and centred only when it fits.** Reported with a screenshot:
-   the caption and OCR panel ran off the bottom of the screen with its own
-   scrollbar inside it, and the whole dialog could not be scrolled to reach
-   what was cut off, "is the lightbox scrollable??".
-   `place-content: center` on a fixed, non-scrolling box centres content and
-   then clips whatever does not fit, at *both* ends: a column taller than the
-   viewport loses its top and its bottom with no way to reach either. The
-   overlay scrolls now, and `justify-content: center` on a scrolling flex
-   column is the version that centres a short column without stranding a tall
-   one (`align-items: center` alone would let a tall child overflow the
-   scrollable area's start edge). */
+/* The viewer's place in the stack; the rest of it is lightbox-lazy.css. */
 .lightbox {
   position: fixed;
   inset: 0;
-  /* **Above the full-screen graph, which is `z-index: 1000`.** INBOX 66: "I
-     clicked to view a document while in the graph fullscreen" and the
-     lightbox appeared only after leaving it. The entry blamed the Fullscreen
-     API, but this app's full screen is CSS (`position: fixed` on
-     `.graph-card`), so nothing was in a top layer and nothing was hidden: at
-     80 the lightbox simply opened underneath the card. 1020 puts it above
-     that and above `.modal-overlay`'s 1010, and below the HUD's 1100, which
-     is a momentary readout and belongs over everything. */
+  /* **Above the full-screen graph, which is `z-index: 1000`** (INBOX 66: a
+     document opened from it appeared only after leaving it), and above
+     `.modal-overlay`'s 1010; below the HUD's 1100, a momentary readout that
+     belongs over everything. */
   z-index: calc(var(--layer-sheet) + 2);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: safe center;
-  overflow-y: auto;
-  padding: var(--space-8) var(--space-6);
-  cursor: zoom-out;
-  /* **Both edges, so the arrows are symmetric.** This overlay scrolls, and
-     where the platform draws a classic scrollbar it eats width from the
-     right only: so `left: var(--space-6)` and `right: var(--space-6)` on
-     the two arrows measured 32px and 32px+scrollbar on screen, which is the
-     "different distances from the edge" half of that report. Reserving the
-     gutter on both sides makes the two edges agree whether a bar is drawn
-     or not, and costs nothing on platforms with overlay scrollbars. */
-  scrollbar-gutter: stable both-edges;
 }
-/* One column: the picture, then what it is, then what it says. */
-.lightbox-column {
-  /* The width the toolbar and the info card share, capped by the column. */
-  --lightbox-panel-w: min(48rem, 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  /* `auto` on both, so the column never stretches and never shrinks past its
-     content inside the scrolling flex parent. */
-  margin: auto 0;
-}
-/* The actions bar: zoom, copy text, save. One row, centred under the
-   picture, sharing the meta line's muted register so it reads as chrome
-   for the image rather than as content of its own. */
-.lightbox-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  /* The info card under it takes the same width (see `.lightbox-info`), so
-     the two stack edge to edge; the buttons stay centred inside it. */
-  box-sizing: border-box;
-  width: var(--lightbox-panel-w);
-}
-.lightbox-actions.hidden {
-  display: none;
-}
-/* The note spans both columns, it is about the file, not about one pane. */
-.lightbox-doc-split > .lightbox-doc-note {
-  grid-column: 1 / -1;
-}
-.lightbox-doc-split > .lightbox-pdf-pages {
-  grid-column: 1;
-  grid-row: 2;
-  max-height: 66vh;
-  overflow: auto;
-}
-.lightbox-doc-split > .lightbox-doc-body {
-  grid-column: 2;
-  grid-row: 2;
-  max-height: 66vh;
-  overflow: auto;
-}
-/* One column on a narrow window: two 38rem panes do not fit a phone, and a
-   split that squeezes both into unreadable strips is worse than a stack. */
-@media (max-width: 60rem) {
-  .lightbox-doc.lightbox-doc-split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lightbox-doc-split > .lightbox-pdf-pages,
-  .lightbox-doc-split > .lightbox-doc-body {
-    grid-column: 1;
-    grid-row: auto;
-    max-height: 40vh;
-  }
-}
-/* Overrides the generic `input[type="search"]` rule (01-forms-settings.css),
-   which is sized for a standalone form field, full-width padding and a
-   bottom margin meant to separate stacked fields. Neither belongs in a
-   toolbar row: the margin pushed this input's box taller than its sibling
-   `.lightbox-action` buttons (which use `button.small`'s `--target-min`
-   floor with no margin at all), so the row read as two different control
-   heights sitting on two different baselines. Matching `button.small`'s own
-   floor and padding, rather than inventing a third height, is what makes
-   this row read as one toolbar instead of a form field parked among
-   buttons.
-   **Scoped to `.lightbox` because the version without it never applied, and
-   the row was reported tall a second time.** The rule it means to beat is
-   `input[type="search"]` in the selector list above, (0,1,1). A bare
-   `.lightbox-find` is (0,1,0), so it lost `padding` and `margin-bottom`, the
-   only two declarations it existed for, no matter which file came last;
-   `min-height` was the one thing it won because nothing else set it. Measured
-   in Chromium before this change: 40.38px tall with `padding: 7.2px` and a
-   live `margin-bottom: 7.2px`, in a row whose zoom label and match count are
-   24px: the input's own box overhanging the row by 8px at the bottom on top
-   of being taller. Adding the ancestor takes it to (0,2,0), and a class
-   outranks an element regardless of order, so this cannot quietly lose again
-   the way the first attempt did. */
-.lightbox .lightbox-find {
-  /* `flex-basis`, not `max-width`. The form-field rule leaves the input at
-     `width: 100%`, which in a flex row is a *demand* for the whole row;
-     `max-width` capped that demand at 14rem but left it rigid, so the input
-     could never give a pixel back when the row ran short. A basis of the same
-     14rem with `shrink: 1` asks for exactly as much and yields under
-     pressure: the same pattern the editor's find field once used. No `grow`: this is a search box in a
-     centred toolbar, not the row's filler.
-     This does not stop the row wrapping, and it is not meant to.
-     `.lightbox-actions` is `flex-wrap: wrap` on purpose, and flexbox wraps
-     before it shrinks: a narrow row still puts the search on its own line,
-     which is the right answer for a toolbar that has to survive an unknown
-     number of buttons. Measured on a 387px row, where it does exactly that. */
-  flex: 0 1 14rem;
-  min-width: 6rem;
-  /* The buttons' 2rem as well as the touch floor (the owner, 2026-10-10:
-     "These elements in the lightbox aren't the same height"; measured at
-     1440: Save 32px, this 28px). */
-  min-height: max(2rem, var(--target-min));
-  margin-bottom: 0;
-  padding: 0 var(--space-3);
-  /* The last thing separating this from its neighbours once the box matched:
-     the form-field rule leaves an input at `font: inherit` (16px), and every
-     `.lightbox-action` beside it is `button.small` at 0.85rem. Same number,
-     not a token, because it is `button.small` specifically that this row has
-     to read level with, the point of the whole rule. */
-  font-size: var(--text-md);
-}
-.lightbox-action.hidden,
-.lightbox-page-label.hidden,
-.lightbox-zoom-label.hidden,
-.lightbox-find.hidden,
-.lightbox-find-count.hidden {
-  display: none;
-}
-mark.lightbox-hit {
-  background: var(--accent-soft);
-  color: inherit;
-}
-.lightbox-zoom-label {
-  min-width: 3.5rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-/* **The viewer's own buttons are drawn for its scrim, not for the theme**
-   (INBOX 421 g, the owner: "the lightbox buttons below the image are greyed
-   out??"). They were plain `button.ghost`, whose ink and fill are the
-   theme's: in the light theme that is dark ink on a near-transparent fill,
-   laid over the 82% near-black scrim, and it measured 1.37:1 from every door
-   (a note, the Library), which is what a disabled row looks like. The
-   scrim is the same in both themes, so the buttons are too: the close
-   button's and the arrows' own light-on-dark recipe (`.lightbox-close`,
-   `.lightbox-nav`), with the two readouts beside them in the meta line's
-   ink. Every tonal button in the row, the image's own menu (`kebabMenu`'s
-   trigger) included, and not the rows of that menu, which sit on the
-   menu's own surface. */
-/* Quiet on the scrim as everywhere else (the owner, 2026-09-27, the
-   "silver" buttons, this row among them): no grey fill at rest, a hairline
-   at 3:1 against the scrim, the tint as state. An icon alone is a ghost. */
-.lightbox .lightbox-actions button.ghost:not(.menu-item) {
-  background: transparent;
-}
-.lightbox .lightbox-actions button.ghost.icon-only:not(.menu-item) {
-  border-color: transparent;
-}
-
-/* --- the lightbox on a phone (INBOX 430) ------------------------------------
-   "The lightbox on phone needs a better layout": at 390 the action row
-   wrapped, five controls on one line and the image's ⋯ alone on a second.
-   The zoom readout is the one control that is only a number (the buttons
-   either side of it say what they do, and the picture shows the zoom), so it
-   goes below 600 and the row takes the tighter step: one line of 44px
-   targets under the picture. */
-@media (max-width: 599.98px) {
-  .lightbox .lightbox-zoom-label {
-    display: none;
-  }
-  .lightbox .lightbox-actions {
-    gap: var(--space-1);
-  }
-}
-
 .menu-item > .menu-item-words {
   display: flex;
   align-items: center;
@@ -3184,57 +2817,6 @@ mark.lightbox-hit {
   background: none;
   color: var(--muted);
 }
-.lightbox img.zoomed {
-  cursor: grab;
-}
-.lightbox img {
-  max-width: 92vw;
-  /* Room for the information under it. It was 80vh, which with a caption and
-     a transcription below made a column half again as tall as the screen. */
-  max-height: 68vh;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  cursor: default;
-  /* **Top-left, and it has to be**, reported directly: "when I zoom in on
-     the images or documents in the lightbox, I can't scroll left or up,
-     only right or down."
-     This was `center center`, chosen so zooming grew the picture out from
-     its middle rather than pushing it down and right. That looks nicer and
-     is unusable: a scroll container's scrollable overflow region only ever
-     extends past its *end* edges. Content a transform pushes past the
-     start edge (left/top) is not added to the scrollable area by any
-     browser: it is unreachable by scrollbar, wheel, or our own drag-pan,
-     which is why exactly half of every zoomed picture could not be
-     inspected. Scaling from the top-left corner keeps the whole magnified
-     image inside positive scroll space, so every part of it is reachable.
-     The layout box is unchanged by a transform, so the picture still sits
-     centred on the stage at rest (zoom 1 clears the transform entirely).
-     Merged into this rule rather than a second `.lightbox img {}` block: 
-     a duplicate selector reads fine to a browser but not to
-     test_lightbox.py, which greps the *first* `.lightbox img {` block by
-     string-splitting the file; a second block earlier in the file would
-     have hidden max-height from that check while leaving it live in the
-     browser, exactly the "looks fine, test lies" gap that check exists to
-     catch. */
-  transform-origin: top left;
-}
-/* Stands in for the image when it fails to decode, a deleted underlying
-   file, most often: so paging to it shows a plain explanation instead of a
-   blank box with no feedback at all. */
-.lightbox-broken {
-  max-width: 60vw;
-  padding: var(--space-8);
-  text-align: center;
-  cursor: default;
-}
-.lightbox-broken.hidden {
-  display: none;
-}
-/* What the app knows about the picture, under the picture: the caption a
-   vision model wrote and the text it read off the page. Bounded and
-   scrollable rather than allowed to grow, a transcribed page can be
-   hundreds of words, and pushing the image off the top of the viewer to
-   show them would trade the thing being viewed for its description. */
 /* The files a message carried, under the message that carried them.
    Reported as attachments that "arent rendered with the chat messages, the
    captions arent viewable…and they arent previewable or quick navigatable to
@@ -3334,229 +2916,6 @@ mark.lightbox-hit {
 .msg-attachment-missing {
   border-style: dashed;
 }
-.lightbox-info {
-  /* Reported directly: hovering this panel still showed the zoom-out cursor
-     - `.lightbox`'s own `cursor: zoom-out` (clicking the overlay's empty
-     backdrop closes it) is inherited by every descendant that doesn't say
-     otherwise, and this one is text to read and fields to click into, not
-     a second way to close the dialog. */
-  cursor: default;
-  /* **One width, the toolbar's** (the owner, 2026-09-24: the card was 680px
-     wide in one screenshot and 1200px in another). It was a `max-width`, so
-     the card shrank to its words: measured on three pictures at 1440 it came
-     out 383, 768 and 314px wide under a 350px toolbar. A set width, the same
-     one `.lightbox-actions` has, so the card is one size on every item and
-     its edges are the toolbar's. */
-  box-sizing: border-box;
-  width: var(--lightbox-panel-w);
-  /* No inner scrollbar and no height cap. The overlay scrolls now, so a long
-     transcription makes the dialog longer instead of hiding itself behind a
-     second scrollbar inside a box that was already cut off, which is what
-     the screenshot showed. */
-  margin-top: 0;
-  padding: var(--space-5) var(--space-6);
-  border-radius: var(--radius-md);
-  /* Opaque enough to read against whatever is behind the dialog. At 0.45 the
-     Library grid showed straight through a paragraph of transcribed text, 
-     visible in the screenshot that came back from the first version of this
-     panel. The blur is the same material the rest of the app's floating
-     surfaces use. */
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  border: 1px solid;
-  font-size: var(--text-sm);
-  text-align: left;
-}
-.lightbox-caption {
-  margin: 0;
-}
-/* Which picture this is: size, when it arrived, what it is called. Above the
-   readings, because those are about what is *in* it. */
-.lightbox-facts {
-  margin: 0 0 var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid;
-  font-size: var(--text-xs);
-}
-.lightbox-facts:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: none;
-}
-/* **A document's pages, as chips** (UI_MODERNISATION_PLAN Phase 7.1).
-   Reported: "the lightbox needs improving for file and pdf previews, no
-   sections or info are below it really compared to the images."
-   Three facts a photograph cannot have, how many pages, which of them have
-   a stored reading, and which one is on screen, drawn with the app's own
-   `.chip` recipe rather than a fourth kind of badge. The colours are
-   overridden here for the same reason `.lightbox-caption` and
-   `.lightbox-facts` override theirs: this panel is a fixed dark surface
-   (rgba(10, 12, 20, 0.86) above), so `--accent-soft`, a pale tint meant for
-   a light page: reads as almost nothing on it. Measured white-on-dark
-   values, matching the rest of the panel's own ramp. */
-.lightbox-pages {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid;
-}
-.lightbox-pages.hidden {
-  display: none;
-}
-.lightbox-page-chip {
-  /* Digits, so a fixed minimum keeps "1" and "12" the same size and the row
-     from re-flowing as the reader steps through a long document. */
-  min-width: 1.5rem;
-  justify-content: center;
-  border: 1px solid transparent;
-}
-/* Read is a *fill*, current is an *edge*, two different claims about the same
-   chip, so they have to be legible together (a page can be both). The surface
-   tiers rule in DESIGN.md says a selected row is a fill and never a fill plus
-   an edge; this is the case that rule's own exception is for, since "read" and
-   "you are here" are orthogonal states rather than two names for selection. */
-.lightbox-page-chip.is-current {
-  border-color: var(--accent);
-}
-/* The page readout beside the stepper buttons. Deliberately the same recipe as
-   `.lightbox-zoom-label` two rules down: the two numbers in this bar are the
-   same kind of thing (where you are), and giving the new one its own colour and
-   size is exactly the "many recipes for one thing" the modernisation plan is
-   subtracting. Only the width differs: "Page 12 of 34" is longer than "100%".
-   Colour comes from the `.muted` class both labels carry. */
-.lightbox-page-label {
-  min-width: 6rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.lightbox-text {
-  margin: var(--space-4) 0 0;
-  /* A transcription is text as it appeared on the page: line breaks are
-     content, not layout. */
-  white-space: pre-wrap;
-}
-.lightbox-caption + .lightbox-text {
-  padding-top: var(--space-4);
-  border-top: 1px solid;
-}
-.lightbox-byline {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-xs);
-}
-/* A reading's byline and its delete, on one line (INBOX 421 e). The row takes
-   the byline's gap to the text above; an empty row (no byline, no button)
-   takes no room. */
-.lightbox-byline-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-.lightbox-byline-row:not(:has(> :not(.hidden))) {
-  display: none;
-}
-.lightbox-byline-row > .lightbox-byline {
-  margin: 0;
-}
-/* The delete keeps the danger icon button's own red fill, which is drawn
-   for any ground (ocrreadings.js shoots the card in each theme). */
-.lightbox button.lightbox-reading-delete {
-  flex: 0 0 auto;
-}
-.lightbox-nav {
-  /* Absolute against `.lightbox-stage-wrap`, not fixed against the viewport
-     and no longer against the stage itself: the wrapper is exactly the
-     image's box and does not scroll, so this *is* the image's middle at
-     every scroll offset. See the note in openLightbox for the three earlier
-     attempts, the last of which drifted because the stage gained
-     `overflow: auto` for zoom. */
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2.5rem;
-  height: var(--control-h-touch);
-  /* Reported live: the arrow glyphs sat visibly right of centre. The global
-     `button` rule's `padding: 0.5rem 1rem` was never reset here (unlike
-     `.lightbox-close`, which is why *that* circle centres correctly at the
-     same size): 1rem of horizontal padding each side left only ~8px of
-     content box for a ~21px glyph to centre inside. An item wider than its
-     own centring box triggers Grid's "safe centre" fallback, which aligns it
-     to the content box's start edge instead of overflowing, and that start
-     edge sits 1rem in from the button's true left edge, which is the exact
-     rightward shift this measured as. Zeroing the padding restores the full
-     40×40 box for `place-items: center` to centre the glyph inside. */
-  padding: 0;
-  border-radius: var(--radius-pill);
-  border: none;
-  font-size: var(--text-h3);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-/* The press cue used to be restated here, because the global `button:active`
-   rule set `transform` and replaced this button's own centring, so every
-   press dropped the arrow by half its height ("the jumping animation of the
-   next and prev buttons when I click them is annoying"). That cue is written
-   as `translate`/`scale` now (01-forms-settings.css), which compose with this
-   rule's `transform` instead of replacing it, so the restatement is gone: it
-   would have multiplied its own `scale(0.985)` with the global one. */
-/* **Out to the edges of the screen, without giving up the fix above.**
-   Asked for directly: "maybe move the next and prev arrow buttons to near
-   the edges of the screen again". The word doing the work is *again*, 
-   they used to be `position: fixed` against the viewport, and that is
-   exactly what the comment on `.lightbox-nav` above records as broken:
-   `top: 50%` of the viewport is not the middle of the picture once there
-   is an info panel below it, and the JS that measured the image on every
-   open was deleted for good reason.
-   So the anchor stays on the stage (vertical centring keeps working with
-   no JS) and the *stage* is widened to the column's full width instead.
-   The image is still centred inside it by the stage's own flex centring,
-   so nothing about the picture moves, but the box the arrows hang off is
-   now the full width of the overlay, which puts them at the screen edges
-   and keeps them level with the middle of the image at every size. */
-.lightbox-column,
-.lightbox-stage,
-.lightbox-stage-wrap {
-  width: 100%;
-}
-/* Holds the scrolling stage and the two arrows. Positioned, but never
-   scrolls: that is the whole point: the arrows anchor to this and so stay
-   put and stay level while the picture inside scrolls under them. */
-.lightbox-stage-wrap {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  /* The width each arrow takes from its edge: its inset, its own 2.5rem, and
-     a gap before the picture may start. */
-  --lightbox-nav-room: calc(var(--space-6) + 2.5rem + var(--space-2));
-}
-/* **The picture never goes under an arrow** (the owner, 2026-09-24: "the
-   image clashes with the side left and right arrow buttons on the
-   lightbox"). The stage was the wrap's full width, so a wide picture at Fit
-   ran under both arrows (measured at 1440: 976px2 of picture under each)
-   and a zoomed one scrolled under them at every width. With more than one
-   item the stage, which is the scrollport, is narrowed by the arrows' room
-   on both sides: at Fit the picture is capped to it, and zoomed it scrolls
-   inside it, so nothing of it can reach an arrow. One item has no arrows
-   and keeps the full width. */
-.lightbox-stage-wrap.lightbox-paged > .lightbox-stage {
-  width: calc(100% - 2 * var(--lightbox-nav-room));
-}
-/* Capped by the stage as well as by the window: `92vw` alone is wider than a
-   stage that leaves the arrows their room. A document in the stage is
-   capped the same way. */
-.lightbox-stage > img,
-.lightbox-stage > .lightbox-doc {
-  max-width: min(92vw, 100%);
-}
-.lightbox-prev {
-  left: var(--space-6);
-}
-.lightbox-next {
-  right: var(--space-6);
-}
 /* **The paint this bar used to carry by hand is the recipe now** (INBOX 165,
    DESIGN.md "A bar of actions for the things you have selected"). It had its
    own accent border, radius, tint and control height here, which is how it
@@ -3600,9 +2959,6 @@ mark.lightbox-hit {
 }
 .select-check {
   accent-color: var(--accent);
-}
-.entry-list li.selectable {
-  border-left: 3px solid var(--accent-soft);
 }
 /* An .action-menu that has to open somewhere other than down-and-right.
    The default (`right: 0; top: calc(100% + 4px)`) suits a kebab sitting in a
@@ -3916,6 +3272,15 @@ mark.lightbox-hit {
   min-width: var(--target-min);
   height: var(--target-min);
   translate: -50% -50%;
+  z-index: 1;
+}
+/* A mark's own box is above any neighbour's reach: two side by side, the later
+   one's covered the earlier figure whole (0 of 14 px of it took a tap). */
+.answer-citation-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 /* The mark whose peek is open stays lit, so the card's caret has something
    visibly its own to point at. */
@@ -4361,7 +3726,6 @@ mark.lightbox-hit {
    chat-agent.js): the same disclosure as the steps fold and the Sources
    fold, an icon and a word, muted, a ground under the pointer (INBOX 457:
    "make sure all the thinking boxes are the same style and consistent"). */
-.agent-step-group-summary,
 .chat-sources-summary,
 .fold-summary {
   display: flex;
@@ -4377,21 +3741,17 @@ mark.lightbox-hit {
      native triangle would be a second, differently-styled one. */
   list-style: none;
 }
-.agent-step-group-summary::-webkit-details-marker,
 .chat-sources-summary::-webkit-details-marker,
 .fold-summary::-webkit-details-marker {
   display: none;
 }
-.agent-step-group-summary:hover,
 .chat-sources-summary:hover,
 .fold-summary:hover,
-.agent-step-group-summary:is(:focus-visible, :has(:focus-visible)),
 .chat-sources-summary:is(:focus-visible, :has(:focus-visible)),
 .fold-summary:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
   color: var(--ink);
 }
-details[open] > .agent-step-group-summary,
 details[open] > .fold-summary {
   color: var(--ink);
 }
@@ -4405,7 +3765,6 @@ details[open] > .fold-summary {
    sits at its end (drawn by the one disclosure rule, 02-chat-graph.css). The steps group and Sources are the same row (the owner: the
    other chat places too), their caret at the end as well. */
 .fold-summary::after,
-.agent-step-group-summary::after,
 .chat-sources-summary::before {
   order: 1;
   margin-inline-start: auto;
@@ -4430,8 +3789,7 @@ details[open] > .fold-summary {
 .advanced-css > summary:not(.icon-only):not(.icon-button)::before,
 .task-log > summary:not(.icon-only):not(.icon-button)::before,
 .chat-sources > .chat-sources-summary::before,
-.fold-summary::after,
-.agent-step-group-summary::after {
+.fold-summary::after {
   content: "\e136"; /* ph-caret-down, as `.contents-caret` */
   display: inline-block;
   flex: none;
@@ -4461,7 +3819,7 @@ details[open] > .about-whats-new::before,
 .advanced-css[open] > summary:not(.icon-only):not(.icon-button)::before,
 .task-log[open] > summary:not(.icon-only):not(.icon-button)::before,
 .chat-sources[open] > .chat-sources-summary::before,
-details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
+details[open] > .fold-summary::after {
   transform: none;
 }
 /* While the group is still collecting steps its summary carries the `.spinner`
@@ -5023,26 +4381,11 @@ button.ghost.danger:hover,
 button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   background: color-mix(in srgb, var(--error) 26%, transparent);
 }
-/* --- the chat sidebar on a phone ---------------------------------------------
-   Measured at 390px: the Chats card took 238px of an 844px screen before
-   the conversation began: a heading, a sort select, an empty-state
-   sentence and a "Browse all" button, for a list that on a phone is one
-   or two rows. Below 600px the card keeps its head row (the title and
-   New) and the list itself; sorting and browsing are the Library's job
-   and are one tap away there. Same shape as the Notes category strip
-   above, which already drops its head row at this width. */
+/* The chat list on a phone is a full-height sheet, so it keeps its head, its sort menu and "All in Library" and
+   scrolls as one. It was cut to three rows (96px of an 844px sheet) from when it was a strip over the thread. */
 @media (max-width: 599.98px) {
   #chat-sidebar {
     --card-pad-y: var(--space-3);
-  }
-  /* The sort and group menu mounts in `.chat-sidebar-view` (chat-order.js). */
-  #chat-sidebar .chat-sidebar-view,
-  #chat-sidebar .conv-browse-all {
-    display: none;
-  }
-  #chat-sidebar #conversation-list {
-    max-height: calc(3 * var(--control-h-lg));
-    overflow-y: auto;
   }
 }
 /* --- the map is the tab, and its controls float over it -----------------------
@@ -5115,7 +4458,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"],
 .graph-overlay .graph-options,
 .graph-overlay .graph-trace,
-.graph-overlay .graph-trace-result,
 .graph-overlay .graph-topic {
   margin: 0;
   border: 1px solid var(--border);
@@ -5128,14 +4470,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
   padding: var(--space-3) var(--space-4);
-}
-/* The trace's result got the shell above (border, ground)
-   without its padding: a one-line "no route within 6 steps" drew as a strip
-   the height of its text with the words on the border, and a found route's
-   "6 steps" line sat clipped against the panel's top (the owner, 2026-09-14,
-   two screenshots). The same inset as the dock. */
-.graph-overlay .graph-trace-result {
-  padding: var(--space-2) var(--space-3);
 }
 /* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
 .graph-filter-head {
@@ -5162,7 +4496,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   }
 }
 #graph-filter-section .graph-filter-chip {
-  gap: var(--space-1);
+  gap: var(--space-2);
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -5355,9 +4689,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.graph-groups-empty {
-  padding: 0 var(--space-2);
-}
 .legend-group {
   font-weight: 500;
 }
@@ -5453,7 +4784,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 :root:not([data-glass="off"]) .graph-overlay .dock[data-dock-name="graph"],
 :root:not([data-glass="off"]) .graph-overlay .graph-options,
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
-:root:not([data-glass="off"]) .graph-overlay .graph-trace-result,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {
   border-color: var(--glass-border);
   box-shadow: var(--glass-shadow), var(--glass-rim);

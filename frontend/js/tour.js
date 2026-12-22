@@ -839,10 +839,9 @@
   //: these closers do more than hide (the settings modal and the palette hand
   //: focus back to whatever opened them, the notifications panel marks what it
   //: showed as read), and running them when nothing is open would move focus
-  //: or state for no reason.
-  //:
-  //: Measured before this existed, one tour per overlay, basics section at
-  //: 1440x900: with the Atlas guide, the command palette, the features browser
+  //: or state for no reason. Notices go too, as the tour opens: they stack over
+  //: its card (70 over 62), so a phone drew the tour's own offer across it.
+  //: Measured before this existed, basics section at 1440x900: with the Atlas guide, the command palette, the features browser
   //: or the shortcut sheet open, every step's target was under the overlay
   //: (`elementFromPoint` at its centre answered the overlay, 4 of 4 steps each),
   //: so the hole in the dim showed the overlay rather than the control.
@@ -867,6 +866,7 @@
     if (shown("features-overlay")) call("closeFeatures");
     if (shown("shortcuts-overlay")) call("closeShortcuts");
     if (shown("notif-panel")) call("closeNotifications");
+    if (!step) document.querySelectorAll("#toast-box .toast").forEach((note) => dismissToast(note));
     // The agent's palette has no closer of its own; hiding it is what its own
     // Escape and backdrop handlers do (app.js, `toggleAgentPalette`).
     if (shown("command-palette-overlay")) {

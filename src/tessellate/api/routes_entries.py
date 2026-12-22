@@ -8,7 +8,6 @@ calls run (plan §4).
 from __future__ import annotations
 
 import logging
-import re
 from datetime import date
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -46,7 +45,7 @@ from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, private_space
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
-from tessellate.entry import manager_links, manager_text
+from tessellate.entry import manager_links, manager_text, note_file
 from tessellate.entry import manager_purge
 from tessellate.entry import service as entry_service
 from tessellate.repo import content as content_repo
@@ -444,6 +443,8 @@ def list_entries(
     #: for search and the card body still asks for. `content_truncated` marks
     #: a clipped row; `content_hash` stays the whole text's.
     preview: int = Query(default=0, ge=0, le=ENTRIES_PREVIEW_MAX),
+    #: The plain list's background pages: no links or filing offers, which a card reads when it is drawn (`trimmed`).
+    light: bool = False,
     session: Session = Depends(get_session),
 ) -> list[EntryOut]:
     """Normal list, the recycle bin when ?deleted=true, the archive when
@@ -475,7 +476,7 @@ def list_entries(
         boards=boards, limit=limit, offset=offset, cursor=cursor,
     )
     response.headers["X-Total-Count"] = str(total)
-    return entry_out.previewed(entry_out.to_out_bulk(session, entries), preview)
+    return entry_out.previewed(entry_out.to_out_bulk(session, entries, light=light), preview)
 
 
 @router.get("/query")
@@ -673,8 +674,9 @@ def _refuse_while_sealed(entry) -> None:  # noqa: ANN001
 
 @router.get("/{entry_id}/export.md")
 def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Response:
-    """One note's own text, as a download, BACKLOG.md §95 item D.14: "Full
-    export exists. There is no way to hand one note to someone."
+    """One note as a download, BACKLOG.md §95 item D.14: "Full export
+    exists. There is no way to hand one note to someone." The same file the
+    whole-notebook export writes (`note_file`): tags, date and category travel.
 
     Mirrors `routes_documents.py`'s `export_markdown` (same route shape,
     same `Content-Disposition` filename sanitising) rather than reusing it
@@ -690,15 +692,11 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     if entry.is_deleted:
         raise HTTPException(status_code=404, detail="That note could not be found.")
     _refuse_while_sealed(entry)
-    content = manager_text.readable_content(entry)
-    found = manager_text.extract_title(content)
-    title = manager_text.display_title(content, 60)
-    #: A derived title is a filename, not a heading: the note's own words already start with it (L-general-617).
-    body = content if found else content.strip()
+    [(_, _, words, text)] = note_file.markdown_files(session, [entry])
     return Response(
-        content=body,
+        content=text,
         media_type="text/markdown; charset=utf-8",
-        headers=attachment_headers(safe_filename(title, "md")),
+        headers=attachment_headers(safe_filename(manager_text.display_title(words, 60), "md")),
     )
 
 
@@ -758,24 +756,6 @@ def update_entry(
     cannot clobber a background AI edit it never saw."""
     with one_save_at_a_time("entry", entry_id):
         return _save_entry(session, entry_id, body, response, if_match)
-
-
-class WikiRenameIn(BaseModel):
-    old: str = Field(min_length=1, max_length=120)
-
-
-@router.post("/{entry_id}/wiki-rename")
-def wiki_rename(entry_id: int, body: WikiRenameIn, session: Session = Depends(get_session)) -> dict:
-    """Rewrite `[[old]]` as this note's current name in every note that still
-    writes the old one (GRAPH_PLAN 518; offered by the edit that renamed it)."""
-    entry = NOTES.writable(session, entry_id)
-    first = (manager_text.readable_content(entry) or "").strip().split("\n", 1)[0]
-    new_name = re.sub(r"^\s{0,3}#{1,6}\s+", "", first).strip()
-    if not new_name or len(new_name) > 120 or "]" in new_name or "[" in new_name:
-        raise HTTPException(status_code=422, detail="This note's first line can't be a [[name]].")
-    notes: list[dict] = []
-    rewritten = manager_wiki.rewrite_wiki_name(session, entry, body.old, new_name, notes)
-    return {"rewritten": rewritten, "notes": notes}
 
 
 @router.delete("/{entry_id}", response_model=EntryOut)

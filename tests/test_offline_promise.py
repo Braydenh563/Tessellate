@@ -157,7 +157,7 @@ def test_the_privacy_page_counts_the_same_network_features():
     page = (ROOT / "docs" / "PRIVACY.md").read_text(encoding="utf-8")
     said = re.search(r"(\w+) things do touch the network", page)
     assert said, "PRIVACY.md no longer says how many things touch the network"
-    words = {"Two": 2, "Three": 3, "Four": 4, "Five": 5, "two": 2, "three": 3, "four": 4, "five": 5}
+    words = {"Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
     claimed = words.get(said.group(1))
     assert claimed, f"unreadable count in PRIVACY.md: {said.group(1)!r}"
     table = re.search(r"\| What \| When \| What goes out \|\n\|[^\n]*\|\n((?:\|[^\n]*\|\n)+)", page)
@@ -202,5 +202,7 @@ def test_the_lock_card_and_the_welcome_card_agree_on_what_goes_online():
     lock = frontend_text("js/app.js")
     welcome = frontend_text("js/onboarding.js")
     assert "nothing goes online unless you turn it on later" not in lock
-    assert "Only model downloads, web search and the update check use the internet." in lock
-    assert "Web search and the update check can reach the internet, and both stay off until you turn them on" in welcome
+    #: One list on both cards (audit c3, 1222: the welcome left model downloads out).
+    for card in (lock, welcome):
+        assert "Only model downloads, web search and the update check use the internet." in card
+    assert "Web search and the update check stay off until you turn them on." in welcome

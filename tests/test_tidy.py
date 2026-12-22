@@ -495,7 +495,7 @@ def test_the_after_unlock_warm_builds_the_badge_so_the_first_request_does_not(cl
     from tessellate.api import routes_tidy
     from tessellate.entry import tidy as tidy_rules
 
-    routes_tidy._SUMMARY_MEMO.clear()
+    routes_tidy._SUMMARY.clear()
     built = []
     real = tidy_rules.summary
     monkeypatch.setattr(tidy_rules, "summary", lambda *a: built.append(1) or real(*a))

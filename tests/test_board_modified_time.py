@@ -85,19 +85,27 @@ def test_a_persons_new_topic_moves_the_time(client, old_map):
     assert _listed(client, old_map) > THEN
 
 
-def test_a_notes_updated_at_still_moves_as_before(client, session):
-    """Notes are not boards: the rule is kept to the entry that has `edited_at`
-    and a stamp (`lexical_filing`) keyed on `updated_at`."""
+def test_a_notes_time_moves_for_an_edit_and_not_for_reading_it(client, session):
+    """A note's `updated_at` settles a sync (the later one wins), so opening it must not move it: a copy that was
+    only read beat an edit made on the other computer (audit c3, 2026-12-22). Every other column still does."""
     from tessellate.entry import manager
 
     note = manager.create_entry(session, "A plain note", category_name="Work")
     session.execute(text("UPDATE entries SET updated_at = :t WHERE id = :i"), {"t": THEN, "i": note.id})
     session.commit()
-    session.expire_all()
-    session.get(Entry, note.id).access_count += 1
-    session.commit()
-    session.expire_all()
-    assert session.get(Entry, note.id).updated_at.replace(tzinfo=None) > THEN
+
+    def moved(**fields) -> bool:  # noqa: ANN003
+        session.expire_all()
+        row = session.get(Entry, note.id)
+        for name, value in fields.items():
+            setattr(row, name, value)
+        session.commit()
+        session.expire_all()
+        return session.get(Entry, note.id).updated_at.replace(tzinfo=None) > THEN
+
+    assert not moved(access_count=7, last_opened_at=THEN)
+    assert moved(pinned=True)
+
 
 
 def test_the_object_rows_are_untouched_by_reads(client, session, old_map):

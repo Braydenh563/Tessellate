@@ -652,15 +652,13 @@
   }
 
   //: **Where a landmark goes when nothing beside its dot or on its ring is free** (L-general-170): out
-  //: to a place up to 60px off on a leader that crosses no dot, then called out of the crowd. `p` is
+  //: to a place up to 60px off on a leader that crosses no dot, and no further: names called out to
+  //: the edge of the crowd (up to 262px) read as names of the dots there (audit b3). `p` is
   //: `gcPlaceLabels`' own `clashes`, `coversDisc`, dot-grid `scan` and `discs`; the first free place wins.
   function gcLabelFar(box, mine, p) {
-    if (!mine) return null;
+    if (!mine || box.near) return null; // `near`: a small map's names stay beside their dots
     const off = (spot) => !p.clashes(spot) && !p.coversDisc(spot);
-    return (
-      gcLabelLeads(box, mine, (spot) => off(spot) && !gcLeadHits(spot.lead, p.scan, box.id)) ||
-      gcLabelCallouts(box, mine, gcDiscMiddle(p.discs), off)
-    );
+    return gcLabelLeads(box, mine, (spot) => off(spot) && !gcLeadHits(spot.lead, p.scan, box.id));
   }
   //: The first place `ok` takes further out on a leader (L-general-170): sixteen bearings at 2, 2.75 and
   //: 3.5 label heights past the dot (32 to 56 screen px), nearest first; built one at a time, as most
@@ -689,34 +687,6 @@
     const len = Math.hypot(ex - mine.x, ey - mine.y) || 1;
     const lead = [mine.x + ((ex - mine.x) * mine.r) / len, mine.y + ((ey - mine.y) * mine.r) / len, ex, ey];
     return { ...box, x: box.x + left - box.left, y: box.y + top - box.top, left, right: left + w, top, bottom: top + h, alts: undefined, lead };
-  }
-  //: **A hub deep in a crowd is named outside it** (L-general-170: at the overview of 417 notes the
-  //: middle is dots 30 px apart and a 110 px name has no free place within 60 px of any hub there).
-  //: Its name goes out along the line from the map's middle through its dot, up to 16 label heights,
-  //: swung either way and slid along its width when that is taken (zoomed in, "out" is often past
-  //: the canvas or under the legend), on a leader that may cross the crowd but never a name.
-  function gcLabelCallouts(box, mine, middle, ok) {
-    const turns = [0, 0.2, -0.2, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, Math.PI];
-    const base = Math.atan2(mine.y - middle.y, mine.x - middle.x);
-    for (let gap = 2; gap <= 16; gap += 1) {
-      for (const turn of turns) {
-        for (const slide of [0, 0.4, -0.4]) {
-          const spot = gcLeadSpot(box, mine, gap, base + turn, slide);
-          if (ok(spot)) return spot;
-        }
-      }
-    }
-    return null;
-  }
-  //: The middle of the drawn dots, which `gcLabelCallouts` names outward from.
-  function gcDiscMiddle(discs) {
-    let x = 0;
-    let y = 0;
-    for (const disc of discs) {
-      x += disc.x;
-      y += disc.y;
-    }
-    return { x: x / (discs.length || 1), y: y / (discs.length || 1) };
   }
   //: Whether a leader `[x1, y1, x2, y2]` passes through a dot other than its own `id` (`scan` walks the dot grid).
   function gcLeadHits(lead, scan, id) {

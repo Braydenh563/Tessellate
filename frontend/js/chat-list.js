@@ -100,9 +100,9 @@ loadConversationList.menuItems = function conversationMenuItems(conversation) {
     makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
       if (!(await confirmDialog(`Delete the chat “${conversation.title || "Untitled"}”?`))) return;
       const gone = await apiJson(`/conversations/${conversation.id}`, { method: "DELETE" });
+      chatDeleteUndo(gone);
       if (chatConv.id === conversation.id) newChatConversation();
       loadConversationList();
-      chatDeleteUndo(gone);
     })
   );
   return items;
@@ -236,15 +236,13 @@ loadConversationList.row = function (conversation) {
   meta.className = "conv-meta muted";
   const bits = [relativeTime(conversation.last_at)];
   if (conversation.turns) {
-    bits.push(`${conversation.turns} ${conversation.turns === 1 ? "turn" : "turns"}`);
+    bits.push(`${conversation.turns} ${conversation.turns === 1 ? "exchange" : "exchanges"}`);
   }
-  // "tok" rather than "tokens": the row is one line by design, and the
-  // number is the useful part, spelling out the unit is what pushed it
-  // into an ellipsis at the default sidebar width.
-  if (conversation.tokens) bits.push(`${formatTokens(conversation.tokens)} tok`);
-  meta.textContent = bits.join(" · ");
+  meta.textContent = bits[0];
+  //: Its own span: the narrow sidebar of a half-size window drops the count whole ("8 exchang…" at 1024).
+  if (bits[1]) meta.append(Object.assign(document.createElement("span"), { className: "conv-count", textContent: ` · ${bits[1]}` }));
   //: The hover holds the exact time (OPEN #593); the row reads relative.
-  meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1)].filter(Boolean).join(" · ");
+  meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
   title.append(name, meta);
   // The title often isn't the subject: show what was actually asked.
   if (conversation.preview && conversation.preview !== conversation.title) {
@@ -288,10 +286,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     }
     if (message.content) handles.timeline.answer(message.content);
   }
-  //: A turn stopped before its first word reloads with the line it had live (L-chat-535).
-  if (message.stopped && !message.content && !message.steps?.length && !message.tools?.length) {
-    handles.bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
-  }
+  replaySavedAssistantMessage.ended(message, handles.bubble);
   handles.timeline.finalise();
   //: …and the step group, so a replayed turn does not reopen with
   //: "Working: 3 steps" over a conversation that finished yesterday.
@@ -361,14 +356,6 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     );
   }
   placeAnswerFigures(handles.bubble?.querySelectorAll(".bubble-answer"), message, lastQuestionText);
-  // And the same shape again for the "what to ask next" chips, reported
-  // separately: "suggested repsponse continuation prompts in chat doesnt
-  // persist and disappears once I switch chat sessions or quit the app".
-  // Rendered through the same function the live path uses, so a restored
-  // chip is not a slightly different chip.
-  if (message.followups) {
-    renderFollowups(handles.bubble, message.followups);
-  }
   renderToolConfirm.saved(handles, message);
   //: The chart the answer drew, again (L-chat-380); the live path's own recipe.
   if (message.panels?.length) drawAnswerPanels(handles.timeline.holder, message.panels);
@@ -382,7 +369,14 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
       timeline: handles.timeline,
     });
   }
-  const turnIndex = chatConv.turns.length; // index this pair will occupy
+  // And the same shape again for the "what to ask next" chips, reported
+  // separately: "suggested repsponse continuation prompts in chat doesnt
+  // persist and disappears once I switch chat sessions or quit the app".
+  // Rendered through the same function the live path uses, so a restored
+  // chip is not a slightly different chip, and under Resume as it is live.
+  if (message.followups) {
+    renderFollowups(handles.bubble, message.followups);
+  }
   if (message.edited) handles.bubble.appendChild(editedMarker());
   //: The same list the live stream builds, see `assistantMessageActions`.
   //: These two paths had already drifted (this one had Edit and no fork or
@@ -393,21 +387,45 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     text: message.content,
     question: lastQuestionText,
     message,
-    onEdit: () => editChatAnswer(handles, turnIndex, message.content),
+    onEdit: () => editChatAnswer(handles),
   });
   if (lastQuestionText !== null) {
     chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held });
   }
 }
+//: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.
+//: One a reload or an error ended there has nothing saved at all; it was an empty card.
+replaySavedAssistantMessage.ended = function (message, bubble) {
+  if (message.content || message.chart || [message.tools, message.acts, message.panels].some((part) => part?.length)) return;
+  const begun = message.stopped || message.thinking || message.steps?.length;
+  const textContent = begun ? "Stopped before an answer." : "This question got no answer. Regenerate asks it again.";
+  bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent }));
+};
 
+//: The saved chat, with the lazy file that draws it in; an answer that ended while it was read left a half-written row
+//: in what was read, so it is read again once that turn is saved.
+openConversation.read = async (id) => {
+  //: The last chat asked for wins: a slow one answered late took the screen from the one opened after it.
+  const mine = (releaseChatComposer.opening = {});
+  const wanted = (row) => (releaseChatComposer.opening === mine ? row : null);
+  const saving = () => [...chatQueue.finishing].some((c) => c.id === id);
+  const streaming = [...chatQueue.live.keys()].some((c) => c.id === id); // answer-kit.js may not be in yet
+  const full = await apiJson(`/conversations/${id}`).catch(() => null);
+  if (!full) return null;
+  //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
+  if (!(await ensureModule("chatTurn"))) return lazyLoadFailed(), null;
+  if (!(streaming || saving()) || isStreamingConversation(id)) return wanted(full);
+  while (saving()) await new Promise((go) => setTimeout(go, 60));
+  return wanted(await apiJson(`/conversations/${id}`).catch(() => full));
+};
 async function openConversation(id, turn = null) {
   //: A leave held for a reply is resumed on the same turn the call named.
   if (turn !== null && chatLeaveHeld(() => openConversation(id, turn))) return;
   if (chatLeaveHeld(() => openConversation(id))) return;
-  const full = await apiJson(`/conversations/${id}`).catch(() => null);
+  const full = await openConversation.read(id);
   if (!full) return;
-  //: The replayed run is drawn by `agentTimeline`, in the chat turn's lazy file.
-  if (!(await ensureModule("chatTurn"))) return lazyLoadFailed();
+  const live = isStreamingConversation(id);
+  if (live?.conv === chatConv && turn === null) return; // already on screen, being answered
   // Before the pane is rebuilt, not after: this reads the composer state that
   // belongs to the conversation being left.
   releaseChatComposer();
@@ -417,6 +435,11 @@ async function openConversation(id, turn = null) {
   recordTabVisit("chat", `conv:${full.id}`, full.title || "");
   chatConv = { id: full.id, turns: [] };
   loadConversationList.current();
+  //: The thread still being answered is the same object its turn holds, so the turn knows it is on screen again.
+  if (live) chatConv = live.conv;
+  const held = chatConv.turns;
+  chatConv.turns = [];
+  chatQueue.enter();
   syncChatPrivate();
   chatAwaitingAgentAnswer = false; // a saved thread's own pending ask, if any, isn't answerable live
   // Not carried across conversations, and not persisted: re-deriving it is one
@@ -456,7 +479,8 @@ async function openConversation(id, turn = null) {
   //: stale chip strip rather than to a blank conversation.
   $("chat-suggest")?.classList.add("hidden");
   let lastQuestionText = null;
-  for (const message of full.messages) {
+  const before = live ? full.messages.slice(0, 2 * (held.length - Number(live.replaces))) : full.messages; // the turn in flight is drawn from its own nodes, not from its half-written row
+  for (const message of before) {
     if (message.role === "user") {
       lastQuestionText = message.content;
       const asked = addBubble("user", message.content, message.attachments);
@@ -465,37 +489,37 @@ async function openConversation(id, turn = null) {
       replaySavedAssistantMessage(message, lastQuestionText);
     }
   }
-  // A conversation that is still being answered has not saved that turn yet, 
-  // the save happens when the stream ends, so what came back from the server
-  // above is the thread *without* the message in flight. Left alone, coming
-  // back to it shows either an empty pane or a thread missing its newest
-  // question: exactly the "my message disappeared" this whole change is about.
-  // Saying so is the honest render, and the note is replaced by the real turn
-  // the moment the stream finishes and the list refreshes.
-  if (isStreamingConversation(full.id)) {
-    // Coming back to the thread that is still being answered. The saved
-    // messages above are the thread *without* this turn, it has not been
-    // written yet, or exists only as a half-finished checkpoint row, which is
-    // the reported "empty message bubble". Drop that partial and put the live
-    // nodes back instead.
-    const lastAssistant = [...$("chat-messages").querySelectorAll(".msg.assistant")].pop();
-    if (lastAssistant && !lastAssistant.textContent.trim()) {
-      const asked = lastAssistant.previousElementSibling;
-      if (asked?.matches(".msg")) asked.remove();
-      lastAssistant.remove();
-    }
-    reattachStreamingTurn();
+  if (live) {
+    chatConv.turns = held;
+    reattachStreamingTurn(live);
   } else if (!full.messages.length) {
     renderChatEmptyState();
   }
-  if (lastQuestionText) lastChatQuestion = lastQuestionText;
+  if (lastQuestionText && !live) lastChatQuestion = lastQuestionText;
   renderChatTurnCount();
   lazyScript("/js/chat-time.js").then(() => stampChatTimes(full.messages));
   loadConversationList();
   //: Where it was left, not always its end (Placed 2026-09-09 item 99 (b)).
-  if (isStreamingConversation(full.id)) chatScrollToEnd();
+  if (live) chatScrollToEnd();
   else if (Number.isInteger(turn) && $("chat-messages").querySelectorAll(".msg")[turn]) {
     //: A Library hit inside the chat opens at the message that has the words (L78).
     flashRevealed($("chat-messages").querySelectorAll(".msg")[turn]);
   } else restoreChatPosition(full.id);
 }
+
+//: **The box after a reload**: half-written words are kept for this tab as the page goes and put back once, as
+//: Capture's are. A private chat's never leave the page.
+onSurface("chat", () => {
+  const box = $("chat-input"), key = "chat-box";
+  try {
+    if (!box.value) box.value = sessionStorage.getItem(key) || "";
+    sessionStorage.removeItem(key);
+  } catch {} // storage is off: nothing is kept
+  autoGrow(box);
+  addEventListener("pagehide", () => {
+    try {
+      const words = [...(chatQueue.items || []), box.value].filter((said) => said.trim()).join("\n\n"); // the waiting messages first
+      if (words && !chatConv.private) sessionStorage.setItem(key, words);
+    } catch {}
+  });
+});
