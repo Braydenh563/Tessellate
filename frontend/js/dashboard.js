@@ -351,7 +351,8 @@ async function refreshAiGreeting(forced = false) {
   return refreshAiGreeting.paintFact(), true;
 }
 
-refreshAiGreeting.rotation = 0; refreshAiGreeting.closeLook = () => {}; //: the second is dash-hero.js's once loaded.
+refreshAiGreeting.rotation = 0;
+refreshAiGreeting.closeLook = () => {}; //: dash-hero.js's, once loaded
 //: The stopper `startMinuteTicker` (shell-reminders.js) hands back, not a timer id: a
 //: chained timeout has a new id every tick, so an id could not cancel it.
 let dashClockTimer = null;
@@ -393,17 +394,10 @@ function paintDashClock() {
   const dateEl = $("dash-clock-date");
   if (!timeEl || !dateEl) return;
   const now = new Date();
-  if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now); else {
-    timeEl.textContent = now.toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit",
-      ...clockOptions(),
-    });
-    dateEl.textContent = now.toLocaleDateString([], {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    });
+  if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now);
+  else {
+    timeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+    dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
   }
   //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
   if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});

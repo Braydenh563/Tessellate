@@ -353,7 +353,6 @@ function notificationsUnreadSaid() {
   return n ? `${n} unread.` : "All caught up.";
 }
 
-//: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
 //: The dashboard hero's own menu (dash-hero.js), from anywhere.
 paletteCommands.hero = () =>
   [
@@ -372,6 +371,7 @@ paletteCommands.hero = () =>
     },
   }));
 
+//: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).
 function paletteCommands() {
   const [editor, board] = paletteCommands.groups();
   //: And an open map's (whiteboard-map.js, lazy for the same reason).
