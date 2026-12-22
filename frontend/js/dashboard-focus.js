@@ -697,3 +697,33 @@
   renderFocusTimerWidget.running = () => focusTimer.running; // the screensaver asks (screensaver-control.js)
   Object.assign(window, { adaptPace, dashActionRow, focusChime, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();
+
+//: The tiles' own rows. Edit opens Edit layout, the one mode for tiles and widgets, on the first tile.
+function dashQuickItems() {
+  const items = [];
+  if (!dashEditMode) {
+    items.push({
+      label: "ph:pencil-simple Edit quick access",
+      title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles",
+      run: async () => {
+        await ensureModule("quickAccess");
+        renderDashboard.editFrom = "#dash-quicklinks .quick-edit-tile .menu-wrap button";
+        if (!dashEditMode) $("dash-edit").click();
+      },
+    });
+  }
+  //: The colours alone, keeping the tiles (INBOX 603). Only when one has been chosen.
+  if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
+    items.push({
+      label: "ph:palette Reset highlights",
+      title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
+      run: async () => { await saveQuickTints({}); renderQuickLinks(); },
+    });
+  }
+  items.push({
+    label: "ph:arrow-counter-clockwise Reset quick access",
+    title: "Reset the Quick access tiles", description: `Back to ${QUICK_START.map((l) => l.label).join(", ")}, the first highlighted`,
+    run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
+  });
+  return items;
+}
