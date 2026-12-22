@@ -59,12 +59,23 @@
       if (!text || !crypto.subtle) return null;
       return crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
-    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space) };
+    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
+    //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
+    for (const one of told.older || []) ring.older.push({ vault: await open(one.vault), space: await open(one.space) });
     return ring;
   }
 
   //: To seal with: the ones in memory while they serve, so a file is written before a slow or absent server answers.
   const sealing = () => (ring?.needed && !stale && ring[ring.use] ? ring : keys());
+
+  //: Opened with whichever of `held`'s keys for that lock fits, or null.
+  async function decrypted(held, scope, { iv, box }) {
+    for (const key of [held?.[scope], ...(held?.older || []).map((one) => one[scope])]) {
+      const plain = key && (await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, box).catch(() => null));
+      if (plain) return plain;
+    }
+    return null; // shut, or another notebook's
+  }
 
   //: One file as it is stored. Null when it has to be sealed and cannot be.
   async function pack(file, held) {
@@ -83,15 +94,10 @@
   //: The file back, or null while its key is not to be had.
   async function unpack(row, held) {
     if (!row.scope) return new File([row.data], row.about.name, { type: row.about.type, lastModified: row.about.at });
-    const key = held?.[row.scope];
-    if (!key) return null;
-    try {
-      const open = ({ iv, box }) => crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, box);
-      const about = JSON.parse(new TextDecoder().decode(await open(row.about)));
-      return new File([await open(row.data)], about.name, { type: about.type, lastModified: about.at });
-    } catch {
-      return null; // another notebook's key
-    }
+    const [about, data] = [await decrypted(held, row.scope, row.about), await decrypted(held, row.scope, row.data)];
+    if (!about || !data) return null;
+    const { name, type, at } = JSON.parse(new TextDecoder().decode(about));
+    return new File([data], name, { type, lastModified: at });
   }
 
   const toText = (bytes) => {
@@ -102,28 +108,26 @@
   const toBytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
   //: Words sealed the same way (kept-words.js, the outbox): `{ scope, iv, box }`, or null when they have to be sealed
-  //: and cannot be. With sign-in off nothing is: `{ scope: "", text }`.
-  async function sealWords(text) {
-    const held = await sealing();
+  //: and cannot be. With sign-in off nothing is: `{ scope: "", text }`. `scope`: the lock of the space they were typed
+  //: in, which the person may have left since.
+  async function sealWords(text, scope = null) {
+    const held = scope && ring?.[scope] ? ring : await sealing();
     if (!held) return null;
     if (!held.needed) return { scope: "", text };
-    const key = held[held.use];
+    const use = scope || held.use, key = held[use];
     if (!key) return null;
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
-    return { scope: held.use, iv: toText(iv), box: toText(new Uint8Array(box)) };
+    return { scope: use, iv: toText(iv), box: toText(new Uint8Array(box)) };
   }
 
   //: The words again, or null while their key is not to be had.
   async function unsealWords(sealed) {
     if (!sealed.scope) return sealed.text;
-    const key = (ring?.[sealed.scope] ? ring : await keys())?.[sealed.scope];
-    if (!key) return null;
-    try {
-      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: toBytes(sealed.iv) }, key, toBytes(sealed.box)));
-    } catch {
-      return null; // another notebook's key
-    }
+    const shut = { iv: toBytes(sealed.iv), box: toBytes(sealed.box) };
+    //: The keys in memory first; then the server's, which may have a newer one.
+    const plain = (ring && (await decrypted(ring, sealed.scope, shut))) || (await decrypted(await keys(), sealed.scope, shut));
+    return plain && new TextDecoder().decode(plain);
   }
 
   // --- a box's files -------------------------------------------------------------
