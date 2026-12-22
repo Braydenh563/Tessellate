@@ -7,7 +7,6 @@ See `repo/__init__.py` for the rules every repository keeps.
 from __future__ import annotations
 
 import hashlib
-import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable
 
@@ -16,9 +15,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core.database import Entry, Reminder, utcnow
-from tessellate.entry.manager import log_action, note_is_sealed
-from tessellate.entry.manager_text import readable_content
-from tessellate.repo import Conflict, NotFound
+from tessellate.entry.manager import log_action
+from tessellate.repo import Conflict, NotFound, reminders_private
 
 MISSING = "That reminder could not be found."
 
@@ -221,61 +219,9 @@ def people_links(session: Session, names: list[str]) -> list[dict]:
 
 
 #: What a reminder says in place of a private note's words (it prints in a toast, locked or not).
-PRIVATE_NOTE_REMINDER = "Follow up on a private note"
-_FOLLOW_UP = re.compile(r"^\W*follow[ -]?up\b\W*", re.IGNORECASE)
-#: Words in a row that count as a quote wherever they sit in the reminder.
-_QUOTE_RUN = 4
-
-
-def _plain(words: str) -> str:
-    return " ".join(re.findall(r"\w+", words.casefold()))
-
-
-def quotes(words: str, note: str) -> bool:
-    """Whether a reminder's words were taken from the note: its "Follow up:" line, three or more of the note's words,
-    the note's own opening, or any four in a row. A person's own words for it are not."""
-    body = _FOLLOW_UP.sub("", words)
-    said, held = _plain(body), _plain(note)
-    if not said:
-        return False
-    parts = said.split()
-    if held.startswith(said) or (said in held and (body != words or len(parts) >= 3)):
-        return True
-    return any(" ".join(parts[i : i + _QUOTE_RUN]) in held for i in range(len(parts) - _QUOTE_RUN + 1))
-
-
-def quotes_private_note(session: Session, entry_id: int | None, words: str) -> bool:
-    entry = session.get(Entry, entry_id) if entry_id is not None else None
-    if entry is None or not entry.is_private:
-        return False
-    if note_is_sealed(entry.is_private):  # locked: only the "Follow up: <preview>" shape can be told apart
-        return bool(_FOLLOW_UP.match(words))
-    return quotes(words, readable_content(entry))
-
-
-def reword_quotes(session: Session, entry: Entry, note: str) -> None:
-    """A note is being sealed: its reminders that quote it (binned ones too) say so instead. Due and repeat stay.
-    A private space's reminders are sealed with the space and announced without their words, so they are left."""
-    from tessellate.entry import private_space
-    from tessellate.entry.bin import including_binned
-
-    if private_space.is_private_space(session, entry.workspace_id):
-        return
-    with including_binned(session):
-        for reminder in session.scalars(select(Reminder).where(Reminder.entry_id == entry.id)):
-            if quotes(reminder.text or "", note):
-                reminder.text = PRIVATE_NOTE_REMINDER
-            if reminder.description and quotes(reminder.description, note):
-                reminder.description = ""
-        session.flush()
-
-
-def create(session: Session, **fields) -> Reminder:
-    if quotes_private_note(session, fields.get("entry_id"), fields.get("text") or ""):
-        fields["text"] = PRIVATE_NOTE_REMINDER
-    if fields.get("description") and quotes_private_note(session, fields.get("entry_id"), fields["description"]):
-        fields["description"] = ""
+def create(session: Session, *, from_note: bool = False, **fields) -> Reminder:
     reminder = Reminder(**fields)
+    reminders_private.guard(session, reminder, from_note=from_note)
     session.add(reminder)
     session.flush()
     log_action(session, "created", "reminder", reminder.id, (reminder.text or "")[:80])

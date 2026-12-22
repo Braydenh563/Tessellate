@@ -32,6 +32,7 @@ from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo import reminders_private
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: The one route outside the unlock gate: a notification's Done and Snooze,
@@ -68,6 +69,7 @@ class ReminderCreate(DetailIn):
     #: rule below otherwise refuses.
     restore: bool = False
     done: bool = False
+    from_note: bool = False  #: the text was taken from the note (a suggestion), not typed
 
     @model_validator(mode="after")
     def _text_is_not_blank(self) -> "ReminderCreate":
@@ -87,6 +89,7 @@ class MagicAddBody(BaseModel):
     #: The note the words were selected in, so the reminder links back to it
     #: (the owner, 2026-10-27: a selection in a note becomes a reminder).
     entry_id: int | None = None
+    from_note: bool = False  #: the words were taken from that note, not typed
 
 
 class ReminderUpdate(DetailEdit):
@@ -585,6 +588,7 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         due_at=body.due_at,
         entry_id=body.entry_id,
         document_id=body.document_id,
+        from_note=body.from_note,
         priority=body.priority,
         recurring=body.recurring,
         alert_minutes=body.alert_minutes,
@@ -717,14 +721,12 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
         # Answered in the user's wall-clock time, as asked.
         due_at = due_at.replace(tzinfo=user_zone)
     due_at = due_at.astimezone(timezone.utc)
-    #: The parse rewords the sentence; the note's words are told from what was sent.
-    if reminder_repo.quotes_private_note(session, body.entry_id, body.text):
-        parsed["text"] = reminder_repo.PRIVATE_NOTE_REMINDER
     reminder = reminder_repo.create(
         session,
         text=parsed["text"],
         due_at=due_at,
         priority=parsed["priority"],
+        from_note=body.from_note,
         # "water the plants every tuesday" repeats (engine probe: it was saved
         # once, as "Water the plants every").
         recurring=parsed.get("recurring", "none"),
@@ -755,6 +757,7 @@ def update_reminder(
     session: Session = Depends(get_session),
 ) -> dict:
     reminder = _writable(session, reminder_id)
+    before = (reminder.text, reminder.description)
     if body.text is not None:
         reminder.text = body.text
     reject_if_off_the_calendar(body.due_at)
@@ -772,6 +775,8 @@ def update_reminder(
         reminder.alert_minutes = body.alert_minutes or None
     for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
         setattr(reminder, field, value)
+    changed = [n for n, old in zip(("text", "description"), before) if getattr(reminder, n) != old]
+    reminders_private.guard(session, reminder, fields=changed)
     reminder_events.apply_done(session, reminder, body.done, tz_offset_minutes, body.snoozed)
     session.commit()
     return _to_out(session, reminder)

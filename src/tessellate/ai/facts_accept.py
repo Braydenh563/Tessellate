@@ -57,7 +57,7 @@ def _remind(session: Session, fact: DerivedFact, entry: Entry, now: datetime) ->
     twin = reminder_repo.twin(session, line, due)
     if twin is not None:
         return {"kind": "reminder", "reminder_id": twin, "due_at": due.isoformat(), "existing": True}
-    made = reminder_repo.create(session, text=line, due_at=due, entry_id=entry.id)
+    made = reminder_repo.create(session, text=line, due_at=due, entry_id=entry.id, from_note=True)
     return {"kind": "reminder", "reminder_id": made.id, "due_at": due.isoformat(), "existing": False}
 
 

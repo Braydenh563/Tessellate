@@ -96,7 +96,9 @@ def _remind(client, note_id, words, **more):
     return made.json()
 
 
-@pytest.mark.parametrize("words", ["Follow up: Quillfeather diag…", SECRET, "Quillfeather diagnosis"])
+#: Only the app's own shapes: its "Follow up:" line and an exact copy. A bare two-word opening was replaced
+#: before and is now left, because a person may have typed it (review, 2026-12-22).
+@pytest.mark.parametrize("words", ["Follow up: Quillfeather diagnosis", f"Follow up: {SECRET}", SECRET])
 def test_a_reminder_made_from_a_private_note_takes_none_of_its_words(client, session, words):
     note = _note(client)
     assert _remind(client, note["id"], words)["text"] == PRIVATE_WORDS
@@ -110,14 +112,15 @@ def test_a_reminder_on_a_private_note_keeps_words_of_the_persons_own(client, ses
 
 def test_a_reminder_read_from_a_selection_in_a_private_note_takes_none_of_its_words(client, session):
     note = _note(client)
-    made = client.post("/reminders/parse", json={"text": f"{SECRET} tomorrow at 9am", "entry_id": note["id"]})
+    body = {"text": f"{SECRET} tomorrow at 9am", "entry_id": note["id"], "from_note": True}
+    made = client.post("/reminders/parse", json=body)
     assert made.status_code == 201, made.text
     assert made.json()["text"] == PRIVATE_WORDS
 
 
 def test_making_a_note_private_rewords_the_reminders_that_quote_it(client, session):
     note = _note(client, private=False)
-    made = _remind(client, note["id"], "Follow up: Quillfeather diag…", recurring="weekly", description=SECRET)
+    made = _remind(client, note["id"], "Follow up: Quillfeather diagnosis", recurring="weekly", description=SECRET)
     own = _remind(client, note["id"], "Ring the clinic")
     _seal(client, note["id"])
     session.expire_all()

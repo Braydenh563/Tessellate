@@ -56,7 +56,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     PackedText,
     SealedText,
     SealedTitle,
-    PermanentIds, EventFields,
+    PermanentIds, EventFields, KeptWords,
     WorkspaceMixin,
     _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED,
     logged_thread, note_private,
@@ -1479,7 +1479,7 @@ class DocumentBookmark(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields):
+class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields, KeptWords):
     """A reminder, optionally attached to an entry."""
 
     __tablename__ = "reminders"
