@@ -714,13 +714,14 @@
     const boardStyle = document.getElementById("wb-board-style");
     if (boardStyle) wbFmtState.board.show(boardStyle, !entries.length && !map);
     const boardOptions = document.getElementById("wb-board-options");
-    if (boardOptions) boardOptions.hidden = entries.length > 0 || map;
+    if (boardOptions) boardOptions.hidden = entries.length > 0;
+    //: **With nothing selected the panel is the board's own settings, and says so**; with something, it formats that.
+    const title = document.getElementById("wb-format-title");
+    if (title) title.textContent = entries.length ? "Format" : wbIsMap() ? "Map settings" : "Board settings";
     const empty = document.getElementById("wb-format-empty");
     if (empty) {
-      empty.hidden = Boolean(entries.length) && !map;
-      empty.textContent = map
-        ? "A topic is styled from its ring: right-click it, or press Shift+F10."
-        : "Select something on the board to format it.";
+      empty.hidden = !entries.length || !map;
+      empty.textContent = "A topic is styled from its ring: right-click it, or press Shift+F10.";
     }
     wbFmtShowTabs(panel, fields, entries.length > 0 && !map);
     for (const row of panel.querySelectorAll("[data-fmt]")) row.hidden = map || !fields.has(row.dataset.fmt);

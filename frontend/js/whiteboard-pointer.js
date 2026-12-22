@@ -689,6 +689,8 @@
         makeMenuItem("ph:selection-all Select all", "Ctrl+A", () => wbSelectAllItems()),
         makeMenuItem("ph:magnifying-glass Zoom to 100%", "Ctrl+1", wbZoomTo100),
         makeMenuItem("ph:frame-corners Fit everything", "Shift+1", () => wbZoomToFit()),
+        makeMenuItem(wbGridType() === "none" ? "ph:grid-four Show the grid" : "ph:grid-four Hide the grid", "Ctrl+'", () => wbFmtState.look.grid()),
+        makeMenuItem("ph:sliders-horizontal Background, grid and page…", "This board's settings", () => wbFmtState.look.settings()),
       );
       //: The way back to a locked item (decision 15): it lets the pointer
       //: through, so a right-click on it lands here, on the board.

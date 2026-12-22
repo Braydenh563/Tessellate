@@ -39,7 +39,6 @@
     }
     const state = wbSideState();
     wbSaveSideState({ ...state, open: false });
-    wbOutlineSwitchShows();
   }
   //: Closed by hand: the focus goes to the rail button that opened it, or to the canvas on a phone, which has no rail.
   wbCloseSidebar.back = () => {

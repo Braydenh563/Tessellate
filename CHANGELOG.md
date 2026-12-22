@@ -7,6 +7,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boards: the View menu is one short column of switches. The background, grid, hand-drawn style and page of a board are together under "Background, grid and page…", zoom is on the zoom strip, and Present has its own button with the other ways to present beside it.
+- Boards: "Only the board" (Ctrl+\) hides every bar and panel, and the same key brings them back; Ctrl+' shows or hides the grid; Duplicate board is in the Board menu.
+- Boards: Arrange has Group and Lock as rows, and its flyouts are one job each: Order, Align, Space and match size, Turn and flip, Lay out, Connect and measure.
+- Boards: a card that points at a note or a file is a plain card, with no blue outline or stripe; the Format panel is as tall as what it holds.
+- Library: a board's picture shows every item whole, in its own colours, with words you can read in dark mode. Undoing a copied board takes the copy away.
+- Board History: moments after a Tidy or a map-wide style reset show the topics where they went and as they looked. (L-general-3180)
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

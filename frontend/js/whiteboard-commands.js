@@ -245,7 +245,7 @@
     { id: "fold-level-3", group: "View", icon: "ph:list-dashes", label: "Show three levels", keys: "Alt+3", surface: "map", run: () => wbMapFoldToLevel(3) },
     { id: "fold-level-more", group: "View", icon: "ph:plus-circle", label: "Show one more level", keys: "Alt+=", surface: "map", needs: "moreLevel", run: () => wbMapFoldToLevel({ by: 1 }) },
     { id: "fold-level-less", group: "View", icon: "ph:minus-circle", label: "Show one less level", keys: "Alt+-", surface: "map", needs: "lessLevel", run: () => wbMapFoldToLevel({ by: -1 }) },
-    { id: "present-build", group: "View", icon: "ph:steps", label: "Build up branch by branch", keys: "", surface: "map", run: () => wbMapBuild.start() },
+    { id: "present-build", group: "View", icon: "ph:steps", label: "Build up branch by branch", keys: "", surface: "map", run: wbClickId("wb-map-build") },
     { id: "insert-parent", group: "Item", icon: "ph:arrow-elbow-left-up", label: "Insert a parent topic", keys: "Ctrl+Enter", surface: "map", needs: "topic", run: () => wbMapInsertParent(wbSelectedMapNode()?.id) },
     { id: "move-under", group: "Item", icon: "ph:arrow-bend-right-down", label: "Move under…", keys: "M", surface: "map", needs: "topic", run: () => wbMapMoveUnder(wbSelectedMapNode()?.id) },
     { id: "sort-az", group: "Item", icon: "ph:sort-ascending", label: "Sort branches A to Z", keys: "", surface: "map", needs: "topic", run: () => wbMapSortChildren(wbSelectedMapNode()?.id, 1) },
@@ -273,8 +273,8 @@
     { id: "distribute-v", group: "Arrange", icon: "ph:rows", label: "Distribute evenly, top to bottom", menu: "Evenly, top to bottom", keys: "", surface: "board", needs: "three", run: () => wbDistributeSelection("vertical") },
     { id: "same-width", group: "Arrange", icon: "ph:arrows-out-line-horizontal", label: "Same width as the widest", menu: "Same width", keys: "", surface: "board", needs: "two", run: () => wbSameSizeSelection("width") },
     { id: "same-height", group: "Arrange", icon: "ph:arrows-out-line-vertical", label: "Same height as the tallest", menu: "Same height", keys: "", surface: "board", needs: "two", run: () => wbSameSizeSelection("height") },
-    { id: "tidy-down", group: "Arrange", icon: "ph:tree-structure", label: "Tidy as a tree, top to bottom", menu: "Top to bottom", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("down") },
-    { id: "tidy-right", group: "Arrange", icon: "ph:tree-view", label: "Tidy as a tree, left to right", menu: "Left to right", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("right") },
+    { id: "tidy-down", group: "Arrange", icon: "ph:tree-structure", label: "Tidy as a tree, top to bottom", menu: "Tidy tree, top to bottom", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("down") },
+    { id: "tidy-right", group: "Arrange", icon: "ph:tree-view", label: "Tidy as a tree, left to right", menu: "Tidy tree, left to right", keys: "", surface: "board", needs: "tree", run: () => wbTidySelection("right") },
     { id: "layout-flow-h", group: "Arrange", icon: "ph:arrow-right", label: "Lay out as a flow, left to right", menu: "Flow, left to right", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("flow-h") },
     { id: "layout-flow-v", group: "Arrange", icon: "ph:arrow-down", label: "Lay out as a flow, top to bottom", menu: "Flow, top to bottom", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("flow-v") },
     { id: "layout-radial", group: "Arrange", icon: "ph:target", label: "Lay out as a radial tree", menu: "Radial tree", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("radial") },
@@ -282,11 +282,11 @@
     { id: "layout-organic", group: "Arrange", icon: "ph:share-network", label: "Lay out as an organic network", menu: "Organic", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("organic") },
     { id: "layout-circle", group: "Arrange", icon: "ph:circle-dashed", label: "Lay out in a circle", menu: "Circle", keys: "", surface: "board", needs: "layout", run: () => wbFmtState.layoutMore.apply("circle") },
     { id: "layout-rack", group: "Arrange", icon: "ph:rows", label: "Stack the selection as a rack", menu: "Rack", keys: "", surface: "board", needs: "rack", run: () => wbFmtState.layoutMore.apply("rack") },
-    { id: "flip-layout-h", group: "Arrange", icon: "ph:arrows-left-right", label: "Flip the layout left to right", menu: "Layout, left to right", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("h") },
-    { id: "flip-layout-v", group: "Arrange", icon: "ph:arrows-down-up", label: "Flip the layout top to bottom", menu: "Layout, top to bottom", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("v") },
+    { id: "flip-layout-h", group: "Arrange", icon: "ph:arrows-left-right", label: "Flip the layout left to right", menu: "Flip the layout, left to right", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("h") },
+    { id: "flip-layout-v", group: "Arrange", icon: "ph:arrows-down-up", label: "Flip the layout top to bottom", menu: "Flip the layout, top to bottom", keys: "", surface: "board", needs: "two", run: () => wbFmtState.arrangeMore.flipLayout("v") },
     { id: "parallel-edges", group: "Arrange", icon: "ph:equals", label: "Space parallel connectors", menu: "Space parallel connectors", keys: "", surface: "board", needs: "parallel", run: () => wbFmtState.arrangeMore.spread() },
-    { id: "join-chain", group: "Arrange", icon: "ph:arrow-elbow-down-right", label: "Connect the selected in a line, one to the next", menu: "In a line", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("chain") },
-    { id: "join-fan", group: "Arrange", icon: "ph:share-network", label: "Connect the selected to the first one picked", menu: "All to the first picked", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("fan") },
+    { id: "join-chain", group: "Arrange", icon: "ph:arrow-elbow-down-right", label: "Connect the selected in a line, one to the next", menu: "Join in a line", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("chain") },
+    { id: "join-fan", group: "Arrange", icon: "ph:share-network", label: "Connect the selected to the first one picked", menu: "Join all to the first picked", keys: "", surface: "board", needs: "joinable", run: () => wbJoinSelection("fan") },
     { id: "measure", group: "Arrange", icon: "ph:ruler", label: "Measure: a dimension line with its length", menu: "Measure with a dimension line", keys: "", surface: "board", needs: "measurable", run: () => wbMeasureSelection() },
     { id: "loop", group: "Arrange", icon: "ph:arrow-u-up-left", label: "Add a loop: a connector from the shape back to itself", menu: "Loop on the shape", keys: "", surface: "board", needs: "clone", run: () => wbFmtState.drawMore.addLoop() },
     { id: "edit-ports", group: "Arrange", icon: "ph:crosshair-simple", label: "Edit connection points: press the outline to add one, a point to take it out", menu: "Edit connection points", keys: "Alt+Shift+Q", surface: "board", needs: "swappable", run: () => wbFmtState.drawMore.editPorts() },
@@ -297,8 +297,8 @@
     { id: "text-fit", group: "Edit", icon: "ph:arrows-in-simple", label: "Shrink the text to fit the shape (on or off)", menu: "Shrink text to fit", keys: "", surface: "board", needs: "swappable", run: () => wbToggleLabelFit() },
     { id: "vote", group: "Edit", icon: "ph:circle", label: "Add a vote dot to the selected items", menu: "Add a vote dot", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(1) },
     { id: "unvote", group: "Edit", icon: "ph:circle-dashed", label: "Take a vote dot off the selected items", menu: "Take a vote dot off", keys: "", surface: "board", needs: "voteable", run: () => wbVoteSelection(-1) },
-    { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match all copies", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
-    { id: "sticker-swap", group: "Edit", icon: "ph:swap", label: "Swap this icon or emoji for another everywhere it is placed", menu: "Swap everywhere", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerSwap() },
+    { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match every copy of this icon", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
+    { id: "sticker-swap", group: "Edit", icon: "ph:swap", label: "Swap this icon or emoji for another everywhere it is placed", menu: "Swap this icon everywhere", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerSwap() },
     { id: "affinity-sort", group: "Edit", icon: "ph:squares-four", label: "Group the selected stickies into frames by theme", menu: "Group by theme…", keys: "", surface: "board", needs: "stickies", run: () => wbMapLazy.affinitySort() },
     { id: "ai-summarise-frame", group: "Edit", icon: "ph:sparkle", label: "Summarise the frame: the words inside it, drafted as a question in the chat", menu: "Summarise this frame", keys: "", surface: "board", needs: "aiFrame", run: () => wbMapLazy.aiSummariseFrame() },
     { id: "ai-stickies-to-map", group: "Edit", icon: "ph:tree-structure", label: "Make a mind map from the selected stickies, grouped by theme", menu: "Stickies to a mind map", keys: "", surface: "board", needs: "stickies", run: () => wbMapLazy.aiStickiesToMap() },
@@ -364,10 +364,10 @@
     { id: "tool-delete", group: "Tools", icon: "ph:trash", label: "Delete tool", keys: "X", surface: "board", run: wbTool("delete") },
     // View
     { id: "import-diagram", group: "Insert", icon: "ph:flow-arrow", label: "Import a Mermaid diagram, a draw.io file or a board SVG", menu: "Mermaid, draw.io or board SVG…", keys: "", surface: "board", run: () => wbOpenImportDialog() },
-    { id: "format-panel", group: "View", icon: "ph:sliders-horizontal", label: "Format panel (top bar button)", menu: "Format panel", keys: "Ctrl+Shift+P", surface: "board", run: () => wbFormatToggle() },
+    { id: "format-panel", group: "View", icon: "ph:sliders-horizontal", label: "Format panel (top bar button)", menu: "Format panel", keys: "Ctrl+Shift+P", surface: "both", run: () => wbFormatToggle() },
     { id: "zoom-in", group: "View", icon: "ph:magnifying-glass-plus", label: "Zoom in", keys: "Ctrl+=", surface: "both", run: wbClickId("wb-zoom-in") },
     { id: "zoom-out", group: "View", icon: "ph:magnifying-glass-minus", label: "Zoom out", keys: "Ctrl+-", surface: "both", run: wbClickId("wb-zoom-out") },
-    { id: "zoom-100", group: "View", icon: "ph:magnifying-glass", label: "Zoom to 100%", keys: "Ctrl+1", surface: "both", run: wbClickId("wb-zoom-actual") },
+    { id: "zoom-100", group: "View", icon: "ph:magnifying-glass", label: "Zoom to 100%", keys: "Ctrl+1", surface: "both", run: () => wbZoomTo100() },
     { id: "zoom-fit", group: "View", icon: "ph:frame-corners", label: "Fit everything", keys: "Ctrl+0", surface: "both", run: () => wbZoomToFit() },
     { id: "view-home", group: "View", icon: "ph:house", label: "Back to the top left of the board", keys: "Home", surface: "board", run: () => wbFmtState.keys.home() },
     { id: "view-reset", group: "View", icon: "ph:arrows-in", label: "Reset the view to 100%", keys: "Shift+Home", surface: "board", run: () => wbFmtState.keys.reset() },
@@ -381,14 +381,23 @@
       { id: `grid-${value}`, group: "View", icon: "ph:grid-four", label: `Grid: ${name.toLowerCase()}`, keys: "", surface: "both", run: () => wbSetSelectValue("wb-grid-select", value) })),
     ...[["branch", "branch"], ["category", "category"], ["age", "age"], ["notes", "behind a note"]].map(([value, name]) => (
       { id: `colour-by-${value}`, group: "View", icon: "ph:palette", label: `Colour by ${name}`, keys: "", surface: "map", run: () => wbSetSelectValue("wb-map-perspective", value) })),
-    { id: "dock-side", group: "View", icon: "ph:sidebar-simple", label: "Dock the tools as a sidebar or at the bottom", keys: "", surface: "both", run: wbClickId("wb-dock-toggle") },
+    //: What the View menu's switches do, by name, each pressing the switch itself.
+    { id: "view-grid", group: "View", icon: "ph:grid-four", label: "Show or hide the grid", menu: "Grid", keys: "Ctrl+'", surface: "both", run: () => wbFmtState.look.grid() },
+    { id: "view-rulers", group: "View", icon: "ph:ruler", label: "Show or hide the rulers", menu: "Rulers", keys: "", surface: "both", run: wbClickId("wb-view-rulers") },
+    { id: "view-status", group: "View", icon: "ph:info", label: "Show or hide the status line (status bar)", menu: "Status line", keys: "", surface: "both", run: wbClickId("wb-view-status") },
+    { id: "view-selection-bar", group: "View", icon: "ph:selection-plus", label: "Show or hide the toolbar on the selection (context bar)", menu: "Toolbar on the selection", keys: "", surface: "both", run: wbClickId("wb-panel-props") },
+    { id: "only-board", group: "View", icon: "ph:frame-corners", label: "Only the board: hide every bar and panel, or bring them back", menu: "Only the board", keys: "Ctrl+\\", surface: "both", run: () => wbFmtState.look.only() },
+    { id: "board-settings", group: "View", icon: "ph:sliders-horizontal", label: "This board's settings: background, grid, style and page", menu: "Background, grid and page…", keys: "", surface: "both", run: () => wbFmtState.look.settings() },
+    { id: "outline", group: "View", icon: "ph:list-dashes", label: "Show or hide the map as an outline", menu: "Outline", keys: "", surface: "map", run: () => wbOutlineToggle() },
+    { id: "dock-side", group: "View", icon: "ph:sidebar-simple", label: "Stand the tools at the side, or along the bottom (dock)", menu: "Tools at the side", keys: "", surface: "both", run: wbClickId("wb-dock-toggle") },
     //: draw.io's Alt+Shift+A and O: the View menu's two switches, so the key and the menu row are one setting.
-    { id: "view-grips", group: "View", icon: "ph:arrows-out-cardinal", label: "Show or hide the connection arrows", keys: "Alt+Shift+A", surface: "board", run: wbClickId("wb-view-grips") },
-    { id: "view-ports", group: "View", icon: "ph:crosshair-simple", label: "Show or hide the connection points", keys: "Alt+Shift+O", surface: "board", run: wbClickId("wb-view-ports") },
+    { id: "view-grips", group: "View", icon: "ph:arrows-out-cardinal", label: "Show or hide the copy arrows round a shape (connection arrows)", menu: "Copy arrows", keys: "Alt+Shift+A", surface: "board", run: wbClickId("wb-view-grips") },
+    { id: "view-ports", group: "View", icon: "ph:crosshair-simple", label: "Show or hide the joining dots on shapes (connection points)", menu: "Joining dots", keys: "Alt+Shift+O", surface: "board", run: wbClickId("wb-view-ports") },
     { id: "sidebar", group: "View", icon: "ph:sidebar-simple", label: "Show or hide the sidebar", keys: "", surface: "both", run: wbClickId("wb-add-note") },
+    { id: "study-map", group: "View", icon: "ph:student", label: "Study the map", keys: "", surface: "map", run: wbClickId("wb-map-study") },
     { id: "fullscreen", group: "View", icon: "ph:arrows-out", label: "Full screen", keys: "", surface: "both", run: () => toggleWhiteboardFullscreen() },
     { id: "present", group: "View", icon: "ph:presentation", label: "Present frames", keys: "", surface: "board", run: () => wbStartPresenting() },
-    { id: "present-start", group: "View", icon: "ph:presentation", label: "Present from the start", keys: "", surface: "board", run: () => wbStartPresenting({ from: "start" }) },
+    { id: "present-start", group: "View", icon: "ph:skip-back", label: "Present from the start", keys: "", surface: "board", run: () => wbStartPresenting({ from: "start" }) },
     { id: "present-map", group: "View", icon: "ph:presentation", label: "Present branches", keys: "", surface: "map", run: () => wbStartPresenting() },
     // The board
     //: The top bar's first two controls, by name (MINDMAP_PLAN 15 row 9: every
@@ -407,7 +416,8 @@
     { id: "export", group: "Board", icon: "ph:download-simple", label: "Export this board", menu: "Export…", keys: "", surface: "both", run: wbClickId("wb-export") },
     { id: "copy-image", group: "Board", icon: "ph:copy", label: "Copy as an image", keys: "Ctrl+Alt+X", surface: "both", run: () => wbCopyAsImage() },
     { id: "copy-svg", group: "Board", icon: "ph:code", label: "Copy as SVG", keys: "Ctrl+Alt+Shift+X", surface: "both", run: () => wbCopyAsSvg() },
-    { id: "rename", group: "Board", icon: "ph:pencil-simple", label: "Rename this board", keys: "", surface: "both", run: wbClickId("wb-rename-board") },
+    { id: "rename", group: "Board", icon: "ph:pencil-simple", label: "Rename this board", menu: "Rename", keys: "", surface: "both", run: wbClickId("wb-rename-board") },
+    { id: "duplicate-board", group: "Board", icon: "ph:copy", label: "Duplicate this board", menu: "Duplicate", keys: "", surface: "both", run: () => wbFmtState.look.duplicate() },
     { id: "suggest-name", group: "Board", icon: "ph:sparkle", label: "Suggest a name for this board from what is on it", menu: "Suggest a name", keys: "", surface: "both", run: wbClickId("wb-suggest-board-name") },
     { id: "board-to-doc", group: "Board", icon: "ph:file-text", label: "Write this board as a document: a heading for each frame", menu: "Write as a document", keys: "", surface: "board", run: wbClickId("wb-board-to-doc") },
     { id: "new-board", group: "Board", icon: "ph:plus", label: "New board", keys: "", surface: "both", run: wbClickId("wb-new-board") },
@@ -810,10 +820,10 @@
     const WB_MORE_ARRANGE_GROUPS = [
       { label: "ph:stack Order", ids: ["order-forward", "order-backward", "order-front", "order-back"] },
       { label: "ph:align-left Align", ids: ["align-left", "align-hcenter", "align-right", "align-top", "align-vcenter", "align-bottom", "key-object"] },
-      { label: "ph:columns Distribute, size and flip", ids: ["distribute-h", "distribute-v", "same-width", "same-height", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v", "turn-90"] },
-      { label: "ph:graph Layout", ids: ["layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
-      { label: "ph:tree-structure Tidy and connect", ids: ["tidy-down", "tidy-right", "join-chain", "join-fan", "measure", "parallel-edges", "loop"] },
-      { label: "ph:link Group and lock", ids: ["group", "ungroup", "remove-from-group", "lock", "unlock-all"] },
+      { label: "ph:columns Space and match size", ids: ["distribute-h", "distribute-v", "same-width", "same-height"] },
+      { label: "ph:flip-horizontal Turn and flip", ids: ["turn-90", "flip-h", "flip-v", "flip-layout-h", "flip-layout-v"] },
+      { label: "ph:graph Lay out", ids: ["tidy-down", "tidy-right", "layout-flow-h", "layout-flow-v", "layout-radial", "layout-org", "layout-organic", "layout-circle", "layout-rack"] },
+      { label: "ph:share-network Connect and measure", ids: ["join-chain", "join-fan", "loop", "parallel-edges", "measure"] },
     ];
 
     //: Moves each group's rows (they keep their `data-wb-cmd`, so the sync above still reaches
@@ -1532,5 +1542,5 @@
     }));
     openMenuAtPoint(items, "Paste special", (view.left + view.right) / 2 - 110, view.top + 80);
   }
-  Object.assign(window, { wbCommandOneSketch, WB_COMMAND_BY_ID, wbCommandApplies, wbRunCommand, wbCommandMenuRow, wbCommandsLive, wbPaletteCommands, wbPaletteActRow, renderWbShortcutSheet, wbSyncCommandRows, WB_PASTE_STICKY, wbPasteTextBoxItem, wbPasteImageSize, wbSelectMade, wbPasteText, wbPasteSpecialMenu, wbMapPasteWithChip });
+  Object.assign(window, { wbSetSelectValue, wbCommandOneSketch, WB_COMMAND_BY_ID, wbCommandApplies, wbRunCommand, wbCommandMenuRow, wbCommandsLive, wbPaletteCommands, wbPaletteActRow, renderWbShortcutSheet, wbSyncCommandRows, WB_PASTE_STICKY, wbPasteTextBoxItem, wbPasteImageSize, wbSelectMade, wbPasteText, wbPasteSpecialMenu, wbMapPasteWithChip });
 })();

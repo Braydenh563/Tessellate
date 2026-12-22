@@ -33,7 +33,7 @@ def _table() -> dict:
         menu = re.search(r'menu: "([^"]+)"', line)
         #: Undo and Redo are the app's own two, which can be rebound: their rows read the binding.
         bound = re.search(r"get keys\(\) \{ return shortcuts\.(\w+)\.keys; \}", line)
-        keys = f"data-keys={bound.group(1)}" if bound else re.search(r'keys: "([^"]*)"', line).group(1)
+        keys = f"data-keys={bound.group(1)}" if bound else re.search(r'keys: "([^"]*)"', line).group(1).replace("\\\\", "\\")
         rows[found.group(1)] = {"label": label, "menu": menu.group(1) if menu else label, "keys": keys}
     return rows
 

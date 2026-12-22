@@ -472,7 +472,8 @@ GAPS_TOPICS.extend([
             "- The Tray in the status bar holds cards while you change page.\n"
             "## The top bar\n- From the left: Boards (back to the list), which board or map to show, Insert, Edit, Arrange, View and Board.\n"
             "- Then Sidebar (shapes, icons, frames, your notes and layers), the Format panel and Present.\n"
-            "- Edit has undo, select, duplicate and delete. Board has export, clear and help.\n"
+            "- Edit has undo, select, duplicate and delete. Board has duplicate, export, clear and help.\n"
+            "- View switches the grid (Ctrl+'), rulers and panels. Only the board (Ctrl+\\) hides every control until you press Show the controls.\n"
             "- On a phone, More board commands holds the rest.\n"
             "- Right-click anything (hold on a touch screen) for its menu. Ctrl+K finds any board action by name."
         ),

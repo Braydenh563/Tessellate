@@ -232,16 +232,26 @@ button.wb-export-format:disabled {
 .wb-topbar .select-shell:has(#wb-board-select) > .select-opener {
   font-weight: 600;
 }
+/* One line: "Everything board" broke inside its first word at 390. */
+.wb-topbar .select-shell:has(#wb-board-select) .select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* The panels' toggles keep the ink of the menus; Present is the one filled
    button, so what a finished board is for is the first thing the bar says. */
 .wb-topbar :is(#wb-add-note, #wb-format-btn, #wb-back-to-boards) > .ph-lead {
   color: inherit;
 }
-.wb-topbar button#wb-present-btn {
+.wb-topbar .wb-present-split {
   margin-inline-start: var(--space-2);
 }
+.wb-present-split > #wb-present-btn {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
 /* An empty board's Present is a plain button (`ghost`): filled too, its words were blue on blue. */
-.wb-topbar button#wb-present-btn:not(.ghost) {
+.wb-topbar :is(button#wb-present-btn, button#wb-present-more):not(.ghost) {
   background: var(--button-ground);
   color: var(--on-accent);
 }
@@ -715,19 +725,20 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   min-width: 0;
 }
 
-/* **The View menu is three columns of named groups**: each `.wb-menu-col` is one, its
-   groups parted by the menu's own hairline, so every head starts on one line. */
-.wb-board-menu.wb-menu-cols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 0 var(--space-3);
-  width: 54rem;
-  max-width: calc(100vw - var(--space-4) * 2);
+/* **Only the board** (Ctrl+\): every bar and panel goes; what is selected keeps its toolbar,
+   and one plain button in the corner brings the rest back. */
+#library-view-whiteboard.wb-only-board :is(#wb-topbar, #wb-sidebar, .whiteboard-floating-panel, .wb-navigator, .wb-tools-opener, .wb-status-bar, .wb-tool-hint) {
+  display: none;
 }
-.wb-board-menu.wb-menu-cols.wb-menu-one-col {
-  display: block;
-  width: 19rem;
+.wb-only-board-exit {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 20;
+  background: var(--card);
+}
+#library-view-whiteboard.wb-presenting .wb-only-board-exit {
+  display: none;
 }
 .wb-search-bar {
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
@@ -739,15 +750,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 @media (max-width: 819.98px) {
   .whiteboard-floating-panel.bottom-center {
     max-width: calc(100% - 1rem);
-  }
-  .wb-board-menu.wb-menu-cols {
-    display: block;
-    width: 19rem;
-  }
-  .wb-menu-cols > .wb-menu-col + .wb-menu-col {
-    margin-top: var(--space-2);
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--divider);
   }
 }
 .wb-context-label {
@@ -1427,4 +1429,10 @@ body.wb-canvas-open #toast-box {
   #wb-template-dialog .doc-template-preview {
     display: none;
   }
+}
+
+/* **A note or document on an ordinary board is a plain card** (the owner's list, 2026-12-22): it belongs to no
+   branch, so it has no branch bar down its edge and no branch tint round it. The kind is said by its icon. */
+.wb-map-node.wb-ref-card:not([data-shape="none"]) {
+  border: 1px solid var(--border);
 }

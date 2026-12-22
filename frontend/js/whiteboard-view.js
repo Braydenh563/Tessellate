@@ -451,7 +451,7 @@ function wbShowZoomLevel(k) {
     max: 400,
     label: "Zoom percent",
     format: (v) => `${Math.round(v)}%`,
-    presets: [25, 50, 75, 100, 150, 200, 400, { label: "Fit", run: () => wbZoomToFit() }],
+    presets: [25, 50, 75, 100, 150, 200, 400, { label: "Fit everything", title: "Ctrl+0", run: () => wbZoomToFit() }, { label: "Fit the selection", title: "Shift+2", run: () => wbRunCommand("zoom-selection") }],
     onCommit: (v) => {
       const container = wbInstances.container();
       if (container) d3.select(container).transition().duration(160).call(wbZoom.scaleTo, v / 100, wbZoomAnchor({ usePointer: false }));

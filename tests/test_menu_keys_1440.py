@@ -47,8 +47,8 @@ def test_a_flyout_row_and_a_nested_kebab_are_walked_not_opened_by_arrow_down():
 
 def test_a_column_menu_walks_every_control_it_shows():
     block = _body("function wireMenuKeyboard(menu, opener)", 1500)
-    assert re.search(r'menu\.querySelector\(":scope > \.wb-menu-col"\) \? menuRowsOf\(menu\)', block), (
-        "the board's View menu, in columns, walks its switches, selects and rows"
+    assert re.search(r'menu\.querySelector\(":scope > \[role=group\] > \.wb-menu-row"\) \? menuRowsOf\(menu\)', block), (
+        "the board's View menu walks its switches, selects and rows"
     )
 
 

@@ -66,9 +66,6 @@
     };
     const panelSwitches = [
       ["wb-panel-overview", "wb-navigator", () => wbToggleNavigator()],
-      ["wb-panel-library", "wb-sidebar-panel", () => document.getElementById("wb-add-note")?.click()],
-      //: The View menu's switch is the only control for Find now (the top bar's duplicate icon went, L265).
-      ["wb-panel-search", "wb-search-bar", () => (document.getElementById("wb-search-bar")?.classList.contains("hidden") ? wbOpenBoardSearch() : wbCloseBoardSearch())],
     ];
     function syncPanelSwitches() {
       for (const [switchId, panelId] of panelSwitches) {
@@ -76,6 +73,8 @@
         const panel = document.getElementById(panelId);
         if (sw && panel) sw.checked = !panel.classList.contains("hidden");
       }
+      const grid = document.getElementById("wb-view-grid");
+      if (grid) grid.checked = wbGridType() !== "none";
     }
     //: **A top-bar menu stays inside the window and scrolls when it is taller.**
     //:
@@ -112,7 +111,6 @@
         syncPanelSwitches();
         wbMapFoldToLevel.sync();
         wbSyncCommandRows(menu);
-        menu.classList.remove("wb-menu-one-col");
         escapeAndCapMenu(menu, toggle);
         //: **Hung from what opened it, every one of them** (INBOX 396). A
         //: top-bar menu escaped to <body> went through `placeEscapedMenu`'s
@@ -123,16 +121,8 @@
         //: context bar's menu already had the fix; the top bar's use it with
         //: their own toggle as the edge, so each opens under its button and
         //: scrolls inside the room there (`wbmenuroom.js`).
-        //: **Columns only while they fit** (the View menu, `.wb-menu-cols`): overflow
-        //: sideways is the sign; one scrolling column is the answer, placed and capped
-        //: again at its new size.
         const edge = menu.id === "wb-context-menu" ? document.getElementById("wb-context") : toggle;
         wbKeepMenuBesideBar(menu, edge);
-        if (menu.scrollWidth > menu.clientWidth + 1) {
-          menu.classList.add("wb-menu-one-col");
-          escapeAndCapMenu(menu, toggle);
-          wbKeepMenuBesideBar(menu, edge);
-        }
         if (menu.classList.contains("wb-map-strip-menu")) wbMapStripMenuOffTopic(menu, toggle);
       }
     }
@@ -203,8 +193,6 @@
       //: A row named after a command in `WB_COMMANDS` (whiteboard-commands.js).
       if (item.dataset.wbCmd) { wbRunCommand(item.dataset.wbCmd); return; }
       if (item.dataset.wbFn === "select-all") { wbSelectAllItems(); return; }
-      if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }
-      if (item.dataset.wbFn === "present-start") { wbStartPresenting({ from: "start" }); return; }
       if (item.dataset.wbClick) document.getElementById(item.dataset.wbClick)?.click();
     });
     //: **A board can change its mind.** Reported: "when I press the boards
@@ -259,12 +247,10 @@
       else document.querySelector(`#wb-tool-group [data-tool="${what}"]`)?.click();
     });
 
-    // **Panels, managed in one place.** Asked for: "there needs to be a window
-    // option to manage what windows are showing and not". Four switches in
-    // the Board menu: Context bar (a preference: off means the bar never
-    // opens, even with a selection; the class is read by CSS), and Overview,
-    // Library and Search, which are the same toggles the top bar carries,
-    // shown as on/off so their state can be read without hunting for them.
+    // **What is drawn round the canvas, on or off, in one place** (the View
+    // menu). Toolbar on the selection is a preference: off means the bar never
+    // opens, even with a selection; the class is read by CSS. The sidebar, the
+    // Format panel and Find have their own buttons, so they are not here too.
     const propsPref = document.getElementById("wb-panel-props");
     const viewHost = document.getElementById("library-view-whiteboard");
     //: The class and the switch now govern the context bar, which is what
@@ -280,6 +266,7 @@
       prefs.set("wb-panel-props", propsPref.checked ? "on" : "off");
       applyPropsPref(propsPref.checked);
     });
+    document.getElementById("wb-view-grid")?.addEventListener("change", (e) => wbFmtState.look.grid(e.target.checked));
     for (const [switchId, , toggle] of panelSwitches) {
       document.getElementById(switchId)?.addEventListener("change", () => {
         toggle();
@@ -299,15 +286,11 @@
         //: On the view too, so the board's sidebar can stand beside a side dock
         //: rather than over it (INBOX 596; 07-whiteboard-misc.css).
         viewHost?.setAttribute("data-wb-dock", dock);
-        //: A menu row, so its words are the action (INBOX 793).
-        const words = dock === "bottom" ? "Dock the tools at the side" : "Dock the tools at the bottom";
-        dockToggle.title = words;
-        dockToggle.setAttribute("aria-label", words);
-        setLabel(dockToggle, `ph:sidebar-simple ${words}`);
+        dockToggle.checked = dock === "side";
       };
       applyDock(prefs.get("wb-toolbar-dock", null) || "bottom");
-      dockToggle.addEventListener("click", () => {
-        const next = toolsPanel.dataset.dock === "bottom" ? "side" : "bottom";
+      dockToggle.addEventListener("change", () => {
+        const next = dockToggle.checked ? "side" : "bottom";
         prefs.set("wb-toolbar-dock", next);
         applyDock(next);
       });

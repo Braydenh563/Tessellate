@@ -669,14 +669,10 @@ body.scroll-top-visible #library-view-skills {
    board's ghost is not lifted either. Pointer and keyboard name the same
    marks by class, in one rule: a `:has(:focus-visible)` before a bare `rect`
    or `path` is an unkeyed rule (tests/test_has_invalidation.py). */
-.library-board-card:hover rect.board-minimap-card,
-.library-board-card:hover .board-minimap-object,
 .library-board-card:hover .board-minimap-image,
 .library-board-card:hover .board-minimap-image-mark,
 .library-board-card:hover .board-minimap-edge,
 .library-board-card:hover .board-minimap-sketch,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) rect.board-minimap-card,
-.library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-object,
 .library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image,
 .library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-image-mark,
 .library-board-card:is(:focus-visible, :has(:focus-visible)) .board-minimap-edge,
@@ -12484,6 +12480,19 @@ sheet-host.doc-history-dialog {
 .wb-ctx-menu .menu-item > kbd {
   margin-inline-start: auto;
 }
+/* A switch row's key sits before its switch, in the line the keys of the rows below stand in. */
+.wb-board-menu label.wb-menu-row:has(> kbd) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+/* No key to press on a touch screen, so a menu there is its words. */
+@media (hover: none) and (pointer: coarse) {
+  :is(.wb-board-menu, .wb-ctx-menu) kbd {
+    display: none;
+  }
+  .wb-board-menu label.wb-menu-row:has(> kbd) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
 
 .wb-board-menu .wb-menu-item.wb-menu-danger,
 .wb-board-menu .wb-menu-item.wb-menu-danger > .ph-lead {
@@ -15300,14 +15309,16 @@ input[type="color"].wb-mixed {
   position: absolute;
   right: 0.5rem;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
-  bottom: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
+  /* As tall as what it holds, down to the tools: stretched between the two, a map's few settings left 200px of
+     empty card above the grip. */
+  max-height: calc(100% - 0.5rem - var(--wb-h-topbar) - var(--space-3) - var(--wb-fmt-foot));
+  --wb-fmt-foot: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
   z-index: calc(var(--layer-raised) + 1);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   width: 18.5rem;
   max-width: calc(100% - 1rem);
-  max-height: none;
   margin: 0;
   padding: var(--space-2);
 }
@@ -15330,15 +15341,26 @@ input[type="color"].wb-mixed {
 @media (min-width: 600px) and (max-width: 819.98px) {
   .wb-format {
     /* The cluster's height is one target, its padding and its border. */
-    bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-3) + var(--target-min) + 2 * var(--space-1) + 2px + var(--space-3));
+    --wb-fmt-foot: calc(0.5rem + var(--wb-h-tools) + var(--space-3) + var(--target-min) + 2 * var(--space-1) + 2px + var(--space-3));
   }
 }
 /* A window as short as 200% zoom makes one (720x450): kept clear of the tools the panel's body was 0px tall, so
    it goes over them to the board's foot, as the sidebar does (07-whiteboard-misc.css). */
 @media (min-width: 600px) and (max-height: 520px) {
   .wb-format {
-    bottom: var(--space-2);
+    --wb-fmt-foot: var(--space-2);
   }
+}
+/* A size of its own (the grip, a dock) is that size. */
+.wb-format.panel-sized-h {
+  max-height: none;
+}
+/* The grip lies over the body's foot, so no empty strip stands between the settings and the card's edge. */
+#wb-format > button.panel-grip {
+  margin-top: calc(-1 * (var(--target-min) + var(--space-2)));
+}
+.wb-format:has(> .panel-grip) > .wb-format-body {
+  padding-bottom: var(--space-3);
 }
 .wb-format-body {
   flex: 1 1 auto;
@@ -15369,7 +15391,7 @@ input[type="color"].wb-mixed {
 }
 /* A rule between groups, not above the first one shown. */
 .wb-fmt-group:not([hidden]) ~ .wb-fmt-group:not([hidden]),
-#wb-board-options > .wb-fmt-group:first-child {
+#wb-board-style:not([hidden]) + #wb-board-options > .wb-fmt-group:first-child {
   padding-top: var(--space-2);
   border-top: 1px solid var(--divider);
 }
@@ -15646,6 +15668,7 @@ input[type="color"].wb-mixed {
     left: var(--space-2);
     right: var(--space-2);
     top: 50%;
+    max-height: calc(50% - var(--wb-fmt-foot));
     width: auto;
   }
   .wb-fmt-buttons:not(:has(> .select-shell)) {
@@ -15846,7 +15869,7 @@ input[type="color"].wb-mixed {
    120px in 341); More carries "Present frames" and "Present branches". */
 @media (max-width: 599.98px) {
   .wb-topbar #wb-format-btn,
-  .wb-topbar #wb-present-btn,
+  .wb-topbar .wb-present-split,
   .wb-topbar .wb-menu-toggle .wb-menu-caret {
     display: none;
   }
@@ -16841,11 +16864,6 @@ input[type="color"].wb-mixed {
   }
 }
 
-/* Rows are 36px with their own inset, so the 4px between them was 40px a row:
-   eleven rows came to 452px, two over the 450px ceiling. */
-.wb-menu-cols .wb-menu-section {
-  gap: 0;
-}
 
 /* A synced block reads as a copy: the text is the way in (documents-embeds.js), and the marker in the block's own document (documents-cm.js). */
 .doc-embed-synced .doc-embed-block-body {

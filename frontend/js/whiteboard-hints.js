@@ -1,5 +1,5 @@
 (() => {
-  // whiteboard-hints.js: View, Connection arrows and Connection points (WHITEBOARD_PLAN, draw.io
+  // whiteboard-hints.js: View, Copy arrows and Joining dots (once Connection arrows and points; WHITEBOARD_PLAN, draw.io
   // section 10, "Connection arrows and points as View toggles"). Each is a switch kept on this
   // device; off hides the four arrow grips round a selected shape, or the dots that show where a
   // line can join, for a board you are only reading or presenting. Joining by dragging a line onto
@@ -26,6 +26,46 @@
     }
   }
   onSurface("board", wire);
+
+  // **The board's look from anywhere** (WHITEBOARD_PLAN, "One place for each board control"): the grid on or off
+  // with its last pattern, every bar and panel away and back, the board's settings, and a copy of the open board.
+  // The View menu, the canvas's right-click menu, the keys and Find anything all call these.
+  function look() {
+    const host = () => document.getElementById("library-view-whiteboard");
+    const bare = () => Boolean(host()?.classList.contains("wb-only-board"));
+    function grid(on = wbGridType() === "none") {
+      wbSetSelectValue("wb-grid-select", on ? prefs.get("wb-grid-last", null) || "dots" : "none");
+      wbAnnounce(on ? "Grid shown." : "Grid hidden.");
+    }
+    //: Not kept between visits: a board that opened with no controls on it would read as broken.
+    function only(on = !bare()) {
+      if (on) wbFormatClose({ restoreFocus: false });
+      host()?.classList.toggle("wb-only-board", on);
+      document.getElementById("wb-only-board-exit")?.classList.toggle("hidden", !on);
+      wbInstances.container()?.focus({ preventScroll: true });
+      wbAnnounce(on ? "Only the board is shown." : "Bars and panels are back.");
+    }
+    function settings() {
+      clearWbSelection();
+      wbFormatOpen();
+    }
+    async function duplicate() {
+      const id = window.currentBoardId ?? null;
+      if (id === null) return toast("The default board cannot be copied. Make a board first.", "info");
+      try {
+        const copy = await apiJson(`/whiteboard/boards/${id}/duplicate`, { method: "POST" });
+        await refreshBoardList();
+        await openWhiteboardBoard(copy.id);
+        pushUndo(`Copied to "${copy.title}"`, () => wbBinBoard(copy.id, true), () => wbBinBoard(copy.id, false));
+        toast(`Copied. You are now on “${copy.title}”.`);
+      } catch (error) {
+        toast(error.message || "That board could not be copied.", true);
+      }
+    }
+    return { grid, only, settings, duplicate };
+  }
+  wbFmtState.look = look();
+  onSurface("board", () => document.getElementById("wb-only-board-exit")?.addEventListener("click", () => wbFmtState.look.only(false)));
 
   // L-whiteboard-10: the first time a tool is held on this device, one line says what it does that its button
   // does not. Then remembered per tool (`wb-tool-hint-<tool>`), so it never repeats. Shape variants share one line.

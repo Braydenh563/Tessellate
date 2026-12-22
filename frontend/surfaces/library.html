@@ -709,34 +709,33 @@
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="Add something to the board" aria-haspopup="true" aria-expanded="false" aria-controls="wb-insert-menu"><i class="ph ph-plus-square wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">Insert</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
           <div id="wb-insert-menu" class="wb-board-menu hidden" role="menu" aria-label="Insert">
-            <div class="wb-menu-section">
-              <span class="wb-panel-group-label">Add</span>
+            <!-- What is added, in the order it is reached for, parted by hairlines and with no headings: the rows name themselves. -->
+            <div class="wb-menu-section" role="group" aria-label="Notes and layout">
               <button type="button" class="wb-menu-item" data-wb-insert="sticky"><i class="ph ph-note ph-lead" aria-hidden="true"></i><span>Sticky note</span><kbd>N</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-insert="text"><i class="ph ph-text-t ph-lead" aria-hidden="true"></i><span>Text box</span><kbd>T</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="frame" data-wb-surface="board"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Frame</span><kbd>F</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="insert-table" data-wb-surface="board"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span>Table</span></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="frame" data-wb-surface="board"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Frame</span><kbd>F</kbd></button>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Shapes and lines">
+              <button type="button" class="wb-menu-item" data-wb-insert="rect"><i class="ph ph-square ph-lead" aria-hidden="true"></i><span>Rectangle</span><kbd>R</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="circle"><i class="ph ph-circle ph-lead" aria-hidden="true"></i><span>Circle</span><kbd>O</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="insert-polygon" data-wb-surface="board"><i class="ph ph-polygon ph-lead" aria-hidden="true"></i><span>Polygon</span></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="arrow"><i class="ph ph-arrow-up-right ph-lead" aria-hidden="true"></i><span>Arrow</span><kbd>A</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="link-curved"><i class="ph ph-flow-arrow ph-lead" aria-hidden="true"></i><span>Connector</span><kbd>Shift+C</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="open-library"><i class="ph ph-shapes ph-lead" aria-hidden="true"></i><span>Shapes, icons and frames…</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="shape-picker" data-wb-surface="board"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Shape picker…</span></button>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Pictures, notes and files">
+              <button type="button" class="wb-menu-item" data-wb-insert="image"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Image from a file…</span><kbd>I</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="insert-sticker"><i class="ph ph-smiley-sticker ph-lead" aria-hidden="true"></i><span>Emoji and icons…</span></button>
+              <button type="button" class="wb-menu-item" data-wb-insert="note"><i class="ph ph-note-pencil ph-lead" aria-hidden="true"></i><span>A note from the library</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="insert-file" data-wb-surface="board"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>A document or file…</span></button>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Diagrams">
               <div class="wb-menu-section" data-wb-submenu="ph:flow-arrow Diagram" data-wb-submenu-title="Diagrams" aria-description="Build one, or bring in Mermaid, draw.io or a board SVG">
                 <button type="button" class="wb-menu-item" data-wb-cmd="insert-diagram"><i class="ph ph-flow-arrow ph-lead" aria-hidden="true"></i><span>Diagram builder…</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="import-diagram" data-wb-surface="board"><i class="ph ph-flow-arrow ph-lead" aria-hidden="true"></i><span>Mermaid, draw.io or board SVG…</span></button>
               </div>
-              <div class="wb-menu-section" data-wb-submenu="ph:shapes Shapes and icons" data-wb-submenu-title="The shape library, emoji and icons">
-                <button type="button" class="wb-menu-item" data-wb-cmd="open-library"><i class="ph ph-shapes ph-lead" aria-hidden="true"></i><span>Shapes, icons and frames…</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="shape-picker" data-wb-surface="board"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Shape picker…</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="insert-sticker"><i class="ph ph-smiley-sticker ph-lead" aria-hidden="true"></i><span>Emoji and icons…</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="sticker-match" data-wb-surface="board"><i class="ph ph-copy-simple ph-lead" aria-hidden="true"></i><span>Match all copies</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="sticker-swap" data-wb-surface="board"><i class="ph ph-swap ph-lead" aria-hidden="true"></i><span>Swap everywhere</span></button>
-              </div>
-              <button type="button" class="wb-menu-item" data-wb-insert="image"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Image from a file…</span><kbd>I</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="note"><i class="ph ph-note-pencil ph-lead" aria-hidden="true"></i><span>A note from the library</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="insert-file" data-wb-surface="board"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>A document or file…</span></button>
-            </div>
-            <div class="wb-menu-section">
-              <span class="wb-panel-group-label">Draw</span>
-              <button type="button" class="wb-menu-item" data-wb-insert="rect"><i class="ph ph-square ph-lead" aria-hidden="true"></i><span>Rectangle</span><kbd>R</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="circle"><i class="ph ph-circle ph-lead" aria-hidden="true"></i><span>Circle</span><kbd>O</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="arrow"><i class="ph ph-arrow-up-right ph-lead" aria-hidden="true"></i><span>Arrow</span><kbd>A</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-insert="link-curved"><i class="ph ph-flow-arrow ph-lead" aria-hidden="true"></i><span>Connector</span><kbd>Shift+C</kbd></button>
             </div>
           </div>
         </div>
@@ -754,7 +753,8 @@
               <button type="button" class="wb-menu-item" data-wb-cmd="cut"><i class="ph ph-scissors ph-lead" aria-hidden="true"></i><span>Cut</span><kbd>Ctrl+X</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="copy"><i class="ph ph-copy-simple ph-lead" aria-hidden="true"></i><span>Copy</span><kbd>Ctrl+C</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="paste"><i class="ph ph-clipboard ph-lead" aria-hidden="true"></i><span>Paste</span><kbd>Ctrl+V</kbd></button>
-              <div class="wb-menu-section" data-wb-submenu="ph:clipboard-text Paste in other ways" data-wb-submenu-title="Paste options" aria-description="Paste special, into the shape's text, or without comments">
+              <div class="wb-menu-section" data-wb-submenu="ph:clipboard-text Paste in other ways" data-wb-submenu-title="Paste options" aria-description="In place, special, into the shape's text, or without comments">
+                <button type="button" class="wb-menu-item" data-wb-cmd="paste-in-place" data-wb-surface="board"><i class="ph ph-clipboard ph-lead" aria-hidden="true"></i><span>Paste in place</span><kbd>Ctrl+Shift+V</kbd></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="paste-special"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i><span>Paste special</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="paste-into-shape" data-wb-surface="board"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i><span>Paste into the shape's text</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="paste-no-comments" data-wb-surface="board"><i class="ph ph-clipboard ph-lead" aria-hidden="true"></i><span>Paste without comments</span><kbd>Ctrl+Alt+Shift+V</kbd></button>
@@ -762,147 +762,109 @@
               <button type="button" class="wb-menu-item" data-wb-cmd="duplicate"><i class="ph ph-copy ph-lead" aria-hidden="true"></i><span>Duplicate</span><kbd>Ctrl+D</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="delete"><i class="ph ph-trash ph-lead" aria-hidden="true"></i><span>Delete</span><kbd>Del</kbd></button>
             </div>
-            <div class="wb-menu-section" role="group" aria-label="Select">
+            <div class="wb-menu-section" role="group" aria-label="Select and find">
               <button type="button" class="wb-menu-item" data-wb-cmd="select-all"><i class="ph ph-selection-all ph-lead" aria-hidden="true"></i><span>Select all</span><kbd>Ctrl+A</kbd></button>
+              <div class="wb-menu-section" data-wb-submenu="ph:selection-plus Select by kind" data-wb-submenu-title="Choose what is picked" data-wb-surface="board" aria-description="Everything like this one, every shape, every connector, or nothing">
+                <button type="button" class="wb-menu-item" data-wb-cmd="select-similar"><i class="ph ph-selection-plus ph-lead" aria-hidden="true"></i><span>Select similar</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="select-shapes"><i class="ph ph-selection-all ph-lead" aria-hidden="true"></i><span>Select all shapes</span><kbd>Ctrl+Shift+I</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="select-connectors"><i class="ph ph-selection-all ph-lead" aria-hidden="true"></i><span>Select all connectors</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="select-none"><i class="ph ph-selection-slash ph-lead" aria-hidden="true"></i><span>Select none</span></button>
+              </div>
               <button type="button" class="wb-menu-item" data-wb-cmd="find"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Find on this board</span><kbd>Ctrl+F</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="replace" data-wb-surface="board"><i class="ph ph-swap ph-lead" aria-hidden="true"></i><span>Find and replace</span><kbd>Ctrl+H</kbd></button>
             </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:paint-bucket Label, comment and style" data-wb-submenu-title="Label, comment or restyle it" data-wb-surface="board">
+            <div class="wb-menu-section" role="group" aria-label="The item" data-wb-surface="board">
               <button type="button" class="wb-menu-item" data-wb-cmd="text"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i><span>Label the shape or connector</span><kbd>Enter</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="comment"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i><span>Comment on the item</span><kbd>Alt+Shift+N</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="copy-style"><i class="ph ph-eyedropper ph-lead" aria-hidden="true"></i><span>Copy style</span><kbd>Ctrl+Alt+C</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="paste-style"><i class="ph ph-paint-bucket ph-lead" aria-hidden="true"></i><span>Paste style</span><kbd>Ctrl+Alt+V</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="reset-style"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Reset style</span></button>
+              <div class="wb-menu-section" data-wb-submenu="ph:paint-bucket Style" data-wb-submenu-title="Copy a look from one item to another">
+                <button type="button" class="wb-menu-item" data-wb-cmd="copy-style"><i class="ph ph-eyedropper ph-lead" aria-hidden="true"></i><span>Copy style</span><kbd>Ctrl+Alt+C</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="paste-style"><i class="ph ph-paint-bucket ph-lead" aria-hidden="true"></i><span>Paste style</span><kbd>Ctrl+Alt+V</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="reset-style"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i><span>Reset style</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="sticker-match" data-wb-surface="board"><i class="ph ph-copy-simple ph-lead" aria-hidden="true"></i><span>Match every copy of this icon</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="sticker-swap" data-wb-surface="board"><i class="ph ph-swap ph-lead" aria-hidden="true"></i><span>Swap this icon everywhere</span></button>
+              </div>
             </div>
           </div>
         </div>
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="Align, distribute, order" aria-haspopup="true" aria-expanded="false" aria-controls="wb-arrange-menu"><i class="ph ph-stack wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">Arrange</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
           <div id="wb-arrange-menu" class="wb-board-menu hidden" role="menu" aria-label="Arrange">
-            <!-- Built against `WB_COMMANDS` like the Edit menu. Group, the
-  same sizes and Lock live here too (FEAT-19: they were only
-  on the context bar, a chord or the right-click menu). -->
-            <div class="wb-menu-section" data-wb-submenu="ph:stack Order" data-wb-submenu-title="Bring forward or send back">
-              <button type="button" class="wb-menu-item" data-wb-cmd="order-forward"><i class="ph ph-arrow-up ph-lead" aria-hidden="true"></i><span>Bring forward</span><kbd>]</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="order-backward"><i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i><span>Send backward</span><kbd>[</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="order-front"><i class="ph ph-arrow-line-up ph-lead" aria-hidden="true"></i><span>Bring to front</span><kbd>Ctrl+]</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="order-back"><i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i><span>Send to back</span><kbd>Ctrl+[</kbd></button>
-            </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:align-left Align" data-wb-submenu-title="Needs two or more selected">
-              <button type="button" class="wb-menu-item" data-wb-cmd="align-left"><i class="ph ph-align-left ph-lead" aria-hidden="true"></i><span>Left edges</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="align-hcenter"><i class="ph ph-align-center-horizontal ph-lead" aria-hidden="true"></i><span>Centres, horizontally</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="align-right"><i class="ph ph-align-right ph-lead" aria-hidden="true"></i><span>Right edges</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="align-top"><i class="ph ph-align-top ph-lead" aria-hidden="true"></i><span>Top edges</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="align-vcenter"><i class="ph ph-align-center-vertical ph-lead" aria-hidden="true"></i><span>Centres, vertically</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="align-bottom"><i class="ph ph-align-bottom ph-lead" aria-hidden="true"></i><span>Bottom edges</span></button>
-            </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:columns Distribute, size and flip" data-wb-submenu-title="Spread, match sizes or mirror">
-              <button type="button" class="wb-menu-item" data-wb-cmd="distribute-h"><i class="ph ph-columns ph-lead" aria-hidden="true"></i><span>Evenly, left to right</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="distribute-v"><i class="ph ph-rows ph-lead" aria-hidden="true"></i><span>Evenly, top to bottom</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="same-width"><i class="ph ph-arrows-out-line-horizontal ph-lead" aria-hidden="true"></i><span>Same width</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="same-height"><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i><span>Same height</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="flip-h"><i class="ph ph-flip-horizontal ph-lead" aria-hidden="true"></i><span>Flip left to right</span><kbd>Shift+H</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="flip-v"><i class="ph ph-flip-vertical ph-lead" aria-hidden="true"></i><span>Flip top to bottom</span><kbd>Shift+V</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="flip-layout-h"><i class="ph ph-arrows-left-right ph-lead" aria-hidden="true"></i><span>Layout, left to right</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="flip-layout-v"><i class="ph ph-arrows-down-up ph-lead" aria-hidden="true"></i><span>Layout, top to bottom</span></button>
-            </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:graph Layout" data-wb-submenu-title="Auto-layout" aria-description="Lay the connected shapes out; with nothing selected, the whole board">
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-flow-h"><i class="ph ph-arrow-right ph-lead" aria-hidden="true"></i><span>Flow, left to right</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-flow-v"><i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i><span>Flow, top to bottom</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-radial"><i class="ph ph-target ph-lead" aria-hidden="true"></i><span>Radial tree</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-org"><i class="ph ph-users-three ph-lead" aria-hidden="true"></i><span>Org chart</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-organic"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i><span>Organic</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-circle"><i class="ph ph-circle-dashed ph-lead" aria-hidden="true"></i><span>Circle</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="layout-rack"><i class="ph ph-rows ph-lead" aria-hidden="true"></i><span>Rack</span></button>
-            </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:tree-structure Tidy and connect" data-wb-submenu-title="Arrange and measure" aria-description="Lay shapes out as a tree, join them or measure">
-              <button type="button" class="wb-menu-item" data-wb-cmd="tidy-down"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Top to bottom</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="tidy-right"><i class="ph ph-tree-view ph-lead" aria-hidden="true"></i><span>Left to right</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="join-chain"><i class="ph ph-arrow-elbow-down-right ph-lead" aria-hidden="true"></i><span>In a line</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="join-fan"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i><span>All to the first picked</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="measure"><i class="ph ph-ruler ph-lead" aria-hidden="true"></i><span>Measure with a dimension line</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="parallel-edges"><i class="ph ph-equals ph-lead" aria-hidden="true"></i><span>Space parallel connectors</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="loop"><i class="ph ph-arrow-u-up-left ph-lead" aria-hidden="true"></i><span>Loop on the shape</span></button>
-            </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:link Group and lock" data-wb-submenu-title="Group, ungroup and lock">
+            <!-- Built against `WB_COMMANDS` like the Edit menu. What is pressed most (Group, Lock) stands in the menu
+  itself; the rest is six submenus, each one kind of thing (WHITEBOARD_PLAN, "One place for each board control"). -->
+            <div class="wb-menu-section" role="group" aria-label="Group and lock">
               <button type="button" class="wb-menu-item" data-wb-cmd="group" data-wb-either><i class="ph ph-link ph-lead" aria-hidden="true"></i><span>Group</span><kbd>Ctrl+G</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="ungroup" data-wb-either><i class="ph ph-link-break ph-lead" aria-hidden="true"></i><span>Ungroup</span><kbd>Ctrl+Shift+G</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="lock"><i class="ph ph-lock-simple ph-lead" aria-hidden="true"></i><span>Lock</span><kbd>Ctrl+Shift+L</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="unlock-all"><i class="ph ph-lock-simple-open ph-lead" aria-hidden="true"></i><span>Unlock all</span></button>
             </div>
+            <div class="wb-menu-section" role="group" aria-label="Place and shape">
+              <div class="wb-menu-section" data-wb-submenu="ph:stack Order" data-wb-submenu-title="Bring forward or send back">
+                <button type="button" class="wb-menu-item" data-wb-cmd="order-forward"><i class="ph ph-arrow-up ph-lead" aria-hidden="true"></i><span>Bring forward</span><kbd>]</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="order-backward"><i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i><span>Send backward</span><kbd>[</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="order-front"><i class="ph ph-arrow-line-up ph-lead" aria-hidden="true"></i><span>Bring to front</span><kbd>Ctrl+]</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="order-back"><i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i><span>Send to back</span><kbd>Ctrl+[</kbd></button>
+              </div>
+              <div class="wb-menu-section" data-wb-submenu="ph:align-left Align" data-wb-submenu-title="Needs two or more selected">
+                <button type="button" class="wb-menu-item" data-wb-cmd="align-left"><i class="ph ph-align-left ph-lead" aria-hidden="true"></i><span>Left edges</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="align-hcenter"><i class="ph ph-align-center-horizontal ph-lead" aria-hidden="true"></i><span>Centres, horizontally</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="align-right"><i class="ph ph-align-right ph-lead" aria-hidden="true"></i><span>Right edges</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="align-top"><i class="ph ph-align-top ph-lead" aria-hidden="true"></i><span>Top edges</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="align-vcenter"><i class="ph ph-align-center-vertical ph-lead" aria-hidden="true"></i><span>Centres, vertically</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="align-bottom"><i class="ph ph-align-bottom ph-lead" aria-hidden="true"></i><span>Bottom edges</span></button>
+              </div>
+              <div class="wb-menu-section" data-wb-submenu="ph:columns Space and match size" data-wb-submenu-title="Spread evenly or make one size">
+                <button type="button" class="wb-menu-item" data-wb-cmd="distribute-h"><i class="ph ph-columns ph-lead" aria-hidden="true"></i><span>Evenly, left to right</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="distribute-v"><i class="ph ph-rows ph-lead" aria-hidden="true"></i><span>Evenly, top to bottom</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="same-width"><i class="ph ph-arrows-out-line-horizontal ph-lead" aria-hidden="true"></i><span>Same width</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="same-height"><i class="ph ph-arrows-out-line-vertical ph-lead" aria-hidden="true"></i><span>Same height</span></button>
+              </div>
+              <div class="wb-menu-section" data-wb-submenu="ph:flip-horizontal Turn and flip" data-wb-submenu-title="Turn or mirror">
+                <button type="button" class="wb-menu-item" data-wb-cmd="turn-90"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i><span>Turn 90 degrees</span><kbd>Ctrl+R</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="flip-h"><i class="ph ph-flip-horizontal ph-lead" aria-hidden="true"></i><span>Flip left to right</span><kbd>Shift+H</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="flip-v"><i class="ph ph-flip-vertical ph-lead" aria-hidden="true"></i><span>Flip top to bottom</span><kbd>Shift+V</kbd></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="flip-layout-h"><i class="ph ph-arrows-left-right ph-lead" aria-hidden="true"></i><span>Flip the layout, left to right</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="flip-layout-v"><i class="ph ph-arrows-down-up ph-lead" aria-hidden="true"></i><span>Flip the layout, top to bottom</span></button>
+              </div>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Lay out and connect">
+              <div class="wb-menu-section" data-wb-submenu="ph:graph Lay out" data-wb-submenu-title="Auto-layout" aria-description="Lay the connected shapes out; with nothing selected, the whole board">
+                <button type="button" class="wb-menu-item" data-wb-cmd="tidy-down"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Tidy tree, top to bottom</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="tidy-right"><i class="ph ph-tree-view ph-lead" aria-hidden="true"></i><span>Tidy tree, left to right</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-flow-h"><i class="ph ph-arrow-right ph-lead" aria-hidden="true"></i><span>Flow, left to right</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-flow-v"><i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i><span>Flow, top to bottom</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-radial"><i class="ph ph-target ph-lead" aria-hidden="true"></i><span>Radial tree</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-org"><i class="ph ph-users-three ph-lead" aria-hidden="true"></i><span>Org chart</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-organic"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i><span>Organic</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-circle"><i class="ph ph-circle-dashed ph-lead" aria-hidden="true"></i><span>Circle</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="layout-rack"><i class="ph ph-rows ph-lead" aria-hidden="true"></i><span>Rack</span></button>
+              </div>
+              <div class="wb-menu-section" data-wb-submenu="ph:share-network Connect and measure" data-wb-submenu-title="Join what is selected">
+                <button type="button" class="wb-menu-item" data-wb-cmd="join-chain"><i class="ph ph-arrow-elbow-down-right ph-lead" aria-hidden="true"></i><span>Join in a line</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="join-fan"><i class="ph ph-share-network ph-lead" aria-hidden="true"></i><span>Join all to the first picked</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="loop"><i class="ph ph-arrow-u-up-left ph-lead" aria-hidden="true"></i><span>Loop on the shape</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="parallel-edges"><i class="ph ph-equals ph-lead" aria-hidden="true"></i><span>Space parallel connectors</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="measure"><i class="ph ph-ruler ph-lead" aria-hidden="true"></i><span>Measure with a dimension line</span></button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="View options" aria-description="How the board looks and which panels are open" aria-haspopup="true" aria-expanded="false" aria-controls="wb-view-menu"><i class="ph ph-eye wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">View</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
-          <div id="wb-view-menu" class="wb-board-menu wb-menu-cols hidden" role="menu" aria-label="View">
-            <!-- **Three columns, a named group at the head of each** (design pass 2026-12-22): the two columns were dissolved into a grid, so Zoom hung 10px
-  below its neighbours, the groups had no names, and Canvas and Map changed places between a board and a map. Now what is open, the canvas and its zoom, and
-  last what only this kind of board has (its shapes and presenting; a map's branches), each column as tall as the next. One column below 820. -->
-            <div class="wb-menu-col">
-            <div class="wb-menu-section" role="group" aria-label="Panels">
-              <span class="wb-panel-group-label">Panels</span>
-              <button type="button" class="wb-menu-item" data-wb-cmd="format-panel" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Format panel</span><kbd>Ctrl+Shift+P</kbd></button>
-              <label class="wb-menu-row wb-snap-label" title="Sidebar" aria-description="The sidebar: the library, notes and layers"><span><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i>Sidebar</span><input type="checkbox" id="wb-panel-library"></label>
-              <label class="wb-menu-row wb-snap-label" data-wb-surface="map" hidden title="The map as an indented list you can edit"><span><i class="ph ph-list-dashes ph-lead" aria-hidden="true"></i>Outline</span><input type="checkbox" id="wb-panel-outline"></label>
-              <label class="wb-menu-row wb-snap-label" title="Find on this board (Ctrl+F)"><span><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i>Search</span><input type="checkbox" id="wb-panel-search"></label>
-              <label class="wb-menu-row wb-snap-label" title="The board overview (Shift+N)"><span><i class="ph ph-map-trifold ph-lead" aria-hidden="true"></i>Overview</span><input type="checkbox" id="wb-panel-overview"></label>
-              <label class="wb-menu-row wb-snap-label" title="Context bar" aria-description="Show the context bar above the selection, and above the rail while a drawing tool is held"><span><i class="ph ph-selection-plus ph-lead" aria-hidden="true"></i>Context bar</span><input type="checkbox" id="wb-panel-props" checked></label>
-              <button id="wb-dock-toggle" class="wb-menu-item" type="button" title="Dock the tools as a sidebar" aria-label="Dock the tools at the side as a sidebar"><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i><span>Dock the tools at the side</span></button>
-              <div class="wb-menu-row" id="wb-workspaces" title="Workspaces" aria-description="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Workspaces</span></div>
+          <div id="wb-view-menu" class="wb-board-menu hidden" role="menu" aria-label="View">
+            <!-- **What is drawn round the canvas and on it, one column of switches** (WHITEBOARD_PLAN, "One place for each
+  board control"). The board's own settings (background, grid, style, page) are the Format panel with nothing selected,
+  the zooms are the zoom strip's, and presenting is the Present button's: this menu no longer holds a second copy. -->
+            <div class="wb-menu-section" role="group" aria-label="Show">
+              <label class="wb-menu-row wb-snap-label" title="Show the grid (Ctrl+')" aria-description="The last pattern you chose; the pattern, size and colour are in the board's settings"><span><i class="ph ph-grid-four ph-lead" aria-hidden="true"></i>Grid</span><kbd>Ctrl+'</kbd><input type="checkbox" id="wb-view-grid"></label>
+              <label class="wb-menu-row wb-snap-label" title="Show rulers" aria-description="Show a ruler along the top and down the left, in this board's unit"><span><i class="ph ph-ruler ph-lead" aria-hidden="true"></i>Rulers</span><input type="checkbox" id="wb-view-rulers"></label>
+              <label class="wb-menu-row wb-snap-label" title="The board overview (Shift+N)"><span><i class="ph ph-map-trifold ph-lead" aria-hidden="true"></i>Overview</span><kbd>Shift+N</kbd><input type="checkbox" id="wb-panel-overview"></label>
+              <label class="wb-menu-row wb-snap-label" title="Show the status line" aria-description="Show a small line with the zoom, the tool in hand and how much is selected"><span><i class="ph ph-info ph-lead" aria-hidden="true"></i>Status line</span><input type="checkbox" id="wb-view-status"></label>
+              <label class="wb-menu-row wb-snap-label" title="Show the toolbar by the selection" aria-description="Show the bar above what is selected, and above the tools while a drawing tool is held"><span><i class="ph ph-selection-plus ph-lead" aria-hidden="true"></i>Toolbar on the selection</span><input type="checkbox" id="wb-panel-props" checked></label>
+              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show copy arrows" aria-description="Show the four arrows round a selected shape that copy it and join the copy"><span><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i>Copy arrows</span><kbd>Alt+Shift+A</kbd><input type="checkbox" id="wb-view-grips" checked></label>
+              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show connection dots" aria-description="Show the dots where a line can join a shape while you draw one; joining still snaps to them when hidden"><span><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i>Joining dots</span><kbd>Alt+Shift+O</kbd><input type="checkbox" id="wb-view-ports" checked></label>
             </div>
-            </div>
-            <div class="wb-menu-col">
-            <div class="wb-menu-section" role="group" aria-label="Canvas">
-              <span class="wb-panel-group-label">Canvas</span>
-              <div class="wb-menu-row">
-                <span><i class="ph ph-palette ph-lead" aria-hidden="true"></i>Background</span>
-                <span class="wb-menu-controls">
-                  <input type="color" id="wb-bg-color-picker" aria-label="Canvas background colour" title="Canvas background colour" aria-description="This board's background colour, kept with the board on every device; PNG and SVG exports keep it too" value="#1b1f2c" class="wb-color-picker">
-                  <button id="wb-bg-color-reset" class="ghost small icon-button" type="button" title="Reset the background colour" aria-label="Reset the background colour to the theme default"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
-                  <button id="wb-bg-image" class="ghost small icon-button" type="button" title="Set a background image" aria-label="Set a background image"><i class="ph ph-image" aria-hidden="true"></i></button>
-                </span>
-              </div>
-              <div class="wb-menu-row">
-                <span><i class="ph ph-grid-four ph-lead" aria-hidden="true"></i>Grid</span>
-                <select id="wb-grid-select" aria-label="Grid style" title="Grid style" class="ghost small">
-                  <option value="none">None</option>
-                  <option value="lines">Lines</option>
-                  <option value="dots">Dots</option>
-                  <option value="iso">Isometric</option>
-                </select>
-              </div>
-              <label class="wb-menu-row wb-snap-label" title="Snap items to the grid while dragging"><span><i class="ph ph-magnet ph-lead" aria-hidden="true"></i>Snap to grid</span><input type="checkbox" id="wb-snap-toggle"></label>
-              <label class="wb-menu-row wb-snap-label" title="Show rulers" aria-description="Show a ruler along the top and down the left, in this board's unit (Format, Board)"><span><i class="ph ph-ruler ph-lead" aria-hidden="true"></i>Rulers</span><input type="checkbox" id="wb-view-rulers"></label>
-              <label class="wb-menu-row wb-snap-label" title="Show the status bar" aria-description="Show a small bar with the zoom, the tool in hand and how much is selected"><span><i class="ph ph-info ph-lead" aria-hidden="true"></i>Status bar</span><input type="checkbox" id="wb-view-status"></label>
-            </div>
-            <!-- Zoom in and Zoom out are the zoom bar's own two buttons, so they are not here a second time. -->
-            <div class="wb-menu-section" role="group" aria-label="Zoom">
-              <span class="wb-panel-group-label">Zoom</span>
-              <button type="button" class="wb-menu-item" data-wb-click="wb-zoom-fit"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Fit everything</span><kbd>Ctrl+0</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="zoom-selection"><i class="ph ph-selection ph-lead" aria-hidden="true"></i><span>Zoom to the selection</span><kbd>Shift+2</kbd></button>
-              <button type="button" class="wb-menu-item" id="wb-zoom-actual"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Zoom to 100%</span><kbd>Ctrl+1</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-click="wb-fullscreen"><i class="ph ph-arrows-out ph-lead" aria-hidden="true"></i><span>Full screen</span><kbd>Esc leaves</kbd></button>
-            </div>
-            </div>
-            <div class="wb-menu-col">
-            <div class="wb-menu-section" role="group" aria-label="Shapes" data-wb-surface="board">
-              <span class="wb-panel-group-label">Shapes</span>
-              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show copy arrows" aria-description="Show the four arrows round a selected shape that copy it and join the copy"><span><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i>Connection arrows</span><input type="checkbox" id="wb-view-grips" checked></label>
-              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Show connection dots" aria-description="Show the dots where a line can join a shape while you draw one; joining still snaps to them when hidden"><span><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i>Connection points</span><input type="checkbox" id="wb-view-ports" checked></label>
-              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Fold sticky corners" aria-description="Draw the bottom corner of this board's sticky notes folded over; a note's Format panel can differ"><span><i class="ph ph-note ph-lead" aria-hidden="true"></i>Folded sticky corners</span><input type="checkbox" id="wb-sticky-fold" checked></label>
-              <label class="wb-menu-row wb-snap-label" data-wb-surface="board" title="Sketchy style" aria-description="Draw this board's shapes and lines rough, as by hand; a shape's Format panel can differ"><span><i class="ph ph-scribble-loop ph-lead" aria-hidden="true"></i>Hand-drawn look</span><input type="checkbox" id="wb-rough-toggle"></label>
-            </div>
-            <div class="wb-menu-section" role="group" aria-label="Present" data-wb-surface="board">
-              <span class="wb-panel-group-label">Present</span>
-              <button type="button" class="wb-menu-item" data-wb-fn="present" data-wb-surface="board" title="Present frames" aria-description="Frames one at a time, from the selected one"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present frames</span><kbd>arrows · Esc</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-fn="present-start" data-wb-surface="board" title="Start at the first frame"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present from the start</span></button>
-            </div>
-            <!-- Map views (MINDMAP_PLAN.md §5 items 19 and 20). Both rows
-  are hidden on an ordinary whiteboard by `wbSyncMapChrome`,
-  the same rule the top bar's map controls follow: a control
-  that can never apply here is not one worth reading past. -->
+            <!-- A map's own rows (MINDMAP_PLAN.md 5 items 19 and 20, 13e and decision 17), hidden on a board by `wbSyncMapChrome`. -->
             <div class="wb-menu-section" id="wb-view-map-section" role="group" aria-label="Map" hidden>
-              <span class="wb-panel-group-label">Map</span>
               <div class="wb-menu-row" hidden>
                 <span><i class="ph ph-swatches ph-lead" aria-hidden="true"></i>Colour by</span>
                 <select id="wb-map-perspective" class="ghost small" aria-label="What a node's colour means" title="What a node's colour means">
@@ -912,18 +874,7 @@
                   <option value="notes">Behind a note</option>
                 </select>
               </div>
-              <!-- The map's own look (MINDMAP_PLAN.md §13e). One row in a
-  menu that already exists, because §13's decision 5 says
-  nothing is added to the canvas and §13b has just taken the
-  topic strip from fourteen controls to five: a theme that
-  arrived as a sixth control on the canvas would undo the
-  half of this section that was already built. -->
-              <!-- Numbered branches (MINDMAP_PLAN.md decision 17): a map-wide
-  on/off, the menu's own switch row, like the Panels group. -->
-              <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks</span></button>
-              <button type="button" class="wb-menu-item" data-wb-fn="present" data-wb-surface="map" title="Focus one branch" aria-description="Show the map one branch at a time, full screen"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present branches</span><kbd>arrows · Esc</kbd></button>
-              <!-- Seven rows behind one (L-ui-modernisation-61: the map's View menu was 587px
-  against the 450 ceiling): the branch switches and the reports. -->
+              <button type="button" class="wb-menu-item" id="wb-map-theme-item" hidden><i class="ph ph-palette ph-lead" aria-hidden="true"></i><span>How this map looks…</span></button>
               <div class="wb-menu-section" data-wb-submenu="ph:git-branch Branches and reports" data-wb-submenu-title="Map tools" aria-description="Number, dim, open, fold or filter the branches; the Gantt chart and what the map is made of">
                 <label class="wb-menu-row wb-snap-label" hidden title="Number topics" aria-description="Number every topic by its place in the outline: 1, 1.1, 1.2"><span><i class="ph ph-list-numbers ph-lead" aria-hidden="true"></i>Number the branches</span><input type="checkbox" id="wb-map-numbered"></label>
                 <label class="wb-menu-row wb-snap-label" hidden title="Dim other branches" aria-description="Dim every topic outside the selected topic's branch and the path to its trunk"><span><i class="ph ph-circle-half ph-lead" aria-hidden="true"></i>Dim all but the selected branch</span><input type="checkbox" id="wb-map-dim"></label>
@@ -934,72 +885,28 @@
                 <button type="button" class="wb-menu-item" id="wb-map-stats-item" hidden><i class="ph ph-chart-bar ph-lead" aria-hidden="true"></i><span>What this map is made of</span></button>
               </div>
             </div>
+            <div class="wb-menu-section" role="group" aria-label="Layout">
+              <label class="wb-menu-row wb-snap-label" title="Stand the tools at the side" aria-description="Stand the tools down the left side instead of along the bottom"><span><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i>Tools at the side</span><input type="checkbox" id="wb-dock-toggle"></label>
+              <div class="wb-menu-row" id="wb-workspaces" title="Panel layouts" aria-description="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Panel layouts</span></div>
+              <button type="button" class="wb-menu-item" data-wb-cmd="only-board" title="Hide every bar and panel" aria-description="Hide every bar and panel; the same key, or the button that stays in the corner, brings them back"><i class="ph ph-frame-corners ph-lead" aria-hidden="true"></i><span>Only the board</span><kbd>Ctrl+\</kbd></button>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Settings">
+              <button type="button" class="wb-menu-item" data-wb-cmd="board-settings" title="This board's settings" aria-description="The Format panel with nothing selected: the background, the grid, the style and the page"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Background, grid and page…</span></button>
             </div>
           </div>
-          <input type="file" id="wb-bg-image-input" aria-label="Choose a board background image" title="Choose a board background image" accept="image/*" class="hidden" aria-hidden="true">
         </div>
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="Export, clear, help" aria-haspopup="true" aria-expanded="false" aria-controls="wb-board-menu"><i class="ph ph-squares-four wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">Board</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
           <div id="wb-board-menu" class="wb-board-menu hidden" role="menu" aria-label="Board">
-            <!-- Rename and New used to be two icon buttons in the bar's
-  identity zone, which is what took `#wb-topbar` to thirteen
-  controls at 1440 against the dock grammar's ceiling of seven
-  (measured, `scratchpad/ui-sweeps/wbtopbar.js`). Phase 8 names
-  this bar as the menu-bar exception, so the five menu toggles
-  are one zone rather than five controls; the rest of the bar
-  answers to the ceiling, and these two are the two that had a
-  menu to go to. Same ids, so every listener in whiteboard.js is
-  unchanged, including the one that disables Rename on the
-  default scratch board. -->
-            <div class="wb-menu-section">
-              <span class="wb-panel-group-label">Boards</span>
-              <button id="wb-rename-board" type="button" class="wb-menu-item" title="Rename this board"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i><span>Rename this board</span></button>
+            <!-- **Plain icon rows, never a label with an action beside it** (INBOX 793), parted by hairlines. In order: its name and
+  a copy, getting it out and its past, working on it with others or the chat, what kind it is, help, and last, in red, what
+  empties or deletes it. Ways to present a map are the Present button's menu. -->
+            <div class="wb-menu-section" role="group" aria-label="This board">
+              <button id="wb-rename-board" type="button" class="wb-menu-item" title="Rename this board"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i><span>Rename</span></button>
               <button id="wb-suggest-board-name" type="button" class="wb-menu-item" title="A name from what is on this board"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Suggest a name</span></button>
-              <button id="wb-new-board" type="button" class="wb-menu-item" title="Create a new board"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span>New board</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="duplicate-board" title="Make a copy of this board"><i class="ph ph-copy ph-lead" aria-hidden="true"></i><span>Duplicate</span></button>
             </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:users-three Workshop" data-wb-submenu-title="Vote dots and a timer" data-wb-surface="board">
-              <button type="button" class="wb-menu-item" data-wb-cmd="vote"><i class="ph ph-circle ph-lead" aria-hidden="true"></i><span>Add a vote dot</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="clear-votes"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i><span>Clear all vote dots</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="affinity-sort"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i><span>Group by theme…</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="react"><i class="ph ph-thumbs-up ph-lead" aria-hidden="true"></i><span>React with a stamp</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="clear-stamps"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i><span>Clear all stamps</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="timer"><i class="ph ph-timer ph-lead" aria-hidden="true"></i><span>Workshop timer…</span></button>
-            </div>
-            <div class="wb-menu-section" data-wb-submenu="ph:sparkle With the chat" data-wb-submenu-title="Ask about what is selected" data-wb-surface="board">
-              <button type="button" class="wb-menu-item" data-wb-cmd="ai-summarise-frame"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Summarise this frame</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="ai-stickies-to-map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Stickies to a mind map</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="ai-explain-link"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Explain this link</span></button>
-            </div>
-            <!-- **Plain icon rows, never a label with an action beside it**
-  (INBOX 793, the owner: the Board menu "needs a bit of a
-  redesign"). Export, Clear, Add to a note, Copy app link and
-  Delete were each a muted label on the left and a small button
-  on the right ("This board itself ... Delete"): two things to
-  read and a button the size of a chip in a menu of rows. They
-  are rows like the rest, with the same ids and the same
-  `data-wb-closes`; what destroys is last and red. Kind says
-  what it will do ("Turn into a mind map") and the map-only
-  rows are hidden on a whiteboard by `wbSyncMapChrome`. -->
-            <div class="wb-menu-section">
-              <span class="wb-panel-group-label">This board</span>
-              <button type="button" class="wb-menu-item" data-wb-cmd="history"><i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i><span>History…</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="snapshots"><i class="ph ph-camera ph-lead" aria-hidden="true"></i><span>Snapshots…</span></button>
-              <!-- Which kind of board this is, changeable. Reported: "when I
-  press the boards dropdown to change boards, I cant tell
-  which one is a whiteboard and which one is a mindmap". The
-  picker does group them, and could only group boards that say
-  which they are: a board made before maps existed reads as a
-  whiteboard whatever it is used for, and until now there was
-  no way to say otherwise. `PUT /whiteboard/boards/{id}` has
-  taken a `type` all along; this is the control it never
-  had. -->
-              <button id="wb-board-kind" type="button" class="wb-menu-item" title="Whiteboard or mind map" aria-description="Switch between a whiteboard and a mind map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span id="wb-board-kind-label">Turn into a mind map</span></button>
-              <!-- Study the map (MINDMAP_PLAN decision 36): each branch hidden
-  until recalled, full screen. Maps only. -->
-              <button id="wb-map-study" data-wb-surface="map" type="button" class="wb-menu-item" title="Study this map" aria-description="Recall what is under each branch before it is shown; your marks are kept for this map on this device"><i class="ph ph-student ph-lead" aria-hidden="true"></i><span>Study the map</span></button>
-              <!-- Build up branch by branch (INBOX 1774): the same shell, the centre first. Maps only. -->
-              <button id="wb-map-build" data-wb-surface="map" type="button" class="wb-menu-item" title="Present the map" aria-description="Present the map from the centre out, a branch and a level at a time; the map is not changed"><i class="ph ph-steps ph-lead" aria-hidden="true"></i><span>Build up branch by branch</span></button>
-              <!-- Share and save as one submenu (INBOX 1627, the owner: "should you turn some of the things in the other whiteboard top bar menus into sub menus like you did for the arrange one??"). -->
+            <div class="wb-menu-section" role="group" aria-label="Share and past versions">
               <div class="wb-menu-section" data-wb-submenu="ph:share-network Share and save" data-wb-submenu-title="Share and export" aria-description="Export, put in a note, copy a link or save as a template">
                 <button id="wb-export" data-wb-closes type="button" class="wb-menu-item" title="Export this board"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i><span>Export…</span></button>
                 <!-- INBOX 309, the owner: "there is also no way to attach a
@@ -1021,21 +928,33 @@
                 <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Export board configuration</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Import board configuration</span></button>
               </div>
+              <button type="button" class="wb-menu-item" data-wb-cmd="history"><i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i><span>History…</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="snapshots"><i class="ph ph-camera ph-lead" aria-hidden="true"></i><span>Snapshots…</span></button>
             </div>
-            <div class="wb-menu-section">
-              <span class="wb-panel-group-label">Help</span>
-              <!-- The board's help and shortcut sheet (INBOX 566), also "?". -->
+            <div class="wb-menu-section" role="group" aria-label="Work on it" data-wb-surface="board">
+              <div class="wb-menu-section" data-wb-submenu="ph:users-three Workshop" data-wb-submenu-title="Vote dots and a timer" data-wb-surface="board">
+                <button type="button" class="wb-menu-item" data-wb-cmd="vote"><i class="ph ph-circle ph-lead" aria-hidden="true"></i><span>Add a vote dot</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="clear-votes"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i><span>Clear all vote dots</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="affinity-sort"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i><span>Group by theme…</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="react"><i class="ph ph-thumbs-up ph-lead" aria-hidden="true"></i><span>React with a stamp</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="clear-stamps"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i><span>Clear all stamps</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="timer"><i class="ph ph-timer ph-lead" aria-hidden="true"></i><span>Workshop timer…</span></button>
+              </div>
+              <div class="wb-menu-section" data-wb-submenu="ph:sparkle With the chat" data-wb-submenu-title="Ask about what is selected" data-wb-surface="board">
+                <button type="button" class="wb-menu-item" data-wb-cmd="ai-summarise-frame"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Summarise this frame</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="ai-stickies-to-map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Stickies to a mind map</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="ai-explain-link"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Explain this link</span></button>
+              </div>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Kind">
+              <button id="wb-board-kind" type="button" class="wb-menu-item" title="Whiteboard or mind map" aria-description="Switch between a whiteboard and a mind map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span id="wb-board-kind-label">Turn into a mind map</span></button>
+              <button id="wb-new-board" type="button" class="wb-menu-item" title="Create a new board"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span>New board</span></button>
+            </div>
+            <div class="wb-menu-section" role="group" aria-label="Help">
               <button id="wb-help-btn" type="button" class="wb-menu-item" title="Every key and gesture on a board"><i class="ph ph-keyboard ph-lead" aria-hidden="true"></i><span>Keys and controls</span><kbd>?</kbd></button>
-              <!-- The empty board's hints card, back after it was dismissed (1031 BD11). -->
               <button id="wb-show-hints" data-wb-closes data-wb-surface="board" type="button" class="wb-menu-item" title="Show first steps again" aria-description="Show the card of first steps on this board again"><i class="ph ph-lightbulb ph-lead" aria-hidden="true"></i><span>Show hints</span></button>
             </div>
-            <!-- Clear empties the board and keeps it; Delete takes the board
-  with it (the eraser and the trash are two glyphs on purpose).
-  There was no way to delete the board you were looking at
-  except to leave it first, so Delete is on the board as well
-  as on the gallery card's kebab. Last, and red. -->
-            <div class="wb-menu-section">
-              <span class="wb-panel-group-label">Remove</span>
+            <div class="wb-menu-section" role="group" aria-label="Empty or delete">
               <button id="wb-clear-board" data-wb-closes type="button" class="wb-menu-item wb-menu-danger" title="Clear this board"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i><span>Clear everything on it</span></button>
               <button id="wb-delete-board" data-wb-closes type="button" class="wb-menu-item wb-menu-danger" title="Delete this board and everything on it"><i class="ph ph-trash ph-lead" aria-hidden="true"></i><span>Delete this board</span></button>
             </div>
@@ -1044,7 +963,20 @@
         <span class="wb-topbar-divider" aria-hidden="true"></span>
         <button id="wb-add-note" class="ghost small wb-panel-primary" title="Sidebar" aria-description="The sidebar: shapes, icons and frames, your notes, and the layers" aria-controls="wb-sidebar-panel"><i class="ph ph-sidebar-simple ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Sidebar</span></button>
         <button id="wb-format-btn" type="button" class="ghost small wb-panel-primary" aria-pressed="false" aria-controls="wb-format" title="Format panel (Ctrl+Shift+P)" aria-description="Format panel: style, text, arrange and data for what is selected (Ctrl+Shift+P)"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Format</span></button>
-        <button id="wb-present-btn" type="button" class="small" title="Present full screen" aria-description="Present full screen: a frame or a branch at a time, arrow keys to move, Esc to leave"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Present</span></button>
+        <!-- Present and its other ways to start, one split button (DESIGN_RECIPES, the split button): the main press starts at what is selected. -->
+        <div class="wb-board-menu-wrap split-button wb-present-split">
+          <button id="wb-present-btn" type="button" class="small split-button-main" title="Present full screen" aria-description="Present full screen: a frame or a branch at a time, arrow keys to move, Esc to leave"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span class="wb-menu-label"> Present</span></button>
+          <button id="wb-present-more" class="small split-button-caret" type="button" data-wb-menu-toggle title="Other ways to present" aria-label="Other ways to present" aria-haspopup="true" aria-expanded="false" aria-controls="wb-present-menu"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <div id="wb-present-menu" class="wb-board-menu hidden" role="menu" aria-label="Present">
+            <div class="wb-menu-section" role="group" aria-label="Ways to present">
+              <button type="button" class="wb-menu-item" data-wb-cmd="present" data-wb-surface="board" title="From the selected frame" aria-description="Frames one at a time, from the selected one"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present frames</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="present-start" data-wb-surface="board" title="Start at the first frame"><i class="ph ph-skip-back ph-lead" aria-hidden="true"></i><span>Present from the start</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="present-map" data-wb-surface="map" title="Focus one branch" aria-description="Show the map one branch at a time, full screen"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present branches</span></button>
+              <button id="wb-map-build" data-wb-surface="map" type="button" class="wb-menu-item" title="Present the map" aria-description="Present the map from the centre out, a branch and a level at a time; the map is not changed"><i class="ph ph-steps ph-lead" aria-hidden="true"></i><span>Build up branch by branch</span></button>
+              <button id="wb-map-study" data-wb-surface="map" type="button" class="wb-menu-item" title="Study this map" aria-description="Recall what is under each branch before it is shown; your marks are kept for this map on this device"><i class="ph ph-student ph-lead" aria-hidden="true"></i><span>Study the map</span></button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
@@ -1416,6 +1348,9 @@
       <button id="wb-fullscreen" class="ghost small icon-only" title="Full screen (Esc to leave)" aria-label="Full screen"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
     </div>
 
+    <!-- Only the board (Ctrl+\): the one way back in sight while every bar and panel is hidden. -->
+    <button id="wb-only-board-exit" type="button" class="ghost small wb-only-board-exit hidden" title="Bring the bars back (Ctrl+\)"><i class="ph ph-arrows-in ph-lead" aria-hidden="true"></i><span>Show the controls</span></button>
+
     <!-- One line on the tool just picked, the first time it is picked (whiteboard-hints.js). -->
     <p id="wb-tool-hint" class="wb-tool-hint hidden" role="status"></p>
 
@@ -1712,8 +1647,8 @@
             </div>
             <div class="wb-menu-section hidden" data-wb-ctx="more-tidy">
               <span class="wb-panel-group-label">Layout and tidy</span>
-              <button type="button" class="wb-menu-item" data-wb-cmd="tidy-down"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Top to bottom</span></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="tidy-right"><i class="ph ph-tree-view ph-lead" aria-hidden="true"></i><span>Left to right</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="tidy-down"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Tidy tree, top to bottom</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="tidy-right"><i class="ph ph-tree-view ph-lead" aria-hidden="true"></i><span>Tidy tree, left to right</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="layout-flow-h"><i class="ph ph-arrow-right ph-lead" aria-hidden="true"></i><span>Flow, left to right</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="layout-flow-v"><i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i><span>Flow, top to bottom</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="layout-radial"><i class="ph ph-target ph-lead" aria-hidden="true"></i><span>Radial tree</span></button>
@@ -2125,12 +2060,26 @@
           <div class="wb-fmt-group" data-fmt-group="boardstyle">
             <h4 class="wb-fmt-head"><i class="ph ph-swatches" aria-hidden="true"></i><span>Board style</span></h4>
             <div id="wb-board-style-list" class="wb-board-style-list" role="group" aria-label="Board styles"></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Drawn</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Sketchy style"><input type="checkbox" id="wb-rough-toggle" aria-label="Hand-drawn look" aria-description="Draw this board's shapes and lines rough, as by hand; a shape's Format panel can differ"><span>As by hand</span></label></span></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Stickies</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Fold sticky corners"><input type="checkbox" id="wb-sticky-fold" aria-label="Folded sticky corners" aria-description="Draw the bottom corner of this board's sticky notes folded over; a note's Format panel can differ" checked><span>Folded corner</span></label></span></div>
             <div class="wb-fmt-row"><span class="wb-fmt-label">Shadow</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Shadow on new shapes"><input type="checkbox" id="wb-bo-shadow" aria-label="Shadow for new shapes" aria-description="New shapes and text boxes on this board start with a shadow"><span>On new shapes</span></label></span></div>
           </div>
         </section>
         <section id="wb-board-options" class="wb-fmt-section" aria-label="Board options" hidden>
+          <div class="wb-fmt-group" data-fmt-group="boardbg">
+            <h4 class="wb-fmt-head"><i class="ph ph-palette" aria-hidden="true"></i><span>Background</span></h4>
+            <div class="wb-fmt-row" role="group" aria-label="Background colour"><span class="wb-fmt-label">Colour</span><span class="wb-fmt-buttons"><input type="color" id="wb-bg-color-picker" aria-label="Canvas background colour" title="Canvas background colour" aria-description="This board's background colour, kept with the board on every device; PNG and SVG exports keep it too" value="#1b1f2c" class="wb-color-picker"><button type="button" id="wb-bg-color-reset" class="ghost small" title="Reset the background colour" aria-label="Default background colour, the theme's own">Default</button></span></div>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Picture</span><button type="button" id="wb-bg-image" class="ghost small" title="Set a background image" aria-label="Set a background image"><i class="ph ph-image ph-lead" aria-hidden="true"></i><span>Choose…</span></button><input type="file" id="wb-bg-image-input" aria-label="Choose a board background image" title="Choose a board background image" accept="image/*" class="hidden" aria-hidden="true"></div>
+          </div>
           <div class="wb-fmt-group" data-fmt-group="boardopts">
             <h4 class="wb-fmt-head"><i class="ph ph-grid-four" aria-hidden="true"></i><span>Grid</span></h4>
+            <label class="wb-fmt-row"><span class="wb-fmt-label">Pattern</span><select id="wb-grid-select" aria-label="Grid style" title="Grid style">
+                  <option value="none">None</option>
+                  <option value="lines">Lines</option>
+                  <option value="dots">Dots</option>
+                  <option value="iso">Isometric</option>
+                </select></label>
+            <div class="wb-fmt-row"><span class="wb-fmt-label">Snap</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Snap items to the grid while dragging"><input type="checkbox" id="wb-snap-toggle" aria-label="Snap to grid"><span>To the grid</span></label></span></div>
             <label class="wb-fmt-row" data-unit="px"><span class="wb-fmt-label">Size</span><input type="number" id="wb-bo-grid-size" min="4" max="200" step="1" placeholder="24" aria-label="Grid size, in pixels" title="Grid size in pixels" aria-description="Space between grid lines, always in pixels whatever the units, so grid lines and snapping land on whole pixels; empty is 24"></label>
             <div class="wb-fmt-row" role="group" aria-label="Grid colour"><span class="wb-fmt-label">Colour</span><span class="wb-fmt-buttons"><input type="color" id="wb-bo-grid-color" class="wb-color-picker" aria-label="Grid colour" title="Grid colour"><button type="button" id="wb-bo-grid-reset" class="ghost small" aria-label="Default grid colour" title="Use the theme's own grid colour">Default</button></span></div>
             <div class="wb-fmt-row"><span class="wb-fmt-label">Guides</span><span class="wb-fmt-buttons"><label class="wb-snap-label" title="Alignment guides"><input type="checkbox" id="wb-bo-guides" aria-label="Alignment guides" aria-description="Lines that appear and pull a shape into line with others while you drag or resize; off, only the grid snaps"></label></span></div>

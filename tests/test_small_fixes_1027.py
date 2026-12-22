@@ -103,7 +103,7 @@ def test_a_connector_drag_never_leaves_the_delete_target_up():
     and a card dropped on the target is still deleted."""
     js = frontend_text("whiteboard.js")
     assert 'd._gesture = d._dragOriginalD == null ? null : wbBeginGesture(() => wbRestoreMove("sketch", d), true);' in js
-    net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):][:160]
+    net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):][:320]
     assert "if (wbGesture?.move) wbGesture = null;" in net and "wbTrashHide();" in net
 
 

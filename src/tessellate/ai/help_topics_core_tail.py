@@ -150,9 +150,9 @@ TAIL_TOPICS.extend(
                 "- Drag a frame's title drags it and what is inside it; its top handle turns both.\n"
                 "- Click a panel's body or a frame's edge to select it. Its menu exports or fits it; double-click a resize handle to fit that edge.\n"
                 "- Right-click an item, Comment…, starts a thread.\n"
-                "## Present and menus\n- View, Present frames: one frame at a time from the selected one, and the bar lists pages. ? shows every key.\n"
+                "## Present and menus\n- Present, in the top bar: one frame at a time from the selected one, and the bar lists pages. Its arrow starts from the first. ? shows every key.\n"
                 "- {keys:palette} finds a board action.\n"
-                "- The menus are Insert, Edit, Arrange opens as submenus (Order, Align, Distribute, Tidy, Group), View and Board.\n"
+                "- The menus are Insert, Edit, Arrange opens as submenus (Order, Align, Space, Turn, Lay out), View and Board.\n"
                 "- Rename a board: Board, Rename or Suggest a name."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -468,7 +468,7 @@ TAIL_TOPICS.extend(
                 "hop over",
             ),
             "body": (
-                "The top bar's Format button, Ctrl+Shift+P or View > Format panel opens the Format panel on the right.\n"
+                "The top bar's Format button or Ctrl+Shift+P opens the Format panel on the right.\n"
                 "## Panel basics\n- It has the tabs and rows the selection needs, and More at a group's foot holds the rest.\n"
                 "- The ? says what each control on show does.\n"
                 "- With several items selected, a value they differ on reads Mixed.\n"
@@ -997,9 +997,9 @@ TAIL_TOPICS.extend(
             "body": (
                 "Layouts, markers, tasks and notes on a mind map.\n"
                 "## Layout and views\n- The layout picker: tree, radial, logic chart, timeline, fishbone, tree table or free; Tidy lays every unpinned topic out again.\n"
-                "- View sets Colour by (branch, category, age, note). View, Present branches shows it branch by branch.\n"
+                "- View sets Colour by (branch, category, age, note). Present shows it branch by branch; its arrow builds it up or studies it.\n"
                 "- View, Branches and reports opens every folded branch (Alt+1: fold every branch).\n"
-                "- The sidebar's Outline tab (View, Outline) lists the map with each topic's markers.\n"
+                "- The sidebar's Outline tab (the list at the board's left) lists the map with each topic's markers.\n"
                 "- F2 renames, Shift+Enter adds a topic, and Tab and Shift+Tab move it in and out a level.\n"
                 "## Markers and tasks\n- A topic's menu, Content, Markers sets priority (1 to 5), progress, a flag, start and due days and up to six icons.\n"
                 "- Its Gantt chart draws a bar for each topic with both days. Audio note attaches a recording; its mic mark plays it.\n"

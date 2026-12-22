@@ -30,8 +30,9 @@ def test_the_menus_that_scrolled_have_submenus():
     assert 'data-wb-cmd="paste"' in _menu("wb-edit-menu").split("Paste in other ways")[0]
     diagram = _submenu("wb-insert-menu", "ph:flow-arrow Diagram")
     assert 'data-wb-cmd="insert-diagram"' in diagram and 'data-wb-cmd="import-diagram"' in diagram
-    shapes = _submenu("wb-insert-menu", "ph:shapes Shapes and icons")
-    assert 'data-wb-cmd="open-library"' in shapes and 'data-wb-cmd="insert-sticker"' in shapes
+    #: 2026-12-22: the shapes and the icons are rows, the everyday ones first; the submenu held two unlike things.
+    insert = _menu("wb-insert-menu")
+    assert 'data-wb-cmd="open-library"' in insert and 'data-wb-cmd="insert-sticker"' in insert
     workshop = _submenu("wb-board-menu", "ph:users-three Workshop")
     assert all(f'data-wb-cmd="{c}"' in workshop for c in ("vote", "clear-votes", "timer"))
     share = _submenu("wb-board-menu", "ph:share-network Share and save")

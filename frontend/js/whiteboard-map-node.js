@@ -84,6 +84,8 @@ function wbMapLiveDatum(d) {
 //: new topic (the Tab to typing path) walked all of them.
 function wbBuildMapNode(el, d) {
   el.classed("wb-map-node", true);
+  //: A note or document card on an ordinary board has no branch, so no bar and no branch tint (board-lazy.css).
+  el.classed("wb-ref-card", d.kind !== "topic" && !wbIsMap());
   el.append("div").attr("class", "wb-map-node-body")
     .append("div").attr("class", "wb-map-text");
   const text = el.select(".wb-map-text");

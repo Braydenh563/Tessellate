@@ -260,7 +260,6 @@
     $("wb-map-numbered")?.addEventListener("change", (e) => wbMapSetNumbered(e.target.checked));
     $("wb-map-dim")?.addEventListener("change", (e) => wbMapSetDim(e.target.checked));
     $("wb-map-stats-item")?.addEventListener("click", wbShowMapStats);
-    $("wb-zoom-actual")?.addEventListener("click", wbZoomTo100);
     $("wb-map-expand-all")?.addEventListener("click", wbMapExpandAll);
     $("wb-map-fold-all")?.addEventListener("click", () => wbMapFoldToLevel(1));
     $("wb-map-focus-less")?.addEventListener("click", () => wbMapStepFocus(-1));
@@ -688,6 +687,8 @@
       gridSelect.value = wbGridType();
       gridSelect.addEventListener("change", (e) => {
         prefs.set("wb-grid", e.target.value);
+        //: The pattern the View menu's Grid switch and Ctrl+' bring back.
+        if (e.target.value !== "none") prefs.set("wb-grid-last", e.target.value);
         wbApplyGrid();
         // Snap only bites while a grid is visible, so the checkbox has to
         // follow the grid going away rather than silently staying "on".
@@ -703,7 +704,7 @@
       const off = wbGridType() === "none";
       toggle.disabled = off;
       const row = toggle.closest(".wb-snap-label");
-      if (row) row.title = off ? "Turn a grid on first" : "Snap items to the grid while dragging";
+      if (row) row.title = off ? "Choose a grid pattern first" : "Snap items to the grid while dragging";
     };
     const snapToggle = $("wb-snap-toggle");
     if (snapToggle) {

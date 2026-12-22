@@ -911,22 +911,14 @@ function wbOutlineShowing() {
   return Boolean(panel && !panel.classList.contains("hidden") && wbSideState().tab === "outline" && wbIsMap());
 }
 
-//: View's Outline switch says whether the tab is showing.
-function wbOutlineSwitchShows() {
-  const sw = document.getElementById("wb-panel-outline");
-  if (sw) sw.checked = wbOutlineShowing();
-}
-
 function wbOutlineToggle(on = !wbOutlineShowing()) {
   if (on && wbIsMap()) wbOpenSidebar("outline", { focus: false });
   else if (!on && wbOutlineShowing()) wbCloseSidebar();
-  wbOutlineSwitchShows();
 }
 
 //: A map opening, or the board switching to one that is not: the sidebar
 //: keeps its own tab (`wbSyncSidebarKind`); the rows and the switch follow.
 function wbOutlineAfterSurface() {
-  wbOutlineSwitchShows();
   wbOutlineSync(true);
 }
 
@@ -1278,7 +1270,6 @@ onSurface("board", () => {
     }
   });
 
-  document.getElementById("wb-panel-outline")?.addEventListener("change", (event) => wbOutlineToggle(event.target.checked));
 });
 
 // --- Markers (MINDMAP_PLAN §12.2 item 4, the audit's M4) --------------------
