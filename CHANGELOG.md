@@ -119,6 +119,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tidy: "File these into categories" opens in about 1 second instead of 11 on 3,000 unfiled notes, and at once when nothing has changed since.
 - Backups: a backup name too long for the disk is answered "could not be found" instead of an error.
 - A big notebook draws its home page once on opening, not two or three times: the widgets that list notes catch up in place when the rest arrives, and a category colour repaints only what shows it.
+- Typing in Filter notes draws each card once a key: the index's answer no longer rebuilds the list to show the same notes, and a card's links keep their order once its note has been read whole.
 - Opening the app no longer downloads every note's links and filing suggestions: a card reads its own as it is drawn, so on 2,000 notes a start fetches 395 KB, not 732 KB. A card's links keep one order.
 - Starring, archiving, tagging, linking, attaching to or duplicating one note reads that note again, not the whole notebook: on 2,000 notes a star fetches 11 KB, not 693 KB, and settles in 0.6 s, not 2.1 s.
 - Saving a long note is quick: an edit to a 1,000-word note in a 2,000-note notebook answers in 0.07 s, not 8 s, and a note twice as long costs twice as much, not four times. The suggestions under the editor are as fast, and a long run of figures no longer holds them up.

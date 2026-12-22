@@ -116,7 +116,7 @@ def test_search_reasons_are_drawn_into_the_rows_on_screen():
     # scripts do not grow.
     lazy = frontend_text("notes-lazy.js")
     refresh = _body(lazy, "async function refreshNoteSearchWhy()", "function paintSearchWhy()")
-    assert "if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries();" in refresh
+    assert "if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries.again();" in refresh
     assert "else paintSearchWhy();" in refresh
     assert refresh.rstrip().endswith("}")
     paint = lazy[lazy.index("function paintSearchWhy()") :]

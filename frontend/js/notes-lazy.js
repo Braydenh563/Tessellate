@@ -228,7 +228,7 @@ async function refreshNoteSearchWhy() {
   //: ("showing results for") lists other notes when nothing matched, or stops
   //: doing so; only then does the list redraw.
   const noRows = !$("entry-list").querySelector(":scope > li[data-id]");
-  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries();
+  if (noteSearchCorrectionShown || (noteSearchCorrection && noRows)) renderEntries.again();
   else paintSearchWhy();
 }
 

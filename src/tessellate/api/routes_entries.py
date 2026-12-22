@@ -653,8 +653,8 @@ def get_entry(
         session.commit()
     # Newest 100 links, not all of them: 602 backlinks made this response 137 KB (L-general-120).
     every = manager_links.links_for_entry(session, entry)
-    every.sort(key=lambda pair: pair[0].id, reverse=True)
-    out = entry_out.to_out(session, entry, links=every[:LINKS_PER_ENTRY])
+    every.sort(key=lambda pair: pair[0].id)  # the list's order, or a card's links swap ends once its note is read whole
+    out = entry_out.to_out(session, entry, links=every[-LINKS_PER_ENTRY:])
     out.links_total = len(every)
     #: B7: the note's version as an HTTP entity tag, the same text hash the
     #: editor already sends back as `base_hash`, so a client that never reads

@@ -192,3 +192,13 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
   }
   flush(); noteRowGlance(element);
 }
+
+//: The index nearly always names the notes the rows already matched: those are on screen, so nothing is drawn. Until this
+//: file is in, `noteEngine.ask` draws the list instead.
+noteEngine.bodyAnswered = () => {
+  const { shown } = noteEngine;
+  const corrected = noteSearchCorrectionShown;
+  const rows = libraryVisibleRows();
+  const same = shown?.length === rows.length && corrected === noteSearchCorrectionShown && rows.every((entry, i) => entry === shown[i]);
+  if (!same || $("entry-list").dataset.stale) renderEntries.again();
+};
