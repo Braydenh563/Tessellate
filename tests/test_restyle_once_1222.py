@@ -160,3 +160,23 @@ def test_a_shorter_window_changes_the_density_alone():
 def test_the_timeline_table_counts_its_columns_only_for_an_open_row():
     body = _body("timeline-scrubber.js", "function syncTimelineDetailSpans(")
     assert "cells.length ? timelineTableColumnCount() : 0" in body
+
+
+@needs_node
+def test_a_key_that_is_no_panel_chord_reads_no_box():
+    js = frontend_text("documents-ide.js")
+    start = js.index('document.addEventListener("keydown", (event) => {\n  if (!docCmView || !["Ctrl+J"')
+    out = _run(
+        """
+        let reads = 0, ran = 0, press; const DOC_PANEL_TABS = [{ keys: "none" }, { keys: "Ctrl+Shift+M" }];
+        const docCmView = { dom: { getClientRects() { reads += 1; return [1]; }, contains: () => false } };
+        const document = { addEventListener: (type, fn) => { press = (keys) => fn({ keys, preventDefault() {}, stopImmediatePropagation() {} }); }, querySelectorAll: () => [] };
+        const matchesShortcut = (event, keys) => event.keys === keys, docPanelChord = () => { ran += 1; return true; };
+        """
+        + js[start : js.index("}, true);", start) + 9]
+        + """
+        for (const key of ["a", "none", "Escape", "Ctrl+K"]) press(key);
+        const plain = reads; press("Ctrl+J"); press("Ctrl+Shift+M");
+        console.log(JSON.stringify({ plain, reads, ran }));"""
+    )
+    assert out == {"plain": 0, "reads": 2, "ran": 2}

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A key pressed on another tab no longer waits for a hidden code file to be measured (134 to 320 ms a key in the owner's log).
 - Making the window shorter no longer redraws the dashboard's constellation and the graph's colours; only the density changes.
 - Settings, Account keeps its last facts while it asks again, instead of flashing grey rows on each visit.
 - Tabs, Settings panes and Library subtabs open with less work: a hidden page's sizes are no longer thrown away and written again on every visit, which restyled the whole page two or three times a press.
