@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Graph: Map of meaning groups are no longer named by words most of the notebook says.
 - Graph: the Map of meaning's "Placed by shared words" line stands above the legend and zoom strip instead of behind them.
+- Counts over 999 carry a thousands separator (Library cards, the document list, the graph header).
 - Keyboard: / puts the caret in the search box from every tab, and on Graph in its own highlight box instead of leaving for Notes.
 - Graph: a map of up to 100 notes names every dot whose name fits (20 of 56 before); hub names are no longer led out across the map, and a note off screen is not named.
 - Graph: the saved PNG has the page's background (it was transparent), and its caption writes the date as the app does.
