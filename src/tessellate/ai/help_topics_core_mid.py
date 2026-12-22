@@ -38,7 +38,7 @@ MID_TOPICS: list[dict] = [
             "- The model is also set on that row, or in Settings, Models.\n"
             "- The draft stays in the box to edit; save it as a note when it reads right.\n"
             "- Your words are never overwritten. Undo steps back, and every draft stays under the box.\n"
-            "## Without a model\n- With no model Atlas works by rule, marked From your words.\n"
+            "- The draft is kept for you, sealed once the notebook has a password; the line under it says when it could not be.\n- Saving words from a private note files a private note.\n## Without a model\n- With no model Atlas works by rule, marked From your words.\n"
             "- It offers tidy and spellcheck, your notes by date, plain or formal words, bullets and a diagram.\n"
             "- Refine takes shorter, add a summary, as bullets, as a list, as prose, formal or tidy up.\n"
             "- It can also make it plain words or a diagram.\n"

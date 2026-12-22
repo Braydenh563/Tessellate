@@ -17,7 +17,7 @@ import threading
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import events
+from tessellate.core import database, events, vault
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
 from tessellate.core.read_scope import scope
 from tessellate.entry.manager import entry_tags, log_action, mark_edited, note_is_sealed, record_revision, tags_from_json
@@ -153,6 +153,20 @@ def _retag_entry(session: Session, entry: Entry, tags: list[str]) -> None:
     )
 
 
+def shut_out(session: Session, row) -> bool:  # noqa: ANN001
+    """A private row while no key is loaded: its tags can be neither read nor written, so a tag edit leaves it as it
+    lies and counts it (`skipped`)."""
+    if vault.key() is not None or not database._sealed_owner_private(session, row):  # noqa: SLF001
+        return False
+    session.info.setdefault("tags_skipped", set()).add((type(row).__name__, row.id))
+    return True
+
+
+def skipped(session: Session) -> int:
+    """How many private rows this request's tag edits left alone."""
+    return len(session.info.get("tags_skipped", ()))
+
+
 def _retag(session: Session, entries, change) -> dict[int, list[str]]:
     """Apply `change(entry, tags) -> tags` to each entry, in one transaction.
 
@@ -163,6 +177,8 @@ def _retag(session: Session, entries, change) -> dict[int, list[str]]:
     """
     before: dict[int, list[str]] = {}
     for entry in entries:
+        if shut_out(session, entry):
+            continue
         old = entry_tags(entry)
         new = normalise_tags(change(entry, list(old)), split=False)
         if new == old:
@@ -201,7 +217,7 @@ def rename(session: Session, olds: list[str], new: str, only: list[int] | None =
         return [t for t in tags if t not in wanted] + [new]
 
     among = select(Entry) if only is None else select(Entry).where(Entry.id.in_(only))
-    holders = [e for e in session.scalars(among) if wanted.intersection(entry_tags(e))]
+    holders = [e for e in session.scalars(among) if not shut_out(session, e) and wanted.intersection(entry_tags(e))]
     return _retag(session, holders, change)
 
 
@@ -210,7 +226,7 @@ def remove(session: Session, names: list[str]) -> dict[int, list[str]]:
     doomed = set(names)
     if not doomed:
         return {}
-    holders = [e for e in session.scalars(select(Entry)) if doomed.intersection(entry_tags(e))]
+    holders = [e for e in session.scalars(select(Entry)) if not shut_out(session, e) and doomed.intersection(entry_tags(e))]
     return _retag(session, holders, lambda _e, tags: [t for t in tags if t not in doomed])
 
 

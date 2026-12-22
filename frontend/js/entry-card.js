@@ -326,7 +326,7 @@
         && (!entryItem.live.isConnected || entryItem.live.parentElement.id === "entry-list")) return entryItem.live;
     }
     const li = document.createElement("li");
-    li.dataset.id = entry.id;
+    li.dataset.id = li.dataset.noteId = entry.id; //: `noteIdOf`, in whatever list the row stands
     if (rowEnterIds && rowEnterIds.size && !rowEnterIds.has(String(entry.id))) li.classList.add("row-enter");
     //: `options.host`, the list or sheet the card goes into, runs its controls; else the card does.
     rowHost(options.host || li);

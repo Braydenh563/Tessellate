@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 270 | 1 | 7 | 17 | 271 |
-| all | 0 | 454 | 8 | 10 | 66 | 462 |
+| general | 0 | 275 | 1 | 7 | 17 | 276 |
+| all | 0 | 459 | 8 | 10 | 66 | 467 |
 
 ## Dispatch
 
@@ -239,6 +239,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
+- [ ] **L-general-3000** `general` open, S: A note made private leaves the people and places read from it in entities.name. From private-leak audit 2026-12-22. Evidence: src/tessellate/entry/manager_private.py:500 deletes EntityMention only; the Entity row keeps the name in plain text
+- [ ] **L-general-3001** `general` open, S: Words selected in a private note can still be sent to chat (Ask Atlas about this). From private-leak audit 2026-12-22. Evidence: frontend/js/selection-popup.js selectionMenuItems: Ask Atlas about this
+- [ ] **L-general-3094** `general` open, M: Columns that may hold a private owner's words are neither sealed nor proven clear: probe each and seal or move it to its reason. From review of the private-words branch, 2026-12-22. Evidence: tests/test_private_sealed_columns.py _OPEN list: activity_runs name/detail, ask_turns when_phrase/match_info/grounding, audit_log detail, board_library_items name (a shared library, not owned by a note), conversations folder (a label shared across chats), job_run_log, job_runs, jobs name/payload/dedupe_key/result/error (written from job threads with no owner at hand: needs an owner on the job), documents and media_uploads properties (decks are found by a LIKE on properties, so sealing needs that lookup redesigned). 2026-12-22: recordings markers and document_revisions name are sealed, recordings peaks and derived proven.
+- [ ] **L-general-3095** `general` open, S: A full backup round trip compares the search tables' internal segments, which a backup now merges: compare what a search finds, or say why the segments must match. From private-words branch review, 2026-12-22. Evidence: tests/test_backup_roundtrip_full.py::test_a_500_note_notebook_comes_back_row_for_row fails on claude/hub-1219-ledger aad67701a6 alone: entries_fts_data and search_index_data differ after a restore (the backup copy's FTS segments are merged by backup.strip_leftovers)
+- [ ] **L-general-3096** `general` open, S: Drive reading-view 'Add to a note' from a private picture in the browser: the question shows and nothing is written on no. From private-words branch review, 2026-12-22. Evidence: library-ocr-actions.js ocrAppendToNote and selection-popup.js pictureOf are covered by shape tests only (tests/test_private_words_round_two.py)
 - [ ] **L-general-3870** `general` open, S: A help card's link says guide and the page it opens is titled Manual: one word for both. From w-helpshort-1222. Evidence: manual.js:203 dialogHead("Manual"); menus-help.js:206 "More in the guide"
 - [ ] **L-general-3871** `general` open, S: Button and option names a new person did not understand, which a help card can only explain: plainer labels for them. From w-helpshort-1222. Evidence: two blind readers of the help cards, 2026-12-22: graph Force, Entities, Similarity; reminders Triage; Packages; Snippets
 - [ ] **L-general-3800** `general` open, S: The accept route of the filing review queue has no caller: remove it, or give the card's check one. From w-filingmark-1222. Evidence: src/tessellate/api/routes_vision.py:94, 0 callers in frontend/ since L-general-3201

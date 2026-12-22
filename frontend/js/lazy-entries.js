@@ -227,7 +227,7 @@ Object.assign(LAZY_MODULES, {
   //: A note's card (entry-card.js, `entryItem`): `renderEntries` draws once it is in; fetched when the app goes idle.
   entryCard: ["/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/shell-reminders-late.js", "/js/entry-card.js"],
   //: The bar a table in a reply or a note wears (table-block.js): the table render (navigation.js) swaps it in when it arrives.
-  tableBlock: ["/js/table-block.js"],
+  tableBlock: ["/js/selection-popup.js", "/js/table-block.js"],
   //: Ticking a checkbox where a text is read (read-tasks.js): the document's Read has it in its bundle, a note's reading view asks for it.
   readTasks: ["/css/read-tasks-lazy.css", "/js/read-tasks.js"],
   //: A `![[board]]` card's fill (board-embed.js): `boardEmbedElement` (markdown.js) waits for it.

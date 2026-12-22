@@ -16,7 +16,7 @@ async function loadCaptureDocuments() {
 
 // Ask for a title and start an empty document. Shared by the capture box and
 // the note card's "Add to a document", so both offer the same thing.
-async function createDocumentNamed(suggestion = "") {
+async function createDocumentNamed(suggestion = "", fromNoteId = null) {
   const asking = promptDialog("Title for the new document", suggestion, { confirmLabel: "Create" });
   //: Create with nothing typed closed the dialog and said nothing (dog2 item
   //: 15); `required` makes it say so (promptDialog checks the field's validity).
@@ -26,7 +26,7 @@ async function createDocumentNamed(suggestion = "") {
   try {
     const doc = await apiJson("/documents", {
       method: "POST",
-      body: JSON.stringify({ title, content: "" }),
+      body: JSON.stringify({ title, content: "", from_note_id: fromNoteId }),
     });
     offerCreateUndo(doc);
     return doc; // the documents tab refetches on switch, so nothing to sync

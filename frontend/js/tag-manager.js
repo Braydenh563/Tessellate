@@ -71,8 +71,10 @@
       toast(error.message, true);
       return null;
     }
+    //: Private items are left as they are while private notes are locked, and said (`skipped`).
+    const left = result.skipped ? ` ${nounCount(result.skipped, "private item")} skipped while locked.` : "";
     if (!result.changed && !result.also) {
-      toast("Nothing needed changing.");
+      toast(`Nothing needed changing.${left}`);
       return result;
     }
     let { before, library } = result;
@@ -90,7 +92,7 @@
     const action = pushUndo(message, undo, redo);
     //: Documents, files and saved links wear the same tags and follow (`also`).
     const also = result.also ? ` and ${nounCount(result.also, "item")} in the Library` : "";
-    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).`, "Undo", async () => {
+    toastAction(`${message} (${tagNotesWord(result.changed)}${also}).${left}`, "Undo", async () => {
       settleUndoFromToast(action);
       await undo();
     });

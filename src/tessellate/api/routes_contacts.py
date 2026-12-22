@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import paging
 from tessellate.api.schemas import WikiRenameIn
 from tessellate.core.deps import get_session
-from tessellate.entry import people
+from tessellate.entry import manager_private, people
 from tessellate.entry.people_names import NAME_MAX
 from tessellate.repo import contacts, other_names
 
@@ -158,6 +158,8 @@ def contact_wiki_rename(contact_id: int, body: WikiRenameIn, session: Session = 
 def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get_session)) -> dict:
     contact = contacts.set_private(session, contacts.get(session, contact_id), body.private)
     session.commit()
+    if body.private:
+        manager_private.scrub_private_leftovers(session)  # no plain name left in the file or its log
     return people.page(session, contact)
 
 

@@ -10,6 +10,8 @@ project follows a "waves and phases" development history (see the milestones
 - Reminders and dates: "tomorow 3pm", "next tuseday" and "in 2 dyas" are the day that was meant; the first was set for today.
 - Search, @ and [[: a name mistyped or run together ("ykoto", "carservice", "@Preya") finds the note or person when nothing has it as typed.
 - Guide: a mistyped question says how it was read, with "As typed" to ask it again as written.
+- A start after a crash empties the database's write-ahead log, so words written over just before it do not stay on disk.
+- Text read out of a private note's pictures, a private note's properties, tags and web address, and a private link's tags, group and page copy are now encrypted on disk; rows already there are sealed the next time the notebook is unlocked.
 below). Versioning is `0.x` while the app stabilises.
 
 - A note saved in Capture while Tessellate cannot be reached is kept on the device and sent when it answers again; the first save of a session used to do nothing. The Dashboard's search box shows its shortcut again.
@@ -42,6 +44,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Help: a Guide topic on printing, and the find panel's help names its options menu.
 - Documents: opening and shutting Replace no longer moves the page behind it (38px each way), and opening Find in a scrolled document keeps your place.
 - Documents: the find box is 432px wide instead of 640, in the menus' own white; Match case, Whole word, Regular expression, Keep case, In selection and the two that search every document are one options menu. In a narrow pane it is a row across the top.
+- Writing desk: with private notes locked, a draft that was not checked against them is not kept on this device, and the desk says so; a note saved while locked says it was not checked.
+- Tags: renaming, deleting or adding tags while private notes are locked leaves the private items alone and says how many.
+- A recording's mark notes and a document version's name are encrypted when private; empty values stay empty, a value another password sealed is never written over, and words sealed by putting a picture into a private note also leave the database's log.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.
@@ -183,6 +188,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Help: keys in a card are the ones you have set, not typed-in defaults.
 - Guide: every topic is a page of short lines under headings, the common job first, in the manual and in Settings, Help. Forty new topics hold what the popovers used to say.
 - Settings: the lines under switches are one short sentence, and long tooltips are a phrase.
+- Writing room: once the notebook has a password the draft is kept sealed with the vault, not in the browser; a draft that cannot be kept says so and asks before the page closes; a second window keeps its own copy. Words from a private note, document or earlier version, or from a source that cannot be read, save as private, and never into a readable note.
 - Chat names the pictures and files it left out when a message is full; the extra ones went without a word.
 - The picture viewer says how sure the reader was of the text it shows, and warns under 60% as the page reader does. The words' places on a private picture are no longer kept unsealed beside it.
 - Reloading at a picture's, file's or recording's address opens it over the Library list that holds it, and keeps the address; the Dashboard was drawn under it and a second reload lost it. One that is gone says so.
@@ -752,6 +758,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
 - Focus timer: Reset is a worded button beside Start, like the Clock's.
 - Boards and maps: a note's files show in the sidebar list and on its card, where each opens; a double-click opens a picture, and Open in the right-click menu opens whatever the item stands for; Link, on a shape or a map topic, offers a note, document, file or picture as well as a page; Insert places a document or file from the library (owner, 2026-12-22).
+- Private notes: a copy, a continued thought, a saved selection or a translation made from one is private too; it cannot be expanded into a document or split, and adding its words to a readable note asks first. Its reminders are sealed with it; its tags leave the graph, and a private contact takes back only a person it made itself.
+- Private notes, second pass: the Writing room stores none of a private note's words in the browser (a reload drops what was not saved); text read from a private picture or recording is saved private; a private contact's name is scrubbed from the database file.
+- Private notes, third pass: words from a private note come back to the Writing room after a lock without being stored in the browser; a draft an earlier version stored from one is taken off the device when the desk opens, and Save as note files it private.
 - Chat: "add a task", "new task" or "add a goal" on its own asks what it is, and the next message is taken as it; "remind me" and "set a reminder" now take the reply too, a reply to "make a note" no longer starts "Note:", and "add a to-do" no longer counts a "do".
 - Chat: typed, "what can you change?" says what Atlas can change (as the chip does), not the notes made this week.
 - Chat copy: "about owing Sam 20", a month-first date range reads "December 16 to 22", no bare "Sources:" line, and a reopened expired card loses "Confirm when you are ready".

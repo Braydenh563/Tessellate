@@ -479,7 +479,7 @@ GAPS_TOPICS.extend([
         "body": (
             "Open the note's menu and pick Make private: the note is sealed with your vault password.\n"
             "## What changes\n- It leaves search, the graph, the timeline and Atlas until you open it again.\n"
-            "- Make readable takes it back.\n"
+            "- Make readable takes it back.\n- A copy, a continued thought or a saved selection from it is private too. It cannot be expanded into a document or split.\n- Its reminders say A private reminder while the notebook is locked.\n"
             "## Copies and exports\n- A backup made before still has the text: Make private counts them and offers a fresh one in their place.\n"
             "- An export says how many private notes it would write as readable text, and can leave them out.\n"
             "- A board's card only reads Private note.\n"

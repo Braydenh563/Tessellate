@@ -196,12 +196,15 @@ def test_a_private_source_note_is_excluded_entirely(ai_client, fake_ollama, sess
         fake_ollama.extract_split_reply = json.dumps(
             {"notes": [{"title": "Sprint", "content": "100m sprint results"}]}
         )
-        body = ai_client.post(
+        reply = ai_client.post(
             "/entries/extract/preview",
             json={"text": "100m sprint results", "source_entry_ids": [source["id"]]},
-        ).json()
+        )
 
-        assert body["links"] == []
+        # The exclusion moved earlier: a private note is not split at all, so
+        # there is no proposal to link from it (its split would be readable notes).
+        assert reply.status_code == 422
+        assert "links" not in reply.json() and "notes" not in reply.json()
     finally:
         vault.close()
 

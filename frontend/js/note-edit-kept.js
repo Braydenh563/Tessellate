@@ -19,7 +19,7 @@
     const init = { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, keepalive: new Blob([body]).size < 6e4 };
     //: Asked from outside its space: the page going away shuts the private ones, and a request from inside one was refused (423).
     if (!key.endsWith(":new")) init.headers = { "X-Workspace-ID": SPACE_ALL };
-    return api("/kept-words", init).then((response) => response.ok, () => false);
+    return api("/kept-words", init).then((response) => response.ok && response.json(), () => false);
   }
 
   //: The held draft: null when there is none, undefined when it could not be asked for.

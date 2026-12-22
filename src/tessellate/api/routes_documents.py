@@ -89,6 +89,8 @@ class DocumentBody(bounds.NulFree):
     file_type: str = Field(default=filetypes.DEFAULT_FILE_TYPE, max_length=40)
     #: Made as a sub-page of this document (D14, `/subpage` and the kebab's New sub-page).
     parent_id: int | None = None
+    from_note_id: int | None = None  #: expanded from: a private note is refused
+    from_file: str | None = Field(default=None, max_length=2000)  #: text read from this picture or file
 
     @field_validator("file_type")
     @classmethod
@@ -569,7 +571,7 @@ def create_document(
     document = document_repo.create(
         session,
         title=body.title.strip() or "Untitled",
-        content=body.content,
+        content=body.content, from_note_id=body.from_note_id, from_file=body.from_file,
         file_type=filetypes.normalise(body.file_type),
     )
     document.parent_id = parent_id

@@ -53,7 +53,7 @@
     //: Where the focus was, so closing hands it back instead of dropping it on the page (L593).
     lb.opener = document.activeElement;
     lb.overlay = document.createElement("div");
-    lb.overlay.className = "lightbox";
+    Object.assign(lb.overlay, { className: "lightbox", openedFrom: lb.opener !== document.body ? lb.opener : [...document.querySelectorAll(":hover")].pop() }); //: its note: the focus, else the picture under the pointer
     // Not decoration: this is what puts the lightbox inside `activeOverlay()`'s
     // reach (see its comment), and it is what a screen reader needs to announce
     // the thing as a dialog rather than as a stray region.

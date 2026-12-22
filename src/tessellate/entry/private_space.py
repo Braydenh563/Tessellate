@@ -339,6 +339,11 @@ def _not_privately_noted(session: Session, rows: list) -> list:
     return [row for row in rows if not own(row)]
 
 
+#: Gives a contact made ordinary its person back. `repo/contacts.py` sets it on import (it imports this module:
+#: a cycle the other way).
+RELINK_CONTACT = lambda session, contact: None  # noqa: E731
+
+
 def unseal_space_members(session: Session, space_id: str) -> int:
     """"Make them ordinary": everything the space sealed, nothing else."""
     from tessellate.entry import private_files
@@ -352,6 +357,7 @@ def unseal_space_members(session: Session, space_id: str) -> int:
         unseal_row(row)
         if isinstance(row, database.Contact):
             names.unseal(session, row)
+            RELINK_CONTACT(session, row)
     _seal_files(owned, False)
     private_files.read_after_commit(session, owned)
     return count + sum(int(unseal_document(session, document)) for document in documents)
