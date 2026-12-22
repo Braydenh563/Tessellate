@@ -508,6 +508,11 @@ def _plain_media(session: Session) -> list[int]:
     return ids
 
 
+def readable(session: Session) -> tuple[list[int], list[int]]:
+    """The private files and pictures anyone could read as they are stored, for "Check my private notes"."""
+    return _plain_rows(session), _plain_media(session)
+
+
 def _stale_sealed(session: Session) -> set[tuple[str, int]]:
     """Files still sealed that nothing wants sealed: the process died between
     the commit that cleared a row's privacy and the file's write back

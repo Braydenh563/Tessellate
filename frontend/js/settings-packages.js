@@ -378,7 +378,9 @@
         about.textContent = bundle.about;
         const meta = document.createElement("p");
         meta.className = "muted extras-meta";
-        meta.textContent = members.map((extra) => String(extra.packages[0] || extra.id).split(/[[\s]/)[0]).join(", ");
+        //: The names people read, and only a few: the languages bundle listed forty raw model ids.
+        const names = members.map((extra) => extra.label || extra.id);
+        meta.textContent = names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ");
         const more = packagesMore();
         more.append(about, meta);
         li.append(more);

@@ -291,6 +291,13 @@
   flex: 0 1 24rem; /* and gives way at large text, where the row is narrower than the two */
   min-width: 0;
 }
+/* Its button stays on its line: Connect fell under the address at every width over the phone's. */
+@media (min-width: 600px) {
+  #settings-modal .setting-control:has(> #llm-base-url) {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+  }
+}
 
 /* The web search engine picker (Settings, Web search): moved out of the boot
    styles, which it only cost bytes in. */
@@ -1415,4 +1422,11 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
+}
+
+/* A skill's tools: a hundred names, so the field that finds one stands over the grid, the full width of it. */
+.tool-picker > .tool-picker-find {
+  grid-column: 1 / -1;
+  max-width: 24rem;
+  margin-block-end: var(--space-2);
 }

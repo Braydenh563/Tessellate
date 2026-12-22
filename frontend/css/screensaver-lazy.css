@@ -201,22 +201,26 @@
   .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-4) + min(56cqi, 330px)); }
 }
 
-/* Room for two columns: what is chosen beside what there is. */
+/* Room for it: the preview with its words beside it, one short band that stays in sight, over a grid the full width of the
+   group. Two columns left the preview's half empty for the length of the grid (1,253px of it, at 1440). */
 @container (min-width: 600px) {
-  .screensaver-choose { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
+  .screensaver-stand {
+    position: sticky;
+    top: var(--pane-stick-h, 0px);
+    display: grid;
+    grid-template: "scene says" 1fr "scene acts" auto / minmax(0, 17.5rem) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-2);
+    background: var(--inner);
+  }
 
-  .screensaver-stand { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); display: grid; gap: var(--space-3); }
+  .screensaver-preview { grid-area: scene; position: relative; top: auto; max-width: none; }
 
-  .screensaver-preview { position: relative; top: auto; max-width: none; }
+  .screensaver-says { grid-area: says; align-self: end; }
 
-  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2)); }
+  .screensaver-stand > .row { grid-area: acts; }
 
-}
-
-@container (min-width: 820px) {
-  .screensaver-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-  .screensaver-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .screensaver-pick-card { scroll-margin-top: calc(var(--pane-stick-h, 0px) + 12rem); }
 }
 
 /* A date of four pixels is noise. */

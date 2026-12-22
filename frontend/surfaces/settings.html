@@ -408,6 +408,13 @@
                   <li><b>Private</b> It all runs on this computer.</li>
                 </ul>
               </div>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-model-bench" checked>
+                <span data-synonyms="model bench benchmark">Allow the test
+                  <small class="muted">Off, no test runs and no model is recommended from one.</small>
+                </span>
+              </label>
+              <div id="bench-body" class="stack">
               <div id="bench-models" class="bench-models" role="group" aria-label="Models to test"></div>
               <div class="row gap">
                 <button id="bench-run" class="ghost small" type="button">
@@ -419,6 +426,7 @@
               <p class="status job-line" role="status" data-job-line="model-bench"></p>
               <p id="bench-status" class="status" role="status" aria-live="polite"></p>
               <ul id="bench-results" class="bench-results"></ul>
+              </div>
             </details>
             </div>
             <!-- Suggested downloads as model cards (INBOX 444): grouped by what
@@ -1357,7 +1365,7 @@
               <p>Everything Atlas remembers about you, in one place.</p>
               <ul>
                 <li><b>Wrong</b> Correct or forget any line.</li>
-                <li><b>Stop</b> Two switches below stop it learning.</li>
+                <li><b>Stop</b> Learn about me, under Stop learning, stops all of it.</li>
                 <li><b>Your notes</b> None of this changes them.</li>
               </ul>
             </div>
@@ -1488,7 +1496,12 @@
             </div>
             <details id="learned-switches-group" class="settings-group settings-fold" data-fold-key="learned-what-may-run">
               <summary><h3 class="inline-h3" data-synonyms="pause learning from your notes what may run">Stop learning</h3></summary>
-              <p class="muted">Two switches: what you do, and what you write. With both off nothing new is learned, and what it already learned is kept.</p>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-learn-all" checked>
+                <span>Learn about me
+                  <small class="muted">One switch for everything below. Off, nothing new is learned; what it already learned is kept.</small>
+                </span>
+              </label>
               <label class="setting-check">
                 <input type="checkbox" id="pref-adapt-on" checked>
                 <span>Learn from what I do
@@ -1497,7 +1510,6 @@
               </label>
               <p class="status hidden" id="adapt-off-note" role="status">Off now: what it learned from you is kept and not used.</p>
               <h4 class="setting-subhead">Learning from your notes</h4>
-              <p class="muted">Each can be switched off by itself. Off, it computes nothing and shows nothing.</p>
               <p class="status hidden" id="learned-paused-banner" role="status"></p>
               <div id="learned-switches"></div>
               <label class="setting-check">
@@ -2872,7 +2884,7 @@
               <summary><h3 class="inline-h3">Bundles</h3></summary>
               <ul id="extras-bundles" class="extras-list extras-bundles"></ul>
             </details>
-            <details class="settings-group settings-fold" data-fold-key="extras-packages" open>
+            <details class="settings-group settings-fold" data-fold-key="extras-packages">
               <summary><h3 class="inline-h3">Each package</h3></summary>
               <div id="extras-selectbar" class="row library-contextbar selectbar hidden" role="group" aria-label="Selected packages">
                 <span id="extras-selected-count" class="library-selected-count" role="status">0 selected</span>
@@ -4690,15 +4702,17 @@
                 <h3 class="inline-h3">Clear and forget</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">None of these touch your notes. What you clear can be undone for ten seconds, and from Recent changes below.</p>
+              <p class="muted">None of these touch your notes. What does not come back by itself can be undone.</p>
               <div class="help-body hidden" id="clear-help" role="dialog" aria-label="About clearing" data-guide="troubleshooting#Clear and undo">
                 <p>Clear small things the app remembers, never your notes.</p>
                 <ul>
                   <li><b>Recent searches</b> What the search boxes offer you again.</li>
                   <li><b>Previews</b> Small pictures. They come back by themselves.</li>
+                  <li><b>Drafts</b> Not cleared here. Save or empty them where you wrote them.</li>
                   <li><b>Suggestions</b> Lets the app offer ones you said no to.</li>
                 </ul>
               </div>
+              <h4 class="setting-subhead">What this browser keeps</h4>
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Recent searches, everywhere</span>
@@ -4722,13 +4736,25 @@
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
-                  <span>Dismissed suggestions</span>
-                  <small class="muted" id="clear-dismissed-what">Suggestions you said no to.</small>
+                  <span>Drawn diagrams</span>
+                  <small class="muted" id="clear-diagrams-what">Diagrams in your notes, kept so they open at once.</small>
                 </div>
-                <div class="row setting-control"><button id="clear-dismissed" class="ghost small" type="button"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Clear dismissed suggestions</button></div>
+                <div class="row setting-control"><button id="clear-diagrams" class="ghost small" type="button"><i class="ph ph-graph ph-lead" aria-hidden="true"></i> Clear diagrams</button></div>
               </div>
-              <div class="row"><button id="dismissed-toggle" class="ghost small disclosure-row hidden" type="button" aria-expanded="false" aria-controls="dismissed-list">Review them one by one</button></div>
-              <ul class="entry-list recent-changes hidden" id="dismissed-list" aria-label="Dismissed suggestions"></ul>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Undo after a reload</span>
+                  <small class="muted" id="clear-steps-what">The last steps on each board and document.</small>
+                </div>
+                <div class="row setting-control"><button id="clear-steps" class="ghost small" type="button"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Clear undo steps</button></div>
+              </div>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>How you left each page</span>
+                  <small class="muted" id="clear-places-what">The open tab, sorting, widths and folded groups.</small>
+                </div>
+                <div class="row setting-control"><button id="clear-places" class="ghost small" type="button"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Clear page choices</button></div>
+              </div>
               <!-- INBOX 487 ("should there be a way to clear the cache??"): only the app's own cached files, so no confirm. -->
               <div class="setting-row is-act">
                 <div class="setting-label">
@@ -4750,6 +4776,22 @@
                   <li><b>What happens</b> The app fetches its own pages again and reloads.</li>
                 </ul>
               </div>
+              <div class="setting-row is-fact">
+                <div class="setting-label">
+                  <span>Words not saved yet</span>
+                  <small class="muted" id="kept-drafts-what">Kept so a reload cannot lose them.</small>
+                </div>
+              </div>
+              <h4 class="setting-subhead">What your notebook remembers</h4>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Dismissed suggestions</span>
+                  <small class="muted" id="clear-dismissed-what">Suggestions you said no to.</small>
+                </div>
+                <div class="row setting-control"><button id="clear-dismissed" class="ghost small" type="button"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Clear dismissed suggestions</button></div>
+              </div>
+              <div class="row"><button id="dismissed-toggle" class="ghost small disclosure-row hidden" type="button" aria-expanded="false" aria-controls="dismissed-list">Review them one by one</button></div>
+              <ul class="entry-list recent-changes hidden" id="dismissed-list" aria-label="Dismissed suggestions"></ul>
             </details>
             </div>
 
@@ -5500,15 +5542,16 @@
           <template data-surface="settings-privacy">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <div class="dock settings-pane-title" data-dock-name="settings-privacy">
-              <div class="dock-identity"><h3>Where your data went</h3>
+              <div class="dock-identity"><h3>Privacy</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="privacy-help" aria-controls="privacy-help" aria-expanded="false"
                   title="How this is recorded" aria-label="How this is recorded">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> removes them.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> clears what this browser keeps.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
+              <button type="button" data-target='[data-fold-key="privacy-your-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Your private notes</button>
               <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>
               <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Who can open this app</button>
               <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>What can reach out</button>
@@ -5526,7 +5569,7 @@
 
             <div class="settings-group" data-fold-exempt="a segmented control sits in the head">
               <div class="row align-center privacy-range-row">
-                <h3 class="flush">Destinations</h3>
+                <h3 class="flush">Where your data went</h3>
                 <button type="button" id="privacy-refresh" class="ghost small"> <i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Read it again</button>
                 <div class="seg" id="privacy-range" role="group" aria-label="Which record to show">
                   <button type="button" class="active" data-range="launch" aria-pressed="true">Since launch</button>
@@ -5538,7 +5581,21 @@
               <p id="privacy-empty" class="muted empty-line hidden"></p>
             </div>
 
-            <details class="settings-group settings-fold" data-fold-key="privacy-your-model" open>
+            <details class="settings-group settings-fold" data-fold-key="privacy-your-private-notes" open>
+              <summary><h3 class="inline-h3">Your private notes</h3></summary>
+              <div class="setting-row is-act">
+                <div class="setting-label">
+                  <span>Check my private notes</span>
+                  <small class="muted">Reads how each one is stored, with its files and backups. Changes nothing.</small>
+                </div>
+                <div class="row setting-control"><button id="private-check" class="ghost small" type="button"><i class="ph ph-shield-check ph-lead" aria-hidden="true"></i> Check now</button></div>
+              </div>
+              <p id="private-check-said" class="notice hidden" role="status"></p>
+              <ul id="private-check-list" class="entry-list recent-changes hidden" aria-label="Private notes that are not sealed"></ul>
+              <div id="private-check-acts" class="row hidden"></div>
+            </details>
+
+            <details class="settings-group settings-fold" data-fold-key="privacy-your-model">
               <summary><h3 class="inline-h3">Your model</h3></summary>
               <p id="privacy-model"></p>
               <p class="muted library-file-meta" id="privacy-model-meta"></p>

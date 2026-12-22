@@ -82,6 +82,8 @@
     { key: "pick_model_by_task", id: "pref-pick-model-by-task" },
     { key: "local_only_ai", id: "local-only-ai" },
     { key: "offline_lock", id: "privacy-offline-lock" },
+    { key: "search_provider", id: "search-provider-auto", radio: "search-provider" },
+    { key: "dashboard_persona", id: "dashboard-persona-select" },
     { key: "tool_focus", id: "tool-focus-auto", radio: "tool-focus" },
     { key: "small_model_mode", id: "small-model-mode" },
     { key: "run_budget_tokens", id: "run-budget-tokens" },
@@ -164,6 +166,38 @@
     { key: "dash-mark", id: "dash-mark" },
   ];
 
+  //: Kept in this browser like the look, but not part of it: no theme sets them and the settings file does
+  //: not carry them. `base` is what the reader of each key takes when nothing is stored.
+  const DEVICE_ROWS = [
+    { key: "hideOfflineNotice", id: "pref-hide-offline-notice", on: "on", base: "off" },
+    { key: "hideBigModels", id: "suggested-hide-big", on: "1", base: "0" },
+    { key: "ask-answer-from", id: "ask-answerer-select", base: "ai" },
+    { key: "searchSuggest", id: "pref-search-suggest", on: "on", base: "on" },
+    { key: "singleKeys", id: "pref-single-keys", on: "on", base: "on" },
+    { key: "simpleMode", id: "pref-simple-mode", on: "1", base: "0" },
+    { key: "read-aloud-voice", id: "pref-read-aloud-voice", base: "browser" },
+    { key: "read-aloud-voice-name", id: "pref-read-aloud-voice-name", base: "" },
+    { key: "read-aloud-rate", id: "pref-read-aloud-rate", base: "1" },
+    { key: "status-autohide", id: "status-autohide-toggle", on: "on", base: "off" },
+    { key: "lock-notices", id: "lock-notices-toggle", on: "on", base: "off" },
+    { key: "avatar-buddy-size", id: "avatar-buddy-size", base: "1" },
+    { key: "avatar-buddy-actions", id: "avatar-buddy-actions", base: "calm" },
+    { key: "avatar-buddy-motion", id: "avatar-buddy-motion", base: "follow" },
+    { key: "avatar-buddy-rest", id: "avatar-buddy-rest", base: "still" },
+    { key: "avatar-buddy-entrances", id: "avatar-buddy-showy", on: "showy", base: "quiet" },
+  ];
+
+  //: Saved by a route of their own, so `/preferences/defaults` has no word on them: `own` is the default, in
+  //: the control's terms. "Let other devices in" is left out on purpose: a pane-wide reset from a phone would
+  //: put that phone out.
+  const OWN_ROWS = [
+    { key: "backup-retention", id: "backup-retention", own: "10" },
+    { key: "password-on-open", id: "account-password-on-open", own: "true" },
+    { key: "lan-ask", id: "account-lan-ask", own: "true" },
+    { key: "lan-any", id: "account-lan-any", own: "false" },
+    { key: "lan-plain", id: "account-lan-plain", own: "false" },
+  ];
+
   //: The defaults the server gives a fresh notebook, fetched once per page.
   const settingRowsState = { defaults: null, loading: null, wired: false, timers: [] };
 
@@ -220,12 +254,29 @@
 
   //: The value a reset puts back, in the control's own terms.
   function settingDefaultShown(row) {
+    if (row.own !== undefined) return row.own;
     if (row.look) return settingShows(row, row.ui ?? lookBase(row));
     const value = row.ui ?? settingRowsState.defaults?.[row.key];
     return settingShows(row, value);
   }
 
+  //: The default in words a person reads, for the reset's own title: the choice's name, On or Off, the number.
+  function settingDefaultWords(row) {
+    const shown = settingDefaultShown(row);
+    const el = $(row.id);
+    if (el?.type === "checkbox" && !row.radio) return shown === "true" ? "on" : "off";
+    if (row.seg) return settingSegButton(row, shown)?.textContent.trim() || "";
+    if (row.radio) return settingRadio(row, shown)?.closest("label")?.querySelector("strong")?.textContent.trim() || "";
+    if (el?.tagName === "SELECT") return [...el.options].find((option) => option.value === shown)?.textContent.trim() || "";
+    return shown.length > 40 ? "" : shown || "empty";
+  }
+
   function settingIsModified(row) {
+    if (row.own !== undefined) {
+      //: An empty box has not been filled from its route yet.
+      const now = settingNow(row);
+      return Boolean(now) && !sameSettingValue(now, row.own);
+    }
     if (row.look) {
       //: A look setting with nothing stored is the theme's or the default.
       const stored = prefs.get(row.key, null);
@@ -305,7 +356,8 @@
     button.className = "icon-only ghost small setting-reset";
     button.dataset.settingKey = row.key;
     const name = settingRowName(row, rowEl);
-    button.title = "Reset to default";
+    const words = settingDefaultWords(row);
+    button.title = words ? `Reset to default: ${words}` : "Reset to default";
     button.setAttribute("aria-label", `Reset ${name} to its default`);
     const icon = document.createElement("i");
     icon.className = "ph ph-arrow-counter-clockwise";
@@ -346,7 +398,7 @@
   }
 
   function allSettingRows() {
-    return [...SETTING_ROWS, ...LOOK_ROWS.map((row) => ({ ...row, look: true }))];
+    return [...SETTING_ROWS, ...OWN_ROWS, ...[...LOOK_ROWS, ...DEVICE_ROWS].map((row) => ({ ...row, look: true }))];
   }
 
   function settingRowsIn(pane) {
@@ -434,10 +486,9 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  //: Puts the control at its default and lets the control's own handler save
-  //: it, so a reset writes exactly what choosing the default by hand writes.
-  function resetSettingRow(row) {
-    const shown = settingDefaultShown(row);
+  //: Puts the control at `shown` and lets the control's own handler save it, so a reset writes exactly
+  //: what choosing that value by hand writes, and so does its Undo.
+  function putSettingRow(row, shown) {
     const el = $(row.id);
     if (!el) return;
     if (row.radio) {
@@ -455,13 +506,28 @@
       el.value = shown;
       fireSettingEvents(el);
     }
-    scheduleSettingRowsPaint(currentSettingsSection, [60, 600]);
+  }
+
+  //: One reset for a row and for a pane: every row named goes to its default, with one Undo over the lot.
+  function resetSettingRows(rows, label, message) {
+    const put = (which) => {
+      for (const { row, was, base } of kept) putSettingRow(row, which === "was" ? was : base);
+      scheduleSettingRowsPaint(currentSettingsSection, [60, 600]);
+    };
+    const kept = rows.map((row) => ({ row, was: settingNow(row), base: settingDefaultShown(row) }));
+    put("base");
+    offerUndo(label, message, () => put("was"), () => put("base"));
+  }
+
+  function resetSettingRow(row) {
+    const name = settingRowName(row, settingRowEl(row));
+    resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
   function resetSettingSection(pane) {
     const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
-    for (const row of rows) resetSettingRow(row);
-    toast(rows.length === 1 ? "1 setting reset to its default." : `${rows.length} settings reset to their defaults.`);
+    if (rows.length === 1) return resetSettingRow(rows[0]);
+    resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
   }
 
   // --- when to paint --------------------------------------------------------------
@@ -704,5 +770,5 @@
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
-  paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
+  paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
 })();

@@ -118,7 +118,10 @@
       renderCaptureCommand();
     }
     if (name === "account") comes(renderAccount());
-    if (name === "privacy") comes(renderPrivacyReceipt());
+    if (name === "privacy") {
+      comes(renderPrivacyReceipt());
+      comes(ensureModule("privateCheck"));
+    }
     //: After the pane has painted: the first show of Data loaded and ran three lazy files and read layout, 195 ms
     //: of the arrow key at 4x CPU (scratchpad/ui-sweeps/handlerlag.js); the pane's rows fill a frame later.
     if (name === "data") {

@@ -17,6 +17,8 @@
   // skill cannot name a tool that doesn't exist, and picking them is a matter
   // of reading rather than remembering. `read` answers what was set until the
   // registry has loaded, and keeps a tool that is not in it (its server is off).
+  //: A tool by its words, as Settings, Tools it can use writes it: `find_contradictions` is a name for the code.
+  const toolWords = (name) => name.replace(/_/g, " ");
   function toolPicker(box) {
     let chosen = [];
     let names = null;
@@ -35,7 +37,16 @@
         box.textContent = "Couldn't load the tools a skill can use. Close this and open it again.";
         return;
       }
-      for (const tool of catalog) {
+      const find = Object.assign(document.createElement("input"), { type: "search", className: "tool-picker-find", placeholder: "Find a tool" });
+      find.setAttribute("aria-label", "Find a tool");
+      find.addEventListener("input", () => {
+        const typed = find.value.trim().toLowerCase().replace(/_/g, " ");
+        for (const row of box.querySelectorAll(".check-row")) row.classList.toggle("hidden", !row.dataset.find.includes(typed));
+      });
+      box.append(find);
+      //: The chosen ones first, so what a skill may use reads without going through a hundred; then by name.
+      const order = (tool) => (chosen.includes(tool.name) ? 0 : 1);
+      for (const tool of [...catalog].sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name))) {
         const label = document.createElement("label");
         label.className = "check-row";
         const input = document.createElement("input");
@@ -43,8 +54,9 @@
         input.value = tool.name;
         input.checked = chosen.includes(tool.name);
         const text = document.createElement("span");
-        text.textContent = tool.name;
+        text.textContent = toolWords(tool.name);
         text.title = tool.description;
+        label.dataset.find = `${toolWords(tool.name)} ${tool.description || ""}`.toLowerCase();
         label.append(input, text);
         box.appendChild(label);
       }
@@ -90,7 +102,7 @@
       const catalog = await apiJson("/chat/tools").catch(() => []);
       parts.tool.replaceChildren(new Option("nothing (no check)", ""));
       for (const tool of catalog.filter((one) => one.counts)) {
-        const option = new Option(tool.name, tool.name);
+        const option = new Option(toolWords(tool.name), tool.name);
         option.title = tool.description;
         parts.tool.appendChild(option);
       }

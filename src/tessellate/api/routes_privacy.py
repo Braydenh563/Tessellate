@@ -17,10 +17,12 @@ from __future__ import annotations
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from sqlalchemy.orm import Session
 
 from tessellate.core import egress, netbind, qrsvg, security
 from tessellate.core.config import ConfigManager
-from tessellate.core.deps import DEFAULT_BASE_URLS, get_config
+from tessellate.core.deps import DEFAULT_BASE_URLS, get_config, get_session
+from tessellate.entry import private_check
 
 router = APIRouter(prefix="/privacy", tags=["privacy"])
 
@@ -157,3 +159,10 @@ def lan_qr(
     if address not in shown:
         raise HTTPException(status_code=404, detail="That is not an address this notebook shows.")
     return Response(qrsvg.svg(address), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/private-check")
+def private_check_route(session: Session = Depends(get_session)) -> dict:
+    """Is every private note sealed where it is stored? Read from the stored values, never decrypted ones, so a
+    fault in the sealing cannot hide behind the reader that undoes it. Changes nothing."""
+    return private_check.check(session, get_config().data_dir)

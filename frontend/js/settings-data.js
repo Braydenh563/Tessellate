@@ -741,6 +741,7 @@
 
   async function renderSettingsClear() {
     await ensureModule("searchSuggest");
+    ensureModule("browserKept").then(() => renderBrowserKept()).catch(() => {});
     const recents = searchRecentAll();
     const total = Object.values(recents).reduce((sum, list) => sum + list.length, 0);
     paintClearRow(

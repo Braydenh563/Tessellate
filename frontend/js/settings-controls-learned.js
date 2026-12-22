@@ -61,6 +61,9 @@
     wrong: "Marked wrong",
   };
 
+  //: `ai/facts.py` `VERDICT_KINDS`: the kinds that are a sentence of the note.
+  const LEARNED_VERDICT_KINDS = ["claim", "date"];
+
   let learnedOffset = 0;
   let learnedTotal = 0;
   //: The filter typing debounce, so a search box does not fire a request per
@@ -70,6 +73,34 @@
   function learnedKindLabel(kind) {
     return LEARNED_KIND_COPY[kind] || String(kind || "").replace(/_/g, " ") || "Fact";
   }
+
+  //: **Learn about me** (L-ui-modernisation-2930): stopping all of it took two switches. This one is read
+  //: from the two under it and writes both, so nothing new is stored and neither can disagree with it.
+  let learnedPaused = false;
+
+  function paintLearnAll() {
+    const all = $("pref-learn-all");
+    if (all) all.checked = $("pref-adapt-on").checked || !learnedPaused;
+  }
+
+  wire("pref-learn-all").addEventListener("change", async (event) => {
+    const on = event.target.checked;
+    const put = async (you, notes) => {
+      await Promise.all([
+        api("/adapt/switch", { method: "PUT", body: JSON.stringify({ on: you }) }),
+        apiJson("/learned/switches", { method: "PUT", body: JSON.stringify({ [LEARNED_MASTER]: !notes }) }),
+      ]);
+      await Promise.all([renderAdapt(), renderLearnedSwitches()]);
+    };
+    const was = [$("pref-adapt-on").checked, !learnedPaused];
+    try {
+      await put(on, on);
+      offerUndo("Learn about me", on ? "Learning is on." : "Nothing new is learned about you.", () => put(...was), () => put(on, on));
+    } catch (error) {
+      toast(error.message, true);
+      renderAdapt().then(paintLearnAll);
+    }
+  });
 
   async function renderLearnedSwitches() {
     const host = $("learned-switches");
@@ -84,6 +115,8 @@
     }
     const paused = Boolean(switches[LEARNED_MASTER]);
     host.replaceChildren();
+    learnedPaused = paused;
+    paintLearnAll();
 
     //: **`.setting-check`, the app's own on/off recipe** (DESIGN.md's index:
     //: "An on/off setting: `label.setting-check` with the switch first").
@@ -142,7 +175,7 @@
     host.appendChild(stack);
 
     for (const [name, value] of Object.entries(switches)) {
-      if (name === LEARNED_MASTER) continue;
+      if (name === LEARNED_MASTER || name === "model_bench") continue; // the bench has its switch on Models, Test my models
       const [title, hint, needs] = LEARNED_SWITCH_COPY[name] || [name.replace(/_/g, " "), "", ""];
       //: A switch that needs a model says so, and with none connected it is greyed with the reason, as the chat picker does.
       const noModel = needs === "needs" && aiIsOff();
@@ -165,7 +198,7 @@
     if (banner) {
       banner.classList.toggle("hidden", !paused);
       banner.textContent = paused
-        ? `Off. ${nounCount(learnedTotal, "thing")} already worked out are kept and stay editable above.`
+        ? `Off. ${learnedTotal ? `${nounCount(learnedTotal, "thing")} already worked out ${learnedTotal === 1 ? "is" : "are"} kept, and can be edited above.` : "Nothing has been worked out yet."}`
         : "";
     }
   }
@@ -320,6 +353,15 @@
         },
       });
     }
+    if (LEARNED_VERDICT_KINDS.includes(fact.kind) && fact.entry_id && !fact.edited_by_user) {
+      for (const item of INSIGHT_VERDICT_ITEMS) {
+        acts.push({
+          label: item.label,
+          title: item.verdict === "confirm" ? "Right: answers say it as your word" : "Not right: answers leave it out",
+          run: () => learnedVerdict(fact, item.verdict === "confirm" ? "pinned" : "wrong"),
+        });
+      }
+    }
     acts.push({ label: "ph:pencil-simple Edit", title: "Correct what this says", run: () => learnedEdit(fact) });
     if (fact.edited_by_user) {
       acts.push({
@@ -401,6 +443,31 @@
         await renderLearnedList();
       },
     });
+  }
+
+  //: Confirm or Not right on a row (L-ui-modernisation-2932): the verdict a cited line of an answer takes, so the
+  //: filter's "Pinned as true" and "Marked wrong" can be reached from the list that offers them.
+  async function learnedVerdict(fact, verdict) {
+    const mark = () => apiJson(`/learned/${fact.id}/verdict`, { method: "POST", body: JSON.stringify({ verdict }) });
+    try {
+      let made = await mark();
+      offerUndo(
+        verdict === "pinned" ? "Confirmed a learned claim" : "Marked a learned claim not right",
+        verdict === "pinned" ? "Confirmed: your answers say it as your word from now on." : "Marked not right: your answers leave it out from now on.",
+        async () => {
+          await api(`/learned/${made.id}`, { method: "DELETE" });
+          await api(`/learned/${fact.id}/restore`, { method: "POST" });
+          await renderLearnedList();
+        },
+        async () => {
+          made = await mark();
+          await renderLearnedList();
+        }
+      );
+      await renderLearnedList();
+    } catch (error) {
+      toast(error.message, true);
+    }
   }
 
   async function learnedReset(fact) {
@@ -786,6 +853,6 @@
     return drawn;
   };
 
-  Object.assign(SC, { wireLearnedSection, renderLearnedFromYou });
+  Object.assign(SC, { paintLearnAll, wireLearnedSection, renderLearnedFromYou });
   Object.assign(window, { renderLearned });
 })();

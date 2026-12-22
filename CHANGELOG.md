@@ -8,6 +8,13 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Settings opens on the everyday pages first; filing and pictures have their own page, and the search boxes' switches are with Search and index.
+- Settings: 23 more rows (offline notice, read aloud, status bar, companion, search engine, dashboard persona and others) have Reset to default, which says what the default is and can be undone.
+- Settings, Screen saver: the preview stays in sight while its tiles fill the row; Packages names its bundles' parts; a skill's tools have plain names and a search.
+- Settings, What it knows about you: one switch, Learn about me, stops all learning, with Undo. The model test has its own switch where the test is.
+- Learned from your notes: a row can be confirmed or marked Not right, with Undo.
+- Settings, Privacy: Check my private notes says every private note, its files and its backups are sealed, or names what is not and seals it.
+- Settings, Import & export, Clear and forget lists what this browser keeps, with a Clear for each.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

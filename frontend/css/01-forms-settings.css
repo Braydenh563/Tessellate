@@ -6572,8 +6572,14 @@ select {
   margin-block: calc(-1 * var(--space-2));
   align-self: center;
 }
+/* Said in the quiet voice of a hint, not as a badge: a page of these was a pill on every second label (1222). */
 #settings-modal .setting-scope {
   margin-block: calc(-1 * var(--space-1));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
 }
 /* Beside the setting's name, in the line of its words. */
 #settings-modal .setting-label > span > .setting-scope,

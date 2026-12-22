@@ -258,6 +258,9 @@ Object.assign(LAZY_MODULES, {
   //: Settings, Packages, with the package steps it shares with Settings, Tasks
   //: (task-steps.js); named here, not in app.js, whose gzip cap is tight.
   packages: ["/js/task-steps.js", "/js/settings-packages.js"],
+  //: Settings, Data, "What this browser keeps" (browser-kept.js), and Settings, Privacy, "Check my private notes".
+  browserKept: ["/js/browser-kept.js"],
+  privateCheck: ["/js/private-check.js"],
   //: The failed-load state (load-failed.js's header).
   loadFailed: ["/js/load-failed.js"],
   //: Atlas's blink and arm rig (atlas-motion.js's header): the drawing is boot's, the motion arrives with the first figure that mounts.

@@ -362,7 +362,7 @@ MORE_TOPICS: list[dict] = [
             "- It needs at least six filed notes and runs entirely on this computer.\n"
             "- Forty notes over two models takes a few minutes to half an hour.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
-            "- Turn it off in Settings, What it knows about you, Stop learning, Model bench.\n"
+            "- Allow the test, at the top of Test my models, turns it off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
             "- It also shows how long an answer took and how many tokens it used.\n"
             "- It lists the first few misses, so you can check the recommendation.\n"

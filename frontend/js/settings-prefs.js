@@ -219,6 +219,7 @@ async function renderWebSearch() {
     const radio = document.createElement("input");
     radio.type = "radio";
     radio.name = "search-provider";
+    radio.id = `search-provider-${provider.id}`; // the row reset (settings-rows.js) finds the default by it
     radio.value = provider.id;
     radio.checked = provider.id === info.selected;
     radio.addEventListener("change", () => saveSearchProvider(provider.id));

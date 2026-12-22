@@ -278,6 +278,7 @@
     const data = await apiJson("/adapt").catch(() => null);
     if (!data) return;
     box.checked = Boolean(data.on);
+    SC.paintLearnAll?.();
     $("adapt-off-note").classList.toggle("hidden", data.on);
     $("adapt-status").classList.add("hidden");
     //: The writing suggestions rank by the client's copy of the weights: keep it what the server now holds.
