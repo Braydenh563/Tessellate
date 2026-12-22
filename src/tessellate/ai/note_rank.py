@@ -155,10 +155,8 @@ def _says_any(entries: list, notes: list[dict], query: str) -> bool:
     return not terms or any(re.search(rf"\b{re.escape(t)}", said) for t in terms)
 
 
-def not_matches(entries: list, notes: list[dict], query: str, fell_back: bool) -> str:
+def not_matches(entries: list, notes: list[dict], query: str) -> str:
     """What a search result (`notes`, as told) says of itself when it found no note with the words, else ""."""
-    if fell_back:
-        return "Nothing matched. These are the newest notes, not matches: do not report them as found."
     #: A related meaning is no mention: "notes on tax" listed the rent and a budget as notes about tax (audit 1222).
     if entries and not _says_any(entries, notes, query):
         return "None of these notes says the words searched for: they are the nearest in meaning. Say so."

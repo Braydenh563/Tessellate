@@ -13,7 +13,7 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, question_noise
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
 from tessellate.ai import (
     intent,
     librarian,
@@ -48,6 +48,8 @@ def _cs():  # noqa: ANN202
 
 
 def _capability_response(body: ChatRequest, session: Session, prepared: dict, ollama_running: bool, seen: tuple) -> ChatResponse | None:
+    if kept := private_asks.reply(session, body.question or "", body):
+        return ChatResponse(ai_response=kept, raw_results=[], search_mode="none", ollama_running=ollama_running)
     if prepared["intent"] != intent.ABOUT_APP:  # the only intent `_asks_capability` accepts: no request to build for the rest
         return None
     answer = _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req := _cs()._stream_request(body, session, seen), prepared) else None

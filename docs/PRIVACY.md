@@ -78,7 +78,10 @@ connections, which this record cannot see. Their addresses are shown instead.
 
 Off until you turn it on in **Settings, Web search**. When it is on:
 
-- only your search words leave the computer, never your notes;
+- only your search words leave the computer, never your notes: when the model
+  wants to search with words that come from a note and not from you, or to open
+  an address you did not type and no search found, a card asks first and shows
+  everything that would be sent;
 - requests send an ordinary browser User-Agent rather than one naming this app,
   keep no cookies between searches, send no `Referer`, and set DNT and
   Sec-GPC;
@@ -127,6 +130,11 @@ password needs at least eight characters, and one that is still easy to guess
 (a common word, a run like 12345678) is accepted with a warning that says why.
 A password set before this keeps working. If you keep private notes, use a
 passphrase.
+
+No chat, tool or outside app reads a private note, a private document, or a file or picture a
+private note holds. Attach one or ask about it and the app says so itself; nothing is sent to a model. The
+one exception is a chat you open inside a private space while it is unlocked: it reads that space, and is
+sealed with it.
 
 Making a note private also:
 

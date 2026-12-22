@@ -1083,6 +1083,8 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     #: off, never on (L-general-449).
     "autonomous_tasks_enabled": False,
     "tools_enabled": False,
+    #: What other software on this computer may do to the notebook (audit c2, 2026-12-22).
+    "mcp_writes_enabled": False,
 }
 
 

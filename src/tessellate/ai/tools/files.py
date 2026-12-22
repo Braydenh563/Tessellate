@@ -31,7 +31,7 @@ from sqlalchemy.orm import Session
 import tessellate.ai.tools.windows as windows
 from tessellate.ai import loose_match
 
-from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg, _readable
+from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg, _page, _readable
 
 #: Words that carry no search meaning in a request like "the receipt from the hardware store".
 _FILLER = {"a", "an", "the", "of", "from", "for", "to", "in", "on", "my", "me", "and", "or", "with", "about", "that", "this", "file", "files"}
@@ -228,6 +228,17 @@ def _search_files(session: Session, args: dict) -> dict:
 FILE_TEXT_QUERY_RADIUS = 800
 
 
+def _file_part(text: str, name: str, args: dict, kind: str, file_id: int) -> dict:
+    """The text round a search term, or the part from `start`, and a label that says how much of the file it is."""
+    query = str(args.get("query") or "").strip()
+    if query and query.lower() in text.lower():
+        words = _keyword_context(text, query, radius=FILE_TEXT_QUERY_RADIUS, length=FILE_TEXT_CHARS)
+        return {"text": words, "label": f"ph:folder-open Read “{name}” (text around your search term)"}
+    row, how_much = _page(text, args.get("start"), FILE_TEXT_CHARS, "read_file", f"kind={kind}, file_id", file_id)
+    part = {"text": row["content"], "label": f"ph:folder-open Read “{name}”" + (f", {how_much}" if row["truncated"] else "")}
+    return {**part, "part": row["part"]} if row["truncated"] else part
+
+
 def _read_file(session: Session, args: dict) -> dict:
     from tessellate.core.database import Attachment, Entry, MediaUpload
 
@@ -240,8 +251,7 @@ def _read_file(session: Session, args: dict) -> dict:
     #: never reachable through this tool at all: the read always started
     #: from the top and stopped at 2000 characters regardless of where the
     #: match was. Optional and additive: omitting `query` keeps exactly the
-    #: old head-of-text behaviour via `_keyword_context`'s own fallback.
-    query = str(args.get("query") or "").strip()
+    #: old head-of-text behaviour, and `start` reads on from there (`_file_part`).
     try:
         file_id = int(raw_id)
     except (TypeError, ValueError):
@@ -252,13 +262,8 @@ def _read_file(session: Session, args: dict) -> dict:
         if upload is None:
             raise ToolError(f"No uploaded file with id {file_id}.")
         row = _media_row(upload)
-        row["text"] = _keyword_context(
-            _file_text(upload), query, radius=FILE_TEXT_QUERY_RADIUS, length=FILE_TEXT_CHARS
-        )
+        row.update(_file_part(_file_text(upload), upload.original_name, args, kind, file_id))
         row["content_is_data"] = FILE_CONTENT_IS_DATA
-        row["label"] = f"ph:folder-open Read “{upload.original_name}”" + (
-            " (text around your search term)" if query and query.lower() in _file_text(upload).lower() else ""
-        )
         return row
 
     if kind == "attachment":
@@ -271,15 +276,8 @@ def _read_file(session: Session, args: dict) -> dict:
         if entry is None or entry.is_deleted or entry.is_private:
             raise ToolError("That file belongs to a note that isn't available.")
         row = _attachment_row(attachment, entry)
-        row["text"] = _keyword_context(
-            _file_text(attachment), query, radius=FILE_TEXT_QUERY_RADIUS, length=FILE_TEXT_CHARS
-        )
+        row.update(_file_part(_file_text(attachment), attachment.filename, args, kind, file_id))
         row["content_is_data"] = FILE_CONTENT_IS_DATA
-        row["label"] = f"ph:folder-open Read “{attachment.filename}”" + (
-            " (text around your search term)"
-            if query and query.lower() in _file_text(attachment).lower()
-            else ""
-        )
         return row
 
     raise ToolError("kind must be 'upload' or 'attachment', search_files says which.")

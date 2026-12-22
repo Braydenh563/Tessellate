@@ -24,6 +24,7 @@ from ._common import (
     _clip,
     _keyword_context,
     _limit_arg,
+    _page,
     mark_outside,
 )
 
@@ -185,14 +186,16 @@ def _get_document(session: Session, args: dict) -> dict:
         #: no model and no embeddings at all.
         clipped = _keyword_context(text, query, radius=900, max_hits=4, length=DOCUMENT_CHARS)
         used_keyword_fallback = True
+    part, how_much = _page(text, None if clipped else args.get("start"), DOCUMENT_CHARS, "get_document", "document_id", document.id)
     if clipped is None:
-        clipped = _clip(text, DOCUMENT_CHARS)
+        clipped = part["content"]
 
     return {
         "id": document.id,
         "title": document.title,
         "content": clipped,
         "truncated": len(clipped) < len(text),
+        **({"part": part["part"]} if part["truncated"] and not (used_snippets or used_keyword_fallback) else {}),
         "words": cjk.prose_word_count(text),
         "label": f"ph:file-text Read the document “{_clip(document.title, 40)}”"
         + (
@@ -200,6 +203,8 @@ def _get_document(session: Session, args: dict) -> dict:
             if used_snippets
             else " (text around your search term)"
             if used_keyword_fallback
+            else f", {how_much}"
+            if part["truncated"]
             else ""
         ),
     }

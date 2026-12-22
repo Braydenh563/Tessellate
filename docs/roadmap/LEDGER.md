@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 19 | 1 | 8 | 60 | 20 |
-| all | 0 | 39 | 7 | 14 | 232 | 46 |
+| general | 0 | 23 | 1 | 8 | 60 | 24 |
+| all | 0 | 43 | 7 | 14 | 232 | 50 |
 
 ## Dispatch
 
@@ -498,3 +498,7 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
 - [ ] **L-general-3173** `general` open, S: A private note's file name is sent to the paired computer in plain text while its sealed bytes stay home. From w-private-1222. Evidence: src/tessellate/entry/sync_extras.py:260 file_state sends att.filename while the vault is open; file_bytes keeps the sealed bytes home
+- [ ] **L-general-3090** `general` open, S: An answer from an attached map or board quotes the line meant for a model. From w-chatsafe-1222. Evidence: ai_client and client, 2026-12-22: a map attached, "how much is the apartment?" answers "(4 nodes, laid out as a map)."; chat_attach._attached_boards writes that head for a model and only _board_rows takes it off
+- [ ] **L-general-3091** `general` open, S: The Guide answers "how do I tie a tie?" from the capture topic, where its test wants the outside line. From w-chatsafe-1222. Evidence: tests/test_guide_offline_l38.py, 3 tests, fail alone on hub-1219-ledger: the Guide answers how to save a note
+- [ ] **L-general-3092** `general` open, S: The navigate event of a slash make has no link or title its test expects. From w-chatsafe-1222. Evidence: tests/test_slash_make_1112.py::test_the_navigate_event_carries_the_link_and_the_title fails alone on hub-1219-ledger
+- [ ] **L-general-3093** `general` open, S: A skill step or an approved run can still send note words to a web search with no card. From w-chatsafe-1222. Evidence: agent_guards: a skill step or approved run has no typed question, so the words guard has nothing to compare and asks nothing (kept from L-chat-527)

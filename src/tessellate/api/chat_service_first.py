@@ -13,7 +13,7 @@ from collections.abc import Iterator
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, setting_asks
-from tessellate.ai import briefing
+from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
     intent,
@@ -428,6 +428,11 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     return chat_extra.topic_events(req.session, req.question or "")
 
 
+def _kept_or_walked(req: _StreamRequest) -> list[dict] | None:
+    """What is said of private notes, else the next step of a walk."""
+    return private_asks.events(req.session, req.question or "", req.body) or chat_service_walk.events(req)
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -435,7 +440,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw:
         return None
     question = req.question or ""
-    if (walked := chat_service_walk.events(req)) is not None:
+    if (walked := _kept_or_walked(req)) is not None:
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
@@ -473,7 +478,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
     if own is not None:
         #: The app's own reader wrote it (a plan, a countdown, a quiz): its
         #: times and counts are worked here, so no note is expected to hold them.
-        prepared["app_first"] = True
+        prepared.update(app_first=True, read_by=next(iter(own), {}).pop("read_by", ""))
         return iter(own)
     if prepared["intent"] == intent.ACT:
         #: Kept the engine's with a model up, deliberately (decision 75's one

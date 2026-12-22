@@ -195,6 +195,11 @@
 /* The agent asking before a change (L-world-class-181, tool-consent.js): drawn only in a chat
    turn, so it rides this sheet. The suggested edit is `docRenderDiff`'s; the few rules the
    library sheet gives it elsewhere are repeated here under the card, which loads no library. */
+/* An address or a search on the card is what would be sent, so it wraps and is read whole: a long one ran 1,130px
+   past a 342px card. */
+.tool-consent > p {
+  overflow-wrap: anywhere;
+}
 .tool-consent-why {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);

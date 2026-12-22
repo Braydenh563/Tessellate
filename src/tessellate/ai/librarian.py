@@ -415,6 +415,7 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
         limit = min(limit, LINKED_NOTE_CHARS)
     if note.get("pinned"):
         limit = min(limit, PINNED_NOTE_CHARS)
+    note["sent"] = min(limit, len(content))  # what the Evidence trail says was sent (`why.sent_say`)
     #: A note clipped from a page or brought in by an import says so in its
     #: fence (row 24): the model is told what the text is, not just that it
     #: is quoted, and `from_outside` is the same flag the agent's guard reads.
@@ -437,6 +438,8 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
         # Naming the tool and the id: a truncation the model cannot act on is
         # just a missing piece of the note.
         where = f", call {reader}({note_id}) to read it in full"
+        if note.get("attached"):  # its first part is long and here, so the rest is what is asked for
+            where = f" at {limit:,} of {len(content):,} characters, call {reader}({note_id}, start={max(0, limit - 200)}) for the rest"
     else:
         # No tools this turn. Say it is cut and say nothing about fixing it,
         # so the model reports the gap instead of promising to look.
@@ -776,7 +779,7 @@ def _app_help(question: str) -> str:
     return help_chat.help_block_for(question)
 
 
-def _note_line(i: int, note: dict, notes: list[dict], question: str) -> str:
+def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lambda note: note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)) -> str:
     """One numbered note of the librarian prompt, its hints first."""
     return (
         # A note the user attached by hand is flagged, so the model treats it
@@ -803,7 +806,7 @@ def _note_line(i: int, note: dict, notes: list[dict], question: str) -> str:
         f"{_tags_files_hint(note)} "
         # No tools on this path by definition, it is the plain librarian
         # prompt: so notes get the larger allowance and an honest marker.
-        f"{note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)}"
+        f"{render(note)}"
     )
 
 
@@ -860,19 +863,20 @@ def build_messages(
         past = context.fit_history(past, budget.history_chars)
     messages.extend(past)
 
+    most = context.attached_limit(notes, budget.notes_chars if budget else 0, UNTOOLED_NOTE_CHARS)
+
+    def render(note: dict) -> str:
+        return note_for_prompt(note, most if note.get("attached") else UNTOOLED_NOTE_CHARS, can_fetch=False)
+
     dropped_notes = 0
     if budget is not None:
         # Same render function the loop below uses, so what `fit_notes`
         # measures is what actually goes on the wire, measuring one shape and
         # sending another is how a budget passes its own check and overruns
         # anyway.
-        notes, dropped_notes = context.fit_notes(
-            notes,
-            budget.notes_chars,
-            lambda note: note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False),
-        )
+        notes, dropped_notes = context.fit_notes(notes, budget.notes_chars, render)
 
-    numbered = "\n".join(_note_line(i, note, notes, question) for i, note in enumerate(notes, start=1))
+    numbered = "\n".join(_note_line(i, note, notes, question, render) for i, note in enumerate(notes, start=1))
     attached_hint = (
         " The notes marked \"attached by me\" are the ones I specifically chose "
         "for this question: focus on those."

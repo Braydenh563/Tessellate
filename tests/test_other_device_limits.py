@@ -183,6 +183,7 @@ def test_the_phone_cannot_write_a_file_into_the_exports_folder(phone, here):
         ("session_idle_ttl_minutes", 60, 10000, 5),  # under the week cap (L-general-122)
         ("autonomous_tasks_enabled", False, True, False),  # L-general-449
         ("tools_enabled", False, True, False),  # L-general-449
+        ("mcp_writes_enabled", False, True, False),  # audit c2: what other software here may change
     ],
 )
 def test_host_preferences_only_tighten_from_another_device(phone, here, key, start, looser, tighter):

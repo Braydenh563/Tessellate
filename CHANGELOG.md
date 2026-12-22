@@ -595,6 +595,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Lock: the page is loaded afresh once the typed words are sealed, so no panel, open board or list in memory keeps the notebook's words (text left in the page after Lock: 0 places, was dozens); the page behind the lock screen is inert, and the same board or document opens again after the password.
 - Notes: a private note reads "Private note" in Library contents, On this day, the note pickers and the chat attachment chip, its words are no longer offered as completions, and the finder says that private notes are not searched.
 - Private spaces: with the space locked, Library activity, `/audit` and the CSV no longer print a private reminder, link, recording, chat, file name or clipped address; a file on a private note is listed as "A private file" (lines and names from before are worded again at the next unlock).
+- Security: with web search on, the model cannot carry note text out by itself. An address you did not type and no search found waits for a card (its path and host too, not only what follows '?'), a site you named is not a way out for note words, and a search using words from a note asks first, shows every word and names the ones that came from your notes.
+- Security: two web reads asked for in one round are no longer fetched ahead of their approval cards, nor when the turn may not use the web.
+- Chat: 'Allow always for this chat' never covers a change your message did not ask for, and whether you asked is read from the whole message, not its first 160 characters.
+- Security: another device can turn off 'outside apps may write' but never on, and a restored backup leaves it as it is on this computer.
+- Chat: a long web address on an approval card wraps, so it is read whole before you allow it (it ran 1,130px past the card at 390px).
+- Security: a document left private when its space was turned ordinary ('Keep it private') no longer reaches the model: attached to a chat, open behind 'Summarise this', named by its title, listed or read by a tool. A chat inside an open private space still reads that space.
+- Chat: a mind map or document made from a chat no longer becomes the source of the next answer: the note it quoted is. Attach it or ask for it by its kind and it is still read.
+- Chat: a note, document or file you attach goes to the model as whole as its window allows, up to about 12,000 characters, not cut to 900; a longer one is read on from where it stopped.
+- Chat: the Evidence trail says what was sent to the model, note by note: in full, or the first part of how many characters.
+- Chat: 'Read in full' is said only of a note or document read whole. A long one, or a long file, is read in parts, each named with its place ('the first 4,000 of 17,013 characters'), and the model can ask for the next.
+- Outside apps: reading a note as a resource gives all of it, not the first 4,000 characters.
+- Outside apps: a search that matches nothing returns an empty list, not your newest notes.
+- Security: a file or picture that a private note holds is left out of a chat too, attached or read by the file and Library tools, locked or not.
+- Chat: attaching a private note says 'That note is private. Private notes stay out of chat', where it answered from other notes; Attach counts private notes and documents instead of offering them.
+- Chat: an attached note, document or file is what the answer is read from: 'what is the hydration' with the method attached no longer answers another note's figure. A question about something it does not hold, or past it, still searches.
+- Chat: the Evidence trail says 'Read only what you attached' only when nothing else was read; otherwise 'Read what you attached, then searched your notes'.
+- Chat: 'what does my private note say' is answered by the app, model or none: 'I never read private notes. You have 1', with a link to it.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

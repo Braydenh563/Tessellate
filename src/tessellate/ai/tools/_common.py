@@ -38,6 +38,8 @@ __all__ = [
     "ToolSpec",
     "PREVIEW_CHARS",
     "FULL_NOTE_CHARS",
+    "_none_matched",
+    "_page",
     "DEFAULT_LIST_LIMIT",
     "MAX_LIST_LIMIT",
     "DEFAULT_CONTEXT_TOKENS",
@@ -198,6 +200,22 @@ DOCUMENT_CHARS = 12_000
 
 def _clip(text: str, length: int = 300) -> str:
     return text if len(text) <= length else text[: length - 1] + "…"
+
+
+def _page(text: str, start, length: int, tool: str, field: str, ident: int) -> tuple[dict, str]:  # noqa: ANN001
+    """One part of a long text from `start`, and how much of it that is, said for a person.
+
+    "Read in full" came back over 4,000 of 274,000 characters with no way to ask for the next (audit 1222 B1)."""
+    start = min(max(0, int(start or 0)), max(0, len(text) - 1))
+    end = min(len(text), start + length)
+    row: dict = {"content": text[start:end], "truncated": end - start < len(text)}
+    if not row["truncated"]:
+        return row, "in full"
+    said = f"the first {end:,}" if not start else f"characters {start + 1:,} to {end:,}"
+    row["part"] = f"This is {said} of {len(text):,} characters." + (
+        f" Read on with {tool}({field}={ident}, start={end})." if end < len(text) else " That is the end."
+    )
+    return row, f"{said} of {len(text):,} characters"
 
 
 #: How much text either side of a keyword hit travels with it. Enough that a
@@ -387,6 +405,14 @@ def _undo_edit(session: Session, entry: Entry) -> dict:
 def outside_agent() -> bool:
     """True inside a tool call an outside agent (an MCP client) made."""
     return events.current_actor().startswith(events.ACTOR_AGENT_PREFIX)
+
+
+def _none_matched(newest: list[dict]) -> dict:
+    """What a search with no match hands over: the newest notes to the app's own model, none to another app,
+    which asked for one thing and was sent whatever was written last (audit 1222 C1)."""
+    if outside_agent():
+        return {"notes": [], "not_matches": "Nothing matched."}
+    return {"notes": newest, "not_matches": "Nothing matched. These are the newest notes, not matches: do not report them as found."}
 
 
 def outside_reminder_clauses(session: Session) -> list:
