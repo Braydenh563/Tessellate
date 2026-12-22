@@ -216,10 +216,13 @@
 
   //: **The reminders form's time is prefilled** (a few minutes from now), so
   //: it answers a day, a repeat or a doubt in the words only once it was set
-  //: by hand: "dentist tomorrow" and Add asks the time, never saves today.
+  //: by hand: "dentist tomorrow" and Add asks the time, never saves today. Words with no time in them at all are no
+  //: doubt: the form's own time stands beside them, so Add takes it (it asked, and saved nothing).
+  const QA_NOTHING_SAID = "Remind you when?"; // ai/reading.py DATED_SURFACES["reminder"]
   function qaFormAsks(slots) {
     if (!slots) return false;
-    return !!slots.due || (!$("reminder-compose").dataset.dueByHand && !!(slots.ask || slots.date || slots.recurring));
+    const doubt = slots.ask && slots.ask !== QA_NOTHING_SAID;
+    return !!slots.due || (!$("reminder-compose").dataset.dueByHand && !!(doubt || slots.date || slots.recurring));
   }
 
   //: **The form's Add for two reminders in one line**, once it has named them: both are made, and the form's

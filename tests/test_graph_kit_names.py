@@ -26,7 +26,7 @@ def test_every_name_read_from_the_graph_kit_was_put_on_it():
     put: set[str] = set()
     read: dict[str, set[str]] = {}
     for name, text in files.items():
-        for alias in {KIT, *re.findall(rf"\b(?:const|let|var) (\w+) = (?:window\.)?{KIT}\b", text)}:
+        for alias in {KIT, *re.findall(rf"\b(?:const|let|var) (\w+) = (?:window\.)?{KIT}\b(?!\.)", text)}:
             for m in re.finditer(rf"(?:Object\.assign\((?:window\.)?{alias}\b[^,]*, |\b{alias} = )\{{", text):
                 put |= set(re.findall(r"\w+", _block(text, m.end())))
             put |= set(re.findall(rf"\b{alias}\.(\w+) (?:\?\?)?=(?!=)", text))

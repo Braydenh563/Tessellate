@@ -283,7 +283,7 @@ li.priority-low .reminder-text {
   /* The box sits on the title's line whatever the target's size. */
   margin-block: calc((1.4 * var(--text-md) - var(--target-min)) / 2);
   /* ...and its left edge under the group's heading. */
-  margin-inline: calc((1.25rem - var(--target-min)) / 2);
+  margin-inline: calc((1.25rem - var(--target-min)) / 2) calc((1.25rem - var(--target-min)) / 2 + var(--space-1));
   border-color: transparent;
   background: none;
   box-shadow: none;
@@ -331,9 +331,10 @@ li.priority-low .reminder-text {
   }
 }
 
-/* Clipped, not `hidden`, which makes the row a scroller its form's foot would stick to instead of the page. */
+/* Not `hidden`: that makes the row a scroller its form's foot would stick to instead of the page, and it cut the
+   focus ring off the tick and off every field of the row's form (2026-12-22). */
 #reminder-groups .entry-list > li {
-  overflow: clip;
+  overflow: visible;
 }
 /* A row being edited is the add form's own fields in the row's place. */
 .reminder-edit {
