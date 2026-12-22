@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
 from tessellate.ai import (
-    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, day_sense,
+    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, composer_tidy, day_sense,
     factgraph, filed_name, realise,
     recognise as recogniser, recognise_questions,
     when as when_words,
@@ -862,13 +862,8 @@ def _capitalised_inside(views: list[composer.NoteView]) -> set[str]:
 #: "Remind you to", "you planned to") goes only before a verb, a title is
 #: named and never said as if spoken, and "[[x]]" is said as x.
 
-_WIKI = lazy_compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
-
-
-def _unlinked(text: str) -> str:
-    """"Check [[Reading list]] later" as "Check Reading list later"; an
-    alias ("[[Trips|the trip note]]") is said as the alias."""
-    return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
+#: The lines, chips and labels read it here.
+_unlinked = composer_tidy.unlinked
 
 
 def _titles() -> list[str]:

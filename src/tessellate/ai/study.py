@@ -606,6 +606,15 @@ def _worth(rest: list[str], count: int, *, any_rest: bool = False) -> list[str]:
     return [rest[i] for i in sorted(i for _r, i in ranked[:count])]
 
 
+def _ticks_said(text: str) -> list[str]:
+    """A checklist as what is still open and what is done, never as points ("Points: Beta sign-off; Store listing; and
+    2 more" left out the two that were open, audit b1 2026-12-22)."""
+    found = [m for m in map(_CHECK.match, text.splitlines()) if m]
+    left = [clean(m.group(2)) for m in found if m.group(1) == " "]
+    done = [clean(m.group(2)) for m in found if m.group(1) != " "]
+    return [f"{name}: {realise.join_items(items)}." for name, items in (("Still open", left), ("Done", done)) if items]
+
+
 def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
     sents = sentences(sec.text)
     #: The lead is the first sentence that says something: a note's name
@@ -620,6 +629,8 @@ def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
         picks += _worth(sents[1:], 1 if level == 0 else 4, any_rest=level == 0 and len(sents) <= 4 and not listed)
     if level >= 1:
         picks = list(dict.fromkeys(picks + sents[1:5]))
+    if picks and level >= 0 and (state := _ticks_said(sec.text)):
+        return picks + state
     shown = 3 if level == 0 else 8
     items = bullets(sec.text)
     if items and level >= 0:

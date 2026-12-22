@@ -44,6 +44,15 @@ _PHRASES = {
 _PHRASE_RE = re.compile(r"\b(" + "|".join(re.escape(p) for p in sorted(_PHRASES, key=len, reverse=True)) + r")\b", re.I)
 
 
+_WIKI = re.compile(r"\[\[([^\]|\n]{1,120})(?:\|([^\]\n]{1,120}))?\]\]")
+
+
+def unlinked(text: str) -> str:
+    """"Check [[Reading list]] later" as "Check Reading list later"; an
+    alias ("[[Trips|the trip note]]") is said as the alias."""
+    return _WIKI.sub(lambda m: (m.group(2) or m.group(1)).strip(), text or "")
+
+
 def _cap(text: str) -> str:
     return text[:1].upper() + text[1:] if text else text
 

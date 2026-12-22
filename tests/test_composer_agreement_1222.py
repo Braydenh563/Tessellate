@@ -6,8 +6,7 @@ import re
 
 import pytest
 
-from tessellate.ai import composer_compose as compose
-from tessellate.ai import composer_frame, composer_lines, composer_lines_more, vocative  # noqa: F401
+from tessellate.ai import composer_lines, composer_lines_more
 from tessellate.ai.vocative import split
 
 #: A verb that takes the count as its subject, in the plural: wrong for "1 reminder" and for "one day".

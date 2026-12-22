@@ -283,6 +283,8 @@ def _noted_sentence(body: str, first: bool) -> str:
 
 
 _LABELLED = lazy_compile(r"[A-Z][^:.!?\n]{0,60}:\s+\S")
+#: "See Japan trip and Project Orion" points at other notes: nobody told themselves to go and look (audit 1222).
+_POINTS_AT = lazy_compile(r"(?:see|cf|refer to)\b", re.I)
 
 
 def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
@@ -295,6 +297,8 @@ def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
     if frame in ("planned", "noted") and re.search(r",\s*(?:he|she|it|they|we|i)\b", body, re.I):
         #: "nothing, he's my boss" is one remark, not a list to join with "and" (R9-4).
         return ("has " if first else "it has ") + body
+    if frame in ("planned", "noted") and _POINTS_AT.match(body):
+        return _wrote(body, i)
     if frame in ("planned", "noted") and _verb_led(body):
         #: "Photos: Back up the photo files monthly" is a note to self, never "has back up ..." (L-chat-660).
         return f"{_pick('reminded', i)} {body[0].lower() + body[1:]}"
