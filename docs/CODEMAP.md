@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16509, test files 5022, tests 33109, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16509, test files 5022, tests 33110, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10417)
 
@@ -5427,7 +5427,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `docAppendRendered` | frontend/js/documents-preview.js:514 |
 | `docCaretVisibleLine` | frontend/js/documents-preview.js:47 |
-| `docGutters` | frontend/js/documents-preview.js:642 |
+| `docGutters` | frontend/js/documents-preview.js:643 |
 | `docPropsReadNode` | frontend/js/documents-preview.js:527 |
 | `docRenderBody` | frontend/js/documents-preview.js:404 |
 | `docRenderFlow` | frontend/js/documents-preview.js:485 |
@@ -5438,15 +5438,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `keepOutlineRowInView` | frontend/js/documents-preview.js:89 |
 | `layerDocWikiLinks` | frontend/js/documents-preview.js:562 |
 | `markDocOutline` | frontend/js/documents-preview.js:105 |
-| `mountGutterFor` | frontend/js/documents-preview.js:785 |
-| `renderDocGutter` | frontend/js/documents-preview.js:749 |
+| `mountGutterFor` | frontend/js/documents-preview.js:786 |
+| `renderDocGutter` | frontend/js/documents-preview.js:750 |
 | `renderDocPreview` | frontend/js/documents-preview.js:223 |
 | `renderDocStorage` | frontend/js/documents-preview.js:192 |
 | `scheduleDocOutlineSpy` | frontend/js/documents-preview.js:160 |
 | `scheduleDocPreview` | frontend/js/documents-preview.js:210 |
-| `syncDocGutterMetrics` | frontend/js/documents-preview.js:689 |
-| `watchDocGutter` | frontend/js/documents-preview.js:728 |
-| `withDocPreviewShown` | frontend/js/documents-preview.js:627 |
+| `syncDocGutterMetrics` | frontend/js/documents-preview.js:690 |
+| `watchDocGutter` | frontend/js/documents-preview.js:729 |
+| `withDocPreviewShown` | frontend/js/documents-preview.js:628 |
 
 ### frontend/js/documents-print.js (12)
 
@@ -6134,25 +6134,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docWordBlob` | frontend/js/documents-word.js:213 |
-| `docWordBlocks` | frontend/js/documents-word.js:533 |
-| `docWordCallout` | frontend/js/documents-word.js:483 |
+| `docWordBlocks` | frontend/js/documents-word.js:536 |
+| `docWordCallout` | frontend/js/documents-word.js:486 |
 | `docWordCodeLang` | frontend/js/documents-word.js:52 |
-| `docWordExport` | frontend/js/documents-word.js:382 |
-| `docWordFlat` | frontend/js/documents-word.js:497 |
+| `docWordExport` | frontend/js/documents-word.js:385 |
+| `docWordFlat` | frontend/js/documents-word.js:500 |
 | `docWordHasRevisions` | frontend/js/documents-word.js:84 |
 | `docWordImport` | frontend/js/documents-word.js:124 |
-| `docWordKeepNext` | frontend/js/documents-word.js:529 |
+| `docWordKeepNext` | frontend/js/documents-word.js:532 |
 | `docWordLib` | frontend/js/documents-word.js:23 |
-| `docWordListShape` | frontend/js/documents-word.js:453 |
+| `docWordListShape` | frontend/js/documents-word.js:456 |
 | `docWordMarkSuggestions` | frontend/js/documents-word.js:144 |
 | `docWordPage` | frontend/js/documents-word.js:197 |
 | `docWordPicture` | frontend/js/documents-word.js:160 |
-| `docWordRuns` | frontend/js/documents-word.js:409 |
-| `docWordSave` | frontend/js/documents-word.js:370 |
-| `docWordSections` | frontend/js/documents-word.js:504 |
+| `docWordRuns` | frontend/js/documents-word.js:412 |
+| `docWordSave` | frontend/js/documents-word.js:373 |
+| `docWordSections` | frontend/js/documents-word.js:507 |
 | `docWordStyle` | frontend/js/documents-word.js:205 |
-| `docWordText` | frontend/js/documents-word.js:389 |
-| `docWordToc` | frontend/js/documents-word.js:476 |
+| `docWordText` | frontend/js/documents-word.js:392 |
+| `docWordToc` | frontend/js/documents-word.js:479 |
 | `docWordUploadPicture` | frontend/js/documents-word.js:62 |
 
 ### frontend/js/documents.js (7)
@@ -40722,7 +40722,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33109)
+## Tests (33110)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42519,7 +42519,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_docs_1102_dx20.py | 1 |
 | tests/test_docs_1102_dx21.py | 3 |
 | tests/test_docs_1102_dx22.py | 2 |
-| tests/test_docs_1102_dx9.py | 6 |
+| tests/test_docs_1102_dx9.py | 7 |
 | tests/test_docs_audit_1206.py | 9 |
 | tests/test_docs_cross_file_calls.py | 3 |
 | tests/test_docs_deep_audit_1212.py | 17 |

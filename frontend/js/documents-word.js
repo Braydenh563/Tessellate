@@ -216,6 +216,9 @@
     //: A table's bar is added when table-block.js is in; waited for here so the strip below takes it out.
     await ensureModule("tableBlock");
     renderMarkdown(holder, marked);
+    //: A `[[link]]` is its name, as on the page, and a table of notes' row its title: the words stay, the button goes.
+    wikiLinkLabel.layer(holder);
+    for (const link of holder.querySelectorAll("button.wiki-link, button.db-open")) link.replaceWith(link.textContent);
     //: The renderer's own chrome is not the document: a code block's and a
     //: table's bar (its label, Copy, Save), a remote picture's note and a
     //: footnote's "Back" would be written as text. The list is the one the

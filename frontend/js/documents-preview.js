@@ -614,6 +614,7 @@
       textNode.parentNode.replaceChild(frag, textNode);
     }
   }
+  wikiLinkLabel.layer = layerDocWikiLinks; // documents-word.js runs the same pass
   // The PDF export needs the rendered pane on screen for the duration of the
   // print, whatever view the user was in, and puts them back afterwards. It is
   // the only remaining caller of anything toggle-shaped, the Preview tickbox
