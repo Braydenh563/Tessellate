@@ -206,15 +206,20 @@ def _weights(corpus: Iterable[Note], titled: dict[str, str]) -> Callable[[str], 
     return weight
 
 
+def _enough(shared: list[str], heading: dict[str, str] | None, anchors: set[str]) -> bool:
+    """Whether the shared words are more than a coincidence. Under a heading (`heading`, its words; None for the page
+    as a whole) at least one of them has to be in its own text."""
+    if len(shared) < NEEDED or (heading is not None and not any(s in heading for s in shared)):
+        return False
+    return len(shared) >= ENOUGH or not anchors.isdisjoint(shared)
+
+
 def _place(words: dict[str, str], sections: list, titled: dict[str, str], anchors: set[str], weight: Callable[[str], float]) -> tuple[float, str, int, list[str]]:
     """(score, heading, which of that name, shared words) for where a note's words bear hardest; no words when it bears nowhere."""
     best: tuple[float, str, int, list[str]] = (0.0, "", 0, [])
     for name, nth, terms in sections:
         shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
-        #: At least one word from the heading's own text, unless this is the page as a whole.
-        if len(shared) < NEEDED or (name and not any(s in terms for s in shared)):
-            continue
-        if len(shared) < ENOUGH and anchors.isdisjoint(shared):
+        if not _enough(shared, terms if name else None, anchors):
             continue
         score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared) + (0.01 if name else 0.0)
         if score > best[0]:

@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10579, frontend ids 3135, CSS sections 550, backend routes 901, backend modules 16614, test files 5045, tests 33380, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10579, frontend ids 3135, CSS sections 550, backend routes 901, backend modules 16615, test files 5045, tests 33380, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10579)
 
@@ -18639,7 +18639,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16614)
+## Backend modules (16615)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26296,17 +26296,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick` | src/tessellate/ai/neighbours.py:42 |
 | `reads_whole` | src/tessellate/ai/neighbours.py:25 |
 
-### src/tessellate/ai/newer_notes.py (16)
+### src/tessellate/ai/newer_notes.py (17)
 
 | Name | File:line |
 |---|---|
 | `Note` | src/tessellate/ai/newer_notes.py:69 |
 | `Offer` | src/tessellate/ai/newer_notes.py:76 |
+| `_enough` | src/tessellate/ai/newer_notes.py:209 |
 | `_flat` | src/tessellate/ai/newer_notes.py:188 |
 | `_key` | src/tessellate/ai/newer_notes.py:91 |
 | `_link_name` | src/tessellate/ai/newer_notes.py:180 |
 | `_names` | src/tessellate/ai/newer_notes.py:145 |
-| `_place` | src/tessellate/ai/newer_notes.py:209 |
+| `_place` | src/tessellate/ai/newer_notes.py:217 |
 | `_prose` | src/tessellate/ai/newer_notes.py:117 |
 | `_quote` | src/tessellate/ai/newer_notes.py:169 |
 | `_read` | src/tessellate/ai/newer_notes.py:99 |
@@ -26314,8 +26315,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_sentences` | src/tessellate/ai/newer_notes.py:159 |
 | `_terms` | src/tessellate/ai/newer_notes.py:107 |
 | `_weights` | src/tessellate/ai/newer_notes.py:192 |
-| `find` | src/tessellate/ai/newer_notes.py:225 |
-| `moved` | src/tessellate/ai/newer_notes.py:264 |
+| `find` | src/tessellate/ai/newer_notes.py:230 |
+| `moved` | src/tessellate/ai/newer_notes.py:269 |
 
 ### src/tessellate/ai/no_model_text.py (27)
 
