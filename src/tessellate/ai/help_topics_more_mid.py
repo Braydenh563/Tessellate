@@ -1144,9 +1144,9 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Right-click a card, sticky, shape or "
-                "topic and choose Comment… for a thread on it; the count on its "
-                "corner opens it again. Each comment has Reply (answered one step in "
-                "under it), Edit (in place: Enter keeps it, Esc puts it back, and the "
+                "topic and choose Comment… for a thread on it; the count inside its top right "
+                "corner (a dot when zoomed out) opens it again. Hover or focus outlines the item. "
+                "Each comment has Reply (answered one step in under it), Edit (in place: Enter keeps it, Esc puts it back, and the "
                 "row then says edited), Resolve (folded under N resolved; the corner "
                 "counts only what is open, and shows a tick once nothing is) and "
                 "Delete (with its replies). In the box, Attach adds a bookmark, note, "

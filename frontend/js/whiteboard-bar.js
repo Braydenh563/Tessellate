@@ -35,11 +35,10 @@
       if (!wanted.has(el)) el.classList.remove("wb-selected", "wb-in-group");
       if (!wanted.has(el)) marked.delete(el);
     }
-    // A sketch's resize handles have nowhere else to live between renders
-    // (unlike a card/object, which always has 8 handle children of its own), 
-    // recomputed here so they track a fresh selection or a just-finished move.
-    // Only for the single-item selection: a multi-selection draws its own
-    // group box with corner anchors that scale the set (`wbMultiSelectionEntries`).
+    window.wbPaintCommentMarks?.selected?.();
+    // A sketch's resize handles have nowhere else to live between renders (a card/object has
+    // 8 handle children of its own), recomputed here for a fresh selection or a finished move.
+    // One item only: a multi-selection draws its own group box (`wbMultiSelectionEntries`).
     wbRenderSketchHandles();
     //: And the box round a sweep that caught more than one thing, which is the
     //: same affordance for the same gesture (see `wbRenderMultiSelectionHandles`).

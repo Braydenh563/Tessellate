@@ -630,7 +630,7 @@ TAIL_TOPICS.extend(
                 "kind (rectangle, ellipse, cloud and the rest) in the same box, keeping "
                 "its text, colours, line and connectors. Link…, in a shape's, text box's or picture's More "
                 "and its right-click menu, links it to one of your notes, a page (frame) of this board or a web page (or an app link "
-                "from Copy app link); a small mark on its top-left corner opens it, and the same Link… changes or removes it. Fit, in the Format "
+                "from Copy app link); a small mark in its bottom-left corner opens it, and the same Link… changes or removes it. Fit, in the Format "
                 "panel's Text tab for a shape (or Ctrl+K, Shrink the text to fit), shrinks long words "
                 "to fit the shape, never past the size you gave them. "
                 "Home goes back to the top left of what is drawn at the zoom you have, and Shift+Home resets the view to 100% there. "

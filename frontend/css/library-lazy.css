@@ -4983,10 +4983,9 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   font-weight: 600;
 }
 
-/* An item's comment count (WHITEBOARD_PLAN decision 17): a zero-size pin on
-   the item's top-right corner, scaled back to screen size like a grip
-   (`WB_INV_ZOOM_GRIPS`), holding an accent pill up and right of the corner so
-   the resize handle stays free. Lifted over every item by `zIndex` in JS. */
+/* An item's comment count (WHITEBOARD_PLAN decision 17): a zero-size pin
+   scaled back to screen size like a grip (`WB_INV_ZOOM_GRIPS`), holding an
+   accent pill inside the item's corner. Lifted over every item by `zIndex`. */
 .wb-comment-marks {
   width: 0;
   height: 0;
@@ -8927,13 +8926,17 @@ body.printing-doc #doc-preview p,
   text-align: center;
 }
 
+/* The marks (comment count, link, lock) are centred on their pin, which JS
+   puts inside the object's corner (`wbMarkPlace`, L-general-3291). */
 .wb-comment-mark {
   position: absolute;
-  left: var(--space-1);
-  bottom: var(--space-1);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
   min-height: 0;
   padding: var(--space-1) var(--space-2);
   border: 0;
@@ -8949,6 +8952,14 @@ body.printing-doc #doc-preview p,
   pointer-events: auto;
 }
 
+/* The press area is the app's own floor, whatever is drawn. */
+.wb-comment-mark::after,
+.wb-link-mark::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target-min)) / 2));
+}
+
 /* Every comment resolved: a quiet tick, still a button. */
 .wb-comment-mark.is-resolved {
   background: var(--card);
@@ -8956,17 +8967,51 @@ body.printing-doc #doc-preview p,
   box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--divider);
 }
 
-.wb-comment-mark:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Small on screen: each mark folds to a dot of its own colour. A border and not
+   a shadow, so it is still drawn in forced colours. */
+.wb-comment-mark.is-dot,
+.wb-link-mark.is-dot,
+.wb-lock-mark.is-dot {
+  box-sizing: border-box;
+  padding: 0; /* width, height and press area (font size) set per item by the painter */
+  border: 1px solid var(--card);
+  border-radius: var(--radius-pill);
 }
 
-@media (pointer: coarse) {
-  .wb-comment-mark {
-      min-width: var(--target-min);
-      min-height: var(--target-min);
-      justify-content: center;
-    }
+.wb-comment-mark.is-dot.is-resolved,
+.wb-lock-mark.is-dot {
+  background: var(--muted);
+}
+
+.wb-link-mark.is-dot {
+  background: var(--accent-text);
+}
+
+.is-dot:is(.wb-comment-mark, .wb-link-mark, .wb-lock-mark) > * {
+  display: none;
+}
+
+.wb-comment-mark.is-dot::after,
+.wb-link-mark.is-dot::after {
+  inset: calc((100% - 1em) / 2);
+}
+
+.wb-comment-mark.is-selected {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent);
+}
+
+.wb-comment-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* The object a pointed-at, focused or open badge is on. */
+.wb-comment-ring {
+  position: absolute;
+  border-radius: var(--radius-sm);
+  outline: calc(2px * var(--wb-inv-zoom)) solid var(--accent);
+  outline-offset: calc(3px * var(--wb-inv-zoom));
+  pointer-events: none;
 }
 
 .wb-map-boundary {
@@ -10784,8 +10829,9 @@ body.printing-doc #doc-preview p,
 
 .wb-lock-mark {
   position: absolute;
-  left: var(--space-1);
-  bottom: var(--space-1);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14938,13 +14984,13 @@ input[type="color"].wb-mixed {
   min-width: 20rem;
 }
 
-/* A shape's own link (wb2, draw.io Edit link): a quiet chip up and left of
-   the item's top-left corner, in the comment pin's scaled pin, so the two
-   marks never meet and the resize grips stay free. */
+/* A shape's own link (wb2, draw.io Edit link): a quiet chip inside the
+   item's bottom-left corner, in the comment pin's scaled pin. */
 .wb-link-mark {
   position: absolute;
-  right: var(--space-1);
-  bottom: var(--space-1);
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14966,12 +15012,7 @@ input[type="color"].wb-mixed {
   outline-offset: 2px;
 }
 
-@media (pointer: coarse) {
-  .wb-link-mark {
-    min-width: var(--target-min);
-    min-height: var(--target-min);
-  }
-}
+
 
 /* Reorder by dragging (wb2): the line across the gap a held topic would
    take among its siblings, in the accent, the drop target's own cue colour. */
