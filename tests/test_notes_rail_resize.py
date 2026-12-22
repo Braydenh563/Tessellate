@@ -77,5 +77,4 @@ def test_the_recipe_and_the_guide_say_it() -> None:
     assert "`notesRailResize`" in design and "INBOX 1443" in design
     topics = help_more_text()
     assert "Drag its left edge" in topics and "Home puts it back" in topics
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Drag its left edge" in html
+    # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.

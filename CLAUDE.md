@@ -51,7 +51,8 @@ latest dated additions are at the top of
    Before a push that carries agent merges, and before a base is handed to
    workers, `python scripts/ci_red.py` (the last CI run's red tests, run again
    here, about half a minute): a red it names is fixed first, by whoever hands
-   the base out, and no brief lists "known reds". The full suite only at
+   the base out, and no brief lists "known reds". After a merge that had
+   conflicts, `python scripts/merge_lost.py` (silent when nothing was dropped). The full suite only at
    session end or for changes targeted tests cannot see (migrations, event
    bus, conftest), never by agents (four cores). Run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and

@@ -74,7 +74,7 @@ def test_the_menu_has_the_behaviours_the_settings_select_has() -> None:
         assert f'["{value}", "{name}"' in menu and f'<option value="{value}">{name}' in index_html_text(), name
     # Through the Appearance select's own change, as Size and Atlas look do.
     assert 'choose("avatar-buddy-actions", value)' in menu
-    assert "Behaviour (Calm, Lively or Still)" in HELP, "help moves with the menu (standing order 13)"
+    assert "Activity (Calm, Lively or Still" in HELP and "Behaviour is Calm (it rests" in HELP, "help moves with the menu (standing order 13)"
 
 
 def test_the_palette_can_put_the_keyboard_on_the_companion() -> None:
