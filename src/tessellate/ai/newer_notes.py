@@ -3,9 +3,9 @@
 A document is written once and the notebook keeps going, so a brief or an itinerary goes quietly out of date while
 the news sits in notes nobody carries back to it. This finds those notes with no model. A note is offered only when it
 shares at least `NEEDED` words with one heading of the page (the page's title counting for every heading) that are
-rare in this notebook, so "week" and "talked" connect nothing; under `ENOUGH` of them, one has to be a name from the
-page. What a note gives to someone else ("Dad's allotment") is not counted: a wrong offer costs more than a missed
-one. Each offer says which words and under which heading, and
+rare in this notebook, so "week" and "talked" connect nothing; under `ENOUGH` of them, names from the page have to make
+up the difference (`_enough`). What a note gives to someone else, or says of a dream or last year, is not counted: a
+wrong offer costs more than a missed one. Each offer says which words and under which heading, and
 quotes the note's own sentence; nothing is written anywhere.
 
 The caller chooses the notes (newer than the page's mark, never private ones) and the corpus rarity is measured in.
@@ -14,6 +14,7 @@ The caller chooses the notes (newer than the page's mark, never private ones) an
 from __future__ import annotations
 
 import functools
+import hashlib
 import json
 import math
 from collections import Counter
@@ -28,8 +29,9 @@ from tessellate.search.query import STOPWORDS
 
 #: Rare shared words a note needs before it is offered. One is a coincidence.
 NEEDED = 2
-#: Shared words that are enough by themselves; under this, one of them must be a name from the page (its title's words,
-#: its proper nouns). Two ordinary words in common are as often another subject, and silence costs less than that.
+#: Shared words that are enough by themselves. Under this, names from the page (its title's words, its proper nouns)
+#: have to make up the difference: two shared words that are both names, or three with one. A name and one ordinary
+#: word is as often the same person's other business, and silence costs less than that.
 ENOUGH = 4
 #: A word is rare while it is in at most this share of the notebook (never under `RARE_FLOOR` notes).
 RARE_SHARE = 0.08
@@ -63,6 +65,8 @@ _WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)?")
 _HEADING = lazy_compile(r"^ {0,3}(#{1,6})[ \t]+(\S.*)$")
 _LEAD = lazy_compile(r"^(?:[#>]+[ \t]*|[-*+][ \t]+(?:\[[ xX]\][ \t]*)?|\d{1,3}[.)][ \t]+)+")
 _STOP_AT = lazy_compile(r"(?<=[.!?])[ \t]+")
+#: A note about a dream, a programme, the people next door or a year ago says the page's words about something else.
+_ASIDE = lazy_compile(r"(?i)\b(dream(?:t|ed)?|episode|documentary|tv|neighbou?rs?|last year)\b")
 _OWNED = lazy_compile(r"\b([^\W\d_]+)['’]s[ \t]+([^\W_]+)")
 _WIKI = lazy_compile(r"\[\[([^\[\]\n]{1,300})\]\]")
 
@@ -88,6 +92,8 @@ class Offer:
     #: What `[[…]]` would name the note by; "" when it has no name short enough to link.
     link: str
     score: float
+    #: The whole note as it was read, so a later change anywhere in it is seen.
+    stamp: str
 
 
 def _key(word: str) -> str:
@@ -191,7 +197,8 @@ def _quote(text: str, weights: dict[str, float]) -> str:
         rank = (int(score > 0 and not heading), int(not heading), score)
         if rank > held:
             best, held = sentence, rank
-    return best if len(best) <= QUOTE_CHARS else best[: QUOTE_CHARS - 1].rstrip() + "…"
+    #: Never cut: the "not" may be past the cut.
+    return best if len(best) <= QUOTE_CHARS else ""
 
 
 def _link_name(text: str) -> str:
@@ -228,7 +235,8 @@ def _enough(shared: list[str], heading: dict[str, str] | None, anchors: set[str]
     as a whole) at least one of them has to be in its own text."""
     if len(shared) < NEEDED or (heading is not None and not any(s in heading for s in shared)):
         return False
-    return len(shared) >= ENOUGH or not anchors.isdisjoint(shared)
+    named = len(anchors.intersection(shared))
+    return len(shared) >= ENOUGH or named >= 2 or (named == 1 and len(shared) > NEEDED)
 
 
 def _place(words: dict[str, str], sections: list, titled: dict[str, str], anchors: set[str], weight: Callable[[str], float]) -> tuple[float, str, int, list[str]]:
@@ -260,6 +268,8 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
     offers: list[Offer] = []
     for note in notes:
         text = note.text[:NOTE_CHARS]
+        if any(m.casefold() not in page for m in _ASIDE.findall(text)):
+            continue
         words = _own_words(text, mentioned)
         score, section, nth, shared = _place(words, sections, titled, anchors, weight)
         if not shared:
@@ -279,6 +289,7 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
                 quote=quote,
                 link=link,
                 score=round(score, 3),
+                stamp=hashlib.sha256(note.text.encode("utf-8", "replace")).hexdigest()[:16],
             )
         )
     offers.sort(key=lambda o: (-o.score, -o.made.timestamp(), o.id))

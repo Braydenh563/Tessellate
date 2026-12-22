@@ -176,3 +176,20 @@ HELD_OUT: list[tuple[tuple[str, ...], str]] = [
     ((), "Sunday lunch at Mum's, bring the big dish."),
     ((), "Shift at work swapped with Dee for Friday."),
 ]
+
+#: A second review's kinds of near miss: a page's own person, place or thing, in a note about something else (another
+#: subject, a price, a dream, a neighbour, a sister's, a programme, last year).
+ADVERSARIAL: list[str] = [
+    "Raj from the allotment is selling his old car, asking 900.",
+    "Kenji's band plays in Kyoto Street, the pub, on Friday.",
+    "Dreamt the Tokyo ryokan flooded and we slept in Ueno station.",
+    "Our neighbour's boiler broke, the roof next door leaks too.",
+    "Helped my sister on her allotment plot, her shed lock is rusty.",
+    "TV show last night about Kyoto temples and bamboo.",
+    "Last year we spent 400 a month on groceries and the roof was fine.",
+    "Marco's restaurant charges 18 for beef ragu.",
+    "A Wizard of Earthsea poster is 25 at the market.",
+    "Margaret from the food bank has a new puppy.",
+    "The dog ate a bay leaf and some celery in the garden.",
+    "Saw Piranesi prints at the museum gift shop.",
+]

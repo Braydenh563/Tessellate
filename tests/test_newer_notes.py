@@ -75,7 +75,7 @@ def test_two_shared_words_need_a_name_from_the_page():
 
 def test_a_name_inside_the_page_counts_but_a_month_does_not():
     page = "Trip in April\n\n## Days\n\nStay in Asakusa near the temple, blossom in April.\n"
-    assert _find([_note(11, "Asakusa temple opens early")], content=page, title="Japan plan")
+    assert _find([_note(11, "Asakusa temple blossom is early")], content=page, title="Japan plan")
     assert _find([_note(12, "Holiday club in April, the temple fete too")], content=page, title="Japan in April") == []
 
 
@@ -83,9 +83,39 @@ def test_someone_elses_thing_is_not_the_pages():
     page = "Standpipe by the gate leaks water on the allotment.\n"
     title = "Allotment meetings"
     assert _find([_note(15, "Dad's allotment in Leeds has a standpipe")], content=page, title=title) == []
-    assert _find([_note(16, "The allotment has a new standpipe")], content=page, title=title)
+    assert _find([_note(16, "The allotment has a new standpipe by the gate")], content=page, title=title)
     #: An owner the page names, or a day, takes nothing away.
-    assert _find([_note(17, "Sunday's standpipe rota for the allotment")], content=page, title=title)
+    assert _find([_note(17, "Sunday's standpipe rota for the allotment gate")], content=page, title=title)
+
+
+def test_one_name_needs_two_more_words_and_two_names_need_none():
+    """Re-review: a name and one ordinary word was how the same person's other business got offered."""
+    page = "## Days\n\nStay in Asakusa. Ask Kenji about the ferry tickets.\n"
+    assert _find([_note(40, "Kenji sold a guitar and some tickets")], content=page, title="x") == []
+    assert _find([_note(41, "Kenji booked the ferry tickets")], content=page, title="x")
+    assert _find([_note(42, "Kenji loves Asakusa")], content=page, title="x")
+
+
+def test_a_dream_a_programme_a_neighbour_or_last_year_is_not_the_page():
+    text = "The Harbor store review rejected the screenshots"
+    for i, aside in enumerate(["Dreamt ", "TV episode: ", "Our neighbour says ", "Last year "]):
+        assert _find([_note(50 + i, aside + text)]) == [], aside
+    #: Unless the page speaks of it too.
+    assert _find([_note(55, "Last year " + text)], content=DOC + "\nLast year it took a week.\n")
+
+
+def test_a_sentence_too_long_to_quote_whole_is_not_offered():
+    """A quote cut short can say the opposite: the "not" may be past the cut."""
+    long = "The Harbor store review rejected the screenshots " + "and then some more words " * 12 + "but that was not true."
+    assert _find([_note(60, long)]) == []
+
+
+def test_any_change_to_a_note_changes_its_stamp():
+    """Re-review: a correction added below left the quoted sentence, and so the offer, looking the same."""
+    first = "The Harbor store review approved the screenshots."
+    before = _find([_note(61, first)])[0]
+    after = _find([_note(61, first + "\n\nCorrection: that was wrong, it was rejected.")])[0]
+    assert before.quote == after.quote and before.stamp != after.stamp
 
 
 def test_offers_on_a_made_up_notebook_are_rarely_wrong():
@@ -98,9 +128,17 @@ def test_offers_on_a_made_up_notebook_are_rarely_wrong():
             good = key in newer_notes_corpus.NOTES[o.id][0]
             right, wrong = right + good, wrong + (not good)
         misled += len(newer_notes.find(title, content, near, notes + near, limit=999))
+    other = [_note(2000 + i, text) for i, text in enumerate(newer_notes_corpus.ADVERSARIAL)]
+    held = [_note(3000 + i, text) for i, (_, text) in enumerate(newer_notes_corpus.HELD_OUT)]
+    fooled = found = 0
+    for key, (title, content) in newer_notes_corpus.PAGES.items():
+        fooled += len(newer_notes.find(title, content, other, notes + other, limit=999))
+        for o in newer_notes.find(title, content, held, notes + held, limit=999):
+            good = key in newer_notes_corpus.HELD_OUT[o.id - 3000][0]
+            found, wrong = found + good, wrong + (not good)
     assert wrong == 0, "an everyday note was offered to a page it is not about"
-    assert misled <= 3, "near misses offered"
-    assert right >= 19, "true offers lost"
+    assert misled <= 2 and fooled <= 2, "near misses offered"
+    assert right >= 13 and found >= 3, "true offers lost"
 
 
 def test_a_note_the_page_already_quotes_or_links_is_left_out():

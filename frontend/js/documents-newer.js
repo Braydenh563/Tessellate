@@ -47,7 +47,7 @@
   }
 
   //: Still offered, in the same words: asked again at the moment of adding.
-  const docNewerStill = (note, fresh) => fresh.find((n) => n.id === note.id && n.quote === note.quote && n.link === note.link);
+  const docNewerStill = (note, fresh) => fresh.find((n) => n.id === note.id && n.stamp === note.stamp && n.quote === note.quote && n.link === note.link);
   // DOC-NEWER-END
 
   const SECTION = "doc-newer-wrap";

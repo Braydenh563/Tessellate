@@ -101,6 +101,7 @@ def newer(document_id: int, session: Session = Depends(get_session)) -> dict:
                 "shared": o.shared,
                 "quote": o.quote,
                 "link": o.link,
+                "stamp": o.stamp,
             }
             for o in out
         ],
