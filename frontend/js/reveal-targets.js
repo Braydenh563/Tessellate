@@ -489,7 +489,7 @@
     //: KG5: every person, place and thing named in the notes.
     entities: { open: () => openEntitiesSheet(), sel: '[data-sheet="entities"] .sheet-card', built: "openEntitiesSheet", flash: false },
     //: Every number written down again and again (kept-numbers.js).
-    "kept-numbers": { open: () => openKeptNumbers(), sel: '[data-sheet="kept-numbers"] .sheet-card', built: "openKeptNumbers", flash: false },
+    "kept-numbers": { open: () => ensureModule("inbox").then(() => openKeptNumbers()), sel: '[data-sheet="kept-numbers"] .sheet-card', built: "openKeptNumbers", flash: false },
     //: The suggestions inbox (KG9): one sheet, opened at the kind asked for.
     suggestions: { open: () => openSuggestionsInbox("links"), sel: '[data-sheet="suggestions"] .sheet-card', built: "openSuggestionsInbox", flash: false },
     "graph-suggest": { open: () => openSuggestionsInbox("links"), sel: "#inbox-kind", built: "openSuggestionsInbox", flash: false, fallback: "link-suggest-btn" },

@@ -313,8 +313,6 @@ installStandIns({
   selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote"],
 });
 installStandIns({
-  //: Nobody reads its return value.
-  inbox: ["openKeptNumbers"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
   //: Nobody reads its return value.
   editor: ["editorPickGlyph"],

@@ -25,7 +25,7 @@
         showNotesSection("questions");
       },
       changed: () => switchTab("notes"),
-      numbers: (line) => openKeptNumbers(line.key),
+      numbers: (line) => ensureModule("inbox").then(() => openKeptNumbers(line.key)),
       quiet: async (line) => {
         await switchTab("notes");
         showCategoryNotes(line.category);

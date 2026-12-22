@@ -478,7 +478,7 @@
     //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
     //: "can I see more statistics? can there be a button for it?"); never on Statistics itself.
     //: A number the person keeps opens its own sheet: every reading, and a box to add today's.
-    const door = chart.series ? [smallButton("ph:hash All readings", `Open every reading of ${chart.title}`, () => openKeptNumbers(chart.series))] : chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
+    const door = chart.series ? [smallButton("ph:hash All readings", `Open every reading of ${chart.title}`, () => ensureModule("inbox").then(() => openKeptNumbers(chart.series)))] : chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
     door.forEach((button) => button.classList.add("quiet", "ask-chart-stats"));
     //: `bare`: the sheet it is drawn in has the title over it and the readings under it.
     head.append(...(chart.bare ? [] : [title]), total, ...door, ...(svg ? [save] : []));

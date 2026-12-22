@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:428 |
-| `charactersLost` | frontend/js/lazy-entries.js:437 |
-| `emblemHead` | frontend/js/lazy-entries.js:445 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:474 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:626 |
-| `lazyFiles` | frontend/js/lazy-entries.js:645 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:507 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:468 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:495 |
-| `onDomReady` | frontend/js/lazy-entries.js:519 |
-| `plainHead` | frontend/js/lazy-entries.js:451 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:459 |
-| `screensaverArm` | frontend/js/lazy-entries.js:607 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:534 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:561 |
+| `afterCharacters` | frontend/js/lazy-entries.js:426 |
+| `charactersLost` | frontend/js/lazy-entries.js:435 |
+| `emblemHead` | frontend/js/lazy-entries.js:443 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:472 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:624 |
+| `lazyFiles` | frontend/js/lazy-entries.js:643 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:505 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:466 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:493 |
+| `onDomReady` | frontend/js/lazy-entries.js:517 |
+| `plainHead` | frontend/js/lazy-entries.js:449 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:457 |
+| `screensaverArm` | frontend/js/lazy-entries.js:605 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:532 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:559 |
 
 ### frontend/js/att-chip.js (9)
 

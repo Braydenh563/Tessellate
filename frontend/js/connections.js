@@ -256,7 +256,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     return row(`${icon} ${entity.name}`, `Open the page for ${entity.name}`, () => openEntityPage(entity.id), kind);
   }
   //: A number written down again and again, with what this note says of it (kept-numbers.js).
-  function numberRow(n) { return row(`ph:hash ${n.label}`, `Open every reading of ${n.label}`, () => openKeptNumbers(n.key), `${n.said}, one of ${n.count}`); }
+  function numberRow(n) { return row(`ph:hash ${n.label}`, `Open every reading of ${n.label}`, () => ensureModule("inbox").then(() => openKeptNumbers(n.key)), `${n.said}, one of ${n.count}`); }
   function bookmarkRow(mark) {
     return row(`ph:bookmark-simple ${mark.title || mark.url}`, `Open ${mark.url}`, () =>
       window.open(safeHref(mark.url), "_blank", "noopener,noreferrer"), mark.url
