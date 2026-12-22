@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10341, frontend ids 3107, CSS sections 559, backend routes 879, backend modules 16204, test files 4969, tests 32686, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10341, frontend ids 3107, CSS sections 559, backend routes 879, backend modules 16204, test files 4971, tests 32715, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10341)
 
@@ -40173,7 +40173,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32686)
+## Tests (32715)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40627,6 +40627,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bundle_route.py | 3 |
 | tests/test_bundle_says_why_no_install_l518.py | 3 |
 | tests/test_bundled_build_2902.py | 7 |
+| tests/test_bundled_model_evals_2907.py | 4 |
 | tests/test_bundled_pins_2900.py | 11 |
 | tests/test_bundled_search_2901.py | 28 |
 | tests/test_bundled_updates_2904.py | 21 |
@@ -43201,6 +43202,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_model_offer.py | 2 |
 | tests/test_model_on_draft_495.py | 4 |
 | tests/test_model_panel_off_778.py | 2 |
+| tests/test_model_pins_check_2906.py | 25 |
 | tests/test_model_sees_links_l101.py | 4 |
 | tests/test_model_sizes.py | 5 |
 | tests/test_model_specs.py | 19 |
