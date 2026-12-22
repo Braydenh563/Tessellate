@@ -277,13 +277,19 @@
   //: asking until the page reloads; a box's word matches stand either way.
   //: Asked a quarter second after the last keystroke, so typing is not a
   //: request per letter.
-  const meaningNearState = { off: false, timer: null };
+  //: The first ask over many new rows comes back with `more`: it is asked again until they are read, unless a newer
+  //: word was typed (`asked`).
+  const meaningNearState = { off: false, timer: null, asked: 0 };
+  const meaningNearAsk = (body, turn, left = 40) =>
+    apiJson("/read/near", { method: "POST", body, silent: true }).then((got) =>
+      got.more && left > 0 ? (turn === meaningNearState.asked ? meaningNearAsk(body, turn, left - 1) : { available: true, near: [] }) : got);
   function meaningNear(query, texts) {
     if (meaningNearState.off || String(query || "").trim().length < 3 || !texts.length) return Promise.resolve([]);
     clearTimeout(meaningNearState.timer);
+    const turn = (meaningNearState.asked += 1);
     return new Promise((resolve) => {
       meaningNearState.timer = setTimeout(() => {
-        apiJson("/read/near", { method: "POST", body: JSON.stringify({ q: query.trim().slice(0, 200), texts: texts.slice(0, 600) }), silent: true })
+        meaningNearAsk(JSON.stringify({ q: query.trim().slice(0, 200), texts: texts.slice(0, 600) }), turn)
           .then((got) => {
             if (!got.available) meaningNearState.off = true;
             resolve((got.near || []).map((n) => n.i));

@@ -24,6 +24,7 @@ group ("mascot" finds "Corner companion" before "Atlas and faces").
 from __future__ import annotations
 
 import re
+import time
 
 from tessellate.ai import own_words, question_noise, variants
 from tessellate.ai import embeddings_pairs
@@ -243,20 +244,38 @@ NEAR_FLOOR = 0.45
 NEAR_TOP = 5
 
 
-def near(query: str, texts: list[str], embed_many) -> list[dict]:  # noqa: ANN001
-    """**Close in meaning** (Brief 94): with an embedding model on, the rows
-    whose text is nearest the query by cosine, best first, at most
-    `NEAR_TOP` and none under `NEAR_FLOOR`. `embed_many` is the embedder's."""
-    import numpy as np
+#: Longest one call spends reading rows it has not met, and the batch between looks at the clock (the owner's log,
+#: 2026-12-22: one call held 9.4 s over a few hundred names on first use).
+NEAR_SECONDS = 0.6
+NEAR_BATCH = 24
 
+
+def learn_rows(texts: list[str], embed_many, tick=time.monotonic) -> bool:  # noqa: ANN001
+    """Embed the rows not met yet, a batch at a time, for `NEAR_SECONDS` at most; whether some are left."""
     fresh = [t for t in dict.fromkeys(texts) if t not in _VECTORS]
     if len(_VECTORS) + len(fresh) > _VECTORS_CAP:
         _VECTORS.clear()
         fresh = list(dict.fromkeys(texts))
-    vectors = embed_many([query, *fresh])
+    started = tick()
+    for at in range(0, len(fresh), NEAR_BATCH):
+        if at and tick() - started >= NEAR_SECONDS:
+            return True
+        batch = fresh[at : at + NEAR_BATCH]
+        vectors = embed_many(batch) or []
+        _VECTORS.update({text: vector for text, vector in zip(batch, vectors) if vector is not None})
+    return False
+
+
+def near(query: str, texts: list[str], embed_many) -> list[dict]:  # noqa: ANN001
+    """**Close in meaning** (Brief 94): with an embedding model on, the rows
+    whose text is nearest the query by cosine, best first, at most
+    `NEAR_TOP` and none under `NEAR_FLOOR`. `embed_many` is the embedder's;
+    rows `learn_rows` has not met yet are left out."""
+    import numpy as np
+
+    vectors = embed_many([query])
     if not vectors or vectors[0] is None:
         return []
-    _VECTORS.update({text: vector for text, vector in zip(fresh, vectors[1:]) if vector is not None})
     asked = np.asarray(vectors[0], dtype="float32")
     asked = asked / (np.linalg.norm(asked) or 1.0)
     scored = []

@@ -3,6 +3,7 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Find boxes: the first search by meaning reads its rows a little at a time, so it no longer holds the app for seconds.
 - Companion: left alone over a crowded page it no longer searches for a new place every three seconds (a quarter second each time); it asks less and less until something changes.
 - Documents: the Suggestions header fills its panel while the list scrolls, and the reading line stops where that panel starts.
 - Library: scrolled, the bar at the top stands 8px clear of the panel's edge with its own border and a shadow; it was flush, its top edge cut off. The Notes bar has the same shadow.
