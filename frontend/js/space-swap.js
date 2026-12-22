@@ -218,9 +218,27 @@
     return undefined;
   }
 
+  //: **The page stays as it was until the new space's is drawn** (`pageArrives`' rule, for a page that is its own next one):
+  //: the browser keeps its last picture for a page's hold, then one fade. Longer, and what stands there shows (skeletons).
+  function spaceHeld(flip) {
+    if (!document.startViewTransition || document.hidden) return flip();
+    return new Promise((done) => {
+      const fade = document.startViewTransition(() => {
+        const work = flip();
+        done(work);
+        return Promise.race([work, pageArrives.held()]);
+      });
+      for (const step of [fade.ready, fade.finished]) step?.catch(() => {}); //: skipped by a newer one, or the window put away
+    });
+  }
+
   async function spaceSwapNow(id, heard) {
     const from = activeSpaceId();
     await spaceLeave();
+    return spaceHeld(() => spaceFlip(id, from, heard));
+  }
+
+  async function spaceFlip(id, from, heard) {
     //: This window's own space first, then the pref other windows and new ones read.
     api.space = id;
     if (!heard) prefs.set("spaceId", id);
@@ -239,6 +257,8 @@
       const node = $(pane);
       if (node && !node.closest(`#tab-${active}`)) node.replaceChildren();
     }
+    //: A page drawn in the old space arrives again as a first visit does (`pageArrives`), whole, not filling itself in view.
+    pageArrives.anew($(`tab-${active}`));
     renderSpaceMenu();
     updateCaptureSpaceLabel();
     document.dispatchEvent(new CustomEvent("spacechange", { detail: { id, from, epoch: api.epoch } }));

@@ -700,7 +700,11 @@ function scheduleNotesRail(browse) {
   const handle = rail && window.notesRail?.handle;
   if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
-  notesRailTimer = setTimeout(renderNotesRail, 120);
+  //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's
+  //: own write: after it, it narrowed or widened the page in view (a space switch: shift 0.101).
+  const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
+  if (still) queueMicrotask(renderNotesRail); //: this runs at the top of the render: once it has drawn, before the frame
+  else notesRailTimer = setTimeout(renderNotesRail, 120);
 }
 
 function notesRailWanted() {

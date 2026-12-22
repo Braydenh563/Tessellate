@@ -47,7 +47,9 @@ class El {
       replace: (a, b) => set.delete(a) && set.add(b) };
   }
   contains(el) { for (; el; el = el.parent) if (el === this) return true; return false; }
+  get parentElement() { return this.parent || { closest: () => null }; }
   closest(sel) {
+    if (sel === ".page-in") { for (let el = this; el; el = el.parent) if (el.set.has("page-in")) return el; return null; }
     if (sel === ".hidden") { for (let el = this; el; el = el.parent) if (el.set.has("hidden")) return el; return null; }
     if (sel === ".modal-overlay") return this.parent?.overlay ? this.parent : null;
     return this;
@@ -74,6 +76,7 @@ def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
     hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil) = .*;$", TABS, re.M))
+    hooks += "\n" + TABS[TABS.index("pageArrives.fade = ") : TABS.index("\n};\n", TABS.index("pageArrives.fade = ")) + 4]
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
@@ -240,3 +243,20 @@ def test_contents_come_back_to_unchanged_is_not_built_again():
     source = frontend_text("js/library-contents-more.js")
     body = source.split("async function renderContents() {", 1)[1]
     assert body.index("renderContents.same(") < body.index("outline.replaceChildren()")
+
+
+def test_a_page_drawn_before_comes_back_with_the_same_fade():
+    """Measured: only the first visit faded; a parked page has no `@starting-style`, so every one after it cut in."""
+    code = frontend_text("js/navigation-tabs.js")
+    assert "if (again) return pageArrives.fade(from && to), null;" in code
+    assert code.count('classList.add("page-in")') == 1
+    assert 'if (landing?.classList.contains("hidden")) pageArrives.fade(landing);' in frontend_text("js/whiteboard.js")
+
+
+def test_a_space_switch_draws_the_page_on_screen_and_makes_the_others_arrive_again():
+    """The Timeline on screen kept the old space's 94 rows, and the Dashboard filled itself a widget at a time on return."""
+    active = frontend_text("js/app.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
+    assert 'if (name === "timeline") return openTimelineTab();' in active
+    swap = frontend_text("js/space-swap.js").split("async function spaceFlip(id, from, heard) {", 1)[1].split("\n}\n", 1)[0]
+    assert "return spaceHeld(() => spaceFlip(id, from, heard));" in frontend_text("js/space-swap.js"), "the old page until the new"
+    assert "pageArrives.anew($(`tab-${active}`));" in swap

@@ -962,6 +962,7 @@ async function refreshActiveTab() {
   if (name === "graph") return renderGraph();
   if (name === "documents") return loadDocuments();
   if (name === "library") return loadLibrary();
+  if (name === "timeline") return openTimelineTab();
   if (name === "reminders") {
     refreshReminderDefaults();
     return loadReminders();

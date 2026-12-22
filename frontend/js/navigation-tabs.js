@@ -36,6 +36,16 @@ pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains
 pageArrives.late = (a, timers, whole) => (a.sole && a.owed && performance.now() < a.until + 4 * PAGE_LATE_MS ? timers.push(setTimeout(pageArrives.late, PAGE_HOLD_MS, a, timers, whole)) : whole());
 //: A window comes with the dim behind it: the dim alone was a grey screen for a third of a second.
 pageArrives.veil = (to) => to.closest(".modal-overlay") || to;
+//: The one fade a page comes in by, the first time and every time back: a parked page (`.hidden` keeps it laid out) has no `@starting-style`.
+pageArrives.fade = (to) => {
+  if (!to || to.parentElement.closest(".page-in")) return; //: a section of a page that is fading in comes with it
+  to.classList.add("page-in");
+  clearTimeout(to.pageIn);
+  to.pageIn = setTimeout(() => to.classList.remove("page-in"), 400);
+};
+//: What was drawn for another space arrives again as a first visit does, but for the page on screen (space-swap.js, `spaceHeld`).
+pageArrives.anew = (but) => { for (const page of document.querySelectorAll("[data-arrived]")) if (!but?.contains(page)) delete page.dataset.arrived; };
+pageArrives.held = () => new Promise((over) => setTimeout(over, PAGE_HOLD_MS));
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
   const around = pageArrives.over(to);
   if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it
@@ -50,7 +60,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     if (other.held && other.from) [from, other.from] = [other.from, null];
     other.end(other.to === from && !again);
   }
-  if (again) return null;
+  if (again) return pageArrives.fade(from && to), null;
   const parts = new Set([to]);
   const a = { to, from, held: true, shown, until: began + hold, owed: 1, lists: new Set(), works: [], last: [] };
   pageArrives.live.add(a);
@@ -94,9 +104,7 @@ function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}
     const held = a.held;
     a.end();
     for (const part of parts) part.dataset.arrived = "1";
-    if (!held || !a.from) return;
-    to.classList.add("page-in");
-    setTimeout(() => to.classList.remove("page-in"), 400);
+    if (held && a.from) pageArrives.fade(to);
   };
   const timers = [setTimeout(outline, hold), setTimeout(() => pageArrives.late(a, timers, whole), Math.max(hold, 0) + PAGE_LATE_MS - PAGE_HOLD_MS)];
   const drawn = () => !a.owed && ![...a.lists].some((el) => el.isConnected && !el.closest(".hidden") && el.querySelector(":scope > .skeleton")) && !(a.held && pageArrives.pictures?.(a));
@@ -503,41 +511,22 @@ function showNotesSection(name, { focus = false } = {}) {
   if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
     recordTabVisit("notes", wanted);
   }
-  //: A switch inside Notes cross-fades the panel (L414): marked on the page for the frame that
-  //: shows it, since `@starting-style` cannot tell this from the page arriving (05-sidebars-themes.css).
-  const page = $("tab-notes");
-  if (page && !page.classList.contains("hidden") && $(wanted)?.classList.contains("hidden")) {
-    page.classList.add("section-switch");
-    setTimeout(() => page.classList.remove("section-switch"), 400);
-  }
-  //: A panel that was hidden and is on a Notes page already shown fades in; an
-  //: arrival is the page's own fade (`@starting-style` cannot tell the two apart).
+  //: A panel that was hidden and is on a Notes page already shown fades in (L414); an arrival is the page's own fade.
   const arriving = $(wanted);
   const wasHidden = !!arriving && arriving.classList.contains("hidden");
   const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
   //: A section that reads its list arrives as a page does (`pageArrives`), the first time.
   const fades = wasHidden && pageShown && !showLazyNotesSection.arrives(arriving, drawing);
-  //: **The fade restarts without a read** (L-general-440, keydown on #notes-subtabs: the
-  //: restart by a width read forced the panel's style and layout, 39 + 20 ms at 4x, then styled
-  //: it again for the class). A panel loses the class as it is hidden, and an animation starts
-  //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
     //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals, Tasks and Promises are templates.
     const card = id === wanted ? $(id) : document.getElementById(id);
     if (!card) continue;
     card.classList.toggle("hidden", id !== wanted);
-    if (id !== wanted) card.classList.remove("section-arriving");
   }
   toastLift();
-  if (fades) {
-    //: Hidden until now, so no fade of its runs: the class starts one with no layout read to restart it
-    //: (L-general-435: a width read and an animations query laid the list out twice, 57 to 106 ms forced per press).
-    const settle = () => arriving.classList.remove("section-arriving");
-    arriving.classList.add("section-arriving");
-    arriving.addEventListener("animationend", settle, { once: true });
-    //: Reduced motion runs no animation, so nothing may fire animationend; the timer settles it then.
-    setTimeout(settle, 400);
-  }
+  //: No read to restart it (L-general-440: a width read forced the panel's layout, 39 + 20 ms at 4x): an animation starts when
+  //: a `display: none` element is shown wearing the class.
+  if (fades) pageArrives.fade(arriving);
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).
   paintAssistantHeads($(wanted) || document);

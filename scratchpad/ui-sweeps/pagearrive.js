@@ -17,8 +17,9 @@ const WIDTH = +(process.env.WIDTH || 1440), PHONE = WIDTH < 600, HEIGHT = PHONE 
 const CPU = +(process.env.CPU || 1), [API, API_MOST = API] = (process.env.API || '0').split('-').map(Number), WINDOW = +(process.env.WINDOW || (API_MOST > 1000 ? 7000 : CPU > 1 || API ? 4000 : 2600)), RAW = !!process.env.RAW;
 //: Two where the wait is longer than the hold: the outline, then the page. A slowed server or processor, and three pages on
 //: their first ever visit: two load their own engine and lay out a map (not warmed ahead: hub decision, L-general-154), one reads every note.
+//: A space switch: the page's one fade, then rows past the hold (Notes, 2 to 3% of the page).
 //: And a profile's first two openings on a slow server, before anything is remembered.
-const LIMIT = { pieces: (r) => (API && /^(unlock|reload)$/.test(r.visit) ? 4 : API || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
+const LIMIT = { pieces: (r) => (API && /^(unlock|reload)$/.test(r.visit) ? 4 : API || r.visit.startsWith('space') || CPU > 1 || (r.visit === 'cold' && /^(graph|board|lib-contents)$/.test(r.name)) ? 2 : 1), shift: 0.02, blank: 0 };
 const KEY = {
   dashboard: '#dash-grid .dash-widget .dash-body > :not(.skeleton)', notes: '#entry-list > li:not(.skeleton), #empty-message:not(.hidden)', ask: '#ask',
   chat: '#chat-input', timeline: '#timeline-feed .timeline-rows > *, #tab-timeline .empty-state:not(.hidden)',
@@ -165,7 +166,7 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
     const got = await lab.evaluate(analyse, { frames: mine, t0, from: seen.lift && /unlock|reload/.test(visit) ? seen.lift - t0 - 20 : 0, clear: seen.lift ? (seen.clear || seen.lift) - t0 : 0, skies: RAW ? [] : seen.skies, maps: seen.maps, first: !RAW && seen.first && seen.first - t0, end: ms, box: seen.box, masks: seen.masks, vw: WIDTH, sheet: !!process.env.SHEET });
     if (got.png) { fs.mkdirSync(process.env.SHEET, { recursive: true }); fs.writeFileSync(`${process.env.SHEET}/${name}-${visit}.png`, Buffer.from(got.png, 'base64')); }
     // What moved while the splash or the lock still covered the window whole was seen by nobody: kept apart (`under`).
-    const under = /unlock|reload/.test(visit) && seen.lift ? seen.shifts.filter((s) => s.t < seen.lift).reduce((n, s) => n + s.v, 0) : 0;
+    const under = /unlock|reload|space/.test(visit) && seen.lift ? seen.shifts.filter((s) => s.t < seen.lift).reduce((n, s) => n + s.v, 0) : 0;
     if (under) seen.shifts = seen.shifts.filter((s) => s.t >= seen.lift);
     const pieces = got.bursts.reduce((n, b) => n + Math.max(1, Math.ceil((b.to - b.from) / 350)), 0);
     const row = { name, visit, pieces, shift: +seen.shifts.reduce((n, s) => n + s.v, 0).toFixed(3), under: +under.toFixed(3), blank: got.blank, first: seen.first ? Math.round(seen.first - t0) : null, done: got.bursts.at(-1)?.to ?? 0, long: seen.long, bursts: got.bursts, shifts: seen.shifts.filter((s) => s.v > 0.002).map((s) => `${Math.round(s.t - t0)}ms ${s.v.toFixed(3)} ${s.on.join(', ')}`) };
@@ -176,7 +177,11 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
   const go = (hash) => (key) => page.evaluate(({ hash, key }) => {
     const t = performance.timeOrigin + performance.now();
     window.__arrive.watch(key);
-    if (hash === 'settings') document.getElementById('settings-btn').click(); else location.hash = hash;
+    if (hash === 'settings') document.getElementById('settings-btn').click(); else if (hash.startsWith('space:')) {
+      const held = document.startViewTransition; //: what moves while the old page's picture is up is under it, as behind the lock
+      document.startViewTransition = (run) => { document.startViewTransition = held; const fade = document.startViewTransition(run); fade.ready.then(() => { window.__arrive.lift = performance.timeOrigin + performance.now() + 17; }); return fade; };
+      setActiveSpace(hash.slice(6));
+    } else location.hash = hash;
     return t;
   }, { hash, key });
 
@@ -219,6 +224,10 @@ async function analyse({ frames, t0, from, clear, end, box, masks, skies, maps, 
       await page.evaluate((away) => { location.hash = away; }, name === 'reminders' ? '#/timeline' : '#/reminders');
       await page.waitForTimeout(CPU > 1 || API ? 1700 : 700); // the page left is still: its own late rows are not the next one's
       await arrival(name, visit, KEY[name] || (name.startsWith('lib-') ? '.library-view-section:not(.hidden) :is(li, .library-card, .card, .empty-state, tr, [data-id])' : '#tab-' + name), go(to));
+      if (visit === 'back' && /^(dashboard|notes|timeline|reminders|library)$/.test(name)) { // and the same page in another space, and back
+        await page.waitForTimeout(1500);
+        for (const [as, id] of [['space', 'work'], ['space-back', 'all']]) await arrival(name, as, 'body', go(`space:${id}`));
+      }
       if (name === 'settings') { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     }
   }

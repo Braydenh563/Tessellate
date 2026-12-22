@@ -66,5 +66,6 @@ def test_a_dock_that_is_not_shown_is_not_measured():
     #: L-ui-modernisation-396 moved the check into the dock's resize-phase `read`, still ahead of
     #: the `offsetParent` read and of `fitDock`: a dock reporting 0 with no width is not moved.
     read = init.split("write: (width) => width && fitDockNarrower(owner, width)", 1)[0]
-    assert "if (contentRect.width || owner.clientWidth) moved = true;" in read
+    #: `size` is the zone's width, or its height where a phone's strut has none (2026-12-22).
+    assert "if (size || owner.clientWidth) moved = true;" in read and "const size = contentRect.width || -contentRect.height;" in read
     assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")

@@ -23,7 +23,7 @@ def test_the_switch_moves_the_column_with_browse() -> None:
 
 
 def test_the_column_follows_in_one_write() -> None:
-    body = _fn(frontend_text("notes-list-load.js"), "function scheduleNotesRail(browse) {", 700)
+    body = _fn(frontend_text("notes-list-load.js"), "function scheduleNotesRail(browse) {", 1100)
     assert "rail.hidden = true" in body and "rail.hidden = false" in body
     assert "handle.hidden = rail.hidden" in body, "the drag handle goes and comes with the column"
     assert body.index("rail.hidden = false") < body.index("setTimeout(renderNotesRail"), "shown in the switch, not 120 ms on"

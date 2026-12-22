@@ -1381,7 +1381,9 @@ function wbShowBoardsLanding() {
   wbLeaveFullscreen();
   $("wb-canvas-view")?.classList.add("hidden");
   wbCanvasOpenClass($("wb-canvas-view"));
-  $("wb-boards-landing")?.classList.remove("hidden");
+  const landing = $("wb-boards-landing");
+  if (landing?.classList.contains("hidden")) pageArrives.fade(landing);
+  landing?.classList.remove("hidden");
   renderLibraryBoardsGallery();
   if (typeof scheduleUndoBar === "function") scheduleUndoBar();
 }

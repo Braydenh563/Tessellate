@@ -14245,13 +14245,6 @@ input[type="file"]:active::file-selector-button {
   transition: opacity var(--ui-base) var(--ease-out), translate var(--ui-base) var(--ease-out);
 }
 
-/* A sub-tab's panel fades in on a switch (L414): `showNotesSection` sets the
-   class only on a Notes page already shown, so an arrival never fades twice.
-   Opacity only, from 0.4 like the page, over `--ui-base` (0s when motion is off). */
-.section-arriving {
-  animation: section-in var(--ui-base) var(--ease-out);
-}
-
 @keyframes section-in {
   from {
     opacity: 0.4;
@@ -14310,6 +14303,22 @@ input[type="file"]:active::file-selector-button {
     opacity: 0.4;
     translate: 0 var(--space-1);
   }
+}
+
+/* A space switch: the old page's last picture over the new one, faded (space-swap.js, `spaceHeld`); it takes no press. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--ui-base);
+  animation-timing-function: var(--ease-out);
+}
+
+/* A section of a page (a sub-tab, the board list) by its opacity alone: the strip over it stays where it is. */
+.page-in:not(.tab-page) {
+  animation-name: section-in;
 }
 
 @media (max-width: 599.98px) {

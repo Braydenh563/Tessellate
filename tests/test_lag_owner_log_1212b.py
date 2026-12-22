@@ -41,7 +41,8 @@ def test_a_notes_subtab_switch_styles_the_arriving_panel_once() -> None:
     loop_end = show.index("}", show.index("button.tabIndex", loop))
     assert ".focus(" not in show[loop:loop_end]
     assert show.index(".focus(", loop_end) > loop_end
-    assert 'card.classList.remove("section-arriving")' in show
+    fade = (JS / "navigation-tabs.js").read_text(encoding="utf-8").split("pageArrives.fade = ", 1)[1].split("\n};", 1)[0]
+    assert "pageArrives.fade(arriving)" in show and "offset" not in fade and "getAnimations" not in fade
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

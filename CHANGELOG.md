@@ -3,8 +3,15 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
+
+## [Unreleased]
+
 - Every page arrives as one piece: signing in, a tab, a sub-tab and Settings are laid out whole behind what you were looking at and shown in one short fade, instead of a panel at a time from the top. A slow page shows its outline first, and a page you have already opened is there at once.
 - Opening the app on a slow computer or server: the Dashboard's reads leave together instead of one after another, and until they are in it shows its own last arrangement under the real greeting, then everything at once.
+- Switching space changes the page in one fade instead of clearing it and filling it again, and the Timeline on screen no longer keeps the other space's rows.
+- Coming back to a page or to the list of boards fades it in as the first visit does; it cut in.
+- Notes' toolbar no longer stays on two rows after a switch from an empty space.
 - Dashboard: the notebook constellation no longer blanks and fades in again when its card is refreshed. Settings opens with its switches as you saved them, and no row pushes the others down a moment later.
 - Phone: the round action button stays where it is when you change page (it jumped 116px and back), and the page you leave no longer washes out for a moment.
 - Loading: a page that is slow to open says its name together with its outline, and the chat's outline has the chat's shape. An empty Bookmarks list no longer jumps down and back when you return to it.
@@ -12,10 +19,6 @@ project follows a "waves and phases" development history (see the milestones
 - Loading: a list that was empty last time shows no placeholders, and placeholders always go when a load ends, fails or is left (Contacts, Skills and a board's note panel could keep them).
 - Dashboard: signing in fades to a finished page, with every widget in its final place from the first frame.
 - Graph, Library and Documents ask for their data with the press, beside their code, so the first visit is sooner.
-below). Versioning is `0.x` while the app stabilises.
-
-## [Unreleased]
-
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.
 - Reminders: Tab leaves the month beside the list instead of staying on its last button.

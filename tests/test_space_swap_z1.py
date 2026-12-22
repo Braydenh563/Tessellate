@@ -302,6 +302,7 @@ const ctx = {
   loadConversationList: async () => { log.push(["loadConversationList", ctx.activeSpaceId()]); },
   pollReminders: () => { log.push(["pollReminders", ctx.activeSpaceId()]); },
   refreshActiveTab: async () => { log.push(["refreshActiveTab", ctx.activeSpaceId()]); },
+  pageArrives: { anew() {} }, //: which pages arrive again: tests/test_page_arrival_1222.py
   undoStack: [{ label: "kept" }], objTray: [{ id: 1 }],
 };
 ctx.window = ctx;
