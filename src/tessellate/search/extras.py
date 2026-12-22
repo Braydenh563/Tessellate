@@ -127,7 +127,9 @@ def _study(session: Session, terms: list[str], space: str) -> list[dict]:
 
 
 def _first_other(body: str | None, title: str | None) -> str:
-    for line in (body or "").splitlines():
+    from tessellate.entry.properties import strip as strip_properties
+
+    for line in strip_properties(body or "").splitlines():
         flat = line.strip().lstrip("# ").strip()
         if flat and flat != (title or "").strip():
             return flat
