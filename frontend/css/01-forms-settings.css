@@ -1041,38 +1041,6 @@ kbd {
 .job-line:empty {
   display: none;
 }
-/* **Background jobs is a list of facts, not a stack of cards** (INBOX 437
-   (4)). As `.entry-list` cards each kind was a 68px filled block, sixteen of
-   them 1226px tall, for a name and one line. The row recipe instead: the name
-   and its last-run line side by side, a hairline between rows and no ground,
-   so the whole list reads in one look. One column on a phone. */
-#job-runs-list {
-  display: block;
-}
-#job-runs-list > li {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  margin: 0;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-bottom: 1px solid var(--divider);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-#job-runs-list > li:last-child {
-  border-bottom: 0;
-}
-#job-runs-list .job-line {
-  margin: 0;
-}
-@media (max-width: 599.98px) {
-  #job-runs-list > li {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 /* The live "how long has this been going" counter beside the chat status.
    Tabular figures so the row does not jitter a pixel every second as the
    digits change width: a counter that makes the text next to it move is
@@ -1558,12 +1526,6 @@ input.md-task-inline:disabled,
   border: 1px solid transparent;
   padding: var(--space-4) var(--space-5);
   margin-bottom: var(--space-4);
-}
-/* One tier deeper when the list itself sits inside a tinted group (Settings
-   → Import & export's backups, Account's sessions): tone on tone at the same
-   alpha would vanish. */
-.settings-group .entry-list li {
-  background: var(--surface-3);
 }
 /* The notes list's cards only (the owner: "at least 4 note cards above the
    fold" at 1093x614), not reminders, backups or sessions, and not the rows
@@ -2335,8 +2297,20 @@ button:not(.ghost) > .spinner {
   display: none;
 }
 /* The first-run confirmation (L-general-137): the setup card only. */
-.lock-overlay:not([data-mode="setup"]) .lock-confirm {
+.lock-overlay:not([data-mode="setup"]) .lock-confirm,
+.lock-overlay:not([data-mode="setup"]) .lock-label {
   display: none;
+}
+/* Setup is a form: labels, fields and their note share one left edge (2026-12-22). */
+.lock-overlay[data-mode="setup"] :is(.stacked-label, .lock-setup-note, #lock-error) {
+  text-align: start;
+}
+.lock-label {
+  margin-top: var(--space-6);
+}
+.lock-overlay[data-mode="setup"] .lock-card input {
+  padding-inline-start: var(--space-4);
+  text-align: start;
 }
 .lock-password-show {
   position: absolute;
@@ -4781,23 +4755,6 @@ html.modal-open body {
   padding-block: 0;
   white-space: nowrap;
 }
-/* The dashboard-greeting persona picker and its Regenerate button share a
-   row and wrap rather than overflow. `align-items: center` keeps the select,
-   the button and the status text on one baseline while they fit; once they
-   do not, each drops to its own line at full width. */
-.dashboard-persona-row {
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-/* `flex: 1 1 auto` gave the (usually empty) status span a 178px content
-   basis, which measured 256 + 205 + 178 + gaps = 663px against a 656px row
-   and wrapped the button onto its own line for the sake of a span with
-   nothing in it. A zero basis lets it take only what is left over. */
-.dashboard-persona-row .status {
-  flex: 1;
-  min-width: 0;
-}
 
 #settings-modal .status.off::before {
   content: "";
@@ -4840,7 +4797,7 @@ html.modal-open body {
 }
 
 /* The greeting persona's face beside its picker. */
-.dashboard-persona-row > .dashboard-persona-mark {
+.setting-control > .dashboard-persona-mark {
   width: 1.75rem;
   height: 1.75rem;
 }
@@ -5632,8 +5589,8 @@ select {
   display: inline;
   height: auto;
   min-height: 0;
-  padding: 0 0.1em;
-  margin: 0;
+  padding: var(--space-1) 0.1em;
+  margin: calc(var(--space-1) * -1) 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -5880,6 +5837,7 @@ select {
    Owner, INBOX 431: "element alignment". */
 #privacy-verdict {
   align-items: center;
+  margin-top: var(--space-4);
 }
 .privacy-host {
   min-width: 0;
@@ -5954,6 +5912,8 @@ select {
   position: sticky;
   top: 0;
   z-index: calc(var(--layer-stuck) + 1);
+  /* The page's heading, not a card over its cards: no edge of its own. */
+  border-color: transparent;
   background: var(--modal-bg-opaque);
 }
 /* The title keeps its width and the strip starts beside it, wrapping under it
@@ -5961,68 +5921,6 @@ select {
 #settings-modal .settings-section > .dock > .dock-identity {
   flex: none;
 }
-/* **The active pane's groups, nested under it in the sidebar** (INBOX 622,
-   the owner: "idk if this navigation is the right way to go about it"). They
-   were a strip in the pane's dock that scrolled sideways, with a scrollbar
-   and a clipped last label; now they are the sidebar's second level, as VS
-   Code and Linear draw settings, built by `settingsIndexBuild`
-   (settings-find.js). Indented under their pane, a step smaller and muted:
-   the Quiet tier. The group you are reading is painted from `aria-current`
-   as ink, a weight step and an accent rail at its leading edge, never colour
-   alone, and never a second fill beside the pane's own. Hidden while the
-   sidebar is searching, which lists matches instead. */
-.settings-nav-groups {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 var(--space-2);
-}
-#settings-nav .settings-nav-group {
-  justify-content: flex-start;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-  padding: var(--space-1) var(--space-3) var(--space-1) calc(var(--space-6) + var(--space-3));
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-align: left;
-  /* One line, as the other links are (wrapzoom 2026-11-11: "Use these tools
-     from another app" ran to two in its 212px, at every viewport). The words
-     end in an ellipsis and the link's title says them whole. */
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#settings-nav .settings-nav-group:hover,
-#settings-nav .settings-nav-group:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--hover-veil);
-  color: var(--ink);
-}
-#settings-nav .settings-nav-group[aria-current="location"] {
-  box-shadow: inset 2px 0 0 var(--accent);
-  color: var(--ink);
-  font-weight: 600;
-}
-#settings-nav:has(.settings-search:not(:placeholder-shown)) .settings-nav-groups {
-  display: none;
-}
-
-.settings-nav-groups {
-  --glide-fill: linear-gradient(var(--accent), var(--accent)) left / 2px 100% no-repeat;
-}
-/* Under a finger a group link keeps the touch floor (touch.js; the mouse
-   size above is the Quiet tier's). */
-@media (pointer: coarse) {
-  #settings-nav .settings-nav-group {
-    min-height: var(--target-min);
-  }
-}
-
 #settings-nav {
   --glide-fill: var(--accent-soft);
   --glide-radius: var(--radius-md);

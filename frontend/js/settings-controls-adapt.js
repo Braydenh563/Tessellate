@@ -190,11 +190,19 @@
       const prefs = await apiJson("/preferences").catch(() => null);
       if (prefs) prefsCache.word_tune = prefs.word_tune;
     }
+    //: A box per source saying "nothing here yet" was the whole page on a new notebook (2026-12-22): outside the
+    //: writing block, a source with rows (or a field to add one) is a group, and the rest are one line that names them.
     const writing = data.sources.filter((source) => source.group === "writing");
-    host.replaceChildren(
-      adaptWriting(writing, renderAdapt),
-      ...data.sources.filter((source) => source.group !== "writing").map((source) => adaptSection(source, renderAdapt))
-    );
+    const others = data.sources.filter((source) => source.group !== "writing");
+    const some = others.filter((source) => source.items.length || source.can_add);
+    const none = others.filter((source) => !some.includes(source)).map((source) => source.label);
+    host.replaceChildren(adaptWriting(writing, renderAdapt), ...some.map((source) => adaptSection(source, renderAdapt)));
+    if (none.length) {
+      const line = document.createElement("p");
+      line.className = "muted empty-line";
+      line.textContent = `Nothing yet from: ${none.join(", ")}.`;
+      host.appendChild(line);
+    }
     if (!box.dataset.wired) {
       box.dataset.wired = "1";
       box.addEventListener("change", async () => {

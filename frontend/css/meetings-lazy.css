@@ -465,7 +465,7 @@
 /* Settings' switch rows bleed 9px past their box (a negative margin-inline for the hover pad, 07-whiteboard-misc.css); in
    this grid the bleed made the host's scrollWidth 329 over a clientWidth of 320 at 390 (audit H-3). Flush here, text kept
    where the Microphone label is. The selector matches that rule's specificity so it wins. */
-#settings-modal .settings-group .mic-controls label.check-row:has(> input[type="checkbox"]) {
+#settings-modal .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"]) {
   margin-inline: 0;
   padding-inline: 0;
 }

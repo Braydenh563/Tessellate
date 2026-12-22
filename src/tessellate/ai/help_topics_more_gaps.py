@@ -37,7 +37,7 @@ GAPS_TOPICS.extend([
     {
         "id": "phone",
         "keywords": ("phone", "on my phone", "mobile", "iphone", "android", "tablet", "ipad", "use it on my phone",
-                     "open it on my phone", "install on my phone", "phone storage", "runs on my phone",
+                     "install on my phone", "phone storage", "runs on my phone",
                      "public wifi", "public network", "allow a device", "new device"),
         "body": (
             (
@@ -115,7 +115,7 @@ GAPS_TOPICS.extend([
         "body": (
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
-            "set in Settings, General, Bin (or Empty the bin at once). Everything "
+            "set in Settings, General, Bin and chat history (or Empty the bin at once). Everything "
             "else is in the data folder (Settings, Import & export shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
             "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
@@ -168,14 +168,14 @@ GAPS_TOPICS.append({
 })
 GAPS_META.update({
     "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
-    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in"},
+    "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in and locking"},
     "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
     "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
     "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
     "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
-    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Your settings", "target": "settings-file-group"},
+    "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Export your data", "target": "settings-file-group"},
     "encryption": {"title": "What is encrypted", "path": "Settings, Account & security"},
-    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin, dates and chat history"},
+    "delete-data": {"title": "Deleting your data", "path": "Settings, General, Bin and chat history"},
     "share-note": {"title": "Sharing a note", "path": "A note's menu, Download .md"},
 })
 

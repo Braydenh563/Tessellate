@@ -5,6 +5,45 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
+- Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
+- Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
+- Settings, Appearance: palettes are a compact swatch and name, so they no longer read as a second set of themes; colour wells are 44px tall on a phone; the animated backgrounds drop a figure that was cut off.
+- Settings, Keyboard shortcuts: every list's keys share one column, so the descriptions start on one edge.
+- Settings: help for the desktop companion, other devices and MCP is a third of its length, in short headed paragraphs.
+- Settings: a finished task's Logs button shows without hovering, Health's buttons end their rows, the microphone's name is read whole on a phone, and a short window (200% zoom) gives the page its whole height.
+- Atlas guide: an answer opens at its first line, not its last, and how to change your password is answered directly.
+- First steps: Take the tour is a button on the card, so the notice no longer covers it on a phone; the tour's first step there points at the phone's own tabs.
+- Guide: how to back up or export the notebook is answered in one short line, not a 70-word one.
+- Settings on a phone: Expand all and Pop out no longer float over the page as it scrolls, and Account's title and button share a line.
+- Settings on a phone: a hint beside a long button runs the row's full width, and a '?' no longer opens up the lines of a name that wraps.
+- Settings, Account: the list of signed-in sessions shows the six used last, with the rest behind one press.
+- Settings, Import & export: Your settings has one '?', not two.
+- Settings on a phone: a skill's facts sit on their own line under its name, the microphone's switches line up with every other row, and an embedding model's details read as words, not code.
+- Settings, Packages, Help and Privacy on a phone: quieter rows, buttons that fill or share a line on purpose, and each shortcut's name before its keys.
+- Settings, About: the '?' for Running copies and for Speed sits beside the words it explains.
+- Ctrl+K reaches Settings, Adapt to me.
+- First run: the password card names both of its fields in labels that stay, and says what is wrong above the button, not under it.
+- First run: the welcome card is one form (your name, where your notes are kept, the recovery key) with one filled button, and no longer repeats the title of the screen before it.
+- First steps: the name and its field share a line, the fold arrow is quiet, and a phone is not told a keyboard shortcut.
+- Tour: notices are put away as it opens, so its own offer no longer covers it on a phone, and Skip lines up with the text.
+- Forgot your password: both choices fit on one line on a phone, and the key icon no longer touches the title.
+- Settings, Search and index: the engine is two choice cards with its model, token and rebuild as rows under them; Embedding models has its own section and tab, and a package is said to be missing once.
+- Settings, Web search: the switches carry their hints, the pages kept so far are one row with Clear beside it, and the SearXNG card says once how it will run.
+- Settings, Adapt and What it learned: sources with nothing yet are one line, the nightly check sits with what may run, and each action is a row.
+- Settings, Models: Server and Address are rows with Connect's answer right under them; a missing package is said in the group it affects, not above the page.
+- Settings, Personas, Skills, Writing guides and Templates: every field in Add your own has a visible label, and the button comes last.
+- Settings, Tools: which tools are offered is two choice cards; a tool group's head has a caret and its count; an app's own link asks for its app, categories, tags and password as rows, then Make a link.
+- Settings, Memory: the instructions, their field and the empty line are one group.
+- Settings: every value, switch and action is one row (the name and its hint at the start, the control at the end); the boxed cards inside General, Background tasks, Import & export and the microphone group are gone.
+- Settings, General and Background tasks: groups follow what a person comes for; job kinds that never ran are one closing line instead of fifteen rows.
+- Settings, Import & export: fourteen folds became nine; every import sits in Import notes, and Back up now's word is not repeated by the schedule line.
+- Settings, Account & security: Signing in and locking, then Password and recovery, then private notes; the recovery key sits beside the password it stands in for.
+- Settings, Account & security: opened first, it now shows the saved auto-lock time (it read 5 minutes, whatever was saved).
+- Settings, About: facts as a two-column list, Health in three short lists, updates and maintenance as rows, and one Find your way group for the tour, Help and shortcuts.
+- Settings, Privacy: what can reach out is a table with On or Off at each row's end; "nothing left" is said once; Offline lock leads its group.
+- Settings, Help: the search box, the topics and the manual are one group, with the topic groups as hairline rows.
+- Settings: long hints fold behind their ? on the first page opened too (the pass ran before that page was built).
+- Settings: a page names its sections once, in its tab row; the "On this page" list is gone from the sidebar and the section names from the phone picker, which now always shows the page (at 390 it read "Bin, dates and c...").
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").

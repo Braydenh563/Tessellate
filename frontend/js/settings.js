@@ -180,10 +180,9 @@ function showSettingsSection(name, settle = false) {
       else button.removeAttribute("aria-current");
     }
   }
-  //: A long section gets its own index (settings-find.js, loaded on the first
-  //: open of Settings).
-  if (typeof settingsIndexWatchSection === "function") settingsIndexWatchSection(name);
-  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e), after its "On this page" list is drawn.
+  //: Loaded on the first open of Settings (settings-find.js).
+  if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
+  //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
@@ -271,11 +270,6 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
-  // Runs on open rather than once at load: several sections are built
-  // lazily, and a pass that ran before they existed would leave exactly the
-  // rows a user is most likely to be reading uncollapsed. Idempotent, so
-  // reopening costs nothing.
-  collapseLongSettingHints();
   //: Your face in the head (`#settings-profile-btn`) redrawn on every open:
   //: reported still showing an older look (the owner at release) and not
   //: reproduced, so whatever path changed the look without a repaint, the
@@ -1866,9 +1860,8 @@ function jobDurationWords(ms) {
 // the "Last run" lead for the overview, where the row's own name leads.
 function jobRunLine(run, bare) {
   if (!run || !run.ran) {
-    // Beside a control the line has to say which job it is about: the import
-    // line sits under three different importers.
-    const text = bare || !run ? "Not run yet." : `${run.label}: not run yet.`;
+    // Beside a control a job that has never run has nothing to say; only the overview names it.
+    const text = bare ? "Not run yet." : "";
     return { text, title: "", failed: false, running: false };
   }
   if (run.status === "running") {

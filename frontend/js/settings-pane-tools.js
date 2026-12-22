@@ -334,6 +334,25 @@
   //: Ids for switches that had none, so their label can name them (below).
   let settingSwitchSeq = 0;
 
+  //: A long list shows its first rows; the rest wait behind one press, as an answer's sources do (palette.js).
+  function keepRowsShort(list, keep) {
+    const rest = [...list.children].slice(keep);
+    if (rest.length < 2) return;
+    for (const row of rest) row.hidden = true;
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ghost small";
+    more.textContent = `Show ${rest.length} more`;
+    const last = document.createElement("li");
+    more.addEventListener("click", () => {
+      for (const row of rest) row.hidden = false;
+      last.remove();
+      rest[0].querySelector("button")?.focus();
+    });
+    last.append(more);
+    list.append(last);
+  }
+
   function collapseLongSettingHints(root) {
     const scope = root || document.getElementById("settings-modal");
     if (!scope) return;
@@ -510,5 +529,5 @@
     };
   };
 
-  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
+  Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, keepRowsShort, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
 })();

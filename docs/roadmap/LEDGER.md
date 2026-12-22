@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 6 | 0 | 0 | 26 | 6 |
+| ui-modernisation | 0 | 7 | 0 | 1 | 26 | 7 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 3 | 1 | 5 | 60 | 4 |
-| all | 0 | 9 | 7 | 6 | 232 | 16 |
+| all | 0 | 10 | 7 | 7 | 232 | 17 |
 
 ## Dispatch
 
@@ -83,6 +83,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
+- [ ] **L-ui-modernisation-2867** `ui-modernisation` open, M: Settings lists draw their rows four ways (Templates and Personas as cards, Skills, Memory and Backups as divided rows): one list row recipe in DESIGN.md, then every list on it. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:953
 
 ## timeline
 
@@ -109,6 +110,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
+- [ ] **L-ui-modernisation-2868** `ui-modernisation` owner-call, L: What it remembers, What it learned and Adapt to me are three pages about one idea (what Atlas knows of you): merge into one page with three groups, recommended yes. From design pass settings 2026-12-22. Evidence: frontend/surfaces/settings.html:1540
 
 ## Needs hardware
 

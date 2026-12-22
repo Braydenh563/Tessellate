@@ -41,11 +41,11 @@ def _settings_markup() -> str:
 
 def _settings_names() -> set[str]:
     """Every class and id written inside the Settings dialog, plus the ones
-    its scripts build there (the sidebar groups, the jump list)."""
+    its scripts build there (the jump list)."""
     markup = _settings_markup()
     names = {"." + c for attr in re.findall(r'class="([^"]+)"', markup) for c in attr.split()}
     names |= {"#" + i for i in re.findall(r'id="([^"]+)"', markup)}
-    names |= {".settings-nav-groups", ".settings-nav-group", "#settings-jump", ".settings-jump", ".settings-index"}
+    names |= {"#settings-jump", ".settings-jump"}
     #: Utility classes that also live far outside Settings say nothing about
     #: where a rule lands; a rule naming only these is not a Settings rule.
     #: `.code-block` too: outside Settings it holds a note's wide table, which
@@ -86,17 +86,6 @@ def test_the_lint_sees_a_strip():
     """The rule this file exists for, caught: the strip it replaced."""
     names = _settings_names()
     assert ".modal-nav" in names and "#settings-nav" in names
-
-
-def test_the_pane_index_is_the_sidebars_second_level():
-    """No strip in the pane: the groups are built into `#settings-nav`, after
-    the pane's own link, and into the phone's jump list."""
-    code = re.sub(r"//.*", "", FIND.read_text(encoding="utf-8"))
-    assert "settings-index" not in code, "the in-pane strip is gone"
-    assert '"settings-nav-groups"' in code and '"settings-nav-group"' in code
-    assert 'button[data-section="${CSS.escape(name)}"]`)?.after(list)' in code
-    assert ".settings-jump option[data-group]" in code and "row.dataset.group" in code
-    assert "aria-current" in code and "scrollIntoView" not in code
 
 
 def test_a_status_naming_an_address_wraps_inside_the_pane():

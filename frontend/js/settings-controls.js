@@ -1250,7 +1250,7 @@
   onSurface("settings-data", () => {
     apiJson("/capabilities", { silent: true })
       .then((caps) => {
-        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".fold-help-wrap")?.classList.add("hidden");
+        if (caps?.features?.office_import?.installed === false) $("import-document").closest(".setting-row")?.classList.add("hidden");
       })
       .catch(() => {});
   });
@@ -1433,9 +1433,9 @@
       view.status = `Running${port ? ` on port ${port}` : ""}, ${info.backend === "docker" ? "in Docker" : "from its own virtualenv"}.`;
       return view;
     }
-    view.backend = info.backend === "docker"
-      ? "Docker is installed, so it runs as a container."
-      : "Docker isn't installed, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.";
+    //: The server's own detail already says how it will run; this line only stands in for it (2026-12-22).
+    const docker = "Docker is installed, so it runs as a container.";
+    view.backend = info.detail ? "" : info.backend === "docker" ? docker : `Docker ${info.docker_installed ? "isn't running" : "isn't installed"}, so it runs from its own virtualenv instead. The first start takes a few minutes to download and install.`;
     const port = info.port;
     view.port = port ? port.detail : "";
     view.portError = Boolean(port && !port.free && !port.held_by_searxng);

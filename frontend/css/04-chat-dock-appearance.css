@@ -1853,45 +1853,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-top: 0;
 }
 
-/* About's own hero box (Settings, About): the emblem and app name read as
-   a title card, not one more scannable row, so this is the one settings-group
-   whose top is centred rather than left-aligned like the rest of the page.
-   The description and version stay left-aligned underneath: a paragraph of
-   running text centred at this width reads worse, not better. */
-.about-hero {
-  text-align: center;
-}
-
-.about-hero .emblem {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--space-3);
-}
-
-.about-hero p {
-  text-align: left;
-}
-
-/* Task #40: the restart row (`#about-restart-row`, added after this
-   `.about-hero p` override was written) is a `.row`, not a `<p>`, so the
-   centred `text-align` above still reached it, measured before this fix,
-   "Restart Tessellate" wrapped to two lines that each centred independently
-   (57px vs 73px wide, left edges 8px apart) and the muted hint beside it did
-   the same. `.row` covers the hint (`text-align` inherits into its `<span>`
-   fine), but a `<button>` does not take an inherited `text-align`, the UA
-   stylesheet sets one directly on the element, which always beats an
-   inherited value regardless of where it is set on an ancestor. So the
-   button needs its own declaration; restating it on the row too keeps this
-   readable as one rule for "everything in this row reads left" rather than
-   two unrelated-looking ones. */
-.about-hero .row {
-  text-align: left;
-}
-
-.about-hero .row button {
-  text-align: left;
-}
-
 /* The sentence explaining why you would restart takes its own line rather
    than a third of the row. Reported with a screenshot: two buttons squeezed
    against the left edge with a two-line paragraph running off to the right,
@@ -1985,7 +1946,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .setting-label>span {
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-lg);
 }
 
@@ -2240,57 +2201,9 @@ label.setting-check,
      (measured at 390: 39 rows, 114 to 202px of empty space, the tall gap above
      "Tokens per step" in Tools it can use). The extra class outranks that
      later rule without a second 640px query (test_breakpoints). */
-  .settings-group > .setting-row > .setting-label {
+  .settings-group .setting-row > .setting-label {
     flex: 0 0 auto;
   }
-}
-
-/* --- first-run onboarding tour ------------------------------------------------- */
-#onboarding-card {
-  max-width: 30rem;
-  text-align: center;
-}
-
-.onboarding-slide {
-  padding: var(--space-6) var(--space-3) var(--space-1);
-  min-height: 8.5rem;
-}
-
-.onboarding-icon {
-  font-size: 2.6rem;
-  line-height: 1;
-  margin-bottom: var(--space-4);
-}
-
-#onboarding-title {
-  margin: 0 0 var(--space-3);
-}
-
-#onboarding-text {
-  margin: 0 auto;
-  max-width: 24rem;
-}
-
-/* The name field and the recovery key button on the welcome, centred and wrapping to match the text above them. */
-.onboarding-actions {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: var(--space-5) auto 0;
-  max-width: 24rem;
-}
-
-.onboarding-actions.hidden {
-  display: none;
-}
-
-/* The welcome's name field and the first-steps one (first-run-lazy.css) are
-   as tall as the card's own buttons, 32 (`.small`): the base field's 42 stood
-   over Skip and Get started (UI pass 2026-12-21); 44 under touch. */
-.onboarding-name {
-  flex: 1 1 10rem;
-  min-width: 0;
-  block-size: max(var(--target-min), var(--control-h-lg));
-  padding-block: 0;
 }
 
 /* --- help guide accordion ------------------------------------------------------ */
@@ -2456,16 +2369,6 @@ label.setting-check,
   overflow-wrap: anywhere;
   min-width: 0;
   margin: 0 0 var(--space-3);
-}
-
-/* --- the web-search engine picker ------------------------------------------ */
-/* One row per engine, each with its own sentence: which engine answers is not
-   obvious from a three-word label, and "auto" in particular means something
-   specific (fall back) that a radio button alone cannot say. */
-.provider-picker {
-  display: grid;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-1);
 }
 
 .provider-option input {
@@ -4736,9 +4639,9 @@ span > .chip {
    21 panes opened on a bare 18.4px title with its '?' far right, while Logs
    and every Library view opened on a `.dock` bar at a 16px title, and Logs'
    own title drew 12px (the `.card h3` eyebrow). Every pane now opens on the
-   bar, its title the dock's 16px 600 and its '?' in the actions zone. */
+   bar, its title the page's heading and its '?' in the actions zone. */
 #settings-modal .settings-section > .dock h3 {
-  font-size: var(--text-body);
+  font-size: var(--text-h3);
   color: var(--ink);
   text-transform: none;
   letter-spacing: 0;
@@ -5624,6 +5527,11 @@ input.doc-title-input:focus-visible {
   justify-content: space-between;
   gap: var(--space-3);
   margin-top: var(--space-5);
+}
+
+/* Words, not a box: they start on the text's own edge. */
+.tour-actions > .ghost {
+  margin-inline-start: calc(-1 * var(--space-5));
 }
 
 .tour-actions-end {

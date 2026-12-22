@@ -40,7 +40,7 @@ def test_the_tidy_count_never_covers_the_glyph():
 
 def test_the_phone_mic_switches_do_not_bleed_past_the_host():
     css = _css("meetings-lazy.css")
-    assert '#settings-modal .settings-group .mic-controls label.check-row:has(> input[type="checkbox"])' in css
+    assert '#settings-modal .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"])' in css
 
 
 def test_a_wrong_password_names_the_way_out():

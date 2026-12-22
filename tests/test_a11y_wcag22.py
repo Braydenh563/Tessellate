@@ -104,7 +104,8 @@ def test_the_editors_have_names():
     assert 'id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"' in html
     for field in ("persona-prompt", "template-name", "template-description", "template-body"):
         tag = html[html.index(f'id="{field}"'):]
-        assert "aria-label=" in tag[: tag.index(">")], field
+        #: A visible label names a field as well as an aria-label does (the design pass, 2026-12-22).
+        assert "aria-label=" in tag[: tag.index(">")] or f'for="{field}"' in html, field
     assert 'textarea.setAttribute("aria-label", "Note text")' in _read("note-edit-panels.js")
 
 

@@ -916,15 +916,12 @@
       let text = "";
       if (status.builtin_embedding_installing) {
         text =
-          "Installing fastembed for the built-in model. This happens once and " +
-          "takes a minute or so. Prefer not to wait? Pick nomic-embed-text from Ollama below.";
+          "Installing what the built-in engine needs. Once, about a minute; search uses keywords until then.";
       } else if (status.semantic_turned_off) {
         text = "Search by meaning is turned off. Turn it on from its menu in Settings, Packages.";
       } else if (status.builtin_embedding_installed === false) {
         text =
-          "The built-in model needs fastembed, which the app installs by itself " +
-          "the first time it is needed if the switch below is on (a one-time download that needs the internet). " +
-          "Or pick nomic-embed-text from Ollama below instead.";
+          "The built-in engine needs one download first: switch on Download search by meaning, below.";
       }
       note.textContent = text;
       note.classList.toggle("hidden", !text);

@@ -13,7 +13,8 @@
     const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
     const row = make("div", { className: "setting-row setting-row-stack" });
     const label = make("div", { className: "setting-label" });
-    label.append(make("span", { textContent: "Speed" }), make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
+    const name = make("span", { textContent: "Speed" });
+    label.append(name, make("small", { className: "muted", textContent: "This notebook against the times the app is held to." }));
     const control = make("span", { className: "setting-control row" });
     const run = make("button", { type: "button", id: "health-speed-run", className: "ghost small", textContent: "Check now" });
     const line = make("span", { id: "health-speed", className: "muted", textContent: "Not checked yet" });
@@ -37,7 +38,8 @@
       make("p", { textContent: "Six moments the app is held to: first paint, first click, the notes list, a search, opening a board and opening a document. Each limit is half again the time measured on a test notebook of 500 notes." }),
       make("p", { textContent: "Check now times the server's part of each against this notebook, and this page's own first paint. Nothing leaves this computer." }),
     );
-    control.append(run, line, help);
+    name.append(" ", help);
+    control.append(line, run);
     row.append(label, control, list, body);
     after.after(row);
     initHelpToggles(row);
@@ -174,9 +176,9 @@
     const asOf = ` as of ${new Date(trust.checked_at || Date.now()).toLocaleTimeString(undefined, clockOptions())}`;
     $("health-checked").textContent = `Checked${asOf}.`;
     const backup = trust.last_backup || {};
-    $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : `No backup yet${asOf}`;
+    $("health-last-backup").textContent = backup.at ? `${when(backup.at)} · ${backup.name}` : "No backup yet";
     //: A first count cut short (the folder is large) says "or more"; the next check has the whole.
-    $("health-data-dir").textContent = `${formatFileSize(trust.data_dir_bytes) || "0 B"}${trust.data_dir_bytes_partial ? " or more" : ""}${asOf}`;
+    $("health-data-dir").textContent = `${formatFileSize(trust.data_dir_bytes) || "0 B"}${trust.data_dir_bytes_partial ? " or more" : ""}`;
     paintIntegrity(trust.integrity);
     //: The data folder's check (INBOX 1573, core/selfcheck.py): what the start
     //: made again or kept aside, and each note whose attached file is gone, a
@@ -210,8 +212,8 @@
       );
       const control = make("span", { className: "setting-control row" });
       control.append(
-        make("button", { type: "button", id: "health-selfcheck-run", className: "ghost small", textContent: "Check and repair" }),
         make("span", { id: "health-selfcheck", className: "muted", textContent: "Not checked yet" }),
+        make("button", { type: "button", id: "health-selfcheck-run", className: "ghost small", textContent: "Check and repair" }),
       );
       row.append(label, body, control, make("ul", { id: "health-missing", className: "muted health-missing hidden" }));
       after.after(row);
@@ -270,9 +272,9 @@
       };
     }
     const running = trust.running || health.jobs?.running || [];
-    jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running") + asOf;
+    jobs.textContent = (running.length ? running.map((job) => job.label).join(", ") : "Nothing running");
     const last = trust.last_error || {};
-    lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : `None recorded${asOf}`;
+    lastError.textContent = last.at ? `${when(last.at)} · ${last.line}` : "None recorded";
     // PLAN B9's p50/p95, per task kind (BACKLOG §116.1 item 2). Seconds with one
     // decimal, because a caption takes 3.2s and a re-index 40s, and "3210 ms" is a number nobody reads at a glance.
     //: What the search engine has to work with. Its own route says the Settings

@@ -207,10 +207,9 @@ const EMBLEM_SLOTS = [
   // where the AI is doing something, asked for as "kinda like an ai symbol".
   ["ai-mark", 24, true],
   ["lock-emblem", 76, true],
-  ["onboarding-emblem", 64, true],
   ["chat-empty-emblem", 52, true],
   ["graph-empty-emblem", 52, true],
-  ["about-emblem", 96, true],
+  ["about-emblem", 64, true],
 ];
 
 function renderBrandLogo() {

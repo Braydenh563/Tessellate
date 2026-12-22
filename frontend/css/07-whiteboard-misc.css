@@ -9562,8 +9562,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 :where(.seg),
 :where(#settings-nav),
 :where(#tab-bar),
-:where(.tabs-line),
-:where(.settings-nav-groups) {
+:where(.tabs-line) {
   --glide-x: 0px;
   --glide-y: 0px;
   --glide-fill: var(--accent-surface);
@@ -14130,25 +14129,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   margin: 0;
 }
 
-/* Atlas greeting a new person on the welcome's first card. */
-.onboarding-atlas {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.onboarding-atlas-say {
-  margin: 0;
-  max-width: 22rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
 /* The profile's "Your look" pickers: two columns of label and select, one
    on a phone. */
 .profile-look-parts {
@@ -14432,7 +14412,6 @@ input[type="file"]:active::file-selector-button {
      that paints a chosen option (the flat looks' top tab is (1,3,1)). */
   :root .has-glide > .active:not(#glide):not(#glide),
   :root .has-glide > [aria-selected="true"]:not(#glide):not(#glide),
-  :root .has-glide > [aria-current="location"]:not(#glide):not(#glide),
   :root .has-glide > [role="group"] > .active:not(#glide):not(#glide) {
     background: transparent;
     box-shadow: none;
@@ -14859,10 +14838,6 @@ input[type="file"]:active::file-selector-button {
 /* Settings, Help search (INBOX 520): the field is the `.search-field` recipe
    with a gap under it; a typed word is marked in the soft accent, the same
    mark the app's find uses. */
-#settings-help > .help-search {
-  margin-bottom: var(--space-3);
-}
-
 #settings-help mark.help-hit {
   background: color-mix(in srgb, var(--accent) 26%, transparent);
   color: inherit;

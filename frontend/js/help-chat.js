@@ -79,6 +79,27 @@ function helpChatIsNearBottom() {
   return list.scrollHeight - list.scrollTop - list.clientHeight < 40;
 }
 
+//: An answer is read from its first line: the transcript follows it as it grows
+//: only until the answer's top reaches the top of the list. It used to be held
+//: at the end, so a long answer opened on its last paragraph. `guideAt` is where
+//: the app last put the list: anywhere else but the end, the reader moved it.
+function helpChatReaderMoved(list) {
+  return "guideAt" in list.dataset && Math.abs(list.scrollTop - Number(list.dataset.guideAt)) > 4 && !helpChatIsNearBottom();
+}
+
+function helpChatFollow(list, row) {
+  if (!list || !row || helpChatReaderMoved(list)) return;
+  const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+  list.scrollTop = Math.min(top - 8, list.scrollHeight - list.clientHeight);
+  list.dataset.guideAt = String(list.scrollTop);
+}
+
+//: The finished answer replaces the row that streamed: a reader who had moved keeps their place, anyone else its first line.
+function helpChatPlace(list) {
+  const at = list && helpChatReaderMoved(list) ? list.scrollTop : null;
+  return (row) => (at === null ? helpChatFollow(list, row) : (list.scrollTop = at));
+}
+
 function helpChatAppendRow(row) {
   const list = $("help-chat-messages");
   if (!list || !row) return;
@@ -93,7 +114,9 @@ function helpChatAppendRow(row) {
   renderHelpChatMenu();
   const stick = helpChatIsNearBottom();
   list.appendChild(row);
-  if (stick) list.scrollTop = list.scrollHeight;
+  if (!stick) return;
+  list.scrollTop = list.scrollHeight;
+  list.dataset.guideAt = String(list.scrollTop);
 }
 
 //: A button that opens where a help entry points: a tab, a Settings
@@ -448,6 +471,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: A composed answer (no model) is not typed out word by word: it lands
     //: whole and takes the one reveal every surface shares (`finishReply`).
     const shown = result?.shown ?? (result?.composed ? content : await helpChatReveal(pending, content, signal));
+    const place = helpChatPlace($("help-chat-messages"));
     pending.remove();
     //: Stopped mid-reveal: what was shown stays, marked, and the history
     //: keeps the whole answer so a next question still makes sense to the model.
@@ -465,6 +489,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: The what-next line sits under the answer, not in it (audit 1028 E52), as in Chat.
     if (answerRow && result?.tip && !signal.aborted) answerRow.querySelector(".help-chat-prose")?.after(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: result.tip }));
     if (answerRow && result?.asks?.length && !signal.aborted) renderHelpChatAsks(answerRow, result.asks, result.asks_to);
+    place(answerRow);
     helpChatHistory.push({ role: "user", content: question });
     //: The conversation's held directives ride on the answer, sent back with the next question (`api/chat_held.py`).
     helpChatHistory.push({ role: "assistant", content, ...(result?.held ? { held: result.held } : {}) });
