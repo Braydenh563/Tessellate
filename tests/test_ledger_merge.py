@@ -1,4 +1,6 @@
-"""LEDGER.md merges by row id (scripts/ledger.py merge, registered by scripts/orient.sh, named in .gitattributes).
+"""Source text: the driver command is read out of the hook that registers it, then a real `git merge` runs it.
+
+LEDGER.md merges by row id (scripts/ledger.py merge, registered by scripts/orient.sh, named in .gitattributes).
 
 Kept by hand until 2026-12-22, a merge that "kept both sides" put closed rows back: these hold the outcome of a real
 `git merge`, not of the function alone.

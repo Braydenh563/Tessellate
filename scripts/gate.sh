@@ -83,6 +83,17 @@ step() {  # name, command...
   else failed+=("$name"); fi
 }
 LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+  # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
+  # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
+  tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py
+  tests/test_no_silent_except.py tests/test_no_import_cycles.py tests/test_surface_template_budget.py
+  tests/test_core_message_wording.py tests/test_static_warm_333.py tests/test_address_g7_1110.py
+  tests/test_hover_focus_pairs.py tests/test_map_node_controls.py tests/test_wb_instances.py
+  tests/test_settings_surface_760.py tests/test_settings_no_sideways.py tests/test_help_settings_paths.py
+  tests/test_undo_store.py tests/test_list_limits.py tests/test_doc_conflict_banner.py
+  tests/test_chat_measures_l219.py tests/test_routes_named.py tests/test_code_editing.py tests/test_icon_picker.py
+  tests/test_hover_grounds_have_a_radius.py tests/test_companion_motion.py tests/test_repo_files_helper.py
+  tests/test_composer_boundary.py tests/test_atlas_access.py tests/test_connected_results.py
   # Repo-wide ratchets no one file's name selects for --changed: each went red
   # only on CI on PR 225 (2026-11-12) after targeted tests and lints passed.
   tests/test_silent_mutations.py tests/test_undo_coverage.py tests/test_add_column_sites_1031.py
