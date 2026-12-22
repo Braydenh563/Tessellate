@@ -104,7 +104,11 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
     `named` holds the ids the last answer already named on a follow-up that needs no new retrieval; those go in short (L-chat-825)."""
     named = named or set()
 
+    most = context.attached_limit(notes, budget.notes_chars if budget else 0, librarian.MAX_NOTE_CHARS)
+
     def render(note: dict) -> str:
+        if note.get("attached"):
+            return librarian.note_for_prompt(note, most)
         return librarian.note_for_prompt(note, followup_context.NAMED_NOTE_CHARS) if note.get("id") in named else librarian.note_for_prompt(note)
 
     dropped_notes = 0

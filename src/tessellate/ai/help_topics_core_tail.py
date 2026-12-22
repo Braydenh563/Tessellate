@@ -1780,7 +1780,7 @@ TAIL_TOPICS.extend(
                 "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
                 "and Agent or Ask mode. The note button beside the box opens Attach: "
                 "a tab per kind (mind maps too), with a search; the arrows move, Space "
-                "or Enter ticks, Enter in the search box is Done; private notes and documents are counted there, never offered. Each message's menu can copy it, edit your "
+                "or Enter ticks, Enter in the search box is Done; private ones are counted. Each message's menu can copy, edit your "
                 "question, regenerate from here, save it as a note or read it "
                 "aloud. Over 20,000 characters stays in the box. The header can fork the conversation, compress the earlier "
                 "messages, show how full the model's context is, "
@@ -1794,7 +1794,7 @@ TAIL_TOPICS.extend(
                 "the passage it came from, and No note says this beside the ones none backs. When an agent "
                 "answer takes more than one step, a checklist above it ticks off "
                 "each round, what it searched or read, then the answer. A number "
-                "or name in an answer that nothing it read contains gets a heads-up under it, so check it first."
+                "or name in an answer that nothing it read contains gets a heads-up under it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

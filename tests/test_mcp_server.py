@@ -450,3 +450,19 @@ def test_a_reminder_on_a_private_note_reads_the_same_in_every_lister(app_state):
     everything = json.dumps(_rpc("tools/call", {"name": "list_everything", "arguments": {}}))
     assert "CANARYREMX" not in listed and "CANARYREMX" not in everything
     assert "A reminder on a private note" in listed and "A reminder on a private note" in everything
+
+
+def test_a_long_note_resource_is_the_whole_note(app_state):
+    #: Audit 1222 B1: "one note in full" stopped at 4,000 characters.
+    for size in (3_999, 4_000, 4_001, 8_000, 10_003):
+        text = ("Garden plan\n" + "beans in May. " * 1_000)[: size - 1] + "Z"
+        note_id = _make_note(text)
+        read = _rpc("resources/read", {"uri": f"memorymap://note/{note_id}"})["result"]["contents"][0]["text"]
+        assert read.split("-->\n\n", 1)[1] == text
+
+
+def test_a_search_with_no_match_hands_another_app_no_notes(app_state):
+    _make_note("Garden plan\nPlant the beans in May.")
+    result = _rpc("tools/call", {"name": "search_notes", "arguments": {"query": "zzqx wvutk"}})["result"]
+    got = json.loads(result["content"][0]["text"])
+    assert got["notes"] == [] and got["found"] == 0 and got["not_matches"] == "Nothing matched."

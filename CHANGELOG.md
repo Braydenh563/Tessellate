@@ -10,6 +10,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Security: another device can turn off 'outside apps may write' but never on, and a restored backup leaves it as it is on this computer.
 - Chat: a long web address on an approval card wraps, so it is read whole before you allow it (it ran 1,130px past the card at 390px).
 - Security: a document left private when its space was turned ordinary ('Keep it private') no longer reaches the model: attached to a chat, open behind 'Summarise this', named by its title, listed or read by a tool. A chat inside an open private space still reads that space.
+- Chat: a mind map or document made from a chat no longer becomes the source of the next answer: the note it quoted is. Attach it or ask for it by its kind and it is still read.
+- Chat: a note, document or file you attach goes to the model as whole as its window allows, up to about 12,000 characters, not cut to 900; a longer one is read on from where it stopped.
+- Chat: the Evidence trail says what was sent to the model, note by note: in full, or the first part of how many characters.
+- Chat: 'Read in full' is said only of a note or document read whole. A long one is read in parts, each named with its place ('the first 4,000 of 17,013 characters'), and the model can ask for the next.
+- Outside apps: reading a note as a resource gives all of it, not the first 4,000 characters.
+- Outside apps: a search that matches nothing returns an empty list, not your newest notes.
 - Security: a file or picture that a private note holds is left out of a chat too, attached or read by the file and Library tools, locked or not.
 - Chat: attaching a private note says 'That note is private. Private notes stay out of chat', where it answered from other notes; Attach counts private notes and documents instead of offering them.
 - Chat: an attached note, document or file is what the answer is read from: 'what is the hydration' with the method attached no longer answers another note's figure. A question about something it does not hold, or past it, still searches.

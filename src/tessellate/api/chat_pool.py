@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
+from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
@@ -784,11 +784,16 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     whose words hold it. Where the note search found nothing by its words, a
     source that holds them leads; where it did, the notes lead and it follows.
     The other stored items that hold it follow them, and are listed on `found.items`."""
-    named = _named_rows(session, question)
+    terms = question_terms(question)
+
+    def own(rows: list[dict]) -> list[dict]:
+        return chat_record.notes_over_chats(question, rows, notes, lambda text: _holds_every(text, terms))
+
+    named = own(_named_rows(session, question))
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
-    matched = _matched_rows(session, question, taken)
-    items = chat_items.matched(session, question_terms(question), question, found.said)
-    found.items = chat_items.rows_of(items) + chat_items.extra_rows(session, question_terms(question), question)
+    matched = own(_matched_rows(session, question, taken))
+    items = chat_items.matched(session, terms, question, found.said)
+    found.items = chat_items.rows_of(items) + chat_items.extra_rows(session, terms, question)
     #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
     matched += chat_items.notes_of(items)
     return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

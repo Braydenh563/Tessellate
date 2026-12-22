@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.entry import link_wording
+
 #: What the question was read as (`ai/intent.py`).
 INTENTS = {
     "notes": "a question about your notes",
@@ -106,11 +108,13 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
     return True
 
 
-def _answer_say(say, composed: bool, model, matched: int, context: bool) -> None:
+def _answer_say(say, composed: bool, model, matched: int, context: bool, sent: str = "") -> None:
     """Who wrote the answer, and whether it was handed the app's own."""
     if composed:
         say("answered", "The composer wrote it from your notes, with no model: every line comes from a note it cites.")
     elif model:
+        if sent:
+            say("searched", sent)
         say("answered", f"The model, {model}, wrote it{' from the notes found' if matched else ''}.")
         if context:
             say("answered", "It was handed the app's own answer as a fact to use, not as the reply.")
@@ -153,6 +157,7 @@ def lines(
     read_by: str = "",
     web_failed: str = "",
     told_none: bool = False,
+    sent: str = "",
     marks: dict[str, float],
 ) -> list[dict]:
     """`[{"at": seconds, "text": words}]`, oldest first. `marks` holds the
@@ -178,7 +183,7 @@ def lines(
     else:
         retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
     kind = (shape or "").split(":", 1)[-1]
-    _answer_say(say, composed, model, matched, context)
+    _answer_say(say, composed, model, matched, context, sent)
     #: One source has nothing to group or rank, so the shaping line and the "1 of the 1" count are skipped (L-chat-785).
     if kind in SHAPES and not (matched == 1 and kind in ("overview", "likes")):
         say("answered", f"Shaped as {SHAPES[kind]}.")
@@ -194,6 +199,29 @@ def lines(
     #: The footer under the answer times the whole wait; this times the work (INBOX 1569).
     say("done", f"Done in {_secs(took):.2f} s of work here; the time under the answer is the whole wait.")
     return out
+
+
+#: How many the "Sent to the model" line names before it counts the rest.
+SENT_NAMED = 3
+
+
+def sent_say(notes: list[dict]) -> str:
+    """How much of each note the model was sent, from the record `librarian.note_for_prompt` leaves on it, or "".
+
+    A note cut to its first 900 characters was named as read, and nothing on screen said so (audit 1222 C1)."""
+    cut, whole = [], []
+    for note in notes:
+        text = str(note.get("content") or "")
+        name = f"“{link_wording.title(text, limit=48) or 'Untitled note'}”"
+        if 0 < (note.get("sent") or 0) < len(text):
+            cut.append(f"{name}, the first {note['sent']:,} of {len(text):,} characters")
+        elif note.get("sent"):
+            whole.append(f"{name} in full")
+    #: The cut ones are what a reader needs to know, so they are named first.
+    said = cut + whole
+    more = len(said) - SENT_NAMED
+    rest = f"; {more} more{' in full' if len(cut) <= SENT_NAMED else ''}" if more > 0 else ""
+    return f"Sent to the model: {'; '.join(said[:SENT_NAMED])}{rest}." if said else ""
 
 
 def numbered_cites(text: str, notes: list) -> set[str]:

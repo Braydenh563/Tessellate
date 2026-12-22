@@ -200,6 +200,7 @@ def _save_skill(session: Session, args: dict) -> dict:
 
 #: No description: under `note_id` it only restated the key, 13 times over the schema budget.
 _NOTE_ID = {"type": "integer"}
+_START = {"type": "integer", "description": "Optional: the character to read on from"}
 
 
 TOOLS: dict[str, ToolSpec] = {
@@ -332,10 +333,10 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "get_note",
-            "Read one note in full, by id. search_notes and list_notes give previews only: read it before quoting.",
+            "Read one note by id, before quoting it: search_notes and list_notes give previews. A long one comes in parts.",
             {
                 "type": "object",
-                "properties": {"note_id": _NOTE_ID},
+                "properties": {"note_id": _NOTE_ID, "start": _START},
                 "required": ["note_id"],
             },
             _get_note_tool,
@@ -498,7 +499,7 @@ TOOLS: dict[str, ToolSpec] = {
         EDIT_DOCUMENT_SPEC,
         ToolSpec(
             "get_document",
-            "Read one document in full, by id, after list_documents (previews only).",
+            "Read one document by id, after list_documents (previews only). A long one comes in parts.",
             {
                 "type": "object",
                 "properties": {
@@ -508,6 +509,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "description": "Optional: what to look for; returns the "
                         "most relevant paragraphs.",
                     },
+                    "start": _START,
                 },
                 "required": ["document_id"],
             },

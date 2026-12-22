@@ -315,6 +315,17 @@ def _resource_templates() -> dict:
     }
 
 
+def _whole_note(note: dict) -> str:
+    """All of a note `get_note` gave the first part of: a resource is one note in full."""
+    text, step, last = note["content"], len(note["content"]), note
+    while last.get("truncated") and step and len(last["content"]) == step:
+        last = _run_tool("get_note", {"id": note["id"], "start": len(text)})
+        if "content" not in last or not last.get("part", "").startswith(f"This is characters {len(text) + 1:,} "):
+            break
+        text += last["content"]
+    return text
+
+
 def _resources_read(params: dict) -> tuple[dict | None, str]:
     """(`result`, "") or (None, why)."""
     uri = str((params or {}).get("uri") or "")
@@ -324,6 +335,7 @@ def _resources_read(params: dict) -> tuple[dict | None, str]:
     note = _run_tool("get_note", {"id": int(match.group(1))})
     if not isinstance(note, dict) or "error" in note or "content" not in note:
         return None, f"No resource at {uri}."
+    note["content"] = _whole_note(note)
     tags = ", ".join(note.get("tags") or [])
     head = [f"Note #{note['id']}"]
     if note.get("category"):
