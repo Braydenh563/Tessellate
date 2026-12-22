@@ -20,14 +20,14 @@ def markdown_files(session: Session, entries: list[Entry]) -> Iterator[tuple[Ent
     also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
     for entry in entries:
         category = category_names.get(entry.category_id, manager.UNCATEGORISED)
-        front = ["---", f"category: {category}", f"created: {entry.created_at.isoformat()}"]
+        front = ["---", note_properties._line("category", category), f"created: {entry.created_at.isoformat()}"]
         tags = manager.entry_tags(entry)
         if tags:
-            front.append(f"tags: [{', '.join(tags)}]")
+            front.append(note_properties._line("tags", tags))
         if also_in.get(entry.id):
-            front.append(f"also-in: [{', '.join(also_in[entry.id])}]")
+            front.append(note_properties._line("also-in", also_in[entry.id]))
         if in_groups.get(entry.id):
-            front.append(f"note-groups: [{', '.join(in_groups[entry.id])}]")
+            front.append(note_properties._line("note-groups", in_groups[entry.id]))
         if entry.pinned:
             front.append("pinned: true")
         words = manager_text.readable_content(entry)

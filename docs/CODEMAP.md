@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16524, test files 5024, tests 33115, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16524, test files 5025, tests 33118, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10417)
 
@@ -35000,13 +35000,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_block_list` | src/tessellate/core/docmeta.py:100 |
-| `_closing_fence` | src/tessellate/core/docmeta.py:90 |
-| `_split_key` | src/tessellate/core/docmeta.py:54 |
-| `_unquote` | src/tessellate/core/docmeta.py:83 |
-| `block_end` | src/tessellate/core/docmeta.py:154 |
-| `properties` | src/tessellate/core/docmeta.py:117 |
-| `prose` | src/tessellate/core/docmeta.py:181 |
+| `_block_list` | src/tessellate/core/docmeta.py:108 |
+| `_closing_fence` | src/tessellate/core/docmeta.py:98 |
+| `_split_key` | src/tessellate/core/docmeta.py:56 |
+| `_unquote` | src/tessellate/core/docmeta.py:89 |
+| `block_end` | src/tessellate/core/docmeta.py:162 |
+| `properties` | src/tessellate/core/docmeta.py:125 |
+| `prose` | src/tessellate/core/docmeta.py:189 |
 
 ### src/tessellate/core/docthreads.py (7)
 
@@ -40757,7 +40757,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33115)
+## Tests (33118)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42740,6 +42740,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_export_backup_whole.py | 1 |
 | tests/test_export_folder.py | 7 |
 | tests/test_export_folder_chats.py | 2 |
+| tests/test_export_front_matter.py | 3 |
 | tests/test_export_name_dotfile.py | 1 |
 | tests/test_export_notes_act_lchat1647.py | 3 |
 | tests/test_export_paint.py | 4 |

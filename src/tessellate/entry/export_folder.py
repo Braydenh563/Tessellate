@@ -319,9 +319,9 @@ def _front_matter(record: dict) -> tuple[list[str], str]:
     export writes it."""
     from tessellate.entry import properties as note_properties
 
-    front = ["---", f"category: {record['category']}", f"created: {record['created_at']}"]
+    front = ["---", note_properties._line("category", record["category"]), f"created: {record['created_at']}"]
     if record["tags"]:
-        front.append(f"tags: [{', '.join(record['tags'])}]")
+        front.append(note_properties._line("tags", record["tags"]))
     if record.get("pinned"):
         front.append("pinned: true")
     text = record["content"]
