@@ -213,6 +213,19 @@ def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[s
     return record_filed(data_dir, kept, tags, now, private=private, note=True)
 
 
+def forget_tags(gone: set[str]) -> None:
+    """These tags left the notebook with their last note: their rows go. A name typed in Adapt to me stays."""
+    try:
+        data_dir = importlib.import_module("tessellate.core.deps").get_config().data_dir
+        data = _data(data_dir)
+        filed = [f for f in data["filed"] if not gone.intersection(f["tags"])]
+        removed = [r for r in data["removed"] if r["kind"] != "tag" or r["value"] not in gone]
+        if (len(filed), len(removed)) != (len(data["filed"]), len(data["removed"])):
+            store.write(data_dir, NAME, {**data, "filed": filed, "removed": removed})
+    except Exception:  # noqa: BLE001  # forgetting never stops a delete
+        log.warning("couldn't forget the tags of a deleted note", exc_info=True)
+
+
 def learn_move(category: str) -> None:
     """A note moved by hand teaches the defaults where notes like it go."""
     if category == "Uncategorised":

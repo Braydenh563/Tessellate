@@ -4978,8 +4978,12 @@ button.answer-figure-open {
   padding: var(--space-3);
 }
 
+.explain-note-lead,
 .explain-note-text {
   margin: 0;
+}
+
+.explain-note-text {
   white-space: pre-line;
 }
 

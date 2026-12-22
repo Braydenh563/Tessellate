@@ -97,7 +97,7 @@ HELP_TOPICS: list[dict] = [
             "model, Chat also acts (remind me to..., pin or delete the X note), with Undo. "
             "An answer can end with an offer as a link, or a chart (see Offers and charts in an answer). "
             "A note's "
-            "... menu, under Atlas, has Explain this note: read aloud, then what it links to "
+            "... menu, under Atlas, has Explain this note: when it was written, where it is filed and its open tasks, read aloud with its words, then what it links to "
             "and why. Agent mode "
             "(a toggle in Chat) needs a model, and lets the assistant use its tools to search, link, "
             "tag, organise and create; changing or removing asks first, "

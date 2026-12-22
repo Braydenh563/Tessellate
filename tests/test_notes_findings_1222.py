@@ -153,3 +153,40 @@ noMatchHint(box);
 process.stdout.write(JSON.stringify([first, line.textContent]));
 """)
     assert got == ["No filter called has:zebra. Try has:file.", "No notes match your filter."]
+
+
+def test_a_purged_notes_tag_leaves_the_learned_defaults(client):
+    """It stayed in clear in adapt/capture.json after its only note was deleted for good."""
+    from tessellate.core import deps
+
+    def learned():
+        return (deps.get_config().data_dir / "adapt" / "capture.json").read_text("utf-8")
+
+    alone = _note(client, "One thing", tags=["purgetag", "sharedtag"], category="Home")
+    _note(client, "Another thing", tags=["sharedtag"], category="Home")
+    assert "purgetag" in learned()
+    client.delete(f"/entries/{alone}")
+    assert "purgetag" in learned(), "the bin can still give it back"
+    assert client.delete(f"/entries/{alone}/purge").status_code < 300
+    assert "purgetag" not in learned()
+    assert "sharedtag" in learned(), "another note still has it"
+
+
+@needs_node
+def test_explaining_a_note_says_what_it_is_and_only_the_reasons_there_are():
+    got = _node(f"""
+const nounCount = (n, word) => `${{n}} ${{word}}${{n === 1 ? "" : "s"}}`;
+const shortDate = () => "3 Jun 2026", noteNamePlain = (text) => text;
+{_function("gesture-kit.js", "noteAccount")}
+const link = (preview, reason) => ({{ preview, reason }});
+process.stdout.write(JSON.stringify([
+  noteAccount({{ created_at: "x", category: "Travel", tags: ["porto", "2026"], content: "Trip\\n- [ ] book\\n- [x] pack", links: [link("Tram", "Both name the 28 tram"), link("Budget", null), link("Hotel", "")] }}),
+  noteAccount({{ created_at: "x", category: "Uncategorised", tags: [], content: "Trip", links: [] }}),
+]));
+""")
+    assert got[0] == {
+        "lead": "Written 3 Jun 2026, in Travel, tagged porto and 2026. 1 of 2 tasks is still open.",
+        "head": "It links to 3 notes:",
+        "lines": ["“Tram”: Both name the 28 tram.", "“Budget” and “Hotel”, with no reason given."],
+    }
+    assert got[1] == {"lead": "Written 3 Jun 2026.", "head": "It links to no other notes yet.", "lines": []}

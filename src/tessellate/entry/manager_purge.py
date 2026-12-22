@@ -17,7 +17,7 @@ from datetime import timedelta
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import private_board
+from tessellate.entry import move_lessons, private_board
 
 from pathlib import Path
 
@@ -49,9 +49,7 @@ from tessellate.core.database import (
     utcnow,
 )
 from tessellate.core import events, paths, reading_bin
-from tessellate.entry.manager import (
-    log_action,
-)
+from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
 
 
@@ -367,7 +365,9 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .where(Entry.filing_similar_id.in_(ids))
         .values(filing_similar_id=None)
     )
+    tags = {tag for e in entries for tag in tags_from_json(e.tags)}
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
+    move_lessons.untaught(session, tags)
     private_files.release_media(session, pictures)
     return len(ids)
 

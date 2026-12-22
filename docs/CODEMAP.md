@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10604, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16946, test files 5066, tests 33619, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16948, test files 5066, tests 33621, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
-## Frontend functions (10604)
+## Frontend functions (10605)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6510,23 +6510,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderFirstSteps` | frontend/js/first-run.js:287 |
 | `writeNoteHint` | frontend/js/first-run.js:17 |
 
-### frontend/js/gesture-kit.js (14)
+### frontend/js/gesture-kit.js (15)
 
 | Name | File:line |
 |---|---|
 | `chatTurnTranscript` | frontend/js/gesture-kit.js:20 |
-| `clearNotifications` | frontend/js/gesture-kit.js:557 |
-| `commitExtractPreview` | frontend/js/gesture-kit.js:310 |
+| `clearNotifications` | frontend/js/gesture-kit.js:572 |
+| `commitExtractPreview` | frontend/js/gesture-kit.js:325 |
 | `editChatAnswer` | frontend/js/gesture-kit.js:183 |
-| `explainNote` | frontend/js/gesture-kit.js:264 |
+| `explainNote` | frontend/js/gesture-kit.js:280 |
+| `noteAccount` | frontend/js/gesture-kit.js:264 |
 | `openChatModelPanel` | frontend/js/gesture-kit.js:94 |
-| `openKebabSheet` | frontend/js/gesture-kit.js:504 |
-| `pasteHighlight` | frontend/js/gesture-kit.js:621 |
-| `recordThought` | frontend/js/gesture-kit.js:612 |
-| `saveThought` | frontend/js/gesture-kit.js:586 |
-| `showAskAsOf` | frontend/js/gesture-kit.js:393 |
+| `openKebabSheet` | frontend/js/gesture-kit.js:519 |
+| `pasteHighlight` | frontend/js/gesture-kit.js:636 |
+| `recordThought` | frontend/js/gesture-kit.js:627 |
+| `saveThought` | frontend/js/gesture-kit.js:601 |
+| `showAskAsOf` | frontend/js/gesture-kit.js:408 |
 | `showChatModelPanelOff` | frontend/js/gesture-kit.js:58 |
-| `toggleDictation` | frontend/js/gesture-kit.js:423 |
+| `toggleDictation` | frontend/js/gesture-kit.js:438 |
 | `wireChatModelPanelDismiss` | frontend/js/gesture-kit.js:71 |
 
 ### frontend/js/goals-view.js (20)
@@ -17656,7 +17657,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/00-tokens-shell.css | 3420 |
 | frontend/css/01-forms-settings.css | 6700 |
 | frontend/css/02-chat-graph.css | 4880 |
-| frontend/css/03-dashboard-widgets.css | 4993 |
+| frontend/css/03-dashboard-widgets.css | 4997 |
 | frontend/css/04-chat-dock-appearance.css | 6359 |
 | frontend/css/05-sidebars-themes.css | 6081 |
 | frontend/css/06-timeline-dialogs.css | 3786 |
@@ -18664,7 +18665,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:301 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:316 |
 
-## Backend modules (16946)
+## Backend modules (16948)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18969,7 +18970,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `suggested_hours` | src/tessellate/ai/adapt_answers_use.py:78 |
 | `undo_default` | src/tessellate/ai/adapt_answers_use.py:65 |
 
-### src/tessellate/ai/adapt_capture.py (18)
+### src/tessellate/ai/adapt_capture.py (19)
 
 | Name | File:line |
 |---|---|
@@ -18980,16 +18981,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_scores` | src/tessellate/ai/adapt_capture.py:101 |
 | `_weight` | src/tessellate/ai/adapt_capture.py:96 |
 | `edit` | src/tessellate/ai/adapt_capture.py:185 |
+| `forget_tags` | src/tessellate/ai/adapt_capture.py:216 |
 | `guess` | src/tessellate/ai/adapt_capture.py:127 |
 | `learn` | src/tessellate/ai/adapt_capture.py:209 |
-| `learn_move` | src/tessellate/ai/adapt_capture.py:216 |
+| `learn_move` | src/tessellate/ai/adapt_capture.py:229 |
 | `list_items` | src/tessellate/ai/adapt_capture.py:148 |
 | `named` | src/tessellate/ai/adapt_capture.py:56 |
 | `part` | src/tessellate/ai/adapt_capture.py:31 |
 | `record_filed` | src/tessellate/ai/adapt_capture.py:72 |
 | `record_removed` | src/tessellate/ai/adapt_capture.py:86 |
 | `remove` | src/tessellate/ai/adapt_capture.py:174 |
-| `reset` | src/tessellate/ai/adapt_capture.py:231 |
+| `reset` | src/tessellate/ai/adapt_capture.py:244 |
 | `undoable` | src/tessellate/ai/adapt_capture.py:60 |
 
 ### src/tessellate/ai/adapt_feeds.py (14)
@@ -39127,25 +39129,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_board_type_of` | src/tessellate/entry/manager_purge.py:79 |
-| `_delete_attachments_and_vectors` | src/tessellate/entry/manager_purge.py:153 |
-| `_delete_entry_dependents` | src/tessellate/entry/manager_purge.py:190 |
-| `_detach_board_contents` | src/tessellate/entry/manager_purge.py:250 |
-| `_forget_board_thumbs` | src/tessellate/entry/manager_purge.py:139 |
-| `_hard_delete` | src/tessellate/entry/manager_purge.py:332 |
+| `_board_type_of` | src/tessellate/entry/manager_purge.py:77 |
+| `_delete_attachments_and_vectors` | src/tessellate/entry/manager_purge.py:151 |
+| `_delete_entry_dependents` | src/tessellate/entry/manager_purge.py:188 |
+| `_detach_board_contents` | src/tessellate/entry/manager_purge.py:248 |
+| `_forget_board_thumbs` | src/tessellate/entry/manager_purge.py:137 |
+| `_hard_delete` | src/tessellate/entry/manager_purge.py:330 |
 | `_upload_path` | src/tessellate/entry/manager_purge.py:532 |
 | `add_attachment` | src/tessellate/entry/manager_purge.py:475 |
 | `attachments_for` | src/tessellate/entry/manager_purge.py:497 |
 | `attachments_for_entries_bulk` | src/tessellate/entry/manager_purge.py:507 |
-| `board_type_of` | src/tessellate/entry/manager_purge.py:58 |
+| `board_type_of` | src/tessellate/entry/manager_purge.py:56 |
 | `clear_dangling_filing_similar` | src/tessellate/entry/manager_purge.py:375 |
 | `delete_attachment` | src/tessellate/entry/manager_purge.py:543 |
-| `empty_events` | src/tessellate/entry/manager_purge.py:113 |
+| `empty_events` | src/tessellate/entry/manager_purge.py:111 |
 | `empty_recycle_bin` | src/tessellate/entry/manager_purge.py:426 |
 | `purge_entries` | src/tessellate/entry/manager_purge.py:392 |
 | `purge_expired_deleted` | src/tessellate/entry/manager_purge.py:444 |
 | `rename_attachment` | src/tessellate/entry/manager_purge.py:613 |
-| `seal_private_events` | src/tessellate/entry/manager_purge.py:90 |
+| `seal_private_events` | src/tessellate/entry/manager_purge.py:88 |
 | `validate_attachment_filename` | src/tessellate/entry/manager_purge.py:572 |
 
 ### src/tessellate/entry/manager_text.py (20)
@@ -39244,13 +39246,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `names_label` | src/tessellate/entry/mentions.py:113 |
 | `sentence_around` | src/tessellate/entry/mentions.py:78 |
 
-### src/tessellate/entry/move_lessons.py (3)
+### src/tessellate/entry/move_lessons.py (4)
 
 | Name | File:line |
 |---|---|
 | `is_sealed` | src/tessellate/entry/move_lessons.py:17 |
 | `taught` | src/tessellate/entry/move_lessons.py:24 |
-| `taught_by` | src/tessellate/entry/move_lessons.py:30 |
+| `taught_by` | src/tessellate/entry/move_lessons.py:41 |
+| `untaught` | src/tessellate/entry/move_lessons.py:30 |
 
 ### src/tessellate/entry/moving.py (5)
 
@@ -41534,7 +41537,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33619)
+## Tests (33621)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44776,7 +44779,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_filter_day_words_p16.py | 2 |
 | tests/test_notes_filter_on_s83.py | 1 |
 | tests/test_notes_filter_private_130.py | 1 |
-| tests/test_notes_findings_1222.py | 10 |
+| tests/test_notes_findings_1222.py | 12 |
 | tests/test_notes_first_screenful.py | 1 |
 | tests/test_notes_gallery_414.py | 12 |
 | tests/test_notes_last_card_open.py | 2 |
