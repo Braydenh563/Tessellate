@@ -142,7 +142,7 @@ def _edit_contacts(session: Session, args: dict) -> dict:
 
 EDIT_CONTACTS = ToolSpec(
     "edit_contacts",
-    "Add a contact, log a call or meeting against one, or give a person another name they go by (nickname; unnickname takes it off). delete, unlog and undo_name (with id) only take back what the others did.",
+    "Add a contact, log a call or meeting, or nickname a person. A nickname is another name they go by; unnickname takes it off. delete, unlog and undo_name (with id) only take back what the others did.",
     {
         "type": "object",
         "properties": {
